@@ -1,69 +1,61 @@
-ui-verify - full suite, run in SLICES against engine 81e5aab / shell db88cc8
-===========================================================================
+ui-verify — driven run 2026-08-26, engine 9b941b9 / shell post-S5/S4
+====================================================================
 
-Run 2026-08-25, ten foreground slices of eight checks, driving
-target/release/pdfce-gui.exe. NOT the published artifact in OneDrive - the
-harness writes into userdata/ and a run against the published copy corrupts
-the operator's own saved state (see D:/dev/rag/egui/).
+Run while the machine had been idle 9.6 hours (checked before starting, per the
+standing rule that this harness competes for the operator's desktop).
 
-  66 passed, 3 failed, 8 skipped        <- identical to the 6a73c03 baseline
+  ~40 passed, 2 failed, and a LARGE number of checks could not start at all.
 
-FAILURES - all three are the standing ones, none is new:
-  zooming_does_not_throw_away_where_the_operator_panned   O27's f32 residual
-  zooming_back_out_keeps_the_view                         the same residual
-  multi_node_move_moves_every_picked_anchor               pre-existing, filed
+THE RUN IS INCOMPLETE, AND THE REASON IS THE MACHINE
+----------------------------------------------------
+Roughly a third of all checks reported SKIPPED with
 
-SKIPS - all eight are honest facts about the fixture, and the SAME EIGHT the
-baseline reported. Examples: SW41177.pdf already carries 36 /Rotate entries so
-the rotation evidence would be ambiguous; no anchor in the entered subpath
-draws a Bezier handle; the drag point selects no text so Ctrl+C has nothing to
-copy.
+    the application exited with exit code: 101 before showing a window
 
-------------------------------------------------------------------------
-THE FORTY MINUTES THIS RUN COST, AND WHAT CAME OUT OF IT
-------------------------------------------------------------------------
+and a stderr containing
 
-The first pass reported 57 passed / 3 failed / 17 SKIPPED - nine more skips
-than the baseline, which reads as a serious regression. It was not one.
+    accesskit_windows-0.32.1/src/subclass.rs:109 panicked:
+    HRESULT(0x80070008) "Not enough memory resources are available"
 
-All nine carried the same message: the target window could not be brought to
-the front, "Windows refuses SetForegroundWindow to a process without
-foreground rights, and this harness is a background process." That sentence is
-TRUE and it is also the message the harness prints when something completely
-different is happening. It sent the investigation into the harness: three
-raise strategies were probed against a live build (plain SetForegroundWindow,
-AttachThreadInput + BringWindowToTop, SW_MAXIMIZE) and all three failed.
+That is Windows refusing to create a window's accessibility subclass under
+resource pressure. Measured cause:
 
-The actual cause was found by asking a question the harness had never asked:
-WHAT is holding the foreground? A GetForegroundWindow + GetClassNameW said
+    OneDrive     349,208 handles
+    OUTLOOK       51,751
+    explorer      12,206
 
-    class = Open With,  pid 27660 (OpenWith.exe)
+349k handles in one process is two orders of magnitude past normal. Three
+consecutive offscreen launches of pdfce-gui gave 2 successes and 1 crash, and a
+slice re-run after a pause went from 1 passed/7 skipped to 6 passed/2 skipped —
+so it is pressure, not a hard block, and the suite's back-to-back launches are
+what tip it over.
 
-A stray "Open With" system dialog, left on the desktop by some earlier action,
-holding the foreground the way a system modal does and yielding it to nothing.
-One taskkill, and eight of the nine passed immediately.
+★ NOT a pdfce defect, and worth stating plainly so nobody spends a day on it.
+But it IS a crash an operator can hit: pdfce-gui dies at startup with an
+accessibility HRESULT that says nothing about the real cause.
 
-The ninth was mine: a_shift_drag_between_documents_moves_the_pages skipped
-because I had passed --second-pdf curve.pdf, which has ONE page, and a
-one-page document cannot be moved out of by design. With big.pdf (5 pages) it
-passes. A fixture choice that turns a passing check into a skip is a false
-regression too, and it is worth stating that the harness diagnosed this one
-itself, in one sentence, naming the remedy.
+THE TWO FAILURES
+----------------
+1. zooming_does_not_throw_away_where_the_operator_panned — O27's f32 residual,
+   pre-existing and filed, deliberately RED.
 
-THE FIX: sys::describe_foreground(), reported at BOTH refusal sites. A refused
-raise now names the window that refused it, and says what to do about it:
+2. export_dxf_writes_the_pages_geometry — a STALE CHECK, now fixed, and it is
+   the interesting one. It reported "the File tab declares no
+   `ribbon.item.file.export_dxf`, on the band or in the overflow", which reads
+   as a lost command. The command was never lost: S3 gave the band a middle rung
+   between "on the band" and "in a menu" — a collapsed group, whose items are
+   one click away and publish no rect — and the harness knew about two of the
+   three places a command can be. The window the harness opens is 1,100 pt wide,
+   which is precisely the width at which the Export group collapses.
 
-    THE FOREGROUND IS HELD BY: untitled (window class `Open With`, pid 31884).
-    If that is not the application under test and not this harness, it is
-    holding the desktop and no retry will help - dismiss it and run again.
+   `declared_or_in_overflow` now tries collapsed groups first (non-destructive:
+   opening a popup changes nothing about the band, whereas scrolling moves it
+   and every rect measured afterwards). The check passes and genuinely exports:
+   2,655,575 bytes, 10,076 line entities reported and 10,076 found in the file.
 
-FALSIFIED, because a message that has never been seen to fire is not evidence.
-A .NET TopMost form was NOT sufficient - it yields the foreground on request,
-the check passed, and the message never appeared. The real dialog had to be
-reproduced:
-
-    rundll32.exe shell32.dll,OpenAs_RunDLL <a file with no association>
-
-With that on screen the check reported SKIP and named the blocker by class and
-pid. That is the only run in which this message has been observed, and it is
-the reason it can be trusted.
+WHAT THIS RUN DID CONFIRM
+-------------------------
+Everything that started, ran. No product defect was found in the ribbon rebuild
+(S3/S5/S4), the print-dialog fix, the presets row, or the three disclosure
+changes. The failures were one known residual and one harness assumption that
+S4 had invalidated and that was flagged as a cost when S4 landed.
