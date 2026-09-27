@@ -5,7 +5,7 @@
 //! > like copy and paste vector graphics into word or a drawing program for example if
 //! > possible."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/clipboard.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-base/clipboard.md`.
 
 pub mod place;
 
