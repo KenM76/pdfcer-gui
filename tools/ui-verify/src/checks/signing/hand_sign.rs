@@ -57,7 +57,7 @@ fn at(x: f32, y: f32) -> WindowPoint {
 
 /// Pixels of the signature ink: blue well above red and green, and dark.
 /// The fixture's border is grey and its captions black, so neither counts.
-fn ink_pixels(image: &Image, session: &Session, area: LRect) -> Result<usize> {
+pub(super) fn ink_pixels(image: &Image, session: &Session, area: LRect) -> Result<usize> {
     let px = session.frame()?.logical_to_capture_pixels(area);
     Ok(image
         .pixels_in(px)
@@ -66,7 +66,7 @@ fn ink_pixels(image: &Image, session: &Session, area: LRect) -> Result<usize> {
 }
 
 /// The window's own frame, kept as an artefact and loaded for counting.
-fn shoot(
+pub(super) fn shoot(
     ctx: &CheckContext,
     pointer: &ScriptedPointer,
     session: &Session,
@@ -81,7 +81,7 @@ fn shoot(
 }
 
 /// The box and the band above it a signature may rise into: two box heights.
-fn signing_area(r: LRect) -> LRect {
+pub(super) fn signing_area(r: LRect) -> LRect {
     LRect::new(Pt::new(r.min.x, r.min.y - r.height()), r.max)
 }
 
@@ -320,6 +320,6 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     Ok((!findings.is_empty()).then(|| findings.join("\n")))
 }
 
-fn count(hay: &[u8], needle: &[u8]) -> usize {
+pub(super) fn count(hay: &[u8], needle: &[u8]) -> usize {
     hay.windows(needle.len()).filter(|w| *w == needle).count()
 }
