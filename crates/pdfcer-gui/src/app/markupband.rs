@@ -833,12 +833,13 @@ impl Ends {
 
 /// The arrowhead **shape** a `/LE` pair is drawn in, to be carried through a
 /// change of position.
+/// The start's shape if it has one, else the end's; an open arrow, the
+/// markup pen's, when the line has neither.
 fn arrow_shape(pair: (LineEnding, LineEnding)) -> LineEnding {
-    if pair.0 == LineEnding::ClosedArrow || pair.1 == LineEnding::ClosedArrow {
-        LineEnding::ClosedArrow
-    } else {
-        LineEnding::OpenArrow
-    }
+    [pair.0, pair.1]
+        .into_iter()
+        .find(|e| *e != LineEnding::None)
+        .unwrap_or(LineEnding::OpenArrow)
 }
 
 /// The band's swatch over one annotation colour, in its own device space:

@@ -64,7 +64,8 @@ pub(in crate::app::actions) fn set_text_annot_style(
 
 /// What a text-annotation restyle owes the operator off-canvas: a fit the
 /// engine chose for a stamp's words, a look that was not pdfcer's and was
-/// replaced, and rich-text formatting dropped by a plain redraw.
+/// replaced, rich-text formatting dropped by a plain redraw, and keys kept that
+/// the new appearance does not draw.
 fn disclosures(change: &pdfcer_core::edit::TextAnnotStyleChange) -> Vec<String> {
     let mut out = Vec::new();
     // `is_inference()` is the engine's own test: a label drawn at the size
@@ -88,6 +89,9 @@ fn disclosures(change: &pdfcer_core::edit::TextAnnotStyleChange) -> Vec<String> 
     }
     if !change.rich_text_dropped.is_empty() {
         out.push(ts::rich_text_dropped(&change.rich_text_dropped));
+    }
+    if !change.keys_not_drawn.is_empty() {
+        out.push(ts::keys_not_drawn(&change.keys_not_drawn));
     }
     out
 }

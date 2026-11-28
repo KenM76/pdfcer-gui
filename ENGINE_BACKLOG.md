@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **30 of 660** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `wanted` — a real gap — **30 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -156,7 +156,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 660** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `blocked` — waiting on something named — **2 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -174,7 +174,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 660** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -185,7 +185,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 660** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `declined` — deliberately no surface — **21 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -232,7 +232,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **607 of 660** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **610 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -466,6 +466,9 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **A callout is redrawn with its line and arrowhead when restyled** | **shipped — no change here, and its one disclosure is wired.** Restyling a `/FreeText` from Properties goes through `restyle_text_annot`, so a callout keeps its line and `/LE` at the pin. What the redraw still does not depict, `TextAnnotStyleChange::keys_not_drawn`, is appended to the restyle's status line; `border_style_added` is not, because adding `/BS` for a width the operator chose changes nothing he can see. |
+| **Copy, cut, paste and duplicate a ce dimension, carrying the whole annotation** | **shipped through the annotation clipboard, with no driven check of this kind yet.** A selected ce dimension is an annotation in the selection, so `canvas::annotclip` hands it to the engine's copy like any other; the group, `/AP` and anchors travel by the engine's encoder, and paste's disclosures are shown verbatim. |
+| **A pasted markup is a copy of the original — every key travels, including unknown and private ones** | **shipped — no change here.** The canvas clipboard round-trips through the engine's `ClipAnnotation::Raw`; `a_modelled_markup_keeps_what_a_spec_cannot_say` asserts opacity, note and author survive it. |
 | **Highlighter shapes: rectangle, ellipse, polygon, cloud, freehand painted Multiply** … | **shipped — O405 §3: Tool Options › Highlight's Ellipse, Freehand and Polygon author with `MarkupOptions::highlighter`; driven by `highlight_shapes_draw_as_chosen`.** |
 | **Edit one stroke of an ink mark** — `EditSession::move_ink_stroke`, `remove_ink_stroke`, `replace_ink_stroke` | **shipped, in part; driven by `a_freehand_marks_strokes_move_and_delete`.** With the Points tool, an Alt+drag on any point of a freehand mark moves its whole stroke (`InkEdit::MoveStroke`), and the markup menu's *Delete this stroke* removes the right-clicked one (`InkEdit::RemoveStroke`), each one undo entry through `inknodes::reshape_ink`; the engine refuses the last stroke and the row is then absent. Owed: `replace_ink_stroke`, redrawing one stroke in place, which needs a freehand tool that edits an existing mark. |
 | **Resize or rotate several annotations in one command** — `resize_annotations`, `rotate_annotations` | **shipped, past the v0.83.0 tag; request G202.** `app::actions::annots::many` calls each once for a grip or rotate drag over several markups (module `pdfcer_core::edit::batch_transform`; the `_preview` twins are not called, because the drag's own outline is the preview); the engine folds the applied members into one undo entry, and the status line counts a partial result. Driven by `several_annotations_resize_and_turn_as_one_step`. |
@@ -1063,6 +1066,16 @@ The request O280 is built on, answered and consumed.
 - **G270** — CONSUMED at v0.130.0: `ShadowLight::AimedSun(SunLight)`, *A sun you aim* under *Shadows cast by* (O392).
 - **G271** — CONSUMED at v0.130.0: lamps culled to the view (the host sets `options.width`/`height`), `LampCost::NearestPerFrame` as *Lamps drawn*, `LampStats` said in the options menu (O393).
 - **G272** — CONSUMED at v0.130.0: `FrameLampShadows::for_model_after` with the previous choice and `FrameLights::use_lamp_shadows`; the cap `MAX_LAMP_SHADOWS` said when reached (O393).
+
+## Engine arrivals after v0.176.0 — not verdict rows
+
+Ten line-end shapes, callouts drawn by the engine, and clips that carry whole annotations and fields.
+
+- **Modules** — `pdfcer_core::annot_author::line_ending`: consumed; the Properties *Line start*/*Line end* choosers list `LineEnding::ALL`. `pdfcer_core::annot_author::free_text_callout`: **wanted** — authoring a callout (a box with a leader line to a point) is a real tool this shell lacks; it is the engine's model of `/CL`, `/LE` and `/RD`, and restyling one already goes through it.
+- **Restyle outcome** — `TextAnnotStyleChange::keys_not_drawn`: consumed, appended to the restyle status line. `TextAnnotStyleChange::border_style_added`: declined — the operator asked for the width it records.
+- **Field clips** — `FieldClip::inherited_keys`, `FieldClip::carried_fonts`, `FieldPasteOutcome::materialized_keys`, `FieldPasteOutcome::font_renames`, `Disclosure::FieldPasteDroppedKeys`: the engine words all of them in the paste's disclosures, which the field paste shows verbatim, so the fields would be a second sentence for one fact.
+- **The vector clipboard codec** — `CLIP_VERSION_PRE_DIMENSION_CARRY`: exempt; the format, as with the other `CLIP_VERSION_PRE_*`.
+- **Masks** — `MaskRefusal::Cancelled`: no surface; a cancelled render abandons the image with it and is never shown.
 
 ## Engine arrivals at v0.176.0 — not verdict rows
 

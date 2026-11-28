@@ -144,6 +144,12 @@ fn changing_which_ends_preserves_the_arrowhead_shape() {
     assert_eq!(Ends::of(pair), Ends::None);
     assert_eq!(Ends::End.applied(arrow_shape(pair)), (NoEnd, OpenArrow));
     // Every position round-trips through `of`, whichever shape it is in.
+    // A circle end moved to the start stays a circle.
+    let pair = (NoEnd, LineEnding::Circle);
+    assert_eq!(
+        Ends::Start.applied(arrow_shape(pair)),
+        (LineEnding::Circle, NoEnd)
+    );
     for shape in [OpenArrow, ClosedArrow] {
         for &ends in Ends::ALL {
             assert_eq!(Ends::of(ends.applied(shape)), ends);

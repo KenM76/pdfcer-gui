@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 5baf99c420cc7069b0f603f2d252f588012f6b8c
+# baseline: f7b2cac55732a8424506b1eb8cf546827e45978d
 # crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host
-# items: 13585
+# items: 13603
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `app::actions::models::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -1115,6 +1115,7 @@ pdfcer-core const pdfcer_core::transparency::MAX_DEPTH
 pdfcer-core const pdfcer_core::vector::centerline::CENTERLINE_ASPECT_THRESHOLD
 pdfcer-core const pdfcer_core::vector::clip::CLIP_MAGIC
 pdfcer-core const pdfcer_core::vector::clip::CLIP_VERSION
+pdfcer-core const pdfcer_core::vector::clip::CLIP_VERSION_PRE_DIMENSION_CARRY
 pdfcer-core const pdfcer_core::vector::clip::CLIP_VERSION_PRE_LABEL_OVERRIDE
 pdfcer-core const pdfcer_core::vector::clip::CLIP_VERSION_PRE_MARKUP_CARRY
 pdfcer-core const pdfcer_core::vector::clip::CLIP_VERSION_PRE_REPLY_COUNT
@@ -1148,7 +1149,6 @@ pdfcer-core enum pdfcer_core::annot_author::CaretSymbol
 pdfcer-core enum pdfcer_core::annot_author::CheckStyle
 pdfcer-core enum pdfcer_core::annot_author::Color
 pdfcer-core enum pdfcer_core::annot_author::ColorEntry
-pdfcer-core enum pdfcer_core::annot_author::LineEnding
 pdfcer-core enum pdfcer_core::annot_author::MarkupSpec
 pdfcer-core enum pdfcer_core::annot_author::MediaTempAccess
 pdfcer-core enum pdfcer_core::annot_author::ScreenTrigger
@@ -1164,6 +1164,7 @@ pdfcer-core enum pdfcer_core::annot_author::button_icon::CaptionPosition
 pdfcer-core enum pdfcer_core::annot_author::button_icon::IconScaleWhen
 pdfcer-core enum pdfcer_core::annot_author::button_icon::IconScaling
 pdfcer-core enum pdfcer_core::annot_author::derived::FreeTextC
+pdfcer-core enum pdfcer_core::annot_author::line_ending::LineEnding
 pdfcer-core enum pdfcer_core::attachments::AttachmentError
 pdfcer-core enum pdfcer_core::attachments::AttachmentKind
 pdfcer-core enum pdfcer_core::attachments::DeclaredSizeCheck
@@ -1753,13 +1754,9 @@ pdfcer-core field pdfcer_core::annot_author::FileAttachmentSpec::color
 pdfcer-core field pdfcer_core::annot_author::FileAttachmentSpec::file_name
 pdfcer-core field pdfcer_core::annot_author::FileAttachmentSpec::icon
 pdfcer-core field pdfcer_core::annot_author::FileAttachmentSpec::rect
+pdfcer-core field pdfcer_core::annot_author::FreeTextFrame::callout
 pdfcer-core field pdfcer_core::annot_author::FreeTextFrame::dash
 pdfcer-core field pdfcer_core::annot_author::FreeTextFrame::fill
-pdfcer-core field pdfcer_core::annot_author::MarkupCarry::author
-pdfcer-core field pdfcer_core::annot_author::MarkupCarry::blend_mode
-pdfcer-core field pdfcer_core::annot_author::MarkupCarry::contents
-pdfcer-core field pdfcer_core::annot_author::MarkupCarry::dash
-pdfcer-core field pdfcer_core::annot_author::MarkupCarry::opacity
 pdfcer-core field pdfcer_core::annot_author::Quad::ll
 pdfcer-core field pdfcer_core::annot_author::Quad::lr
 pdfcer-core field pdfcer_core::annot_author::Quad::ul
@@ -1802,6 +1799,11 @@ pdfcer-core field pdfcer_core::annot_author::derived::NotDerived::reason
 pdfcer-core field pdfcer_core::annot_author::derived::PlacedAppearance::ap_dict
 pdfcer-core field pdfcer_core::annot_author::derived::PlacedAppearance::rect
 pdfcer-core field pdfcer_core::annot_author::derived::PlacedAppearance::rect_changed
+pdfcer-core field pdfcer_core::annot_author::free_text_callout::FreeTextCallout::end
+pdfcer-core field pdfcer_core::annot_author::free_text_callout::FreeTextCallout::ending
+pdfcer-core field pdfcer_core::annot_author::free_text_callout::FreeTextCallout::knee
+pdfcer-core field pdfcer_core::annot_author::free_text_callout::FreeTextCallout::start
+pdfcer-core field pdfcer_core::annot_author::free_text_callout::FreeTextCallout::text_inset
 pdfcer-core field pdfcer_core::annot_author::text_preview::FreeTextPreview::authored
 pdfcer-core field pdfcer_core::annot_author::text_preview::FreeTextPreview::layout
 pdfcer-core field pdfcer_core::annot_author::text_preview::FreeTextPreview::spec
@@ -2713,10 +2715,12 @@ pdfcer-core field pdfcer_core::edit::TextAnnotStyle::text_color
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::annot_id
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::appearance
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::appearance_was_foreign
+pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::border_style_added
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::color_written
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::font_size_written
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::frame_written
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::icon_written
+pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::keys_not_drawn
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::label_written
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::opacity_written
 pdfcer-core field pdfcer_core::edit::TextAnnotStyleChange::rect_after
@@ -3199,7 +3203,10 @@ pdfcer-core field pdfcer_core::formclip::FieldCut::clip
 pdfcer-core field pdfcer_core::formclip::FieldCut::deletion
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::created
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::disclosures
+pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::dropped_keys
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::field_id
+pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::font_renames
+pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::materialized_keys
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::merged
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::radio_on_state
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::widget_ids
@@ -5579,10 +5586,8 @@ pdfcer-core fn pdfcer_core::annot_author::build_redact_mark
 pdfcer-core fn pdfcer_core::annot_author::build_redact_mark_with
 pdfcer-core fn pdfcer_core::annot_author::build_text_annotation
 pdfcer-core fn pdfcer_core::annot_author::color_entry
-pdfcer-core fn pdfcer_core::annot_author::decode_carry
 pdfcer-core fn pdfcer_core::annot_author::decode_spec
 pdfcer-core fn pdfcer_core::annot_author::derived::derive_appearance
-pdfcer-core fn pdfcer_core::annot_author::encode_carry
 pdfcer-core fn pdfcer_core::annot_author::encode_spec
 pdfcer-core fn pdfcer_core::annot_author::is_highlighter
 pdfcer-core fn pdfcer_core::annot_author::rect_inside_differences
@@ -6046,6 +6051,9 @@ pdfcer-core method pdfcer_core::annot_author::button_icon::CaptionPosition::to_t
 pdfcer-core method pdfcer_core::annot_author::button_icon::IconFit::from_dict
 pdfcer-core method pdfcer_core::annot_author::button_icon::IconFit::to_dict
 pdfcer-core method pdfcer_core::annot_author::derived::DerivedAppearance::place
+pdfcer-core method pdfcer_core::annot_author::free_text_callout::FreeTextCallout::new
+pdfcer-core method pdfcer_core::annot_author::line_ending::LineEnding::from_name
+pdfcer-core method pdfcer_core::annot_author::line_ending::LineEnding::name
 pdfcer-core method pdfcer_core::annot_author::text_preview::FreeTextPreview::clips
 pdfcer-core method pdfcer_core::annot_author::text_preview::FreeTextPreview::needed_height
 pdfcer-core method pdfcer_core::annot_author::text_preview::FreeTextPreview::needed_width
@@ -6952,11 +6960,13 @@ pdfcer-core method pdfcer_core::form_script::shape::Literal::as_str
 pdfcer-core method pdfcer_core::formclip::FieldClip::bbox
 pdfcer-core method pdfcer_core::formclip::FieldClip::button_kind
 pdfcer-core method pdfcer_core::formclip::FieldClip::carried_font
+pdfcer-core method pdfcer_core::formclip::FieldClip::carried_fonts
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_actions
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_calculation
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_value
 pdfcer-core method pdfcer_core::formclip::FieldClip::field_type
 pdfcer-core method pdfcer_core::formclip::FieldClip::from_bytes
+pdfcer-core method pdfcer_core::formclip::FieldClip::inherited_keys
 pdfcer-core method pdfcer_core::formclip::FieldClip::object_count
 pdfcer-core method pdfcer_core::formclip::FieldClip::source_name
 pdfcer-core method pdfcer_core::formclip::FieldClip::to_bytes
@@ -8021,7 +8031,6 @@ pdfcer-core struct pdfcer_core::annot_author::CheckBoxStateAppearance
 pdfcer-core struct pdfcer_core::annot_author::FieldAppearance
 pdfcer-core struct pdfcer_core::annot_author::FileAttachmentSpec
 pdfcer-core struct pdfcer_core::annot_author::FreeTextFrame
-pdfcer-core struct pdfcer_core::annot_author::MarkupCarry
 pdfcer-core struct pdfcer_core::annot_author::Quad
 pdfcer-core struct pdfcer_core::annot_author::RedactAppearance
 pdfcer-core struct pdfcer_core::annot_author::RedactSpec
@@ -8033,6 +8042,7 @@ pdfcer-core struct pdfcer_core::annot_author::button_icon::IconFit
 pdfcer-core struct pdfcer_core::annot_author::derived::DerivedAppearance
 pdfcer-core struct pdfcer_core::annot_author::derived::NotDerived
 pdfcer-core struct pdfcer_core::annot_author::derived::PlacedAppearance
+pdfcer-core struct pdfcer_core::annot_author::free_text_callout::FreeTextCallout
 pdfcer-core struct pdfcer_core::annot_author::text_preview::FreeTextPreview
 pdfcer-core struct pdfcer_core::attachments::Attachment
 pdfcer-core struct pdfcer_core::attachments::AttachmentClip
@@ -8802,9 +8812,6 @@ pdfcer-core variant pdfcer_core::annot_author::ColorEntry::Absent
 pdfcer-core variant pdfcer_core::annot_author::ColorEntry::Device
 pdfcer-core variant pdfcer_core::annot_author::ColorEntry::Empty
 pdfcer-core variant pdfcer_core::annot_author::ColorEntry::Malformed
-pdfcer-core variant pdfcer_core::annot_author::LineEnding::ClosedArrow
-pdfcer-core variant pdfcer_core::annot_author::LineEnding::None
-pdfcer-core variant pdfcer_core::annot_author::LineEnding::OpenArrow
 pdfcer-core variant pdfcer_core::annot_author::MarkupSpec::Circle
 pdfcer-core variant pdfcer_core::annot_author::MarkupSpec::Cloud
 pdfcer-core variant pdfcer_core::annot_author::MarkupSpec::Ink
@@ -8874,6 +8881,16 @@ pdfcer-core variant pdfcer_core::annot_author::button_icon::IconScaling::Anamorp
 pdfcer-core variant pdfcer_core::annot_author::button_icon::IconScaling::Proportional
 pdfcer-core variant pdfcer_core::annot_author::derived::FreeTextC::Border
 pdfcer-core variant pdfcer_core::annot_author::derived::FreeTextC::Fill
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::Butt
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::Circle
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::ClosedArrow
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::Diamond
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::None
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::OpenArrow
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::RClosedArrow
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::ROpenArrow
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::Slash
+pdfcer-core variant pdfcer_core::annot_author::line_ending::LineEnding::Square
 pdfcer-core variant pdfcer_core::attachments::AttachmentError::Decode
 pdfcer-core variant pdfcer_core::attachments::AttachmentError::NoEmbeddedStream
 pdfcer-core variant pdfcer_core::attachments::AttachmentError::SpanUnservable
@@ -11185,7 +11202,6 @@ pdfcer-core variant pdfcer_core::transparency::flatten::RasterReason::Image
 pdfcer-core variant pdfcer_core::transparency::flatten::RasterReason::NotModelled
 pdfcer-core variant pdfcer_core::transparency::flatten::RasterReason::Shading
 pdfcer-core variant pdfcer_core::vector::clip::ClipAnnotation::Dimension
-pdfcer-core variant pdfcer_core::vector::clip::ClipAnnotation::Markup
 pdfcer-core variant pdfcer_core::vector::clip::ClipAnnotation::Raw
 pdfcer-core variant pdfcer_core::vector::clip::ClipAnnotation::Unsupported
 pdfcer-core variant pdfcer_core::vector::clip::ClipError::ClipTooLarge
@@ -11350,6 +11366,7 @@ pdfcer-core variant pdfcer_core::xcut::expect::Change::Regenerated
 pdfcer-core variant pdfcer_core::xcut::expect::Change::Renumbered
 pdfcer-core variant pdfcer_core::xcut::expect::Change::Translated
 pdfcer-core variant pdfcer_core::xcut::expect::Change::Unbound
+pdfcer-core variant pdfcer_core::xcut::expect::Disclosure::FieldPasteDroppedKeys
 pdfcer-core variant pdfcer_core::xcut::expect::Disclosure::PasteDroppedKeys
 pdfcer-core variant pdfcer_core::xcut::expect::Disclosure::PasteRepliesUnthreaded
 pdfcer-core variant pdfcer_core::xcut::expect::Expect::Consume
@@ -13723,6 +13740,7 @@ pdfcer-render variant pdfcer_render::interpret::TracedNode::Close
 pdfcer-render variant pdfcer_render::interpret::TracedNode::Cubic
 pdfcer-render variant pdfcer_render::interpret::TracedNode::Line
 pdfcer-render variant pdfcer_render::interpret::TracedNode::Move
+pdfcer-render variant pdfcer_render::mask::MaskRefusal::Cancelled
 pdfcer-render variant pdfcer_render::mask::MaskRefusal::ColourKeyLength
 pdfcer-render variant pdfcer_render::mask::MaskRefusal::Malformed
 pdfcer-render variant pdfcer_render::mask::MaskRefusal::NotAStream

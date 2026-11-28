@@ -15,8 +15,8 @@ use crate::input::scripted::{ScriptedPointer, xy};
 use crate::launch::Session;
 use crate::report::CheckReport;
 
-const INVOKE: &str = "mode.review";
-const FIXTURE: Fixture = Fixture {
+pub(super) const INVOKE: &str = "mode.review";
+pub(super) const FIXTURE: Fixture = Fixture {
     file: "square-no-appearance.pdf",
     method: "Committed with the repository; restore it from git.",
     page: PageGeometry {
@@ -124,21 +124,8 @@ fn steps(
     saves: &Saves,
 ) -> Result<Option<String>> {
     let path = session.trace_path().display().to_string();
-    if let Some(why) = choose_end(ctx, session, pointer, &path)? {
+    if let Some(why) = draw_arrowed_line(ctx, session, pointer, &path)? {
         return Ok(Some(why));
-    }
-    press_on_tab(ctx, session, pointer, INK, MARKUP_TAB)?;
-    let Some(kind) = arc(ctx, session, pointer)? else {
-        return Ok(Some(format!(
-            "a freehand stroke traced no `{COMMIT} … freehand=1`. Trace: {path}."
-        )));
-    };
-    report.note(format!("freehand commit kind={kind}"));
-    if kind != "PolyLine" {
-        return Ok(Some(format!(
-            "★★★ a freehand stroke with an arrowhead was committed as `{kind}`, not PolyLine; \
-             /Ink cannot carry one. Trace: {path}."
-        )));
     }
     if let Some(why) = save(ctx, session, pointer)? {
         return Ok(Some(why));
@@ -161,9 +148,58 @@ fn steps(
     format_offers_arrowheads(ctx, session, pointer, &path)
 }
 
+/// Choose "At the end", take the freehand pen and draw an arc; the failure
+/// sentence unless the stroke committed as a `/PolyLine`.
+pub(super) fn draw_arrowed_line(
+    ctx: &CheckContext,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    path: &str,
+) -> Result<Option<String>> {
+    if let Some(why) = choose_end(ctx, session, pointer, path)? {
+        return Ok(Some(why));
+    }
+    press_on_tab(ctx, session, pointer, INK, MARKUP_TAB)?;
+    let Some(kind) = arc(ctx, session, pointer)? else {
+        return Ok(Some(format!(
+            "a freehand stroke traced no `{COMMIT} … freehand=1`. Trace: {path}."
+        )));
+    };
+    Ok((kind != "PolyLine").then(|| {
+        format!(
+            "★★★ a freehand stroke with an arrowhead was committed as `{kind}`, not PolyLine; \
+             /Ink cannot carry one. Trace: {path}."
+        )
+    }))
+}
+
 /// Put the tool down, click the drawn polyline, and require Format to draw
 /// its arrowhead chooser; the failure sentence otherwise.
 fn format_offers_arrowheads(
+    ctx: &CheckContext,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    path: &str,
+) -> Result<Option<String>> {
+    if let Some(why) = select_apex(ctx, session, pointer, path)? {
+        return Ok(Some(why));
+    }
+    reveal(ctx, session, pointer, FORMAT_ARROWHEADS, FORMAT_TAB)?;
+    // An item the band does not offer is still declared, at zero size, so the
+    // oracle is the extent, not the declaration.
+    let offered = declared_in(&session.trace()?, ui_rect_event(ctx)?, FORMAT_ARROWHEADS)
+        .is_some_and(|(r, _)| r.width() >= 10.0 && r.height() >= 10.0);
+    Ok((!offered).then(|| {
+        format!(
+            "★★★ Format drew no arrowhead chooser (`{FORMAT_ARROWHEADS}` absent or empty) for \
+             a selected polyline. Trace: {path}."
+        )
+    }))
+}
+
+/// Put the tool down and click the drawn polyline's apex; the failure sentence
+/// unless that selected it.
+pub(super) fn select_apex(
     ctx: &CheckContext,
     session: &Session,
     pointer: &ScriptedPointer,
@@ -188,15 +224,5 @@ fn format_offers_arrowheads(
              {path}."
         )));
     }
-    reveal(ctx, session, pointer, FORMAT_ARROWHEADS, FORMAT_TAB)?;
-    // An item the band does not offer is still declared, at zero size, so the
-    // oracle is the extent, not the declaration.
-    let offered = declared_in(&session.trace()?, ui_rect_event(ctx)?, FORMAT_ARROWHEADS)
-        .is_some_and(|(r, _)| r.width() >= 10.0 && r.height() >= 10.0);
-    Ok((!offered).then(|| {
-        format!(
-            "★★★ Format drew no arrowhead chooser (`{FORMAT_ARROWHEADS}` absent or empty) for \
-             a selected polyline. Trace: {path}."
-        )
-    }))
+    Ok(None)
 }

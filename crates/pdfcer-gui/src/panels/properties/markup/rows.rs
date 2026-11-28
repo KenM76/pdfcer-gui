@@ -13,6 +13,12 @@ use crate::text::panels::properties as t;
 
 use super::{Current, DASH_WIDTH, MAX_WIDTH_PT, MIN_WIDTH_PT};
 
+/// The regions the two line-end choosers publish; each choice in a list is
+/// `{region}.{/LE name}`, e.g. `properties.markup.line-end.Circle`.
+pub(super) const LINE_START_REGION: &str = "properties.markup.line-start"; // ui-text-exempt: trace region name, never displayed
+/// See [`LINE_START_REGION`].
+pub(super) const LINE_END_REGION: &str = "properties.markup.line-end"; // ui-text-exempt: trace region name, never displayed
+
 /// The region the Colour swatch publishes, and its picker `…colour.picker`.
 pub(super) const COLOUR_REGION: &str = "properties.markup.colour"; // ui-text-exempt: trace region name, never displayed
 /// The region the Fill swatch publishes, and its picker `…fill.picker`.
@@ -284,13 +290,13 @@ pub(super) fn endings_row(
     ending_chooser(
         ui,
         t::markup_line_start_label(),
-        "properties-markup-line-start", // ui-text-exempt: internal widget id, never displayed
+        LINE_START_REGION,
         &mut chosen.0,
     );
     ending_chooser(
         ui,
         t::markup_line_end_label(),
-        "properties-markup-line-end", // ui-text-exempt: internal widget id, never displayed
+        LINE_END_REGION,
         &mut chosen.1,
     );
     // **The fifth state — and yes, it belongs here as well as on the tab.**
@@ -353,26 +359,41 @@ pub(super) fn endings_row(
     }
 }
 
-/// One line-ending chooser, labelled.
-pub(super) fn ending_chooser(ui: &mut Ui, label: &str, id: &str, value: &mut LineEnding) {
+/// One line-ending chooser, labelled, publishing `region` and one region per
+/// choice.
+pub(super) fn ending_chooser(ui: &mut Ui, label: &str, region: &str, value: &mut LineEnding) {
     ui.horizontal(|ui| {
         ui.label(label);
-        egui::ComboBox::from_id_salt(id)
+        let combo = egui::ComboBox::from_id_salt(region)
             .selected_text(t::markup_line_ending_name(*value))
             .show_ui(ui, |ui| {
                 for ending in ALL_ENDINGS {
-                    ui.selectable_value(value, ending, t::markup_line_ending_name(ending));
+                    let item =
+                        ui.selectable_value(value, ending, t::markup_line_ending_name(ending));
+                    if crate::diag::enabled() {
+                        let name = String::from_utf8_lossy(ending.name());
+                        crate::diag::ui_rect(&format!("{region}.{name}"), item.rect);
+                    }
                 }
             });
+        crate::diag::ui_rect(region, combo.response.rect);
     });
 }
 
-/// Every line ending pdfcer can draw, in the order the choosers offer them.
-pub(super) const ALL_ENDINGS: [LineEnding; 3] = [
-    LineEnding::None,
-    LineEnding::OpenArrow,
-    LineEnding::ClosedArrow,
-];
+/// Every line ending the engine draws, in the order the choosers offer them:
+/// No end first, then the engine's own order.
+pub(super) const ALL_ENDINGS: [LineEnding; LineEnding::ALL.len()] = {
+    let mut out = [LineEnding::None; LineEnding::ALL.len()];
+    let (mut i, mut n) = (0, 1);
+    while i < LineEnding::ALL.len() {
+        if !matches!(LineEnding::ALL[i], LineEnding::None) {
+            out[n] = LineEnding::ALL[i];
+            n += 1;
+        }
+        i += 1;
+    }
+    out
+};
 
 /// The constant opacity, `/CA`.
 pub(super) fn opacity_row(

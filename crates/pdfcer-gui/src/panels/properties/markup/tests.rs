@@ -214,7 +214,16 @@ fn the_ending_list_covers_every_variant_the_engine_has() {
     for ending in ALL_ENDINGS {
         // Exhaustive by construction — no `_` arm.
         match ending {
-            LineEnding::None | LineEnding::OpenArrow | LineEnding::ClosedArrow => {}
+            LineEnding::None
+            | LineEnding::OpenArrow
+            | LineEnding::ClosedArrow
+            | LineEnding::ROpenArrow
+            | LineEnding::RClosedArrow
+            | LineEnding::Square
+            | LineEnding::Circle
+            | LineEnding::Diamond
+            | LineEnding::Butt
+            | LineEnding::Slash => {}
         }
     }
     let mut seen: Vec<LineEnding> = Vec::new();
@@ -222,7 +231,12 @@ fn the_ending_list_covers_every_variant_the_engine_has() {
         assert!(!seen.contains(&ending), "an ending is offered twice");
         seen.push(ending);
     }
-    assert_eq!(seen.len(), 3, "Table 176's three that pdfcer authors");
+    assert_eq!(
+        seen.len(),
+        LineEnding::ALL.len(),
+        "every ending the engine draws"
+    );
+    assert_eq!(ALL_ENDINGS[0], LineEnding::None, "No end is offered first");
 }
 
 /// The width range is the same one the markup pen offers.

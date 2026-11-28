@@ -17,7 +17,7 @@
 - [A guard on repetition does not stop creep](feedback_guard_stops.md) — needs a direction bound and a floor.
 - [Wrong surface looks like a broken one](feedback_measurement_wrong.md) — ask what it SAMPLED.
 - [Disk AND RAM are tight](project_disk_tight_target.md) — [prune before builds, unasked](feedback_clean_caches_before_full.md); tests in the foreground.
-- [A delete that frees nothing](project_drive_holds_deleted_target.md) — a sync client's hard links hold the data; check `fsutil hardlink list`.
+- [A delete that frees nothing](project_drive_holds_deleted_target.md) — a sync client's hard links hold it.
 - [A backlog row is a record, not evidence](feedback_backlog_row_record.md) — verify absence against source.
 - [One row hides its neighbours](feedback_agent_given_one_row.md) — two other rows had already declined it.
 - [A SKIP is not red](feedback_skip_red_check_stop.md) — a misfiled FAIL; [scratch](feedback_skip_on_missing_asset.md); [old gesture](feedback_retargeted_check_keeps_gesture.md); [worktree](feedback_gate_scans_worktrees.md).
@@ -134,7 +134,7 @@
 - [Before-and-after is blind to the gesture](feedback_before_after_checks.md) — the roster passed while the drag showed nothing.
 - [Anchoring without opening freezes the error](feedback_anchoring_citation.md) — 4 of 31 wrong; my own quote carried a line number.
 - [A drifted citation lands on a real symbol](feedback_drifted_citation.md) — 66 of 92 drifted, none dangled; freezing a tree keeps the error.
-- [A shell gate costs spawns, not work](feedback_shell_gates_cost.md) — 4,100 spawns = 5 min; three greps = 3 s.
+- [A shell gate costs spawns, not work](feedback_shell_gates_cost.md) — 4,100 spawns took 5 min.
 - [A teaching example IS the violation](feedback_document_teaches_rule.md) — break the shape, keep the meaning.
 - [A full-form sweep misses the shorthand](feedback_sweep_keyed_full_form.md) — the abbreviation accumulates fastest.
 - [A symbol beats a line only if it's small](feedback_symbol_citation_worse.md) — 46 citations, 24 symbols, 11 in one function.
@@ -186,3 +186,4 @@
 - [The PC bugchecks, even idle](project_machine_bugchecks_under_load.md) — 6 since 11-06, one 0x12B (RAM); fsck after a reset.
 - [An idle loop tick works the backlog](feedback_idle_loop_works_backlog.md) — wire a release's switch WITH it, never "later".
 - Sweep-only failures: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md), solo passes; [OCR skips need models/](feedback_sweep_ocr_needs_models.md) beside the drive exe.
+- [--affected misses a shared query's callers](feedback_affected_misses_shared_query.md) — 11 of 62 picked for a snap change; widen by family, run from root.
