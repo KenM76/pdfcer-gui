@@ -39,6 +39,12 @@ use super::{DOCK_DROP_SLOT, DOCK_SLOT, DOCK_TEAR_SLOT, PdfcerApp, REGION_STATUS_
 impl PdfcerApp {
     /// Draw the ribbon and translate what the operator invoked.
     pub(super) fn ribbon_band(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        let session = match &self.status {
+            Status::Open(doc) => Some(&*doc.session),
+            _ => None,
+        };
+        let composing = crate::canvas::textedit::composing(ui.ctx());
+        actions::label_history_buttons(&mut self.commands, session, composing);
         let Some(shell) = self.shell.as_ref() else {
             return;
         };

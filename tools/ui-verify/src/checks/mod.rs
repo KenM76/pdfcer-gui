@@ -1278,6 +1278,8 @@ pub mod radio_group;
 /// Copy, Cut and Duplicate over several annotations, a page object, a drawing part.
 pub mod selection_clip;
 pub mod undo_redo;
+/// The Undo and Redo buttons name the step they would take.
+pub mod undo_tips;
 pub mod widget_turn;
 
 // `crate::checks::CheckReport` — most check modules spell the report

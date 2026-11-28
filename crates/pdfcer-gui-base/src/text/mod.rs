@@ -311,6 +311,8 @@ pub mod structure;
 /// Every word the tools say: the one-line status strip, the Properties
 /// panel's armed-tool section, and the canvas refusals.
 pub mod tool;
+/// The Undo and Redo buttons' name for each kind of edit.
+pub mod undosteps;
 /// What the Remove-fonts window says before it takes something out - the
 /// destructive twin of `embed`, and the four consequences an operator cannot
 /// see on the canvas.

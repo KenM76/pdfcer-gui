@@ -133,6 +133,7 @@ mod history;
 /// A moved document's undo history, replayed in the window it reaches.
 mod historymove;
 pub use chrome::ViewChrome;
+pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
 /// Pages ▸ Insert blank…, as copies of a one-page blank document.
 mod insertblank;
