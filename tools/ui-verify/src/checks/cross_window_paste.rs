@@ -136,7 +136,7 @@ fn judge(
 }
 
 /// The size of the private-format capture file, when there is one.
-fn clip_file_len(dir: &std::path::Path) -> Option<u64> {
+pub(super) fn clip_file_len(dir: &std::path::Path) -> Option<u64> {
     std::fs::read_dir(dir)
         .ok()?
         .filter_map(std::result::Result::ok)
@@ -170,7 +170,7 @@ pub(super) fn click(
     Ok(())
 }
 
-fn launch(
+pub(super) fn launch(
     ctx: &CheckContext,
     report: &mut CheckReport,
     dir: &std::path::Path,

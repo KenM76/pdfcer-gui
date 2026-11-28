@@ -395,6 +395,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(enlarge_scans::EnlargeScansDoublesEveryPicture),
         Box::new(thumbnail_zoom::ThumbnailsZoomWithoutBlanking),
         Box::new(cross_window_paste::ASelectionCopiedInOneWindowPastesInAnother),
+        Box::new(cross_window_comment::ACommentCopiedPastesAsAComment),
         Box::new(window_move::ADocumentMovesBetweenWindows),
         Box::new(window_carry::ADocumentMovesWithItsEditsAndPassword),
         Box::new(tab_drag::ATabDraggedOutMovesItsDocument),

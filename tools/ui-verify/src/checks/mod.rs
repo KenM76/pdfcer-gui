@@ -513,6 +513,8 @@ pub mod check_mark;
 pub mod choice_defaults;
 /// A click passes through an image's fully clear pixels to the ink beneath.
 pub mod clear_pixels;
+/// A comment copied in one window pastes as a comment in another.
+pub mod cross_window_comment;
 /// A selection copied in one window pastes as objects in another.
 pub mod cross_window_paste;
 /// Create a self-signed digital ID in the Sign window and sign with it.
