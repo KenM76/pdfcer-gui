@@ -23,6 +23,9 @@ pub enum TextAnnotKind {
     /// drags. The callout of a revision markup set.
     #[default]
     TextBox,
+    /// `/FreeText` with a callout line: a text box dragged out from the
+    /// point it annotates (`crate::callout`).
+    Callout,
     /// `/Text` — a sticky note: a marker on the page whose words live in a
     /// popup and are never painted.
     Sticky,
@@ -50,6 +53,7 @@ impl TextAnnotKind {
     /// Every kind, in the order the Markup tab offers them.
     pub const ALL: &'static [Self] = &[
         Self::TextBox,
+        Self::Callout,
         Self::Sticky,
         Self::Stamp,
         Self::Attachment,
@@ -64,6 +68,7 @@ impl TextAnnotKind {
         match self {
             // ui-text-exempt: command ids, never displayed
             Self::TextBox => "markup.text_box",
+            Self::Callout => "markup.callout",
             // ui-text-exempt: command ids, never displayed
             Self::Sticky => "markup.sticky_note",
             // ui-text-exempt: command ids, never displayed
@@ -89,7 +94,7 @@ impl TextAnnotKind {
     #[must_use]
     pub const fn is_dragged(self) -> bool {
         match self {
-            Self::TextBox | Self::Stamp | Self::Screen => true,
+            Self::TextBox | Self::Callout | Self::Stamp | Self::Screen => true,
             Self::Sticky | Self::Attachment | Self::Caret | Self::Sound => false,
         }
     }
@@ -275,7 +280,7 @@ pub fn spec(
         | TextAnnotKind::Caret
         | TextAnnotKind::Sound
         | TextAnnotKind::Screen => return None,
-        TextAnnotKind::TextBox => TextAnnotSpec::FreeText {
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => TextAnnotSpec::FreeText {
             rect,
             text: text.to_owned(),
             // Helvetica: the face every reader has and the one a drawing

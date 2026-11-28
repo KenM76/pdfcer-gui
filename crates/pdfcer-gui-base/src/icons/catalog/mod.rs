@@ -257,6 +257,8 @@ pub enum Icon {
     Screen,
     /// Text → FreeText box.
     TextFreeText,
+    /// Text → Callout: a text box with a leader to the point it annotates.
+    TextCallout,
     /// Text → Sticky note.
     TextSticky,
     /// Text → Stamp, and the reserved Bates-numbering glyph.

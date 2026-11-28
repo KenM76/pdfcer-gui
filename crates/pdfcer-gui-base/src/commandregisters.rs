@@ -245,11 +245,6 @@ pub const PLANNED: &[(&str, &str)] = &[
     // not exist until those gestures did. `manifest::markup`'s header describes
     // the bands that carry them.
     (
-        "markup.callout",
-        // ui-text-exempt: developer note about an ABSENT command; never rendered.
-        "N — a note with a leader line to what it refers to.",
-    ),
-    (
         "markup.line_width",
         // ui-text-exempt: developer note about an ABSENT command; never rendered.
         "N — Style sets the NEXT markup's properties and only colour has a control today.",

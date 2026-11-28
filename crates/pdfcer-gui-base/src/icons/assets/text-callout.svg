@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <!-- Generic callout shape — generic, no trademark risk -->
+  <!-- A text box at the upper right with two text lines, and a leader with a knee
+       running from its left edge to an open arrowhead at the lower left: the point
+       the words annotate. -->
+  <rect x="20" y="8" width="20" height="18" rx="2" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M25 14h10M25 20h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M20 17h-5L8 38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.5 30.5L8 38l6.5-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

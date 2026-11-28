@@ -157,6 +157,7 @@ impl DropPdfDialog {
             stamp: DEFAULT_STAMP,
             stamp_size: DEFAULT_STAMP_SIZE,
             icon: DEFAULT_STICKY_ICON,
+            callout: None,
             custom: Some(CustomStamp {
                 label: self.name.clone(),
                 category: String::new(),

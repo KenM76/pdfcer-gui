@@ -1071,7 +1071,7 @@ The request O280 is built on, answered and consumed.
 
 Ten line-end shapes, callouts drawn by the engine, and clips that carry whole annotations and fields.
 
-- **Modules** — `pdfcer_core::annot_author::line_ending`: consumed; the Properties *Line start*/*Line end* choosers list `LineEnding::ALL`. `pdfcer_core::annot_author::free_text_callout`: **wanted** — authoring a callout (a box with a leader line to a point) is a real tool this shell lacks; it is the engine's model of `/CL`, `/LE` and `/RD`, and restyling one already goes through it.
+- **Modules** — `pdfcer_core::annot_author::line_ending`: consumed; the Properties *Line start*/*Line end* choosers list `LineEnding::ALL`. `pdfcer_core::annot_author::free_text_callout`: consumed; Markup ▸ Callout authors a `FreeTextCallout` (`/CL`, `/LE`, `/RD`) around the box typed in place, and restyling one goes through it.
 - **Restyle outcome** — `TextAnnotStyleChange::keys_not_drawn`: consumed, appended to the restyle status line. `TextAnnotStyleChange::border_style_added`: declined — the operator asked for the width it records.
 - **Field clips** — `FieldClip::inherited_keys`, `FieldClip::carried_fonts`, `FieldPasteOutcome::materialized_keys`, `FieldPasteOutcome::font_renames`, `Disclosure::FieldPasteDroppedKeys`: the engine words all of them in the paste's disclosures, which the field paste shows verbatim, so the fields would be a second sentence for one fact.
 - **The vector clipboard codec** — `CLIP_VERSION_PRE_DIMENSION_CARRY`: exempt; the format, as with the other `CLIP_VERSION_PRE_*`.

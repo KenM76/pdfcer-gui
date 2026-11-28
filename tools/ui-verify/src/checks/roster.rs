@@ -636,6 +636,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(circle_anchor::ADimensionFollowsACircle),
         Box::new(tangent_snap::TheLinearToolSnapsTangentToACircle),
         Box::new(text_box_live::ATextBoxIsTypedOnThePage),
+        Box::new(callout_live::ACalloutPointsAtWhatItAnnotates),
         Box::new(nudgecontent::ArrowKeysMoveASelectedObjectOnThePage),
         Box::new(nudgecontent::AnArrowKeyMovesAPartOfAPlacedDrawing),
         Box::new(leafplace::TypedXMovesAPartOfAPlacedDrawing),

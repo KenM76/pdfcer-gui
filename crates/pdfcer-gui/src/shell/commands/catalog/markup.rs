@@ -294,6 +294,9 @@ pub(super) fn band() -> Vec<Command> {
         command("markup.text_box", t::markup_text_box(), 520)
             .with_icon("text-freetext")
             .enabled_when("doc.pages"),
+        command("markup.callout", t::markup_callout(), 529)
+            .with_icon("text-callout")
+            .enabled_when("doc.pages"),
         command("markup.sticky_note", t::markup_sticky_note(), 521)
             .with_icon("text-sticky")
             .enabled_when("doc.pages"),

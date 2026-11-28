@@ -77,9 +77,10 @@ fn all_is_exhaustive_and_free_of_duplicates() {
     // 217 → 218: `separations`, the print preview's plates switch.
     // 218 → 219: `measure-centre-line`, two lines with the dashed line between, for `measure.centre_line`.
     // 219 → 220: `preflight`, the Preflight panel.
+    // 220 → 221: `text-callout`, a box with a kneed leader, for `markup.callout`.
     assert_eq!(
         Icon::ALL.len(),
-        220,
+        221,
         "the catalogue changed size: add the new variant to Icon::ALL and update this count"
     );
 }

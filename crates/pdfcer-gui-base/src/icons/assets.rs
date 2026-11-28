@@ -378,6 +378,11 @@ pub(super) const STAMP: &str = include_str!("assets/stamp.svg");
 /// Authored for pdfcer in the header §3 style contract.
 pub(super) const TEXT_FREETEXT: &str = include_str!("assets/text-freetext.svg");
 
+/// `text-callout.svg` — the art for [`super::Icon::TextCallout`].
+///
+/// Authored for pdfcer in the header §3 style contract.
+pub(super) const TEXT_CALLOUT: &str = include_str!("assets/text-callout.svg");
+
 /// `text-select.svg` — the art for [`super::Icon::TextSelect`].
 ///
 /// Authored for pdfcer in the header §3 style contract — a bare I-beam for the View ▸ Navigate text tool, which is literally the cursor that tool installs. See the asset for why it is not `add-text.svg` without its badge.

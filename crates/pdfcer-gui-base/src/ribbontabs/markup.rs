@@ -93,6 +93,7 @@ pub fn tab() -> Tab {
                 [
                     large("markup.text_box"),
                     large("markup.sticky_note"),
+                    large("markup.callout"),
                     large("markup.stamp"),
                     command("markup.attach_file"),
                     command("markup.sound"),

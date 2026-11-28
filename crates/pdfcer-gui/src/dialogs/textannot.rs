@@ -310,7 +310,7 @@ fn window_size(screen: egui::Rect, kind: TextAnnotKind, custom_extra: f32) -> eg
         TextAnnotKind::Sound => SOUND_EXTRA_PTS,
         TextAnnotKind::Screen => SCREEN_EXTRA_PTS,
         TextAnnotKind::Caret => CARET_EXTRA_PTS,
-        TextAnnotKind::TextBox => 0.0,
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => 0.0,
     };
     egui::vec2(
         WINDOW_PTS
@@ -551,6 +551,7 @@ impl TextAnnotDialog {
                 stamp: self.stamp,
                 stamp_size: self.stamp_size,
                 icon: self.icon.clone(),
+                callout: None,
                 custom: self.custom.clone(),
             });
             return false;

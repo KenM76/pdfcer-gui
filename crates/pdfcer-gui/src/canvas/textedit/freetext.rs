@@ -12,6 +12,10 @@
 //! is grown downward here to the height its lines need, and the grown
 //! rectangle is the one committed ([`commit_rect`]).
 //!
+//! A callout is the same draft with a target point: the anchor's rectangle
+//! stays the box the words sit in, and the leader is attached at each bake
+//! (`pdfcer_gui_base::callout::attach`), after the box has grown.
+//!
 //! Coordinates: the layout is in the box's own space (origin at its
 //! lower-left corner, y up, points) with BYTE offsets into the trimmed text;
 //! the draft's caret and mark are CHARACTER indices into the untrimmed text.
@@ -43,7 +47,10 @@ pub const fn is(draft: &Draft) -> bool {
 /// Whether `tool` is the one a text-box draft belongs to.
 #[must_use]
 pub fn tool_matches(tool: CanvasTool) -> bool {
-    tool == CanvasTool::TextAnnot(TextAnnotKind::TextBox)
+    matches!(
+        tool,
+        CanvasTool::TextAnnot(TextAnnotKind::TextBox | TextAnnotKind::Callout)
+    )
 }
 
 /// Whether a text-box draft is open under its own tool, so the canvas types
@@ -58,12 +65,13 @@ pub fn live(ctx: &egui::Context, tool: CanvasTool) -> bool {
 /// it keeps the dialog.
 #[must_use]
 pub fn typed_in_place(kind: TextAnnotKind, page: &pdfcer_core::page_tree::Page) -> bool {
-    kind == TextAnnotKind::TextBox && page.rotate == 0
+    matches!(kind, TextAnnotKind::TextBox | TextAnnotKind::Callout) && page.rotate == 0
 }
 
-/// Open an empty draft over `rect` (PDF user space) on `page`. `false` when
-/// the rectangle is too small to be a box.
-pub fn begin(ctx: &egui::Context, page: usize, rect: PageRect) -> bool {
+/// Open an empty draft over `rect` (PDF user space) on `page`, a callout to
+/// `target` when it is `Some`. `false` when the rectangle is too small to be
+/// a box.
+pub fn begin(ctx: &egui::Context, page: usize, rect: PageRect, target: Option<(f64, f64)>) -> bool {
     let (w, h) = (rect.urx - rect.llx, rect.ury - rect.lly);
     if w < MIN_PT || h < MIN_PT {
         crate::diag::trace(|| {
@@ -82,6 +90,7 @@ pub fn begin(ctx: &egui::Context, page: usize, rect: PageRect) -> bool {
                 lly: rect.lly,
                 urx: rect.urx,
                 ury: rect.ury,
+                target,
             },
             text: String::new(),
             caret: 0,
@@ -92,11 +101,66 @@ pub fn begin(ctx: &egui::Context, page: usize, rect: PageRect) -> bool {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
-            "text-box-draft-begun page={page} rect={:.1},{:.1},{:.1},{:.1}",
-            rect.llx, rect.lly, rect.urx, rect.ury
+            "text-box-draft-begun page={page} rect={:.1},{:.1},{:.1},{:.1} callout={}",
+            rect.llx,
+            rect.lly,
+            rect.urx,
+            rect.ury,
+            target.map_or_else(|| "-".to_owned(), |(x, y)| format!("{x:.1},{y:.1}"))
         )
     });
     true
+}
+
+/// The rubber band a drag with `kind` from `from` to `to` draws: a callout's
+/// is an arrow whose head is on the point annotated, the others' bound a
+/// rectangle.
+#[must_use]
+pub fn band(kind: TextAnnotKind, from: Pos2, to: Pos2) -> crate::canvas::markup::band::Preview {
+    use crate::canvas::markup::{MarkupKind, band::Preview};
+    if kind == TextAnnotKind::Callout {
+        Preview {
+            kind: MarkupKind::Arrow,
+            from: to,
+            to: from,
+        }
+    } else {
+        Preview {
+            kind: MarkupKind::Rectangle,
+            from,
+            to,
+        }
+    }
+}
+
+/// A callout dragged from `target` to `at` (PDF user space) on `page`: opens
+/// its box at `at`, or declines on a rotated page and on a drag too short to
+/// tell the box from the point.
+pub fn begin_callout(
+    ctx: &egui::Context,
+    page_index: usize,
+    page: &pdfcer_core::page_tree::Page,
+    target: (f64, f64),
+    at: (f64, f64),
+    actions: &mut Vec<crate::app::actions::Action>,
+) {
+    use pdfcer_gui_base::callout;
+    if page.rotate != 0 {
+        actions.push(crate::app::actions::Action::DeclineOnCanvas(
+            pdfcer_gui_base::subactions::CanvasDecline::CalloutOnTurnedPage,
+        ));
+    } else if callout::is_drag(target, at) {
+        let text_box = callout::box_at(target, at, page.crop_box);
+        begin(ctx, page_index, text_box, Some(target));
+    } else {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed.
+            format!(
+                "callout-draft-declined drag-shorter-than={:.1}",
+                callout::MIN_DRAG
+            )
+        });
+    }
 }
 
 /// The annotation `text` would author in `rect`, grown downward until every
@@ -121,6 +185,23 @@ fn bake(rect: PageRect, text: &str, colour: Color) -> Option<FreeTextPreview> {
     } else {
         Some(first)
     }
+}
+
+/// [`bake`], then the leader to `target` attached around the grown box: the
+/// box the words sit in, and the annotation the commit authors.
+fn bake_with(
+    rect: PageRect,
+    target: Option<(f64, f64)>,
+    text: &str,
+    colour: Color,
+) -> Option<(PageRect, FreeTextPreview)> {
+    let plain = bake(rect, text, colour)?;
+    let text_box = plain.authored.rect;
+    let Some(target) = target else {
+        return Some((text_box, plain));
+    };
+    let spec = pdfcer_gui_base::callout::attach(plain.spec, target);
+    Some((text_box, free_text_preview(&spec).ok().flatten()?))
 }
 
 /// The rectangle a commit of `text` dragged as `rect` authors: `rect` grown
@@ -338,7 +419,14 @@ fn selection(
 /// words or is not a text-box draft.
 #[must_use]
 pub fn commit(draft: &Draft) -> Option<crate::app::actions::Action> {
-    let Anchor::FreeText { llx, lly, urx, ury } = draft.anchor else {
+    let Anchor::FreeText {
+        llx,
+        lly,
+        urx,
+        ury,
+        target,
+    } = draft.anchor
+    else {
         return None;
     };
     if draft.text.trim().is_empty() {
@@ -347,13 +435,18 @@ pub fn commit(draft: &Draft) -> Option<crate::app::actions::Action> {
     let dragged = PageRect { llx, lly, urx, ury };
     Some(crate::app::actions::Action::CommitTextAnnot {
         page: draft.page,
-        kind: TextAnnotKind::TextBox,
+        kind: if target.is_some() {
+            TextAnnotKind::Callout
+        } else {
+            TextAnnotKind::TextBox
+        },
         rect: commit_rect(dragged, &draft.text),
         text: draft.text.clone(),
         stamp: pdfcer_core::annot_author::StampName::Approved,
         stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
         icon: crate::canvas::textannot::DEFAULT_STICKY_ICON,
         custom: None,
+        callout: target,
     })
 }
 
@@ -379,10 +472,45 @@ fn caret_line(
     }
 }
 
+/// Publish the box on screen and its caret stops for the pointer and the
+/// input method, and keep the caret blinking.
+fn publish(
+    ui: &egui::Ui,
+    ctx: &egui::Context,
+    p: &Preview<'_>,
+    body: Rect,
+    layout: &pdfcer_core::vartext::TextLayout,
+    stops: &[Stop],
+    to_screen: &ToScreen,
+) {
+    let on_screen: Vec<Pos2> = stops
+        .iter()
+        .map(|s| to_screen.at(s.x, baseline(layout, *s)))
+        .collect();
+    super::ime::show(ui, ctx, body);
+    crate::diag::ui_rect(REGION_BOX, body);
+    hit::publish(
+        ctx,
+        hit::Layout {
+            body,
+            body_canvas: Rect::from_two_pos(p.map.to_page(body.min), p.map.to_page(body.max)),
+            caret: hit::Caret::Stops(on_screen),
+        },
+    );
+    ctx.request_repaint_after(std::time::Duration::from_millis(400));
+}
+
 /// Paint the open text-box draft: its committed appearance, its selection,
 /// its outline and its caret, and publish the caret layout for the pointer.
 pub(super) fn paint(ui: &egui::Ui, ctx: &egui::Context, p: &Preview<'_>, draft: &Draft) {
-    let Anchor::FreeText { llx, lly, urx, ury } = draft.anchor else {
+    let Anchor::FreeText {
+        llx,
+        lly,
+        urx,
+        ury,
+        target,
+    } = draft.anchor
+    else {
         return;
     };
     let Some(page) = p.doc.pages.get(p.page_index) else {
@@ -395,13 +523,12 @@ pub(super) fn paint(ui: &egui::Ui, ctx: &egui::Context, p: &Preview<'_>, draft: 
     let colour = p.pen.text_annot_colour(TextAnnotKind::TextBox);
     let blank = draft.text.trim().is_empty();
     let words = if blank { METRICS_PROBE } else { &draft.text };
-    let Some(preview) = bake(dragged, words, colour) else {
+    let Some((rect, preview)) = bake_with(dragged, target, words, colour) else {
         crate::diag::trace_on_change(TRACE, || "baked=0".to_owned()); // ui-text-exempt: trace
         return;
     };
     let theme = egui_shell::theme::Theme::of(ctx);
     let painter = ui.painter();
-    let rect = preview.authored.rect;
     let to_screen = ToScreen {
         m,
         llx: rect.llx,
@@ -430,32 +557,26 @@ pub(super) fn paint(ui: &egui::Ui, ctx: &egui::Context, p: &Preview<'_>, draft: 
         egui::Stroke::new(1.0, theme.palette.accent),
         egui::StrokeKind::Outside,
     );
-    let on_screen: Vec<Pos2> = stops
-        .iter()
-        .map(|s| to_screen.at(s.x, baseline(layout, *s)))
-        .collect();
-    super::ime::show(ui, ctx, body);
-    crate::diag::ui_rect(REGION_BOX, body);
+    publish(ui, ctx, p, body, layout, &stops, &to_screen);
     let caret = stops.get(draft.caret).or(stops.last()).copied();
-    hit::publish(
-        ctx,
-        hit::Layout {
-            body,
-            body_canvas: Rect::from_two_pos(p.map.to_page(body.min), p.map.to_page(body.max)),
-            caret: hit::Caret::Stops(on_screen),
-        },
-    );
-    ctx.request_repaint_after(std::time::Duration::from_millis(400));
     if let Some(stop) = caret {
         caret_line(ui, layout, &to_screen, stop, theme.palette.accent);
     }
-    traced(&preview, drawn, blank, draft.text.chars().count(), lly);
+    traced(
+        &preview,
+        rect,
+        drawn,
+        blank,
+        draft.text.chars().count(),
+        lly,
+    );
 }
 
 /// Trace what was baked and painted; `dragged_lly` is the dragged box's
 /// bottom, from which the growth is read.
 fn traced(
     preview: &FreeTextPreview,
+    rect: PageRect,
     drawn: Option<(u32, u32, usize)>,
     blank: bool,
     chars: usize,
@@ -463,11 +584,11 @@ fn traced(
 ) {
     crate::diag::trace_on_change(TRACE, || {
         let (w, h, faults) = drawn.unwrap_or((0, 0, 0));
-        let rect = preview.authored.rect;
+        let callout = preview.authored.rect != rect;
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "baked=1 blank={blank} px={w}x{h} faults={faults} lines={} chars={chars} \
-             rect={:.1},{:.1},{:.1},{:.1} grown={:.1} clips={} unencodable={}",
+             rect={:.1},{:.1},{:.1},{:.1} grown={:.1} clips={} unencodable={} callout={callout}",
             preview.layout.lines.len(),
             rect.llx,
             rect.lly,

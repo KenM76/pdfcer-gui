@@ -204,7 +204,9 @@ fn trace_caret(ctx: &egui::Context, click: &Click<'_>) {
                     Anchor::Box {
                         llx, lly, urx, ury, ..
                     } => format!("box={llx:.1},{lly:.1},{urx:.1},{ury:.1}"),
-                    Anchor::FreeText { llx, lly, urx, ury } => {
+                    Anchor::FreeText {
+                        llx, lly, urx, ury, ..
+                    } => {
                         format!("text-box={llx:.1},{lly:.1},{urx:.1},{ury:.1}")
                     }
                     Anchor::Block { block, .. } => format!("block={block}"),

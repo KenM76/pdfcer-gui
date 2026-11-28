@@ -64,6 +64,8 @@ pub(super) struct Placement {
     /// they do not belong to, and both are unconditional rather than
     /// `Option`al because a chooser always has a selection.
     pub icon: pdfcer_core::annot_author::StickyIcon,
+    /// A text box's callout target; `rect` is then the box the words sit in.
+    pub callout: Option<(f64, f64)>,
 }
 
 /// **What the placing act tells the operator afterwards** — the owed half of
@@ -113,6 +115,7 @@ pub(super) fn commit(
         stamp,
         stamp_size,
         ref icon,
+        callout,
     } = *placed;
     // **The note the operator just typed, signed and dated.** `/Contents`,
     // `/T` and `/M`, which the engine writes as a group or not at all.
@@ -179,7 +182,12 @@ pub(super) fn commit(
         ..Default::default()
     };
     if let Some(spec) =
-        crate::canvas::textannot::spec(kind, rect, text, stamp, icon, stamp_size, ink)
+        crate::canvas::textannot::spec(kind, rect, text, stamp, icon, stamp_size, ink).map(|s| {
+            match callout {
+                Some(target) => pdfcer_gui_base::callout::attach(s, target),
+                None => s,
+            }
+        })
     {
         // The note's three keys, on the diagnostic channel and not on the
         // status line. An operator who typed a comment does not need to be
@@ -317,6 +325,7 @@ mod tests {
             // operator actually gets rather than one this module invented.
             stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
             icon: crate::canvas::textannot::DEFAULT_STICKY_ICON,
+            callout: None,
         };
         commit(
             doc,

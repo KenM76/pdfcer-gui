@@ -240,6 +240,7 @@ pub mod form_leaf_descend;
 
 pub mod alignmixed;
 pub mod annot_restyle;
+pub mod callout_live;
 /// Shared driving for the ce dimension checks on `dimension-scaled.pdf`.
 mod dimdrive;
 pub mod dimension_colour_cmyk;

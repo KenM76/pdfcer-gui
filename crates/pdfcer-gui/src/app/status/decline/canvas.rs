@@ -96,6 +96,7 @@ pub(crate) fn record_canvas(what: CanvasDecline) {
         }
         CanvasDecline::TextRunWouldDragTheNextLine => super::Declined::TextRunWouldDragTheNextLine,
         CanvasDecline::TextClick(why) => super::Declined::TextClick(why),
+        CanvasDecline::CalloutOnTurnedPage => super::Declined::CalloutOnTurnedPage,
     };
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI

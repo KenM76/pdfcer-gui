@@ -449,9 +449,10 @@ fn registration_succeeds_and_registers_every_command() {
     // 273 → 277: Fix hairlines, Flatten transparency, Convert colours, Convert
     // to PDF/X, File ▸ Print.
     // 277 → 278: Ink Manager, File ▸ Print.
+    // 278 → 279: `markup.callout`, Markup ▸ Notes.
     assert_eq!(
         registry().len(),
-        278 + 2 * usize::from(cfg!(feature = "signing"))
+        279 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d"))
     );
@@ -909,9 +910,10 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     // 235 → 236: `view.preflight`, with its own icon.
     // 236 → 240: the four File ▸ Print prepress commands share `preflight`.
     // 240 → 241: Ink Manager shares `preflight` too.
+    // 241 → 242: `markup.callout`, with its own icon.
     assert_eq!(
         named,
-        241 + 2 * usize::from(cfg!(feature = "signing"))
+        242 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d")),
         "commands naming an icon"

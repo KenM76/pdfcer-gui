@@ -321,6 +321,7 @@ fn stamp_action(page: usize, rect: Rect, file: std::path::PathBuf, label: &str) 
         stamp: crate::canvas::textannot::DEFAULT_STAMP,
         stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
         icon: crate::canvas::textannot::DEFAULT_STICKY_ICON,
+        callout: None,
         custom: Some(crate::stamps::library::CustomStamp {
             label: label.to_owned(),
             category: String::new(),
@@ -366,6 +367,7 @@ fn words(app: &PdfcerApp, ctx: &egui::Context, id: &str, text: &str, actions: &m
         stamp: pdfcer_core::annot_author::StampName::default(),
         stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
         icon: pdfcer_core::annot_author::StickyIcon::default(),
+        callout: None,
         custom: None,
     });
 }

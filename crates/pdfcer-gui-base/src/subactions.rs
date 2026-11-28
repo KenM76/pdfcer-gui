@@ -969,6 +969,9 @@ pub enum CanvasDecline {
     /// A text-tool click that could open no caret; worded by
     /// [`crate::text::textedit::refusal`].
     TextClick(crate::editmodel::refusal::Refusal),
+    /// A callout dragged on a rotated page, whose upright turn the in-place
+    /// editor does not model; a plain box would drop the leader unasked.
+    CalloutOnTurnedPage,
 }
 impl CanvasDecline {
     /// The stable identifier this decline is **traced** under.
@@ -981,6 +984,8 @@ impl CanvasDecline {
             Self::TextRunHasNoPositionOfItsOwn => "text-run-no-position-of-its-own",
             // ui-text-exempt: stable diagnostic token, never displayed.
             Self::TextRunWouldDragTheNextLine => "text-run-would-drag-next-line",
+            // ui-text-exempt: stable diagnostic token, never displayed.
+            Self::CalloutOnTurnedPage => "callout-on-turned-page",
             // ui-text-exempt: stable diagnostic token, never displayed.
             Self::TextClick(_) => "text-click",
         }
