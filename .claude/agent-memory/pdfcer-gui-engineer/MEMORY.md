@@ -185,5 +185,5 @@
 - [A control past the window's edge](feedback_read_layout_before_bug.md) — may be below a scrolling fold; read the layout first.
 - [The PC bugchecks, even idle](project_machine_bugchecks_under_load.md) — 6 since 11-06, one 0x12B (RAM); fsck after a reset.
 - [An idle loop tick works the backlog](feedback_idle_loop_works_backlog.md) — wire a release's switch WITH it, never "later".
-- Sweep-only failures: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md), solo passes; [OCR skips need models/](feedback_sweep_ocr_needs_models.md) beside the drive exe.
-- [--affected misses a shared query's callers](feedback_affected_misses_shared_query.md) — 11 of 62 picked for a snap change; widen by family, run from root.
+- Sweep-only: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md); [OCR skips need models/](feedback_sweep_ocr_needs_models.md).
+- [--affected misses shared-query callers](feedback_affected_misses_shared_query.md) — widen by family. [A unit test can build an unreachable state](feedback_unit_test_unreachable_state.md): drive it first.

@@ -625,6 +625,8 @@ pub mod scrolltarget;
 
 /// An annotation the operator has selected on the canvas: which one, and where its outline sits..
 pub mod annotselection;
+/// The GUI cross-cutting coverage matrix over the engine's object kinds.
+pub mod xcut;
 
 /// The canvas selection: the chosen objects, the rung they were chosen at, their cached outlines, and the selected annotation..
 pub mod selectionstate;
