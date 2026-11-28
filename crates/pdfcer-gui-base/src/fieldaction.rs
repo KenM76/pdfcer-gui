@@ -528,12 +528,26 @@ pub enum FieldAction {
         /// variants that would all grow to match.
         policy: Box<pdfcer_core::formclip::FieldPastePolicy>,
     },
-    /// **Paste or duplicate several copied fields as one undo step.** The
-    /// engine pastes one field per command (G193), so each item goes by
+    /// **Duplicate several fields spread over more than one page** as one
+    /// undo step. `paste_fields` lands a set on one page, so each item goes by
     /// `paste_field` and the commands are folded by `coalesce_last`.
     PasteMany {
         /// One per copied field, in the order they were selected.
         items: Vec<FieldPaste>,
+    },
+    /// **Paste several copied fields onto one page** through `paste_fields`:
+    /// one shared closure, so a font or resource the fields share lands once,
+    /// and one all-or-nothing undo step.
+    PasteSet {
+        /// The 0-based page they land on.
+        page: usize,
+        /// Where the lower-left of the set's bounding box lands, PDF user
+        /// space.
+        origin: (f64, f64),
+        /// `FieldClipSet::to_bytes`.
+        set: Vec<u8>,
+        /// New fields, or more widgets of the fields copied.
+        policy: Box<pdfcer_core::formclip::FieldSetPastePolicy>,
     },
     /// **Register a form control the document draws but no field claims.**
     ///

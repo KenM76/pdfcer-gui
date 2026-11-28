@@ -72,6 +72,12 @@ pub(super) fn apply(doc: &mut OpenDoc, action: FieldAction) {
             policy,
         } => paste::paste(doc, page, rect, &clip, &policy),
         FieldAction::PasteMany { items } => paste::many(doc, &items),
+        FieldAction::PasteSet {
+            page,
+            origin,
+            set,
+            policy,
+        } => paste::set(doc, page, origin, &set, &policy),
         FieldAction::EditProperties {
             field,
             edit,

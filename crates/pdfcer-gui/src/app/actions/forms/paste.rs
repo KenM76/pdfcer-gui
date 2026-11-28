@@ -215,6 +215,65 @@ pub(super) fn many(doc: &mut OpenDoc, items: &[pdfcer_gui_base::fieldaction::Fie
             .band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
 }
 
+/// **Paste a set of copied fields onto `page`** with the lower-left of its
+/// bounding box at `origin`, as one undo step, leaving them selected.
+pub(super) fn set(
+    doc: &mut OpenDoc,
+    page: usize,
+    origin: (f64, f64),
+    bytes: &[u8],
+    policy: &pdfcer_core::formclip::FieldSetPastePolicy,
+) {
+    let set = match pdfcer_core::formclip::FieldClipSet::from_bytes(bytes) {
+        Ok(s) => s,
+        Err(e) => {
+            crate::app::actions::record_note(
+                doc.edit_epoch,
+                crate::text::fieldclip::refusal(&crate::canvas::fieldclip::Refusal::EngineRefused(
+                    e.to_string(),
+                )),
+            );
+            return;
+        }
+    };
+    let before = doc.edit_epoch;
+    let names = std::cell::RefCell::new(Vec::new());
+    crate::app::actions::apply::vector_edit(doc, "paste-fields", page, set.len(), |session| {
+        session
+            .paste_fields(&set, page, origin, policy)
+            .map(|outcome| {
+                let mut said = vec![crate::text::fieldclip::fields_pasted(outcome.names.len())];
+                said.extend(outcome.disclosures);
+                *names.borrow_mut() = outcome.names;
+                said
+            })
+    });
+    let names = names.into_inner();
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        format!(
+            "paste-fields-applied pasted={}/{} one_step=true engine=paste_fields objects={}",
+            names.len(),
+            set.len(),
+            set.object_count()
+        )
+    });
+    if doc.edit_epoch == before {
+        return;
+    }
+    let placed: Vec<crate::app::state::SelectedField> = names
+        .into_iter()
+        .map(|field| crate::app::state::SelectedField {
+            widget: widget_index_after_paste(doc, &field),
+            field,
+            page,
+        })
+        .collect();
+    doc.selected_field =
+        doc.field_set
+            .band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
+}
+
 /// A pasted field's name and page.
 type Placed = (String, usize);
 
@@ -400,5 +459,37 @@ mod tests {
         assert_eq!(grew.len(), 2, "both fields gain a box: {grew:?}");
         undo(&mut doc);
         assert_eq!(widgets(&doc), before, "one Undo did not remove both boxes");
+    }
+
+    /// Two fields pasted as a set land as new fields under engine-chosen
+    /// names, stay selected, and one Undo removes both.
+    #[test]
+    fn a_set_of_fields_pastes_through_paste_fields_as_one_step() {
+        use pdfcer_core::formclip::{FieldCopyNaming, FieldSetPastePolicy};
+        let mut doc = open_local_fixture("all-field-kinds.pdf");
+        let before = widgets(&doc);
+        let bytes = doc
+            .session
+            .copy_fields(&["TextOne", "CheckOne"])
+            .expect("copy")
+            .to_bytes();
+        let policy = FieldSetPastePolicy::NewFields {
+            names: None,
+            naming: FieldCopyNaming::default(),
+            tooltip: PasteTooltip::Carry,
+            copy_value: false,
+            copy_actions: true,
+        };
+        set(&mut doc, 0, (300.0, 100.0), &bytes, &policy);
+        assert_eq!(widgets(&doc).len(), before.len() + 2);
+        let selected = doc.field_set.all(doc.selected_field.as_ref());
+        assert_eq!(selected.len(), 2, "{selected:?}");
+        assert!(
+            selected
+                .iter()
+                .all(|f| f.field != "TextOne" && f.field != "CheckOne")
+        );
+        undo(&mut doc);
+        assert_eq!(widgets(&doc), before, "one Undo did not remove both");
     }
 }

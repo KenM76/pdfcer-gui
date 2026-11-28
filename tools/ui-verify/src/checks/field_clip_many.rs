@@ -306,6 +306,15 @@ fn one_step(
             pasted.raw
         )));
     }
+    // One shared closure, so a font both fields use lands once: the set verb,
+    // not one `paste_field` per field.
+    if pasted.get("engine") != Some("paste_fields") {
+        return Ok(Some(format!(
+            "{gesture} over two fields traced `{}`: `engine=paste_fields` was wanted, so \
+             the resources they share are pasted once.",
+            pasted.raw
+        )));
+    }
     Ok(None)
 }
 
