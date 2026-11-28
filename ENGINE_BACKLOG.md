@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **30 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `wanted` — a real gap — **29 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -111,7 +111,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
-| **Copy and paste several form fields as one** — `copy_fields`, `paste_fields`, `FieldSetPastePolicy`, `FieldClipSet` | **wanted, at the pin since v0.82.0; request G193, unblocked.** The naming disagreement that held it (`paste_fields` named a copy `Text1_2` where the single paste names it `Text2`) is answered by G315: both now take a `FieldCopyNaming`, so the single and the multi-field paste can follow one rule. `app::actions::forms::paste::many` (`FieldAction::PasteMany`) calls `copy_fields` and `paste_fields` (`pdfcer_core::edit::field_set`, over the clip format in `pdfcer_core::formclip::set`) once instead of one `paste_field` per field; the layout, batch-unique names and radio export values become the engine's, reported in `FieldSetPasteOutcome`. Policies: `FieldSetPastePolicy::NewFields`, `FieldSetPastePolicy::AdditionalWidgets`; a set holds at most `MAX_CLIP_SET_FIELDS`. |
 | **Name pasted form fields yourself, or continue their numbers** — `FieldSetPastePolicy::NewFields { names, naming }` … | **wanted, with G193; unblocked.** A single paste names its field by `FieldCopyNaming::default().free_name` (`canvas::fieldclip`, G315 consumed); naming several pasted fields needs the multi-field paste the row above wants. The naming choices `FieldCopyNaming::ContinueNumber` and `FieldCopyNaming::Underscore`, and the refusal `EditError::PasteNamesCount`, wait on the same gesture. |
 | **EMF export: image soft masks counted apart from gradient masks** — `EmfNotFlat::soft_mask_image` | **wanted, at the pin since v0.147.0.** The EMF export receipt does not read the not-flat census, so it cannot yet say that a soft mask stayed raster because it holds an image. Small: one sentence in `text::export_image` from `EmfCounts`. Not yet built because no driven check can see it: Export image writes EMF with `EmfOptions::default()`, whose vector-transparency switch is off, and `EmfNotFlat` is all zero with the switch off. The only route that turns it on is the print route, reached only by a print commit, which spools to a real printer. |
 
@@ -156,7 +155,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `blocked` — waiting on something named — **2 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -174,7 +173,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -185,7 +184,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `declined` — deliberately no surface — **21 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -232,7 +231,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **610 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-27; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **611 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -537,6 +536,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **Copy and paste several form fields as one** — `copy_fields`, `paste_fields`, `FieldSetPastePolicy`, `FieldClipSet` | **consumed — G193, E069 (c).** Copying several fields takes `copy_fields` alongside the per-field clips; pasting or duplicating several on one page is `FieldAction::PasteSet` (`app::actions::forms::paste::set`) through `paste_fields`, with `FieldSetPastePolicy::NewFields` (engine-chosen names, `FieldCopyNaming::default`) or `AdditionalWidgets`; its disclosures reach the status line. `paste_fields` takes one page, so a duplicate spanning pages stays on `FieldAction::PasteMany` (one `paste_field` per field, folded); G340. Driven: `several_form_fields_copy_cut_duplicate_as_one_undo_step` requires `engine=paste_fields`. |
 | **Write a rich-text field from styled runs** — `EditSession::fill_rich_text_field_runs` in the module `pdfcer_core::edit::rich_runs`, `richtext::to_xhtml` in the module `pdfcer_core::richtext::write`, `FlatText` and `flat_text` in the module `pdfcer_core::richtext::flat` (G326) | **shipped.** `panels::forms::edit::rich_runs_from` writes one unstyled run per typed line and fills with `FlatText::ParagraphLines`, so blank lines, a trailing one included, survive as empty paragraphs. Tested by `a_rich_fill_keeps_its_blank_lines` over leading, trailing and doubled blank lines. `FlatText::Concatenated` and `flat_text` are the engine's reading of an existing value; the shell reads that through `FieldValue::display_text`. |
 | **Draw a widget in its pressed (`/D`) or rollover (`/R`) look** — `RenderOptions::with_widget_state`, `RenderOptions::with_appearance_states`, `RenderOptions::widget_state`, `RenderOptions::appearance_states`, `RenderPolicy::widget_state`, `RenderPolicy::appearance_states`, `Diagnostics::annotations_state_fallback`, module `pdfcer_core::annot::appearance_kind`, `WidgetChrome::with_pressed`, `WidgetAppearances::appearance_in` | **shipped.** While filling, `canvas::forms::looks` puts the button under the pointer whose `/AP` has `/R` or `/D` in `OpenDoc::widget_look`; `OpenDoc::looks_for` sends it as `appearance_states` on that page's canvas render only, keyed so leaving restores `/N`. Thumbnails, print, export and save carry none (`a_widget_look_reaches_its_page_and_no_export`). The fallback count is traced, not shown: only a look the `/AP` has is asked for. `widget_state`, `WidgetChrome::with_pressed` and `appearance_in` are not called: no look the author did not store is drawn. Driven by `a_buttons_rollover_and_down_looks_are_drawn`. |
 | **Field text geometry** — for a form field's value, `WidgetAppearances::text_geometry`, `WidgetAppearances::field`, module `pdfcer_core::widget_draw::geometry` (`FieldTextGeometry`, `FieldCaret`, `FieldTextChar`) | **shipped — the field editor sets text where the field draws it** (`canvas::forms::caret`). While typing, each glyph, the caret and the selection are painted from `WidgetAppearances::text_geometry` of the draft through the page transform, at the `/DA` size, in comb cells, `/Q` alignment and multiline wrap; egui's own text is transparent. A press or drag maps through `FieldTextGeometry::caret_at_point`, and the opening click seats the caret where it landed. `WidgetAppearances::field` is not consumed. A field the engine cannot lay out keeps egui's drawing. Driven by `a_field_editor_sets_text_where_the_field_draws_it`. |
@@ -1018,7 +1018,7 @@ authoring is not among them: `EditSession::add_text_annotation` with
 - **G190** — `move_annotation` and `place_dimension` take one annotation each, so aligning N markups, links or ce dimensions is N commands; `place_dimension` also ignores the lock flag, and nothing maps an annotation `ObjId` to its `DimensionId`. Worked around in `app::actions::movemixed`, for Align, Distribute and a group drag (`move_annotation` per markup or link, `place_dimension` per ce dimension by the drag's rule, the shell refusing a locked ce dimension, one `coalesce_last` over everything). Answered as `move_annotations_each` and `dimension_for_annotation`; wired, the workaround deleted.
 - **G191** — `delete_annotation` takes one id; `cut_selection` batches but refuses with `CutWouldNotSurvive` what a paste could not restore, which Delete must not. Worked around in `app::actions::annots::deletemany` with `cut_selection`'s recipe (pre-flight each with `annotation_deletion_preview`, delete each a cascade has not taken, one `coalesce_last`); the shell leaves locked annotations out. Answered as `delete_annotations`; wired, the workaround deleted.
 - **G192** — `delete_widget` takes one box and renumbers the later boxes of its field, and has no preview. Worked around in `app::actions::forms::delete::widgets`: sorted by field, highest index first, one `delete_widget` each, one `coalesce_last`; a refusal part-way folds and discloses what went. Answered as `delete_widgets`; wired, the workaround deleted.
-- **G193** — `FieldClip` holds one field and `paste_field` places one, so copying, cutting, pasting or duplicating several form fields is one verb per field; the layout, batch-unique names and radio export values are the shell's, and a refusal part-way is found after earlier fields landed. Worked around in `app::actions::forms::paste::many` (`FieldAction::PasteMany`: one `paste_field`, or `add_radio_button` for another radio box, per field, one `coalesce_last`; a partial paste is said). Answered as `copy_fields` and `paste_fields`; not wired, because their names cannot follow the single paste (G315).
+- **G193** — consumed: several form fields copy and paste through `copy_fields` and `paste_fields` (`FieldAction::PasteSet`). A duplicate of fields on more than one page folds one `paste_field` per field, because `paste_fields` lands a set on one page. Asked as G340.
 - **G194** — `FETCHABLE_MODELS` pins `ocrs` alone, so of the five recognisers the manager can remove, only `ocrs` can be downloaded again; `paddle` ships bare (no manifest), so no add-on for it carries fingerprints, and a fetched `ocrs` has no manifest to verify later. Worked around in `dialogs::ocr_models` (Download only where `fetchable_models` answers; Install from file or folder for the rest; a bare `paddle` folder installs with nothing to check, `checked=0`). Answered as `FETCHABLE_MODELS` with `paddle`, `ocrcer` and manifests; wired: the manager offers Download for each pinned set not installed and writes the set's manifest after its files, and the workaround is deleted.
 - **G204** — `edit_recognised_block_text_preview` returned counts, not a layout, so an open recognised paragraph showed the shell's editor box. Consumed: `canvas::textedit::shapedblock` draws the engine's layout, asserted by `a_recognised_paragraph_edits_word_by_word`. Closed.
 - **G202** — `resize_annotation` and `rotate_annotation` take one id, so a grip or rotate drag over N markups is N commands. Consumed: `app::actions::annots::many` makes one `resize_annotations` / `rotate_annotations` call. Closed.

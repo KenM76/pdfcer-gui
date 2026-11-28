@@ -167,9 +167,10 @@ pub enum Clipped {
     /// # Why it is a variant here and not a second clipboard
     ///
     ///
-    /// One entry per copied field, never empty, the primary last. A `Vec`
-    /// keeps the variant the size of its neighbours' boxes.
-    FormField(Vec<crate::canvas::fieldclip::ClippedField>),
+    /// One entry per copied field, never empty, the primary last, with the
+    /// engine's one-closure copy of them all. Boxed to keep the variant the
+    /// size of its neighbours.
+    FormField(Box<crate::canvas::fieldclip::ClippedFields>),
     /// **An embedded file** — its name, its decoded bytes and its description.
     ///
     ///

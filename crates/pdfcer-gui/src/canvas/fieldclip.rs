@@ -7,7 +7,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/fieldclip.md`.
 
-use pdfcer_core::formclip::{FieldClip, FieldCopyNaming, FieldPastePolicy, PasteTooltip};
+use pdfcer_core::formclip::{
+    FieldClip, FieldClipSet, FieldCopyNaming, FieldPastePolicy, FieldSetPastePolicy, PasteTooltip,
+};
 use pdfcer_core::page_tree::Rect;
 
 use crate::app::actions::Action;
@@ -63,6 +65,16 @@ pub struct ClippedField {
     pub carries_actions: bool,
 }
 
+/// What the clipboard holds when form fields were copied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClippedFields {
+    /// One per field, never empty, the primary last.
+    pub fields: Vec<ClippedField>,
+    /// `FieldClipSet::to_bytes` of them all, copied by `copy_fields` so a
+    /// font or resource they share travels once.
+    pub set: Vec<u8>,
+}
+
 /// **Copy the selected form fields**, writing them to the shared clipboard.
 /// Returns the primary's clip.
 pub fn copy(ctx: &egui::Context, doc: &OpenDoc) -> Result<ClippedField, Refusal> {
@@ -71,7 +83,11 @@ pub fn copy(ctx: &egui::Context, doc: &OpenDoc) -> Result<ClippedField, Refusal>
     let Some(clipped) = all.last().cloned() else {
         return Err(Refusal::NothingSelected);
     };
-    crate::canvas::clipboard::store(ctx, crate::canvas::clipboard::Clipped::FormField(all));
+    let set = copy_set(doc, &all)?;
+    crate::canvas::clipboard::store(
+        ctx,
+        crate::canvas::clipboard::Clipped::FormField(Box::new(ClippedFields { fields: all, set })),
+    );
     // AND THE OS CLIPBOARD, WITHOUT WHICH CTRL+V DOES NOT ARRIVE AT ALL.
     //
     // Not a courtesy to other applications: `egui-winit` pushes `Event::Paste`
@@ -133,21 +149,25 @@ pub fn paste(
     target: Option<egui::Pos2>,
     actions: &mut Vec<Action>,
 ) -> Result<(), Refusal> {
-    let Some(crate::canvas::clipboard::Clipped::FormField(mut all)) =
+    let Some(crate::canvas::clipboard::Clipped::FormField(clipped)) =
         crate::canvas::clipboard::read(ctx)
     else {
         return Err(Refusal::NothingCopied);
     };
+    let ClippedFields {
+        fields: mut all,
+        set,
+    } = *clipped;
     if all.len() > 1 {
-        // Several fields keep their layout: the union of their boxes is
-        // placed by the one-field rule and every box moves with it.
+        // Several fields keep their layout: the set's bounding box is placed
+        // by the one-field rule and every box moves with it.
         let from = all.last().map_or(page, |c| c.page);
-        let (dx, dy) = shift(union(&all), from, page, target);
-        let items = items(doc, &all, mode, |_| (page, dx, dy));
-        trace_many("paste", mode, page, items.len());
-        actions.push(Action::Field(
-            crate::app::actions::forms::FieldAction::PasteMany { items },
-        ));
+        let action = paste_set(page, set, mode, |bbox| {
+            let at = placed_rect(bbox, from, page, target);
+            (at.llx, at.lly)
+        })?;
+        trace_many("paste", mode, page, all.len());
+        actions.push(Action::Field(action));
         return Ok(());
     }
     let Some(clipped) = all.pop() else {
@@ -180,6 +200,18 @@ pub fn paste(
 pub fn duplicate(doc: &OpenDoc, actions: &mut Vec<Action>) -> Result<(), Refusal> {
     let all = read_selected(doc)?;
     let d = crate::canvas::clipboard::PASTE_OFFSET_PT;
+    if let [first, rest @ ..] = all.as_slice()
+        && !rest.is_empty()
+        && rest.iter().all(|c| c.page == first.page)
+    {
+        let set = copy_set(doc, &all)?;
+        let action = paste_set(first.page, set, PasteAs::NewField, |bbox| {
+            (bbox.llx + d, bbox.lly - d)
+        })?;
+        trace_many("duplicate", PasteAs::NewField, first.page, all.len());
+        actions.push(Action::Field(action));
+        return Ok(());
+    }
     let mut items = items(doc, &all, PasteAs::NewField, |c| (c.page, d, -d));
     let page = items.first().map_or(0, |i| i.page);
     trace_many("duplicate", PasteAs::NewField, page, items.len());
@@ -233,26 +265,44 @@ fn trace_many(verb: &str, mode: PasteAs, page: usize, fields: usize) {
     });
 }
 
-/// The smallest rect holding every clip's.
-fn union(all: &[ClippedField]) -> Rect {
-    let start = Rect {
-        llx: f64::MAX,
-        lly: f64::MAX,
-        urx: f64::MIN,
-        ury: f64::MIN,
-    };
-    all.iter().map(|c| c.rect).fold(start, |u, r| Rect {
-        llx: u.llx.min(r.llx),
-        lly: u.lly.min(r.lly),
-        urx: u.urx.max(r.urx),
-        ury: u.ury.max(r.ury),
-    })
+/// The engine's one-closure copy of every field in `all`.
+fn copy_set(doc: &OpenDoc, all: &[ClippedField]) -> Result<Vec<u8>, Refusal> {
+    let names: Vec<&str> = all.iter().map(|c| c.name.as_str()).collect();
+    doc.session
+        .copy_fields(&names)
+        .map(|set| set.to_bytes())
+        .map_err(|e| Refusal::EngineRefused(e.to_string()))
 }
 
-/// The displacement [`placed_rect`] gives `source`.
-fn shift(source: Rect, from: usize, to: usize, target: Option<egui::Pos2>) -> (f64, f64) {
-    let p = placed_rect(source, from, to, target);
-    (p.llx - source.llx, p.lly - source.lly)
+/// The paste of `set` onto `page` as `mode`, its bounding box's lower-left
+/// at `origin(bbox)`. New names are the engine's to choose and disclose.
+fn paste_set(
+    page: usize,
+    set: Vec<u8>,
+    mode: PasteAs,
+    origin: impl FnOnce(Rect) -> (f64, f64),
+) -> Result<crate::app::actions::forms::FieldAction, Refusal> {
+    let bbox = FieldClipSet::from_bytes(&set)
+        .map_err(|e| Refusal::EngineRefused(e.to_string()))?
+        .bbox()
+        .ok_or(Refusal::NoGeometry)?;
+    let policy = match mode {
+        // The same three decisions as one field's `policy_for`, for each.
+        PasteAs::NewField => FieldSetPastePolicy::NewFields {
+            names: None,
+            naming: FieldCopyNaming::default(),
+            tooltip: PasteTooltip::Carry,
+            copy_value: false,
+            copy_actions: true,
+        },
+        PasteAs::Duplicate => FieldSetPastePolicy::AdditionalWidgets,
+    };
+    Ok(crate::app::actions::forms::FieldAction::PasteSet {
+        page,
+        origin: origin(bbox),
+        set,
+        policy: Box::new(policy),
+    })
 }
 
 fn moved(r: Rect, dx: f64, dy: f64) -> Rect {
@@ -326,7 +376,7 @@ fn policy_for(
 pub fn carries_actions(ctx: &egui::Context) -> Option<bool> {
     match crate::canvas::clipboard::read(ctx)? {
         crate::canvas::clipboard::Clipped::FormField(all) => {
-            Some(all.iter().any(|c| c.carries_actions))
+            Some(all.fields.iter().any(|c| c.carries_actions))
         }
         _ => None,
     }
@@ -521,21 +571,30 @@ mod tests {
         assert_eq!(names, ["TextOne2", "TextOne3"]);
     }
 
-    /// The batch moves as one: every field gets the union's displacement, so
-    /// the fields keep their layout relative to each other.
+    /// The set moves as one: its bounding box is centred on the pointer, and
+    /// the engine moves every member by the same displacement.
     #[test]
-    fn several_fields_paste_with_their_layout_kept() {
-        let all = [clipped("A", 100.0, 100.0), clipped("B", 300.0, 160.0)];
-        let u = union(&all);
-        assert_eq!((u.llx, u.lly, u.urx, u.ury), (100.0, 100.0, 350.0, 180.0));
-        let (dx, dy) = shift(u, 0, 0, Some(egui::pos2(500.0, 500.0)));
-        assert_eq!(
-            (dx, dy),
-            (275.0, 360.0),
-            "the union is centred on the pointer"
-        );
-        let a = moved(all[0].rect, dx, dy);
-        let b = moved(all[1].rect, dx, dy);
-        assert_eq!((b.llx - a.llx, b.lly - a.lly), (200.0, 60.0));
+    fn several_fields_paste_as_one_set_centred_on_the_pointer() {
+        let doc = crate::app::state::open_local_fixture("all-field-kinds.pdf");
+        let names = ["TextOne".to_owned(), "CheckOne".to_owned()];
+        let all: Vec<ClippedField> = names.iter().map(|n| clipped(n, 0.0, 0.0)).collect();
+        let set = copy_set(&doc, &all).expect("copy");
+        let bbox = FieldClipSet::from_bytes(&set)
+            .expect("read")
+            .bbox()
+            .expect("a box");
+        let target = Some(egui::pos2(500.0, 500.0));
+        let action = paste_set(0, set, PasteAs::NewField, |b| {
+            let at = placed_rect(b, 0, 0, target);
+            (at.llx, at.lly)
+        })
+        .expect("a paste");
+        let crate::app::actions::forms::FieldAction::PasteSet { origin, .. } = action else {
+            panic!("not a set paste");
+        };
+        let w = bbox.urx - bbox.llx;
+        let h = bbox.ury - bbox.lly;
+        assert!((origin.0 + w / 2.0 - 500.0).abs() < 1e-6, "{origin:?}");
+        assert!((origin.1 + h / 2.0 - 500.0).abs() < 1e-6, "{origin:?}");
     }
 }

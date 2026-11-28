@@ -113,14 +113,18 @@ with duplicate export values — radio buttons that select together.
 
 Copy, cut, paste and duplicate act on every selected field
 (`FieldSet::all`), one clip per field with each field's last-selected box,
-the primary last. The engine has no several-field verb (`ENGINE_BACKLOG.md`
-G193), so a paste of several is one `FieldAction::PasteMany`: one
-`paste_field` (or `add_radio_button`) per field, folded by `coalesce_last`
-into one undo step. The batch keeps its layout: the union of the copied
-boxes is placed by the one-field rule and every box moves by the same
-displacement. New names are unique across the batch as well as the
-document, because the engine refuses a taken name rather than suffixing it.
-The pasted fields are left selected.
+the primary last. Copying several also takes the engine's one-closure copy,
+`copy_fields`, so a font or resource the fields share travels once, and a
+paste of several is one `FieldAction::PasteSet` through `paste_fields`: one
+all-or-nothing undo step. The set keeps its layout: its bounding box is
+placed by the one-field rule and the engine moves every member by the same
+displacement. New names are the engine's (`FieldCopyNaming::default`, the
+single paste's rule), disclosed when they differ from the source. The pasted
+fields are left selected.
+
+`paste_fields` lands a set on one page, so a duplicate of fields on more
+than one page is the one case left on `FieldAction::PasteMany`: one
+`paste_field` per field, folded by `coalesce_last`.
 
 ## Item notes
 
