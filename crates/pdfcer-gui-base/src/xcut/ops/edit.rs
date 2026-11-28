@@ -299,6 +299,12 @@ pub fn delete(kind: K) -> Cell {
         K::Layer => Cell::Driven {
             check: "a_layer_can_be_made_renamed_and_deleted",
         },
+        K::Square => Cell::Driven {
+            check: "several_annotations_delete_as_one_undo_step",
+        },
+        K::Circle => Cell::Driven {
+            check: "several_annotations_delete_as_one_undo_step",
+        },
         K::Path
         | K::TextObject
         | K::ImageXObject
@@ -309,8 +315,6 @@ pub fn delete(kind: K) -> Cell {
         | K::Callout
         | K::Line
         | K::CeDimension
-        | K::Square
-        | K::Circle
         | K::Polygon
         | K::PolyLine
         | K::Highlight

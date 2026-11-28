@@ -29,6 +29,9 @@ pub fn move_nudge(kind: K) -> Cell {
         K::Page => Cell::Driven {
             check: "pages_drag_shows_where_it_lands",
         },
+        K::Circle => Cell::Driven {
+            check: "several_annotations_drag_as_one_undo_step",
+        },
         K::TextObject
         | K::ImageXObject
         | K::InlineImage
@@ -37,7 +40,6 @@ pub fn move_nudge(kind: K) -> Cell {
         | K::FreeText
         | K::Callout
         | K::Line
-        | K::Circle
         | K::Polygon
         | K::PolyLine
         | K::Highlight
@@ -73,6 +75,18 @@ pub fn align(kind: K) -> Cell {
         K::Widget => Cell::Driven {
             check: "several_form_fields_align_as_one_undo_step",
         },
+        K::Square => Cell::Driven {
+            check: "several_annotations_align_as_one_undo_step",
+        },
+        K::Circle => Cell::Driven {
+            check: "several_annotations_align_as_one_undo_step",
+        },
+        K::Link => Cell::Driven {
+            check: "several_annotations_align_as_one_undo_step",
+        },
+        K::CeDimension => Cell::Driven {
+            check: "several_annotations_align_as_one_undo_step",
+        },
         K::TextObject
         | K::ImageXObject
         | K::InlineImage
@@ -81,9 +95,6 @@ pub fn align(kind: K) -> Cell {
         | K::FreeText
         | K::Callout
         | K::Line
-        | K::CeDimension
-        | K::Square
-        | K::Circle
         | K::Polygon
         | K::PolyLine
         | K::Highlight
@@ -99,7 +110,6 @@ pub fn align(kind: K) -> Cell {
         | K::Sound
         | K::Screen
         | K::ThreeD
-        | K::Link
         | K::Redact
         | K::Watermark
         | K::UnknownAnnot
