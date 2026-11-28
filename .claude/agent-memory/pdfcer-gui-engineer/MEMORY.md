@@ -1,5 +1,6 @@
 # Memory index
 
+
 - [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends.
 - [ui-verify competes for the machine](feedback_ui_verify_competes.md) — ask in one line with the cost.
 - [A driven check reached the real printer](feedback_driven_check_reached_printer.md) — 42 sheets; pause the queue around print-dialog drives.
@@ -83,7 +84,7 @@
 - [A quoted count goes stale invisibly](feedback_verbatim_quotation.md) — a figure beside its remedy self-invalidates.
 - [An oracle from the system under test](feedback_oracle_needs.md) — calibrate from the spec; [a flat fixture cannot bounce](feedback_flat_fixture_no_bounce.md).
 - [Slack in screen units shrinks in his](feedback_slack_screen_units.md) — viewport-sized areas die at high zoom.
-- [Mutate before stamping, report your dirt](feedback_tool_mutates_tree.md) — `cargo update` earned the `-dirty`.
+- [Mutate before stamping](feedback_tool_mutates_tree.md) — `cargo update` earned the `-dirty`.
 - [Meaning can change under a signature](feedback_capability_change.md) — `is_editable` went false → *is a path*.
 - [A refusal filtered on the opposite test](feedback_refusal_filtered.md) — the symptom is SILENCE, which nobody reports.
 - [The count command can be wrong](feedback_count_command_wrong.md) — `xargs` batches, so `tail -1` reads one.
@@ -184,6 +185,6 @@
 - [A replace-all verb drops keys](feedback_replace_all_verb.md) — keys its type lacks are dropped; disclose and file.
 - [A control past the window's edge](feedback_read_layout_before_bug.md) — may be below a scrolling fold; read the layout first.
 - [The PC bugchecks, even idle](project_machine_bugchecks_under_load.md) — 6 since 11-06, one 0x12B (RAM); fsck after a reset.
-- [An idle loop tick works the backlog](feedback_idle_loop_works_backlog.md) — wire a release's switch WITH it, never "later".
+- [An idle tick works the backlog](feedback_idle_loop_works_backlog.md) — [but X-only hold since 11-28](project_operator_hold_x_only.md).
 - Sweep-only: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md); [OCR skips need models/](feedback_sweep_ocr_needs_models.md).
 - [--affected misses shared-query callers](feedback_affected_misses_shared_query.md) — widen by family. [A unit test can build an unreachable state](feedback_unit_test_unreachable_state.md): drive it first.

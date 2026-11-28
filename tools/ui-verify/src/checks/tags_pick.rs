@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/tags_pick.md`.
 
-use super::dimdrive::{Fixture, launch_with, press, ui_rect_event};
+use super::dimdrive::{Fixture, click_on, launch_with, press, ui_rect_event};
 use super::driving::{declared, declared_names, declared_since};
 use super::multiselect::{after, step};
 use crate::checks::{Check, CheckContext};
@@ -57,6 +57,22 @@ pub struct TheTagsPanelOutlinesThePickedElement;
 pub struct TheTagsPanelSaysAFileIsUntagged;
 /// `the_tags_panel_outlines_a_figure_with_no_text`.
 pub struct TheTagsPanelOutlinesAFigureWithNoText;
+/// `clicking_the_page_picks_its_tag`.
+pub struct ClickingThePagePicksItsTag;
+
+impl Check for ClickingThePagePicksItsTag {
+    fn name(&self) -> &'static str {
+        "clicking_the_page_picks_its_tag"
+    }
+
+    fn defect(&self) -> &'static str {
+        "With the Tags panel open, clicking content on the page picks no tag, picks one other than the deepest that holds the click, or scrolls the page away from the click"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        drive(self, ctx, &SPLIT, "tags-click", click_body)
+    }
+}
 
 impl Check for TheTagsPanelOutlinesAFigureWithNoText {
     fn name(&self) -> &'static str {
@@ -276,6 +292,55 @@ fn figure_body(
     }
     if declared_since(&session.trace()?, ui_rect_event(ctx)?, OUTLINE, mark).is_none() {
         return Ok(Some(format!("picking the Figure drew no `{OUTLINE}`.")));
+    }
+    Ok(None)
+}
+
+/// Click page 1 at `at` and read the `tags-pick` that follows, as (type, via).
+fn click_pick(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    at: (f64, f64),
+) -> Result<std::result::Result<(String, String), String>> {
+    let mark = session.trace()?.mark();
+    click_on(ctx, session, pointer, &SPLIT, 0, at)?;
+    session.settle(20);
+    let what = format!("page 1 was clicked at {at:?}");
+    Ok(after(session, PICK, mark, &what)?.map(|line| {
+        report.note(format!("`{}`", line.raw));
+        let get = |k| line.get(k).unwrap_or_default().to_owned();
+        (get("type"), get("via"))
+    }))
+}
+
+fn click_body(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    session: &Session,
+    pointer: &ScriptedPointer,
+) -> Result<Option<String>> {
+    let state = step!(after(session, STATE, 0, "the Tags panel was opened"));
+    if state.get("state") != Some("read") {
+        return Ok(Some(format!("`{}`; expected `state=read`.", state.raw)));
+    }
+    // On `A1`'s glyphs: its cell. Between the columns, on the row's line:
+    // the row, whose box spans both cells and holds the gap.
+    let wanted = [
+        ((A1.0 + 4.0, A1.1 + 3.0), "TD"),
+        ((200.0, A1.1 + 3.0), "TR"),
+    ];
+    for (at, kind) in wanted {
+        let (got, via) = step!(click_pick(ctx, report, session, pointer, at));
+        if got != kind || via != "page" {
+            return Ok(Some(format!(
+                "a click at {at:?} picked `{got}` via `{via}`; expected `{kind}` via `page`."
+            )));
+        }
+    }
+    if declared(&session.trace()?, ui_rect_event(ctx)?, OUTLINE).is_none() {
+        return Ok(Some(format!("the clicked row has no `{OUTLINE}`.")));
     }
     Ok(None)
 }

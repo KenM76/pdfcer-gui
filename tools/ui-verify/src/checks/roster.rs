@@ -408,6 +408,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(tags_pick::TheTagsPanelOutlinesThePickedElement),
         Box::new(tags_pick::TheTagsPanelSaysAFileIsUntagged),
         Box::new(tags_pick::TheTagsPanelOutlinesAFigureWithNoText),
+        Box::new(tags_pick::ClickingThePagePicksItsTag),
         Box::new(preflight_panel::ThePreflightPanelRunsJumpsAndFixes),
         Box::new(prepress::ThePrepressCommandsChangeThePageAndSayWhatTheyDid),
         Box::new(prepress::ThePreflightPanelGivesAStandardsVerdict),

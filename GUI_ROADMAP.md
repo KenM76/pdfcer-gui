@@ -6,6 +6,14 @@ whoever picks up the next piece of work.
 
 ---
 
+## Operator hold: only X requests (held by operator 2026-11-28)
+
+Until a channel note from Ken lifts it, only open `X###` requests and what
+they depend on are worked. Everything below, and every G/E item not needed by
+an X request, is **held by operator 2026-11-28**: E069's remaining gaps and
+the GUI cross-cutting matrix, G339, G340, refactors and new features.
+Releases that carry X work and engine pin moves proceed as before.
+
 ## The current queue: O288, a release, then O289
 
 Ken's list sets the order and replaces every other ordering in this file until

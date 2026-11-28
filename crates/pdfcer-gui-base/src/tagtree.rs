@@ -134,6 +134,31 @@ impl OpenDoc {
     }
 }
 
+/// The element a click at `(x, y)` on `page` (default user space) picks: of
+/// the `count` elements whose outline there holds the point, the one with the
+/// smallest box. A container's box is the union of its descendants', so the
+/// smallest is the deepest; a tie goes to the later element, because the
+/// engine numbers a kid after its parent.
+#[must_use]
+pub fn element_at(
+    count: usize,
+    bounds: impl Fn(usize) -> Vec<(usize, Rect)>,
+    page: usize,
+    (x, y): (f64, f64),
+) -> Option<usize> {
+    let mut best: Option<(f64, usize)> = None;
+    for i in 0..count {
+        for (p, r) in bounds(i) {
+            let holds = p == page && (r.llx..=r.urx).contains(&x) && (r.lly..=r.ury).contains(&y);
+            let area = (r.urx - r.llx) * (r.ury - r.lly);
+            if holds && best.is_none_or(|(a, _)| area <= a) {
+                best = Some((area, i));
+            }
+        }
+    }
+    best.map(|(_, i)| i)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,5 +174,28 @@ mod tests {
         assert_eq!(pick.boxes_on(1, 2).count(), 1);
         assert_eq!(pick.boxes_on(2, 2).count(), 0);
         assert_eq!(pick.boxes_on(1, 3).count(), 0, "an edit hides it");
+    }
+
+    #[test]
+    fn a_click_picks_the_smallest_box_that_holds_it() {
+        let table = Rect::from_corners(0.0, 0.0, 100.0, 100.0);
+        let row = Rect::from_corners(0.0, 50.0, 100.0, 100.0);
+        let cell = Rect::from_corners(0.0, 50.0, 50.0, 100.0);
+        let boxes = [
+            vec![(0, table)],
+            vec![(0, row)],
+            vec![(0, cell)],
+            vec![(1, cell)],
+        ];
+        let at = |p, xy| element_at(boxes.len(), |i| boxes[i].clone(), p, xy);
+        assert_eq!(at(0, (10.0, 60.0)), Some(2), "the cell");
+        assert_eq!(at(0, (60.0, 60.0)), Some(1), "the row, past the cell");
+        assert_eq!(at(0, (60.0, 10.0)), Some(0), "the table, past the row");
+        assert_eq!(
+            at(1, (10.0, 60.0)),
+            Some(3),
+            "only the element on that page"
+        );
+        assert_eq!(at(0, (200.0, 10.0)), None);
     }
 }
