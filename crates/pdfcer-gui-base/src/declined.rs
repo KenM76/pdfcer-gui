@@ -1018,6 +1018,9 @@ pub enum Declined {
     ///
     /// The wording is [`crate::text::arrange::run_would_drag_the_next_line`].
     TextRunWouldDragTheNextLine,
+    /// A callout was dragged on a rotated page. Worded by
+    /// [`crate::text::textannot::callout_on_turned_page`].
+    CalloutOnTurnedPage,
     /// An OCR-layer write or File ▸ Remove OCR text did nothing: a layer was
     /// already present under a Refuse policy, one went missing mid-removal, or
     /// the document has none. Worded in [`crate::text::ocr::OcrLayerRefusal`].

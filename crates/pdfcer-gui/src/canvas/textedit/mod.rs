@@ -268,6 +268,9 @@ pub enum Anchor {
         urx: f64,
         /// Top edge.
         ury: f64,
+        /// For a callout, the point its leader points at; `None` is a plain
+        /// text box. The rectangle above stays the box the words sit in.
+        target: Option<(f64, f64)>,
     },
 }
 

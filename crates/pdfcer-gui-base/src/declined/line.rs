@@ -188,6 +188,7 @@ impl Declined {
             Self::TextRunWouldDragTheNextLine => {
                 crate::text::arrange::run_would_drag_the_next_line()
             }
+            Self::CalloutOnTurnedPage => crate::text::textannot::callout_on_turned_page(),
             Self::OcrLayer(why) => (*why).line(),
             Self::Layer(why) => (*why).line(),
             Self::MarkupFlatten(why) => crate::text::flattenannot::refused(*why),

@@ -123,6 +123,7 @@ fn all() -> Vec<CommandText> {
         markup_finish(),
         markup_highlight(),
         markup_text_box(),
+        markup_callout(),
         markup_sticky_note(),
         markup_stamp(),
         markup_attach_file(),

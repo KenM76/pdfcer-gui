@@ -178,6 +178,9 @@ pub mod pageops;
 /// What a push button does when it is pressed, and its translation to the engine type.
 pub mod pushbutton;
 
+/// A text box with a leader line to the point it annotates.
+pub mod callout;
+
 /// The three markup kinds that carry words: text box, sticky note, stamp.
 pub mod wordmarkup;
 

@@ -1333,6 +1333,8 @@ pub enum Action {
         /// he places `Ken` and gets `Savy` because a file landed in Acrobat's
         /// stamps folder in between.
         custom: Option<crate::stamps::library::CustomStamp>,
+        /// A text box's callout target (`crate::callout`); `rect` is then its box.
+        callout: Option<(f64, f64)>,
         /// ☑ **How big the stamp's label is** (engine `Pass 287.0`), picked
         /// in the same dialog. Ignored by the other two kinds and carried
         /// unconditionally, for `stamp`'s reason exactly.

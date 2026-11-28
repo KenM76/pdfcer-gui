@@ -278,6 +278,7 @@ impl Declined {
             | Self::Rc4Refused
             | Self::PasswordRefused
             | Self::SessionBusy
+            | Self::CalloutOnTurnedPage
             | Self::TooManyForOneUndo { .. } => true,
         }
     }

@@ -630,11 +630,7 @@ pub(super) fn interact(
             let in_draft = crate::canvas::textedit::freetext::live(&ctx, active_tool)
                 && crate::canvas::textedit::hit::owns_canvas(&ctx, from);
             if !in_draft {
-                pv.band = Some(markup::band::Preview {
-                    kind: markup::MarkupKind::Rectangle,
-                    from,
-                    to,
-                });
+                pv.band = Some(crate::canvas::textedit::freetext::band(kind, from, to));
                 // A drag begun elsewhere finishes the box being typed in.
                 if crate::canvas::textedit::freetext::live(&ctx, active_tool) {
                     crate::canvas::textedit::settle(&ctx, actions);
@@ -654,8 +650,12 @@ pub(super) fn interact(
                         urx: start.0.max(end.0),
                         ury: start.1.max(end.1),
                     };
-                    if crate::canvas::textedit::freetext::typed_in_place(kind, page) {
-                        crate::canvas::textedit::freetext::begin(&ctx, page_index, rect);
+                    if kind == crate::canvas::textannot::TextAnnotKind::Callout {
+                        crate::canvas::textedit::freetext::begin_callout(
+                            &ctx, page_index, page, start, end, actions,
+                        );
+                    } else if crate::canvas::textedit::freetext::typed_in_place(kind, page) {
+                        crate::canvas::textedit::freetext::begin(&ctx, page_index, rect, None);
                     } else {
                         actions.push(Action::BeginTextAnnot {
                             page: page_index,

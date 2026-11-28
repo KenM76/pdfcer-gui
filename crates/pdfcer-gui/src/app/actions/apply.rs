@@ -722,6 +722,7 @@ impl PdfcerApp {
                 stamp_size,
                 icon,
                 custom: None,
+                callout,
             } => super::textannot::commit(
                 doc,
                 &self.prefs,
@@ -732,6 +733,7 @@ impl PdfcerApp {
                     stamp,
                     stamp_size,
                     icon,
+                    callout,
                 },
                 &text,
                 self.pen.text_annot_colour(kind),

@@ -92,7 +92,8 @@ impl PenSlot {
     #[must_use]
     pub const fn of_text_annot(kind: crate::wordmarkup::TextAnnotKind) -> Self {
         match kind {
-            crate::wordmarkup::TextAnnotKind::TextBox => Self::TextBox,
+            crate::wordmarkup::TextAnnotKind::TextBox
+            | crate::wordmarkup::TextAnnotKind::Callout => Self::TextBox,
             crate::wordmarkup::TextAnnotKind::Sticky
             | crate::wordmarkup::TextAnnotKind::Attachment
             | crate::wordmarkup::TextAnnotKind::Sound
@@ -552,14 +553,18 @@ mod tests {
         use crate::wordmarkup::TextAnnotKind;
         // The attachment and sound markers and the media frame are drawn by
         // pdfcer like a note's icon, and take the note's colour by design; they
-        // are pinned to it below.
+        // are pinned to it below. A callout is a text box with a leader, and
+        // takes the text box's pen by design.
         let kinds: Vec<TextAnnotKind> = TextAnnotKind::ALL
             .iter()
             .copied()
             .filter(|k| {
                 !matches!(
                     k,
-                    TextAnnotKind::Attachment | TextAnnotKind::Sound | TextAnnotKind::Screen
+                    TextAnnotKind::Attachment
+                        | TextAnnotKind::Sound
+                        | TextAnnotKind::Screen
+                        | TextAnnotKind::Callout
                 )
             })
             .collect();

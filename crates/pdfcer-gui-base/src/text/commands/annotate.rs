@@ -255,6 +255,16 @@ pub const fn markup_text_box() -> CommandText {
     )
 }
 
+/// `markup.callout`
+#[must_use]
+pub const fn markup_callout() -> CommandText {
+    CommandText::new(
+        "Callout",
+        "Point at something on the page: drag from it to where the words should go, then type. \
+         The text box carries a line with an arrow back to the point, and takes the markup colour.",
+    )
+}
+
 /// `markup.add_text` — `edit.add_text` reached from the Markup tab, so its
 /// tooltip names the difference from the Text box beside it.
 #[must_use]

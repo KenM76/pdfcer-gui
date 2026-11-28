@@ -34,11 +34,17 @@
 use crate::wordmarkup::{StampSize, TextAnnotKind};
 use pdfcer_core::annot_author::{StampName, StickyIcon};
 
+/// Said when a callout is dragged on a rotated page.
+#[must_use]
+pub const fn callout_on_turned_page() -> &'static str {
+    "A callout can't be placed on a rotated page. Use Text box on this page instead."
+}
+
 /// The window's title.
 #[must_use]
 pub const fn title(kind: TextAnnotKind) -> &'static str {
     match kind {
-        TextAnnotKind::TextBox => "Text box",
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => "Text box",
         TextAnnotKind::Sticky => "Sticky note",
         TextAnnotKind::Stamp => "Stamp",
         TextAnnotKind::Attachment => "Attach a file",
@@ -52,7 +58,7 @@ pub const fn title(kind: TextAnnotKind) -> &'static str {
 #[must_use]
 pub const fn intro(kind: TextAnnotKind) -> &'static str {
     match kind {
-        TextAnnotKind::TextBox => {
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => {
             "This is written onto the page, inside the box you drew, and it \
              prints. It wraps to fit the box."
         }
@@ -91,7 +97,7 @@ pub const fn intro(kind: TextAnnotKind) -> &'static str {
 #[must_use]
 pub const fn hint(kind: TextAnnotKind) -> &'static str {
     match kind {
-        TextAnnotKind::TextBox => "What should it say?",
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => "What should it say?",
         TextAnnotKind::Sticky => "What is the note?",
         // Unreachable — a stamp draws the gallery instead of a field — and
         // answered rather than left to a `todo!()`, because a panic in a
@@ -107,7 +113,7 @@ pub const fn hint(kind: TextAnnotKind) -> &'static str {
 #[must_use]
 pub const fn bound(kind: TextAnnotKind) -> &'static str {
     match kind {
-        TextAnnotKind::TextBox => {
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => {
             "Wraps to the box, in a standard Latin font — other alphabets come \
              out as question marks. Drag a wider box if it does not fit."
         }
@@ -236,7 +242,7 @@ pub const fn accept() -> &'static str {
 #[must_use]
 pub const fn accept_disabled(kind: TextAnnotKind) -> &'static str {
     match kind {
-        TextAnnotKind::TextBox => "Type what the box should say first.",
+        TextAnnotKind::TextBox | TextAnnotKind::Callout => "Type what the box should say first.",
         TextAnnotKind::Sticky => "Type the note first.",
         // Unreachable: a stamp is always ready. Answered rather than panicking,
         // as `hint` is.
