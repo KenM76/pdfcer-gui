@@ -95,6 +95,7 @@ pub mod filelink_prompt;
 pub mod freehand_arrowheads;
 pub mod freehand_detail;
 pub mod ink_stroke_edit;
+pub mod line_end_shape;
 pub mod link_cmyk;
 pub mod objects_multiselect;
 pub mod panels_follow;

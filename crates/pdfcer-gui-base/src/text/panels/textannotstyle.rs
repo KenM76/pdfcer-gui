@@ -247,3 +247,23 @@ pub fn rich_text_dropped(keys: &[String]) -> String {
         keys.join(", ")
     )
 }
+
+/// After a restyled box kept settings its new look does not draw; `keys` are
+/// the engine's `TextAnnotStyleChange::keys_not_drawn`.
+#[must_use]
+pub fn keys_not_drawn(keys: &[String]) -> String {
+    let parts: Vec<&str> = keys
+        .iter()
+        .map(|k| match k.as_str() {
+            "LE" => "its callout's end shape",
+            "CL" => "its callout line",
+            "BE" => "its cloudy border, now drawn straight",
+            other => other,
+        })
+        .collect();
+    format!(
+        "The box keeps {} in the file, but pdfcer's new look does not draw it. Other readers \
+         may still show it.",
+        parts.join(", ")
+    )
+}

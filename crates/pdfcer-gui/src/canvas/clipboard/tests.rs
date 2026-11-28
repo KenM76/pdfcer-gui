@@ -176,25 +176,29 @@ fn a_modelled_markup_keeps_what_a_spec_cannot_say() {
         Clipped::Selection { bytes, .. } => {
             let clip =
                 pdfcer_core::vector::ObjectClip::from_bytes(bytes).expect("the clip round-trips");
-            let carry = clip
+            let raw = clip
                 .annotations
                 .iter()
                 .find_map(|a| match a {
-                    pdfcer_core::vector::ClipAnnotation::Markup(spec, carry) => {
-                        assert!(
-                            matches!(**spec, pdfcer_core::annot_author::MarkupSpec::Square { .. }),
-                            "the geometry travels as a square"
-                        );
-                        Some(carry)
+                    pdfcer_core::vector::ClipAnnotation::Raw(raw) => {
+                        assert_eq!(raw.subtype, "Square", "the clip carries the /Square");
+                        Some(raw)
                     }
                     _ => None,
                 })
-                .expect(
-                    "★ a /Square must be on the clip AS A MODELLED MARKUP. If it is now an \
-                     opaque carrier, the four facts below are no longer inspectable and this \
-                     test has stopped being able to fail.",
-                );
-            (carry.opacity, carry.contents.clone(), carry.author.clone())
+                .expect("a /Square must be on the clip as its own dictionary");
+            let text = |k: &[u8]| match raw.dict.get(k) {
+                Some(pdfcer_core::object::Object::String(b)) => {
+                    Some(String::from_utf8_lossy(b).into_owned())
+                }
+                _ => None,
+            };
+            let opacity = match raw.dict.get(b"CA") {
+                Some(pdfcer_core::object::Object::Real(v)) => Some(*v),
+                Some(pdfcer_core::object::Object::Integer(v)) => Some(*v as f64),
+                _ => None,
+            };
+            (opacity, text(b"Contents"), text(b"T"))
         }
         other => panic!("★ a /Square must copy as something inspectable: {other:?}"),
     };

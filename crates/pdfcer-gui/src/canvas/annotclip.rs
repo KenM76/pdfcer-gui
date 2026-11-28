@@ -211,8 +211,8 @@ mod tests {
             .copy_annotations(0, &[0])
             .expect("the square copies");
         let carried = clip.annotations.iter().any(|a| {
-            matches!(a, pdfcer_core::vector::ClipAnnotation::Markup(_, carry)
-                if carry.opacity.is_some() || carry.contents.is_some() || carry.author.is_some())
+            matches!(a, pdfcer_core::vector::ClipAnnotation::Raw(raw)
+                if [&b"CA"[..], b"Contents", b"T"].iter().all(|k| raw.dict.contains_key(k)))
         });
         assert!(
             carried,

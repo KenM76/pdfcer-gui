@@ -242,8 +242,8 @@ struct Current {
     dash: crate::canvas::markup::linestyle::DashReading,
     /// `/LE`, the pair of line endings the mark currently draws.
     ///
-    /// Also a value, and `MarkupSpec::Line` is the only arm carrying one — a
-    /// fact the compiler checks. `support.takes_endings` is what decides
+    /// Also a value, carried by the `Line` and `PolyLine` arms — a fact the
+    /// compiler checks. `support.takes_endings` is what decides
     /// whether the choosers appear.
     endings: Option<(LineEnding, LineEnding)>,
     /// **Whether `/LE` is actually IN the dictionary**, as distinct from
@@ -528,14 +528,13 @@ impl Current {
             // borderless subtype is `support.takes_border`'s answer, and the
             // reading itself is the dictionary's.
             dash,
-            // The pair `/Line` draws, from the one arm that has one. That
-            // `/Line` is the only subtype the control is *offered* for is
-            // `support.takes_endings`' answer, and the engine's own words for
-            // it are on `MarkupStyleSupport::takes_endings`: Table 176 declares
-            // `/LE` for `/PolyLine` too, "but pdfcer authors endings on a line
-            // alone."
+            // The pair a `/Line` or `/PolyLine` draws, from the arms that
+            // carry one. Whether the control is offered is
+            // `support.takes_endings`' answer.
             endings: match spec {
-                MarkupSpec::Line { endings, .. } => Some(*endings),
+                MarkupSpec::Line { endings, .. } | MarkupSpec::PolyLine { endings, .. } => {
+                    Some(*endings)
+                }
                 _ => None,
             },
             endings_key_present,

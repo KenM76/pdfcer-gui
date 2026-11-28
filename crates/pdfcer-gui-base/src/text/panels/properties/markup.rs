@@ -186,14 +186,21 @@ pub const fn markup_line_ending_name(
         L::None => "No end",
         L::OpenArrow => "Open arrow",
         L::ClosedArrow => "Closed arrow",
+        L::ROpenArrow => "Reversed open arrow",
+        L::RClosedArrow => "Reversed closed arrow",
+        L::Square => "Square",
+        L::Circle => "Circle",
+        L::Diamond => "Diamond",
+        L::Butt => "Butt",
+        L::Slash => "Slash",
     }
 }
 
 /// The disclosure under the two line-ending choosers.
 #[must_use]
 pub const fn markup_line_ending_note() -> &'static str {
-    "pdfcer draws three of the standard's line ends. A mark that carries any other one shows as \
-     No end here, and redrawing it does not put that end back."
+    "A mark whose line end is not one of the standard's ten shows as No end here, and redrawing \
+     it does not put that end back."
 }
 
 /// **The fifth state of the arrowhead controls — take the setting OUT of the

@@ -52,10 +52,6 @@ fn colour(c: Option<Color>) -> String {
 }
 
 /// The `/LE` name, spelled as the file spells it.
-const fn ending(e: LineEnding) -> &'static str {
-    match e {
-        LineEnding::None => "None",
-        LineEnding::OpenArrow => "OpenArrow",
-        LineEnding::ClosedArrow => "ClosedArrow",
-    }
+fn ending(e: LineEnding) -> std::borrow::Cow<'static, str> {
+    String::from_utf8_lossy(e.name())
 }
