@@ -126,3 +126,33 @@ pub(super) fn history_step(doc: &mut OpenDoc, direction: Direction) {
         doc.selection.clear();
     }
 }
+
+/// Name the next undo and redo step in the Undo and Redo buttons' hover text,
+/// or give them their standing text when there is no step, no wording for
+/// it, or a text draft owns the two commands.
+pub(crate) fn label_buttons(
+    commands: &mut egui_shell::commands::CommandRegistry,
+    session: Option<&EditSession>,
+    composing: bool,
+) {
+    use pdfcer_gui_base::text::commands as t;
+    use pdfcer_gui_base::text::undosteps;
+    let session = session.filter(|_| !composing);
+    let undo = session
+        .and_then(EditSession::undo_kind)
+        .and_then(undosteps::undo_tip)
+        .unwrap_or_else(|| t::edit_undo().tooltip.to_owned());
+    let redo = session
+        .and_then(EditSession::redo_kind)
+        .and_then(undosteps::redo_tip)
+        .unwrap_or_else(|| t::edit_redo().tooltip.to_owned());
+    // ui-text-exempt: registered command ids, never displayed.
+    let changed = commands.set_tooltip("edit.undo", Some(undo.clone()))
+        | commands.set_tooltip("edit.redo", Some(redo.clone())); // ui-text-exempt: a command id
+    if changed {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!("history-tips undo=\"{undo}\" redo=\"{redo}\"")
+        });
+    }
+}

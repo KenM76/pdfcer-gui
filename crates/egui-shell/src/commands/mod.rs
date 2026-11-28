@@ -318,6 +318,19 @@ impl CommandRegistry {
         self.by_id.get(id)
     }
 
+    /// Replace a registered command's tooltip, for a control whose hover
+    /// text names what it would act on (*Undo move*). Returns whether the
+    /// tooltip changed; an unregistered id changes nothing.
+    pub fn set_tooltip(&mut self, id: &str, tooltip: Option<String>) -> bool {
+        match self.by_id.get_mut(id) {
+            Some(command) if command.tooltip != tooltip => {
+                command.tooltip = tooltip;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Every registered id, in order.
     pub fn ids(&self) -> impl Iterator<Item = &str> {
         self.by_id.keys().map(String::as_str)
@@ -391,6 +404,16 @@ mod tests {
         assert_eq!(fit.handler, HandlerToken::new(1));
         assert!(r.get("view.fit_width").is_none());
         assert_eq!(r.ids().collect::<Vec<_>>(), ["edit.undo", "view.fit_page"]);
+    }
+
+    #[test]
+    fn a_tooltip_is_replaced_and_reports_the_change() {
+        let mut r = registry();
+        let tip = || Some("Undo move".to_string());
+        assert!(r.set_tooltip("edit.undo", tip()));
+        assert!(!r.set_tooltip("edit.undo", tip()));
+        assert_eq!(r.get("edit.undo").and_then(|c| c.tooltip.clone()), tip());
+        assert!(!r.set_tooltip("edit.nothing", tip()));
     }
 
     /// **A duplicate id is refused, not silently replaced.**

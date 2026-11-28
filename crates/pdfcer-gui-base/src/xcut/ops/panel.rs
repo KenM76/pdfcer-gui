@@ -78,6 +78,9 @@ pub fn properties(kind: K) -> Cell {
 #[must_use]
 pub fn undo_label(kind: K) -> Cell {
     match kind {
+        K::CeDimension => Cell::Driven {
+            check: "the_undo_button_names_the_step",
+        },
         K::Path
         | K::TextObject
         | K::ImageXObject
@@ -87,7 +90,6 @@ pub fn undo_label(kind: K) -> Cell {
         | K::FreeText
         | K::Callout
         | K::Line
-        | K::CeDimension
         | K::Square
         | K::Circle
         | K::Polygon

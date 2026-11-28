@@ -629,6 +629,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(snap_markup::MeasureToolSnapsToAMarkup),
         Box::new(snap_image::MeasureToolSnapsToAnImage),
         Box::new(centre_line::ACentreLineIsDrawnBetweenTwoLines),
+        Box::new(undo_tips::TheUndoButtonNamesTheStep),
         Box::new(centre_line_ends::ACentreLinesEndCanBeDragged),
         Box::new(centre_line_anchor::ADimensionFollowsTheCentreLine),
         Box::new(centre_mark::ACircleGetsACentreMarkWithOrWithoutItsMeasurement),
