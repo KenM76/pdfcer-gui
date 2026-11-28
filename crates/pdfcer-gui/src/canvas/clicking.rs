@@ -179,6 +179,9 @@ pub fn click(
         triple,
         delete_point,
     } = frame;
+    // With the Tags panel showing, a click also picks the tag under it; what
+    // the click selects is unchanged.
+    crate::panels::tags::follow_click(ctx, doc, page_index, point, actions);
     // An armed Continue path run takes every click on its page.
     if crate::canvas::pathextend::click(ctx, page_index, point, double, doc.current_page(), actions)
     {

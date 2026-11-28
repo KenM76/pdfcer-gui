@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use pdfcer_core::page_tree::Rect;
 use pdfcer_core::structure_bounds::read_painted_bounds;
 use pdfcer_core::structure_tree::{StructElement, StructKid, StructureTree};
-use pdfcer_gui_base::tagtree::{TagPick, TagRead, no_box_reason};
+use pdfcer_gui_base::tagtree::{TagPick, TagRead, element_at, no_box_reason};
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
@@ -28,6 +28,8 @@ const OPEN_BELOW: usize = 3;
 const MAX_DEPTH: usize = 200;
 /// `RevealRect`'s requester.
 const WHY: &str = "tags-pick"; // ui-text-exempt: a trace token, never displayed
+/// The frame data key holding the pass the panel was last drawn in.
+const SHOWN: &str = "tags-panel-shown"; // ui-text-exempt: an egui data key, never displayed
 
 /// Which rows the operator has turned from their default, per document.
 #[derive(Default)]
@@ -68,6 +70,11 @@ struct Row {
 
 /// Draw the Tags panel.
 pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
+    // Read the pass before taking the data lock: egui's context lock is not
+    // re-entrant, and reading it inside `data_mut` hangs the frame.
+    let pass = ui.ctx().cumulative_pass_nr();
+    ui.ctx()
+        .data_mut(|d| d.insert_temp(egui::Id::new(SHOWN), pass));
     let read = doc.tag_tree();
     let tree = match &*read {
         TagRead::Untagged => {
@@ -104,7 +111,50 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         }
     }
     if let Some(i) = clicked {
-        pick(doc, tree, i, actions);
+        pick(doc, tree, i, true, actions);
+    }
+}
+
+/// A click on page `page` at canvas point `point` while the panel shows: pick
+/// the deepest element whose outline holds it, without scrolling, since it is
+/// already under the pointer. A click on no element leaves the pick alone.
+pub fn follow_click(
+    ctx: &egui::Context,
+    doc: &OpenDoc,
+    page: usize,
+    point: egui::Pos2,
+    actions: &mut Vec<Action>,
+) {
+    let shown = ctx.data(|d| d.get_temp::<u64>(egui::Id::new(SHOWN)));
+    if shown.is_none_or(|n| n + 1 < ctx.cumulative_pass_nr()) {
+        return;
+    }
+    let Some(at) = doc
+        .pages
+        .get(page)
+        .and_then(|info| crate::viewer::canvas_to_pdf_space(point, info))
+    else {
+        return;
+    };
+    let read = doc.tag_tree();
+    let TagRead::Read(tree) = &*read else {
+        return;
+    };
+    let painted = read_painted_bounds(&doc.session.view(), tree).ok();
+    let bounds = |i| match &painted {
+        Some(p) => tree.element_painted_bounds(i, p),
+        None => tree.element_bbox(i),
+    };
+    let hit = element_at(
+        tree.elements.len(),
+        bounds,
+        page,
+        (f64::from(at.x), f64::from(at.y)),
+    );
+    match hit {
+        Some(i) => pick(doc, tree, i, false, actions),
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        None => crate::diag::trace(|| format!("tags-pick none page={}", page + 1)),
     }
 }
 
@@ -276,8 +326,9 @@ fn painted(doc: &OpenDoc, tree: &StructureTree, i: usize) -> Vec<(usize, Rect)> 
     }
 }
 
-/// Pick element `i`: record its boxes, turn to the first page, reveal it.
-fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, actions: &mut Vec<Action>) {
+/// Pick element `i`: record its boxes and, from a row, turn to the first
+/// page and reveal it.
+fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, reveal: bool, actions: &mut Vec<Action>) {
     let boxes = painted(doc, tree, i);
     let kind = tree
         .elements
@@ -299,12 +350,13 @@ fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, actions: &mut Vec<Action>
             .collect();
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
-            "tags-pick element={i} type={kind} boxes={} at={}",
+            "tags-pick element={i} type={kind} boxes={} at={} via={}",
             boxes.len(),
-            at.join(";")
+            at.join(";"),
+            if reveal { "row" } else { "page" }
         )
     });
-    let first = boxes.first().copied();
+    let first = boxes.first().copied().filter(|_| reveal);
     actions.push(Action::PickTag(Some(TagPick {
         element: i,
         epoch: doc.edit_epoch,
