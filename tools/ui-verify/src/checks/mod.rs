@@ -529,6 +529,7 @@ pub mod field_notes;
 /// A text field calculated from others and given a range, from Properties.
 pub mod field_scripts;
 pub mod field_text_cmyk;
+pub mod form_by_name;
 pub mod form_fill;
 pub mod form_fillable;
 pub mod form_pages;
