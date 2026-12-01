@@ -72,6 +72,13 @@ pub fn restyled_partly(changed: usize, refused: usize) -> String {
     )
 }
 
+/// The status line's clause for objects that already had the style asked for,
+/// so nothing was written to them.
+#[must_use]
+pub fn already_styled(unchanged: usize) -> String {
+    format!("{unchanged} already had that opacity, so they were left as they were.")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

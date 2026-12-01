@@ -36,6 +36,15 @@ pub fn pdf_date_utc() -> Option<String> {
     unix_now().map(format_pdf_date)
 }
 
+/// **A file's modification time as a PDF date string in UTC**, or `None` when
+/// the file system reports none or one before the epoch.
+#[must_use]
+pub fn pdf_date_of(modified: SystemTime) -> Option<String> {
+    Some(format_pdf_date(
+        modified.duration_since(UNIX_EPOCH).ok()?.as_secs(),
+    ))
+}
+
 /// **A moment as `YYYY-MM-DD`, UTC** — the calendar date and nothing else.
 ///
 ///

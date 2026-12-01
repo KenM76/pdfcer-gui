@@ -101,6 +101,36 @@ pub fn forms_xfa_note() -> &'static str {
      viewer may still show the old value."
 }
 
+/// The XFA disclosure on a static-XFA hybrid, where each fill writes both
+/// copies of the value.
+#[must_use]
+pub fn forms_xfa_static_note() -> &'static str {
+    "This form also carries an XFA copy of its fields. pdfcer writes each value you fill to \
+     both copies, and says so here when it could not."
+}
+
+/// Disclosure: a fill on a static-XFA hybrid wrote the value most viewers read
+/// but not the XFA copy, for `reason`.
+#[must_use]
+pub fn forms_fill_xfa_not_written_note(field: &str, reason: &str) -> String {
+    format!(
+        "⚠ “{field}” was filled, but its XFA copy was not: {reason}. An XFA-aware viewer \
+         such as Acrobat may still show the old value."
+    )
+}
+
+/// Why a fill's XFA copy was not written: the template has no field by its name.
+#[must_use]
+pub fn forms_xfa_reason_no_field() -> &'static str {
+    "the XFA part has no field by that name"
+}
+
+/// Why a check box or radio state's XFA copy was not written.
+#[must_use]
+pub fn forms_xfa_reason_state(state: &str) -> String {
+    format!("the XFA part has no value matching the state “{state}”")
+}
+
 /// Shown above the list when a certification signature forbids filling.
 #[must_use]
 pub fn forms_certification_note() -> &'static str {
@@ -696,6 +726,7 @@ mod tests {
         for s in [
             forms_need_appearances_note(),
             forms_xfa_note(),
+            forms_xfa_static_note(),
             forms_certification_note(),
             &forms_javascript_note(3),
         ] {

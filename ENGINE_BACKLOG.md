@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **29 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
+## `wanted` — a real gap — **29 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -155,7 +155,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
+## `blocked` — waiting on something named — **2 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -173,7 +173,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -184,7 +184,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
+## `declined` — deliberately no surface — **21 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -231,7 +231,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **611 of 663** <!-- counted by tools/walk-engine-backlog.py, 2026-11-28; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **613 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -440,6 +440,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **A pick on a measured feature anchors to its ce dimension** — `snap_candidates_skipping` promotes a coincident ce dimension candidate (G339) | **shipped — consumed, G339, O461.** The shell takes the first candidate as it always did; on a drawn hole a radius ce dimension measures, that is now the ce dimension's rim point, so a linear pick anchors with no Tab. Driven: `a_dimension_follows_a_circle_and_measures_to_its_far_edge`. |
 | **Move a centre line's two ends** — `move_dimension_vertex` on a centre line (G335) | **shipped — consumed, O461.** <!--namesake:move_dimension_vertex--> A selected centre line shows a grip at each end (`canvas.dimension-vertex.0`, `.1`); dragging one previews the moved line and the release calls `move_dimension_vertex` with index 0 or 1, snapping like a perimeter corner. Insert/Remove vertex stay refused by the engine (`DimensionVertexCountFixed`) with the count-fixed sentence. Driven: `a_centre_lines_end_can_be_dragged`. |
 | **A ce dimension's point follows a centre line, centre mark or circle rim** — `set_dimension_anchor`, `add_dimension_anchored`, the module `pdfcer_core::dimension::anchor` (G332) | **shipped — consumed, O461.** <!--namesake:add_dimension_anchored--> Placing a linear ce dimension on a snapped centre line, mark or rim carries the snap's `CeDimensionTarget::anchor` into `add_dimension_anchored`; an anchored point shows its target in Properties with *Detach* (`set_dimension_anchor` with `None`), and every edit's `last_anchor_resolutions` reaches the status line — a dependent that followed or detached is said so. Driven: `a_dimension_follows_the_centre_line_it_was_placed_on`. |
 | **Named drafting line types for ce dimensions** — the module `pdfcer_core::dimension::line_type`: `LineType`, `LineTypeRef`, `line_type_scale_in_range` (G331) | **shipped — O461.** `dimlinetype::line_type_editor` offers the six named types and a custom dash on a member's Properties and on a group's style; *Line-type scale* is a Properties row. Driven: `a_groups_line_style_and_opacity_reach_its_members` (Hidden). |
@@ -536,6 +537,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| Static-XFA hybrid — read and fill the XFA half in step with AcroForm (text, choice, check/radio fills) | **shipped — consumed, G343.** The fill verbs write both copies; `panels::forms::edit` reads `FillOutcome::xfa` and `ButtonOutcome::xfa` (module `pdfcer_core::edit::xfa_sync`) and says on the status line which field's XFA copy was not written and why. `pdfcer_core::xfa::som_name` (`template_path_for_field`) is not called: the engine maps the names itself. Driven: `a_static_xfa_fill_writes_both_copies`. |
 | **Copy and paste several form fields as one** — `copy_fields`, `paste_fields`, `FieldSetPastePolicy`, `FieldClipSet` | **consumed — G193, E069 (c).** Copying several fields takes `copy_fields` alongside the per-field clips; pasting or duplicating several on one page is `FieldAction::PasteSet` (`app::actions::forms::paste::set`) through `paste_fields`, with `FieldSetPastePolicy::NewFields` (engine-chosen names, `FieldCopyNaming::default`) or `AdditionalWidgets`; its disclosures reach the status line. `paste_fields` takes one page, so a duplicate spanning pages stays on `FieldAction::PasteMany` (one `paste_field` per field, folded); G340. Driven: `several_form_fields_copy_cut_duplicate_as_one_undo_step` requires `engine=paste_fields`. |
 | **Write a rich-text field from styled runs** — `EditSession::fill_rich_text_field_runs` in the module `pdfcer_core::edit::rich_runs`, `richtext::to_xhtml` in the module `pdfcer_core::richtext::write`, `FlatText` and `flat_text` in the module `pdfcer_core::richtext::flat` (G326) | **shipped.** `panels::forms::edit::rich_runs_from` writes one unstyled run per typed line and fills with `FlatText::ParagraphLines`, so blank lines, a trailing one included, survive as empty paragraphs. Tested by `a_rich_fill_keeps_its_blank_lines` over leading, trailing and doubled blank lines. `FlatText::Concatenated` and `flat_text` are the engine's reading of an existing value; the shell reads that through `FieldValue::display_text`. |
 | **Draw a widget in its pressed (`/D`) or rollover (`/R`) look** — `RenderOptions::with_widget_state`, `RenderOptions::with_appearance_states`, `RenderOptions::widget_state`, `RenderOptions::appearance_states`, `RenderPolicy::widget_state`, `RenderPolicy::appearance_states`, `Diagnostics::annotations_state_fallback`, module `pdfcer_core::annot::appearance_kind`, `WidgetChrome::with_pressed`, `WidgetAppearances::appearance_in` | **shipped.** While filling, `canvas::forms::looks` puts the button under the pointer whose `/AP` has `/R` or `/D` in `OpenDoc::widget_look`; `OpenDoc::looks_for` sends it as `appearance_states` on that page's canvas render only, keyed so leaving restores `/N`. Thumbnails, print, export and save carry none (`a_widget_look_reaches_its_page_and_no_export`). The fallback count is traced, not shown: only a look the `/AP` has is asked for. `widget_state`, `WidgetChrome::with_pressed` and `appearance_in` are not called: no look the author did not store is drawn. Driven by `a_buttons_rollover_and_down_looks_are_drawn`. |
@@ -980,7 +982,7 @@ channel. They join a verdict section when the engine answers.
 - **G235** — line endings exist only on a straight `/Line`; a polyline (and so a drawn stroke) cannot end in an arrowhead, though the standard allows `/LE` on `/PolyLine` (O335). Answered in v0.102.0: `MarkupSpec::PolyLine` carries `endings` and `interior`, and `set_markup_style` takes endings on a PolyLine. Consumed: Markup ▸ Style ▸ *Arrowheads* on the pen (a freehand stroke with heads is committed as `/PolyLine`), and the Format tab's chooser on a selected polyline through `MarkupStyleSupport`.
 - **G236** — an ink, highlight or text-box annotation with no `/AP` is not drawn (`R43`), though its own `/InkList`, `/QuadPoints` or `/DA` supplies the geometry; Edge-annotated files show blank (O333). Answered in v0.102.0: the renderer draws such markup from its own dictionary by default (`pdfcer_render::annot::markup` — `MarkupWithoutAp`, through `RenderOptions::with_markup_without_ap`, the `RenderOptions::markup_without_ap` and `RenderPolicy::markup_without_ap` fields), counting it in `Diagnostics::annotations_geometry_drawn`; what a FreeText `/C` colours is `RenderOptions::with_free_text_c` (`RenderOptions::free_text_c`, `RenderPolicy::free_text_c`, the type in `pdfcer_core::annot_author::derived`); and `pdfcer_core::edit::bake_appearances` (`EditSession::bake_missing_appearances`, one `CommandKind::BakeAppearances` undo entry) writes the drawn look into the file. `Quad::from_quad_points`, `appearance_options_from_dict` and `rect_inside_differences` are the engine's own readers under that derivation; the shell holds no raw `/QuadPoints` or appearance dictionary to feed them. Consumed: the drawn count in the render notes (no longer reported as "not drawn"), and Markup ▸ Comments ▸ *Store appearances*. Not consumed: a FreeText `/C` setting; render and store both use the default (fill), so the page and the stored picture agree.
 - **G237** — a dynamic XFA form cannot be told from a static-XFA hybrid: `XfaPresence` says only that a packet exists and nothing public reads the catalog's `/NeedsRendering`, so a file whose one page is Adobe's "Please wait…" placeholder opens with no explanation (O336). Filed; open.
-- **G343** — filling a field on a static XFA hybrid writes only the AcroForm `/V`; the `datasets` value stays old, so an XFA-aware viewer shows the old value. `fill_xfa_field` writes the XFA half, but nothing public maps a field name to its template path. Answered (Pass 794.0): on a static form the fill verbs write both halves in one undo step and report `FillOutcome::xfa` (`XfaSync`), plus public `xfa::template_path_for_field`; breaking: `FillOutcome` not `Copy`, `set_button_state` returns `ButtonOutcome`. Not at the pin: local `main` is behind the tags (G342). To wire: drop `forms_xfa_note` on `Written`, say the reason otherwise.
+- **G343** — filling a field on a static XFA hybrid writes only the AcroForm `/V`; the `datasets` value stays old, so an XFA-aware viewer shows the old value. `fill_xfa_field` writes the XFA half, but nothing public maps a field name to its template path. Answered (Pass 794.0): on a static form the fill verbs write both halves in one undo step and report `FillOutcome::xfa` (`XfaSync`), plus public `xfa::template_path_for_field`; breaking: `FillOutcome` not `Copy`, `set_button_state` returns `ButtonOutcome`. At the pin since v0.184.0 and consumed: `panels::forms::edit` reads `FillOutcome::xfa` and `ButtonOutcome::xfa` into `FillDisclosure::xfa_not_written`; a static hybrid's panel note says both copies are written.
 - **G344** — resizing a shape in the page's own content scales its line weight with the pull: `transform_objects` / `transform_objects_in_form` wrap the run in `q cm … Q`, and `TransformOptions` has no stroke-keeping option, so the Tool panel's *Scale line weight* switch reaches only annotations (`ResizeOptions::scale_stroke_width`). Filed; asks for that option and a disclosure of widths it could not keep. Operator request O468.
 - **G345** — an image painted under `/ca` renders fully opaque: `Interpreter::paint_image` passes the blend mode but not `fill_alpha` to `Canvas::fill_image`. A 50 % red image over white renders (255,0,0) through `pdfcer render-page`; a 50 % red path renders (255,127,127). Saved files are right, only the drawing is wrong. Filed. Operator request O467.
 
@@ -1069,6 +1071,14 @@ The request O280 is built on, answered and consumed.
 - **G270** — CONSUMED at v0.130.0: `ShadowLight::AimedSun(SunLight)`, *A sun you aim* under *Shadows cast by* (O392).
 - **G271** — CONSUMED at v0.130.0: lamps culled to the view (the host sets `options.width`/`height`), `LampCost::NearestPerFrame` as *Lamps drawn*, `LampStats` said in the options menu (O393).
 - **G272** — CONSUMED at v0.130.0: `FrameLampShadows::for_model_after` with the previous choice and `FrameLights::use_lamp_shadows`; the cap `MAX_LAMP_SHADOWS` said when reached (O393).
+
+## Engine arrivals at v0.184.0 — not verdict rows
+
+- **Attachments** — module `pdfcer_core::edit::attach_meta` (`AttachFileOptions`, `media_type_for_name`): consumed by X122; an attached file carries its type and its modified date. `AttachFileOptions::validate` is the engine's own check inside `attach_file_with`.
+- **XFA** — modules `pdfcer_core::edit::xfa_sync` and `pdfcer_core::xfa::som_name`: see the static-XFA row under `shipped`.
+- **Field clips (X124)** — `FieldClip::dropped_actions` and `FieldPasteOutcome::dropped_actions`: the engine words the count in the paste's disclosures, which the field paste shows verbatim; the single paste traces it as `actions_dropped=`.
+- **Opacity set again (X125)** — `PaintRefusalReason::Unchanged`: consumed; a restyle whose targets already had the opacity says so instead of counting them as left alone.
+- **Paste a field set across pages (G340)** — `EditSession::paste_fields_each`, `EditError::PastePlacementsCount`: wanted, held by the operator's X-only hold. A duplicate spanning pages still folds one `paste_field` per field (`FieldAction::PasteMany`).
 
 ## Engine arrivals after v0.176.0 — not verdict rows
 

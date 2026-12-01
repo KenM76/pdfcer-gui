@@ -91,6 +91,12 @@ fn fill_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
         }
         line.push_str(&t_forms::forms_fill_over_max_len_note(&d.field, limit));
     }
+    if let Some(reason) = &d.xfa_not_written {
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(&t_forms::forms_fill_xfa_not_written_note(&d.field, reason));
+    }
     if d.password_withheld.is_some() {
         if !line.is_empty() {
             line.push(' ');

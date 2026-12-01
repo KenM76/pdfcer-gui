@@ -120,6 +120,19 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
     // Stamping it is what makes the sentence stand until the next real edit
     // moves past it — see `super::disclosure`.
     let epoch = doc.edit_epoch;
+    // The attached file's own modification date, which is what `/ModDate`
+    // means (ISO 32000-1 §7.11.4.2); none when the file system reports none.
+    let modified = std::fs::metadata(&source)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(crate::app::clock::pdf_date_of);
+    let mut options = pdfcer_core::edit::AttachFileOptions::default();
+    if let Some(d) = description {
+        options = options.with_description(d);
+    }
+    if let Some(m) = &modified {
+        options = options.with_modified(m.as_str());
+    }
 
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed. The name and the
@@ -137,13 +150,14 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
         // module's own line takes a verb suffix, the funnel keeps the bare
         // name.
         format!(
-            "attach-file-read name={name:?} bytes={size} described={}",
-            description.is_some()
+            "attach-file-read name={name:?} bytes={size} described={} dated={}",
+            description.is_some(),
+            modified.is_some()
         )
     });
 
     super::apply::vector_edit(doc, "attach-file", 0, 1, |session| {
-        match session.attach_file(&name, &bytes, description) {
+        match session.attach_file_with(&name, &bytes, &options) {
             Ok(_) => Ok(vec![t::attached(&name, size)]),
             // The refusal is inspected here and the error is still returned,
             // which is `super::forms::adopt`'s pattern and its argument:

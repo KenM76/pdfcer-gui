@@ -145,6 +145,7 @@ fn row_body(ui: &mut egui::Ui, f: &pdfcer_core::fontinfo::FontRecord) {
                 t::font_reason_unknown_program_unreadable().to_owned()
             }
             RemovabilityUnknown::NoDescendant => t::font_reason_unknown_no_descendant().to_owned(),
+            RemovabilityUnknown::NoWidths => t::font_reason_unknown_no_widths().to_owned(),
             // `RemovabilityUnknown` is `#[non_exhaustive]`. A reason this
             // build does not know must render as the general "not
             // established" sentence, never as a confident one.

@@ -371,6 +371,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(page_tabs_chooser::PageTabsChooser),
         Box::new(forms_spotlight::ClickingAFormRowLightsTheFieldOnThePage),
         Box::new(password_fill::ATypedPasswordIsNotSavedUnlessAsked),
+        Box::new(static_xfa_fill::AStaticXfaFillWritesBothCopies),
         Box::new(layer_authoring::ALayerCanBeMadeRenamedAndDeleted),
         Box::new(layer_combine::LayersCanBeMergedAndFlattened),
         Box::new(layer_folders::LayerFoldersShowAndReorganise),
