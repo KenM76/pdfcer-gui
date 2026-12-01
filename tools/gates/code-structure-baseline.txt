@@ -699,7 +699,6 @@ fn tools/ui-verify/src/checks/settings_theme.rs::assess
 fn tools/ui-verify/src/checks/settings_theme.rs::open_the_theme_picker
 fn tools/ui-verify/src/checks/shape_preview.rs::drive
 fn tools/ui-verify/src/checks/shift_constrains.rs::drive
-fn tools/ui-verify/src/checks/shift_constrains.rs::one_drag
 fn tools/ui-verify/src/checks/shortcut_change.rs::drive
 fn tools/ui-verify/src/checks/shortcuts.rs::drive
 fn tools/ui-verify/src/checks/signature_save.rs::drive
