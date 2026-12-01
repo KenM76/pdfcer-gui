@@ -12,6 +12,7 @@
 
 use pdfcer_core::edit::CommandKind;
 
+mod each;
 mod inform_delete;
 mod leaftransform;
 mod nodeshape;
@@ -127,7 +128,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             gesture,
         } => {
             if !moves.is_empty() {
-                move_each(doc, page, &moves, gesture);
+                each::move_each(doc, page, &moves, gesture);
             }
         }
         VectorAction::MoveEachInForm {
@@ -136,7 +137,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             gesture,
         } => {
             if !moves.is_empty() {
-                move_each_in_form(doc, page, &moves, gesture);
+                each::move_each_in_form(doc, page, &moves, gesture);
             }
         }
         VectorAction::MoveMixed {
@@ -165,7 +166,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             gesture,
         } => {
             if !transforms.is_empty() {
-                transform_each(doc, page, &transforms, gesture);
+                each::transform_each(doc, page, &transforms, gesture);
             }
         }
         // `delete-leaves-in-form` for parts alone: `form_leaf_move` reads it.
@@ -360,7 +361,8 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             page,
             leaves,
             matrix,
-        } => leaftransform::apply(doc, page, &leaves, matrix),
+            keep_line_weight,
+        } => leaftransform::apply(doc, page, &leaves, matrix, keep_line_weight),
         VectorAction::MoveSubpath {
             page,
             object,
@@ -625,18 +627,22 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             page,
             objects,
             matrix,
+            keep_line_weight,
         } => {
             let mut transformed = None;
+            let mut weight_scaled = 0_usize;
             vector_edit_on_page(doc, "transform-objects", page, objects.len(), |session| {
                 session
                     .transform_objects(
                         page,
                         &objects,
                         matrix,
-                        pdfcer_core::vector::TransformOptions::default(),
+                        pdfcer_core::vector::TransformOptions::default()
+                            .with_scale_stroke_width(!keep_line_weight),
                     )
                     .map(|outcome| {
                         transformed = Some(outcome.objects_transformed);
+                        weight_scaled = outcome.stroke_width_changed.len();
                         outcome.disclosures
                     })
             });
@@ -657,7 +663,8 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                     // wrong build would get wrong.
                     format!(
                         "transform-objects-applied page={page} asked={} \
-                         transformed={transformed} m=[{:.4} {:.4} {:.4} {:.4} {:.2} {:.2}]",
+                         transformed={transformed} keep_weight={keep_line_weight} \
+                         weight_scaled={weight_scaled} m=[{:.4} {:.4} {:.4} {:.4} {:.2} {:.2}]",
                         objects.len(),
                         matrix.a,
                         matrix.b,
@@ -705,95 +712,4 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
     if deletes && doc.edit_epoch != epoch {
         doc.selection.clear();
     }
-}
-
-/// Commit [`VectorAction::MoveEach`]: one `move_objects_each` call, so one
-/// plan, one undo step, and all-or-nothing: a refusal moves none of them.
-/// The engine picks the rewrite per object kind (operands for paths and text,
-/// a `q cm Q` wrap for images).
-fn move_each(
-    doc: &mut crate::app::state::OpenDoc,
-    page: usize,
-    moves: &[(usize, f64, f64)],
-    gesture: &'static str,
-) {
-    let n = moves.len();
-    let mut moved = 0_usize;
-    super::apply::vector_edit_on_page(doc, "move-each", page, n, |session| {
-        let said = session.move_objects_each(page, moves)?;
-        moved = n;
-        Ok::<_, pdfcer_core::edit::EditError>(said)
-    });
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        let asked: Vec<String> = moves
-            .iter()
-            .map(|(i, dx, dy)| format!("{i}:{dx:.1},{dy:.1}"))
-            .collect();
-        format!(
-            "move-each-applied gesture={gesture} page={page} moved={moved} of={n} moves={}",
-            asked.join(";")
-        )
-    });
-}
-
-/// Commit [`VectorAction::MoveEachInForm`]: one `move_objects_each_in_form`
-/// call, one undo step, all-or-nothing.
-fn move_each_in_form(
-    doc: &mut crate::app::state::OpenDoc,
-    page: usize,
-    moves: &[(usize, f64, f64)],
-    gesture: &'static str,
-) {
-    let n = moves.len();
-    let mut moved = 0_usize;
-    super::apply::vector_edit_on_page(doc, "move-each-in-form", page, n, |session| {
-        let outcome = session.move_objects_each_in_form(page, moves)?;
-        moved = n;
-        Ok::<_, pdfcer_core::edit::EditError>(outcome.disclosures)
-    });
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        format!("move-each-in-form-applied gesture={gesture} page={page} moved={moved} of={n}")
-    });
-}
-
-/// Commit [`VectorAction::TransformEach`]: one `transform_objects_each` call,
-/// so one plan, one undo step, and all-or-nothing.
-fn transform_each(
-    doc: &mut crate::app::state::OpenDoc,
-    page: usize,
-    transforms: &[(usize, pdfcer_core::vector::Matrix)],
-    gesture: &'static str,
-) {
-    let n = transforms.len();
-    let mut transformed = 0_u64;
-    super::apply::vector_edit_on_page(doc, "transform-each", page, n, |session| {
-        session
-            .transform_objects_each(
-                page,
-                transforms,
-                pdfcer_core::vector::TransformOptions::default(),
-            )
-            .map(|outcome| {
-                transformed = outcome.objects_transformed;
-                outcome.disclosures
-            })
-    });
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        let asked: Vec<String> = transforms
-            .iter()
-            .map(|(i, m)| {
-                format!(
-                    "{i}:{:.4},{:.4},{:.4},{:.4},{:.1},{:.1}",
-                    m.a, m.b, m.c, m.d, m.e, m.f
-                )
-            })
-            .collect();
-        format!(
-            "transform-each-applied gesture={gesture} page={page} transformed={transformed} of={n} m={}",
-            asked.join(";")
-        )
-    });
 }

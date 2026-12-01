@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **29 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `wanted` — a real gap — **29 of 668** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -155,7 +155,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `blocked` — waiting on something named — **2 of 668** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -173,7 +173,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 668** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -184,7 +184,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `declined` — deliberately no surface — **21 of 668** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -231,7 +231,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **613 of 665** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **616 of 668** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -909,6 +909,9 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | **Default fractions in lowest terms** — a new feet-inches group reads `1/2"`, not `4/8"`; a new inch group reads two decimals unless made with `NumberFormat::fractional`; `add_dimension_group_with_format` gives a fixed denominator … | **consumed.** New ce-dimension groups are created with `EditSession::add_dimension_group_with_format`, one undo entry, from the numbers chosen in the Dimension groups tab's Add fold; a fixed denominator is set at creation. `DimensionModel::add_group_with_format` is the model-level twin; the shell goes through `EditSession`. `set_group_unit` carries the fraction between Inch and FeetInches and the shell re-applies nothing. Driven by `a_new_groups_numbers_are_set_when_it_is_made`. *Same as <group>* still folds a separate `set_group_scale` into the add (G285). The row's inch default and the contract's `NumberFormat::fractional` disagree with the source (G283, G284). |
 | **Group page objects into one form XObject, and ungroup a form** — `pdfcer_core::edit::group` (`EditSession::group_objects`, `EditSession::ungroup_form`, `GroupOutcome`, `UngroupOutcome`), `pdfcer_core::vector::group` (`GroupError`), `CommandKind::GroupObjects`, `CommandKind::UngroupForm`, `EditError::Group` | **consumed — O433.** Edit ▸ Arrange ▸ Group and Ungroup on the selected page objects (`app::actions::group`), Ctrl+G and Ctrl+Shift+G; the group is one object afterwards, so one click selects it. Driven by `page_objects_group_into_one_and_ungroup`. |
 | **Group and ungroup markup annotations** — `EditSession::group_annotations` and `EditSession::ungroup_annotations` in `pdfcer_core::edit::annot_group` (`AnnotationGroupChange`, `AnnotationGroupError`), `CommandKind::GroupAnnotations`, `CommandKind::UngroupAnnotations`, `EditError::AnnotationGroup` | **consumed — O433.** Markup ▸ Arrange ▸ Group and Ungroup on selected markups; a click on one member selects the whole group (`canvas::selection::groupmates`). Driven by `grouped_markups_select_together`. |
+| **Resize page content keeping a stroke's line weight** — `TransformOptions::with_scale_stroke_width(false)` … | **consumed — O468, G344.** The Tool row's *Scale line weight* switch, off by default, decides it for a grip or typed resize of page content and of parts of a placed drawing. Driven by `a_stretched_shape_keeps_its_line_weight`. |
+| **An image drawn under constant alpha (`/ca`) is translucent, as the standard says** … | **consumed — O467, G345.** No shell call: every canvas route takes it from the renderer. Driven by `a_faded_picture_draws_faded`. |
+| **Image decode is held to a memory budget and an optional pixel cap** … | **consumed.** `pdfcer_host::resolve_decode_limits` from Settings > Images into `RenderOptions::with_decode_limits` on every render; a refused picture is a status-bar finding. Unit-tested, not driven. |
 
 ## Filed requests for OCR — not verdict rows
 
@@ -983,8 +986,8 @@ channel. They join a verdict section when the engine answers.
 - **G236** — an ink, highlight or text-box annotation with no `/AP` is not drawn (`R43`), though its own `/InkList`, `/QuadPoints` or `/DA` supplies the geometry; Edge-annotated files show blank (O333). Answered in v0.102.0: the renderer draws such markup from its own dictionary by default (`pdfcer_render::annot::markup` — `MarkupWithoutAp`, through `RenderOptions::with_markup_without_ap`, the `RenderOptions::markup_without_ap` and `RenderPolicy::markup_without_ap` fields), counting it in `Diagnostics::annotations_geometry_drawn`; what a FreeText `/C` colours is `RenderOptions::with_free_text_c` (`RenderOptions::free_text_c`, `RenderPolicy::free_text_c`, the type in `pdfcer_core::annot_author::derived`); and `pdfcer_core::edit::bake_appearances` (`EditSession::bake_missing_appearances`, one `CommandKind::BakeAppearances` undo entry) writes the drawn look into the file. `Quad::from_quad_points`, `appearance_options_from_dict` and `rect_inside_differences` are the engine's own readers under that derivation; the shell holds no raw `/QuadPoints` or appearance dictionary to feed them. Consumed: the drawn count in the render notes (no longer reported as "not drawn"), and Markup ▸ Comments ▸ *Store appearances*. Not consumed: a FreeText `/C` setting; render and store both use the default (fill), so the page and the stored picture agree.
 - **G237** — a dynamic XFA form cannot be told from a static-XFA hybrid: `XfaPresence` says only that a packet exists and nothing public reads the catalog's `/NeedsRendering`, so a file whose one page is Adobe's "Please wait…" placeholder opens with no explanation (O336). Filed; open.
 - **G343** — filling a field on a static XFA hybrid writes only the AcroForm `/V`; the `datasets` value stays old, so an XFA-aware viewer shows the old value. `fill_xfa_field` writes the XFA half, but nothing public maps a field name to its template path. Answered (Pass 794.0): on a static form the fill verbs write both halves in one undo step and report `FillOutcome::xfa` (`XfaSync`), plus public `xfa::template_path_for_field`; breaking: `FillOutcome` not `Copy`, `set_button_state` returns `ButtonOutcome`. At the pin since v0.184.0 and consumed: `panels::forms::edit` reads `FillOutcome::xfa` and `ButtonOutcome::xfa` into `FillDisclosure::xfa_not_written`; a static hybrid's panel note says both copies are written.
-- **G344** — resizing a shape in the page's own content scales its line weight with the pull: `transform_objects` / `transform_objects_in_form` wrap the run in `q cm … Q`, and `TransformOptions` has no stroke-keeping option, so the Tool panel's *Scale line weight* switch reaches only annotations (`ResizeOptions::scale_stroke_width`). Filed; asks for that option and a disclosure of widths it could not keep. Operator request O468.
-- **G345** — an image painted under `/ca` renders fully opaque: `Interpreter::paint_image` passes the blend mode but not `fill_alpha` to `Canvas::fill_image`. A 50 % red image over white renders (255,0,0) through `pdfcer render-page`; a 50 % red path renders (255,127,127). Saved files are right, only the drawing is wrong. Filed. Operator request O467.
+- **G344** — SHIPPED in v0.185.0 and wired: `TransformOptions::with_scale_stroke_width`, passed from the Tool panel's *Scale line weight* switch on a grip or typed resize of page content and of parts of a placed drawing; `TransformOutcome::stroke_width_changed` / `FormSurgeryOutcome::stroke_width_changed` are counted into the commit trace and the engine words them in its disclosures. Driven: `a_stretched_shape_keeps_its_line_weight`. Operator request O468.
+- **G345** — SHIPPED in v0.185.0: an image under `/ca` renders faded, on every canvas route. No API change, nothing to wire. Operator request O467.
 
 ## Filed requests for Ken's Batch 2 (O289) — not verdict rows
 
@@ -1071,6 +1074,11 @@ The request O280 is built on, answered and consumed.
 - **G270** — CONSUMED at v0.130.0: `ShadowLight::AimedSun(SunLight)`, *A sun you aim* under *Shadows cast by* (O392).
 - **G271** — CONSUMED at v0.130.0: lamps culled to the view (the host sets `options.width`/`height`), `LampCost::NearestPerFrame` as *Lamps drawn*, `LampStats` said in the options menu (O393).
 - **G272** — CONSUMED at v0.130.0: `FrameLampShadows::for_model_after` with the previous choice and `FrameLights::use_lamp_shadows`; the cap `MAX_LAMP_SHADOWS` said when reached (O393).
+
+## Engine arrivals at v0.185.0 — not verdict rows
+
+- **Image-decode memory budget (Pass 780.3)** — an image decode is held to a memory budget rather than a fixed pixel ceiling. Wired: the shell resolves the budget from the two settings `max_image_memory` (`auto` = derived from physical memory) and `max_image_pixels` (`off`) with `pdfcer_host::resolve_decode_limits` and hands it to every render through `RenderOptions::with_decode_limits`, so the canvas, print and export share it; Settings > Images edits both through the parsers and formatters of `pdfcer_core::settings::image_limits` (wanted, consumed); `Diagnostics::images_over_limit` and `largest_over_limit` become a status-bar finding naming the largest refusal's need against its allowance. `pdfcer_render::image::ImageError::LimitExceeded` is not matched here: a refused image reaches the shell only as those counts (declined, the counts already carry it). Without the shell's budget the renderer falls back to a fixed 4 GiB, so an unwired shell ignores the operator's settings silently: the workspace settings-coverage test is what caught it, not an engine note.
+- **Line weight on transforms (G344)** and **faded pictures (G345)** — see their rows under *Filed requests for Ken's Batch 2*.
 
 ## Engine arrivals at v0.184.0 — not verdict rows
 

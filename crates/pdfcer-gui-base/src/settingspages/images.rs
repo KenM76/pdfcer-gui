@@ -1,4 +1,5 @@
-//! # `dialogs::settings::images` — two silences about resampling
+//! # `dialogs::settings::images` — two silences about resampling, and the
+//! size limits past which a picture is left out
 //!
 //! Both settings here are graded **tier (d)** by `pdfcer-core` — reasoned
 //! inference, a guess — and both now say so. One of them did not in the old
@@ -82,4 +83,33 @@ pub fn minify(ui: &mut Ui, draft: &mut Draft) {
         let region = format!("{MINIFY_REGION}.{word}");
         crate::diag::ui_rect_visible(&region, radio.rect, ui.clip_rect());
     }
+}
+
+/// The image memory budget and pixel cap: how large a picture may be before
+/// the renderer leaves it out.
+pub fn limits(ui: &mut Ui, draft: &mut Draft) {
+    widgets::header(
+        ui,
+        t::image_limits_title(),
+        t::image_limits_silence(),
+        t::image_limits_radius(),
+    );
+    widgets::text_value(
+        ui,
+        "settings.images.memory", // ui-text-exempt: a widget id, never displayed
+        &mut draft.working.max_image_memory,
+        t::image_memory_label(),
+        Some(t::image_memory_note()),
+        |v| pdfcer_core::settings::format_image_memory(*v),
+        |s| pdfcer_core::settings::parse_image_memory(s).ok(),
+    );
+    widgets::text_value(
+        ui,
+        "settings.images.pixels", // ui-text-exempt: a widget id, never displayed
+        &mut draft.working.max_image_pixels,
+        t::image_pixels_label(),
+        Some(t::image_pixels_note()),
+        |v| pdfcer_core::settings::format_pixel_cap(*v),
+        |s| pdfcer_core::settings::parse_pixel_cap(s).ok(),
+    );
 }

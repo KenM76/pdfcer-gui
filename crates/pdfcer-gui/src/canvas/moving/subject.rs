@@ -202,6 +202,7 @@ pub fn action(
             page,
             objects,
             matrix: pdfcer_core::vector::Matrix::translate(dx, dy),
+            keep_line_weight: false,
         },
         MoveSubject::Objects { page, objects } => VectorAction::MoveSelection {
             page,
