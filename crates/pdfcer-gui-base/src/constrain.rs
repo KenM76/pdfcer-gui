@@ -56,6 +56,8 @@ pub enum Lock {
     Axis(Axis),
     /// A resize keeping the object's proportions.
     Aspect,
+    /// A corner resize released from its proportions.
+    Free,
     /// A rotation snapping to fixed steps.
     ///
     /// The third flavour of the same convention, and the one that is neither an
@@ -216,13 +218,22 @@ pub fn direction(ctx: &egui::Context, active: bool, from: Pos2, at: Pos2) -> Pos
     along_step(from, at)
 }
 
-/// **A constrained resize**: announced here, applied inside the drag.
+/// **Whether a resize keeps the proportions**: announced here, applied inside
+/// the drag.
+///
+/// A corner keeps them unless Shift is held, which stretches freely; an edge
+/// stretches its own axis unless Shift is held, which keeps them. The corner
+/// default is the operator's (O469): a corner drag that distorts by default
+/// spoils pictures. Only the Shift case is announced, because the caption names
+/// the key.
 #[must_use]
-pub fn resize(ctx: &egui::Context, active: bool) -> bool {
-    if active {
-        announce(ctx, Lock::Aspect);
+pub fn resize(ctx: &egui::Context, corner: bool, shift: bool) -> bool {
+    match (corner, shift) {
+        (true, true) => announce(ctx, Lock::Free),
+        (false, true) => announce(ctx, Lock::Aspect),
+        _ => {}
     }
-    active
+    corner != shift
 }
 
 // ===========================================================================

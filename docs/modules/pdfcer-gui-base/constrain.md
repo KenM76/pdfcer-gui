@@ -51,9 +51,17 @@ comparing relative travel, with no second derivation to drift.
 `1.0` is distance zero from unity, so it can never win, so the live axis's
 factor is applied to both — which is proportional resize driven from one
 edge, which is what Figma and Google Slides do with Shift on a side handle.
-One rule, both cases, no branch on the grip. This module therefore does
-**not** take a [`crate::canvas::handles::Grip`], and that absence is the
-design rather than an omission.
+One rule, both cases, no branch on the grip inside [`aspect`].
+
+**When the lock applies is decided by [`resize`], from the grip and Shift.**
+A corner keeps the proportions by default and Shift frees it; an edge
+stretches its own axis and Shift keeps the proportions. The corner default is
+the operator's (O469): a corner drag that distorts spoils pictures, and he
+reaches for the key only to stretch. [`resize`] takes whether the grip is a
+corner (`Grip::is_corner`), not the grip itself, because that is the only fact
+about it the rule reads. Only the Shift cases are announced —
+`Lock::Free` on a corner, `Lock::Aspect` on an edge — because the caption
+names the key, and a default needs no key.
 
 ### 3. Direction lock — [`direction`] and [`along_step`]
 

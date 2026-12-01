@@ -160,6 +160,15 @@ impl Grip {
         )
     }
 
+    /// Whether this grip is one of the four corners, which scale both axes.
+    #[must_use]
+    pub fn is_corner(self) -> bool {
+        matches!(
+            self,
+            Self::NorthWest | Self::NorthEast | Self::SouthEast | Self::SouthWest
+        )
+    }
+
     /// Where this grip's centre sits on a screen-space bounding box.
     #[must_use]
     pub fn anchor(self, bounds: Rect) -> Pos2 {

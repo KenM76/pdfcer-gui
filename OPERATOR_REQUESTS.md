@@ -8400,3 +8400,21 @@ Said on 2026-11-26. A feature for the next version. The 3D viewer's Picture tab 
 The settings, as built: an angle across and an angle up and down (360° × 180° is today's full sphere); the sweep always turns about the model's up, so the horizon is a straight line whatever the camera's tilt; the picture is centred on the horizon (*Level*) or on the view's own tilt (*Tilt with the view*); the up-and-down angle may be taken from the view itself; a size kept to the shape the angles give. The picture carries the panorama tags with its crop, so a photo viewer shows it at its true angles.
 
 Today the engine draws only the whole sphere and tags it as whole; cropping one in the shell renders and throws away most of it and caps the strip's resolution by the whole sphere's size. Filed to the engine as G338, shipped at v0.180.0, and built: the Picture tab's *Panorama* has *Across*, *Up and down* with *As the view*, *Tilt with the view*, *Keep verticals straight (cylindrical)* and a *Longer side*, with the size, tilt, a pole stop and an untagged cylindrical picture said under them. Driven: `the_3d_viewer_saves_a_partial_panorama_tilted_with_the_view` (120° × 40° tilted, 2048 × 683, crop tag placed at the pitch) and `the_3d_viewer_saves_a_360_picture_for_photo_viewers`.
+
+## O467 — **OPEN** — a picture's transparency is not shown on the canvas
+
+*"When I set an image's transparency they don't become transparent on screen, but they are saved as such and show correctly in Acrobat."*
+
+Said on 2026-11-30. The canvas must draw a picture with the transparency it was given, exactly as the saved file draws. Status: being traced: whether the page renderer ignores the alpha or the canvas keeps a stale picture.
+
+## O468 — **OPEN** — the line-weight switch is ignored when a shape on the page is resized
+
+*"when I resize a box the checkbox for keeping line weights the same isn't honoured. The line weights change and scale with my x and y pull."*
+
+Said on 2026-11-30. The Tool panel's *Scale line weight* switch reaches markup and form fields only. A shape in the page's own drawing is resized by wrapping it in a scale, which scales its line with it, unevenly when x and y differ. The engine's page-content resize verb has no way to keep the line width, so it is filed as G344 (`request_G344_resize_page_content_keeping_line_weight.md`). No GUI workaround.
+
+## O469 — **BUILT** — a corner drag keeps the proportions; Shift stretches freely
+
+*"resizing when pulling from a corner of anything shouldn't distort the image by default - that should happen by pressing the key that is currently assigned to keep the aspect ratio."*
+
+Said on 2026-11-30. A corner grip now keeps the shape's proportions, and holding Shift on a corner stretches it freely, said on the status row while it is held. An edge grip still stretches one way, and Shift on an edge still keeps the proportions. This applies to every resize the eight grips make: page content, markup and form fields.
