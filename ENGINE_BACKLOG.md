@@ -239,6 +239,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **No fixed image-size ceiling** — an image is refused only for lack of memory, for its geometry, or by an optional operator cap | **shipped — consumed.** Settings ▸ Images carries the memory budget and the optional pixel cap; the shell resolves them with `pdfcer_host::resolve_decode_limits` and hands them to every render, so the canvas, print and export share one budget, and a refused image is named on the status bar. See the v0.185.0 arrivals below. |
 | Page labels — read and set (Acrobat's Number Pages) … | **shipped — consumed.** Reading labels and the Number pages window shipped (the page-labels row under `shipped`); `pdfcer_core::page_labels` (`page_labels`, `label_ranges`, `LabelFormat`, `LabelStyle`) reads what each page shows and `EditSession::set_page_labels` / `clear_page_labels` write it, refusing with `EditError::InvertedPageRange`. Pages ▸ Extract…'s *Keep the page labels* uses `pageops::extract_with_labels`. Moving and deleting pages call `reorder_pages_with_labels` and `delete_pages_with_labels` under Settings ▸ Pages ▸ *Page labels* (`prefs::pagelabels`: *Each page keeps its label*, the default, or *Number in page order*); inserting keeps `insert_pages_with_options`, whose label handling is the same choice as `InsertedPageLabels::Source`. Driven by `a_moved_or_deleted_sheet_keeps_its_label`. |
 | **Cancel a GPU page build part-way** — `DisplayList::gpu_scene_cancellable`, `GpuRefusal::Cancelled` | **shipped — consumed, O459.** `rendercard::pack_page` passes the render's `options.cancel`; a page left mid-pack stops there, and the worker reports the cancelled `Err` as a cancellation, never a processor fallback. Driven: `navigating_on_the_graphics_card_never_holds_the_window_longer_than_the_processor`. |
 | **Text extraction recovers hex glyph names (/G41, Windows PostScript driver fonts), counted as inferred** | **shipped — no change here.** Copy, Find and the text panels read through the engine's extraction, so these fonts now give real text at the pin. The `via_hex_glyph_name` count is not shown, as no extraction provenance count is yet. |
@@ -1074,6 +1075,11 @@ The request O280 is built on, answered and consumed.
 - **G270** — CONSUMED at v0.130.0: `ShadowLight::AimedSun(SunLight)`, *A sun you aim* under *Shadows cast by* (O392).
 - **G271** — CONSUMED at v0.130.0: lamps culled to the view (the host sets `options.width`/`height`), `LampCost::NearestPerFrame` as *Lamps drawn*, `LampStats` said in the options menu (O393).
 - **G272** — CONSUMED at v0.130.0: `FrameLampShadows::for_model_after` with the previous choice and `FrameLights::use_lamp_shadows`; the cap `MAX_LAMP_SHADOWS` said when reached (O393).
+
+## Engine arrivals at v0.186.0 — not verdict rows
+
+- **Display-list budget** — `pdfcer_render::display_list::display_list_budget` takes a quarter of the decode budget the shell already passes through `RenderOptions::with_decode_limits`, and counts each image once. No change here: the shell never sizes a display list itself (declined, nothing to call).
+- **Image texels held at a viewer's resolution** — `RenderOptions::with_image_texel_dpi`, its field `RenderOptions::image_texel_dpi` and `RenderPolicy::image_texel_dpi` box-reduce each decoded image to a dpi of the rendered page before drawing. Not wired (wanted, not scheduled): the canvas records a page once and replays it at other zooms, so a cap at the recording's resolution would soften an image zoomed past it; it is worth adopting only with a re-record when the zoom passes the cap, and only if a scan's memory is measured to matter. Export and print are never capped by the engine.
 
 ## Engine arrivals at v0.185.0 — not verdict rows
 
