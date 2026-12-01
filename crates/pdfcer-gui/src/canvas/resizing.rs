@@ -24,7 +24,8 @@
 //!   `Complete`.
 //! - D4 one-undo-entry: `transform_objects` takes the whole selection — one
 //!   command.
-//! - D5 modifiers-constrain: **Shift preserves aspect**, applied in [`drag`]
+//! - D5 modifiers-constrain: **a corner keeps the proportions and Shift
+//!   frees it; on an edge Shift keeps them**, applied in [`drag`]
 //!   between [`factors`] and the ghost so the preview and the commit read one
 //!   value; the arithmetic and the reasoning are
 //!   [`crate::canvas::constrain::aspect`]. Announced on the status row while it
@@ -237,8 +238,8 @@ pub struct Frame<'a> {
     pub bounds: Option<egui::Rect>,
     /// The page the drag is on.
     pub page_index: usize,
-    /// **Whether Shift is down THIS FRAME**, sampled live rather than at the
-    /// press.
+    /// **Whether this frame keeps the proportions** — the grip and Shift,
+    /// sampled live rather than at the press (`constrain::resize`).
     pub constrain: bool,
     /// **The operator's Tool-row scale switches**, sampled at the commit.
     pub modifiers: crate::canvas::scaling::Modifiers,

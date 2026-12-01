@@ -148,3 +148,26 @@ fn rotation_and_direction_share_one_step() {
     let r = 52.0_f32.to_radians();
     assert!((crate::canvas::rotating::snap(r) - snap_angle(r)).abs() < f32::EPSILON);
 }
+
+/// **A corner keeps the proportions and Shift frees it; an edge is the
+/// reverse** (O469).
+#[test]
+fn a_corner_keeps_proportions_unless_shift_is_held() {
+    let ctx = egui::Context::default();
+    assert!(
+        resize(&ctx, true, false),
+        "a corner drag keeps the proportions"
+    );
+    assert!(
+        !resize(&ctx, true, true),
+        "Shift on a corner stretches freely"
+    );
+    assert!(
+        !resize(&ctx, false, false),
+        "an edge drag stretches its own axis"
+    );
+    assert!(
+        resize(&ctx, false, true),
+        "Shift on an edge keeps the proportions"
+    );
+}

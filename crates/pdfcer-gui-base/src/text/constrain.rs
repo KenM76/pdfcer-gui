@@ -20,6 +20,7 @@ pub const fn caption(lock: Lock) -> &'static str {
         // It also states the *consequence* — the shape does not distort — which
         // is the fact that makes the key worth reaching for.
         Lock::Aspect => "Shift: keeping its proportions",
+        Lock::Free => "Shift: stretching freely",
         // It names the STEP, because that is the fact an operator acts on —
         // "constrained" tells them a rule is in force and not what it will let
         // them have. Fifteen degrees is what makes the four right angles and
@@ -45,6 +46,7 @@ mod tests {
         assert_ne!(h, v);
         assert_ne!(h, a);
         assert_ne!(v, a);
+        assert_ne!(a, caption(Lock::Free));
     }
 
     /// Every sentence names the key, because the caption is also how the
@@ -55,6 +57,7 @@ mod tests {
             Lock::Axis(Axis::Horizontal),
             Lock::Axis(Axis::Vertical),
             Lock::Aspect,
+            Lock::Free,
             Lock::Angle,
             Lock::Direction,
         ] {

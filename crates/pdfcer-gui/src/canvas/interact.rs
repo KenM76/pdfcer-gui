@@ -845,7 +845,7 @@ pub(super) fn interact(
                         .bounds
                         .map(crate::canvas::handles::GripFrame::bounds),
                     page_index,
-                    constrain: crate::canvas::constrain::resize(&ctx, shift),
+                    constrain: crate::canvas::constrain::resize(&ctx, grip.is_corner(), shift),
                     map: Some(map),
                     page: doc.current_page(),
                     selected_field: doc.selected_field.as_ref(),
