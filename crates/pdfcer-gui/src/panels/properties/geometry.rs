@@ -496,6 +496,7 @@ pub fn section(
                 doc.page_objects().as_deref(),
                 pivot,
                 factors,
+                !crate::canvas::scaling::read(ui.ctx()).scale_stroke_width,
             );
             match planned {
                 Ok(action) => steps.push(action),
@@ -570,11 +571,13 @@ fn turn(page: usize, target: TargetId, draft: &GeometryDraft) -> Action {
             page,
             leaves: target.leaf_index().into_iter().collect(),
             matrix,
+            keep_line_weight: false,
         },
         TargetId::Object(_) => VectorAction::TransformObjects {
             page,
             objects: target.page_object_index().into_iter().collect(),
             matrix,
+            keep_line_weight: false,
         },
     }
     .into()

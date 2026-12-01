@@ -270,12 +270,14 @@ pub fn drag(
             page: page_index,
             leaves,
             matrix,
+            keep_line_weight: false,
         }
     } else {
         crate::app::actions::VectorAction::TransformObjects {
             page: page_index,
             objects,
             matrix,
+            keep_line_weight: false,
         }
     };
     actions.push(action.into());

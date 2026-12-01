@@ -408,6 +408,8 @@ pub enum VectorAction {
         /// The transform, **in PAGE space**, as [`Self::TransformObjects`]
         /// takes it; the engine maps it through the form's placement.
         matrix: Matrix,
+        /// As [`Self::TransformObjects`]'s.
+        keep_line_weight: bool,
     },
     /// Displace **one subpath** of one path object by a page-space delta, as
     /// one undoable command — the Part rung's move verb.
@@ -743,6 +745,9 @@ pub enum VectorAction {
         objects: Vec<usize>,
         /// The transform, **in PAGE space**. See the variant's docs.
         matrix: Matrix,
+        /// Keep each stroke's drawn line width (the Tool row's *Scale line
+        /// weight* switch, off). The engine lists what it could not keep.
+        keep_line_weight: bool,
     },
     /// Join consecutive text runs of one text object into one run
     /// (`EditSession::merge_text_runs`, or `merge_text_runs_in_form` for a

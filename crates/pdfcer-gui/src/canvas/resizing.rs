@@ -132,6 +132,7 @@ pub fn action(
     provider: Option<&ObjectModelProvider>,
     anchor: Point,
     (sx, sy): (f32, f32),
+    keep_line_weight: bool,
 ) -> Result<Action, Refusal> {
     if !is_usable(sx, sy) {
         return Err(Refusal::Degenerate);
@@ -193,6 +194,7 @@ pub fn action(
             page,
             leaves,
             matrix,
+            keep_line_weight,
         }
         .into());
     }
@@ -200,6 +202,7 @@ pub fn action(
         page,
         objects,
         matrix,
+        keep_line_weight,
     }
     .into())
 }
@@ -512,7 +515,8 @@ pub fn drag(
         ));
         return Some((sx, sy));
     }
-    match action(selection, page_index, provider, anchor, (sx, sy)) {
+    let keep = !modifiers.scale_stroke_width;
+    match action(selection, page_index, provider, anchor, (sx, sy), keep) {
         Ok(a) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.

@@ -914,6 +914,8 @@ pub mod select_filter;
 
 pub mod settings_headings;
 
+pub mod line_weight_kept;
+pub mod picture_opacity_shown;
 pub mod shift_constrains;
 pub mod shift_snaps_direction;
 

@@ -1,0 +1,96 @@
+//! Commit the per-object vector actions: each object in a list gets its own
+//! move or matrix, in one engine call, one undo step, all-or-nothing.
+
+#[cfg(doc)]
+use super::VectorAction;
+
+/// Commit [`VectorAction::MoveEach`]: one `move_objects_each` call, so one
+/// plan, one undo step, and all-or-nothing: a refusal moves none of them.
+/// The engine picks the rewrite per object kind (operands for paths and text,
+/// a `q cm Q` wrap for images).
+pub(super) fn move_each(
+    doc: &mut crate::app::state::OpenDoc,
+    page: usize,
+    moves: &[(usize, f64, f64)],
+    gesture: &'static str,
+) {
+    let n = moves.len();
+    let mut moved = 0_usize;
+    crate::app::actions::apply::vector_edit_on_page(doc, "move-each", page, n, |session| {
+        let said = session.move_objects_each(page, moves)?;
+        moved = n;
+        Ok::<_, pdfcer_core::edit::EditError>(said)
+    });
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        let asked: Vec<String> = moves
+            .iter()
+            .map(|(i, dx, dy)| format!("{i}:{dx:.1},{dy:.1}"))
+            .collect();
+        format!(
+            "move-each-applied gesture={gesture} page={page} moved={moved} of={n} moves={}",
+            asked.join(";")
+        )
+    });
+}
+
+/// Commit [`VectorAction::MoveEachInForm`]: one `move_objects_each_in_form`
+/// call, one undo step, all-or-nothing.
+pub(super) fn move_each_in_form(
+    doc: &mut crate::app::state::OpenDoc,
+    page: usize,
+    moves: &[(usize, f64, f64)],
+    gesture: &'static str,
+) {
+    let n = moves.len();
+    let mut moved = 0_usize;
+    crate::app::actions::apply::vector_edit_on_page(doc, "move-each-in-form", page, n, |session| {
+        let outcome = session.move_objects_each_in_form(page, moves)?;
+        moved = n;
+        Ok::<_, pdfcer_core::edit::EditError>(outcome.disclosures)
+    });
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        format!("move-each-in-form-applied gesture={gesture} page={page} moved={moved} of={n}")
+    });
+}
+
+/// Commit [`VectorAction::TransformEach`]: one `transform_objects_each` call,
+/// so one plan, one undo step, and all-or-nothing.
+pub(super) fn transform_each(
+    doc: &mut crate::app::state::OpenDoc,
+    page: usize,
+    transforms: &[(usize, pdfcer_core::vector::Matrix)],
+    gesture: &'static str,
+) {
+    let n = transforms.len();
+    let mut transformed = 0_u64;
+    crate::app::actions::apply::vector_edit_on_page(doc, "transform-each", page, n, |session| {
+        session
+            .transform_objects_each(
+                page,
+                transforms,
+                pdfcer_core::vector::TransformOptions::default(),
+            )
+            .map(|outcome| {
+                transformed = outcome.objects_transformed;
+                outcome.disclosures
+            })
+    });
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        let asked: Vec<String> = transforms
+            .iter()
+            .map(|(i, m)| {
+                format!(
+                    "{i}:{:.4},{:.4},{:.4},{:.4},{:.1},{:.1}",
+                    m.a, m.b, m.c, m.d, m.e, m.f
+                )
+            })
+            .collect();
+        format!(
+            "transform-each-applied gesture={gesture} page={page} transformed={transformed} of={n} m={}",
+            asked.join(";")
+        )
+    });
+}

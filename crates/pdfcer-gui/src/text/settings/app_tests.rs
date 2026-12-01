@@ -82,7 +82,9 @@ mod tests {
     // is one header over the ribbon's and the dock's choice.
     // What a tab remembers (O463) and where a document reopens (O464) are
     // two headers in Display: one is about switching, the other about closing.
-    const SETTINGS_COUNT: usize = 59;
+    // The image decode limits are one header over two fields, memory and
+    // pixels, because both answer the same question: why a picture is missing.
+    const SETTINGS_COUNT: usize = 60;
 
     /// The `(title, silence, radius)` triple for every setting in the window.
     fn triples() -> Vec<(&'static str, &'static str, &'static str)> {
@@ -162,6 +164,11 @@ mod tests {
             ),
             (mask_title(), mask_silence(), mask_radius()),
             (minify_title(), minify_silence(), minify_radius()),
+            (
+                image_limits_title(),
+                image_limits_silence(),
+                image_limits_radius(),
+            ),
             (word_gap_title(), word_gap_silence(), word_gap_radius()),
             // A shell preference, not an engine setting — see
             // SETTINGS_COUNT. Beside `word_gap` because both are about what

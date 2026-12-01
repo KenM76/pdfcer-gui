@@ -11,6 +11,7 @@ pub mod bytes;
 /// The Display page's graphics-card setting.
 pub mod card;
 pub mod extract;
+pub mod imagelimits;
 pub mod keys;
 pub mod look;
 /// The page list and search box.
@@ -46,6 +47,7 @@ pub use blackpoint::*;
 pub use bytes::*;
 pub use card::*;
 pub use extract::*;
+pub use imagelimits::*;
 pub use look::*;
 pub use nav::*;
 pub use ocrlayer::*;

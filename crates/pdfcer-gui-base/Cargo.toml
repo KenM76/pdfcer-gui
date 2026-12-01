@@ -86,6 +86,9 @@ pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-feat
 # Poster tiling (`poster`): the engine lays the tiles out, this crate adds the
 # band for marks and labels and draws them.
 pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+# pdfcer-host — this machine's physical memory, for the image-decode budget the
+# renderer is handed; the engine never queries the machine itself.
+pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 
 [dev-dependencies]
 # `redact::sealed` reads Rust source as a syntax tree; see pdfcer-gui's entry.

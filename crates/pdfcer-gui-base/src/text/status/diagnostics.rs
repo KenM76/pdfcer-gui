@@ -87,6 +87,26 @@ pub fn diagnostics_images_skipped(n: usize) -> String {
     }
 }
 
+/// Of the images not drawn, those too large for the image limits in
+/// Settings ▸ Images, with the largest's need against the allowance. `bytes`
+/// is true for the memory budget, false for the pixel cap.
+#[must_use]
+pub fn diagnostics_images_over_limit(n: usize, bytes: bool, needed: u64, allowed: u64) -> String {
+    let (needed, allowed) = if bytes {
+        let size =
+            |b: u64| crate::text::panels::byte_size(usize::try_from(b).unwrap_or(usize::MAX));
+        (size(needed), size(allowed))
+    } else {
+        (format!("{needed} pixels"), format!("{allowed}"))
+    };
+    let lead = if n == 1 {
+        "1 too large to draw: it".to_owned()
+    } else {
+        format!("{n} too large to draw: the largest")
+    };
+    format!("{lead} needs {needed} where {allowed} is allowed (Settings > Images)")
+}
+
 /// JPEG XL images, drawn here; the format is outside the PDF standard, so
 /// another reader may leave them blank.
 #[must_use]

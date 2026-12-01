@@ -557,6 +557,8 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         Box::new(scale_switch::TheLineWeightSwitchReachesTheResize),
         Box::new(rotate::RotateHandleTurnsASelection),
         Box::new(shift_constrains::ShiftConstrainsAResize),
+        Box::new(line_weight_kept::AStretchedShapeKeepsItsLineWeight),
+        Box::new(picture_opacity_shown::AFadedPictureDrawsFaded),
         Box::new(geometry_fields::GeometryFieldsResizeAShape),
         Box::new(geometry_fields::GeometryFieldsTakeTypedArithmetic),
         Box::new(restyle_text::RestylingSelectedTextReachesTheDocument),

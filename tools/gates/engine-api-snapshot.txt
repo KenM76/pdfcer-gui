@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 26059ef4cb95eaac7d8bd7200900b910ceceb5e5
-# crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host
-# items: 13627
+# baseline: 5ed54f4aeefb99c0f38bd8361a261845d56b7148
+# crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host pdfcer-host
+# items: 13663
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `app::actions::models::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -194,6 +194,7 @@ exempt pdfcer-render field pdfcer_render::display_list::TextGlyph::gid -- a fiel
 exempt pdfcer-render field pdfcer_render::display_list::TextGlyph::to_device -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
 exempt pdfcer-render field pdfcer_render::display_list::TextGlyph::unicode -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
 exempt pdfcer-render field pdfcer_render::display_list::TextRunInfo::upem -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
+exempt pdfcer-render field pdfcer_render::font::RenderPolicy::decode_limits -- the interpreter's derived mirror of RenderOptions' decode limits, which this shell sets through `with_decode_limits` in `Settings::render_options`; it constructs no RenderPolicy. Per field, as for stroke_display.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::edge_antialiasing -- the policy half of `RenderOptions::edge_antialiasing`; this shell builds `RenderOptions` and never holds a `RenderPolicy`, and print sets edges through `RenderOptions::with_edge_antialiasing`.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::omit_annotations -- the interpreter's derived mirror of RenderOptions::omit_annotations, which this shell sets through `with_omit_annotations` in `canvas::dimpreview::underlay`; it constructs no RenderPolicy. Per field, as for stroke_display.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::stroke_display -- RenderPolicy is the interpreter's INTERNAL derived bundle, not a shell-facing type: every one of its fields' own doc comments reads "See RenderOptions::<the same name>", and the engine builds a RenderPolicy from the RenderOptions a caller hands it. This shell sets RenderOptions::stroke_display (View > Display > Line weights, O137) and constructs no RenderPolicy anywhere in the workspace. Exempted PER FIELD rather than wildcarded for the whole type, deliberately: every future RenderPolicy field mirrors a RenderOptions field this shell probably DOES want, so each one should cost one line and one look.
@@ -2311,6 +2312,7 @@ pdfcer-core field pdfcer_core::edit::FormSurgeryOutcome::disclosures
 pdfcer-core field pdfcer_core::edit::FormSurgeryOutcome::form
 pdfcer-core field pdfcer_core::edit::FormSurgeryOutcome::invocations
 pdfcer-core field pdfcer_core::edit::FormSurgeryOutcome::pages
+pdfcer-core field pdfcer_core::edit::FormSurgeryOutcome::stroke_width_changed
 pdfcer-core field pdfcer_core::edit::HideDisclosure::shows
 pdfcer-core field pdfcer_core::edit::HideDisclosure::targets
 pdfcer-core field pdfcer_core::edit::HideDisclosure::targets_without_widgets
@@ -2742,6 +2744,7 @@ pdfcer-core field pdfcer_core::edit::TextSearchOptions::word_boundary
 pdfcer-core field pdfcer_core::edit::TransformOutcome::clamped
 pdfcer-core field pdfcer_core::edit::TransformOutcome::disclosures
 pdfcer-core field pdfcer_core::edit::TransformOutcome::objects_transformed
+pdfcer-core field pdfcer_core::edit::TransformOutcome::stroke_width_changed
 pdfcer-core field pdfcer_core::edit::UnshareFormReport::copy
 pdfcer-core field pdfcer_core::edit::UnshareFormReport::original
 pdfcer-core field pdfcer_core::edit::UnshareFormReport::references_moved
@@ -4256,6 +4259,8 @@ pdfcer-core field pdfcer_core::settings::Settings::free_text_c
 pdfcer-core field pdfcer_core::settings::Settings::image_minify
 pdfcer-core field pdfcer_core::settings::Settings::mask_resample
 pdfcer-core field pdfcer_core::settings::Settings::max_cmyk_buffer_bytes
+pdfcer-core field pdfcer_core::settings::Settings::max_image_memory
+pdfcer-core field pdfcer_core::settings::Settings::max_image_pixels
 pdfcer-core field pdfcer_core::settings::Settings::mesh_patch_padding
 pdfcer-core field pdfcer_core::settings::Settings::missing_as
 pdfcer-core field pdfcer_core::settings::Settings::overprint_zero_tint_scope
@@ -4277,6 +4282,7 @@ pdfcer-core field pdfcer_core::settings::Settings::word_gap_ratio
 pdfcer-core field pdfcer_core::settings::Settings::xref_entry_eol
 pdfcer-core field pdfcer_core::settings::StoreLocation::kind
 pdfcer-core field pdfcer_core::settings::StoreLocation::path
+pdfcer-core field pdfcer_core::settings::image_limits::PixelCapError::value
 pdfcer-core field pdfcer_core::settings::presets::PresetEntry::action
 pdfcer-core field pdfcer_core::settings::presets::PresetEntry::evidence
 pdfcer-core field pdfcer_core::settings::presets::PresetEntry::key
@@ -5355,6 +5361,7 @@ pdfcer-core field pdfcer_core::vector::edit::PlannedEdit::content
 pdfcer-core field pdfcer_core::vector::edit::PlannedEdit::disclosures
 pdfcer-core field pdfcer_core::vector::edit::PlannedEdit::operators_touched
 pdfcer-core field pdfcer_core::vector::edit::TransformOptions::mixed
+pdfcer-core field pdfcer_core::vector::edit::TransformOptions::scale_stroke_width
 pdfcer-core field pdfcer_core::vector::edit::TransformOptions::singular
 pdfcer-core field pdfcer_core::vector::geometry::Bounds::max
 pdfcer-core field pdfcer_core::vector::geometry::Bounds::min
@@ -5838,6 +5845,10 @@ pdfcer-core fn pdfcer_core::richtext::parse
 pdfcer-core fn pdfcer_core::richtext::parse_noting
 pdfcer-core fn pdfcer_core::richtext::write::to_xhtml
 pdfcer-core fn pdfcer_core::settings::format_byte_size
+pdfcer-core fn pdfcer_core::settings::image_limits::format_image_memory
+pdfcer-core fn pdfcer_core::settings::image_limits::format_pixel_cap
+pdfcer-core fn pdfcer_core::settings::image_limits::parse_image_memory
+pdfcer-core fn pdfcer_core::settings::image_limits::parse_pixel_cap
 pdfcer-core fn pdfcer_core::settings::parse_byte_size
 pdfcer-core fn pdfcer_core::settings::resolve_store
 pdfcer-core fn pdfcer_core::settings::store_in
@@ -7850,6 +7861,7 @@ pdfcer-core method pdfcer_core::vector::decompose::XObjectResolver::xobject_oc
 pdfcer-core method pdfcer_core::vector::edit::LineSplitOptions::with_max_backward
 pdfcer-core method pdfcer_core::vector::edit::LineSplitOptions::with_max_gap
 pdfcer-core method pdfcer_core::vector::edit::TransformOptions::with_mixed
+pdfcer-core method pdfcer_core::vector::edit::TransformOptions::with_scale_stroke_width
 pdfcer-core method pdfcer_core::vector::edit::TransformOptions::with_singular
 pdfcer-core method pdfcer_core::vector::geometry::Bounds::contained_by
 pdfcer-core method pdfcer_core::vector::geometry::Bounds::contains
@@ -8522,6 +8534,7 @@ pdfcer-core struct pdfcer_core::settings::LoadReport
 pdfcer-core struct pdfcer_core::settings::Settings
 pdfcer-core struct pdfcer_core::settings::StoreLocation
 pdfcer-core struct pdfcer_core::settings::UnknownMagnifyFilter
+pdfcer-core struct pdfcer_core::settings::image_limits::PixelCapError
 pdfcer-core struct pdfcer_core::settings::presets::PresetEntry
 pdfcer-core struct pdfcer_core::settings::presets::RenderPreset
 pdfcer-core struct pdfcer_core::sign::apply::FieldLock
@@ -11762,6 +11775,21 @@ pdfcer-fetch variant pdfcer_fetch::FetchError::TimedOut
 pdfcer-fetch variant pdfcer_fetch::FetchError::TooLarge
 pdfcer-fetch variant pdfcer_fetch::FetchError::Transport
 pdfcer-fetch variant pdfcer_fetch::FetchError::Write
+pdfcer-host enum pdfcer_host::BudgetSource
+pdfcer-host field pdfcer_host::DerivedLimits::limits
+pdfcer-host field pdfcer_host::DerivedLimits::physical_bytes
+pdfcer-host field pdfcer_host::DerivedLimits::source
+pdfcer-host fn pdfcer_host::decode_limits
+pdfcer-host fn pdfcer_host::default_decode_limits
+pdfcer-host fn pdfcer_host::memory::parse_cgroup_limit
+pdfcer-host fn pdfcer_host::memory::parse_meminfo_total
+pdfcer-host fn pdfcer_host::memory::physical_memory_bytes
+pdfcer-host fn pdfcer_host::resolve_decode_limits
+pdfcer-host method pdfcer_host::BudgetSource::describe
+pdfcer-host struct pdfcer_host::DerivedLimits
+pdfcer-host variant pdfcer_host::BudgetSource::Fallback
+pdfcer-host variant pdfcer_host::BudgetSource::Operator
+pdfcer-host variant pdfcer_host::BudgetSource::PhysicalMemory
 pdfcer-ocr-host const pdfcer_ocr_host::dictionaries::MAX_USER_WORDS_BYTES
 pdfcer-ocr-host const pdfcer_ocr_host::program::PROGRAM_ENGINES
 pdfcer-ocr-host const pdfcer_ocr_host::tesseract::ENGINE
@@ -12682,6 +12710,7 @@ pdfcer-render field pdfcer_render::font::RenderOptions::black_point_compensation
 pdfcer-render field pdfcer_render::font::RenderOptions::cancel
 pdfcer-render field pdfcer_render::font::RenderOptions::cmyk_intent
 pdfcer-render field pdfcer_render::font::RenderOptions::cmyk_jpeg_polarity
+pdfcer-render field pdfcer_render::font::RenderOptions::decode_limits
 pdfcer-render field pdfcer_render::font::RenderOptions::edge_antialiasing
 pdfcer-render field pdfcer_render::font::RenderOptions::field_highlight
 pdfcer-render field pdfcer_render::font::RenderOptions::fonts
@@ -12811,6 +12840,9 @@ pdfcer-render field pdfcer_render::image::ImageNotes::matte_undone
 pdfcer-render field pdfcer_render::image::ImageNotes::palette_out_of_range
 pdfcer-render field pdfcer_render::image::ImageNotes::truncated
 pdfcer-render field pdfcer_render::image::ImageNotes::uncalibrated_colorimetry
+pdfcer-render field pdfcer_render::image::LimitRefusal::allowed
+pdfcer-render field pdfcer_render::image::LimitRefusal::limit
+pdfcer-render field pdfcer_render::image::LimitRefusal::needed
 pdfcer-render field pdfcer_render::image::OverprintSource::kind
 pdfcer-render field pdfcer_render::image::OverprintSource::spots
 pdfcer-render field pdfcer_render::image::OverprintSource::tints
@@ -12876,6 +12908,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::images_colorant_none
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_culled
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_mask_unsupported
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_masked
+pdfcer-render field pdfcer_render::interpret::Diagnostics::images_over_limit
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_rendered
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_uncalibrated_colorimetry
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_unsupported
@@ -12886,6 +12919,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::inks_hidden
 pdfcer-render field pdfcer_render::interpret::Diagnostics::inks_unmatched
 pdfcer-render field pdfcer_render::interpret::Diagnostics::jpx_smask_in_data_preblended
 pdfcer-render field pdfcer_render::interpret::Diagnostics::jxl_nonstandard_images
+pdfcer-render field pdfcer_render::interpret::Diagnostics::largest_over_limit
 pdfcer-render field pdfcer_render::interpret::Diagnostics::lzw_framing_anomalies
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_applied
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_refused
@@ -13303,6 +13337,7 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_black_point_compen
 pdfcer-render method pdfcer_render::font::RenderOptions::with_cancel
 pdfcer-render method pdfcer_render::font::RenderOptions::with_cmyk_intent
 pdfcer-render method pdfcer_render::font::RenderOptions::with_cmyk_jpeg_polarity
+pdfcer-render method pdfcer_render::font::RenderOptions::with_decode_limits
 pdfcer-render method pdfcer_render::font::RenderOptions::with_edge_antialiasing
 pdfcer-render method pdfcer_render::font::RenderOptions::with_field_highlight
 pdfcer-render method pdfcer_render::font::RenderOptions::with_free_text_c
@@ -13544,6 +13579,7 @@ pdfcer-render struct pdfcer_render::image::CmykTexels
 pdfcer-render struct pdfcer_render::image::DecodedImage
 pdfcer-render struct pdfcer_render::image::IccContext
 pdfcer-render struct pdfcer_render::image::ImageNotes
+pdfcer-render struct pdfcer_render::image::LimitRefusal
 pdfcer-render struct pdfcer_render::image::OverprintSource
 pdfcer-render struct pdfcer_render::image::SpotTexel
 pdfcer-render struct pdfcer_render::interpret::Diagnostics
@@ -13747,6 +13783,7 @@ pdfcer-render variant pdfcer_render::gstate::LineJoin::Miter
 pdfcer-render variant pdfcer_render::gstate::LineJoin::Round
 pdfcer-render variant pdfcer_render::image::ImageError::CodecFeature
 pdfcer-render variant pdfcer_render::image::ImageError::CodecUnsupported
+pdfcer-render variant pdfcer_render::image::ImageError::LimitExceeded
 pdfcer-render variant pdfcer_render::image::ImageError::Malformed
 pdfcer-render variant pdfcer_render::image::ImageError::TooLarge
 pdfcer-render variant pdfcer_render::image::ImageError::UnsupportedColorSpace

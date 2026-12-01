@@ -50,3 +50,13 @@ filed to the empirical PDF notes would raise this from tier (d) to tier (c)
 and, if confirmed, flip the default — and an operator or a future session
 reading the window can now see that this is a piece of work somebody can do,
 rather than a settled answer.
+
+## The size limits
+
+`limits` binds the engine's image-decode memory budget (`max_image_memory`,
+`auto` = half physical memory) and operator pixel cap (`max_image_pixels`,
+`off` = memory alone decides). Both are text fields parsed through the
+engine's own `parse_image_memory` / `parse_pixel_cap`, so the window accepts
+exactly what the settings file does. They are titled by the symptom — a
+picture missing from the page — because that is what sends the operator here;
+the status bar's over-limit finding names the figure a picture needed.

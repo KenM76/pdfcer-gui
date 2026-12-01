@@ -181,8 +181,40 @@ pub(crate) fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
             .filter(|(n, _)| *n > 0)
             .map(|(n, render)| render(n)),
     );
+    if let Some(line) = over_limit(d) {
+        let skipped = t::diagnostics_images_skipped(d.images_unsupported);
+        let at = out
+            .iter()
+            .position(|l| *l == skipped)
+            .map_or(out.len(), |i| i + 1);
+        out.insert(at, line);
+    }
     out.extend(ink::findings(d));
     out
+}
+
+/// The images left out for size, placed under the images-not-drawn count
+/// they are part of, naming the largest refusal so the operator knows what
+/// figure Settings ▸ Images would need. The memory budget's refusal is named
+/// over the pixel cap's, being the one the operator did not choose.
+fn over_limit(d: &pdfcer_render::Diagnostics) -> Option<String> {
+    if d.images_over_limit == 0 {
+        return None;
+    }
+    let is_memory = |r: &&pdfcer_render::image::LimitRefusal| {
+        matches!(r.limit, pdfcer_core::image_codec::SizeLimit::MemoryBudget)
+    };
+    let largest = d
+        .largest_over_limit
+        .iter()
+        .find(is_memory)
+        .or_else(|| d.largest_over_limit.first())?;
+    Some(t::diagnostics_images_over_limit(
+        d.images_over_limit,
+        is_memory(&largest),
+        largest.needed,
+        largest.allowed,
+    ))
 }
 
 /// The colour counters as `key=count` pairs, for the trace.
@@ -338,6 +370,26 @@ mod tests {
         d.annotations_icon_painted = 5;
 
         assert_eq!(annotations_not_drawn(&d), 0);
+    }
+
+    /// A picture left out for size names what it needed and where to raise
+    /// the allowance; with no refusal record there is no figure to name.
+    #[test]
+    fn a_picture_too_large_says_what_it_needed() {
+        let line = t::diagnostics_images_over_limit(1, true, 6 << 30, 4 << 30);
+        assert!(line.starts_with("1 too large to draw: it needs "), "{line}");
+        assert!(line.ends_with("(Settings > Images)"), "{line}");
+        let pixels = t::diagnostics_images_over_limit(2, false, 300, 200);
+        assert!(
+            pixels.contains("the largest needs 300 pixels where 200"),
+            "{pixels}"
+        );
+        let d = pdfcer_render::Diagnostics {
+            images_unsupported: 2,
+            images_over_limit: 2,
+            ..Default::default()
+        };
+        assert_eq!(over_limit(&d), None);
     }
 
     /// Every reported field reaches the line, and none of them wraps it.

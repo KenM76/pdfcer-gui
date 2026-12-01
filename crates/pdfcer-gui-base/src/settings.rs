@@ -13,6 +13,16 @@ use pdfcer_core::text_extract::ExtractOptions;
 use pdfcer_core::writer::SaveOptions;
 use pdfcer_render::RenderOptions;
 
+/// The image-decode budget and pixel cap the renderer checks every picture
+/// against: the operator's figures, else half this machine's physical memory
+/// (read once per process), else the engine's fallback. Without this the
+/// renderer uses its fixed library fallback whatever the machine has.
+fn decode_limits(s: &Settings) -> pdfcer_host::DecodeLimits {
+    static PHYSICAL: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    let physical = *PHYSICAL.get_or_init(pdfcer_host::physical_memory_bytes);
+    pdfcer_host::resolve_decode_limits(s.max_image_memory, s.max_image_pixels, physical).limits
+}
+
 /// The application's view of the operator's configuration.
 pub trait SettingsExt {
     /// Text extraction, configured.
@@ -76,6 +86,7 @@ impl SettingsExt for Settings {
             // second place for a default to be decided.
             .with_max_cmyk_buffer_bytes(self.max_cmyk_buffer_bytes)
             .with_free_text_c(self.free_text_c)
+            .with_decode_limits(decode_limits(self))
     }
 
     /// Every save in the application starts here — **except one, on purpose.**
