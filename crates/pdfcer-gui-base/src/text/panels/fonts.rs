@@ -170,6 +170,13 @@ pub fn font_reason_unknown_no_descendant() -> &'static str {
     "This is a composite font whose descendant font is missing or malformed, so it has no glyph source to classify."
 }
 
+/// Reason: an embedded simple font with no `/Widths`, whose glyph widths
+/// would be lost with its program.
+#[must_use]
+pub fn font_reason_unknown_no_widths() -> &'static str {
+    "This font carries no table of character widths, so its spacing lives only in the embedded program. Removing the program would leave a viewer guessing the spacing, so pdfcer keeps it."
+}
+
 /// Reason: no `/Subtype`, or one pdfcer does not model.
 #[must_use]
 pub fn font_reason_unknown_subtype() -> &'static str {

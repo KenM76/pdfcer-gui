@@ -152,7 +152,9 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, _state: &mut PanelsState, actions:
         .flatten_refusal()
         .map(|_| t::forms_structural_certification_disabled_tooltip());
 
-    header(ui, form, fill_refusal);
+    let static_xfa =
+        pdfcer_core::xfa::form_kind(&*doc.session) == pdfcer_core::xfa::XfaFormKind::Static;
+    header(ui, form, fill_refusal, static_xfa);
     // Directly under the header, above every control: what the LAST edit
     // decided on the operator's behalf, and which fields the page cannot be
     // clicked for. Both are answers to "why did that not happen where I
@@ -222,7 +224,12 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, _state: &mut PanelsState, actions:
 
 /// The count line and every document-wide disclosure, in the order they are
 /// read.
-fn header(ui: &mut egui::Ui, form: &AcroForm, fill_refusal: Option<&'static str>) {
+fn header(
+    ui: &mut egui::Ui,
+    form: &AcroForm,
+    fill_refusal: Option<&'static str>,
+    static_xfa: bool,
+) {
     // The count this panel will actually offer — see this module's header, and
     // `text::forms::forms_field_count`'s, for why `Field::is_fillable` is the
     // wrong number to put here.
@@ -243,7 +250,11 @@ fn header(ui: &mut egui::Ui, form: &AcroForm, fill_refusal: Option<&'static str>
     if form.need_appearances {
         ui.colored_label(ui.visuals().warn_fg_color, t::forms_need_appearances_note());
     }
-    if form.xfa.is_present() {
+    // A static hybrid's fills write both copies (G343), so its note is
+    // informational; any other XFA form's AcroForm fill leaves the XFA copy.
+    if static_xfa {
+        ui.label(t::forms_xfa_static_note());
+    } else if form.xfa.is_present() {
         ui.colored_label(ui.visuals().warn_fg_color, t::forms_xfa_note());
     }
     let scripted = form
@@ -291,6 +302,12 @@ fn fill_disclosure(ui: &mut egui::Ui, doc: &OpenDoc, edits: &mut Vec<FormEdit>) 
         ui.colored_label(
             ui.visuals().warn_fg_color,
             t::forms_fill_over_max_len_note(&disclosure.field, limit),
+        );
+    }
+    if let Some(reason) = &disclosure.xfa_not_written {
+        ui.colored_label(
+            ui.visuals().warn_fg_color,
+            t::forms_fill_xfa_not_written_note(&disclosure.field, reason),
         );
     }
     if let Some(value) = disclosure.password_withheld {

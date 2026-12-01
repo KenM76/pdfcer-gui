@@ -122,10 +122,12 @@ pub(super) fn paste(
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     format!(
-                        "paste-field-applied page={page} merged={} created={} widgets={}",
+                        "paste-field-applied page={page} merged={} created={} widgets={} \
+                         actions_dropped={}",
                         outcome.merged,
                         outcome.created,
-                        outcome.widget_ids.len()
+                        outcome.widget_ids.len(),
+                        outcome.dropped_actions
                     )
                 });
                 outcome.disclosures

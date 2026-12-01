@@ -232,6 +232,8 @@ fn the_bar_is_exactly_as_tall_open_as_closed() {
             unencodable_chars: 3,
             password_withheld: None,
             exceeds_max_len: None,
+            xfa_not_written: None,
+            xfa_sync: "n/a",
         },
     );
     // The precondition, asserted rather than assumed. Without this the

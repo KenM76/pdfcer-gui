@@ -8,7 +8,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/strokestyle.md`.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_core::edit::{EditError, PaintRefusalReason};
 use pdfcer_core::vector::{PageObjects, StrokeStyle, StrokeUnits, VectorObject};
 
 use crate::app::state::OpenDoc;
@@ -34,12 +34,23 @@ pub(super) fn apply(
                 Vec::new(),
             )
         };
-        let (changed, refused) = (outcome.changed.len(), outcome.refused.len());
-        let mut notes = vec![if refused == 0 {
-            t::restyled(changed)
-        } else {
-            t::restyled_partly(changed, refused)
-        }];
+        let unchanged = outcome
+            .refused
+            .iter()
+            .filter(|r| r.reason == PaintRefusalReason::Unchanged)
+            .count();
+        let (changed, refused) = (outcome.changed.len(), outcome.refused.len() - unchanged);
+        let mut notes = Vec::new();
+        if changed > 0 || refused > 0 || unchanged == 0 {
+            notes.push(if refused == 0 {
+                t::restyled(changed)
+            } else {
+                t::restyled_partly(changed, refused)
+            });
+        }
+        if unchanged > 0 {
+            notes.push(t::already_styled(unchanged));
+        }
         notes.extend(outcome.disclosures);
         notes.extend(reach);
         crate::diag::trace(|| {
@@ -54,7 +65,7 @@ pub(super) fn apply(
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "stroke-style-calls calls=1 units={units} width_pt={width} changed={changed} \
-                 refused={refused}"
+                 refused={refused} unchanged={unchanged}"
             )
         });
         Ok::<_, EditError>(notes)

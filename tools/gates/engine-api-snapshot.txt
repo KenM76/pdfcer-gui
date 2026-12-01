@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: f7b2cac55732a8424506b1eb8cf546827e45978d
+# baseline: 26059ef4cb95eaac7d8bd7200900b910ceceb5e5
 # crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host
-# items: 13603
+# items: 13627
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `app::actions::models::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -1276,6 +1276,7 @@ pdfcer-core enum pdfcer_core::edit::pdfua_title::DocTitleSource
 pdfcer-core enum pdfcer_core::edit::print_ready::PrintReadyError
 pdfcer-core enum pdfcer_core::edit::resample_encode::DeskewEncoding
 pdfcer-core enum pdfcer_core::edit::xfa_materialize::XfaSignatures
+pdfcer-core enum pdfcer_core::edit::xfa_sync::XfaSync
 pdfcer-core enum pdfcer_core::editable::EditableError
 pdfcer-core enum pdfcer_core::editable::ExportBase
 pdfcer-core enum pdfcer_core::emf_import::EmfImportError
@@ -2301,6 +2302,7 @@ pdfcer-core field pdfcer_core::edit::FillOutcome::password_value_withheld
 pdfcer-core field pdfcer_core::edit::FillOutcome::top_index
 pdfcer-core field pdfcer_core::edit::FillOutcome::unencodable_chars
 pdfcer-core field pdfcer_core::edit::FillOutcome::widgets_updated
+pdfcer-core field pdfcer_core::edit::FillOutcome::xfa
 pdfcer-core field pdfcer_core::edit::FillOutcome::xfa_may_disagree
 pdfcer-core field pdfcer_core::edit::FlattenOutcome::fields_flattened
 pdfcer-core field pdfcer_core::edit::FlattenOutcome::pages_touched
@@ -2801,6 +2803,8 @@ pdfcer-core field pdfcer_core::edit::annot_restyle::MarkerStyleChange::annot_id
 pdfcer-core field pdfcer_core::edit::annot_restyle::MarkerStyleChange::appearance
 pdfcer-core field pdfcer_core::edit::annot_restyle::MarkerStyleChange::appearance_was_foreign
 pdfcer-core field pdfcer_core::edit::annot_restyle::MarkerStyleChange::subtype
+pdfcer-core field pdfcer_core::edit::attach_meta::AttachFileOptions::description
+pdfcer-core field pdfcer_core::edit::attach_meta::AttachFileOptions::modified
 pdfcer-core field pdfcer_core::edit::bake_appearances::BakeAppearancesOutcome::baked
 pdfcer-core field pdfcer_core::edit::bake_appearances::BakeAppearancesOutcome::skipped
 pdfcer-core field pdfcer_core::edit::bake_appearances::BakedAppearance::annot_id
@@ -2989,6 +2993,7 @@ pdfcer-core field pdfcer_core::edit::xfa_materialize::XfaMaterializeOutcome::pag
 pdfcer-core field pdfcer_core::edit::xfa_materialize::XfaMaterializeOutcome::pages_written
 pdfcer-core field pdfcer_core::edit::xfa_materialize::XfaMaterializeOutcome::signatures_removed
 pdfcer-core field pdfcer_core::edit::xfa_materialize::XfaMaterializeOutcome::usage_rights_removed
+pdfcer-core field pdfcer_core::edit::xfa_sync::ButtonOutcome::xfa
 pdfcer-core field pdfcer_core::editable::ImportReport::added
 pdfcer-core field pdfcer_core::editable::ImportReport::base
 pdfcer-core field pdfcer_core::editable::ImportReport::modified
@@ -3203,6 +3208,7 @@ pdfcer-core field pdfcer_core::formclip::FieldCut::clip
 pdfcer-core field pdfcer_core::formclip::FieldCut::deletion
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::created
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::disclosures
+pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::dropped_actions
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::dropped_keys
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::field_id
 pdfcer-core field pdfcer_core::formclip::FieldPasteOutcome::font_renames
@@ -5637,6 +5643,7 @@ pdfcer-core fn pdfcer_core::dimension::units::format_measurement
 pdfcer-core fn pdfcer_core::dimension::units::format_measurement_on
 pdfcer-core fn pdfcer_core::dimension::units::preview_group_scale
 pdfcer-core fn pdfcer_core::doc_metadata::scan::metadata_inventory
+pdfcer-core fn pdfcer_core::edit::attach_meta::media_type_for_name
 pdfcer-core fn pdfcer_core::edit::decode_text_string
 pdfcer-core fn pdfcer_core::edit::deskew::detect_image_skew
 pdfcer-core fn pdfcer_core::edit::deskew::page_scan_image
@@ -5985,6 +5992,7 @@ pdfcer-core fn pdfcer_core::xfa::packets::read_xdp
 pdfcer-core fn pdfcer_core::xfa::paint::paint_page
 pdfcer-core fn pdfcer_core::xfa::paint::paint_page_with
 pdfcer-core fn pdfcer_core::xfa::paint::paint_page_with_images
+pdfcer-core fn pdfcer_core::xfa::som_name::template_path_for_field
 pdfcer-core fn pdfcer_core::xfa::template::read_template
 pdfcer-core fn pdfcer_core::xfa::widget::field_widget
 pdfcer-core method pdfcer_core::annot::AnnotFlags::hidden
@@ -6272,6 +6280,7 @@ pdfcer-core method pdfcer_core::edit::EditSession::annotation_flatten_refusals
 pdfcer-core method pdfcer_core::edit::EditSession::apply_redactions
 pdfcer-core method pdfcer_core::edit::EditSession::apply_redactions_deferred
 pdfcer-core method pdfcer_core::edit::EditSession::attach_file
+pdfcer-core method pdfcer_core::edit::EditSession::attach_file_with
 pdfcer-core method pdfcer_core::edit::EditSession::authored_source
 pdfcer-core method pdfcer_core::edit::EditSession::button_action
 pdfcer-core method pdfcer_core::edit::EditSession::can_redo
@@ -6704,6 +6713,9 @@ pdfcer-core method pdfcer_core::edit::annot_restyle::EditSession::set_marker_sty
 pdfcer-core method pdfcer_core::edit::annot_restyle::MarkerStyle::new
 pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::apply_fixup
 pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::apply_profile_fixups
+pdfcer-core method pdfcer_core::edit::attach_meta::AttachFileOptions::validate
+pdfcer-core method pdfcer_core::edit::attach_meta::AttachFileOptions::with_description
+pdfcer-core method pdfcer_core::edit::attach_meta::AttachFileOptions::with_modified
 pdfcer-core method pdfcer_core::edit::bake_appearances::EditSession::bake_missing_appearances
 pdfcer-core method pdfcer_core::edit::batch::EditSession::delete_annotations
 pdfcer-core method pdfcer_core::edit::batch::EditSession::delete_widgets
@@ -6748,6 +6760,7 @@ pdfcer-core method pdfcer_core::edit::emf::EditSession::add_emf_stamp
 pdfcer-core method pdfcer_core::edit::emf::PlacedEmf::summary
 pdfcer-core method pdfcer_core::edit::field_set::EditSession::copy_fields
 pdfcer-core method pdfcer_core::edit::field_set::EditSession::paste_fields
+pdfcer-core method pdfcer_core::edit::field_set::EditSession::paste_fields_each
 pdfcer-core method pdfcer_core::edit::flatten_transparency::EditSession::flatten_transparency
 pdfcer-core method pdfcer_core::edit::form_copy::EditSession::copy_objects_in_form
 pdfcer-core method pdfcer_core::edit::form_group::EditSession::group_objects_in_form
@@ -6964,6 +6977,7 @@ pdfcer-core method pdfcer_core::formclip::FieldClip::carried_fonts
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_actions
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_calculation
 pdfcer-core method pdfcer_core::formclip::FieldClip::carries_value
+pdfcer-core method pdfcer_core::formclip::FieldClip::dropped_actions
 pdfcer-core method pdfcer_core::formclip::FieldClip::field_type
 pdfcer-core method pdfcer_core::formclip::FieldClip::from_bytes
 pdfcer-core method pdfcer_core::formclip::FieldClip::inherited_keys
@@ -8213,6 +8227,7 @@ pdfcer-core struct pdfcer_core::edit::annot_restyle::AnnotOpacityChange
 pdfcer-core struct pdfcer_core::edit::annot_restyle::MarkerColor
 pdfcer-core struct pdfcer_core::edit::annot_restyle::MarkerStyle
 pdfcer-core struct pdfcer_core::edit::annot_restyle::MarkerStyleChange
+pdfcer-core struct pdfcer_core::edit::attach_meta::AttachFileOptions
 pdfcer-core struct pdfcer_core::edit::bake_appearances::BakeAppearancesOutcome
 pdfcer-core struct pdfcer_core::edit::bake_appearances::BakedAppearance
 pdfcer-core struct pdfcer_core::edit::bake_appearances::SkippedAppearance
@@ -8256,6 +8271,7 @@ pdfcer-core struct pdfcer_core::edit::text_form_reshape::FormTextOutcome
 pdfcer-core struct pdfcer_core::edit::upscale_image::ImageUpscale
 pdfcer-core struct pdfcer_core::edit::widget_angle::WidgetTurn
 pdfcer-core struct pdfcer_core::edit::xfa_materialize::XfaMaterializeOutcome
+pdfcer-core struct pdfcer_core::edit::xfa_sync::ButtonOutcome
 pdfcer-core struct pdfcer_core::editable::ImportReport
 pdfcer-core struct pdfcer_core::emf_import::EmfImportNotes
 pdfcer-core struct pdfcer_core::emf_import::ImportedEmf
@@ -9459,6 +9475,7 @@ pdfcer-core variant pdfcer_core::edit::EditError::PageOp
 pdfcer-core variant pdfcer_core::edit::EditError::PageOutOfRange
 pdfcer-core variant pdfcer_core::edit::EditError::PageTree
 pdfcer-core variant pdfcer_core::edit::EditError::PasteNamesCount
+pdfcer-core variant pdfcer_core::edit::EditError::PastePlacementsCount
 pdfcer-core variant pdfcer_core::edit::EditError::PdfuaIdentificationWithheld
 pdfcer-core variant pdfcer_core::edit::EditError::PerimeterWouldBeDegenerate
 pdfcer-core variant pdfcer_core::edit::EditError::PrinterMarks
@@ -9576,6 +9593,7 @@ pdfcer-core variant pdfcer_core::edit::PageView::TopLeft
 pdfcer-core variant pdfcer_core::edit::PageView::WholePage
 pdfcer-core variant pdfcer_core::edit::PaintRefusalReason::NotAPath
 pdfcer-core variant pdfcer_core::edit::PaintRefusalReason::Pattern
+pdfcer-core variant pdfcer_core::edit::PaintRefusalReason::Unchanged
 pdfcer-core variant pdfcer_core::edit::PaintRefusalReason::UndecodedColourSpace
 pdfcer-core variant pdfcer_core::edit::RectDerivation::Artwork
 pdfcer-core variant pdfcer_core::edit::RectDerivation::Geometry
@@ -9716,6 +9734,12 @@ pdfcer-core variant pdfcer_core::edit::resample_encode::DeskewEncoding::Flate
 pdfcer-core variant pdfcer_core::edit::resample_encode::DeskewEncoding::SameFamily
 pdfcer-core variant pdfcer_core::edit::xfa_materialize::XfaSignatures::Refuse
 pdfcer-core variant pdfcer_core::edit::xfa_materialize::XfaSignatures::Remove
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::NoTemplateField
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::NotApplicable
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::PasswordWithheld
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::Refused
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::StateNotMapped
+pdfcer-core variant pdfcer_core::edit::xfa_sync::XfaSync::Written
 pdfcer-core variant pdfcer_core::editable::EditableError::Encrypted
 pdfcer-core variant pdfcer_core::editable::EditableError::NoCatalog
 pdfcer-core variant pdfcer_core::editable::EditableError::StreamOutOfRange

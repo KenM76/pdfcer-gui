@@ -9,7 +9,7 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use pdfcer_core::edit::{EditError, EditSession, FillOutcome};
+use pdfcer_core::edit::{EditError, EditSession, FillOutcome, XfaSync};
 
 use crate::app::state::OpenDoc;
 
@@ -72,6 +72,13 @@ pub struct FillDisclosure {
     /// `Some(limit)` when the value is longer than the field's `/MaxLen`. The
     /// engine stores it in full; a comb field draws only the first `limit`.
     pub exceeds_max_len: Option<i64>,
+    /// Why the XFA copy of the value was not written, on a static-XFA hybrid
+    /// whose fill wrote only the AcroForm half. `None` when it was written or
+    /// the form has no second copy to keep.
+    pub xfa_not_written: Option<String>,
+    /// The XFA copy's outcome as a trace token: `n/a`, `written`, `no-field`,
+    /// `password-withheld`, `state-not-mapped`, `refused` or `other`.
+    pub xfa_sync: &'static str,
 }
 
 impl FillDisclosure {
@@ -82,6 +89,7 @@ impl FillDisclosure {
             && self.unencodable_chars == 0
             && self.password_withheld.is_none()
             && self.exceeds_max_len.is_none()
+            && self.xfa_not_written.is_none()
     }
 }
 
@@ -179,6 +187,7 @@ pub fn apply(doc: &mut OpenDoc, edit: &FormEdit) {
             //
             let disclosed_size = disclosed.as_ref().and_then(|d| d.applied_autosize);
             let disclosed_bound = disclosed.as_ref().and_then(|d| d.applied_autosize_bound);
+            let xfa = disclosed.as_ref().map_or("n/a", |d| d.xfa_sync);
             let withheld = disclosed
                 .as_ref()
                 .is_some_and(|d| d.password_withheld.is_some());
@@ -203,7 +212,7 @@ pub fn apply(doc: &mut OpenDoc, edit: &FormEdit) {
                 let size = disclosed_size.map_or_else(|| "none".to_owned(), |s| format!("{s:.1}"));
                 format!(
                     "{label} commands={commands} epoch={} autosize={size} bound={bound} \
-                     password_withheld={withheld} over_max_len={over} redrawn={}",
+                     password_withheld={withheld} over_max_len={over} xfa={xfa} redrawn={}",
                     doc.edit_epoch,
                     if redrawn.is_empty() {
                         "none".to_owned()
@@ -337,6 +346,49 @@ fn disclosure_of(field: &str, value: &str, out: &FillOutcome) -> FillDisclosure 
         applied_autosize_bound: out.applied_autosize_bound,
         unencodable_chars: out.unencodable_chars,
         exceeds_max_len: out.exceeds_max_len,
+        xfa_not_written: xfa_reason(&out.xfa),
+        xfa_sync: xfa_token(&out.xfa),
+    }
+}
+
+/// A disclosure carrying only what a button or choice fill did to the XFA copy.
+fn xfa_only(field: &str, xfa: &XfaSync) -> FillDisclosure {
+    FillDisclosure {
+        field: field.to_owned(),
+        epoch: 0,
+        applied_autosize: None,
+        applied_autosize_bound: None,
+        unencodable_chars: 0,
+        password_withheld: None,
+        exceeds_max_len: None,
+        xfa_not_written: xfa_reason(xfa),
+        xfa_sync: xfa_token(xfa),
+    }
+}
+
+fn xfa_token(xfa: &XfaSync) -> &'static str {
+    match xfa {
+        XfaSync::NotApplicable => "n/a",
+        XfaSync::Written(_) => "written",
+        XfaSync::NoTemplateField => "no-field",
+        XfaSync::PasswordWithheld => "password-withheld",
+        XfaSync::StateNotMapped { .. } => "state-not-mapped",
+        XfaSync::Refused(_) => "refused",
+        _ => "other",
+    }
+}
+
+/// The sentence for an XFA copy left unwritten, or `None` when there is
+/// nothing to say: written, no second copy, or a withheld password (neither
+/// copy holds it, so they agree).
+fn xfa_reason(xfa: &XfaSync) -> Option<String> {
+    use crate::text::forms as t;
+    match xfa {
+        XfaSync::NoTemplateField => Some(t::forms_xfa_reason_no_field().to_owned()),
+        XfaSync::StateNotMapped { state } => Some(t::forms_xfa_reason_state(state)),
+        XfaSync::Refused(why) => Some(why.to_string()),
+        // `#[non_exhaustive]`: a reason added later is silence until named here.
+        _ => None,
     }
 }
 
@@ -411,15 +463,23 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             })
         }
         FormEdit::SetButtonState { field, state } => {
-            session.set_button_state(field, state)?;
-            Ok(Applied::plain(1))
+            let out = session.set_button_state(field, state)?;
+            Ok(Applied {
+                commands: 1,
+                disclosed: Some(xfa_only(field, &out.xfa)),
+                redrawn: Vec::new(),
+            })
         }
         FormEdit::SetChoice { field, values } => {
             // `&[&str]` is what the verb takes; the borrow has to be
             // materialised because a `Vec<String>` cannot coerce to it.
             let refs: Vec<&str> = values.iter().map(String::as_str).collect();
-            session.set_choice_value(field, &refs)?;
-            Ok(Applied::plain(1))
+            let out = session.set_choice_value(field, &refs)?;
+            Ok(Applied {
+                commands: 1,
+                disclosed: Some(xfa_only(field, &out.xfa)),
+                redrawn: Vec::new(),
+            })
         }
         FormEdit::Recompute { changes } => {
             // STOPS AT THE FIRST REFUSAL, and leaves what landed.
@@ -755,6 +815,29 @@ mod tests {
         assert!(!over.is_empty(), "the limit must reach the status line");
     }
 
+    /// An XFA copy left unwritten is said with its reason; a written copy,
+    /// a form with none, and a withheld password say nothing.
+    #[test]
+    fn an_unwritten_xfa_copy_is_disclosed_with_its_reason() {
+        assert!(xfa_reason(&XfaSync::NotApplicable).is_none());
+        assert!(xfa_reason(&XfaSync::PasswordWithheld).is_none());
+        let none = xfa_reason(&XfaSync::NoTemplateField).expect("no field is said");
+        assert!(none.contains("no field"), "{none}");
+        let state = xfa_reason(&XfaSync::StateNotMapped {
+            state: "Yes".to_owned(),
+        })
+        .expect("an unmapped state is said");
+        assert!(state.contains("Yes"), "{state}");
+        let d = xfa_only("Check", &XfaSync::NoTemplateField);
+        assert!(
+            !d.is_empty(),
+            "a disclosure carrying only the XFA reason must show"
+        );
+        assert!(xfa_only("Check", &XfaSync::NotApplicable).is_empty());
+        assert_eq!(d.xfa_sync, "no-field");
+        assert_eq!(xfa_token(&XfaSync::PasswordWithheld), "password-withheld");
+    }
+
     /// **A disclosure is shown only while it describes the revision on
     /// screen.**
     #[test]
@@ -767,6 +850,8 @@ mod tests {
             unencodable_chars: 0,
             password_withheld: None,
             exceeds_max_len: None,
+            xfa_not_written: None,
+            xfa_sync: "n/a",
         }));
         assert!(last_fill_disclosure(7).is_some());
         assert!(
@@ -784,6 +869,8 @@ mod tests {
             unencodable_chars: 0,
             password_withheld: None,
             exceeds_max_len: None,
+            xfa_not_written: None,
+            xfa_sync: "n/a",
         }));
         assert!(
             last_fill_disclosure(7).is_none(),
