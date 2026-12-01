@@ -8401,13 +8401,13 @@ The settings, as built: an angle across and an angle up and down (360° × 180°
 
 Today the engine draws only the whole sphere and tags it as whole; cropping one in the shell renders and throws away most of it and caps the strip's resolution by the whole sphere's size. Filed to the engine as G338, shipped at v0.180.0, and built: the Picture tab's *Panorama* has *Across*, *Up and down* with *As the view*, *Tilt with the view*, *Keep verticals straight (cylindrical)* and a *Longer side*, with the size, tilt, a pole stop and an untagged cylindrical picture said under them. Driven: `the_3d_viewer_saves_a_partial_panorama_tilted_with_the_view` (120° × 40° tilted, 2048 × 683, crop tag placed at the pitch) and `the_3d_viewer_saves_a_360_picture_for_photo_viewers`.
 
-## O467 — **OPEN** — a picture's transparency is not shown on the canvas
+## O467 — **BLOCKED (engine G345)** — a picture's transparency is not shown on the canvas
 
 *"When I set an image's transparency they don't become transparent on screen, but they are saved as such and show correctly in Acrobat."*
 
-Said on 2026-11-30. The canvas must draw a picture with the transparency it was given, exactly as the saved file draws. Status: being traced: whether the page renderer ignores the alpha or the canvas keeps a stale picture.
+Said on 2026-11-30. The canvas must draw a picture with the transparency it was given, exactly as the saved file draws. Status: **blocked on the engine, G345** (`request_G345_image_ignores_constant_alpha.md`). The engine's renderer paints a picture at full strength under any opacity: a 50 % red picture over white renders (255,0,0) through `pdfcer render-page`, where a 50 % red shape on the same page renders (255,127,127). The saved file is right; only the drawing is wrong, so the GUI has nothing to fix. A driven pixel check follows the engine fix.
 
-## O468 — **OPEN** — the line-weight switch is ignored when a shape on the page is resized
+## O468 — **BLOCKED (engine G344)** — the line-weight switch is ignored when a shape on the page is resized
 
 *"when I resize a box the checkbox for keeping line weights the same isn't honoured. The line weights change and scale with my x and y pull."*
 
