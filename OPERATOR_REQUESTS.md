@@ -8450,3 +8450,36 @@ The override box is single-line, and the engine draws a ce dimension caption as 
 Ken, 2026-12-02: *"Also a symbol library you can click on like Solidworks."*
 
 A palette beside the override box; clicking a symbol inserts it at the cursor. The label font today is WinAnsi Helvetica, so degree, plus-minus, multiply, squared/cubed and micro can be inserted now. Diameter, square, counterbore, countersink, depth, centreline and the GD&T set need a symbol font in the engine (`request_X128_dimension_caption_drafting_symbols.md`). Every symbol the palette offers must print as shown, so it lists only what the engine can draw.
+
+## O474 — **OPEN** — a callout's arrow and box edit like every callout tool
+
+Ken, 2026-12-02: *"The callout note is missing features such as being able to drag the arrow and change its location or live preview edit - it feels like only the most basic feature got added instead of every feature a person would expect from the tool."*
+
+**Scope is the whole behaviour of a callout tool, not the one gesture.** On an existing callout:
+- grips on the arrow tip and the knee, dragged with a live preview;
+- the text box resized or moved alone, with the tip staying put and the leader reattaching;
+- the line ending chosen in Properties;
+- the text edited in place on the canvas, with a live preview (O475).
+
+**Today:**
+- Creating a callout works, with a live preview.
+- On an existing callout, only moving the whole thing works. Resize scales box and leader together.
+- Tip, knee and ending cannot be edited, and there is no in-place re-edit.
+
+**Engine verbs needed:** `request_X131_callout_leader_edit.md`.
+
+## O475 — **OPEN** — live preview when editing an existing text box or callout
+
+Ken, 2026-12-02: *"the text box has the same problem where there isn't a live preview edit."*
+
+**New text boxes and callouts already preview live:** the real appearance is rendered every frame. An existing one can only be re-worded through the Comments editor or the dialog, and the page changes only on commit.
+
+**Wanted:** double-click a text box or callout to reopen it in place, with the same live draft as authoring. The engine already offers `EditSession::free_text_note_preview` for exactly this, and it has no GUI caller, so this is GUI-only. The text-annotation dialog has no preview either; give it one, or route it to the in-place edit.
+
+## O476 — **OPEN** — Ctrl+B / I / U in a text box: on the selection, or for the next typed text
+
+Ken, 2026-12-02: *"shouldn't we be able to press ctrl B or U etc, and format text that is selected, or turn on these things for the next thing written?"*
+
+**Page text already does both:** it styles the selection or the word at the caret, and holds a pending style for the next typed text. A text box or callout draft refuses the keys (`TextStyleRefusal::NewText`), because the engine writes FreeText as plain text only.
+
+**Needs:** per-run rich text in FreeText (`request_X132_free_text_rich_text_styles.md`). Then the draft gets the same selection, word-at-caret and pending-style behaviour as page text, plus the ribbon's Bold/Italic/Underline state reflecting the caret.
