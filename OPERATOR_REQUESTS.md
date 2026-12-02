@@ -8432,3 +8432,21 @@ Filed on 2026-12-01. Preferred fix: launch the app under test in its own window 
 - **Two checks now SKIP in station mode, by design.** `dialogs_open_in_their_own_window` and `closing_the_document_asks_about_its_model_window` assert that a dialog is an OS window of its own. No window in a private station is `IsWindowVisible`, and eframe then paints outside the event-loop callback, where an OS-window dialog panics the app; so station launches set `PDFCER_DIAG_EMBED` (dialogs drawn inside the main window), and those two SKIP naming `--no-station`. With `--no-station` both PASS (measured).
 - **Falsified.** With `--no-station`, `several_annotations_copy_cut_duplicate_as_one_step` and `read_mode_copies_a_picture_other_programs_can_paste` replaced the marker (seq 2253->2262; clipboard held the app's "1 object copied from pdfcer" text).
 - **Possible app defect, inferred, not driven:** the same eframe path is taken for a minimised main window, so a dialog opening while pdfcer is minimised may panic the same way.
+
+## O471 — **OPEN** — the dimension override box starts at `<DIM>`
+
+Ken, 2026-12-02: *"for the next version the Override dimension box should show <DIM>"*.
+
+The label-override box on a ce dimension's properties is empty when there is no override. It is to show `<DIM>` instead, as SolidWorks's dimension text box does, so typing around it (`2X <DIM> TYP`) keeps the measurement. The engine already substitutes `<DIM>` (`pdfcer_core::dimension::DIM_PLACEHOLDER`; `EditSession::set_dimension_label`). A box left at exactly `<DIM>`, or emptied, means no override (`None`), so showing the token never writes one. GUI-only.
+
+## O472 — **OPEN** — multi-line ce dimension text
+
+Ken, 2026-12-02: *"we should be able to have multiple lines of text like Soidworks allows in editing."*
+
+The override box is single-line, and the engine draws a ce dimension caption as one text line, so a newline cannot be rendered. Needs the engine first (`request_X127_dimension_caption_multiple_lines.md`); then the box becomes multi-line (Enter = new line, focus loss commits).
+
+## O473 — **OPEN** — a clickable symbol library for dimension text
+
+Ken, 2026-12-02: *"Also a symbol library you can click on like Solidworks."*
+
+A palette beside the override box; clicking a symbol inserts it at the cursor. The label font today is WinAnsi Helvetica, so degree, plus-minus, multiply, squared/cubed and micro can be inserted now. Diameter, square, counterbore, countersink, depth, centreline and the GD&T set need a symbol font in the engine (`request_X128_dimension_caption_drafting_symbols.md`). Every symbol the palette offers must print as shown, so it lists only what the engine can draw.
