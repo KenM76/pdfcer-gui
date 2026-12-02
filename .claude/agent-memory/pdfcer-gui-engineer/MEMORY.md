@@ -1,6 +1,7 @@
 # Memory index
 
 
+- [Screen granted until 2026-12-02 20:00](project_screen_grant_20261202.md) — then expired.
 - [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends.
 - [ui-verify competes for the machine](feedback_ui_verify_competes.md) — ask in one line with the cost.
 - [A driven check reached the real printer](feedback_driven_check_reached_printer.md) — 42 sheets; pause the queue around print-dialog drives.
