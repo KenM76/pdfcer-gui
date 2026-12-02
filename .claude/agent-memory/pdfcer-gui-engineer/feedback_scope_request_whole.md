@@ -53,3 +53,12 @@ everything.
 - Enumerating what is missing is still required (see
   [[ui-verify-competes-for-the-machine]] on honest reporting) — it is
   just not a substitute for building it.
+
+**Ken said it again on 2026-12-02**, about the callout and text box (no tip drag, no live re-edit, no Ctrl+B in a box):
+
+> *"it feels like only the most basic feature got added instead of every feature a person would expect from the tool."*
+> *"don't just stop at my observations - these things should be fixed fully, like when the format tab shows up I should be able to edit everything from there too. if there are any other tools that are missing these features that someone would expect please also add them."*
+
+- **Every surface of a tool counts.** A contextual Format tab, the Properties panel, the canvas grips and the keyboard all have to reach every property of the selected object.
+- **His observation is a sample, not the list.** Audit every sibling tool against the conventional product class, and file and build the gaps he did not name.
+- **Creating an object is not finishing its tool.** Everything that can be set at creation must also be editable afterwards, on the canvas with a live preview.
