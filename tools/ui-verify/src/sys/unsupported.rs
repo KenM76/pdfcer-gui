@@ -264,7 +264,9 @@ pub fn spawn_on_desktop(
     _desktop: &str,
     _stderr: &std::fs::File,
 ) -> std::io::Result<DesktopChild> {
-    Err(std::io::Error::other("there are no window stations on this platform"))
+    Err(std::io::Error::other(
+        "there are no window stations on this platform",
+    ))
 }
 
 impl DesktopChild {

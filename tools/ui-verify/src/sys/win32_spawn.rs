@@ -17,9 +17,8 @@ use windows_sys::Win32::Foundation::{
     CloseHandle, HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation, WAIT_OBJECT_0,
 };
 use windows_sys::Win32::System::Threading::{
-    CREATE_UNICODE_ENVIRONMENT, CreateProcessW, GetExitCodeProcess, INFINITE,
-    PROCESS_INFORMATION, STARTF_USESTDHANDLES, STARTUPINFOW, TerminateProcess,
-    WaitForSingleObject,
+    CREATE_UNICODE_ENVIRONMENT, CreateProcessW, GetExitCodeProcess, INFINITE, PROCESS_INFORMATION,
+    STARTF_USESTDHANDLES, STARTUPINFOW, TerminateProcess, WaitForSingleObject,
 };
 
 /// A process started by [`spawn_on_desktop`]. The process handle closes on drop.
@@ -37,7 +36,9 @@ fn wide(s: &OsStr) -> Vec<u16> {
 fn quote_into(out: &mut Vec<u16>, arg: &OsStr) {
     let units: Vec<u16> = arg.encode_wide().collect();
     let plain = !units.is_empty()
-        && !units.iter().any(|&c| c == u16::from(b' ') || c == u16::from(b'\t') || c == u16::from(b'"'));
+        && !units
+            .iter()
+            .any(|&c| c == u16::from(b' ') || c == u16::from(b'\t') || c == u16::from(b'"'));
     if plain {
         out.extend_from_slice(&units);
         return;
@@ -50,7 +51,11 @@ fn quote_into(out: &mut Vec<u16>, arg: &OsStr) {
             continue;
         }
         // Backslashes double only before a quote, which itself is escaped.
-        let n = if c == u16::from(b'"') { slashes * 2 + 1 } else { slashes };
+        let n = if c == u16::from(b'"') {
+            slashes * 2 + 1
+        } else {
+            slashes
+        };
         out.extend(std::iter::repeat_n(u16::from(b'\\'), n));
         out.push(c);
         slashes = 0;
@@ -103,7 +108,11 @@ fn inheritable(f: &File) -> std::io::Result<HANDLE> {
 }
 
 /// Start `cmd` on `desktop` (`station\desktop`), stderr to `stderr`.
-pub fn spawn_on_desktop(cmd: &Command, desktop: &str, stderr: &File) -> std::io::Result<DesktopChild> {
+pub fn spawn_on_desktop(
+    cmd: &Command,
+    desktop: &str,
+    stderr: &File,
+) -> std::io::Result<DesktopChild> {
     let null_in = File::open("NUL")?;
     let null_out = std::fs::OpenOptions::new().write(true).open("NUL")?;
     let mut desk = wide(OsStr::new(desktop));
@@ -141,7 +150,10 @@ pub fn spawn_on_desktop(cmd: &Command, desktop: &str, stderr: &File) -> std::io:
     }
     // SAFETY: the thread handle is ours and unused.
     unsafe { CloseHandle(pi.hThread) };
-    Ok(DesktopChild { process: pi.hProcess, pid: pi.dwProcessId })
+    Ok(DesktopChild {
+        process: pi.hProcess,
+        pid: pi.dwProcessId,
+    })
 }
 
 impl DesktopChild {
