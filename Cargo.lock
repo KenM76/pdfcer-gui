@@ -2845,7 +2845,7 @@ dependencies = [
 [[package]]
 name = "ocrcer-core"
 version = "0.2.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 
 [[package]]
 name = "ocrs"
@@ -2956,8 +2956,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-3d"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "flate2",
  "pdfcer-jpeg-remux",
@@ -2970,8 +2970,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-3d-nav"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-3d",
 ]
@@ -2988,13 +2988,13 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-color"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 
 [[package]]
 name = "pdfcer-core"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "aes",
  "cbc",
@@ -3034,8 +3034,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-emf"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-core",
  "pdfcer-flatten",
@@ -3047,8 +3047,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-fetch"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "sha2",
  "thiserror 2.0.21",
@@ -3057,8 +3057,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-flatten"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "i_overlay",
  "thiserror 2.0.21",
@@ -3066,8 +3066,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-fonts"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-model",
  "thiserror 2.0.21",
@@ -3075,8 +3075,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-function"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-model",
  "thiserror 2.0.21",
@@ -3131,8 +3131,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-host"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "libc",
  "pdfcer-image-codec",
@@ -3141,8 +3141,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-image-codec"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "hayro-ccitt 0.3.0",
  "hayro-jbig2",
@@ -3156,32 +3156,32 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-ink"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "pdfcer-jpeg-remux"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "pdfcer-json"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "pdfcer-model"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "aes",
  "brotli",
@@ -3195,8 +3195,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-ocr-host"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-core",
  "thiserror 2.0.21",
@@ -3204,8 +3204,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-pkix"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-model",
  "thiserror 2.0.21",
@@ -3213,8 +3213,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-print"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "icccer-cmm",
  "icccer-profile",
@@ -3233,8 +3233,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-render"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "icccer-cmm",
  "icccer-color",
@@ -3252,8 +3252,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-text"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 dependencies = [
  "pdfcer-fonts",
  "pdfcer-model",
@@ -3262,8 +3262,8 @@ dependencies = [
 
 [[package]]
 name = "pdfcer-vec3"
-version = "0.187.0"
-source = "git+file:///D:/Dev/pdfcer?branch=main#aff5060cdc9bd814a86306212c98afc827d08591"
+version = "0.190.0"
+source = "git+file:///D:/Dev/pdfcer?branch=main#de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a"
 
 [[package]]
 name = "pem-rfc7468"

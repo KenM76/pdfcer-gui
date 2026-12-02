@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: aff5060cdc9bd814a86306212c98afc827d08591
+# baseline: de4b19e7519a1fe8cff06a9910a8ffc7b88eec5a
 # crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host pdfcer-host
-# items: 13698
+# items: 13717
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `app::actions::models::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -4028,20 +4028,28 @@ pdfcer-core field pdfcer_core::preflight::pdfa::PdfaReport::level
 pdfcer-core field pdfcer_core::preflight::pdfa::PdfaReport::preflight
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::allow_signed
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::at
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::default_profiles
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::embed
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::flatten
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::keep_partial
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::output_profile
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::remove_attachments
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::remove_signatures
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::require_conforms
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::after
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::before
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::claimed
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::colours
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::disclosures
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::flatten
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::fonts
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::kept_partial
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::level
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::removed_actions
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::steps
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::validation
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaEngines::converter
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaEngines::flattener
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::holder
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::key
 pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::reason
@@ -4072,6 +4080,7 @@ pdfcer-core field pdfcer_core::prepress::OverprintUse::unwalked
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::black_point_compensation
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::cal_rgb
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::destination
+pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::device_cmyk
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::device_rgb
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::embed_output_intent
 pdfcer-core field pdfcer_core::prepress::convert_colours::ColourConversion::grey
@@ -6858,6 +6867,7 @@ pdfcer-core method pdfcer_core::edit::page_boxes::EditSession::set_page_boxes
 pdfcer-core method pdfcer_core::edit::page_boxes::PageBox::key
 pdfcer-core method pdfcer_core::edit::page_boxes::PageBoxEdit::new
 pdfcer-core method pdfcer_core::edit::pdfa_convert::EditSession::convert_to_pdfa
+pdfcer-core method pdfcer_core::edit::pdfa_convert::EditSession::convert_to_pdfa_using
 pdfcer-core method pdfcer_core::edit::pdfua_artifacts::EditSession::mark_untagged_as_artifacts
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::document_language
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::fix_pdfua
@@ -7363,11 +7373,18 @@ pdfcer-core method pdfcer_core::preflight::pdfa::PdfaVerdict::as_str
 pdfcer-core method pdfcer_core::preflight::pdfa::Profile::pdfa
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::new
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_allow_signed
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_default_profile
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_embed
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_flatten
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_keep_partial
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_output_profile
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_remove_attachments
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_remove_signatures
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_require_conforms
 pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_time
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaEngines::new
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaEngines::with_converter
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaEngines::with_flattener
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::from_number
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::number
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::standard
@@ -8520,6 +8537,7 @@ pdfcer-core struct pdfcer_core::preflight::hairlines::Hairline
 pdfcer-core struct pdfcer_core::preflight::pdfa::PdfaReport
 pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::PdfaConversion
 pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport
+pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::PdfaEngines
 pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::RemovedAction
 pdfcer-core struct pdfcer_core::preflight::pdfua::PdfuaReport
 pdfcer-core struct pdfcer_core::preflight::pdfua::Requirement
@@ -10555,6 +10573,7 @@ pdfcer-core variant pdfcer_core::prepress::convert_colours::OutputIntentChange::
 pdfcer-core variant pdfcer_core::prepress::convert_colours::OutputIntentChange::Unchanged
 pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::CalGray
 pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::CalRgb
+pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::DeviceCmyk
 pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::DeviceGray
 pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::DeviceRgb
 pdfcer-core variant pdfcer_core::prepress::convert_colours::SourceFamily::IccGray
