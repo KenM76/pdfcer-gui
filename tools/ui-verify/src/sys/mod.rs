@@ -18,6 +18,14 @@ pub use win32_caption::*;
 mod win32_post;
 #[cfg(windows)]
 pub use win32_post::*;
+#[cfg(windows)]
+mod win32_station;
+#[cfg(windows)]
+pub use win32_station::*;
+#[cfg(windows)]
+mod win32_spawn;
+#[cfg(windows)]
+pub use win32_spawn::*;
 
 #[cfg(not(windows))]
 mod unsupported;

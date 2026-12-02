@@ -5,7 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -86,6 +86,23 @@ static OFF_DESKTOP: OnceLock<&'static str> = OnceLock::new();
 /// covers the operator's work or takes a click meant for it.
 const OFF_DESKTOP_VIEWPORT: &str = "-4200,-4200,1400,900";
 
+/// The application's switch that draws its dialogs inside the main window;
+/// set for every launch into a private station. See `docs/modules/ui-verify/station.md`.
+const STATION_EMBED_VAR: &str = "PDFCER_DIAG_EMBED";
+
+/// Refuse (SKIP) a check whose assertion is that a dialog is an OS window of
+/// its own, when the run is in a private station: there every dialog is drawn
+/// inside the main window, so the check would blame the application for the
+/// harness's mode.
+pub fn require_os_dialog_windows() -> Result<()> {
+    if sys::station_desktop().is_none() {
+        return Ok(());
+    }
+    Err(Error::new(
+        "this check asserts that dialogs open in OS windows of their own, and under          --no-input the application runs in a private window station, where every dialog is          drawn inside the main window (see docs/modules/ui-verify/station.md). Run it with          --no-station. Reported as SKIP: nothing was driven.",
+    ))
+}
+
 /// [`Session::maximize`]'s outer size off the desktop, in physical pixels: a
 /// common full-HD monitor's maximised window.
 const OFF_DESKTOP_GROWN: (i32, i32) = (1936, 1056);
@@ -142,7 +159,7 @@ pub struct Session {
     /// meaning by accident. The cell is the smaller and more honest change:
     /// nothing here is shared across threads, and the borrow is held for the
     /// length of one `try_wait`.
-    child: RefCell<Child>,
+    child: RefCell<AppChild>,
     pid: u32,
     stderr_path: PathBuf,
     window: Option<WindowHandle>,
@@ -248,12 +265,14 @@ impl Session {
                 Some(_) => {}
             }
         }
-        cmd.stderr(Stdio::from(stderr));
-        cmd.stdout(Stdio::null());
-        cmd.stdin(Stdio::null());
-
-        let child = cmd
-            .spawn()
+        // In a private station every window fails `IsWindowVisible`, and eframe
+        // paints an invisible window outside the winit callback that holds the
+        // event loop, where an immediate viewport cannot create its window
+        // (egui panics). Dialogs are drawn inside the main window instead.
+        if sys::station_desktop().is_some() {
+            cmd.env(STATION_EMBED_VAR, "1");
+        }
+        let child = AppChild::spawn(cmd, stderr)
             .map_err(|e| Error::new(format!("cannot start {}: {e}", spec.exe.display())))?;
         let pid = child.id();
 
@@ -579,6 +598,53 @@ impl Session {
     /// **Has the application gone?**
     pub fn has_exited(&self) -> Result<bool> {
         Ok(self.child.borrow_mut().try_wait()?.is_some())
+    }
+}
+
+/// The launched application: a std child on the operator's desktop, or a
+/// [`sys::DesktopChild`] on the private station's desktop under `--no-input`.
+enum AppChild {
+    Std(Child),
+    Station(sys::DesktopChild),
+}
+
+impl AppChild {
+    fn spawn(mut cmd: Command, stderr: std::fs::File) -> std::io::Result<Self> {
+        if let Some(desktop) = sys::station_desktop() {
+            return sys::spawn_on_desktop(&cmd, desktop, &stderr).map(Self::Station);
+        }
+        cmd.stderr(Stdio::from(stderr));
+        cmd.stdout(Stdio::null());
+        cmd.stdin(Stdio::null());
+        cmd.spawn().map(Self::Std)
+    }
+
+    fn id(&self) -> u32 {
+        match self {
+            Self::Std(c) => c.id(),
+            Self::Station(c) => c.id(),
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        match self {
+            Self::Std(c) => c.try_wait(),
+            Self::Station(c) => c.try_wait(),
+        }
+    }
+
+    fn kill(&mut self) -> std::io::Result<()> {
+        match self {
+            Self::Std(c) => c.kill(),
+            Self::Station(c) => c.kill(),
+        }
+    }
+
+    fn wait(&mut self) -> std::io::Result<ExitStatus> {
+        match self {
+            Self::Std(c) => c.wait(),
+            Self::Station(c) => c.wait(),
+        }
     }
 }
 
