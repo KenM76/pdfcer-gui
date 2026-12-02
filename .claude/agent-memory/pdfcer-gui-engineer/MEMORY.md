@@ -5,7 +5,7 @@
 - [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends; [granted to 12-02 20:00](project_screen_grant_20261202.md).
 - [ui-verify competes for the machine](feedback_ui_verify_competes.md) — ask in one line with the cost.
 - [A driven check reached the real printer](feedback_driven_check_reached_printer.md) — 42 sheets; pause the queue around print-dialog drives.
-- [Scope a request to the whole behaviour](feedback_scope_request_whole.md) — he expects what surrounds it too.
+- [Scope a request to the whole behaviour](feedback_scope_request_whole.md) — his observation is a SAMPLE; audit sibling tools.
 - [The engine session runs in parallel](project_engine_session_runs.md) — answers in minutes; dirties the read-only tree. [No pdfcer agents here](project_pdfcer_agent_roster.md).
 - [Always publish the build to OneDrive](feedback_always_publish_latest.md) — finishing work is itself the trigger.
 - [Never --prerelease](feedback_never_mark_release.md) — [`gh release create` tags remotely](feedback_gh_release_create.md); [push main only inside a release](feedback_push_only_with_release.md), then fetch tags.
@@ -15,13 +15,11 @@
 - [Use the conventional interaction](feedback_use_conventional.md) — the product class IS the spec.
 - [Multi-document since 2026-08-20](project_pdfcer_multi_document.md) — active doc is still `PdfcerApp::status`.
 - [Wrong surface looks like a broken one](feedback_measurement_wrong.md) — ask what it SAMPLED.
-- [Disk AND RAM are tight](project_disk_tight_target.md) — [prune before builds, unasked](feedback_clean_caches_before_full.md); tests in the foreground.
-- [A delete that frees nothing](project_drive_holds_deleted_target.md) — a sync client's hard links hold it.
+- [Disk AND RAM are tight](project_disk_tight_target.md) — [prune before builds, unasked](feedback_clean_caches_before_full.md); tests in the foreground; [a delete can free nothing](project_drive_holds_deleted_target.md).
 - [A backlog row is a record, not evidence](feedback_backlog_row_record.md) — verify absence against source.
 - [One row hides its neighbours](feedback_agent_given_one_row.md) — two other rows had already declined it.
 - [A SKIP is not red](feedback_skip_red_check_stop.md) — a misfiled FAIL; [scratch](feedback_skip_on_missing_asset.md); [old gesture](feedback_retargeted_check_keeps_gesture.md); [worktree](feedback_gate_scans_worktrees.md).
-- [A check that cannot fail is not evidence](feedback_check_cannot_fail.md) — falsify it, [on real files](feedback_falsify_on_real_files.md); self-tests aren't enough.
-- [A check's failure messages never run](feedback_failure_messages_unrun.md) — a plant fires one arm; the rest say anything.
+- [A check that cannot fail is not evidence](feedback_check_cannot_fail.md) — falsify it, [on real files](feedback_falsify_on_real_files.md); [its failure messages never run](feedback_failure_messages_unrun.md).
 - [His sentences are reports, not measurements](feedback_kens_sentences.md) — "800%" named a setting.
 - [Read a better instrument](feedback_measurement_runs_out.md) — extreme-end failure is usually resolution.
 - [A measured limit belongs to a revision](feedback_measured_limit.md) — date it, name the commit.
@@ -184,5 +182,6 @@
 - [A control past the window's edge](feedback_read_layout_before_bug.md) — may be below a scrolling fold; read the layout first.
 - [The PC bugchecks, even idle](project_machine_bugchecks_under_load.md) — 6 since 11-06, one 0x12B (RAM); fsck after a reset.
 - [An idle tick works the backlog](feedback_idle_loop_works_backlog.md) — [but X-only hold since 11-28](project_operator_hold_x_only.md).
+- [Next release PAUSED after v0.190.0](project_pause_after_v0190_release.md) — no pin/build/release until Ken resumes.
 - Sweep-only: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md); [OCR skips need models/](feedback_sweep_ocr_needs_models.md).
 - [--affected misses shared-query callers](feedback_affected_misses_shared_query.md) — widen by family. [A unit test can build an unreachable state](feedback_unit_test_unreachable_state.md): drive it first.
