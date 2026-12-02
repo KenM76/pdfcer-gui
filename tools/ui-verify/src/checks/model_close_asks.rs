@@ -59,7 +59,8 @@ impl Check for ClosingTheDocumentAsksAboutItsModelWindow {
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
         let mut report = CheckReport::new(self.name(), self.defect());
-        let driven = launch_with_model(ctx, &mut report, "model-close")
+        let driven = crate::launch::require_os_dialog_windows()
+            .and_then(|()| launch_with_model(ctx, &mut report, "model-close"))
             .and_then(|(session, pointer)| drive(ctx, &mut report, &session, &pointer));
         match driven {
             Ok(Some(failure)) => report.fail(failure),

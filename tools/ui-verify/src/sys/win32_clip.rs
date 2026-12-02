@@ -39,15 +39,16 @@ fn is_memory_block(format: u32) -> bool {
 #[must_use]
 pub fn clipboard_sequence() -> u32 {
     // SAFETY: takes no arguments and touches no memory of ours.
-    unsafe { GetClipboardSequenceNumber() }
+    super::win32_station::in_station(|| unsafe { GetClipboardSequenceNumber() })
 }
 
 /// The id of the registered clipboard format `name`, registering it if new.
 #[must_use]
 pub fn register_format(name: &str) -> u32 {
     let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
-    // SAFETY: `wide` is a live NUL-terminated UTF-16 string.
-    unsafe { RegisterClipboardFormatW(wide.as_ptr()) }
+    // SAFETY: `wide` is a live NUL-terminated UTF-16 string. Format ids are
+    // atoms of the window station, so this registers in the application's.
+    super::win32_station::in_station(|| unsafe { RegisterClipboardFormatW(wide.as_ptr()) })
 }
 
 /// Copy `bytes` into a new movable memory block, or `None` if allocation fails.

@@ -68,12 +68,32 @@ unsafe extern "system" fn enum_proc(hwnd: HWND, lparam: LPARAM) -> i32 {
     let mut pid: u32 = 0;
     // SAFETY: `hwnd` is supplied by the enumerator and `pid` is a live local.
     unsafe { GetWindowThreadProcessId(hwnd, &raw mut pid) };
-    // SAFETY: `hwnd` is supplied by the enumerator.
-    if pid == search.pid && unsafe { IsWindowVisible(hwnd) } != 0 {
+    if pid == search.pid && qualifies(hwnd) {
         search.found = Some(hwnd as isize);
         return 0; // stop enumerating
     }
     1 // keep going
+}
+
+/// Window classes a process owns that are never its application window: the
+/// input-method windows, winit's message target and the OpenGL probe window.
+const HELPER_CLASSES: [&str; 4] = [
+    "IME",
+    "MSCTFIME UI",
+    "Winit Thread Event Target",
+    "WglDummy Window",
+];
+
+/// Whether an enumerated window can be the application's window. On a
+/// private window station no window ever becomes `IsWindowVisible`, so there
+/// a hidden window counts unless it is one of the [`HELPER_CLASSES`].
+fn qualifies(hwnd: HWND) -> bool {
+    // SAFETY: `hwnd` is supplied by the enumerator.
+    if unsafe { IsWindowVisible(hwnd) } != 0 {
+        return true;
+    }
+    super::win32_station::station_desktop().is_some()
+        && !HELPER_CLASSES.contains(&window_class(WindowHandle(hwnd as isize)).as_str())
 }
 
 /// State for the all-windows enumerator.
@@ -90,8 +110,7 @@ unsafe extern "system" fn enum_proc_all(hwnd: HWND, lparam: LPARAM) -> i32 {
     let mut pid: u32 = 0;
     // SAFETY: `hwnd` is supplied by the enumerator.
     unsafe { GetWindowThreadProcessId(hwnd, &raw mut pid) };
-    // SAFETY: `hwnd` is supplied by the enumerator.
-    if pid == search.pid && unsafe { IsWindowVisible(hwnd) } != 0 {
+    if pid == search.pid && qualifies(hwnd) {
         search.found.push(hwnd as isize);
     }
     1
@@ -664,8 +683,14 @@ const CF_UNICODETEXT: u32 = 13;
 const OPEN_ATTEMPTS: u32 = 20;
 const OPEN_RETRY_MS: u64 = 25;
 
-/// Take ownership of the clipboard, run `body`, and always release it.
+/// Take ownership of the clipboard, run `body`, and always release it. Under
+/// a private window station this is the station's clipboard: see
+/// `win32_station`.
 pub(super) fn with_clipboard<T>(body: impl FnOnce() -> T) -> Option<T> {
+    super::win32_station::in_station(|| open_and_run(body))
+}
+
+fn open_and_run<T>(body: impl FnOnce() -> T) -> Option<T> {
     for _ in 0..OPEN_ATTEMPTS {
         // SAFETY: a null window handle is documented as associating the
         // clipboard with the current task, which is what a harness wants.

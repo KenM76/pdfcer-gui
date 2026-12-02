@@ -237,3 +237,52 @@ pub fn post_key(_w: WindowHandle, _vk: u16, _down: bool) -> bool {
 pub fn post_chord(_w: WindowHandle, _modifiers: &[u16], _vk: u16) -> bool {
     false
 }
+
+/// Always refuses: there are no window stations here.
+pub fn isolate() -> Result<&'static str> {
+    refuse("a private window station")
+}
+
+/// Always `None` — no private station was made.
+#[must_use]
+pub fn station_desktop() -> Option<&'static str> {
+    None
+}
+
+/// Always 0 — there is no clipboard here.
+#[must_use]
+pub fn operator_clipboard_sequence() -> u32 {
+    0
+}
+
+/// Uninhabited: [`spawn_on_desktop`] never returns one here.
+pub enum DesktopChild {}
+
+/// Always refuses: there are no desktops to start a process on.
+pub fn spawn_on_desktop(
+    _cmd: &std::process::Command,
+    _desktop: &str,
+    _stderr: &std::fs::File,
+) -> std::io::Result<DesktopChild> {
+    Err(std::io::Error::other("there are no window stations on this platform"))
+}
+
+impl DesktopChild {
+    /// Unreachable.
+    #[must_use]
+    pub fn id(&self) -> u32 {
+        match *self {}
+    }
+    /// Unreachable.
+    pub fn try_wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
+        match *self {}
+    }
+    /// Unreachable.
+    pub fn kill(&mut self) -> std::io::Result<()> {
+        match *self {}
+    }
+    /// Unreachable.
+    pub fn wait(&mut self) -> std::io::Result<std::process::ExitStatus> {
+        match *self {}
+    }
+}

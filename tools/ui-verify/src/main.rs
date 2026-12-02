@@ -101,6 +101,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     let mut page_size: Option<(f64, f64)> = None;
     let mut target: Option<DocPoint> = None;
     let mut isolate = true;
+    let mut station = true;
 
     let mut i = 0usize;
     while i < args.len() {
@@ -134,6 +135,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
                 page_size = Some(parse_page_size(&v)?);
             }
             "--no-input" => allow_input = false,
+            "--no-station" => station = false,
             "--shared-profile" => isolate = false,
             "--allow-stale" => allow_stale = true,
             "--source-root" => source_root = Some(PathBuf::from(value("--source-root")?)),
@@ -172,6 +174,9 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     if !allow_input && let Some(var) = profile.viewport_env {
         ui_verify::launch::keep_off_desktop(var);
     }
+    let clip_watch = (!allow_input && station)
+        .then(ClipWatch::isolate)
+        .transpose()?;
 
     let all = checks::all();
     if !selected.is_empty() {
@@ -310,7 +315,45 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         drop(sandbox);
     }
     run.print();
+    if let Some(watch) = clip_watch {
+        watch.print();
+    }
     Ok(ExitCode::from(u8::try_from(run.exit_code()).unwrap_or(1)))
+}
+
+/// The private window station's clipboard bookkeeping for one run.
+struct ClipWatch {
+    desktop: &'static str,
+    operator_before: u32,
+    station_before: u32,
+}
+
+impl ClipWatch {
+    /// Move this run onto a private window station, so the application under
+    /// test copies into a clipboard that is not the operator's. Runs before
+    /// any window exists on the main thread; refuses rather than falling back.
+    fn isolate() -> Result<Self, String> {
+        let desktop = ui_verify::sys::isolate().map_err(|e| e.to_string())?;
+        // The system-named station is the same one for the whole logon
+        // session, so a previous run's copy would otherwise still be on it.
+        ui_verify::sys::clear_clipboard();
+        Ok(Self {
+            desktop,
+            operator_before: ui_verify::sys::operator_clipboard_sequence(),
+            station_before: ui_verify::sys::clipboard_sequence(),
+        })
+    }
+
+    fn print(&self) {
+        println!(
+            "clipboard: operator seq {}->{}, station seq {}->{} (station desktop {})",
+            self.operator_before,
+            ui_verify::sys::operator_clipboard_sequence(),
+            self.station_before,
+            ui_verify::sys::clipboard_sequence(),
+            self.desktop
+        );
+    }
 }
 
 fn list() {
@@ -401,6 +444,10 @@ OPTIONS
                      need input then report SKIPPED — never PASS. Every
                      window is kept off the desktop and never activated;
                      a check that places one on a monitor reports SKIPPED.
+                     The application runs in a private window station, so
+                     whatever it copies never reaches your clipboard.
+  --no-station       with --no-input, run the application on your own
+                     desktop and clipboard instead of a private station.
   --shared-profile   do NOT give each check its own profile directory. Off by
                      default: the binary is portable and keeps its settings
                      beside itself, so one --exe is one profile, and a check

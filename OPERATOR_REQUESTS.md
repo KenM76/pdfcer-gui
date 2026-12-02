@@ -8418,3 +8418,17 @@ Said on 2026-11-30. The Tool panel's *Scale line weight* switch reaches markup a
 *"resizing when pulling from a corner of anything shouldn't distort the image by default - that should happen by pressing the key that is currently assigned to keep the aspect ratio."*
 
 Said on 2026-11-30. A corner grip now keeps the shape's proportions, and holding Shift on a corner stretches it freely, said on the status row while it is held. An edge grip still stretches one way, and Shift on an edge still keeps the proportions. This applies to every resize the eight grips make: page content, markup and form fields.
+
+## O470 — **BUILT** — off-screen checks leave the operator's clipboard alone (X126)
+
+Relayed in `pdfcer-gui/request_X126_ui_verify_offscreen_leaves_the_operator_clipboard_alone.md`: *"An off-screen ui-verify run is meant to be safe while the operator keeps working. But checks that make the app copy … still write to the system clipboard."*
+
+Filed on 2026-12-01. Preferred fix: launch the app under test in its own window station, whose clipboard is not the operator's; fallback: snapshot and restore only what the app under test wrote. Acceptance: a marker on the operator's clipboard survives a full off-screen run.
+
+**Built (2026-12-01).** Under `--no-input` ui-verify launches the application into a private window station (`CreateWindowStationW(NULL)`), whose clipboard is not the operator's; `--no-station` turns it off. Design: `docs/modules/ui-verify/station.md`. Measured:
+
+- **Marker survives.** 32 clipboard-touching and neighbouring checks plus the two dialog-window checks, off-screen: the marker was still on the operator's clipboard afterwards; `clipboard: operator seq 2274->2274, station seq 308->550`. Every copying check PASSed against the station's clipboard.
+- **Verdicts unchanged.** Before (old harness): 32 PASS, 0 FAIL, 2 SKIP. After: the same 32 PASS and the same 2 SKIP (both input-disabled refusals).
+- **Two checks now SKIP in station mode, by design.** `dialogs_open_in_their_own_window` and `closing_the_document_asks_about_its_model_window` assert that a dialog is an OS window of its own. No window in a private station is `IsWindowVisible`, and eframe then paints outside the event-loop callback, where an OS-window dialog panics the app; so station launches set `PDFCER_DIAG_EMBED` (dialogs drawn inside the main window), and those two SKIP naming `--no-station`. With `--no-station` both PASS (measured).
+- **Falsified.** With `--no-station`, `several_annotations_copy_cut_duplicate_as_one_step` and `read_mode_copies_a_picture_other_programs_can_paste` replaced the marker (seq 2253->2262; clipboard held the app's "1 object copied from pdfcer" text).
+- **Possible app defect, inferred, not driven:** the same eframe path is taken for a minimised main window, so a dialog opening while pdfcer is minimised may panic the same way.
