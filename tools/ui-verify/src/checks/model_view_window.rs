@@ -306,10 +306,20 @@ fn drive(
     };
     let failure = match zoom_at_pointer(report, session, pointer, image, ivp.as_deref())? {
         Some(failure) => Some(failure),
-        None => match minimize_and_back(report, ctx, session, pointer)? {
-            Some(failure) => Some(failure),
-            None => full_screen(report, ctx, session, pointer)?,
-        },
+        None => {
+            // Minimise and full screen are an OS window's; drawn inside the
+            // main window the viewer has neither button (`model3d::window`).
+            if let Err(skip) =
+                crate::launch::require_os_dialog_windows_after("zooming at the pointer")
+            {
+                let _ = pointer.gone(session);
+                return Err(skip);
+            }
+            match minimize_and_back(report, ctx, session, pointer)? {
+                Some(failure) => Some(failure),
+                None => full_screen(report, ctx, session, pointer)?,
+            }
+        }
     };
     park(session, pointer, failure)
 }

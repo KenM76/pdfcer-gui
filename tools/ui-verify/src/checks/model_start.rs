@@ -9,6 +9,7 @@
 use crate::checks::driving::declared_in;
 use crate::checks::model_axes::{launch, opened_from_page};
 use crate::checks::{Check, CheckContext};
+use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -111,6 +112,7 @@ fn keys(
         )));
     };
     let vp = vp.as_deref();
+    over_picture(session, pointer, ui_rect, vp)?;
     let mut steps: Vec<(&str, &str, bool)> = KEYS.to_vec();
     steps.push(("O", "pitch", true));
     for (key, field, to_zero) in steps {
@@ -139,6 +141,26 @@ fn keys(
     solid(report, ui_rect, session, pointer, vp)
 }
 
+/// Rest the pointer on the picture when the viewer is drawn inside the main
+/// window (`vp` is `None`, as in the private station): there the walking keys
+/// are the viewer's only while the pointer is over its picture
+/// (`navwalk::walk_keys`), where in its own OS window they always are.
+fn over_picture(
+    session: &Session,
+    pointer: &ScriptedPointer,
+    ui_rect: &str,
+    vp: Option<&str>,
+) -> Result<()> {
+    if vp.is_some() {
+        return Ok(());
+    }
+    if let Some((image, _)) = declared_in(&session.trace()?, ui_rect, IMAGE) {
+        pointer.hover(session, WindowPoint::centre_of(image))?;
+        session.settle(5);
+    }
+    Ok(())
+}
+
 /// Turn ghost off, let the walker land, and require W to leave its eye where
 /// it stood.
 fn solid(
@@ -160,6 +182,7 @@ fn solid(
         return Ok(Some(format!("Ghost did not turn off: {prefs:?}.")));
     }
     session.settle(45);
+    over_picture(session, pointer, ui_rect, vp)?;
     let before = walker(session)?.get("eye").cloned();
     pointer.key(session, vp, "W", None)?;
     session.settle(15);

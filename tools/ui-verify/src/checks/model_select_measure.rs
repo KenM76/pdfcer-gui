@@ -39,6 +39,12 @@ const FLOOR_HALF: f64 = 2.0;
 pub(crate) const TUBE_B: (f64, f64) = (-1.0, -0.8);
 const BOX_TO_TUBE_NEAREST: f64 = 0.3;
 const BOX_TO_TUBE_FARTHEST: f64 = 2.692_582_404;
+/// The tube scan's rows, as fractions of the picture down from its centre,
+/// and its reach and steps across: 0.012 of the width a step, finer than the
+/// tube.
+const TUBE_SCAN_ROWS: [f32; 5] = [0.0, -0.12, 0.12, -0.24, 0.24];
+const TUBE_SCAN_HALF: f32 = 0.48;
+const TUBE_SCAN_STEPS: usize = 80;
 /// The box's six unit squares.
 const BOX_SIDE_AREA: f64 = 1.0;
 
@@ -150,16 +156,41 @@ impl Selecting<'_> {
             .cloned())
     }
 
-    /// Every spot of the grid that lands on the model, each picked alone.
+    /// Every spot of the grid that lands on the model, each picked alone;
+    /// then, if none landed on `tube-b`, the first spot of a fine row scan
+    /// that does.
+    ///
+    /// `tube-b` is 0.2 wide, about a fiftieth of the picture across, so a
+    /// grid's columns straddle it at most cameras and sizes; a row stepped
+    /// finer than that width crosses it wherever the tube is in view.
     pub(crate) fn survey(&self) -> Result<Vec<Landed>> {
+        let mut landed = self.landed(self.0.spots()?, |_| false)?;
+        if !landed.iter().any(|l| l.within(TUBE_B)) {
+            let across: Vec<f32> = (0..=TUBE_SCAN_STEPS)
+                .map(|i| -TUBE_SCAN_HALF + 2.0 * TUBE_SCAN_HALF * i as f32 / TUBE_SCAN_STEPS as f32)
+                .collect();
+            let row = self.0.spots_at(&TUBE_SCAN_ROWS, &across)?;
+            landed.extend(self.landed(row, |l| l.within(TUBE_B))?);
+        }
+        Ok(landed)
+    }
+
+    /// Each of `spots` that lands on the model, picked alone, until one
+    /// satisfies `enough`.
+    fn landed(&self, spots: Vec<Spot>, enough: impl Fn(&Landed) -> bool) -> Result<Vec<Landed>> {
         let mut landed = Vec::new();
-        for spot in self.0.spots()? {
+        for spot in spots {
             self.drive().click(AGAIN, "", "model-select-cleared")?;
             let Some(line) = self.click(&spot)? else {
                 continue;
             };
             if let Some(at) = three(&line, "at") {
-                landed.push(Landed { spot, at, line });
+                let l = Landed { spot, at, line };
+                let done = enough(&l);
+                landed.push(l);
+                if done {
+                    break;
+                }
             }
         }
         Ok(landed)

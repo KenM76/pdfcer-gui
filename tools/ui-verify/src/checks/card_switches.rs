@@ -108,6 +108,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     }
     press(ctx, &session, &pointer, OPEN_BUTTON)?;
     session.settle(20);
+    roll_window(&session, &pointer, ui_rect)?;
     if let Some(failure) = judge_window(&session.trace()?, ui_rect, report) {
         return Ok(Some(failure));
     }
@@ -128,6 +129,29 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let _ = pointer.gone(&session);
     drop(session);
     Ok(None)
+}
+
+/// Wheel steps that take the window's list from its top past its last row.
+const WINDOW_SCROLLS: usize = 6;
+
+/// Roll the window's list to its end and back, so every row has been in view
+/// and declared once. A row scrolled out of sight is declined as
+/// `ui-rect-clipped`, and the window can be shorter than its list: drawn
+/// inside the main window, as in the private station, its content is the
+/// window's size less its title bar. Back at the top, the first rows are in
+/// view for the switches pressed next.
+fn roll_window(session: &Session, pointer: &ScriptedPointer, ui_rect: &str) -> Result<()> {
+    let Some((body, vp)) = declared_in(&session.trace()?, ui_rect, WINDOW) else {
+        return Ok(());
+    };
+    for delta in [-3.0, 3.0] {
+        for _ in 0..WINDOW_SCROLLS {
+            pointer.wheel_in(session, vp.as_deref(), WindowPoint::centre_of(body), delta)?;
+            session.settle(5);
+        }
+    }
+    session.settle(10);
+    Ok(())
 }
 
 /// The window opened, every row it counts has a switch and a status cell,
