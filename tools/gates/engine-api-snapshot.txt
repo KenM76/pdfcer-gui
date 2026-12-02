@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 04fd4348b5011ec69611481946ff02c5de7c6415
+# baseline: aff5060cdc9bd814a86306212c98afc827d08591
 # crates: pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-fetch pdfcer-ocr-host pdfcer-host
-# items: 13666
+# items: 13698
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `app::actions::models::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -4026,6 +4026,25 @@ pdfcer-core field pdfcer_core::preflight::hairlines::Hairline::zero_width
 pdfcer-core field pdfcer_core::preflight::pdfa::PdfaReport::claim
 pdfcer-core field pdfcer_core::preflight::pdfa::PdfaReport::level
 pdfcer-core field pdfcer_core::preflight::pdfa::PdfaReport::preflight
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::allow_signed
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::at
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::embed
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::keep_partial
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::output_profile
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversion::require_conforms
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::after
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::before
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::claimed
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::disclosures
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::fonts
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::kept_partial
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::level
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::removed_actions
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::steps
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport::validation
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::holder
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::key
+pdfcer-core field pdfcer_core::preflight::pdfa::conversion::RemovedAction::reason
 pdfcer-core field pdfcer_core::preflight::pdfua::PdfuaReport::findings
 pdfcer-core field pdfcer_core::preflight::pdfua::PdfuaReport::not_checked
 pdfcer-core field pdfcer_core::preflight::pdfua::PdfuaReport::page_count
@@ -6838,6 +6857,7 @@ pdfcer-core method pdfcer_core::edit::optimize_budget::EditSession::optimize_to_
 pdfcer-core method pdfcer_core::edit::page_boxes::EditSession::set_page_boxes
 pdfcer-core method pdfcer_core::edit::page_boxes::PageBox::key
 pdfcer-core method pdfcer_core::edit::page_boxes::PageBoxEdit::new
+pdfcer-core method pdfcer_core::edit::pdfa_convert::EditSession::convert_to_pdfa
 pdfcer-core method pdfcer_core::edit::pdfua_artifacts::EditSession::mark_untagged_as_artifacts
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::document_language
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::fix_pdfua
@@ -7341,6 +7361,13 @@ pdfcer-core method pdfcer_core::preflight::pdfa::PdfaReport::clause_of
 pdfcer-core method pdfcer_core::preflight::pdfa::PdfaReport::verdict
 pdfcer-core method pdfcer_core::preflight::pdfa::PdfaVerdict::as_str
 pdfcer-core method pdfcer_core::preflight::pdfa::Profile::pdfa
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::new
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_allow_signed
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_embed
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_keep_partial
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_output_profile
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_require_conforms
+pdfcer-core method pdfcer_core::preflight::pdfa::conversion::PdfaConversion::with_time
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::from_number
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::number
 pdfcer-core method pdfcer_core::preflight::pdfua::PdfuaPart::standard
@@ -8491,6 +8518,9 @@ pdfcer-core struct pdfcer_core::preflight::fixup::FixupStep
 pdfcer-core struct pdfcer_core::preflight::fixup::FixupTools
 pdfcer-core struct pdfcer_core::preflight::hairlines::Hairline
 pdfcer-core struct pdfcer_core::preflight::pdfa::PdfaReport
+pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::PdfaConversion
+pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::PdfaConversionReport
+pdfcer-core struct pdfcer_core::preflight::pdfa::conversion::RemovedAction
 pdfcer-core struct pdfcer_core::preflight::pdfua::PdfuaReport
 pdfcer-core struct pdfcer_core::preflight::pdfua::Requirement
 pdfcer-core struct pdfcer_core::preflight::pdfx::PdfxReport
@@ -9168,6 +9198,7 @@ pdfcer-core variant pdfcer_core::edit::CommandKind::ClearPageLabels
 pdfcer-core variant pdfcer_core::edit::CommandKind::ConvertColours
 pdfcer-core variant pdfcer_core::edit::CommandKind::ConvertNode
 pdfcer-core variant pdfcer_core::edit::CommandKind::ConvertSegment
+pdfcer-core variant pdfcer_core::edit::CommandKind::ConvertToPdfa
 pdfcer-core variant pdfcer_core::edit::CommandKind::ConvertToPdfx
 pdfcer-core variant pdfcer_core::edit::CommandKind::CutSelection
 pdfcer-core variant pdfcer_core::edit::CommandKind::DeleteAnnotation
@@ -9508,6 +9539,7 @@ pdfcer-core variant pdfcer_core::edit::EditError::SelectionTooLargeForOneUndo
 pdfcer-core variant pdfcer_core::edit::EditError::SeparationSplit
 pdfcer-core variant pdfcer_core::edit::EditError::SidecarWrittenByNewerBuild
 pdfcer-core variant pdfcer_core::edit::EditError::SignedFieldNotCopyable
+pdfcer-core variant pdfcer_core::edit::EditError::SignedInputRefused
 pdfcer-core variant pdfcer_core::edit::EditError::SourcePageOutOfRange
 pdfcer-core variant pdfcer_core::edit::EditError::StampLabelEmpty
 pdfcer-core variant pdfcer_core::edit::EditError::StylePropertyNotApplicable

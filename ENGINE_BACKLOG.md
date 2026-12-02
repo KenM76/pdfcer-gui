@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **29 of 669** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `wanted` — a real gap — **30 of 669** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -82,6 +82,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
 | **Preflight: image above ppi check and downsample fixup** | **wanted — O458.** Reached through the Preflight panel once a profile carries the rule; it has no surface of its own. |
+| **PDF/A conversion** — CLI `pdfcer to-pdfa` (1b, 2b, 3b) over `EditSession::convert_to_pdfa`, the modules `pdfcer_core::edit::pdfa_convert` and `pdfcer_core::preflight::pdfa::conversion` (`PdfaConversion`, `PdfaConversionReport`), `CommandKind::ConvertToPdfa`, `EditError::SignedInputRefused` | **wanted — O458, held by the operator hold on everything but X requests.** At the pin, called nowhere here. The surface would be a *Convert to PDF/A…* window beside the Preflight panel's `pdfa-*` profiles: level, output profile, font embedding, signed-input consent, then the report's removed actions and verdict on the status line. A save after it must be incremental or keep `/Producer` (`ProducerPolicy::Preserve`), since a full rewrite that stamps `/Producer` breaks the PDF/A-1 `pdf:Producer` mirror. |
 | **Fix what PDF/UA validation finds** | **wanted — O458.** The `pdfua` profile's fixup in the Preflight panel. |
 | **PDF/UA verdict: conforms / fails / unconfirmed** — `PdfuaReport::verdict`, `PdfuaVerdict` | **wanted — O458.** The Preflight panel's PDF/UA run states one word above its findings, `unconfirmed` never shown as a pass. |
 | **Preflight report as JSON** — `preflight::report_json` | **wanted — O458.** *Save report…* in the Preflight panel offers JSON beside text. |
@@ -155,7 +156,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 669** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
+## `blocked` — waiting on something named — **1 of 669** <!-- counted by tools/walk-engine-backlog.py, 2026-12-01; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -163,7 +164,6 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 | Row (`FEATURES.md`, blocked) | Why |
 |---|---|
-| PDF/A conformance and validation. | **blocked on the engine, which has no PDF/A library.** Its CLI `to-pdfa` command is marked not yet implemented, and its own row ticks neither the core nor the CLI box. Nothing here can convert to or validate PDF/A until the engine can; there is no request to file beyond the engine's own backlog row. |
 
 ### Reading, navigation & printing
 
