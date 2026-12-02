@@ -218,7 +218,7 @@ impl Meter<'_> {
             }
         }
         Ok(Err(format!(
-            "★★★ {when}, no spot across the picture asked for a reading, the one that gave one              before included."
+            "★★★ {when}, no spot across the picture asked for a reading, not even the one that gave one before."
         )))
     }
 
