@@ -103,6 +103,18 @@ pub fn require_os_dialog_windows() -> Result<()> {
     ))
 }
 
+/// [`require_os_dialog_windows`] for a check that has already driven and
+/// passed its first part, `held`, and whose remaining steps assert the dialog
+/// is an OS window (minimise to the taskbar, full screen).
+pub fn require_os_dialog_windows_after(held: &str) -> Result<()> {
+    if sys::station_desktop().is_none() {
+        return Ok(());
+    }
+    Err(Error::new(format!(
+        "{held} held; the remaining steps assert that the dialog is an OS window of its own, and under --no-input the application runs in a private window station, where every dialog is drawn inside the main window (see docs/modules/ui-verify/station.md). Run it with --no-station. Reported as SKIP: the rest was not driven."
+    )))
+}
+
 /// [`Session::maximize`]'s outer size off the desktop, in physical pixels: a
 /// common full-HD monitor's maximised window.
 const OFF_DESKTOP_GROWN: (i32, i32) = (1936, 1056);

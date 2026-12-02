@@ -5,7 +5,7 @@
 //! Opens `fixtures/glow-room.prc` in the viewer, off the desktop through the
 //! scripted pointer. See `docs/modules/ui-verify/checks/model_surface_measure.md`.
 
-use crate::checks::driving::{count, declared_in, repo_fixture};
+use crate::checks::driving::{count, declared, declared_in, live_names, repo_fixture};
 use crate::checks::model_behind::dot;
 use crate::checks::model_inferences::open_viewer;
 use crate::checks::model_light_meter::number;
@@ -124,6 +124,22 @@ fn pairs(picked: &[Picked]) -> (Option<Pair<'_>>, Option<Pair<'_>>) {
     (parallel, square)
 }
 
+/// The prefix of the gimbal's regions, drawn over the picture's top right.
+const GIMBAL: &str = "model3d.gimbal";
+
+/// Whether `at` lies on the gimbal drawn over the picture. A click there
+/// turns the view to a face instead of picking (`model-gimbal zone=`), and
+/// the grid reaches it when the picture is short: drawn inside the main
+/// window, as in the private station, the viewer's content is the window's
+/// size less its title bar.
+pub(crate) fn on_gimbal(trace: &crate::trace::Trace, ui_rect: &str, at: WindowPoint) -> bool {
+    live_names(trace, ui_rect, GIMBAL).iter().any(|name| {
+        declared(trace, ui_rect, name).is_some_and(|r| {
+            (r.min.x..=r.max.x).contains(&at.x()) && (r.min.y..=r.max.y).contains(&at.y())
+        })
+    })
+}
+
 /// The viewer driven through the Measure tab.
 pub(crate) struct Measuring<'a>(pub(crate) &'a Drive<'a>);
 
@@ -144,8 +160,13 @@ impl Measuring<'_> {
         Ok(true)
     }
 
-    /// Turn the model off its opening view, which looks square at one face of
-    /// everything, so sides at right angles to it come into sight.
+    /// Turn the model off its opening view to a pitch of about 0.8 rad, where
+    /// the box's top and its near sides both face the eye broadly.
+    ///
+    /// Right turns about the vertical; down raises the eye at 0.01 rad a
+    /// point. Toward plan view each side shrinks to a sliver; toward the
+    /// horizon the box's top and `tube-b` do. Either end leaves the grid
+    /// straddling what a check needs on some picture sizes.
     pub(crate) fn turn(&self) -> Result<bool> {
         let session = self.0.session;
         let Some((rect, vp)) = declared_in(&session.trace()?, ui_rect(self.0.ctx)?, IMAGE) else {
@@ -154,7 +175,7 @@ impl Measuring<'_> {
         let from = WindowPoint::centre_of(rect);
         let aside = Pt {
             x: from.x() + 70.0,
-            y: from.y() + 70.0,
+            y: from.y() + 20.0,
         };
         let to = WindowPoint::centre_of(LRect {
             min: aside,
@@ -169,14 +190,21 @@ impl Measuring<'_> {
 
     /// A grid of spots across the picture.
     pub(crate) fn spots(&self) -> Result<Vec<Spot>> {
+        let steps = [-0.36, -0.24, -0.12, 0.0, 0.12, 0.24, 0.36];
+        self.spots_at(&steps, &steps)
+    }
+
+    /// The spots at each fraction `fys` down and `fxs` across the picture,
+    /// measured from its centre, row by row; none on the gimbal.
+    pub(crate) fn spots_at(&self, fys: &[f32], fxs: &[f32]) -> Result<Vec<Spot>> {
         let trace = self.0.session.trace()?;
-        let Some((rect, vp)) = declared_in(&trace, ui_rect(self.0.ctx)?, IMAGE) else {
+        let ui = ui_rect(self.0.ctx)?;
+        let Some((rect, vp)) = declared_in(&trace, ui, IMAGE) else {
             return Ok(Vec::new());
         };
-        let steps = [-0.36, -0.24, -0.12, 0.0, 0.12, 0.24, 0.36];
         let mut found = Vec::new();
-        for fy in steps {
-            for fx in steps {
+        for &fy in fys {
+            for &fx in fxs {
                 let (dx, dy) = (rect.width() * fx, rect.height() * fy);
                 let mut r = rect;
                 (r.min.x, r.max.x, r.min.y, r.max.y) =
@@ -184,6 +212,7 @@ impl Measuring<'_> {
                 found.push((WindowPoint::centre_of(r), vp.clone()));
             }
         }
+        found.retain(|(at, _)| !on_gimbal(&trace, ui, *at));
         Ok(found)
     }
 
@@ -196,10 +225,23 @@ impl Measuring<'_> {
         Ok(session.trace()?.events(PICK).nth(before).cloned())
     }
 
-    /// Every spot of the grid that lands on the model, with its pick.
+    /// Every spot of the grid that lands on the model, with its pick; then,
+    /// if no two picks make both pairs, every spot of a second grid set
+    /// between the first's. The picture's size moves the turn's pivot, so
+    /// one grid alone catches a narrow face only on some sizes.
     fn survey(&self) -> Result<Vec<Picked>> {
+        let mut picked = self.picked(self.spots()?)?;
+        if let (None, _) | (_, None) = pairs(&picked) {
+            let between = [-0.42, -0.30, -0.18, -0.06, 0.06, 0.18, 0.30, 0.42];
+            picked.extend(self.picked(self.spots_at(&between, &between)?)?);
+        }
+        Ok(picked)
+    }
+
+    /// Each of `spots` that lands on the model, with its pick.
+    fn picked(&self, spots: Vec<Spot>) -> Result<Vec<Picked>> {
         let mut picked = Vec::new();
-        for spot in self.spots()? {
+        for spot in spots {
             let Some(line) = self.click(&spot)? else {
                 continue;
             };

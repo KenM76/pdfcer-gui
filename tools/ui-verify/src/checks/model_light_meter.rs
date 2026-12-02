@@ -129,6 +129,8 @@ impl Meter<'_> {
                 found.push((WindowPoint::centre_of(r), vp.clone()));
             }
         }
+        let ui = ui_rect(self.0.ctx)?;
+        found.retain(|(at, _)| !crate::checks::model_surface_measure::on_gimbal(&trace, ui, *at));
         Ok(found)
     }
 
@@ -185,18 +187,39 @@ impl Meter<'_> {
     }
 
     /// Read again at `spot`, which gave a reading before.
+    ///
+    /// The picture's height follows the footer below it, whose sentence is the
+    /// reading's, so the same window point can come to lie off the model once
+    /// the sentence wraps to another line count. Then the grid is read anew
+    /// against the picture as it now stands, and the first spot on the model
+    /// stands in, named in the report.
     fn again(
         &self,
+        report: &mut CheckReport,
         spot: &(WindowPoint, Option<String>),
         when: &str,
     ) -> Result<std::result::Result<TraceLine, String>> {
-        Ok(match self.read_at(spot)? {
-            Ok(Some(line)) => Ok(line),
-            Ok(None) => Err(format!(
-                "★★★ {when}, the click that gave a reading before asked for none."
-            )),
-            Err(why) => Err(format!("{when}: {why}")),
-        })
+        match self.read_at(spot)? {
+            Ok(Some(line)) => return Ok(Ok(line)),
+            Err(why) => return Ok(Err(format!("{when}: {why}"))),
+            Ok(None) => {}
+        }
+        for other in self.spots()? {
+            match self.read_at(&other)? {
+                Ok(Some(line)) => {
+                    report.note(format!(
+                        "{when}: the first spot fell off the moved picture; read at {:?} instead",
+                        other.0
+                    ));
+                    return Ok(Ok(line));
+                }
+                Err(why) => return Ok(Err(format!("{when}: {why}"))),
+                Ok(None) => {}
+            }
+        }
+        Ok(Err(format!(
+            "★★★ {when}, no spot across the picture asked for a reading, the one that gave one              before included."
+        )))
     }
 
     /// The next reading after the `seen`th, worked out without a click.
@@ -321,7 +344,7 @@ impl Meter<'_> {
         } = self.0;
         let ui = ui_rect(ctx)?;
         self.0.click(ALL_LIGHTS, "", "model-view-lights")?;
-        let dark = match self.again(spot, "with every listed light switched off")? {
+        let dark = match self.again(report, spot, "with every listed light switched off")? {
             Ok(line) => line,
             Err(why) => return Ok(Some(why)),
         };
@@ -346,7 +369,7 @@ impl Meter<'_> {
             return Ok(Some(format!("★★★ the Measure tab drew no `{CIRCLE}`.")));
         }
         close(session, pointer, ui)?;
-        let round = match self.again(spot, "with a circle chosen")? {
+        let round = match self.again(report, spot, "with a circle chosen")? {
             Ok(line) => line,
             Err(why) => return Ok(Some(why)),
         };
