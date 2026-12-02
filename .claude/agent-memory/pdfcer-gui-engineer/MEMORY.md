@@ -2,13 +2,11 @@
 
 
 - [PdfCraft reports belong to its own session](feedback_pdfcraft_not_this_session.md) — ask first; hand off via its NEXT_SESSION.
-- [Screen granted until 2026-12-02 20:00](project_screen_grant_20261202.md) — then expired.
-- [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends.
+- [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends; [granted to 12-02 20:00](project_screen_grant_20261202.md).
 - [ui-verify competes for the machine](feedback_ui_verify_competes.md) — ask in one line with the cost.
 - [A driven check reached the real printer](feedback_driven_check_reached_printer.md) — 42 sheets; pause the queue around print-dialog drives.
-- [No pdfcer specialist agents on this roster](project_pdfcer_agent_roster.md) — dispatching them fails; go general-purpose.
 - [Scope a request to the whole behaviour](feedback_scope_request_whole.md) — he expects what surrounds it too.
-- [The engine session runs in parallel](project_engine_session_runs.md) — answers in minutes; dirties the read-only tree.
+- [The engine session runs in parallel](project_engine_session_runs.md) — answers in minutes; dirties the read-only tree. [No pdfcer agents here](project_pdfcer_agent_roster.md).
 - [Always publish the build to OneDrive](feedback_always_publish_latest.md) — finishing work is itself the trigger.
 - [Never --prerelease](feedback_never_mark_release.md) — [`gh release create` tags remotely](feedback_gh_release_create.md); [push main only inside a release](feedback_push_only_with_release.md), then fetch tags.
 - [Publish zip AND APK to GitHub every release](feedback_publish_portable_zip.md) — both places, every time, CLEAN tree.
@@ -16,8 +14,6 @@
 - [Never defer on an external blocker](feedback_never_defer_external.md) — three "blockers" were never real.
 - [Use the conventional interaction](feedback_use_conventional.md) — the product class IS the spec.
 - [Multi-document since 2026-08-20](project_pdfcer_multi_document.md) — active doc is still `PdfcerApp::status`.
-- [Requests live in a file, not a chat](feedback_operator_requests.md) — file at once; only Ken closes a row.
-- [A guard on repetition does not stop creep](feedback_guard_stops.md) — needs a direction bound and a floor.
 - [Wrong surface looks like a broken one](feedback_measurement_wrong.md) — ask what it SAMPLED.
 - [Disk AND RAM are tight](project_disk_tight_target.md) — [prune before builds, unasked](feedback_clean_caches_before_full.md); tests in the foreground.
 - [A delete that frees nothing](project_drive_holds_deleted_target.md) — a sync client's hard links hold it.
@@ -43,7 +39,7 @@
 - [A hand list inside a completeness test](feedback_hand_written_list.md) — a new module is invisible to it.
 - [A shim needs a tripwire](feedback_temporary_shim_needs.md) — keyed on THEIR source, not your intention.
 - [A second route audits the capability](feedback_adding_second_route.md) — twice in a day it found a hidden gap.
-- [Write the row when he speaks](feedback_write_row_speaks_work.md) — three were built and never filed.
+- [Write the row when he speaks](feedback_write_row_speaks_work.md) — three built, never filed; [a file, not a chat](feedback_operator_requests.md), only Ken closes.
 - [A limitation sentence spoils in hours](feedback_limitation_sentence.md) — spell them as assertions.
 - [Our selection unit may not be his](project_shells_unit_selection.md) — one path object holds 6,681 anchors.
 - [pdfcer-gui since 2026-09-03](project_project_pdfcer_gui.md) — two references deliberately did NOT move.
@@ -164,7 +160,7 @@
 - [A later feature can capture an earlier gesture](feedback_later_feature_captures_gesture.md) — widening ate the OCR word preview; drive its neighbours first.
 - [A missing feature surface SKIPs, not FAILs](feedback_harness_skip_masks_feature.md) — `press` on an absent region is a harness error; assert the surface drew first.
 - [Park drafts in D:\scratch](feedback_park_drafts_scratch.md) — never D:/temp; apply scripts and control exes live there too.
-- [Overshooting a band passes on the defect](feedback_overshoot_window.md) — picture at the first wall; SKIP if the trace shows the far tier.
+- [Overshooting a band passes on the defect](feedback_overshoot_window.md) — picture at the first wall; [a repetition guard needs a direction bound](feedback_guard_stops.md).
 - [Neighbour checks can encode the defect](feedback_neighbour_checks_encode_defect.md) — a funnel fix reddened 2 green checks; re-drive all readers of its trace line.
 - [Defined is not on the page](feedback_defined_not_on_page.md) — an appended save keeps a deleted body; scan the page's /Annots.
 - [No `timeout` around run-all](feedback_gate_run_no_timeout.md) — rc=124 at 58 min threw away 48 green gates; background, no wrapper.

@@ -99,7 +99,7 @@ pub fn require_os_dialog_windows() -> Result<()> {
         return Ok(());
     }
     Err(Error::new(
-        "this check asserts that dialogs open in OS windows of their own, and under          --no-input the application runs in a private window station, where every dialog is          drawn inside the main window (see docs/modules/ui-verify/station.md). Run it with          --no-station. Reported as SKIP: nothing was driven.",
+        "this check asserts that dialogs open in OS windows of their own, and under --no-input the application runs in a private window station, where every dialog is drawn inside the main window (see docs/modules/ui-verify/station.md). Run it with --no-station. Reported as SKIP: nothing was driven.",
     ))
 }
 

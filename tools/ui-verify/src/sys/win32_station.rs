@@ -56,9 +56,8 @@ pub fn isolate() -> Result<&'static str> {
     }
     // SAFETY: a null name asks the system to name the station (a standard
     // user may not create a named one); default security, this user.
-    let station = unsafe {
-        CreateWindowStationW(std::ptr::null(), 0, WINSTA_ALL_ACCESS, std::ptr::null())
-    };
+    let station =
+        unsafe { CreateWindowStationW(std::ptr::null(), 0, WINSTA_ALL_ACCESS, std::ptr::null()) };
     if station.is_null() {
         return Err(os_error("create a private window station"));
     }
@@ -86,7 +85,10 @@ fn create_desktop_in(station: HWINSTA, operator: HWINSTA) -> Result<HDESK> {
     if unsafe { SetProcessWindowStation(station) } == 0 {
         return Err(os_error("switch to the private window station"));
     }
-    let wide: Vec<u16> = DESKTOP_NAME.encode_utf16().chain(std::iter::once(0)).collect();
+    let wide: Vec<u16> = DESKTOP_NAME
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
     // SAFETY: `wide` is NUL-terminated and outlives the call; the device,
     // mode and security pointers may be null.
     let desk = unsafe {
@@ -114,7 +116,13 @@ fn object_name(station: HWINSTA) -> Result<String> {
     let bytes = u32::try_from(std::mem::size_of_val(&buf)).unwrap_or(0);
     // SAFETY: `buf` holds `bytes` bytes; `needed` is a live out pointer.
     let ok = unsafe {
-        GetUserObjectInformationW(station, UOI_NAME, buf.as_mut_ptr().cast(), bytes, &raw mut needed)
+        GetUserObjectInformationW(
+            station,
+            UOI_NAME,
+            buf.as_mut_ptr().cast(),
+            bytes,
+            &raw mut needed,
+        )
     };
     if ok == 0 {
         return Err(os_error("name the private window station"));
@@ -165,7 +173,10 @@ pub(super) fn in_station<T>(body: impl FnOnce() -> T) -> T {
     if INSIDE.get() {
         return body();
     }
-    let _held = iso.switch.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _held = iso
+        .switch
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     INSIDE.set(true);
     let _leave = Leave;
     // SAFETY: our own open station handle; undone by `SwitchBack` on every path.
