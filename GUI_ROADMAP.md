@@ -39,9 +39,67 @@ around them.
 
 ### O288 item 2's tool audit: what the shell can still build
 
-The engine gaps it found are G148–G161 in `ENGINE_BACKLOG.md`. Every verb
-the pin has for them has a route and a driven check. A pasted link's
+The engine gaps it found were filed as G148–G161; the ones still open are in
+`ENGINE_BACKLOG.md`. Every verb the pin has for them has a route and a driven
+check. A pasted link's
 `/QuadPoints` follow its `/Rect` through a shell workaround, filed as G186.
+
+---
+
+## Parked for the next version
+
+Work on the next release is paused by the operator. When it resumes, this is
+the build order. Each O row's wording is in `OPERATOR_REQUESTS.md`, each X
+request's in the channel `INDEX.md`.
+
+1. **O471–O473, ce dimension text.** O471 (`<DIM>` typed in the override box
+   keeps the measurement live) is GUI-only, on the engine's `DIM_PLACEHOLDER`.
+   O472 (multi-line ce dimension text) and O473 (a drafting-symbol palette)
+   answer X127 and X128, which shipped after v0.190.0: `set_dimension_label`
+   accepting a newline, `label_rect`, `caption_symbols::symbols` with
+   `CaptionSymbol { ch, name }`, and `AuthoredDimension::undrawable` /
+   `DimensionLabelChange::undrawable` with `can_draw`. **Needs the pin at
+   v0.193.0 or later.**
+2. **O474, callout editing:** move the tip, move, add or drop the knee, resize
+   the box alone, set the line ending. Waits on X131.
+3. **O475, live re-edit of a text box:** the canvas shows the retyped note as
+   it will commit. GUI-only, through `EditSession::free_text_note_preview`,
+   which is at the pin with no caller.
+4. **O476, Ctrl+B / Ctrl+I / Ctrl+U in a text box:** today refused as
+   `TextStyleRefusal::NewText`. Waits on X132 (per-range rich text written as
+   `/RC`, `/DS` and appearance).
+5. **The full-tool audit, 21 work packages**, in this order. Package 1 is a
+   bug and goes first.
+   1. **Bug: Format-tab colour and opacity fail on a text box, sticky note and
+      stamp.** `set_markup_style` refuses them because the engine's markup
+      spec has no `/FreeText` arm. Route by subtype to `set_text_annot_style`
+      and `set_annot_opacity`, and hide the rows
+      `MarkupStyleSupport::for_subtype` rejects.
+   2. Format tab for ce dimensions.
+   3. Format tab for form fields and links.
+   4. Text box font, creation defaults and fit-to-text.
+   5. Angular ce dimension drag.
+   6. Linear ce dimension re-pick.
+   7. Snaps: intersections, grid, an F3 master switch.
+   8. Live preview in Properties and Format (a preview/commit split).
+   9. Copy and paste style, Use as default, multi-select restyle.
+   10. Context-menu completions.
+   11. Keys.
+   12. Shape creation defaults and grips.
+   13. Comment surfaces: popup reply and status, flags, a comment summary.
+   14. Ink tools: whole-stroke eraser, simplify, move a stroke.
+   15. Stamps: a Fit row, a stamp from a page region, aspect lock.
+   16. Page-text paragraph controls: leading, wrap width, preview.
+   17. Vector paths and images on the Format tab.
+   18. Form-field layout and creation completeness.
+   19. Link and bookmark destinations.
+   20. Pages, attachments, redaction and header/footer GUI parts, including
+       a route to `paste_pages`, which has no caller.
+   21. Measure extras: a measure-only readout, composed chain and baseline.
+
+   The engine half of the audit is X133–X160 (listed in `ENGINE_BACKLOG.md`);
+   a package that needs one builds its GUI-only part first and wires the rest
+   when the reply lands.
 
 ---
 
@@ -256,32 +314,6 @@ condition that fails in the field is absent. Add a multi-run paragraph, mixed
 sizes within one block, rotated text, and words separated by positioning rather
 than by space glyphs — first, so the work below has something to fail against.
 
-### Typing in the page's own font (O247) — waiting on G046
-
-While a run is edited, the shell paints an opaque box and the draft in egui's
-proportional font; the document changes once, on Enter, through `edit_text`. The
-operator sees the wrong face at the wrong widths until he commits.
-
-**The route:** paint the run's pixels away and draw the draft's glyphs in the
-run's own font, size, colour and position, with the caret in the line. Enter
-still commits through `edit_text`, so the preview is never what is saved.
-
-**What it waits on:** request G046 asks the engine for a read-only
-`edit_text` preview that returns the draft's glyph outlines in page space, its
-box and its disclosures, fast enough to call on every keystroke. Two routes are
-refused, and G046 records why:
-
-- **`edit_text` into a scratch session per keystroke.** It is correct, but it
-  plans a whole content-stream rewrite and costs hundreds of milliseconds on a
-  dense sheet.
-- **Drawing outlines through the public `FontProgram`.** The shell would have to
-  re-derive the run's encoding, its advances and the edit gate's refusals, which
-  is a second copy of rules the engine owns. Summing `ExtractedGlyph::advance`
-  fails for exactly the characters the page does not already show.
-
-Debouncing is refused too: a re-layout that appears a moment after typing stops
-is a second, later surprise, not a fix.
-
 ### Reflow reachability
 
 Reflow re-wraps a block to the block's own extent, at an alignment inferred from
@@ -321,38 +353,13 @@ question below.
 
 ## Measure — the takeoff set
 
-The dimension-group model — named groups carrying a shared scale and a drafting
+The ce dimension group model — named groups carrying a shared scale and a drafting
 standard — is the differentiator here, and nothing below should dilute it.
 
 | Item | What it waits for |
 |---|---|
-| **Angular** | Shell only. The engine's dimension kinds carry an angular variant and author it; this shell registers no command and arms no tool. The absent-command register still records this as needing an engine verb, which is stale. |
-| **Count tool and takeoff schedule** | An engine verb plus a schedule surface. The larger of the two remaining takeoff items. |
+| **Count tool and takeoff schedule** | X139: counted symbols in a group, a running total and a takeoff schedule of every group's quantities. The larger remaining takeoff item. |
 | **Aligned** | Nothing. It is a *constraint* on a linear pick rather than a tool, so it belongs on a property control and not as another armable kind. |
-
----
-
-## Shell surfaces with no route to a capability that exists
-
-Each is small, independently shippable, and can fill a gap in any sprint.
-
-Two capabilities are **built and undriven** — they exist, they are registered,
-and no check in `tools/ui-verify` drives them. Until one does, a UI change is
-not done:
-
-- Page export to PNG, JPEG, SVG and EMF.
-- Sheet resize, which changes the **paper** and does not move, scale or reflow
-  one byte of page content — an A1 drawing put on A4 is cropped, not shrunk, and
-  the dialog states that rule and measures the overhang before anything is
-  committed.
-
-List what the harness actually registers rather than trusting this paragraph,
-and rebuild it first, because a stale harness prints nothing and an empty
-listing reads as an empty roster:
-
-```sh
-cargo run --release -q -p ui-verify -- --list
-```
 
 ---
 
@@ -451,13 +458,6 @@ none of them, so a re-wrap uses the block's own extent, an inferred alignment
 and a measured leading. Those are defensible defaults, not choices the operator
 made. *Blocks:* whether Format grows three reflow controls, and whether the
 inferred alignment needs a visible readout.
-
-**Is area takeoff worth an engine request?** There is no area dimension kind to
-author, so unlike angular this cannot be reached from the shell. The alternative
-is for the shell to author a polygon with a measured caption, which is a second
-measurement model beside ce dimensions and dilutes the dimension-group model.
-*Blocks:* the whole Measure quantity group, which is absent as a group because
-every command in it is absent.
 
 **Which scale does a ce-dimension tolerance apply to?** A dimension group carries
 a shared scale and a drafting standard; a tolerance stated in drawing units and

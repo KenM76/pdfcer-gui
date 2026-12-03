@@ -914,6 +914,49 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | **An image drawn under constant alpha (`/ca`) is translucent, as the standard says** … | **consumed — O467, G345.** No shell call: every canvas route takes it from the renderer. Driven by `a_faded_picture_draws_faded`. |
 | **Image decode is held to a memory budget and an optional pixel cap** … | **consumed.** `pdfcer_host::resolve_decode_limits` from Settings > Images into `RenderOptions::with_decode_limits` on every render; a refused picture is a status-bar finding. Unit-tested, not driven. |
 
+## Filed requests for the full-tool audit (X131–X160) — not verdict rows
+
+Filed after v0.190.0. Each line is the request's key in the channel `INDEX.md`;
+the request file holds what was called, expected and got.
+
+- **X131** — OPEN: callouts: edit an existing leader (move the tip, move/add/drop the knee, resize the box alone, set the ending), with previews and a leader read-back. Needed by O474.
+- **X132** — OPEN: FreeText rich text: bold/italic/underline per character range as `/RC` + `/DS` + appearance, with previews and run read-back. Needed by O476.
+- **X133** — OPEN: ce dimension arrows: flip inside/outside, per-end arrow form, suppress one side (half ce dimension), diameter arrows both sides, jogged radius and landing length, with preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X134** — OPEN: ce dimension construction after creation: Aligned/Horizontal/Vertical switch, angular arm swap and supplementary angle, Length<->Perimeter toggle, re-fit a circle with an added arc. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X135** — OPEN: ce dimension label text style: font face/bold/italic, text colour apart from line colour, aligned/horizontal/unidirectional orientation, background mask, with preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X136** — OPEN: ce dimension extension-line overshoot (beyond the ce dimension line) per ce dimension and per group. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X137** — OPEN: ce dimension dual/alternate units (second unit in brackets or below) and angle units deg-min-sec / radians / gradians, with precision. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X138** — OPEN: new ce dimension kinds: ordinate (datum + X/Y labels), arc length (with the arc symbol), chain and baseline sets (auto-spacing), curved segments in a path length. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X139** — OPEN: measure Count: place counted symbols in a group (shape, colour, label), running total, and a takeoff schedule of every group's quantities. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X140** — OPEN: takeoff area: cutouts (holes) subtracted from an area, depth -> volume, slope factor, and separate X/Y scale calibration. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X141** — OPEN: ce dimension associativity to page content: anchor a pick to a vector path's node/segment/centre or a pdf dimension, and re-measure when it moves. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X142** — OPEN: item balloons: number in a circle/hexagon/box with a leader, auto-increment, restyle, attach to page geometry. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X143** — OPEN: crop a placed image or other page object with a clip (`W n` around its `Do`), edit and remove the crop, with a preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X144** — OPEN: page paths: line cap, line join, miter limit, winding rule, add/remove fill or stroke on an existing path, plus preview twins for paint and stroke style. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X145** — OPEN: FreeText: alignment (`/Q`) and cloud border (`/BE`) settable after creation through `set_text_annot_style`, with preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X146** — OPEN: annotations through FDF/XFDF: export all or selected comments, import (merge) them, and a structured comment summary for print/export. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X147** — OPEN: Ink: split/erase part of a stroke where an eraser crosses it, and add a stroke to an existing ink, with previews. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X148** — OPEN: set a markup's `/Popup` rect (move/resize the note popup) persistently, and read it back. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X149** — OPEN: image/SVG/EMF stamp: replace its picture keeping position, size (fit or stretch) and note. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X150** — OPEN: watermark (text or image/PDF page) and page background (colour or image): add, update, remove, with options and preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X151** — OPEN: running text (header/footer) and Bates: update and remove after stamping, three slots at once, font and colour, date tokens, odd/even pages, preview. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X152** — OPEN: redaction marks: edit fill, overlay text, alignment and region after marking; overlay font/size/colour/repeat; redaction codes. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X153** — OPEN: bookmarks: set destination (page + view: XYZ/FitH/FitR/current view), bold/italic and colour, URI/other actions, and auto-bookmarks from headings. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X154** — OPEN: embedded files: edit the description, rename, replace the contents (keeping name/description), and restyle a file-attachment annotation's icon/colour. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X155** — OPEN: replace pages: swap a page range for pages from another file, keeping annotations/fields/bookmarks pointing at the old pages where asked. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X156** — OPEN: signature fields: create an empty signature field (rect, name, tooltip, border/background), and write its `/Lock` and `/SV`. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X157** — OPEN: form fields, buttons and links: mouse enter/exit/down, focus/blur triggers (/AA), JavaScript, Launch, GoToR and multi-action, button and link highlight mode. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X158** — OPEN: snaps: perpendicular, nearest-on-path, extension, parallel and apparent intersection kinds in `vector::snap`. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X159** — OPEN: markup: convert text markup subtype (highlight/underline/strike/squiggly) and shape subtype (square<->circle, polyline<->polygon), and set `/Subj` and `/T`. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+- **X160** — OPEN: Line markup leader lines (`/LL`, `/LLE`, `/LLO`) and caption (`/Cap`, `/CP`, `/CO`), and a cloud border on Circle. Needed by the full-tool audit (`GUI_ROADMAP.md`, *Parked for the next version*).
+
+## Engine arrivals after v0.190.0 — not verdict rows
+
+Shipped in v0.193.0, past the pin; consumed when the pin moves for O472 and O473.
+
+- **Multi-line ce dimension text (X127)** — `set_dimension_label` takes a caption with newlines and draws one line per break; `label_rect` reads the caption's box. Wanted by O472.
+- **Drafting symbols in ce dimension text (X128)** — `dimension::caption_symbols::symbols` lists `CaptionSymbol { ch, name }`, `can_draw` says whether a character prints, and `AuthoredDimension::undrawable` / `DimensionLabelChange::undrawable` count the characters printed as `?`. Wanted by O473.
+
 ## Filed requests for OCR — not verdict rows
 
 - **G133** — an inferred OCR paragraph splits at its last line: `ocr-two-columns.pdf` gives 15 lines in 7 blocks for 4 paragraphs, and on the engine's own paragraph test a short last line splits its paragraph depending on its words' ink shape. The shell passes words and does no grouping; `recognised_text_reads_column_by_column` will require exactly 4 blocks when it lands.
@@ -927,40 +970,14 @@ passes: engine time the shell cannot move off the UI thread.
 - **G140** — after an edit the page model is only available by decomposing the whole page again: 163–221 ms on the fixture, 469 ms on the benchmark plan.
 - **G141** — moving one object rewrites every stream the page draws, a shared one included: 172–252 ms. Also asks for a way to run a verb off the UI thread.
 
-## Filed requests for shape editing — not verdict rows
-
-The engine verbs a shape made part of the page (O288 item 2) still lacks.
-
-- **G142** — no in-form paint verb: a markup made part of the page can no longer be recoloured. Answered as `EditSession::set_object_paint_in_form` and `EditSession::set_object_stroke_style_in_form`; wired in Properties for a part of a placed drawing.
-- **G143** — `set_object_paint` is colour only: a page path's width, dash and opacity cannot be set. Answered as `EditSession::set_object_stroke_style` with `vector::StrokeStyle`; wired in Properties ▸ Line and opacity.
-- **G144** — no `transform_objects_in_form`: a leaf inside a form cannot be resized or rotated. Answered as `EditSession::transform_objects_in_form`; wired to the resize grips and the rotate handle.
-- **G145** — no `copy_objects_in_form`: a leaf inside a form cannot be copied by itself. Answered as `EditSession::copy_objects_in_form`; wired to Copy and Cut.
-- **G146** — a unit change carried the scale number, not the calibration. Answered as `ScaleState::in_unit`, `EditSession::set_group_unit` and `resolve_style` converting a per-dimension override, at the pin since v0.81.0. Wired to Manage groups' unit combo; the shell's own conversion is deleted.
-- **G147** — no object-taking text-run hit test: a text line inside a form was picked by a shell copy of the rule. Answered as `vector::hit_test_text_runs_of`; wired in `ObjectModelProvider::text_line_hits_of`.
-
 ## Filed requests from the O288 item 2 tool audit — not verdict rows
 
 Each verified absent in the pin and on engine main before filing.
 
-- **G148** — `set_text_annot_style` on a FreeText un-wraps a foreign box, draws plain `/Contents` over `/RC`, and ignores `font_size`. Answered by the refusals `FreeTextAppearanceForeign` and `FreeTextIsRichText` and by `redraw_as_plain`; wired as the text box rows and the redraw offer.
-- **G149** — a text box's fill, border width, dash, opacity, text colour and face have no verb. Answered as new `TextAnnotStyle` fields; wired as the text box rows.
-- **G150** — opacity for a note or stamp, and any restyle of caret, attachment, sound and media marks: no verb. Answered as `set_annot_opacity` and `set_marker_style`; wired as Opacity and Icon colour in Properties.
 - **G151** — a stamp's label cannot be changed after placement. Answered as `TextAnnotStyle::label` and `set_stamp_label`; wired as the stamp's Words row.
-- **G152** — a text markup's `/QuadPoints` cannot be re-spanned. Answered as `respan_text_markup`; wired as a text mark's end grips.
-- **G153** — `set_markup_style` drops `interior` on a Line, so closed arrowheads cannot be filled. Answered by `MarkupSpec::Line.interior`; wired as a line's Fill swatch.
-- **G154** — no verb adds a node to a page path or converts a node or segment kind. Answered as `EditSession::insert_node`, `convert_node` and `convert_segment` with in-form twins; wired as Format ▸ Nodes.
 - **G155** — an image cannot be made translucent. Answered by the same verb's alphas; wired as Picture opacity.
-- **G156** — an image cannot be replaced in place. Answered as `EditSession::replace_image`; wired as Format ▸ Image ▸ Replace image….
-- **G157** — page objects cannot be restacked; only annotations can. Answered as `EditSession::restack_objects`; wired in Edit ▸ Arrange.
-- **G158** — no in-form twins of `set_text_run_width`, `merge_text_runs`, `split_text_object`. Answered as `set_text_run_width_in_form`, `merge_text_runs_in_form` and `split_text_object_in_form`; wired through the same width field, Merge text runs and Split into lines.
 - **G159** — `StyleOverrides` has no dash or opacity for a ce dimension.
-- **G160** — `rotate_widget` takes quarter turns only; `WidgetEdit` has no opacity. Answered as `turn_widget` and `WidgetEdit::with_opacity`; wired as a field's rotate grip, Stand upright and Opacity.
-- **G161** — a link cannot be created, re-targeted or re-bordered. Answered as `EditSession::add_link`, `set_link_target` and `set_link_border`; wired as Edit ▸ Insert ▸ Link and a link's Properties.
-- **G178** — a link's target and border cannot be read back in the form the verbs take. Answered as `EditSession::link` (`LinkReading`); consumed by `panels::properties::link`.
-- **G179** — named destinations could be counted but not listed. Answered as `DestinationReader::named_destinations`; both link forms list them.
 - **G180** — no `transform_objects_each_in_form`, so Circular with *Rotate objects* on parts of a placed drawing is declined; without rotation it commits through `move_objects_each_in_form`. Answered as `transform_objects_each_in_form`; not yet wired.
-- **G177** — a widget's free angle and `/CA` cannot be read: `EditSession::free_turn` is private and `forms::Widget` carries neither. Answered as `forms::Widget::free_angle` and `forms::Widget::opacity`; wired in Properties and `canvas::widgetturn`. The unturned size is `forms::Widget::free_size` (G316), consumed.
-- **G174** — `set_object_stroke_style` takes lengths in each path's user space, so "5 pt" on a selection at two scales needs a call per scale. Answered as `StrokeUnits::Page` and `PathObject::line_width_pt`; consumed.
 - **G175** — no in-form split plan: `text_object_split_points` returns cuts without the line-inference disclosure, so the shell words it (`text::runsplit::lines_inferred`). Answered as `text_object_split_plan_in_form`; consumed.
 
 ## Filed requests for Word-like text editing — not verdict rows
@@ -969,11 +986,7 @@ The requests `docs/plans/WORDLIKE_PLAN.md` waits on, filed in the request
 channel. They join a verdict section when the engine answers.
 
 - **G075** — a composite (Type0) subset still refuses a character it never carried; simple TrueType subsets take it from the installed face.
-- **G076** — no verb replaces a paragraph's text and re-wraps it as one edit. Consumed by `canvas::textedit::promote` (Enter, and `block_at_point` for a click) and `app::actions::blocktext`.
-- **G101** — a block does not say whether its runs share one look before `edit_block_text` flattens them. Consumed: the rewrite keeps each look (G199), so the shell no longer declines a mixed paragraph; `promote`'s look count is a trace field only.
-- **G078** — a character the run's font cannot take refuses the edit instead of being set in a fallback face. Consumed at the keystroke, preview and commit (`app::actions::reface::try_commit`), for a change in one text object across any number of show operators.
 - **G162** — a paragraph rewrite at the default wrap split its own widest line. Answered as `FIT_TOLERANCE`; the shell's wrap slack is deleted.
-- **G163** — a block did not say which of its line ends are hard breaks. Answered as `LineMarks`, `line_ends` and `line_end_source`; the shell's `joint` is deleted and an inferred paragraph is disclosed.
 - **G226** — a block that shares its `BT … ET` with other text refuses `edit_block_text_preview` (`SharedTextObject`), so a SOLIDWORKS note opens line by line (O307 on SW41177). Answered in v0.97.0: the block is lifted into its own `BT … ET` with a disclosure, and what still refuses is `UnsupportedCause::TextObjectNotSeparable`, whose `detail` sentence reaches the draft's note through the generic refusal route. Driven: `a_paragraph_on_his_drawing_opens_as_one` on SW41177 opens a 124-character block against a 40-character line.
 - **G227** — restyling a text object is one `format_text` call per show operator, each planning the whole stream (238 calls, 11.5 s of engine time on SW41177's 425-run object). Answered in v0.98.0 as `EditSession::format_texts`: `app::actions::restylebatch` sends the gesture as one call (`planned_once=1`, 238 operators in 131 ms on SW41177) and splits it only on `FormatBatchError::TooManyForOneUndo`; the per-frame slicing is deleted. Driven: `a_large_restyle_keeps_painting` on the fixture and SW41177.
 - **G228** — a line whose words differ only in size (one word restyled) refuses `edit_text_preview` with `NoMatch { SplitRun }` on our fixture and with an unclassified `NoMatch { NoSuchText }` on SW41177, so it opens in the stand-in font (O310). Traced as `text-edit-preview-refused`; Answered in v0.98.0: the line lays out in its own font on both (`shaped=1 refused=0 tier=Line`), and the GUI's `text-edit-preview-refused` trace is deleted. Driven: `scaled_text_shows_and_takes_its_drawn_size` now fails a re-opened line drawn in the stand-in font.
@@ -983,7 +996,6 @@ channel. They join a verdict section when the engine answers.
 - **G232** — `page_decorations` drops an undecodable form's decorations without a count, so the formatted copy cannot disclose missing underline. Answered in v0.100.0 as `RichTextOutcome::decoration_forms_unread` (the per-page `pdfcer_core::text_edit::decoration::PageDecorations::forms_unread`, summed by the engine; the shell reads the outcome, not the page count), counted on the status line by `text::clipboard::rich_copied` and traced on `text-copied`.
 - **G233** — a stroke a device pixel wide or thinner inked curves and diagonals at 0.71–0.96 of its straight weight, and the CMYK buffer outlined strokes at scale 1 (O330). Answered in v0.100.0: every paint route outlines and dashes at the zoom's resolution. No GUI action; the renderer is reached through `pdfcer_render`.
 - **G234** — OCR writes only an invisible layer over an untouched scan; nothing removes recognised words from the image and writes them as visible, editable text, as Acrobat's *Editable Text and Images* does (O331). Answered in v0.101.0 as `pdfcer_core::ocr::editable` (`OcrOutput::EditableText` through `OcrLayerOptions::with_output`), with `OcrLayerReport::words_visible`, `words_suspect`, `words_unscored_visible` and `images_rewritten` worded by the engine's own `disclosures()`, and the re-run and removal refusal `EditableLayerPresent` in `pdfcer_core::ocr::layer_error`. Wanted: the Recognise dialog's output choice.
-- **G235** — line endings exist only on a straight `/Line`; a polyline (and so a drawn stroke) cannot end in an arrowhead, though the standard allows `/LE` on `/PolyLine` (O335). Answered in v0.102.0: `MarkupSpec::PolyLine` carries `endings` and `interior`, and `set_markup_style` takes endings on a PolyLine. Consumed: Markup ▸ Style ▸ *Arrowheads* on the pen (a freehand stroke with heads is committed as `/PolyLine`), and the Format tab's chooser on a selected polyline through `MarkupStyleSupport`.
 - **G236** — an ink, highlight or text-box annotation with no `/AP` is not drawn (`R43`), though its own `/InkList`, `/QuadPoints` or `/DA` supplies the geometry; Edge-annotated files show blank (O333). Answered in v0.102.0: the renderer draws such markup from its own dictionary by default (`pdfcer_render::annot::markup` — `MarkupWithoutAp`, through `RenderOptions::with_markup_without_ap`, the `RenderOptions::markup_without_ap` and `RenderPolicy::markup_without_ap` fields), counting it in `Diagnostics::annotations_geometry_drawn`; what a FreeText `/C` colours is `RenderOptions::with_free_text_c` (`RenderOptions::free_text_c`, `RenderPolicy::free_text_c`, the type in `pdfcer_core::annot_author::derived`); and `pdfcer_core::edit::bake_appearances` (`EditSession::bake_missing_appearances`, one `CommandKind::BakeAppearances` undo entry) writes the drawn look into the file. `Quad::from_quad_points`, `appearance_options_from_dict` and `rect_inside_differences` are the engine's own readers under that derivation; the shell holds no raw `/QuadPoints` or appearance dictionary to feed them. Consumed: the drawn count in the render notes (no longer reported as "not drawn"), and Markup ▸ Comments ▸ *Store appearances*. Not consumed: a FreeText `/C` setting; render and store both use the default (fill), so the page and the stored picture agree.
 - **G237** — a dynamic XFA form cannot be told from a static-XFA hybrid: `XfaPresence` says only that a packet exists and nothing public reads the catalog's `/NeedsRendering`, so a file whose one page is Adobe's "Please wait…" placeholder opens with no explanation (O336). Filed; open.
 - **G343** — filling a field on a static XFA hybrid writes only the AcroForm `/V`; the `datasets` value stays old, so an XFA-aware viewer shows the old value. `fill_xfa_field` writes the XFA half, but nothing public maps a field name to its template path. Answered (Pass 794.0): on a static form the fill verbs write both halves in one undo step and report `FillOutcome::xfa` (`XfaSync`), plus public `xfa::template_path_for_field`; breaking: `FillOutcome` not `Copy`, `set_button_state` returns `ButtonOutcome`. At the pin since v0.184.0 and consumed: `panels::forms::edit` reads `FillOutcome::xfa` and `ButtonOutcome::xfa` into `FillDisclosure::xfa_not_written`; a static hybrid's panel note says both copies are written.
@@ -994,14 +1006,7 @@ channel. They join a verdict section when the engine answers.
 
 Filed in the request channel for O289's items. G164 to G169 are answered and at the pin since v0.81.0; G170 to G173 and G184 at the pin since v0.82.0.
 
-- **G164** — no inventory of a file's metadata and no verb to remove it (item 21). Answered as `EditSession::metadata_inventory` and `remove_metadata`; wired.
-- **G165** — no skew detection or straightening for scanned pages and images (item 13). Answered as `detect_image_skew` and `deskew_image`; wired.
-- **G166** — recognition cannot be given, or denied, a dictionary (item 16). Answered as `pdfcer_ocr_host::Dictionaries`; wired.
-- **G167** — the vision recogniser finds no tables, figures or formulas to layer apart (item 17). Answered as `RunOptions::with_layout` and `OcrLayerOptions::on_region_layer`; wired.
-- **G168** — no named 3D views or up-axis choice outside the CLI (item 12). Answered as `pdfcer_3d::NamedView` and `set_3d_views`; wired through `set_3d_views`.
-- **G169** — the renderer cannot paint invisible (mode 3) text (item 15). Answered as `RenderOptions::with_invisible_text`, which `canvas::ocrink` now renders the layer with.
 - **G173** — removing an OCR layer does not say which region layers it emptied (item 17). Answered as `OcrLayerRemoval::region_groups` and `layers::group_in_use`; not yet wired, trial delete meanwhile.
-- **G184** — a document's undo history cannot leave its process, so a document moved to another window arrives with its edits and password but no undo (item 19). Answered as `EditSession::export_history` and `import_history`, and consumed: a moved document's undo travels with it.
 
 ## Filed requests for pasting in from other programs — not verdict rows
 
@@ -1018,20 +1023,13 @@ authoring is not among them: `EditSession::add_text_annotation` with
 
 ## Filed requests for page assembly — not verdict rows
 
-- **G185** — `insert_pages` given a page index twice lists one copied page object twice, a tree the reader rejects as a cycle. Answered as a fix to `insert_pages`; consumed: one call with the repeats in place.
 - **G186** — `paste_objects_on_layer` moves a carried raw annotation's `/Rect` and leaves `/QuadPoints`, `/L`, `/Vertices`, `/CL` and `/InkList` at the source position, so a pasted link answers clicks where the original was. Answered as a fix to `paste_raw_annotation`; the shell's carry is deleted.
 
 - **G187** — `paste_field` with `AdditionalWidget` keeps the copied radio member's on-state, so every radio paste is refused `RadioExportValueTaken`. Worked around in `app::actions::forms::radiogroup::add_member` (`add_radio_button` into the group with a free export). Answered as `FieldPasteOutcome::radio_on_state`; wired, the workaround deleted.
 - **G188** — no verb moves a radio widget into another radio group; `rename_field` onto one is `RenameCollision`. Worked around in `app::actions::forms::radiogroup::move_to` (add, `delete_widget`, `coalesce_last`). Answered as `move_widget_to_field`; wired for an existing group, the move into a new name still folded (G314).
-- **G189** — `move_widget` moves one widget, so aligning or dragging N form fields is N commands. Worked around in `app::actions::movemixed` (`move_objects_each`, `move_widget` per widget, `coalesce_last`; a refused widget leaves the others moved and disclosed). Answered as `move_widgets_each`; wired, the workaround deleted.
 - **G190** — `move_annotation` and `place_dimension` take one annotation each, so aligning N markups, links or ce dimensions is N commands; `place_dimension` also ignores the lock flag, and nothing maps an annotation `ObjId` to its `DimensionId`. Worked around in `app::actions::movemixed`, for Align, Distribute and a group drag (`move_annotation` per markup or link, `place_dimension` per ce dimension by the drag's rule, the shell refusing a locked ce dimension, one `coalesce_last` over everything). Answered as `move_annotations_each` and `dimension_for_annotation`; wired, the workaround deleted.
 - **G191** — `delete_annotation` takes one id; `cut_selection` batches but refuses with `CutWouldNotSurvive` what a paste could not restore, which Delete must not. Worked around in `app::actions::annots::deletemany` with `cut_selection`'s recipe (pre-flight each with `annotation_deletion_preview`, delete each a cascade has not taken, one `coalesce_last`); the shell leaves locked annotations out. Answered as `delete_annotations`; wired, the workaround deleted.
-- **G192** — `delete_widget` takes one box and renumbers the later boxes of its field, and has no preview. Worked around in `app::actions::forms::delete::widgets`: sorted by field, highest index first, one `delete_widget` each, one `coalesce_last`; a refusal part-way folds and discloses what went. Answered as `delete_widgets`; wired, the workaround deleted.
-- **G193** — consumed: several form fields copy and paste through `copy_fields` and `paste_fields` (`FieldAction::PasteSet`). A duplicate of fields on more than one page folds one `paste_field` per field, because `paste_fields` lands a set on one page. Asked as G340.
-- **G194** — `FETCHABLE_MODELS` pins `ocrs` alone, so of the five recognisers the manager can remove, only `ocrs` can be downloaded again; `paddle` ships bare (no manifest), so no add-on for it carries fingerprints, and a fetched `ocrs` has no manifest to verify later. Worked around in `dialogs::ocr_models` (Download only where `fetchable_models` answers; Install from file or folder for the rest; a bare `paddle` folder installs with nothing to check, `checked=0`). Answered as `FETCHABLE_MODELS` with `paddle`, `ocrcer` and manifests; wired: the manager offers Download for each pinned set not installed and writes the set's manifest after its files, and the workaround is deleted.
 - **G204** — `edit_recognised_block_text_preview` returned counts, not a layout, so an open recognised paragraph showed the shell's editor box. Consumed: `canvas::textedit::shapedblock` draws the engine's layout, asserted by `a_recognised_paragraph_edits_word_by_word`. Closed.
-- **G202** — `resize_annotation` and `rotate_annotation` take one id, so a grip or rotate drag over N markups is N commands. Consumed: `app::actions::annots::many` makes one `resize_annotations` / `rotate_annotations` call. Closed.
-- **G203** — `edit_block_text` on a recognised paragraph repacks each line with single word gaps from its origin, moving OCR words off their scan words (about 34 pt on `ocr-layer.pdf` with the text unchanged), folds the layer's stream into the first, and takes in hidden text from another stream. Consumed: `promote::recognised::widen` opens the paragraph from `recognised_block_at_point`; `blocktext::commit_recognised` commits through `edit_recognised_block_text`. Enter in it stays declined (the word diff carries no line break). Closed.
 
 ## Filed requests for preflight (O458) — not verdict rows
 
@@ -1044,37 +1042,18 @@ authoring is not among them: `EditSession::add_text_annotation` with
 - **Hairlines** — `hairlines` measured after the CTM, and `fix_hairlines`. **wanted**.
 - **PDF/A** — already planned as Pass 729 (`validate_pdfa`, `convert_to_pdfa`); `note_pdfa_waiting.md` asks that it share the preflight `Finding` shape.
 
-## Snapshot box
-
-The request O272's vector copy waits on.
-
-- **G099** — a page region cannot be exported with the viewer's state applied. Cropping a cloned `Page` hides the geometry outside the box but leaves it in the SVG, EMF or PDF. Answered by `pageops::extract_region` (its row under shipped); the snapshot copy is built on it.
-- **G100** — another PDF's page placed as page content rather than a stamp. Answered by `EditSession::place_page_content`, wired (its row under shipped).
-
-## Measuring area
-
-The request O280 is built on, answered and consumed.
-
-- **G098** — a ce dimension cannot measure an area; `DimensionKind` has no area kind and `/A` in `build_measure_dict` is a placeholder. Also asks for a public `polygon_area`, the area twin of `polyline_length`, so the live readout during the pick and the committed label are one function. Answered (`DimensionKind::Perimeter { area: true }`, `vector::polygon_area`, `set_dimension_area`) and consumed by O280; the GUI computes no area of its own.
-
 ## Filed requests for document metadata — not verdict rows
 
 - **G266** — the document information can be edited only through its four fields. `InfoField` is Title, Author, Subject and Keywords, so O381's *Metadata…* window cannot add, change or remove a custom entry or `/Creator`, and nothing says whether the XMP packet was kept in step with an edit. Asked for `set_info_entry` taking any key, `info_entries()` listing every entry in full, the XMP packet updated in the same undo step or an outcome saying it could not be, and named refusals for reserved keys. Answered as `set_info_entry`, `info_entries` and `XmpSync`; consumed in `panels::docprops::custom` and `app::actions::infoentry`.
-- **G327** — OPEN: `set_info_entry`'s reserved-key predicate (`edit::info_entries::reserved`) is private, so the shell cannot ask which entries it may write. Worked around in `panels::docprops::custom` (`RESERVED`, the four keys mirrored, their rows read-only; the refusal is still worded). Asked for a public `ReservedInfoKey::of` or a field on `InfoEntry`.
 
 ## Filed requests for the 3D viewer — not verdict rows
 
 - **G245** — no 3D measuring: point-to-point distance, edge length, radius and angle on the model, as Acrobat's 3D Measurement Tool, and storing a measurement. The renderer returns no depth and nothing picks a surface point, so the viewer offers none. The page's 2D ce dimensions are unaffected.
 - **G246** — no list of a file's saved 3D views. Answered at v0.108.0 by `pdfcer_core::threed::view_list` (`saved_3d_views`) and consumed: the viewer's *Saved views* menu.
-- **G247** — the lit opening view written at insert. Answered at v0.112.0 by `EditSession::set_3d_opening_view` and consumed by `app::actions::model_insert`.
 - **G257** — no cast shadows: surfaces are shaded only by their angle to the lights, on both the GPU and CPU paths, so an interior reads flat beside other glTF viewers. Asked for a published shadow-map pass, the same on the CPU path, and a switch.
 - **G258** — no ambient occlusion: the ambient term is constant, and glTF `occlusionTexture` is not read. Asked for SSAO or baked per-vertex occlusion, and a switch beside G257's.
 - **G259** — shadows move as the eye moves (O368). In `LightFrame::Camera` the caster is a camera-frame light, so a shadow keeps its place on the screen and swings round the model. In `LightFrame::World` Table 310's directions are model axes, so a Z-up model casts no floor shadow, and `Caster::choose` still prefers the light on the viewer's side. Asked for a shadow light fixed in model space, chosen from the model's up axis, apart from `light_frame`. Answered at v0.118.0 by `ShadowLight::Sun` and consumed by `dialogs::model3d::effects`. Its `UpAxis` is unsigned, so a negative Up puts the sun beneath the model: G260.
 - **G268** — SHIPPED in v0.129.0: `Projection::Fisheye { fov, mapping }` with `FisheyeMapping::Equidistant` and `::Stereographic`, drawn on the CPU and through `FrameLens` on the GPU (O391). The blend asked for Auto (item 6) did not come: Auto switches at an angle. Verdict on its modules: `pdfcer_3d::lens` and `pdfcer_3d::gpu_lens` are **consumed** — the GPU picture draws a fisheye as `FrameLens` faces resampled through the lens shaders (`gpu_lens`); `pdfcer_3d::projection` and `pdfcer_3d::render_error` are where `Projection` and `RenderError` now live, re-exported at the crate root the shell already names, so nothing new to wire.
-- **G269** — CONSUMED at v0.130.0: `RenderOptions::light_gain`, the options menu's *Brightness* per lighting choice (O392).
-- **G270** — CONSUMED at v0.130.0: `ShadowLight::AimedSun(SunLight)`, *A sun you aim* under *Shadows cast by* (O392).
-- **G271** — CONSUMED at v0.130.0: lamps culled to the view (the host sets `options.width`/`height`), `LampCost::NearestPerFrame` as *Lamps drawn*, `LampStats` said in the options menu (O393).
-- **G272** — CONSUMED at v0.130.0: `FrameLampShadows::for_model_after` with the previous choice and `FrameLights::use_lamp_shadows`; the cap `MAX_LAMP_SHADOWS` said when reached (O393).
 
 ## Engine arrivals at v0.186.0 — not verdict rows
 
@@ -1155,13 +1134,8 @@ The O458 preflight round. All of it is **wanted**, and wiring it is this shell's
 
 - **G283** — OPEN: the contract names `NumberFormat::fractional(16, false)`; the source has `inch_fraction(denominator)` only.
 - **G284** — OPEN: `Unit::default_format` gives a new inch group two decimals; the contract and the engine's feature row say a reduced fraction.
-- **G285** — CONSUMED: `add_dimension_group_with_scale` behind Add with a scale source, and `add_dimension_group_like` behind *New group like this one* and *Add group like ‹name›*.
 - **G286** — OPEN: merge and insert carry no ce-dimension sidecar and their outcomes count nothing, so the shell cannot say the incoming ce dimensions are plain lines.
-- **G287** — CONSUMED: `ScaleEntry::real_length_on` in `measure::scale`, so a `/UserUnit` page calibrates in default user-space points.
-- **G288** — CONSUMED at v0.156.0: `LightMeter`, `IlluminanceQuery::from_pick` and `over_disc` behind the Measure tab's Light level (O437); its `reasons` and `notes` are said with the reading.
 - **G289** — CONSUMED at v0.156.0: `ModelLight::node` gives each lamp's carrier a light box in the model tree (O440). Was: a model light names no tree node (`ModelLight` has no owner, `ModelNode` no lights), so a folder's lights switch cannot reach the lamps stored under it. The shell lists the lamps in a folder of its own and switches glowing parts by writing `finishes` without emission into the drawn model. Answered: `ModelLight::node` ships in v0.156.0; consumed when the pin moves.
-- **G290** — CONSUMED at v0.156.0: a switched-off lamp is left out of `AssembledModel::lights` and the viewer sets `EmptyArtwork::Dark` for a model that has lamps.
-- **G291** — CONSUMED at v0.158.0: `MeterSettings::glow` and `Illuminance::emitted` behind the light meter's "Count glowing parts" switch; the reading lists light from glowing parts as its own part.
 - **G295** — CONSUMED at v0.158.0: `can_extend_path`, `can_open_subpath` and their `_in_form` twins are asked when Continue path or Open path here is pressed; a refused node arms nothing.
 - **G298** — OPEN: a default ce dimension group the engine makes on a page copy is counted in no `ce_dimension_groups_*` field. Request filed.
 
