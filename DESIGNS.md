@@ -1870,6 +1870,9 @@ wording, when the engine splits the matching capability into its own crate
   dialogs (`bates`, `bates_batch`, header and footer, watermark), the
   attachments panel and `app::actions` wiring, all in `pdfcer-gui`. They can
   leave only once `dialogs` and `panels` are cut from `app`.
+- **Forms and annotations wait too.** Base's form modules (`form*`, `field*`,
+  2,406 lines) reach `canvas`, `dialogs`, `panels` and `entry`. The annotation
+  modules (`annot*`) are the editing core that every tool shares.
 - **The prerequisite is a foundation crate beneath the features.** A feature
   crate cannot depend on base while base depends on it. So `diag`, `units`,
   `picture` and the `prefs` types go into one crate first, or the feature's
