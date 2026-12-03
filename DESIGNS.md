@@ -1852,6 +1852,25 @@ through the base's `test-fixtures` feature, enabled only from the gui's
 reaching only `OpenDoc`; the `text` catalog is done (its remaining
 gui-side files are tests that read the app's build or sources). A home that still reaches `app` has an edge to cut first.
 
+**Stage 4 — feature crates, paired with the engine's own cuts.** Stages 1–3
+moved code down into `pdfcer-gui-base`, which is now over the 40,000-line crate
+cap (`check-crate-size.py`) and holds unrelated features. Stage 4 lifts a
+feature out of base into its own crate, together with its `text/<feature>`
+wording, when the engine splits the matching capability into its own crate
+(Pass 801's order: import, page marks, redact, sign, ocr, …).
+
+- **Ready when the engine reaches them:** `redact`, `sign`, `ocr` and `stamps`
+  already read only base's foundation (`diag`, `units`, `prefs`), plus the
+  wording that names their refusal types.
+- **Import has no worthwhile counterpart.** The engine's `pdfcer-import`
+  matches only the clipboard decoders `clippaste::{dib, page, textbox}` (482
+  lines, no crate edges). That is too small to repay a workspace member. The
+  rest of the paste path holds `clipboard`, which holds `OpenDoc`.
+- **The prerequisite is a foundation crate beneath the features.** A feature
+  crate cannot depend on base while base depends on it. So `diag`, `units`,
+  `picture` and the `prefs` types go into one crate first, or the feature's
+  callers in base move up with it.
+
 ### A scheduling constraint that applies to every stage
 
 A stage that rewrites call sites touches every file that reaches the moved
