@@ -2,7 +2,7 @@
 
 
 - [PdfCraft reports belong to its own session](feedback_pdfcraft_not_this_session.md) — ask first; hand off via its NEXT_SESSION.
-- [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends; [granted to 12-02 20:00](project_screen_grant_20261202.md).
+- [Not at the keyboard unless he says so](user_keyboard_unless_says.md) — [screen hours](user_screen_hours.md): weekdays 17–08, weekends.
 - [ui-verify competes for the machine](feedback_ui_verify_competes.md) — ask in one line with the cost.
 - [A driven check reached the real printer](feedback_driven_check_reached_printer.md) — 42 sheets; pause the queue around print-dialog drives.
 - [Scope a request to the whole behaviour](feedback_scope_request_whole.md) — his observation is a SAMPLE; audit sibling tools.

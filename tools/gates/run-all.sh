@@ -347,6 +347,10 @@ run "check-file-size"    bash "$HERE/check-file-size.sh"
 # lines and private helpers to one copy per crate; its baseline only shrinks.
 run "check-code-structure --self-test" python "$HERE/check-code-structure.py" --self-test
 run "check-code-structure" python "$HERE/check-code-structure.py"
+# `check-crate-size` caps a crate at 40,000 production lines, pdfcer's rule;
+# its baseline of oversized crates only shrinks.
+run "check-crate-size --self-test" python "$HERE/check-crate-size.py" --self-test
+run "check-crate-size" python "$HERE/check-crate-size.py"
 run "check-shell-purity" bash "$HERE/check-shell-purity.sh"
 run "check-shell-purity command-remote" bash "$HERE/check-shell-purity.sh" crates/command-remote
 run "check-shell-purity native-pipe" bash "$HERE/check-shell-purity.sh" crates/native-pipe
