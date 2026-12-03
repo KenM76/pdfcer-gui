@@ -1866,6 +1866,10 @@ wording, when the engine splits the matching capability into its own crate
   matches only the clipboard decoders `clippaste::{dib, page, textbox}` (482
   lines, no crate edges). That is too small to repay a workspace member. The
   rest of the paste path holds `clipboard`, which holds `OpenDoc`.
+- **Page marks and attachments wait for Stage 3.** On the GUI side they are
+  dialogs (`bates`, `bates_batch`, header and footer, watermark), the
+  attachments panel and `app::actions` wiring, all in `pdfcer-gui`. They can
+  leave only once `dialogs` and `panels` are cut from `app`.
 - **The prerequisite is a foundation crate beneath the features.** A feature
   crate cannot depend on base while base depends on it. So `diag`, `units`,
   `picture` and the `prefs` types go into one crate first, or the feature's
