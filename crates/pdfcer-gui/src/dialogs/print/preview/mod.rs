@@ -1100,10 +1100,16 @@ fn trace_render(
     crate::diag::trace(|| {
         let data = pixmap.data();
         let ink = data
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|p| p[..3].iter().any(|c| *c < 250))
             .count();
-        let grey = data.chunks_exact(4).all(|p| p[0] == p[1] && p[1] == p[2]);
+        let grey = data
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .all(|p| p[0] == p[1] && p[1] == p[2]);
         // ui-text-exempt: diagnostic trace
         format!(
             "print-preview-render page={page} stamp={stamp} ink={ink} of={} grey={grey} plate={} scope={}",

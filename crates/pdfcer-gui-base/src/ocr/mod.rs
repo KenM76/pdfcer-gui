@@ -287,7 +287,7 @@ pub fn fitted_dpi(width_pt: f64, height_pt: f64) -> f32 {
 pub fn greyscale(rgba: &[u8], width: u32, height: u32) -> Vec<u8> {
     let expected = (width as usize).saturating_mul(height as usize);
     let mut out = Vec::with_capacity(expected);
-    for px in rgba.chunks_exact(4).take(expected) {
+    for px in rgba.as_chunks::<4>().0.iter().take(expected) {
         let luma = 0.299_f32.mul_add(
             f32::from(px[0]),
             0.587_f32.mul_add(f32::from(px[1]), 0.114 * f32::from(px[2])),

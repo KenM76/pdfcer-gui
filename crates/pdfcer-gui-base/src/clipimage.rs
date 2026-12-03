@@ -149,7 +149,7 @@ fn scale_for(w_pt: f64, h_pt: f64) -> Option<f32> {
 /// Composite premultiplied RGBA over white, returning straight RGBA.
 fn on_white(premultiplied: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(premultiplied.len());
-    for px in premultiplied.chunks_exact(4) {
+    for px in premultiplied.as_chunks::<4>().0 {
         let a = u32::from(px[3]);
         let unfilled = 255 - a;
         for channel in &px[..3] {

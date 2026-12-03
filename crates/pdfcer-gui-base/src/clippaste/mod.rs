@@ -214,7 +214,9 @@ fn finish(image: Result<ImportedImage, String>, format: &'static str) -> Incomin
 #[must_use]
 pub fn text_from_utf16(bytes: &[u8]) -> String {
     let units: Vec<u16> = bytes
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| u16::from_le_bytes([c[0], c[1]]))
         .take_while(|u| *u != 0)
         .collect();

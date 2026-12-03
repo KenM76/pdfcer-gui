@@ -386,7 +386,9 @@ fn check(
             continue;
         };
         for (px, _) in rgba
-            .chunks_exact_mut(4)
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
             .zip(&mask.mask)
             .filter(|(_, b)| **b == 1)
         {

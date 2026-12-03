@@ -174,8 +174,11 @@ pub fn decode(dib: &[u8]) -> Result<Rgba, DibError> {
             out.extend_from_slice(&pixel(dib, &h, line, x)?);
         }
     }
-    if h.bits == 32 && h.masks[3] == 0 && out.chunks_exact(4).all(|p| p[3] == 0) {
-        out.chunks_exact_mut(4).for_each(|p| p[3] = 255);
+    if h.bits == 32 && h.masks[3] == 0 && out.as_chunks::<4>().0.iter().all(|p| p[3] == 0) {
+        out.as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .for_each(|p| p[3] = 255);
     }
     Ok(Rgba {
         width: h.width,

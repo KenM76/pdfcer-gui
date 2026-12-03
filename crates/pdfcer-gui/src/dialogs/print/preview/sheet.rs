@@ -48,7 +48,7 @@ pub(super) fn number(ui: &mut Ui, dialog: &mut PrintDialog, shown: usize, sheets
             format!(
                 "print-preview-sheet-typed text={} went={}",
                 text.trim(),
-                target.filter(|_| !escaped).map_or(0, |n| n)
+                target.filter(|_| !escaped).unwrap_or(0)
             )
         });
         if let Some(n) = target

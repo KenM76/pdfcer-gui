@@ -297,7 +297,12 @@ fn camera_eye(walk: Option<&pdfcer_3d_nav::Walk>, camera: Option<&pdfcer_3d::Cam
 /// ` covered=n chromatic=n hues=n hash=h` of a drawn picture on
 /// `background`, for the trace a driven check reads.
 pub(super) fn pixel_fields(rgba: &[u8], background: [u8; 4]) -> String {
-    let covered = rgba.chunks_exact(4).filter(|px| *px != background).count();
+    let covered = rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|px| **px != background)
+        .count();
     let (chromatic, hues) = colourfulness(rgba);
     let hash = rgba.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
         (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
@@ -310,15 +315,16 @@ pub(super) fn pixel_fields(rgba: &[u8], background: [u8; 4]) -> String {
 /// The mean Rec. 709 luma, 0 to 255, of the pixels of `rgba` that are not
 /// `background`: how bright the model is drawn; 0 when none is.
 fn mean_luma(rgba: &[u8], background: [u8; 4]) -> f64 {
-    let (sum, n) =
-        rgba.chunks_exact(4)
-            .filter(|px| *px != background)
-            .fold((0.0, 0_u32), |(sum, n), px| {
-                let y = 0.2126 * f64::from(px[0])
-                    + 0.7152 * f64::from(px[1])
-                    + 0.0722 * f64::from(px[2]);
-                (sum + y, n + 1)
-            });
+    let (sum, n) = rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|px| **px != background)
+        .fold((0.0, 0_u32), |(sum, n), px| {
+            let y =
+                0.2126 * f64::from(px[0]) + 0.7152 * f64::from(px[1]) + 0.0722 * f64::from(px[2]);
+            (sum + y, n + 1)
+        });
     if n == 0 { 0.0 } else { sum / f64::from(n) }
 }
 
@@ -331,7 +337,7 @@ const CHROMA: f32 = 48.0;
 fn colourfulness(rgba: &[u8]) -> (usize, usize) {
     let mut sectors = [0_usize; 12];
     let mut chromatic = 0;
-    for px in rgba.chunks_exact(4) {
+    for px in rgba.as_chunks::<4>().0 {
         let (r, g, b) = (f32::from(px[0]), f32::from(px[1]), f32::from(px[2]));
         let (max, min) = (r.max(g).max(b), r.min(g).min(b));
         let spread = max - min;
@@ -376,7 +382,9 @@ fn pixmap(drawn: &Drawn) -> Result<pdfcer_render::tiny_skia::Pixmap, String> {
     use pdfcer_render::tiny_skia::{ColorU8, IntSize, Pixmap};
     let premultiplied = drawn
         .rgba
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .flat_map(|p| {
             let c = ColorU8::from_rgba(p[0], p[1], p[2], p[3]).premultiply();
             [c.red(), c.green(), c.blue(), c.alpha()]

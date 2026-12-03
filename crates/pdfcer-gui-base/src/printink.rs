@@ -143,7 +143,7 @@ impl InkMask {
         // slice whose length is not a multiple of four cannot silently
         // misalign the channels, it simply leaves a remainder never read.
         for (&(row_lo, row_hi), row_bytes) in row_span.iter().zip(data.chunks_exact(w * 4)) {
-            for (&(col_lo, col_hi), px) in col_span.iter().zip(row_bytes.chunks_exact(4)) {
+            for (&(col_lo, col_hi), px) in col_span.iter().zip(row_bytes.as_chunks::<4>().0) {
                 if !is_ink(px[0], px[1], px[2], px[3]) {
                     continue;
                 }

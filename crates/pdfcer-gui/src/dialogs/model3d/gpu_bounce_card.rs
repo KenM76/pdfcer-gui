@@ -489,7 +489,7 @@ fn finish(gl: &glow::Context, mut job: CardJob) {
 pub(super) fn irradiance(b: &FrameBounce) -> f64 {
     let width = b.atlas_width as usize;
     let (mut sum, mut n) = (0.0_f64, 0_u64);
-    for (i, texel) in b.atlas.chunks_exact(4).enumerate() {
+    for (i, texel) in b.atlas.as_chunks::<4>().0.iter().enumerate() {
         if (i % width) % 16 < 8 && texel[3] > 0.0 {
             sum += f64::from(texel[0] + texel[1] + texel[2]) / 3.0;
             n += 1;

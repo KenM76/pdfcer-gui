@@ -135,7 +135,7 @@ impl Image {
     /// Write the image as a PNG.
     pub fn save_png(&self, path: &Path) -> Result<()> {
         let mut rgb = Vec::with_capacity((self.width as usize) * (self.height as usize) * 3);
-        for chunk in self.bgra.chunks_exact(4) {
+        for chunk in self.bgra.as_chunks::<4>().0 {
             rgb.extend_from_slice(&[chunk[2], chunk[1], chunk[0]]);
         }
         let png = crate::png::encode_rgb(self.width, self.height, &rgb)

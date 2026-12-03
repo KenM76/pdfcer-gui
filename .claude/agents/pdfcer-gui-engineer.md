@@ -150,6 +150,20 @@ numbers. It edits only documents; review its diff and commit it.
 - **When the operator reports something broken, believe him and find it.**
   A vague report is a symptom, not a misunderstanding.
 
+## Builds and disk
+
+Three projects share this machine; a crash costs every one of them.
+
+- **One target folder:** `target/`. Agents and worktrees build there, never
+  into a private `target-*`. A one-off folder is deleted by whoever made it,
+  with logs and screenshots kept outside it.
+- **The compile cache is shared with pdfcer** through the machine-level
+  `D:\Dev\.cargo\config.toml`. It hits only while the toolchain
+  (`rust-toolchain.toml`) and `.cargo/config.toml` flags match pdfcer's.
+  Bump them together. Stats: `D:/Dev/.bin/sccache.exe --show-stats`.
+- **Before a heavy build:** check that D: has at least 40 GB free and RAM
+  has headroom. Use `-j 2`, and run one heavy job at a time.
+
 ## Geography
 
 | Path | What |

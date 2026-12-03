@@ -1,0 +1,12 @@
+# Workspace Cargo config. The machine-level D:\Dev\.cargo\config.toml adds the
+# shared sccache wrapper; these flags must match pdfcer's exactly, because the
+# rustc version and every flag are part of the cache key.
+#
+# Static CRT: the shipped exe needs no Visual C++ Redistributable on the
+# target machine (single-folder portable).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# sccache cannot cache incremental compilation units.
+[build]
+incremental = false
