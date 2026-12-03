@@ -52,3 +52,5 @@ on a request within minutes of it being filed.
   since you looked.
 - `INDEX.md` in the channel is the memory and `open/` is the working set:
   **empty `open/` means nothing is owed.** Read it at session start.
+
+**2026-12-03: the engine is splitting `pdfcer-core` into feature crates (X161, Passes 801.x).** `EditSession` stays a façade, so the GUI needs no `use` changes, but expect breakage at pin moves. Ken: three projects now run at once. Work the engine's requests to us if they're not token-heavy, watch RAM/CPU so the PC doesn't crash, and **do not reorganise the GUI's own crates now.** The toolchain and `.cargo` flags must stay equal to pdfcer's, or the shared sccache misses (X162).
