@@ -142,7 +142,7 @@
 - [`git status` is not a content oracle](feedback_status_not_content.md) — 11 entries to 184, nothing changed; the reflex discards the commit.
 - [A sweep keyed on the symptom collects the healthy](feedback_sweep_keyed_symptom.md) — six correct files "repaired"; the rule was one command away.
 - [A grep returning nothing has made a claim](feedback_grep_manufactures_absence.md) — binary suppression prints an absence; re-run with -a.
-- [Crate split is standing work](project_crate_split_standing.md) — work Stages 2–3 between tasks unasked; Stage 3 approved.
+- [Crate split is standing work](project_crate_split_standing.md) — work Stages 2–3 between tasks unasked; Stage 3 approved. [The cap is a goal](feedback_crate_cap_is_a_goal.md): one-purpose crates may exceed.
 - [fmt moves a literal off its exemption](feedback_fmt_moves_exemption.md) — trail the exempt comment on the literal's line.
 - [Moving comments can fail a gate](feedback_moving_comments_blinds.md) — check-conventions reads header blocks; keep them in source.
 - [OCRcer adoption triggers a release](project_ocrcer_release_trigger.md) — pre-approved: wire options + publish when the engine says so.
