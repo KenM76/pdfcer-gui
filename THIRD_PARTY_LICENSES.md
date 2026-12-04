@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 48 crate(s)
+- **MIT License** — used by 31 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -3504,7 +3504,7 @@ limitations under the License.
 ### Apache License 2.0
 
 Used by:
-- [rsa 0.10.0-rc.19](https://github.com/RustCrypto/RSA)
+- [rsa 0.10.0](https://github.com/RustCrypto/RSA)
 - [weezl 0.2.1](https://github.com/image-rs/weezl)
 
 ```
@@ -7073,23 +7073,6 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [pdfcer-3d-nav 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-3d 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-color 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-core 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-emf 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-flatten 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-fonts 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-function 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-image-codec 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-ink 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-jpeg-remux 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-json 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-model 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-pkix 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-render 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-text 0.190.0](https://github.com/KenM76/pdfcer)
-- [pdfcer-vec3 0.190.0](https://github.com/KenM76/pdfcer)
 - [egui-shell 0.1.0](https://crates.io/crates/egui-shell)
 - [pdfcer-gui 0.1.0](https://crates.io/crates/pdfcer-gui)
 - [pdfcer-gui-base 0.1.0](https://crates.io/crates/pdfcer-gui-base)
