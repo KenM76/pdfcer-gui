@@ -100,6 +100,8 @@ impl Entry {
 /// One field on a drawn page; `rect` is in page points from the top-left.
 pub(super) struct FieldBox {
     path: Vec<usize>,
+    /// The laid copy of its page area, for a field on a page background.
+    page_instance: Option<usize>,
     name: Option<String>,
     rect: egui::Rect,
     /// The bound value: the exclusion group's for a radio button.
@@ -107,14 +109,21 @@ pub(super) struct FieldBox {
     entry: Entry,
 }
 
-/// The visible fields of `page`, with the values `merged` binds to them.
+/// The visible fields of `page`, with the values `merged` binds to them; a
+/// page-background field shows this page's own value (`LayoutPage::values`).
 pub(super) fn of_page(page: &LayoutPage, merged: &MergedForm) -> Vec<FieldBox> {
     let bound = |path: &[usize]| {
-        merged
-            .bound
+        page.values
             .iter()
-            .find(|b| b.path == path)
-            .map(|b| b.value.clone())
+            .find(|v| v.path == path)
+            .map(|v| v.value.clone())
+            .or_else(|| {
+                merged
+                    .bound
+                    .iter()
+                    .find(|b| b.path == path)
+                    .map(|b| b.value.clone())
+            })
             .unwrap_or_default()
     };
     page.items
@@ -128,6 +137,7 @@ pub(super) fn of_page(page: &LayoutPage, merged: &MergedForm) -> Vec<FieldBox> {
             };
             FieldBox {
                 path: i.path.clone(),
+                page_instance: i.path.starts_with(&page.page_area).then_some(page.instance),
                 name: i.name.clone(),
                 rect: egui::Rect::from_min_size(
                     egui::pos2(i.rect.x as f32, i.rect.y as f32),
@@ -202,6 +212,7 @@ impl Overlay<'_> {
         self.actions
             .push(Action::FormPreview(FormPreviewAction::Fill {
                 path: path.to_vec(),
+                page_instance: f.page_instance,
                 value,
                 name: f.name.clone(),
                 choices: self.choices,

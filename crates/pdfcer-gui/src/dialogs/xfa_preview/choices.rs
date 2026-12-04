@@ -9,9 +9,9 @@
 use pdfcer_core::xfa::{
     BareRef, BindItemsMissing, BindItemsRepeat, BindItemsUnbound, CaptionFont, CheckCaption,
     CheckEdge, ChoiceInstances, DataAttributes, EdgePlacement, FontWeight, ImageOverflow,
-    ImagePlacement, LayoutOptions, Medium, MergeOptions, MissingFill, PaintOptions,
-    PictureRounding, ScopeSearch, Stipple, TableCellHeight, ThreeDStroke, TiledSplit, ViewMatch,
-    Views,
+    ImagePlacement, LayoutOptions, Medium, MergeOptions, MissingFill, PageBackgroundData,
+    PaintOptions, PictureRounding, ScopeSearch, Stipple, TableCellHeight, ThreeDStroke, TiledSplit,
+    ViewMatch, Views,
 };
 use pdfcer_gui_base::formpreview::{CHOICE_COUNT, ReadingChoices};
 
@@ -29,6 +29,7 @@ pub(super) const CHOICES: [ChoiceKey; CHOICE_COUNT] = [
     ChoiceKey::BindItemsUnbound,
     ChoiceKey::BindItemsSearch,
     ChoiceKey::ChoiceInstances,
+    ChoiceKey::PageBackground,
     ChoiceKey::TiledSplit,
     ChoiceKey::TableCellHeight,
     ChoiceKey::ThreeDStroke,
@@ -60,6 +61,7 @@ const fn slug(key: ChoiceKey) -> &'static str {
         K::BindItemsUnbound => "bind-items-unbound",
         K::BindItemsSearch => "bind-items-search",
         K::ChoiceInstances => "choice-instances",
+        K::PageBackground => "page-background",
         K::TiledSplit => "tiled-split",
         K::TableCellHeight => "table-cell-height",
         K::ThreeDStroke => "three-d-stroke",
@@ -110,6 +112,11 @@ impl Choices {
     pub(crate) fn merge(self) -> MergeOptions {
         let pick = |key, a, b| if self.on(key) { b } else { a };
         MergeOptions::new()
+            .with_page_background(if self.on(ChoiceKey::PageBackground) {
+                PageBackgroundData::Unbound
+            } else {
+                PageBackgroundData::PerPage
+            })
             .with_scope_search(pick(
                 ChoiceKey::ScopeSearch,
                 ScopeSearch::Upward,

@@ -454,6 +454,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(form_pages::UseThesePagesMakesTheFormTheDocument),
         Box::new(form_fill::TypingIntoAFormPreviewFieldFillsTheForm),
         Box::new(form_fill::AFieldWithNoDataValueYetFillsIn),
+        Box::new(form_fill::APageNumberBoxFillsOnOnePage),
         Box::new(form_fillable::UseThesePagesKeepsTheFieldsFillable),
         Box::new(form_widgets::FormPreviewFieldsOpenAsTheirWidgets),
         Box::new(print_slow_printer::PrintDialogNeverWaitsOnAPrinter),

@@ -4,7 +4,7 @@
 //! form is merged and laid out as the window showed it.
 
 /// How many Reading choices Form preview offers.
-pub const CHOICE_COUNT: usize = 24;
+pub const CHOICE_COUNT: usize = 25;
 
 /// The answer to each Reading choice, in display order: an index into its
 /// answers, `0` the default.
@@ -23,6 +23,9 @@ pub enum FormPreviewAction {
     /// the `template` element), written into the form's data.
     Fill {
         path: Vec<usize>,
+        /// Which laid copy of its page the field is on, from 0, when the
+        /// field sits on a page background; `None` for a field in the body.
+        page_instance: Option<usize>,
         value: String,
         /// The field's `name`, for the status line.
         name: Option<String>,

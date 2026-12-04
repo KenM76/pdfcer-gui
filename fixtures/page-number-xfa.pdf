@@ -1,0 +1,43 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /NeedsRendering true /AcroForm << /Fields [] /XFA 4 0 R >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1020 >>
+stream
+<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/"><template xmlns="http://www.xfa.org/schema/xfa-template/3.3/"><subform name="form1" layout="tb"><pageSet><pageArea name="Page"><contentArea x="0.25in" y="0.75in" w="3.5in" h="1.5in"/><field name="pageNumber" x="0.25in" y="0.15in" w="2in" h="0.4in"><caption reserve="1in"><value><text>Page</text></value></caption><ui><textEdit/></ui><border><edge/></border></field><medium stock="custom" short="2.5in" long="4in" orientation="landscape"/></pageArea></pageSet>
+<subform name="b1" w="3.5in" h="1.2in"><draw name="t1" w="3in" h="0.3in"><value><text>First</text></value></draw></subform>
+<subform name="b2" w="3.5in" h="1.2in"><draw name="t2" w="3in" h="0.3in"><value><text>Second</text></value></draw></subform>
+<subform name="b3" w="3.5in" h="1.2in"><draw name="t3" w="3in" h="0.3in"><value><text>Third</text></value></draw></subform>
+</subform></template><xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/"><xfa:data><form1/></xfa:data></xfa:datasets></xdp:xdp>
+endstream
+endobj
+5 0 obj
+<< /Length 72 >>
+stream
+BT /F1 14 Tf 72 700 Td (Please wait... this is the stand-in page.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000117 00000 n 
+0000000174 00000 n 
+0000000300 00000 n 
+0000001372 00000 n 
+0000001494 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1564
+%%EOF

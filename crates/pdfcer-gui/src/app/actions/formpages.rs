@@ -13,12 +13,14 @@
 //! signature removed. A signed form is refused, never stripped.
 //!
 //! A value given to a field in the preview goes into the form's data through
-//! `EditSession::fill_xfa_field`, merged with the same reading choices, so the
-//! preview redrawn after it shows the value where it was given.
+//! `EditSession::fill_xfa_field_at`, merged with the same reading choices, so
+//! the preview redrawn after it shows the value where it was given. A field
+//! under its page's `pageArea` is written for that page's instance only.
 
 use pdfcer_core::edit::{EditError, XfaMaterializeOutcome, XfaSignatures};
 use pdfcer_core::xfa::{
-    FieldOutput, FontEmbedding, PaintNoteKind, Template, XfaFieldNoteKind, XfaFillError, XfaFonts,
+    FieldOutput, FontEmbedding, PaintNoteKind, Template, XfaFieldNoteKind, XfaFieldRef,
+    XfaFillError, XfaFonts,
 };
 
 use crate::app::state::OpenDoc;
@@ -194,23 +196,30 @@ fn field_notes(out: &XfaMaterializeOutcome, template: &Template) -> Vec<String> 
         .collect()
 }
 
-/// Write `value` into the field at template `path`, as one undo step.
+/// Write `value` into the field at template `path`, as one undo step; a
+/// page-background field is written for the page copy `page_instance` only.
 pub(super) fn fill(
     doc: &mut OpenDoc,
     path: &[usize],
+    page_instance: Option<usize>,
     value: &str,
     name: Option<&str>,
     choices: pdfcer_gui_base::formpreview::ReadingChoices,
 ) {
     let opts = Choices(choices).merge();
+    let mut field = XfaFieldRef::new(path.to_vec());
+    if let Some(n) = page_instance {
+        field = field.with_page_instance(n);
+    }
     super::apply::vector_edit(doc, "form-fill", 0, 0, |session| {
         let out = session
-            .fill_xfa_field(path, value, &opts)
+            .fill_xfa_field_at(&field, value, &opts)
             .map_err(fill_refused)?;
         crate::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
-                "form-fill-applied path={path:?} chars={} shared={} created={}",
+                "form-fill-applied path={path:?} instance={} chars={} shared={} created={}",
+                page_instance.map_or_else(|| "none".to_owned(), |n| n.to_string()),
                 value.chars().count(),
                 out.shared_with.len(),
                 out.created.len()
@@ -230,7 +239,13 @@ fn fill_refused(e: EditError) -> EditError {
         EditError::XfaFill(XfaFillError::Unbound) => {
             decline::record_form_fill(FormFillRefusal::Unbound);
         }
+        EditError::XfaFill(XfaFillError::PageDataCollision { name }) => {
+            decline::record_form_fill(FormFillRefusal::PageDataCollision(name.clone()));
+        }
         _ => {}
     }
     e
 }
+
+#[cfg(test)]
+mod tests;

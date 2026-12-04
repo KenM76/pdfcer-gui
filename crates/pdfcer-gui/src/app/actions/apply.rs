@@ -476,10 +476,13 @@ impl PdfcerApp {
             }
             Action::FormPreview(FormPreviewAction::Fill {
                 path,
+                page_instance,
                 value,
                 name,
                 choices,
-            }) => super::formpages::fill(doc, &path, &value, name.as_deref(), choices),
+            }) => {
+                super::formpages::fill(doc, &path, page_instance, &value, name.as_deref(), choices)
+            }
             Action::ToggleRc4Append => crate::app::rc4::toggle(doc),
             // Registered only with `signing`; without it nothing raises this.
             Action::AddValidationEvidence {

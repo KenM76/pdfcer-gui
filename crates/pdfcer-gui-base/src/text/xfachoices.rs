@@ -28,6 +28,8 @@ pub enum ChoiceKey {
     BindItemsSearch,
     /// `MergeOptions::choice_instances`.
     ChoiceInstances,
+    /// `MergeOptions::page_background`.
+    PageBackground,
     /// `LayoutOptions::tiled_split`.
     TiledSplit,
     /// `LayoutOptions::table_cell_height`.
@@ -95,7 +97,8 @@ pub const fn section(key: ChoiceKey) -> ChoiceSection {
         | K::BindItemsMissing
         | K::BindItemsUnbound
         | K::BindItemsSearch
-        | K::ChoiceInstances => ChoiceSection::Data,
+        | K::ChoiceInstances
+        | K::PageBackground => ChoiceSection::Data,
         K::TiledSplit | K::TableCellHeight => ChoiceSection::Layout,
         _ => ChoiceSection::Drawing,
     }
@@ -148,6 +151,10 @@ pub fn choice(key: ChoiceKey) -> (&'static str, &'static [&'static str]) {
         K::ChoiceInstances => (
             "The section a choice set picks is copied",
             &["As often as its data allows", "Once"],
+        ),
+        K::PageBackground => (
+            "A field printed on every page, such as a page number box,",
+            &["Keeps its own value on each page", "Takes no value"],
         ),
         _ => layout_or_drawing(key),
     }

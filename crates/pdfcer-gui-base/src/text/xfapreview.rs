@@ -365,6 +365,9 @@ pub enum FormFillRefusal {
     DataRefAbsent(String),
     /// Nothing at the field takes a data value, and none could be made.
     Unbound,
+    /// The field keeps a value per page, and a part of the form outside the
+    /// page background has the page's data name, this one.
+    PageDataCollision(String),
 }
 
 impl FormFillRefusal {
@@ -379,6 +382,11 @@ impl FormFillRefusal {
             Self::Unbound => "Not filled in: this field keeps no value in the form's data, and \
                  pdfcer cannot add one. Nothing was changed."
                 .to_owned(),
+            Self::PageDataCollision(name) => format!(
+                "Not filled in: this field keeps a value on each page under the name \"{name}\", \
+                 and another part of the form already uses that name for its own data. \
+                 Nothing was changed."
+            ),
         }
     }
 }

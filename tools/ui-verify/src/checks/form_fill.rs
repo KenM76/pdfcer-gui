@@ -5,12 +5,16 @@
 //! - `a_field_with_no_data_value_yet_fills_in`: Deposit's data reference
 //!   `$.Deposit` names a value the data does not hold. Typing 500 must create
 //!   it (`created=1`), not refuse.
+//! - `a_page_number_box_fills_on_one_page`: on `page-number-xfa.pdf` the
+//!   box `pageNumber` sits on the page area laid three times. Typing 2 into it on
+//!   the second page must fill page instance 1 (`instance=1`), creating its
+//!   value, where a body field carries `instance=none`.
 //!
 //! Both require the engine's outcome, the funnel's disclosure, and a redraw
 //! after the edit whose pixel digest differs from the first.
 
 use crate::checks::driving::{declared, declared_in};
-use crate::checks::form_pages::launch_form;
+use crate::checks::form_pages::{launch_fixture, launch_form};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
@@ -29,8 +33,12 @@ struct Typing {
     label: &'static str,
     region: &'static str,
     typed: &'static str,
-    /// The data values the fill must create.
-    created: &'static str,
+    /// The data values the fill must create; `None` takes any count above 0.
+    created: Option<&'static str>,
+    /// The page instance the fill must name: `none` for a body field.
+    instance: &'static str,
+    /// The fixture and its rebuild command; `None` is `dynamic-xfa.pdf`.
+    fixture: Option<(&'static str, &'static str)>,
 }
 
 /// The second field on the first page: Rent, bound to `$.Rent`.
@@ -39,7 +47,9 @@ const RENT: Typing = Typing {
     label: "Rent",
     region: "form-preview.field.0.1",
     typed: "975",
-    created: "0",
+    created: Some("0"),
+    instance: "none",
+    fixture: None,
 };
 
 /// The third field on the first page: Deposit, whose `$.Deposit` is absent.
@@ -48,8 +58,44 @@ const DEPOSIT: Typing = Typing {
     label: "Deposit",
     region: "form-preview.field.0.2",
     typed: "500",
-    created: "1",
+    created: Some("1"),
+    instance: "none",
+    fixture: None,
 };
+
+/// The page-number box on the second laid page: page area `Page`, instance 1.
+/// The fill creates the instance's group and pads the one before it, so the
+/// count of created values is the engine's to choose.
+const PAGE_NUMBER: Typing = Typing {
+    stem: "form_fill_page_number",
+    label: "Page",
+    region: "form-preview.field.1.0",
+    typed: "2",
+    created: None,
+    instance: "1",
+    fixture: Some((
+        "page-number-xfa.pdf",
+        "Rebuild it with `python fixtures/page-number-xfa.PROVENANCE.py`.",
+    )),
+};
+
+/// See the module documentation.
+pub struct APageNumberBoxFillsOnOnePage;
+
+impl Check for APageNumberBoxFillsOnOnePage {
+    fn name(&self) -> &'static str {
+        "a_page_number_box_fills_on_one_page"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a box printed on every page of a dynamic form, such as a page number, cannot be \
+         filled in Form preview, or a value typed on one page is written to every page"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        run_typing(self, ctx, &PAGE_NUMBER)
+    }
+}
 
 /// See the module documentation.
 pub struct TypingIntoAFormPreviewFieldFillsTheForm;
@@ -97,7 +143,10 @@ fn run_typing(check: &dyn Check, ctx: &CheckContext, field: &Typing) -> CheckRep
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport, field: &Typing) -> Result<Option<String>> {
-    let (session, pointer, ui_rect) = launch_form(ctx, report, field.stem)?;
+    let (session, pointer, ui_rect) = match field.fixture {
+        Some((file, method)) => launch_fixture(ctx, report, field.stem, file, method)?,
+        None => launch_form(ctx, report, field.stem)?,
+    };
     let trace = session.trace()?;
     if trace.last(DRAWN).is_none() {
         return Err(Error::new(format!(
@@ -147,12 +196,24 @@ fn judge(
         )));
     };
     let chars = typed.chars().count().to_string();
-    if applied.get("chars") != Some(chars.as_str()) || applied.get("created") != Some(field.created)
-    {
+    let created = applied.get("created");
+    let created_ok = match field.created {
+        Some(want) => created == Some(want),
+        None => created.is_some_and(|n| n != "0"),
+    };
+    let want_created = field.created.unwrap_or("more than 0");
+    if applied.get("chars") != Some(chars.as_str()) || !created_ok {
         return Ok(Some(format!(
-            "★★★ `{}` must carry chars={chars} created={}: Ctrl+A then {typed} replaces \
-             {label}'s value, creating {} data value(s).",
-            applied.raw, field.created, field.created
+            "★★★ `{}` must carry chars={chars} created={want_created}: Ctrl+A then {typed} \
+             replaces {label}'s value, creating {want_created} data value(s).",
+            applied.raw
+        )));
+    }
+    if applied.get("instance") != Some(field.instance) {
+        return Ok(Some(format!(
+            "★★★ `{}` must carry instance={}: a box on a page background is written for the \
+             page it was typed on, a body field for no page.",
+            applied.raw, field.instance
         )));
     }
     let Some(funnel) = trace
