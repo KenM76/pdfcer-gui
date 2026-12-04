@@ -1871,6 +1871,11 @@ wording, when the engine splits the matching capability into its own crate
   matches only the clipboard decoders `clippaste::{dib, page, textbox}` (482
   lines, no crate edges). That is too small to repay a workspace member. The
   rest of the paste path holds `clipboard`, which holds `OpenDoc`.
+- **Structure, optimize, sound and vector have no worthwhile counterpart.**
+  The engine owns the table finder and the spreadsheet writers; the GUI's
+  `tableexport` is 410 lines mapping the operator's choices onto their
+  options. Space audit, sound and path decomposition have no GUI module of
+  their own.
 - **Page marks and attachments wait for Stage 3.** On the GUI side they are
   dialogs (`bates`, `bates_batch`, header and footer, watermark), the
   attachments panel and `app::actions` wiring, all in `pdfcer-gui`. They can
