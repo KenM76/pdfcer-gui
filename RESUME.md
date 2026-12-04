@@ -49,7 +49,7 @@ grepping it — a count only goes stale, a name can be born false.
 
 **Operator hold (2026-11-28):** only open `X###` requests and their dependencies; everything else is held by operator 2026-11-28 until Ken lifts it with a channel note (see `GUI_ROADMAP.md`). Open X work for the GUI: none after X077 part 5, which is built, driven and unreleased. The undo-button names (`the_undo_button_names_the_step`) were committed after the hold note arrived; they are not X work, and Ken has been told.
 
-**Next release PAUSED (operator, 2026-12-02):** start no pin move, feature build or release until Ken resumes it. The parked work is O471–O476 and the tool-audit plan; drafts in `D:\scratch\o471\` and `D:\scratchudit\gui_plan.md`, and rows O474–O476 still to be appended to OPERATOR_REQUESTS.md.
+**Release work resumed (operator):** pin to engine tag `pre-editsession-reshape-1`, apply the O471 drafts in `D:/scratch/o471/` (rows O474–O476 to append to OPERATOR_REQUESTS.md), then the tool-audit plan in `D:/scratch/audit/gui_plan.md`, WP1 first. Newest PaddleOCR: G346–G348 filed.
 
 **Unreleased on `main`:** nothing past `v0.5.0-dev.20261202.2`. Held: E069's gaps and G339.
 
