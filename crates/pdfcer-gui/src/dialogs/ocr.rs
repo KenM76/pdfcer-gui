@@ -135,9 +135,9 @@ pub struct OcrDialog {
     /// Word lists and read-by-layout.
     reading: super::ocr_reading::Reading,
     /// Enlarge before reading.
-    enlarge: super::ocr_upscale::Enlarge,
+    enlarge: crate::ocrwidgets::upscale::Enlarge,
     /// Searchable image or editable text.
-    output: super::ocr_output::Output,
+    output: crate::ocrwidgets::output::Output,
     /// The engine token of the run this dialog started, for the preference.
     engine: String,
     /// The model a run just started with; [`Self::show`] stores it and its
@@ -202,8 +202,8 @@ impl OcrDialog {
             skip_pages_with_text: true,
             models,
             reading: super::ocr_reading::Reading::default(),
-            enlarge: super::ocr_upscale::Enlarge::default(),
-            output: super::ocr_output::Output::default(),
+            enlarge: crate::ocrwidgets::upscale::Enlarge::default(),
+            output: crate::ocrwidgets::output::Output::default(),
             engine,
             remember: None,
             traced_progress: usize::MAX,
@@ -728,7 +728,7 @@ impl OcrDialog {
             "extra-folder" // ui-text-exempt: trace token
         };
         let upscale = self.enlarge.upscale(&model);
-        let (factor, filter) = super::ocr_upscale::trace_tokens(upscale);
+        let (factor, filter) = crate::ocrwidgets::upscale::trace_tokens(upscale);
         crate::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed.

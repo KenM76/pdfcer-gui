@@ -17,5 +17,5 @@ catalogued setting (`text::settings::ocrmodels::{title, silence, radius}`).
 - Regions: `settings.ocr` (page), `settings.ocr.add`, `settings.ocr.programs`.
 
 Changes apply when Save is pressed and the next time Recognise text opens.
-See `docs/modules/pdfcer-gui-base/ocr/catalog.md` for search order and
+See `docs/modules/pdfcer-gui-ocr/ocr/catalog.md` for search order and
 runnability.

@@ -1,6 +1,6 @@
 //! **The one length-conversion table for this program.**
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/units.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-foundation/units.md`.
 
 use pdfcer_core::dimension::Unit;
 

@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/ocr/job`
+# `pdfcer-gui-ocr/ocr/job`
 
 ## Item notes
 

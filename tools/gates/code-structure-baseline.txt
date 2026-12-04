@@ -16,7 +16,6 @@ dup tools/ui-verify::at in tools/ui-verify/src/checks/signing/hand_sign.rs, tool
 dup tools/ui-verify::census in tools/ui-verify/src/checks/bookmark_edit.rs, tools/ui-verify/src/checks/bookmark_move.rs
 dup tools/ui-verify::click in tools/ui-verify/src/checks/shortcut_change.rs, tools/ui-verify/src/checks/snapshot_dpi.rs
 dup tools/ui-verify::differs in tools/ui-verify/src/checks/model_poster.rs, tools/ui-verify/src/checks/model_view_poster.rs
-dup tools/ui-verify::digest in tools/ui-verify/src/checks/ocr.rs, tools/ui-verify/src/checks/page_ops.rs, tools/ui-verify/src/checks/redaction.rs, tools/ui-verify/src/checks/save_as.rs, tools/ui-verify/src/checks/save_copy.rs
 dup tools/ui-verify::drag_holding in tools/ui-verify/src/checks/dimension_corner_count.rs, tools/ui-verify/src/checks/markup_node_edit.rs
 dup tools/ui-verify::engine_fixture in tools/ui-verify/src/checks/cut_gate.rs, tools/ui-verify/src/checks/form_groups.rs, tools/ui-verify/src/checks/form_selection.rs, tools/ui-verify/src/checks/layers_membership.rs, tools/ui-verify/src/checks/unshare_form.rs
 dup tools/ui-verify::fail in tools/ui-verify/src/checks/alignmixed.rs, tools/ui-verify/src/checks/leafplace.rs, tools/ui-verify/src/checks/nudgecontent.rs
@@ -39,8 +38,6 @@ dup tools/ui-verify::strip_box in tools/ui-verify/src/checks/markup_band.rs, too
 dup tools/ui-verify::switch in tools/ui-verify/src/checks/drop_stamp.rs, tools/ui-verify/src/checks/paste_stamp.rs, tools/ui-verify/src/checks/paste_text.rs
 dup tools/ui-verify::ui_rect_event in tools/ui-verify/src/checks/load_anomalies.rs, tools/ui-verify/src/checks/stamp_collection.rs
 dup tools/ui-verify::userdata in tools/ui-verify/src/checks/export_remembered.rs, tools/ui-verify/src/checks/print_dismissal.rs, tools/ui-verify/src/checks/print_remembered.rs
-dup tools/ui-verify::workspace_root in tools/ui-verify/src/checks/link_follow.rs, tools/ui-verify/src/checks/ocr_progress.rs, tools/ui-verify/src/checks/page_display_pref.rs, tools/ui-verify/src/checks/point_destination.rs, tools/ui-verify/src/checks/quit_unsaved.rs, tools/ui-verify/src/checks/save_as.rs
-dup tools/ui-verify::workspace_root in tools/ui-verify/src/checks/off_page_census.rs, tools/ui-verify/src/checks/off_page_marquee.rs, tools/ui-verify/src/checks/off_page_toggle.rs, tools/ui-verify/src/checks/off_page_visible.rs, tools/ui-verify/src/checks/off_page_zoom.rs
 dup tools/ui-verify::zoom_now in tools/ui-verify/src/checks/preview_width.rs, tools/ui-verify/src/checks/zoom_gallery.rs
 file crates/egui-shell/src/dock/model.rs
 file crates/egui-shell/src/manifest/mod.rs

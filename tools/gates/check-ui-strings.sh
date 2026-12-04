@@ -767,7 +767,7 @@ fi
 if [ "$#" -gt 0 ]; then
     SRC_DIRS=("$@")
 else
-    SRC_DIRS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src")
+    SRC_DIRS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src")
 fi
 
 for SRC_DIR in "${SRC_DIRS[@]}"; do

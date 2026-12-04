@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/units`
+# `pdfcer-gui-foundation/units`
 
 **The one length-conversion table for this program.**
 

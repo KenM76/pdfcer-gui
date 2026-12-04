@@ -7,7 +7,7 @@
 //! This module only adds the starting choice. A remembered model that is gone
 //! is reported, never silently replaced.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/catalog.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/catalog.md`.
 
 use std::path::{Path, PathBuf};
 

@@ -55,6 +55,7 @@ use crate::checks::scripteddrive;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
+use crate::fixture::digest;
 use crate::input::Driver;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
@@ -237,16 +238,6 @@ fn stage_paddle_models(ctx: &CheckContext) -> Result<std::path::PathBuf> {
             .map_err(|e| Error::new(format!("could not copy {}: {e}", dict.display())))?;
     }
     Ok(from)
-}
-
-/// A cheap content digest — length plus FNV-1a over the bytes.
-fn digest(bytes: &[u8]) -> (usize, u64) {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in bytes {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    (bytes.len(), hash)
 }
 
 /// Click a ribbon band control by command id, and confirm the shell saw it.
@@ -679,7 +670,7 @@ fn drive(
     report.note(
         "NOT established by this check: recognition quality on real scanned material. The \
          fixture is a rendered page with no scanner noise, skew, JPEG ringing or uneven \
-         lighting, so it flatters the recogniser — see `crates/pdfcer-gui-base/src/ocr/fixture.rs`'s \
+         lighting, so it flatters the recogniser — see `crates/pdfcer-gui-ocr/src/ocr/fixture.rs`'s \
          header. What is established is the chain: reachable in Read, recognises, discloses, \
          writes where it was told, and leaves the original alone",
     );

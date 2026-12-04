@@ -12,6 +12,7 @@ use crate::checks::scripteddrive::offscreen;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
+use crate::fixture::digest;
 use crate::geom::LRect;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
@@ -106,16 +107,6 @@ impl Check for PageOpsRoundTrip {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// A cheap content digest — length plus FNV-1a over the bytes.
-fn digest(bytes: &[u8]) -> (usize, u64) {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in bytes {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    (bytes.len(), hash)
 }
 
 /// How many times `needle` occurs in `haystack`.

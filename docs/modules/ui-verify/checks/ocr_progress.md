@@ -28,7 +28,7 @@ Three separable claims, and **none of them can be observed on one page**:
 
 So these checks drive `fixtures/synthetic-image-only-8pages.pdf`, which
 exists for exactly this and whose header
-(`crates/pdfcer-gui-base/src/ocr/fixture.rs`) argues the eight.
+(`crates/pdfcer-gui-ocr/src/ocr/fixture.rs`) argues the eight.
 
 # What was already true, and why it was not enough
 

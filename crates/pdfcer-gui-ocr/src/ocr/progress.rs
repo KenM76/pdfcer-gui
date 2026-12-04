@@ -1,7 +1,7 @@
 //! # `ocr::progress` — **what the recogniser is doing, and the two ways to end
 //! it early**
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/progress.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/progress.md`.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};

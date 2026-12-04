@@ -23,7 +23,7 @@
 //! it, and silently substituting the default would be the one outcome they did
 //! not ask for.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocrlayerpref.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocrlayerpref.md`.
 
 /// Read a colour out of the preferences file.
 #[must_use]

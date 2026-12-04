@@ -1,4 +1,4 @@
-//! # `dialogs::ocr_output` — Recognise text's output choice
+//! # `widgets::output` — Recognise text's output choice
 //!
 //! Searchable image (the default: invisible words over the untouched scan) or
 //! editable text and images (`pdfcer_core::ocr::editable`: recognised words
@@ -19,7 +19,7 @@ const REGION_LOSSLESS: &str = "ocr-output-lossless"; // ui-text-exempt: trace re
 
 /// The operator's output choice for one Recognise-text transaction.
 #[derive(Debug, Clone, Copy, Default)]
-pub(super) struct Output {
+pub struct Output {
     editable: bool,
     /// Store the rewritten scan losslessly; read only when `editable`.
     lossless: bool,
@@ -28,7 +28,7 @@ pub(super) struct Output {
 impl Output {
     /// What the run writes.
     #[must_use]
-    pub(super) fn chosen(self) -> OcrOutput {
+    pub fn chosen(self) -> OcrOutput {
         if self.editable {
             let codec = if self.lossless {
                 EditableImageCodec::Flate
@@ -43,7 +43,7 @@ impl Output {
 
     /// The trace token for `ocr-started`.
     #[must_use]
-    pub(super) const fn token(self) -> &'static str {
+    pub const fn token(self) -> &'static str {
         if self.editable {
             "editable" // ui-text-exempt: trace token
         } else {
@@ -53,7 +53,7 @@ impl Output {
 
     /// The trace token for how a rewritten scan is stored.
     #[must_use]
-    pub(super) const fn codec_token(self) -> &'static str {
+    pub const fn codec_token(self) -> &'static str {
         match (self.editable, self.lossless) {
             (false, _) => "-",               // ui-text-exempt: trace token
             (true, false) => "match-source", // ui-text-exempt: trace token
@@ -62,23 +62,23 @@ impl Output {
     }
 
     /// Draw the two choices.
-    pub(super) fn show(&mut self, ui: &mut egui::Ui) {
+    pub fn show(&mut self, ui: &mut egui::Ui) {
         ui.add_space(8.0);
         ui.label(t::heading());
         let searchable = ui
             .radio_value(&mut self.editable, false, t::searchable())
             .on_hover_text(t::searchable_tooltip());
-        crate::diag::ui_rect(REGION_SEARCHABLE, searchable.rect);
+        pdfcer_gui_foundation::diag::ui_rect(REGION_SEARCHABLE, searchable.rect);
         let editable = ui
             .radio_value(&mut self.editable, true, t::editable())
             .on_hover_text(t::editable_tooltip());
-        crate::diag::ui_rect(REGION_EDITABLE, editable.rect);
+        pdfcer_gui_foundation::diag::ui_rect(REGION_EDITABLE, editable.rect);
         if self.editable {
             ui.indent(REGION_LOSSLESS, |ui| {
                 let lossless = ui
                     .checkbox(&mut self.lossless, t::lossless())
                     .on_hover_text(t::lossless_tooltip());
-                crate::diag::ui_rect(REGION_LOSSLESS, lossless.rect);
+                pdfcer_gui_foundation::diag::ui_rect(REGION_LOSSLESS, lossless.rect);
             });
         }
     }

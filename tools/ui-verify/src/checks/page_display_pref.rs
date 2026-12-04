@@ -3,11 +3,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/page_display_pref.md`.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::input::Driver;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -63,13 +64,6 @@ impl Check for APageDisplayChoiceSurvivesACloseAndReachesANewDocument {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
 }
 
 /// Delete the persisted state beside `exe`, so the run starts from the shipped

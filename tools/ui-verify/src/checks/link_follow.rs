@@ -3,12 +3,11 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/link_follow.md`.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::input::Driver;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -51,13 +50,6 @@ const ZOOM_NOTCHES: usize = 4;
 
 /// Both fixtures are US Letter.
 const PAGE_PT: (f64, f64) = (612.0, 792.0);
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-}
 
 /// The `page=` the canvas last reported.
 fn page_of(trace: &Trace) -> Option<usize> {

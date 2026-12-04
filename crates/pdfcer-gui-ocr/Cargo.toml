@@ -1,0 +1,40 @@
+# pdfcer-gui-ocr: Recognise text's logic and wording, paired with the engine's
+# pdfcer-ocr-host. Base re-exports it as `ocr`, `ocrlayerpref` and the
+# `text::ocr*` wording.
+#
+# Depends on `pdfcer-gui-foundation` and the engine, never on base: base
+# depends on this. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-ocr"
+description = "The pdfcer-gui Recognise text feature: the recogniser's input, its thread, its models and their wording."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+# egui: `widgets` draws Recognise text's option groups.
+egui.workspace = true
+
+# The engine crates, each with the same git/branch spec as every other GUI
+# crate so cargo unifies them into one build.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+# flate2: `ocr::addonzip` inflates an add-on archive, and the test fixtures
+# `/FlateDecode` their scanned image. The engine's own spec, so the lockfile
+# holds one flate2.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+# `ocr::fetch` downloads the engine's pinned model files.
+pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
+
+[features]
+# Defaults only so this crate builds and tests alone as the program ships;
+# base takes it with `default-features = false` and forwards its own.
+default = ["ocrs", "ocrcer", "paddle", "ocr-vl"]
+ocrs = ["pdfcer-core/ocrs", "pdfcer-ocr-host/ocrs"]
+ocrcer = ["pdfcer-core/ocrcer", "pdfcer-ocr-host/ocrcer"]
+paddle = ["pdfcer-core/paddle", "pdfcer-ocr-host/paddle"]
+ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-ocr-host/ocr-vl"]
+model-download = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]

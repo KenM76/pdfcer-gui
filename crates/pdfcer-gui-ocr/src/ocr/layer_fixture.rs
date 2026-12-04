@@ -6,7 +6,7 @@
 //! them, so that a change in either the fixture or the extractor is a red test
 //! rather than a check that quietly starts asserting something else.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/layer_fixture.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/layer_fixture.md`.
 
 #![cfg(test)]
 

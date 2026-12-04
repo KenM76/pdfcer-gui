@@ -4,7 +4,7 @@
 //! is listed greyed with its reason; a remembered model that is gone or cannot
 //! run is named, and nothing is chosen in its place.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/catalog.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/catalog.md`.
 
 use crate::app::prefs::Prefs;
 use crate::ocr::catalog::{self, Catalog, Choice, Start};

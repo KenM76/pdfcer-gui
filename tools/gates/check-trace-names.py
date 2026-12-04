@@ -271,6 +271,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-base" / "src",
     ROOT / "crates" / "pdfcer-gui-foundation" / "src",
     ROOT / "crates" / "pdfcer-gui-sign" / "src",
+    ROOT / "crates" / "pdfcer-gui-ocr" / "src",
 ]
 EXEMPT = "trace-name-exempt:"
 

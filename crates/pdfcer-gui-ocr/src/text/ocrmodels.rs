@@ -1,6 +1,6 @@
 //! # `text::ocrmodels` — the copy for Recognise text's model list
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/catalog.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/catalog.md`.
 
 use pdfcer_core::ocr::addon_manifest::AddonKind;
 

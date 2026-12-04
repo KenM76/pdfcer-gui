@@ -8,6 +8,7 @@ use crate::checks::zoom_keeps_place::{CANVAS_REGION, VK_CONTROL, settled};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::geom::{LRect, Pt};
 use crate::image::Image;
 use crate::input::Driver;
@@ -82,13 +83,6 @@ impl Check for AnObjectOffThePageSurvivesBeingZoomedInOn {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
 }
 
 /// The fraction of `patch` that is ink, and the pixel count it was measured

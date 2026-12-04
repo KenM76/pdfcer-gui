@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/ocr/engines`
+# `pdfcer-gui-ocr/ocr/engines`
 
 **Which recognisers this build carries.** `EngineId` names the three
 in-process engines for preferences and the legacy fixture path;

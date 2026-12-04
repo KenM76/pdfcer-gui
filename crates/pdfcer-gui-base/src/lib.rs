@@ -41,12 +41,10 @@ pub mod docidentity;
 /// The text editor's window-free arithmetic: caret, lines, disposition, pen.
 pub mod editmodel;
 
-/// OCR: what image the recogniser is shown, the thread it runs on, and the
-/// named refusals it can come back with. It authors no PDF — `pdfcer-core`'s
-/// `ocr::layer` writes the invisible mode-3 sandwich. See its header for why
-/// recognition reads the document as it was OPENED, and for the y-flip it
-/// deliberately does not perform.
-pub mod ocr;
+/// OCR: the `pdfcer-gui-ocr` crate, under the path callers have always used.
+pub use pdfcer_gui_ocr::ocr;
+/// Recognise text's option groups, from `pdfcer-gui-ocr`.
+pub use pdfcer_gui_ocr::widgets as ocrwidgets;
 
 pub mod pagedrag;
 
@@ -147,24 +145,8 @@ pub mod handsign;
 /// this shell state.
 pub mod trust;
 
-/// **The one length-conversion table for this program.**
-///
-/// Points to millimetres, inches, metres or any other engine [`Unit`], and
-/// back. Every operator-facing length goes through it, and the gate
-/// `tools/gates/check-unit-conversion.sh` fails the build when a second copy
-/// of the constant appears anywhere under either crate's `src/`.
-///
-/// It exists because of a measured defect, not for tidiness: a sheet of
-/// exactly 210.5 mm rendered `210` in the page-thumbnail tooltip and `211`
-/// in the print dialogue. Both surfaces computed the same value; they disagreed
-/// on the ROUNDING RULE, because half the program wrote `.round()` (half away
-/// from zero, the CAD convention) and the other half wrote `{:.0}` in a format
-/// string, which is Rust's default and rounds half to even. The module's header
-/// argues that choice rather than leaving it to whichever spelling a caller
-/// reached for.
-///
-/// [`Unit`]: pdfcer_core::dimension::Unit
-pub mod units;
+/// The one length-conversion table: `pdfcer-gui-foundation`'s, under its old path.
+pub use pdfcer_gui_foundation::units;
 
 /// What one canvas remembers between frames.
 pub mod viewframe;
@@ -346,7 +328,7 @@ pub mod renderstrip;
 pub mod stripschedule;
 
 /// The colour recognised text is drawn in.
-pub mod ocrlayerpref;
+pub use pdfcer_gui_ocr::ocrlayerpref;
 
 /// One reading of the load anomalies, for the status bar.
 pub mod anomalycensus;

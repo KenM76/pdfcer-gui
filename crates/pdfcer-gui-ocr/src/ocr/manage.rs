@@ -12,7 +12,7 @@
 //! - Every change bumps [`generation`], which an open Recognise text dialog
 //!   watches to discover again.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/manage.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/manage.md`.
 
 use std::io;
 use std::path::{Path, PathBuf};

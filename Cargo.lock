@@ -3187,6 +3187,7 @@ dependencies = [
  "pdfcer-emf",
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-ocr",
  "pdfcer-gui-sign",
  "pdfcer-host",
  "pdfcer-ocr-host",
@@ -3200,6 +3201,20 @@ name = "pdfcer-gui-foundation"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "pdfcer-core",
+]
+
+[[package]]
+name = "pdfcer-gui-ocr"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "flate2",
+ "pdfcer-core",
+ "pdfcer-fetch",
+ "pdfcer-gui-foundation",
+ "pdfcer-ocr-host",
+ "pdfcer-render",
 ]
 
 [[package]]

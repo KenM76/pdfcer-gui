@@ -12,6 +12,7 @@ use super::driving::{
 use super::scripteddrive::ClickNamed;
 use super::{Check, CheckContext};
 use crate::error::{Error, Result};
+use crate::fixture::digest;
 use crate::geom::LRect;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
@@ -130,16 +131,6 @@ pub(super) fn contains(hay: &[u8], needle: &[u8]) -> bool {
         return false;
     }
     hay.windows(needle.len()).any(|w| w == needle)
-}
-
-/// A cheap content digest — length plus FNV-1a.
-fn digest(bytes: &[u8]) -> (usize, u64) {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in bytes {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    (bytes.len(), hash)
 }
 
 /// **Build the two-page fixture.**

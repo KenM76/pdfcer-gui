@@ -10,7 +10,7 @@
 //! Every engine returns words in the input image's pixel space, y-down;
 //! `words_to_page_space_on` is the one place they are flipped, for all of them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/engines.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/engines.md`.
 
 /// A recogniser this shell can drive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

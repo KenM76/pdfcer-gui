@@ -6,7 +6,7 @@
 # =====================
 #
 # Every conversion between PDF points and a length an operator reads or types
-# belongs in `crates/pdfcer-gui-base/src/units.rs`. This gate fails the build when a
+# belongs in `crates/pdfcer-gui-foundation/src/units.rs`. This gate fails the build when a
 # second copy appears.
 #
 # It exists because the first copy was not the problem — the thirteenth was.
@@ -129,8 +129,8 @@ cd "$(dirname "$0")/../.." || exit 1
 # BOTH ROOTS. A root list that names only the crate the table used to live in
 # would not fail — it would find nothing and report clean, which is the one
 # outcome indistinguishable from a pass.
-TABLE="crates/pdfcer-gui-base/src/units.rs"
-SRC_ROOTS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src")
+TABLE="crates/pdfcer-gui-foundation/src/units.rs"
+SRC_ROOTS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src")
 
 # Three families, all narrow enough that a hit is always a real second copy.
 #
@@ -273,7 +273,7 @@ if printf '%s' "$offenders" | grep -q .; then
     cat <<'EOF'
 
 Every conversion between PDF points and a length an operator reads or types
-goes through crates/pdfcer-gui-base/src/units.rs:
+goes through crates/pdfcer-gui-foundation/src/units.rs:
 
     units::mm_from_points(pt)          points -> millimetres
     units::points_from_mm(mm)          millimetres -> points

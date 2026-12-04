@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::input::Driver;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -36,13 +37,6 @@ const FIXTURE: &str = "fixtures/four-pages.pdf";
 
 /// How long to wait for the process to go, in settle frames (25 ms each).
 const CLOSE_FRAMES: u32 = 160;
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-}
 
 /// See the module documentation.
 pub struct ClosingTheProgramAsksBeforeLosingUnsavedWork;

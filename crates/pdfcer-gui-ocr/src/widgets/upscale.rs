@@ -1,4 +1,4 @@
-//! # `dialogs::ocr_upscale` — Recognise text's enlarge-before-reading option
+//! # `widgets::upscale` — Recognise text's enlarge-before-reading option
 //!
 //! Opt-in and off by default: enlarging helps a scan whose text falls below
 //! the recogniser's size window and can hurt one that already reads. The
@@ -22,13 +22,13 @@ const REGION_LANCZOS: &str = "ocr-upscale-lanczos"; // ui-text-exempt: trace reg
 const REGION_SIZES: &str = "ocr-upscale-sizes"; // ui-text-exempt: trace region name
 
 /// The smallest factor offered: anything less is not worth a pass.
-pub(super) const MIN_FACTOR: f32 = 1.5;
+pub const MIN_FACTOR: f32 = 1.5;
 /// The factor first offered.
-pub(super) const DEFAULT_FACTOR: f32 = 2.0;
+pub const DEFAULT_FACTOR: f32 = 2.0;
 
 /// The operator's enlargement choice for one Recognise-text transaction.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Enlarge {
+pub struct Enlarge {
     on: bool,
     factor: f32,
     filter: UpscaleFilter,
@@ -48,7 +48,7 @@ impl Enlarge {
     /// The enlargement the run asks of `model`: only when turned on and the
     /// model can take one.
     #[must_use]
-    pub(super) fn upscale(&self, model: &OcrModel) -> Option<Upscale> {
+    pub fn upscale(&self, model: &OcrModel) -> Option<Upscale> {
         if !self.on || !crate::ocr::can_upscale(model) {
             return None;
         }
@@ -56,7 +56,7 @@ impl Enlarge {
     }
 
     /// Draw the group; `raster` is the first chosen page's size as drawn.
-    pub(super) fn show(
+    pub fn show(
         &mut self,
         ui: &mut egui::Ui,
         model: Option<&OcrModel>,
@@ -68,7 +68,7 @@ impl Enlarge {
         let check = ui
             .checkbox(&mut self.on, t::enlarge())
             .on_hover_text(t::enlarge_tooltip());
-        crate::diag::ui_rect(REGION_ENLARGE, check.rect);
+        pdfcer_gui_foundation::diag::ui_rect(REGION_ENLARGE, check.rect);
         if !self.on {
             return;
         }
@@ -77,7 +77,7 @@ impl Enlarge {
             if let (Some(from), Some(up)) = (raster, self.upscale(model)) {
                 let to = up.output_size(from.0, from.1);
                 let sizes = ui.label(t::sizes(from, to));
-                crate::diag::ui_rect(REGION_SIZES, sizes.rect);
+                pdfcer_gui_foundation::diag::ui_rect(REGION_SIZES, sizes.rect);
                 if u64::from(to.0) * u64::from(to.1) > MAX_OUTPUT_PIXELS as u64 {
                     ui.label(t::too_large(MAX_OUTPUT_PIXELS));
                 }
@@ -88,7 +88,7 @@ impl Enlarge {
 
 /// The factor slider and the kernel choice, also File ▸ Enlarge scans'.
 /// `lanczos_region` names the Lanczos choice in the trace.
-pub(super) fn factor_and_filter(
+pub fn factor_and_filter(
     ui: &mut egui::Ui,
     factor: &mut f32,
     filter: &mut UpscaleFilter,
@@ -104,13 +104,13 @@ pub(super) fn factor_and_filter(
     });
     ui.radio_value(filter, UpscaleFilter::Bicubic, t::bicubic());
     let lanczos = ui.radio_value(filter, UpscaleFilter::Lanczos, t::lanczos());
-    crate::diag::ui_rect(lanczos_region, lanczos.rect);
+    pdfcer_gui_foundation::diag::ui_rect(lanczos_region, lanczos.rect);
 }
 
 /// The trace tokens for the run's `ocr-started` line: `factor filter`, or
 /// `off -`.
 #[must_use]
-pub(super) fn trace_tokens(upscale: Option<Upscale>) -> (String, &'static str) {
+pub fn trace_tokens(upscale: Option<Upscale>) -> (String, &'static str) {
     upscale.map_or_else(
         // ui-text-exempt: trace tokens, never displayed.
         || ("off".to_owned(), "-"),

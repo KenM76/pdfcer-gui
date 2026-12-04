@@ -10,6 +10,7 @@ use crate::checks::scripteddrive::offscreen;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
 
@@ -62,13 +63,6 @@ impl Check for TheOffPageCensusFindsTheObjectAndMarksIt {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
 }
 
 #[allow(clippy::too_many_lines)]

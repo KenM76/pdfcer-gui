@@ -20,7 +20,7 @@
 //!    them. A message carrying a running total could not be drained in batches
 //!    safely, and this one is drained in batches on purpose.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/job.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/job.md`.
 
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 

@@ -50,6 +50,10 @@ pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # under `text`. Present only with `signing`.
 pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
 
+# pdfcer-gui-ocr: Recognise text, re-exported as `ocr`, `ocrlayerpref` and its
+# wording under `text`. Its recogniser features are forwarded below.
+pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
+
 # native-gl: the GL error record the upload ledger attributes.
 native-gl = { path = "../native-gl" }
 
@@ -59,14 +63,11 @@ native-clipboard = { path = "../native-clipboard" }
 # native-window: `dialoghost` makes each dialog an OWNED OS window.
 native-window = { path = "../native-window" }
 
-# flate2 — `tableexport::ods` deflates the spreadsheet's parts, and `ocr`'s
-# test fixtures `/FlateDecode` their scanned image. The engine's own spec, so
-# the lockfile holds one flate2.
+# flate2 — `tableexport::ods` deflates the spreadsheet's parts. The engine's
+# own spec, so the lockfile holds one flate2.
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 
-# pdfcer-core — `units` converts against `pdfcer_core::dimension::Unit`, which
-# is what makes the GUI's unit table and the engine's agree by construction
-# rather than by a duplicated 25.4. Declared with the SAME git/branch/feature
+# pdfcer-core — declared with the SAME git/branch/feature
 # spec as `crates/pdfcer-gui/Cargo.toml` so cargo unifies them into one build
 # of one crate; a divergence here would silently compile the engine twice.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
@@ -77,7 +78,7 @@ pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features
 # (pdfcer-core and pdfcer-render never do).
 pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
 
-# pdfcer-render — `ocr` rasterises a page to show the recogniser. Same spec as
+# pdfcer-render — the page rasteriser. Same spec as
 # `pdfcer-gui`'s, for the unification reason given above.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 
@@ -108,7 +109,7 @@ syn = { version = "2.0.119", features = ["full", "visit"] }
 # the flag gates; it is a default here only so this crate builds and tests
 # alone as the program ships.
 default = ["ocrs", "ocrcer", "paddle", "ocr-vl", "svg-import", "jxl", "jxl-write"]
-ocrs = ["pdfcer-core/ocrs", "pdfcer-ocr-host/ocrs"]
+ocrs = ["pdfcer-core/ocrs", "pdfcer-ocr-host/ocrs", "pdfcer-gui-ocr/ocrs"]
 # `svg-import` — reading an SVG as a vector drawing (`picture::Picture::Svg`).
 svg-import = ["pdfcer-core/svg-import"]
 # `jxl` — reading a JPEG XL picture, so Insert image offers `.jxl`.
@@ -118,22 +119,22 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write"]
 # `ocrcer` — the second recogniser, `pdfcer_core::ocr::engine_ocrcer`, whose
 # `ocrcer-core` the engine vendors from OCRcer's newest local commit. Offered
 # beside `ocrs`, never instead of it.
-ocrcer = ["pdfcer-core/ocrcer", "pdfcer-ocr-host/ocrcer"]
+ocrcer = ["pdfcer-core/ocrcer", "pdfcer-ocr-host/ocrcer", "pdfcer-gui-ocr/ocrcer"]
 
 # `paddle` — the third recogniser, `pdfcer_core::ocr::engine_paddle`
 # (PaddleOCR PP-OCR exports run through `rten`, which `ocrs` already links).
 # The package ships PP-OCRv6 det.onnx, rec.onnx and its dict.txt in
 # `models/paddle`; an operator may replace rec.onnx and dict.txt for another language.
-paddle = ["pdfcer-core/paddle", "pdfcer-ocr-host/paddle"]
+paddle = ["pdfcer-core/paddle", "pdfcer-ocr-host/paddle", "pdfcer-gui-ocr/paddle"]
 # `ocr-vl` — PaddleOCR-VL, whose weights are an add-on folder.
-ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-ocr-host/ocr-vl"]
+ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-ocr-host/ocr-vl", "pdfcer-gui-ocr/ocr-vl"]
 # The private-key side; `pdfcer-gui` forwards its own `signing` here. Not a
 # default: base carries no capability the top crate did not ask for.
 signing = ["pdfcer-core/signing", "dep:pdfcer-gui-sign"]
 # PAdES B-T: signing plus an RFC 3161 timestamp over the network.
 timestamp = ["signing", "pdfcer-gui-sign/timestamp"]
 # Downloading the engine's pinned OCR model files (`ocr::fetch`).
-model-download = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]
+model-download = ["dep:pdfcer-fetch", "pdfcer-fetch/download", "pdfcer-gui-ocr/model-download"]
 # `ipps://` printer addresses: IPP over TLS through the engine's network crate.
 # Off, `ipp://` still works over plain HTTP and `ipps://` is refused by name.
 ipps = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]

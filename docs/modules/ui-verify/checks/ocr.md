@@ -53,7 +53,7 @@ and there is no way to satisfy it accidentally.
 
 Because a document with no extractable text is the only kind on which OCR's
 result is unambiguous: any text in the output came from the recogniser.
-`crates/pdfcer-gui-base/src/ocr/fixture.rs` generates it, and **its header is
+`crates/pdfcer-gui-ocr/src/ocr/fixture.rs` generates it, and **its header is
 required reading before believing anything here**. The short version, and it
 is stated in this check's own report so a green result cannot be misread:
 the fixture is a *rendered page*, not a scan. It has no scanner noise, no

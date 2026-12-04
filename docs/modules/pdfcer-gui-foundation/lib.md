@@ -2,20 +2,20 @@
 
 The bottom of the GUI's crate stack:
 
-    pdfcer-gui  ->  pdfcer-gui-base  ->  feature crates (pdfcer-gui-sign)  ->  pdfcer-gui-foundation
+    pdfcer-gui  ->  pdfcer-gui-base  ->  feature crates (pdfcer-gui-sign, pdfcer-gui-ocr)  ->  pdfcer-gui-foundation
 
 A feature crate holds one engine capability's GUI logic and its wording,
 paired with the engine crate that owns the capability. It needs the trace
-(`diag`), the redacted string (`secret`) and the command-wording type
-(`CommandText`). Those three lived in `pdfcer-gui-base`, which itself has to
+(`diag`), the redacted string (`secret`), the command-wording type
+(`CommandText`) and the length-conversion table (`units`). Those four lived in `pdfcer-gui-base`, which itself has to
 name the feature crates, so they moved down here to break the cycle.
 
 **The rule for what belongs here:** a module that names no other GUI module and
 that a feature crate needs. Nothing goes here just because it is a leaf. A leaf
 no feature crate needs stays in `pdfcer-gui-base`.
 
-**Paths are unchanged for callers.** `pdfcer-gui-base` re-exports `diag` and
-`secret` at its root and `CommandText` from `text::commands`. So
+**Paths are unchanged for callers.** `pdfcer-gui-base` re-exports `diag`,
+`secret` and `units` at its root and `CommandText` from `text::commands`. So
 `crate::diag::trace` inside base and `pdfcer_gui_base::diag` in the top crate
 both resolve as before.
 

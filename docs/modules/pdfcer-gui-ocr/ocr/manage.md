@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/ocr/manage` and `ocr/addonzip`
+# `pdfcer-gui-ocr/ocr/manage` and `ocr/addonzip`
 
 **Installing and removing OCR models in `<exe>/models`.** The operator's
 Manage OCR models… window (`dialogs::ocr_models`) calls these off the UI

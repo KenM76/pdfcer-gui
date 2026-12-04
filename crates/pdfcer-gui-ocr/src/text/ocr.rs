@@ -4,7 +4,7 @@
 //! reports what it inferred) and by `find::bar` (the offer that
 //! appears when a search found nothing on a page that has no text to find).
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/ocr.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/text/ocr.md`.
 
 // ---------------------------------------------------------------------------
 // The dialog

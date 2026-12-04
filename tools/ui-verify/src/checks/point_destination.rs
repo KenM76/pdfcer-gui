@@ -6,13 +6,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/point_destination.md`.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::scripteddrive;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -81,13 +80,6 @@ const MIN_MOVE: f32 = 100.0;
 /// the same number. They are the same `f32` written by two paths; the tolerance
 /// is for the trace's one decimal place.
 const SAME_OFFSET: f32 = 0.5;
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-}
 
 /// The view as the canvas reported it: page, the `zoom=` field verbatim, and the
 /// scroll offset.

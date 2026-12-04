@@ -6,7 +6,7 @@
 //! no PDF syntax of any kind — `pdfcer_core::ocr::layer` does all of that, and
 //! this module exists partly to make sure nobody re-implements it here.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/mod.md`.
 
 /// Builds `fixtures/synthetic-image-only.pdf` and runs the whole chain against
 /// it. **Test-only**, and its header is the argument for what a green result
@@ -258,14 +258,14 @@ fn languages(model: &pdfcer_core::ocr::addons::OcrModel) -> String {
 /// Device pixels per PDF user-space unit for a given DPI.
 #[must_use]
 pub fn raster_scale(dpi: f32) -> f32 {
-    crate::units::scale_from_dpi(f64::from(dpi)) as f32
+    pdfcer_gui_foundation::units::scale_from_dpi(f64::from(dpi)) as f32
 }
 
 /// The DPI to rasterize a page of `width_pt` × `height_pt` at.
 #[must_use]
 pub fn fitted_dpi(width_pt: f64, height_pt: f64) -> f32 {
-    let area_in_sq_inches =
-        crate::units::inches_from_points(width_pt) * crate::units::inches_from_points(height_pt);
+    let area_in_sq_inches = pdfcer_gui_foundation::units::inches_from_points(width_pt)
+        * pdfcer_gui_foundation::units::inches_from_points(height_pt);
     // `is_sign_positive` beside `is_finite` rather than `> 0.0`, and the pair is
     // exact rather than defensive: a NaN compares `false` against every ordering
     // operator, so `!(x > 0.0)` catches it but reads as though it were about

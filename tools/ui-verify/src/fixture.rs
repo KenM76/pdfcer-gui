@@ -229,6 +229,17 @@ pub fn workspace_root() -> std::path::PathBuf {
         .join("..")
 }
 
+/// A cheap content digest of a file's bytes: length plus FNV-1a.
+#[must_use]
+pub fn digest(bytes: &[u8]) -> (usize, u64) {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes {
+        hash ^= u64::from(*b);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    (bytes.len(), hash)
+}
+
 /// Where a grip drag can actually be measured, and on which document.
 #[must_use]
 pub fn grip_gesture_target() -> (std::path::PathBuf, DocPoint) {

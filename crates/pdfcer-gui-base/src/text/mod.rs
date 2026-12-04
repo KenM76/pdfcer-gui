@@ -205,14 +205,10 @@ pub mod model3dshot;
 pub mod new_document;
 /// Format ▸ Nodes: the sentence for selected nodes a press left alone.
 pub mod nodeshape;
-pub mod ocr;
-pub mod ocrfetch;
+/// Recognise text's wording, with its logic in `pdfcer-gui-ocr`, under the
+/// paths callers have always used.
+pub use pdfcer_gui_ocr::text::{ocr, ocrfetch, ocrmodels, ocroutput, ocrupscale};
 pub mod ocrmanage;
-pub mod ocrmodels;
-/// Recognise text's output choice: searchable image or editable text.
-pub mod ocroutput;
-/// Recognise text's enlarge-before-reading option and its disclosure.
-pub mod ocrupscale;
 /// The words for **content that is in the file but not on the
 /// sheet** — the census window's copy. Its header carries the sentence the
 /// whole module exists for: off-page marks do not render and are still

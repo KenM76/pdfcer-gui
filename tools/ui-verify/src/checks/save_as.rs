@@ -3,11 +3,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/save_as.md`.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
+use crate::fixture::{digest, workspace_root};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -20,23 +21,6 @@ const SAVE_AS: &str = "save-as";
 
 /// The fixture, copied to scratch before anything is driven.
 const FIXTURE: &str = "fixtures/four-pages.pdf";
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-}
-
-/// A cheap content digest — length plus FNV-1a over the bytes.
-fn digest(bytes: &[u8]) -> (usize, u64) {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in bytes {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    (bytes.len(), hash)
-}
 
 /// Read and digest, or say which file could not be read.
 fn digest_of(path: &Path) -> Result<(usize, u64)> {

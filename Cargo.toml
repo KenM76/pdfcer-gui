@@ -66,6 +66,9 @@ members = [
     # pdfcer-gui-sign — the Sign feature's logic and wording, paired with the
     # engine's pdfcer-sign. Base re-exports it as `sign`.
     "crates/pdfcer-gui-sign",
+    # pdfcer-gui-ocr — Recognise text's logic and wording, paired with the
+    # engine's pdfcer-ocr-host. Base re-exports it as `ocr`.
+    "crates/pdfcer-gui-ocr",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

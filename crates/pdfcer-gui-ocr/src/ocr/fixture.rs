@@ -5,7 +5,7 @@
 //! repository, and the second costs several seconds and needs the model
 //! weights on disk. Run them by name, exactly as the RON regeneration is run:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ocr/fixture.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/fixture.md`.
 
 // REDUNDANT TO THE COMPILER, LOAD-BEARING TO A GATE — do not tidy away.
 //

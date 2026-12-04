@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/ocrlayerpref`
+# `pdfcer-gui-ocr/ocrlayerpref`
 
 ## Item notes
 

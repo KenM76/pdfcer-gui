@@ -1859,14 +1859,19 @@ feature out of base into its own crate, together with its `text/<feature>`
 wording, when the engine splits the matching capability into its own crate
 (Pass 801's order: import, page marks, redact, sign, ocr, …).
 
-- **Built: `pdfcer-gui-foundation` and `pdfcer-gui-sign`.** The foundation
-  holds `diag`, `secret` and `CommandText`; the sign crate holds the Sign
-  logic and its five wording modules (`archive`, `digital_id`, `evidence`,
-  `sign`, `sign_picture`). Base re-exports each at its old path, so no caller
-  changed. Base's ceiling fell by 3,301 lines.
-- **Ready when the engine reaches them:** `redact`, `ocr` and `stamps` read
-  only `diag`, `units` and `prefs`, plus the wording that names their refusal
-  types. `units` and the `prefs` types join the foundation first.
+- **Built: `pdfcer-gui-foundation`, `pdfcer-gui-sign` and `pdfcer-gui-ocr`.**
+  The foundation holds `diag`, `secret`, `CommandText` and `units`; the sign
+  crate holds the Sign logic and its five wording modules (`archive`,
+  `digital_id`, `evidence`, `sign`, `sign_picture`); the OCR crate, paired
+  with the engine's `pdfcer-ocr-host`, holds `ocr`, `ocrlayerpref`, the
+  `text::ocr*` wording and Recognise text's two option groups (`widgets`).
+  Base re-exports each at its old path (the option groups as `ocrwidgets`), so
+  no caller changed beyond those two groups' own.
+- **`text::ocrmanage` stays in base**: it formats sizes with `text::compact`,
+  a general module no feature crate should own.
+- **Ready when the engine reaches them:** `redact` and `stamps` read only
+  `diag`, `units` and `prefs`, plus the wording that names their refusal
+  types. The `prefs` types join the foundation first.
 - **Import has no worthwhile counterpart.** The engine's `pdfcer-import`
   matches only the clipboard decoders `clippaste::{dib, page, textbox}` (482
   lines, no crate edges). That is too small to repay a workspace member. The

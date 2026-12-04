@@ -155,7 +155,7 @@ impl DeskewDialog {
             min_confidence,
             codec: Codec::Keep,
             quality: DEFAULT_QUALITY,
-            factor: super::ocr_upscale::DEFAULT_FACTOR,
+            factor: crate::ocrwidgets::upscale::DEFAULT_FACTOR,
             filter: UpscaleFilter::default(),
             phase: Phase::Choosing,
             close_requested: false,
@@ -305,7 +305,7 @@ impl DeskewDialog {
         }
         match self.kind {
             ScanKind::Straighten => self.straighten_choices(ui),
-            ScanKind::Enlarge => super::ocr_upscale::factor_and_filter(
+            ScanKind::Enlarge => crate::ocrwidgets::upscale::factor_and_filter(
                 ui,
                 &mut self.factor,
                 &mut self.filter,
@@ -670,7 +670,7 @@ mod tests {
 
     #[test]
     fn every_offered_factor_reaches_the_engine_unchanged() {
-        let mut f = super::super::ocr_upscale::MIN_FACTOR;
+        let mut f = crate::ocrwidgets::upscale::MIN_FACTOR;
         while f <= pdfcer_core::ocr::upscale::MAX_FACTOR {
             assert!((f32::from(halves(f)) / 2.0 - f).abs() < f32::EPSILON, "{f}");
             f += 0.5;

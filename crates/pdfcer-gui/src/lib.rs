@@ -70,9 +70,8 @@ pub use pdfcer_gui_base::viewer;
 // they have always meant. THEY LIVE IN `pdfcer-gui-base` — a separate crate,
 // and that is the point: cargo forbids a cycle between crates, so nothing in
 // there can call back up into this one. See that crate's `Cargo.toml` for
-// the admission test and DESIGNS.md for the staged plan. `ocr` (what image the
-// recogniser is shown, the thread it runs on, its named refusals) joined in
-// stage 2.
+// the admission test and DESIGNS.md for the staged plan. Some, like `ocr`, are
+// themselves re-exported by base from a feature crate beneath it.
 //
 // The alternative was to rewrite ~1,200 call sites to say `pdfcer_gui_base::`.
 // That would document the crossing at every use site and buy nothing else: the
@@ -80,7 +79,8 @@ pub use pdfcer_gui_base::viewer;
 #[cfg(feature = "signing")]
 pub use pdfcer_gui_base::sign;
 pub use pdfcer_gui_base::{
-    acrobat, diag, icons, ocr, pagedrag, pagetree, poster, redact, secret, stamps, trust, units,
+    acrobat, diag, icons, ocr, ocrwidgets, pagedrag, pagetree, poster, redact, secret, stamps,
+    trust, units,
 };
 
 use std::path::PathBuf;

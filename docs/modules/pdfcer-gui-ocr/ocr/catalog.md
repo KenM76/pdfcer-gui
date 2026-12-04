@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/ocr/catalog`
+# `pdfcer-gui-ocr/ocr/catalog`
 
 **The models Recognise text can offer, and whether this build can run each.**
 Discovery is the engine's: `pdfcer_core::ocr::addons::discover_ocr_models`

@@ -54,6 +54,11 @@ crates so they can trace too. See `docs/modules/pdfcer-gui-foundation/`.
 Re-exported from `pdfcer-gui-sign`, with its wording under `text`. See
 `docs/modules/pdfcer-gui-sign/lib.md`.
 
+### `ocr` and `ocrlayerpref`
+
+Re-exported from `pdfcer-gui-ocr`, with its wording under `text` (all but
+`text::ocrmanage`, which leans on base's `text::compact`).
+
 ### `mod trust`
 
 The shell half of `pdfcer-core`'s `Pass 10.2`–`10.5`: locating the trust

@@ -7,6 +7,7 @@ use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
 use crate::geom::{LRect, PixRect, Pt};
 use crate::image::Image;
 use crate::input::scripted::ScriptedPointer;
@@ -181,13 +182,6 @@ impl Check for TheOffPageToggleIsPerModeAndRemembered {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The workspace root, from this crate's manifest directory.
-fn workspace_root() -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
 }
 
 /// The fraction of `patch` that is ink, and how many pixels that was measured
