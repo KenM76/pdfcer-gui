@@ -216,9 +216,12 @@ fn the_engine_owns_the_placement_and_this_module_only_projects() {
             let name = r.file_name();
             let name = name.to_string_lossy();
             if !name.is_empty() && rev.starts_with(name.as_ref()) {
-                let candidate = r.path().join("crates/pdfcer-core/src/annot.rs");
-                if candidate.exists() {
-                    source = Some(candidate);
+                // `pdfcer_core::annot` re-exports the crate that declares it.
+                for krate in ["pdfcer-annot", "pdfcer-core"] {
+                    let candidate = r.path().join(format!("crates/{krate}/src/annot.rs"));
+                    if source.is_none() && candidate.exists() {
+                        source = Some(candidate);
+                    }
                 }
             }
         }
