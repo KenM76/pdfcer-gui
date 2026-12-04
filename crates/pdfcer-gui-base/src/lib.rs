@@ -31,8 +31,9 @@ pub mod deskewstep;
 /// What the Form preview window asks of the open document.
 pub mod formpreview;
 
-/// The opt-in trace of what the shell actually received.
-pub mod diag;
+/// The opt-in trace of what the shell actually received. Lives in
+/// `pdfcer-gui-foundation`, beneath the feature crates that emit it too.
+pub use pdfcer_gui_foundation::diag;
 
 /// Which file a document came from, and which form field is selected.
 pub mod docidentity;
@@ -82,11 +83,9 @@ pub mod ribbontabs;
 
 pub mod tabface;
 
-/// A string the operator typed that must never reach a log — one type, and its
-/// whole reason for existing is its `Debug`. See its header: a `{:?}` on an
-/// action carrying a password writes it into the trace file `tools/ui-verify`
-/// keeps as evidence.
-pub mod secret;
+/// A string the operator typed that must never reach a log. Lives in
+/// `pdfcer-gui-foundation`, beneath the feature crates that carry one.
+pub use pdfcer_gui_foundation::secret;
 
 pub mod settingspages;
 
@@ -135,9 +134,10 @@ pub mod rendercard;
 /// a typed refusal when there are no pixels.
 pub mod renderworker;
 
-/// Putting the operator's own digital signature on a document.
+/// Putting the operator's own digital signature on a document: the
+/// `pdfcer-gui-sign` crate, under the path callers have always used.
 #[cfg(feature = "signing")]
-pub mod sign;
+pub use pdfcer_gui_sign as sign;
 
 /// A signature drawn by hand: fitting it into a box, keeping it, and which
 /// boxes this session has signed.

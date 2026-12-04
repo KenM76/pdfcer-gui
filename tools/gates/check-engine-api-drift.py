@@ -423,6 +423,7 @@ SNAPSHOT = pathlib.Path(
 MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-base" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-sign" / "Cargo.toml",
 ]
 MANIFEST_NAMES = ", ".join(str(m.relative_to(ROOT)) for m in MANIFESTS)
 LOCK = ROOT / "Cargo.lock"

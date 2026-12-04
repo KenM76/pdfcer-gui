@@ -60,6 +60,12 @@ members = [
     # test: the module references no other module of `pdfcer-gui`. See that
     # crate's `Cargo.toml` and DESIGNS.md's staged plan.
     "crates/pdfcer-gui-base",
+    # pdfcer-gui-foundation — beneath the feature crates: the trace, the
+    # redacted secret, a command's words. Base re-exports them.
+    "crates/pdfcer-gui-foundation",
+    # pdfcer-gui-sign — the Sign feature's logic and wording, paired with the
+    # engine's pdfcer-sign. Base re-exports it as `sign`.
+    "crates/pdfcer-gui-sign",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

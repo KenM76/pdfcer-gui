@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/sign/picture`
+# `pdfcer-gui-sign/picture`
 
 The picture a visible digital signature is drawn with, read once and shared.
 

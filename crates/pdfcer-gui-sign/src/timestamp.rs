@@ -6,7 +6,7 @@
 //! is the engine's `TimestampAuthority` over `pdfcer_fetch`, whose transport
 //! bounds the whole exchange by [`TIMEOUT`].
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/sign/timestamp.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-sign/timestamp.md`.
 
 use std::time::Duration;
 

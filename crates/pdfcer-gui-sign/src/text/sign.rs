@@ -1,9 +1,9 @@
 //! # `text::sign` — every operator-facing string on the control that puts the
 //! operator's own signature into a document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/sign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-sign/text/sign.md`.
 
-use crate::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 // ===========================================================================
 // THE RIBBON CONTROL
@@ -49,7 +49,7 @@ pub const fn refusal_heading() -> &'static str {
     "This document cannot be signed yet"
 }
 
-/// [`crate::sign::Refusal::RedactionPending`].
+/// [`crate::Refusal::RedactionPending`].
 #[must_use]
 pub const fn refusal_redaction_pending() -> &'static str {
     "A redaction is armed on this document and has not been applied yet. \
@@ -58,7 +58,7 @@ pub const fn refusal_redaction_pending() -> &'static str {
      and then sign."
 }
 
-/// [`crate::sign::Refusal::Encrypted`] for `PermissionDenied`.
+/// [`crate::Refusal::Encrypted`] for `PermissionDenied`.
 #[must_use]
 pub const fn refusal_encrypted_password() -> &'static str {
     "The password this file was opened with does not allow changing it, and a \
@@ -66,14 +66,14 @@ pub const fn refusal_encrypted_password() -> &'static str {
      owner password…), then sign."
 }
 
-/// [`crate::sign::Refusal::Encrypted`] for `Rc4NotAllowed`.
+/// [`crate::Refusal::Encrypted`] for `Rc4NotAllowed`.
 #[must_use]
 pub const fn refusal_encrypted_rc4() -> &'static str {
     "This file uses the old RC4 encryption, and edits under it are off. Allow \
      edits under RC4 (File > Security) to sign it."
 }
 
-/// [`crate::sign::Refusal::CertificationForbids`].
+/// [`crate::Refusal::CertificationForbids`].
 #[must_use]
 pub fn refusal_certification_forbids(permission: u8) -> String {
     format!(
@@ -83,7 +83,7 @@ pub fn refusal_certification_forbids(permission: u8) -> String {
     )
 }
 
-/// [`crate::sign::Refusal::RecoveredBase`].
+/// [`crate::Refusal::RecoveredBase`].
 #[must_use]
 pub const fn refusal_recovered_base() -> &'static str {
     "pdfcer had to rebuild this file's index when it opened it, because the \
@@ -92,7 +92,7 @@ pub const fn refusal_recovered_base() -> &'static str {
      Save a copy…) and sign that."
 }
 
-/// [`crate::sign::Refusal::NotOnDisk`].
+/// [`crate::Refusal::NotOnDisk`].
 #[must_use]
 pub const fn refusal_not_on_disk() -> &'static str {
     "This document has never been saved. A signature is an addition to a file \
@@ -102,8 +102,8 @@ pub const fn refusal_not_on_disk() -> &'static str {
 
 /// **The sentence for each refusal.**
 #[must_use]
-pub fn refusal_line(refusal: crate::sign::Refusal) -> String {
-    use crate::sign::Refusal;
+pub fn refusal_line(refusal: crate::Refusal) -> String {
+    use crate::Refusal;
     match refusal {
         Refusal::RedactionPending => refusal_redaction_pending().to_owned(),
         Refusal::Encrypted(pdfcer_core::document::EncryptedRefusal::Rc4NotAllowed) => {
@@ -246,13 +246,13 @@ pub fn identity_unrelated(count: usize) -> String {
     }
 }
 
-/// The file could not be read at all — [`crate::sign::IdentityFailure::Unreadable`].
+/// The file could not be read at all — [`crate::IdentityFailure::Unreadable`].
 #[must_use]
 pub fn identity_unreadable(detail: &str) -> String {
     format!("That certificate file could not be read: {detail}")
 }
 
-/// The container refused — [`crate::sign::IdentityFailure::Import`].
+/// The container refused — [`crate::IdentityFailure::Import`].
 #[must_use]
 pub fn identity_refused(detail: &str) -> String {
     format!("That certificate could not be opened: {detail}")
@@ -461,9 +461,9 @@ pub const fn field_constrained() -> &'static str {
 
 /// A field this shell will not offer, and why.
 #[must_use]
-pub fn field_unusable(bar: crate::sign::FieldBar) -> String {
+pub fn field_unusable(bar: crate::FieldBar) -> String {
     match bar {
-        crate::sign::FieldBar::HasKids => "pdfcer cannot sign in this box: it is \
+        crate::FieldBar::HasKids => "pdfcer cannot sign in this box: it is \
              built as a group of several boxes sharing one name, and pdfcer signs \
              only a single one. Ask whoever prepared the document for a plain \
              signature box, or place your own with the option above."
@@ -547,15 +547,15 @@ pub fn mdp_level(permission: pdfcer_core::sign::apply::MdpPermission) -> &'stati
 
 /// Why certifying is not on offer for this document.
 #[must_use]
-pub fn certify_unavailable(bar: crate::sign::CertifyBar) -> String {
+pub fn certify_unavailable(bar: crate::CertifyBar) -> String {
     match bar {
-        crate::sign::CertifyBar::AlreadyCertified => {
+        crate::CertifyBar::AlreadyCertified => {
             "Somebody has already signed this document as its author, and a \
              document can only have one such signature. You can still add an \
              ordinary signature."
                 .to_owned()
         }
-        crate::sign::CertifyBar::NotFirst { existing } => {
+        crate::CertifyBar::NotFirst { existing } => {
             let count = if existing == 1 {
                 "one signature".to_owned()
             } else {
@@ -599,7 +599,7 @@ pub const fn confirm_disabled_overwrite() -> &'static str {
     "Tick the box to confirm you want to replace the file you have open."
 }
 
-/// The suffix [`crate::sign::suggested_path`] proposes.
+/// The suffix [`crate::suggested_path`] proposes.
 #[must_use]
 pub const fn suggested_suffix() -> &'static str {
     "-signed"

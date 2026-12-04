@@ -2,7 +2,7 @@
 //! copy of the document sealed by a document time-stamp (PAdES B-LTA when the
 //! document is signed and carries validation evidence).
 
-use crate::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// Added to the file name the save picker suggests.
 pub const SUFFIX: &str = "-archived"; // ui-text-exempt: a file-name suffix

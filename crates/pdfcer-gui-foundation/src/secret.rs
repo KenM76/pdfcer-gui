@@ -3,7 +3,7 @@
 //! One type, [`Secret`], and its whole reason for existing is its [`Debug`]
 //! implementation.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/secret.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-foundation/secret.md`.
 
 /// A string the operator typed that must not be logged.
 #[derive(Clone, PartialEq, Eq)]

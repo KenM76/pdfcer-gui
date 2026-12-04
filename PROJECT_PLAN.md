@@ -329,6 +329,7 @@ rather than quoting this list:
 
 ```bash
 grep -rhoE 'PDFCER_DIAG[A-Z_]*' crates/pdfcer-gui/src crates/pdfcer-gui-base/src \
+  crates/pdfcer-gui-foundation/src crates/pdfcer-gui-sign/src \
   tools --include=*.rs -r | sort -u
 ```
 
@@ -487,6 +488,8 @@ git tag pre-gui-foldin                                   # the rollback point
 
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui        crates/pdfcer-gui
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-base   crates/pdfcer-gui-base
+cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-foundation crates/pdfcer-gui-foundation
+cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-sign   crates/pdfcer-gui-sign
 cp -r /d/Dev/pdfcer-gui/crates/native-window     crates/native-window
 cp -r /d/Dev/pdfcer-gui/crates/native-clipboard  crates/native-clipboard
 cp -r /d/Dev/pdfcer-gui/tools/ui-verify          tools/ui-verify
@@ -497,11 +500,13 @@ cp -r /d/Dev/pdfcer-gui/fixtures                 fixtures/gui
 Then four edits, and no others:
 
 1. **Engine root `Cargo.toml`** — add `crates/pdfcer-gui`,
-   `crates/pdfcer-gui-base`, `crates/native-window`, `crates/native-clipboard`
+   `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`,
+   `crates/native-window`, `crates/native-clipboard`
    and `tools/ui-verify` to
    `[workspace] members`, and add `egui-shell` to `[workspace.dependencies]`
    pointing at `D:\Dev\egui-shell`.
-2. **`crates/pdfcer-gui/Cargo.toml` and `crates/pdfcer-gui-base/Cargo.toml`** —
+2. **`crates/pdfcer-gui/Cargo.toml`, `crates/pdfcer-gui-base/Cargo.toml` and
+   `crates/pdfcer-gui-sign/Cargo.toml`** —
    in each, replace every
    `git = "file:///D:/Dev/pdfcer"` line with `path = "../pdfcer-core"`,
    `path = "../pdfcer-render"`, `path = "../pdfcer-print"`, keeping each line's

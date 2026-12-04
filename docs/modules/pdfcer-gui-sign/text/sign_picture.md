@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/text/sign_picture`
+# `pdfcer-gui-sign/text/sign_picture`
 
 The words of the Sign window's *Picture in the box* row, and the signing
 receipt's line about it.

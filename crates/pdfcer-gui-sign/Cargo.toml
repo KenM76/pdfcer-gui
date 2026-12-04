@@ -1,0 +1,27 @@
+# pdfcer-gui-sign: the Sign feature, paired with the engine's signing family.
+# Exists only in a build with `signing`; `pdfcer-gui-base` names it as an
+# optional dependency and re-exports it as `sign`.
+#
+# Depends on `pdfcer-gui-foundation` and the engine, never on base: base
+# depends on this. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-sign"
+description = "The pdfcer-gui Sign feature: identities, placement, refusals and their wording."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+
+# Same git/branch spec as every other GUI crate, so cargo unifies them into
+# one build of the engine. `signing` is always on: this crate is the signing.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["signing"] }
+
+# pdfcer-fetch: `timestamp` asks an RFC 3161 server over the network.
+pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
+
+[features]
+# PAdES B-T: an RFC 3161 timestamp over the network.
+timestamp = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]

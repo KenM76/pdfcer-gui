@@ -2,7 +2,7 @@
 //! certificates, CRLs and OCSP responses in a signed document's `/DSS` so its
 //! signatures can be checked later without going online (PAdES B-LT).
 
-use crate::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.add_validation_evidence` — the label and the hover.
 #[must_use]

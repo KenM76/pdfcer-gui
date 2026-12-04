@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/sign/tests`
+# `pdfcer-gui-sign/tests`
 
 ## Item notes
 

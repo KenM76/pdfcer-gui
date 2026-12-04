@@ -1,0 +1,19 @@
+# pdfcer-gui-foundation: the types every GUI feature crate needs. A feature
+# crate depends on this, and pdfcer-gui-base depends on the feature crates.
+# Without it, a feature crate would have to depend on base for its trace and
+# base would have to depend on the feature crate, and that is a cycle.
+#
+# What goes in here: a module that names no other GUI module and that a
+# feature crate needs. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-foundation"
+description = "The pdfcer-gui modules every feature crate needs: the trace, the redacted secret, a command's words."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# egui: `diag` reports a rect as `egui::Rect`, in egui's own `Debug` spelling,
+# which is what `ui-verify` parses.
+egui.workspace = true

@@ -335,24 +335,11 @@ pub mod siblings;
 /// What the snapshot box says on the status row.
 pub mod snapshot;
 
-/// Security ▸ Add archive time-stamp….
+/// The Sign feature's wording — `archive`, `digital_id`, `evidence`, `sign`
+/// and `sign_picture` — lives with its logic in `pdfcer-gui-sign` and is
+/// re-exported here, so callers keep spelling it `text::sign`.
 #[cfg(feature = "signing")]
-pub mod archive;
-/// The *Create a digital ID* form in the Sign window.
-#[cfg(feature = "signing")]
-pub mod digital_id;
-/// Security ▸ Add validation evidence….
-#[cfg(feature = "signing")]
-pub mod evidence;
-/// Every operator-facing string on the control that SIGNS a document — the
-/// write side of a subject whose read side is `text::security` (what a document
-/// says about its protection) and `text::trust` (what pdfcer could and could
-/// not check about a signature that already exists).
-#[cfg(feature = "signing")]
-pub mod sign;
-/// The Sign window's picture in a visible signature.
-#[cfg(feature = "signing")]
-pub mod sign_picture;
+pub use pdfcer_gui_sign::text::{archive, digital_id, evidence, sign, sign_picture};
 /// **What this shell says about a digital signature before and after it
 /// writes.** The claim-bearing area of the catalog: every sentence is a
 /// translation of a distinction `pdfcer-core`'s `signature` module draws, and

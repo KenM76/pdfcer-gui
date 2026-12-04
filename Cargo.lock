@@ -3122,11 +3122,29 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-emf",
  "pdfcer-fetch",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-sign",
  "pdfcer-host",
  "pdfcer-ocr-host",
  "pdfcer-print",
  "pdfcer-render",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "pdfcer-gui-foundation"
+version = "0.1.0"
+dependencies = [
+ "egui",
+]
+
+[[package]]
+name = "pdfcer-gui-sign"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
+ "pdfcer-fetch",
+ "pdfcer-gui-foundation",
 ]
 
 [[package]]

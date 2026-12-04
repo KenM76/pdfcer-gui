@@ -1,4 +1,4 @@
-//! Design and rationale: `docs/modules/pdfcer-gui-base/sign/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-sign/tests.md`.
 #![cfg(test)]
 //! Tests for [`super`] — the headless half of signing.
 //!

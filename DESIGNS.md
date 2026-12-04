@@ -1859,9 +1859,14 @@ feature out of base into its own crate, together with its `text/<feature>`
 wording, when the engine splits the matching capability into its own crate
 (Pass 801's order: import, page marks, redact, sign, ocr, …).
 
-- **Ready when the engine reaches them:** `redact`, `sign`, `ocr` and `stamps`
-  already read only base's foundation (`diag`, `units`, `prefs`), plus the
-  wording that names their refusal types.
+- **Built: `pdfcer-gui-foundation` and `pdfcer-gui-sign`.** The foundation
+  holds `diag`, `secret` and `CommandText`; the sign crate holds the Sign
+  logic and its five wording modules (`archive`, `digital_id`, `evidence`,
+  `sign`, `sign_picture`). Base re-exports each at its old path, so no caller
+  changed. Base's ceiling fell by 3,301 lines.
+- **Ready when the engine reaches them:** `redact`, `ocr` and `stamps` read
+  only `diag`, `units` and `prefs`, plus the wording that names their refusal
+  types. `units` and the `prefs` types join the foundation first.
 - **Import has no worthwhile counterpart.** The engine's `pdfcer-import`
   matches only the clipboard decoders `clippaste::{dib, page, textbox}` (482
   lines, no crate edges). That is too small to repay a workspace member. The
@@ -1873,10 +1878,16 @@ wording, when the engine splits the matching capability into its own crate
 - **Forms and annotations wait too.** Base's form modules (`form*`, `field*`,
   2,406 lines) reach `canvas`, `dialogs`, `panels` and `entry`. The annotation
   modules (`annot*`) are the editing core that every tool shares.
-- **The prerequisite is a foundation crate beneath the features.** A feature
-  crate cannot depend on base while base depends on it. So `diag`, `units`,
-  `picture` and the `prefs` types go into one crate first, or the feature's
-  callers in base move up with it.
+- **Why the foundation crate exists.** A feature crate cannot depend on base
+  while base depends on it. What a feature needs from beneath goes into
+  `pdfcer-gui-foundation`; nothing goes there only because it is a leaf.
+- **Each new crate is named in five places:** the workspace `members`, base's
+  `Cargo.toml` (optional dependency, forwarded feature), the scan roots of the
+  source-reading gates (`check-ui-strings`, `check-theme-colors`,
+  `check-trace-names`, `check-unit-conversion`, `check-unreachable-refusals`,
+  `check-settings-funnel`, and `check-engine-api-drift` if it takes an engine
+  crate), `THIRD_PARTY_LICENSES.md`, and the fold-in copy list in
+  `PROJECT_PLAN.md`.
 
 ### A scheduling constraint that applies to every stage
 

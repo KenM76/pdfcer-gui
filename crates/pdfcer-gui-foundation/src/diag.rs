@@ -5,7 +5,7 @@
 //! instrument every other module of the application is measured with, and the
 //! contract below is what keeps it safe to leave switched on in the source.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/diag.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-foundation/diag.md`.
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};

@@ -16,4 +16,4 @@ expect isn't a hard rule but more of a logical goal."
 **How to apply:** Split by responsibility, never by line count. A cohesive
 crate over the cap goes in the baseline with a comment naming its single
 purpose. The hard rule is still that the ceiling never rises. It is not a reason to
-leave unrelated code jumbled together. See [[crate-split-standing]].
+leave unrelated code jumbled together. See [[project_crate_split_standing]].

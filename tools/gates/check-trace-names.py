@@ -262,13 +262,15 @@ NL = chr(10)
 WS = "[ " + chr(9) + chr(13) + NL + "]*"
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-# BOTH GUI CRATES. `diag` — the trace facility the names in question are
-# emitted through — lives in `pdfcer-gui-base`, and a root list naming only
-# `pdfcer-gui` would stop seeing its call sites without failing: the gate
-# would find nothing and report clean.
+# EVERY GUI CRATE. `diag` — the trace facility the names in question are
+# emitted through — lives in `pdfcer-gui-foundation` and is called from all of
+# them; a root missing here stops seeing its call sites without failing: the
+# gate would find nothing and report clean.
 SRCS = [
     ROOT / "crates" / "pdfcer-gui" / "src",
     ROOT / "crates" / "pdfcer-gui-base" / "src",
+    ROOT / "crates" / "pdfcer-gui-foundation" / "src",
+    ROOT / "crates" / "pdfcer-gui-sign" / "src",
 ]
 EXEMPT = "trace-name-exempt:"
 

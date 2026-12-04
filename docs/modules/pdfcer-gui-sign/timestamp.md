@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/sign/timestamp`
+# `pdfcer-gui-sign/timestamp`
 
 The RFC 3161 time-stamping server a PAdES B-T signature asks, and whether this
 build can ask one at all.

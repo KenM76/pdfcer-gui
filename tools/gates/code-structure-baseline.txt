@@ -63,7 +63,7 @@ file crates/pdfcer-gui-base/src/subactions/vector.rs
 file crates/pdfcer-gui-base/src/text/commands/mod.rs
 file crates/pdfcer-gui-base/src/text/panels/formfield.rs
 file crates/pdfcer-gui-base/src/text/redact/mod.rs
-file crates/pdfcer-gui-base/src/text/sign.rs
+file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui/src/app/actions/annots.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
@@ -174,7 +174,7 @@ fn crates/pdfcer-gui-base/src/ribbontabs/markup.rs::tab
 fn crates/pdfcer-gui-base/src/ribbontabs/pages.rs::tab
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::detail
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::row
-fn crates/pdfcer-gui-base/src/sign/mod.rs::prepare
+fn crates/pdfcer-gui-sign/src/lib.rs::prepare
 fn crates/pdfcer-gui-base/src/snapmark.rs::snap_marker_shapes
 fn crates/pdfcer-gui-base/src/swatch.rs::show_mk
 fn crates/pdfcer-gui-base/src/tabordermodel.rs::collect

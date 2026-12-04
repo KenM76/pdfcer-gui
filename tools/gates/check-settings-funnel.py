@@ -136,7 +136,7 @@ import engine_path  # noqa: E402
 LOCK = pathlib.Path("Cargo.lock")
 
 #: The shell's source tree — the population searched for consumers.
-# BOTH GUI CRATES. A settings field consumed in `pdfcer-gui-base` — `acrobat`
+# EVERY GUI CRATE. A settings field consumed in `pdfcer-gui-base` — `acrobat`
 # is reached with the operator's configured viewer path — must count as
 # consumed, and a root list that names only `pdfcer-gui` would not say so: it
 # would find no read and report the setting orphaned, or, for a field whose only
@@ -144,6 +144,8 @@ LOCK = pathlib.Path("Cargo.lock")
 SRCS = [
     pathlib.Path("crates/pdfcer-gui/src"),
     pathlib.Path("crates/pdfcer-gui-base/src"),
+    pathlib.Path("crates/pdfcer-gui-foundation/src"),
+    pathlib.Path("crates/pdfcer-gui-sign/src"),
 ]
 
 

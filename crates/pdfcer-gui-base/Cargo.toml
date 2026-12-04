@@ -42,6 +42,14 @@ egui.workspace = true
 # egui-shell: the ribbon icon request and theme accents the icon painter answers.
 egui-shell.workspace = true
 
+# pdfcer-gui-foundation: `diag`, `secret` and `CommandText`, re-exported at
+# their old paths. They sit beneath the feature crates, which base names.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+
+# pdfcer-gui-sign: the Sign feature, re-exported as `sign` and its wording
+# under `text`. Present only with `signing`.
+pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
+
 # native-gl: the GL error record the upload ledger attributes.
 native-gl = { path = "../native-gl" }
 
@@ -63,9 +71,9 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # of one crate; a divergence here would silently compile the engine twice.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 
-# pdfcer-fetch = the engine's network crate: `sign::timestamp` asks an RFC 3161
-# server and `ocr::fetch` downloads pinned model files. Optional behind
-# `timestamp` and `model-download`, so a build with neither has no network code
+# pdfcer-fetch = the engine's network crate: `ocr::fetch` downloads pinned
+# model files and `printspooler` speaks IPP over TLS. Optional behind
+# `model-download` and `ipps`, so a build with neither has no network code
 # (pdfcer-core and pdfcer-render never do).
 pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
 
@@ -121,9 +129,9 @@ paddle = ["pdfcer-core/paddle", "pdfcer-ocr-host/paddle"]
 ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-ocr-host/ocr-vl"]
 # The private-key side; `pdfcer-gui` forwards its own `signing` here. Not a
 # default: base carries no capability the top crate did not ask for.
-signing = ["pdfcer-core/signing"]
+signing = ["pdfcer-core/signing", "dep:pdfcer-gui-sign"]
 # PAdES B-T: signing plus an RFC 3161 timestamp over the network.
-timestamp = ["signing", "dep:pdfcer-fetch", "pdfcer-fetch/download"]
+timestamp = ["signing", "pdfcer-gui-sign/timestamp"]
 # Downloading the engine's pinned OCR model files (`ocr::fetch`).
 model-download = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]
 # `ipps://` printer addresses: IPP over TLS through the engine's network crate.

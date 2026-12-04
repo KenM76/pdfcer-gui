@@ -1,13 +1,13 @@
-//! # `sign` — putting the operator's own digital signature on a document
+//! # pdfcer-gui-sign — putting the operator's own digital signature on a document
 //!
-//! The answer to the request this shell filed on **2026-09-03**: *"a document
-//! cannot be signed."* `pdfcer-core` answered it on 2026-09-05 with
-//! `pdfcer_core::sign` — 101 public items across `Pass 10.7` (PKCS#12 identity
-//! loading), `10.8` (the CAdES `SignedData`, PAdES B-B) and `10.9`
-//! (`EditSession::sign`) — whose own module header says it is *"the family the
-//! `pdfcer-gui` request of 2026-09-03 asked for."*
+//! The Sign feature's logic and its wording (`text`), paired with the engine's
+//! signing family (`pdfcer_core::sign`). Depends on `pdfcer-gui-foundation`
+//! only; `pdfcer-gui-base` re-exports this crate as `sign` and its wording as
+//! `text::{archive, digital_id, evidence, sign, sign_picture}`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/sign/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-sign/lib.md`.
+
+#![forbid(unsafe_code)]
 
 use std::path::{Path, PathBuf};
 
@@ -19,7 +19,7 @@ use pdfcer_core::sign::apply::{MdpPermission, SignApplyError, SignReport, SignRe
 use pdfcer_core::sign::pkcs12::{Pkcs12Error, Pkcs12Report, Pkcs12Signer};
 use pdfcer_core::writer::SaveOptions;
 
-use crate::secret::Secret;
+use pdfcer_gui_foundation::secret::Secret;
 
 /// The RFC 3161 server a B-T signature asks, and whether this build can.
 pub mod timestamp;
@@ -29,6 +29,9 @@ pub mod evidence;
 
 /// The picture a visible signature is drawn with.
 pub mod picture;
+
+/// Every operator-facing string of the Sign feature.
+pub mod text;
 
 // ---------------------------------------------------------------------------
 // What the document says today
@@ -61,7 +64,7 @@ pub struct Standing {
     /// Whether [`OpenDoc::path`] names a file that exists.
     ///
     /// Asked of the **file system** rather than carried as a flag, exactly as
-    /// `crate::app::save::has_a_file` asks it: a second source of truth drifts,
+    /// `pdfcer_gui::app::save::has_a_file` asks it: a second source of truth drifts,
     /// and the failure when it does is writing over the wrong file.
     pub on_disk: bool,
     /// **The empty signature fields somebody already placed in this document.**
@@ -331,7 +334,7 @@ impl Identity {
         let bytes = std::fs::read(path).map_err(|e| IdentityFailure::Unreadable(e.to_string()))?;
         let signer = Pkcs12Signer::from_der(&bytes, passphrase.expose_str())
             .map_err(IdentityFailure::Import)?;
-        crate::diag::trace(|| {
+        pdfcer_gui_foundation::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
             // WHAT IS ABSENT HERE IS THE DESIGN. No passphrase, no length
@@ -550,7 +553,7 @@ impl Prepared {
             let _ = std::fs::remove_file(&temporary);
             return Err(WriteFailure(err.to_string()));
         }
-        crate::diag::trace(|| {
+        pdfcer_gui_foundation::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
             // `path` is Debug-quoted for `protect-written`'s reason: a
@@ -678,7 +681,7 @@ pub fn prepare(
         }
     };
 
-    crate::diag::trace(|| {
+    pdfcer_gui_foundation::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         // `into_field=` is a BIT, not the field's name. A field name is text
         // out of the operator's own document — a title block's wording, a
@@ -718,7 +721,7 @@ pub fn prepare(
     }
     .map_err(PrepareFailure::Engine)?;
 
-    crate::diag::trace(|| {
+    pdfcer_gui_foundation::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         // `field_reused=`, `locked=`, `notes=` and `certified=` are what
         // `Pass 10.12`–`10.14` added, and each is the ONE fact a check needs to

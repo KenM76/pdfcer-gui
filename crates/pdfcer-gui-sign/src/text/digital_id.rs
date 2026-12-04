@@ -1,7 +1,7 @@
 //! # `text::digital_id` — every operator-facing string on the Sign window's
 //! *Create a digital ID* form
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/digital_id.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-sign/text/digital_id.md`.
 
 use pdfcer_core::sign::digital_id::{IdError, IdKeyAlgorithm};
 

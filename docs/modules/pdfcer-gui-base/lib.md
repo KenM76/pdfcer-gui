@@ -44,15 +44,15 @@ says so at the re-export.
 
 ## Item notes
 
-### `mod diag`
+### `diag` and `secret`
 
-The instrument every other module is measured with, and the reason R1 can
-be satisfied at all: a GUI defect's only honest oracle is the running
-application, and what happens between the window manager and the first line
-of our code is unobservable from the source.
+Re-exported from `pdfcer-gui-foundation`, which sits beneath the feature
+crates so they can trace too. See `docs/modules/pdfcer-gui-foundation/`.
 
-Lowest thing in the stack by fan-in — sixteen modules report through it —
-which is exactly why it is the anchor of this crate.
+### `sign`
+
+Re-exported from `pdfcer-gui-sign`, with its wording under `text`. See
+`docs/modules/pdfcer-gui-sign/lib.md`.
 
 ### `mod trust`
 

@@ -6,23 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/mod.md`.
 
-/// The two operator-visible strings a ribbon command carries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CommandText {
-    /// What the control says. Sentence case, no trailing period; an
-    /// ellipsis when activating it opens a dialog rather than acting.
-    pub label: &'static str,
-    /// What the control says on hover. A full sentence, with punctuation.
-    pub tooltip: &'static str,
-}
-
-impl CommandText {
-    /// Pair a label with its tooltip.
-    #[must_use]
-    pub const fn new(label: &'static str, tooltip: &'static str) -> Self {
-        Self { label, tooltip }
-    }
-}
+/// The two operator-visible strings a ribbon command carries. Defined in
+/// `pdfcer-gui-foundation` so a feature crate can word its own commands.
+pub use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// The File tab's Save As copy, a module of its own under R2 — the same seam
 /// [`annotate`] and [`view`] are drawn on. Re-exported, so callers keep

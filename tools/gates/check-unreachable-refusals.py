@@ -213,6 +213,8 @@ MARKER_ROOTS = (
     # because an unlisted root is not reported as unscanned: the gate finds no
     # marker there and passes.
     ROOT / "crates" / "pdfcer-gui-base" / "src",
+    ROOT / "crates" / "pdfcer-gui-foundation" / "src",
+    ROOT / "crates" / "pdfcer-gui-sign" / "src",
 )
 
 #: `UNREACHABLE-FROM: a::b::C::D @ 025d703d`
