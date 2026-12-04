@@ -239,12 +239,12 @@ pub fn attributions() -> &'static [Attribution] {
         // `check-shipped-assets.py` looks for the directory path:
         // crates/pdfcer-gui/assets/models/paddle
         Attribution {
-            component: "The PaddleOCR PP-OCRv5 English and French models, the third OCR engine",
+            component: "The PaddleOCR PP-OCRv6 small English and French models, the third OCR engine",
             creator: "The PaddleOCR authors (PaddlePaddle)",
-            origin: "Hugging Face, PaddlePaddle/PP-OCRv5_mobile_det_onnx and latin_PP-OCRv5_mobile_rec_onnx; the licence ships beside them in models/paddle",
+            origin: "Hugging Face, PaddlePaddle/PP-OCRv6_small_det_onnx and PP-OCRv6_small_rec_onnx; the licence ships beside them in models/paddle",
             licence: "Apache-2.0",
             licence_url: None,
-            changes: "The recognition model was converted from ONNX opset 7 to 13, its weights unchanged, and its character list extracted to dict.txt; the detection model is unchanged.",
+            changes: "Both models are unchanged; the recogniser's character list was extracted to dict.txt.",
         },
     ]
 }

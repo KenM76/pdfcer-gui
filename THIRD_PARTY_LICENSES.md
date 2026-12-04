@@ -7802,22 +7802,20 @@ Apache-2.0 font faces (no font file or outline data is included), and
 evaluation datasets of which no text or image is redistributed. The engine's
 code is the `ocrcer-core` crate, listed with the other crates above.
 
-### Bundled PaddleOCR PP-OCRv5 models (Apache-2.0)
+### Bundled PaddleOCR PP-OCRv6 models (Apache-2.0)
 
-The files in `models/paddle/` in this portable folder are the PP-OCRv5 text
-detection model and the PP-OCRv5 Latin-script recognition model, which reads
-English and French: the third recogniser the OCR dialog offers. They were
-trained and exported to ONNX by the **PaddleOCR authors** (PaddlePaddle,
+The files in `models/paddle/` in this portable folder are the PP-OCRv6 small
+text detection and recognition models; the recogniser reads English and
+French, and is the third recogniser the OCR dialog offers. They were trained
+and exported to ONNX by the **PaddleOCR authors** (PaddlePaddle,
 <https://github.com/PaddlePaddle/PaddleOCR>) and published on Hugging Face as
-`PaddlePaddle/PP-OCRv5_mobile_det_onnx` and
-`PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx`, licensed **Apache-2.0**; the
-licence text ships beside them as `models/paddle/LICENSE`.
+`PaddlePaddle/PP-OCRv6_small_det_onnx` and
+`PaddlePaddle/PP-OCRv6_small_rec_onnx`, licensed **Apache-2.0**; the licence
+text ships beside them as `models/paddle/LICENSE`.
 
-**pdfcer has modified two of these files.** `det.onnx` is unchanged and
-renamed only. `rec.onnx` was converted from ONNX opset 7 to opset 13 so the
-runtime pdfcer links can load it; its weights are unchanged. `dict.txt` is the
-model's character list, extracted from the export's `inference.yml`.
-Per-file SHA-256 hashes are recorded in
+**pdfcer has not modified the models.** `det.onnx` and `rec.onnx` are renamed
+only. `dict.txt` is the model's character list, extracted from the export's
+`inference.yml`. Per-file SHA-256 hashes are recorded in
 `crates/pdfcer-gui/assets/models/paddle/PROVENANCE.md`.
 
 ### Bundled Foxit substitute faces (BSD-3-Clause, via pdfium)

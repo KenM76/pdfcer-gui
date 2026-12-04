@@ -122,7 +122,7 @@ ocrcer = ["pdfcer-core/ocrcer", "pdfcer-ocr-host/ocrcer"]
 
 # `paddle` — the third recogniser, `pdfcer_core::ocr::engine_paddle`
 # (PaddleOCR PP-OCR exports run through `rten`, which `ocrs` already links).
-# The package ships PP-OCRv5 det.onnx, a Latin rec.onnx and its dict.txt in
+# The package ships PP-OCRv6 det.onnx, rec.onnx and its dict.txt in
 # `models/paddle`; an operator may replace rec.onnx and dict.txt for another language.
 paddle = ["pdfcer-core/paddle", "pdfcer-ocr-host/paddle"]
 # `ocr-vl` — PaddleOCR-VL, whose weights are an add-on folder.

@@ -1,4 +1,4 @@
-# PROVENANCE — PaddleOCR PP-OCRv5 Latin models (English and French)
+# PROVENANCE — PaddleOCR PP-OCRv6 small models (English and French)
 
 Three files that pdfcer-gui redistributes in its portable folder as
 `models/paddle/`, where the PaddleOCR recogniser
@@ -7,36 +7,42 @@ so `package-portable.py` copies this directory and the attribution is written
 by hand in `about.hbs` and in the About dialog.
 
 - **Creator:** the PaddleOCR authors (PaddlePaddle,
-  <https://github.com/PaddlePaddle/PaddleOCR>), who trained PP-OCRv5 and
+  <https://github.com/PaddlePaddle/PaddleOCR>), who trained PP-OCRv6 and
   published the ONNX exports.
-- **Source:** Hugging Face, retrieved 2026-09-28:
-  - `PaddlePaddle/PP-OCRv5_mobile_det_onnx`, file `inference.onnx`;
-  - `PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx`, files `inference.onnx` and
+- **Source:** Hugging Face:
+  - `PaddlePaddle/PP-OCRv6_small_det_onnx` at commit
+    `28fe5895c24fd108c19eb3e8479f4ab385fbfc62`, file `inference.onnx`;
+  - `PaddlePaddle/PP-OCRv6_small_rec_onnx` at commit
+    `b8f84f0b80c529de40b4fbb3544b84fa7233a513`, files `inference.onnx` and
     `inference.yml`.
 - **Licence: `Apache-2.0`**, as both model cards declare. `LICENSE` in this
   directory is PaddleOCR's copy of the licence text.
-- **Languages:** the Latin-script recogniser — English (US, UK and Canadian
-  spelling are the same alphabet) and French, every accent and ligature
-  Québécois text uses included (é è ê ë à â î ï ô û ù ü ÿ ç œ æ), with digits and
-  punctuation. 836 dictionary entries.
+- **Languages:** one multilingual recogniser with 18,708 dictionary entries.
+  English and French are the ones pdfcer ships it for; every accent and
+  ligature Québécois text uses (é è ê ë à â î ï ô û ù ü ÿ ç œ æ) is in the
+  dictionary, with digits, punctuation and drafting signs such as ° ± Ø.
 
 ## Changes made by pdfcer (Apache-2.0 §4(b))
 
-- `det.onnx` — **unchanged**, renamed only.
-- `rec.onnx` — **converted from ONNX opset 7 to opset 13** with
-  `onnx.version_converter.convert_version(model, 13)` and checked with
-  `onnx.checker.check_model`. The weights are untouched. The ONNX runtime the
-  engine links (`rten`) refuses the opset-7 form: `BatchNormalization` carries
-  the removed `spatial` attribute and `Slice` takes its bounds as attributes.
-- `dict.txt` — **extracted** from `inference.yml`,
-  `PostProcess.character_dict`, one entry per line, LF endings. The engine's
-  CTC decoder reads it; the export embeds no `character` metadata.
+- `det.onnx`, `rec.onnx` — **unchanged**, renamed only.
+- `dict.txt` — **extracted** from `inference.yml`, `PostProcess.character_dict`,
+  one entry per line, LF endings, with `yaml.safe_load` so an entry YAML keeps
+  (U+3000 ideographic space) is kept. The engine prefers `dict.txt` to the yml;
+  its yml reader refuses that entry (engine request G346).
 
 | Shipped as | Upstream | Bytes | SHA-256 |
 |---|---|---:|---|
-| `det.onnx` | `PP-OCRv5_mobile_det_onnx/inference.onnx` | 4,826,518 | `a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d` |
-| `rec.onnx` | `latin_PP-OCRv5_mobile_rec_onnx/inference.onnx` (8,042,023 B, `7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498`), converted | 8,075,678 | `54d7e99d58eed786f0d5647f4121e889ef08f3a9671ef74b64a77c6d3cc076ad` |
-| `dict.txt` | `latin_PP-OCRv5_mobile_rec_onnx/inference.yml`, extracted | 2,616 | `ccbcc45730b3fbbd9050c5bc74db6a99067141ef1035e3d14889a84a6b9b1aff` |
+| `det.onnx` | `PP-OCRv6_small_det_onnx/inference.onnx` | 9,880,512 | `d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e` |
+| `rec.onnx` | `PP-OCRv6_small_rec_onnx/inference.onnx` | 21,159,378 | `5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634` |
+| `dict.txt` | `PP-OCRv6_small_rec_onnx/inference.yml`, extracted | 74,947 | `b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d` |
+
+## Why the small pair
+
+Measured with the engine CLI against the PP-OCRv5 Latin mobile pair it
+replaces, on `ncored-benchmark-cad-drawing.pdf` at 200 dpi: 318 words matching
+the drawing's own text against 240, mean confidence 98.4 % against 90.0 %, 8 s
+against 12 s. On `fixtures/ocr-two-columns.pdf` the text is identical. The
+medium recogniser is 3.6 times larger for no gain on that fixture.
 
 Shipping, and the choice of English and French over the engine's Chinese
 models, are the operator's rulings.
