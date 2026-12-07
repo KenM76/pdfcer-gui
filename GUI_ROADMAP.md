@@ -446,6 +446,8 @@ an older version through the engine, by text and by appearance, lists the
 changes in the Compare panel, jumps to one on click and marks them as comments.
 It is a panel, not a view mode.
 
+**Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
+
 **How much of cross-run text editing?** Is *edit one run at a time, refused in a
 sentence when the caret lands on a seam* an acceptable resting state for another
 year, or is this the thing that has to be right? *Blocks:* whether a multi-run
