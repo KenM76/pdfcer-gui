@@ -348,6 +348,10 @@ pub struct VectorTally {
     pub profiles_unused: usize,
     /// Of those pages, how many each reason applied to.
     pub profile_reasons: ProfileReasons,
+    /// Runs of text sent as characters in the document's own fonts.
+    pub text_runs: usize,
+    /// Runs of text sent as shapes while text as text was on.
+    pub text_outlined: usize,
 }
 
 /// Why an embedded colour profile could not be used, in pages per reason; a
@@ -389,6 +393,8 @@ impl VectorTally {
             patches: self.patches + other.patches,
             profiles_unused: self.profiles_unused + other.profiles_unused,
             profile_reasons: self.profile_reasons.plus(other.profile_reasons),
+            text_runs: self.text_runs + other.text_runs,
+            text_outlined: self.text_outlined + other.text_outlined,
         }
     }
 }

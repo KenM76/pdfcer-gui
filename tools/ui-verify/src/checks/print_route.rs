@@ -123,7 +123,7 @@ fn launch(
 
 /// One launch on `fixture`: click each of `clicks`, press Print, and return
 /// the spool line.
-fn round(
+pub(crate) fn round(
     ctx: &CheckContext,
     report: &mut CheckReport,
     n: usize,
@@ -157,7 +157,7 @@ fn round(
 }
 
 /// The number after ` key=` in `line`, or 0.
-fn count(line: &str, key: &str) -> usize {
+pub(crate) fn count(line: &str, key: &str) -> usize {
     line.split(&format!(" {key}="))
         .nth(1)
         .and_then(|rest| rest.split(' ').next())

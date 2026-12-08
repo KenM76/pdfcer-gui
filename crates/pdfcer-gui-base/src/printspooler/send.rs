@@ -103,7 +103,7 @@ fn from_engine_report(
     crate::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
-            "print-spool-done printer={printer} pages={} printed={} dpi={:?} clipped={} job_id={:?} vector={vector_sheets} fell_back={fell_back} gradients={} transparent={} patches={} profiles_unused={} why={}",
+            "print-spool-done printer={printer} pages={} printed={} dpi={:?} clipped={} job_id={:?} vector={vector_sheets} fell_back={fell_back} gradients={} transparent={} patches={} profiles_unused={} text_runs={} text_outlined={} why={}",
             report.pages,
             report.printed,
             report.dpi,
@@ -113,6 +113,8 @@ fn from_engine_report(
             tally.transparent,
             tally.patches,
             tally.profiles_unused,
+            tally.text_runs,
+            tally.text_outlined,
             image_reasons.join("|"),
         )
     });

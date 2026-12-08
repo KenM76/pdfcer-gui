@@ -61,5 +61,8 @@ pub const REGION_PRINT_VECTOR_TRANSPARENCY: &str = "print.vector-transparency";
 /// The Smaller picture areas switch, drawn while vector transparency is on.
 pub const REGION_PRINT_TIGHT_PATCHES: &str = "print.tight-patches";
 
+/// The Text as text switch, beside the vector switches.
+pub const REGION_PRINT_TEXT_AS_TEXT: &str = "print.text-as-text";
+
 /// One region per colour choice, suffixed with the choice's trace word.
 pub const REGION_COLOUR_PREFIX: &str = "print.colour.";

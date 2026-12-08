@@ -54,6 +54,12 @@ impl PrintDialog {
                 &report.image_reasons,
             ));
         }
+        if report.tally.text_outlined > 0 {
+            notes.push(t::route::text_outlined(
+                report.tally.text_outlined,
+                report.tally.text_runs + report.tally.text_outlined,
+            ));
+        }
         if report.tally.patches > 0 {
             notes.push(t::route::patched(report.tally.patches));
         }
@@ -98,7 +104,9 @@ impl PrintDialog {
         if let Some(sent) = self.commit_direct(doc, job, page_sizes) {
             return sent;
         }
-        let (mut bitmaps, plated, plates) = self.render_sheets(doc, job, page_sizes)?;
+        // Lent to the spooler until `spool` returns, at the end of this scope.
+        let mut fonts = super::route::JobFonts::for_route(self.vector_offered());
+        let (mut bitmaps, plated, plates) = self.render_sheets(doc, job, page_sizes, &mut fonts)?;
         // The orientation page is the FIRST PLANNED page — the one `plan`
         // resolved orientation from. Not `pages[0]`: the sequence may be
         // reversed or range-filtered. Not the first bitmap either: a poster
@@ -137,6 +145,7 @@ impl PrintDialog {
         doc: &OpenDoc,
         job: &Job,
         page_sizes: &[(f64, f64)],
+        fonts: &mut super::route::JobFonts,
     ) -> Result<(Vec<PageBitmap>, Vec<bool>, spooler::PlateTally), String> {
         // The SAME builder the preview calls. See `render_options` for the
         // choices it encodes and why a second copy of them here would defeat
@@ -202,7 +211,7 @@ impl PrintDialog {
                 continue;
             }
             bitmaps.push(super::route::plain_sheet(
-                &view, page, plan, size, &options, vector,
+                &view, page, plan, size, &options, vector, fonts,
             )?);
         }
         plated.resize(bitmaps.len(), false);
@@ -470,9 +479,15 @@ mod tests {
                 wrong_channels: 1,
                 ..spooler::ProfileReasons::default()
             },
+            text_runs: 7,
+            text_outlined: 3,
         };
         let notes = PrintDialog::commit_notes(Ok(&ok)).expect("a receipt");
         assert!(notes.iter().any(|n| n.starts_with("2 areas")), "{notes:?}");
+        assert!(
+            notes.iter().any(|n| n.starts_with("3 of 10 pieces")),
+            "{notes:?}"
+        );
         assert!(
             notes.iter().any(|n| n.starts_with("On 1 page")
                 && n.ends_with(
@@ -482,6 +497,7 @@ mod tests {
         );
         ok.tally.patches = 0;
         ok.tally.profiles_unused = 0;
+        ok.tally.text_outlined = 0;
         assert_eq!(PrintDialog::commit_notes(Ok(&ok)).map(|n| n.len()), Some(1));
     }
 

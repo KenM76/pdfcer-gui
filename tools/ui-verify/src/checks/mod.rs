@@ -617,6 +617,8 @@ pub mod print_running;
 pub mod print_saved_presets;
 pub mod print_shop;
 pub mod print_slow_printer;
+/// Text as text sends characters in the document's own fonts.
+pub mod print_text;
 pub mod properties_pane;
 /// Edits to an RC4 file wait for the operator, and a save says what they cost.
 pub mod rc4_append;

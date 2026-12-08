@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **41 of 693** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `wanted` — a real gap — **39 of 693** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -147,8 +147,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 |---|---|
 | **Imposed sheets (N-up, booklet, poster) print as vectors through a driver** | **wanted — next.** The print dialog still sends N-up and booklet sheets as pictures and says so; the vector route needs the dialog to drop unprinted comments before compose, as the CLI does. |
 | **`pdfcer impose`: write an N-up, booklet or poster PDF without printing** — `pdfcer_print::compose::impose` | **wanted — next.** The engine's row names a Tools entry; it shares the print dialog's shape controls. |
-| **Text prints as text with the document's own fonts on the Windows print route** | **wanted — next.** `PrivateFonts` and `EmfOptions::with_installed_faces` are not yet passed on this shell's Windows print path. |
-| **Print text as text in the document's own fonts (Windows route)** — the modules `pdfcer_print::private_fonts` and `pdfcer_emf::print_text`, `EmfOptions::with_installed_faces`, `EmfExport::faces` | **wanted — E075's sibling, Pass 825.0.** The GUI's direct print route sends each page as an EMF with text as outlines; the engine now loads the document's embedded fonts privately for one job so text reaches the printer as text. |
 | **Impose without printing: N-up, booklet and poster to a new PDF** — the module `pdfcer_print::compose::impose` (`impose`, `Imposition`, `ImposeError`, `parse_sheet_size`, `drop_annotations`) | **wanted — E075.** The operator asked for these layouts in Tools without going through Print; the print dialog's imposed sheets should also go by the vector route instead of as images. |
 | **Several booklet faces per printed sheet, single-sided booklets and printed assembly steps** — the modules `pdfcer_print::imposition::booklet` and `pdfcer_print::imposition::booklet_bands` (`BandOrder`, `BandSides`, `BookletInstructions`), `Shape::with_booklet_bands`, `ImpositionError::BookletBandsOutOfRange`, `ImpositionError::BookletSubsetWithSingleSided` | **wanted — Pass 824.0.** The print dialog's Booklet layout builds its spec with the default one face per sheet; the new options have no control yet. |
 | **Banded page replay** — `DisplayList::replay_rows`, `DisplayList::band_exact`, `BAND_ROW_LATTICE`, `BandBlocker` (`BandBlocker::Image`, `BandBlocker::Gradient`, `BandBlocker::LayerMask`, `BandBlocker::Shading`), `RenderError::BandNotAligned` | **wanted.** The page renderer replays each page on one thread; banding a dense CAD sheet across worker threads is the engine's measured 2.6x to 3.0x. Needs a measurement here first (the canvas renders tiles off the frame loop already), per `BENCHMARK.md`. |
@@ -242,7 +240,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **630 of 693** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **632 of 693** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -757,6 +755,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **Text prints as text with the document's own fonts on the Windows print route** | **shipped — Print ▸ Pages, *Text as text*** (driven by `print_sends_text_as_text`). `PrivateFonts` and `EmfOptions::with_installed_faces` are passed on this shell's Windows print path; see the engine row below. |
+| **Print text as text in the document's own fonts (Windows route)** — the modules `pdfcer_print::private_fonts` and `pdfcer_emf::print_text`, `PrivateFonts`, `installed_font_families`, `EmfText`, `EmfOptions::with_installed_faces`, `EmfExport::faces`, `EmfTextOutcome` (`runs_as_outlines`, `reasons`) | **shipped — Print ▸ Pages, *Text as text*, on by default while *Print as image* is unticked and remembered.** Each vector page is built with `EmfText::EmbeddedFonts` and `with_installed_faces` (the installed families listed once per job by `installed_font_families`); the page's `EmfExport::faces` load into a per-job `PrivateFonts` held until the spool returns (`dialogs::print::route::JobFonts`). A face that will not load re-exports that page with `EmfText::Outlines` and counts all its runs as unloadable, as the engine CLI does. The receipt says how many pieces of text went as shapes (`EmfTextOutcome::runs_as_outlines`, `reasons`); the trace carries `text_runs`, `text_outlined`, `text_why`. Driven by `print_sends_text_as_text`. |
 | **Print by sending the PDF itself to printers that read PDF** — `pdfcer print --pdf-direct`, modules `pdfcer_print::ipp::port`, `pdfcer_print::queue_port` | **shipped — Print ▸ Pages, *Send the PDF itself when the printer reads it*; driven by `print_sends_the_pdf_itself`.** `dialogs::print::direct` resolves the queue's port with `queue_port` and `ipp::resolve_queue_port`, asks each address Get-Printer-Attributes on a worker, and sends `OpenDoc::print_ready_copy` by Print-Job to the first that reads `application/pdf`. Only a plain job goes this way (copies, collation, sides, page ranges, grey, Fit or Actual size, orientation); anything pdfcer lays out itself prints through the driver and the window names it. The receipt names the address and the printer's job id. Driven against `ui-verify`'s local IPP printer through `PDFCER_DIAG_PRINT_DIRECT_URI`; not tried on a real printer, and the port resolution is not driven. |
 | **Print separations** — `pdfcer print --separations` prints one grey plate per ink … | **shipped — Print ▸ Colour ▸ *Separations*; driven by `print_separates_into_plates`.** `dialogs::print::plates` calls `render_plates` for each plain page and spools one grey sheet per ink, labelled by the engine; the note after the job counts the plates and names the inks, and a page the engine declines prints as one composite sheet, counted. |
 | **Separation plates as engine API** — `pdfcer_render::plates::render_plates` … | **consumed — see *Print separations* above.** |

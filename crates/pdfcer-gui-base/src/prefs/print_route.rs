@@ -22,6 +22,9 @@ pub struct VectorRoute {
     /// (`EmfOptions::tight_mask_patches`). Off by default: text freed from a
     /// patch is drawn by the driver, which does not smooth it.
     pub tight_patches: bool,
+    /// Text goes as characters in the document's own fonts, loaded for the
+    /// job only (`EmfText::EmbeddedFonts`); off sends every glyph as a shape.
+    pub text_as_text: bool,
     /// A job goes to a printer that reads PDF as a PDF: the document, or
     /// sheets pdfcer composed for its layout (`dialogs::print::direct`). Off
     /// by default: it asks the network.
@@ -34,6 +37,7 @@ impl Default for VectorRoute {
             gradients: true,
             transparency: true,
             tight_patches: false,
+            text_as_text: true,
             pdf_direct: false,
         }
     }
@@ -47,6 +51,8 @@ const TRANSPARENCY: &str = "print_vector_transparency";
 const TIGHT: &str = "print_tight_patches";
 // ui-text-exempt: file KEYS, as above.
 const DIRECT: &str = "print_pdf_direct";
+// ui-text-exempt: file KEYS, as above.
+const TEXT: &str = "print_text_as_text";
 
 /// Read one line into [`PrintPrefs::vector`], if it is this group's.
 pub(super) fn parse_key(prefs: &mut PrintPrefs, key: &str, value: &str) -> KeyOutcome {
@@ -55,6 +61,7 @@ pub(super) fn parse_key(prefs: &mut PrintPrefs, key: &str, value: &str) -> KeyOu
         TRANSPARENCY => &mut prefs.vector.transparency,
         TIGHT => &mut prefs.vector.tight_patches,
         DIRECT => &mut prefs.vector.pdf_direct,
+        TEXT => &mut prefs.vector.text_as_text,
         _ => return KeyOutcome::NotMine,
     };
     match super::opening::bool_from_key(value) {
@@ -76,6 +83,8 @@ pub(super) fn write_block(prefs: &PrintPrefs, out: &mut String) {
          # it cannot be; false sends such a page as a picture.\n\
          # print_tight_patches: true | false. Make those pictures smaller; the\n\
          # text they no longer cover may print less smooth.\n\
+         # print_text_as_text: true | false. Send text as characters in the\n\
+         # document's own fonts; false sends every letter as a shape.\n\
          # print_pdf_direct: true | false. Send a job to a network printer\n\
          # that reads PDF as a PDF, laid out by pdfcer when it needs layout.\n",
     );
@@ -84,6 +93,7 @@ pub(super) fn write_block(prefs: &PrintPrefs, out: &mut String) {
         (TRANSPARENCY, prefs.vector.transparency),
         (TIGHT, prefs.vector.tight_patches),
         (DIRECT, prefs.vector.pdf_direct),
+        (TEXT, prefs.vector.text_as_text),
     ] {
         out.push_str(key);
         // ui-text-exempt: the file's key/value separator. Never displayed.
@@ -101,6 +111,7 @@ mod tests {
     fn defaults_keep_gradients_and_transparency_vector() {
         let route = VectorRoute::default();
         assert!(route.gradients && route.transparency && !route.tight_patches);
+        assert!(route.text_as_text);
     }
 
     #[test]
@@ -110,6 +121,7 @@ mod tests {
                 gradients: false,
                 transparency: false,
                 tight_patches: true,
+                text_as_text: false,
                 pdf_direct: true,
             },
             ..PrintPrefs::default()

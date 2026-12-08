@@ -44,6 +44,32 @@ pub const fn vector_transparency_hover() -> &'static str {
      page. Untick it to send any page with transparency as a picture."
 }
 
+/// The switch sending text as characters.
+#[must_use]
+pub const fn text_as_text() -> &'static str {
+    "Text as text"
+}
+
+/// Hover on it.
+#[must_use]
+pub const fn text_as_text_hover() -> &'static str {
+    "Send text as real characters in the document's own fonts, lent to the \
+     printer for this job only, so a PDF printer keeps it searchable and the \
+     printer draws it at its own resolution. Text a font cannot carry goes as \
+     shapes, and the receipt says how much. Untick it to send every letter as \
+     a shape."
+}
+
+/// After a job whose text-as-text pages sent some text as shapes.
+#[must_use]
+pub fn text_outlined(runs: usize, of: usize) -> String {
+    format!(
+        "{runs} of {of} pieces of text were sent as shapes rather than characters: \
+         their font could not be lent to the printer, or the text is drawn in a \
+         way characters cannot reproduce."
+    )
+}
+
 /// The switch shrinking those picture areas.
 #[must_use]
 pub const fn tight_patches() -> &'static str {
