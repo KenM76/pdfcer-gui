@@ -40,7 +40,7 @@ pub(crate) fn circular(doc: &OpenDoc, selection: &SelectionState) -> Option<(Dim
     if annot.target.kind != AnnotKind::CeDimension {
         return None;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let record = model
         .dimensions()
         .iter()
@@ -60,7 +60,7 @@ pub(crate) fn perimeter(doc: &OpenDoc, selection: &SelectionState) -> Option<(Di
     if annot.target.kind != AnnotKind::CeDimension {
         return None;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let record = model
         .dimensions()
         .iter()

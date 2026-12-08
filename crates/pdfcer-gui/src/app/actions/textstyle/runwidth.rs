@@ -23,11 +23,19 @@ pub(super) fn apply(doc: &mut OpenDoc, page: usize, target: TargetId, run: usize
         let fitted = match target {
             TargetId::Object(object) => usize::try_from(object)
                 .map_err(|_| FormatError::PageIndex(page))
-                .and_then(|object| session.set_text_run_width(page, object, run, width))
+                .and_then(|object| {
+                    session
+                        .text_mut()
+                        .set_text_run_width(page, object, run, width)
+                })
                 .map(|report| (report, None)),
             TargetId::Leaf(leaf) => usize::try_from(leaf)
                 .map_err(|_| FormatError::PageIndex(page))
-                .and_then(|leaf| session.set_text_run_width_in_form(page, leaf, run, width))
+                .and_then(|leaf| {
+                    session
+                        .text_mut()
+                        .set_text_run_width_in_form(page, leaf, run, width)
+                })
                 .map(|o| {
                     let remedy = crate::text::unshare::remedy_if_shared(o.invocations, o.pages);
                     (o.report, remedy)

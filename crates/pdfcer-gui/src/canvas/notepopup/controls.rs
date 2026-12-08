@@ -143,7 +143,12 @@ fn open_default(ui: &mut egui::Ui, f: &Ctx<'_>, note: &NoteView, actions: &mut V
 
 /// *Delete comment*, and the guard that decides whether it is drawn at all.
 fn delete(ui: &mut egui::Ui, f: &Ctx<'_>, note: &NoteView, actions: &mut Vec<Action>) {
-    if f.doc.session.annotation_deletion_refusal().is_some() {
+    if f.doc
+        .session
+        .annotations()
+        .annotation_deletion_refusal()
+        .is_some()
+    {
         return;
     }
     let button = ui

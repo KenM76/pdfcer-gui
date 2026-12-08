@@ -73,7 +73,7 @@ fn paste(doc: &mut OpenDoc, clip: &pdfcer_core::attachments::AttachmentClip, rep
         )
     });
     super::apply::vector_edit(doc, "paste-attachment", 0, 1, |session| {
-        session.paste_attachment(clip).map(|_| {
+        session.attachments_mut().paste_attachment(clip).map(|_| {
             vec![if replacing {
                 crate::text::attachclip::pasted_over(&name)
             } else {
@@ -157,7 +157,10 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
     });
 
     super::apply::vector_edit(doc, "attach-file", 0, 1, |session| {
-        match session.attach_file_with(&name, &bytes, &options) {
+        match session
+            .attachments_mut()
+            .attach_file_with(&name, &bytes, &options)
+        {
             Ok(_) => Ok(vec![t::attached(&name, size)]),
             // The refusal is inspected here and the error is still returned,
             // which is `super::forms::adopt`'s pattern and its argument:
@@ -185,7 +188,10 @@ fn detach(doc: &mut OpenDoc, key: &[u8], name: &str) {
         format!("detach-file-requested key_len={} name={name:?}", key.len())
     });
     super::apply::vector_edit(doc, "detach-file", 0, 1, |session| {
-        session.detach_file(key).map(|()| vec![t::removed(name)])
+        session
+            .attachments_mut()
+            .detach_file(key)
+            .map(|()| vec![t::removed(name)])
     });
 }
 

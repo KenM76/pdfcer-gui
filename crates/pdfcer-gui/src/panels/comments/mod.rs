@@ -277,7 +277,12 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     // is for *temporarily* unavailable, and a stance is not a temporary
     // condition. The mode selector is the visible explanation, and it is the
     // same treatment every markup tool already gets in Read.
-    let deletable = authoring && doc.session.annotation_deletion_refusal().is_none();
+    let deletable = authoring
+        && doc
+            .session
+            .annotations()
+            .annotation_deletion_refusal()
+            .is_none();
     // **The annotation the CANVAS has selected** — the other half of the
     // interaction `pdfcer-core` describes, and the half this panel was missing:
     //

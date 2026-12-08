@@ -49,6 +49,7 @@ pub(in crate::app::actions) fn adjust(
         objects.len(),
         |session| {
             session
+                .objects_mut()
                 .transform_objects(page, &objects, matrix, TransformOptions::default())
                 .map(|outcome| outcome.disclosures)
         },

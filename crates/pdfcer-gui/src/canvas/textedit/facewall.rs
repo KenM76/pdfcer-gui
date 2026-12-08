@@ -79,6 +79,7 @@ fn session() -> EditSession {
 fn swap_face(session: &mut EditSession) {
     let req = FormatRequest::new(0, RUN_TEXT).font(FontSelector::new(FACE));
     session
+        .text_mut()
         .format_text(&req, &FormatOptions::default())
         .expect("a standard-14 face swap on a three-letter run is accepted");
 }
@@ -88,6 +89,7 @@ fn swap_face(session: &mut EditSession) {
 fn type_the_character(session: &mut EditSession) -> Result<(), String> {
     let req = EditRequest::find_replace(0, RUN_TEXT, TYPED);
     session
+        .text_mut()
         .edit_text(&req, &EditOptions::default())
         .map(|_| ())
         .map_err(|e| e.to_string())
@@ -116,6 +118,7 @@ fn type_the_character_pinned(session: &mut EditSession) -> Result<(), String> {
     let mut req = EditRequest::whole_operator(0, span, TYPED);
     req.target = target;
     session
+        .text_mut()
         .edit_text(&req, &EditOptions::default())
         .map(|_| ())
         .map_err(|e| e.to_string())
@@ -235,6 +238,7 @@ fn a_face_the_page_already_carries_can_be_typed_into_at_once() {
     fn swapped_and_saved(mut session: EditSession, face: &str) -> Vec<u8> {
         let req = FormatRequest::new(0, RUN_TEXT).font(FontSelector::new(face));
         session
+            .text_mut()
             .format_text(&req, &FormatOptions::default())
             .expect("a standard-14 face covers A, B and C");
         session
@@ -255,6 +259,7 @@ fn a_face_the_page_already_carries_can_be_typed_into_at_once() {
     // so there is nothing that exists only in the overlay.
     let back = FormatRequest::new(0, RUN_TEXT).font(FontSelector::new(OTHER_FACE));
     session
+        .text_mut()
         .format_text(&back, &FormatOptions::default())
         .expect("the page's own Times-Roman resource covers A, B and C");
     type_the_character(&mut session).expect(

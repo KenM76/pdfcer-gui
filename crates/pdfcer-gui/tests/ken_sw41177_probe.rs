@@ -186,7 +186,10 @@ fn what_does_the_engine_say_when_his_edit_is_attempted() {
 
     // The edit he would make: correct one character.
     let req = pdfcer_core::text_edit::EditRequest::find_replace(0, "SPACERS", "SPACER");
-    match session.edit_text(&req, &pdfcer_core::text_edit::EditOptions::default()) {
+    match session
+        .text_mut()
+        .edit_text(&req, &pdfcer_core::text_edit::EditOptions::default())
+    {
         Ok(report) => {
             println!("ACCEPTED — the engine made the edit");
             println!("  operators_spanned  : {}", report.operators_spanned);
@@ -265,7 +268,7 @@ fn what_happens_with_the_pinned_request_the_shell_actually_sends() {
 
     let mut req = EditRequest::whole_operator(0, span, "#2 USE SPACER 8 9 10 11 IF REQUIRED.");
     req.target = target;
-    match session.edit_text(&req, &EditOptions::default()) {
+    match session.text_mut().edit_text(&req, &EditOptions::default()) {
         Ok(report) => {
             println!("ACCEPTED with the pinned shape");
             println!("  operators_spanned: {}", report.operators_spanned);
@@ -546,7 +549,10 @@ fn which_cells_on_his_bom_sheet_does_the_engine_actually_refuse() {
         };
         request.target = target;
 
-        match session.edit_text(&request, &EditOptions::default()) {
+        match session
+            .text_mut()
+            .edit_text(&request, &EditOptions::default())
+        {
             Ok(_) => accepted += 1,
             Err(e) => refused.push((*i, run_text.clone(), format!("{:?}", e.refusal_kind()))),
         }
@@ -636,7 +642,10 @@ fn which_characters_can_he_type_into_his_bom_sheet() {
         let mut request =
             EditRequest::whole_operator(page, span, &format!("{}{c}", run_text.trim()));
         request.target = target;
-        match session.edit_text(&request, &EditOptions::default()) {
+        match session
+            .text_mut()
+            .edit_text(&request, &EditOptions::default())
+        {
             Ok(_) => ok.push(c),
             Err(e) => {
                 let kind = format!("{:?}", e.refusal_kind());
@@ -795,7 +804,10 @@ fn measure_page(page: usize) {
             let mut request =
                 EditRequest::whole_operator(page, span, &format!("{}{c}", run_text.trim()));
             request.target = target;
-            match session.edit_text(&request, &EditOptions::default()) {
+            match session
+                .text_mut()
+                .edit_text(&request, &EditOptions::default())
+            {
                 Ok(_) => ok.push(c),
                 Err(e) if format!("{:?}", e.refusal_kind()).contains("UnsupportedFont") => {
                     refused.push(c);
@@ -886,7 +898,7 @@ fn does_the_face_the_refusal_names_actually_unblock_his_edit() {
     // is the edit that refuses.
     let req = pdfcer_core::text_edit::EditRequest::find_replace(0, "SPACERS", "spacers");
     let opts = pdfcer_core::text_edit::EditOptions::default();
-    let first = session.edit_text(&req, &opts);
+    let first = session.text_mut().edit_text(&req, &opts);
     let message = match &first {
         Ok(_) => {
             println!("ACCEPTED on the first attempt — nothing to remedy");
@@ -929,14 +941,17 @@ fn does_the_face_the_refusal_names_actually_unblock_his_edit() {
     };
     let fmt = pdfcer_core::text_edit::FormatRequest::new(0, "SPACERS")
         .font(pdfcer_core::text_edit::FontSelector::new(face));
-    match session.format_text(&fmt, &pdfcer_core::text_edit::FormatOptions::default()) {
+    match session
+        .text_mut()
+        .format_text(&fmt, &pdfcer_core::text_edit::FormatOptions::default())
+    {
         Ok(report) => println!("set_font({face}) ACCEPTED — {report:?}"),
         Err(e) => {
             println!("set_font({face}) REFUSED — {e}");
             return;
         }
     }
-    match session.edit_text(&req, &opts) {
+    match session.text_mut().edit_text(&req, &opts) {
         Ok(report) => println!(
             "★ SECOND ATTEMPT ACCEPTED — the named face unblocked the edit (operators_spanned={})",
             report.operators_spanned
@@ -1033,7 +1048,10 @@ fn can_he_edit_text_after_the_block_it_lives_in_has_been_reflowed() {
     // The request the shell sends, minus the cropbox: `with_page_cropbox` only
     // adds an overflow DISCLOSURE and cannot change whether the edit below is
     // accepted, and leaving it off keeps this probe about the one question.
-    let report = match session.reflow_block(0, block, &ReflowRequest::new()) {
+    let report = match session
+        .text_mut()
+        .reflow_block(0, block, &ReflowRequest::new())
+    {
         Ok(report) => report,
         Err(e) => {
             println!("★★★ THE REFLOW ITSELF REFUSED — {e}");
@@ -1113,7 +1131,7 @@ fn can_he_edit_text_after_the_block_it_lives_in_has_been_reflowed() {
     // --- 4. the edit, in the shape the shell actually sends -----------------
     let mut req = EditRequest::whole_operator(0, pin.span, "#2 USE SPACER 8 9 10 11 IF REQUIRED.");
     req.target = pin.target;
-    match session.edit_text(&req, &EditOptions::default()) {
+    match session.text_mut().edit_text(&req, &EditOptions::default()) {
         Ok(report) => {
             println!(
                 "★ ACCEPTED AFTER A REFLOW — operators_spanned={}",
@@ -1242,7 +1260,10 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
 
     // --- 1. one ordinary text edit, to collapse the page to one stream ------
     let first = EditRequest::find_replace(0, "SPACERS", "SPACER");
-    match session.edit_text(&first, &EditOptions::default()) {
+    match session
+        .text_mut()
+        .edit_text(&first, &EditOptions::default())
+    {
         Ok(report) => println!(
             "step 1 — edit accepted, {} operator(s), {} extra stream(s) emptied",
             report.operators_spanned, report.extra_objects_emptied
@@ -1305,7 +1326,10 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
             }
         }
     };
-    match session.reflow_block(0, block, &ReflowRequest::new()) {
+    match session
+        .text_mut()
+        .reflow_block(0, block, &ReflowRequest::new())
+    {
         Ok(report) => println!(
             "step 2 — ★ REFLOW ACCEPTED after a text edit: lines {}->{}",
             report.lines_before, report.lines_after
@@ -1357,7 +1381,7 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
     );
     let mut req = EditRequest::whole_operator(0, pin.span, "#2 USE SPACER 8 9 10 11 IF REQUIRED.");
     req.target = pin.target;
-    match session.edit_text(&req, &EditOptions::default()) {
+    match session.text_mut().edit_text(&req, &EditOptions::default()) {
         Ok(report) => println!(
             "step 3 — ★ ACCEPTED: the engine composes edit → reflow → edit ({} operator(s))",
             report.operators_spanned

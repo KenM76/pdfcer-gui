@@ -35,7 +35,7 @@ pub struct EvidenceDialog {
 
 impl EvidenceDialog {
     fn open(doc: &OpenDoc) -> Option<Self> {
-        let census = doc.session.signature_census();
+        let census = doc.session.signing().signature_census();
         (census.signatures > 0).then(|| Self {
             signatures: census.signatures,
             no_changes: census.certifications > 0 && census.certification_permission == Some(1),

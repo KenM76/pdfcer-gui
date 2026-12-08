@@ -20,7 +20,7 @@ pub(super) fn record(
     if annot.target.kind != AnnotKind::CeDimension {
         return None;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let record = model
         .dimensions()
         .iter()

@@ -120,7 +120,7 @@ impl CompactDialog {
         Ok(Self {
             bytes,
             before,
-            signatures: doc.session.signature_census().signatures,
+            signatures: doc.session.signing().signature_census().signatures,
             path: doc.path.clone(),
             space: None,
             choices: Choices {

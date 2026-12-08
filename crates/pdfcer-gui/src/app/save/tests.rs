@@ -131,6 +131,7 @@ fn an_edit_survives_the_round_trip_through_a_saved_copy() {
     let session = std::sync::Arc::get_mut(&mut doc.session)
         .expect("nothing else holds the session in a test");
     session
+        .page_ops_mut()
         .set_page_rotation(0, 90)
         .expect("rotating page 1 of the fixture must be expressible");
     assert_ne!(before, 90, "the fixture must not already be rotated");
@@ -185,6 +186,7 @@ fn saving_a_copy_changes_nothing_about_the_open_document() {
     let session = std::sync::Arc::get_mut(&mut doc.session)
         .expect("nothing else holds the session in a test");
     session
+        .page_ops_mut()
         .set_page_rotation(0, 90)
         .expect("rotating page 1 of the fixture must be expressible");
     doc.edit_epoch = 4;
@@ -266,6 +268,7 @@ fn a_saved_document_is_not_dirty_and_an_undone_edit_is_not_either() {
     // An edit: the engine's own answer flips, and the epochs diverge.
     std::sync::Arc::get_mut(&mut open.session)
         .expect("the session is not shared in a test")
+        .page_ops_mut()
         .rotate_pages(&[0], 90)
         .expect("a rotate must succeed on the fixture");
     open.edit_epoch += 1;
@@ -334,6 +337,7 @@ fn stage(open: &mut crate::app::state::OpenDoc, term: &str) {
     let session =
         std::sync::Arc::get_mut(&mut open.session).expect("the session is not shared in a test");
     let created = session
+        .redaction_mut()
         .mark_redactions_by_search(term, false)
         .expect("the drawing's text is extractable");
     assert!(!created.is_empty(), "the fixture must contain the term");
@@ -355,11 +359,11 @@ fn a_document_with_a_staged_redaction_has_unsaved_edits() {
     stage(&mut open, "FOUNDATION");
 
     assert!(
-        open.session.has_pending_redaction(),
+        open.session.redaction().has_pending_redaction(),
         "★ this is the term that sees it"
     );
     assert!(
-        !open.session.has_applied_redaction(),
+        !open.session.redaction().has_applied_redaction(),
         "★★ and this one never can again. This shell does not collapse a \
          session any more; a true here means something reached the engine's \
          finalizing verb and `redact::sealed`'s counts are wrong."
@@ -403,7 +407,7 @@ fn an_armed_removal_alone_is_enough_to_make_a_document_dirty() {
          from its base. If this stops being true the assertion below stops \
          being interesting, and a reader should know which one moved."
     );
-    assert!(open.session.has_pending_redaction());
+    assert!(open.session.redaction().has_pending_redaction());
     assert!(
         has_unsaved_edits(&open),
         "★★★ WITHOUT the third term this answers CLEAN, and an armed removal \
@@ -472,7 +476,7 @@ fn a_save_whose_bytes_still_hold_the_redacted_text_is_refused_and_writes_nothing
     // ui-text-exempt: a word in a test fixture.
     open.redaction_absence_claims = vec!["FOUNDATION".to_owned()];
     assert!(
-        !open.session.has_pending_redaction(),
+        !open.session.redaction().has_pending_redaction(),
         "the ordinary writer must be the one under test here"
     );
 
@@ -505,7 +509,7 @@ fn undoing_the_marks_under_an_armed_removal_refuses_the_save_by_name() {
             .undo()
             .expect("★ the marks must be undoable — that is the whole pass");
         assert!(
-            session.has_pending_redaction(),
+            session.redaction().has_pending_redaction(),
             "…and undoing the marks does NOT un-arm the removal, which is why \
              this state exists at all"
         );
@@ -687,6 +691,7 @@ fn deleting_a_page_from_a_nested_document_is_caught_at_the_save() {
         let session =
             std::sync::Arc::get_mut(&mut open.session).expect("the session is not shared");
         session
+            .page_ops_mut()
             .delete_pages(&[1])
             .expect("page 2 (0-based 1) deletes");
     }

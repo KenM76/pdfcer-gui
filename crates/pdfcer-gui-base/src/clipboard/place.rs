@@ -143,6 +143,7 @@ fn page_payload(
     // itself rather than one of its drawings.
     let pdf = doc
         .session
+        .page_ops()
         .copy_pages(&[doc.view.page_index])
         .map_err(|error| Refusal::Render(error.to_string()))?;
 
@@ -176,6 +177,7 @@ fn selection_bytes(
     // content copy makes, for the same reason: a copy is not an edit.
     let clip = doc
         .session
+        .objects()
         .copy_objects(page, objects)
         .map_err(|error| Refusal::Render(error.to_string()))?;
 

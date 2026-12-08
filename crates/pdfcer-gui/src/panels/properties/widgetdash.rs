@@ -111,12 +111,14 @@ mod tests {
             width: 1.0,
         };
         session
+            .forms_mut()
             .add_text_field(&spec)
             .expect("a text field is placed");
         let edit = WidgetEdit::new()
             .with_border_dash(LineStyle::DashDot.dash())
             .with_foreign_appearance(ForeignAppearance::Replace);
         session
+            .forms_mut()
             .edit_widget("dash_probe", 0, &edit)
             .expect("the dash is accepted");
         let reading = probe_reading(&session);
@@ -147,6 +149,7 @@ mod tests {
             width: 1.0,
         };
         session
+            .forms_mut()
             .add_text_field(&spec)
             .expect("a text field is placed");
         assert_eq!(

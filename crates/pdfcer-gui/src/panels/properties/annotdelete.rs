@@ -30,6 +30,7 @@ pub fn gate(
         return Some(Refusal::Locked);
     }
     doc.session
+        .annotations()
         .annotation_deletion_refusal()
         .as_ref()
         .map(|e| refusal_for(e, doc.session.encryption_refusal_cause()))
@@ -109,7 +110,10 @@ pub fn refuses(doc: &OpenDoc, selection: &crate::canvas::selection::SelectionSta
     }
     // Several: the locked ones are kept and the rest deleted, so only a
     // document-wide refusal or every one being locked refuses the press.
-    doc.session.annotation_deletion_refusal().is_some()
+    doc.session
+        .annotations()
+        .annotation_deletion_refusal()
+        .is_some()
         || pdfcer_gui_base::annotselection::delete_selected(&annots).is_none()
 }
 
@@ -148,6 +152,7 @@ impl DeletionPreview {
             self.stamp = Some(stamp);
             self.line = doc
                 .session
+                .annotations()
                 .annotation_deletion_preview(id)
                 .ok()
                 .and_then(|preview| {

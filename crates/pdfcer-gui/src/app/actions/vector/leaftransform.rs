@@ -27,6 +27,7 @@ pub(super) fn apply(
         leaves.len(),
         |session| {
             session
+                .objects_mut()
                 .transform_objects_in_form(
                     page,
                     leaves,

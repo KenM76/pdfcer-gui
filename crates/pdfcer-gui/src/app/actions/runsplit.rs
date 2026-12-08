@@ -33,11 +33,13 @@ fn refused(e: &EditError) {
 fn page_object(doc: &mut OpenDoc, page: usize, object: usize) {
     super::apply::vector_edit_on_page(doc, "split-text-lines", page, 1, |session| {
         let (cuts, mut said) = session
+            .text_mut()
             .text_object_split_plan(page, object, SplitGranularity::Line)
             .inspect_err(refused)?;
         let inferred = said.len();
         said.extend(
             session
+                .text_mut()
                 .split_text_object(page, object, &cuts)
                 .inspect_err(refused)?,
         );
@@ -50,10 +52,12 @@ fn page_object(doc: &mut OpenDoc, page: usize, object: usize) {
 fn form_leaf(doc: &mut OpenDoc, page: usize, leaf: usize) {
     super::apply::vector_edit_on_page(doc, "split-text-lines", page, 1, |session| {
         let (cuts, mut said) = session
+            .text_mut()
             .text_object_split_plan_in_form(page, leaf, SplitGranularity::Line)
             .inspect_err(refused)?;
         let inferred = said.len();
         let outcome = session
+            .text_mut()
             .split_text_object_in_form(page, leaf, &cuts)
             .inspect_err(refused)?;
         trace_applied(page, leaf, true, cuts.len(), inferred);

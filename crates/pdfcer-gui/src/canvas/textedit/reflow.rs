@@ -62,6 +62,7 @@ mod tests {
         let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
         let mut session = pdfcer_core::edit::EditSession::new(document);
         session
+            .text_mut()
             .edit_block_text(
                 0,
                 0,
@@ -91,6 +92,7 @@ Second paragraph",
             );
             let hit = doc
                 .session
+                .text()
                 .block_at_point(0, x, y)
                 .expect("the page reads")
                 .expect("a line is under its own centre");
@@ -233,7 +235,7 @@ Second paragraph",
         let mut wrong = open();
         assert!(
             matches!(
-                wrong.reflow_block(0, 4, &ReflowRequest::new()),
+                wrong.text_mut().reflow_block(0, 4, &ReflowRequest::new()),
                 Err(ReflowApplyError::Preview(
                     ReflowError::BlockIndexOutOfRange(4, 4)
                 ))
@@ -250,7 +252,7 @@ Second paragraph",
         let mut right = open();
         assert!(
             !matches!(
-                right.reflow_block(0, 3, &ReflowRequest::new()),
+                right.text_mut().reflow_block(0, 3, &ReflowRequest::new()),
                 Err(ReflowApplyError::Preview(
                     ReflowError::BlockIndexOutOfRange(..)
                 ))

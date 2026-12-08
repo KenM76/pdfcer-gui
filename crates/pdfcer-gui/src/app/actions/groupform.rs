@@ -21,9 +21,11 @@ pub(super) fn group(doc: &mut OpenDoc, page: usize, leaves: &[usize]) {
     let mut members: Option<Vec<usize>> = None;
     super::apply::vector_edit_on_page(doc, "group-in-form", page, leaves.len(), |session| {
         let outcome = session
+            .objects_mut()
             .group_objects_in_form(page, leaves)
             .inspect_err(super::group::refuse)?;
         let found: Vec<usize> = session
+            .objects_mut()
             .page_objects(page)
             .map(|model| {
                 model
@@ -75,6 +77,7 @@ pub(super) fn ungroup(doc: &mut OpenDoc, page: usize, leaf: usize) {
     let mut done = false;
     super::apply::vector_edit_on_page(doc, "ungroup-in-form", page, 1, |session| {
         let outcome = session
+            .objects_mut()
             .ungroup_form_in_form(page, leaf)
             .inspect_err(super::group::refuse)?;
         crate::diag::trace(|| {

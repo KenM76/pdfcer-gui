@@ -36,7 +36,7 @@ const REWRITE_DISCLOSURE_NAMES: &str = "to_full_bytes_decomposing_containers"; /
 pub(super) fn remove(doc: &mut OpenDoc, ids: &[String]) {
     use crate::app::settings::SettingsExt;
 
-    let signatures = doc.session.signature_census().signatures;
+    let signatures = doc.session.signing().signature_census().signatures;
     if signatures > 0 {
         trace_failed("signed", &signatures.to_string());
         super::record_note(doc.edit_epoch, t::refused_signed(signatures));
@@ -53,7 +53,10 @@ pub(super) fn remove(doc: &mut OpenDoc, ids: &[String]) {
     };
     let mut session = doc.settings.open_session(base);
     let wanted: Vec<MetadataItemId> = ids.iter().map(MetadataItemId::new).collect();
-    let removal = match session.remove_metadata(&wanted, &MetadataRemoveOptions::default()) {
+    let removal = match session
+        .redaction_mut()
+        .remove_metadata(&wanted, &MetadataRemoveOptions::default())
+    {
         Ok(removal) => removal,
         Err(error) => return fail(doc, "remove", &error.to_string()),
     };
@@ -105,6 +108,7 @@ fn still_listed(doc: &OpenDoc, bytes: &[u8], removal: &MetadataRemoval) -> Vec<S
     let listed: std::collections::HashSet<MetadataItemId> = doc
         .settings
         .open_session(copy)
+        .redaction()
         .metadata_inventory()
         .items
         .into_iter()

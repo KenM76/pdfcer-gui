@@ -70,7 +70,7 @@ pub(super) fn row_controls(
 
 /// Read one attachment and park it on the clipboard. `true` if it went.
 fn take(ctx: &egui::Context, doc: &OpenDoc, key: &[u8], name: &str) -> bool {
-    match doc.session.copy_attachment(key) {
+    match doc.session.attachments().copy_attachment(key) {
         Ok(clip) => {
             put(ctx, clip);
             true

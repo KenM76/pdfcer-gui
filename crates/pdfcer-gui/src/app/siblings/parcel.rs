@@ -108,6 +108,7 @@ impl PdfcerApp {
         match self.slot(slot) {
             Some(Status::Open(doc)) if doc.origin == Origin::Opened && doc.path.is_file() => doc
                 .session
+                .redaction()
                 .has_pending_redaction()
                 .then_some(WindowMoveRefusal::RedactionStaged),
             _ => Some(WindowMoveRefusal::NoFile),

@@ -682,6 +682,7 @@ mod tests {
         // through an `Arc`, and a test that cloned it would be editing a copy.
         std::sync::Arc::get_mut(&mut doc.session)
             .expect("the test holds the only handle")
+            .objects_mut()
             .move_objects(2, &[0], 1.0, 0.0)
             .expect("moving one object by a point must succeed");
         doc.edit_epoch += 1;

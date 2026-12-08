@@ -196,7 +196,7 @@ pub(super) fn form_data(doc: &mut OpenDoc) {
     // empty. A document with no `/AcroForm` has nothing to export, and that is
     // a decline with a sentence rather than a dialog followed by a zero-byte
     // file.
-    let Some(data) = doc.session.export_form_data() else {
+    let Some(data) = doc.session.forms().export_form_data() else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "export-form-data-declined reason=no-acroform".to_owned()

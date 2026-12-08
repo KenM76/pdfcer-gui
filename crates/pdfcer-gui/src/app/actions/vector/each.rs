@@ -17,7 +17,7 @@ pub(super) fn move_each(
     let n = moves.len();
     let mut moved = 0_usize;
     crate::app::actions::apply::vector_edit_on_page(doc, "move-each", page, n, |session| {
-        let said = session.move_objects_each(page, moves)?;
+        let said = session.objects_mut().move_objects_each(page, moves)?;
         moved = n;
         Ok::<_, pdfcer_core::edit::EditError>(said)
     });
@@ -45,7 +45,9 @@ pub(super) fn move_each_in_form(
     let n = moves.len();
     let mut moved = 0_usize;
     crate::app::actions::apply::vector_edit_on_page(doc, "move-each-in-form", page, n, |session| {
-        let outcome = session.move_objects_each_in_form(page, moves)?;
+        let outcome = session
+            .objects_mut()
+            .move_objects_each_in_form(page, moves)?;
         moved = n;
         Ok::<_, pdfcer_core::edit::EditError>(outcome.disclosures)
     });
@@ -67,6 +69,7 @@ pub(super) fn transform_each(
     let mut transformed = 0_u64;
     crate::app::actions::apply::vector_edit_on_page(doc, "transform-each", page, n, |session| {
         session
+            .objects_mut()
             .transform_objects_each(
                 page,
                 transforms,

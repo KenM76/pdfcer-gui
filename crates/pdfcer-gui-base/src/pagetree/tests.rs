@@ -288,6 +288,7 @@ fn the_real_corrupt_file_is_caught() {
     let doc = Document::from_bytes(bytes).expect("the fixture parses");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
     session
+        .page_ops_mut()
         .delete_pages(&[1])
         .expect("page 2 (0-based 1) deletes");
     let (out, _report) = session

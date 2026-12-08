@@ -201,7 +201,7 @@ fn layout_run(
     }
     super::restore_last_commit(kept);
     let (laid, tier) = plan.attempt("preview", |request| {
-        doc.session.edit_text_preview(request, &plan.options)
+        doc.session.text().edit_text_preview(request, &plan.options)
     });
     let refused = laid.is_err();
     let shaped = match laid {

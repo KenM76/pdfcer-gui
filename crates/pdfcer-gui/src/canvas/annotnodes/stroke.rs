@@ -51,7 +51,10 @@ pub(super) fn removal(session: &EditSession, shape: &Geometry, pick: NodePick) -
     let Some(stroke) = picked(shape, pick) else {
         return RowState::Absent;
     };
-    match session.reshape_ink_preview(shape.id, &InkEdit::RemoveStroke { stroke }) {
+    match session
+        .annotation_shapes()
+        .reshape_ink_preview(shape.id, &InkEdit::RemoveStroke { stroke })
+    {
         Ok(_) => RowState::Live,
         Err(_) => RowState::Absent,
     }
@@ -61,7 +64,10 @@ pub(super) fn removal(session: &EditSession, shape: &Geometry, pick: NodePick) -
 pub(super) fn remove(session: &EditSession, shape: &Geometry, pick: NodePick) -> Option<Action> {
     let stroke = picked(shape, pick)?;
     let edit = InkEdit::RemoveStroke { stroke };
-    session.reshape_ink_preview(shape.id, &edit).ok()?;
+    session
+        .annotation_shapes()
+        .reshape_ink_preview(shape.id, &edit)
+        .ok()?;
     Some(Action::Annot(Plan::Ink(edit).action(shape.id)))
 }
 
@@ -97,7 +103,7 @@ pub(super) fn moved(m: Move<'_>) -> NodeDrag {
     let (dx, dy) = (m.target.x - m.old.x, m.target.y - m.old.y);
     let edit = InkEdit::MoveStroke { stroke, dx, dy };
     let id = m.shape.id;
-    if let Err(why) = m.session.reshape_ink_preview(id, &edit) {
+    if let Err(why) = m.session.annotation_shapes().reshape_ink_preview(id, &edit) {
         if m.phase == Phase::Complete {
             declined(m.actions, id, stroke, &why);
             return NodeDrag::default();

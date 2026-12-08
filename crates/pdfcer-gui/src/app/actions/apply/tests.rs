@@ -62,7 +62,10 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
     )
     .expect("a band is the Rectangle kind's own geometry"); // ui-text-exempt: test panic
     vector_edit(&mut doc, "add-markup", 0, 1, |session| {
-        session.add_markup(0, &spec).map(|_| Vec::new())
+        session
+            .annotations_mut()
+            .add_markup(0, &spec)
+            .map(|_| Vec::new())
     });
     let authored_at = doc.edit_epoch;
     assert_ne!(

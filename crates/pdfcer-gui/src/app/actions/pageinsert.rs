@@ -81,33 +81,24 @@ pub(super) fn insert_from_view(
 
     super::apply::vector_edit(doc, "insert-pages", landing, count, |session| {
         session
+            .page_ops_mut()
             .insert_pages_with_options(view, pages, position, &carry(labels))
-            // `orphaned_widgets` is exact, so the number goes in front of the
-            // operator unhedged and a zero drops the clause entirely.
-            //
-            // `orphaned_widgets_unrecoverable` is beside it, and the two
-            // numbers are two different pieces of news. The engine
-            // measured its own output and found that of 13 orphans, 11 could be
-            // registered and 2 had lost their identity permanently — and said
-            // plainly that the old undifferentiated sentence *"is true of both
-            // and useful for only one"*, because it describes a chore for the
-            // 11 and a permanent loss for the 2, in the milder wording.
+            // Orphans: the count is exact, and the unrecoverable ones are a
+            // separate piece of news (a permanent loss, not a chore).
             .map(|outcome| notes_for(&outcome, landing))
     });
 
-    // GO TO WHAT WAS INSERTED — the half that makes this a feature rather
-    // than a verb.
-    //
-    // An operator who inserts four sheets wants to see them; leaving the view
-    // on the page they were reading means the only evidence anything happened
-    // is a sentence in the status bar. The question a verb has to answer is
-    // *what would a competent user reach for next, within this same gesture?*
-    // — and the answer is "look at them".
-    //
-    // Guarded on the page count actually having grown, so a refused insert
-    // does not navigate: `vector_edit` reports a refusal to the trace and the
-    // disclosure, and moving the view on a failure would be a second, wordless
-    // claim that something landed.
+    go_to_inserted(doc, landing, before);
+    // The page vector is the oracle, not the operand count: `insert_pages` is
+    // free to insert fewer than it was asked for, and a caller about to delete
+    // the originals must be told what actually arrived rather than what was
+    // requested.
+    doc.pages.len().saturating_sub(before)
+}
+
+/// Shows what was inserted, so the operator sees it without a second gesture.
+/// Only when the page count grew: a refused insert must not move the view.
+fn go_to_inserted(doc: &mut OpenDoc, landing: usize, before: usize) {
     if doc.pages.len() > before {
         super::pages::trace_labels(doc, "insert");
         let target = landing.min(doc.pages.len().saturating_sub(1));
@@ -124,11 +115,6 @@ pub(super) fn insert_from_view(
             )
         });
     }
-    // The page vector is the oracle, not the operand count: `insert_pages` is
-    // free to insert fewer than it was asked for, and a caller about to delete
-    // the originals must be told what actually arrived rather than what was
-    // requested.
-    doc.pages.len().saturating_sub(before)
 }
 
 /// The disclosures an insert owes: the pages, then each structure that came

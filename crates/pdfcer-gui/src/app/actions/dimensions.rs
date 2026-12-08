@@ -30,7 +30,7 @@ fn set_label(
 ) {
     let page = doc.view.page_index;
     super::apply::vector_edit(doc, "dimension-label", page, 1, |session| {
-        session.set_dimension_label(dimension, label).map(|report| {
+        session.dimensions_mut().set_dimension_label(dimension, label).map(|report| {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
@@ -65,6 +65,7 @@ fn add_group(
     let unit = format.unit;
     let source = scale_from.and_then(|g| {
         doc.session
+            .dimensions()
             .dimension_model()
             .group(g)
             .map(|g| (g.scale, g.format.unit))
@@ -75,7 +76,9 @@ fn add_group(
         let id = match source {
             Some((scale, from)) => {
                 let scale = scale.in_unit(from, unit);
-                let id = session.add_dimension_group_with_scale(name, scale, format)?;
+                let id = session
+                    .dimensions_mut()
+                    .add_dimension_group_with_scale(name, scale, format)?;
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed
                     format!(
@@ -87,7 +90,9 @@ fn add_group(
                 });
                 id
             }
-            None => session.add_dimension_group_with_format(name, format)?,
+            None => session
+                .dimensions_mut()
+                .add_dimension_group_with_format(name, format)?,
         };
         created = Some(id);
         crate::diag::trace(|| {
@@ -110,8 +115,10 @@ fn add_group(
 /// scale, format, standard and style read back equal to the template's.
 fn add_group_like(doc: &mut OpenDoc, name: &str, template: pdfcer_core::dimension::GroupId) {
     super::apply::vector_edit(doc, "add-dimension-group-like", 0, 1, |session| {
-        let id = session.add_dimension_group_like(name, template)?;
-        let model = session.dimension_model();
+        let id = session
+            .dimensions_mut()
+            .add_dimension_group_like(name, template)?;
+        let model = session.dimensions().dimension_model();
         if let (Some(new), Some(like)) = (model.group(id), model.group(template)) {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
@@ -207,7 +214,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
                 // is what puts them on the status bar stamped with the epoch
                 // this commit produced.
                 let anchored = anchor_tokens(&anchors);
-                session.add_dimension_anchored(page, group, kind, &anchors).map(|(annot, dim)| {
+                session.dimensions_mut().add_dimension_anchored(page, group, kind, &anchors).map(|(annot, dim)| {
                     crate::diag::trace(|| {
                         // ui-text-exempt: diagnostic trace, never displayed
                         format!(
@@ -227,6 +234,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "set-group-scale", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_group_scale(group, scale, format)
                     .map(|_| Vec::new())
             });
@@ -234,7 +242,10 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         }
         DimensionAction::SetGroupUnit { group, unit } => {
             super::apply::vector_edit(doc, "set-group-unit", 0, 1, |session| {
-                session.set_group_unit(group, unit).map(|_| Vec::new())
+                session
+                    .dimensions_mut()
+                    .set_group_unit(group, unit)
+                    .map(|_| Vec::new())
             });
             trace_members_shown(doc, group);
         }
@@ -255,6 +266,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::RenameGroup { group, name } => {
             super::apply::vector_edit(doc, "rename-dimension-group", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .rename_dimension_group(group, &name)
                     .map(|()| Vec::new())
             });
@@ -292,6 +304,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
             }
             super::apply::vector_edit(doc, "delete-dimension-group", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .delete_dimension_group_with(group, policy)
                     .map(|_| Vec::new())
             });
@@ -304,6 +317,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::SetDimensionGroup { dimension, group } => {
             super::apply::vector_edit(doc, "set-dimension-group", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_group(dimension, group)
                     .map(|()| Vec::new())
             });
@@ -321,6 +335,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "move-dimension-vertex", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .move_dimension_vertex(dimension, index, dx, dy)
                     .map(|outcome| {
                         // Nothing to say when the number did not move - a
@@ -372,6 +387,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "insert-dimension-vertex", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .insert_dimension_vertex(dimension, after, at)
                     .map(|outcome| {
                         vec![crate::text::measure::vertex_inserted(
@@ -385,6 +401,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::RemoveVertex { dimension, index } => {
             super::apply::vector_edit(doc, "remove-dimension-vertex", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .remove_dimension_vertex(dimension, index)
                     .map(|outcome| {
                         vec![crate::text::measure::vertex_removed(
@@ -408,6 +425,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "place-dimension", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .place_dimension(dimension, offset, text_along)
                     .map(|()| Vec::new())
             });
@@ -415,13 +433,17 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::SetGroupStandard { group, standard } => {
             super::apply::vector_edit(doc, "set-group-standard", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_group_standard(group, standard)
                     .map(|_| Vec::new())
             });
         }
         DimensionAction::SetGroupStyle { group, style } => {
             super::apply::vector_edit(doc, "set-group-style", 0, 1, |session| {
-                session.set_group_style(group, *style).map(|_| Vec::new())
+                session
+                    .dimensions_mut()
+                    .set_group_style(group, *style)
+                    .map(|_| Vec::new())
             });
             trace_members_style(doc, group);
         }
@@ -433,6 +455,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::ToggleLayer { group, visible } => {
             super::apply::vector_edit(doc, "toggle-dimension-layer", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .toggle_dimension_layer(group, visible)
                     .map(|_| Vec::new())
             });
@@ -450,6 +473,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
             }
             super::apply::vector_edit(doc, "set-dimension-style", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_style(dimension, *style)
                     .map(|_| Vec::new())
             });
@@ -460,6 +484,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "set-dimension-display", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_display(dimension, show_diameter)
                     .map(|_| Vec::new())
             });
@@ -467,22 +492,26 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::SetCircleShown { dimension, shown } => {
             super::apply::vector_edit(doc, "set-circle-shown", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_circular_circle_shown(dimension, shown)
                     .map(|_| Vec::new())
             });
         }
         DimensionAction::SetCentreMark { dimension, mark } => {
             super::apply::vector_edit(doc, "set-centre-mark", 0, 1, |session| {
-                session.set_centre_mark(dimension, mark).map(|outcome| {
-                    if outcome.label_moved {
-                        vec![
-                            pdfcer_gui_base::text::panels::dimension::centre_mark_label_moved()
-                                .to_owned(),
-                        ]
-                    } else {
-                        Vec::new()
-                    }
-                })
+                session
+                    .dimensions_mut()
+                    .set_centre_mark(dimension, mark)
+                    .map(|outcome| {
+                        if outcome.label_moved {
+                            vec![
+                                pdfcer_gui_base::text::panels::dimension::centre_mark_label_moved()
+                                    .to_owned(),
+                            ]
+                        } else {
+                            Vec::new()
+                        }
+                    })
             });
         }
         DimensionAction::SetAnchor {
@@ -492,6 +521,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "set-dimension-anchor", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_anchor(dimension, point, anchor)
                     .map(|outcome| match outcome.state {
                         Some(pdfcer_core::dimension::AnchorState::Unsolvable(why)) => {
@@ -506,6 +536,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         DimensionAction::SetArea { dimension, area } => {
             super::apply::vector_edit(doc, "set-dimension-area", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_area(dimension, area)
                     .map(|()| Vec::new())
             });
@@ -513,6 +544,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
             // compares, since perimeter and area differ only in the printed text.
             let shown = doc
                 .session
+                .dimensions()
                 .dimension_display(dimension)
                 .map(|d| d.text)
                 .unwrap_or_default();
@@ -532,6 +564,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
         } => {
             super::apply::vector_edit(doc, "set-dimension-extension-gap", 0, 1, |session| {
                 session
+                    .dimensions_mut()
                     .set_dimension_extension_gap(dimension, end, gap)
                     .map(|()| Vec::new())
             });
@@ -555,9 +588,9 @@ fn trace_members_shown(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
     if !crate::diag::enabled() {
         return;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     for member in model.members(group) {
-        if let Some(shown) = doc.session.dimension_display(member.id) {
+        if let Some(shown) = doc.session.dimensions().dimension_display(member.id) {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
@@ -576,7 +609,7 @@ fn trace_members_style(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
     if !crate::diag::enabled() {
         return;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let Some(g) = model.group(group) else {
         return;
     };

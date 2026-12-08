@@ -260,12 +260,16 @@ fn the_delete_control_reaches_the_engine() {
         .expect("the fixture must carry an addressable annotation");
 
     assert!(
-        session.annotation_deletion_refusal().is_none(),
+        session
+            .annotations()
+            .annotation_deletion_refusal()
+            .is_none(),
         "the fixture refuses deletion document-wide, so this test would \
          pass on a build with no Delete at all"
     );
 
     session
+        .annotations_mut()
         .delete_annotation(target)
         .expect("`delete_annotation` refused the annotation the panel offers Delete on");
 

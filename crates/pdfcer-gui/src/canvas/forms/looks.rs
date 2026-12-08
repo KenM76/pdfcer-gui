@@ -148,7 +148,7 @@ fn build(doc: &OpenDoc) -> Vec<LookBox> {
         .collect();
     let mut out = Vec::new();
     for (page_index, page) in doc.pages.iter().enumerate() {
-        for (id, rect) in doc.session.widget_rects(page_index) {
+        for (id, rect) in doc.session.forms().widget_rects(page_index) {
             if !buttons.contains(&id) {
                 continue;
             }

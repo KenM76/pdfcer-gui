@@ -51,7 +51,7 @@ fn selected(
     if !matches!(kind, DimensionKind::Linear { .. }) {
         return None;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let record = model.dimensions().iter().find(|r| r.id == id)?;
     let group = model.group(record.group)?;
     Some((id, kind, resolve_style(group, &record.style)))

@@ -88,7 +88,7 @@ pub fn has_a_file(doc: &OpenDoc) -> bool {
 #[must_use]
 pub fn has_unsaved_edits(doc: &OpenDoc) -> bool {
     doc.carried_edits > 0
-        || ((doc.session.is_modified() || doc.session.has_pending_redaction())
+        || ((doc.session.is_modified() || doc.session.redaction().has_pending_redaction())
             && doc.edit_epoch != doc.saved_epoch)
 }
 
@@ -407,7 +407,7 @@ fn write_copy(doc: &OpenDoc, target: &Path) -> Result<Written, SaveError> {
     // that did not fork here would not leak — it would stop being able to save
     // at all. That is the engine refusing rather than this module guarding, and
     // it is why the fork is a route rather than a gate.
-    let (bytes, written, claims) = if doc.session.has_pending_redaction() {
+    let (bytes, written, claims) = if doc.session.redaction().has_pending_redaction() {
         let (bytes, report) = crate::redact::save_applying_pending(&doc.session, &options)
             .map_err(|refusal| SaveError::RedactionRefused { refusal })?;
         // The claims that describe THESE bytes are the ones the removal that

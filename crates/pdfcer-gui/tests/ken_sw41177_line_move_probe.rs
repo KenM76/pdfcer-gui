@@ -154,7 +154,7 @@ fn aim(session: &EditSession) -> Option<(usize, Point)> {
 /// shortcut past it.
 fn locate(session: &mut EditSession) -> Option<(usize, usize, usize, Point)> {
     let (page, point) = aim(session)?;
-    let model = session.page_objects(page).ok()?;
+    let model = session.objects_mut().page_objects(page).ok()?;
     for object in pdfcer_core::vector::hit_test_point_all(&model, point, TOLERANCE) {
         if !matches!(model.objects.get(object), Some(VectorObject::Text(_))) {
             continue;
@@ -184,7 +184,10 @@ fn how_his_line_is_positioned_and_where_a_line_split_would_cut() {
         point.x, point.y
     );
 
-    let model = session.page_objects(page).expect("the page decomposes");
+    let model = session
+        .objects_mut()
+        .page_objects(page)
+        .expect("the page decomposes");
     let VectorObject::Text(text) = &model.objects[object] else {
         unreachable!("located as a text object")
     };
@@ -216,6 +219,7 @@ fn how_his_line_is_positioned_and_where_a_line_split_would_cut() {
 
     // --- 2: where a Line split would cut -----------------------------------
     let (points, disclosures) = session
+        .text_mut()
         .text_object_split_plan(page, object, SplitGranularity::Line)
         .expect("the split plan is computable on a text object");
     println!(
@@ -239,6 +243,7 @@ fn how_his_line_is_positioned_and_where_a_line_split_would_cut() {
 
     // --- 3: what a Run split would cut, for comparison ----------------------
     let (run_points, _) = session
+        .text_mut()
         .text_object_split_plan(page, object, SplitGranularity::Run)
         .expect("the split plan is computable at Run granularity too");
     println!(
@@ -262,24 +267,29 @@ fn splitting_at_line_granularity_then_moving_the_piece_relocates_his_line() {
     };
 
     let before = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         let VectorObject::Text(text) = &model.objects[object] else {
             unreachable!()
         };
         text.runs[first].bounds
     };
     let objects_before = session
+        .objects_mut()
         .page_objects(page)
         .expect("the page decomposes")
         .objects
         .len();
 
     let (points, _) = session
+        .text_mut()
         .text_object_split_plan(page, object, SplitGranularity::Line)
         .expect("the split plan is computable");
     let piece = points.partition_point(|&p| p <= first);
 
-    match session.split_text_object(page, object, &points) {
+    match session.text_mut().split_text_object(page, object, &points) {
         Ok(notes) => {
             println!("split: ok, {} note(s)", notes.len());
             for n in &notes {
@@ -294,6 +304,7 @@ fn splitting_at_line_granularity_then_moving_the_piece_relocates_his_line() {
     }
 
     let objects_after = session
+        .objects_mut()
         .page_objects(page)
         .expect("the page decomposes")
         .objects
@@ -309,7 +320,10 @@ fn splitting_at_line_granularity_then_moving_the_piece_relocates_his_line() {
     // trusting it.
     let moved_index = object + piece;
     let is_his = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         match model.objects.get(moved_index) {
             Some(VectorObject::Text(t)) => {
                 let shown = whole_text(t).to_owned();
@@ -327,7 +341,10 @@ fn splitting_at_line_granularity_then_moving_the_piece_relocates_his_line() {
         return;
     }
 
-    match session.move_objects(page, &[moved_index], 0.0, -30.0) {
+    match session
+        .objects_mut()
+        .move_objects(page, &[moved_index], 0.0, -30.0)
+    {
         Ok(notes) => println!("move: ok, {} note(s)", notes.len()),
         Err(e) => {
             println!("MOVE REFUSED: {e}");
@@ -336,7 +353,10 @@ fn splitting_at_line_granularity_then_moving_the_piece_relocates_his_line() {
     }
 
     let after = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         let VectorObject::Text(text) = &model.objects[moved_index] else {
             unreachable!()
         };
@@ -365,7 +385,7 @@ fn survey_the_text_objects() {
     let page_count = pdfcer_core::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
     println!("{page_count} page(s)");
     for page in 0..page_count {
-        let Ok(model) = session.page_objects(page) else {
+        let Ok(model) = session.objects_mut().page_objects(page) else {
             println!("page {page}: does not decompose");
             continue;
         };
@@ -421,6 +441,7 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
         return;
     };
     let (points, _) = session
+        .text_mut()
         .text_object_split_plan(page, object, SplitGranularity::Line)
         .expect("the split plan is computable");
     // The same grouping the split would make, used as a READING of where the
@@ -428,7 +449,10 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
     let piece = points.partition_point(|&p| p <= run);
     let start = if piece == 0 { 0 } else { points[piece - 1] };
     let end = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         let VectorObject::Text(text) = &model.objects[object] else {
             unreachable!()
         };
@@ -440,7 +464,10 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
     );
 
     let before: Vec<_> = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         let VectorObject::Text(text) = &model.objects[object] else {
             unreachable!()
         };
@@ -449,7 +476,10 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
 
     let mut notes = 0usize;
     for r in start..end {
-        match session.move_text_run(page, object, r, 0.0, -30.0) {
+        match session
+            .text_mut()
+            .move_text_run(page, object, r, 0.0, -30.0)
+        {
             Ok(d) => notes += d.len(),
             Err(e) => {
                 println!("run {r} REFUSED: {e}");
@@ -460,7 +490,10 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
     println!("all {} fragments moved, {notes} disclosure(s)", end - start);
 
     let after: Vec<_> = {
-        let model = session.page_objects(page).expect("the page decomposes");
+        let model = session
+            .objects_mut()
+            .page_objects(page)
+            .expect("the page decomposes");
         let VectorObject::Text(text) = &model.objects[object] else {
             unreachable!()
         };
@@ -480,7 +513,10 @@ fn moving_every_fragment_of_the_line_relocates_it_without_restructuring_anything
     }
 
     // And nothing else on the page moved: the line above and the line below.
-    let model = session.page_objects(page).expect("the page decomposes");
+    let model = session
+        .objects_mut()
+        .page_objects(page)
+        .expect("the page decomposes");
     let VectorObject::Text(text) = &model.objects[object] else {
         unreachable!()
     };
@@ -510,14 +546,17 @@ fn whether_the_escape_remedy_reaches_a_verb_that_moves_a_whole_text_object() {
         println!("NOT FOUND");
         return;
     };
-    match session.move_objects(page, &[object], 0.0, -10.0) {
+    match session
+        .objects_mut()
+        .move_objects(page, &[object], 0.0, -10.0)
+    {
         Ok(notes) => println!(
             "move_objects on text object {object}: OK, {} note(s)",
             notes.len()
         ),
         Err(e) => println!("move_objects on text object {object}: REFUSED — {e}"),
     }
-    match session.transform_objects(
+    match session.objects_mut().transform_objects(
         page,
         &[object],
         pdfcer_core::vector::Matrix::IDENTITY,
@@ -550,7 +589,7 @@ fn how_many_lines_weld_pieces_that_are_separated_by_clear_space() {
     let page_count = pdfcer_core::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
     let mut widest: Vec<(f64, String)> = Vec::new();
     for page in 0..page_count {
-        let Ok(model) = session.page_objects(page) else {
+        let Ok(model) = session.objects_mut().page_objects(page) else {
             continue;
         };
         for (index, object) in model.objects.iter().enumerate() {

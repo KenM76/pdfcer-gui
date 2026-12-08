@@ -92,7 +92,7 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                     border_width: 0.0,
                     frame: pdfcer_core::annot_author::FreeTextFrame::default(),
                 };
-                s.add_text_annotation(0, &spec).ok()
+                s.annotations_mut().add_text_annotation(0, &spec).ok()
             }),
         ),
         (
@@ -105,7 +105,7 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                     color: pdfcer_core::annot_author::Color::Rgb(1.0, 0.9, 0.2),
                     open: false,
                 };
-                s.add_text_annotation(0, &spec).ok()
+                s.annotations_mut().add_text_annotation(0, &spec).ok()
             }),
         ),
         // **THE CONTROL, and the doc comment above promised it while the
@@ -132,7 +132,7 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                     border_width: 2.0,
                     border_effect: None,
                 };
-                s.add_markup(0, &spec).ok()
+                s.annotations_mut().add_markup(0, &spec).ok()
             }),
         ),
     ];
@@ -145,7 +145,13 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                 continue;
             };
             let anchor = (100.0, 600.0);
-            match session.resize_annotation(id, anchor, sx, sy, &ResizeOptions::default()) {
+            match session.annotations_mut().resize_annotation(
+                id,
+                anchor,
+                sx,
+                sy,
+                &ResizeOptions::default(),
+            ) {
                 Ok(report) => println!("{label:<30} {what} ✅ ACCEPTED  {report:?}"),
                 Err(e) => println!("{label:<30} {what} ❌ REFUSED — {e}"),
             }

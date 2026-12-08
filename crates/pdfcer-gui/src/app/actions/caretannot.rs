@@ -84,7 +84,9 @@ pub(super) fn place(
         )
     });
     super::apply::vector_edit(doc, "add-caret-annot", page, 1, |session| {
-        let id = session.add_caret_annotation(page, &spec, &options)?;
+        let id = session
+            .annotations_mut()
+            .add_caret_annotation(page, &spec, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!("caret-annot-placed page={page} id={}", id.num)

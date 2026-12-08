@@ -64,7 +64,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
         return true;
     }
     let pages: Vec<ObjId> = doc.pages.iter().map(|p| p.id).collect();
-    let Ok(reading) = doc.session.link(id) else {
+    let Ok(reading) = doc.session.links().link(id) else {
         return false;
     };
     match (&reading.target, &reading.action) {

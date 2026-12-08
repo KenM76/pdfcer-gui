@@ -97,7 +97,7 @@ impl UnembedDialog {
             plan,
             request,
             shown,
-            signatures: doc.session.signature_census().signatures,
+            signatures: doc.session.signing().signature_census().signatures,
             remove_requested: false,
             close_requested: false,
         })

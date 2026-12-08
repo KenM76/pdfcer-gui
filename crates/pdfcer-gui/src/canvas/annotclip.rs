@@ -188,6 +188,7 @@ mod tests {
 
         let square = Plan::of(
             &doc.session
+                .annotations()
                 .copy_annotations(0, &[0])
                 .expect("the square copies"),
         );
@@ -208,6 +209,7 @@ mod tests {
         // properties are asserted on the PAYLOAD as well.
         let clip = doc
             .session
+            .annotations()
             .copy_annotations(0, &[0])
             .expect("the square copies");
         let carried = clip.annotations.iter().any(|a| {
@@ -223,6 +225,7 @@ mod tests {
         for (index, what) in [(1usize, "/Text sticky note"), (2, "/FreeText box")] {
             let plan = Plan::of(
                 &doc.session
+                    .annotations()
                     .copy_annotations(0, &[index])
                     .expect("it copies"),
             );
@@ -260,6 +263,7 @@ mod tests {
 
         let clip = doc
             .session
+            .annotations()
             .copy_annotations(0, &[1])
             .expect("the sticky note copies");
         // Through the bytes, not the live struct: the bytes are what the
@@ -272,6 +276,7 @@ mod tests {
         let session =
             std::sync::Arc::get_mut(&mut doc.session).expect("the test holds the only handle");
         session
+            .objects_mut()
             .paste_objects(0, &clip, pdfcer_core::vector::Matrix::IDENTITY)
             .expect("it pastes");
 

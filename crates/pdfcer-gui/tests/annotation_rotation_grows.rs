@@ -137,10 +137,12 @@ fn drawn_size(turns: usize, each: f64) -> (u32, u32) {
     let bare = pixels(&EditSession::new(fixture()));
     let mut session = EditSession::new(fixture());
     let id = session
+        .annotations_mut()
         .add_markup(0, &square())
         .expect("the markup is authored");
     for _ in 0..turns {
         session
+            .annotations_mut()
             .rotate_annotation(id, PIVOT, each)
             .expect("a `/Square` rotates");
     }
@@ -269,6 +271,7 @@ fn an_annotation_with_no_artwork_and_no_geometry_still_grows_and_says_which_rule
         .expect("the fixture carries one `/Square`");
 
     let first = session
+        .annotations_mut()
         .rotate_annotation(id, PIVOT, 15.0)
         .expect("a `/Square` with no appearance still rotates");
     assert_eq!(
@@ -280,6 +283,7 @@ fn an_annotation_with_no_artwork_and_no_geometry_still_grows_and_says_which_rule
     );
 
     let second = session
+        .annotations_mut()
         .rotate_annotation(id, PIVOT, 15.0)
         .expect("and again");
     let (first_w, second_w) = (first.to.urx - first.to.llx, second.to.urx - second.to.llx);

@@ -107,7 +107,7 @@ pub(in crate::app::actions) fn author(
                 spec.chrome = chrome;
                 styled(draft.text, &fqn, &mut refused, |look| {
                     spec.appearance = look;
-                    session.add_text_field(&spec)
+                    session.forms_mut().add_text_field(&spec)
                 })
             }
             K::CheckBox => {
@@ -120,7 +120,7 @@ pub(in crate::app::actions) fn author(
                 spec.border = border;
                 spec.chrome = chrome;
                 spec.style = draft.check_style;
-                session.add_check_box(&spec)
+                session.forms_mut().add_check_box(&spec)
             }
             K::Radio => {
                 let mut spec = NewRadioButton::new(page, name, rect, draft.export_value.clone());
@@ -137,7 +137,7 @@ pub(in crate::app::actions) fn author(
                 spec.border = border;
                 spec.chrome = chrome;
                 spec.style = draft.radio_style;
-                session.add_radio_button(&spec)
+                session.forms_mut().add_radio_button(&spec)
             }
             K::Choice => {
                 // Export value and display text the same, deliberately — which
@@ -162,7 +162,7 @@ pub(in crate::app::actions) fn author(
                 spec.chrome = chrome;
                 styled(draft.text, &fqn, &mut refused, |look| {
                     spec.appearance = look;
-                    session.add_choice_field(&spec)
+                    session.forms_mut().add_choice_field(&spec)
                 })
             }
             K::PushButton => {
@@ -171,7 +171,7 @@ pub(in crate::app::actions) fn author(
                 spec.read_only = draft.read_only;
                 spec.border = border;
                 spec.chrome = chrome;
-                let placed = session.add_push_button(&spec);
+                let placed = session.forms_mut().add_push_button(&spec);
                 // AND THEN GIVE IT SOMETHING TO DO.
                 //
                 // Creation authors an INERT button, deliberately and
@@ -195,7 +195,7 @@ pub(in crate::app::actions) fn author(
                 // undo entry for an act that did not happen.
                 match (placed, action.to_core()) {
                     (Ok(outcome), Some(deed)) => {
-                        match session.set_button_action(&fqn, Some(deed)) {
+                        match session.forms_mut().set_button_action(&fqn, Some(deed)) {
                             // The success line, and it exists for one
                             // reason: a driven check has no other oracle. The
                             // button on the page is drawn identically whether

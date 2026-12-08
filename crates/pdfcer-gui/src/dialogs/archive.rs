@@ -30,7 +30,7 @@ impl ArchiveDialog {
     fn open(doc: &OpenDoc, remembered: Option<&str>) -> Self {
         Self {
             server: remembered.unwrap_or_default().to_owned(),
-            signatures: doc.session.signature_census().signatures,
+            signatures: doc.session.signing().signature_census().signatures,
             save_requested: false,
             close_requested: false,
         }

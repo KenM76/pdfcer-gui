@@ -395,6 +395,7 @@ fn preflight(doc: &OpenDoc, page: usize, block: usize, promoted: &Draft) -> Resu
 /// Whether the engine would rewrite paragraph `block` as `text`.
 fn rewrite(doc: &OpenDoc, page: usize, block: usize, text: &str) -> Result<(), Declined> {
     doc.session
+        .text()
         .edit_block_text_preview(page, block, text, &options(doc))
         .map(|_| ())
         .map_err(|e| Declined {
@@ -423,7 +424,7 @@ fn paragraph(
     let view = doc.session.view();
     let model = super::engine_model::recognise(&text, &view, page)
         .ok_or(Declined::no_paragraph("no-cells"))?;
-    let hit = at.and_then(|(x, y)| doc.session.block_at_point(page, x, y).ok().flatten());
+    let hit = at.and_then(|(x, y)| doc.session.text().block_at_point(page, x, y).ok().flatten());
     let (block, by) = match hit {
         Some(hit) => (hit.block_index, "point"),
         None => (

@@ -45,7 +45,7 @@ pub fn copy_row(ui: &mut Ui, doc: &OpenDoc, selected: &OutlineItem, actions: &mu
 
 /// Put the selected bookmark and its subtree on the clipboard.
 fn take(ui: &Ui, doc: &OpenDoc, selected: &OutlineItem) -> bool {
-    match doc.session.copy_outline_item(selected.id) {
+    match doc.session.outline().copy_outline_item(selected.id) {
         Ok(clip) => {
             let deepest = clip.deepest_page();
             crate::diag::trace(|| {

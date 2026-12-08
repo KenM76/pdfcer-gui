@@ -81,7 +81,7 @@ pub fn probe(settings: &Settings, path: &std::path::Path) -> Result<usize, Strin
         Err(e) => return Err(t::unreadable(&e.to_string())),
     };
     let mut session = settings.open_session(doc);
-    let signatures = session.signature_census().signatures;
+    let signatures = session.signing().signature_census().signatures;
     if signatures > 0 {
         return Err(t::signed(signatures));
     }

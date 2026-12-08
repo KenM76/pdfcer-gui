@@ -75,12 +75,14 @@ fn a_content_edit_moves_the_generation() {
 
     // The cheapest real content edit: move an object by a point.
     let objects = session
+        .objects_mut()
         .page_objects(0)
         .expect("page 0 decomposes")
         .objects
         .len();
     assert!(objects > 0, "the fixture must have something to move");
     session
+        .objects_mut()
         .move_objects(0, &[0], 1.0, 0.0)
         .expect("moving object 0 by one point must succeed");
 
@@ -116,7 +118,10 @@ fn a_content_edit_moves_the_generation() {
 #[test]
 fn an_edit_inside_a_form_moves_the_generation() {
     let mut session = EditSession::new(form_fixture());
-    let model = session.page_objects(0).expect("page 0 decomposes");
+    let model = session
+        .objects_mut()
+        .page_objects(0)
+        .expect("page 0 decomposes");
     let leaves = model.leaves.len();
     assert!(
         leaves >= 1,
@@ -140,8 +145,12 @@ fn an_edit_inside_a_form_moves_the_generation() {
 
     // Move one node of the first editable leaf. The coordinates are page
     // space, per the engine's contract for the `*_in_form` verbs.
-    let outcome =
-        session.move_node_in_form(0, 0, 0, pdfcer_core::vector::Point { x: 60.0, y: 60.0 });
+    let outcome = session.nodes_mut().move_node_in_form(
+        0,
+        0,
+        0,
+        pdfcer_core::vector::Point { x: 60.0, y: 60.0 },
+    );
     let outcome = outcome.expect("moving a node inside a form must succeed on Pass 188.0+");
     assert!(
         outcome.invocations > 0,
@@ -190,6 +199,7 @@ fn an_annotation_edit_does_not_move_the_generation() {
     )
     .expect("a band is the Rectangle kind's own geometry");
     session
+        .annotations_mut()
         .add_markup(0, &spec)
         .expect("adding a square markup must succeed");
 

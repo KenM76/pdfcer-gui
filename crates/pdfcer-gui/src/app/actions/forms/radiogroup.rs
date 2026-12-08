@@ -43,7 +43,9 @@ fn regroup(doc: &mut OpenDoc, from: &SelectedField, to: &str) {
     let (field, widget) = (from.field.clone(), from.widget);
     let before = doc.edit_epoch;
     crate::app::actions::apply::vector_edit(doc, "radio-move", page, 1, |session| {
-        let done = session.move_widget_to_field(&field, widget, to)?;
+        let done = session
+            .forms_mut()
+            .move_widget_to_field(&field, widget, to)?;
         let export = done.on_state.clone().unwrap_or_default();
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.

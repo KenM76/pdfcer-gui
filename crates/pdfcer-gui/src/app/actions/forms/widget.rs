@@ -20,7 +20,7 @@ use crate::text::panels::widgetturn as t;
 pub(super) fn rotate(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: i64) {
     let page = doc.view.page_index;
     crate::app::actions::apply::vector_edit(doc, "rotate-widget", page, 1, |session| {
-        session.rotate_widget(fqn, index, degrees).map(|report| {
+        session.forms_mut().rotate_widget(fqn, index, degrees).map(|report| {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
@@ -53,6 +53,7 @@ pub(super) fn turn(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: f64) {
     let page = doc.view.page_index;
     crate::app::actions::apply::vector_edit(doc, "turn-widget", page, 1, |session| {
         session
+            .forms_mut()
             .turn_widget(fqn, index, degrees)
             .map(|turn| {
                 crate::diag::trace(|| {

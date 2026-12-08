@@ -12,7 +12,7 @@ pub(in crate::app::actions) fn field(doc: &mut OpenDoc, field: &str) {
     }
     let before = doc.edit_epoch;
     crate::app::actions::apply::vector_edit(doc, "delete-field", 0, 1, |session| {
-        session.delete_field(field).map(|outcome| {
+        session.forms_mut().delete_field(field).map(|outcome| {
             let mut lines = vec![crate::text::forms::form_field_deleted(
                 outcome.widgets_removed,
             )];
@@ -47,13 +47,16 @@ pub(in crate::app::actions) fn widget(doc: &mut OpenDoc, field: &str, widget: us
     }
     let before = doc.edit_epoch;
     crate::app::actions::apply::vector_edit(doc, "delete-widget", 0, 1, |session| {
-        session.delete_widget(field, widget).map(|outcome| {
-            vec![if outcome.field_removed {
-                crate::text::forms::form_widget_deleted_last()
-            } else {
-                crate::text::forms::form_widget_deleted()
-            }]
-        })
+        session
+            .forms_mut()
+            .delete_widget(field, widget)
+            .map(|outcome| {
+                vec![if outcome.field_removed {
+                    crate::text::forms::form_widget_deleted_last()
+                } else {
+                    crate::text::forms::form_widget_deleted()
+                }]
+            })
     });
     clear_selection_if_edited(doc, before);
 }
@@ -107,7 +110,7 @@ fn commit(
     report: &mut (usize, bool),
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
     crate::app::actions::foldeach::within_undo_depth(order.len())?;
-    let gone = session.delete_widgets(order)?;
+    let gone = session.forms_mut().delete_widgets(order)?;
     let fields_removed = gone.iter().filter(|d| d.field_removed).count();
     let orphaned: usize = gone.iter().map(|d| d.action_targets_orphaned).sum();
     *report = (gone.len(), true);
@@ -163,7 +166,7 @@ fn commit_fields(
         CommandKind::DeleteFormField,
         OnRefusal::Stop,
         |session, field| {
-            let gone = session.delete_field(field)?;
+            let gone = session.forms_mut().delete_field(field)?;
             boxes += gone.widgets_removed;
             orphaned += gone.action_targets_orphaned;
             Ok::<_, EditError>(Some(Vec::new()))

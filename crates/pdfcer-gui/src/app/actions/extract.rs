@@ -298,7 +298,9 @@ mod tests {
         let mut doc = open_fixture(FOUR_PAGES);
         let before = doc.pages[0].rotate;
         edit(&mut doc, |s| {
-            s.rotate_pages(&[0], 90).expect("a quarter turn is legal");
+            s.page_ops_mut()
+                .rotate_pages(&[0], 90)
+                .expect("a quarter turn is legal");
         });
 
         let target = scratch("extracted-rotated.pdf");
@@ -372,6 +374,7 @@ mod tests {
             text_along: 0.0,
         };
         session
+            .dimensions_mut()
             .add_dimension(page, group, kind)
             .expect("the ce dimension is authored")
             .0
@@ -391,21 +394,24 @@ mod tests {
         let mut group = None;
         edit(&mut doc, |s| {
             let g = s
+                .dimensions_mut()
                 .add_dimension_group("site plan", Unit::FeetInches)
                 .expect("a group is created");
-            s.set_group_scale(
-                g,
-                ScaleState::Calibrated { scale: 0.25 },
-                NumberFormat::feet_inches(16, false),
-            )
-            .expect("the scale is set");
-            s.set_group_standard(g, DimStandard::Iso)
+            s.dimensions_mut()
+                .set_group_scale(
+                    g,
+                    ScaleState::Calibrated { scale: 0.25 },
+                    NumberFormat::feet_inches(16, false),
+                )
+                .expect("the scale is set");
+            s.dimensions_mut()
+                .set_group_standard(g, DimStandard::Iso)
                 .expect("the standard is set");
             ce_dimension(s, 1, g);
             ce_dimension(s, 3, g);
             group = Some(g);
         });
-        let model = doc.session.dimension_model();
+        let model = doc.session.dimensions().dimension_model();
         let source = model
             .group(group.expect("the group was made"))
             .expect("the group is in the source")
@@ -426,7 +432,7 @@ mod tests {
         assert!(!report.ce_dimension_sidecar_newer);
 
         let reopened = EditSession::new(Document::load(&target).expect("the extraction opens"));
-        let model = reopened.dimension_model();
+        let model = reopened.dimensions().dimension_model();
         let copied = model
             .groups()
             .iter()

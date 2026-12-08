@@ -426,7 +426,7 @@ fn rich_runs_of(session: &EditSession, field: &str) -> Vec<pdfcer_core::richtext
 fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError> {
     match edit {
         FormEdit::FillText { field, value } => {
-            let out = session.fill_text_field(field, value)?;
+            let out = session.forms_mut().fill_text_field(field, value)?;
             Ok(Applied {
                 commands: 1,
                 disclosed: Some(disclosure_of(field, value, &out)),
@@ -435,7 +435,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
         }
         FormEdit::FillRichText { field, value } => {
             let before = rich_runs_of(session, field);
-            let out = session.fill_rich_text_field_runs(
+            let out = session.forms_mut().fill_rich_text_field_runs(
                 field,
                 &rich_runs_from(value),
                 pdfcer_core::richtext::FlatText::ParagraphLines,
@@ -447,7 +447,9 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             })
         }
         FormEdit::ConvertRichTextToPlain { field, value } => {
-            let out = session.fill_text_field_downgrading_rich_text(field, value)?;
+            let out = session
+                .forms_mut()
+                .fill_text_field_downgrading_rich_text(field, value)?;
             Ok(Applied {
                 commands: 1,
                 disclosed: Some(disclosure_of(field, value, &out)),
@@ -455,7 +457,9 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             })
         }
         FormEdit::FillTextStoringPassword { field, value } => {
-            let out = session.fill_text_field_storing_password(field, value)?;
+            let out = session
+                .forms_mut()
+                .fill_text_field_storing_password(field, value)?;
             Ok(Applied {
                 commands: 1,
                 disclosed: Some(disclosure_of(field, value, &out)),
@@ -463,7 +467,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             })
         }
         FormEdit::SetButtonState { field, state } => {
-            let out = session.set_button_state(field, state)?;
+            let out = session.forms_mut().set_button_state(field, state)?;
             Ok(Applied {
                 commands: 1,
                 disclosed: Some(xfa_only(field, &out.xfa)),
@@ -474,7 +478,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             // `&[&str]` is what the verb takes; the borrow has to be
             // materialised because a `Vec<String>` cannot coerce to it.
             let refs: Vec<&str> = values.iter().map(String::as_str).collect();
-            let out = session.set_choice_value(field, &refs)?;
+            let out = session.forms_mut().set_choice_value(field, &refs)?;
             Ok(Applied {
                 commands: 1,
                 disclosed: Some(xfa_only(field, &out.xfa)),
@@ -512,7 +516,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             let mut written = 0usize;
             let mut last = None;
             for (field, value) in changes {
-                let out = session.fill_text_field(field, value)?;
+                let out = session.forms_mut().fill_text_field(field, value)?;
                 last = Some(disclosure_of(field, value, &out));
                 written += 1;
             }
@@ -523,7 +527,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             })
         }
         FormEdit::Reset => {
-            let out = session.reset_form(None)?;
+            let out = session.forms_mut().reset_form(None)?;
             // `fields_reset` and not 1: a reset on a form that already holds
             // its defaults commits a command that writes nothing, and the
             // caller uses this to decide whether to invalidate the page.
@@ -553,7 +557,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             ))
         }
         FormEdit::Flatten => {
-            let out = session.flatten_fields(None)?;
+            let out = session.forms_mut().flatten_fields(None)?;
             Ok(Applied::plain(out.fields_flattened))
         }
     }
@@ -791,6 +795,7 @@ mod tests {
                 .expect("the fixture has a text field")
         };
         session
+            .forms_mut()
             .edit_field(
                 &target,
                 &pdfcer_core::edit::FieldEdit::new().with_max_len(Some(3)),

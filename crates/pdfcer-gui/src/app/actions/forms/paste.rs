@@ -111,6 +111,7 @@ pub(super) fn paste(
 
     crate::app::actions::apply::vector_edit(doc, "paste-field", page, 1, |session| {
         session
+            .forms_mut()
             .paste_field(&clip, page, rect, policy)
             .map(|mut outcome| {
                 widgets.set(outcome.widget_ids.len());
@@ -242,6 +243,7 @@ pub(super) fn set(
     let names = std::cell::RefCell::new(Vec::new());
     crate::app::actions::apply::vector_edit(doc, "paste-fields", page, set.len(), |session| {
         session
+            .forms_mut()
             .paste_fields(&set, page, origin, policy)
             .map(|outcome| {
                 let mut said = vec![crate::text::fieldclip::fields_pasted(outcome.names.len())];
@@ -332,7 +334,10 @@ fn commit(
         CommandKind::PasteFormField,
         OnRefusal::Stop,
         |session, step| {
-            let outcome = session.paste_field(&step.clip, step.page, step.rect, &step.policy)?;
+            let outcome =
+                session
+                    .forms_mut()
+                    .paste_field(&step.clip, step.page, step.rect, &step.policy)?;
             let mut lines = outcome.disclosures;
             if let (Some(state), FieldPastePolicy::AdditionalWidget { existing }) =
                 (&outcome.radio_on_state, &step.policy)
@@ -385,7 +390,12 @@ mod tests {
                 urx: 400.0,
                 ury: lly + 20.0,
             },
-            clip: doc.session.copy_field(source).expect("copy").to_bytes(),
+            clip: doc
+                .session
+                .forms()
+                .copy_field(source)
+                .expect("copy")
+                .to_bytes(),
             policy: Box::new(policy),
         }
     }
@@ -472,6 +482,7 @@ mod tests {
         let before = widgets(&doc);
         let bytes = doc
             .session
+            .forms()
             .copy_fields(&["TextOne", "CheckOne"])
             .expect("copy")
             .to_bytes();

@@ -119,7 +119,7 @@ pub(in crate::app::actions) fn arm(doc: &mut OpenDoc, group: Option<String>) {
         return;
     };
 
-    match session.field_group_deletion_preview(&name) {
+    match session.forms_mut().field_group_deletion_preview(&name) {
         Ok(preview) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
@@ -166,7 +166,7 @@ pub(in crate::app::actions) fn delete(doc: &mut OpenDoc, group: &str) {
     doc.selected_field = None;
     let name = group.to_owned();
     super::super::apply::vector_edit(doc, "delete-field-group", 0, 1, move |session| {
-        let outcome = session.delete_field_group(&name);
+        let outcome = session.forms_mut().delete_field_group(&name);
         if outcome.is_err() {
             crate::app::status::decline::record_field_group_delete_refused();
         }

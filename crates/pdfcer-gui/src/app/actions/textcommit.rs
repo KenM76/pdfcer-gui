@@ -108,7 +108,7 @@ pub(super) fn commit_text_edit(
         // The line request, then the narrowed one when the line matches
         // nothing; `Plan::attempt` owns the order and why.
         let (result, tier) = plan.attempt("commit", |request| {
-            session.edit_text(request, &plan.options)
+            session.text_mut().edit_text(request, &plan.options)
         });
         result
             // **O140 — the refusal is CLASSIFIED, and the arm routes

@@ -115,11 +115,15 @@ mod tests {
         };
         let mut spec = NewCheckBox::new(0, "mark_probe", rect);
         spec.tooltip = TooltipChoice::Declined;
-        session.add_check_box(&spec).expect("a check box is placed");
+        session
+            .forms_mut()
+            .add_check_box(&spec)
+            .expect("a check box is placed");
         let edit = WidgetEdit::new()
             .with_caption(char::from(CheckStyle::Star.mk_caption_char()).to_string())
             .with_foreign_appearance(ForeignAppearance::Replace);
         let out = session
+            .forms_mut()
             .edit_widget("mark_probe", 0, &edit)
             .expect("the mark is accepted");
         assert!(out.appearance_regenerated, "the box must be redrawn");

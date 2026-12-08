@@ -53,7 +53,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
     // including unsaved edits — and a cached copy would be stale for exactly
     // the frame after the operator changed something, which is the frame they
     // are looking at.
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let Some(record) = model
         .dimensions()
         .iter()
@@ -116,7 +116,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
     // (squared for an area), and an ANGULAR kind sent to `format_angle_degrees`
     // with no group scale. Formatting it here would get either wrong with
     // `raw_page_units: false`, i.e. wrong AND undisclosed.
-    if let Some(display) = doc.session.dimension_display(record.id) {
+    if let Some(display) = doc.session.dimensions().dimension_display(record.id) {
         ui.horizontal(|ui| {
             ui.label(t::measured_label());
             ui.label(&display.text);

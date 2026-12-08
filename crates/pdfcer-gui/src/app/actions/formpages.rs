@@ -78,6 +78,7 @@ pub(super) fn apply(
             .with_font_embedding(FontEmbedding::Embed)
             .with_fields(fields);
         let out = session
+            .forms_mut()
             .materialize_merged_xfa(
                 &merged,
                 &layout.pages,
@@ -213,6 +214,7 @@ pub(super) fn fill(
     }
     super::apply::vector_edit(doc, "form-fill", 0, 0, |session| {
         let out = session
+            .forms_mut()
             .fill_xfa_field_at(&field, value, &opts)
             .map_err(fill_refused)?;
         crate::diag::trace(|| {

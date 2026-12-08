@@ -257,10 +257,12 @@ pub fn font_preflight(
         // sees which question was asked.
         None => doc
             .session
+            .text()
             .preview_font_resources(page, "", Some(read.pin.span))
             .ok(),
         Some(text) => doc
             .session
+            .text()
             .preview_font_resources_for(page, "", Some(read.pin.span), text)
             .ok(),
     }

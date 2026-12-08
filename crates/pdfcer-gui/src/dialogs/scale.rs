@@ -175,7 +175,7 @@ impl ScaleDialog {
             reference: None,
             calibrate_requested: false,
         };
-        dialog.reseed(&doc.session.dimension_model());
+        dialog.reseed(&doc.session.dimensions().dimension_model());
         // The cold path: no line is drawn, so the ratio entry is the only one
         // that can produce a scale. Set AFTER the reseed, which inherits
         // `Default`'s `true` through its `..Self::default()` -- see that
@@ -205,7 +205,7 @@ impl ScaleDialog {
             reference: Some(reference),
             calibrate_requested: false,
         };
-        dialog.reseed(&doc.session.dimension_model());
+        dialog.reseed(&doc.session.dimensions().dimension_model());
         dialog.fields.use_real_length = true;
         dialog
     }
@@ -290,7 +290,7 @@ impl ScaleDialog {
         // stands including every unsaved edit. A snapshot taken when the window
         // opened would be stale for exactly one frame after every change the
         // operator made -- which is the frame they are looking at.
-        let model = doc.session.dimension_model();
+        let model = doc.session.dimensions().dimension_model();
         // The selected group can be deleted from under this window: the
         // Manage-groups panel is a dock panel and is reachable while this is
         // up. Falling back keeps the picker showing a real row rather than an

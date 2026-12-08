@@ -34,6 +34,7 @@ pub(super) fn author(
         // An annotation changes only its own page's `/Annots`.
         vector_edit_on_page(doc, label, page, 1, |session| {
             session
+                .annotations_mut()
                 .add_markup_with(page, spec, options)
                 .map(|_| receipt)
         });
@@ -42,6 +43,7 @@ pub(super) fn author(
     let mut applied = None;
     vector_edit(doc, "add-markup-as-content", page, 1, |session| {
         session
+            .annotations_mut()
             .add_markup_as_content(page, spec, options)
             .map(|outcome| {
                 let MarkupContentOutcome { objects, paste, .. } = outcome;

@@ -73,16 +73,19 @@ pub(super) fn delete(doc: &mut OpenDoc, page: usize, id: ObjId) {
     // the canvas's Delete share one verb without this function naming it. The
     // test below is the guard that keeps that route reachable from here.
     super::apply::vector_edit(doc, "delete-annotation", page, 1, |session| {
-        session.delete_annotation(id).map(|report| {
-            crate::text::markup::deleted_collateral(
-                report.popup_removed,
-                report.parent_popup_cleared,
-                report.replies_orphaned,
-                report.group_members_promoted,
-            )
-            .into_iter()
-            .collect()
-        })
+        session
+            .annotations_mut()
+            .delete_annotation(id)
+            .map(|report| {
+                crate::text::markup::deleted_collateral(
+                    report.popup_removed,
+                    report.parent_popup_cleared,
+                    report.replies_orphaned,
+                    report.group_members_promoted,
+                )
+                .into_iter()
+                .collect()
+            })
     });
     // The selection named an object that no longer exists. Cleared here rather
     // than left for the next frame to notice: an outline around a deleted
@@ -94,24 +97,27 @@ pub(super) fn delete(doc: &mut OpenDoc, page: usize, id: ObjId) {
 /// **Move one markup annotation by a page-space delta.**
 pub(super) fn move_annot(doc: &mut OpenDoc, id: ObjId, dx: f64, dy: f64) {
     super::apply::vector_edit(doc, "move-annotation", 0, 1, |session| {
-        session.move_annotation(id, dx, dy).map(|outcome| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    // `-applied`, per the convention `forms::import_data`
-                    // records: the funnel writes its own bare-named line for
-                    // the same edit and `.last()` would read that one.
-                    "move-annotation-applied id={} dx={dx:.3} dy={dy:.3} keys={} popup={}",
-                    id.num,
-                    outcome.geometry_keys_moved.len(),
-                    outcome.popup_left_behind.is_some()
-                )
-            });
-            outcome
-                .popup_left_behind
-                .map(|_| vec![crate::text::markup::popup_left_behind()])
-                .unwrap_or_default()
-        })
+        session
+            .annotations_mut()
+            .move_annotation(id, dx, dy)
+            .map(|outcome| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    format!(
+                        // `-applied`, per the convention `forms::import_data`
+                        // records: the funnel writes its own bare-named line for
+                        // the same edit and `.last()` would read that one.
+                        "move-annotation-applied id={} dx={dx:.3} dy={dy:.3} keys={} popup={}",
+                        id.num,
+                        outcome.geometry_keys_moved.len(),
+                        outcome.popup_left_behind.is_some()
+                    )
+                });
+                outcome
+                    .popup_left_behind
+                    .map(|_| vec![crate::text::markup::popup_left_behind()])
+                    .unwrap_or_default()
+            })
     });
 }
 
@@ -193,6 +199,7 @@ pub(super) fn resize(
     });
     super::apply::vector_edit(doc, "resize-annotation", 0, 1, |session| {
         session
+            .annotations_mut()
             .resize_annotation(id, anchor, sx, sy, &opts)
             .inspect_err(record_resize_refusal)
             .map(|outcome| {
@@ -275,6 +282,7 @@ pub(super) fn resize_notes(outcome: &pdfcer_core::edit::AnnotationResize) -> Vec
 pub(super) fn rotate(doc: &mut OpenDoc, id: ObjId, pivot: (f64, f64), degrees: f64) {
     super::apply::vector_edit(doc, "rotate-annotation", 0, 1, |session| {
         session
+            .annotations_mut()
             .rotate_annotation(id, pivot, degrees)
             .inspect_err(|error| {
                 // **The refusal is caught here and worded**, rather than
@@ -355,6 +363,7 @@ const fn rect_rule_token(rule: pdfcer_core::edit::RectDerivation) -> &'static st
 pub(super) fn set_rotation(doc: &mut OpenDoc, id: ObjId, pivot: (f64, f64), degrees: f64) {
     super::apply::vector_edit(doc, "set-annotation-rotation", 0, 1, |session| {
         session
+            .annotations_mut()
             .set_annotation_rotation(id, pivot, degrees)
             .inspect_err(|error| {
                 crate::app::status::decline::record_rotate(refusal_for(error));
@@ -407,6 +416,7 @@ pub(super) fn rotate_dimension(
 ) {
     super::apply::vector_edit(doc, "rotate-dimension", 0, 1, |session| {
         session
+            .dimensions_mut()
             .rotate_dimension(dimension, pivot, degrees)
             .inspect_err(|error| {
                 // Same placement and the same argument as [`rotate`]'s: caught
@@ -486,77 +496,83 @@ pub(super) fn signed_note(text: &str, author: Option<&str>) -> pdfcer_core::edit
 pub(super) fn set_note(doc: &mut OpenDoc, id: ObjId, text: &str, author: Option<&str>) {
     let note = signed_note(text, author);
     super::apply::vector_edit(doc, "set-markup-note", 0, 1, |session| {
-        session.set_markup_note(id, &note).map(|change| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                //
-                // `-applied`, per the convention `forms::import_data`
-                // records: the funnel writes its own bare-named line for the
-                // same edit and `.last()` would read that one instead.
-                //
-                // `keys` is the field worth tracing rather than the text: it is
-                // the engine's own answer to "what actually moved", and the
-                // whole `/T`-preservation contract above is invisible from a
-                // screenshot and from the saved page alike.
-                //
-                // `rebaked` is the ONLY oracle for the half of this edit a
-                // screenshot of the panel cannot see. The status line speaks
-                // for the `false`-on-a-`/FreeText` case alone (correctly — see
-                // below), so without this field a driven check could not tell
-                // a re-baked text box from a sticky note, which are the two
-                // outcomes that look identical from outside.
-                format!(
-                    // `rich_dropped` is a COUNT of the keys the engine
-                    // removed, not the keys themselves: the operator-facing
-                    // sentence does not name them (they mean nothing to a
-                    // reviewer) and a driven check only needs to know whether
-                    // the disclosure should have fired.
-                    "set-markup-note-applied id={} chars={} keys={} replaced={} \
+        session
+            .annotations_mut()
+            .set_markup_note(id, &note)
+            .map(|change| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    //
+                    // `-applied`, per the convention `forms::import_data`
+                    // records: the funnel writes its own bare-named line for the
+                    // same edit and `.last()` would read that one instead.
+                    //
+                    // `keys` is the field worth tracing rather than the text: it is
+                    // the engine's own answer to "what actually moved", and the
+                    // whole `/T`-preservation contract above is invisible from a
+                    // screenshot and from the saved page alike.
+                    //
+                    // `rebaked` is the ONLY oracle for the half of this edit a
+                    // screenshot of the panel cannot see. The status line speaks
+                    // for the `false`-on-a-`/FreeText` case alone (correctly — see
+                    // below), so without this field a driven check could not tell
+                    // a re-baked text box from a sticky note, which are the two
+                    // outcomes that look identical from outside.
+                    format!(
+                        // `rich_dropped` is a COUNT of the keys the engine
+                        // removed, not the keys themselves: the operator-facing
+                        // sentence does not name them (they mean nothing to a
+                        // reviewer) and a driven check only needs to know whether
+                        // the disclosure should have fired.
+                        "set-markup-note-applied id={} chars={} keys={} replaced={} \
                      subtype={} rebaked={} rich_dropped={}",
-                    id.num,
-                    text.chars().count(),
-                    change.keys_written.join("+"),
-                    change.replaced.is_some(),
-                    change.subtype,
+                        id.num,
+                        text.chars().count(),
+                        change.keys_written.join("+"),
+                        change.replaced.is_some(),
+                        change.subtype,
+                        change.appearance_rebaked,
+                        change.rich_text_dropped.len()
+                    )
+                });
+                // The text box's disclosure goes FIRST, and the order is the
+                // decision. `record_notes` documents the first sentence as the one
+                // an operator reads if they read only one — and between "here are
+                // the words you replaced" and "the page kept an appearance this
+                // edit did not move", only the second is something they cannot
+                // find out any other way.
+                //
+                // **Two gates, both the ENGINE's own answer**, and neither is
+                // anything this shell inferred about the selection:
+                //
+                // 1. `MarkupNoteChange::subtype` — the raw `/Subtype`.
+                // 2. `MarkupNoteChange::appearance_rebaked` — whether the picture
+                //    moved with the words. `set_markup_note` re-bakes a
+                //    `/FreeText`'s `/AP` itself, which is why this is a condition
+                //    rather than a constant.
+                //
+                // `false` is **not a failure**: it is correct and final on a
+                // sticky and on a stamp, and the sentence must not fire for them.
+                // The four-row table is at `crate::text::textannot`'s edit-time
+                // banner.
+                //
+                // …and the rich-text drop goes LAST, because it
+                // is the only one that is *good news*: the operator's document was
+                // inconsistent before this edit and is consistent after it. The
+                // first two are things they need in order to act — what the page
+                // did not do, and what words they can retype. This one is a
+                // statement that a problem they never knew about has been closed,
+                // and it must not displace either of them from the truncated slot.
+                //
+                // It is disclosed rather than swallowed because **pdfcer removed
+                // a key the operator did not ask it to remove**, which is R8b rule 4
+                // in its narrowest form: nothing on the page changes, nothing in
+                // the panel changes, and the only other way to find out is a diff
+                // of the file.
+                crate::text::textannot::note_edit_disclosure(
+                    &change.subtype,
                     change.appearance_rebaked,
-                    change.rich_text_dropped.len()
                 )
-            });
-            // The text box's disclosure goes FIRST, and the order is the
-            // decision. `record_notes` documents the first sentence as the one
-            // an operator reads if they read only one — and between "here are
-            // the words you replaced" and "the page kept an appearance this
-            // edit did not move", only the second is something they cannot
-            // find out any other way.
-            //
-            // **Two gates, both the ENGINE's own answer**, and neither is
-            // anything this shell inferred about the selection:
-            //
-            // 1. `MarkupNoteChange::subtype` — the raw `/Subtype`.
-            // 2. `MarkupNoteChange::appearance_rebaked` — whether the picture
-            //    moved with the words. `set_markup_note` re-bakes a
-            //    `/FreeText`'s `/AP` itself, which is why this is a condition
-            //    rather than a constant.
-            //
-            // `false` is **not a failure**: it is correct and final on a
-            // sticky and on a stamp, and the sentence must not fire for them.
-            // The four-row table is at `crate::text::textannot`'s edit-time
-            // banner.
-            //
-            // …and the rich-text drop goes LAST, because it
-            // is the only one that is *good news*: the operator's document was
-            // inconsistent before this edit and is consistent after it. The
-            // first two are things they need in order to act — what the page
-            // did not do, and what words they can retype. This one is a
-            // statement that a problem they never knew about has been closed,
-            // and it must not displace either of them from the truncated slot.
-            //
-            // It is disclosed rather than swallowed because **pdfcer removed
-            // a key the operator did not ask it to remove**, which is R8b rule 4
-            // in its narrowest form: nothing on the page changes, nothing in
-            // the panel changes, and the only other way to find out is a diff
-            // of the file.
-            crate::text::textannot::note_edit_disclosure(&change.subtype, change.appearance_rebaked)
                 .map(str::to_owned)
                 .into_iter()
                 .chain(
@@ -569,7 +585,7 @@ pub(super) fn set_note(doc: &mut OpenDoc, id: ObjId, text: &str, author: Option<
                     &change.rich_text_dropped,
                 ))
                 .collect()
-        })
+            })
     });
 }
 
@@ -577,59 +593,62 @@ pub(super) fn set_note(doc: &mut OpenDoc, id: ObjId, text: &str, author: Option<
 /// one undoable command.
 pub(super) fn clear_note(doc: &mut OpenDoc, id: ObjId) {
     super::apply::vector_edit(doc, "clear-markup-note", 0, 1, |session| {
-        session.clear_markup_note(id).map(|change| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                format!(
-                    "clear-markup-note-applied id={} keys={} had_note={} had_author={} \
+        session
+            .annotations_mut()
+            .clear_markup_note(id)
+            .map(|change| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    format!(
+                        "clear-markup-note-applied id={} keys={} had_note={} had_author={} \
                      subtype={} rebaked={} rich_dropped={}",
-                    id.num,
-                    change.keys_written.join("+"),
-                    change.replaced.is_some(),
-                    change.replaced_author.is_some(),
-                    change.subtype,
+                        id.num,
+                        change.keys_written.join("+"),
+                        change.replaced.is_some(),
+                        change.replaced_author.is_some(),
+                        change.subtype,
+                        change.appearance_rebaked,
+                        change.rich_text_dropped.len()
+                    )
+                });
+                // First, for the same reason as `set_note` — and the surprise is
+                // worse here. On a text box whose appearance pdfcer did not draw,
+                // removing the comment takes away the only copy the operator can
+                // edit and leaves the copy they cannot, still on the page, saying
+                // what it always said.
+                //
+                // On one it DID draw, `clear_markup_note` empties the painted
+                // box in the same command — so `appearance_rebaked` is `true`,
+                // nothing is left unsaid, and this stays quiet.
+                //
+                // **And the rich-text drop applies here too**, which is easy to
+                // miss because *removing* a note sounds like it could not leave a
+                // stale copy behind. It could: `/RC` is a second copy of the same
+                // comment, so clearing `/Contents` without it would leave the
+                // pop-up — and, on a `/FreeText`, the page — still showing words
+                // the operator has just deleted.
+                //
+                // Wired in both arms rather than in one of them. A disclosure
+                // attached to one of two paths through the same engine report is
+                // how a surface comes to be right on one route and wrong on the
+                // other.
+                crate::text::textannot::note_clear_disclosure(
+                    &change.subtype,
                     change.appearance_rebaked,
-                    change.rich_text_dropped.len()
                 )
-            });
-            // First, for the same reason as `set_note` — and the surprise is
-            // worse here. On a text box whose appearance pdfcer did not draw,
-            // removing the comment takes away the only copy the operator can
-            // edit and leaves the copy they cannot, still on the page, saying
-            // what it always said.
-            //
-            // On one it DID draw, `clear_markup_note` empties the painted
-            // box in the same command — so `appearance_rebaked` is `true`,
-            // nothing is left unsaid, and this stays quiet.
-            //
-            // **And the rich-text drop applies here too**, which is easy to
-            // miss because *removing* a note sounds like it could not leave a
-            // stale copy behind. It could: `/RC` is a second copy of the same
-            // comment, so clearing `/Contents` without it would leave the
-            // pop-up — and, on a `/FreeText`, the page — still showing words
-            // the operator has just deleted.
-            //
-            // Wired in both arms rather than in one of them. A disclosure
-            // attached to one of two paths through the same engine report is
-            // how a surface comes to be right on one route and wrong on the
-            // other.
-            crate::text::textannot::note_clear_disclosure(
-                &change.subtype,
-                change.appearance_rebaked,
-            )
-            .map(str::to_owned)
-            .into_iter()
-            .chain(
-                change
-                    .replaced
-                    .as_deref()
-                    .and_then(crate::text::markup::note_removed),
-            )
-            .chain(crate::text::markup::rich_text_dropped(
-                &change.rich_text_dropped,
-            ))
-            .collect()
-        })
+                .map(str::to_owned)
+                .into_iter()
+                .chain(
+                    change
+                        .replaced
+                        .as_deref()
+                        .and_then(crate::text::markup::note_removed),
+                )
+                .chain(crate::text::markup::rich_text_dropped(
+                    &change.rich_text_dropped,
+                ))
+                .collect()
+            })
     });
 }
 
@@ -637,37 +656,40 @@ pub(super) fn clear_note(doc: &mut OpenDoc, id: ObjId) {
 pub(super) fn add_reply(doc: &mut OpenDoc, parent: ObjId, text: &str, author: Option<&str>) {
     let note = signed_note(text, author);
     super::apply::vector_edit(doc, "add-reply", 0, 1, |session| {
-        session.add_reply(parent, &note).map(|added| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                //
-                // `-applied`, per the convention `set_note` records: the
-                // funnel writes its own bare-named line for the same edit and
-                // `.last()` would read that one instead.
-                //
-                // `reply_id` and `page` are the two facts nothing on screen
-                // can report. The reply is drawn inside its parent's thread,
-                // at the parent's own coordinates, so a screenshot cannot tell
-                // a reply that landed on page 3 from one that landed on page 1
-                // — and `add_reply` chooses the page itself, by walking to the
-                // parent, which is exactly the kind of engine-side decision a
-                // trace exists to make visible.
-                format!(
-                    "add-reply-applied parent={} reply={} page={} chars={} \
+        session
+            .annotations_mut()
+            .add_reply(parent, &note)
+            .map(|added| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    //
+                    // `-applied`, per the convention `set_note` records: the
+                    // funnel writes its own bare-named line for the same edit and
+                    // `.last()` would read that one instead.
+                    //
+                    // `reply_id` and `page` are the two facts nothing on screen
+                    // can report. The reply is drawn inside its parent's thread,
+                    // at the parent's own coordinates, so a screenshot cannot tell
+                    // a reply that landed on page 3 from one that landed on page 1
+                    // — and `add_reply` chooses the page itself, by walking to the
+                    // parent, which is exactly the kind of engine-side decision a
+                    // trace exists to make visible.
+                    format!(
+                        "add-reply-applied parent={} reply={} page={} chars={} \
                      parent_had_popup={} reply_has_popup={}",
-                    added.parent_id.num,
-                    added.reply_id.num,
-                    added.page_index,
-                    text.chars().count(),
-                    added.parent_had_popup,
-                    added.reply_has_popup
-                )
-            });
-            crate::text::panels::comments::reply_posted(added.reply_has_popup)
-                .map(str::to_owned)
-                .into_iter()
-                .collect()
-        })
+                        added.parent_id.num,
+                        added.reply_id.num,
+                        added.page_index,
+                        text.chars().count(),
+                        added.parent_had_popup,
+                        added.reply_has_popup
+                    )
+                });
+                crate::text::panels::comments::reply_posted(added.reply_has_popup)
+                    .map(str::to_owned)
+                    .into_iter()
+                    .collect()
+            })
     });
 }
 
@@ -675,34 +697,37 @@ pub(super) fn add_reply(doc: &mut OpenDoc, parent: ObjId, text: &str, author: Op
 /// `EditSession::set_annotation_open`.
 pub(super) fn set_open(doc: &mut OpenDoc, id: ObjId, open: bool) {
     super::apply::vector_edit(doc, "set-annotation-open", 0, 1, |session| {
-        session.set_annotation_open(id, open).map(|change| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                //
-                // `was` is the field worth tracing beside the request: it is
-                // the engine's answer to *"did the file already say this?"*,
-                // and `None` distinguishes an absent key from an explicit
-                // `false`. Nothing on screen can show that difference, and it
-                // is the difference between honouring another producer's
-                // intent and defaulting over it.
-                format!(
-                    "set-annotation-open-applied id={} subtype={} open={open} was={:?} \
+        session
+            .annotations_mut()
+            .set_annotation_open(id, open)
+            .map(|change| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    //
+                    // `was` is the field worth tracing beside the request: it is
+                    // the engine's answer to *"did the file already say this?"*,
+                    // and `None` distinguishes an absent key from an explicit
+                    // `false`. Nothing on screen can show that difference, and it
+                    // is the difference between honouring another producer's
+                    // intent and defaulting over it.
+                    format!(
+                        "set-annotation-open-applied id={} subtype={} open={open} was={:?} \
                      annot_written={} popup_written={}",
-                    id.num,
-                    change.subtype,
-                    change.was,
+                        id.num,
+                        change.subtype,
+                        change.was,
+                        change.annotation_written,
+                        change.popup_written
+                    )
+                });
+                crate::text::annotpopup::open_state_written(
                     change.annotation_written,
-                    change.popup_written
+                    change.popup_written,
                 )
-            });
-            crate::text::annotpopup::open_state_written(
-                change.annotation_written,
-                change.popup_written,
-            )
-            .map(str::to_owned)
-            .into_iter()
-            .collect()
-        })
+                .map(str::to_owned)
+                .into_iter()
+                .collect()
+            })
     });
 }
 
@@ -888,7 +913,10 @@ mod tests {
             quadding: Quadding::Left,
         };
         super::super::apply::vector_edit(&mut doc, "mark", 0, 1, |session| {
-            session.add_redaction(0, &spec).map(|_| Vec::new())
+            session
+                .redaction_mut()
+                .add_redaction(0, &spec)
+                .map(|_| Vec::new())
         });
         let marks = marks_on_page_0(&doc);
         assert_eq!(marks.len(), 1);

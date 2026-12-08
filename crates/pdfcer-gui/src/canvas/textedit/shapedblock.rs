@@ -65,11 +65,13 @@ fn layout(
     let session = &doc.session;
     if recognised {
         let p = session
+            .text()
             .edit_recognised_block_text_preview(page, block, text, &options.edit)
             .map_err(|_| PreviewFallback::Refused)?;
         Ok((p.lines, p.runs, p.old_bbox, p.new_bbox))
     } else {
         let p = session
+            .text()
             .edit_block_text_preview(page, block, text, &options)
             .map_err(|_| PreviewFallback::Refused)?;
         Ok((p.lines, p.runs, p.old_bbox, p.new_bbox))

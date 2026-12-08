@@ -122,6 +122,7 @@ fn appended_after_edit(find: &str, replace: &str, opts: &EditOptions) -> Vec<u8>
     drop(text);
 
     session
+        .text_mut()
         .edit_text(&req, opts)
         .expect("the fixture's runs are editable Helvetica");
     let (bytes, _report) = session

@@ -165,7 +165,7 @@ impl DimensionGroupsUi {
         // cache. `dimension_model()` clones out of the `/PieceInfo` sidecar, so
         // this is the model as the document currently stands including every
         // unsaved edit — which is what the operator is looking at.
-        let model = doc.session.dimension_model();
+        let model = doc.session.dimensions().dimension_model();
         let ctx = ui.ctx().clone();
         let active = crate::canvas::measure::active_group(&ctx).unwrap_or(DEFAULT_GROUP_ID);
 

@@ -618,7 +618,7 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
     // `find_text` passes `with_wildcards(true)`, and a Find bar built on it
     // matches every character on the page when the operator types `?`.
     //
-    let found = session.search_text(&query, &options.to_core());
+    let found = session.text_mut().search_text(&query, &options.to_core());
     let unsearchable_fonts = found.diagnostics.type3_fonts_without_to_unicode
         + found.diagnostics.identity_fonts_without_to_unicode;
     let matches = found.matches;

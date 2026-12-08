@@ -99,7 +99,9 @@ pub(super) fn place(doc: &mut OpenDoc, placed: &Placed<'_>, ink: Color, opacity:
         return;
     };
     super::apply::vector_edit(doc, "add-screen-annot", page, 1, |session| {
-        let id: ObjId = session.add_screen_annotation(page, &spec, &options)?;
+        let id: ObjId = session
+            .annotations_mut()
+            .add_screen_annotation(page, &spec, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!("screen-annot-placed page={page} id={}", id.num)

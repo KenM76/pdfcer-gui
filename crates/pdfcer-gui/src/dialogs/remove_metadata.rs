@@ -47,7 +47,7 @@ pub struct RemoveMetadataDialog {
 
 impl RemoveMetadataDialog {
     fn open(doc: &OpenDoc) -> Self {
-        let inventory = doc.session.metadata_inventory();
+        let inventory = doc.session.redaction().metadata_inventory();
         let rows: Vec<Row> = inventory
             .items
             .into_iter()

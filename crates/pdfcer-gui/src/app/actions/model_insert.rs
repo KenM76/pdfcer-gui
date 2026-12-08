@@ -129,11 +129,19 @@ fn place(
         return;
     };
     super::apply::vector_edit(doc, "add-3d", page, 1, |session| {
-        let outcome = session.add_3d_annotation(page, spec, &options)?;
+        let outcome = session
+            .three_d_mut()
+            .add_3d_annotation(page, spec, &options)?;
         let mut notes = vec![t::inserted(&format, page)];
         notes.extend(converted);
         notes.extend(poster_note(&outcome.poster));
-        let opened = session.set_3d_opening_view(page, outcome.annot_id, spec, lighting, unlit)?;
+        let opened = session.three_d_mut().set_3d_opening_view(
+            page,
+            outcome.annot_id,
+            spec,
+            lighting,
+            unlit,
+        )?;
         if let Some(opened) = opened {
             let (scheme, framed) = (Some(opened.lighting), opened.framed);
             crate::diag::trace(|| {

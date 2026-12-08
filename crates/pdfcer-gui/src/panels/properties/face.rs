@@ -268,6 +268,7 @@ mod tests {
             .expect("fixtures/paragraph.pdf must load");
         let session = pdfcer_core::edit::EditSession::new(doc);
         session
+            .text()
             .preview_font_resources(0, "its box.", None)
             .expect("the fixture's page 1 carries the words `its box.` in one run")
     }

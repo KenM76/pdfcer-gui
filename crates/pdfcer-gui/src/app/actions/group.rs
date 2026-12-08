@@ -91,7 +91,10 @@ fn contiguous(objects: &[usize]) -> bool {
 fn group_objects(doc: &mut OpenDoc, page: usize, objects: &[usize]) {
     let mut made = None;
     super::apply::vector_edit_on_page(doc, "group-objects", page, objects.len(), |session| {
-        let outcome = session.group_objects(page, objects).inspect_err(refuse)?;
+        let outcome = session
+            .objects_mut()
+            .group_objects(page, objects)
+            .inspect_err(refuse)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
@@ -118,7 +121,10 @@ fn group_objects(doc: &mut OpenDoc, page: usize, objects: &[usize]) {
 fn ungroup_form(doc: &mut OpenDoc, page: usize, object: usize) {
     let mut freed = None;
     super::apply::vector_edit_on_page(doc, "ungroup-form", page, 1, |session| {
-        let outcome = session.ungroup_form(page, object).inspect_err(refuse)?;
+        let outcome = session
+            .objects_mut()
+            .ungroup_form(page, object)
+            .inspect_err(refuse)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
@@ -150,6 +156,7 @@ fn ungroup_form(doc: &mut OpenDoc, page: usize, object: usize) {
 fn group_markups(doc: &mut OpenDoc, page: usize, primary: ObjId, members: &[ObjId]) {
     super::apply::vector_edit(doc, "group-markups", page, members.len() + 1, |session| {
         let change = session
+            .annotations_mut()
             .merge_annotation_groups(primary, members, GroupNesting::Recorded)
             .inspect_err(refuse)?;
         crate::diag::trace(|| {
@@ -175,7 +182,10 @@ fn group_markups(doc: &mut OpenDoc, page: usize, primary: ObjId, members: &[ObjI
 
 fn ungroup_markups(doc: &mut OpenDoc, page: usize, markup: ObjId) {
     super::apply::vector_edit(doc, "ungroup-markups", page, 1, |session| {
-        let change = session.ungroup_annotations(markup).inspect_err(refuse)?;
+        let change = session
+            .annotations_mut()
+            .ungroup_annotations(markup)
+            .inspect_err(refuse)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(

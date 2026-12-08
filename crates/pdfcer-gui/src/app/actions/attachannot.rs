@@ -104,7 +104,9 @@ pub(super) fn place(
         )
     });
     super::apply::vector_edit(doc, "add-attachment-annot", page, 1, |session| {
-        let id: ObjId = session.add_file_attachment_annotation(page, &spec, &options)?;
+        let id: ObjId = session
+            .annotations_mut()
+            .add_file_attachment_annotation(page, &spec, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!("attach-annot-placed page={page} id={}", id.num)

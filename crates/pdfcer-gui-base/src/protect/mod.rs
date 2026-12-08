@@ -105,7 +105,7 @@ impl Standing {
     #[must_use]
     pub fn read(session: &EditSession, path: &Path) -> Self {
         let base = session.document();
-        let census = session.signature_census();
+        let census = session.signing().signature_census();
         let encryption = base.encryption();
         let grants = encryption.map_or_else(
             || {

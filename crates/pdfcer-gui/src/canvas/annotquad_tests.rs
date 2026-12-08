@@ -50,6 +50,7 @@ fn turned(degrees: f64) -> (crate::app::state::OpenDoc, ObjId) {
     let session =
         std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is this test's sole owner");
     let id = session
+        .annotations_mut()
         .add_markup(
             0,
             &MarkupSpec::Square {
@@ -68,6 +69,7 @@ fn turned(degrees: f64) -> (crate::app::state::OpenDoc, ObjId) {
         .expect("the markup is authored");
     if degrees != 0.0 {
         session
+            .annotations_mut()
             .rotate_annotation(id, PIVOT, degrees)
             .expect("a `/Square` rotates");
     }

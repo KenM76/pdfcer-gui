@@ -423,7 +423,12 @@ impl Current {
         // shows no text (Acrobat's custom stamps are artwork). Both produce an
         // absent size row, which is the correct outcome for both, and the panel
         // has nothing different to say about them.
-        let stamp_label = doc.session.stamp_label_parameters(id).ok().flatten();
+        let stamp_label = doc
+            .session
+            .annotations()
+            .stamp_label_parameters(id)
+            .ok()
+            .flatten();
 
         let mut current = Self::from_spec(
             markup.as_ref(),
@@ -437,7 +442,7 @@ impl Current {
         );
         // The swatch shows the colour as written: an absent, empty or
         // malformed `/C` is no colour, not the subtype's default.
-        if let Ok(marker) = doc.session.marker_color(id) {
+        if let Ok(marker) = doc.session.annotations().marker_color(id) {
             current.marker = Some(swatch_of(marker.entry.color().as_ref()));
         }
         current

@@ -133,6 +133,7 @@ fn the_engine_sees_the_content_this_session_added() {
     let mut session = EditSession::new(doc);
 
     let before = session
+        .objects_mut()
         .page_objects(0)
         .expect("page 0 decomposes before the edit")
         .objects
@@ -168,6 +169,7 @@ fn the_engine_sees_the_content_this_session_added() {
     // The engine's view: base-derived, and this is what every geometry verb
     // resolves `object_index` against.
     let engine_count = session
+        .objects_mut()
         .page_objects(0)
         .expect("page 0 still decomposes after the edit")
         .objects
@@ -211,6 +213,7 @@ fn a_just_inserted_image_can_be_transformed() {
     let mut session = EditSession::new(doc);
 
     let before = session
+        .objects_mut()
         .page_objects(0)
         .expect("page 0 decomposes before the edit")
         .objects
@@ -229,7 +232,7 @@ fn a_just_inserted_image_can_be_transformed() {
 
     // `before` is the paint-order index the shell computes for the new image:
     // it selects `objects.len() - 1` of its own (N+1)-object model.
-    let outcome = session.transform_objects(
+    let outcome = session.objects_mut().transform_objects(
         0,
         &[before],
         pdfcer_core::vector::Matrix::translate(10.0, 0.0),
@@ -280,6 +283,7 @@ fn after_a_page_is_deleted_the_old_page_set_is_gone() {
     assert_eq!(before, 4, "the fixture is a four-page document");
 
     session
+        .page_ops_mut()
         .delete_pages(&[0])
         .expect("deleting the first page must succeed");
 
@@ -289,7 +293,7 @@ fn after_a_page_is_deleted_the_old_page_set_is_gone() {
     // The engine's own content model, asked for a page the document no
     // longer has. It must refuse. On the current engine it does not, because
     // it is looking at the base document, which still has four.
-    let out_of_range = session.page_objects(3);
+    let out_of_range = session.objects_mut().page_objects(3);
 
     let Err(refusal) = out_of_range else {
         panic!(
@@ -402,6 +406,7 @@ fn a_foreign_icon_name_survives_a_colour_only_restyle() {
     // shell's `colour_row` raises. The old defect was invisible from here:
     // the call succeeded, the colour changed, and the name changed too.
     session
+        .annotations_mut()
         .set_text_annot_style(
             sticky,
             &pdfcer_core::edit::TextAnnotStyle {

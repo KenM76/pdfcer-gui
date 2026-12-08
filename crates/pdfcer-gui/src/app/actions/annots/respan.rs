@@ -14,6 +14,7 @@ pub(super) fn respan(doc: &mut OpenDoc, id: ObjId, quads: &[pdfcer_core::annot_a
     let modified = crate::app::clock::pdf_date_utc();
     super::super::apply::vector_edit(doc, LABEL, 0, 1, |session| {
         session
+            .annotations_mut()
             .respan_text_markup(id, quads, modified.as_deref())
             .map(|outcome| {
                 crate::diag::trace(|| {

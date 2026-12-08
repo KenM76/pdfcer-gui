@@ -191,6 +191,7 @@ pub fn contents_is_description(subtype: &str) -> bool {
 #[must_use]
 pub fn ce_dimension_annots(session: &pdfcer_core::edit::EditSession) -> BTreeSet<ObjId> {
     session
+        .dimensions()
         .dimension_model()
         .dimensions()
         .iter()

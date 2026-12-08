@@ -218,7 +218,7 @@ pub(super) fn merge_into(doc: &mut OpenDoc, path: &Path) {
     let view = source.view();
     super::apply::vector_edit(doc, "merge-document", 0, 1, move |session| {
         session
-            .merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
+            .page_ops_mut().merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
             .map(|outcome| {
                 crate::diag::trace(|| {
                     // `-applied`, not the bare `merge-document` `vector_edit`
@@ -266,7 +266,10 @@ pub(super) fn rotate(
     pages: &[usize],
     delta: i32,
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
-    session.rotate_pages(pages, delta).map(|_| Vec::new())
+    session
+        .page_ops_mut()
+        .rotate_pages(pages, delta)
+        .map(|_| Vec::new())
 }
 
 /// The engine call behind [`Action::DeletePages`], with its disclosures.
@@ -302,6 +305,7 @@ pub(super) fn delete(
     // `vector_edit` traces the refusal. That is the operator's own instruction
     // being honoured, not a fault.
     session
+        .page_ops_mut()
         .delete_pages_with_labels(pages, policy.separations, policy.labels.deleted())
         .map(|outcome| {
             crate::diag::trace(|| {
@@ -336,6 +340,7 @@ pub(super) fn reorder(
     labels: PageLabelPolicy,
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
     session
+        .page_ops_mut()
         .reorder_pages_with_labels(order, labels.reordered())
         .map(|_ranges| Vec::new())
 }
@@ -478,13 +483,14 @@ pub(super) fn apply(
         } => {
             super::apply::vector_edit(doc, "page-labels-set", first, last + 1 - first, |session| {
                 session
+                    .page_ops_mut()
                     .set_page_labels(first, last, &format)
                     .map(|ranges| vec![crate::text::labels::applied(first, last, ranges)])
             });
         }
         PageAction::ClearLabels => {
             super::apply::vector_edit(doc, "page-labels-cleared", 0, 0, |session| {
-                session.clear_page_labels().map(|cleared| {
+                session.page_ops_mut().clear_page_labels().map(|cleared| {
                     vec![if cleared {
                         crate::text::labels::cleared().to_owned()
                     } else {
@@ -715,6 +721,7 @@ mod tests {
         let mut notes = Vec::new();
         edit(&mut doc, |s| {
             let outcome = s
+                .page_ops_mut()
                 .merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
                 .expect("a plain merge succeeds");
             assert!(outcome.layers_merged > 0, "{outcome:?}");
@@ -738,6 +745,7 @@ mod tests {
         let mut notes = Vec::new();
         edit(&mut doc, |s| {
             let outcome = s
+                .page_ops_mut()
                 .merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
                 .expect("a plain merge succeeds");
             assert!(outcome.source_tags_dropped, "{outcome:?}");
@@ -757,7 +765,9 @@ mod tests {
         doc.view.page_index = 3;
 
         edit(&mut doc, |s| {
-            s.delete_pages(&[2, 3]).expect("two of four pages may go");
+            s.page_ops_mut()
+                .delete_pages(&[2, 3])
+                .expect("two of four pages may go");
         });
 
         assert_eq!(doc.pages.len(), 2, "the page vector must follow the delete");
@@ -782,7 +792,9 @@ mod tests {
         assert!(!doc.selection.is_empty(), "the fixture selection must take");
 
         edit(&mut doc, |s| {
-            s.delete_pages(&[0]).expect("one of four pages may go");
+            s.page_ops_mut()
+                .delete_pages(&[0])
+                .expect("one of four pages may go");
         });
 
         assert!(
@@ -800,7 +812,9 @@ mod tests {
         select_object_on(&mut doc, 0);
 
         edit(&mut doc, |s| {
-            s.reorder_pages(&[1, 0, 2, 3]).expect("a legal permutation");
+            s.page_ops_mut()
+                .reorder_pages(&[1, 0, 2, 3])
+                .expect("a legal permutation");
         });
 
         assert_eq!(doc.pages.len(), 4, "a reorder removes nothing");
@@ -825,7 +839,9 @@ mod tests {
         select_object_on(&mut doc, 1);
 
         edit(&mut doc, |s| {
-            s.rotate_pages(&[1], 90).expect("a quarter turn is legal");
+            s.page_ops_mut()
+                .rotate_pages(&[1], 90)
+                .expect("a quarter turn is legal");
         });
 
         assert_eq!(

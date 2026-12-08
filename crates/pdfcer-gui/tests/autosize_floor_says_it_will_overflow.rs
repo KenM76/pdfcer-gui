@@ -76,6 +76,7 @@ fn session(fixture: &str) -> pdfcer_core::edit::EditSession {
 fn a_field_too_small_for_its_text_reports_floor_and_says_it_will_overflow() {
     let mut s = session(FIXTURE);
     let out = s
+        .forms_mut()
         .fill_text_field(FIELD, TOO_LONG)
         .expect("filling an unprotected text field must be accepted");
 
@@ -125,6 +126,7 @@ fn a_field_too_small_for_its_text_reports_floor_and_says_it_will_overflow() {
 fn the_same_field_with_a_short_value_does_not_report_floor() {
     let mut s = session(FIXTURE);
     let out = s
+        .forms_mut()
         .fill_text_field(FIELD, FITS)
         .expect("filling an unprotected text field must be accepted");
 

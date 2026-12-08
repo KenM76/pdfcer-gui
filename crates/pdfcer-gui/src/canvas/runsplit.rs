@@ -147,7 +147,9 @@ pub fn refresh(doc: &mut OpenDoc) {
     };
     // An `Err` is a document- or page-level refusal the press words itself;
     // it greys nothing here.
-    let answer = session.text_object_split_refusal(page, object, &split.cuts);
+    let answer = session
+        .text_mut()
+        .text_object_split_refusal(page, object, &split.cuts);
     let token = match &answer {
         Ok(refusal) => refusal.as_ref().map_or("none", refusal_token),
         Err(_) => "error",

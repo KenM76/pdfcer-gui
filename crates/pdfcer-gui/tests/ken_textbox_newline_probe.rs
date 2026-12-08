@@ -84,7 +84,7 @@ fn what_does_a_newline_become_in_a_boxed_add_text() {
         .with_size(12.0)
         .with_box(100.0, 640.0, 300.0, 60.0);
 
-    match session.add_text(&req) {
+    match session.text_mut().add_text(&req) {
         Ok(report) => {
             println!("ACCEPTED");
             println!("  {report:?}");
@@ -130,7 +130,7 @@ fn the_same_box_with_a_space_instead_of_a_newline() {
         .with_size(12.0)
         .with_box(100.0, 640.0, 300.0, 60.0);
 
-    match session.add_text(&req) {
+    match session.text_mut().add_text(&req) {
         Ok(_) => {
             let after = page_text(&session);
             println!("ACCEPTED — {} new run(s)", after.len() - before);
@@ -190,7 +190,7 @@ fn what_does_a_newline_become_in_a_freetext_annotation() {
             border_width: 0.0,
             frame: pdfcer_core::annot_author::FreeTextFrame::default(),
         };
-        match session.add_text_annotation(0, &spec) {
+        match session.annotations_mut().add_text_annotation(0, &spec) {
             Ok(id) => {
                 println!("\n=== {label}: ACCEPTED as {id:?} ===");
                 // **The APPEARANCE stream, not the page text.**

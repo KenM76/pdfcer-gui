@@ -14,6 +14,7 @@ use crate::app::state::OpenDoc;
 pub(in crate::app::actions) fn flatten(doc: &mut OpenDoc, page: usize, id: ObjId) {
     super::super::apply::vector_edit(doc, "flatten-annotation", page, 1, |session| {
         let out = session
+            .annotations_mut()
             .flatten_annotations(page, Some(&[id]))
             .inspect_err(|e| {
                 if let EditError::AnnotationNotFlattenable { reason, .. } = e {
@@ -47,7 +48,7 @@ pub(in crate::app::actions) fn flatten(doc: &mut OpenDoc, page: usize, id: ObjId
 /// Burn every markup on `page` the engine will burn; what it leaves is named.
 pub(in crate::app::actions) fn flatten_page(doc: &mut OpenDoc, page: usize) {
     super::super::apply::vector_edit(doc, "flatten-page-annotations", page, 1, |session| {
-        let out = session.flatten_annotations(page, None)?;
+        let out = session.annotations_mut().flatten_annotations(page, None)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
@@ -107,7 +108,7 @@ pub(crate) fn refusal(
     if doc.session.flatten_refusal().is_some() {
         return Some(None);
     }
-    match doc.session.annotation_flatten_refusals(page) {
+    match doc.session.annotations().annotation_flatten_refusals(page) {
         // The subtype is the engine's record of what it refused; the menu
         // only needs whether and why.
         Ok(refused) => refused.into_iter().find_map(

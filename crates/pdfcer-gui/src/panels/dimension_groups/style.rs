@@ -308,9 +308,13 @@ mod tests {
     #[test]
     fn a_member_that_overrides_nothing_is_counted_as_moving() {
         let mut model = DimensionModel::new();
-        let group = model.add_group("Plan", Unit::Millimeter);
+        let group = model
+            .add_group("Plan", Unit::Millimeter)
+            .expect("a fresh model has ids");
         for _ in 0..3 {
-            model.add_dimension(group, a_linear());
+            model
+                .add_dimension(group, a_linear())
+                .expect("a fresh model has ids");
         }
         let g = model.group(group).expect("the group was just added");
         assert_eq!(
@@ -326,9 +330,15 @@ mod tests {
     #[test]
     fn an_override_is_excluded_from_its_own_property_and_no_other() {
         let mut model = DimensionModel::new();
-        let group = model.add_group("Plan", Unit::Millimeter);
-        let a = model.add_dimension(group, a_linear());
-        model.add_dimension(group, a_linear());
+        let group = model
+            .add_group("Plan", Unit::Millimeter)
+            .expect("a fresh model has ids");
+        let a = model
+            .add_dimension(group, a_linear())
+            .expect("a fresh model has ids");
+        model
+            .add_dimension(group, a_linear())
+            .expect("a fresh model has ids");
         model.dimension_mut(a).expect("just added").style = StyleOverrides {
             text_height: Some(3.0),
             ..StyleOverrides::default()

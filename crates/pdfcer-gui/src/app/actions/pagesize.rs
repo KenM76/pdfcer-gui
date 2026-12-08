@@ -271,6 +271,7 @@ pub(super) fn set(
     // new sheet, so a resize grows what is seen — the Word, Acrobat and CAD
     // shape. One cropped to a smaller region keeps its crop, and says so below.
     let resized = session
+        .page_ops_mut()
         .resize_pages(pages, rect, CropFollow::WhenItMatched)
         .map_err(refusal)?;
     let followed = resized
@@ -345,7 +346,7 @@ pub(super) fn set(
 /// `EditError::PageBoxRepeated` for a page named twice, both raised before any
 /// sheet is touched.
 pub fn crop(session: &mut EditSession, edits: &[PageBoxEdit]) -> Result<Vec<String>, EditError> {
-    let changes: Vec<PageBoxChange> = session.set_page_boxes(edits)?;
+    let changes: Vec<PageBoxChange> = session.page_ops_mut().set_page_boxes(edits)?;
     let overhang = changes.iter().filter(|c| c.overhangs_media_box).count();
     let entries = |want: CropBoxEntry| changes.iter().filter(|c| c.entry == want).count();
     let inherited = entries(CropBoxEntry::InheritedSoOwnEntryRemoved);
@@ -473,7 +474,10 @@ pub fn scale(
     pages: &[usize],
     request: &ScaleRequest,
 ) -> Result<Vec<String>, String> {
-    let report = session.scale_pages(pages, request).map_err(refusal)?;
+    let report = session
+        .page_ops_mut()
+        .scale_pages(pages, request)
+        .map_err(refusal)?;
     trace_sheets(session, pages);
     let hidden = fill_overflow(&report);
     let (lo, hi) = report

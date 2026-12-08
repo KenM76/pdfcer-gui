@@ -29,7 +29,7 @@ impl OpenDoc {
             return;
         };
         let started = Instant::now();
-        if let Ok(objects) = session.page_objects(key.0) {
+        if let Ok(objects) = session.objects_mut().page_objects(key.0) {
             *self.page_objects.from_session.borrow_mut() = Some(SessionModel {
                 key,
                 objects,

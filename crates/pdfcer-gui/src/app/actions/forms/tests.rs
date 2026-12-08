@@ -325,7 +325,7 @@ mod authoring_is_available {
         let doc = pdfcer_core::document::Document::load(path).expect("load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
         let bare = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect);
-        match session.add_text_field(&bare) {
+        match session.forms_mut().add_text_field(&bare) {
             Err(pdfcer_core::edit::EditError::TooltipDecisionRequired { .. }) => {}
             other => panic!(
                 "expected the accessibility refusal and got {other:?} — if this is now Ok, the engine defaults a tooltip silently and the dialog no longer has to ask"
@@ -338,7 +338,7 @@ mod authoring_is_available {
         let spec = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect)
             .with_tooltip("Probe field");
         assert!(
-            session.add_text_field(&spec).is_ok(),
+            session.forms_mut().add_text_field(&spec).is_ok(),
             "authoring a text field is not blocked; if this fails, a REAL gate has appeared and the register entry needs rewriting again"
         );
     }

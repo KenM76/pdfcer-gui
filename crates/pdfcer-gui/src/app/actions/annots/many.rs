@@ -33,7 +33,12 @@ pub(in crate::app::actions) fn resize_many(doc: &mut OpenDoc, many: &ResizeMany)
         many.page,
         many.ids.len(),
         |session| {
-            let batch = session.resize_annotations(&targets, many.anchor, many.sx, many.sy);
+            let batch = session.annotations_mut().resize_annotations(
+                &targets,
+                many.anchor,
+                many.sx,
+                many.sy,
+            );
             let batch = batch.inspect_err(super::record_resize_refusal)?;
             done = batch.applied();
             let told = ok_results(&batch)
@@ -61,7 +66,10 @@ pub(in crate::app::actions) fn rotate_many(doc: &mut OpenDoc, many: &RotateMany)
         many.page,
         many.ids.len(),
         |session| {
-            let batch = session.rotate_annotations(&many.ids, many.pivot, many.degrees);
+            let batch =
+                session
+                    .annotations_mut()
+                    .rotate_annotations(&many.ids, many.pivot, many.degrees);
             let batch = batch.inspect_err(word)?;
             done = batch.applied();
             outcome(&batch, Vec::new(), true, many.left_out, word)

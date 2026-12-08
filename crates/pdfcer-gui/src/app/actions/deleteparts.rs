@@ -115,7 +115,7 @@ fn commit(
     objects: &[usize],
     leaves: &[usize],
 ) -> Result<(Vec<String>, Report), EditError> {
-    let model = session.page_objects(page)?;
+    let model = session.objects_mut().page_objects(page)?;
     let (kept, carried) =
         crate::panels::align::leftout::uncarried(&model, objects, leaves.to_vec());
     let forms = forms_of(kept.iter().map(|&i| model.leaves.get(i).and_then(key)));
@@ -136,16 +136,19 @@ fn commit(
         OnRefusal::Continue,
         |s, step| match step {
             Step::Objects(objects) => {
-                let said = s.delete_objects(page, &objects)?;
+                let said = s.objects_mut().delete_objects(page, &objects)?;
                 report.objects = objects.len();
                 Ok(Some(said))
             }
             Step::Form(parts) => {
-                let leaves = find(s.page_objects(page)?.leaves.iter().map(key), &parts);
+                let leaves = find(
+                    s.objects_mut().page_objects(page)?.leaves.iter().map(key),
+                    &parts,
+                );
                 if leaves.is_empty() {
                     return Ok(None);
                 }
-                let outcome = s.delete_objects_in_form(page, &leaves)?;
+                let outcome = s.objects_mut().delete_objects_in_form(page, &leaves)?;
                 report.parts += leaves.len();
                 report.forms += 1;
                 Ok(Some(outcome.disclosures))

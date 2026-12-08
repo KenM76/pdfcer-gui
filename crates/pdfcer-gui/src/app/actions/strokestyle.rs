@@ -26,11 +26,14 @@ pub(super) fn apply(
     let style = in_points(style);
     super::apply::vector_edit(doc, "set-object-stroke-style", page, objects.len(), |s| {
         let (outcome, reach) = if leaves {
-            let o = s.set_object_stroke_style_in_form(page, objects, &style)?;
+            let o = s
+                .objects_mut()
+                .set_object_stroke_style_in_form(page, objects, &style)?;
             (o.paint, o.reach.map(|r| r.disclosures).unwrap_or_default())
         } else {
             (
-                s.set_object_stroke_style(page, objects, &style)?,
+                s.objects_mut()
+                    .set_object_stroke_style(page, objects, &style)?,
                 Vec::new(),
             )
         };

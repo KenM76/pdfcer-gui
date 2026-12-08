@@ -121,6 +121,7 @@ fn place_drawn(doc: &mut OpenDoc, at: &Target, mark: &Mark) {
     let mut applied = None;
     vector_edit(doc, "place-hand-signature", page, 1, |session| {
         session
+            .annotations_mut()
             .add_markup_as_content(page, &spec, &options)
             .map(|outcome| {
                 applied = Some(outcome.objects.clone());
@@ -206,7 +207,7 @@ fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
     let receipt = layer.map(|l| l.receipt);
     let before = doc.edit_epoch;
     vector_edit(doc, "place-typed-signature", page, 1, |session| {
-        session.add_text(&req).map(|report| {
+        session.text_mut().add_text(&req).map(|report| {
             let mut notes = report.disclosures;
             notes.extend(receipt);
             notes

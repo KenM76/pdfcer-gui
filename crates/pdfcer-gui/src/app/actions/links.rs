@@ -37,6 +37,7 @@ fn add(
 ) {
     crate::app::actions::apply::vector_edit(doc, "add-link", page, 1, |session| {
         session
+            .links_mut()
             .add_link(page, rect, target, border)
             .map(|id| {
                 crate::diag::trace(|| {
@@ -57,6 +58,7 @@ fn add(
 fn set_target(doc: &mut OpenDoc, id: ObjId, target: &LinkTarget) {
     crate::app::actions::apply::vector_edit(doc, "set-link-target", 0, 1, |session| {
         session
+            .links_mut()
             .set_link_target(id, target)
             .map(|change| {
                 crate::diag::trace(|| {
@@ -79,7 +81,7 @@ fn set_target(doc: &mut OpenDoc, id: ObjId, target: &LinkTarget) {
 fn set_border(doc: &mut OpenDoc, id: ObjId, border: Option<&LinkBorder>) {
     crate::app::actions::apply::vector_edit(doc, "set-link-border", 0, 1, |session| {
         session
-            .set_link_border(id, border)
+            .links_mut().set_link_border(id, border)
             .map(|change| {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
@@ -178,7 +180,7 @@ mod tests {
         let links = links_on_page_0(&doc);
         assert_eq!(links.len(), 1, "one link added");
         let id = links[0];
-        let read = doc.session.link(id).expect("a link");
+        let read = doc.session.links().link(id).expect("a link");
         assert_eq!(
             read.target,
             Some(LinkTarget::Page {
@@ -202,7 +204,7 @@ mod tests {
                 border: Some(LinkBorder::new(2.0, Color::Rgb(1.0, 0.0, 0.0))),
             },
         );
-        let read = doc.session.link(id).expect("a link");
+        let read = doc.session.links().link(id).expect("a link");
         assert_eq!(
             read.target,
             Some(LinkTarget::Uri("https://example.com".to_owned()))

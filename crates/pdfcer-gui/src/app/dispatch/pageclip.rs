@@ -37,7 +37,7 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, cutting: bool, actions:
         return;
     };
 
-    let clip = match doc.session.copy_pages(&pages) {
+    let clip = match doc.session.page_ops().copy_pages(&pages) {
         Ok(clip) => clip,
         Err(e) => {
             crate::diag::trace(|| {

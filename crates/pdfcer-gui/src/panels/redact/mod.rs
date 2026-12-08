@@ -407,6 +407,7 @@ mod tests {
         let session = std::sync::Arc::get_mut(&mut doc.session)
             .expect("nothing else holds the session in a test");
         session
+            .redaction_mut()
             .add_redaction(0, &spec)
             .expect("marking a page of the fixture must be expressible");
 

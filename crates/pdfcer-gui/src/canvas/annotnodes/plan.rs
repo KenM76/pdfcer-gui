@@ -25,8 +25,14 @@ impl Plan {
     /// `app::actions::annots`, where the sentence can reach the status line.
     pub fn preview(&self, session: &EditSession, id: ObjId) -> Result<(), EditError> {
         match self {
-            Self::Vertex(edit) => session.reshape_annotation_preview(id, *edit).map(|_| ()),
-            Self::Ink(edit) => session.reshape_ink_preview(id, edit).map(|_| ()),
+            Self::Vertex(edit) => session
+                .annotation_shapes()
+                .reshape_annotation_preview(id, *edit)
+                .map(|_| ()),
+            Self::Ink(edit) => session
+                .annotation_shapes()
+                .reshape_ink_preview(id, edit)
+                .map(|_| ()),
         }
     }
 

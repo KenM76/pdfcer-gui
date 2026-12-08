@@ -118,7 +118,7 @@ impl TextStyleDraft {
             doc,
             &crate::app::actions::textstyle::donor::chars_of([read.style.text.as_str()]),
         );
-        let ladder = match doc.session.preview_style_ladder_with_donors(
+        let ladder = match doc.session.text().preview_style_ladder_with_donors(
             page,
             "",
             Some(read.pin.span),

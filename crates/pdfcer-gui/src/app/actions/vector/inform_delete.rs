@@ -18,6 +18,7 @@ use pdfcer_core::edit::{CommandKind, EditError};
 pub(super) fn subpath(doc: &mut OpenDoc, page: usize, leaf: usize, subpath: usize) {
     vector_edit_on_page(doc, "delete-subpath-in-form", page, 1, |session| {
         session
+            .nodes_mut()
             .delete_subpath_in_form(page, leaf, subpath)
             .map(|outcome| outcome.disclosures)
     });
@@ -27,6 +28,7 @@ pub(super) fn subpath(doc: &mut OpenDoc, page: usize, leaf: usize, subpath: usiz
 pub(super) fn node(doc: &mut OpenDoc, page: usize, leaf: usize, node: usize) {
     vector_edit_on_page(doc, "delete-node-in-form", page, 1, |session| {
         session
+            .nodes_mut()
             .delete_node_in_form(page, leaf, node)
             .map(|outcome| outcome.disclosures)
     });
@@ -49,6 +51,7 @@ pub(super) fn text_line(doc: &mut OpenDoc, page: usize, leaf: usize, line: usize
         for run in runs.clone().rev() {
             disclosures.extend(
                 session
+                    .text_mut()
                     .delete_text_run_in_form(page, leaf, run)?
                     .disclosures,
             );

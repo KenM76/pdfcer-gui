@@ -133,6 +133,7 @@ fn engine_takes(doc: &OpenDoc, page: usize, run: usize, face: &FaceChoice, chars
     let options = super::installed::augmented(doc, disposition::typing())
         .with_fallback(fallbackface::named(&face.selector));
     doc.session
+        .text()
         .run_repertoire_with(page, "", Some(pin.span), &options)
         .is_ok_and(|rep: RunRepertoire| {
             let in_face: &BTreeSet<char> = &rep.via_fallback;

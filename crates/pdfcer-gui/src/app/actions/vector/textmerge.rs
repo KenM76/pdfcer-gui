@@ -22,9 +22,11 @@ pub(super) fn apply(doc: &mut OpenDoc, page: usize, target: TargetId, runs: &[us
         let opts = MergeOptions::default();
         let merged = match (target, index) {
             (TargetId::Object(_), Some(object)) => session
+                .text_mut()
                 .merge_text_runs(page, object, runs, &opts)
                 .map(|report| (report, None)),
             (TargetId::Leaf(_), Some(leaf)) => session
+                .text_mut()
                 .merge_text_runs_in_form(page, leaf, runs, &opts)
                 .map(|o: pdfcer_core::edit::FormTextOutcome<MergeReport>| {
                     let remedy = crate::text::unshare::remedy_if_shared(o.invocations, o.pages);

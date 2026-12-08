@@ -48,7 +48,7 @@ fn commit(
     deleted: &mut usize,
 ) -> Result<Vec<String>, EditError> {
     within_undo_depth(ids.len())?;
-    let gone = session.delete_annotations(ids)?;
+    let gone = session.annotations_mut().delete_annotations(ids)?;
     *deleted = gone.len();
     let popup = gone.iter().any(|g| g.popup_removed);
     let cleared = gone.iter().any(|g| g.parent_popup_cleared);

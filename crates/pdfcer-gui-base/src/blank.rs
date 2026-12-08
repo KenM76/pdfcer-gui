@@ -107,6 +107,7 @@ pub fn document_sized(rect: pdfcer_core::page_tree::Rect) -> Result<(Document, V
     let base = Document::from_bytes(TEMPLATE.to_vec()).map_err(|err| err.to_string())?;
     let mut session = pdfcer_core::edit::EditSession::new(base);
     let change = session
+        .page_ops_mut()
         .set_media_box(0, rect)
         .map_err(|err| err.to_string())?;
     let (bytes, _report) = session
@@ -160,7 +161,10 @@ pub fn picture_page(image: &pdfcer_core::image_import::ImportedImage) -> Result<
     let sheet = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h);
     let base = Document::from_bytes(TEMPLATE.to_vec()).map_err(|e| e.to_string())?;
     let mut session = pdfcer_core::edit::EditSession::new(base);
-    session.set_media_box(0, sheet).map_err(|e| e.to_string())?;
+    session
+        .page_ops_mut()
+        .set_media_box(0, sheet)
+        .map_err(|e| e.to_string())?;
     session
         .add_image(&pdfcer_core::edit::NewImage::new(0, sheet, image))
         .map_err(|e| e.to_string())?;
@@ -201,9 +205,13 @@ pub fn text_pages(
     // `place_text` needs a page to splice beside; the template's blank page is
     // that page, and it goes once the text's pages follow it.
     let report = session
+        .text_mut()
         .place_text(text, template, pdfcer_core::pageops::InsertPosition::End)
         .map_err(TextPagesError::Refused)?;
-    session.delete_pages(&[0]).map_err(|e| failed(&e))?;
+    session
+        .page_ops_mut()
+        .delete_pages(&[0])
+        .map_err(|e| failed(&e))?;
     let (bytes, _report) = session
         .to_full_bytes(&pdfcer_core::writer::SaveOptions::identity())
         .map_err(|e| failed(&e))?;

@@ -26,6 +26,7 @@ pub(in crate::app::actions) fn set_text_annot_style(
     let mut refused: Option<EditError> = None;
     crate::app::actions::apply::vector_edit(doc, "set-text-annot-style", 0, 1, |session| {
         session
+            .annotations_mut()
             .set_text_annot_style(id, style)
             .inspect_err(|e| refused = Some(e.clone()))
             .map(|change| {
@@ -104,23 +105,26 @@ pub(in crate::app::actions) fn set_annot_opacity(
     opacity: StyleEdit<f64>,
 ) {
     crate::app::actions::apply::vector_edit(doc, "set-annot-opacity", 0, 1, |session| {
-        session.set_annot_opacity(id, opacity).map(|change| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                format!(
-                    "set-annot-opacity-applied id={} previous={} current={} clamped={}",
-                    id.num,
-                    change
-                        .previous
-                        .map_or_else(|| "none".to_owned(), |a| a.to_string()),
-                    change
-                        .current
-                        .map_or_else(|| "none".to_owned(), |a| a.to_string()),
-                    change.clamped
-                )
-            });
-            Vec::new()
-        })
+        session
+            .annotations_mut()
+            .set_annot_opacity(id, opacity)
+            .map(|change| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    format!(
+                        "set-annot-opacity-applied id={} previous={} current={} clamped={}",
+                        id.num,
+                        change
+                            .previous
+                            .map_or_else(|| "none".to_owned(), |a| a.to_string()),
+                        change
+                            .current
+                            .map_or_else(|| "none".to_owned(), |a| a.to_string()),
+                        change.clamped
+                    )
+                });
+                Vec::new()
+            })
     });
 }
 
@@ -136,6 +140,7 @@ pub(in crate::app::actions) fn set_marker_colour(
     style.redraw_as_plain = redraw_as_plain;
     crate::app::actions::apply::vector_edit(doc, "set-marker-colour", 0, 1, |session| {
         session
+            .annotations_mut()
             .set_marker_style(id, &style)
             .inspect_err(|e| refused = Some(e.clone()))
             .map(|change| {

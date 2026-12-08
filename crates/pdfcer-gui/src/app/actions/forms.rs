@@ -159,7 +159,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: FieldAction) {
 /// Register one unclaimed widget into the document's `/AcroForm`.
 pub(super) fn adopt(doc: &mut OpenDoc, page: usize, widget: ObjId, name: Option<String>) {
     super::apply::vector_edit(doc, "adopt-widget", page, 1, |session| {
-        match session.adopt_widget(widget, name.as_deref()) {
+        match session.forms_mut().adopt_widget(widget, name.as_deref()) {
             Ok(outcome) => Ok(vec![t::adopted(
                 &outcome.name,
                 outcome.field_type.is_some(),
@@ -223,43 +223,46 @@ pub(super) fn edit_properties(
     let edit = edit.clone();
     let field = field.to_owned();
     super::apply::vector_edit(doc, "edit-field", 0, 1, move |session| {
-        session.edit_field(&field, &edit).map(|outcome| {
-            let mut lines = Vec::new();
-            // Verbatim, and FIRST. It is the one line that says the
-            // operator's stored data no longer matches the field's own rules,
-            // which outranks every count.
-            if let Some(why) = outcome.value_no_longer_fits {
-                lines.push(why);
-            }
-            if outcome.password_value_removed {
-                lines.push(crate::text::forms::field_password_value_removed(&field));
-            }
-            if outcome.sort_claim_unmet {
-                lines.push(crate::text::forms::field_sort_claim_unmet().to_owned());
-            }
-            // A reorder the shell did not expect. `choiceopts` sorts the list
-            // it sends with the engine's own exported sorter, so this is
-            // normally false and says nothing — it is true only if the two
-            // orderings have come apart, which is the drift `G026` exported the
-            // comparator to prevent and which no test on either side can see.
-            if outcome.options_sorted {
-                lines.push(crate::text::forms::field_options_reordered().to_owned());
-            }
-            if outcome.widgets_affected > 1 {
-                lines.push(crate::text::forms::field_widgets_affected(
-                    outcome.widgets_affected,
+        session
+            .forms_mut()
+            .edit_field(&field, &edit)
+            .map(|outcome| {
+                let mut lines = Vec::new();
+                // Verbatim, and FIRST. It is the one line that says the
+                // operator's stored data no longer matches the field's own rules,
+                // which outranks every count.
+                if let Some(why) = outcome.value_no_longer_fits {
+                    lines.push(why);
+                }
+                if outcome.password_value_removed {
+                    lines.push(crate::text::forms::field_password_value_removed(&field));
+                }
+                if outcome.sort_claim_unmet {
+                    lines.push(crate::text::forms::field_sort_claim_unmet().to_owned());
+                }
+                // A reorder the shell did not expect. `choiceopts` sorts the list
+                // it sends with the engine's own exported sorter, so this is
+                // normally false and says nothing — it is true only if the two
+                // orderings have come apart, which is the drift `G026` exported the
+                // comparator to prevent and which no test on either side can see.
+                if outcome.options_sorted {
+                    lines.push(crate::text::forms::field_options_reordered().to_owned());
+                }
+                if outcome.widgets_affected > 1 {
+                    lines.push(crate::text::forms::field_widgets_affected(
+                        outcome.widgets_affected,
+                    ));
+                }
+                // Nothing at all when the edit was ordinary, which is most of the
+                // time. A bar that narrated every checkbox would stop being read,
+                // and `vector_edit` treats an empty list as "no line".
+                lines.extend(crate::text::forms::redraw_notes(
+                    crate::text::forms::RedrawSubject::Field(&field),
+                    &outcome.layout,
                 ));
-            }
-            // Nothing at all when the edit was ordinary, which is most of the
-            // time. A bar that narrated every checkbox would stop being read,
-            // and `vector_edit` treats an empty list as "no line".
-            lines.extend(crate::text::forms::redraw_notes(
-                crate::text::forms::RedrawSubject::Field(&field),
-                &outcome.layout,
-            ));
-            let _ = touched;
-            lines
-        })
+                let _ = touched;
+                lines
+            })
     });
 }
 
@@ -275,99 +278,102 @@ pub(super) fn edit_widget(
     let edit = edit.clone();
     let field = field.to_owned();
     super::apply::vector_edit(doc, "edit-widget", 0, 1, move |session| {
-        session.edit_widget(&field, widget, &edit).map(|outcome| {
-            // **The trace this verb never had** — `OPERATOR_REQUESTS.md`
-            // O76. Its two siblings, `move-widget-applied` and
-            // `rotate-widget-applied`, have always reported their outcome; this
-            // one reported nothing, which is why a check box quietly stretching
-            // its own artwork for weeks was invisible to every driven run.
-            //
-            // All three fields, because a screenshot cannot separate them: a
-            // border that thickened because `/BS /W` changed and one that
-            // thickened because §12.5.5's placement matrix scaled it are the
-            // same pixels. `regenerated=` is the field that tells them apart,
-            // and it is the assertion the O76 check is built on.
-            crate::diag::trace(|| {
-                format!(
-                    // ui-text-exempt: diagnostic trace, never displayed in the UI
-                    "edit-widget-applied field={field} widget={widget} touched={touched:?} \
+        session
+            .forms_mut()
+            .edit_widget(&field, widget, &edit)
+            .map(|outcome| {
+                // **The trace this verb never had** — `OPERATOR_REQUESTS.md`
+                // O76. Its two siblings, `move-widget-applied` and
+                // `rotate-widget-applied`, have always reported their outcome; this
+                // one reported nothing, which is why a check box quietly stretching
+                // its own artwork for weeks was invisible to every driven run.
+                //
+                // All three fields, because a screenshot cannot separate them: a
+                // border that thickened because `/BS /W` changed and one that
+                // thickened because §12.5.5's placement matrix scaled it are the
+                // same pixels. `regenerated=` is the field that tells them apart,
+                // and it is the assertion the O76 check is built on.
+                crate::diag::trace(|| {
+                    format!(
+                        // ui-text-exempt: diagnostic trace, never displayed in the UI
+                        "edit-widget-applied field={field} widget={widget} touched={touched:?} \
                      geometry={} resized={} redrawn={} foreign_replaced={} appearance={:?} \
                      opacity={}",
-                    outcome.rect_after.is_some(),
-                    outcome.resized,
-                    if matches!(
-                        outcome.appearance,
-                        pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(_)
-                    ) {
-                        "no"
-                    } else {
-                        "yes"
-                    },
-                    u8::from(outcome.foreign_appearance_replaced),
-                    outcome.appearance,
-                    match edit.opacity {
-                        None => "unchanged".to_owned(),
-                        Some(None) => "cleared".to_owned(),
-                        Some(Some(v)) => v.to_string(),
-                    },
-                )
-            });
-            let mut lines = Vec::new();
-            // **First**, because it is the only one about something on screen.
-            //
-            // Read off `AppearanceOutcome` rather than off `appearance_stale`
-            // being `Some`, which is what the engine's own field doc asks for:
-            // `appearance_regenerated: false` + `appearance_stale: None` meant
-            // two different things — *nothing needed redrawing* and *something
-            // did and pdfcer could not* — and this crate read the ambiguous
-            // pair for the whole of the time `with_background` existed. An enum
-            // cannot silently acquire a fourth meaning for an existing value.
-            if let pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(why) =
-                &outcome.appearance
-            {
-                lines.push(crate::text::forms::field_appearance_not_repainted(
-                    outcome.resized,
-                    why,
-                ));
-            }
-            // **`rect_after`, not "always"**. This line was pushed
-            // unconditionally, so every border, caption, visibility and — since
-            // O202 — colour edit ended with *"The box was moved."* on the
-            // status line, naming an act the operator had not performed. The
-            // engine reports geometry as `Option`; a `None` there means the
-            // edit never touched the rectangle, and there is nothing to say
-            // about a move that did not happen.
-            if outcome.rect_after.is_some() {
-                lines.push(
-                    crate::text::forms::field_widget_moved(
+                        outcome.rect_after.is_some(),
                         outcome.resized,
-                        outcome.appearance_regenerated,
+                        if matches!(
+                            outcome.appearance,
+                            pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(_)
+                        ) {
+                            "no"
+                        } else {
+                            "yes"
+                        },
+                        u8::from(outcome.foreign_appearance_replaced),
+                        outcome.appearance,
+                        match edit.opacity {
+                            None => "unchanged".to_owned(),
+                            Some(None) => "cleared".to_owned(),
+                            Some(Some(v)) => v.to_string(),
+                        },
                     )
-                    .to_owned(),
-                );
-            } else {
-                lines.push(crate::text::forms::field_widget_property_changed(
-                    touched,
-                    outcome.appearance_regenerated,
+                });
+                let mut lines = Vec::new();
+                // **First**, because it is the only one about something on screen.
+                //
+                // Read off `AppearanceOutcome` rather than off `appearance_stale`
+                // being `Some`, which is what the engine's own field doc asks for:
+                // `appearance_regenerated: false` + `appearance_stale: None` meant
+                // two different things — *nothing needed redrawing* and *something
+                // did and pdfcer could not* — and this crate read the ambiguous
+                // pair for the whole of the time `with_background` existed. An enum
+                // cannot silently acquire a fourth meaning for an existing value.
+                if let pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(why) =
+                    &outcome.appearance
+                {
+                    lines.push(crate::text::forms::field_appearance_not_repainted(
+                        outcome.resized,
+                        why,
+                    ));
+                }
+                // **`rect_after`, not "always"**. This line was pushed
+                // unconditionally, so every border, caption, visibility and — since
+                // O202 — colour edit ended with *"The box was moved."* on the
+                // status line, naming an act the operator had not performed. The
+                // engine reports geometry as `Option`; a `None` there means the
+                // edit never touched the rectangle, and there is nothing to say
+                // about a move that did not happen.
+                if outcome.rect_after.is_some() {
+                    lines.push(
+                        crate::text::forms::field_widget_moved(
+                            outcome.resized,
+                            outcome.appearance_regenerated,
+                        )
+                        .to_owned(),
+                    );
+                } else {
+                    lines.push(crate::text::forms::field_widget_property_changed(
+                        touched,
+                        outcome.appearance_regenerated,
+                    ));
+                }
+                if outcome.opacity_disclosure.is_some() {
+                    lines.push(crate::text::panels::widgetturn::opacity_disclosed().to_owned());
+                }
+                if outcome.foreign_appearance_replaced {
+                    lines.push(crate::text::forms::field_foreign_appearance_replaced().to_owned());
+                }
+                if outcome.siblings_untouched > 0 {
+                    lines.push(crate::text::forms::field_siblings_untouched(
+                        outcome.siblings_untouched,
+                    ));
+                }
+                lines.extend(crate::text::forms::redraw_notes(
+                    crate::text::forms::RedrawSubject::Field(&field),
+                    &outcome.layout,
                 ));
-            }
-            if outcome.opacity_disclosure.is_some() {
-                lines.push(crate::text::panels::widgetturn::opacity_disclosed().to_owned());
-            }
-            if outcome.foreign_appearance_replaced {
-                lines.push(crate::text::forms::field_foreign_appearance_replaced().to_owned());
-            }
-            if outcome.siblings_untouched > 0 {
-                lines.push(crate::text::forms::field_siblings_untouched(
-                    outcome.siblings_untouched,
-                ));
-            }
-            lines.extend(crate::text::forms::redraw_notes(
-                crate::text::forms::RedrawSubject::Field(&field),
-                &outcome.layout,
-            ));
-            lines
-        })
+                lines
+            })
     });
 }
 
@@ -420,7 +426,7 @@ pub(super) fn import_data(doc: &mut OpenDoc, path: &std::path::Path) {
 
     let fields = data.fields.len();
     super::apply::vector_edit(doc, "import-form-data", 0, 1, move |session| {
-        session.import_form_data(&data).map(|outcome| {
+        session.forms_mut().import_form_data(&data).map(|outcome| {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
@@ -464,12 +470,15 @@ fn set_button_action(
 ) {
     let name = field.to_owned();
     super::apply::vector_edit(doc, "set-button-action", 0, 1, |session| {
-        session.set_button_action(field, action).map(|change| {
-            vec![crate::text::buttonaction::changed(
-                &name,
-                change.replaced.as_deref(),
-            )]
-        })
+        session
+            .forms_mut()
+            .set_button_action(field, action)
+            .map(|change| {
+                vec![crate::text::buttonaction::changed(
+                    &name,
+                    change.replaced.as_deref(),
+                )]
+            })
     });
 }
 
@@ -482,6 +491,7 @@ pub(super) fn rename(doc: &mut OpenDoc, from: &str, to: &str) {
     doc.selected_field = None;
     super::apply::vector_edit(doc, "rename-field", 0, 1, |session| {
         session
+            .forms_mut()
             .rename_field(from, &to)
             // `inspect_err`, so the error is still returned unchanged for the
             // funnel to trace and for the floor to word if `correctable`
@@ -618,26 +628,29 @@ fn correctable(error: &pdfcer_core::edit::EditError) -> Option<Declined> {
 /// **Move one widget by a page-space delta.**
 pub(super) fn move_widget(doc: &mut OpenDoc, field: &str, widget: usize, dx: f64, dy: f64) {
     super::apply::vector_edit(doc, "move-widget", 0, 1, |session| {
-        session.move_widget(field, widget, dx, dy).map(|outcome| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    // `-applied`, per the convention this module records at
-                    // length: the funnel writes its own bare-named line for the
-                    // same edit and `.last()` would read that one.
-                    "move-widget-applied field={field} widget={widget} dx={dx:.3} \
+        session
+            .forms_mut()
+            .move_widget(field, widget, dx, dy)
+            .map(|outcome| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    format!(
+                        // `-applied`, per the convention this module records at
+                        // length: the funnel writes its own bare-named line for the
+                        // same edit and `.last()` would read that one.
+                        "move-widget-applied field={field} widget={widget} dx={dx:.3} \
                      dy={dy:.3} siblings={}",
-                    outcome.siblings_left_behind
-                )
-            });
-            if outcome.siblings_left_behind > 0 {
-                vec![crate::text::forms::widget_siblings_unmoved(
-                    outcome.siblings_left_behind,
-                )]
-            } else {
-                Vec::new()
-            }
-        })
+                        outcome.siblings_left_behind
+                    )
+                });
+                if outcome.siblings_left_behind > 0 {
+                    vec![crate::text::forms::widget_siblings_unmoved(
+                        outcome.siblings_left_behind,
+                    )]
+                } else {
+                    Vec::new()
+                }
+            })
     });
 }
 

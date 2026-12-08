@@ -168,7 +168,7 @@ fn run(
         Operand::Annotation { id, .. } => {
             // Annotated so an engine rename fails the build, not the trace.
             let out: pdfcer_core::edit::AnnotationLayerChange =
-                session.set_annotation_layer(*id, layer)?;
+                session.annotations_mut().set_annotation_layer(*id, layer)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(

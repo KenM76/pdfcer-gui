@@ -269,6 +269,7 @@ fn trace_many(verb: &str, mode: PasteAs, page: usize, fields: usize) {
 fn copy_set(doc: &OpenDoc, all: &[ClippedField]) -> Result<Vec<u8>, Refusal> {
     let names: Vec<&str> = all.iter().map(|c| c.name.as_str()).collect();
     doc.session
+        .forms()
         .copy_fields(&names)
         .map(|set| set.to_bytes())
         .map_err(|e| Refusal::EngineRefused(e.to_string()))
@@ -469,6 +470,7 @@ fn read_one(
 
     let clip: FieldClip = doc
         .session
+        .forms()
         .copy_field(&selected.field)
         .map_err(|e| Refusal::EngineRefused(e.to_string()))?;
 

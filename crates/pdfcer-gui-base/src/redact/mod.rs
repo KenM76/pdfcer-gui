@@ -392,7 +392,7 @@ pub fn prepare_redaction_apply(
     //    is the assertion, and `edit.redact_apply`'s `enabled_when("doc.pages")`
     //    — rather than a marks predicate — is what keeps the command itself
     //    reachable in that state.
-    if session.has_pending_redaction() {
+    if session.redaction().has_pending_redaction() {
         return Err(RedactApplyRefusal::AlreadyStaged);
     }
     // Read the mark census from the SESSION graph, never the base document:
@@ -535,7 +535,7 @@ pub fn stage_into_session(
     // call would simply run the removal again for a preview nobody asked for —
     // so the shell refuses by name and the dialog says which state the document
     // is in.
-    if session.has_pending_redaction() {
+    if session.redaction().has_pending_redaction() {
         return Err(RedactApplyRefusal::AlreadyStaged);
     }
     // Same census, same graph, same reason as `prepare_redaction_apply`: the
@@ -551,11 +551,14 @@ pub fn stage_into_session(
     // reach the preview below was computed at and the operator acknowledged.
     // A settings change between staging and saving does NOT move it, which is
     // the correct answer: the operator confirmed a specific preview.
-    session.set_residual_scope(reach.scope());
+    session.redaction_mut().set_residual_scope(reach.scope());
 
     // The engine's staging verb — one of the four calls `sealed` pins to
     // this file. See §2.4.
-    let report = session.apply_redactions_deferred().map_err(map_refusal)?;
+    let report = session
+        .redaction_mut()
+        .apply_redactions_deferred()
+        .map_err(map_refusal)?;
 
     // The reach must SURVIVE that call. `apply_redactions_deferred` collapses
     // the staged state, and a collapse that reset the scope would leave
@@ -565,7 +568,7 @@ pub fn stage_into_session(
     // assertion that notices if it stops, since nothing else in this shell
     // reads the value back.
     debug_assert_eq!(
-        session.residual_scope(),
+        session.redaction().residual_scope(),
         reach.scope(),
         "the staging verb reset the redaction reach the operator chose"
     );
@@ -608,7 +611,7 @@ pub fn stage_into_session(
 
 /// **Take a staged redaction back off.**
 pub const fn cancel_staged_redaction(session: &mut EditSession) {
-    session.cancel_pending_redaction();
+    session.redaction_mut().cancel_pending_redaction();
 }
 
 /// **Perform a staged redaction and hand back proven bytes — the only save
@@ -620,6 +623,7 @@ pub fn save_applying_pending(
     // The engine's save-applying verb — one of the four calls `sealed`
     // pins to this file, and the only one that produces bytes anybody writes.
     let (bytes, report) = session
+        .redaction()
         .save_applying_redaction(options)
         .map_err(map_refusal)?;
     // §2.2's proof, moved to the only place the deferred route can still make

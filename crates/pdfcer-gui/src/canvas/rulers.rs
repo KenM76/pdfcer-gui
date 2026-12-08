@@ -188,6 +188,7 @@ impl Scale {
     pub(super) fn of(doc: &OpenDoc, page: Option<&Page>) -> Self {
         let user_unit = page.map_or(1.0, |p| f64::from(crate::viewer::page_unit(p)));
         doc.session
+            .dimensions()
             .dimension_model()
             .group(DEFAULT_GROUP_ID)
             .map_or_else(Self::default, |g| Self {

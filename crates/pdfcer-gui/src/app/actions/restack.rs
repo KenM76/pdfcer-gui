@@ -18,7 +18,9 @@ use crate::text::arrange as words;
 pub(super) fn apply(doc: &mut OpenDoc, page: usize, objects: &[usize], to: ArrangeTo) {
     let mut landed: Option<Vec<usize>> = None;
     super::apply::vector_edit_on_page(doc, "restack-objects", page, objects.len(), |session| {
-        let outcome = session.restack_objects(page, objects, stack_move(to))?;
+        let outcome = session
+            .objects_mut()
+            .restack_objects(page, objects, stack_move(to))?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(

@@ -81,16 +81,24 @@ pub(super) fn stamp(
     vector_edit(doc, label, page, 1, |session| {
         let (id, notes) = match picture {
             Picture::Raster(image) => (
-                Some(session.add_image_stamp(page, rect, image, &options)?),
+                Some(
+                    session
+                        .annotations_mut()
+                        .add_image_stamp(page, rect, image, &options)?,
+                ),
                 Vec::new(),
             ),
             #[cfg(feature = "svg-import")]
             Picture::Svg(svg) => {
-                let p = session.add_svg_stamp(page, rect, svg, &options)?;
+                let p = session
+                    .annotations_mut()
+                    .add_svg_stamp(page, rect, svg, &options)?;
                 (p.annot_id, drawing_notes(p.distorted, &p.notes.summary()))
             }
             Picture::Emf(emf) => {
-                let p = session.add_emf_stamp(page, rect, emf, &options)?;
+                let p = session
+                    .annotations_mut()
+                    .add_emf_stamp(page, rect, emf, &options)?;
                 (p.annot_id, drawing_notes(p.distorted, &p.notes.summary()))
             }
         };
@@ -98,6 +106,7 @@ pub(super) fn stamp(
             Some(id) => {
                 let pivot = ((rect.llx + rect.urx) / 2.0, (rect.lly + rect.ury) / 2.0);
                 session
+                    .annotations_mut()
                     .set_annotation_rotation(id, pivot, f64::from(rotate))?
                     .degrees
             }

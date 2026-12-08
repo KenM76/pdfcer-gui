@@ -59,6 +59,7 @@ fn redact(doc: &mut OpenDoc, page: usize, rect: Rect, appearance: &RedactAppeara
     let spec = appearance.to_spec(vec![Quad::from_rect(rect)]);
     vector_edit(doc, "redact-mark-region", page, 1, |session| {
         session
+            .redaction_mut()
             .add_redaction(page, &spec)
             .map(|_| vec![t::marked_region().to_owned()])
     });
@@ -85,7 +86,10 @@ fn redact_outside(
     vector_edit(doc, "redact-mark-outside", first, keeps.len(), |session| {
         let (mut marked, mut nothing) = (0usize, 0usize);
         for (page, keep) in keeps {
-            match session.mark_redaction_outside(*page, *keep, appearance) {
+            match session
+                .redaction_mut()
+                .mark_redaction_outside(*page, *keep, appearance)
+            {
                 Ok(_) => marked += 1,
                 Err(EditError::RedactOutsideNothing { .. }) => nothing += 1,
                 Err(e) => return Err(e),

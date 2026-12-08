@@ -111,7 +111,9 @@ pub(super) fn place(
         return;
     };
     super::apply::vector_edit(doc, "add-sound-annot", page, 1, |session| {
-        let id: ObjId = session.add_sound_annotation(page, &spec, &options)?;
+        let id: ObjId = session
+            .annotations_mut()
+            .add_sound_annotation(page, &spec, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!("sound-annot-placed page={page} id={}", id.num)

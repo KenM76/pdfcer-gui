@@ -514,7 +514,7 @@ fn a_real_form_produces_boxes_inside_its_own_pages() {
     let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
     let pages = &doc.pages;
     let annots: Vec<Vec<(ObjId, [f64; 4])>> = (0..pages.len())
-        .map(|page| doc.session.widget_rects(page))
+        .map(|page| doc.session.forms().widget_rects(page))
         .collect();
 
     let placed = place(&form, pages, &annots);
@@ -574,7 +574,7 @@ fn the_three_field_fixture_offers_three_clickable_text_boxes() {
     let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
     let pages = &doc.pages;
     let annots: Vec<Vec<(ObjId, [f64; 4])>> = (0..pages.len())
-        .map(|page| doc.session.widget_rects(page))
+        .map(|page| doc.session.forms().widget_rects(page))
         .collect();
 
     let placed = place(&form, pages, &annots);
@@ -650,6 +650,7 @@ fn a_drawn_text_field_fixture() {
     };
     println!("filling {target}");
     session
+        .forms_mut()
         .fill_text_field(&target, "Ken Mantle")
         .expect("an undrawn text field can be filled");
 
@@ -669,6 +670,7 @@ fn a_drawn_text_field_fixture() {
     // only checkable by opening a rotated form and reading the `form-box`
     // census: the check box must still appear and the text field must not.
     session
+        .page_ops_mut()
         .set_page_rotation(0, 90)
         .expect("a page can be turned");
     let (turned, _) = session

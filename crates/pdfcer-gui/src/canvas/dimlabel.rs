@@ -55,6 +55,7 @@ fn page_quad(
     }
     let quad = doc
         .session
+        .dimensions()
         .dimension_preview(id, &kind)
         .ok()?
         .appearance
@@ -91,10 +92,11 @@ pub fn canvas_quad_of(
     page: &pdfcer_core::page_tree::Page,
     annot: pdfcer_core::object::ObjId,
 ) -> Option<[Pos2; 4]> {
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let record = model.dimensions().iter().find(|r| r.annot == Some(annot))?;
     let quad = doc
         .session
+        .dimensions()
         .dimension_preview(record.id, &record.kind)
         .ok()?
         .appearance

@@ -85,10 +85,10 @@ fn preflight(
         return Ok(());
     };
     let answer = match (host, open) {
-        (NodeHost::Page(o), false) => session.can_extend_path(page, o, node),
-        (NodeHost::Page(o), true) => session.can_open_subpath(page, o, node),
-        (NodeHost::Leaf(l), false) => session.can_extend_path_in_form(page, l, node),
-        (NodeHost::Leaf(l), true) => session.can_open_subpath_in_form(page, l, node),
+        (NodeHost::Page(o), false) => session.nodes_mut().can_extend_path(page, o, node),
+        (NodeHost::Page(o), true) => session.nodes_mut().can_open_subpath(page, o, node),
+        (NodeHost::Leaf(l), false) => session.nodes_mut().can_extend_path_in_form(page, l, node),
+        (NodeHost::Leaf(l), true) => session.nodes_mut().can_open_subpath_in_form(page, l, node),
     };
     answer.map_err(|why| PathEditRefusal::of_edit(&why))
 }

@@ -131,10 +131,12 @@ pub fn apply(
                     // what was marked.
                     let marked = if pattern {
                         session
+                            .redaction_mut()
                             .search_and_mark_redactions_by_pattern_styled(&query, true, &appearance)
                             .map(|m| (m.created, Some(m.diagnostics)))
                     } else {
                         session
+                            .redaction_mut()
                             .search_and_mark_redactions_styled(
                                 &query,
                                 &pdfcer_core::edit::TextSearchOptions::default()
@@ -194,7 +196,7 @@ pub fn apply(
                 // no geometry — only "are there any?".
                 let images = crate::app::actions::redactimg::images_on_page(doc, page);
                 vector_edit(doc, "redact-mark-page", page, 1, |session| {
-                    session.add_redaction(page, &spec).map(|_| {
+                    session.redaction_mut().add_redaction(page, &spec).map(|_| {
                         if images > 0 {
                             vec![crate::text::redact::mark_covers_image(images)]
                         } else {
@@ -261,7 +263,7 @@ pub fn apply(
                         .map(pdfcer_core::annot_author::Quad::from_rect)
                         .collect();
                     let spec = appearance.to_spec(quads);
-                    match session.add_redaction(*page, &spec) {
+                    match session.redaction_mut().add_redaction(*page, &spec) {
                         Ok(_) => {
                             marked_pages += 1;
                             marked_bands += rects.len();
@@ -322,7 +324,10 @@ pub fn apply(
         RedactAction::RemoveMark { annot_id } => {
             let page = doc.view.page_index;
             vector_edit(doc, "redact-unmark", page, 1, |session| {
-                session.delete_redaction_mark(annot_id).map(|()| Vec::new())
+                session
+                    .redaction_mut()
+                    .delete_redaction_mark(annot_id)
+                    .map(|()| Vec::new())
             });
         }
         // ===============================================================

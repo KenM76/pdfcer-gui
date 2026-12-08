@@ -100,6 +100,7 @@ pub fn selection(doc: &OpenDoc) -> Result<Taken, Refusal> {
     // entry: only its delete half is an edit.
     let clip = doc
         .session
+        .objects()
         .copy_selection(page, &objects, &indices)
         .map_err(|_| Refusal::EngineRefused)?;
     let plan = Plan::of(&clip);
@@ -129,6 +130,7 @@ pub fn leaves_of(doc: &mut OpenDoc, page: usize, leaves: &[usize]) -> Result<Tak
         return Err(Refusal::EngineRefused);
     };
     let clip = session
+        .objects_mut()
         .copy_objects_in_form(page, leaves)
         .map_err(|error| {
             refused(&format!("engine detail={error}")); // ui-text-exempt: a trace reason

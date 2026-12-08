@@ -28,7 +28,9 @@
 use egui::Ui;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::imposition::{self as base, Cell, ImposedSheet, Summary};
-use pdfcer_print::imposition::{Binding, BookletSpec, BookletSubset, NUpGrid, NUpSpec, PageOrder};
+use pdfcer_print::imposition::{
+    Binding, BookletBands, BookletSpec, BookletSubset, NUpGrid, NUpSpec, PageOrder,
+};
 
 use super::PrintDialog;
 use super::spooler::{
@@ -161,6 +163,7 @@ impl State {
             subset: self.subset,
             sheets: Some(self.sheets),
             auto_rotate: self.prefs.rotate,
+            bands: BookletBands::default(),
         }
     }
 

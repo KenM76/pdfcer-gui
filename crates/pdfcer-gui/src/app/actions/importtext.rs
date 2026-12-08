@@ -69,6 +69,7 @@ fn import(
 
     super::apply::vector_edit(doc, "import-text", 0, 1, |session| {
         session
+            .text_mut()
             .place_text(&text, template, position)
             .inspect_err(|error| {
                 // `record_note`, not the `decline` channel, and the reason is

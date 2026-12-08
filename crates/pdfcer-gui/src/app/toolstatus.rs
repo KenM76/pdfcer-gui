@@ -208,7 +208,7 @@ fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     if picked == 0 {
         return instruction();
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let (Some(group), Some(page)) = (model.group(st.group), doc.pages.get(st.page_index)) else {
         return instruction();
     };
@@ -233,7 +233,7 @@ fn area_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     if picked < 3 {
         return instruction();
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let (Some(group), Some(page), Some(outline)) = (
         model.group(st.group),
         doc.pages.get(st.page_index),
@@ -258,7 +258,7 @@ fn circular_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     let Some(fit) = st.circular.fit() else {
         return t::measure_circular_needs_more(picked);
     };
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let (Some(group), Some(page)) = (model.group(st.group), doc.pages.get(st.page_index)) else {
         return t::measure_circular_needs_more(picked);
     };

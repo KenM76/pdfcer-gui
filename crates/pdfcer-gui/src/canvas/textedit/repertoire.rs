@@ -161,6 +161,7 @@ fn measure(doc: &OpenDoc, page: usize, run: usize) -> Option<Arc<RunRepertoire>>
         super::installed::augmented(doc, pdfcer_gui_base::editmodel::disposition::typing());
     let answer = doc
         .session
+        .text()
         .run_repertoire_with(page, "", Some(pin.span), &options);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
@@ -281,6 +282,7 @@ mod tests {
         let mut req = EditRequest::whole_operator(0, span, text);
         req.target = target;
         session
+            .text_mut()
             .edit_text(&req, &EditOptions::default())
             .map(|_| ())
             .map_err(|e| e.to_string())

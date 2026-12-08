@@ -63,6 +63,7 @@ const fn token_of(error: &RunnerError) -> &'static str {
         RunnerError::MissingFile { .. } => "missing-files",
         RunnerError::NeedsProgramKind { .. } => "needs-program-kind",
         RunnerError::Verify { .. } => "verify",
+        RunnerError::Unlisted { .. } => "unlisted",
         RunnerError::Program(ProgramError::Refused(refusal)) => match refusal {
             ProgramRefusal::RefusedByPolicy { .. } => "refused-by-policy",
             ProgramRefusal::NoProgramHash { .. } => "no-program-hash",

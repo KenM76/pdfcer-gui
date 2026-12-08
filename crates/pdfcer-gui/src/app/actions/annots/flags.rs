@@ -22,21 +22,24 @@ pub(super) fn set_flag(doc: &mut OpenDoc, page: usize, id: ObjId, switch: FlagSw
             .find(|a| a.id == Some(id))
             .map_or(0, |a| a.flags.0);
         let next = pdfcer_core::annot::AnnotFlags(switched(word, switch, on));
-        session.set_annotation_flags(id, next).map(|change| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "set-annotation-flag-applied id={} subtype={} switch={} on={on} \
+        session
+            .annotations_mut()
+            .set_annotation_flags(id, next)
+            .map(|change| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    format!(
+                        "set-annotation-flag-applied id={} subtype={} switch={} on={on} \
                      before={:#x} after={:#x}",
-                    id.num,
-                    change.subtype,
-                    trace_name(switch),
-                    change.before.0,
-                    change.after.0
-                )
-            });
-            Vec::new()
-        })
+                        id.num,
+                        change.subtype,
+                        trace_name(switch),
+                        change.before.0,
+                        change.after.0
+                    )
+                });
+                Vec::new()
+            })
     });
     if switch == FlagSwitch::OnScreen && !on {
         doc.selection.clear_annot();
@@ -101,7 +104,10 @@ mod tests {
             quadding: Quadding::Left,
         };
         crate::app::actions::apply::vector_edit(&mut doc, "mark", 0, 1, |session| {
-            session.add_redaction(0, &spec).map(|_| Vec::new())
+            session
+                .redaction_mut()
+                .add_redaction(0, &spec)
+                .map(|_| Vec::new())
         });
         let id = page_annotations(&doc.session.graph(), doc.pages[0].id)
             .into_iter()

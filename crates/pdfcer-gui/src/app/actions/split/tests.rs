@@ -160,9 +160,11 @@ fn each_part_keeps_its_ce_dimensions_in_their_group() {
     let mut doc = open_fixture(FOUR_PAGES);
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
     let group = session
+        .dimensions_mut()
         .add_dimension_group("site plan", Unit::Meter)
         .expect("a group is created");
     session
+        .dimensions_mut()
         .set_group_scale(
             group,
             ScaleState::Calibrated { scale: 0.25 },
@@ -182,11 +184,13 @@ fn each_part_keeps_its_ce_dimensions_in_their_group() {
             text_along: 0.0,
         };
         session
+            .dimensions_mut()
             .add_dimension(page, group, kind)
             .expect("the ce dimension is authored");
     }
     let source = doc
         .session
+        .dimensions()
         .dimension_model()
         .group(group)
         .expect("the group is in the source")
@@ -202,7 +206,7 @@ fn each_part_keeps_its_ce_dimensions_in_their_group() {
     assert_eq!(written.ce.as_lines, 0, "{:?}", written.ce);
     for name in ["1.pdf", "2.pdf"] {
         let part = EditSession::new(Document::load(&folder.join(name)).expect("the part opens"));
-        let model = part.dimension_model();
+        let model = part.dimensions().dimension_model();
         let copied = model
             .groups()
             .iter()

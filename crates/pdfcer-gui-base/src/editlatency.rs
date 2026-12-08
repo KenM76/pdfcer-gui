@@ -138,7 +138,7 @@ fn edit_latency_the_commit_half() {
                 // is a different and easier question than the first move does.
                 let doc = pdfcer_core::document::Document::load(&path).expect("it loaded");
                 let mut session = pdfcer_core::edit::EditSession::new(doc);
-                let _ = session.move_objects(0, &subject, 1.0, 1.0);
+                let _ = session.objects_mut().move_objects(0, &subject, 1.0, 1.0);
             })
         };
 

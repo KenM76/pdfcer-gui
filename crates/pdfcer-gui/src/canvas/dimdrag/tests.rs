@@ -178,9 +178,11 @@ fn authored(
     let mut doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
     let group = session
+        .dimensions_mut()
         .add_dimension_group("corners", pdfcer_core::dimension::Unit::Millimeter)
         .expect("a group is created");
     let (_, id) = session
+        .dimensions_mut()
         .add_dimension(
             0,
             group,

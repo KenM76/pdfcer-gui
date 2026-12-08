@@ -110,7 +110,10 @@ pub(super) fn place(doc: &mut OpenDoc, stamp: &CustomStamp, page: usize, rect: R
             // The pivot is the rect's centre, so the mark stays where it was
             // dragged and the engine derives the new upright `/Rect`.
             let pivot = ((rect.llx + rect.urx) / 2.0, (rect.lly + rect.ury) / 2.0);
-            let turned = session.set_annotation_rotation(placed.annot_id, pivot, deg)?;
+            let turned =
+                session
+                    .annotations_mut()
+                    .set_annotation_rotation(placed.annot_id, pivot, deg)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(

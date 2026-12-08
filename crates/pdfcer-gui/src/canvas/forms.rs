@@ -186,7 +186,7 @@ pub(crate) fn placed(ctx: &egui::Context, doc: &OpenDoc) -> Arc<boxes::Placed> {
         pdfcer_core::forms::parse_acroform(&view)
             .map(|form| {
                 let annots: Vec<Vec<(pdfcer_core::object::ObjId, [f64; 4])>> = (0..doc.pages.len())
-                    .map(|page| doc.session.widget_rects(page))
+                    .map(|page| doc.session.forms().widget_rects(page))
                     .collect();
                 boxes::place(&form, &doc.pages, &annots)
             })

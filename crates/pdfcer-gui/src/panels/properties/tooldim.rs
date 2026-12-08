@@ -50,7 +50,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, kind: MeasureKind, actions: &m
 
 /// The group the next ce dimension joins, and the way to make a new one.
 fn group_row(ui: &mut Ui, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) {
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let default = pdfcer_core::dimension::DEFAULT_GROUP_ID;
     let mut active = crate::canvas::measure::active_group(ctx).unwrap_or(default);
     // A group deleted from under the tool falls back to the one that always

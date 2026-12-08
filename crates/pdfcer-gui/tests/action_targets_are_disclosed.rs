@@ -52,6 +52,7 @@ fn session() -> EditSession {
 fn renaming_a_named_field_retargets_the_button_and_discloses_it() {
     let mut s = session();
     let outcome = s
+        .forms_mut()
         .rename_field(TARGET, "Total")
         .expect("renaming an ordinary text field must be accepted");
 
@@ -87,6 +88,7 @@ fn renaming_a_named_field_retargets_the_button_and_discloses_it() {
 fn deleting_a_named_field_orphans_the_button_and_discloses_it() {
     let mut s = session();
     let outcome = s
+        .forms_mut()
         .delete_field(TARGET)
         .expect("deleting an ordinary text field must be accepted");
 
@@ -125,6 +127,7 @@ fn deleting_a_named_field_orphans_the_button_and_discloses_it() {
 fn renaming_a_field_nothing_names_reports_no_retargeting() {
     let mut s = session();
     let outcome = s
+        .forms_mut()
         .rename_field("ResetIt", "ResetAll")
         .expect("renaming the button field must be accepted");
 

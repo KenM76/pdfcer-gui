@@ -16,6 +16,7 @@ pub(super) fn commit(doc: &mut OpenDoc, page: usize, (run, block): (usize, usize
     let options = crate::canvas::textedit::promote::options(doc);
     super::apply::vector_edit(doc, "edit-block-text", page, 1, |session| {
         session
+            .text_mut()
             .edit_block_text(page, block, text, &options)
             .inspect_err(|error| match error {
                 BlockEditError::Text(e) => {
@@ -49,6 +50,7 @@ pub(super) fn commit_recognised(doc: &mut OpenDoc, page: usize, block: usize, te
     let options = crate::canvas::textedit::promote::options(doc).edit;
     super::apply::vector_edit(doc, "edit-recognised-text", page, 1, |session| {
         session
+            .text_mut()
             .edit_recognised_block_text(page, block, text, &options)
             .inspect_err(|error| match error {
                 BlockEditError::Text(e) => {

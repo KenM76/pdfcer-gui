@@ -76,7 +76,7 @@ fn run(
     let mut steps = 0_usize;
     let mut notes = Vec::new();
     for rewrite in &located.rewrites {
-        match session.edit_text(&request(rewrite), options) {
+        match session.text_mut().edit_text(&request(rewrite), options) {
             Ok(report) => {
                 steps += 1;
                 tally.replaced += rewrite.hits;

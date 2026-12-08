@@ -29,7 +29,7 @@ use crate::text::purge_passwords as t;
 pub(super) fn purge(doc: &mut OpenDoc) {
     use crate::app::settings::SettingsExt;
 
-    let signatures = doc.session.signature_census().signatures;
+    let signatures = doc.session.signing().signature_census().signatures;
     if signatures > 0 {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed

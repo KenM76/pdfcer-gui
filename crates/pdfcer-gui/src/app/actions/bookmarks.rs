@@ -32,6 +32,7 @@ pub(super) fn apply(doc: &mut OpenDoc, action: BookmarkAction) {
         } => {
             super::apply::vector_edit(doc, "add-bookmark", page, 1, |session| {
                 session
+                    .outline_mut()
                     .add_outline_item(
                         parent,
                         &title,
@@ -62,29 +63,35 @@ fn paste(
     // edit is "on". `vector_edit` wants one for its trace and its invalidation;
     // zero is the honest answer and is what `super::bookmarks`' other arms pass.
     super::apply::vector_edit(doc, "paste-bookmark", 0, clip.len(), |session| {
-        session.paste_outline_item(clip, to).map(|outcome| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                format!(
-                    "bookmark-paste-applied items={} dropped={}",
-                    outcome.items_pasted, outcome.destinations_dropped
-                )
-            });
-            if outcome.destinations_dropped == 0 {
-                Vec::new()
-            } else {
-                vec![crate::text::panels::bookmark_paste_dropped(
-                    outcome.destinations_dropped,
-                )]
-            }
-        })
+        session
+            .outline_mut()
+            .paste_outline_item(clip, to)
+            .map(|outcome| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    format!(
+                        "bookmark-paste-applied items={} dropped={}",
+                        outcome.items_pasted, outcome.destinations_dropped
+                    )
+                });
+                if outcome.destinations_dropped == 0 {
+                    Vec::new()
+                } else {
+                    vec![crate::text::panels::bookmark_paste_dropped(
+                        outcome.destinations_dropped,
+                    )]
+                }
+            })
     });
 }
 
 /// **Rename one bookmark**, as one undoable command, disclosing nothing.
 fn rename(doc: &mut OpenDoc, item: ObjId, title: &str) {
     super::apply::vector_edit(doc, "rename-bookmark", 0, 1, |session| {
-        session.set_outline_title(item, title).map(|()| Vec::new())
+        session
+            .outline_mut()
+            .set_outline_title(item, title)
+            .map(|()| Vec::new())
     });
 }
 
@@ -93,6 +100,7 @@ fn rename(doc: &mut OpenDoc, item: ObjId, title: &str) {
 fn delete(doc: &mut OpenDoc, item: ObjId) {
     super::apply::vector_edit(doc, "delete-bookmark", 0, 1, |session| {
         session
+            .outline_mut()
             .delete_outline_item(item)
             .map(|removed| vec![crate::text::panels::bookmark_deleted(removed)])
     });
@@ -117,7 +125,7 @@ fn move_to(doc: &mut OpenDoc, item: ObjId, to: pdfcer_core::edit::OutlinePlaceme
             .map(crate::panels::bookmarks::tree::descendants)
             .filter(|count| *count > 0);
 
-        let report = match session.move_outline_item(item, to) {
+        let report = match session.outline_mut().move_outline_item(item, to) {
             Ok(report) => report,
             Err(error) => {
                 // Which sentence, decided here and nowhere else. The panel
@@ -183,7 +191,10 @@ fn move_to(doc: &mut OpenDoc, item: ObjId, to: pdfcer_core::edit::OutlinePlaceme
 /// nothing.
 fn set_open(doc: &mut OpenDoc, item: ObjId, open: bool) {
     super::apply::vector_edit(doc, "set-bookmark-open", 0, 1, |session| {
-        session.set_outline_open(item, open).map(|_| Vec::new())
+        session
+            .outline_mut()
+            .set_outline_open(item, open)
+            .map(|_| Vec::new())
     });
 }
 

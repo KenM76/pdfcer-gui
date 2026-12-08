@@ -218,7 +218,7 @@ pub(super) fn format_in(
     req: &FormatRequest,
 ) -> Result<Vec<String>, FormatError> {
     let options = FormatOptions::default().with_style_policy(policy);
-    let report = session.format_text(req, &options)?;
+    let report = session.text_mut().format_text(req, &options)?;
     Ok(report_notes(page, policy, report))
 }
 
@@ -725,6 +725,7 @@ pub(super) fn reflow(
     };
     super::apply::vector_edit(doc, "reflow-block", page, 1, |session| {
         session
+            .text_mut()
             .reflow_block(page, block, &request)
             // **The engine's own refusal, worded** — O127, defect 3.
             //

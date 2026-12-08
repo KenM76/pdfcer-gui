@@ -15,37 +15,40 @@ pub(super) fn reorder_annotations(
     order: &[pdfcer_core::object::ObjId],
 ) {
     super::apply::vector_edit(doc, "reorder-annotations", page, 1, |session| {
-        session.reorder_annotations(page, order).map(|outcome| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                //
-                // `moved=` beside `entries=`, because a reorder that moved
-                // nothing and a reorder that moved everything produce the same
-                // `entries` and want opposite readings.
-                format!(
-                    "reorder-annotations-applied page={page} entries={} moved={} \
+        session
+            .annotations_mut()
+            .reorder_annotations(page, order)
+            .map(|outcome| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    //
+                    // `moved=` beside `entries=`, because a reorder that moved
+                    // nothing and a reorder that moved everything produce the same
+                    // `entries` and want opposite readings.
+                    format!(
+                        "reorder-annotations-applied page={page} entries={} moved={} \
                      non_widgets={} pinned={} copied={}",
-                    outcome.entries,
-                    outcome.moved,
-                    outcome.non_widgets_moved,
-                    outcome.pinned,
-                    outcome.array_copied
-                )
-            });
-            let mut notes = Vec::new();
-            if outcome.non_widgets_moved > 0 {
-                notes.push(crate::text::forms::reorder_moved_non_widgets(
-                    outcome.non_widgets_moved,
-                ));
-            }
-            if outcome.pinned > 0 {
-                notes.push(crate::text::forms::reorder_pinned(outcome.pinned));
-            }
-            if outcome.array_copied {
-                notes.push(crate::text::forms::reorder_copied_shared_array().to_owned());
-            }
-            notes
-        })
+                        outcome.entries,
+                        outcome.moved,
+                        outcome.non_widgets_moved,
+                        outcome.pinned,
+                        outcome.array_copied
+                    )
+                });
+                let mut notes = Vec::new();
+                if outcome.non_widgets_moved > 0 {
+                    notes.push(crate::text::forms::reorder_moved_non_widgets(
+                        outcome.non_widgets_moved,
+                    ));
+                }
+                if outcome.pinned > 0 {
+                    notes.push(crate::text::forms::reorder_pinned(outcome.pinned));
+                }
+                if outcome.array_copied {
+                    notes.push(crate::text::forms::reorder_copied_shared_array().to_owned());
+                }
+                notes
+            })
     });
 }
 
@@ -58,17 +61,20 @@ pub(super) fn reorder_annotations(
 pub(super) fn set_page_tabs(doc: &mut OpenDoc, page: usize, tabs: pdfcer_core::edit::PageTabs) {
     let chosen = crate::panels::forms::tab_order::choice_name(&tabs);
     super::apply::vector_edit(doc, "set-page-tabs", page, 1, |session| {
-        session.set_page_tabs(page, tabs.clone()).map(|before| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "page-tabs-set page={page} before={} after={}",
-                    crate::panels::forms::tab_order::tabs_name(&before),
-                    crate::panels::forms::tab_order::tabs_name(&tabs)
-                )
-            });
-            vec![crate::text::forms::page_tabs_set(page + 1, &chosen)]
-        })
+        session
+            .page_ops_mut()
+            .set_page_tabs(page, tabs.clone())
+            .map(|before| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    format!(
+                        "page-tabs-set page={page} before={} after={}",
+                        crate::panels::forms::tab_order::tabs_name(&before),
+                        crate::panels::forms::tab_order::tabs_name(&tabs)
+                    )
+                });
+                vec![crate::text::forms::page_tabs_set(page + 1, &chosen)]
+            })
     });
 }
 
@@ -80,45 +86,48 @@ pub(super) fn arrange(doc: &mut OpenDoc, page: usize, id: ObjId, to: ArrangeTo) 
         return;
     };
     super::apply::vector_edit(doc, "arrange-annotation", page, 1, |session| {
-        session.reorder_annotations(page, &order).map(|outcome| {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                //
-                // `widgets=` beside `non_widgets=`, because this caller's
-                // disclosure is the difference and a reader of the trace should
-                // not have to do the subtraction to check it.
-                format!(
-                    "arrange-annotation-applied page={page} to={to:?} entries={} moved={} \
+        session
+            .annotations_mut()
+            .reorder_annotations(page, &order)
+            .map(|outcome| {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed
+                    //
+                    // `widgets=` beside `non_widgets=`, because this caller's
+                    // disclosure is the difference and a reader of the trace should
+                    // not have to do the subtraction to check it.
+                    format!(
+                        "arrange-annotation-applied page={page} to={to:?} entries={} moved={} \
                      widgets={} non_widgets={} pinned={} trap_net={} copied={}",
-                    outcome.entries,
-                    outcome.moved,
-                    outcome.moved.saturating_sub(outcome.non_widgets_moved),
-                    outcome.non_widgets_moved,
-                    outcome.pinned,
-                    outcome.trap_net_pinned,
-                    outcome.array_copied
-                )
-            });
-            let mut notes = Vec::new();
-            // FIRST, because it is the one that says the command may not have
-            // done what the operator asked. `record_notes` joins them behind one
-            // lead-in and *"the first sentence is the one an operator reads if
-            // they read only one"*.
-            if outcome.pinned > 0 {
-                notes.push(crate::text::arrange::pinned(outcome.pinned));
-            }
-            if outcome.trap_net_pinned {
-                notes.push(crate::text::arrange::trap_net_stays_last().to_owned());
-            }
-            let widgets_moved = outcome.moved.saturating_sub(outcome.non_widgets_moved);
-            if widgets_moved > 0 {
-                notes.push(crate::text::arrange::tab_order_changed(widgets_moved));
-            }
-            if outcome.array_copied {
-                notes.push(crate::text::arrange::copied_shared_list().to_owned());
-            }
-            notes
-        })
+                        outcome.entries,
+                        outcome.moved,
+                        outcome.moved.saturating_sub(outcome.non_widgets_moved),
+                        outcome.non_widgets_moved,
+                        outcome.pinned,
+                        outcome.trap_net_pinned,
+                        outcome.array_copied
+                    )
+                });
+                let mut notes = Vec::new();
+                // FIRST, because it is the one that says the command may not have
+                // done what the operator asked. `record_notes` joins them behind one
+                // lead-in and *"the first sentence is the one an operator reads if
+                // they read only one"*.
+                if outcome.pinned > 0 {
+                    notes.push(crate::text::arrange::pinned(outcome.pinned));
+                }
+                if outcome.trap_net_pinned {
+                    notes.push(crate::text::arrange::trap_net_stays_last().to_owned());
+                }
+                let widgets_moved = outcome.moved.saturating_sub(outcome.non_widgets_moved);
+                if widgets_moved > 0 {
+                    notes.push(crate::text::arrange::tab_order_changed(widgets_moved));
+                }
+                if outcome.array_copied {
+                    notes.push(crate::text::arrange::copied_shared_list().to_owned());
+                }
+                notes
+            })
     });
 }
 

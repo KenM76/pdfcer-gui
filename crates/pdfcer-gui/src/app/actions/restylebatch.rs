@@ -126,7 +126,7 @@ fn call(
     requests: &[FormatRequest],
     out: &mut Outcome,
 ) -> Result<(), FormatBatchError> {
-    match session.format_texts(requests, options) {
+    match session.text_mut().format_texts(requests, options) {
         Ok(batch) => {
             out.calls += 1;
             absorb(page, policy, batch, out);

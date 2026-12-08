@@ -35,7 +35,7 @@ pub(super) fn stamp(doc: &mut OpenDoc, server: &str) {
     let Some(session) = std::sync::Arc::get_mut(&mut doc.session) else {
         return note("session-held", t::busy().to_owned());
     };
-    let (bytes, report) = match session.add_document_timestamp(
+    let (bytes, report) = match session.signing_mut().add_document_timestamp(
         &*authority,
         &DocTimestampRequest::default(),
         &options,

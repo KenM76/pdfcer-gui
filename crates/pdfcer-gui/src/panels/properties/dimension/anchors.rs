@@ -25,7 +25,7 @@ pub(super) fn show(
     record: &DimensionRecord,
     actions: &mut Vec<Action>,
 ) {
-    let anchors = doc.session.dimension_anchors(record.id);
+    let anchors = doc.session.dimensions().dimension_anchors(record.id);
     if anchors.is_empty() {
         return;
     }

@@ -72,7 +72,10 @@ fn capability(doc: &OpenDoc, page: usize, run: usize) -> Result<Option<EditCause
         "page"
     };
     let started = std::time::Instant::now();
-    let answer = doc.session.edit_capability_for(page, pin.span, pin.target);
+    let answer = doc
+        .session
+        .text()
+        .edit_capability_for(page, pin.span, pin.target);
     let cause = match &answer {
         Err(EditError::Unsupported(cause)) => Some(cause),
         _ => None,

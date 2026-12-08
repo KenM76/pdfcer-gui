@@ -24,7 +24,7 @@ use crate::text::evidence as t;
 /// certificates when `own_certs`. Under a no-changes certification the write
 /// goes ahead only when `allow_no_changes`: the operator accepted the warning.
 pub(super) fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool) {
-    let census = doc.session.signature_census();
+    let census = doc.session.signing().signature_census();
     if census.signatures == 0 {
         return refuse(doc, "unsigned", t::unsigned().to_owned());
     }
@@ -50,7 +50,7 @@ pub(super) fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool) {
         .allow_under_no_changes_certification(allow_no_changes);
     let epoch = doc.edit_epoch;
     super::funnel::vector_edit(doc, "evidence-added", 0, paths.len(), |session| {
-        match session.add_validation_material(&material) {
+        match session.signing_mut().add_validation_material(&material) {
             Ok(report) if report.is_empty() => {
                 crate::app::actions::record_note(epoch, t::nothing_new().to_owned());
                 Err("nothing-new".to_owned())

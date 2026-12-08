@@ -14,9 +14,9 @@ use crate::app::state::OpenDoc;
 pub(super) fn set(doc: &mut OpenDoc, field: &str, edit: ScriptEdit) {
     super::super::apply::vector_edit(doc, "set-field-script", 0, 1, |session| {
         let change = match edit {
-            ScriptEdit::Format(h) => session.set_field_format(field, h),
-            ScriptEdit::Validate(h) => session.set_field_validation(field, h),
-            ScriptEdit::Calculate(h) => session.set_field_calculation(field, h),
+            ScriptEdit::Format(h) => session.forms_mut().set_field_format(field, h),
+            ScriptEdit::Validate(h) => session.forms_mut().set_field_validation(field, h),
+            ScriptEdit::Calculate(h) => session.forms_mut().set_field_calculation(field, h),
         }?;
         trace(&change);
         Ok::<_, pdfcer_core::edit::EditError>(crate::text::fieldscripts::changed(&change))

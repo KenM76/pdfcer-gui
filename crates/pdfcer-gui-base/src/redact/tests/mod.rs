@@ -106,6 +106,7 @@ fn session_with_unsaved_mark() -> EditSession {
     let doc = Document::from_bytes(secret_pdf()).unwrap();
     let mut session = EditSession::new(doc);
     let created = session
+        .redaction_mut()
         .mark_redactions_by_search(SECRET, false)
         .expect("the fixture's text is extractable");
     assert!(!created.is_empty(), "the search must find the secret");
@@ -300,6 +301,7 @@ fn a_real_drawing_sheet_with_an_embedded_font_is_applied_rather_than_refused() {
         .expect("the fixture parses");
     let mut session = EditSession::new(doc);
     let created = session
+        .redaction_mut()
         .mark_redactions_by_search("construction", false)
         .expect("the sheet's text is extractable");
     assert!(
@@ -384,6 +386,7 @@ fn a_region_over_an_image_destroys_the_samples_and_says_so() {
     let doc = Document::from_bytes(bytes).unwrap();
     let mut session = EditSession::new(doc);
     session
+        .redaction_mut()
         .add_redaction(
             0,
             &RedactSpec {
@@ -565,7 +568,7 @@ fn staged_session() -> EditSession {
         .expect("the fixture must stage");
     assert!(staged.report.marks_applied >= 1);
     assert!(
-        session.has_pending_redaction(),
+        session.redaction().has_pending_redaction(),
         "the engine must say the removal is armed, or nothing below is a test"
     );
     session
@@ -674,12 +677,15 @@ fn staging_preserves_the_undo_log() {
         "the reported depth must be the real one, read after the call"
     );
     assert!(
-        !session.has_applied_redaction(),
+        !session.redaction().has_applied_redaction(),
         "★ nothing in this shell collapses a session any more. A `true` here \
          means the engine's finalizing verb was reached by some route the \
          call-site monopoly did not see."
     );
-    assert!(session.has_pending_redaction(), "…and the removal is armed");
+    assert!(
+        session.redaction().has_pending_redaction(),
+        "…and the removal is armed"
+    );
 
     // (2) the operator-visible form: an undo takes the marks back off.
     session.undo().expect("the mark must be undoable");
@@ -704,7 +710,7 @@ fn a_staged_removal_can_be_called_off_and_saving_works_again() {
     cancel_staged_redaction(&mut session);
 
     assert!(
-        !session.has_pending_redaction(),
+        !session.redaction().has_pending_redaction(),
         "the flag must be off, or the control does nothing"
     );
     let (bytes, _) = session
@@ -731,7 +737,7 @@ fn a_staged_removal_can_be_called_off_and_saving_works_again() {
 
     // Idempotent, because a control may be reached from a stale frame.
     cancel_staged_redaction(&mut session);
-    assert!(!session.has_pending_redaction());
+    assert!(!session.redaction().has_pending_redaction());
 }
 
 /// **A staged document with NO MARKS LEFT can still be called off — the
@@ -744,11 +750,15 @@ fn a_staged_document_with_no_marks_left_can_still_be_called_off() {
     // that is the route the panel offers and it leaves the arming standing.
     for mark in redact::redaction_marks(&session.graph()) {
         session
+            .redaction_mut()
             .delete_redaction_mark(mark.annot_id)
             .expect("the panel's Remove must work while a removal is armed");
     }
     assert_eq!(redact::count_redaction_marks(&session.graph()), 0);
-    assert!(session.has_pending_redaction(), "…and the arming stands");
+    assert!(
+        session.redaction().has_pending_redaction(),
+        "…and the arming stands"
+    );
 
     assert_eq!(
         prepare_redaction_apply(&session, RedactionReach::default()).unwrap_err(),
@@ -793,7 +803,7 @@ fn a_refused_staging_leaves_the_session_untouched() {
         .expect_err("no marks, no staging");
     assert_eq!(err, RedactApplyRefusal::NothingToApply);
     assert!(
-        !session.has_pending_redaction(),
+        !session.redaction().has_pending_redaction(),
         "a refusal must not leave the session armed"
     );
     let (bytes, _) = session
@@ -816,7 +826,7 @@ fn the_staging_and_the_undo_log_both_survive_the_save() {
     assert!(!proof::contains(&first, SECRET.as_bytes()));
 
     assert!(
-        session.has_pending_redaction(),
+        session.redaction().has_pending_redaction(),
         "★★★ the removal must still be armed after the save. A build that \
          cleared it here would write the un-redacted document on the NEXT \
          save, with no refusal, because the flag it depends on would be off."
@@ -830,6 +840,7 @@ fn the_staging_and_the_undo_log_both_survive_the_save() {
     // …and a second save is still clean, over a session that has been edited
     // since the first one.
     session
+        .page_ops_mut()
         .rotate_pages(&[0], 90)
         .expect("an ordinary edit must still work while a removal is armed");
     let (second, _) =
@@ -869,6 +880,7 @@ fn a_real_drawing_survives_the_staged_route() {
         .expect("the fixture must parse");
     let mut session = EditSession::new(doc);
     let created = session
+        .redaction_mut()
         .mark_redactions_by_search(TERM, false)
         .expect("the drawing's text is extractable");
     assert!(
@@ -1045,7 +1057,10 @@ fn where_do_the_survivors_live_on_his_drawing() {
         overlay_text: None,
         quadding: Quadding::Left,
     };
-    session.add_redaction(0, &spec).expect("mark");
+    session
+        .redaction_mut()
+        .add_redaction(0, &spec)
+        .expect("mark");
     match prepare_redaction_apply(&session, RedactionReach::default()) {
         Ok(prepared) => {
             println!(

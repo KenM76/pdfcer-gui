@@ -304,6 +304,7 @@ fn clean_session() -> pdfcer_core::edit::EditSession {
     let doc = pdfcer_core::document::Document::from_bytes(buf).expect("the fixture parses");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
     session
+        .redaction_mut()
         .mark_redactions_by_search(SECRET, false)
         .expect("the fixture's text is extractable");
     session

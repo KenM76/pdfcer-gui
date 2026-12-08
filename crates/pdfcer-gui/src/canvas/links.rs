@@ -196,7 +196,7 @@ fn described(action: Option<&pdfcer_core::object::Name>, file: Option<&[u8]>) ->
 fn web(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let uri = hit
         .id
-        .and_then(|id| doc.session.link(id).ok())
+        .and_then(|id| doc.session.links().link(id).ok())
         .and_then(|reading| match reading.target {
             Some(LinkTarget::Uri(uri)) => Some(uri),
             _ => None,

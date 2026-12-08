@@ -31,7 +31,10 @@ use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec};
 fn authored(spec: &MarkupSpec) -> (crate::app::state::OpenDoc, ObjId) {
     let mut doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
-    let id = session.add_markup(0, spec).expect("the markup is authored");
+    let id = session
+        .annotations_mut()
+        .add_markup(0, spec)
+        .expect("the markup is authored");
     (doc, id)
 }
 

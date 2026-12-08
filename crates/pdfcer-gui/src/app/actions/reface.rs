@@ -40,7 +40,9 @@ pub(super) fn try_commit(
         .options
         .with_fallback(fallbackface::named(&reface.face));
     vector_edit(doc, "edit-text", page, 1, |session| {
-        let (result, tier) = engine.attempt("commit", |r| session.edit_text(r, &engine.options));
+        let (result, tier) = engine.attempt("commit", |r| {
+            session.text_mut().edit_text(r, &engine.options)
+        });
         match result {
             Ok(report) => Ok(engine_notes(page, run, report, &reface, &two_ways)),
             Err(error) if crate::app::unlock::Refusal::encrypted(&error) => {

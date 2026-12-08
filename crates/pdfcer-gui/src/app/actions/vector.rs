@@ -106,7 +106,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             if !objects.is_empty() {
                 super::deleteparts::hold_erased(doc, &objects);
                 vector_edit_on_page(doc, "delete-objects", page, objects.len(), |session| {
-                    session.delete_objects(page, &objects)
+                    session.objects_mut().delete_objects(page, &objects)
                 });
             }
         }
@@ -118,7 +118,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             if !objects.is_empty() {
                 vector_edit_on_page(doc, "move-objects", page, objects.len(), |session| {
-                    session.move_objects(page, &objects, dx, dy)
+                    session.objects_mut().move_objects(page, &objects, dx, dy)
                 });
             }
         }
@@ -200,7 +200,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             let before = census(doc, object, |p, o| p.subpath_count(o));
             vector_edit_on_page(doc, "delete-subpath", page, 1, |session| {
-                session.delete_subpath(page, object, subpath)
+                session.nodes_mut().delete_subpath(page, object, subpath)
             });
             let after = census(doc, object, |p, o| p.subpath_count(o));
             trace_part_delete(
@@ -233,7 +233,12 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                         session,
                         runs.clone().rev(),
                         super::foldeach::OnRefusal::Stop,
-                        |session, run| session.delete_text_run(page, object, run).map(Some),
+                        |session, run| {
+                            session
+                                .text_mut()
+                                .delete_text_run(page, object, run)
+                                .map(Some)
+                        },
                     );
                     if let Some(e) = done.failure {
                         return Err(e);
@@ -265,7 +270,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         VectorAction::DeleteNode { page, object, node } => {
             let before = census(doc, object, |p, o| p.object_node_points(o).len());
             vector_edit_on_page(doc, "delete-node", page, 1, |session| {
-                session.delete_node(page, object, node)
+                session.nodes_mut().delete_node(page, object, node)
             });
             let after = census(doc, object, |p, o| p.object_node_points(o).len());
             trace_part_delete(
@@ -298,6 +303,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             vector_edit_on_page(doc, "move-handle-in-form", page, 1, |session| {
                 session
+                    .nodes_mut()
                     .move_handle_in_form(page, leaf, node, handle, to)
                     .map(|outcome| outcome.disclosures)
             });
@@ -311,6 +317,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             vector_edit_on_page(doc, "move-subpath-in-form", page, 1, |session| {
                 session
+                    .nodes_mut()
                     .move_subpath_in_form(page, leaf, subpath, dx, dy)
                     .map(|outcome| outcome.disclosures)
             });
@@ -323,6 +330,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             vector_edit_on_page(doc, "move-node-in-form", page, 1, |session| {
                 session
+                    .nodes_mut()
                     .move_node_in_form(page, leaf, node, to)
                     .map(|outcome| outcome.disclosures)
             });
@@ -334,6 +342,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             let n = moves.len();
             vector_edit_on_page(doc, "move-nodes-in-form", page, n, |session| {
                 session
+                    .nodes_mut()
                     .move_nodes_in_form(page, leaf, &moves)
                     .map(|outcome| outcome.disclosures)
             });
@@ -352,6 +361,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                 // gone; nothing replaces it.
                 vector_edit_on_page(doc, "move-leaves-in-form", page, leaves.len(), |session| {
                     session
+                        .objects_mut()
                         .move_objects_in_form(page, &leaves, dx, dy)
                         .map(|outcome| outcome.disclosures)
                 });
@@ -371,7 +381,9 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             dy,
         } => {
             vector_edit_on_page(doc, "move-subpath", page, 1, |session| {
-                session.move_subpath(page, object, subpath, dx, dy)
+                session
+                    .nodes_mut()
+                    .move_subpath(page, object, subpath, dx, dy)
             });
         }
         VectorAction::MoveTextLine {
@@ -387,7 +399,9 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             {
                 let runs: Vec<usize> = runs.collect();
                 vector_edit_on_page(doc, "move-text-line", page, runs.len(), |session| {
-                    session.move_text_runs(page, object, &runs, dx, dy)
+                    session
+                        .text_mut()
+                        .move_text_runs(page, object, &runs, dx, dy)
                 });
             }
         }
@@ -407,6 +421,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                 let runs: Vec<usize> = runs.collect();
                 vector_edit_on_page(doc, "move-text-line-in-form", page, runs.len(), |session| {
                     session
+                        .text_mut()
                         .move_text_runs_in_form(page, leaf, &runs, dx, dy)
                         .map(|outcome| outcome.disclosures)
                 });
@@ -435,7 +450,9 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                 .unwrap_or_default();
             if !runs.is_empty() {
                 vector_edit_on_page(doc, "move-text-lines", page, runs.len(), |session| {
-                    session.move_text_runs(page, object, &runs, dx, dy)
+                    session
+                        .text_mut()
+                        .move_text_runs(page, object, &runs, dx, dy)
                 });
             }
         }
@@ -465,6 +482,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
                     runs.len(),
                     |session| {
                         session
+                            .text_mut()
                             .move_text_runs_in_form(page, leaf, &runs, dx, dy)
                             .map(|outcome| outcome.disclosures)
                     },
@@ -478,7 +496,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             to,
         } => {
             vector_edit_on_page(doc, "move-node", page, 1, |session| {
-                session.move_node(page, object, node, to)
+                session.nodes_mut().move_node(page, object, node, to)
             });
         }
         // A resize, and it is `move_nodes` because there is no scale
@@ -522,7 +540,9 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             // why `DeleteNode` below needs no code of its own for a disclosure
             // the engine's docs call mandatory.
             vector_edit_on_page(doc, "move-handle", page, 1, |session| {
-                session.move_handle(page, object, node, handle, to)
+                session
+                    .nodes_mut()
+                    .move_handle(page, object, node, handle, to)
             });
         }
         VectorAction::MoveNodes {
@@ -532,7 +552,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
         } => {
             let count = moves.len();
             vector_edit_on_page(doc, "move-nodes", page, count, |session| {
-                session.move_nodes(page, object, &moves)
+                session.nodes_mut().move_nodes(page, object, &moves)
             });
         }
         // Move / resize / rotate anything. One call, one command, one
@@ -601,6 +621,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             vector_edit_on_page(doc, "paste-objects", page, clip.len(), |session| {
                 let clip = pdfcer_core::vector::ObjectClip::from_bytes(&clip)?;
                 session
+                    .objects_mut()
                     .paste_objects_on_layer(page, &clip, at, on)
                     .map(|outcome| {
                         added = outcome.resources_added;
@@ -633,6 +654,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             let mut weight_scaled = 0_usize;
             vector_edit_on_page(doc, "transform-objects", page, objects.len(), |session| {
                 session
+                    .objects_mut()
                     .transform_objects(
                         page,
                         &objects,

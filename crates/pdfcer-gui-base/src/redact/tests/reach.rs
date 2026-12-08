@@ -65,6 +65,7 @@ fn the_reach_setting_decides_whether_the_copy_in_the_properties_survives() {
             .expect("the fixture must parse");
         let mut session = EditSession::new(doc);
         let created = session
+            .redaction_mut()
             .mark_redactions_by_search(SECRET, false)
             .expect("the fixture's page text is extractable");
         assert!(!created.is_empty(), "the search must find the secret");
@@ -113,6 +114,7 @@ fn a_narrow_reach_names_the_copy_it_declines_to_touch() {
         .expect("the fixture must parse");
     let mut session = EditSession::new(doc);
     session
+        .redaction_mut()
         .mark_redactions_by_search(SECRET, false)
         .expect("the fixture's page text is extractable");
 

@@ -31,7 +31,7 @@ pub(super) fn row(
     actions: &mut Vec<Action>,
 ) {
     let fqn = field.fully_qualified_name.clone();
-    let state = match doc.session.button_action(&fqn) {
+    let state = match doc.session.forms().button_action(&fqn) {
         Ok(state) => state,
         Err(why) => {
             // The reader's refusals match the writer's, by the engine's own

@@ -161,7 +161,11 @@ fn commit(
     within_undo_depth(commands.max(moves.widgets.len()).max(moves.annots.len()))?;
     let mut said = moves.notes.to_vec();
     if !moves.objects.is_empty() {
-        said.extend(session.move_objects_each(page, moves.objects)?);
+        said.extend(
+            session
+                .objects_mut()
+                .move_objects_each(page, moves.objects)?,
+        );
     }
     let mut runs = run_each(session, page, moves);
     let pushed = usize::from(!moves.objects.is_empty())
@@ -204,7 +208,7 @@ fn commit(
 fn run_each(session: &mut EditSession, page: usize, moves: &Moves<'_>) -> Runs {
     let mut parts = 0_usize;
     let drawings = each(session, moves.leaves, OnRefusal::Continue, |s, group| {
-        let outcome = s.move_objects_each_in_form(page, group)?;
+        let outcome = s.objects_mut().move_objects_each_in_form(page, group)?;
         parts += group.len();
         Ok::<_, EditError>(Some(outcome.disclosures))
     });
@@ -228,7 +232,7 @@ fn move_widgets(session: &mut EditSession, widgets: &[(SelectedField, f64, f64)]
         .iter()
         .map(|(f, dx, dy)| (f.field.as_str(), f.widget, *dx, *dy))
         .collect();
-    match session.move_widgets_each(&list) {
+    match session.forms_mut().move_widgets_each(&list) {
         Ok(done) => {
             let left: usize = done.iter().map(|m| m.siblings_left_behind).sum();
             Batch {
@@ -276,7 +280,7 @@ fn move_annots(session: &mut EditSession, annots: &[(AnnotTarget, f64, f64)]) ->
 
 /// [`move_annots`]'s one engine call.
 fn move_unlocked(session: &mut EditSession, list: &[(ObjId, f64, f64)]) -> (Batch, bool) {
-    match session.move_annotations_each(list) {
+    match session.annotations_mut().move_annotations_each(list) {
         Ok(done) => {
             let popup_left = done.iter().any(|m| {
                 matches!(m, AnnotationBatchMove::Annotation(a) if a.popup_left_behind.is_some())

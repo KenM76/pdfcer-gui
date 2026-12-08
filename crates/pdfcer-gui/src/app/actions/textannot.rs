@@ -264,11 +264,15 @@ pub(super) fn commit(
             //
             // It costs nothing: `_with` is the same inner call with the
             // outcome thrown away.
-            let out = session.add_text_annotation_reporting(page, &spec, &options)?;
+            let out = session
+                .annotations_mut()
+                .add_text_annotation_reporting(page, &spec, &options)?;
             let id = out.annot_id;
             if let Some(deg) = upright_turn {
                 let pivot = ((rect.llx + rect.urx) / 2.0, (rect.lly + rect.ury) / 2.0);
-                let turned = session.set_annotation_rotation(id, pivot, deg)?;
+                let turned = session
+                    .annotations_mut()
+                    .set_annotation_rotation(id, pivot, deg)?;
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed
                     format!(
@@ -472,6 +476,7 @@ mod tests {
         // size would test the easy case.
         let before = doc
             .session
+            .annotations()
             .stamp_label_parameters(id)
             .expect("a stamp reports its label parameters")
             .expect("this stamp's appearance paints words");
@@ -507,6 +512,7 @@ mod tests {
 
         let after = doc
             .session
+            .annotations()
             .stamp_label_parameters(id)
             .expect("still readable")
             .expect("still painting words");

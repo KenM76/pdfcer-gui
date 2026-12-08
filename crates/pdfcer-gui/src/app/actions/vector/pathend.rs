@@ -79,13 +79,17 @@ fn one(
 ) -> Result<Vec<String>, EditError> {
     match (host, edit) {
         (NodeHost::Page(o), PathEdit::Extend(points)) => {
-            session.extend_path(page, o, node, &segments(points))
+            session
+                .nodes_mut()
+                .extend_path(page, o, node, &segments(points))
         }
-        (NodeHost::Page(o), PathEdit::Open) => session.open_subpath(page, o, node),
+        (NodeHost::Page(o), PathEdit::Open) => session.nodes_mut().open_subpath(page, o, node),
         (NodeHost::Leaf(l), PathEdit::Extend(points)) => session
+            .nodes_mut()
             .extend_path_in_form(page, l, node, &segments(points))
             .map(|outcome| outcome.disclosures),
         (NodeHost::Leaf(l), PathEdit::Open) => session
+            .nodes_mut()
             .open_subpath_in_form(page, l, node)
             .map(|outcome| outcome.disclosures),
     }

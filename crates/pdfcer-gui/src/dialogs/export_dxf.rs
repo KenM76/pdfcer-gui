@@ -129,7 +129,7 @@ impl ExportDxfDialog {
     pub fn open(doc: &OpenDoc, remembered: &crate::app::prefs::ExportDxfPrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
-        let model = doc.session.dimension_model();
+        let model = doc.session.dimensions().dimension_model();
         // Each page's OWN groups; see the module header for what the
         // document-wide query costs a page-scoped export. A document with no
         // ce dimensions skips the per-page walk.
@@ -137,7 +137,7 @@ impl ExportDxfDialog {
             vec![Vec::new(); page_count]
         } else {
             (0..page_count)
-                .map(|page| doc.session.dimension_groups_on_page(page))
+                .map(|page| doc.session.dimensions().dimension_groups_on_page(page))
                 .collect()
         };
         let groups = groups_on(&page_groups, &[page_index]);

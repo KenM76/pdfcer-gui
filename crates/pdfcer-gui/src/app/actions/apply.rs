@@ -874,14 +874,19 @@ impl PdfcerApp {
             // operator cannot see still owes an off-canvas report.
             Action::SetMarkupStyle { page, id, style } => {
                 vector_edit(doc, "set-markup-style", page, 1, |session| {
-                    session.set_markup_style(id, &style).map(|report| {
-                        super::annots::styleread::trace_applied(session, id);
-                        report
-                            .dropped
-                            .iter()
-                            .map(|d| crate::text::panels::properties::markup_dropped(*d).to_owned())
-                            .collect::<Vec<String>>()
-                    })
+                    session
+                        .annotations_mut()
+                        .set_markup_style(id, &style)
+                        .map(|report| {
+                            super::annots::styleread::trace_applied(session, id);
+                            report
+                                .dropped
+                                .iter()
+                                .map(|d| {
+                                    crate::text::panels::properties::markup_dropped(*d).to_owned()
+                                })
+                                .collect::<Vec<String>>()
+                        })
                 });
             }
             Action::CommitAddText {
@@ -1290,10 +1295,16 @@ impl PdfcerApp {
             } => {
                 super::apply::vector_edit(doc, "set-object-paint", page, objects.len(), |s| {
                     let (paint, reach) = if leaves {
-                        let o = s.set_object_paint_in_form(page, &objects, fill, stroke)?;
+                        let o = s
+                            .objects_mut()
+                            .set_object_paint_in_form(page, &objects, fill, stroke)?;
                         (o.paint, o.reach.map(|r| r.disclosures))
                     } else {
-                        (s.set_object_paint(page, &objects, fill, stroke)?, None)
+                        (
+                            s.objects_mut()
+                                .set_object_paint(page, &objects, fill, stroke)?,
+                            None,
+                        )
                     };
                     let pdfcer_core::edit::PaintOutcome {
                         changed,

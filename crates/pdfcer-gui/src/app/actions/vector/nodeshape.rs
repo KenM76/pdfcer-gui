@@ -79,18 +79,25 @@ fn one(
     shape: NodeShape,
 ) -> Result<Vec<String>, EditError> {
     match (host, shape) {
-        (NodeHost::Page(o), NodeShape::Insert) => session.insert_node(page, o, node, MIDDLE),
-        (NodeHost::Page(o), NodeShape::Line | NodeShape::Curve) => {
-            session.convert_segment(page, o, node, segment_kind(shape))
+        (NodeHost::Page(o), NodeShape::Insert) => {
+            session.nodes_mut().insert_node(page, o, node, MIDDLE)
         }
-        (NodeHost::Page(o), _) => session.convert_node(page, o, node, node_kind(shape)),
+        (NodeHost::Page(o), NodeShape::Line | NodeShape::Curve) => session
+            .nodes_mut()
+            .convert_segment(page, o, node, segment_kind(shape)),
+        (NodeHost::Page(o), _) => session
+            .nodes_mut()
+            .convert_node(page, o, node, node_kind(shape)),
         (NodeHost::Leaf(l), NodeShape::Insert) => session
+            .nodes_mut()
             .insert_node_in_form(page, l, node, MIDDLE)
             .map(|outcome| outcome.disclosures),
         (NodeHost::Leaf(l), NodeShape::Line | NodeShape::Curve) => session
+            .nodes_mut()
             .convert_segment_in_form(page, l, node, segment_kind(shape))
             .map(|outcome| outcome.disclosures),
         (NodeHost::Leaf(l), _) => session
+            .nodes_mut()
             .convert_node_in_form(page, l, node, node_kind(shape))
             .map(|outcome| outcome.disclosures),
     }

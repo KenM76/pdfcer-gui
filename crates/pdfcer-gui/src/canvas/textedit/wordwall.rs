@@ -50,7 +50,9 @@ fn commit(run: usize, original: &str, draft: &str) -> (bool, Tier, bool, String)
     let doc = crate::app::state::open_local_fixture(FIXTURE);
     let planned = super::plan(&doc, 0, run, original, draft);
     let mut session = session();
-    let (result, tier) = planned.attempt("test", |r| session.edit_text(r, &planned.options));
+    let (result, tier) = planned.attempt("test", |r| {
+        session.text_mut().edit_text(r, &planned.options)
+    });
     let one = planned.reached_one_operator(tier);
     (result.is_ok(), tier, one, page_text(&session))
 }
@@ -71,6 +73,7 @@ fn every_line_is_several_operators_and_only_the_one_font_lines_match_whole() {
         assert_eq!(ops.len(), parts, "run {run} must be {parts} operators");
         let planned = super::plan(&doc, 0, run, line, &line.replacen(' ', "  ", 1));
         let landed = session()
+            .text_mut()
             .edit_text(&planned.request, &planned.options)
             .is_ok();
         assert_eq!(

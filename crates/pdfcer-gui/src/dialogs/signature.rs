@@ -72,8 +72,11 @@ pub fn disclosure_for(impact: SignatureImpact, basis: ImpactBasis) -> Disclosure
 /// **Ask the engine what this save would do, and decide what to show.**
 #[must_use]
 pub fn impact_of_saving(doc: &crate::app::state::OpenDoc) -> (Disclosure, usize) {
-    let census = doc.session.signature_census();
-    let impact = doc.session.signature_impact_of_save(SaveMode::Incremental);
+    let census = doc.session.signing().signature_census();
+    let impact = doc
+        .session
+        .signing()
+        .signature_impact_of_save(SaveMode::Incremental);
     let basis = impact.documentation_basis(&census);
     (disclosure_for(impact, basis), census.signatures)
 }
@@ -438,7 +441,7 @@ mod tests {
         use crate::app::state::{SIGNED_TWO_PAGES, open_local_fixture};
 
         let mut doc = open_local_fixture(SIGNED_TWO_PAGES);
-        let census = doc.session.signature_census();
+        let census = doc.session.signing().signature_census();
         assert_eq!(
             census.signatures, 1,
             "the fixture must carry exactly one signature dictionary; a `/SigFlags` declaration \
@@ -461,6 +464,7 @@ mod tests {
         let session = std::sync::Arc::get_mut(&mut doc.session)
             .expect("nothing else holds the session in a test");
         session
+            .page_ops_mut()
             .delete_pages(&[1])
             .expect("deleting the second of two pages must be expressible");
 

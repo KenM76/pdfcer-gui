@@ -205,11 +205,12 @@ mod tests {
         // --- 1. add a run, which creates the extra content stream -----------
         let add = AddTextRequest::new(0, (72.0, 72.0), ADDED);
         session
+            .text_mut()
             .add_text(&add)
             .expect("adding a 12-pt Helvetica run to a plain fixture must be accepted");
 
         // --- 2. reflow the fixture's one paragraph, same session -------------
-        let reflow = session.reflow_block(0, 0, &ReflowRequest::new());
+        let reflow = session.text_mut().reflow_block(0, 0, &ReflowRequest::new());
         let report = match reflow {
             Ok(report) => report,
             Err(e) => panic!(

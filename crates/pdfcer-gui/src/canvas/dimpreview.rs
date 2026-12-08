@@ -55,7 +55,7 @@ pub struct Baked {
 /// The engine's bake of `moved` for dimension `id`, or `None` when it refuses.
 #[must_use]
 pub fn bake(doc: &OpenDoc, id: DimensionId, moved: &DimensionKind) -> Option<Baked> {
-    match doc.session.dimension_preview(id, moved) {
+    match doc.session.dimensions().dimension_preview(id, moved) {
         Ok(preview) => Some(Baked {
             id: Some(id),
             preview,
@@ -81,6 +81,7 @@ pub fn bake_new(
 ) -> Option<Baked> {
     match doc
         .session
+        .dimensions()
         .new_dimension_preview_on(page_index, group, kind)
     {
         Ok(preview) => Some(Baked { id: None, preview }),
@@ -283,14 +284,14 @@ fn underlay(
     if m[1] != 0.0 || m[2] != 0.0 || m[0] <= 0.0 || m[3] >= 0.0 {
         return;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let Some(record) = model.dimensions().iter().find(|r| r.id == id) else {
         return;
     };
     let Some(annot) = record.annot else {
         return;
     };
-    let Ok(committed) = doc.session.dimension_preview(id, &record.kind) else {
+    let Ok(committed) = doc.session.dimensions().dimension_preview(id, &record.kind) else {
         return;
     };
     let r = committed.appearance.rect;

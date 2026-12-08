@@ -109,6 +109,7 @@ fn session() -> EditSession {
 fn add(session: &mut EditSession, marker: &str, y: f64) {
     let req = AddTextRequest::new(0, (120.0, y), marker);
     session
+        .text_mut()
         .add_text(&req)
         .unwrap_or_else(|e| panic!("placing {marker:?} must succeed: {e}"));
 }
@@ -143,6 +144,7 @@ fn copies_of(session: &EditSession, marker: &str) -> usize {
 /// should send what the gesture sends.
 fn nudge(session: &mut EditSession, object: usize) {
     session
+        .objects_mut()
         .transform_objects(
             0,
             &[object],
@@ -159,6 +161,7 @@ fn nudge(session: &mut EditSession, object: usize) {
 /// wrong index here would make the test move something else and prove nothing.
 fn last_object(session: &mut EditSession) -> usize {
     session
+        .objects_mut()
         .page_objects(0)
         .expect("the page decomposes")
         .objects

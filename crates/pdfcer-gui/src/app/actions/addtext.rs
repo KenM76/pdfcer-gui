@@ -55,7 +55,7 @@ pub(super) fn commit(doc: &mut OpenDoc, placed: Placed) {
     // operator did not create and did not ask for.
     let before = doc.edit_epoch;
     vector_edit(doc, "add-text", page, lines, |session| {
-        session.add_text(&req).map(|report| {
+        session.text_mut().add_text(&req).map(|report| {
             let mut notes = report.disclosures;
             if promoted {
                 notes.push(crate::text::textedit::point_text_became_a_block().to_owned());

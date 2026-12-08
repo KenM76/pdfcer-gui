@@ -84,6 +84,7 @@ fn hit(
     let (x, y) = (f64::midpoint(at.llx, at.urx), f64::midpoint(at.lly, at.ury));
     let hit = doc
         .session
+        .text()
         .recognised_block_at_point(page, x, y)
         .ok()
         .flatten()

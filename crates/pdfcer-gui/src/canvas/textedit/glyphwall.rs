@@ -147,6 +147,7 @@ fn a_typo_in_a_run_written_one_glyph_at_a_time_can_be_corrected() {
     // written down when the fixture was authored.
     let before_left = left_edge(&session, 0);
     session
+        .text_mut()
         .edit_text(&planned.request, &planned.options)
         .expect("the correction must reach the document — this is O142");
     assert!(
@@ -205,6 +206,7 @@ fn a_change_that_straddles_operators_keeps_the_spanning_form() {
 
     let mut session = session(UNIQUE);
     let report = session
+        .text_mut()
         .edit_text(&planned.request, &planned.options)
         .expect("★★★ the straddling correction must still reach the document");
     assert!(
@@ -282,6 +284,7 @@ fn a_typo_that_appears_twice_on_the_page_edits_the_one_that_was_clicked() {
          operators, or this test is measuring the shape that never had the defect"
     );
     session
+        .text_mut()
         .edit_text(&planned.request, &planned.options)
         .expect("★★★ the edit that was refused until Pass 272.0 must now land");
 
@@ -323,6 +326,7 @@ fn a_typo_that_appears_twice_on_the_page_edits_the_one_that_was_clicked() {
 fn the_engine_would_have_edited_the_wrong_one() {
     let mut session = session(TWICE);
     let _report = session
+        .text_mut()
         .edit_text(
             &EditRequest::find_replace(0, RUN, FIXED),
             &EditOptions::default(),

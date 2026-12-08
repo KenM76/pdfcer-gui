@@ -401,7 +401,7 @@ fn area_readout(
     if st.perimeter.points().len() < 2 {
         return;
     }
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     let Some(group) = model.group(st.group) else {
         return;
     };
@@ -447,9 +447,10 @@ fn draw_label(
     map: &PageMapping,
     color: egui::Color32,
 ) {
-    let Ok(preview) = doc
-        .session
-        .new_dimension_preview_on(st.page_index, st.group, kind)
+    let Ok(preview) =
+        doc.session
+            .dimensions()
+            .new_dimension_preview_on(st.page_index, st.group, kind)
     else {
         return;
     };

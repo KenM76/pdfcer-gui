@@ -615,7 +615,7 @@ fn count_edit(edit: CountEdit<'_>) -> Option<VertexDrag> {
         },
         VertexIntent::Remove => pdfcer_core::edit::VertexEdit::Remove { index },
     };
-    if let Err(why) = session.vertex_edit_preview(id, planned) {
+    if let Err(why) = session.dimensions().vertex_edit_preview(id, planned) {
         if phase == Phase::Complete {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -720,7 +720,7 @@ pub fn annot_shapes(
     let Some(page) = doc.pages.get(doc.view.page_index) else {
         return out;
     };
-    let model = doc.session.dimension_model();
+    let model = doc.session.dimensions().dimension_model();
     for record in model.dimensions() {
         let Some(annot) = record.annot else { continue };
         if !ce_dimensions.contains(&annot) {

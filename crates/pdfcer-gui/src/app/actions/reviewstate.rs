@@ -24,6 +24,7 @@ pub(super) fn record(status: RecordStatus, doc: &mut OpenDoc, author: &str) {
     let signed = !author.is_empty();
     super::apply::vector_edit(doc, "record-review-state", 0, 1, |session| {
         session
+            .annotations_mut()
             .add_review_state(status.id, status.state, author, modified.as_deref())
             .map(|added| {
                 crate::diag::trace(|| {

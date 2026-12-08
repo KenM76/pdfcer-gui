@@ -215,7 +215,7 @@ fn flush(doc: &OpenDoc, page: Option<usize>, stops: &[Stop], table: &mut TabRing
     if stops.is_empty() {
         return;
     }
-    let (order, mut notes, not_derived) = match doc.session.page_tab_sequence(page) {
+    let (order, mut notes, not_derived) = match doc.session.page_ops().page_tab_sequence(page) {
         Ok(sequence) => {
             let not_derived = sequence.order.is_empty();
             (sequence.order, sequence.notes, not_derived)
