@@ -1,0 +1,22 @@
+# pdfcer-gui-3d: the 3D viewer's self-contained parts and the wording only
+# the viewer shows. `pdfcer-gui` takes it behind its `3d` feature and imports
+# each module at its old `dialogs::model3d` path.
+#
+# Depends on base and the engine's 3D crate, never on `pdfcer-gui`. See
+# `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-3d"
+description = "The pdfcer-gui 3D viewer's navigation, lighting, panorama and GPU-uniform parts."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+native-mesh = { path = "../native-mesh" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }

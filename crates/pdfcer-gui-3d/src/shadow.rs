@@ -15,7 +15,7 @@ const AROUND: usize = 24;
 
 /// Where the shadows lie: the floor point under the figure, the up, and the
 /// figure's right and forward, unit vectors.
-pub(super) struct Floor {
+pub struct Floor {
     pub at: [f64; 3],
     pub up: [f64; 3],
     pub right: [f64; 3],
@@ -30,7 +30,7 @@ fn place(camera: &Camera, origin: Pos2, size: [u32; 2], p: [f64; 3]) -> Option<P
 
 /// A soft ellipse `half` model units across and `half * 0.7` front to back,
 /// fading out to its rim, into `mesh`.
-pub(super) fn patch(
+pub fn patch(
     mesh: &mut Mesh,
     floor: &Floor,
     half: f64,
@@ -79,7 +79,7 @@ pub(super) fn patch(
 
 /// The light's direction, travelling from it: down, and fixed to the model
 /// rather than the figure, so the shadow keeps its side as the figure turns.
-pub(super) fn light(up: [f64; 3], level: [f64; 3]) -> [f64; 3] {
+pub fn light(up: [f64; 3], level: [f64; 3]) -> [f64; 3] {
     normalize(add(scale(up, -1.0), scale(level, 0.6))).unwrap_or(scale(up, -1.0))
 }
 
@@ -93,7 +93,7 @@ fn onto(floor: &Floor, light: [f64; 3], p: [f64; 3]) -> [f64; 3] {
 }
 
 /// The faces lit by `light`, each laid on the floor along it, into `mesh`.
-pub(super) fn cast(
+pub fn cast(
     mesh: &mut Mesh,
     floor: &Floor,
     light: [f64; 3],

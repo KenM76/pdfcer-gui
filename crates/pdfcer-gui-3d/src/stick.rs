@@ -42,7 +42,7 @@ struct Contact {
 
 /// The fingers on the picture, kept from frame to frame.
 #[derive(Debug, Default)]
-pub(super) struct Sticks {
+pub struct Sticks {
     contacts: Vec<Contact>,
     /// A touch event has been seen, so the mouse events egui makes from the
     /// first finger are ignored.
@@ -51,7 +51,7 @@ pub(super) struct Sticks {
 
 /// The sticks offered: their bases' centres and radii, points, in order.
 #[derive(Debug, Clone, Copy, Default)]
-pub(super) struct Bases<'a> {
+pub struct Bases<'a> {
     pub centres: &'a [Pos2],
     pub radii: &'a [f32],
 }
@@ -65,7 +65,7 @@ impl Bases<'_> {
 
 /// One frame's reading.
 #[derive(Debug, Default)]
-pub(super) struct Reading {
+pub struct Reading {
     /// Each offered stick's tilt, in [`Bases::centres`] order: x right, y up,
     /// each -1 to 1, zero when let go.
     pub sticks: Vec<Vec2>,

@@ -1867,6 +1867,14 @@ wording, when the engine splits the matching capability into its own crate
   `text::ocr*` wording and Recognise text's two option groups (`widgets`).
   Base re-exports each at its old path (the option groups as `ocrwidgets`), so
   no caller changed beyond those two groups' own.
+- **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
+  the 3D viewer's modules that reach neither `ModelView` nor the app:
+  `bindings`, `drone`, `gimbal`, `gpu_lens`, `gpu_uniforms`, `panorama`,
+  `shadow`, `stick`, `sundisc`, and the wording `text::model3dlens` and
+  `text::model3dmap`. `pdfcer-gui` takes it behind `3d`; `dialogs::model3d`
+  imports each module at its old path. The rest of the viewer hangs off
+  `ModelView`, which reaches `app::actions`, `app::prefs`, `canvas` and
+  `render`; it moves when those reach it through an extension point.
 - **`text::ocrmanage` stays in base**: it formats sizes with `text::compact`,
   a general module no feature crate should own.
 - **Ready when the engine reaches them:** `redact` and `stamps` read only

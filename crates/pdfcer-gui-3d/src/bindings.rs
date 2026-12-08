@@ -13,7 +13,7 @@ use egui::{Key, Modifiers, Vec2};
 
 /// A walking action a key does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Act {
+pub enum Act {
     Forward,
     Back,
     StrafeLeft,
@@ -31,7 +31,7 @@ pub(crate) enum Act {
 }
 
 impl Act {
-    pub(crate) const ALL: [Self; 14] = [
+    pub const ALL: [Self; 14] = [
         Self::Forward,
         Self::Back,
         Self::StrafeLeft,
@@ -49,7 +49,7 @@ impl Act {
     ];
 
     /// The action's saved-key word.
-    pub(crate) fn word(self) -> &'static str {
+    pub fn word(self) -> &'static str {
         // ui-text-exempt: saved-key words, never displayed
         [
             "forward",
@@ -71,12 +71,12 @@ impl Act {
 }
 
 /// Keys each action takes.
-pub(crate) const SLOTS: usize = 2;
+pub const SLOTS: usize = 2;
 
 /// Every key a binding may name, in saved order: a saved binding is an
 /// index into this list, 0 for none, so the list only ever grows at its end.
 /// Escape is left out: it always lets go of the mouse and leaves full screen.
-pub(crate) const KEYS: [Key; 62] = [
+pub const KEYS: [Key; 62] = [
     Key::A,
     Key::B,
     Key::C,
@@ -143,7 +143,7 @@ pub(crate) const KEYS: [Key; 62] = [
 
 /// What a drag with one mouse button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Drag {
+pub enum Drag {
     /// Turns the camera while the drone sticks are shown, the body otherwise.
     Auto,
     /// Turns the body, so forward follows the view.
@@ -154,21 +154,21 @@ pub(crate) enum Drag {
 }
 
 impl Drag {
-    pub(crate) const ALL: [Self; 4] = [Self::Auto, Self::Turn, Self::Look, Self::Nothing];
+    pub const ALL: [Self; 4] = [Self::Auto, Self::Turn, Self::Look, Self::Nothing];
 }
 
 /// The modifier held to run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Run {
+pub enum Run {
     Shift,
     Ctrl,
     Alt,
 }
 
 impl Run {
-    pub(crate) const ALL: [Self; 3] = [Self::Shift, Self::Ctrl, Self::Alt];
+    pub const ALL: [Self; 3] = [Self::Shift, Self::Ctrl, Self::Alt];
 
-    pub(crate) fn held(self, m: Modifiers) -> bool {
+    pub fn held(self, m: Modifiers) -> bool {
         match self {
             Self::Shift => m.shift,
             Self::Ctrl => m.ctrl,
@@ -179,17 +179,17 @@ impl Run {
 
 /// A ready layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Preset {
+pub enum Preset {
     Default,
     Shooter,
     Avatar,
 }
 
 impl Preset {
-    pub(crate) const ALL: [Self; 3] = [Self::Default, Self::Shooter, Self::Avatar];
+    pub const ALL: [Self; 3] = [Self::Default, Self::Shooter, Self::Avatar];
 
     /// Its word in traces.
-    pub(crate) fn word(self) -> &'static str {
+    pub fn word(self) -> &'static str {
         // ui-text-exempt: trace words, never displayed
         ["default", "shooter", "avatar"][self as usize]
     }
@@ -197,7 +197,7 @@ impl Preset {
 
 /// Every walking binding.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct Bindings {
+pub struct Bindings {
     /// Each action's keys, in [`Act::ALL`] order.
     pub keys: [[Option<Key>; SLOTS]; Act::ALL.len()],
     pub left_drag: Drag,
@@ -223,11 +223,11 @@ impl Default for Bindings {
 }
 
 /// The sensitivity's range.
-pub(crate) const SENSITIVITY: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+pub const SENSITIVITY: std::ops::RangeInclusive<f64> = 0.25..=4.0;
 
 impl Bindings {
     /// `preset`'s layout, unswapped.
-    pub(crate) fn preset(preset: Preset) -> Self {
+    pub fn preset(preset: Preset) -> Self {
         use Key as K;
         let k = |a: K, b: Option<K>| [Some(a), b];
         let looks = [k(K::I, None), k(K::K, None), k(K::J, None), k(K::L, None)];
@@ -295,7 +295,7 @@ impl Bindings {
 
     /// The preset these bindings are, swap, sensitivity and inversion aside;
     /// `None` once edited.
-    pub(crate) fn matches(&self) -> Option<Preset> {
+    pub fn matches(&self) -> Option<Preset> {
         Preset::ALL.into_iter().find(|p| {
             let mut ready = Self::preset(*p);
             ready.swap_sides = self.swap_sides;
@@ -306,7 +306,7 @@ impl Bindings {
     }
 
     /// Take up `preset`, keeping swap, sensitivity and inversion.
-    pub(crate) fn apply(&mut self, preset: Preset) {
+    pub fn apply(&mut self, preset: Preset) {
         *self = Self {
             swap_sides: self.swap_sides,
             sensitivity: self.sensitivity,
@@ -317,7 +317,7 @@ impl Bindings {
 
     /// Bind `key` to `act`'s `slot`, taking it off every other action, so a
     /// key does one thing.
-    pub(crate) fn bind(&mut self, act: Act, slot: usize, key: Option<Key>) {
+    pub fn bind(&mut self, act: Act, slot: usize, key: Option<Key>) {
         if let Some(key) = key {
             for slots in &mut self.keys {
                 for s in slots.iter_mut().filter(|s| **s == Some(key)) {
@@ -332,7 +332,7 @@ impl Bindings {
     /// right (x strafes, y walks), camera — with turning and strafing
     /// exchanged when swapped, so the knob that moves is the one that does
     /// that job.
-    pub(crate) fn tilts(&self, down: impl Fn(Key) -> bool) -> [Vec2; 3] {
+    pub fn tilts(&self, down: impl Fn(Key) -> bool) -> [Vec2; 3] {
         let held = |act: Act| f32::from(u8::from(self.fired(act, &down)));
         let axis = |plus: Act, minus: Act| held(plus) - held(minus);
         let turn = axis(Act::TurnRight, Act::TurnLeft);
@@ -353,12 +353,12 @@ impl Bindings {
     }
 
     /// Whether any of `act`'s keys passes `test` — held, or pressed.
-    pub(crate) fn fired(&self, act: Act, test: impl Fn(Key) -> bool) -> bool {
+    pub fn fired(&self, act: Act, test: impl Fn(Key) -> bool) -> bool {
         self.keys[act as usize].iter().flatten().any(|k| test(*k))
     }
 
     /// The left and right sticks' x, read as (turn, strafe).
-    pub(crate) fn turn_strafe(&self, left_x: f32, right_x: f32) -> (f32, f32) {
+    pub fn turn_strafe(&self, left_x: f32, right_x: f32) -> (f32, f32) {
         if self.swap_sides {
             (right_x, left_x)
         } else {
@@ -368,7 +368,7 @@ impl Bindings {
 
     /// A mouse look of `delta` points as (yaw, pitch) radians at `rate` per
     /// point.
-    pub(crate) fn look(&self, delta: Vec2, rate: f64) -> (f64, f64) {
+    pub fn look(&self, delta: Vec2, rate: f64) -> (f64, f64) {
         let rate = rate * self.sensitivity;
         let y = if self.invert_y { -delta.y } else { delta.y };
         (-f64::from(delta.x) * rate, f64::from(y) * rate)

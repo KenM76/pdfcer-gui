@@ -69,6 +69,8 @@ members = [
     # pdfcer-gui-ocr — Recognise text's logic and wording, paired with the
     # engine's pdfcer-ocr-host. Base re-exports it as `ocr`.
     "crates/pdfcer-gui-ocr",
+    # pdfcer-gui-3d — the 3D viewer's self-contained parts and its wording.
+    "crates/pdfcer-gui-3d",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

@@ -8,7 +8,7 @@ use egui::{Color32, Pos2, Rect, Stroke, Vec2};
 use pdfcer_3d::Camera;
 use pdfcer_3d::vec3::{cross, dot, normalize, span};
 
-use crate::text::panels::modelnav as t;
+use pdfcer_gui_base::text::panels::modelnav as t;
 
 /// The gimbal's side, in points, on a picture wide enough for it.
 const SIDE: f32 = 112.0;
@@ -18,7 +18,7 @@ const INSET: f32 = 8.0;
 const TIP: f32 = 10.0;
 const HIT: f32 = 16.0;
 /// How many tap areas [`Gimbal::zones`] returns: six tips and the centre.
-pub(super) const ZONES: usize = 7;
+pub const ZONES: usize = 7;
 
 /// X, Y, Z: the colours every CAD program gives the axes.
 const COLOURS: [Color32; 3] = [
@@ -29,7 +29,7 @@ const COLOURS: [Color32; 3] = [
 
 /// One end of an axis, placed on the picture.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Tip {
+pub struct Tip {
     /// The unit model axis, signed.
     pub axis: [f64; 3],
     pub at: Pos2,
@@ -39,7 +39,7 @@ pub(super) struct Tip {
 
 /// The gimbal laid out for `camera` over `picture`.
 #[derive(Debug, Clone)]
-pub(super) struct Gimbal {
+pub struct Gimbal {
     pub centre: Pos2,
     pub tips: Vec<Tip>,
     radius: f32,

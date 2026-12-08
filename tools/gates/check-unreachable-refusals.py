@@ -216,6 +216,7 @@ MARKER_ROOTS = (
     ROOT / "crates" / "pdfcer-gui-foundation" / "src",
     ROOT / "crates" / "pdfcer-gui-sign" / "src",
     ROOT / "crates" / "pdfcer-gui-ocr" / "src",
+    ROOT / "crates" / "pdfcer-gui-3d" / "src",
 )
 
 #: `UNREACHABLE-FROM: a::b::C::D @ 025d703d`

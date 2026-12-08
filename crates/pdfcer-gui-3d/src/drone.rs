@@ -11,18 +11,18 @@ use egui::{Painter, Pos2, Rect, Ui, Vec2};
 use pdfcer_gui_base::icons::{self, Icon};
 
 /// The left stick's index in [`Drone::centres`].
-pub(super) const LEFT: usize = 0;
+pub const LEFT: usize = 0;
 /// The right stick's.
-pub(super) const RIGHT: usize = 1;
+pub const RIGHT: usize = 1;
 /// The camera stick's.
-pub(super) const CAMERA: usize = 2;
+pub const CAMERA: usize = 2;
 
 /// The buttons, in [`Drone::buttons`] order.
-pub(super) const BUTTONS: [Icon; 3] = [Icon::CentreYaw, Icon::CentrePitch, Icon::Stairs];
+pub const BUTTONS: [Icon; 3] = [Icon::CentreYaw, Icon::CentrePitch, Icon::Stairs];
 /// [`BUTTONS`]' indices.
-pub(super) const CENTRE_YAW: usize = 0;
-pub(super) const CENTRE_PITCH: usize = 1;
-pub(super) const STAIRS: usize = 2;
+pub const CENTRE_YAW: usize = 0;
+pub const CENTRE_PITCH: usize = 1;
+pub const STAIRS: usize = 2;
 
 /// The gap kept from the picture's edges and between parts, points.
 const MARGIN: f32 = 16.0;
@@ -39,7 +39,7 @@ const KNOB: f32 = 0.36;
 
 /// Where the sticks and buttons sit over one picture.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct Drone {
+pub struct Drone {
     /// The sticks' centres: [`LEFT`], [`RIGHT`], [`CAMERA`].
     pub centres: [Pos2; 3],
     /// The sticks' radii, in [`Drone::centres`] order.

@@ -22,7 +22,7 @@ pub const SPHERE_SIZE_TOOLTIP: &str =
 pub const SPHERE_NOT_CLEAR: &str =
     "A panorama is a JPEG, which has no clear background: it is drawn on white.";
 
-/// The longer sides, smallest first, as `dialogs::model3d::panorama` holds them.
+/// The longer sides, smallest first, as `pdfcer_gui_3d::panorama` holds them.
 #[must_use]
 pub fn sphere_size(which: usize) -> &'static str {
     match which {

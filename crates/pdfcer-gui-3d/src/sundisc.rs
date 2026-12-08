@@ -22,7 +22,7 @@ const CENTRE: f32 = 0.02;
 /// `facing`. Bearing runs counter-clockwise seen from above, so on the disc
 /// it runs from the bottom towards the right.
 #[must_use]
-pub(super) fn ball_offset(bearing: f64, height: f64, facing: f64) -> Vec2 {
+pub fn ball_offset(bearing: f64, height: f64, facing: f64) -> Vec2 {
     let phi = (bearing - facing).to_radians();
     let r = (1.0 - height.clamp(0.0, 90.0) / 90.0) as f32;
     Vec2::new(r * phi.sin() as f32, r * phi.cos() as f32)
@@ -32,7 +32,7 @@ pub(super) fn ball_offset(bearing: f64, height: f64, facing: f64) -> Vec2 {
 /// the radius, screen axes) on a disc whose bottom is `facing`; the bearing
 /// is `None` at the centre. Past the rim is the rim.
 #[must_use]
-pub(super) fn aim_at(offset: Vec2, facing: f64) -> (Option<f64>, f64) {
+pub fn aim_at(offset: Vec2, facing: f64) -> (Option<f64>, f64) {
     let r = offset.length().min(1.0);
     let height = (90.0 * (1.0 - f64::from(r))).round();
     if r < CENTRE {
@@ -45,7 +45,7 @@ pub(super) fn aim_at(offset: Vec2, facing: f64) -> (Option<f64>, f64) {
 
 /// Draw the disc under `region` and move the sun to a press or drag on it.
 /// `facing` is the bearing at the disc's bottom edge. True when it moved.
-pub(super) fn sun_disc(
+pub fn sun_disc(
     ui: &mut Ui,
     region: &str,
     tip: &str,
@@ -54,7 +54,7 @@ pub(super) fn sun_disc(
 ) -> bool {
     let side = SIDE.min(ui.available_width()).max(4.0 * BALL);
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(side), Sense::click_and_drag());
-    crate::diag::ui_rect_visible(region, rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(region, rect, ui.clip_rect());
     let centre = rect.center();
     let radius = side / 2.0 - BALL - 1.0;
     let mut moved = false;

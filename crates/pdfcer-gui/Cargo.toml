@@ -69,7 +69,7 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write"]
 # one is placed. Without it the button is not drawn and a placed model gets
 # the engine's placeholder poster; listing, placing and saving a model as
 # stored need no decoding.
-3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "pdfcer-core/3d"]
+3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d"]
 
 # ---------------------------------------------------------------------------
 # `signing` — the PRIVATE-KEY side, and only the private-key side.
@@ -267,6 +267,8 @@ native-mesh = { path = "../native-mesh" }
 # above them, held below by an arrow cargo enforces. The crate root re-exports
 # all four, so call sites still spell them `crate::diag::…`.
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# The 3D viewer's self-contained parts; see that crate's manifest.
+pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
 
 # eframe = egui's application shell. Version, backend and feature set are
 # pinned once in this workspace's root `[workspace.dependencies]` to match

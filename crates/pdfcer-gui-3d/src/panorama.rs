@@ -9,28 +9,28 @@
 use pdfcer_3d::{Camera, PanoramaExtent, PanoramaMapping, PanoramaTilt, Projection};
 
 /// The longer side offered, pixels, smallest first.
-pub(super) const LONG_SIDES: [u32; 3] = [2048, 4096, 8192];
+pub const LONG_SIDES: [u32; 3] = [2048, 4096, 8192];
 /// The angle across, degrees.
-pub(super) const ACROSS: std::ops::RangeInclusive<f64> = 1.0..=360.0;
+pub const ACROSS: std::ops::RangeInclusive<f64> = 1.0..=360.0;
 /// The angle up and down, degrees; a cylindrical band stops short of the
 /// poles, where its rows run to infinity.
-pub(super) const UP_DOWN: std::ops::RangeInclusive<f64> = 1.0..=180.0;
+pub const UP_DOWN: std::ops::RangeInclusive<f64> = 1.0..=180.0;
 /// The tallest cylindrical band, degrees.
-pub(super) const UP_DOWN_CYLINDRICAL: f64 = 170.0;
+pub const UP_DOWN_CYLINDRICAL: f64 = 170.0;
 
 /// What part of the sphere a panorama shows and how it is laid out.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Pano {
+pub struct Pano {
     /// Degrees across, round the world's up.
-    pub(super) across: f64,
+    pub across: f64,
     /// Degrees up and down, when not the view's own.
-    pub(super) up_down: f64,
+    pub up_down: f64,
     /// The angle up and down is the view's own.
-    pub(super) from_view: bool,
+    pub from_view: bool,
     /// The band is centred on the view's line of sight, not the horizon.
-    pub(super) tilted: bool,
+    pub tilted: bool,
     /// Rows evenly spaced in tan(latitude) rather than in latitude.
-    pub(super) cylindrical: bool,
+    pub cylindrical: bool,
 }
 
 impl Default for Pano {
@@ -47,17 +47,17 @@ impl Default for Pano {
 
 /// The band a camera was turned into: what the picture holds.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Band {
-    pub(super) across: f64,
-    pub(super) up_down: f64,
+pub struct Band {
+    pub across: f64,
+    pub up_down: f64,
     /// The band's middle, degrees above the horizon.
-    pub(super) pitch: f64,
-    pub(super) cylindrical: bool,
+    pub pitch: f64,
+    pub cylindrical: bool,
 }
 
 impl Pano {
     /// The extent `Camera::panorama` takes.
-    pub(super) fn extent(&self) -> PanoramaExtent {
+    pub fn extent(&self) -> PanoramaExtent {
         PanoramaExtent {
             horizontal: self.across,
             vertical: (!self.from_view).then_some(self.up_down),
@@ -75,7 +75,7 @@ impl Pano {
     }
 
     /// `view` turned into this panorama about `up`, heading `front`.
-    pub(super) fn camera(
+    pub fn camera(
         &self,
         view: Camera,
         up: [f64; 3],
@@ -90,7 +90,7 @@ impl Pano {
 }
 
 /// The band `camera` draws, when it is a panorama.
-pub(super) fn band_of(camera: &Camera) -> Option<Band> {
+pub fn band_of(camera: &Camera) -> Option<Band> {
     match camera.projection {
         Projection::Panorama {
             horizontal,
@@ -111,7 +111,7 @@ impl Band {
     /// Width over height for square pixels: the angles' ratio, or for a
     /// cylindrical band the across angle in radians over the rows' span in
     /// tan(latitude), square at the horizon.
-    pub(super) fn ratio(&self) -> f64 {
+    pub fn ratio(&self) -> f64 {
         if self.cylindrical {
             self.across.to_radians() / (2.0 * (self.up_down / 2.0).to_radians().tan())
         } else {
@@ -121,7 +121,7 @@ impl Band {
 
     /// The picture's size with `long` pixels on its longer side, square
     /// pixels, inside the render ceiling.
-    pub(super) fn size(&self, long: u32) -> [u32; 2] {
+    pub fn size(&self, long: u32) -> [u32; 2] {
         let ratio = self.ratio().max(1e-6);
         let long = f64::from(long);
         let (mut w, mut h) = if ratio >= 1.0 {
@@ -140,13 +140,13 @@ impl Band {
 
     /// The band was moved to stop at a pole: its middle sits as far from
     /// the horizon as its height allows.
-    pub(super) fn at_pole(&self) -> bool {
+    pub fn at_pole(&self) -> bool {
         self.pitch != 0.0 && (self.pitch.abs() - (90.0 - self.up_down / 2.0)).abs() < 1e-9
     }
 
     /// The photo-sphere tag for a `width` × `height` picture of this band;
     /// `None` for a cylindrical band, which photo viewers have no type for.
-    pub(super) fn tag(&self, width: u32, height: u32) -> Option<String> {
+    pub fn tag(&self, width: u32, height: u32) -> Option<String> {
         if self.cylindrical {
             return None;
         }
@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn the_long_side_names_match_the_sizes() {
         for (i, long) in LONG_SIDES.into_iter().enumerate() {
-            let name = crate::text::model3dshot::sphere_size(i);
+            let name = pdfcer_gui_base::text::model3dshot::sphere_size(i);
             assert!(name.starts_with(&long.to_string()), "{name}");
         }
     }

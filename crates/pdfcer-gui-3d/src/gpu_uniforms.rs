@@ -10,11 +10,11 @@ use pdfcer_3d::{
 };
 
 /// A program's uniforms.
-pub(super) type Uniforms = Vec<(&'static str, Value)>;
+pub type Uniforms = Vec<(&'static str, Value)>;
 
 /// The main program's samplers and their texture units. Sampler types may
 /// not share a unit, so each takes its own even when its feature is off.
-pub(super) const SAMPLERS: [(&str, i32); 12] = [
+pub const SAMPLERS: [(&str, i32); 12] = [
     ("u_texture", 0),
     ("u_shadow_map", 1),
     ("u_lamp_shadow_map", 2),
@@ -34,9 +34,7 @@ pub(super) const SAMPLERS: [(&str, i32); 12] = [
 /// `PDFCER_3D_LAMP_TILES=0`, `u_tile_size` 0 visits every lamp, the same
 /// picture. Tiles count from the frame buffer's lower-left corner, which is
 /// the viewport's: the frame is drawn into its own buffers at viewport size.
-pub(super) fn lamp_tiles(
-    tiles: &pdfcer_3d::LampTiles,
-) -> (Uniforms, Option<pdfcer_3d::FloatTexture>) {
+pub fn lamp_tiles(tiles: &pdfcer_3d::LampTiles) -> (Uniforms, Option<pdfcer_3d::FloatTexture>) {
     let off = std::env::var("PDFCER_3D_LAMP_TILES").is_ok_and(|v| v == "0");
     if tiles.tile_size == 0 || off {
         return (vec![("u_tile_size", Value::Int(0))], None);
@@ -53,7 +51,7 @@ pub(super) fn lamp_tiles(
 }
 
 /// The texture unit of `sampler` in [`SAMPLERS`].
-pub(super) fn unit(sampler: &str) -> u32 {
+pub fn unit(sampler: &str) -> u32 {
     SAMPLERS
         .iter()
         .find(|(name, _)| *name == sampler)
@@ -61,7 +59,7 @@ pub(super) fn unit(sampler: &str) -> u32 {
 }
 
 /// One draw's material finish; `u_finished` false without one.
-pub(super) fn finish_uniforms(finish: Option<&pdfcer_3d::DrawFinish>) -> Uniforms {
+pub fn finish_uniforms(finish: Option<&pdfcer_3d::DrawFinish>) -> Uniforms {
     let Some(f) = finish else {
         return vec![("u_finished", Value::Int(0))];
     };
@@ -75,7 +73,7 @@ pub(super) fn finish_uniforms(finish: Option<&pdfcer_3d::DrawFinish>) -> Uniform
 }
 
 /// The camera's matrices and eye, which the faces, lines and points share.
-pub(super) fn camera_uniforms(
+pub fn camera_uniforms(
     camera: &Camera,
     lights: &FrameLights,
     aspect: f64,
@@ -100,7 +98,7 @@ pub(super) fn camera_uniforms(
 /// The main program's per-frame uniforms past the camera's: the light
 /// counts (the lights themselves are the `u_lights` table) and every
 /// sampler's unit.
-pub(super) fn light_uniforms(lights: &FrameLights) -> Uniforms {
+pub fn light_uniforms(lights: &FrameLights) -> Uniforms {
     let mut uniforms: Uniforms = SAMPLERS
         .iter()
         .map(|&(name, u)| (name, Value::Int(u)))
@@ -115,7 +113,7 @@ pub(super) fn light_uniforms(lights: &FrameLights) -> Uniforms {
 }
 
 /// The key light's shadow uniforms; the map is bound by the mesh.
-pub(super) fn shadow_uniforms(shadow: Option<&FrameShadow>) -> Uniforms {
+pub fn shadow_uniforms(shadow: Option<&FrameShadow>) -> Uniforms {
     let Some(s) = shadow else {
         return vec![("u_shadows", Value::Int(0))];
     };
@@ -132,7 +130,7 @@ pub(super) fn shadow_uniforms(shadow: Option<&FrameShadow>) -> Uniforms {
 }
 
 /// The further directional casters' uniforms.
-pub(super) fn extra_uniforms(extra: Option<&FrameExtraShadows>) -> Uniforms {
+pub fn extra_uniforms(extra: Option<&FrameExtraShadows>) -> Uniforms {
     let Some(e) = extra.filter(|e| e.count > 0) else {
         return vec![("u_shadow_extra", Value::Int(0))];
     };
@@ -147,7 +145,7 @@ pub(super) fn extra_uniforms(extra: Option<&FrameExtraShadows>) -> Uniforms {
 }
 
 /// The lamps' shadow uniforms.
-pub(super) fn lamp_uniforms(lamps: Option<&FrameLampShadows>) -> Uniforms {
+pub fn lamp_uniforms(lamps: Option<&FrameLampShadows>) -> Uniforms {
     let Some(l) = lamps else {
         return vec![("u_lamp_shadows", Value::Int(0))];
     };
@@ -160,7 +158,7 @@ pub(super) fn lamp_uniforms(lamps: Option<&FrameLampShadows>) -> Uniforms {
 
 /// Whether the see-through layers are read for the directional maps and
 /// for the lamps.
-pub(super) fn veil_uniforms(directional: bool, lamps: bool) -> Uniforms {
+pub fn veil_uniforms(directional: bool, lamps: bool) -> Uniforms {
     vec![
         ("u_shadow_veiled", Value::Int(i32::from(directional))),
         ("u_lamp_veiled", Value::Int(i32::from(lamps))),
@@ -170,7 +168,7 @@ pub(super) fn veil_uniforms(directional: bool, lamps: bool) -> Uniforms {
 /// Whether the main pass skips fragments the depth prepass shows hidden,
 /// and how far round each pixel it looks: one pixel on a multisampled
 /// target, whose edge samples the single-sample prepass cannot see.
-pub(super) fn prepass_uniforms(on: bool, samples: i32) -> Uniforms {
+pub fn prepass_uniforms(on: bool, samples: i32) -> Uniforms {
     vec![
         ("u_prepass", Value::Int(i32::from(on))),
         ("u_prepass_spread", Value::Int(i32::from(samples > 0))),
@@ -179,7 +177,7 @@ pub(super) fn prepass_uniforms(on: bool, samples: i32) -> Uniforms {
 
 /// The emissive repeat's uniforms: the faces unlit and unshadowed, over the
 /// frame's own, which reset every key here the next frame.
-pub(super) fn repeat_uniforms(
+pub fn repeat_uniforms(
     camera: &Camera,
     options: &ModelRenderOptions,
 ) -> Result<Uniforms, RenderError> {
@@ -205,7 +203,7 @@ pub(super) fn repeat_uniforms(
 
 /// The line and point programs' uniforms past the camera's; `u_viewport`
 /// is the paint's own.
-pub(super) fn line_uniforms(data: &DrawData) -> Uniforms {
+pub fn line_uniforms(data: &DrawData) -> Uniforms {
     vec![
         ("u_bias", Value::Float(data.line_bias)),
         ("u_crease_cos", Value::Float(data.crease_cos)),
@@ -216,7 +214,7 @@ pub(super) fn line_uniforms(data: &DrawData) -> Uniforms {
 
 /// Both ambient occlusion passes' uniforms, for a `size` viewport: the
 /// paint's own, which can differ by a pixel from the size the viewer asked.
-pub(super) fn occlusion_uniforms(ao: &FrameAmbientOcclusion, size: [i32; 2]) -> Uniforms {
+pub fn occlusion_uniforms(ao: &FrameAmbientOcclusion, size: [i32; 2]) -> Uniforms {
     vec![
         ("u_ao_size", Value::IVec2(size)),
         ("u_ao_orthographic", Value::Int(i32::from(ao.orthographic))),

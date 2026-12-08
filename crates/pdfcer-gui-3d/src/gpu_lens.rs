@@ -14,29 +14,29 @@ use super::gpu_uniforms::{self as u, Uniforms};
 
 /// One face of a lens frame, for the paint.
 #[derive(Clone)]
-pub(super) struct FacePlan {
+pub struct FacePlan {
     /// The face's size, pixels.
-    pub(super) size: [i32; 2],
+    pub size: [i32; 2],
     /// The face camera's view, projection and depth range, the fisheye's
     /// eye and forward, and the prepass off: over the frame's uniforms.
-    pub(super) uniforms: Uniforms,
+    pub uniforms: Uniforms,
     /// The face's ambient occlusion, when drawn.
-    pub(super) occlusion: Option<FrameAmbientOcclusion>,
+    pub occlusion: Option<FrameAmbientOcclusion>,
     /// The resample pass's uniforms for this face.
-    pub(super) resample: Uniforms,
+    pub resample: Uniforms,
 }
 
 /// A lens frame, for the paint.
 #[derive(Clone)]
-pub(super) struct LensPlan {
-    pub(super) faces: Vec<FacePlan>,
+pub struct LensPlan {
+    pub faces: Vec<FacePlan>,
     /// The resample pass's uniforms every face shares but `u_viewport`.
-    pub(super) uniforms: Uniforms,
+    pub uniforms: Uniforms,
 }
 
 /// The lens frame of fisheye `camera` drawn `size`, lit by `lights` (built
 /// from `camera`), over `background`.
-pub(super) fn plan(
+pub fn plan(
     camera: &Camera,
     lights: &FrameLights,
     options: &ModelRenderOptions,
@@ -95,7 +95,7 @@ fn face(
 /// The lens line and point programs' uniforms but `u_viewport`: the
 /// fisheye's eye and basis, the lens, its depth range, and `lines`, the
 /// draws' own.
-pub(super) fn line_uniforms(
+pub fn line_uniforms(
     camera: &Camera,
     lens: &FrameLens,
     bounds: &Bounds,

@@ -3182,12 +3182,25 @@ dependencies = [
  "pdfcer-3d-nav",
  "pdfcer-core",
  "pdfcer-emf",
+ "pdfcer-gui-3d",
  "pdfcer-gui-base",
  "pdfcer-print",
  "pdfcer-render",
  "raw-window-handle",
  "rfd",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "pdfcer-gui-3d"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "native-mesh",
+ "pdfcer-3d",
+ "pdfcer-gui-base",
+ "pdfcer-render",
 ]
 
 [[package]]

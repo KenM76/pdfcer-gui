@@ -4,6 +4,8 @@
 //! `crate::text::…` names one catalog. The modules declared below name a
 //! type from this crate and so cannot live in the base.
 
+#[cfg(feature = "3d")]
+pub use pdfcer_gui_3d::text::{model3dlens, model3dmap};
 pub use pdfcer_gui_base::text::*;
 
 pub mod menus;

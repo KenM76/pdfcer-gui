@@ -329,7 +329,7 @@ rather than quoting this list:
 
 ```bash
 grep -rhoE 'PDFCER_DIAG[A-Z_]*' crates/pdfcer-gui/src crates/pdfcer-gui-base/src \
-  crates/pdfcer-gui-foundation/src crates/pdfcer-gui-sign/src crates/pdfcer-gui-ocr/src \
+  crates/pdfcer-gui-foundation/src crates/pdfcer-gui-sign/src crates/pdfcer-gui-ocr/src crates/pdfcer-gui-3d/src \
   tools --include=*.rs -r | sort -u
 ```
 
@@ -491,6 +491,7 @@ cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-base   crates/pdfcer-gui-base
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-foundation crates/pdfcer-gui-foundation
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-sign   crates/pdfcer-gui-sign
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-ocr    crates/pdfcer-gui-ocr
+cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-3d     crates/pdfcer-gui-3d
 cp -r /d/Dev/pdfcer-gui/crates/native-window     crates/native-window
 cp -r /d/Dev/pdfcer-gui/crates/native-clipboard  crates/native-clipboard
 cp -r /d/Dev/pdfcer-gui/tools/ui-verify          tools/ui-verify
@@ -501,14 +502,14 @@ cp -r /d/Dev/pdfcer-gui/fixtures                 fixtures/gui
 Then four edits, and no others:
 
 1. **Engine root `Cargo.toml`** — add `crates/pdfcer-gui`,
-   `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`, `crates/pdfcer-gui-ocr`,
+   `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`, `crates/pdfcer-gui-ocr`, `crates/pdfcer-gui-3d`,
    `crates/native-window`, `crates/native-clipboard`
    and `tools/ui-verify` to
    `[workspace] members`, and add `egui-shell` to `[workspace.dependencies]`
    pointing at `D:\Dev\egui-shell`.
 2. **`crates/pdfcer-gui/Cargo.toml`, `crates/pdfcer-gui-base/Cargo.toml`,
-   `crates/pdfcer-gui-foundation/Cargo.toml`, `crates/pdfcer-gui-sign/Cargo.toml` and
-   `crates/pdfcer-gui-ocr/Cargo.toml`** —
+   `crates/pdfcer-gui-foundation/Cargo.toml`, `crates/pdfcer-gui-sign/Cargo.toml`, `crates/pdfcer-gui-ocr/Cargo.toml`
+   and `crates/pdfcer-gui-3d/Cargo.toml`** —
    in each, replace every
    `git = "file:///D:/Dev/pdfcer"` line with `path = "../pdfcer-core"`,
    `path = "../pdfcer-render"`, `path = "../pdfcer-print"`, keeping each line's
