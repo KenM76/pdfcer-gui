@@ -7,7 +7,7 @@ Run headless from any directory:
         [--figures DIR] [--previews DIR] [--no-render]
 
 --figures   where human.figure / werewolf.figure go
-            (default: crates/pdfcer-gui/src/dialogs/model3d/figures beside this repo)
+            (default: crates/pdfcer-gui-3d/src/figures beside this repo)
 --previews  where the preview PNGs go (default D:\\scratch\\avatar): rest pose and
             mid-stride, each from front three-quarter and side, plus a back view
 --no-render write the .figure files only
@@ -618,7 +618,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     here = os.path.dirname(os.path.abspath(__file__))
     figures = os.path.normpath(os.path.join(
-        here, "..", "..", "crates", "pdfcer-gui", "src", "dialogs", "model3d", "figures"))
+        here, "..", "..", "crates", "pdfcer-gui-3d", "src", "figures"))
     previews, render = r"D:\scratch\avatar", True
     for i, a in enumerate(argv):
         if a == "--figures":

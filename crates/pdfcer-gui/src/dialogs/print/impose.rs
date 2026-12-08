@@ -23,7 +23,7 @@
 //!   prints one-sided. Any other duplex setting would print it out of order.
 //! - A refusal from the engine leaves no job and is the Pages tab's caption.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/imposition.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-print/imposition.md`.
 
 use egui::Ui;
 use pdfcer_gui_base::entry;

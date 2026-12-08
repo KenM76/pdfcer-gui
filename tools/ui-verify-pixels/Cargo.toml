@@ -1,0 +1,12 @@
+# ui-verify-pixels: the harness's pixel oracle and the value types it speaks
+# in. ui-verify re-exports each module at its old path.
+#
+# std only: the harness must build on the day the application misbehaves.
+[package]
+name = "ui-verify-pixels"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's pixel oracle: the screenshot buffer, PNG in and out, contrast and ink measures, and their geometry and error types."

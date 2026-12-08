@@ -72,4 +72,6 @@ windows-sys = { version = "0.61", features = [
 # Inflates a Word export's main part for the OCR export checks. Already in
 # pdfcer's Cargo.lock at this version; pure Rust, one dependency of its own.
 [dependencies]
+# The pixel oracle and the geometry and error types every check speaks in.
+ui-verify-pixels = { path = "../ui-verify-pixels" }
 miniz_oxide = "0.8"

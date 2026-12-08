@@ -22,10 +22,10 @@ use crate::text::panels::models as t;
 use pdfcer_core::threed::{ThreeDArtwork, ThreeDLighting, ThreeDSavedView};
 
 use pdfcer_gui_3d::{
-    bindings, drone, gimbal, gpu_lens, gpu_uniforms, panorama, partstree, shadow, stick, sundisc,
+    animate, bindings, drone, figure, gimbal, gpu_lens, gpu_uniforms, panorama, partstree, shadow,
+    stick, sundisc,
 };
 
-mod animate;
 mod behind;
 mod card;
 pub(crate) use card::{CardParts, forced_by_environment as card_forced_by_environment};
@@ -34,7 +34,6 @@ mod closing;
 mod controls;
 mod effects;
 mod eye;
-mod figure;
 mod figureui;
 mod fileview;
 mod fit;

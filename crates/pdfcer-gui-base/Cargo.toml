@@ -50,6 +50,10 @@ pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # under `text`. Present only with `signing`.
 pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
 
+# pdfcer-gui-print: printing, re-exported at its old module paths
+# (`printspooler`, `imposition`, `poster`, …) and its wording under `text`.
+pdfcer-gui-print = { path = "../pdfcer-gui-print" }
+
 # pdfcer-gui-ocr: Recognise text, re-exported as `ocr`, `ocrlayerpref` and its
 # wording under `text`. Its recogniser features are forwarded below.
 pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
@@ -72,12 +76,6 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # of one crate; a divergence here would silently compile the engine twice.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 
-# pdfcer-fetch = the engine's network crate: `ocr::fetch` downloads pinned
-# model files and `printspooler` speaks IPP over TLS. Optional behind
-# `model-download` and `ipps`, so a build with neither has no network code
-# (pdfcer-core and pdfcer-render never do).
-pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
-
 # pdfcer-render — the page rasteriser. Same spec as
 # `pdfcer-gui`'s, for the unification reason given above.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
@@ -92,8 +90,8 @@ pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # recogniser features forward the same names below.
 pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 
-# Poster tiling (`poster`): the engine lays the tiles out, this crate adds the
-# band for marks and labels and draws them.
+# pdfcer-print: the print preferences (`prefs::print_*`) store its imposition
+# and output-intent types.
 pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # pdfcer-host — this machine's physical memory, for the image-decode budget the
 # renderer is handed; the engine never queries the machine itself.
@@ -134,10 +132,10 @@ signing = ["pdfcer-core/signing", "dep:pdfcer-gui-sign"]
 # PAdES B-T: signing plus an RFC 3161 timestamp over the network.
 timestamp = ["signing", "pdfcer-gui-sign/timestamp"]
 # Downloading the engine's pinned OCR model files (`ocr::fetch`).
-model-download = ["dep:pdfcer-fetch", "pdfcer-fetch/download", "pdfcer-gui-ocr/model-download"]
+model-download = ["pdfcer-gui-ocr/model-download"]
 # `ipps://` printer addresses: IPP over TLS through the engine's network crate.
 # Off, `ipp://` still works over plain HTTP and `ipps://` is refused by name.
-ipps = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]
+ipps = ["pdfcer-gui-print/ipps"]
 # `test-fixtures` — `opendoc::fixtures`, for `pdfcer-gui`'s tests. Its
 # dev-dependency turns it on; the shipped program never does.
 test-fixtures = []

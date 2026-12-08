@@ -464,11 +464,13 @@ mod tests {
 
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
+        let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
         assert!(root.is_dir(), "cannot find src at {}", root.display());
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
         walk(&root, &mut violations);
         walk(&base, &mut violations);
+        walk(&print, &mut violations);
 
         // Calibrate the exemption before trusting the emptiness below.
         //
@@ -663,7 +665,7 @@ mod tests {
                 }
                 let name = path.to_string_lossy().replace('\\', "/");
                 if name.ends_with("pdfcer-gui-base/src/renderworker.rs")
-                    || name.ends_with("pdfcer-gui-base/src/printpreviewkey.rs")
+                    || name.ends_with("pdfcer-gui-print/src/printpreviewkey.rs")
                 {
                     continue;
                 }
@@ -676,10 +678,12 @@ mod tests {
 
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
+        let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
         walk(&root, &mut violations);
         walk(&base, &mut violations);
+        walk(&print, &mut violations);
         assert!(
             violations.is_empty(),
             "`stroke_display` or `subpixel_culling` is set outside the canvas worker. The \
@@ -704,7 +708,7 @@ mod tests {
         // O233: the print dialog's own *Fixed line width*, which the operator
         // asked for by name. Off by default and blind to `view.line_weights`.
         assert_eq!(
-            scan(&base.join("printpreviewkey.rs")),
+            scan(&print.join("printpreviewkey.rs")),
             1,
             "the print dialog's fixed line width must assign `stroke_display` exactly once"
         );

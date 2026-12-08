@@ -229,7 +229,7 @@ run rather than by a confusing red on the operator's machine.
 
 ### `const APP_FIT_TOLERANCE_PT`
 
-⚠ Mirrored by hand from `crates/pdfcer-gui-base/src/printautopaper.rs`.
+⚠ Mirrored by hand from `crates/pdfcer-gui-print/src/printautopaper.rs`.
 It is not imported because `ui-verify` does not depend on the application's
 crate — it drives the built binary, which is the entire point of it. A
 mirrored constant is a claim about someone else's source, and this project's

@@ -3,7 +3,7 @@
 //! The offsets, the clip test and the arrow-key nudge are
 //! [`pdfcer_gui_base::printposition`]; this file draws the tab over them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/printposition.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-print/printposition.md`.
 
 use egui::Ui;
 use pdfcer_gui_base::entry;

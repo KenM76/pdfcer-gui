@@ -49,7 +49,7 @@ is the claim.
 WHY NO IMAGING LIBRARY
 ======================
 
-Same reasoning as `tools/ui-verify/src/png.rs`, which hand-rolls its encoder:
+Same reasoning as `tools/ui-verify-pixels/src/png.rs`, which hand-rolls its encoder:
 this is reached for when something looks wrong, and a dependency is one more
 thing that can fail to install on that day. `zlib` and `struct` are Python
 standard library, and a PNG is a signature plus three length-prefixed,

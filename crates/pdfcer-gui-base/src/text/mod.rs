@@ -248,10 +248,9 @@ pub mod phone;
 pub mod placing;
 /// File ▸ Print's prepress windows and Convert to PDF/X.
 pub mod prepress;
-/// Every word the print dialog shows. Consumed by `pdfcer_gui::dialogs::print`.
-pub mod print;
-/// File ▸ Print ▸ Printer's marks…: its window and its receipt.
-pub mod printmarks;
+/// Printing's wording — the print dialog's and Printer's marks…' — lives with
+/// its logic in `pdfcer-gui-print` and is re-exported here.
+pub use pdfcer_gui_print::text::{print, printmarks};
 /// Every word Security ▸ Remove old passwords… shows, and its receipt.
 pub mod purge_passwords;
 /// The left rail's own words — O123 part 7.

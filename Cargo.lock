@@ -3189,6 +3189,7 @@ dependencies = [
  "pdfcer-emf",
  "pdfcer-gui-3d",
  "pdfcer-gui-base",
+ "pdfcer-gui-print",
  "pdfcer-print",
  "pdfcer-render",
  "raw-window-handle",
@@ -3220,9 +3221,9 @@ dependencies = [
  "native-window",
  "pdfcer-core",
  "pdfcer-emf",
- "pdfcer-fetch",
  "pdfcer-gui-foundation",
  "pdfcer-gui-ocr",
+ "pdfcer-gui-print",
  "pdfcer-gui-sign",
  "pdfcer-host",
  "pdfcer-ocr-host",
@@ -3249,6 +3250,18 @@ dependencies = [
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
  "pdfcer-ocr-host",
+ "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-print"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-fetch",
+ "pdfcer-gui-foundation",
+ "pdfcer-print",
  "pdfcer-render",
 ]
 
@@ -4834,8 +4847,13 @@ name = "ui-verify"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
+ "ui-verify-pixels",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "ui-verify-pixels"
+version = "0.1.0"
 
 [[package]]
 name = "unicode-general-category"

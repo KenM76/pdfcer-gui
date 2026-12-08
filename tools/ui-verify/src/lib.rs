@@ -9,14 +9,11 @@
 pub mod capture;
 pub mod checks;
 pub mod coords;
-pub mod error;
+/// The pixel oracle and its value types, from `ui-verify-pixels`.
+pub use ui_verify_pixels::{bail, error, geom, image, pixels, png};
 pub mod fixture;
-pub mod geom;
-pub mod image;
 pub mod input;
 pub mod launch;
-pub mod pixels;
-pub mod png;
 pub mod profile;
 pub mod report;
 pub mod sandbox;

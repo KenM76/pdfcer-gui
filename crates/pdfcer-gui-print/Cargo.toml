@@ -1,0 +1,32 @@
+# pdfcer-gui-print: printing's logic and wording, paired with the engine's
+# pdfcer-print. Base re-exports each module under its old path; `pdfcer-gui`
+# takes the dialog's self-contained parts (`dialog`) directly.
+#
+# Depends on `pdfcer-gui-foundation` and the engine, never on base: base
+# depends on this. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-print"
+description = "The pdfcer-gui print feature: the spooler, imposition, posters, the preview's arithmetic and their wording."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+# egui: `dialog::finishing` draws the finishing pickers; the preview modules
+# speak in egui's geometry.
+egui.workspace = true
+
+# The engine crates, each with the same git/branch spec as every other GUI
+# crate so cargo unifies them into one build.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+# pdfcer-fetch: `ipps://` printer addresses, IPP over TLS.
+pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }
+
+[features]
+# `ipps://` printer addresses. Off, `ipp://` still works over plain HTTP and
+# `ipps://` is refused by name.
+ipps = ["dep:pdfcer-fetch", "pdfcer-fetch/download"]

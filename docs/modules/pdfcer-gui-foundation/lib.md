@@ -2,7 +2,7 @@
 
 The bottom of the GUI's crate stack:
 
-    pdfcer-gui  ->  pdfcer-gui-base  ->  feature crates (pdfcer-gui-sign, pdfcer-gui-ocr)  ->  pdfcer-gui-foundation
+    pdfcer-gui  ->  pdfcer-gui-base  ->  feature crates (pdfcer-gui-sign, pdfcer-gui-ocr, pdfcer-gui-print)  ->  pdfcer-gui-foundation
 
 A feature crate holds one engine capability's GUI logic and its wording,
 paired with the engine crate that owns the capability. It needs the trace

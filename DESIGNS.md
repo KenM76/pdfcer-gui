@@ -1869,14 +1869,28 @@ wording, when the engine splits the matching capability into its own crate
   no caller changed beyond those two groups' own.
 - **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
   the 3D viewer's modules that reach neither `ModelView` nor the app:
-  `bindings`, `drone`, `gimbal`, `gpu_lens`, `gpu_uniforms`, `panorama`,
-  `partstree`, `shadow`, `stick`, `sundisc`, and the wording
+  `animate`, `bindings`, `drone`, `figure` (with its `.figure` files),
+  `gimbal`, `gpu_lens`, `gpu_uniforms`, `panorama`, `partstree`, `shadow`,
+  `stick`, `sundisc`, and the wording
   `text::model3dlens`, `model3dlight`, `model3dmap`, `model3dmeasure`,
   `model3dreadout` and `model3dselect`, which `pdfcer-gui`'s `text`
   re-exports. `pdfcer-gui` takes it behind `3d`; `dialogs::model3d`
   imports each module at its old path. The rest of the viewer hangs off
   `ModelView`, which reaches `app::actions`, `app::prefs`, `canvas` and
   `render`; it moves when those reach it through an extension point.
+- **Built: `pdfcer-gui-print`, paired with the engine's `pdfcer-print`.** It
+  holds `printspooler`, `imposition`, `poster`, `sheettext`, `printink`,
+  `printregions`, `printpreviewkey`, `printverdicts`, `printgeometry`,
+  `printautopaper`, `printposition`, the preset-name rule `presetname`
+  (`prefs::printpresets` re-exports it), and the wording `text::print` and
+  `text::printmarks`; base re-exports each at its old path. Its `dialog`
+  module holds the print dialog's parts that reach neither `PrintDialog` nor
+  `OpenDoc` (`finishing`, `permission`, `plates`), which
+  `pdfcer_gui::dialogs::print` imports at their old paths. The print
+  preferences stay in base's `prefs`, beside every other preference.
+- **Built: `ui-verify-pixels`**, the harness's counterpart cut: the pixel
+  oracle (`image`, `png`, `pixels`) and the `geom` and `error` types it
+  speaks in, std only. `ui-verify` re-exports each at its old path.
 - **`text::ocrmanage` stays in base**: it formats sizes with `text::compact`,
   a general module no feature crate should own.
 - **Ready when the engine reaches them:** `redact` and `stamps` read only

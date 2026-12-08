@@ -269,6 +269,8 @@ native-mesh = { path = "../native-mesh" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 # The 3D viewer's self-contained parts; see that crate's manifest.
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
+# pdfcer-gui-print: the print dialog's self-contained parts (`dialog`).
+pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 
 # eframe = egui's application shell. Version, backend and feature set are
 # pinned once in this workspace's root `[workspace.dependencies]` to match

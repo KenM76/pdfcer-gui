@@ -130,7 +130,7 @@ cd "$(dirname "$0")/../.." || exit 1
 # would not fail — it would find nothing and report clean, which is the one
 # outcome indistinguishable from a pass.
 TABLE="crates/pdfcer-gui-foundation/src/units.rs"
-SRC_ROOTS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src")
+SRC_ROOTS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-print/src")
 
 # Three families, all narrow enough that a hit is always a real second copy.
 #

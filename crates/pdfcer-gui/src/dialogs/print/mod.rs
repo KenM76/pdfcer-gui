@@ -71,10 +71,10 @@ mod icc;
 /// **Fixed line width** — O233: every line printed at one width.
 mod lines;
 /// What the document's password allows a print.
-mod permission;
+use pdfcer_gui_print::dialog::permission;
 /// One document's job, planned from the window's settings.
 mod plan;
-mod plates;
+use pdfcer_gui_print::dialog::plates;
 /// The document's own `/ViewerPreferences` print settings.
 mod presets;
 /// A header or footer on the printed copy only.
@@ -94,7 +94,7 @@ use pdfcer_gui_base::printregions::{REGION_PROPERTIES, REGION_RESOLUTION, REGION
 /// the seam is there and not somewhere cheaper.
 mod dismissal;
 /// Staple, punch and output tray, as the driver offers them.
-pub(crate) mod finishing;
+pub(crate) use pdfcer_gui_print::dialog::finishing;
 
 // Re-exported so the footer can keep naming it `super::Dismissal`. The
 // enum is part of this module's vocabulary; only its argument lives
