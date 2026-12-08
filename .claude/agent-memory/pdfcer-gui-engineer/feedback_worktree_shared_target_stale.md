@@ -16,4 +16,4 @@ mtime check cross-worktree.
 
 **How to apply:** after editing in a worktree while another worktree is building, `touch`
 the edited files (`git diff --name-only | xargs touch`) before building. A "not found"
-for a symbol you just added, on one target only, is this. See [[thing-measured-never]].
+for a symbol you just added, on one target only, is this. See [[feedback_thing_measured_never]].
