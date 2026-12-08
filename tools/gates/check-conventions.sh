@@ -282,6 +282,9 @@ violations=0
 surfaces=0
 
 while read -r path class; do
+    # A Windows checkout (core.autocrlf) hands the list over with CRLF.
+    class="${class%$'\r'}"
+    path="${path%$'\r'}"
     case "$path" in ''|'#'*) continue ;; esac
     surfaces=$((surfaces + 1))
 

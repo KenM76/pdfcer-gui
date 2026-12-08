@@ -338,7 +338,6 @@ impl PdfcerApp {
         }
     }
 
-    /// Draw the left and right docks and their panel bodies.
     /// Applies a mode chosen on the ribbon or the phone's app bar: files the
     /// outgoing arrangement, mounts the incoming one, re-gates capabilities.
     /// The selector has no event, so this compares against `modes` each frame.
@@ -353,15 +352,12 @@ impl PdfcerApp {
                 &self.panel_registry,
             );
             self.on_mode_capabilities_changed(ctx);
-            // The new mode's answer about off-page display, applied to
-            // every open document. This is the single site where a mode
-            // change is observed, and `offpage::apply_mode` carries the
-            // whole argument — including why a mode change may legitimately
-            // change the page layout.
+            // Off-page display is per mode; `offpage::apply_mode` says why.
             offpage::apply_mode(&self.prefs, &mode, &mut self.status, &mut self.parked);
         }
     }
 
+    /// Draw the left and right docks and their panel bodies.
     pub(super) fn docks(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
         crate::diag::frame_phase("status");
         // Borrows split before the closure: the body needs `status` and

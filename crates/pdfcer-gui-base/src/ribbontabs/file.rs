@@ -15,18 +15,7 @@ pub fn tab() -> Tab {
         .with_groups([
             // ---------------------------------------------------------------
             // File — getting a document in and out of the application.
-            //
-            //
-            // It is **first** in the band. All three reference applications
-            // open their File menu with New and follow it with Open, and the
-            // order is the useful one as well as the conventional one: the two
-            // ways to bring a document into the window, then the way to put
-            // one away.
-            //
-            // What is here is now exactly what a first-time user looks for:
-            // make a document, open a document, reopen one they had, put it
-            // away.
-            //
+            // First, as in all three reference applications: New, Open, reopen, close.
             //
             // `Recent ⌄` is an `Item::Custom`, not a command item, and that
             // is the only structural oddity on this tab.

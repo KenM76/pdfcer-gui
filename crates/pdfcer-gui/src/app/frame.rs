@@ -197,69 +197,12 @@ impl eframe::App for PdfcerApp {
         // Beside `apply` rather than in `configure_context`, for `apply`'s own
         // reason: the operator can change the preset from the Settings window,
         // and a one-time install would mean a restart to see the effect.
-        //
-        // `FEATURES.md` carried the absence of this call as a ⬜ row for a whole
-        // phase — `snap_indicator_tint` returned `None` on every frame and the
-        // snap marker silently fell back to the selection stroke, which is the
-        // shape of failure `Overlays::get`'s `Option` makes invisible: nothing
-        // looks broken, the cue is simply not there.
         crate::canvas::overlays::install(&ctx, &theme);
 
-        //
-        // # Why it is here and not in `configure_context`
-        //
-        // Same reason the theme is: the operator can change it, so a one-time
-        // call at start-up would mean a restart to see the effect.
-        //
-        // # Why the epsilon guard, given that egui already guards
-        //
-        // `Context::set_zoom_factor` (`egui-0.35.0/src/context.rs:2269-2280`) does test
-        // before acting — but on **exact float equality**. A bit-identical
-        // `f32` handed straight back is absorbed and costs nothing, so this
-        // guard is not covering a naive upstream.
-        //
-        // What `!=` misses is every *derived* value, which is what a
-        // continuous, operator-settable quantity actually produces: a
-        // percentage that has been formatted and re-parsed through the
-        // preferences file, a slider mid-drag, anything that has been through
-        // `normalise_ui_scale`. Those land a hair off the stored value, egui's
-        // equality test sees a change, and the cost is real — a trip requests a
-        // repaint on **every viewport** and re-derives `screen_rect` on the
-        // next pass (`egui-0.35.0/src/context.rs:431-443`). An epsilon is the right *kind* of
-        // guard for a quantity with no exact representation; exact equality is
-        // the right kind for a token.
-        //
-        // Note also that `zoom_factor()` does not reflect a set until the pass
-        // **ends** (`egui-0.35.0/src/context.rs:2258`), so this read returns what the previous
-        // frame settled on — which is exactly what "has it changed since last
-        // frame?" wants, and is why a set-then-read-back within one frame would
-        // prove nothing.
-        //
-        // # The draft wins, exactly as it does for the theme
-        //
-        // These two are the only settings in the window that take effect
-        // before Save, and the argument is identical in both cases: **you
-        // cannot judge either from a label.** A theme is chosen by seeing it;
-        // a scale is chosen by seeing whether you can read the ribbon at it.
-        // The draft still governs what is SAVED — Cancel drops it and the size
-        // reverts with it, with no separate preview state to get out of step.
-        //
-        // The settings window's own radius line says so, so this is disclosed
-        // rather than merely true.
-        //
-        // # What it does NOT do, and why that is right
-        //
-        // It does not touch the page. `set_zoom_factor` moves
-        // `ctx.pixels_per_point`, which `viewer::raster_scale` already reads —
-        // so the canvas re-rasterises at the new device density and the
-        // document stays exactly the same size **relative to the window**. A
-        // bigger UI genuinely does mean a smaller visible page, because the
-        // ribbon and the panels take more of the window; that is the honest
-        // consequence of the setting and not something to compensate for.
-        //
-        // The rasters keyed on `pixels_per_point` — the page texture, the
-        // strip, the Pages thumbnails — invalidate through their own existing
-        // keys, so nothing here has to know about them.
+        // UI scale, per frame because Settings previews the draft before Save.
+        // An epsilon guard, because egui's own test is exact equality and a
+        // re-parsed or dragged scale lands a hair off, repainting every viewport.
+        // The page is untouched: rasters re-key on `pixels_per_point`.
         let ui_scale = self
             .settings_draft
             .as_ref()

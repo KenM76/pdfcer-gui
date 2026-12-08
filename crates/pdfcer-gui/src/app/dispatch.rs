@@ -714,69 +714,6 @@ impl PdfcerApp {
             // is the row the ribbon draws them in.
             id if navigate::handles(id) => navigate::dispatch(self, ctx, id),
 
-            // **The markup shape tools — one arm for all four.**
-            //
-            // The same shape as the page-display radio below, for the same
-            // reason: the id *is* the operand, and
-            // `crate::shell::commands::markup_for_command` is the single
-            // binding between an id and a kind. Four literal arms would be
-            // four places to forget the fifth.
-            //
-            // **It arms a tool; it authors nothing.** The canvas draws the
-            // band, the release raises `Action::CommitMarkup`, and pressing
-            // the armed button again puts the pen down — `arm_markup`
-            // toggles on the same kind and re-arms on a different one, so a
-            // second press of Rectangle leaves the select tool rather than
-            // arming Rectangle twice.
-            //
-            // The returned tool is discarded for the reason the `tool_hand`
-            // arm above states: the pressed state is published from
-            // `conditions` by asking `tool::selected`, never from a copy
-            // kept on the app. A shadow copy is how a ribbon comes to say
-            // Rectangle while the canvas is selecting.
-            // …and it declines in a mode that does not author markup.
-            //
-            // Unreachable through the shipped manifest — Read is shown File and
-            // View alone, and no chord binds a `markup.*` id — so this is the
-            // belt to `retire_forbidden`'s braces, which covers only the
-            // *transition* into such a mode and cannot cover an arming that
-            // happens while already in one. A customized manifest that binds a
-            // chord to Rectangle is all it takes to reach this.
-            //
-            // Declining rather than arming-and-refusing is what keeps the
-            // cursor honest: an armed markup tool paints a crosshair over every
-            // page, which promises a drawing gesture `press_kind` has already
-            // decided not to give. The same argument `retire_forbidden` makes,
-            // at the other end of the tool's life.
-            //
-            // This is still routing rather than computing: the arm asks one
-            // published predicate and either calls the one function or does
-            // not. It does not work out *what* a markup is, and the trace
-            // spelling matches the `mode.*` arm below, which already declines.
-            // **Every `measure.*` command**, routed. The arms are in
-            // `dispatch::measure`, beside `dispatch::pages` and
-            // `dispatch::images`, and for a reason those two do not share:
-            // three of the four resolve the **active authoring group** out of
-            // `egui::Memory` with the same traced fallback, and that resolution
-            // was written twice here before the move. One module, one function,
-            // one place for the fallback's trace to say which command asked.
-            // **A second ROUTE to `file.properties`, and deliberately not a
-            // second implementation of it.**
-            //
-            // `Action::Command` exists for exactly this: `crate::app::actions`'
-            // own docs say it is there *"so a second route to an existing
-            // command cannot become a second implementation of it"*, with the
-            // Find bar's OCR offer as the precedent. Calling
-            // `panels::show(Panel::Properties)` here instead would put the
-            // panel's opening guards — mode gating, dock state, the
-            // already-open case — in two places, and the two would drift.
-            //
-            // The two ids exist because the shell enforces one command, one
-            // tab, and the placements answer different questions: File ▸
-            // Document is "tell me about this file", Format is "tell me about
-            // the thing I just clicked". `format.properties` is the second
-            // question's button and the first question's command is what it
-            // presses.
             // **Insert an image.** Its body is in `dispatch::images`, beside
             // `dispatch::pages`, and for that module's reason: it is a
             // *sequence* — pick, read, import, refuse or open — rather than a
@@ -1302,57 +1239,7 @@ impl PdfcerApp {
                     }
                 }
             }
-            // Reset layout. `ResetScope::All`, and the scope is a decision.
-            //
-            // `RIBBON_IA.md`'s rule is why a scope exists at all: *"an
-            // operator who only wanted the right dock back must not lose
-            // their left one."* Honouring that properly needs a **chooser**,
-            // and this build has no modal, no popup and no split-button
-            // affordance to put one in — see the note on
-            // `crate::text::commands::view_reset_layout`, whose tooltip
-            // deliberately promises no choice it cannot offer.
-            //
-            // Given one button and no chooser, `All` is the only scope whose
-            // behaviour matches the words on it: a control named "Reset
-            // layout" that reset half the layout would be the more surprising
-            // of the two failures. It is also the least destructive it looks:
-            // `Modes::reset` restores *this mode's* default and leaves every
-            // other mode's saved workspace alone.
-            //
-            // What a chooser needs, so the next hand does not have to
-            // re-derive it: three commands (`view.reset_layout_left`,
-            // `_right`, `_all`) with their own `CommandText`, an
-            // `egui_shell::manifest::Item` kind that renders a split button
-            // or a submenu, and this arm becoming three that pass the
-            // matching `ResetScope`. `ResetScope::ALL` already lists them
-            // narrowest-first, in the order such a menu should offer them.
-            // **The two View ▸ Window verbs**, and the pair
-            // `RIBBON_IA.md` §3 names as *"the single most confusing thing in
-            // the current ribbon"*: registered, glyphed, grouped, bound to
-            // `Ctrl+H` and `F11`, and listed in the shortcuts reference — every
-            // affordance a working command has, which is `file.save_copy`'s
-            // shape twice more if either arm goes missing.
-            //
-            // Both are one line, because everything they decide lives in
-            // `crate::app::window`: why `view.read_mode` is **not** a duplicate
-            // of `mode.read` (chrome versus capability, and three of three
-            // reference applications separate them), what read mode hides and
-            // why the status bar is deliberately not on that list, why Escape
-            // was declined as a second way out, and why one state lives in
-            // `egui::Memory` while the other is read back off the viewport
-            // rather than shadowed on the application.
-            //
-            // Neither raises an `Action`, for `edit.find`'s reason: nothing
-            // about the document changes, so there is nothing for the undo log
-            // to hold and nothing to order against. Neither *could* go through
-            // the funnel without weakening it, either — the apply phase is
-            // deliberately handed no `egui::Context`, and both of these need
-            // one.
-            //
-            // No capability check and no mode check. A window is not a document:
-            // Read may hide its own chrome and Edit may fill the display, and
-            // `app::modes::capability` governs what may be *authored*, which is
-            // neither of these.
+            // Window chrome, not the document: no Action, no capability check; `app::window` owns the argument.
             "view.read_mode" => {
                 let on = crate::app::window::toggle_read_mode(ctx);
                 crate::diag::trace(|| {
@@ -1412,6 +1299,7 @@ impl PdfcerApp {
             id if panels::claims(id) => {
                 self.dispatch_panel_layout(id);
             }
+            // `All`: one button with no chooser must reset what its name says; `Modes::reset` keeps other modes' layouts.
             "view.reset_layout" => {
                 let scope = egui_shell::layout::ResetScope::All;
                 let changed = self.modes.reset(
