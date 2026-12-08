@@ -103,6 +103,11 @@ request's in the channel `INDEX.md`.
 
 ---
 
+## Housekeeping left open by the crate cuts
+
+- Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
+- `PROJECT_PLAN.md`'s fold-in copy list names the `pdfcer-gui*` crates, `native-window` and `native-clipboard` only; the repository's other crates (`command-remote`, `egui-shell`, `native-gl`, `native-mesh`, `native-pipe`, `pdfcer-android`, `pdfcer-remote`) are not in it. Decide for each whether it folds in, then fix the list.
+
 ## The 3D viewer on the graphics card: what is still drawn in software
 
 The card draws every pass the engine publishes: faces, lines and points, the

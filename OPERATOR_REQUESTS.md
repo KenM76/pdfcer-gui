@@ -8498,3 +8498,18 @@ Ken, 2026-12-08: *"Did you add the GUI elements I need to be able to reach the n
 The engine's banded booklets (several booklets on one sheet, single-sided booklets, printed assembly steps, cut marks) had no control in the Print window.
 
 **Built:** Print ▸ Pages ▸ Sizing = Booklet shows *Booklets per sheet* (1 to 16, drag or type); *Bands* (Cut and stack, Sequential, Repeat; only with more than one per sheet); *Printed* (Two-sided, One-sided pasted, One-sided folded); *Assembly steps* (Not printed, On an extra page, In the margin); and a *Cut marks* box (with more than one per sheet or steps in the margin). One-sided hides the *Sides* subset combo and forces simplex. The sheet turns to suit the band grid. The engine's note on the layout is added to the caption. The preview draws the cut lines and the steps. All five choices are remembered. **Verify:** `ui-verify` check `print_booklets_several_per_sheet` (off-screen dry run; plan fields after each control, and the preview's pixels: a cut line only when ticked, the steps page inked). Its trace half failed on the previous packaged build.
+
+## O478 — **BUILT, DRIVEN — awaiting Ken** — booklet features under the tools menu, made without printing
+
+Ken, 2026-12-08: *"There are booklet features also to be added under tools menu. I'm waiting on all these and need them asap. Preferably in a OneDrive copy within 40 minutes. The pdfcer engine had informed you about them somewhere."*
+
+The engine's note `note_E075_imposed_sheets_print_as_vectors_and_impose_verb.md` asked for a Tools entry that writes a booklet, N-up or poster PDF without printing, and for imposed print jobs to go to the driver as vectors.
+
+**Built (item 1):** **File ▸ Print ▸ Imposition…**, after *Send to network printer…* (`file.imposition`; not on Android; needs a document with pages). It opens the Print window with Booklet chosen when no layout was. While Multiple, Booklet or Poster is on, the window shows **Save as PDF…**: it asks for a path (suggested `<document>.imposed.pdf`), composes the sheets with `pdfcer_print::compose::compose` on a print-ready copy (so the output is vector), writes the file, and records *Saved N sheet side(s)…* with the engine's `Composed::notes` as edit notes. The open document is never written. The Print window's other controls (paper, the booklet band controls of O477) apply. **Verify:** `ui-verify` check `imposition_saves_a_booklet_pdf` (a 5-page fixture gives 4 sides on landscape Letter, 792 by 612, beginning `%PDF`); trace lines `print-save-pdf sides= bytes=` and `print-save-pdf-refused reason=`. Published to OneDrive slot `pdfcer-gui1` (zip `pdfcergui-20261208-0634-a9c6a83-0e74ba53`, 06:34).
+
+**Placement.** The entry is in File ▸ Print, beside Print, not under a Tools menu: the ribbon has no Tools menu for print, and `RIBBON_IA.md` already places `Imposition…` in File ▸ Print. Nothing to amend unless Ken wants a second entry under Tools.
+
+**Not done, said plainly (nothing silently rescoped):**
+- Item 2, imposed print jobs sent to the driver as vectors, and dropping the "sent as images" message. Open; ENGINE_BACKLOG keeps it *wanted*.
+- The save goes through `compose::compose`, not the engine's `pdfcer_print::compose::impose` verb.
+- The sheet size is the Print window's paper choice; there is no separate margin control.
