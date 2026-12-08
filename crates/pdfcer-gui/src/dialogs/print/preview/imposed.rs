@@ -13,6 +13,9 @@ use crate::dialogs::print::PrintDialog;
 
 /// Draw `sheet` over `printable`. `None` when nothing could be rendered; the
 /// printable frame already drawn is then the picture.
+/// The imposed sheet's printable area on screen, once its picture is drawn.
+pub(super) const REGION_SHEET: &str = "print.preview.sheet";
+
 pub(super) fn paint(
     ui: &Ui,
     inputs: &Inputs<'_>,
@@ -51,6 +54,7 @@ pub(super) fn paint(
             // as for a single page.
             Color32::WHITE,
         );
+        crate::diag::ui_rect(REGION_SHEET, printable);
     }
     id
 }
@@ -87,6 +91,7 @@ fn compose(
     }
     let borrowed: Vec<(&Pixmap, Cell)> = pages.iter().map(|(p, c)| (p, *c)).collect();
     let mut composed = base::compose(printable_pt, px_per_pt, &borrowed)?;
+    base::mark(&mut composed, px_per_pt, sheet);
     dialog.icc.preview(composed.data_mut());
     super::super::colour::recolour(composed.data_mut(), dialog.output_color, "preview"); // ui-text-exempt: trace token
     Some(composed)

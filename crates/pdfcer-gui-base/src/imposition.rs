@@ -22,7 +22,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/imposition.md`.
 
 use pdfcer_print::imposition::{
-    self as engine, BookletSide, BookletSpec, CellFit, ImpositionError, NUpSpec, Rect,
+    self as engine, BookletSide, BookletSpec, CellFit, ImpositionError, InstructionLine,
+    MarkSegment, NUpSpec, Rect,
 };
 use pdfcer_render::tiny_skia;
 
@@ -47,8 +48,16 @@ pub struct Cell {
 pub struct ImposedSheet {
     /// The pages on it. Empty for a booklet side the fold leaves blank.
     pub cells: Vec<Cell>,
-    /// For a booklet: the 1-based physical sheet and which face.
+    /// For a booklet: the 1-based PRINTED sheet and which side of it. With
+    /// several booklet faces per printed sheet, one printed sheet carries
+    /// several booklet sheets.
     pub booklet: Option<(usize, BookletSide)>,
+    /// Cut lines between booklet bands; on printed fronts only.
+    pub cut_marks: Vec<MarkSegment>,
+    /// Printed assembly instructions: the margin line on a front, or every
+    /// line of the appended instruction page. Size and baseline are
+    /// [`InstructionLine`]'s.
+    pub instructions: Vec<InstructionLine>,
 }
 
 /// What an imposition made, for the captions and the trace.
@@ -67,8 +76,11 @@ pub enum Summary {
     Booklet {
         /// Physical sheets in the whole booklet.
         total_sheets: usize,
-        /// The first and last physical sheet this job prints, 1-based.
+        /// The first and last booklet sheet this job prints, 1-based.
         printed: (usize, usize),
+        /// Paper sheets the job feeds, before copies and any instruction
+        /// page.
+        printed_sheets: usize,
         /// Fold-mandated blank positions in the whole booklet.
         blanks: usize,
     },
@@ -81,6 +93,9 @@ pub struct Imposition {
     pub sheets: Vec<ImposedSheet>,
     /// What was made.
     pub summary: Summary,
+    /// The engine's note on cutting and assembling a banded or
+    /// single-sided booklet (`BookletLayout::bands_note`).
+    pub note: Option<String>,
 }
 
 /// The pages a job sends, in order, once — the sequence imposition takes.
@@ -142,6 +157,7 @@ pub fn n_up(
             columns: layout.columns,
             turned,
         },
+        note: None,
     })
 }
 
@@ -161,11 +177,22 @@ pub fn booklet(
     let layout = engine::plan_booklet(printable_pt, &sizes, spec)?;
     let mut sheets: Vec<ImposedSheet> = Vec::new();
     for slot in &layout.slots {
-        let key = Some((slot.sheet, slot.side));
+        let key = Some((slot.printed_sheet, slot.side));
         if sheets.last().is_none_or(|s| s.booklet != key) {
+            let front = slot.side == BookletSide::Front;
             sheets.push(ImposedSheet {
                 cells: Vec::new(),
                 booklet: key,
+                cut_marks: if front {
+                    layout.cut_marks.clone()
+                } else {
+                    Vec::new()
+                },
+                instructions: if front {
+                    layout.margin_instruction.iter().cloned().collect()
+                } else {
+                    Vec::new()
+                },
             });
         }
         if let (Some(source), Some(fit), Some(sheet)) = (slot.source, slot.fit, sheets.last_mut()) {
@@ -176,7 +203,14 @@ pub fn booklet(
             });
         }
     }
-    let numbers = sheets.iter().filter_map(|s| s.booklet.map(|(n, _)| n));
+    let page = spec.instruction_page(printable_pt);
+    if !page.is_empty() {
+        sheets.push(ImposedSheet {
+            instructions: page,
+            ..ImposedSheet::default()
+        });
+    }
+    let numbers = layout.slots.iter().map(|s| s.sheet);
     let printed = (
         numbers.clone().min().unwrap_or(1),
         numbers.max().unwrap_or(1),
@@ -186,8 +220,10 @@ pub fn booklet(
         summary: Summary::Booklet {
             total_sheets: layout.total_sheets,
             printed,
+            printed_sheets: layout.printed_sheets,
             blanks: layout.blank_positions,
         },
+        note: layout.bands_note(&spec.bands),
     })
 }
 
@@ -261,11 +297,42 @@ pub fn compose(
     Some(sheet)
 }
 
+/// Draw `imposed`'s cut marks and printed instructions onto `sheet`, a
+/// bitmap [`compose`] made at `px_per_pt`.
+pub fn mark(sheet: &mut tiny_skia::Pixmap, px_per_pt: f64, imposed: &ImposedSheet) {
+    use crate::sheettext as text;
+    let ink = text::ink();
+    let at = |p: (f64, f64)| (p.0 * px_per_pt, p.1 * px_per_pt);
+    for m in &imposed.cut_marks {
+        text::line(
+            sheet,
+            at(m.from),
+            at(m.to),
+            (BORDER_WIDTH_PT * px_per_pt).max(1.0),
+            &ink,
+        );
+    }
+    for line in &imposed.instructions {
+        let r = line.rect;
+        let baseline = (r.x, r.bottom() - 0.22 * r.height);
+        text::draw(
+            sheet,
+            &line.text,
+            at(baseline),
+            r.height * px_per_pt,
+            text::Face::Sans,
+            &ink,
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::printspooler::{PageSubset, ScaleMode};
-    use pdfcer_print::imposition::{Binding, NUpGrid};
+    use pdfcer_print::imposition::{
+        Binding, BookletBands, BookletInstructions, BookletSide, NUpGrid,
+    };
 
     const LETTER: (f64, f64) = (612.0, 792.0);
     const LANDSCAPE: (f64, f64) = (792.0, 612.0);
@@ -336,7 +403,8 @@ mod tests {
             Summary::Booklet {
                 total_sheets: 2,
                 printed: (1, 2),
-                blanks: 3
+                blanks: 3,
+                printed_sheets: 2,
             }
         );
         let placed: usize = imposed.sheets.iter().map(|s| s.cells.len()).sum();
@@ -389,6 +457,65 @@ mod tests {
             sheet.pixel(8, 8).expect("in range").red(),
             255,
             "inside stays white"
+        );
+    }
+
+    fn banded(per_sheet: usize, instructions: BookletInstructions) -> BookletSpec {
+        BookletSpec {
+            binding: Binding::Left,
+            bands: BookletBands {
+                per_sheet,
+                cut_marks: true,
+                instructions,
+                ..BookletBands::default()
+            },
+            ..BookletSpec::default()
+        }
+    }
+
+    #[test]
+    fn two_booklets_per_sheet_share_each_printed_side() {
+        let sizes = [LETTER; 8];
+        let spec = banded(2, BookletInstructions::None);
+        let imposed = booklet(LETTER, &(0..8).collect::<Vec<_>>(), &sizes, &spec).expect("imposes");
+        let Summary::Booklet { printed_sheets, .. } = imposed.summary else {
+            panic!("a booklet summary");
+        };
+        assert_eq!(
+            imposed.sheets.len(),
+            printed_sheets * 2,
+            "front and back per printed sheet"
+        );
+        assert!(
+            imposed.sheets.iter().all(|s| s.cells.len() > 2),
+            "each side carries faces from two booklet sheets"
+        );
+        for s in &imposed.sheets {
+            let front = matches!(s.booklet, Some((_, BookletSide::Front)));
+            assert_eq!(!s.cut_marks.is_empty(), front, "cut lines on fronts only");
+        }
+        assert!(imposed.note.is_some(), "the engine explains a banded sheet");
+        let mut px = tiny_skia::Pixmap::new(306, 396).expect("pixmap");
+        px.fill(tiny_skia::Color::WHITE);
+        mark(&mut px, 0.5, &imposed.sheets[0]);
+        // The cut between the two bands, at half scale: row 198 of 396.
+        let inked = (190..206).filter(|y| px.pixel(150, *y).is_some_and(|p| p.red() < 200));
+        assert!(inked.count() > 0, "mark draws the cut between the bands");
+    }
+
+    #[test]
+    fn the_assembly_steps_print_on_an_extra_page_and_ink_it() {
+        let sizes = [LETTER; 4];
+        let spec = banded(1, BookletInstructions::Page);
+        let imposed = booklet(LANDSCAPE, &[0, 1, 2, 3], &sizes, &spec).expect("imposes");
+        let last = imposed.sheets.last().expect("sheets");
+        assert!(last.cells.is_empty() && !last.instructions.is_empty());
+        let mut sheet = tiny_skia::Pixmap::new(792, 612).expect("pixmap");
+        sheet.fill(tiny_skia::Color::WHITE);
+        mark(&mut sheet, 1.0, last);
+        assert!(
+            sheet.pixels().iter().any(|p| p.red() < 128),
+            "the steps put ink on the page"
         );
     }
 }

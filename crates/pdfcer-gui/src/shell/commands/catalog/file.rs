@@ -771,6 +771,11 @@ pub(super) fn band() -> Vec<Command> {
             .with_icon("print")
             .enabled_when("doc.pages"),
         // Token 138. `print` again: the third way to print, in the same group.
+        // Token 903. The Print window's layouts, saved as a PDF instead of printed.
+        #[cfg(not(target_os = "android"))]
+        command("file.imposition", t::file_imposition(), 166)
+            .with_icon("print")
+            .enabled_when("doc.pages"),
         command("file.network_print", t::file_network_print(), 138)
             .with_icon("print")
             .enabled_when("doc.open"),

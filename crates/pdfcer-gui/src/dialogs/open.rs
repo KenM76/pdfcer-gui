@@ -27,6 +27,15 @@ impl DialogsState {
         );
     }
 
+    /// **Open Imposition**: the Print window, with Booklet chosen when no
+    /// layout was, and its Save as PDF button in view.
+    pub(crate) fn open_imposition(&mut self, status: &Status, prefs: &crate::app::prefs::Prefs) {
+        self.open_print(status, prefs);
+        if let Some(print) = self.print.as_mut() {
+            print.start_imposing();
+        }
+    }
+
     /// **Open Send to network printer** on the document in `status`: a print-ready
     /// copy of it, or the reason there is none.
     pub(crate) fn open_netprint(&mut self, status: &Status) {

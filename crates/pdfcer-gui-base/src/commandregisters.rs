@@ -107,11 +107,6 @@ pub const PLANNED: &[(&str, &str)] = &[
         // ui-text-exempt: developer note about an ABSENT command; never rendered.
         "N — meaningless until there is a save point to revert to, so it follows `file.save`.",
     ),
-    (
-        "file.imposition",
-        "C — n-up, booklet and poster imposition exist in core and the CLI. Needs a \
-         print-time dialog.",
-    ),
     // ⚠ **An about box is a licence obligation on this build, not a
     // courtesy.** For as long as a distribution carries only permissively
     // licensed code, the shipped `LICENSE` covers its notices. This one ships

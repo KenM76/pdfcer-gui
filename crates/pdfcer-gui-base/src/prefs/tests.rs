@@ -263,6 +263,13 @@ fn every_preference_round_trips_through_the_file() {
                             border: true,
                             rotate: false,
                             binding: pdfcer_print::imposition::Binding::Right,
+                            bands: pdfcer_print::imposition::BookletBands {
+                                per_sheet: 2,
+                                order: pdfcer_print::imposition::BandOrder::Sequential,
+                                sides: pdfcer_print::imposition::BandSides::SinglePasted,
+                                instructions: pdfcer_print::imposition::BookletInstructions::Page,
+                                cut_marks: true,
+                            },
                         },
                         colour: crate::prefs::print_colour::PrintColourPrefs {
                             printer_profile: Some(r"C:\profiles\desk printer.icm".into()),
@@ -845,6 +852,7 @@ fn the_writer_emits_no_key_the_parser_rejects() {
                 border: false,
                 rotate: true,
                 binding: pdfcer_print::imposition::Binding::LeftTall,
+                bands: pdfcer_print::imposition::BookletBands::default(),
             },
             colour: crate::prefs::print_colour::PrintColourPrefs {
                 printer_profile: None,

@@ -2,7 +2,10 @@
 //! `preferences.txt`. A group of [`super::printing::PrintPrefs`]; its parser and
 //! writer are called from that group's.
 
-use pdfcer_print::imposition::{Binding, PageOrder};
+use pdfcer_print::imposition::{
+    BandOrder, BandSides, Binding, BookletBands, BookletInstructions, MAX_BOOKLETS_PER_SHEET,
+    PageOrder,
+};
 
 use super::printing::{KeyOutcome, PrintPrefs};
 
@@ -37,6 +40,9 @@ pub struct ImposePrefs {
     pub rotate: bool,
     /// Which edge the booklet binds on.
     pub binding: Binding,
+    /// How many booklet faces share a printed sheet, in what order, on
+    /// which sides, with what printed instructions and cut lines.
+    pub bands: BookletBands,
 }
 
 impl Default for ImposePrefs {
@@ -48,6 +54,7 @@ impl Default for ImposePrefs {
             border: false,
             rotate: true,
             binding: Binding::Left,
+            bands: BookletBands::default(),
         }
     }
 }
@@ -71,6 +78,25 @@ const BINDINGS: [(Binding, &str); 4] = [
     (Binding::Right, "right"),
     (Binding::LeftTall, "left-tall"),
     (Binding::RightTall, "right-tall"),
+];
+
+// ui-text-exempt: file tokens, never displayed.
+const BAND_ORDERS: [(BandOrder, &str); 3] = [
+    (BandOrder::CutAndStack, "cut-and-stack"),
+    (BandOrder::Sequential, "sequential"),
+    (BandOrder::Repeat, "repeat"),
+];
+// ui-text-exempt: file tokens, never displayed.
+const BAND_SIDES: [(BandSides, &str); 3] = [
+    (BandSides::Double, "double"),
+    (BandSides::SinglePasted, "single-pasted"),
+    (BandSides::SingleFolded, "single-folded"),
+];
+// ui-text-exempt: file tokens, never displayed.
+const INSTRUCTIONS: [(BookletInstructions, &str); 3] = [
+    (BookletInstructions::None, "none"),
+    (BookletInstructions::Page, "page"),
+    (BookletInstructions::Margin, "margin"),
 ];
 
 fn token<T: PartialEq + Copy>(table: &[(T, &'static str)], value: T) -> &'static str {
@@ -100,6 +126,17 @@ pub(super) fn parse_key(prefs: &mut PrintPrefs, key: &str, value: &str) -> KeyOu
         "print_nup_border" => bool_from(value).map(|v| p.border = v),
         "print_nup_rotate" => bool_from(value).map(|v| p.rotate = v),
         "print_booklet_binding" => from_token(&BINDINGS, value).map(|v| p.binding = v),
+        "print_booklet_per_sheet" => value
+            .parse::<usize>()
+            .ok()
+            .filter(|n| (1..=MAX_BOOKLETS_PER_SHEET).contains(n))
+            .map(|v| p.bands.per_sheet = v),
+        "print_booklet_band_order" => from_token(&BAND_ORDERS, value).map(|v| p.bands.order = v),
+        "print_booklet_sides" => from_token(&BAND_SIDES, value).map(|v| p.bands.sides = v),
+        "print_booklet_instructions" => {
+            from_token(&INSTRUCTIONS, value).map(|v| p.bands.instructions = v)
+        }
+        "print_booklet_cut_marks" => bool_from(value).map(|v| p.bands.cut_marks = v),
         _ => return super::print_colour::parse_key(prefs, key, value),
     };
     if stored.is_some() {
@@ -119,7 +156,13 @@ pub(super) fn write_block(prefs: &PrintPrefs, out: &mut String) {
          # vertical-reversed. The order the pages fill the sheet.\n\
          # print_nup_border, print_nup_rotate: true | false. A line round each\n\
          # page; turn a page when it then prints larger.\n\
-         # print_booklet_binding: left | right | left-tall | right-tall.\n",
+         # print_booklet_binding: left | right | left-tall | right-tall.\n\
+         # print_booklet_per_sheet: 1 to 16. Booklet faces on each printed sheet.\n\
+         # print_booklet_band_order: cut-and-stack | sequential | repeat.\n\
+         # print_booklet_sides: double | single-pasted | single-folded.\n\
+         # print_booklet_instructions: none | page | margin. Print how to\n\
+         # assemble it: on an extra page, or a line on every sheet.\n\
+         # print_booklet_cut_marks: true | false. Lines to cut the bands apart.\n",
     );
     let p = &prefs.impose;
     let bool_key = super::opening::bool_key;
@@ -133,6 +176,23 @@ pub(super) fn write_block(prefs: &PrintPrefs, out: &mut String) {
         (
             "print_booklet_binding",
             token(&BINDINGS, p.binding).to_owned(),
+        ),
+        ("print_booklet_per_sheet", p.bands.per_sheet.to_string()),
+        (
+            "print_booklet_band_order",
+            token(&BAND_ORDERS, p.bands.order).to_owned(),
+        ),
+        (
+            "print_booklet_sides",
+            token(&BAND_SIDES, p.bands.sides).to_owned(),
+        ),
+        (
+            "print_booklet_instructions",
+            token(&INSTRUCTIONS, p.bands.instructions).to_owned(),
+        ),
+        (
+            "print_booklet_cut_marks",
+            bool_key(p.bands.cut_marks).to_owned(),
         ),
     ] {
         out.push_str(key);
@@ -156,6 +216,13 @@ mod tests {
                 border: true,
                 rotate: false,
                 binding: Binding::RightTall,
+                bands: BookletBands {
+                    per_sheet: 4,
+                    order: BandOrder::Repeat,
+                    sides: BandSides::SingleFolded,
+                    instructions: BookletInstructions::Margin,
+                    cut_marks: true,
+                },
             },
             ..PrintPrefs::default()
         };
@@ -177,5 +244,10 @@ mod tests {
             KeyOutcome::BadValue
         );
         assert_eq!(prefs.impose.count, 2);
+        assert_eq!(
+            parse_key(&mut prefs, "print_booklet_per_sheet", "17"),
+            KeyOutcome::BadValue
+        );
+        assert_eq!(prefs.impose.bands.per_sheet, 1);
     }
 }

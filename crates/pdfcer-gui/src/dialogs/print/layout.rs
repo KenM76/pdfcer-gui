@@ -616,6 +616,7 @@ impl PrintDialog {
                     // Each arm below sets a [`super::Dismissal`] rather than a
                     // close flag. The reason is read once, at `show`'s single
                     // return, which is the only place that knows all three.
+                    self.save_pdf_button(ui);
                     let (accepted, cancelled, kept) = crate::dialogs::host::Host::footer(
                         ui,
                         (&label, t::commit_hover()),

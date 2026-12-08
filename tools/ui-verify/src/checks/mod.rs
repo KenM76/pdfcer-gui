@@ -605,6 +605,10 @@ pub mod print_edges;
 pub mod print_icc;
 /// Several pages per sheet, and booklets.
 pub mod print_impose;
+/// Several booklets per printed sheet: bands, cut marks, sides, steps.
+pub mod print_impose_bands;
+/// Imposition… saves the laid-out sheets as a new PDF.
+pub mod print_impose_save;
 /// An oversized printed sheet composites in ink, in row bands.
 pub mod print_ink;
 pub mod print_presets;

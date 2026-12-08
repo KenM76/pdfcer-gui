@@ -23,9 +23,6 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/poster.md`.
 
-use std::collections::HashMap;
-use std::sync::OnceLock;
-
 use pdfcer_print::imposition::{self, ImpositionError, PosterSpec, Rect};
 use pdfcer_render::tiny_skia;
 
@@ -222,87 +219,27 @@ pub fn compose(
         tiny_skia::Transform::identity(),
         None,
     );
-    let mut ink = tiny_skia::Paint::default();
-    ink.set_color(tiny_skia::Color::BLACK);
-    ink.anti_alias = true;
-    let stroke = tiny_skia::Stroke {
-        width: (MARK_WIDTH_PT * px_per_pt).max(1.0) as f32,
-        ..tiny_skia::Stroke::default()
-    };
+    let ink = crate::sheettext::ink();
     for (x0, y0, x1, y1) in tile.mark_segments() {
-        let mut path = tiny_skia::PathBuilder::new();
-        path.move_to((x0 * px_per_pt) as f32, (y0 * px_per_pt) as f32);
-        path.line_to((x1 * px_per_pt) as f32, (y1 * px_per_pt) as f32);
-        if let Some(path) = path.finish() {
-            sheet.stroke_path(&path, &ink, &stroke, tiny_skia::Transform::identity(), None);
-        }
+        crate::sheettext::line(
+            &mut sheet,
+            (x0 * px_per_pt, y0 * px_per_pt),
+            (x1 * px_per_pt, y1 * px_per_pt),
+            MARK_WIDTH_PT * px_per_pt,
+            &ink,
+        );
     }
     if let (Some((x, y, size)), Some(text)) = (tile.label_baseline(), label) {
-        draw_text(
+        crate::sheettext::draw(
             &mut sheet,
             text,
-            x * px_per_pt,
-            y * px_per_pt,
+            (x * px_per_pt, y * px_per_pt),
             size * px_per_pt,
+            crate::sheettext::Face::Fixed,
             &ink,
         );
     }
     Some(sheet)
-}
-
-/// Fill `text` in pdfcer's bundled fixed-pitch face, baseline starting at
-/// `(x, y)` device pixels, `size` device pixels per em.
-///
-/// Characters outside `WinAnsiEncoding` print as `?`: the face is addressed
-/// by glyph name, and WinAnsi is the name table the engine exposes.
-fn draw_text(
-    sheet: &mut tiny_skia::Pixmap,
-    text: &str,
-    x: f64,
-    y: f64,
-    size: f64,
-    ink: &tiny_skia::Paint<'_>,
-) {
-    let faces = pdfcer_render::font::bundled::faces();
-    let Some(data) = faces.get(&pdfcer_render::FallbackKey::Fixed) else {
-        return;
-    };
-    let Ok(font) = pdfcer_render::font::program::FontProgram::parse(data.bytes()) else {
-        return;
-    };
-    let em = f64::from(font.upem());
-    if em <= 0.0 {
-        return;
-    }
-    let s = size / em;
-    let names = glyph_names();
-    let mut pen = x;
-    for ch in text.chars() {
-        let name = names.get(&ch).copied().unwrap_or("question");
-        if let Some(gid) = font.glyph_for_name(name)
-            && let Ok(Some(path)) = font.outline(gid)
-        {
-            let at =
-                tiny_skia::Transform::from_row(s as f32, 0.0, 0.0, -s as f32, pen as f32, y as f32);
-            sheet.fill_path(&path, ink, tiny_skia::FillRule::Winding, at, None);
-        }
-        pen += FIXED_ADVANCE * size;
-    }
-}
-
-/// The fixed face's advance, in ems.
-const FIXED_ADVANCE: f64 = 0.6;
-
-/// Character → glyph name, over `WinAnsiEncoding`.
-fn glyph_names() -> &'static HashMap<char, &'static str> {
-    static NAMES: OnceLock<HashMap<char, &'static str>> = OnceLock::new();
-    NAMES.get_or_init(|| {
-        use pdfcer_core::fontdata::{BaseEncoding, encoding_glyph_name, glyph_name_to_unicode};
-        (0..=u8::MAX)
-            .filter_map(|code| encoding_glyph_name(BaseEncoding::WinAnsi, code))
-            .filter_map(|name| glyph_name_to_unicode(name).map(|ch| (ch, name)))
-            .collect()
-    })
 }
 
 #[cfg(test)]

@@ -274,6 +274,15 @@ pub const fn file_printer_marks() -> CommandText {
     )
 }
 
+/// `file.imposition`
+#[must_use]
+pub const fn file_imposition() -> CommandText {
+    CommandText::new(
+        "Imposition…",
+        "Lay the pages out as a booklet, several to a sheet, or a poster, and save that as a new PDF. Nothing is printed.",
+    )
+}
+
 /// `file.network_print`
 #[must_use]
 pub const fn file_network_print() -> CommandText {

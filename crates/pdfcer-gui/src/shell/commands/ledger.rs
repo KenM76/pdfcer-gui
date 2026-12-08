@@ -450,9 +450,10 @@ fn registration_succeeds_and_registers_every_command() {
     // to PDF/X, File ▸ Print.
     // 277 → 278: Ink Manager, File ▸ Print.
     // 278 → 279: `markup.callout`, Markup ▸ Notes.
+    // 279 → 280: `file.imposition`, File ▸ Print.
     assert_eq!(
         registry().len(),
-        279 + 2 * usize::from(cfg!(feature = "signing"))
+        280 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d"))
     );
@@ -911,9 +912,10 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     // 236 → 240: the four File ▸ Print prepress commands share `preflight`.
     // 240 → 241: Ink Manager shares `preflight` too.
     // 241 → 242: `markup.callout`, with its own icon.
+    // 242 → 243: `file.imposition` shares `print`.
     assert_eq!(
         named,
-        242 + 2 * usize::from(cfg!(feature = "signing"))
+        243 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d")),
         "commands naming an icon"

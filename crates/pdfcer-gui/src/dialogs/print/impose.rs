@@ -29,7 +29,8 @@ use egui::Ui;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::imposition::{self as base, Cell, ImposedSheet, Summary};
 use pdfcer_print::imposition::{
-    Binding, BookletBands, BookletSpec, BookletSubset, NUpGrid, NUpSpec, PageOrder,
+    BandOrder, BandSides, Binding, BookletInstructions, BookletSpec, BookletSubset,
+    MAX_BOOKLETS_PER_SHEET, NUpGrid, NUpSpec, PageOrder,
 };
 
 use super::PrintDialog;
@@ -45,6 +46,16 @@ pub(super) const REGION_MULTIPLE: &str = "print.impose.multiple";
 pub(super) const REGION_BOOKLET: &str = "print.impose.booklet";
 /// The published region of the pages-per-sheet choice.
 pub(super) const REGION_COUNT: &str = "print.impose.count";
+/// The booklets-per-sheet count.
+pub(super) const REGION_PER_SHEET: &str = "print.impose.per-sheet";
+/// The band order choice; its options are `<region>.<index>`.
+pub(super) const REGION_BAND_ORDER: &str = "print.impose.band-order";
+/// The printed-sides choice; its options are `<region>.<index>`.
+pub(super) const REGION_BAND_SIDES: &str = "print.impose.band-sides";
+/// The printed-instructions choice; its options are `<region>.<index>`.
+pub(super) const REGION_INSTRUCTIONS: &str = "print.impose.instructions";
+/// The cut-marks switch.
+pub(super) const REGION_CUT_MARKS: &str = "print.impose.cut-marks";
 
 const ORDERS: [PageOrder; 4] = [
     PageOrder::Horizontal,
@@ -57,6 +68,21 @@ const BINDINGS: [Binding; 4] = [
     Binding::Right,
     Binding::LeftTall,
     Binding::RightTall,
+];
+const BAND_ORDERS: [BandOrder; 3] = [
+    BandOrder::CutAndStack,
+    BandOrder::Sequential,
+    BandOrder::Repeat,
+];
+const BAND_SIDES: [BandSides; 3] = [
+    BandSides::Double,
+    BandSides::SinglePasted,
+    BandSides::SingleFolded,
+];
+const INSTRUCTIONS: [BookletInstructions; 3] = [
+    BookletInstructions::None,
+    BookletInstructions::Page,
+    BookletInstructions::Margin,
 ];
 const SUBSETS: [BookletSubset; 3] = [
     BookletSubset::BothSides,
@@ -80,6 +106,11 @@ pub(crate) struct State {
     summary: Option<Summary>,
     /// The Pages tab's line about it.
     caption: Option<String>,
+    /// The engine's note on cutting and assembling this booklet.
+    note: Option<String>,
+    /// Cut-line segments and printed instruction lines over [`Self::out`],
+    /// for the trace.
+    marks: (usize, usize),
     /// Whether the first page sent is wider than tall, for [`Self::forced`].
     pub(super) first_landscape: bool,
     /// The preview's composed sheet; see `preview::imposed`.
@@ -107,6 +138,8 @@ impl State {
             out: Vec::new(),
             summary: None,
             caption: None,
+            note: None,
+            marks: (0, 0),
             first_landscape: false,
             preview: None,
         }
@@ -133,11 +166,17 @@ impl State {
             ImposeMode::NUp if matches!(self.prefs.count, 4 | 9 | 16) => None,
             ImposeMode::NUp => Some(turn(!self.first_landscape)),
             ImposeMode::Booklet => {
-                device.duplex = match self.subset {
+                device.duplex = match self.booklet_spec().subset {
+                    _ if self.prefs.bands.sides.is_single() => Duplex::Simplex,
                     BookletSubset::BothSides => Duplex::ShortEdge,
                     BookletSubset::FrontOnly | BookletSubset::BackOnly => Duplex::Simplex,
                 };
-                Some(turn(!self.prefs.binding.is_stacked()))
+                // A face is sideways for a side-by-side binding. A square
+                // count of faces tiles the sheet the face's way; any other
+                // count stacks them across it, which turns the sheet.
+                let n = self.prefs.bands.per_sheet;
+                let square = (1..=4).any(|k| k * k == n);
+                Some(turn(!self.prefs.binding.is_stacked() == square))
             }
         };
         if device.orientation == Orientation::Auto
@@ -160,10 +199,16 @@ impl State {
     pub(super) fn booklet_spec(&self) -> BookletSpec {
         BookletSpec {
             binding: self.prefs.binding,
-            subset: self.subset,
+            // The engine refuses a one-pass subset with one-sided bands; the
+            // subset choice is hidden then.
+            subset: if self.prefs.bands.sides.is_single() {
+                BookletSubset::BothSides
+            } else {
+                self.subset
+            },
             sheets: Some(self.sheets),
             auto_rotate: self.prefs.rotate,
-            bands: BookletBands::default(),
+            bands: self.prefs.bands,
         }
     }
 
@@ -179,11 +224,17 @@ impl State {
                 total_sheets,
                 printed,
                 blanks,
+                ..
             } => {
                 let mut s = ti::booklet_caption(printed, total_sheets, blanks);
-                if let Some(flip) = ti::booklet_flip(self.subset) {
+                let flip = if self.prefs.bands.sides.is_single() {
+                    None
+                } else {
+                    ti::booklet_flip(self.subset)
+                };
+                for more in flip.into_iter().chain(self.note.as_deref()) {
                     s.push(' ');
-                    s.push_str(flip);
+                    s.push_str(more);
                 }
                 s
             }
@@ -202,6 +253,8 @@ pub(super) fn apply(
     state.out.clear();
     state.summary = None;
     state.caption = None;
+    state.note = None;
+    state.marks = (0, 0);
     if !state.on() || dialog.poster.on {
         return job;
     }
@@ -251,6 +304,10 @@ pub(super) fn apply(
         })
         .collect();
     state.summary = Some(imposed.summary);
+    state.note = imposed.note;
+    state.marks = state.out.iter().fold((0, 0), |(c, t), s| {
+        (c + s.cut_marks.len(), t + s.instructions.len())
+    });
     state.caption = Some(state.caption_for(imposed.summary, imposed.sheets.len()));
     Some(job)
 }
@@ -282,8 +339,9 @@ pub(super) fn render_sheet(
     let printable = job.device.printable_pt;
     let borrowed: Vec<(&pdfcer_render::tiny_skia::Pixmap, Cell)> =
         pages.iter().map(|(p, c)| (p, *c)).collect();
-    let composed = base::compose(printable, px_per_pt, &borrowed)
+    let mut composed = base::compose(printable, px_per_pt, &borrowed)
         .ok_or_else(|| ti::impose_sheet_too_large().to_owned())?;
+    base::mark(&mut composed, px_per_pt, sheet);
     Ok(PageBitmap {
         width: composed.width(),
         height: composed.height(),
@@ -323,14 +381,28 @@ pub(super) fn trace_fields(state: &State, sent: Duplex) -> String {
         }) => ((0, 0), 0, (total_sheets, blanks)),
         None => ((0, 0), 0, (0, 0)),
     };
+    let fed = match state.summary {
+        Some(Summary::Booklet { printed_sheets, .. }) => printed_sheets,
+        _ => 0,
+    };
+    let bands = state.prefs.bands;
     format!(
         // ui-text-exempt: diagnostic trace fields
-        "impose={mode} nup_grid={}x{} nup_turned={turned} imposed_sheets={} booklet_sheets={} booklet_blanks={} impose_duplex={}",
+        "impose={mode} nup_grid={}x{} nup_turned={turned} imposed_sheets={} booklet_sheets={} booklet_blanks={} \
+         booklet_per_sheet={} booklet_fed={fed} band_sides={} cut_lines={} instruction_lines={} impose_duplex={}",
         grid.0,
         grid.1,
         state.out.len(),
         booklet.0,
         booklet.1,
+        bands.per_sheet,
+        match bands.sides {
+            BandSides::Double => "double",
+            BandSides::SinglePasted => "pasted",
+            BandSides::SingleFolded => "folded",
+        },
+        state.marks.0,
+        state.marks.1,
         match sent {
             Duplex::Simplex => "simplex",
             Duplex::LongEdge => "long-edge",
@@ -340,6 +412,8 @@ pub(super) fn trace_fields(state: &State, sent: Duplex) -> String {
 }
 
 /// Pick `value` from `options` in a labelled combo; returns the combo's rect.
+/// The salt doubles as the region name: the combo publishes it and each open
+/// option `<salt>.<index>`.
 fn choose<T: Copy + PartialEq>(
     ui: &mut Ui,
     label: &str,
@@ -350,15 +424,18 @@ fn choose<T: Copy + PartialEq>(
 ) -> egui::Rect {
     ui.horizontal_wrapped(|ui| {
         ui.label(label);
-        egui::ComboBox::from_id_salt(salt)
+        let combo = egui::ComboBox::from_id_salt(salt)
             .selected_text(name(*value))
             .show_ui(ui, |ui| {
-                for &o in options {
-                    ui.selectable_value(value, o, name(o));
+                for (i, &o) in options.iter().enumerate() {
+                    let row = ui.selectable_value(value, o, name(o));
+                    crate::diag::ui_rect(&format!("{salt}.{i}"), row.rect);
                 }
             })
             .response
-            .rect
+            .rect;
+        crate::diag::ui_rect(salt, combo);
+        combo
     })
     .inner
 }
@@ -402,14 +479,17 @@ fn nup_controls(ui: &mut Ui, state: &mut State) {
 }
 
 fn booklet_controls(ui: &mut Ui, state: &mut State) {
-    choose(
-        ui,
-        ti::subset_label(),
-        "print-booklet-subset", // ui-text-exempt: an id salt, never displayed
-        &mut state.subset,
-        &SUBSETS,
-        |s| ti::subset(s).to_owned(),
-    );
+    band_controls(ui, state);
+    if !state.prefs.bands.sides.is_single() {
+        choose(
+            ui,
+            ti::subset_label(),
+            "print-booklet-subset", // ui-text-exempt: an id salt, never displayed
+            &mut state.subset,
+            &SUBSETS,
+            |s| ti::subset(s).to_owned(),
+        );
+    }
     let total = match state.summary {
         Some(Summary::Booklet { total_sheets, .. }) => total_sheets.max(1),
         _ => 1,
@@ -444,6 +524,51 @@ fn booklet_controls(ui: &mut Ui, state: &mut State) {
     );
     ui.checkbox(&mut state.prefs.rotate, ti::rotate())
         .on_hover_text(ti::rotate_tooltip());
+}
+
+/// How many booklet faces share a sheet, their order, the sides printed,
+/// the printed assembly steps and the cut lines.
+fn band_controls(ui: &mut Ui, state: &mut State) {
+    let bands = &mut state.prefs.bands;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(ti::per_sheet())
+            .on_hover_text(ti::per_sheet_tooltip());
+        let (widget, refusal) = entry::drag_value(ui, &mut bands.per_sheet, entry::Kind::Count);
+        let field = refusal.show(ui.add(widget.range(1..=MAX_BOOKLETS_PER_SHEET)));
+        crate::diag::ui_rect(REGION_PER_SHEET, field.rect);
+    });
+    if bands.per_sheet > 1 {
+        choose(
+            ui,
+            ti::band_order_label(),
+            REGION_BAND_ORDER,
+            &mut bands.order,
+            &BAND_ORDERS,
+            |o| ti::band_order(o).to_owned(),
+        );
+    }
+    choose(
+        ui,
+        ti::band_sides_label(),
+        REGION_BAND_SIDES,
+        &mut bands.sides,
+        &BAND_SIDES,
+        |o| ti::band_sides(o).to_owned(),
+    );
+    choose(
+        ui,
+        ti::instructions_label(),
+        REGION_INSTRUCTIONS,
+        &mut bands.instructions,
+        &INSTRUCTIONS,
+        |o| ti::instructions(o).to_owned(),
+    );
+    if bands.per_sheet > 1 || bands.instructions == BookletInstructions::Margin {
+        let tick = ui
+            .checkbox(&mut bands.cut_marks, ti::cut_marks())
+            .on_hover_text(ti::cut_marks_tooltip());
+        crate::diag::ui_rect(REGION_CUT_MARKS, tick.rect);
+    }
 }
 
 /// The Multiple and Booklet radios of the sizing row. `mode` is the

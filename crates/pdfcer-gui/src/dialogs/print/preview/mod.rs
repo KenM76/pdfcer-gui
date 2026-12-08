@@ -1138,7 +1138,10 @@ fn upload(ctx: &egui::Context, pixmap: &pdfcer_render::tiny_skia::Pixmap) -> Tex
         pixmap.width(),
         pixmap.height(),
     );
-    ctx.load_texture(PREVIEW_TEXTURE_ID, image, egui::TextureOptions::LINEAR)
+    // Mipmapped: the bitmap is ~4x the fitted size, and plain LINEAR samples
+    // 2x2 of every 4x4 texels, so a one-pixel hairline or cut line drops out.
+    let options = egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear));
+    ctx.load_texture(PREVIEW_TEXTURE_ID, image, options)
 }
 
 /// Read `tiny-skia`'s bytes as what they are: **premultiplied** RGBA8.

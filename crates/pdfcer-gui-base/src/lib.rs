@@ -104,6 +104,10 @@ pub mod text;
 /// of both. The tiling is `pdfcer_print::imposition::plan_poster`'s.
 pub mod poster;
 
+/// Text and lines drawn into a composed sheet's bitmap: poster labels and
+/// booklet instructions, in pdfcer's bundled standard-14 faces.
+pub mod sheettext;
+
 /// N-up and booklet printing: several pages on one sheet, and the drawing
 /// of that sheet. The layouts are `pdfcer_print::imposition`'s.
 pub mod imposition;

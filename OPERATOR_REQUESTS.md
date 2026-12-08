@@ -8490,3 +8490,11 @@ Ken, 2026-12-02: *"shouldn't we be able to press ctrl B or U etc, and format tex
 **Page text already does both:** it styles the selection or the word at the caret, and holds a pending style for the next typed text. A text box or callout draft refuses the keys (`TextStyleRefusal::NewText`), because the engine writes FreeText as plain text only.
 
 **Needs:** per-run rich text in FreeText (`request_X132_free_text_rich_text_styles.md`). Then the draft gets the same selection, word-at-caret and pending-style behaviour as page text, plus the ribbon's Bold/Italic/Underline state reflecting the caret.
+
+## O477 — **BUILT, DRIVEN — awaiting Ken** — print dialog controls for the new booklet features
+
+Ken, 2026-12-08: *"Did you add the GUI elements I need to be able to reach the new booklet features?"*
+
+The engine's banded booklets (several booklets on one sheet, single-sided booklets, printed assembly steps, cut marks) had no control in the Print window.
+
+**Built:** Print ▸ Pages ▸ Sizing = Booklet shows *Booklets per sheet* (1 to 16, drag or type); *Bands* (Cut and stack, Sequential, Repeat; only with more than one per sheet); *Printed* (Two-sided, One-sided pasted, One-sided folded); *Assembly steps* (Not printed, On an extra page, In the margin); and a *Cut marks* box (with more than one per sheet or steps in the margin). One-sided hides the *Sides* subset combo and forces simplex. The sheet turns to suit the band grid. The engine's note on the layout is added to the caption. The preview draws the cut lines and the steps. All five choices are remembered. **Verify:** `ui-verify` check `print_booklets_several_per_sheet` (off-screen dry run; plan fields after each control, and the preview's pixels: a cut line only when ticked, the steps page inked). Its trace half failed on the previous packaged build.

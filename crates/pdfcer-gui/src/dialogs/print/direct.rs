@@ -23,6 +23,7 @@
 //! unless it is set.
 
 mod compose;
+mod topdf;
 
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, channel};

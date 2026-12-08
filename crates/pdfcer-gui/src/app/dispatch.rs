@@ -428,6 +428,8 @@ impl PdfcerApp {
             "file.print" => self.dialogs.open_print(&self.status, &self.prefs),
             #[cfg(target_os = "android")]
             "file.print" => phoneprint::print(&self.status),
+            #[cfg(not(target_os = "android"))]
+            "file.imposition" => self.dialogs.open_imposition(&self.status, &self.prefs),
             "file.network_print" => self.dialogs.open_netprint(&self.status),
             "file.fix_hairlines"
             | "file.flatten_transparency"

@@ -3,7 +3,9 @@
 //! The words for `pdfcer_gui::dialogs::print::impose`. Acrobat's names are
 //! kept (*Multiple*, *Booklet*, *Pages per sheet*, *Page order*, *Binding*).
 
-use pdfcer_print::imposition::{Binding, BookletSubset, PageOrder};
+use pdfcer_print::imposition::{
+    BandOrder, BandSides, Binding, BookletInstructions, BookletSubset, PageOrder,
+};
 
 /// The sizing choice for several pages per sheet.
 #[must_use]
@@ -131,6 +133,95 @@ pub const fn sheets_tooltip() -> &'static str {
      carries the cover. Pages are chosen on the left as usual."
 }
 
+/// Label on the booklets-per-sheet count.
+#[must_use]
+pub const fn per_sheet() -> &'static str {
+    "Booklets per sheet"
+}
+
+/// Hover on the booklets-per-sheet count.
+#[must_use]
+pub const fn per_sheet_tooltip() -> &'static str {
+    "Print several booklet sheets in bands on one sheet of paper, then cut \
+     them apart. 1 is an ordinary booklet."
+}
+
+/// Label on the band order.
+#[must_use]
+pub const fn band_order_label() -> &'static str {
+    "Bands"
+}
+
+/// One band order's name.
+#[must_use]
+pub const fn band_order(order: BandOrder) -> &'static str {
+    match order {
+        BandOrder::CutAndStack => "Cut and stack",
+        BandOrder::Sequential => "In sequence",
+        BandOrder::Repeat => "Copies of the booklet",
+    }
+}
+
+/// Hover on the band order.
+#[must_use]
+pub const fn band_order_tooltip() -> &'static str {
+    "Cut and stack: one cut through the pile gives piles already in order. \
+     In sequence: each sheet carries consecutive booklet sheets, sorted after \
+     cutting. Copies: every band is the same booklet sheet."
+}
+
+/// Label on the printed-sides choice.
+#[must_use]
+pub const fn band_sides_label() -> &'static str {
+    "Printed"
+}
+
+/// One printed-sides choice's name.
+#[must_use]
+pub const fn band_sides(sides: BandSides) -> &'static str {
+    match sides {
+        BandSides::Double => "Two-sided",
+        BandSides::SinglePasted => "One-sided, pasted back to back",
+        BandSides::SingleFolded => "One-sided, folded leaves",
+    }
+}
+
+/// Hover on the printed-sides choice.
+#[must_use]
+pub const fn band_sides_tooltip() -> &'static str {
+    "One-sided needs no two-sided printer. Pasted: every face prints on the \
+     front and pieces are pasted back to back. Folded leaves: each piece is \
+     folded in half with the print outside and bound on the open edges."
+}
+
+/// Label on the printed-instructions choice.
+#[must_use]
+pub const fn instructions_label() -> &'static str {
+    "Assembly steps"
+}
+
+/// One printed-instructions choice's name.
+#[must_use]
+pub const fn instructions(choice: BookletInstructions) -> &'static str {
+    match choice {
+        BookletInstructions::None => "Not printed",
+        BookletInstructions::Page => "On an extra page",
+        BookletInstructions::Margin => "A line on every sheet",
+    }
+}
+
+/// The cut-marks checkbox.
+#[must_use]
+pub const fn cut_marks() -> &'static str {
+    "Cut marks"
+}
+
+/// Hover on cut marks.
+#[must_use]
+pub const fn cut_marks_tooltip() -> &'static str {
+    "Lines along the band edges, on the front of each sheet."
+}
+
 /// What Multiple made.
 #[must_use]
 pub fn nup_caption(rows: usize, columns: usize, sheets: usize, turned: usize) -> String {
@@ -194,4 +285,35 @@ pub const fn impose_positions_fixed() -> &'static str {
 pub const fn impose_sheet_too_large() -> &'static str {
     "A sheet is too large to render at this resolution. Lower the resolution \
      and try again."
+}
+
+/// The button that saves the chosen layout as a PDF instead of printing it.
+#[must_use]
+pub const fn save_pdf() -> &'static str {
+    "Save as PDF…"
+}
+
+/// [`save_pdf`]'s hover.
+#[must_use]
+pub const fn save_pdf_hover() -> &'static str {
+    "Save these sheets, laid out as chosen here, as a new PDF on the paper \
+     shown. Nothing is printed and this document is not changed."
+}
+
+/// The save dialog's title.
+#[must_use]
+pub const fn save_pdf_title() -> &'static str {
+    "Save the laid-out sheets as"
+}
+
+/// What was written.
+#[must_use]
+pub fn saved_pdf(sides: usize, w_mm: u32, h_mm: u32, path: &str) -> String {
+    format!("Saved {sides} sheet side(s) on {w_mm} x {h_mm} mm paper to {path}.")
+}
+
+/// Why nothing was written.
+#[must_use]
+pub fn save_pdf_failed(why: &str) -> String {
+    format!("The laid-out PDF was not saved: {why}")
 }

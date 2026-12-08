@@ -54,7 +54,23 @@ impl Check for PrintSeveralPagesPerSheetAndBooklets {
     }
 }
 
-fn launch(ctx: &CheckContext, report: &mut CheckReport) -> Result<(Session, ScriptedPointer)> {
+/// Launch on a copy of the fixture with `file.print` rung; artifacts are
+/// named after `stem`.
+pub(crate) fn launch(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    stem: &str,
+) -> Result<(Session, ScriptedPointer)> {
+    launch_with(ctx, report, stem, &[("PDFCER_DIAG_INVOKE", "file.print")])
+}
+
+/// [`launch`], with `env` (which rings the command) instead.
+pub(crate) fn launch_with(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    stem: &str,
+    env: &[(&str, &str)],
+) -> Result<(Session, ScriptedPointer)> {
     let exe = ctx
         .resolve_exe()
         .ok_or_else(|| Error::new("no binary to drive. Pass --exe, or build the default."))?;
@@ -64,20 +80,22 @@ fn launch(ctx: &CheckContext, report: &mut CheckReport) -> Result<(Session, Scri
     let doc = ctx.out(FIXTURE);
     std::fs::copy(repo_fixture(FIXTURE, METHOD)?, &doc)
         .map_err(|e| Error::new(format!("copying {FIXTURE}: {e}")))?;
-    let mut spec = LaunchSpec::new(&exe, ctx.out("print_impose.trace.txt"));
+    let mut spec = LaunchSpec::new(&exe, ctx.out(&format!("{stem}.trace.txt")));
     spec.pdf = Some(doc);
     for (k, v) in [
         (ctx.profile.diag_env.0, ctx.profile.diag_env.1),
         SHELL_DIAG_ENV,
         (viewport_env, OFFSCREEN),
-        ("PDFCER_DIAG_INVOKE", "file.print"),
-    ] {
+    ]
+    .into_iter()
+    .chain(env.iter().copied())
+    {
         spec.env.push((k.to_owned(), v.to_owned()));
     }
     spec.place = false;
     spec.allow_stale = ctx.allow_stale;
     spec.source_root = ctx.source_root.clone();
-    let pointer = ScriptedPointer::attach(&mut spec, ctx.out("print_impose.pointer.txt"))?;
+    let pointer = ScriptedPointer::attach(&mut spec, ctx.out(&format!("{stem}.pointer.txt")))?;
     let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
     report.artifact(session.trace_path().to_path_buf());
     report.artifact(pointer.path().to_path_buf());
@@ -86,7 +104,7 @@ fn launch(ctx: &CheckContext, report: &mut CheckReport) -> Result<(Session, Scri
 }
 
 /// Click `print.impose.<choice>` and return the last `print-plan` line.
-fn choose(session: &Session, pointer: &ScriptedPointer, choice: &str) -> Result<String> {
+pub(crate) fn choose(session: &Session, pointer: &ScriptedPointer, choice: &str) -> Result<String> {
     let name = format!("{PREFIX}{choice}");
     let trace = session.trace()?;
     let (rect, viewport) = declared_in(&trace, UI_RECT, &name).ok_or_else(|| {
@@ -105,7 +123,7 @@ fn choose(session: &Session, pointer: &ScriptedPointer, choice: &str) -> Result<
 }
 
 /// The fields `line` must carry, as `key=value`, or the failure naming them.
-fn expect(choice: &str, line: &str, fields: &[&str]) -> Option<String> {
+pub(crate) fn expect(choice: &str, line: &str, fields: &[&str]) -> Option<String> {
     let missing: Vec<&str> = fields
         .iter()
         .copied()
@@ -120,7 +138,7 @@ fn expect(choice: &str, line: &str, fields: &[&str]) -> Option<String> {
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let (session, pointer) = launch(ctx, report)?;
+    let (session, pointer) = launch(ctx, report, "print_impose")?;
     if session.trace()?.last(OPEN).is_none() {
         return Err(Error::new(format!(
             "`file.print` was rung and no `{OPEN}` line followed. That is \

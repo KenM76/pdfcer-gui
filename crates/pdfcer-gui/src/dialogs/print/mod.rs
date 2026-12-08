@@ -411,6 +411,8 @@ pub struct PrintDialog {
     /// action funnel exists to keep coherent. See `crate::app::actions`'
     /// header for what that funnel is for.
     commit_requested: bool,
+    /// Save as PDF was pressed; done after the frame, like a print.
+    save_pdf_requested: bool,
     /// Set by whichever footer button was pressed, consumed by [`Self::show`].
     ///
     /// A flag rather than a direct close for the same reason as
@@ -587,6 +589,7 @@ impl PrintDialog {
             verdicts: verdicts::Verdicts::default(),
             outcome: None,
             commit_requested: false,
+            save_pdf_requested: false,
             dismissal: None,
             // The snapshot, taken from what was HANDED IN rather than from
             // `dialog.habits()` a line later. The two are not the same value
@@ -892,6 +895,11 @@ impl PrintDialog {
         // The commit, performed here: after the window's closure has
         // returned and before the next frame begins. See
         // [`Self::commit_requested`] for why it is not done at the click site.
+        if std::mem::take(&mut self.save_pdf_requested)
+            && let Some(job) = job.as_ref()
+        {
+            self.save_imposed(doc, job, &page_sizes);
+        }
         if std::mem::take(&mut self.commit_requested)
             && let (Some(printer), Some(job)) = (printer_name, job)
         {
