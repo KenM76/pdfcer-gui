@@ -103,6 +103,10 @@ request's in the channel `INDEX.md`.
 
 ---
 
+## Harness: `title_bars_follow_the_theme` off-screen
+
+It fails reliably off-screen (3 of 3 runs). The app traces `caption-theme dark=true windows=2` and the main window's caption goes dark, but the harness's OS enumeration finds one window where two are expected (the Settings viewport). Reading, unconfirmed: a harness blind spot under `--no-input` / off-screen, not an app defect. Confirm by enumerating windows on a visible run, then make the check count the viewport another way or SKIP with a named reason. `the_3d_viewer_measures_between_surfaces` is flaky (failed in a full sweep, passed alone).
+
 ## Housekeeping left open by the crate cuts
 
 - Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
