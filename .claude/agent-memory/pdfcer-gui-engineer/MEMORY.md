@@ -184,3 +184,4 @@
 - [An idle tick works the backlog](feedback_idle_loop_works_backlog.md) — [but X-only hold since 11-28](project_operator_hold_x_only.md).
 - Sweep-only: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md); [OCR skips need models/](feedback_sweep_ocr_needs_models.md).
 - [--affected misses shared-query callers](feedback_affected_misses_shared_query.md) — widen by family. [A unit test can build an unreachable state](feedback_unit_test_unreachable_state.md): drive it first.
+- [Worktrees share fingerprints](feedback_worktree_shared_target_stale.md) — relative paths + mtime; touch edits made during another worktree's build.
