@@ -62,12 +62,7 @@ impl Check for NewDocumentSizesThePage {
 
 #[allow(clippy::too_many_lines)]
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
 
     // No fixture. See the module header: the command is offered with nothing
     // open, on purpose, and that is the state to drive it from.

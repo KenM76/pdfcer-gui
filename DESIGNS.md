@@ -1870,8 +1870,10 @@ wording, when the engine splits the matching capability into its own crate
 - **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
   the 3D viewer's modules that reach neither `ModelView` nor the app:
   `bindings`, `drone`, `gimbal`, `gpu_lens`, `gpu_uniforms`, `panorama`,
-  `shadow`, `stick`, `sundisc`, and the wording `text::model3dlens` and
-  `text::model3dmap`. `pdfcer-gui` takes it behind `3d`; `dialogs::model3d`
+  `partstree`, `shadow`, `stick`, `sundisc`, and the wording
+  `text::model3dlens`, `model3dlight`, `model3dmap`, `model3dmeasure`,
+  `model3dreadout` and `model3dselect`, which `pdfcer-gui`'s `text`
+  re-exports. `pdfcer-gui` takes it behind `3d`; `dialogs::model3d`
   imports each module at its old path. The rest of the viewer hangs off
   `ModelView`, which reaches `app::actions`, `app::prefs`, `canvas` and
   `render`; it moves when those reach it through an extension point.

@@ -156,12 +156,7 @@ fn undo(session: &Session, pointer: &ScriptedPointer) -> Result<()> {
 #[allow(clippy::too_many_lines, reason = "three driven phases, each explained")]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // ---- the fixture is PINNED, and --pdf / --doc-point are ignored -------
     //
     // Both rulings need a stroke WIDER THAN ONE POINT, and neither the

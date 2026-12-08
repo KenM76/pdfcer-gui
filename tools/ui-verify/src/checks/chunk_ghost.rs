@@ -350,12 +350,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              nothing.",
         ));
     }
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // PINNED: `--pdf` and `--doc-point` are read and IGNORED. The band's
     // rectangle is stated against this document's baselines.
     let (pdf, anchor) = crate::fixture::text_chunk_point(ANCHOR_CHUNK);

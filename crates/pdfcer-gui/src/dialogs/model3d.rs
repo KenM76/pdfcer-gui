@@ -22,7 +22,7 @@ use crate::text::panels::models as t;
 use pdfcer_core::threed::{ThreeDArtwork, ThreeDLighting, ThreeDSavedView};
 
 use pdfcer_gui_3d::{
-    bindings, drone, gimbal, gpu_lens, gpu_uniforms, panorama, shadow, stick, sundisc,
+    bindings, drone, gimbal, gpu_lens, gpu_uniforms, panorama, partstree, shadow, stick, sundisc,
 };
 
 mod animate;
@@ -63,7 +63,6 @@ mod options;
 mod partlights;
 mod partpick;
 mod parts;
-mod partstree;
 mod phone;
 mod picture;
 mod readout;

@@ -104,12 +104,7 @@ struct Seen {
 }
 
 fn open_and_look(ctx: &CheckContext, report: &mut CheckReport, inks: usize) -> Result<Seen> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let ui_rect = ctx
         .profile
         .vocab

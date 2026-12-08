@@ -129,12 +129,7 @@ fn ink(img: &crate::image::Image, region: crate::geom::PixRect) -> usize {
     reason = "one driven sequence; the ORDER is the subject" // ui-text-exempt: lint justification
 )]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| {
         Error::new(
             "no --pdf. Pass a DENSE drawing — the check measures what is on screen before a \

@@ -63,12 +63,7 @@ impl Check for ZoomingBackOutKeepsTheView {
 )] // ui-text-exempt: clippy lint justification, never displayed
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     //
     // It used to read `ctx.pdf` and SKIP when that was absent, which made the
     // check unrunnable on its own: `--check zooming_back_out_keeps_the_view`

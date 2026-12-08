@@ -46,12 +46,7 @@ impl Check for PagesCanBeCopiedAndPasted {
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| {
         Error::new("no --pdf. This check needs a document with pages to copy one of.")
     })?;

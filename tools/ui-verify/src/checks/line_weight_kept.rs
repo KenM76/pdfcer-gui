@@ -59,12 +59,7 @@ struct Driven {
 
 fn launch(ctx: &CheckContext, report: &mut CheckReport) -> Result<Driven> {
     let vocab = &ctx.profile.vocab;
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // PINNED: `--pdf` and `--doc-point` are IGNORED here.
     // `fixture::grip_gesture_target` holds the point and the reason. A
     // check whose subject cannot exist under an arbitrary aim must not be

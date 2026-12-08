@@ -23,7 +23,7 @@ const BOX_GRAB: f32 = 3.0;
 
 /// The tree as each node's parent, and each node's place in it: whether it
 /// is its parent's last child, and whether it has children of its own.
-pub(super) struct Shape {
+pub struct Shape {
     parents: Vec<Option<usize>>,
     last: Vec<bool>,
     parent: Vec<bool>,
@@ -82,7 +82,7 @@ impl Shape {
 /// while that ancestor has children below this row, and the row's own
 /// parent's column turns right into the row. Lines reach half the row gap
 /// past the row so consecutive rows join.
-pub(super) fn guides(ui: &mut Ui, shape: &Shape, i: usize, folded: bool) -> bool {
+pub fn guides(ui: &mut Ui, shape: &Shape, i: usize, folded: bool) -> bool {
     // The path from depth 1 down to the node itself; the root draws no line.
     let mut chain: Vec<usize> = std::iter::once(i).chain(shape.ancestors(i)).collect();
     chain.pop();
@@ -124,10 +124,10 @@ pub(super) fn guides(ui: &mut Ui, shape: &Shape, i: usize, folded: bool) -> bool
             ui.id().with(("part-fold", i)),
             Sense::click(),
         )
-        .on_hover_text(crate::text::model3d::part_fold_tooltip());
+        .on_hover_text(pdfcer_gui_base::text::model3d::part_fold_tooltip());
     // ui-text-exempt: trace region name, never displayed
     let region = format!("{REGION_FOLD_PREFIX}{i}");
-    crate::diag::ui_rect_visible(&region, at, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(&region, at, ui.clip_rect());
     let ink = ui.style().interact(&response).fg_stroke;
     let painter = ui.painter();
     painter.rect_filled(at, 1.0, ui.visuals().panel_fill);

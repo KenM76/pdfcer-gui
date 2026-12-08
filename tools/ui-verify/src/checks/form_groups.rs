@@ -677,12 +677,7 @@ fn drive_refusals(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option
 /// The two things every phase below needs, or the reason there is nothing to
 /// drive.
 fn preflight(ctx: &CheckContext) -> Result<(std::path::PathBuf, &'static str)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     if !ctx.allow_input {
         return Err(Error::new(
             "input is disabled (--no-input). These checks click a mode segment, two ribbon \

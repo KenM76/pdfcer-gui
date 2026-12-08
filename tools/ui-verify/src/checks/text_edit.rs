@@ -88,12 +88,7 @@ fn launch(
     target: Option<&Path>,
     stem: &str,
 ) -> Result<(Session, ScriptedPointer)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let mut spec = LaunchSpec::new(exe, ctx.out(&format!("{stem}.trace.txt")));
     spec.pdf = Some(pdf.to_path_buf());
     spec.env.push((

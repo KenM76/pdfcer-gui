@@ -76,12 +76,7 @@ fn rung(trace: &Trace) -> Option<(String, String)> {
 
 #[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // PINNED: `--pdf` and `--doc-point` are read and IGNORED. The header says
     // why the document has to be this one.
     let (pdf, point) = crate::fixture::text_chunk_point(AIM_CHUNK);

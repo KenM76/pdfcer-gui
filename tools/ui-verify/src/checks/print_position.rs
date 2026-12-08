@@ -253,12 +253,7 @@ fn assert_magnified(moved_pt: f64, scale: f32, axis: char) -> Option<String> {
     reason = "one driven gesture sequence; splitting it would hide the order the assertions depend on"
 )]
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| {
         Error::new(
             "no --pdf. `file.print` is gated on `doc.open`, so with nothing open the control is \

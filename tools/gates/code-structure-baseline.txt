@@ -553,7 +553,6 @@ fn tools/ui-verify/src/checks/markup_resize_preview.rs::drive
 fn tools/ui-verify/src/checks/markup_shapes.rs::drive
 fn tools/ui-verify/src/checks/markup_style.rs::assess
 fn tools/ui-verify/src/checks/marquee_table.rs::drive
-fn tools/ui-verify/src/checks/max_zoom.rs::drive
 fn tools/ui-verify/src/checks/measure_calibrate.rs::drive
 fn tools/ui-verify/src/checks/measure_circular_points.rs::drive
 fn tools/ui-verify/src/checks/measure_hover.rs::drive
@@ -596,7 +595,6 @@ fn tools/ui-verify/src/checks/off_sheet.rs::drive
 fn tools/ui-verify/src/checks/option_arrows.rs::drive
 fn tools/ui-verify/src/checks/os_fonts_setting.rs::drive
 fn tools/ui-verify/src/checks/page_cache.rs::drive
-fn tools/ui-verify/src/checks/page_clipboard.rs::drive
 fn tools/ui-verify/src/checks/page_display_pref.rs::drive
 fn tools/ui-verify/src/checks/page_display_recentres.rs::drive
 fn tools/ui-verify/src/checks/page_drag_between_documents.rs::drive
@@ -742,7 +740,6 @@ fn tools/ui-verify/src/checks/unshare_form.rs::drive_unshared
 fn tools/ui-verify/src/checks/unshare_form.rs::open_and_press
 fn tools/ui-verify/src/checks/wheel_flips_pages.rs::drive
 fn tools/ui-verify/src/checks/widget_move.rs::drive
-fn tools/ui-verify/src/checks/widget_no_border.rs::drive
 fn tools/ui-verify/src/checks/widget_rotate.rs::drive
 fn tools/ui-verify/src/checks/zoom_gallery.rs::drive
 fn tools/ui-verify/src/checks/zoom_gallery.rs::photograph

@@ -56,12 +56,7 @@ impl Check for TextOnAScanCanStillBeSweptOverTheImage {
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let Some(source) = crate::fixture::operator_file(FIXTURE) else {
         return Err(Error::new(format!(
             "{}. This check needs a page that is ONE image with an invisible OCR layer over it; a document with ordinary text would not reproduce the precedence question at all.",

@@ -104,12 +104,7 @@ fn set_up(
     fixture: &str,
     trace_name: &str,
 ) -> Result<(Session, Driver, CanvasMapping)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     if !ctx.allow_input {
         return Err(Error::new(
             "input is disabled (--no-input). This check clicks the canvas. Reported as SKIPPED \

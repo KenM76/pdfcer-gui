@@ -163,12 +163,7 @@ fn placement_error(pos: &Pos, page_rect: crate::geom::LRect) -> Option<(f64, f64
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx
         .pdf
         .clone()

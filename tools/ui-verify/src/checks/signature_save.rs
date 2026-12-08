@@ -63,12 +63,7 @@ impl Check for AnInvalidatingSaveIsWarnedAbout {
               sentence describing it in another"
 )]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // The fixture is NOT `ctx.pdf`, and that is the same ruling `reflow`
     // makes: the oracle here is bound to a document with one approval
     // signature and a page to spare, so a `--pdf` an operator passed would be

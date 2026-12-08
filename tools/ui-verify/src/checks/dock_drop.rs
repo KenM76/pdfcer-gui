@@ -191,12 +191,7 @@ fn verdict(failures: &[String]) -> Option<String> {
 /// The launch every check in this module makes: Edit, default arrangement, the
 /// fixture open, both diagnostic channels on.
 fn launch(ctx: &CheckContext, artifact: &str) -> Result<Session> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx
         .pdf
         .clone()

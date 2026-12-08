@@ -58,12 +58,7 @@ impl Check for PanelsFloatCloseAndDock {
 /// The reset is prepended **here** rather than at each call site so that no
 /// future section can be added without it. See the module header, defect 1.
 fn run_once(ctx: &CheckContext, tag: &str, invoke: &str) -> Result<crate::trace::Trace> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| {
         Error::new(
             "no --pdf. The Layers panel draws nothing without a document, so a run with no file \

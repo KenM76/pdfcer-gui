@@ -184,16 +184,8 @@ pub mod metadata;
 pub mod model3d;
 /// The question asked before a document with an open 3D window closes.
 pub mod model3dclose;
-/// The 3D viewer's light strength, aimed sun and lamp cost.
-pub mod model3dlight;
 /// The 3D viewer's render mode, shadow and highlight choices.
 pub mod model3dlook;
-/// The 3D viewer's measure tool.
-pub mod model3dmeasure;
-/// How the 3D viewer's face, edge and corner measure says its figures.
-pub mod model3dreadout;
-/// The 3D viewer's face, edge and corner measure.
-pub mod model3dselect;
 pub mod model3dshot;
 /// The sized-New dialog's copy — the size list, the orientation pair, the
 /// custom fields and the one refusal. Consumed by

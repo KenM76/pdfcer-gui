@@ -94,12 +94,7 @@ fn run(name: &'static str, defect: &'static str, ctx: &CheckContext, set: &Set) 
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport, set: &Set) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let reference = exe
         .parent()
         .map(|d| d.join("models").join(set.name))

@@ -59,7 +59,8 @@ pub fn named_value(name: &str, value: &str) -> String {
 #[must_use]
 pub fn unit_word(mm_per_unit: f64) -> &'static str {
     let is = |mm: f64| (mm_per_unit - mm).abs() <= mm * 1e-9;
-    let inch = crate::units::mm_from_points(crate::units::points_from_inches(1.0));
+    let inch =
+        pdfcer_gui_base::units::mm_from_points(pdfcer_gui_base::units::points_from_inches(1.0));
     match () {
         () if is(1.0) => "mm",
         () if is(10.0) => "cm",

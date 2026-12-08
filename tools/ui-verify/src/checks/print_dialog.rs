@@ -47,12 +47,7 @@ impl Check for PrintDialogReachesTheSpooler {
 }
 
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // A document is a precondition, not a convenience: `file.print` is
     // registered `enabled_when("doc.open")`, so with nothing open the control
     // is greyed and a click on it would be measuring the enable predicate

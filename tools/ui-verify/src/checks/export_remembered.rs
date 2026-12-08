@@ -307,12 +307,7 @@ fn token<'a>(lines: &'a [(&'static str, TraceLine)], event: &str, field: &str) -
 
 #[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // All three export commands decline with nothing open, so a document is
     // required; the committed title block is the default.
     let pdf = match &ctx.pdf {

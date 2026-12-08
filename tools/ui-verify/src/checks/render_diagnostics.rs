@@ -48,12 +48,7 @@ impl Check for RenderDiagnosticsOpensItsReport {
 }
 
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // A document is a precondition and not a convenience: the command is
     // registered `enabled_when("doc.open")`, so with nothing open the control is
     // greyed and a click on it proves nothing about the arm behind it.

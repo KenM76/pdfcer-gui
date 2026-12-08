@@ -77,12 +77,7 @@ impl Check for AdoptWidgetPutsAFormControlBack {
 
 #[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // A copy, so the insert never writes into a file the repository holds.
     let target = repo_fixture(TARGET)
         .ok_or_else(|| Error::new(format!("the fixture `{TARGET}` is not on disk.")))?;

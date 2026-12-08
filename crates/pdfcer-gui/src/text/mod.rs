@@ -5,7 +5,9 @@
 //! type from this crate and so cannot live in the base.
 
 #[cfg(feature = "3d")]
-pub use pdfcer_gui_3d::text::{model3dlens, model3dmap};
+pub use pdfcer_gui_3d::text::{
+    model3dlens, model3dlight, model3dmap, model3dmeasure, model3dreadout, model3dselect,
+};
 pub use pdfcer_gui_base::text::*;
 
 pub mod menus;

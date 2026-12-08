@@ -93,12 +93,7 @@ impl Check for ReadModeHidesTheChrome {
 }
 
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // A document is a precondition rather than a convenience: with nothing
     // open the dock mounts nothing and the canvas draws one sentence, so
     // "the chrome went away" would be measuring a window that had very little

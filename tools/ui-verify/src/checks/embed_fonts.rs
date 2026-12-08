@@ -65,12 +65,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              the same window with the button greyed, which is a correct outcome.",
         ));
     }
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| {
         Error::new(
             "no --pdf. This check needs a document that names a font it does not carry; a fully \

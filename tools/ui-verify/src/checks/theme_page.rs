@@ -169,12 +169,7 @@ fn is_white_paper(c: Rgb) -> bool {
     reason = "one linear scripted sequence; splitting it would hide the order the steps must happen in"
 )] // ui-text-exempt: lint justification, never displayed
 fn page_stays_white(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // A DOCUMENT IS THE SUBJECT HERE, unlike its sibling. That check launches
     // with nothing open on purpose, because `file.settings` is
     // application-scoped; this one is about the SHEET, and there is no sheet

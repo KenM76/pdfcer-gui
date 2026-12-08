@@ -161,12 +161,7 @@ fn launch(
     report: &mut CheckReport,
     r: &Restyle,
 ) -> Result<(Session, ScriptedPointer, PageGeometry, DocPoint)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // `--pdf` and `--doc-point` are ignored: the gesture needs a point IN
     // text, which `fixture::text_point_target` owns.
     let (pdf, target) = crate::fixture::text_point_target();

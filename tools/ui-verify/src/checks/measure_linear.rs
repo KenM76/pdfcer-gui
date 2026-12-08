@@ -121,12 +121,7 @@ impl Check for MeasureLinearPlacesADimension {
 #[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     // --- preconditions -----------------------------------------------------
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // Not optional. Every `measure.*` command is registered
     // `.enabled_when("doc.pages")`, so with nothing open the control is
     // correctly greyed — and a check that drove that would be asserting the

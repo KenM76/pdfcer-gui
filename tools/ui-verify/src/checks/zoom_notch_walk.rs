@@ -269,12 +269,7 @@ struct Held {
 
 /// What both launches need: the spec on `--pdf`, its page and `--doc-point`.
 fn rig_spec(ctx: &CheckContext, trace: &str) -> Result<(LaunchSpec, PageGeometry, DocPoint)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = ctx.pdf.clone().ok_or_else(|| Error::new("no --pdf."))?;
     let target = ctx.target.ok_or_else(|| {
         Error::new("no --doc-point. This check needs a detail to hold under the pointer.")

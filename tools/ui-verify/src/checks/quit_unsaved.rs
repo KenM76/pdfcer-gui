@@ -64,12 +64,7 @@ impl Check for ClosingTheProgramAsksBeforeLosingUnsavedWork {
 
 /// Launch on the fixture. `Err` is a SKIP.
 fn launch(ctx: &CheckContext, trace: &str) -> Result<(Session, PathBuf)> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     let pdf = workspace_root().join(FIXTURE);
     if !pdf.is_file() {
         return Err(Error::new(format!("fixture missing: {}", pdf.display())));

@@ -96,12 +96,7 @@ fn open_and_select(
     fixture: &str,
     label: &str,
 ) -> Result<std::result::Result<Run, String>> {
-    let exe = ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
     // NOT `ctx.pdf`: the oracle here is bound to a document whose
     // certification, `/AcroForm` and widget geometry are all known, so a
     // `--pdf` an operator passed would be measured against an expectation that
