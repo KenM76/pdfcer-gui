@@ -348,6 +348,8 @@ def self_test() -> int:
 
 
 def main() -> int:
+    # A finding quotes source, which may hold characters the console cannot print.
+    sys.stdout.reconfigure(errors="backslashreplace")
     if "--self-test" in sys.argv[1:]:
         return self_test()
 

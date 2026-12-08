@@ -15,6 +15,7 @@ use crate::canvas::selection::AnnotKind;
 use crate::text::panels::dimension as t;
 
 mod anchors;
+mod label;
 
 /// The region this section publishes.
 const REGION: &str = "properties.dimension"; // ui-text-exempt: trace region name, never displayed
@@ -129,7 +130,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
 
     display_toggle(ui, record, actions);
     area_toggle(ui, record, actions);
-    label_row(ui, record, actions);
+    label::label_row(ui, record, actions);
     anchors::show(ui, doc, &model, record, actions);
 
     // --- the overrides --------------------------------------------------
@@ -151,66 +152,6 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
     }
     ui.separator();
     true
-}
-
-/// **Say something other than the measurement**, without changing it.
-fn label_row(
-    ui: &mut Ui,
-    record: &pdfcer_core::dimension::DimensionRecord,
-    actions: &mut Vec<Action>,
-) {
-    ui.separator();
-    ui.label(t::label_heading());
-
-    let current = record.label_override.clone().unwrap_or_default();
-    let id = ui.make_persistent_id(("dimension-label", record.id.0));
-    let mut draft: String = ui
-        .data(|d| d.get_temp::<String>(id))
-        .unwrap_or_else(|| current.clone());
-
-    let response = ui.text_edit_singleline(&mut draft);
-    crate::diag::ui_rect(LABEL_REGION, response.rect);
-    ui.data_mut(|d| d.insert_temp(id, draft.clone()));
-
-    // On focus loss OR Enter — the two ways a person finishes typing. Neither
-    // alone is enough: an operator who tabs away has finished, and one who
-    // presses Enter without moving has too.
-    let done = response.lost_focus();
-    if done && draft.trim() != current {
-        let next = draft.trim();
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed.
-            format!(
-                "dimension-label-requested id={} len={}",
-                record.id.0,
-                next.len()
-            )
-        });
-        actions.push(Action::Dimension(DimensionAction::SetLabel {
-            dimension: record.id,
-            // EMPTY MEANS RESTORE, and the engine says so in as many words:
-            // *"pass `None` to restore the measurement instead."* Clearing the
-            // box is the operator saying "go back to the number", which is
-            // exactly what `None` means — so there is no separate Clear button
-            // to keep in step with the field.
-            label: (!next.is_empty()).then(|| next.to_owned()),
-        }));
-    }
-
-    // The measured value is NOT shown here, and it is a real gap rather
-    // than a decision: `DimensionRecord` does not carry it — the measurement is
-    // computed from the geometry and the group's scale, and only
-    // `DimensionLabelChange` hands it back, at the moment of a change.
-    //
-    // ⇒ So an operator looking at a ce dimension captioned *"see detail B"* has
-    // no way here to learn what it actually measures. That is worth closing and
-    // is filed rather than papered over; the honest interim is to say the
-    // measurement is still underneath, which is the fact that decides whether
-    // they trust the override at all.
-    if record.label_override.is_some() {
-        ui.small(t::label_overridden());
-    }
-    ui.small(t::label_hint());
 }
 
 /// The radius / diameter choice, for a circular ce dimension only; a

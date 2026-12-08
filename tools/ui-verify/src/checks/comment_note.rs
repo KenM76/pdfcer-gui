@@ -324,15 +324,9 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     session.settle(8);
     driver.click_at(at)?;
     session.settle(12);
-    // THE PRECONDITION IS READ FIRST, and the order is the whole point.
-    //
-    // Until 2026-08-29 the `selected=1` assertion below stood AHEAD of this
-    // one, so a run in which the `V` never arrived — the case this SKIP exists
-    // to name, and one `scale_switch` has measured at zero arrivals in six —
-    // drew a second rectangle instead of selecting the first, reported
-    // `selected=0`, and went red saying *"the canvas selected the shape and the
-    // Comments panel did not find it"* about a canvas that had selected
-    // nothing. A guard placed after the assertion it guards is not a guard.
+    // The precondition is read before the assertion it guards: without a
+    // selection the click drew a second shape, and `selected=0` would blame
+    // the panel for a canvas that selected nothing.
     if session.trace()?.events(SELECTED).count() == 0 {
         return Err(Error::new(format!(
             "the click on the shape produced no `{SELECTED}` line, so nothing is selected and a \

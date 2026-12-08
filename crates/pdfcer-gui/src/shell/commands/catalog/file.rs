@@ -170,25 +170,6 @@ pub(super) fn band() -> Vec<Command> {
         // Said plainly rather than implied, because a comment claiming a
         // pixel-level result this file cannot deliver is the drift this module
         // keeps recording.
-        //
-        // **DISCHARGED 2026-09-05.** What stood here added *"…and
-        // `app::recent::menu` draws it with `ui.menu_button(text.label, …)` …
-        // what the operator sees in File ▸ File does not change until that
-        // custom item is taught to paint it — which is a change in
-        // `app::recent`, not here."* It is now taught: that function calls
-        // `menu_image_text_button` with [`crate::icons::Icon::Recent`], and the
-        // approved mockup's `['Recent','recent',{menu:1}]` — an icon AND a word
-        // — is what File ▸ File draws.
-        //
-        // ⇒ The sentence was accurate, named the exact file, and sat
-        // unactioned for a day. **A comment that names where the other half of
-        // the work lives is the best available substitute for a mechanism and
-        // is still not one** — the same finding `RESUME.md` records about
-        // "read that Pass's note before anything else next session". What moved
-        // it was `tools/compare-mockup-ribbon.py` learning to resolve BOTH
-        // sides to the asset each control draws, at which point a control the
-        // mock glyphs and the product does not became a printed difference
-        // rather than a paragraph.
         command(FILE_RECENT, t::file_recent(), 102).with_icon("recent"),
         //
         // It takes the `save` glyph, and Save-a-copy no longer has to give
@@ -196,17 +177,6 @@ pub(super) fn band() -> Vec<Command> {
         // read as one control drawn twice - this module's own convention - and
         // of the two, the bare `save` body belongs to the one an operator
         // presses fifty times a day without reading the label.
-        //
-        // **The consequence of that — Save-a-copy going without — is
-        // DISCHARGED as of 2026-09-04**, by `save-copy`, a glyph drawn for that
-        // role and adopted from the outside review of 2026-09-03. What was
-        // written here was *"Save-a-copy renders as text, which is a real answer
-        // for a control whose whole meaning is in the words 'a copy'."* The
-        // sentence was true and the arrangement it described was the right one
-        // while `save` was the only save-family art in the set; it was a ruling
-        // about which of two controls got the SHARED key, never a ruling that a
-        // copy verb may not be drawn. Three bodies now exist, so nothing is
-        // being taken from Save.
         //
         // **The rule that survives is the one this block was really making,
         // and it is now the family's grammar rather than a tie-break.** All
@@ -244,19 +214,7 @@ pub(super) fn band() -> Vec<Command> {
         // not instead of it. The two are different acts (see `Action::SaveAs`),
         // and every editor the operator uses offers both.
         //
-        // **The icon refusal here is DISCHARGED as of 2026-09-04**, by
-        // `save-as` — a glyph drawn for this role and adopted from the outside
-        // review of 2026-09-03. It was refused *"on the same reasoning
-        // `file.new` and `file.ocr` record: the icon directory is declared the
-        // operator's own art, every reuse here would mislead, and a control
-        // that draws its own words is better than a false provenance note"* —
-        // and it is spent the same way those are. The provenance clause was
-        // never an argument that this control should be wordless forever, only
-        // that a build session could not be the one to end it. It did not.
-        //
-        // **The "every reuse would mislead" half is the durable half**, and
-        // the two glyphs it was steering away from are the two this drawing has
-        // to keep visibly apart from:
+        // The `save-as` glyph must stay visibly apart from two others:
         //
         // * **NOT `save`.** That is the bare body with a single label slot and
         //   no instrument over it — the plain, fifty-times-a-day press, and the
@@ -593,21 +551,6 @@ pub(super) fn band() -> Vec<Command> {
         // predicate rather than `doc.open` — text is drawn on pages, and a
         // legal `/Count 0` document has none to copy from.
         //
-        //
-        // The sentence above used to begin *"The `copy` icon, the `doc.pages`
-        // predicate and both tooltips come across unchanged"*, and the icon
-        // clause is the part that stopped being true. These two take
-        // `copy-page-text` and `copy-document-text` as of 2026-09-04 — glyphs
-        // drawn for these two roles and adopted from the outside review of
-        // 2026-09-03.
-        //
-        // This was never a recorded refusal; it was a BORROW, and the borrow is
-        // the failure this module's own convention names. `copy` was worn here
-        // and by `edit.copy` and by `pages.copy` — **four controls drawn
-        // identically**, which is precisely what "several controls reading as
-        // one control drawn repeatedly" means, and two of the four sit adjacent
-        // in this very group. The convention was being stated in this file and
-        // then broken two registrations later.
         //
         // **Three separations, and all three are load-bearing:**
         //

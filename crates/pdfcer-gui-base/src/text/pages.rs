@@ -317,12 +317,6 @@ pub fn inserted(
         line.push_str(" That file's bookmarks did not come across.");
     }
     // Two forms, because "Nor did..." needs something to follow.
-    //
-    // Found by the test beside this, not by reading: with `outline_dropped`
-    // false the sentence came out *"Inserted 1 page after page 1. Nor did its
-    // page numbering..."*, which is broken English and reads as a missing
-    // sentence rather than a deliberate one. A conditional clause written as a
-    // continuation is only correct in the branch its author had in mind.
     if structures.labels_dropped {
         if structures.outline_dropped {
             line.push_str(" Nor did its page numbering");
@@ -363,19 +357,6 @@ pub fn inserted(
         )),
     }
     // "N MORE" only works when something came before it.
-    //
-    // Found by a driven run, not by reading: on a source whose orphans are ALL
-    // unrecoverable the re-registering clause is skipped, and the sentence came
-    // out *"Inserted 2 pages after page 2. 3 more lost their field definitions
-    // entirely..."* — more than what? It reads as a sentence with one deleted
-    // in front of it.
-    //
-    // This is the SECOND continuation-clause defect in this one function, and
-    // the first was fixed an hour earlier three clauses up ("Nor did its page
-    // numbering"). That is the lesson worth more than either fix: a conditional
-    // clause written as a continuation is only correct in the branch its author
-    // had in mind, and finding one is a reason to sweep the whole sentence
-    // rather than to patch the instance.
     let led = orphans.saturating_sub(unrecoverable) > 0;
     match unrecoverable {
         0 => {}

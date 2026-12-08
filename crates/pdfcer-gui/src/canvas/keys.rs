@@ -323,7 +323,7 @@ pub(super) fn canvas_keys(
     //
     // typing-guard-exempt: this asks whether a WIDGET holds the keyboard, so
     // that Escape can still reach the rung that settles a canvas draft.
-    if ctx.text_edit_focused() {
+    if ctx.text_edit_focused() || crate::app::keyclaim::escaped_field(ctx).is_some() {
         // typing-guard-exempt: Escape must reach the draft-settling rung below;
         // Delete yields to a draft on its own branch. See the note above.
         return;

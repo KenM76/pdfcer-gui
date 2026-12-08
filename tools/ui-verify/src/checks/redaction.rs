@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/redaction.md`.
 
+use crate::checks::shared::invokes;
 use std::path::{Path, PathBuf};
 
 use super::driving::{
@@ -254,14 +255,6 @@ fn start(
         )));
     }
     Ok(session)
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// Click a ribbon tab and confirm the shell reported it.

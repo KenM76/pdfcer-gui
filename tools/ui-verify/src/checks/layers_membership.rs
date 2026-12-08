@@ -4,6 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/layers_membership.md`.
 
+use crate::checks::shared::engine_fixture;
 use std::collections::BTreeMap;
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment};
@@ -413,12 +414,6 @@ fn highlighted_row(rows: &BTreeMap<String, bool>) -> Option<String> {
     rows.iter()
         .find(|(_, on)| **on)
         .map(|(name, _)| name.clone())
-}
-
-/// Resolve a fixture under the engine repository's synthetic corpus.
-fn engine_fixture(rel: &str) -> Option<std::path::PathBuf> {
-    let path = std::path::Path::new("D:/Dev/pdfcer/fixtures/synthetic").join(rel);
-    path.is_file().then_some(path)
 }
 
 /// A page-space point, through the mapping and the window frame, to a desktop

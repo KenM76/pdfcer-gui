@@ -17,6 +17,7 @@ mod nodes;
 use crate::checks::driving::{
     SHELL_DIAG_ENV, click_mode_segment, declared, declared_or_in_overflow,
 };
+use crate::checks::shared::selection_count;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
@@ -27,8 +28,6 @@ use crate::sys::vk;
 
 /// The mode whose ribbon carries Edit ▸ Arrange.
 const MODE: &str = "edit";
-/// `canvas … sel=N …`, the per-frame canvas line.
-const CANVAS_EVENT: &str = "canvas"; // ui-text-exempt: a trace event name, never displayed
 /// The Edit tab and the panel's ribbon control.
 const EDIT_TAB: &str = "ribbon.tab.edit";
 const ALIGN_ITEM: &str = "ribbon.item.edit.align";
@@ -79,15 +78,6 @@ impl Check for AlignLeftMovesEveryBoxInOneUndo {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-fn selection_count(session: &Session) -> Result<usize> {
-    Ok(session
-        .trace()?
-        .events(CANVAS_EVENT)
-        .last()
-        .and_then(|l| l.get_usize("sel"))
-        .unwrap_or(0))
 }
 
 #[allow(clippy::too_many_lines)]

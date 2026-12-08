@@ -149,13 +149,7 @@ pub(super) fn press(session: &Session, driver: &Driver, ui_rect: &str, id: &str)
     Ok(())
 }
 
-/// How many times the shell has reported `id` invoked.
-pub(super) fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
-}
+pub(super) use crate::checks::shared::invokes;
 
 /// Whether the application declared `name` at a usable rectangle.
 ///

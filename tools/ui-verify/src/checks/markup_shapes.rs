@@ -8,6 +8,7 @@ use crate::checks::driving::{
     self, INVOKE_EVENT, ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, UNIMPLEMENTED_EVENT, declared,
     declared_names, list, list_str, shell_trace,
 };
+use crate::checks::shared::invokes;
 use crate::checks::text_selection::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
@@ -97,14 +98,6 @@ impl Check for MarkupFreehandAndVertexKinds {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// Every `markup-commit` line for one kind.

@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/off_page_ceiling.md`.
 
+use crate::checks::shared::resolve_exe;
 use std::path::{Path, PathBuf};
 
 use crate::checks::driving::SHELL_DIAG_ENV;
@@ -444,15 +445,6 @@ fn spawn_scales(trace: &Trace) -> Vec<f32> {
 // ---------------------------------------------------------------------------
 // launching and waiting
 // ---------------------------------------------------------------------------
-
-fn resolve_exe(ctx: &CheckContext) -> Result<PathBuf> {
-    ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })
-}
 
 fn repo_fixture(name: &str) -> Result<PathBuf> {
     crate::checks::driving::repo_fixture(

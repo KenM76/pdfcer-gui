@@ -51,6 +51,16 @@ Enter pressed whatever it landed on — Save As, in the driven reproduction.
 applies only to a widget that held focus last frame and still does, which
 the seat does from the frame after the click.
 
+## Escape leaving a text field
+
+egui drops keyboard focus on a bare Escape in `Focus::begin_pass`, before any
+widget runs, so on that pass `text_edit_focused()` is false everywhere. The
+input hook runs earlier and still sees the focused id: when it is a
+`TextEdit` and the input holds a bare Escape, the id is stored for the pass
+and `escaped_field` returns it. The canvas Escape ladder yields while it is
+set, so leaving a field does not also clear the selection; a field that sends
+on Escape compares the id with its own and sends its draft on that pass.
+
 ## Trace
 
 | line | when |
@@ -60,4 +70,5 @@ the seat does from the frame after the click.
 ## Verified by
 
 `ui-verify` check `arrows_in_a_text_draft_stay_with_the_caret`
-(`docs/modules/ui-verify/checks/draft_arrows.md`).
+(`docs/modules/ui-verify/checks/draft_arrows.md`); the Escape note by
+`a_dimensions_override_box_takes_lines_and_symbols`.

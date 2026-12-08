@@ -350,10 +350,13 @@ pages_are_drawn_before_he_scrolls_to_them|--pdf fixtures/synthetic-image-only-8p
 # tell a step from a wrap. No aim point; it clicks the field the census names.
 tab_moves_between_form_fields|--pdf fixtures/three-text-fields.pdf
 
-# Each reads `--pdf` as its subject, and the shared sheet has neither fields
-# without drawn values nor a font subset short of a key.
+# Reads `--pdf` as its subject; the shared sheet has no fields without drawn
+# values.
 a_form_without_drawn_values_draws_and_clicks|--pdf fixtures/need-appearances-fields.pdf
-a_key_the_subset_lacks_comes_from_its_installed_face|--pdf fixtures/augment-subset.pdf
+
+# Given no `--pdf` it drives its committed fixture with the face beside it;
+# a `--pdf` is read as the operator's drawing and needs that face installed.
+a_key_the_subset_lacks_comes_from_its_installed_face|
 
 # The shared aim is bare paper. These five need a click that lands on a
 # run of text in a document with real text objects in it; the a1 sheet is

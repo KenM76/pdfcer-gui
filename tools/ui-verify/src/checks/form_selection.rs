@@ -4,6 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/form_selection.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment};
+use crate::checks::shared::engine_fixture;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, ScreenPoint, WindowFrame};
 use crate::error::{Error, Result};
@@ -60,12 +61,6 @@ impl Check for AClickInsideAFormSelectsWhatIsDrawnThere {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// Resolve a fixture under the engine repository's synthetic corpus.
-fn engine_fixture(rel: &str) -> Option<std::path::PathBuf> {
-    let path = std::path::Path::new("D:/Dev/pdfcer/fixtures/synthetic").join(rel);
-    path.is_file().then_some(path)
 }
 
 /// Run the sequence.

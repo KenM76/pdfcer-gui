@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/scale_sweep.md`.
 
+use crate::checks::shared::selection_count;
 use std::fmt::Write as _;
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV, arm_select_from_ribbon, click_mode_segment};
@@ -548,17 +549,6 @@ fn probe_pointer(
         ));
     }
     Ok(())
-}
-
-/// How many objects the application says are selected, from its own layout
-/// line.
-fn selection_count(session: &Session) -> Result<usize> {
-    Ok(session
-        .trace()?
-        .events(CANVAS_EVENT)
-        .last()
-        .and_then(|l| l.get_usize("sel"))
-        .unwrap_or(0))
 }
 
 /// The grip box the selection published, if any.

@@ -227,92 +227,16 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     };
     let prefs_path = dir.join(PREFS_FILE);
 
+    // On the way out the preferences are RESET to the bare seed
+    // (`sandbox::reset_prefs`), never deleted. The seed holds one key that is
+    // not a print preference, `ask_default_app = false`. Deleting it brings back
+    // the default-app offer, which takes the foreground and swallows the next
+    // check's first click. The reset matters most under `--shared-profile` and
+    // when this check is run by hand against a real install.
     //
-    //
-    // **What this paragraph used to say, and what its one wrong clause
-    // cost.** It said *"`userdata/` is not among the sibling directories it brings,
-    // so every check begins with no preferences file of any kind"*, and concluded
-    // from that that the delete at the top of this function always finds nothing —
-    // which is what made the delete look free. The clause was **true on the day it
-    // was written**. `sandbox::seed_prefs` then began writing a
-    // `userdata/preferences.txt` holding exactly one key — `ask_default_app =
-    // false`, suppressing the O173 startup offer — and **no signature anywhere
-    // changed**, so neither the compiler nor any test could see that this comment
-    // had become the opposite of the truth. Every check now begins with a
-    // preferences file; the delete always found it; and what it removed was the
-    // suppression.
-    //
-    // So why keep it. Because the two runs where it is NOT redundant are
-    // exactly the two where losing the file would cost the most:
-    //
-    //   1. `--shared-profile`, where every check writes to ONE `userdata/`
-    //      beside the binary. That flag exists to reproduce a run made before
-    //      isolation existed, and a person reaching for it is already
-    //      debugging something confusing. `print_orientation = landscape` and
-    //      `print_copies = 3` left behind for the next hundred checks is not
-    //      what they should find.
-    //   2. A hand run of the form `--check the_print_window_opens_… --exe
-    //      <somewhere real>`, which is how a defect in this check will actually
-    //      be investigated. If isolation fails for any reason — a read-only
-    //      directory, a link that cannot be made — the harness reports it and
-    //      skips, but a `--shared-profile` retry against a real install is the
-    //      obvious next move, and that install's `userdata/` holds settings a
-    //      person chose.
-    //
-    // **RESET to the bare seed, never deleted — and this paragraph used
-    // to argue the opposite, at length and persuasively.** The argument it made
-    // was: `ui_scale` writes back `1.0` because that is a real, safe, non-absent
-    // value of the one key it owns, whereas here the neutral state is *no print
-    // preferences at all* — which is what a fresh `userdata` folder has, is the
-    // state `PrintPrefs::default` is specified against, and is not something any
-    // non-default print value could be left behind to represent. Writing the
-    // shipped defaults into the file would additionally be a lie of a different
-    // kind, making a later reader think the operator had chosen them.
-    //
-    // Every clause of that is still true, and it still reached the wrong
-    // conclusion, because **the file holds one key that is not a print
-    // preference.** `sandbox::reset_prefs` writes the header and nothing else:
-    // `ask_default_app = false`, and no print keys whatever. So it delivers
-    // *exactly* the neutral state the old argument was reaching for — every print
-    // key absent, every one taking its compiled-in default, nothing pinned, no
-    // chosen-looking value left behind — while keeping the O173 offer shut.
-    // Deletion does not, because an absent `ask_default_app` takes its own
-    // compiled-in default, and that one is `true`.
-    //
-    // **What it cost, measured 2026-09-13 by driving the check.** The
-    // control launch's trace carries `dialog-owned title="Open PDFs with pdfcer"
-    // owned=true` and `dialog-focus — focused=Some(true)` forty lines ahead of the
-    // File-tab click, and the click then produced no `ribbon-tab-activated` line at
-    // all: it went to the offer's window, which had the foreground. The check
-    // skipped saying *"the click on `ribbon.tab.file` produced no
-    // `ribbon-tab-activated tab=file` line, so no click reached the ribbon"*, and
-    // **five documents in this repository then recorded that as a ribbon defect** —
-    // "the File-tab route", promoted to a suite-wide blocker on the strength of a
-    // second check reporting the same sentence. The ribbon was never involved. An
-    // absence reported by a check is first a question about the check.
-    //
-    // ⇒ `sandbox::write_prefs` exists precisely to close this class, and its own
-    // doc table names THIS CHECK as one of the three that lost the seed. The repair
-    // made then covered the **write** path — the seeding call below goes through
-    // `write_prefs` — and not the **delete** path sixty lines above it. *A fix that
-    // names its victims can still miss one*, and the one it misses is the one
-    // spelled with a different verb.
-    //
-    //
-    // (The exits ABOVE this point deliberately have no guard, and that is not
-    // an oversight: everything above resolves arguments — the exe, the PDF,
-    // `--no-input`, the ui-rect event, the `userdata` folder — and not one of
-    // them has touched the disk yet. A guard placed earlier would rewrite a
-    // preferences file this check never wrote — byte-identical to the seed inside
-    // a sandbox, and a loss of the operator's own print settings on the two paths
-    // above where it is not.)
-    //
-    // Failure to reset **in the guard** is REPORTED and does not change the
-    // verdict: this check's assertions are about the application, and a harness
-    // that downgraded a real pass because it could not rewrite a file on its way
-    // out would be reporting its own housekeeping as a defect in the program.
-    // Failure to reset **before the control run** is a SKIP, which is the opposite
-    // treatment and deliberately so — see there.
+    // The exits above this point need no guard: nothing has touched the disk yet.
+    // A failure to reset in the guard is reported and leaves the verdict alone.
+    // A failure to reset before the control run is a SKIP (see there).
     struct Neutral<'a>(&'a Path);
     impl Drop for Neutral<'_> {
         fn drop(&mut self) {

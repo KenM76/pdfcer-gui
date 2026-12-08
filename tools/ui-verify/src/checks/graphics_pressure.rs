@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/graphics_pressure.md`.
 
+use crate::checks::shared::resolve_exe;
 use std::path::{Path, PathBuf};
 
 use crate::checks::driving::SHELL_DIAG_ENV;
@@ -196,15 +197,6 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 // ---------------------------------------------------------------------------
 // launching
 // ---------------------------------------------------------------------------
-
-fn resolve_exe(ctx: &CheckContext) -> Result<PathBuf> {
-    ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })
-}
 
 /// This module's fixture, resolved by [`crate::checks::driving::repo_fixture`].
 fn repo_fixture(name: &str) -> Result<PathBuf> {

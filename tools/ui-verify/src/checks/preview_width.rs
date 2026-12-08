@@ -10,6 +10,7 @@ use crate::checks::driving::{
     declared_or_in_overflow, list,
 };
 use crate::checks::scripteddrive::{offscreen, offset, zoom_to};
+use crate::checks::shared::selection_count;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
@@ -97,16 +98,6 @@ fn zoom_now(session: &Session) -> Result<f32> {
         .last()
         .and_then(|l| l.get_f32("zoom"))
         .unwrap_or(0.0))
-}
-
-/// How many objects the canvas last reported as selected.
-fn selection_count(session: &Session) -> Result<usize> {
-    Ok(session
-        .trace()?
-        .events(CANVAS_EVENT)
-        .last()
-        .and_then(|l| l.get_usize("sel"))
-        .unwrap_or(0))
 }
 
 /// Read every `canvas-shape-drawn` line written **after** `mark`, and answer

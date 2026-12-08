@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/escape_commits_text.md`.
 
+use crate::checks::driving::list_str;
 use crate::checks::driving::{
     SHELL_DIAG_ENV, TAB_EVENT, declared, declared_names, list, shell_trace,
 };
@@ -262,13 +263,4 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     }
     report.note("★★ …and `Ctrl+Z` took it back, which is what makes committing the safe default");
     Ok(None)
-}
-
-/// Render a list of borrowed strings for a failure message.
-fn list_str(items: &[&str]) -> String {
-    if items.is_empty() {
-        "none".to_owned()
-    } else {
-        items.join(", ")
-    }
 }

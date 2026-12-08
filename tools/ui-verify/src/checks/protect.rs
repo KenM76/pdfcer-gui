@@ -6,6 +6,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/protect.md`.
 
+use crate::checks::shared::invokes;
 use std::path::{Path, PathBuf};
 
 use super::driving::{
@@ -190,14 +191,6 @@ fn press(session: &Session, pointer: &ScriptedPointer, ui_rect: &str, id: &str) 
         )));
     }
     Ok(())
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// Whether the application declared `name` at a usable rectangle.

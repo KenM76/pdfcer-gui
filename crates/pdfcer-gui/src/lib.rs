@@ -10,47 +10,20 @@
 
 pub mod app;
 pub mod canvas;
-// ⚠ THE **OS** CLIPBOARD, and it is NOT `canvas::clipboard`.
-//
-// `canvas::clipboard` is pdfcer's own internal one — it carries selected page
-// objects from one place in a document to another, in pdfcer's own types, and
-// no other program can see it.
-//
-// THIS one is O120's second half: the bytes another application receives when
-// the operator pastes into Word, a drawing program or LibreOffice, in the formats and
-// the ORDER those programs read. Nothing here places anything yet, and the
-// module header says at length what is missing and why shipping half of it
-// would be worse than shipping none.
+// The OS clipboard: the formats other programs read. Not `canvas::clipboard`,
+// which carries page objects within pdfcer only.
 pub use pdfcer_gui_base::clipboard;
-// The shell's stationary, screen-anchored surfaces — Print today, Properties
-// and the settings host to come. A dialog is one transaction with a start and
-// an end; a panel is somewhere you dip in and out of. See DIALOGS' own header
-// for that distinction and for why a print does not push an `Action`.
+// Screen-anchored dialogs: one transaction each, with a start and an end.
 pub mod dialogs;
-// Find: the query and its options, the one place a search is run, the rule
-// that decides what the position readout says, and the bar itself. See FIND's
-// own header for the `find_text` wildcard trap it exists to avoid, for why the
-// bar is docked rather than floating, and for what an edit does to a hit list.
 // The system file pickers: rfd on the desktop, the platform's picker on Android.
 pub mod filedialog;
+// Find: the query, the one place a search runs, and the bar.
 pub mod find;
 // The system bars' insets, which eframe reports only on iOS.
 pub mod insets;
-// The dock's panel bodies — Bookmarks, Layers, Signatures, Fonts, Objects and
-// the properties panel. See PANELS' own header for the reachability contract
-// every one of them has to satisfy.
-/// **A page drag in flight** — the state four surfaces share while the
-/// operator is carrying pages from one document's page list to another's, or
-/// onto the page view.
+// The dock's panel bodies.
 pub mod panels;
-/// Putting a password on a document, changing what it allows, and taking the
-/// protection off — `OPERATOR_REQUESTS.md` **O119**, approved 2026-09-04.
 pub use pdfcer_gui_base::protect;
-// Redaction: the apply pipeline and its absence proof, salvaged whole from the
-// old shell — the ONE place that proof exists anywhere, `pdfcer-core` included.
-// See REDACT's own header for the two full rewrites, for why the proof is made
-// unskippable rather than merely available, and for why a redaction never
-// overwrites the file it came from.
 pub mod render;
 // The documents open last run, reopened on a host that ends the process.
 pub mod reopen;
@@ -65,17 +38,9 @@ pub mod text;
 
 pub use pdfcer_gui_base::viewer;
 
-// The floor of this crate's stack, re-exported so that `crate::diag::…`,
-// `crate::units::…`, `crate::secret::…` and `crate::acrobat::…` mean what
-// they have always meant. THEY LIVE IN `pdfcer-gui-base` — a separate crate,
-// and that is the point: cargo forbids a cycle between crates, so nothing in
-// there can call back up into this one. See that crate's `Cargo.toml` for
-// the admission test and DESIGNS.md for the staged plan. Some, like `ocr`, are
-// themselves re-exported by base from a feature crate beneath it.
-//
-// The alternative was to rewrite ~1,200 call sites to say `pdfcer_gui_base::`.
-// That would document the crossing at every use site and buy nothing else: the
-// boundary is in the crate graph, not in the spelling.
+// The lower crates' modules, re-exported so `crate::diag::…` and the rest
+// resolve here. They live in `pdfcer-gui-base` (or a feature crate beneath it),
+// which cannot call back up into this one; the boundary is in the crate graph.
 #[cfg(feature = "signing")]
 pub use pdfcer_gui_base::sign;
 pub use pdfcer_gui_base::{
@@ -123,21 +88,10 @@ pub fn run(initial: Option<PathBuf>, page: Option<usize>) -> eframe::Result {
         .with_inner_size(INITIAL_WINDOW_SIZE)
         .with_min_inner_size(MIN_WINDOW_SIZE);
 
-    // Test-harness placement: put the window somewhere explicit and do NOT
-    // let it take focus.
-    //
-    // Carried across from the old shell with its reasoning intact. A GUI
-    // defect has one honest oracle — the running application — but driving
-    // that on the operator's own desktop takes their focus and covers their
-    // work. Given a position off the visible desktop plus `with_active`
-    // off, the process runs a genuine event loop that synthesized window
-    // messages can drive and [`diag`] can report on, while nothing appears
-    // in front of anyone. `tools/ui-verify` is the consumer.
-    //
-    // Deliberately NOT `with_visible(false)`: a hidden window is not merely
-    // an invisible one — it stops being laid out, so the very interactions
-    // under test would be skipped and the trace would show a fault that is
-    // only an artefact of the harness.
+    // Test-harness placement (`tools/ui-verify`): an explicit position, often
+    // off the desktop, without taking focus. Not `with_visible(false)`: a
+    // hidden window stops being laid out, so the interactions under test
+    // would not happen.
     if let Some(spec) = std::env::var_os("PDFCER_DIAG_VIEWPORT") {
         let nums: Vec<f32> = spec
             .to_string_lossy()
@@ -200,35 +154,12 @@ pub fn launch(
             let hooked = app.window.is_some_and(native_window::pastechord::install);
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             diag::trace(|| format!("paste-hook installed={hooked}"));
-            //
-            // `app::frame`'s step 0b applies it every frame and would reach the
-            // same value on frame 2, so this is not what makes the preference
-            // work. What it removes is a **visible flash**: without it, frame 1
-            // is laid out at 1.0, the hook moves the factor at the end of that
-            // frame, and frame 2 re-lays-out at the operator's scale. Every
-            // launch of a scaled profile starts with one frame of the wrong
-            // size.
-            //
-            // Found by `ui-verify`'s `ui_scale_resizes_the_chrome`, and found
-            // sideways: the check read ribbon regions from the whole trace and
-            // flagged nine controls as lying outside the window. They did — on
-            // the pre-scale frame, where the window was still 1100 pt wide.
-            // The overflow had correctly swallowed them by the time the scale
-            // settled. So the harness's false positive was pointing at a real
-            // defect one layer down, which is the more useful half of the two.
-            //
-            // `PdfcerApp::new` has already loaded the preferences, so this is
-            // the first moment the value exists and the last moment before a
-            // frame runs.
+            // `app::frame` applies the scale every frame too; setting it here,
+            // before frame 1, stops a scaled profile's first frame being laid
+            // out at 1.0.
             cc.egui_ctx.set_zoom_factor(app.prefs.ui_scale);
-            // Traced unconditionally, including at 1.0, and that is the point:
-            // `app::frame`'s per-frame hook only traces when it MOVES the
-            // factor, so once this line exists the hook is correctly silent on
-            // every launch and there would otherwise be no positive evidence
-            // anywhere that the preference was read at all. A diagnostic that
-            // only appears when something is out of step cannot answer "was my
-            // setting picked up?", which is the question an operator actually
-            // has.
+            // Traced even at 1.0: the per-frame hook traces only a change, so
+            // this is the evidence the preference was read.
             diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("ui-scale-initial to={:.2}", app.prefs.ui_scale)

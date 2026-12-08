@@ -573,8 +573,30 @@ pub const fn label_heading() -> &'static str {
 /// The hint under the box.
 #[must_use]
 pub const fn label_hint() -> &'static str {
-    "Leave it empty to show the measurement. The measurement is kept underneath either way, so \
-     clearing this brings back exactly the number that was there before."
+    "<DIM> is the measurement. Type around it (2X <DIM> THRU) or replace it; Enter starts a new \
+     line. Leave only <DIM>, or nothing, to show the measurement. The measurement is kept \
+     underneath either way."
+}
+
+/// Under the box when it holds characters a dimension cannot print.
+#[must_use]
+pub fn label_unprintable(chars: &str) -> String {
+    format!("A dimension can't print {chars}. Remove it to apply the text.")
+}
+
+/// A palette tooltip for a WinAnsi character; the engine names its own symbols.
+#[must_use]
+pub const fn symbol_winansi_name(ch: char) -> &'static str {
+    match ch {
+        '°' => "degree",
+        '±' => "plus or minus",
+        '×' => "times",
+        '²' => "squared",
+        '³' => "cubed",
+        'µ' => "micro",
+        '½' => "one half",
+        _ => "",
+    }
 }
 
 /// Shown while an override is in force.

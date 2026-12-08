@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/load_anomalies.md`.
 
+use crate::checks::shared::resolve_exe;
 use std::path::{Path, PathBuf};
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
@@ -539,15 +540,6 @@ fn drive_reread(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<S
 // ---------------------------------------------------------------------------
 // shared
 // ---------------------------------------------------------------------------
-
-fn resolve_exe(ctx: &CheckContext) -> Result<PathBuf> {
-    ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })
-}
 
 fn ui_rect_event(ctx: &CheckContext) -> Result<&'static str> {
     ctx.profile.vocab.ui_rect_event.ok_or_else(|| {

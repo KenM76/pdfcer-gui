@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/move_line_of_text.md`.
 
+use crate::checks::driving::list;
 use crate::checks::driving::{self, SHELL_DIAG_ENV, click_mode_segment};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
@@ -506,17 +507,4 @@ fn declined(
     }
     report.note(format!("★★ refused, worded and drawn, all three — {what}"));
     Ok(None)
-}
-
-/// Render a list of region names for a failure message, or say there were
-/// none.
-///
-/// A failure message that prints `[]` for an empty list makes the reader
-/// wonder whether the query was wrong. Saying *none* answers that.
-fn list(names: &[String]) -> String {
-    if names.is_empty() {
-        "none".to_owned()
-    } else {
-        names.join(", ")
-    }
 }

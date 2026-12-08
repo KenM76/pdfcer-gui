@@ -8433,23 +8433,30 @@ Filed on 2026-12-01. Preferred fix: launch the app under test in its own window 
 - **Falsified.** With `--no-station`, `several_annotations_copy_cut_duplicate_as_one_step` and `read_mode_copies_a_picture_other_programs_can_paste` replaced the marker (seq 2253->2262; clipboard held the app's "1 object copied from pdfcer" text).
 - **Possible app defect, inferred, not driven:** the same eframe path is taken for a minimised main window, so a dialog opening while pdfcer is minimised may panic the same way.
 
-## O471 — **OPEN** — the dimension override box starts at `<DIM>`
+## O471 — **BUILT, DRIVEN** — the dimension override box starts at `<DIM>`
 
 Ken, 2026-12-02: *"for the next version the Override dimension box should show <DIM>"*.
 
 The label-override box on a ce dimension's properties is empty when there is no override. It is to show `<DIM>` instead, as SolidWorks's dimension text box does, so typing around it (`2X <DIM> TYP`) keeps the measurement. The engine already substitutes `<DIM>` (`pdfcer_core::dimension::DIM_PLACEHOLDER`; `EditSession::set_dimension_label`). A box left at exactly `<DIM>`, or emptied, means no override (`None`), so showing the token never writes one. GUI-only.
 
-## O472 — **OPEN** — multi-line ce dimension text
+**Built:** the box shows `<DIM>` with no override set. **Driven:** `a_dimensions_override_box_takes_lines_and_symbols` (Home, `2X`, then a symbol sends `2X⌀<DIM>`, which only a box starting at `<DIM>` can produce).
+
+## O472 — **BUILT, DRIVEN** — multi-line ce dimension text
 
 Ken, 2026-12-02: *"we should be able to have multiple lines of text like Soidworks allows in editing."*
 
 The override box is single-line, and the engine draws a ce dimension caption as one text line, so a newline cannot be rendered. Needs the engine first (`request_X127_dimension_caption_multiple_lines.md`); then the box becomes multi-line (Enter = new line, focus loss commits).
 
-## O473 — **OPEN** — a clickable symbol library for dimension text
+**Built:** the engine's multi-line captions are at our pin; the box is multi-line, Enter starts a line, Tab, Escape or a click elsewhere sends (Escape never discards typing). **Driven:** the same check sends `2X⌀<DIM>
+THRU` and the engine answers `changed=true lines=2`.
+
+## O473 — **BUILT, DRIVEN** — a clickable symbol library for dimension text
 
 Ken, 2026-12-02: *"Also a symbol library you can click on like Solidworks."*
 
 A palette beside the override box; clicking a symbol inserts it at the cursor. The label font today is WinAnsi Helvetica, so degree, plus-minus, multiply, squared/cubed and micro can be inserted now. Diameter, square, counterbore, countersink, depth, centreline and the GD&T set need a symbol font in the engine (`request_X128_dimension_caption_drafting_symbols.md`). Every symbol the palette offers must print as shown, so it lists only what the engine can draw.
+
+**Built:** a palette under the box lists the WinAnsi drafting characters and every drawn symbol the engine offers (`caption_symbols::symbols`), filtered by `caption_symbols::can_draw`; a press inserts at the caret and sends at once. A character the caption cannot print is named under the box and blocks the send. **Driven:** the diameter press lands at the caret in the same check.
 
 ## O474 — **OPEN** — a callout's arrow and box edit like every callout tool
 

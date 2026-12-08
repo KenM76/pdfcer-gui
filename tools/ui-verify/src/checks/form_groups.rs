@@ -7,6 +7,7 @@ use crate::checks::driving::{
     SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, declared_or_in_overflow, list,
     live_names,
 };
+use crate::checks::shared::engine_fixture;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
@@ -809,13 +810,6 @@ fn capture(ctx: &CheckContext, session: &Session, report: &mut CheckReport, name
             ));
         }
     }
-}
-
-/// A fixture from the engine's own corpus, which this repository builds against
-/// by path.
-fn engine_fixture(rel: &str) -> Option<std::path::PathBuf> {
-    let path = std::path::Path::new("D:/Dev/pdfcer/fixtures/synthetic").join(rel);
-    path.is_file().then_some(path)
 }
 
 /// A fixture from **this** repository's `fixtures/`.

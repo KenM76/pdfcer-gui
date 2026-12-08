@@ -9,6 +9,7 @@ use crate::checks::driving::{
     declared_names, list, list_str, shell_trace,
 };
 use crate::checks::scripteddrive::{offscreen, shot};
+use crate::checks::shared::invokes;
 use crate::checks::text_selection::{BANDS, aim_window, settled, settled_selection};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry, WindowPoint};
@@ -119,14 +120,6 @@ fn selections(trace: &Trace) -> Vec<&crate::trace::TraceLine> {
         .events(TEXT_EVENT)
         .filter(|l| l.get_usize(CHARS_FIELD).unwrap_or(0) > 0)
         .collect()
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// Click a ribbon tab and confirm the shell reported it.

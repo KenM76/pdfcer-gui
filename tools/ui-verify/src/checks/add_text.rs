@@ -3,6 +3,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/add_text.md`.
 
 use crate::checks::ctxdrive;
+use crate::checks::driving::list_str;
 use crate::checks::driving::{declared, declared_names, list};
 use crate::checks::{Check, CheckContext};
 use crate::coords::DocPoint;
@@ -181,13 +182,4 @@ fn typed(
     }
     report.note("typed characters reached the draft");
     Ok(None)
-}
-
-/// Render a list of borrowed strings for a failure message.
-fn list_str(items: &[&str]) -> String {
-    if items.is_empty() {
-        "none".to_owned()
-    } else {
-        items.join(", ")
-    }
 }

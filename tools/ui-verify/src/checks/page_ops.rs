@@ -2,6 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/page_ops.md`.
 
+use crate::checks::shared::invokes;
 use std::path::Path;
 
 use crate::checks::driving::{
@@ -118,14 +119,6 @@ fn occurrences(haystack: &[u8], needle: &[u8]) -> usize {
         .windows(needle.len())
         .filter(|w| *w == needle)
         .count()
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// The page count the application reported when it opened its document.

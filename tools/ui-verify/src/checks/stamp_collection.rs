@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/stamp_collection.md`.
 
+use crate::checks::shared::resolve_exe;
 use std::path::{Path, PathBuf};
 
 use crate::checks::driving::{
@@ -214,15 +215,6 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 // ---------------------------------------------------------------------------
 // Harness plumbing — the same shapes `load_anomalies` uses, and why
 // ---------------------------------------------------------------------------
-
-fn resolve_exe(ctx: &CheckContext) -> Result<PathBuf> {
-    ctx.resolve_exe().ok_or_else(|| {
-        Error::new(format!(
-            "no binary to drive. Pass --exe, or build the profile's default at {}.",
-            ctx.profile.default_exe
-        ))
-    })
-}
 
 fn ui_rect_event(ctx: &CheckContext) -> Result<&'static str> {
     ctx.profile.vocab.ui_rect_event.ok_or_else(|| {

@@ -260,16 +260,6 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // there is correctly nothing to disclose and the application is right to
     // say nothing.
     //
-    // This is not hypothetical. On 2026-08-26 the full suite was run against
-    // `SW41177.pdf` — a SOLIDWORKS drawing set, which is the operator's own
-    // document and the harness's usual `--pdf` — and this check reported FAIL
-    // with a report that read as *"the page's colours have changed and nothing
-    // on screen says so"*. Every `raster-blend-space` line in that run said
-    // `cmyk_buffer=false refused=0 wrong_space=0`, at every scale up to 3.26.
-    // Nothing had changed and nothing was owed. Re-run against
-    // the industry print-conformance suite's composite page, the file this check was written
-    // for, it passed with the disclosure appearing exactly at the crossing.
-    //
     // **A CAD drawing is line work.** The fixture the operator's suite runs on
     // is the one least likely to use transparency, so left unguarded this check
     // is a standing false red on every routine run — and a standing false red

@@ -34,8 +34,12 @@ fn set_label(
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
-                    "dimension-label-applied id={} changed={} measured={:?} printed={:?}",
-                    dimension.0, report.changed, report.measured, report.printed
+                    "dimension-label-applied id={} changed={} lines={} measured={:?} printed={:?}",
+                    dimension.0,
+                    report.changed,
+                    label.map_or(0, |l| l.lines().count()),
+                    report.measured,
+                    report.printed
                 )
             });
             if !report.changed {

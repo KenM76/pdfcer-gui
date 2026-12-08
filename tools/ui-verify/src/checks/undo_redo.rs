@@ -10,6 +10,7 @@ use crate::checks::driving::{
     declared_names, list, list_str, shell_trace,
 };
 use crate::checks::scripteddrive::{aim, census_baseline, census_refresh, offscreen};
+use crate::checks::shared::invokes;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
@@ -101,14 +102,6 @@ impl Check for UndoRedoRoundTrip {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// How many times the shell has reported `id` invoked.
-fn invokes(session: &Session, id: &str) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(id))
-        .count())
 }
 
 /// The two invalidation signals, as a pair, at one moment.

@@ -79,7 +79,7 @@ one — about what the move does rather than about it being impossible.
 
 ## Item notes
 
-### `fn label_row`
+### `label::label_row`
 
 # It does NOT destroy the measurement, and that is the whole design
 
@@ -89,8 +89,10 @@ measured value stays underneath, so `None` restores it with **no
 re-measurement** — the number that comes back is the number that was always
 there, not a fresh calculation that might round differently.
 
-⇒ That is why this control is a text box with a Clear beside it rather than
-an editable value field. An editable value would imply the operator was
+⇒ That is why this control is a caption box rather than an editable value
+field. It shows `<DIM>` when no override is set, because the engine expands
+that token into the measurement: text typed around it (`2X <DIM> THRU`) keeps
+the number live, and a box left holding only `<DIM>`, or nothing, restores it. An editable value would imply the operator was
 changing what was measured, and on a drawing that is the difference between
 a note and a lie.
 

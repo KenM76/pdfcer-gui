@@ -94,17 +94,8 @@ pub fn draw_page_state(
     );
     // Centred in the part of the page that is ON SCREEN, not in the page.
     //
-    // **Found by screenshotting a driven scroll**, not by a test. A continuous
-    // strip almost always has a page whose top few centimetres are showing and
-    // whose middle is far below the viewport — and a sentence centred in the
-    // page is then centred off screen, so the page draws as an empty outlined
-    // rectangle saying nothing at all. That is exactly the blank-paper reading
-    // this whole function exists to prevent, arriving through the placement
-    // rather than through the fill.
-    //
-    // The intersection is the honest region: it is where the page and the
-    // viewport agree, so a label centred in it is on screen whenever any part
-    // of the page is.
+    // A strip page is often mostly off screen; centring in the page would put
+    // the sentence off screen and leave a blank outlined rectangle.
     let on_screen = rect.intersect(visible);
     if galley.size().x + TEXT_MARGIN * 2.0 <= on_screen.width()
         && galley.size().y + TEXT_MARGIN * 2.0 <= on_screen.height()

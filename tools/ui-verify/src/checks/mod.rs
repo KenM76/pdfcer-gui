@@ -141,6 +141,7 @@ pub mod structure_round_trip;
 
 pub mod driving;
 pub mod region_press;
+pub mod shared;
 
 /// Press a region, opening a collapsed ribbon group that holds it.
 pub mod ribbonpress;
@@ -245,6 +246,7 @@ pub mod callout_live;
 mod dimdrive;
 pub mod dimension_colour_cmyk;
 pub mod dimension_like;
+pub mod dimension_override_box;
 pub mod dimension_text_select;
 pub mod dimension_tool_options;
 pub mod form_leaf_move;

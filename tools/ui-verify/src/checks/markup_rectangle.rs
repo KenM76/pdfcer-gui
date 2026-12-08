@@ -4,6 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/markup_rectangle.md`.
 
+use crate::checks::driving::{list, list_str};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowFrame;
 use crate::error::{Error, Result};
@@ -627,26 +628,6 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 /// prefix.
 fn shell_trace(session: &Session) -> Result<Trace> {
     Trace::read(session.trace_path(), SHELL_TRACE_PREFIX)
-}
-
-/// Render a list of names for a reason string, or say plainly that there were
-/// none. `"none"` rather than `""`, because an empty list printed as nothing
-/// reads as a formatting bug and hides the fact that was being reported.
-fn list(names: &[String]) -> String {
-    if names.is_empty() {
-        "none".to_owned()
-    } else {
-        names.join(", ")
-    }
-}
-
-/// [`list`] for borrowed strings.
-fn list_str(names: &[&str]) -> String {
-    if names.is_empty() {
-        "none".to_owned()
-    } else {
-        names.join(", ")
-    }
 }
 
 #[cfg(test)]
