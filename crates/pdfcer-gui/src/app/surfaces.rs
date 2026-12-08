@@ -339,6 +339,29 @@ impl PdfcerApp {
     }
 
     /// Draw the left and right docks and their panel bodies.
+    /// Applies a mode chosen on the ribbon or the phone's app bar: files the
+    /// outgoing arrangement, mounts the incoming one, re-gates capabilities.
+    /// The selector has no event, so this compares against `modes` each frame.
+    pub(super) fn follow_ribbon_mode(&mut self, ctx: &egui::Context) {
+        if let Some(mode) = self.ribbon.mode().map(str::to_owned)
+            && self.modes.active() != Some(mode.as_str())
+        {
+            self.modes.on_mode_changed(
+                &mode,
+                &mut self.dock,
+                &mut self.layout,
+                &self.panel_registry,
+            );
+            self.on_mode_capabilities_changed(ctx);
+            // The new mode's answer about off-page display, applied to
+            // every open document. This is the single site where a mode
+            // change is observed, and `offpage::apply_mode` carries the
+            // whole argument — including why a mode change may legitimately
+            // change the page layout.
+            offpage::apply_mode(&self.prefs, &mode, &mut self.status, &mut self.parked);
+        }
+    }
+
     pub(super) fn docks(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
         crate::diag::frame_phase("status");
         // Borrows split before the closure: the body needs `status` and
@@ -685,23 +708,7 @@ impl PdfcerApp {
         //
         // The order of 1 and 2 is load-bearing: recording after a mode change
         // would file the outgoing arrangement under the incoming mode.
-        if let Some(mode) = self.ribbon.mode().map(str::to_owned)
-            && self.modes.active() != Some(mode.as_str())
-        {
-            self.modes.on_mode_changed(
-                &mode,
-                &mut self.dock,
-                &mut self.layout,
-                &self.panel_registry,
-            );
-            self.on_mode_capabilities_changed(ui.ctx());
-            // The new mode's answer about off-page display, applied to
-            // every open document. This is the single site where a mode
-            // change is observed, and `offpage::apply_mode` carries the
-            // whole argument — including why a mode change may legitimately
-            // change the page layout.
-            offpage::apply_mode(&self.prefs, &mode, &mut self.status, &mut self.parked);
-        }
+        self.follow_ribbon_mode(ui.ctx());
         if report.layout_changed {
             let arrangement = self.dock.layout().clone();
             self.modes.record_layout(&arrangement, &mut self.layout);

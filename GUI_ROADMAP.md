@@ -451,6 +451,8 @@ an older version through the engine, by text and by appearance, lists the
 changes in the Compare panel, jumps to one on click and marks them as comments.
 It is a panel, not a view mode.
 
+**Phone panel row scrolling (O479).** The row of docked panels under the phone app bar does not scroll to reveal a panel opened from a menu when its label is off-screen. The sheet opens; only the row's highlight is out of sight.
+
 **Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
 
 **How much of cross-run text editing?** Is *edit one run at a time, refused in a

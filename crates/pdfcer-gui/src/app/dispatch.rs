@@ -1295,7 +1295,11 @@ impl PdfcerApp {
             // than left to be noticed.
             id if crate::panels::Panel::from_command_id(id).is_some() => {
                 if let Some(panel) = crate::panels::Panel::from_command_id(id) {
-                    self.toggle_panel(panel);
+                    if egui_shell::ribbon::phone::is_phone(ctx) {
+                        self.toggle_phone_panel(panel);
+                    } else {
+                        self.toggle_panel(panel);
+                    }
                 }
             }
             // Reset layout. `ResetScope::All`, and the scope is a decision.

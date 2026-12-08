@@ -234,6 +234,7 @@ run "check-conventions --self-test" bash "$HERE/check-conventions.sh" --self-tes
 # newline and reporting clean over the half it read.
 run "check-forwarded-features --self-test" bash "$HERE/check-forwarded-features.sh" --self-test
 run "check-android-features --self-test" python "$HERE/check-android-features.py" --self-test
+run "check-conditional-commands --self-test" python "$HERE/check-conditional-commands.py" --self-test
 
 # --- 1. the gates themselves ------------------------------------------------
 run "check-ui-strings"   bash "$HERE/check-ui-strings.sh"
@@ -736,6 +737,7 @@ run "check-completeness-tests" python "$HERE/check-completeness-tests.py"
 run "check-forwarded-features" bash "$HERE/check-forwarded-features.sh"
 # The same question for the phone build, which `check-forwarded-features` never reads.
 run "check-android-features" python "$HERE/check-android-features.py"
+run "check-conditional-commands" python "$HERE/check-conditional-commands.py"
 
 # `check-old-name-absent` guards the project rename, and it exists because a
 # rename is exactly the operation whose completeness cannot be

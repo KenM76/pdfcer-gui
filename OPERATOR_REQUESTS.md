@@ -8513,3 +8513,17 @@ The engine's note `note_E075_imposed_sheets_print_as_vectors_and_impose_verb.md`
 - Item 2, imposed print jobs sent to the driver as vectors, and dropping the "sent as images" message. Open; ENGINE_BACKLOG keeps it *wanted*.
 - The save goes through `compose::compose`, not the engine's `pdfcer_print::compose::impose` verb.
 - The sheet size is the Print window's paper choice; there is no separate margin control.
+
+## O479 — **BUILT, DRIVEN — awaiting Ken** — the Android app shows its menu bar, and a panel's options are reachable in portrait
+
+Ken, 2026-12-08: *"On the Android version I am missing the menu bar in both portrait and landscape modes. Also in portrait mode when I select something from the menu there isn't a way to get to the options for that feature without going into landscape mode."*
+
+Expected: the ribbon (landscape, width 600 dp or more) and the app bar and bottom bar (portrait) draw on a phone; choosing a panel command, such as View ▸ Preflight, opens that panel's controls in portrait. The release `v0.5.0-dev.20261208.1` APK has the defect.
+
+**Built:** The shell was None on Android, so nothing drew: `file.imposition` is registered only off Android, and the manifest named it without a capability, so the manifest failed validation. It now carries `desktop-print` in `ribbontabs` and in `built_in.ron`. `check-conditional-commands.py` (in `run-all.sh`, with `--self-test`) fails any cfg-gated command whose capability a manifest omits. The phone's mode switch now changes panels and capabilities (`PdfcerApp::follow_ribbon_mode`, called by `docks` and `phone_panels`). A 48-pt row under the app bar lists the mode's docked panels; tapping one opens it as a half-height bottom sheet with a Close button, showing the dock's own body. One sheet is open at a time (panel or tool). A panel command chosen from a menu opens the same sheet.
+
+**Verified:** on the x86_64 emulator by screenshot and trace: the app bar, bottom bar and landscape ribbon draw; the mode switch to Edit gives 18 panels; View ▸ Preflight in All tools opens Preflight with Profile and Run.
+
+**Not done, said plainly:** a panel opened from a menu whose label is off-screen in the panel row does not scroll the row to it. Not driven on a physical phone.
+
+**Awaiting Ken:** use it on the phone. Only Ken closes this row.

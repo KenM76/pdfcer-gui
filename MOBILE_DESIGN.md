@@ -34,7 +34,7 @@ Consequences:
 
 | Window width | Layout | What it is |
 |---|---|---|
-| < 600 dp | **Phone** | top app bar, full-bleed canvas, chip strip, bottom bar, tool sheet; panels as full screens |
+| < 600 dp | **Phone** | top app bar, full-bleed canvas, chip strip, bottom bar, tool sheet; panels as bottom sheets |
 | 600–839 dp | **Phone**, two-column sheets | a foldable or small tablet in portrait |
 | ≥ 840 dp | **Tablet** | the desktop ribbon, rail and docks, at touch sizing |
 
@@ -67,9 +67,13 @@ live. Document state does not depend on the layout.
   - A selection bar offers *Select several*, which replaces Ctrl-click.
   - Format and Properties share one half-height sheet, so the selection stays
     visible above it.
-- **Panels:** each of the sixteen dock panels opens as a full screen with a back
-  arrow. Tapping an item, such as a comment or a bookmark, returns to the page
-  and acts on it.
+- **Panels:** a 48 dp row under the app bar lists the mode's docked panels
+  (`phone.panel.<id>`). Tapping one opens it as a bottom sheet at half the
+  content height, with a heading and a Close button (`phone.panel-sheet`), and
+  the page stays visible above it. The sheet shows the dock's own body. Only one
+  sheet is open at a time, panel or tool. A panel command chosen from a menu,
+  such as View ▸ Preflight, opens the same sheet. The row does not yet scroll to
+  a panel opened from a menu when its label is off-screen.
 - **Several documents:** one Android task per document, switched through Recents.
 
 **Read is the default mode on a phone.** The common uses are an emailed
@@ -168,7 +172,7 @@ The GUI side:
    - The Read bottom bar is in place.
    - It is driven by hand on the Pixel 3a (API 34, x86_64) emulator already installed.
 2. **B. The rest of the phone layout.**
-   - Review and Edit bottom bars, the tool sheet, panels as full screens, the
+   - Review and Edit bottom bars, the tool sheet, panels as bottom sheets, the
      Format and Properties sheet, and the magnifier.
 3. **C. Driven checks.**
    - ui-verify's `adb` backend, with the phone checks asserted on screenshots

@@ -885,6 +885,8 @@ impl eframe::App for PdfcerApp {
         if chrome && !phone {
             self.docks(ui, &mut actions);
             crate::diag::frame_phase("docks");
+        } else if chrome {
+            self.phone_panels(ui, &mut actions);
         }
 
         // Step 1c² — the debounced workspace write, dock drawn or not. Moved

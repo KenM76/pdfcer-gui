@@ -9,6 +9,9 @@ pub const MORE: &str = "More options";
 /// The bottom bar's last cell, which opens the tool sheet.
 pub const ALL_TOOLS: &str = "All tools";
 
+/// The button that closes the phone layout's panel sheet.
+pub const CLOSE_PANEL: &str = "Close";
+
 /// The app bar's second line: where the operator is in the document.
 #[must_use]
 pub fn page_subtitle(page_1_based: usize, total: usize) -> String {

@@ -152,6 +152,7 @@ pub mod state;
 pub mod status;
 
 mod phone;
+mod phonepanels;
 /// **The three regions the application draws** — the ribbon band, the docks
 /// and the central area.
 ///
@@ -259,6 +260,9 @@ pub struct PdfcerApp {
 
     /// The phone layout's tool sheet. See [`egui_shell::ribbon::phone`].
     pub phone: egui_shell::ribbon::phone::PhoneState,
+
+    /// The dock panel open as a sheet in the phone layout.
+    pub phone_panel: Option<egui_shell::dock::PanelId>,
 
     /// Which panels exist, and what they are called.
     ///
@@ -1013,6 +1017,7 @@ impl PdfcerApp {
             commands,
             ribbon,
             phone: egui_shell::ribbon::phone::PhoneState::default(),
+            phone_panel: None,
             panel_registry,
             dock,
             // No panel is parked until a tab menu chooses one.

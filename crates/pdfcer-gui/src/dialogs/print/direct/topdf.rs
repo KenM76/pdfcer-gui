@@ -22,6 +22,7 @@ impl PrintDialog {
     }
 
     /// Choose Booklet when no layout is chosen; the Imposition command's start.
+    #[cfg(not(target_os = "android"))]
     pub(crate) fn start_imposing(&mut self) {
         if !self.imposes() {
             self.poster.on = false;

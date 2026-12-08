@@ -222,7 +222,7 @@ pub fn tab() -> Tab {
                     command("file.convert_to_pdfx"),
                     command("file.ink_manager"),
                     command("file.network_print"),
-                    command("file.imposition"),
+                    command("file.imposition").provided_by("desktop-print"),
                 ],
             ),
             // ---------------------------------------------------------------
