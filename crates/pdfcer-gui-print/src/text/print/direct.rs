@@ -70,6 +70,11 @@ pub mod needs {
     pub const fn separations() -> &'static str {
         "Separations"
     }
+    /// Colour ▸ Greyscale.
+    #[must_use]
+    pub const fn greyscale() -> &'static str {
+        "Greyscale"
+    }
     /// Black only.
     #[must_use]
     pub const fn black_only() -> &'static str {

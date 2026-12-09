@@ -414,6 +414,12 @@ pub(super) fn colour(ui: &mut Ui, dialog: &mut PrintDialog) {
 
 /// How many sheets come out, and in what state.
 pub(super) fn copies_finishing(ui: &mut Ui, dialog: &mut PrintDialog) {
+    if dialog.on_service() {
+        ui.checkbox(&mut dialog.reverse, t::reverse())
+            .on_hover_text(t::reverse_tooltip());
+        ui.label(egui::RichText::new(t::service_route()).small().weak());
+        return;
+    }
     ui.horizontal_wrapped(|ui| {
         ui.label(t::copies_label());
         let (widget, refusal) = entry::drag_value(ui, &mut dialog.copies, entry::Kind::Count);
@@ -426,20 +432,8 @@ pub(super) fn copies_finishing(ui: &mut Ui, dialog: &mut PrintDialog) {
     let printer = dialog.printers.get(dialog.selected).map(|p| p.name.clone());
     dialog.finishing.controls(ui, printer.as_deref());
 
-    // R83: no duplex control for a device that cannot duplex. pdfcer does
-    // NOT simulate it by reordering pages and asking the operator to reinsert
-    // the stack — that workflow has a documented mis-assembly failure mode,
-    // and offering it as though it were duplex would claim a capability the
-    // hardware does not have.
-    //
-    // Absent rather than disabled: a greyed control implies something the
-    // operator could turn on, and no setting in this dialog will ever make
-    // this printer two-sided.
-    //
-    // Note what this means for the tab: on a simplex-only device this tab is
-    // SHORTER, not emptier-looking. That is the intended reading — the tab
-    // still holds copies, collation and reverse, so it never becomes a tab
-    // with nothing in it.
+    // R83: absent, not greyed, on a device that cannot duplex; pdfcer never
+    // simulates it by asking the operator to reinsert the stack.
     if dialog.features.supports_duplex {
         ui.label(t::duplex_heading());
         for (duplex, label) in [

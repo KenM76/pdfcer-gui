@@ -86,6 +86,14 @@ pub fn start() {
 ///
 /// [`Unavailable::Spooler`] when the spooler would not list its printers.
 pub fn printers() -> Result<Vec<Printer>, Unavailable> {
+    let service = super::service::listed().then(super::service::printer);
+    if cfg!(target_os = "android") {
+        return Ok(service.into_iter().collect());
+    }
+    spooled().map(|list| service.into_iter().chain(list).collect())
+}
+
+fn spooled() -> Result<Vec<Printer>, Unavailable> {
     start();
     let mut slot = probe();
     let Some(probe) = slot.as_mut() else {
@@ -119,6 +127,9 @@ pub struct DeviceReport {
 
 /// `printer`'s report, or `None` while its read is outstanding.
 pub fn report(printer: &str) -> Option<DeviceReport> {
+    if super::service::is_service(printer) {
+        return Some(super::service::report());
+    }
     let mut slot = probe();
     let probe = slot.as_mut()?;
     probe.poll();

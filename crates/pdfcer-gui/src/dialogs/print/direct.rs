@@ -423,6 +423,7 @@ fn sent_report(
             receipt,
             notes,
         }),
+        handed: None,
     }
 }
 

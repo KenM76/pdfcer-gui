@@ -211,6 +211,9 @@ pub struct ConfigSummary {
 
 /// Every sheet size this device offers.
 pub fn printer_forms(printer: &str) -> Result<Vec<PaperForm>, Unavailable> {
+    if super::service::is_service(printer) {
+        return Ok(super::service::report().forms);
+    }
     pdfcer_print::printer_forms(printer)
         .map(|forms| forms.iter().map(form_from_engine).collect())
         .map_err(|error| Unavailable::Spooler(error.to_string()))

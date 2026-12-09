@@ -233,40 +233,9 @@ impl PrintDialog {
         let split = Columns::split(outer_width, gap, self.preview_width, self.preview_popped);
         let column_height = (body_height - SCROLLBAR_ALLOWANCE_PTS).max(MIN_BODY_HEIGHT_PTS);
 
-        // The split, clamped and written back. Written back so a drag cannot
-        // accumulate past the bound: if the stored width were left at 900 while
-        // the window only allows 400, every later frame would re-clamp to 400
-        // and the operator's first drag back would appear to do nothing until
-        // it had unwound 500 pt of invisible travel. Storing the clamped value
-        // keeps the control and the state in step, which is the rule the zoom
-        // controls beside it follow too.
-        // THE CLAMP DOES NOT WRITE BACK, and the first version of this did.
-        //
-        // Writing the clamped value into `self.preview_width` looks like the
-        // careful thing — it keeps the state and the layout in step, which is
-        // what the zoom controls beside it do. It is wrong here, and the trace
-        // caught it within one run: narrowing the dialog to 540 pt clamped the
-        // stored width down to the 220 pt floor, and **widening it again left
-        // the preview at 220**. The operator's chosen width was destroyed by a
-        // resize they may not even have meant, with no way back except dragging
-        // it out again from memory.
-        //
-        // So `preview_width` is a PREFERENCE and the clamp is applied only to
-        // the value used for layout. A window too narrow to honour it squeezes
-        // the preview for as long as it is too narrow, and widening restores
-        // exactly what was asked for.
-        //
-        // The drag then has to be expressed against the CLAMPED value rather
-        // than the preference, or a drag begun while clamped would move an
-        // invisible number and appear to do nothing until it had caught up. See
-        // [`Self::splitter`], which is handed the effective width for that
-        // reason.
-        //
-        // Both numbers now come out of [`Columns::split`] rather than being
-        // derived here, so the popped-out case cannot be given a second,
-        // slightly different arithmetic by whoever adds the next branch. The
-        // clamp-without-write-back described above is inside that function and
-        // is asserted by its own unit tests.
+        // `preview_width` is a preference; `Columns::split` clamps only the
+        // value used for layout, so widening the window restores it. The drag
+        // is expressed against the clamped value (`Self::splitter`).
         let preview_width = split.preview;
         let options_width = split.options;
 
@@ -502,75 +471,12 @@ impl PrintDialog {
         // area that could raise a bar, and its one variable-width child
         // is `.truncate()`d.
         ui.horizontal(|ui| {
-            // G4 — ENTER PRESSES PRINT, AND PRINT LOOKS LIKE THE DEFAULT.
-            //
-            // The operator's second item, and the failure mode
-            // `ui-conventions/dialogs.md` names: *"the operator types into the
-            // last field, presses Enter out of habit, and nothing happens."*
-            // In this dialog the last field is the page range, which is exactly
-            // the box somebody types into and then expects Enter to act on.
-            //
-            // The pair is drawn only when there is a job to send. That is not
-            // a styling decision, it is the no-placeholders invariant: a
-            // default button for a print that cannot happen is a control the
-            // operator would press and be ignored by — and worse, it would make
-            // ENTER silently do nothing while looking like it should do
-            // something, which is the very complaint. With no job, the footer
-            // keeps its plain Close and Enter is honestly inert.
-            //
-            // `Host::buttons` owns the ordering, the theme fill and the Enter
-            // guard, so no dialog can implement two of the three. It puts
-            // Cancel to the LEFT of the affirmative in the right-to-left
-            // layout, which is Windows' order and the order every dialog on
-            // this machine uses.
-            // THE OUTCOME IS DRAWN FIRST, AND THE ORDER IS THE BUG FIX.
-            //
-            // Operator report, 2026-08-25: *"when I press print, instead of
-            // closing after printing it just keeps expanding its size in
-            // little steps to infinity."*
-            //
-            // It did, and the cause was this block sitting AFTER the button
-            // block rather than before it. [`Host::buttons`] lays its pair out
-            // with `Layout::right_to_left`, and a right-to-left child inside a
-            // left-to-right `horizontal` is anchored to the RIGHT EDGE of
-            // whatever space it was offered — so its `min_rect` reaches that
-            // edge whether it needed the room or not. Appending anything after
-            // it therefore places that widget **past the edge of the available
-            // width**, by its own width plus one item spacing.
-            //
-            // On its own that is only an overflowing row. What made it
-            // unbounded is [`crate::dialogs::host::Host::fit`], which grows a
-            // dialog whose content is wider than its window:
-            //
-            // 1. the row overflows by the label's width, `w`;
-            // 2. `fit` grows the window by `w`;
-            // 3. the wider window offers a wider row, the RTL block reaches the
-            //    NEW right edge, and the label is placed `w` past it again;
-            // 4. goto 2, for ever, in steps of exactly `w`.
-            //
-            // Note what this is NOT. It is not the once-per-size guard
-            // failing — every size in the sequence is genuinely new, so the
-            // guard is satisfied every time. It is not `FIT_MARGIN` being too
-            // small — the step is a whole label wide. **It is a measurement fed
-            // back into the size that produced it**, which is R128's shape and
-            // the third time this project has met it. `fit`'s own doc comment
-            // asserted the print dialog was immune because it scrolls; that was
-            // true of its BODY and said nothing about its footer.
-            //
-            // Drawing the outcome first fixes it completely and needs no
-            // arithmetic: the label consumes width from the left, the button
-            // block is then offered what remains and anchors to the right edge
-            // of THAT, and the row ends exactly at the edge. It is also the
-            // conventional arrangement — status left, actions right — which is
-            // what every dialog on this machine does, so the fix costs nothing
-            // in layout terms and gains the Windows idiom.
-            //
-            // `truncate()` is not decoration either: `t::failed` carries a
-            // driver's own error text and can be arbitrarily long. Untruncated
-            // it would push the buttons off the row and re-create the overflow
-            // by a different route — a *bounded* one, since the text does not
-            // grow with the window, but bounded overflow is still overflow.
-            // The full text is not lost; it is what the trace records.
+            // Enter presses Print, drawn only when there is a job to send
+            // (`Host::buttons` owns order, fill and the Enter guard). The
+            // outcome is drawn FIRST: after the right-to-left button block it
+            // would sit past the row's edge and `Host::fit` would grow the
+            // window by its width every frame. `truncate()` bounds a driver's
+            // error text for the same reason; the trace keeps it whole.
             match &self.outcome {
                 // A SUCCESS DRAWS NOTHING HERE, and the arm is kept rather
                 // than folded into `None` so the reason is where somebody

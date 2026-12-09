@@ -121,6 +121,7 @@ fn from_engine_report(
     SpoolReport {
         plates: super::PlateTally::default(),
         direct: None,
+        handed: None,
         pages: report.pages,
         printed: report.printed,
         dpi: report.dpi,

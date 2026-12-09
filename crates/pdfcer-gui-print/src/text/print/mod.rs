@@ -665,6 +665,43 @@ pub mod saved;
 // Glob re-exported, for the reason argued over `footer` above.
 pub use lines::*;
 
+/// The print-service device's job, handed over: what the service's dialog still asks.
+#[must_use]
+pub fn service_handed(sheets: usize) -> String {
+    let s = if sheets == 1 { "" } else { "s" };
+    format!(
+        "Handed {sheets} sheet{s} to the print service; pick the printer and copies in its dialog."
+    )
+}
+
+/// The sides the job was laid out for, which the service's dialog must be told.
+#[must_use]
+pub const fn service_sides(short_edge: bool) -> &'static str {
+    if short_edge {
+        "Choose two-sided, flip on short edge, in the print service's dialog."
+    } else {
+        "Choose two-sided, flip on long edge, in the print service's dialog."
+    }
+}
+
+/// Why the handed sheets are images.
+#[must_use]
+pub fn service_images(why: &str) -> String {
+    format!("The sheets were handed over as images: {why} needs pdfcer's own drawing.")
+}
+
+/// How a job reaches the print-service device, under the printer selector.
+#[must_use]
+pub const fn service_route() -> &'static str {
+    "pdfcer lays out the sheets; the print service's own dialog then picks the printer, copies and sides."
+}
+
+/// A desktop build has no print service to hand to.
+#[must_use]
+pub const fn service_absent() -> &'static str {
+    "This system has no print service to hand the job to."
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

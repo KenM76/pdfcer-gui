@@ -683,6 +683,7 @@ pub mod print_direct;
 pub mod print_direct_compose;
 /// Colour ▸ Separations printing one sheet per ink.
 pub mod print_separations;
+pub mod print_service;
 pub mod print_user_unit;
 
 pub mod print_clip_claim;

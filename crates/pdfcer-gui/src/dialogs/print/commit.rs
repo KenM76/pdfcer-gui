@@ -39,6 +39,11 @@ impl PrintDialog {
             notes.extend(sent.notes.iter().cloned());
             return Some(notes);
         }
+        if let Some(handed) = &report.handed {
+            let mut notes = vec![t::service_handed(report.pages)];
+            notes.extend(handed.iter().cloned());
+            return Some(notes);
+        }
         let mut notes = vec![t::sent(report.pages)];
         // The only one of the four `SettingsSource` values that is disclosed,
         // and the operator could not learn it any other way: the job printed,
@@ -101,6 +106,9 @@ impl PrintDialog {
         if let Some(why) = self.icc.refusal() {
             return Err(why);
         }
+        if spooler::service::is_service(printer) {
+            return self.commit_service(doc, job, page_sizes);
+        }
         if let Some(sent) = self.commit_direct(doc, job, page_sizes) {
             return sent;
         }
@@ -140,7 +148,7 @@ impl PrintDialog {
     /// Render every planned page (or poster tile, or imposed sheet) as one
     /// sheet bitmap, or a plain page as one per ink under separations. The
     /// second vector marks which sheets are plates.
-    fn render_sheets(
+    pub(super) fn render_sheets(
         &self,
         doc: &OpenDoc,
         job: &Job,
@@ -419,6 +427,7 @@ mod tests {
         SpoolReport {
             plates: crate::dialogs::print::spooler::PlateTally::default(),
             direct: None,
+            handed: None,
             pages,
             printed: true,
             dpi: (300, 300),

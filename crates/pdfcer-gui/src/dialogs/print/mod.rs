@@ -69,6 +69,7 @@ pub(crate) mod batch;
 /// Colour, grey or black-only output.
 mod colour;
 mod direct;
+mod handed;
 /// ICC printer profile and press simulation.
 mod icc;
 /// **Fixed line width** — O233: every line printed at one width.
@@ -765,7 +766,7 @@ impl PrintDialog {
         let composed_for = self.direct_composed_for(job.as_ref(), &page_sizes, doc.view.page_index);
         self.direct.poll(
             self.vector_route.pdf_direct,
-            printer_name.as_deref(),
+            printer_name.as_deref().filter(|_| !self.on_service()),
             composed_for,
             ctx,
         );
@@ -1168,21 +1169,11 @@ impl PrintDialog {
                         ui.selectable_value(&mut self.selected, index, &printer.name);
                     }
                 });
-            // BESIDE the printer combo, which is where the operator asked
-            // for it: *"pretty much every program I have ever seen lets you
-            // press a properties button beside the selected printer in the
-            // drop-down menu to open the printer options."*
-            //
-            // Outside the tabs for the same reason the selector is: it acts
-            // on the DEVICE rather than on the job, and every tab's settings
-            // are settings of the job. Putting it inside one would imply it
-            // belonged to that tab's group.
-            //
-            // Not gated on anything. Every Windows printer has a properties
-            // dialog — it is the driver's, not ours — and a device that
-            // refused to open it says so through `properties_error` below,
-            // which is a fact about this attempt rather than a capability
-            // that could have been read in advance.
+            // Beside the printer combo, outside the tabs: it acts on the
+            // device, not the job. A refusal shows in `properties_error`.
+            if self.on_service() {
+                return;
+            }
             let properties = ui.button(t::properties());
             crate::diag::ui_rect(REGION_PROPERTIES, properties.rect);
             if properties.on_hover_text(t::properties_tooltip()).clicked() {

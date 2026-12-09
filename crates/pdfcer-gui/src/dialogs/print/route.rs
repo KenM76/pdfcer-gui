@@ -29,7 +29,8 @@ impl PrintDialog {
         (!self.print_as_image
             && self.output_color == OutputColor::Color
             && !self.separations
-            && !self.icc.managed())
+            && !self.icc.managed()
+            && !self.on_service())
         .then_some(self.vector_route)
     }
 
@@ -63,12 +64,20 @@ pub(super) fn controls(ui: &mut egui::Ui, dialog: &mut PrintDialog) {
         switch.rect,
         ui.clip_rect(),
     );
-    if !dialog.print_as_image {
+    if dialog.on_service() {
+        ui.label(
+            egui::RichText::new(crate::text::print::service_route())
+                .small()
+                .weak(),
+        );
+    } else if !dialog.print_as_image {
         ui.indent("print-vector-route", |ui| {
             vector_switches(ui, &mut dialog.vector_route);
         });
     }
-    super::direct::controls(ui, dialog);
+    if !dialog.on_service() {
+        super::direct::controls(ui, dialog);
+    }
     if let Some(said) = dialog.forced_images() {
         ui.label(
             egui::RichText::new(said)

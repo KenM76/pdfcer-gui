@@ -17,6 +17,7 @@ pub mod finishing;
 pub mod network;
 pub mod probe;
 mod send;
+pub mod service;
 
 // Re-exported rather than left as `spooler::device::…`.
 //
@@ -435,6 +436,8 @@ pub struct SpoolReport {
     /// Set when the job went to the printer as the PDF itself, not through
     /// the driver: see [`DirectSent`].
     pub direct: Option<DirectSent>,
+    /// Set when the job was handed to the print service: the notes it carries.
+    pub handed: Option<Vec<String>>,
 }
 
 /// A job that went to the printer as the PDF itself.
@@ -554,7 +557,7 @@ const fn to_engine_settings(settings: DeviceSettings) -> pdfcer_print::DeviceSet
 }
 
 /// The paper request, into the engine's.
-const fn to_engine_paper(paper: PaperChoice) -> pdfcer_print::PaperSelection {
+pub(super) const fn to_engine_paper(paper: PaperChoice) -> pdfcer_print::PaperSelection {
     match paper {
         // `AutoFromPages` is resolved before it gets here — see its own doc.
         // Reaching this arm means the resolution found no basis for a choice,
@@ -667,6 +670,9 @@ pub fn read_caps(
     config: Option<&DriverConfig>,
     paper: PaperChoice,
 ) -> Result<pdfcer_print::PrinterCaps, Unavailable> {
+    if service::is_service(printer) {
+        return service::caps(paper);
+    }
     pdfcer_print::printer_caps_for(
         printer,
         config.map(DriverConfig::engine),
@@ -683,17 +689,11 @@ fn read_caps_traced(
     page_sizes: &[(f64, f64)],
     spec: &JobSpec,
 ) -> Result<pdfcer_print::PrinterCaps, Unavailable> {
-    // 1. CAPABILITIES, FOR THE SHEET THIS JOB WILL ACTUALLY USE.
-    //
-    //
-    //    That is the same failure as the un-turned geometry described on
-    //    [`DeviceGeometry`], arriving through a second dimension. The engine
-    //    closed it by giving the query the sheet: `printer_caps_for` takes the
-    //    configuration and the paper request and reports the geometry of the
-    //    result. Passing them here is not optional and is not a refinement.
-    //
-    //    It is also the only fallible step: everything after it is arithmetic
-    //    over values already in hand.
+    if service::is_service(printer) {
+        return service::caps(settings.paper);
+    }
+    // Capabilities for the sheet this job will use: `printer_caps_for` is
+    // given the configuration and the paper, or the geometry is un-turned.
     let caps = match pdfcer_print::printer_caps_for(
         printer,
         config.map(DriverConfig::engine),
@@ -701,11 +701,7 @@ fn read_caps_traced(
     ) {
         Ok(caps) => caps,
         Err(error) => {
-            // Traced rather than discarded. A refusal is exactly the event a
-            // harness needs to see, and reading every operand here is also
-            // what keeps the shape of [`JobSpec`] honest — a field nothing
-            // ever reads is a field that can quietly acquire the wrong units
-            // or stop being filled at all.
+            // Traced: a refusal is the event a harness needs to see.
             let detail = error.to_string();
             crate::diag::trace(|| {
                 format!(

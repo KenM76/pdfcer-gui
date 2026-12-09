@@ -338,6 +338,7 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         Box::new(print_preview_plates_answer::PrintPreviewPlatesAnswer),
         Box::new(print_direct::PrintSendsThePdfItself),
         Box::new(print_direct_compose::PrintComposesSheetsForThePdf),
+        Box::new(print_service::PrintServiceHandsABookletPdf),
         // After the print checks above it, for the reason the two above
         // give — stated as a POSITION rather than an ordinal, because this
         // comment once read "last of the four", a fifth was added saying "and

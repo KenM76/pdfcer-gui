@@ -429,65 +429,10 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
          program does not report a failure over a document it just corrected",
     );
 
-    // --- 3: the NEGATIVE CONTROL — the contrast the operator noticed --------
-    //
-    // Without this the check has no dynamic range. The oracle above is
-    // "a region was published", and a build that published it unconditionally
-    // — or that never retires a stale one — satisfies the positive arm
-    // permanently. What has to be shown is that the SAME instrument is silent
-    // when the same gesture succeeds.
-    //
-    // IT ARMS **ADD TEXT** AND CLICKS THE SAME POINT, and three cheaper
-    // ideas were driven and discarded first. All three were trying to find
-    // *bare paper* for the `edit.text` tool to turn into a new-text draft.
-    //
-    // 1. A fixed point on the sheet — the far corner, on the reasoning that a
-    //    page of prose leaves its foot empty. **Off the window**: this check
-    //    scrolls to reach the aim page, so what is on screen is a band of that
-    //    page. The run said `the point (1386, 945) is OUTSIDE the application's
-    //    window, which is 1100x800`.
-    // 2. The aim's own `y`, stepped 250 pt sideways, then to the right margin.
-    //    Both resolved **the same run** — `run=12` — from 215 pt past the end
-    //    of its bounding box.
-    // 3. Vertical offsets of ±55 and ±110 pt. All four resolved runs, one of
-    //    them `run=12` again from 99 pt below its box.
-    //
-    //
-    // > its last clause is *"fall back to the nearest line by baseline
-    // > distance"* with **no distance bound at all**. So on a page carrying any
-    // > text, every point resolves to a run, `Refusal::NoRun` is unreachable, and
-    // > `textedit::click`'s *"a click that names no run starts a new one"* — the
-    // > 2026-08-19 answer to the operator's *"How do I make new text when I click
-    // > on the canvas?"* — cannot fire. Filed; see the module header.
-    //
-    // ⇒ Filed, and answered by `8670523` the same evening: a line is picked only
-    // within one line-height of its own box, and `None` otherwise. Re-running
-    // this search today would find bare paper. **It is deliberately not
-    // re-run**, because the control below does not want bare paper — see the
-    // next paragraph, whose argument never rested on the defect.
-    //
-    // ⇒ `TextEditKind::Add` never asks the hit test: `place::click`'s `Add` arm
-    // builds an `Anchor::Origin` from the click point directly. So the control
-    // arms Add text from the ribbon and clicks **the same coordinate the
-    // subject used**, which is a better baseline than bare paper ever was: same
-    // point, same page, same process, same instrument — one gesture refused and
-    // explained, the other accepted and silent.
-    //
-    // NO ESCAPE BEFORE IT, and the first version of this check pressed one.
-    //
-    // The reasoning was that clicking elsewhere with a live draft COMMITS it
-    // (`textedit::click`'s `commit_into`), which would raise a second refusal
-    // and make the "control" a second copy of the subject. Sound — and the
-    // draft is **already gone**: `Ctrl+Enter` committed it, and the trace shows
-    // `text-edit-abandon` immediately before `edit-text-refused`. So the Escape
-    // had nothing to discard and did the next thing on its ladder instead:
-    // `canvas-escape outcome=DisarmedTool`. The click that followed found no
-    // armed text tool, opened no draft, and the check reported its own baseline
-    // as unreachable.
-    //
-    // ⇒ **A key with a ladder does the rung it reaches, not the rung you meant.**
-    // `canvas-escape` publishes which one, which is how this was five minutes
-    // rather than an afternoon.
+    // --- 3: the negative control: arm Add text and click the SAME point. -----
+    // `TextEditKind::Add` never asks the hit test, so the same gesture is
+    // accepted and silent. No Escape first: Ctrl+Enter already committed the
+    // draft, and Escape would disarm the tool instead (`canvas-escape`).
     crate::checks::ocr::click_tab(&session, &pointer, ui_rect, EDIT_TAB)?;
     session.settle(12);
     click_command_traced(&session, &pointer, ui_rect, (ADD_TEXT_ITEM, ADD_TEXT), 16)?;

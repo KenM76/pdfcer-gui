@@ -424,10 +424,7 @@ impl PdfcerApp {
             // the commit button sets a flag, and the spool runs after the
             // window's closure has returned. Paper is as irreversible as it
             // gets; it is the rule being kept, not the mechanism.
-            #[cfg(not(target_os = "android"))]
             "file.print" => self.dialogs.open_print(&self.status, &self.prefs),
-            #[cfg(target_os = "android")]
-            "file.print" => phoneprint::print(&self.status),
             "file.imposition" => self.dialogs.open_imposition(&self.status, &self.prefs),
             "file.network_print" => self.dialogs.open_netprint(&self.status),
             "file.fix_hairlines"
