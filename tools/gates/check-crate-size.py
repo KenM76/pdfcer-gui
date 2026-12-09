@@ -4,10 +4,12 @@
 The same rule and numbers as pdfcer's `tools/check-crate-size.py`, so the two
 workspaces split to one standard.
 
-Counts PRODUCTION Rust lines per crate (every `crates/*` and `tools/*` with a
+Counts production CODE lines per crate (every `crates/*` and `tools/*` with a
 `Cargo.toml`): each `src/` file up to its first `#[cfg(test)]`, skipping
 `tests.rs`, `*_tests.rs` and anything under a `tests/`, `benches/` or
-`examples/` directory.
+`examples/` directory. Comment and blank lines never count (`rustlines.py`),
+so trimming comments buys no room. Where a feature lands is
+`check-core-placement.py`'s question, not this one's.
 
 A crate over the cap is listed in tools/gates/crate-size-baseline.txt with its
 ceiling. The baseline is DEBT, not an allowlist:
@@ -15,6 +17,8 @@ ceiling. The baseline is DEBT, not an allowlist:
   capability code belongs in a feature crate;
 * a crate more than SLACK lines under its ceiling fails until the ceiling is
   lowered (`--write-baseline`), so every split ratchets the ceiling down;
+* `--write-baseline` only lowers a ceiling or drops an entry; it never adds
+  one or raises one;
 * an entry for a crate now under the cap, or for no crate, fails until deleted.
 
 Usage: check-crate-size.py [--root DIR] [--write-baseline | --self-test]
@@ -26,6 +30,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rustlines import code_line_count  # noqa: E402
+from rustlines import self_test as counter_self_test  # noqa: E402
+
 MAX_CRATE_LINES = 40_000
 SLACK = 2_000
 BASELINE = Path("tools/gates/crate-size-baseline.txt")
@@ -33,28 +41,23 @@ SKIP_DIRS = {"tests", "benches", "examples"}
 CRATE_PARENTS = ("crates", "tools")
 
 
-def production_line_count(text: str) -> int:
-    lines = text.split("\n")
-    for i, line in enumerate(lines):
-        if line.strip().startswith("#[cfg(test)]"):
-            return i
-    return len(lines)
+def is_production(rel: Path) -> bool:
+    """Whether a path relative to a crate's `src/` holds production code."""
+    if any(part in SKIP_DIRS for part in rel.parts[:-1]):
+        return False
+    return rel.suffix == ".rs" and rel.name != "tests.rs" and not rel.name.endswith("_tests.rs")
 
 
 def measure(root: Path) -> dict[str, int]:
     sizes: dict[str, int] = {}
     for parent in CRATE_PARENTS:
         for manifest in sorted((root / parent).glob("*/Cargo.toml")):
-            crate = manifest.parent
-            total = 0
-            for path in sorted((crate / "src").rglob("*.rs")):
-                rel = path.relative_to(crate / "src")
-                if any(part in SKIP_DIRS for part in rel.parts[:-1]):
-                    continue
-                if path.name == "tests.rs" or path.name.endswith("_tests.rs"):
-                    continue
-                total += production_line_count(path.read_text(encoding="utf-8"))
-            sizes[crate.name] = total
+            src = manifest.parent / "src"
+            sizes[manifest.parent.name] = sum(
+                code_line_count(p.read_text(encoding="utf-8"))
+                for p in sorted(src.rglob("*.rs"))
+                if is_production(p.relative_to(src))
+            )
     return sizes
 
 
@@ -72,11 +75,17 @@ def read_baseline(path: Path) -> dict[str, int]:
 
 
 def write_baseline(path: Path, sizes: dict[str, int], cap: int) -> None:
+    """Lower each ceiling to its crate's size; drop entries now under the cap."""
+    old = read_baseline(path)
     rows = [
-        "# crate | production-line ceiling. DEBT: only ever lowered.",
+        "# crate | production CODE-line ceiling. DEBT: only ever lowered.",
         "# See tools/gates/check-crate-size.py.",
     ]
-    rows += [f"{n} | {s}" for n, s in sorted(sizes.items()) if s > cap]
+    rows += [
+        f"{n} | {min(c, sizes[n])}"
+        for n, c in sorted(old.items())
+        if n in sizes and sizes[n] > cap
+    ]
     path.write_bytes(("\n".join(rows) + "\n").encode("utf-8"))
 
 
@@ -86,10 +95,10 @@ def violations(sizes: dict[str, int], baseline: dict[str, int], cap: int, slack:
         ceiling = baseline.get(name)
         if ceiling is None:
             if size > cap:
-                bad.append(f"{name}: {size} production lines, over the {cap} cap; "
+                bad.append(f"{name}: {size} production code lines, over the {cap} cap; "
                            "move a capability into its own crate")
         elif size > ceiling:
-            bad.append(f"{name}: {size} production lines, over its ceiling {ceiling}; "
+            bad.append(f"{name}: {size} production code lines, over its ceiling {ceiling}; "
                        "new capability code belongs in a feature crate, not here")
         elif size <= cap:
             bad.append(f"{name}: now {size}, under the cap; delete its baseline line")
@@ -102,7 +111,11 @@ def violations(sizes: dict[str, int], baseline: dict[str, int], cap: int, slack:
 
 
 def self_test() -> int:
-    """Plant one crate per failure mode in a scratch tree; each must be named."""
+    """Plant one crate per failure mode in a scratch tree; each must be named.
+
+    Every planted line of code carries comment and blank lines that must not
+    count, and the baseline writer must lower without adding or raising.
+    """
     cap, slack = 10, 2
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -111,16 +124,24 @@ def self_test() -> int:
             src = root / "crates" / name / "src"
             src.mkdir(parents=True)
             (root / "crates" / name / "Cargo.toml").write_text("[package]\n")
-            body = "fn f() {}\n" * n + "#[cfg(test)]\nmod tests {\n" + "fn t() {}\n" * 50 + "}"
-            (src / "lib.rs").write_text(body.rstrip("\n"), encoding="utf-8")
+            body = "fn f() {}\n// note\n\n/* a\n b */\n" * n
+            body += "#[cfg(test)]\nmod tests {\n" + "fn t() {}\n" * 50 + "}"
+            (src / "lib.rs").write_text(body, encoding="utf-8")
             (src / "tests.rs").write_text("fn t() {}\n" * 99, encoding="utf-8")
         sizes = measure(root)
         baseline = {"grown": 18, "shrunk": 19, "under": 12, "fine": 19, "gone": 30}
         found = {b.split(":")[0] for b in violations(sizes, baseline, cap, slack)}
+        written = root / "baseline.txt"
+        written.write_text("grown | 18\nshrunk | 19\nunder | 12\ngone | 30\n", encoding="utf-8")
+        write_baseline(written, sizes, cap)
+        rewritten = read_baseline(written)
     want = {"grown", "shrunk", "under", "nocap", "gone"}
-    ok = found == want and sizes["fine"] == 18
+    want_written = {"grown": 18, "shrunk": 15}
+    counter = counter_self_test()
+    ok = found == want and sizes["fine"] == 18 and rewritten == want_written and not counter
     if not ok:
-        print(f"self-test: wanted {sorted(want)}, found {sorted(found)}; fine={sizes['fine']}")
+        print(f"self-test: wanted {sorted(want)}, found {sorted(found)}; "
+              f"fine={sizes['fine']}; written {rewritten}; counter {counter}")
     print("crate-size self-test:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

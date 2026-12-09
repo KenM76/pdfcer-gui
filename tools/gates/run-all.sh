@@ -349,10 +349,17 @@ run "check-file-size"    bash "$HERE/check-file-size.sh"
 # lines and private helpers to one copy per crate; its baseline only shrinks.
 run "check-code-structure --self-test" python "$HERE/check-code-structure.py" --self-test
 run "check-code-structure" python "$HERE/check-code-structure.py"
-# `check-crate-size` caps a crate at 40,000 production lines, pdfcer's rule;
-# its baseline of oversized crates only shrinks.
+# `check-crate-size` caps a crate at 40,000 production code lines (comments
+# and blanks uncounted), pdfcer's rule; its baseline of oversized crates only
+# shrinks.
 run "check-crate-size --self-test" python "$HERE/check-crate-size.py" --self-test
 run "check-crate-size" python "$HERE/check-crate-size.py"
+# `check-core-placement` refuses net feature code in pdfcer-gui and
+# pdfcer-gui-base outside the wiring list (O482): against HEAD for the commit
+# being made, and since the last release tag so a committed one stays red.
+run "check-core-placement --self-test" python "$HERE/check-core-placement.py" --self-test
+run "check-core-placement" python "$HERE/check-core-placement.py"
+run "check-core-placement --since-release" python "$HERE/check-core-placement.py" --since-release
 run "check-shell-purity" bash "$HERE/check-shell-purity.sh"
 run "check-shell-purity command-remote" bash "$HERE/check-shell-purity.sh" crates/command-remote
 run "check-shell-purity native-pipe" bash "$HERE/check-shell-purity.sh" crates/native-pipe

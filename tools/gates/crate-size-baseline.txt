@@ -1,5 +1,5 @@
-# crate | production-line ceiling. DEBT: only ever lowered.
+# crate | production CODE-line ceiling. DEBT: only ever lowered.
 # See tools/gates/check-crate-size.py.
-pdfcer-gui | 198249
-pdfcer-gui-base | 130554
-ui-verify | 208727
+pdfcer-gui | 125300
+pdfcer-gui-base | 74701
+ui-verify | 164579

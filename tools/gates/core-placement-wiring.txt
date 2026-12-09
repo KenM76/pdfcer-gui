@@ -1,0 +1,12 @@
+# The wiring layer of the two core crates: the only places a change may add
+# net production code to pdfcer-gui or pdfcer-gui-base. Read by
+# tools/gates/check-core-placement.py. A path ending in `/` covers the
+# directory. Keep this list short: a feature's logic goes in its own crate.
+# path | why it is wiring
+crates/pdfcer-gui/src/main.rs | process entry: hands the arguments to the app
+crates/pdfcer-gui/src/lib.rs | module tree, feature-crate re-exports and the eframe launch
+crates/pdfcer-gui/src/shell/commands/catalog.rs | the command roster: which bands register
+crates/pdfcer-gui/src/shell/commands/catalog/ | command registration: one `command(...)` per id
+crates/pdfcer-gui/src/app/dispatch.rs | the routing table: a command id to the code that performs it
+crates/pdfcer-gui/src/app/dispatch/routes.rs | commands that only point at another command
+crates/pdfcer-gui-base/src/lib.rs | module tree and the feature crates re-exported at their old paths
