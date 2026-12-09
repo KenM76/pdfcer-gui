@@ -460,7 +460,7 @@ It is a panel, not a view mode.
 
 **Android Print window (O480).** Built; awaiting Ken on a phone. Left to do: drive the Print window on the Android emulator and a phone.
 
-**Android scroll feel (O481).** Built and driven off-screen (`pdfcer-gui-touch`); awaiting Ken on a phone. Left to do: build the APK and run it on the emulator and a phone, where fling smoothness is measured on-screen.
+**Android scroll feel (O481).** Published in `v0.5.0-dev.20261209.2` (`pdfcer-gui-touch`); flicks measured on the emulator at about 28 ms a frame. Awaiting Ken on a phone. Left to do: drive zoomed panning and pinch on a touch screen.
 
 **Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
 
