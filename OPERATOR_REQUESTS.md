@@ -8561,6 +8561,8 @@ Expected behaviour (engineering reading):
 
 **Awaiting:** Ken flicking the page view on a phone: it should coast to a stop, a touch should stop it, a fit-width page should stay centred on a vertical flick, and a zoomed page should pan to each edge. Only Ken closes this row.
 
+**Phone confirmation:** Ken, 2026-12-09, after testing `v0.5.0-dev.20261209.2` on his phone: *"It works! We should add a sensitivity setting in the settings. I found it slowed a little too quickly than I'd prefer, but might be perfectly tuned for others. Can do this for whenever we make a next version. It's come a long way!"* The message does not say which parts he tried, so pinch and zoomed panning are not confirmed by it. He has not said to close the row, so it stays OPEN; the glide-length follow-up is O483.
+
 ---
 
 ## O482 — **OPEN** — Is the GUI core crate small, and are new features crated as asked from the start?
@@ -8588,3 +8590,21 @@ Remedy (to be built):
 **Verify:** `python tools/gates/check-core-placement.py --self-test` (plants a violation and must fail; also falsified on a real file); `python tools/gates/check-core-placement.py --since-release`; `python tools/gates/check-crate-size.py`; `bash tools/gates/run-all.sh` gives 96 passed, 0 failed, 0 skipped.
 
 **Awaiting:** Ken. Only Ken closes this row.
+
+---
+
+## O483 — **OPEN** — A setting for how long a flick glides before it stops
+
+Ken, 2026-12-09: *"It works! We should add a sensitivity setting in the settings. I found it slowed a little too quickly than I'd prefer, but might be perfectly tuned for others. Can do this for whenever we make a next version. It's come a long way!"*
+
+Expected behaviour (engineering reading):
+1. **A glide-length control in Settings** sets how far and how long a finger flick keeps the pages gliding before they stop. It is saved with the other preferences and applies to the next flick.
+2. **Today's feel is the default.** The shipped glide stays what a new install gets, because he said it may suit others.
+3. **A longer glide is reachable.** His own preference is a longer glide than today's, so the control's range must go past the default in that direction (and may go shorter for others).
+4. **Timing:** the next version; not urgent.
+
+**Status:** OPEN, not built. Scheduled in `GUI_ROADMAP.md` ("Parked for the next version"). Builds on O481.
+
+**Verify (when built):** a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
+
+**Awaiting:** build, then Ken on a phone. Only Ken closes this row.

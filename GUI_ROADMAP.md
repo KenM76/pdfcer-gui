@@ -101,6 +101,17 @@ request's in the channel `INDEX.md`.
    a package that needs one builds its GUI-only part first and wires the rest
    when the reply lands.
 
+6. **O483, glide length for a finger flick (next version, not urgent).** A
+   Settings control for how long a flick keeps gliding. Today's glide stays the
+   default; his own preference is longer. In `crates/pdfcer-gui-touch/src/kinetic.rs`
+   the friction (`FRICTION_DP`, with `DECELERATION_RATE`) becomes a parameter
+   the caller passes, so the setting scales it there. The control goes in
+   Settings; which group holds it is read from `RIBBON_IA.md` and the existing
+   settings groups when it is built. Under O482 the core crates carry wiring
+   only (`check-core-placement.py`): the parameter, its default and its range
+   live in `pdfcer-gui-touch`, and the core only reads the preference and
+   hands it over.
+
 ---
 
 ## Harness: `title_bars_follow_the_theme` off-screen
@@ -460,7 +471,7 @@ It is a panel, not a view mode.
 
 **Android Print window (O480).** Built; awaiting Ken on a phone. Left to do: drive the Print window on the Android emulator and a phone.
 
-**Android scroll feel (O481).** Published in `v0.5.0-dev.20261209.2` (`pdfcer-gui-touch`); flicks measured on the emulator at about 28 ms a frame. Awaiting Ken on a phone. Left to do: drive zoomed panning and pinch on a touch screen.
+**Android scroll feel (O481).** Published in `v0.5.0-dev.20261209.2` (`pdfcer-gui-touch`); flicks measured on the emulator at about 28 ms a frame. Awaiting Ken's close; he has tried it on a phone ("It works!"). Left to do: drive zoomed panning and pinch on a touch screen; the glide-length setting he asked for is O483.
 
 **Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
 
