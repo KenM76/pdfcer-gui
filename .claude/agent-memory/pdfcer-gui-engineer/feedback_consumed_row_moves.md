@@ -17,4 +17,4 @@ verdict, so insert after the `## \`shipped\`` heading, not the first match.
 
 **How to apply:** in every "consumed" brief, write "move its row to shipped",
 then run `walk-engine-backlog.py --write <date>` and `check-engine-backlog.sh`
-before the full gates. See [[backlog-row-record]].
+before the full gates. See [[feedback_backlog_row_record]].

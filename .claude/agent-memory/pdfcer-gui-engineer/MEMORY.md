@@ -15,7 +15,7 @@
 - [Use the conventional interaction](feedback_use_conventional.md) — the product class IS the spec.
 - [Multi-document since 2026-08-20](project_pdfcer_multi_document.md) — active doc is still `PdfcerApp::status`.
 - [Wrong surface looks like a broken one](feedback_measurement_wrong.md) — ask what it SAMPLED.
-- [Disk AND RAM are tight](project_disk_tight_target.md) — [prune before builds, unasked](feedback_clean_caches_before_full.md); tests in the foreground; [a delete can free nothing](project_drive_holds_deleted_target.md).
+- [Disk AND RAM are tight](project_disk_tight_target.md) — [prune first](feedback_clean_caches_before_full.md); [a delete can free nothing](project_drive_holds_deleted_target.md).
 - [A backlog row is a record, not evidence](feedback_backlog_row_record.md) — verify absence against source.
 - [One row hides its neighbours](feedback_agent_given_one_row.md) — two other rows had already declined it.
 - [A SKIP is not red](feedback_skip_red_check_stop.md) — a misfiled FAIL; [scratch](feedback_skip_on_missing_asset.md); [old gesture](feedback_retargeted_check_keeps_gesture.md); [worktree](feedback_gate_scans_worktrees.md).
@@ -142,14 +142,14 @@
 - [`git status` is not a content oracle](feedback_status_not_content.md) — 11 entries to 184, nothing changed; the reflex discards the commit.
 - [A sweep keyed on the symptom collects the healthy](feedback_sweep_keyed_symptom.md) — six correct files "repaired"; the rule was one command away.
 - [A grep returning nothing has made a claim](feedback_grep_manufactures_absence.md) — binary suppression prints an absence; re-run with -a.
-- [Crate split is standing work](project_crate_split_standing.md) — Stages 2–4 unasked; 3 approved. [Cap is a goal](feedback_crate_cap_is_a_goal.md); [new features get a crate, never trim to fit](feedback_crate_new_features.md)
+- [Crate split is standing work](project_crate_split_standing.md) — [cap is a goal](feedback_crate_cap_is_a_goal.md); [features get a crate](feedback_crate_new_features.md)
 - [fmt moves a literal off its exemption](feedback_fmt_moves_exemption.md) — trail the exempt comment on the literal's line.
 - [Moving comments can fail a gate](feedback_moving_comments_blinds.md) — check-conventions reads header blocks; keep them in source.
 - [OCRcer adoption triggers a release](project_ocrcer_release_trigger.md) — pre-approved: wire options + publish when the engine says so.
 - [Gates run no unit tests](feedback_filtered_test_run.md) - new commands, settings and pin moves need `cargo test --workspace --no-fail-fast`.
 - [An engine count is not the operator's](feedback_engine_count_not_operators.md) — purge verb said 0 while the rewrite removed the password.
 - [Cleanup `?` overwrites a found FAIL](feedback_cleanup_overwrites_failure.md) — a closed window strands later steps; park after the verdict.
-- [Pin moves are pre-approved](project_pin_moves_approved.md) — own commit, full gates; [wire a SHIPPED reply before the tag](feedback_build_on_untagged_engine.md); [build with `--no-update`](feedback_update_engine_before.md).
+- [Pin moves are pre-approved](project_pin_moves_approved.md) — [wire SHIPPED before the tag](feedback_build_on_untagged_engine.md); [build with `--no-update`](feedback_update_engine_before.md).
 - [A relayed gate verdict may be another log](feedback_relayed_gate_verdict.md) — "84/84" came from a 3-day-old file; commit on your own RESULT.
 - [Window capture grabs HIS desktop](feedback_window_capture_grabs_desktop.md) — raises + screen-grabs; [so did Maximise](feedback_maximize_leaves_off_desktop.md): grow in place.
 - [A release build skips the tests](feedback_release_build_skips_tests.md) — clippy --all-targets before gates; a test literal cost a run.
@@ -167,7 +167,7 @@
 - Read back narrowly: [a twin page answers a whole-file judge](feedback_fixture_twin_page.md); [the first stream isn't the page](feedback_first_stream_order.md).
 - [A new variant orphans its old matchers](feedback_new_variant_orphans_matchers.md) — Anchor::Block broke Reflow; let-else compiles clean.
 - [Unset is not a different value](feedback_unset_vs_default.md) — None=default black read as a 3rd look; dump the stream first.
-- [Drive only what changed](feedback_drive_only_affected.md) — [an early tag empties it](feedback_early_tag_empties_affected.md): pass `--affected=<prev tag>`. [bare runs all](feedback_empty_check_list_runs_all.md).
+- [Drive only what changed](feedback_drive_only_affected.md) — [an early tag empties it](feedback_early_tag_empties_affected.md); [bare runs all](feedback_empty_check_list_runs_all.md).
 - [An inactive window starves focus gates](feedback_inactive_window_starves_gate.md) — no-steal scripted dialogs never typed; route gates via window_takes_keys.
 - [A wrapper drops a trait's default methods](feedback_wrapper_drops_default_method.md) — installedfaces lost `candidates`; every composite font fell to Helvetica.
 - [A seam's unit can widen under it](feedback_seam_unit_widens.md) — whole-draft seed wiped a paragraph; reach the old unit by his switch.
@@ -177,7 +177,7 @@
 - [A "new" file can overwrite a tracked one](feedback_new_file_overwrote_tracked.md) — `overprint.rs` existed; check `git ls-files` first.
 - [No GUI workarounds for engine gaps](feedback_no_gui_workarounds.md) — file the request and wait; he will wait for the engine.
 - [A leftover loop ran the harness live](feedback_loop_tail_ran_harness.md) — --no-input AND --check.
-- [Shared state measures run order](feedback_suite_shares_state.md) — [a sweep-only failure](feedback_passes_alone_trace.md): read its trace; [a resume position shifts](feedback_resume_position_shifts.md) per commit.
+- [Shared state measures run order](feedback_suite_shares_state.md) — [a sweep-only failure](feedback_passes_alone_trace.md); [resume shifts](feedback_resume_position_shifts.md).
 - [A replace-all verb drops keys](feedback_replace_all_verb.md) — keys its type lacks are dropped; disclose and file.
 - [A control past the window's edge](feedback_read_layout_before_bug.md) — may be below a scrolling fold; read the layout first.
 - [The PC bugchecks, even idle](project_machine_bugchecks_under_load.md) — 6 since 11-06, one 0x12B (RAM); fsck after a reset.
