@@ -8545,3 +8545,46 @@ Expected: on the phone, File ▸ Imposition (booklet, n-up, poster) is reachable
 **Verify:** `ui-verify --check print_service_hands_a_booklet_pdf` (trace `print-direct-compose shape=booklet sheets=2`, `print-service-pdf bytes=1662`, nothing spooled; it fails with the branch disabled). Neighbours `imposition_saves_a_booklet_pdf` and `print_composes_sheets_for_the_pdf` pass. Not yet driven on the Android emulator or a phone.
 
 **Awaiting:** the build, then Ken using it on the phone. Only Ken closes this row.
+
+## O481 — **OPEN** — Android page scrolling feels like other apps: momentum, centred pages, free zoomed panning
+
+Ken, 2026-12-09: *"For the next android release can you make it so finger scrolling doesn't stop abruptly? Not sure what it is called, but make it feel like how other apps do when you move your finger quickly to scroll and the pages keep scrolling and slowly stop after the finger has been taken off the screen. Also I think most apps keep the pages sort of centered on screen whereas ours drift to one side or another. Not sure how to describe how they do it. We still need to be able to zoom in and move left and right on a zoomed in page. Just please make scroll navigation like other apps."*
+
+Expected behaviour (engineering reading):
+1. **Fling.** Kinetic scrolling: when the finger lifts while moving, the page view keeps scrolling at the lift velocity and slows by friction to a stop. A touch on the screen stops the fling at once.
+2. **Centred pages.** When the page fits the screen width, it stays centred with no sideways drift; a drag is locked to its dominant axis, so a mostly vertical drag does not move the page sideways.
+3. **Zoomed pages.** When zoomed wider than the screen, panning left and right stays free and stops at the page edges. Pinch zoom is unchanged.
+
+**Status:** OPEN, being built for the next Android release.
+
+**Verify (planned):** on the emulator and a phone, flick the page view and watch it coast to a stop; touch to stop it; at fit-width zoom a vertical flick leaves the page centred; zoom in and pan to each edge.
+
+**Awaiting:** the build, then Ken using it on the phone. Only Ken closes this row.
+
+---
+
+## O482 — **OPEN** — Is the GUI core crate small, and are new features crated as asked from the start?
+
+Ken, 2026-12-09: *"How big is our core crate here? How many lines, and how many crates does it rely on? Are new features being crated properly? What needs to happen to ensure that best practices always includes crating things properly, as this was a request from the very beginning, so if it hasn't been followed I don't know why."*
+
+Expected behaviour (engineering reading): the question is answered with measured figures, and the answer to "are features crated" is a standing enforcement, so that a new capability lands in its own feature crate and the core stops growing by habit.
+
+Measured (at b4804b5c, 2026-12-09):
+- `crates/pdfcer-gui`: 279,384 total `.rs` lines. Production lines as `check-crate-size.py` counts them (`src` up to the first `#[cfg(test)]`) sit at the ratchet ceiling of 198,249, against a 40,000-line cap goal; about 15 lines of headroom.
+- `pdfcer-gui-base`: 174,218 total (ceiling 130,554 production). `ui-verify`: 214,273 (ceiling 208,727). Of 18 crates, 3 are over the cap and carried as debt.
+- `pdfcer-gui` depends directly on 19 crates: 9 of ours (`native-window`, `native-clipboard`, `command-remote`, `native-pipe`, `native-gl`, `native-mesh`, `pdfcer-gui-base`, `pdfcer-gui-3d`, `pdfcer-gui-print`), 6 engine (`pdfcer-core`, `-render`, `-emf`, `-print`, `-3d`, `-3d-nav`) and 4 framework (`eframe`, `egui`, `raw-window-handle`, `egui-shell`).
+- Feature crates extracted so far, all 2026-12-03 to 2026-12-08: `pdfcer-gui-sign` (2,986), `pdfcer-gui-ocr` (5,327), `pdfcer-gui-3d` (3,901), `pdfcer-gui-print` (9,711), `pdfcer-gui-foundation` (1,280).
+
+Finding: it has not been followed in effect. The ceiling ratchet stops the core growing but counts comment lines, so features have kept landing in the core by deleting old comments to make room (the Imposition window, cf1c83c2, went into `pdfcer-gui/dialogs/print`). The gate measures size, not where a feature lives.
+
+Remedy (to be built):
+1. A gate rule: a commit that adds net production code to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring layer (command registration, dispatch) fails. New capability goes in a feature crate. Comments are not counted, so trimming no longer buys room.
+2. The ceiling lowers itself whenever lines leave.
+3. One extraction per release, as scheduled work and not idle-time work, next targets in `DESIGNS.md` Stage 4 order.
+4. Every agent brief names the destination crate.
+
+**Status:** OPEN. Measured and recorded; the gate rule, the self-lowering ceiling and the per-release extraction are not built.
+
+**Verify (planned):** plant a feature file in `pdfcer-gui` and see the gate fail; remove lines and see the ceiling drop; the next release's notes name the crate extracted.
+
+**Awaiting:** the build. Only Ken closes this row.

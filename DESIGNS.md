@@ -1923,6 +1923,8 @@ wording, when the engine splits the matching capability into its own crate
   crate), `THIRD_PARTY_LICENSES.md`, and the fold-in copy list in
   `PROJECT_PLAN.md`.
 
+- **The size ceiling does not place a feature.** `check-crate-size.py` ratchets each crate's production lines (source up to the first `#[cfg(test)]`, comments included). That stops the core growing but not what is added to it: a feature fits under the ceiling by trimming comments, so it lands in `pdfcer-gui` or `pdfcer-gui-base` and not in a feature crate. The gate measures size, not where a feature lives. The rule that closes this (O482): a commit adding net production code to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring layer (command registration, dispatch) fails, comments uncounted; the ceiling lowers itself when lines leave; one extraction per release is scheduled work, taken in the order above; every agent brief names the destination crate. Measure the standing with `python tools/gates/check-crate-size.py`.
+
 ### A scheduling constraint that applies to every stage
 
 A stage that rewrites call sites touches every file that reaches the moved

@@ -142,7 +142,7 @@
 - [`git status` is not a content oracle](feedback_status_not_content.md) — 11 entries to 184, nothing changed; the reflex discards the commit.
 - [A sweep keyed on the symptom collects the healthy](feedback_sweep_keyed_symptom.md) — six correct files "repaired"; the rule was one command away.
 - [A grep returning nothing has made a claim](feedback_grep_manufactures_absence.md) — binary suppression prints an absence; re-run with -a.
-- [Crate split is standing work](project_crate_split_standing.md) — Stages 2–4 unasked; 3 approved. [Cap is a goal](feedback_crate_cap_is_a_goal.md)
+- [Crate split is standing work](project_crate_split_standing.md) — Stages 2–4 unasked; 3 approved. [Cap is a goal](feedback_crate_cap_is_a_goal.md); [new features get a crate, never trim to fit](feedback_crate_new_features.md)
 - [fmt moves a literal off its exemption](feedback_fmt_moves_exemption.md) — trail the exempt comment on the literal's line.
 - [Moving comments can fail a gate](feedback_moving_comments_blinds.md) — check-conventions reads header blocks; keep them in source.
 - [OCRcer adoption triggers a release](project_ocrcer_release_trigger.md) — pre-approved: wire options + publish when the engine says so.
@@ -185,3 +185,4 @@
 - Sweep-only: [3D viewport stalls](feedback_fullscreen_viewport_stalls.md); [OCR skips need models/](feedback_sweep_ocr_needs_models.md).
 - [--affected misses shared-query callers](feedback_affected_misses_shared_query.md) — widen by family. [A unit test can build an unreachable state](feedback_unit_test_unreachable_state.md): drive it first.
 - [Worktrees share fingerprints](feedback_worktree_shared_target_stale.md) — relative paths + mtime; touch edits made during another worktree's build.
+- [A consumed row moves to shipped](feedback_consumed_row_moves.md) — the librarian deleted two; two backlog gates went red.
