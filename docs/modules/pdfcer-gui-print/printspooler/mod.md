@@ -87,18 +87,7 @@ Two reasons, and the second is the one that matters.
 
 ## What is deliberately NOT here
 
-**Imposition — n-up, booklet, poster.** `FEATURES.md` records it as
-`core — · cli [x] · gui [ ]`, and the roadmap names the prerequisite:
-*"needs the sheet composition extracted into `pdfcer-print` so both shells
-share one implementation."* Until that lands, an imposition control in
-this dialog would be an affordance for something that cannot happen, which
-is precisely what the no-placeholders rule forbids. When it does land it
-is **one new tab**, not a change to the three that exist: n-up, booklet
-and poster remap the *job* rather than scale a page, and
-`docs/core-api/03` §6.4 records that the mutual-exclusion guard between
-them is **CLI-local** — *"`pdfcer-print` will not stop you. A new GUI shell
-must re-implement this guard."* That guard is the first thing that tab
-owes.
+**Imposition — n-up, booklet, poster.** Not a printer setting: the Print window composes the sheets with the engine's `compose` before this module sees them. The print-service device (`service`) is the one device off Windows; its `raster_pdf` writes rendered sheets as an image PDF for the raster-only options.
 
 ## Item notes
 

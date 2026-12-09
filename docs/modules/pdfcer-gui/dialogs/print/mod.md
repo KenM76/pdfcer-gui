@@ -71,14 +71,9 @@ answered and this machine has no printers installed — and returns before the
 footer is drawn, so there is no commit button rather than a greyed one (R9).
 `text::print`'s header owns the distinction between those two sentences.
 
-## What is deliberately absent: imposition
+## Imposition
 
-N-up, booklet and poster are `cli [x] · gui [ ]` in `FEATURES.md`, blocked
-on sheet composition being lifted into `pdfcer-print` so both shells share
-one implementation. An imposition control here would be an affordance for
-something that cannot happen. See [`spooler`]'s header for what the tab
-owes when it lands — starting with the mutual-exclusion guard, which is
-**CLI-local today** and which a GUI must re-implement rather than inherit.
+N-up, booklet and poster are the Print window's layouts, composed by the engine's `compose`; File > Print > *Imposition...* opens the window with Booklet chosen. On Android the only device is the print service, which is handed one PDF of the composed sheets (`handed`).
 
 ## Item notes
 

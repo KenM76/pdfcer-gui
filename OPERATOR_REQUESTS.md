@@ -8528,7 +8528,7 @@ Expected: the ribbon (landscape, width 600 dp or more) and the app bar and botto
 
 **Awaiting Ken:** use it on the phone. Only Ken closes this row.
 
-## O480 — **OPEN — in progress** — the Android app gets Imposition and every print option
+## O480 — **BUILT, DRIVEN — awaiting Ken** — the Android app gets Imposition and every print option
 
 Ken, 2026-12-08: *"It looks like the multiple booklet pages per physical page feature didn't get added to the tools in the android version. Also would like all of the print options if those weren't included."*
 
@@ -8538,6 +8538,10 @@ Expected: on the phone, File ▸ Imposition (booklet, n-up, poster) is reachable
 
 **Plan:** open the full Print window on Android; its Print hands the engine-composed sheets (`compose::sheets`) to Android's print service; register Imposition there. Options that need the raster spool route (print as image, separations, black-only, ICC profile, moved pages, fixed lines, running heads, annotation scope, finishing) have no Android route without an engine verb that wraps rendered sheet bitmaps into a PDF. That becomes an engine request, not a GUI workaround.
 
-**Engine requests filed:** G351 (a print-service device model off Windows: forms and caps for the Print window and Imposition on Android) and G352 (a verb that writes rendered sheet bitmaps as a PDF, for the raster-only options). **Blocker: waiting on G351 (and G352 for the raster-only options).**
+**Engine requests:** G351 (a print-service device model off Windows) and G352 (rendered sheet bitmaps written as a PDF) shipped in engine v0.195.0 and are consumed. G353 (a raster sheet whose bitmap is placed on the sheet) shipped in engine v0.196.0 and is consumed: `service::raster_pdf` places each page bitmap with `RasterSheet::placed`.
+
+**Built:** `file.imposition` is registered on every platform (the Imposition window saves a Booklet, Multiple or Poster as a PDF everywhere). On Android File ▸ Print opens the full Print window with one device, *Print service* (`pdfcer_print::service`; GUI `printspooler::service`, `dialogs::print::handed`). pdfcer lays out the sheets and hands one PDF to Android's print service, whose dialog picks printer and copies. The vector path (`compose::sheets`) is the default. Print as image, separations, black only, greyscale, an ICC profile, moved pages, fixed lines, running text and annotation scope take the raster path (`compose::raster_sheets`). Properties, finishing, copies, collation and the vector/PDF-direct switches are hidden there; a booklet's duplex sides are told as a note. On the desktop the device appears only under `PDFCER_DIAG_PRINT_SERVICE=<path>`.
+
+**Verify:** `ui-verify --check print_service_hands_a_booklet_pdf` (trace `print-direct-compose shape=booklet sheets=2`, `print-service-pdf bytes=1662`, nothing spooled; it fails with the branch disabled). Neighbours `imposition_saves_a_booklet_pdf` and `print_composes_sheets_for_the_pdf` pass. Not yet driven on the Android emulator or a phone.
 
 **Awaiting:** the build, then Ken using it on the phone. Only Ken closes this row.

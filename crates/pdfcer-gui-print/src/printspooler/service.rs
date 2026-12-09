@@ -4,8 +4,8 @@
 //! lists it only under [`DIAG_FILE`], and writes the PDF to that file.
 
 use pdfcer_print::compose::{RasterOptions, RasterSheet, raster_sheets};
+use pdfcer_print::imposition::Rect;
 use pdfcer_print::service;
-use pdfcer_render::tiny_skia;
 
 use super::probe::{Caps, DeviceReport};
 use super::{DeviceFeatures, DeviceGeometry, PageBitmap, PaperChoice, Printer, Unavailable};
@@ -61,48 +61,24 @@ pub fn raster_pdf(
     dpi: u32,
 ) -> Result<Vec<u8>, String> {
     let px_per_pt = f64::from(dpi) / 72.0;
-    let sheets = bitmaps
-        .iter()
-        .map(|b| on_sheet(b, device, px_per_pt))
-        .collect::<Option<Vec<_>>>()
-        .ok_or_else(|| crate::text::print::impose::impose_sheet_too_large().to_owned())?;
-    let raster: Vec<RasterSheet<'_>> = sheets
+    let raster: Vec<RasterSheet<'_>> = bitmaps
         .iter()
         .enumerate()
-        .map(|(i, s)| {
+        .map(|(i, b)| {
             let make = if plated.get(i).copied().unwrap_or(false) {
                 RasterSheet::plate
             } else {
                 RasterSheet::rgb
             };
-            make(s.data(), s.width(), s.height(), device.physical_pt)
+            make(&b.rgba, b.width, b.height, device.physical_pt).placed(Rect::new(
+                device.offset_pt.0 + b.placement.offset_x_pt,
+                device.offset_pt.1 + b.placement.offset_y_pt,
+                f64::from(b.width) / px_per_pt,
+                f64::from(b.height) / px_per_pt,
+            ))
         })
         .collect();
     raster_sheets(&raster, &RasterOptions::default()).map_err(|e| e.to_string())
-}
-
-/// One sheet: white, with `bitmap` drawn where its placement puts it.
-fn on_sheet(
-    bitmap: &PageBitmap,
-    device: &DeviceGeometry,
-    px_per_pt: f64,
-) -> Option<tiny_skia::Pixmap> {
-    let px = |v: f64| (v * px_per_pt).round();
-    let mut sheet = tiny_skia::Pixmap::new(
-        px(device.physical_pt.0).max(1.0) as u32,
-        px(device.physical_pt.1).max(1.0) as u32,
-    )?;
-    sheet.fill(tiny_skia::Color::WHITE);
-    let page = tiny_skia::PixmapRef::from_bytes(&bitmap.rgba, bitmap.width, bitmap.height)?;
-    sheet.draw_pixmap(
-        px(device.offset_pt.0 + bitmap.placement.offset_x_pt) as i32,
-        px(device.offset_pt.1 + bitmap.placement.offset_y_pt) as i32,
-        page,
-        &tiny_skia::PixmapPaint::default(),
-        tiny_skia::Transform::identity(),
-        None,
-    );
-    Some(sheet)
 }
 
 /// Writes `pdf` to the [`DIAG_FILE`] file; `None` when the switch is unset.

@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **41 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `wanted` — a real gap — **39 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -148,8 +148,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | **Imposed sheets (N-up, booklet, poster) print as vectors through a driver** | **wanted — next (E075 item 2, O478).** The print dialog still sends N-up and booklet sheets as pictures and says so; the vector route needs the dialog to drop unprinted comments before compose (`drop_annotations`), as the CLI does. Not done. |
 | **`pdfcer impose`: write an N-up, booklet or poster PDF without printing** — `pdfcer_print::compose::impose` | **partly built — File ▸ Print ▸ Imposition… and the Print window's Save as PDF… (E075 item 1, O478).** The save composes through `pdfcer_print::compose::compose`, not the `impose` verb; the sheet size is the Print window's paper choice and there is no separate margin control. Calling `impose` itself stays *wanted*. |
 | **Impose without printing: N-up, booklet and poster to a new PDF** — the module `pdfcer_print::compose::impose` (`impose`, `Imposition`, `ImposeError`, `parse_sheet_size`, `drop_annotations`) | **partly built — E075.** Item 1 is built through `compose::compose` (Imposition…, Save as PDF…; `Composed::notes` shown as edit notes); item 2, the print dialog's imposed sheets by the vector route instead of as images, is open and *wanted*. |
-| **A print-service device model that works off Windows** — the module `pdfcer_print::service` (`ServiceOptions`, `ServiceError`, `DEFAULT_DPI`, `DEFAULT_FORM`, `PRINTER_NAME`) <!--namesake:DEFAULT_DPI--> (the shell's `SnapshotPrefs::DEFAULT_DPI` is the snapshot export's own default, not the service's) | **wanted — O480, answers G351.** At the pin, called nowhere here. With it the Print window and Imposition open on Android: forms, caps and the printable area come from the service model instead of `PrintError::Unsupported`. Not yet wired. |
-| **Write rendered print sheets as an image PDF** — the module `pdfcer_print::compose::raster` (`raster_sheets`, `RasterSheet`, `RasterOptions`, `RasterCompression`, `RasterSheetsError`) | **wanted — O480, answers G352.** At the pin, called nowhere here. It carries the raster-only print options (print as image, separations, black only, ICC, moved pages, fixed lines, running heads, annotation scope) to Android's print service. Not yet wired. |
 | **`pdfcer print` says when text is in a preview & print-only font** — `EmfTextOutcome::runs_preview_print_only` | **wanted.** The Windows print route already reads `EmfTextOutcome::runs_as_text`; the count belongs on the print status line beside it, naming that a PDF or XPS printer may outline those runs. Not yet wired. |
 | **Banded page replay** — `DisplayList::replay_rows`, `DisplayList::band_exact`, `BAND_ROW_LATTICE`, `BandBlocker` (`BandBlocker::Image`, `BandBlocker::Gradient`, `BandBlocker::LayerMask`, `BandBlocker::Shading`), `RenderError::BandNotAligned` | **wanted.** The page renderer replays each page on one thread; banding a dense CAD sheet across worker threads is the engine's measured 2.6x to 3.0x. Needs a measurement here first (the canvas renders tiles off the frame loop already), per `BENCHMARK.md`. |
 | **Measure one face of a 3D model (area, perimeter, plane or cylinder fit)** — the module `pdfcer_3d::surface_measure::face` (`face_figures`, `FaceSource::WholeMesh`, the whole-part disclosure, `FaceFigures`, `FaceShape`) | **consumed — O443: the Measure tab's *Face, edge, corner* measure.** A face pick reads area, perimeter and plane or cylinder fit (`select::figures_of`; driven by `the_3d_viewer_measures_faces_edges_and_corners`). A part the file gives as one face measures whole and is said to; filed as G312 with the disclosure reported as a workaround. |
@@ -167,7 +165,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `blocked` — waiting on something named — **1 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -184,7 +182,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -195,7 +193,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `declined` — deliberately no surface — **21 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -242,7 +240,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **633 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-08; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **635 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -757,6 +755,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **A print-service device model that works off Windows** — the module `pdfcer_print::service` (`ServiceOptions`, `ServiceError`, `DEFAULT_DPI`, `DEFAULT_FORM`, `PRINTER_NAME`) <!--namesake:DEFAULT_DPI--> (the shell's `SnapshotPrefs::DEFAULT_DPI` is the snapshot export's own default, not the service's) | **shipped — O480, consumed G351.** `printspooler::service` lists *Print service* as the Print window's device (the only one on Android): `PRINTER_NAME`, `forms()` and `caps()` give its printer, paper list and geometry. Driven: `print_service_hands_a_booklet_pdf` (desktop, under `PDFCER_DIAG_PRINT_SERVICE`). |
+| **Write rendered print sheets as an image PDF** — the module `pdfcer_print::compose::raster` (`raster_sheets`, `RasterSheet`, `RasterOptions`, `RasterCompression`, `RasterSheetsError`) | **shipped — O480, consumed G352 and G353.** `printspooler::service::raster_pdf` writes the rendered sheets for the raster-only options (print as image, separations, black only, greyscale, ICC, moved pages, fixed lines, running text, annotation scope), each page bitmap placed with `RasterSheet::placed`. Reached from `dialogs::print::handed::commit_service`; the unit test `two_bitmaps_write_two_letter_sheets` covers it, the driven check takes the vector route. |
 | **Text prints as text with the document's own fonts on the Windows print route** | **shipped — Print ▸ Pages, *Text as text*** (driven by `print_sends_text_as_text`). `PrivateFonts` and `EmfOptions::with_installed_faces` are passed on this shell's Windows print path; see the engine row below. |
 | **Print text as text in the document's own fonts (Windows route)** — the modules `pdfcer_print::private_fonts` and `pdfcer_emf::print_text`, `PrivateFonts`, `installed_font_families`, `EmfText`, `EmfOptions::with_installed_faces`, `EmfExport::faces`, `EmfTextOutcome` (`runs_as_outlines`, `reasons`) | **shipped — Print ▸ Pages, *Text as text*, on by default while *Print as image* is unticked and remembered.** Each vector page is built with `EmfText::EmbeddedFonts` and `with_installed_faces` (the installed families listed once per job by `installed_font_families`); the page's `EmfExport::faces` load into a per-job `PrivateFonts` held until the spool returns (`dialogs::print::route::JobFonts`). A face that will not load re-exports that page with `EmfText::Outlines` and counts all its runs as unloadable, as the engine CLI does. The receipt says how many pieces of text went as shapes (`EmfTextOutcome::runs_as_outlines`, `reasons`); the trace carries `text_runs`, `text_outlined`, `text_why`. Driven by `print_sends_text_as_text`. |
 | **Print by sending the PDF itself to printers that read PDF** — `pdfcer print --pdf-direct`, modules `pdfcer_print::ipp::port`, `pdfcer_print::queue_port` | **shipped — Print ▸ Pages, *Send the PDF itself when the printer reads it*; driven by `print_sends_the_pdf_itself`.** `dialogs::print::direct` resolves the queue's port with `queue_port` and `ipp::resolve_queue_port`, asks each address Get-Printer-Attributes on a worker, and sends `OpenDoc::print_ready_copy` by Print-Job to the first that reads `application/pdf`. Only a plain job goes this way (copies, collation, sides, page ranges, grey, Fit or Actual size, orientation); anything pdfcer lays out itself prints through the driver and the window names it. The receipt names the address and the printer's job id. Driven against `ui-verify`'s local IPP printer through `PDFCER_DIAG_PRINT_DIRECT_URI`; not tried on a real printer, and the port resolution is not driven. |
@@ -986,8 +986,8 @@ Shipped in v0.193.0, past the pin; consumed when the pin moves for O472 and O473
 
 ## Filed requests for Android print (O480) — not verdict rows
 
-- **G351** — `pdfcer-print` has no device off Windows: `list_printer_names`, `printer_caps_for`, `printer_forms` and `device_features` return `PrintError::Unsupported`, so the Print window and Imposition cannot open on Android. Asks for a print-service device model (forms and caps) not gated on windows. Blocks O480.
-- **G352** — a verb that writes rendered sheet bitmaps as a PDF, so the raster-only print options (print as image, separations, black only, ICC, moved pages, fixed lines, running heads, annotation scope) can reach Android's print service. Blocks the raster-only part of O480.
+G351 (a print-service device), G352 (sheet bitmaps written as a PDF) and G353 (a bitmap placed on a raster sheet) shipped in v0.195.0 and v0.196.0 and are consumed; their verdict rows are under `shipped`, Reading, navigation & printing.
+
 
 ## Filed requests for OCR — not verdict rows
 

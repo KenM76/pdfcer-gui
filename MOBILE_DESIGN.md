@@ -125,9 +125,11 @@ Handles are drawn at their desktop size, but each one responds to a touch
   thread of its own and the command continues when it does; the frame never
   waits on it.
 - **Share:** a `SEND` intent.
-- **Print:** Android's print service, in place of the Windows print crates. The
-  document goes to it as it stands, edits included; its dialog chooses the printer,
-  paper and pages. Android's preview draws page content only, so a 3D picture is
+- **Print:** Android's print service, in place of the Windows print crates. File >
+  Print opens the full Print window with one device, *Print service*: pdfcer lays out
+  the sheets (Multiple, Booklet, Poster, paper, scale, page range) and hands one PDF
+  to the service, whose dialog chooses the printer and copies. Properties, finishing,
+  copies and collation are hidden there. Android's preview draws page content only, so a 3D picture is
   blank there although the file it prints keeps it; a toast over the dialog and
   the status line say so when a page has annotations. *Send to network printer* works as on the desktop, by typed
   `ipp://` address; `ipps://` is refused by name because the phone build leaves TLS
@@ -138,7 +140,7 @@ Handles are drawn at their desktop size, but each one responds to a touch
 Each is a command not registered in the Android build, so it renders nothing (R8, R9):
 
 - **Batch Tools** (folders of files), until SAF directory access is designed.
-- **Windows printing.** Android's print service replaces it.
+- **Windows printing.** The *Print service* device replaces it.
 - **OCR models** move to an optional download. OCR commands register only once
   the download is present.
 
