@@ -981,6 +981,11 @@ Shipped in v0.193.0, past the pin; consumed when the pin moves for O472 and O473
 - **Multi-line ce dimension text (X127)** — `set_dimension_label` takes a caption with newlines and draws one line per break; `label_rect` reads the caption's box. Wanted by O472.
 - **Drafting symbols in ce dimension text (X128)** — the module `pdfcer_core::dimension::caption_symbols`: `dimension::caption_symbols::symbols` lists `CaptionSymbol { ch, name }`, `can_draw` says whether a character prints, and `AuthoredDimension::undrawable` / `DimensionLabelChange::undrawable` count the characters printed as `?`. Wanted by O473.
 
+## Filed requests for Android print (O480) — not verdict rows
+
+- **G351** — `pdfcer-print` has no device off Windows: `list_printer_names`, `printer_caps_for`, `printer_forms` and `device_features` return `PrintError::Unsupported`, so the Print window and Imposition cannot open on Android. Asks for a print-service device model (forms and caps) not gated on windows. Blocks O480.
+- **G352** — a verb that writes rendered sheet bitmaps as a PDF, so the raster-only print options (print as image, separations, black only, ICC, moved pages, fixed lines, running heads, annotation scope) can reach Android's print service. Blocks the raster-only part of O480.
+
 ## Filed requests for OCR — not verdict rows
 
 - **G133** — an inferred OCR paragraph splits at its last line: `ocr-two-columns.pdf` gives 15 lines in 7 blocks for 4 paragraphs, and on the engine's own paragraph test a short last line splits its paragraph depending on its words' ink shape. The shell passes words and does no grouping; `recognised_text_reads_column_by_column` will require exactly 4 blocks when it lands.

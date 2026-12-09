@@ -8527,3 +8527,17 @@ Expected: the ribbon (landscape, width 600 dp or more) and the app bar and botto
 **Not done, said plainly:** a panel opened from a menu whose label is off-screen in the panel row does not scroll the row to it. Not driven on a physical phone.
 
 **Awaiting Ken:** use it on the phone. Only Ken closes this row.
+
+## O480 — **OPEN — in progress** — the Android app gets Imposition and every print option
+
+Ken, 2026-12-08: *"It looks like the multiple booklet pages per physical page feature didn't get added to the tools in the android version. Also would like all of the print options if those weren't included."*
+
+Expected: on the phone, File ▸ Imposition (booklet, n-up, poster) is reachable, and File ▸ Print opens the full Print window with every option the desktop has, not only the plain print-ready copy.
+
+**Measured now:** `file.imposition` (O478) is registered under `#[cfg(not(target_os = "android"))]` in `crates/pdfcer-gui/src/shell/commands/catalog/file.rs`; its dispatch arm and `DialogsState::open_imposition` are cfg'd off Android too, so the Android ribbon drops it (`CapabilityAbsent`). On Android `file.print` goes to `app::dispatch::phoneprint::print`, which hands the plain print-ready copy to Android's print service; the full Print window (`DialogsState::open_print`: layouts, poster, scaling, marks, colour and the rest) is not reachable.
+
+**Plan:** open the full Print window on Android; its Print hands the engine-composed sheets (`compose::sheets`) to Android's print service; register Imposition there. Options that need the raster spool route (print as image, separations, black-only, ICC profile, moved pages, fixed lines, running heads, annotation scope, finishing) have no Android route without an engine verb that wraps rendered sheet bitmaps into a PDF. That becomes an engine request, not a GUI workaround.
+
+**Engine requests filed:** G351 (a print-service device model off Windows: forms and caps for the Print window and Imposition on Android) and G352 (a verb that writes rendered sheet bitmaps as a PDF, for the raster-only options). **Blocker: waiting on G351 (and G352 for the raster-only options).**
+
+**Awaiting:** the build, then Ken using it on the phone. Only Ken closes this row.
