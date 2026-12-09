@@ -111,7 +111,7 @@ It fails reliably off-screen (3 of 3 runs). The app traces `caption-theme dark=t
 
 - Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
 - `PROJECT_PLAN.md`'s fold-in copy list names the `pdfcer-gui*` crates, `native-window` and `native-clipboard` only; the repository's other crates (`command-remote`, `egui-shell`, `native-gl`, `native-mesh`, `native-pipe`, `pdfcer-android`, `pdfcer-remote`) are not in it. Decide for each whether it folds in, then fix the list.
-- **Keep new capability out of the core crate (O482).** Open. `pdfcer-gui` sits at its crate-size ceiling because features were fitted in by trimming comments, which the ceiling counts. To build: a gate rule failing net production code added to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring layer; a ceiling that lowers itself when lines leave; one scheduled extraction per release in `DESIGNS.md` Stage 4 order; the destination crate named in every agent brief. Argument and figures: `OPERATOR_REQUESTS.md` O482 and the crate-split section of `DESIGNS.md`.
+- **Keep new capability out of the core crate (O482).** Gates built (`check-crate-size.py` counts code only; `check-core-placement.py` refuses feature code in the core). To do: one scheduled extraction per release in `DESIGNS.md` Stage 4 order; the destination crate named in every agent brief. Argument and figures: `OPERATOR_REQUESTS.md` O482 and the crate-split section of `DESIGNS.md`.
 
 ## The 3D viewer on the graphics card: what is still drawn in software
 
@@ -460,7 +460,7 @@ It is a panel, not a view mode.
 
 **Android Print window (O480).** Built; awaiting Ken on a phone. Left to do: drive the Print window on the Android emulator and a phone.
 
-**Android scroll feel (O481).** Open, next Android release. Kinetic fling with friction decay, stopped by a touch; pages centred when they fit the screen width, with drags locked to their dominant axis; free left and right panning when zoomed wider than the screen, stopping at the page edges. Pinch zoom unchanged.
+**Android scroll feel (O481).** Built and driven off-screen (`pdfcer-gui-touch`); awaiting Ken on a phone. Left to do: build the APK and run it on the emulator and a phone, where fling smoothness is measured on-screen.
 
 **Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
 

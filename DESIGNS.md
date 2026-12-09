@@ -1867,6 +1867,7 @@ wording, when the engine splits the matching capability into its own crate
   `text::ocr*` wording and Recognise text's two option groups (`widgets`).
   Base re-exports each at its old path (the option groups as `ocrwidgets`), so
   no caller changed beyond those two groups' own.
+- **Built: `pdfcer-gui-touch`.** Touch scrolling: fling momentum, axis lock, edge clamp and page centring (O481); the core carries only the wiring in `canvas/offset.rs`, `canvas/input.rs` and `deep.rs`.
 - **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
   the 3D viewer's modules that reach neither `ModelView` nor the app:
   `animate`, `bindings`, `drone`, `figure` (with its `.figure` files),
@@ -1923,7 +1924,7 @@ wording, when the engine splits the matching capability into its own crate
   crate), `THIRD_PARTY_LICENSES.md`, and the fold-in copy list in
   `PROJECT_PLAN.md`.
 
-- **The size ceiling does not place a feature.** `check-crate-size.py` ratchets each crate's production lines (source up to the first `#[cfg(test)]`, comments included). That stops the core growing but not what is added to it: a feature fits under the ceiling by trimming comments, so it lands in `pdfcer-gui` or `pdfcer-gui-base` and not in a feature crate. The gate measures size, not where a feature lives. The rule that closes this (O482): a commit adding net production code to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring layer (command registration, dispatch) fails, comments uncounted; the ceiling lowers itself when lines leave; one extraction per release is scheduled work, taken in the order above; every agent brief names the destination crate. Measure the standing with `python tools/gates/check-crate-size.py`.
+- **The size ceiling counts code, and placement is enforced (O482).** `check-crate-size.py` ratchets each crate's production code lines (source up to the first `#[cfg(test)]`, comments and blank lines not counted, so trimming comments buys no room). `check-core-placement.py` refuses net production code added to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring list `tools/gates/core-placement-wiring.txt` (command registration and dispatch), so a new capability lands in its own feature crate; the ceiling only lowers when lines leave. One extraction per release is scheduled work, taken in the order above; every agent brief names the destination crate. Measure the standing with `python tools/gates/check-crate-size.py`.
 
 ### A scheduling constraint that applies to every stage
 

@@ -329,7 +329,7 @@ rather than quoting this list:
 
 ```bash
 grep -rhoE 'PDFCER_DIAG[A-Z_]*' crates/pdfcer-gui/src crates/pdfcer-gui-base/src \
-  crates/pdfcer-gui-foundation/src crates/pdfcer-gui-sign/src crates/pdfcer-gui-ocr/src crates/pdfcer-gui-3d/src crates/pdfcer-gui-print/src \
+  crates/pdfcer-gui-foundation/src crates/pdfcer-gui-sign/src crates/pdfcer-gui-ocr/src crates/pdfcer-gui-3d/src crates/pdfcer-gui-print/src crates/pdfcer-gui-touch/src \
   tools --include=*.rs -r | sort -u
 ```
 
