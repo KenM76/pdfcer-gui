@@ -317,3 +317,45 @@ pub fn saved_pdf(sides: usize, w_mm: u32, h_mm: u32, path: &str) -> String {
 pub fn save_pdf_failed(why: &str) -> String {
     format!("The laid-out PDF was not saved: {why}")
 }
+
+/// The Imposition window's title.
+#[must_use]
+pub const fn imposer_title() -> &'static str {
+    "Imposition"
+}
+
+/// Before the sheet-size choice.
+#[must_use]
+pub const fn imposer_sheet() -> &'static str {
+    "Sheet"
+}
+
+/// The sheet-size entry that keeps the first page's own size.
+#[must_use]
+pub fn imposer_first_page(w_mm: u32, h_mm: u32) -> String {
+    format!("As the first page ({w_mm} x {h_mm} mm)")
+}
+
+/// Before the margin field.
+#[must_use]
+pub const fn imposer_margin() -> &'static str {
+    "Margin"
+}
+
+/// [`imposer_margin`]'s hover.
+#[must_use]
+pub const fn imposer_margin_hover() -> &'static str {
+    "Left blank on every edge of each sheet."
+}
+
+/// Before the page-range field.
+#[must_use]
+pub const fn imposer_pages() -> &'static str {
+    "Pages (blank for all)"
+}
+
+/// The window's button that closes it without saving.
+#[must_use]
+pub const fn imposer_cancel() -> &'static str {
+    "Cancel"
+}

@@ -80,7 +80,6 @@ file crates/pdfcer-gui/src/dialogs/redact.rs
 file crates/pdfcer-gui/src/dialogs/textannot.rs
 file crates/pdfcer-gui/src/panels/align.rs
 file crates/pdfcer-gui/src/panels/properties/fieldedit.rs
-file crates/pdfcer-gui/src/shell/commands/catalog/file.rs
 file crates/pdfcer-gui/src/shell/commands/ledger.rs
 file crates/pdfcer-gui/src/shell/menus.rs
 file tools/ui-verify/src/checks/dock_drop.rs

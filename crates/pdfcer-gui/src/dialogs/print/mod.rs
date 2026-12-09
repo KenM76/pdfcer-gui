@@ -58,6 +58,9 @@ mod remembered;
 
 /// Multiple and Booklet over a planned job.
 mod impose;
+/// The Imposition window: a layout saved as a PDF, no printer.
+mod imposer;
+pub(crate) use imposer::ImposerDialog;
 /// **Poster printing** — O238: one page across many sheets, as Acrobat does.
 mod poster;
 

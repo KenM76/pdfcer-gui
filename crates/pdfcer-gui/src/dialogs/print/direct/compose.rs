@@ -31,16 +31,16 @@ use pdfcer_gui_base::printspooler::{Orientation, PaperChoice, ScaleMode};
 /// How this job reaches a printer that reads PDF.
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::dialogs::print) struct Layout {
-    pub(super) shape: Shape,
-    pub(super) mode: pdfcer_print::ScaleMode,
-    pub(super) orientation: pdfcer_print::Orientation,
+    pub(in crate::dialogs::print) shape: Shape,
+    pub(in crate::dialogs::print) mode: pdfcer_print::ScaleMode,
+    pub(in crate::dialogs::print) orientation: pdfcer_print::Orientation,
     /// The planned sheet, portrait.
-    pub(super) paper: Paper,
+    pub(in crate::dialogs::print) paper: Paper,
     /// 0-based pages in send order, each once.
-    pub(super) sequence: Vec<usize>,
+    pub(in crate::dialogs::print) sequence: Vec<usize>,
     /// Whether the printer is handed composed sheets rather than the
     /// document's own pages.
-    pub(super) composed: bool,
+    pub(in crate::dialogs::print) composed: bool,
 }
 
 impl PrintDialog {
@@ -53,7 +53,7 @@ impl PrintDialog {
     ) -> Layout {
         let spec = self.job_spec(page_sizes, current_page);
         let device = self.effective_device();
-        let shape = self.direct_shape();
+        let shape = shape(self.poster, &self.impose);
         let mode = engine_scale(spec.mode);
         let paper_chosen = device.paper != PaperChoice::DeviceDefault;
         Layout {
@@ -81,30 +81,35 @@ impl PrintDialog {
         let layout = self.direct_layout(job?, page_sizes, current_page);
         layout.composed.then_some(layout.paper.physical_pt)
     }
+}
 
-    fn direct_shape(&self) -> Shape {
-        if self.poster.on {
-            let o = super::super::poster::options(self.poster);
-            return Shape::Poster(PosterSpec {
-                tile_scale: o.tile_scale,
-                overlap_pt: o.overlap_pt,
-                cut_marks: o.cut_marks,
-                labels: o.labels,
-                tile_only_large_pages: o.large_only,
-                ..PosterSpec::default()
-            });
-        }
-        match self.impose.prefs.mode {
-            ImposeMode::Off => Shape::Pages,
-            ImposeMode::NUp => Shape::NUp(self.impose.nup_spec()),
-            ImposeMode::Booklet => Shape::Booklet(self.impose.booklet_spec()),
-        }
+/// The engine shape of the chosen layout: the dialog's own n-up, booklet and
+/// poster specs.
+pub(in crate::dialogs::print) fn shape(
+    poster: crate::app::prefs::printing::PosterPrefs,
+    impose: &crate::dialogs::print::impose::State,
+) -> Shape {
+    if poster.on {
+        let o = super::super::poster::options(poster);
+        return Shape::Poster(PosterSpec {
+            tile_scale: o.tile_scale,
+            overlap_pt: o.overlap_pt,
+            cut_marks: o.cut_marks,
+            labels: o.labels,
+            tile_only_large_pages: o.large_only,
+            ..PosterSpec::default()
+        });
+    }
+    match impose.prefs.mode {
+        ImposeMode::Off => Shape::Pages,
+        ImposeMode::NUp => Shape::NUp(impose.nup_spec()),
+        ImposeMode::Booklet => Shape::Booklet(impose.booklet_spec()),
     }
 }
 
 /// Compose `layout`'s sheets from `bytes`, the print-ready copy, on a scratch
 /// session. The error is the engine's sentence.
-pub(super) fn sheets(
+pub(in crate::dialogs::print) fn sheets(
     doc: &OpenDoc,
     bytes: &[u8],
     layout: &Layout,
@@ -151,7 +156,7 @@ fn trace(layout: &Layout, composed: &Composed) {
 }
 
 /// Points to whole millimetres, for the disclosure.
-pub(super) fn mm(physical_pt: (f64, f64)) -> (u32, u32) {
+pub(in crate::dialogs::print) fn mm(physical_pt: (f64, f64)) -> (u32, u32) {
     let one = |pt: f64| {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let mm = crate::units::mm_from_points(pt).round().max(0.0) as u32;
@@ -169,7 +174,9 @@ const fn engine_scale(mode: ScaleMode) -> pdfcer_print::ScaleMode {
     }
 }
 
-const fn engine_orientation(orientation: Orientation) -> pdfcer_print::Orientation {
+pub(in crate::dialogs::print) const fn engine_orientation(
+    orientation: Orientation,
+) -> pdfcer_print::Orientation {
     match orientation {
         Orientation::Auto => pdfcer_print::Orientation::Auto,
         Orientation::Portrait => pdfcer_print::Orientation::Portrait,

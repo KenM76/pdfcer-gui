@@ -111,65 +111,11 @@ pub(super) fn band() -> Vec<Command> {
         command("file.close", t::file_close(), 101)
             .with_icon("close")
             .enabled_when("doc.open"),
-        // Recent — the one command whose ribbon control is NOT a button.
-        //
-        // It is drawn by the `recent_files` custom item in File ▸ File, which
-        // is what asks *which* of the ten documents; this command is the verb
-        // that opens the answer. `super::manifest::CUSTOM_BACKED` records the
-        // arrangement and `super::tests::no_registered_command_is_orphaned`
-        // consults that register, so a command with no route at all still
-        // fails while this one passes for a stated reason.
-        //
-        // **No enable predicate**, and that is deliberate rather than an
-        // omission. The vocabulary of conditions is five names published once
-        // per frame, and "the operator has opened something before" would be a
-        // sixth that only one control reads — while that control is a menu
-        // that has to decide its own greying anyway, from a list it already
-        // holds. So the availability rule lives with the control
-        // (`app::recent::menu`, which greys the button on an empty list and
-        // explains it on hover, exactly as P3 requires) and this command stays
-        // available to a keymap or a customized quick-access toolbar, where it
-        // opens the newest document it can still see.
-        //
-        //
-        // # The half that is discharged
-        //
-        // The refusal's operative clause was that the only glyph available to
-        // borrow was the wrong one: *"`open` belongs to `file.open` and reusing
-        // it would make two adjacent controls in one band look like one control
-        // drawn twice."* That was an argument against a BORROW, not against a
-        // picture, and a glyph of this command's own settles it.
-        //
-        // **And the constraint it was protecting outlives it.** Open sits
-        // immediately beside this, so `recent` must never drift toward
-        // `open`'s folder — `Icon::Recent`'s own doc names that refusal as the
-        // reason it is a clock rather than a folder-with-something-on-it. Two
-        // further separations are claims rather than decoration:
-        //
-        // * **NOT `undo`**, the set's other time-flavoured glyph. Undo is an
-        //   open ~270° arc with an arrowhead and no interior; this is a CLOSED
-        //   ring carrying hands. The difference is the promise: an arrow says
-        //   "go back and change what happened", and this command changes
-        //   nothing — it only reopens.
-        // * **NOT `info`**, the set's other closed ring, told apart by hands
-        //   rather than a dot-and-stem inside.
-        //
-        // # The half that is NOT discharged, and is deliberately left alone
-        //
-        // The refusal's second sentence — *"a command with no key renders as
-        // text, which is a real answer … and the right one for a menu button
-        // whose label is a word"* — was never falsified by art arriving, and it
-        // is not being contradicted here. It is simply no longer the ONLY
-        // answer available. Note what naming the key does and does not do
-        // today: this command's ribbon control is not a `Button`, it is the
-        // `recent_files` custom item, and `app::recent::menu` draws it — so the
-        // key is declared here and is correct here (it is the one place the
-        // icon vocabulary is bound to a command, and a keymap or a customized
-        // quick-access toolbar reaching this command finds it), but what the
-        // operator sees in File ▸ File is decided one module away.
-        // Said plainly rather than implied, because a comment claiming a
-        // pixel-level result this file cannot deliver is the drift this module
-        // keeps recording.
+        // Recent: its control is the `recent_files` custom item in File > File
+        // (see `super::manifest::CUSTOM_BACKED`); this is the verb that opens the
+        // pick. No enable predicate: `app::recent::menu` greys itself on an empty
+        // list. The clock glyph must stay apart from `open`'s folder, `undo`'s arc
+        // and `info`'s dot-and-stem.
         command(FILE_RECENT, t::file_recent(), 102).with_icon("recent"),
         //
         // It takes the `save` glyph, and Save-a-copy no longer has to give
@@ -303,56 +249,11 @@ pub(super) fn band() -> Vec<Command> {
         command("file.export_dxf", t::file_export_dxf(), 120)
             .with_icon("export")
             .enabled_when("doc.pages"),
-        //
-        // Registered between the two existing export verbs and drawn in the
-        // same band, because it is the same act: *content of this document,
-        // written out to somewhere that is not this document.* What differs is
-        // only what a reader of the result can do with it — CAD geometry there,
-        // form values there, a picture here.
-        //
-        // **IT WORE `export` FOR ABOUT SIX HOURS, AND THAT WAS WRONG.**
-        // The argument is left standing below rather than deleted, because the
-        // reversal is the useful part and a comment that quietly changed its
-        // mind teaches nobody anything.
-        //
-        // What was argued, and it is not a bad argument: the glyph is the
-        // download twin of `insert-pages`' upload art, reserved for exactly
-        // this by the icon ui-spec §3.1; what it says — "out of this document,
-        // into a file" — is equally true of all three export verbs; what
-        // differs is the FORMAT, which is "a word only a label can say", and
-        // all three labels say it. New art would then ask the operator to learn
-        // a picture distinguishing three controls their labels already
-        // distinguish, on a band where the three sit adjacent and are read
-        // together. `file.save`, `file.save_as` and `file.save_compacted` a few
-        // registrations above make the OPPOSITE choice — one body, three
-        // interior marks — and can, because they are three spellings of one
-        // verb where these are three different verbs.
-        //
-        // WHERE IT FAILS: the premise that the format is a word only a label
-        // can say is **false for this one control**, and true for the other
-        // two. A DXF is a coordinate list and a form-data file is a set of
-        // name/value pairs — neither has a picture, so neither can be drawn,
-        // so the tray is honest about them. **A raster image does have a
-        // picture, and this set already draws it.** `image.svg` exists,
-        // `edit.insert_image` wears it, and the operator has therefore already
-        // learned in this application that a framed tile with a horizon means
-        // *a raster image*. Handing the picture command a generic tray asks him
-        // to unlearn that on exactly one control.
-        //
-        //
-        // ⇒ `export-image` — a picture tile with an arrow leaving it to the
-        // right. `export_dxf` and `export_form_data` keep `export`, unchanged
-        // and correctly: their share was never the problem. See
-        // `icons/assets/export-image.svg` for which neighbours the new glyph
-        // must stay apart from and by what cue — `image.svg` by the arrow's
-        // DIRECTION (out, not in), `download.svg` by naming its cargo where
-        // that draws an empty tray, `pick-link.svg` by leaving a closed frame
-        // horizontally where that escapes a deliberate corner gap diagonally.
-        //
-        // `doc.pages` rather than `doc.open`, matching `file.export_dxf` and
-        // for the stronger version of its reason: every control in the window
-        // is a statement about a page, and the largest-page measurement the
-        // window opens with has nothing to fold over on a document with none.
+        // Export as image: same band as the other exports, but its own glyph,
+        // `export-image`, because a raster image has a picture (`image.svg`) where
+        // DXF and form data do not. `icons/assets/export-image.svg` names the
+        // neighbours it must stay apart from. `doc.pages`: every control in the
+        // window is about a page.
         command("file.export_image", t::file_export_image(), 124)
             .with_icon("export-image")
             .enabled_when("doc.pages"),
@@ -505,138 +406,23 @@ pub(super) fn band() -> Vec<Command> {
         )
         .with_icon("import-form-data")
         .enabled_when("doc.pages"),
-        //
-        // This is the same taxonomy move `view.panel_forms` records one block
-        // down, applied to the same line from the other side. Filling a form is
-        // not authoring; **copying text out is not authoring either**. Both
-        // verbs read the document and write somewhere that is not the document,
-        // and neither can change a byte of the file.
-        //
-        // # What forced it, and why the Edit tab was the wrong home
-        //
-        // The chord/mode gate landed the same day
-        // (`crate::app::modes::capability::offers_command`): a chord may reach a
-        // command the active mode **shows**, or one that lives on **no ordinary
-        // tab**. `Ctrl+Shift+C` is bound to the page-text copy, which sat on the
-        // Edit tab — a tab Read does not show — so Read refused it. Acrobat
-        // Reader copies text, and *replacing Acrobat Reader* is this project's
-        // stated goal for Read, so a Read that cannot copy is wrong about the
-        // one thing that mode exists to be. The gate SURFACED that; it did not
-        // cause it. The command had been on the wrong tab since the day it
-        // arrived there.
-        //
-        // # Why File ▸ Export rather than a new group or View
-        //
-        // The File tab is in every mode's tab list, so a command here is
-        // reachable from Read, Review and Edit without any exception list — the
-        // gate's own second clause never has to be invoked. And this group is
-        // the right group rather than merely an available one: `file.export_dxf`
-        // writes the page's geometry out to a file another program reads, and
-        // `file.export_form_data` writes the filled values out the same way.
-        // **Copying the page's text out is an export of content**, differing
-        // only in the destination — a clipboard rather than a path — which is a
-        // difference the labels carry and the caption does not need to.
-        //
-        // # Tokens 122 and 123, and the two gaps left behind
-        //
-        // New ids get new numbers in the `file.` block; 420 and 421 stay unused
-        // for the reason the header states and `edit.form_fill`'s vacated 430
-        // already demonstrates — a token is what a trace prints, and reusing one
-        // would make an old trace of a text copy read as whatever inherited its
-        // number. Gaps in the numbering are fine and expected.
-        //
-        // The `doc.pages` predicate and both tooltips come across unchanged:
-        // nothing about what these commands DO has moved, only where an
-        // operator finds them. `doc.pages` in particular is still the right
-        // predicate rather than `doc.open` — text is drawn on pages, and a
-        // legal `/Count 0` document has none to copy from.
-        //
-        //
-        // **Three separations, and all three are load-bearing:**
-        //
-        // * **From `copy` itself** — `edit.copy`'s and `pages.copy`'s plain two
-        //   blank offset rects — by TEXT RULES. Only these two copy WORDS; the
-        //   others copy a selection and copy sheets. The rules are the claim.
-        // * **From each other, by COUNT and by RULE LENGTH**, and this is the
-        //   pair that matters most, because they are adjacent in one group and
-        //   differ only in SCOPE: **two sheets with the front one fully ruled
-        //   (three full-width rules) = one page's text; three cascading sheets
-        //   with only the top one ruled (two short rules) = the whole file's.**
-        //   Even out the sheet count or the rule lengths in a later consistency
-        //   pass and the ribbon loses the ability to say page-versus-document
-        //   at all — which is the ONLY thing separating these two commands.
-        // * **`copy-document-text` from `pages` and from `layers`**, both also
-        //   multi-sheet: from `pages` by the text rules, which that glyph
-        //   deliberately omits because the Pages panel is about sheets as
-        //   objects rather than about what is printed on them; from `layers` by
-        //   being SQUARE-ON rather than isometric, per `pages.svg`'s standing
-        //   rule that a layer is a plane you look through and a page is a thing
-        //   you look at.
+        // Copying text out is not authoring: it reads the document and writes
+        // elsewhere. It lives on File, which every mode shows, so Read's chord gate
+        // (`crate::app::modes::capability::offers_command`) admits Ctrl+Shift+C.
+        // `doc.pages`: text is drawn on pages, and a `/Count 0` file has none.
+        // The two glyphs differ by sheet count and rule length (page versus whole
+        // file); keep that difference.
         command("file.copy_page_text", t::file_copy_page_text(), 122)
             .with_icon("copy-page-text")
             .enabled_when("doc.pages"),
         command("file.copy_document_text", t::file_copy_document_text(), 123)
             .with_icon("copy-document-text")
             .enabled_when("doc.pages"),
-        // Print had no icon because the salvage source drew it with the
-        // *stamp* glyph, and that was a mis-assignment rather than a
-        // convention to carry — `stamp` means "a mark applied with a stamp"
-        // (icon ui-spec §3.4) and is shared with the reserved Bates glyph.
-        //
-        // Declining the wrong glyph was right; it was never a reason to have
-        // none. `print` is the printer art the ui-spec §8.12 reserved, and it
-        // collides with nothing.
-        // ===================================================================
-        // SECURITY — `OPERATOR_REQUESTS.md` O119, approved and wired
-        // 2026-09-04: *"yes add encryption and permissions"*.
-        // ===================================================================
-        //
-        // # Why a group of its own beside Protect, not a row in it
-        //
-        // Both bands are on the Security tab. Every Protect command removes
-        // content from a page and is undoable until applied; these two are
-        // neither — `EDITABLE_SURFACES.md` calls `set_encryption` *"a save
-        // transform, not an undoable edit"*. Two groups keep the two kinds of
-        // verb apart. `pdfcer_gui_base::ribbontabs::security` places them.
-        //
-        // # Why both are gated on `doc.open` and NOT on "is it signed"
-        //
-        // Because whether **this** document is signed is not known when the
-        // registry is built, and a predicate that had to answer it would be a
-        // per-frame signature census on every ribbon draw. So the controls stay
-        // present and the WINDOW refuses — it opens, names the count, explains
-        // that encrypting rewrites every byte the signature covers, and offers
-        // no form at all.
-        //
-        // That is R9 satisfied rather than dodged. The rule is *"the control is
-        // absent or explained, never a button that fails on press"*, and this
-        // is the explained branch: pressing it produces a sentence about the
-        // operator's document, not a failure. The tooltips name the refusal too,
-        // so an operator who only ever hovers still meets it.
-        //
-        // `doc.open` rather than `doc.pages`: protection is a property of the
-        // FILE, not of its pages. A legal `/Count 0` document can perfectly well
-        // carry a password, and refusing to let one be set would be this shell
-        // inventing a restriction the standard does not have.
-        //
-        // # Tokens 126 and 127
-        //
-        // New ids get new numbers in the `file.` block. These were 125 and
-        // 126 for about an hour, and 125 collided: a CONCURRENT track wired
-        // `file.export_text` and took 125 in the same working tree. The
-        // collision was caught by `every_handler_token_is_unique`, which is
-        // precisely why that test exists and why this file's own header records
-        // that a per-tab split was once refused on the grounds that a collision
-        // between two blocks would be "invisible" — it is not, and this is the
-        // day that got demonstrated rather than argued.
-        //
-        // ⇒ Moved to 126/127 rather than asking the other track to move, on the
-        // rule that the later arrival yields. A token is what a trace prints;
-        // reusing a retired one would make an old trace read as whatever
-        // inherited its number, so 125 stays with `file.export_text`.
-        // Token 131. `doc.pages`, not a capability: whether THIS document
-        // is signed or encrypted is known only when pressed, and the receipt
-        // says why it refused.
+        // Security: Protect's verbs are undoable page edits; these are save
+        // transforms, so they get a group of their own on the Security tab.
+        // `doc.open`, not "is it signed": the window refuses a signed file and
+        // says why (R9's explained branch). A `/Count 0` file can carry a password.
+        // Tokens 126/127; 125 belongs to `file.export_text`.
         command(
             "file.purge_password_values",
             crate::text::purge_passwords::file_purge_password_values(),
@@ -770,12 +556,11 @@ pub(super) fn band() -> Vec<Command> {
         command("file.printer_marks", t::file_printer_marks(), 137)
             .with_icon("print")
             .enabled_when("doc.pages"),
-        // Token 138. `print` again: the third way to print, in the same group.
-        // Token 903. The Print window's layouts, saved as a PDF instead of printed.
-        #[cfg(not(target_os = "android"))]
+        // Token 166. A layout saved as a PDF, no printer: every platform.
         command("file.imposition", t::file_imposition(), 166)
             .with_icon("print")
             .enabled_when("doc.pages"),
+        // Token 138. `print` again: the third way to print, in the same group.
         command("file.network_print", t::file_network_print(), 138)
             .with_icon("print")
             .enabled_when("doc.open"),
@@ -872,73 +657,13 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.open"),
         // Settings, the shortcut list and About are always available: they
         // are about pdfcer, not about a document.
-        // **Open in Acrobat** — `OPERATOR_REQUESTS.md` **O122**, the
-        // operator, 2026-09-04: *"beside our read-review-edit buttons at the
-        // top there should be an open in acrobat button."*
-        //
-        // ## Where it appears, and why that is not a tab
-        //
-        // It is the sole member of the manifest's TRAILING region — the far
-        // right of the tab-strip row, past the mode selector — which is where
-        // he asked for it and which had no way to hold anything until this
-        // work. `egui_shell::manifest::Trailing` carries the argument for the
-        // region existing; the argument for this command being in it is his
-        // sentence and nothing more, and that is sufficient.
-        //
-        // ## Registered UNCONDITIONALLY, absent CONDITIONALLY
-        //
-        // The obvious spelling is to register this only on a machine that has
-        // an Acrobat, so R8's rule holds by construction: *a capability's
-        // presence is expressed by registering its command, and by nothing
-        // else.* It is wrong here, for a reason specific to this capability
-        // rather than a general objection.
-        //
-        // The registry is built ONCE, at start-up. The path to Acrobat is a
-        // SETTING the operator can change at any moment, and O122's whole
-        // escape hatch is that the setting is reachable *while the button is
-        // absent* — somebody with a non-standard install types a path and the
-        // control has to appear. A conditional registration cannot do that
-        // without a restart, and a restart to make a button appear is the
-        // failure the escape hatch exists to prevent.
-        //
-        // So the ITEM carries `visible_when: "acrobat.available"`, which is
-        // `egui_shell`'s own R9 mechanism — its `Item::Command::visible_when`
-        // doc states it in those words: *"an unavailable capability renders
-        // nothing; greying is reserved for TEMPORARILY unavailable"* — and is
-        // re-evaluated every frame. See `crate::shell::manifest`'s trailing
-        // block, and `PdfcerApp::conditions`, which sets the name from the one
-        // resolved viewer.
-        //
-        // ## The icon refusal was ARGUED and then DISCHARGED, within hours
-        //
-        // This registration was written with no icon, and the argument was the
-        // one `file.save_as`, `edit.select_all` and `edit.attachments` all
-        // reached: every reuse available would MISLEAD — `export` says "out of
-        // this document into a file", which this does not do, and `open` says
-        // "bring a file in here", which is its opposite — and drawing a new
-        // glyph is not a build session's to do, because
-        // `icons/assets/PROVENANCE.md` declares that directory the operator's
-        // own art.
-        //
-        // The second clause is what got spent, and it got spent the same
-        // afternoon: `open-in-acrobat.svg` was drawn on the icon track for
-        // this command, before this command existed to name it. So the glyph
-        // is purpose-drawn rather than borrowed, `PROVENANCE.md` is untouched,
-        // and the refusal is DISCHARGED rather than reversed — the same word
-        // `file.ocr`'s was, and for the same reason: the argument was never
-        // wrong, its supply premise simply stopped holding.
-        //
-        // ⚠ The asset's own note carries the constraint that made it drawable
-        // at all: the LABEL names a vendor, and the art carries nothing of
-        // that vendor's mark.
-        //
-        // ## `doc.open`, not `doc.pages`
-        //
-        // Acrobat is handed a FILE, and a file with no pages pdfcer could
-        // rasterize is still a file Acrobat may well open — it is a more
-        // capable reader of damaged documents than this shell is. Greying it
-        // on `doc.pages` would refuse the case where handing the document over
-        // is the most useful thing pdfcer could do.
+        // Open in Acrobat (O122): the sole member of the manifest's trailing
+        // region. Registered unconditionally: the Acrobat path is a setting
+        // that can change while the button is absent, so the item's
+        // `visible_when: "acrobat.available"` (re-evaluated every frame)
+        // decides presence. `doc.open`, not `doc.pages`: Acrobat may open a
+        // file pdfcer cannot rasterize. The label names the vendor; the art
+        // carries nothing of its mark.
         command(
             "file.open_in_acrobat",
             crate::text::acrobat::file_open_in_acrobat(),

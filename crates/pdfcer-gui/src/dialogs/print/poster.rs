@@ -142,33 +142,60 @@ pub(super) fn trace_fields(job: Option<&Job>) -> String {
 /// place of the scale radios. Returns whether Size mode is on, so the caller
 /// draws those.
 pub(super) fn mode_row(ui: &mut Ui, dialog: &mut PrintDialog) -> bool {
+    let caption = dialog.poster_caption.clone();
+    layout_row(
+        ui,
+        &mut dialog.poster,
+        &mut dialog.impose,
+        caption.as_deref(),
+        true,
+    )
+}
+
+/// [`mode_row`] over the layout alone; `with_size` offers Size, the choice of
+/// no layout.
+pub(super) fn layout_row(
+    ui: &mut Ui,
+    prefs: &mut PosterPrefs,
+    impose: &mut super::impose::State,
+    caption: Option<&str>,
+    with_size: bool,
+) -> bool {
     ui.horizontal_wrapped(|ui| {
         ui.label(t::sizing_heading())
             .on_hover_text(t::sizing_tooltip());
-        let size = !dialog.poster.on && !dialog.impose.on();
-        if ui.radio(size, t::sizing_mode_size()).clicked() {
-            dialog.poster.on = false;
-            dialog.impose.prefs.mode = ImposeMode::Off;
+        let size = !prefs.on && !impose.on();
+        if with_size && ui.radio(size, t::sizing_mode_size()).clicked() {
+            prefs.on = false;
+            impose.prefs.mode = ImposeMode::Off;
         }
         let poster = ui
-            .radio(dialog.poster.on, t::sizing_mode_poster())
+            .radio(prefs.on, t::sizing_mode_poster())
             .on_hover_text(t::sizing_mode_poster_tooltip());
         crate::diag::ui_rect(REGION_POSTER_MODE, poster.rect);
         if poster.clicked() {
-            dialog.poster.on = true;
-            dialog.impose.prefs.mode = ImposeMode::Off;
+            prefs.on = true;
+            impose.prefs.mode = ImposeMode::Off;
         }
-        super::impose::radio(ui, dialog, ImposeMode::NUp);
-        super::impose::radio(ui, dialog, ImposeMode::Booklet);
+        super::impose::radio(ui, &mut prefs.on, impose, ImposeMode::NUp);
+        super::impose::radio(ui, &mut prefs.on, impose, ImposeMode::Booklet);
     });
-    if !dialog.poster.on {
-        if dialog.impose.on() {
-            super::impose::controls(ui, &mut dialog.impose);
+    if !prefs.on {
+        if impose.on() {
+            super::impose::controls(ui, impose);
             return false;
         }
         return true;
     }
-    let prefs = &mut dialog.poster;
+    poster_controls(ui, prefs);
+    if let Some(caption) = caption {
+        ui.label(egui::RichText::new(caption).small());
+    }
+    false
+}
+
+/// The tile scale, overlap, marks and large-pages-only choices.
+fn poster_controls(ui: &mut Ui, prefs: &mut PosterPrefs) {
     ui.horizontal_wrapped(|ui| {
         ui.label(t::poster_tile_scale());
         let (widget, refusal) = entry::drag_value(ui, &mut prefs.tile_percent, PERCENT);
@@ -209,10 +236,6 @@ pub(super) fn mode_row(ui: &mut Ui, dialog: &mut PrintDialog) -> bool {
     });
     ui.checkbox(&mut prefs.large_only, t::poster_large_only())
         .on_hover_text(t::poster_large_only_tooltip());
-    if let Some(caption) = &dialog.poster_caption {
-        ui.label(egui::RichText::new(caption).small());
-    }
-    false
 }
 
 /// Where a sheet-space rectangle is on screen: `printable` is the printable

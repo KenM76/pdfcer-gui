@@ -240,6 +240,8 @@ pub struct DialogsState {
     // --- document-scoped: closed when the document closes -----------------
     /// The print dialog, when one is open.
     print: Option<print::PrintDialog>,
+    /// The Imposition window, when one is open.
+    imposer: Option<print::ImposerDialog>,
 
     /// The Recognise-text dialog, when one is open.
     ///
@@ -887,15 +889,14 @@ impl DialogsState {
             return;
         };
         let doc: &OpenDoc = doc;
-        // The Print window is why this function takes `&mut Prefs` at all —
-        // O166, the operator's last-used print settings, persisted the moment
-        // they press Print; see `print::PrintDialog::remember`. It is not the
-        // only writer; `Frame::prefs` lists them and says why that list cannot
-        // be trusted to stay current.
+        // `&mut Prefs`: the Print window remembers its settings on Print.
         if self.print.as_ref().is_some_and(|d| !d.is_batch())
             && self.print.as_mut().map(|d| d.show(ctx, doc, window, prefs)) == Some(false)
         {
             self.print = None;
+        }
+        if self.imposer.as_mut().map(|d| d.show(ctx, doc)) == Some(false) {
+            self.imposer = None;
         }
         if self.ocr.as_mut().map(|d| d.show(ctx, doc, actions, prefs)) == Some(false) {
             self.ocr = None;
@@ -1377,6 +1378,7 @@ impl DialogsState {
         {
             self.print = None;
         }
+        self.imposer = None;
         self.ocr = None;
         self.diagnostics = None;
         self.xfa_preview = None;

@@ -22,8 +22,8 @@
 //! `ui-verify`'s local printer; under the spooler's dry run nothing is sent
 //! unless it is set.
 
-mod compose;
-mod topdf;
+pub(super) mod compose;
+pub(super) mod topdf;
 
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, channel};

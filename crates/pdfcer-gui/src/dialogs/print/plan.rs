@@ -89,7 +89,7 @@ impl PrintDialog {
 /// `preview::detail`). The engine's render multiplies its scale by
 /// `user_unit` itself, so a whole-page render at the plan's scale fills the
 /// physical size.
-fn page_sizes(doc: &OpenDoc) -> Vec<(f64, f64)> {
+pub(super) fn page_sizes(doc: &OpenDoc) -> Vec<(f64, f64)> {
     doc.pages
         .iter()
         .map(|page| {

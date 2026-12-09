@@ -27,13 +27,12 @@ impl DialogsState {
         );
     }
 
-    /// **Open Imposition**: the Print window, with Booklet chosen when no
-    /// layout was, and its Save as PDF button in view.
-    #[cfg(not(target_os = "android"))]
+    /// **Open Imposition** on the document in `status`.
     pub(crate) fn open_imposition(&mut self, status: &Status, prefs: &crate::app::prefs::Prefs) {
-        self.open_print(status, prefs);
-        if let Some(print) = self.print.as_mut() {
-            print.start_imposing();
+        if let Status::Open(doc) = status
+            && self.imposer.is_none()
+        {
+            self.imposer = Some(super::print::ImposerDialog::open(doc, &prefs.print));
         }
     }
 

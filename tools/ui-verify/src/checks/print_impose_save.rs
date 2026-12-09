@@ -1,21 +1,20 @@
 //! `imposition_saves_a_booklet_pdf` — File ▸ Print ▸ Imposition… opens the
-//! Print window on Booklet, and its Save as PDF button writes the laid-out
-//! sheets to a new file without printing.
+//! Imposition window on Booklet, and its Save as PDF button writes the
+//! laid-out sheets to a new file. No printer is involved.
 //!
 //! Driven off the desktop on `print-impose.pdf`, five Letter pages, with
 //! `file.imposition` rung and the save dialog answered by
-//! `PDFCER_DIAG_SAVE_PATH`. Oracle: the plan after opening says
-//! `impose=booklet` (the command chose Booklet; Print opens on one page per
-//! sheet), the trace has `print-save-pdf sides=4` (eight booklet pages on two
-//! sheets, both sides), and the file exists and starts `%PDF`. The open
-//! document is not the file written.
+//! `PDFCER_DIAG_SAVE_PATH`. Oracle: the window's open line says
+//! `layout=booklet sheet=letter`, the trace has `print-save-pdf sides=4`
+//! (eight booklet pages on two sheets, both sides), and the file exists and
+//! starts `%PDF`. The open document is not the file written.
 
 use crate::checks::print_impose::{expect, launch_with};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::report::CheckReport;
 
-const SAVE: &str = "print.save-pdf";
+const SAVE: &str = "impose.save";
 
 /// See the module documentation.
 pub struct ImpositionSavesABookletPdf;
@@ -52,13 +51,13 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             ("PDFCER_DIAG_SAVE_PATH", out_s.as_str()),
         ],
     )?;
-    let plan = session
+    let open = session
         .trace()?
-        .last("print-plan")
+        .last("imposer-open")
         .map(|l| l.raw.clone())
-        .ok_or_else(|| Error::new("Imposition… opened no Print window: no `print-plan` line."))?;
-    report.note(plan.clone());
-    if let Some(failure) = expect("Imposition…", &plan, &["impose=booklet"]) {
+        .ok_or_else(|| Error::new("Imposition… opened no window: no `imposer-open` line."))?;
+    report.note(open.clone());
+    if let Some(failure) = expect("Imposition…", &open, &["layout=booklet", "sheet=letter"]) {
         return Ok(Some(failure));
     }
     pointer.click_region(&session, "ui-rect", SAVE)?;

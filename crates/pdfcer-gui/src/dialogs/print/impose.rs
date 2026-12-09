@@ -490,10 +490,23 @@ fn booklet_controls(ui: &mut Ui, state: &mut State) {
             |s| ti::subset(s).to_owned(),
         );
     }
-    let total = match state.summary {
-        Some(Summary::Booklet { total_sheets, .. }) => total_sheets.max(1),
-        _ => 1,
-    };
+    if let Some(Summary::Booklet { total_sheets, .. }) = state.summary {
+        sheet_range(ui, state, total_sheets.max(1));
+    }
+    choose(
+        ui,
+        ti::binding_label(),
+        "print-booklet-binding", // ui-text-exempt: an id salt, never displayed
+        &mut state.prefs.binding,
+        &BINDINGS,
+        |b| ti::binding(b).to_owned(),
+    );
+    ui.checkbox(&mut state.prefs.rotate, ti::rotate())
+        .on_hover_text(ti::rotate_tooltip());
+}
+
+/// The booklet's sheets to print, of `total`.
+fn sheet_range(ui: &mut Ui, state: &mut State, total: usize) {
     let (mut from, mut to) = (state.sheets.0.min(total), state.sheets.1.min(total));
     ui.horizontal_wrapped(|ui| {
         ui.label(ti::sheets_from())
@@ -514,16 +527,6 @@ fn booklet_controls(ui: &mut Ui, state: &mut State) {
             to.max(from)
         },
     );
-    choose(
-        ui,
-        ti::binding_label(),
-        "print-booklet-binding", // ui-text-exempt: an id salt, never displayed
-        &mut state.prefs.binding,
-        &BINDINGS,
-        |b| ti::binding(b).to_owned(),
-    );
-    ui.checkbox(&mut state.prefs.rotate, ti::rotate())
-        .on_hover_text(ti::rotate_tooltip());
 }
 
 /// How many booklet faces share a sheet, their order, the sides printed,
@@ -573,7 +576,7 @@ fn band_controls(ui: &mut Ui, state: &mut State) {
 
 /// The Multiple and Booklet radios of the sizing row. `mode` is the
 /// imposition the radio stands for.
-pub(super) fn radio(ui: &mut Ui, dialog: &mut PrintDialog, mode: ImposeMode) {
+pub(super) fn radio(ui: &mut Ui, poster_on: &mut bool, state: &mut State, mode: ImposeMode) {
     let (label, tip, region) = match mode {
         ImposeMode::NUp => (
             ti::sizing_mode_multiple(),
@@ -587,12 +590,12 @@ pub(super) fn radio(ui: &mut Ui, dialog: &mut PrintDialog, mode: ImposeMode) {
         ),
         ImposeMode::Off => return,
     };
-    let on = !dialog.poster.on && dialog.impose.prefs.mode == mode;
+    let on = !*poster_on && state.prefs.mode == mode;
     let r = ui.radio(on, label).on_hover_text(tip);
     crate::diag::ui_rect(region, r.rect);
     if r.clicked() {
-        dialog.poster.on = false;
-        dialog.impose.prefs.mode = mode;
+        *poster_on = false;
+        state.prefs.mode = mode;
     }
 }
 
