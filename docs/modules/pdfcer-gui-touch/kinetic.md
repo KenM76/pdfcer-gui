@@ -38,8 +38,10 @@ fling, and the total distance is the same at any frame rate (unit-tested at
 - `drag` withholds motion until the travel passes the slop, then locks to an
   axis that dominates 2:1 (else `Free`) and returns the withheld travel,
   projected, so nothing is lost.
-- `release` launches from the last 100 ms of motion unless the finger rested
-  40 ms before lifting or a second finger joined (`pinch`).
+- `release` launches from the last 100 ms of motion, counted from the press
+  and including the slop travel, so a flick seen in one slow frame flings. It
+  launches nothing inside the slop, when the finger rested 40 ms before
+  lifting, or when a second finger joined (`pinch`).
 - `begin_frame` cancels a fling whose step was skipped for a frame.
 - `halt_axis` stops one axis for good at the content's edge.
 - `confine(current, proposed, lo, hi)` clamps to `lo..=hi`, returns `lo` when

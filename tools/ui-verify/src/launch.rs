@@ -567,12 +567,8 @@ If this check provokes a panic on purpose, say so with `session.expect_thread_pa
     pub fn settle(&self, frames: u32) {
         let floor = Duration::from_millis(u64::from(frames) * 25);
         std::thread::sleep(floor);
-        let Some(start) = self.frame_count() else {
-            // No counter on the channel — an older binary, or diagnostics off.
-            // The floor above is then the whole of the wait, which is exactly
-            // the previous behaviour.
-            return;
-        };
+        // No counter yet: the first frames are still to be drawn.
+        let start = self.frame_count().unwrap_or(0);
         let want = start + u64::from(frames);
         // Four times the floor, which on an idle machine is never reached and on
         // a loaded one is the difference between a false failure and a true one.

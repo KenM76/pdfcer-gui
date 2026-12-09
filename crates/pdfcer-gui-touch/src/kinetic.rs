@@ -22,7 +22,8 @@
 //! - [`Kinetic::drag`] withholds motion until the travel passes
 //!   [`TOUCH_SLOP`], then locks to an axis when one dominates by 2:1, and
 //!   hands back the (projected) motion including the withheld travel.
-//! - [`Kinetic::release`] launches a fling from the last 100 ms of motion,
+//! - [`Kinetic::release`] launches a fling from the last 100 ms of motion
+//!   (the press and the slop travel included, once the slop is passed),
 //!   unless the finger rested 40 ms before lifting or a second finger joined.
 //! - [`Kinetic::step`] is a closed form in elapsed time, so a slow frame
 //!   moves the content further rather than slowing the fling.
@@ -105,6 +106,7 @@ impl Kinetic {
     pub fn press(&mut self) {
         *self = Self {
             lock: Some(Lock::Undecided),
+            samples: vec![(self.frame, Vec2::ZERO)],
             frame: self.frame,
             prev: self.prev,
             ..Self::default()
@@ -134,7 +136,9 @@ impl Kinetic {
         let Some(lock) = self.lock else {
             return delta;
         };
-        let moved = if lock == Lock::Undecided {
+        self.samples.retain(|(s, _)| t - s <= WINDOW);
+        self.samples.push((t, delta));
+        if lock == Lock::Undecided {
             self.travel += delta;
             if self.travel.length() <= TOUCH_SLOP {
                 return Vec2::ZERO;
@@ -151,10 +155,7 @@ impl Kinetic {
             lock.project(self.travel)
         } else {
             lock.project(delta)
-        };
-        self.samples.retain(|(s, _)| t - s <= WINDOW);
-        self.samples.push((t, moved));
-        moved
+        }
     }
 
     /// The finger lifted; `t` is the last frame it was still down, so a slow
@@ -182,7 +183,13 @@ impl Kinetic {
     }
 
     /// The release velocity: points per second over the recent window.
+    ///
+    /// Counted from the press, slop travel included, so a flick whose whole
+    /// travel lands in one slow frame still has a speed.
     fn velocity(&self, t: f64) -> Vec2 {
+        let Some(lock) = self.lock.filter(|l| *l != Lock::Undecided) else {
+            return Vec2::ZERO;
+        };
         let (Some(first), Some(last)) = (self.samples.first(), self.samples.last()) else {
             return Vec2::ZERO;
         };
@@ -193,7 +200,7 @@ impl Kinetic {
         let moved = self.samples.iter().skip(1).fold(Vec2::ZERO, |a, s| a + s.1);
         #[allow(clippy::cast_possible_truncation)]
         let span = span as f32;
-        moved / span
+        lock.project(moved) / span
     }
 
     /// Call once per frame before any step: drops a fling that missed a step.
@@ -332,6 +339,31 @@ mod tests {
         k.begin_frame(t + 0.001);
         let v = k.step(t + 0.001).unwrap().y / 0.001;
         assert!((v / 1200.0 - 1.0).abs() < 0.1, "{v}");
+    }
+
+    #[test]
+    fn a_flick_seen_in_one_moving_frame_flings() {
+        let mut k = Kinetic::default();
+        k.begin_frame(1.0);
+        k.press();
+        k.begin_frame(1.03);
+        assert_eq!(k.drag(1.03, Vec2::new(0.0, -5.0)), Vec2::ZERO);
+        k.begin_frame(1.06);
+        k.drag(1.06, Vec2::new(0.0, -70.0));
+        k.begin_frame(1.09);
+        k.release(k.previous_frame());
+        let first = k.step(1.09).unwrap_or_default();
+        let moved = first + run_out(&mut k, 1.09, 1.0 / 30.0).0;
+        assert!(moved.y < -100.0 && moved.x == 0.0, "{moved:?}");
+    }
+
+    #[test]
+    fn a_tap_that_wobbles_inside_the_slop_launches_nothing() {
+        let mut k = Kinetic::default();
+        k.press();
+        k.drag(0.02, Vec2::new(0.0, 6.0));
+        k.release(0.02);
+        assert!(!k.flinging());
     }
 
     #[test]
