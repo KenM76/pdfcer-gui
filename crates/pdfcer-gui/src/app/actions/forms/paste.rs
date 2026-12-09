@@ -245,7 +245,7 @@ pub(super) fn set(
         session
             .forms_mut()
             .paste_fields(&set, page, origin, policy)
-            .map(|outcome| {
+            .map(|outcome: pdfcer_core::formclip::FieldSetPasteOutcome| {
                 let mut said = vec![crate::text::fieldclip::fields_pasted(outcome.names.len())];
                 said.extend(outcome.disclosures);
                 *names.borrow_mut() = outcome.names;

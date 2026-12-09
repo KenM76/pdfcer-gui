@@ -221,17 +221,41 @@ def settings_source(repo: pathlib.Path, rev: str, crate: str) -> str:
     ]
     errors = []
     for path in candidates:
-        try:
-            p = subprocess.run(
-                ["git", "-C", str(repo), "show", f"{rev}:{path}"],
-                capture_output=True,
-            )
-        except OSError as exc:  # git not on PATH
-            raise LookupError(f"git could not be run: {exc}") from exc
-        if p.returncode == 0:
-            return p.stdout.decode("utf-8", errors="replace")
-        errors.append(p.stderr.decode("utf-8", errors="replace").strip())
+        text, err = _git_show(repo, rev, path)
+        if text is not None:
+            return text
+        errors.append(err)
+    # A facade re-exporting the module from its own crate
+    # (`pub use pdfcer_settings as settings;`) holds it in that crate's lib.rs.
+    lib, err = _git_show(repo, rev, f"crates/{crate}/src/lib.rs")
+    if lib is not None:
+        target = facade_target(lib)
+        if target:
+            text, err = _git_show(repo, rev, f"crates/{target}/src/lib.rs")
+            if text is not None:
+                return text
+        errors.append(err or f"crates/{crate}/src/lib.rs re-exports no settings crate")
     raise LookupError("; ".join(errors) or "no settings module at that revision")
+
+
+def facade_target(lib: str) -> str | None:
+    """The crate directory a facade's `pub use <crate> as settings;` names."""
+    m = re.search(r"^pub use (\w+) as settings;", lib, re.M)
+    return m.group(1).replace("_", "-") if m else None
+
+
+def _git_show(repo: pathlib.Path, rev: str, path: str) -> tuple[str | None, str]:
+    """`git show rev:path` as (text, None) or (None, git's complaint)."""
+    try:
+        p = subprocess.run(
+            ["git", "-C", str(repo), "show", f"{rev}:{path}"],
+            capture_output=True,
+        )
+    except OSError as exc:  # git not on PATH
+        raise LookupError(f"git could not be run: {exc}") from exc
+    if p.returncode == 0:
+        return p.stdout.decode("utf-8", errors="replace"), ""
+    return None, p.stderr.decode("utf-8", errors="replace").strip()
 
 
 def settings_fields(text: str) -> list[str]:
@@ -520,6 +544,11 @@ def self_test() -> int:
     thing this project keeps getting caught by.
     """
     failures = []
+
+    if facade_target("//! x\npub use pdfcer_settings as settings;\n") != "pdfcer-settings":
+        failures.append("facade re-export not followed to its crate")
+    if facade_target("// pub use pdfcer_decoy as settings;\npub mod settings;\n") is not None:
+        failures.append("a commented or absent re-export was read as one")
 
     struct = "\n".join(
         [
