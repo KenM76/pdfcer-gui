@@ -73,13 +73,6 @@ const INK_DELTA_FLOOR: usize = 4;
 /// Half-width of the box sampled for ink, as a fraction of the page's width.
 const SAMPLE_HALF_FRACTION: f64 = 0.04;
 
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
-
 /// See the module documentation.
 pub struct AMarkupShapesNodesCanBeEdited;
 
@@ -166,7 +159,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              that did not run has learned nothing.",
         ));
     }
-    let pdf = fixture_path();
+    let pdf = crate::checks::driving::repo_path(FIXTURE);
     if !pdf.is_file() {
         return Err(Error::new(format!(
             "the pinned fixture is missing: {}",

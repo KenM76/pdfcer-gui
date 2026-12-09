@@ -1,0 +1,16 @@
+# pdfcer-gui-touch: how a hand scrolls the canvas. Reading a mouse or finger
+# pan, a finger's slop, axis lock and fling, and the range that holds the pages
+# in view; plus the scripted strokes the harness drives it with.
+#
+# Depends on egui alone, never on base: base depends on this. See `DESIGNS.md`,
+# Stage 4.
+[package]
+name = "pdfcer-gui-touch"
+description = "The pdfcer-gui canvas scroll gestures: pan reading, touch slop, axis lock, fling and the page range."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true

@@ -10,7 +10,6 @@ use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
-use std::path::PathBuf;
 
 /// The canvas viewport, over which the wheel is rolled.
 const CANVAS_REGION: &str = "canvas-viewport";
@@ -65,13 +64,6 @@ const SCROLL: &str = "scroll";
 /// The document this check pins, in place of `--pdf`.
 const FIXTURE: &str = "fixtures/four-pages.pdf";
 
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
-
 /// How many pages the status bar last reported the open document to have.
 fn pages(session: &Session) -> Result<Option<usize>> {
     Ok(session
@@ -123,7 +115,7 @@ fn invoke(session: &Session, pointer: &ScriptedPointer, ui_rect: &str, item: &st
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
     let exe = crate::checks::shared::resolve_exe(ctx)?;
-    let pdf = fixture_path();
+    let pdf = crate::checks::driving::repo_path(FIXTURE);
     if !pdf.exists() {
         return Err(Error::new(format!(
             "{FIXTURE} is missing from the repository, so this check has no document with \

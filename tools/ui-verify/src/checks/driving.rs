@@ -538,6 +538,15 @@ pub fn repo_fixture(name: &str, method: &str) -> Result<std::path::PathBuf> {
     Ok(path)
 }
 
+/// `rel` resolved against the repository root.
+#[must_use]
+pub fn repo_path(rel: &str) -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join(rel)
+}
+
 /// The dominant colour of a declared region in a capture — a control's fill.
 #[must_use]
 pub fn fill_of(image: &Image, frame: &WindowFrame, rect: LRect) -> Option<Rgb> {

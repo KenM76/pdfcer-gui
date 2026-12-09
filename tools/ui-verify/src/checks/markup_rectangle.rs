@@ -4,6 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/markup_rectangle.md`.
 
+use crate::checks::driving::declared_names;
 use crate::checks::driving::{list, list_str};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowFrame;
@@ -162,21 +163,6 @@ fn declared(trace: &Trace, ui_rect: &str, name: &str) -> Option<LRect> {
         .filter(|l| l.get("name") == Some(name))
         .filter_map(|l| l.get_rect("rect"))
         .last()
-}
-
-/// Every distinct region name the application declared beginning with
-/// `prefix`, in first-seen order.
-fn declared_names(trace: &Trace, ui_rect: &str, prefix: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for line in trace.events(ui_rect) {
-        let Some(name) = line.get("name") else {
-            continue;
-        };
-        if name.starts_with(prefix) && !out.iter().any(|n| n == name) {
-            out.push(name.to_owned());
-        }
-    }
-    out
 }
 
 /// The dominant colour of a declared region in a capture — the control's

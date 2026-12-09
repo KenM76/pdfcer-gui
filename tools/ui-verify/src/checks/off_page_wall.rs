@@ -105,6 +105,12 @@ pub(crate) fn locate_on(
 
 /// The fraction of `patch` that is ink.
 pub(crate) fn ink_fraction(image: &Image, patch: PixRect) -> Option<f64> {
+    ink_measured(image, patch).map(|(fraction, _)| fraction)
+}
+
+/// The fraction of `patch` that is ink, and how many pixels that was measured
+/// over.
+pub(crate) fn ink_measured(image: &Image, patch: PixRect) -> Option<(f64, u64)> {
     let total = u64::from(patch.w) * u64::from(patch.h);
     if total == 0 {
         return None;
@@ -117,7 +123,7 @@ pub(crate) fn ink_fraction(image: &Image, patch: PixRect) -> Option<f64> {
         clippy::cast_precision_loss,
         reason = "a patch is a few hundred pixels; f64 is exact far past that" // ui-text-exempt: clippy lint justification, never displayed
     )]
-    Some(dark as f64 / total as f64)
+    Some((dark as f64 / total as f64, total))
 }
 
 /// The `tier=` of the first halo decision after `after` that is not `halo`,

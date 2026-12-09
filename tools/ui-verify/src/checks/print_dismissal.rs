@@ -3,16 +3,17 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/print_dismissal.md`.
 
+use crate::checks::shared::spec_for;
 use std::path::{Path, PathBuf};
 
 use crate::checks::driving::{
-    ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, declared, declared_in, declared_names,
-    declared_or_in_overflow, frame_for, list, shell_trace,
+    ITEM_PREFIX, TAB_EVENT, declared, declared_in, declared_names, declared_or_in_overflow,
+    frame_for, list, shell_trace,
 };
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::Driver;
-use crate::launch::{LaunchSpec, Session};
+use crate::launch::Session;
 use crate::report::CheckReport;
 use crate::trace::{Trace, TraceLine};
 
@@ -134,21 +135,6 @@ impl Check for ThePrintWindowForgetsWhatCancelUndid {
 /// The `userdata` folder belonging to the binary under test.
 fn userdata(exe: &Path) -> Option<PathBuf> {
     exe.parent().map(|dir| dir.join("userdata"))
-}
-
-/// Build a launch spec that opens `pdf` with both diagnostic channels on.
-fn spec_for(ctx: &CheckContext, exe: &Path, pdf: &Path, trace: &str) -> LaunchSpec {
-    let mut spec = LaunchSpec::new(exe, ctx.out(trace));
-    spec.pdf = Some(pdf.to_path_buf());
-    spec.env.push((
-        ctx.profile.diag_env.0.to_owned(),
-        ctx.profile.diag_env.1.to_owned(),
-    ));
-    spec.env
-        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
-    spec.allow_stale = ctx.allow_stale;
-    spec.source_root = ctx.source_root.clone();
-    spec
 }
 
 /// Click the ribbon's Print control and wait for the window.

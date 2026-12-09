@@ -1174,5 +1174,6 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         // launch then has something to move away from, which is what makes its
         // `ui-scale` trace line meaningful rather than vacuous.
         Box::new(ui_scale::UiScaleResizesTheChrome),
+        Box::new(touch_fling::AFingerFlingsThePagesAndKeepsThemCentred),
     ]
 }

@@ -3,8 +3,6 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/rotated_text.md`.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
@@ -43,17 +41,6 @@ const ASCENDER_OFFSET_PT: f64 = 3.0;
 const SWEEP_FROM_PT: f64 = 3.0;
 /// The far end of the sweep. See [`SWEEP_FROM_PT`].
 const SWEEP_TO_PT: f64 = 50.0;
-
-/// The fixture, located from this crate rather than from the working directory.
-///
-/// `tools/ui-verify/` → up two → the workspace root, exactly as
-/// [`crate::checks::ocr`] locates its own.
-fn fixture() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
 
 /// See the module documentation.
 pub struct RotatedTextSelectsAndCopiesAsOneLine;
@@ -98,7 +85,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             ctx.profile.name
         ))
     })?;
-    let pdf = fixture();
+    let pdf = crate::checks::driving::repo_path(FIXTURE);
     if !pdf.exists() {
         return Err(Error::new(format!(
             "the rotated-text fixture is missing at {}. It is committed; regenerate it with \

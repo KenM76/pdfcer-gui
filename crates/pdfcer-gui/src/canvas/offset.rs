@@ -31,10 +31,10 @@ use egui::{Vec2, vec2};
 
 use crate::app::state::OpenDoc;
 use crate::canvas::geometry;
-use crate::canvas::input::pan_delta;
 use crate::canvas::tool::CanvasTool;
 use crate::canvas::zoom;
 use crate::viewer;
+use pdfcer_gui_touch::{hand::pan_delta, pages::Pages};
 
 /// This frame's geometry and its already-solved one-shots, gathered so the
 /// decision below reads as a ranked list rather than as an argument list.
@@ -87,7 +87,7 @@ pub(super) struct Decision {
     ///
     /// One token per arm, in the same order the chain tests them: `deep`,
     /// `handover`, `fit`, `zoom-anchor`, `reveal`, `dest-scroll`, `min-reveal`,
-    /// `page-scroll`, `pan`, `open-seed`. Diagnostic only — it reaches the
+    /// `page-scroll`, `pan`, `fling`, `open-seed`. Diagnostic only — it reaches the
     /// operator through nothing but a `PDFCER_DIAG` line.
     pub source: &'static str,
 }
@@ -186,6 +186,15 @@ pub(super) fn decide(
         strip_offset_in(rect, local)
     };
     let to_strip = |local: (f32, f32)| strip_offset_for(current, local);
+
+    let hand = Pages::begin(
+        ui.ctx(),
+        doc.serial,
+        display_size,
+        vp,
+        overhang,
+        geometry::pasteboard,
+    );
 
     if deep {
         // FORCE THE SCROLL OFFSET TO ZERO — `OPERATOR_REQUESTS.md` O24f.
@@ -353,7 +362,7 @@ pub(super) fn decide(
     {
         // ui-text-exempt: diagnostic token, never displayed in the UI
         return Decision::won("page-scroll", offset);
-    } else if let Some(pan) = pan_delta(ui, active_tool) {
+    } else if let Some(pan) = pan_delta(ui, active_tool.pans_with_primary()) {
         // Panning subtracts the pointer delta: the content follows the hand,
         // so the page moves WITH the pointer rather than under it.
         let (x, y) = geometry::pan_offset(
@@ -414,7 +423,11 @@ pub(super) fn decide(
         // reveal arm above states.
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         // ui-text-exempt: diagnostic token, never displayed in the UI
-        return Decision::won("pan", vec2(x, y));
+        return Decision::won("pan", hand.pan(doc_offset, pan, vec2(x, y)));
+    } else if let Some(to) = hand.fling(doc_offset) {
+        // A finger's fling (O481), ranked below a live pan: `pdfcer_gui_touch::pages`.
+        // ui-text-exempt: diagnostic token, never displayed in the UI
+        return Decision::won("fling", to);
     } else if doc.canvas_frames == SEED_FRAME {
         // SEED ON THE SECOND FRAME, NOT THE FIRST.
         //

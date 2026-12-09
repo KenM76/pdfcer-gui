@@ -71,6 +71,8 @@ members = [
     "crates/pdfcer-gui-ocr",
     # pdfcer-gui-3d — the 3D viewer's self-contained parts and its wording.
     "crates/pdfcer-gui-3d",
+    # pdfcer-gui-touch — how a hand scrolls the canvas: pan, slop, axis lock, fling.
+    "crates/pdfcer-gui-touch",
     # pdfcer-gui-print — printing's logic and wording, paired with the engine's
     # pdfcer-print.
     "crates/pdfcer-gui-print",

@@ -10,14 +10,13 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/input.md`.
 
-use egui::{Pos2, Vec2};
+use egui::Pos2;
 
 use crate::canvas::gesture::GestureState;
 use crate::canvas::mapping::PageMapping;
 use crate::canvas::pick::{PickClass, PickFilter};
 use crate::canvas::selection::{ClickHit, SelectionState};
 use crate::canvas::target::{CanvasTargetProvider, TargetId};
-use crate::canvas::tool::CanvasTool;
 
 /// `egui::Memory` key for the in-flight pointer gesture.
 const GESTURE_MEMORY_KEY: &str = "pdfcer-canvas-gesture"; // ui-text-exempt: internal memory id, never displayed
@@ -311,40 +310,6 @@ pub(crate) fn abandon_gesture(ctx: &egui::Context) -> bool {
         store_gesture(ctx, GestureState::default());
     }
     had_one
-}
-
-/// The pointer movement of an in-progress pan over this canvas, or `None` when
-/// no pan is happening.
-///
-/// The drag must have started on the canvas's own layer and still be over it:
-/// a window drawn over the canvas (the 3D viewer on Android, where windows
-/// are drawn inside the application's) takes its own drags, and a rectangle
-/// test alone would pan the page under it.
-pub(super) fn pan_delta(ui: &egui::Ui, tool: CanvasTool) -> Option<Vec2> {
-    let origin = ui.input(|i| i.pointer.press_origin());
-    let over = pointer_on_canvas(ui) && origin.is_none_or(|p| on_canvas(ui, p));
-    ui.input(|i| {
-        let panning =
-            i.pointer.middle_down() || (tool.pans_with_primary() && i.pointer.primary_down());
-        if panning && over {
-            let delta = i.pointer.delta();
-            (delta != Vec2::ZERO).then_some(delta)
-        } else {
-            None
-        }
-    })
-}
-
-/// Whether `p` is on this canvas and no window drawn over it.
-fn on_canvas(ui: &egui::Ui, p: egui::Pos2) -> bool {
-    ui.max_rect().contains(p) && ui.ctx().layer_id_at(p) == Some(ui.layer_id())
-}
-
-/// Whether the pointer is on this canvas and no window drawn over it, so the
-/// wheel and drags there are the canvas's.
-pub(super) fn pointer_on_canvas(ui: &egui::Ui) -> bool {
-    ui.input(|i| i.pointer.latest_pos())
-        .is_some_and(|p| on_canvas(ui, p))
 }
 
 /// **The direct-hits-first rule, in the three states it can be in.**

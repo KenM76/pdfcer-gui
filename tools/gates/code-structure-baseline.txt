@@ -18,16 +18,12 @@ dup tools/ui-verify::click in tools/ui-verify/src/checks/shortcut_change.rs, too
 dup tools/ui-verify::differs in tools/ui-verify/src/checks/model_poster.rs, tools/ui-verify/src/checks/model_view_poster.rs
 dup tools/ui-verify::drag_holding in tools/ui-verify/src/checks/dimension_corner_count.rs, tools/ui-verify/src/checks/markup_node_edit.rs
 dup tools/ui-verify::fail in tools/ui-verify/src/checks/alignmixed.rs, tools/ui-verify/src/checks/leafplace.rs, tools/ui-verify/src/checks/nudgecontent.rs
-dup tools/ui-verify::fixture_path in tools/ui-verify/src/checks/clipboard_annotation.rs, tools/ui-verify/src/checks/markup_flatten.rs, tools/ui-verify/src/checks/markup_node_edit.rs, tools/ui-verify/src/checks/page_display_recentres.rs, tools/ui-verify/src/checks/raster_wall.rs, tools/ui-verify/src/checks/wheel_flips_pages.rs
-dup tools/ui-verify::ink_fraction in tools/ui-verify/src/checks/off_page_toggle.rs, tools/ui-verify/src/checks/off_page_visible.rs, tools/ui-verify/src/checks/off_page_zoom.rs
 dup tools/ui-verify::last_first in tools/ui-verify/src/checks/form_selection.rs, tools/ui-verify/src/checks/unshare_form.rs
 dup tools/ui-verify::leading_number in tools/ui-verify/src/checks/dimension_tool_options.rs, tools/ui-verify/src/checks/group_unit_converts.rs
 dup tools/ui-verify::local_fixture in tools/ui-verify/src/checks/form_groups.rs, tools/ui-verify/src/checks/smart_select.rs
 dup tools/ui-verify::open_window in tools/ui-verify/src/checks/remove_metadata.rs, tools/ui-verify/src/checks/remove_ocr_pages.rs
 dup tools/ui-verify::same in tools/ui-verify/src/checks/model_saved_view.rs, tools/ui-verify/src/checks/model_views_saved.rs
 dup tools/ui-verify::selections in tools/ui-verify/src/checks/text_selection.rs, tools/ui-verify/src/checks/text_tool.rs
-dup tools/ui-verify::shot in tools/ui-verify/src/checks/model_colours.rs, tools/ui-verify/src/checks/model_poster.rs, tools/ui-verify/src/checks/model_view_poster.rs
-dup tools/ui-verify::spec_for in tools/ui-verify/src/checks/page_display_pref.rs, tools/ui-verify/src/checks/print_dismissal.rs, tools/ui-verify/src/checks/print_remembered.rs
 dup tools/ui-verify::strip_box in tools/ui-verify/src/checks/markup_band.rs, tools/ui-verify/src/checks/markup_palette.rs
 dup tools/ui-verify::switch in tools/ui-verify/src/checks/drop_stamp.rs, tools/ui-verify/src/checks/paste_stamp.rs, tools/ui-verify/src/checks/paste_text.rs
 dup tools/ui-verify::ui_rect_event in tools/ui-verify/src/checks/load_anomalies.rs, tools/ui-verify/src/checks/stamp_collection.rs

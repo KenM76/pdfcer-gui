@@ -38,3 +38,37 @@ pub fn engine_fixture(rel: &str) -> Option<std::path::PathBuf> {
     let path = std::path::Path::new("D:/Dev/pdfcer/fixtures/synthetic").join(rel);
     path.is_file().then_some(path)
 }
+
+/// A launch of `exe` on `pdf` with both diagnostic traces on, tracing to `trace`.
+pub fn spec_for(
+    ctx: &crate::checks::CheckContext,
+    exe: &std::path::Path,
+    pdf: &std::path::Path,
+    trace: &str,
+) -> crate::launch::LaunchSpec {
+    let mut spec = crate::launch::LaunchSpec::new(exe, ctx.out(trace));
+    spec.pdf = Some(pdf.to_path_buf());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    let shell = crate::checks::driving::SHELL_DIAG_ENV;
+    spec.env.push((shell.0.to_owned(), shell.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    spec
+}
+
+/// A screenshot saved as `name`, kept as an artifact, and loaded.
+pub fn shot(
+    ctx: &crate::checks::CheckContext,
+    report: &mut crate::report::CheckReport,
+    session: &Session,
+    pointer: &crate::input::scripted::ScriptedPointer,
+    name: &str,
+) -> Result<crate::image::Image> {
+    let path = ctx.out(name);
+    pointer.screenshot(session, &path)?;
+    report.artifact(path.clone());
+    crate::image::Image::load_png(&path)
+}

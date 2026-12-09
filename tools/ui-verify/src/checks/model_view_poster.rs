@@ -19,6 +19,7 @@ use crate::checks::driving::declared;
 use crate::checks::model_view_window::{
     MODEL, VIEW_REGION, launch_with_model, launch_with_model_env, press_insert, ui_rect,
 };
+use crate::checks::shared::shot;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::Result;
@@ -70,19 +71,6 @@ impl Check for TheViewersViewBecomesThePagePicture {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-fn shot(
-    ctx: &CheckContext,
-    report: &mut CheckReport,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    name: &str,
-) -> Result<Image> {
-    let path = ctx.out(name);
-    pointer.screenshot(session, &path)?;
-    report.artifact(path.clone());
-    Image::load_png(&path)
 }
 
 /// Click the region `name`, wherever it is declared; `false` when it is not.

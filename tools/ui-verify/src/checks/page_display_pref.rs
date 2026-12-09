@@ -3,14 +3,15 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/page_display_pref.md`.
 
+use crate::checks::shared::spec_for;
 use std::path::Path;
 
-use crate::checks::driving::{self, SHELL_DIAG_ENV};
+use crate::checks::driving::{self};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::fixture::workspace_root;
 use crate::input::Driver;
-use crate::launch::{LaunchSpec, Session};
+use crate::launch::Session;
 use crate::report::CheckReport;
 use crate::sys;
 
@@ -100,21 +101,6 @@ fn normalise(exe: &Path, report: &mut CheckReport) {
             dir.display()
         ));
     }
-}
-
-/// Build a launch spec for `pdf`.
-fn spec_for(ctx: &CheckContext, exe: &Path, pdf: &Path, trace: &str) -> LaunchSpec {
-    let mut spec = LaunchSpec::new(exe, ctx.out(trace));
-    spec.pdf = Some(pdf.to_path_buf());
-    spec.env.push((
-        ctx.profile.diag_env.0.to_owned(),
-        ctx.profile.diag_env.1.to_owned(),
-    ));
-    spec.env
-        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
-    spec.allow_stale = ctx.allow_stale;
-    spec.source_root = ctx.source_root.clone();
-    spec
 }
 
 #[allow(clippy::too_many_lines)]

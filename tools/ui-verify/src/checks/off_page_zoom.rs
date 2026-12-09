@@ -4,13 +4,13 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/off_page_zoom.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared};
+use crate::checks::off_page_wall::ink_measured;
 use crate::checks::zoom_keeps_place::{CANVAS_REGION, VK_CONTROL, settled};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
 use crate::fixture::workspace_root;
 use crate::geom::{LRect, Pt};
-use crate::image::Image;
 use crate::input::Driver;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -49,10 +49,6 @@ const PATCH_OFFSET_PT: f32 = 40.0;
 /// Half the width and half the height of each patch, in logical points.
 const PATCH_HALF_PT: f32 = 10.0;
 
-/// A pixel at or below this in every channel is ink. The fixture fills with
-/// `0 0 0 rg`; the slack is for the capture's colour management.
-const INK: u8 = 96;
-
 /// At least this fraction of the ink patch must be dark.
 const INK_FRACTION: f64 = 0.90;
 
@@ -83,27 +79,6 @@ impl Check for AnObjectOffThePageSurvivesBeingZoomedInOn {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The fraction of `patch` that is ink, and the pixel count it was measured
-/// over.
-///
-/// `None` when the patch clipped to no area at all — which is a finding about
-/// the capture geometry, never "no ink".
-fn ink_fraction(image: &Image, patch: crate::geom::PixRect) -> Option<(f64, u64)> {
-    let total = u64::from(patch.w) * u64::from(patch.h);
-    if total == 0 {
-        return None;
-    }
-    let dark = image
-        .pixels_in(patch)
-        .filter(|p| p.r <= INK && p.g <= INK && p.b <= INK)
-        .count() as u64;
-    #[allow(
-        clippy::cast_precision_loss,
-        reason = "a patch is a few hundred pixels; f64 is exact far past that" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    Some((dark as f64 / total as f64, total))
 }
 
 #[allow(clippy::too_many_lines)]
@@ -383,7 +358,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let image = crate::capture::window_to_png(&session, &shot)?;
     report.artifact(shot.clone());
 
-    let Some((ink, ink_px)) = ink_fraction(&image, ink_patch) else {
+    let Some((ink, ink_px)) = ink_measured(&image, ink_patch) else {
         return Err(Error::new(format!(
             "the ink patch clipped to zero area in the capture ({ink_patch:?} of a {} x {} \
              image), so nothing was measured. The conversion accepted the point, so this is a \
@@ -394,7 +369,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             shot.display()
         )));
     };
-    let Some((paper, paper_px)) = ink_fraction(&image, paper_patch) else {
+    let Some((paper, paper_px)) = ink_measured(&image, paper_patch) else {
         return Err(Error::new(format!(
             "the PAPER control patch clipped to zero area ({paper_patch:?}), so the measurement \
              has no control and this check refuses to report on the ink patch alone. \

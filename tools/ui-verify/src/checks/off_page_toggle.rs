@@ -4,6 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/off_page_toggle.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
+use crate::checks::off_page_wall::ink_measured;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
@@ -60,11 +61,6 @@ const ON_SHEET_AT: (f64, f64) = (70.0, 70.0);
 
 /// Half the side of a sampled patch, in page points.
 const PATCH_PT: f64 = 8.0;
-
-/// At or below this on all three channels is ink. The fixture fills with
-/// `0 0 0 rg`; the threshold is loose enough for antialiasing and far from any
-/// grey the pasteboard is painted in.
-const INK: u8 = 96;
 
 /// A patch that should be filled must be at least this dark.
 const INK_FRACTION: f64 = 0.90;
@@ -182,25 +178,6 @@ impl Check for TheOffPageToggleIsPerModeAndRemembered {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-/// The fraction of `patch` that is ink, and how many pixels that was measured
-/// over. `None` means the patch had no area in the capture — a finding about
-/// the harness, never "no ink".
-fn ink_fraction(image: &Image, patch: PixRect) -> Option<(f64, u64)> {
-    let total = u64::from(patch.w) * u64::from(patch.h);
-    if total == 0 {
-        return None;
-    }
-    let dark = image
-        .pixels_in(patch)
-        .filter(|p| p.r <= INK && p.g <= INK && p.b <= INK)
-        .count() as u64;
-    #[allow(
-        clippy::cast_precision_loss,
-        reason = "a patch is a few hundred pixels; f64 is exact far past that" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    Some((dark as f64 / total as f64, total))
 }
 
 /// What one rung measured.
@@ -374,7 +351,7 @@ fn one_rung(
     let image = Image::load_png(&shot)?;
     report.artifact(shot.clone());
 
-    let Some((off_sheet, off_px)) = ink_fraction(&image, off_patch) else {
+    let Some((off_sheet, off_px)) = ink_measured(&image, off_patch) else {
         return Err(Error::new(format!(
             "rung `{}`: the off-sheet patch clipped to zero area in the capture ({off_patch:?} of \
              a {} x {} image), so nothing was measured. The conversion accepted the point, so \
@@ -386,7 +363,7 @@ fn one_rung(
             shot.display()
         )));
     };
-    let Some((on_sheet, on_px)) = ink_fraction(&image, on_patch) else {
+    let Some((on_sheet, on_px)) = ink_measured(&image, on_patch) else {
         return Err(Error::new(format!(
             "rung `{}`: the ON-SHEET control patch clipped to zero area ({on_patch:?}), so the \
              measurement has no control and this check refuses to report on the off-sheet patch \

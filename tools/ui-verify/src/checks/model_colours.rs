@@ -14,6 +14,7 @@ use crate::checks::driving::{declared, declared_in};
 use crate::checks::model_view_window::{
     VIEW_REGION, launch_with_model_file, press_insert, ui_rect,
 };
+use crate::checks::shared::shot;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::Result;
@@ -56,19 +57,6 @@ impl Check for AColouredModelDrawsInItsColours {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-fn shot(
-    ctx: &CheckContext,
-    report: &mut CheckReport,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    name: &str,
-) -> Result<Image> {
-    let path = ctx.out(name);
-    pointer.screenshot(session, &path)?;
-    report.artifact(path.clone());
-    Image::load_png(&path)
 }
 
 /// The hue sector, of twelve, of a coloured pixel; `None` for a grey one.

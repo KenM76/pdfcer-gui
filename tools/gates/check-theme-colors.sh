@@ -83,7 +83,7 @@ THEME_DIR="crates/egui-shell/src/theme"
 # is not reported as unscanned — the gate simply finds nothing there and
 # passes.
 SRC_ROOTS=("crates/egui-shell/src" "crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src"
-           "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-print/src")
+           "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-touch/src" "crates/pdfcer-gui-print/src")
 
 # `from_gray` and the named constants (`Color32::RED`) count too: a
 # literal grey is exactly as invisible to a restyle as a literal blue.

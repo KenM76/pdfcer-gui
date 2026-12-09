@@ -18,11 +18,11 @@ use egui::{Vec2, vec2};
 
 use crate::app::state::OpenDoc;
 use crate::canvas::geometry;
-use crate::canvas::input::{pan_delta, pointer_on_canvas};
 use crate::canvas::tool::CanvasTool;
 use crate::canvas::trace;
 use crate::canvas::zoom;
 use crate::viewer;
+use pdfcer_gui_touch::hand::{pan_delta, pointer_on_canvas};
 
 /// **Maintain the `f64` anchor for this frame, and hand its position back to
 /// the scroll offset on the frame that leaves the tier.**
@@ -149,7 +149,7 @@ pub(super) fn track(
             // keyboard zoom must not lurch toward wherever the mouse happens
             // to be resting.
             // `ui.max_rect()` is the canvas's own region — inside the ruler
-            // gutters, and the same rect `input::pan_delta` tests against, so
+            // gutters, and the same rect `hand::pan_delta` tests against, so
             // a pointer over a ruler is treated as "not over the page" by both
             // and cannot anchor a zoom to a place the operator was not
             // pointing at. At this tier the scroll area's content IS the
@@ -171,7 +171,7 @@ pub(super) fn track(
         if let Some(anchor) = doc.frame.deep_anchor {
             let zoom = f64::from(doc.view.zoom);
             let mut moved = anchor;
-            if let Some(pan) = pan_delta(ui, active_tool) {
+            if let Some(pan) = pan_delta(ui, active_tool.pans_with_primary()) {
                 moved = moved.panned((pan.x, pan.y), zoom);
                 ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
             }

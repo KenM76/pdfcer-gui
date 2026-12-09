@@ -11,7 +11,6 @@ use crate::error::{Error, Result};
 use crate::geom::LRect;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
-use std::path::PathBuf;
 
 /// The document, pinned. See the module header.
 const FIXTURE: &str = "fixtures/four-pages.pdf";
@@ -52,13 +51,6 @@ const SCROLL_AT: (f32, f32) = (0.5, 0.5);
 /// The narrowest a two-page row may be, as a multiple of one page's width,
 /// before this check believes it is looking at a spread.
 const SPREAD_RATIO: f32 = 1.5;
-
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
 
 /// See the module documentation.
 pub struct SwitchingThePageDisplayRecentresAndAFacingFitFitsTheSpread;
@@ -260,7 +252,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             ctx.profile.name
         ))
     })?;
-    let fixture = fixture_path();
+    let fixture = crate::checks::driving::repo_path(FIXTURE);
     if !fixture.exists() {
         return Err(Error::new(format!(
             "{FIXTURE} is missing from the repository, so this check has no document with a \

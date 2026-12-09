@@ -493,6 +493,7 @@ cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-sign   crates/pdfcer-gui-sign
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-ocr    crates/pdfcer-gui-ocr
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-3d     crates/pdfcer-gui-3d
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-print  crates/pdfcer-gui-print
+cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-touch  crates/pdfcer-gui-touch
 cp -r /d/Dev/pdfcer-gui/crates/native-window     crates/native-window
 cp -r /d/Dev/pdfcer-gui/crates/native-clipboard  crates/native-clipboard
 cp -r /d/Dev/pdfcer-gui/tools/ui-verify          tools/ui-verify
@@ -504,7 +505,7 @@ cp -r /d/Dev/pdfcer-gui/fixtures                 fixtures/gui
 Then four edits, and no others:
 
 1. **Engine root `Cargo.toml`** — add `crates/pdfcer-gui`,
-   `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`, `crates/pdfcer-gui-ocr`, `crates/pdfcer-gui-3d`, `crates/pdfcer-gui-print`,
+   `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`, `crates/pdfcer-gui-ocr`, `crates/pdfcer-gui-3d`, `crates/pdfcer-gui-print`, `crates/pdfcer-gui-touch`,
    `crates/native-window`, `crates/native-clipboard`,
    `tools/ui-verify` and `tools/ui-verify-pixels` to
    `[workspace] members`, and add `egui-shell` to `[workspace.dependencies]`

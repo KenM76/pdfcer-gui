@@ -13,6 +13,7 @@
 
 use crate::checks::driving::declared;
 use crate::checks::model_view_window::{launch_with_model, press_insert};
+use crate::checks::shared::shot;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::geom::PixRect;
@@ -54,19 +55,6 @@ impl Check for AnInsertedModelShowsItsPicture {
             Err(why) => report.from_error(&why),
         }
     }
-}
-
-fn shot(
-    ctx: &CheckContext,
-    report: &mut CheckReport,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    name: &str,
-) -> Result<Image> {
-    let path = ctx.out(name);
-    pointer.screenshot(session, &path)?;
-    report.artifact(path.clone());
-    Image::load_png(&path)
 }
 
 fn differs(a: Rgb, b: Rgb) -> bool {

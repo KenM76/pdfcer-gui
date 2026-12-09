@@ -14,14 +14,12 @@ every one of them is a question with a single, local answer:
 | function | question |
 |---|---|
 | [`probe`] | what a click landed on, at every rung of the selection ladder at once |
-| [`pan_delta`] | whether *either* of the two panning gestures is in flight, and how far it moved |
 | [`load_gesture`] / [`store_gesture`] | where the in-flight press lives between frames |
 
 What is left behind in [`super`] answers a different question — *how is the
 frame composed?* — and it is a question about layout, the scroll area, the
 strip and the order the overlay is painted in. Nothing here needs any of
-that: [`probe`] needs a provider and a mapping, [`pan_delta`] needs an
-input state and a rect, and the two `Memory` accessors need a `Context`.
+that: [`probe`] needs a provider and a mapping, and the two `Memory` accessors need a `Context`.
 
 ## The one thing that is still in `egui::Memory`, and why
 
@@ -316,12 +314,5 @@ a `cancel` frame: there is no frame here to drive it with, and
 `GestureOutcome::Cancelled` exists to tell the key handler that Escape was
 spent — a fact with no meaning outside the frame that produced it.
 
-### `fn pan_delta`
-
-Gated on the pointer being over the canvas so a drag that began on some
-other surface does not yank the page sideways.
-
-**`ui` is the canvas's own child `Ui`**, whose `max_rect` is the region
-*inside* the ruler gutters — see [`super::rulers::Gutters::content_ui`].
-That is what stops a drag begun on a ruler from also panning the page: the
-gutter is outside this rect, so `over` is false there.
+Reading a pan off the pointer is `pdfcer_gui_touch::hand`'s; see
+`docs/modules/pdfcer-gui-touch/hand.md`.

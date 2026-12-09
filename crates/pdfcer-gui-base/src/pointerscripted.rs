@@ -13,6 +13,7 @@
 //! <seq> qclick X Y [mods=…] [vp=V]
 //! <seq> down X Y [btn=…] [mods=…] [vp=V]      <seq> up X Y [btn=…] [mods=…] [vp=V]
 //! <seq> drag X0 Y0 X1 Y1 [steps=N] [btn=…] [mods=…] [vp=V]
+//! <seq> swipe X0 Y0 X1 Y1 [steps=N] [vp=V]     (one finger)
 //! <seq> wheel X Y DY [mods=…] [vp=V]
 //! <seq> gone [vp=V]
 //! <seq> shot [vp=V]
@@ -391,17 +392,9 @@ fn expand(
             }
             out
         }
-        "drag" => {
+        "drag" | "swipe" => {
             want(4)?;
-            let (a, b) = (at(0)?, at(2)?);
-            let mut out = vec![vec![Event::PointerMoved(a)], vec![press(a, true)]];
-            for i in 1..=steps {
-                #[allow(clippy::cast_precision_loss)]
-                let t = i as f32 / steps as f32;
-                out.push(vec![Event::PointerMoved(a.lerp(b, t))]);
-            }
-            out.push(vec![press(b, false)]);
-            out
+            pdfcer_gui_touch::stroke::stroke(at(0)?, at(2)?, steps, verb == "swipe", press)
         }
         "wheel" => {
             want(3)?;

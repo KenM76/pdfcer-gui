@@ -48,8 +48,6 @@
 //!   name, and a harness that called that a failure would be blaming the
 //!   feature for a packaging step that was not run.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::scripteddrive;
 use crate::checks::{Check, CheckContext};
@@ -92,15 +90,6 @@ const EDIT_EVENT: &str = "ocr-layer";
 
 /// How long to wait for recognition, in settle frames.
 const RECOGNITION_FRAMES: u32 = 400;
-
-/// The repository's own copy of the fixture, located from this crate rather
-/// than from the working directory.
-fn default_fixture() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
 
 /// See the module documentation.
 pub struct OcrRecognisesAPageAndTheDocumentKeepsIt;
@@ -429,7 +418,7 @@ fn drive(
     //
     // A suite-wide `--pdf` is a convenience for the checks that need *some*
     // drawing. This one needs a specific absence.
-    let fixture = default_fixture();
+    let fixture = crate::checks::driving::repo_path(FIXTURE);
     if !fixture.is_file() {
         return Err(Error::new(format!(
             "the image-only fixture is not at {}. Generate it:\n cargo test -p pdfcer-gui \

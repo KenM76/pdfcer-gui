@@ -3189,6 +3189,7 @@ dependencies = [
  "pdfcer-gui-3d",
  "pdfcer-gui-base",
  "pdfcer-gui-print",
+ "pdfcer-gui-touch",
  "pdfcer-print",
  "pdfcer-render",
  "raw-window-handle",
@@ -3224,6 +3225,7 @@ dependencies = [
  "pdfcer-gui-ocr",
  "pdfcer-gui-print",
  "pdfcer-gui-sign",
+ "pdfcer-gui-touch",
  "pdfcer-host",
  "pdfcer-ocr-host",
  "pdfcer-print",
@@ -3271,6 +3273,13 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
+]
+
+[[package]]
+name = "pdfcer-gui-touch"
+version = "0.1.0"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

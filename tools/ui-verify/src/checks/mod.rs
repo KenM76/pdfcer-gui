@@ -67,6 +67,7 @@ pub mod tab_drag;
 pub mod tangent_snap;
 pub mod text_render_mode;
 pub mod text_spacing;
+pub mod touch_fling;
 pub mod undrawn_fields;
 
 pub mod checkbox_resize;

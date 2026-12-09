@@ -5,8 +5,6 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/markup_flatten.md`.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{
     SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, declared_or_in_overflow, list,
 };
@@ -40,13 +38,6 @@ const INK_FLOOR: usize = 4;
 
 const VK_CONTROL: u16 = 0x11;
 const VK_Z: u16 = 0x5A;
-
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
 
 /// See the module documentation.
 pub struct AMarkupCanBeMadePartOfThePage;
@@ -118,7 +109,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "input is disabled (--no-input). This check draws a markup and right-clicks it.",
         ));
     }
-    let pdf = fixture_path();
+    let pdf = crate::checks::driving::repo_path(FIXTURE);
     if !pdf.is_file() {
         return Err(Error::new(format!(
             "the pinned fixture is missing: {}",

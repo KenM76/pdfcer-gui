@@ -3,8 +3,6 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/clipboard_annotation.md`.
 
-use std::path::PathBuf;
-
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
@@ -44,13 +42,6 @@ const WANTED_SUBTYPE: &str = "Text";
 const CHORD_NOT_OFFERED: &str = "chord-not-offered";
 /// The command `Ctrl+V` resolves to.
 const PASTE_COMMAND: &str = "edit.paste";
-
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
 
 /// See the module documentation.
 pub struct CopyingAStickyNoteCarriesTheWholeComment;
@@ -94,7 +85,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             ctx.profile.name
         ))
     })?;
-    let fixture = fixture_path();
+    let fixture = crate::checks::driving::repo_path(FIXTURE);
     if !fixture.is_file() {
         return Err(Error::new(format!(
             "the annotation fixture is not at {}. Generate it:\n  python \

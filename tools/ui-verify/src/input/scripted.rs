@@ -161,6 +161,20 @@ impl ScriptedPointer {
         )
     }
 
+    /// One finger from `from` to `to` in `steps` frames, then lifted.
+    pub fn swipe(
+        &self,
+        session: &Session,
+        from: WindowPoint,
+        to: WindowPoint,
+        steps: u32,
+    ) -> Result<TraceLine> {
+        self.send(
+            session,
+            &format!("swipe {} {} steps={steps}", xy(from), xy(to)),
+        )
+    }
+
     /// [`Self::drag`] in `viewport` (root when `None`), with button `btn`
     /// (`l`, `r` or `m`).
     pub fn drag_in(

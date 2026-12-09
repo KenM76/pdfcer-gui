@@ -202,15 +202,8 @@ const EXTRA_NOTCHES_B: usize = 12;
 /// How far above the learned ceiling the final zoom may sit, as a fraction.
 const CEILING_SLACK: f32 = 1.0e-3;
 
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join(FIXTURE)
-}
-
 /// [`FIXTURE_DENSE`] as a path. Absolute and outside the repository, so
-/// unlike [`fixture_path`] there is nothing to resolve it against.
+/// unlike [`crate::checks::driving::repo_path`] there is nothing to resolve it against.
 fn dense_path() -> PathBuf {
     PathBuf::from(FIXTURE_DENSE)
 }
@@ -828,7 +821,7 @@ fn drive_a(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String
             ctx.profile.name
         ))
     })?;
-    let fixture = fixture_path();
+    let fixture = crate::checks::driving::repo_path(FIXTURE);
     if !fixture.exists() {
         return Err(Error::new(format!(
             "{FIXTURE} is missing from the repository, so this check has no multi-page document \
