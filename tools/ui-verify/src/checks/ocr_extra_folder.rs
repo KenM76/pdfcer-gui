@@ -1,8 +1,7 @@
 //! `an_extra_ocr_folder_adds_its_models_to_the_dropdown` — a folder added on
 //! Settings ▸ OCR models puts its models in Recognise text's drop-down, a
 //! PaddleOCR-VL add-on with no weights there is listed and cannot be chosen, a remembered
-//! model that is gone is named rather than replaced, and the copy chosen is
-//! the one that runs.
+//! model that is gone is named rather than replaced, and the chosen copy runs.
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/ocr_extra_folder.md`.
 
@@ -28,12 +27,10 @@ const OPEN_SETTINGS: &str = "file.settings";
 const OCRS_MODELS_VAR: &str = "UI_VERIFY_OCRS_MODELS";
 const OCRS_FILES: [&str; 2] = ["text-detection.rten", "text-rec-checkpoint.rten"];
 
-/// The add-ons the check plants, and the remembered model it seeds.
 const COPY: &str = "ui-verify-ocrs";
 const VL: &str = "ui-verify-vl";
 const GONE: &str = "ui-verify-gone";
 
-/// Regions.
 const OCR_PAGE: &str = "settings.heading.ocr";
 const ADD: &str = "settings.ocr.add";
 const SAVE: &str = "dialog:settings.save";
@@ -45,7 +42,6 @@ const RUN: &str = "ocr-run";
 /// How many 20-frame waits recognition gets.
 const RECOGNITION_POLLS: u32 = 40;
 
-/// See the module documentation.
 pub struct AnExtraOcrFolderAddsItsModelsToTheDropdown;
 
 impl Check for AnExtraOcrFolderAddsItsModelsToTheDropdown {
@@ -69,8 +65,7 @@ impl Check for AnExtraOcrFolderAddsItsModelsToTheDropdown {
     }
 }
 
-/// The engine checkout's ocrs weights, from the `file:///` git URL the GUI's
-/// manifest builds against.
+/// The engine checkout's ocrs weights, from the GUI manifest's `file:///` URL.
 fn ocrs_source() -> Result<PathBuf> {
     if let Some(dir) = std::env::var_os(OCRS_MODELS_VAR) {
         return Ok(PathBuf::from(dir));
@@ -94,8 +89,7 @@ fn ocrs_source() -> Result<PathBuf> {
     Ok(engine.join("crates/pdfcer-core/assets/models/ocrs"))
 }
 
-/// Plant `root/uv-ocrs` (a runnable copy of ocrs) and `root/uv-vl` (a
-/// PaddleOCR-VL manifest with no weights).
+/// Plant `root/uv-ocrs` (ocrs, keeping the SHA-256s the engine requires) and `root/uv-vl`.
 fn plant(root: &Path) -> Result<()> {
     let from = ocrs_source()?;
     let _ = std::fs::remove_dir_all(root);
@@ -119,9 +113,15 @@ fn plant(root: &Path) -> Result<()> {
         std::fs::write(dir.join(manifest), body)
             .map_err(|e| Error::new(format!("cannot write a manifest in {}: {e}", dir.display())))
     };
+    let src = std::fs::read_to_string(from.join(manifest)).unwrap_or_default();
+    let sums = src
+        .lines()
+        .filter(|l| l.starts_with("sha256"))
+        .collect::<Vec<_>>()
+        .join("\n");
     write(
         &copy,
-        format!("name = {COPY}\nengine = ocrs\nlabel = ui-verify copy of ocrs\n"),
+        format!("name = {COPY}\nengine = ocrs\nlabel = ui-verify copy of ocrs\n{sums}"),
     )?;
     write(
         &vl,
