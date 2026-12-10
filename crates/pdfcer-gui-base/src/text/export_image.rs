@@ -550,7 +550,7 @@ pub fn emf_fidelity_with(text: Vec<String>, counts: &EmfCounts) -> Vec<String> {
         // bitmaps"* — which is survivable on the clipboard, where a drawing program
         // takes the SVG instead, and is not survivable for a `.emf` file.
         out.push(
-            "a drawing program's metafile import draws none of those pictures. If \
+            "A drawing program's metafile import draws none of those pictures. If \
              a drawing program is where this is going, export SVG instead."
                 .to_owned(),
         );
@@ -849,7 +849,7 @@ mod tests {
              looks the same as a clean one: {joined}"
         );
         assert!(
-            !joined.contains("a drawing program's metafile import"),
+            !joined.contains("A drawing program's metafile import"),
             "nothing was rasterised, so the drawing program caveat does not apply: \
              {joined}"
         );
@@ -881,7 +881,7 @@ mod tests {
         );
         assert!(joined.contains("3 see-through groups"), "{joined}");
         assert!(
-            joined.contains("a drawing program's metafile import draws none"),
+            joined.contains("A drawing program's metafile import draws none"),
             "the engine's note: a drawing program's EMF importer draws nothing for the \
              alpha bitmaps, and for a FILE there is no SVG to fall back on: \
              {joined}"
