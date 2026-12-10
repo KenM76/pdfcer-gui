@@ -300,13 +300,15 @@ Wanted: the whole a drawing program Align and Distribute set, reachable from its
 - node align and distribute;
 - the Grid and Circular arrange tabs.
 
-**State: all four stages built and driven.** Edit ▸ Arrange ▸ *Align and Distribute* opens a scrolling panel. It has a drawing program's Align frame (six horizontal and six vertical buttons, text anchors included) and its Distribute frame (five and five). *Relative to* offers all seven choices, narrowing to Page and Drawing when one object is selected, and *Move/align selection as group* is there. The Rearrange frame has Exchange by selection, stacking or clockwise, Randomize and Unclump, and Remove overlaps takes H and V gaps. Ctrl+Shift+A opens the panel. Ctrl+Alt+keypad 4/6/8/2/7/1/5 run the seven one-click aligns, which are also buttons in Edit ▸ Arrange. One press is one undo step. Driven: `align_left_moves_every_box_in_one_undo` (Align left, keypad 5, Exchange, each checked box by box). The Grid and Circular tabs, node mode and *On-canvas alignment* handles are built; the driven check now also covers Grid, Circular (refusing a box as an ellipse, then a rotated arrange as one step), the on-canvas left handle and node mode. Anchors on a second path are not moved by node mode, and the panel says so. The plan is `ALIGN_AND_DISTRIBUTE.md`.
+**State: built and driven**, on the clean-room replacement of O484. `ALIGN_AND_DISTRIBUTE.md` describes the panel: Line up, Space out, Untangle, Swap, Grid, Ring and Points sections, the on-canvas handles, Ctrl+Shift+A and the Ctrl+Alt+keypad chords. One press is one undo step. Driven: `align_left_moves_every_box_in_one_undo`. Anchors on a second path are not moved, and the panel says so.
 
 ## O264 — **BUILT, driven** — the Align and Distribute buttons get pictures like a drawing program's
 
 His words: *"Your alignment tools need user friendly glyphs similar to what a drawing program has."*
 
-Wanted: every Align, Distribute, Rearrange and node button in the Align and Distribute panel shows a glyph in a drawing program's visual language — a bar for the edge or axis being aligned to and boxes against it — with the label in its tooltip, so the panel reads as a grid of pictures the way a drawing program's does. Drawn for pdfcer in the house icon style (a drawing program's own art is GPL and is not copied).
+Wanted: every button in the Align and Distribute panel shows a picture of what it does, with the label in its tooltip, so the panel reads as a grid of pictures.
+
+**State:** the pictures are now original artwork drawn for the clean-room replacement (O484).
 
 ## O265 — **BUILT** — coloured icons are on by default
 
@@ -8608,3 +8610,20 @@ Expected behaviour (engineering reading):
 **Verify (when built):** a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
 
 **Awaiting:** build, then Ken on a phone. Only Ken closes this row.
+
+---
+
+## O484 — **BUILT, awaiting Ken** — Align and Distribute is replaced by a clean-room version
+
+Ken, 2026-12-10: *"Clean room replacement is top priority now. Remember to use proper crates for everything. Release asap."*
+
+Expected behaviour (engineering reading):
+1. **Nothing in Align and Distribute comes from GPL source.** The geometry, panel, wording and pictures are written from `docs/cleanroom/align/SPEC.md` alone, and the code they replace is gone.
+2. **Every feature still works:** O263's list, O264's pictures, the ribbon buttons and the chords.
+3. **In its own crates:** `pdfcer-align` (geometry) and `pdfcer-gui-align` (panel and handles). The app holds wiring only.
+
+**Status:** BUILT, not yet published. The panel is sections instead of tabs; *Unclump* is now *Even out*; *On-canvas alignment* is a switch in the panel.
+
+**Verify:** `align_left_moves_every_box_in_one_undo`; `cargo test -p pdfcer-align -p pdfcer-gui-align`.
+
+**Awaiting:** Ken. Only Ken closes this row.

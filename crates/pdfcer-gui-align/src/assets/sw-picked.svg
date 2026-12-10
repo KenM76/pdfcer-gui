@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Two dotted squares exchanging places along two arrows. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <rect x="4" y="17" width="14" height="14" rx="3"/>
+  <circle cx="11" cy="24" r="2.2" fill="currentColor" stroke="none"/>
+  <rect x="30" y="17" width="14" height="14" rx="3"/>
+  <circle cx="34.5" cy="24" r="2.2" fill="currentColor" stroke="none"/>
+  <circle cx="39.5" cy="24" r="2.2" fill="currentColor" stroke="none"/>
+  <g id="accent">
+    <path d="M11 12 Q24 0 36 11"/>
+    <polyline points="36,4 36,11 29,11"/>
+    <path d="M37 36 Q24 48 12 37"/>
+    <polyline points="12,44 12,37 19,37"/>
+  </g>
+</svg>

@@ -78,7 +78,7 @@ pub mod vk {
     ///
     pub const S: u16 = 0x53;
     pub const Z: u16 = 0x5A;
-    /// `VK_NUMPAD5`, for a drawing program's `Ctrl+Alt+keypad 5` (centre on both axes).
+    /// `VK_NUMPAD5`, for `Ctrl+Alt+keypad 5` (centre on both axes).
     pub const NUMPAD5: u16 = 0x65;
     /// `Y`, for `Ctrl+Y` — redo's other spelling.
     pub const Y: u16 = 0x59;

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Three lines of text starting at one vertical dotted guide. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="9" y1="18" x2="9" y2="44" stroke-dasharray="3 6"/>
+  <polygon points="5,5 13,5 9,11" fill="currentColor"/>
+  <g id="accent">
+    <line x1="16" y1="20" x2="43" y2="20"/>
+    <line x1="16" y1="30" x2="31" y2="30"/>
+    <line x1="16" y1="40" x2="37" y2="40"/>
+  </g>
+</svg>

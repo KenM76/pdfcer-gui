@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Three bars with evenly spaced ticks above their middles. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="9" y1="5" x2="9" y2="12"/>
+  <line x1="24" y1="5" x2="24" y2="12"/>
+  <line x1="39" y1="5" x2="39" y2="12"/>
+  <rect x="5" y="19" width="8" height="24" rx="3"/>
+  <rect x="33" y="19" width="12" height="24" rx="3"/>
+  <g id="accent">
+    <rect x="21.5" y="19" width="5" height="24" rx="3"/>
+  </g>
+</svg>

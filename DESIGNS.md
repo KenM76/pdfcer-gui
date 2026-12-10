@@ -1868,6 +1868,7 @@ wording, when the engine splits the matching capability into its own crate
   Base re-exports each at its old path (the option groups as `ocrwidgets`), so
   no caller changed beyond those two groups' own.
 - **Built: `pdfcer-gui-touch`.** Touch scrolling: fling momentum, axis lock, edge clamp and page centring (O481); the core carries only the wiring in `canvas/offset.rs`, `canvas/input.rs` and `deep.rs`.
+- **Built: `pdfcer-align` and `pdfcer-gui-align`.** Align and Distribute (O484): the geometry, and the panel with its icons, wording and handles; the core measures the selection and commits the moves.
 - **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
   the 3D viewer's modules that reach neither `ModelView` nor the app:
   `animate`, `bindings`, `drone`, `figure` (with its `.figure` files),

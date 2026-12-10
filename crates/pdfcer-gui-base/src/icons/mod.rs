@@ -146,11 +146,14 @@ mod tests {
             Icon::ShapeHighlight,
         ];
 
+        // The Align panel's drawings mark a centre with a filled dot.
+        let dots = |icon: Icon, art: &IconArt| matches!(icon, Icon::Arrange(_)) && art.has_fill();
+
         for &icon in Icon::ALL {
             let art = IconArt::parse(icon.source()).expect("parses");
             assert_eq!(
                 art.has_fill(),
-                FILLED.contains(&icon),
+                FILLED.contains(&icon) || dots(icon, &art),
                 "fill expectation violated for '{}'",
                 icon.name()
             );

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Three evenly spaced markers on a dotted row with a text stroke from each. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="4" y1="20" x2="44" y2="20" stroke-dasharray="3 6"/>
+  <polygon points="3.5,8 10.5,8 7,13" fill="currentColor"/>
+  <polygon points="31.5,8 38.5,8 35,13" fill="currentColor"/>
+  <line x1="7" y1="33" x2="14" y2="33"/>
+  <line x1="35" y1="33" x2="44" y2="33"/>
+  <g id="accent">
+    <polygon points="17.5,8 24.5,8 21,13" fill="currentColor"/>
+    <line x1="21" y1="33" x2="30" y2="33"/>
+  </g>
+</svg>

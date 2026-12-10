@@ -73,6 +73,10 @@ members = [
     "crates/pdfcer-gui-3d",
     # pdfcer-gui-touch — how a hand scrolls the canvas: pan, slop, axis lock, fling.
     "crates/pdfcer-gui-touch",
+    # pdfcer-align — the geometry of aligning, spacing out and arranging objects.
+    "crates/pdfcer-align",
+    # pdfcer-gui-align — the Align and Distribute panel and on-canvas handles.
+    "crates/pdfcer-gui-align",
     # pdfcer-gui-print — printing's logic and wording, paired with the engine's
     # pdfcer-print.
     "crates/pdfcer-gui-print",

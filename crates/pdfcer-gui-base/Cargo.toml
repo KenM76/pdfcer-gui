@@ -53,6 +53,8 @@ pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
 # pdfcer-gui-print: printing, re-exported at its old module paths
 # (`printspooler`, `imposition`, `poster`, …) and its wording under `text`.
 pdfcer-gui-print = { path = "../pdfcer-gui-print" }
+# pdfcer-gui-align: the Align panel's drawings.
+pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # pdfcer-gui-touch: the scripted pointer's `drag` and `swipe` strokes.
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 

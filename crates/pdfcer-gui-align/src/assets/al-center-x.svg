@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Two bars centred on one vertical axis. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="24" y1="3" x2="24" y2="5"/>
+  <line x1="24" y1="22" x2="24" y2="26"/>
+  <line x1="24" y1="43" x2="24" y2="45"/>
+  <g id="accent">
+    <rect x="5" y="9" width="38" height="9" rx="3"/>
+    <rect x="14" y="30" width="20" height="9" rx="3"/>
+  </g>
+</svg>

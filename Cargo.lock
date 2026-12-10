@@ -2988,6 +2988,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-align"
+version = "0.1.0"
+
+[[package]]
 name = "pdfcer-android"
 version = "0.1.0"
 dependencies = [
@@ -3187,6 +3191,7 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-emf",
  "pdfcer-gui-3d",
+ "pdfcer-gui-align",
  "pdfcer-gui-base",
  "pdfcer-gui-print",
  "pdfcer-gui-touch",
@@ -3210,6 +3215,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-align"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-align",
+]
+
+[[package]]
 name = "pdfcer-gui-base"
 version = "0.1.0"
 dependencies = [
@@ -3221,6 +3234,7 @@ dependencies = [
  "native-window",
  "pdfcer-core",
  "pdfcer-emf",
+ "pdfcer-gui-align",
  "pdfcer-gui-foundation",
  "pdfcer-gui-ocr",
  "pdfcer-gui-print",

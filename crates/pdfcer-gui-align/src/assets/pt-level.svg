@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Three diamonds on one horizontal dotted guide. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="3" y1="24" x2="45" y2="24" stroke-dasharray="3 6"/>
+  <g id="accent">
+    <polygon points="10,19 15,24 10,29 5,24"/>
+    <polygon points="24,19 29,24 24,29 19,24"/>
+    <polygon points="38,19 43,24 38,29 33,24"/>
+  </g>
+</svg>

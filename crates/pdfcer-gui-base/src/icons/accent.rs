@@ -81,43 +81,9 @@ pub const fn accent(icon: Icon) -> Option<(Hue, &'static [usize])> {
         Icon::Bookmarks | Icon::Layers | Icon::Signatures | Icon::Combine | Icon::ZoomSelection => {
             (Hue::Primary, &[0])
         }
-        Icon::AlignBefore
-        | Icon::AlignLeft
-        | Icon::AlignCentreH
-        | Icon::AlignRight
-        | Icon::AlignAfter
-        | Icon::AlignTextH
-        | Icon::AlignAbove
-        | Icon::AlignTop
-        | Icon::AlignCentreV
-        | Icon::AlignBottom
-        | Icon::AlignBelow
-        | Icon::AlignTextV
-        | Icon::DistributeLeft
-        | Icon::DistributeCentreH
-        | Icon::DistributeRight
-        | Icon::DistributeGapsH
-        | Icon::DistributeTextH
-        | Icon::DistributeTop
-        | Icon::DistributeCentreV
-        | Icon::DistributeBottom
-        | Icon::DistributeGapsV
-        | Icon::DistributeTextV
-        | Icon::ExchangeStacking
-        | Icon::ExchangeClockwise
-        | Icon::Randomize
-        | Icon::Unclump
-        | Icon::RemoveOverlaps
-        | Icon::ArrangeGrid
-        | Icon::ArrangeCircular
-        | Icon::NodesAlignVertical
-        | Icon::NodesAlignHorizontal
-        | Icon::NodesSpreadAcross
-        | Icon::NodesSpreadDown
-        | Icon::AlignCentre
-        | Icon::AlignPanel
-        | Icon::Model3d => (Hue::Primary, &[0]),
-        Icon::ExchangeSelection => (Hue::Primary, &[0, 1]),
+        Icon::Model3d => (Hue::Primary, &[0]),
+        // The drawing marks its own accent; see `IconArt::marked`.
+        Icon::Arrange(_) => (Hue::Primary, &[]),
         Icon::Undo | Icon::Redo | Icon::Split | Icon::Cut | Icon::FormFlatten => {
             (Hue::Primary, &[0, 1])
         }
@@ -243,8 +209,14 @@ mod tests {
             let Some((_, shapes)) = accent(icon) else {
                 continue;
             };
-            let n = IconArt::parse(icon.source()).expect("parses").shape_count();
-            assert!(!shapes.is_empty(), "{}: empty accent", icon.name());
+            let art = IconArt::parse(icon.source()).expect("parses");
+            let n = art.shape_count();
+            let marked = (0..n).any(|i| art.marked(i));
+            assert!(
+                !shapes.is_empty() || marked,
+                "{}: empty accent",
+                icon.name()
+            );
             for &i in shapes {
                 assert!(i < n, "{}: accent shape {i} of {n}", icon.name());
             }
@@ -266,7 +238,11 @@ mod tests {
             let whole = crate::icons::cache::plain(&art, icon, 32, IconWeight::Regular);
             let wash_only = !coloured_only(icon).is_empty();
             let coloured = art.rasterize_with(32, IconWeight::Regular, |i| {
-                Some(if shapes.contains(&i) { hue } else { body })
+                Some(if shapes.contains(&i) || art.marked(i) {
+                    hue
+                } else {
+                    body
+                })
             });
             let mut accent_px = 0;
             for (k, (w, c)) in whole.pixels.iter().zip(&coloured.pixels).enumerate() {

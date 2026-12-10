@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Three text strokes on three evenly spaced dotted lines. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="4" y1="14" x2="44" y2="14" stroke-dasharray="3 6"/>
+  <line x1="4" y1="28" x2="44" y2="28" stroke-dasharray="3 6"/>
+  <line x1="4" y1="42" x2="44" y2="42" stroke-dasharray="3 6"/>
+  <line x1="6" y1="7" x2="36" y2="7"/>
+  <line x1="6" y1="35" x2="40" y2="35"/>
+  <g id="accent">
+    <line x1="6" y1="21" x2="26" y2="21"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+# pdfcer-align: pure geometry for aligning, distributing and arranging objects
+# on a page. Boxes in, moves out; no dependencies.
+#
+# Written clean-room from docs/cleanroom/align/SPEC.md.
+[package]
+name = "pdfcer-align"
+description = "Pure geometry for aligning, distributing and arranging objects on a page."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

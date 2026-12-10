@@ -677,7 +677,7 @@ pub const fn edit_align() -> CommandText {
 pub const fn edit_align_left() -> CommandText {
     CommandText::new(
         "Align left edges",
-        "Line up the selected objects' left edges, relative to the Align panel's choice. Ctrl+Alt+4.",
+        "Line up the selected objects' left edges, against whatever the Align panel matches to. Ctrl+Alt+4.",
     )
 }
 
@@ -686,7 +686,7 @@ pub const fn edit_align_left() -> CommandText {
 pub const fn edit_align_right() -> CommandText {
     CommandText::new(
         "Align right edges",
-        "Line up the selected objects' right edges, relative to the Align panel's choice. Ctrl+Alt+6.",
+        "Line up the selected objects' right edges, against whatever the Align panel matches to. Ctrl+Alt+6.",
     )
 }
 
@@ -695,7 +695,7 @@ pub const fn edit_align_right() -> CommandText {
 pub const fn edit_align_top() -> CommandText {
     CommandText::new(
         "Align top edges",
-        "Line up the selected objects' top edges, relative to the Align panel's choice. Ctrl+Alt+8.",
+        "Line up the selected objects' top edges, against whatever the Align panel matches to. Ctrl+Alt+8.",
     )
 }
 
@@ -704,7 +704,7 @@ pub const fn edit_align_top() -> CommandText {
 pub const fn edit_align_bottom() -> CommandText {
     CommandText::new(
         "Align bottom edges",
-        "Line up the selected objects' bottom edges, relative to the Align panel's choice. Ctrl+Alt+2.",
+        "Line up the selected objects' bottom edges, against whatever the Align panel matches to. Ctrl+Alt+2.",
     )
 }
 
@@ -712,8 +712,8 @@ pub const fn edit_align_bottom() -> CommandText {
 #[must_use]
 pub const fn edit_align_centre_x() -> CommandText {
     CommandText::new(
-        "Centre on vertical axis",
-        "Line up the selected objects' centres left to right, relative to the Align panel's choice. Ctrl+Alt+7.",
+        "Centre left to right",
+        "Line up the selected objects' centres on one vertical line, against whatever the Align panel matches to. Ctrl+Alt+7.",
     )
 }
 
@@ -721,8 +721,8 @@ pub const fn edit_align_centre_x() -> CommandText {
 #[must_use]
 pub const fn edit_align_centre_y() -> CommandText {
     CommandText::new(
-        "Centre on horizontal axis",
-        "Line up the selected objects' centres top to bottom, relative to the Align panel's choice. Ctrl+Alt+1.",
+        "Centre top to bottom",
+        "Line up the selected objects' centres on one horizontal line, against whatever the Align panel matches to. Ctrl+Alt+1.",
     )
 }
 
@@ -730,8 +730,8 @@ pub const fn edit_align_centre_y() -> CommandText {
 #[must_use]
 pub const fn edit_align_centre() -> CommandText {
     CommandText::new(
-        "Centre on both axes",
-        "Put the selected objects' centres on one point, relative to the Align panel's choice. Ctrl+Alt+5.",
+        "Centre both ways",
+        "Put the selected objects' centres on one point, against whatever the Align panel matches to. Ctrl+Alt+5.",
     )
 }
 

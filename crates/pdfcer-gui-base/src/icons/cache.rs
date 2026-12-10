@@ -94,7 +94,7 @@ impl IconCache {
         let image = match IconArt::parse(icon.source()) {
             Ok(art) => match (baked, accent) {
                 (Some(b), Some((_, shapes))) => art.rasterize_with(px, weight, |i| {
-                    Some(if shapes.contains(&i) {
+                    Some(if shapes.contains(&i) || art.marked(i) {
                         b.accent
                     } else {
                         b.body

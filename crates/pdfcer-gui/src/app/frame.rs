@@ -969,7 +969,7 @@ impl eframe::App for PdfcerApp {
         self.drain_commands(&ctx, &mut actions);
         crate::diag::frame_phase("commands");
         if let Status::Open(doc) = &self.status {
-            crate::panels::align::show_handles(&ctx, doc, self.panels.align, &mut actions);
+            crate::panels::align::show_handles(&ctx, doc, &self.panels.align, &mut actions);
             crate::panels::properties::layer::window(&ctx, doc, &mut actions);
         }
 

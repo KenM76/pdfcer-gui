@@ -281,30 +281,30 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.open"),
         // Opens the panel; each button there says for itself why it is greyed.
         command("edit.align", t::edit_align(), 492)
-            .with_icon("align-panel")
+            .with_icon("sp-mid-x")
             .enabled_when("doc.pages"),
         // The panel's align buttons as commands, so the Ctrl+Alt+keypad chords
         // have ids to bind. Each wears the glyph of the panel button it runs.
         command("edit.align_left", t::edit_align_left(), 470)
-            .with_icon("align-left")
+            .with_icon("al-left")
             .enabled_when("doc.pages"),
         command("edit.align_right", t::edit_align_right(), 471)
-            .with_icon("align-right")
+            .with_icon("al-right")
             .enabled_when("doc.pages"),
         command("edit.align_top", t::edit_align_top(), 472)
-            .with_icon("align-top")
+            .with_icon("al-top")
             .enabled_when("doc.pages"),
         command("edit.align_bottom", t::edit_align_bottom(), 473)
-            .with_icon("align-bottom")
+            .with_icon("al-bottom")
             .enabled_when("doc.pages"),
         command("edit.align_centre_x", t::edit_align_centre_x(), 474)
-            .with_icon("align-centre-h")
+            .with_icon("al-center-x")
             .enabled_when("doc.pages"),
         command("edit.align_centre_y", t::edit_align_centre_y(), 475)
-            .with_icon("align-centre-v")
+            .with_icon("al-center-y")
             .enabled_when("doc.pages"),
         command("edit.align_centre", t::edit_align_centre(), 476)
-            .with_icon("align-centre")
+            .with_icon("al-center")
             .enabled_when("doc.pages"),
         // ⚠ **Tokens 420, 421 and 430 are reserved and stay unused.** They
         // belonged to `edit.copy_page_text`, `edit.copy_document_text` and

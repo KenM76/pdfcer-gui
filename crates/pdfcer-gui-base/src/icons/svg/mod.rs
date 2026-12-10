@@ -14,8 +14,10 @@ use pdfcer_render::tiny_skia::{
 };
 
 use super::IconWeight;
+use group::Containers;
 use path::parse_path_data;
 
+mod group;
 mod path;
 
 /// The viewBox edge length every asset uses (`viewBox="0 0 48 48"`).
@@ -36,8 +38,8 @@ const KAPPA: f32 = 0.552_284_8;
 /// Why an icon asset could not be turned into geometry.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum IconError {
-    /// An element outside the supported subset (`<g>`, `<use>`, `<defs>`,
-    /// …). Refused rather than skipped: skipping a wrapper that carries a
+    /// An element outside the supported subset (`<use>`, `<defs>`, a `<g>`
+    /// with a `transform`, …). Refused rather than skipped: skipping a wrapper that carries a
     /// `transform` would draw the right shape in the wrong place.
     UnsupportedElement(String),
     /// A path-data letter that is not one of `MmLlHhVvCcSsQqTtAaZz`.
@@ -175,6 +177,8 @@ struct Shape {
     /// never skip" rule exists to prevent, arriving through an attribute
     /// instead of an element.
     dash: Option<Vec<f32>>,
+    /// Whether the shape is inside the drawing's `<g id="accent">`.
+    marked: bool,
 }
 
 /// A parsed icon: an ordered list of shapes in viewBox units.
@@ -191,6 +195,7 @@ impl IconArt {
     pub fn parse(source: &str) -> Result<Self, IconError> {
         let bytes = source.as_bytes();
         let mut shapes = Vec::new();
+        let mut around = Containers::default();
         let mut i = 0usize;
 
         while i < bytes.len() {
@@ -226,26 +231,21 @@ impl IconArt {
                 .get(i + 1..tag_end)
                 .ok_or(IconError::UnterminatedTag)?;
 
-            // A close tag (`</svg>`) carries no geometry. Skipping it is safe
-            // *because* the subset has no container elements: an unsupported
-            // opener like `<g>` is rejected below, so no close tag can ever
-            // be the end of something whose effect we would be missing.
             if body.starts_with('/') {
+                around.close();
                 i = tag_end + 1;
                 continue;
             }
 
             let name = tag_name(body);
-
             match name {
-                // Structural, no geometry: the root element (whose own
-                // fill="none" is the set-wide default this parser already
-                // assumes), plus any XML declaration.
-                "svg" | "?xml" => {}
-                "path" => shapes.push(parse_path_element(body)?),
-                "rect" => shapes.push(parse_rect_element(body)?),
-                "circle" => shapes.push(parse_circle_element(body)?),
-                other => return Err(IconError::UnsupportedElement(other.to_owned())),
+                "?xml" => {}
+                "svg" | "g" => around.open(name, body)?,
+                _ => {
+                    let mut shape = parse_shape(name, &around.painted(body))?;
+                    shape.marked = around.in_accent();
+                    shapes.push(shape);
+                }
             }
             i = tag_end + 1;
         }
@@ -257,6 +257,12 @@ impl IconArt {
     #[must_use]
     pub fn shape_count(&self) -> usize {
         self.shapes.len()
+    }
+
+    /// Whether the drawing itself marks shape `index` as its accent.
+    #[must_use]
+    pub fn marked(&self, index: usize) -> bool {
+        self.shapes.get(index).is_some_and(|s| s.marked)
     }
 
     /// Whether any shape is filled — the set's one style exception.
@@ -530,7 +536,63 @@ fn finish_shape(builder: PathBuilder, body: &str) -> Result<Shape, IconError> {
         line_join,
         filled,
         dash,
+        marked: false,
     })
+}
+
+/// One shape element, or a refusal of anything else.
+fn parse_shape(name: &str, body: &str) -> Result<Shape, IconError> {
+    match name {
+        "path" => parse_path_element(body),
+        "rect" => parse_rect_element(body),
+        "circle" => parse_circle_element(body),
+        "line" => parse_line_element(body),
+        "polyline" => parse_points_element(body, "polyline"),
+        "polygon" => parse_points_element(body, "polygon"),
+        other => Err(IconError::UnsupportedElement(other.to_owned())),
+    }
+}
+
+/// `<line x1 y1 x2 y2/>`.
+fn parse_line_element(body: &str) -> Result<Shape, IconError> {
+    let need = |name: &'static str| -> Result<f32, IconError> {
+        attr_f32(body, name).unwrap_or(Err(IconError::MissingAttribute {
+            element: "line",
+            attribute: name,
+        }))
+    };
+    let mut builder = PathBuilder::new();
+    builder.move_to(need("x1")?, need("y1")?);
+    builder.line_to(need("x2")?, need("y2")?);
+    finish_shape(builder, body)
+}
+
+/// `<polyline points="x,y …"/>`, or `<polygon>`, which also closes.
+fn parse_points_element(body: &str, element: &'static str) -> Result<Shape, IconError> {
+    let points = attr(body, "points").ok_or(IconError::MissingAttribute {
+        element,
+        attribute: "points",
+    })?;
+    let numbers = points
+        .split(|c: char| c == ',' || c.is_ascii_whitespace())
+        .filter(|token| !token.is_empty())
+        .map(|token| {
+            token
+                .parse::<f32>()
+                .map_err(|_| IconError::MalformedNumber { offset: 0 })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut builder = PathBuilder::new();
+    for (i, pair) in numbers.as_chunks::<2>().0.iter().enumerate() {
+        match i {
+            0 => builder.move_to(pair[0], pair[1]),
+            _ => builder.line_to(pair[0], pair[1]),
+        }
+    }
+    if element == "polygon" {
+        builder.close();
+    }
+    finish_shape(builder, body)
 }
 
 /// `<path d="…"/>`.

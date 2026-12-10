@@ -77,8 +77,8 @@ pub enum Panel {
     /// cannot. The fix the day that matters is a second, verb-less listing
     /// panel, not a second id for this one.
     Attachments,
-    /// a drawing program's Align and Distribute, over the selected page objects.
-    /// `ALIGN_AND_DISTRIBUTE.md` maps each a drawing program control.
+    /// Align and Distribute, over the selected page objects.
+    /// `ALIGN_AND_DISTRIBUTE.md` describes it.
     AlignDistribute,
     /// The page as its printing inks, with each plate shown or hidden —
     /// Acrobat's Output Preview, separations half. Canvas only.

@@ -847,7 +847,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     // 156 → 157: `pages.bates_remove` names `delete`.
     // 157 → 158: `edit.form_repair_fonts` names `embed-fonts`, shared with
     // `tools.embed_fonts`: both act on the document's fonts, on different tabs.
-    // 158 → 166: `edit.align` names `align-panel`, and its seven one-click
+    // 158 → 166: `edit.align` names `sp-mid-x`, and its seven one-click
     // aligns each name the glyph of the panel button they run.
     // 166 → 167: `edit.insert_3d` names `model-3d`, drawn for it.
     // 167 → 168: `pages.labels` names `list`, shared.

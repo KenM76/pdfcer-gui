@@ -301,10 +301,9 @@ pub fn built_in() -> Shell {
         // means on the CANVAS — which is where an operator who has lost an
         // object off the sheet is pressing it.
         .with_binding("Ctrl+A", "edit.select_all")
-        // a drawing program's chord for its Align and Distribute dialog.
         .with_binding("Ctrl+Shift+A", "edit.align")
-        // a drawing program's Ctrl+Alt+keypad aligns. egui reads a keypad digit and a
-        // top-row digit as one key, so both rows answer.
+        // Laid out like the keypad. egui reads a keypad digit and a top-row
+        // digit as one key, so both rows answer.
         .with_binding("Ctrl+Alt+4", "edit.align_left")
         .with_binding("Ctrl+Alt+6", "edit.align_right")
         .with_binding("Ctrl+Alt+8", "edit.align_top")

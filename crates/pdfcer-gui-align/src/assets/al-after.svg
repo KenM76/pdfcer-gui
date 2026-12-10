@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- A bar pushed against the right side of a dotted-centre square. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <rect x="4" y="14" width="17" height="20" rx="3"/>
+  <circle cx="12.5" cy="24" r="2.2" fill="currentColor" stroke="none"/>
+  <g id="accent">
+    <rect x="21" y="8" width="10" height="32" rx="3"/>
+    <polyline points="43,18 37,24 43,30"/>
+  </g>
+</svg>

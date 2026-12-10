@@ -1,9 +1,9 @@
 //! The Align check's node-mode phase: two corners of box 0 picked at the
-//! Node rung, the panel switches to its node rows, and *Vertical line* then
-//! *Horizontal line* line them up. Two distinct corners of a rectangle
+//! Node rung, the panel shows its point rows, and *pt-plumb* then
+//! *pt-level* line them up. Two distinct corners of a rectangle
 //! differ on at least one axis, so at least one press must move an anchor,
 //! and every press that moves must land as `move_nodes`. A panel that
-//! ignores node mode produces no `align-pressed op=Node` line at all.
+//! ignores node mode produces no `align-pressed op=LineUpPoints` line at all.
 
 use crate::checks::driving::declared;
 use crate::coords::ScreenPoint;
@@ -14,6 +14,7 @@ use crate::report::CheckReport;
 
 const ANCHORS_EVENT: &str = "canvas-anchors"; // ui-text-exempt: a trace event name, never displayed
 const PRESSED_EVENT: &str = "align-pressed"; // ui-text-exempt: a trace event name, never displayed
+const DECLINED_EVENT: &str = "align-declined"; // ui-text-exempt: a trace event name, never displayed
 const APPLIED: &str = "move-nodes"; // ui-text-exempt: a trace event name, never displayed
 const SELECTED_ANCHOR: &str = "canvas.selected-anchor";
 const ANCHORS: [&str; 4] = [
@@ -22,8 +23,7 @@ const ANCHORS: [&str; 4] = [
     "canvas.anchor.2",
     "canvas.anchor.3",
 ];
-const NODE_BUTTONS: [&str; 2] = ["align.node.0", "align.node.1"];
-const PANEL: &str = "align.panel";
+const NODE_BUTTONS: [&str; 2] = ["pt-plumb", "pt-level"];
 
 /// Run the phase. `box0` is a screen point inside box 0 at its fixture
 /// position.
@@ -83,19 +83,7 @@ pub(super) fn drive(
 
     let mark = session.trace()?.mark();
     for button in NODE_BUTTONS {
-        let mut rect = None;
-        for _ in 0..12 {
-            let trace = session.trace()?;
-            rect = declared(&trace, ui_rect, button);
-            if rect.is_some() {
-                break;
-            }
-            let Some(panel) = declared(&trace, ui_rect, PANEL) else {
-                break;
-            };
-            driver.scroll_at(session.frame()?.declared_center(panel), 1)?;
-            session.settle(12);
-        }
+        let rect = super::arrange::reach(session, driver, ui_rect, button)?;
         let Some(rect) = rect else {
             return Ok(Some(format!(
                 "★ WITH TWO NODES SELECTED THE PANEL PUBLISHED NO `{button}`: it does not switch \
@@ -108,7 +96,8 @@ pub(super) fn drive(
     let trace = session.trace()?;
     let presses: Vec<_> = trace
         .events(PRESSED_EVENT)
-        .filter(|l| l.lineno > mark && l.raw.contains("op=Node("))
+        .chain(trace.events(DECLINED_EVENT))
+        .filter(|l| l.lineno > mark && l.raw.contains("op=LineUpPoints"))
         .collect();
     let applied = trace.events(APPLIED).filter(|l| l.lineno > mark).count();
     for p in &presses {
@@ -116,7 +105,7 @@ pub(super) fn drive(
     }
     if presses.len() != 2 {
         return Ok(Some(format!(
-            "★ TWO NODE BUTTONS WERE CLICKED AND {} `{PRESSED_EVENT} op=Node(…)` LINES \
+            "★ TWO NODE BUTTONS WERE CLICKED AND {} `{PRESSED_EVENT} op=LineUpPoints` LINES \
              FOLLOWED. Trace: {trace_path}.",
             presses.len()
         )));
@@ -124,7 +113,7 @@ pub(super) fn drive(
     if applied == 0 {
         return Ok(Some(format!(
             "★★ NEITHER NODE PRESS MOVED AN ANCHOR: two corners of a rectangle differ on at least \
-             one axis, so one of Vertical line and Horizontal line must land as `{APPLIED}`. \
+             one axis, so one of `pt-plumb` and `pt-level` must move them and land as `{APPLIED}`. \
              Trace: {trace_path}."
         )));
     }

@@ -1,0 +1,19 @@
+# pdfcer-gui-align: the Align and Distribute panel, its drawings and the
+# on-canvas handles.
+#
+# Depends on egui and pdfcer-align alone, never on base: base depends on this
+# for the drawings. Written clean-room from docs/cleanroom/align/SPEC.md.
+[package]
+name = "pdfcer-gui-align"
+description = "The Align and Distribute panel and on-canvas handles: line up, space out and arrange objects."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+pdfcer-align = { path = "../pdfcer-align" }
+
+[dev-dependencies]
+egui = { workspace = true, features = ["default_fonts"] }

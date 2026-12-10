@@ -267,6 +267,8 @@ native-mesh = { path = "../native-mesh" }
 # above them, held below by an arrow cargo enforces. The crate root re-exports
 # all four, so call sites still spell them `crate::diag::…`.
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# The Align and Distribute panel, its on-canvas handles and its layout math.
+pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # The 3D viewer's self-contained parts; see that crate's manifest.
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
 # pdfcer-gui-print: the print dialog's self-contained parts (`dialog`).

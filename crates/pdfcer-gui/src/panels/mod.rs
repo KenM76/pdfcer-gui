@@ -97,7 +97,7 @@ pub struct PanelsState {
     tree_key: Option<(usize, u64)>,
     /// The Align panel's settings. They answer to the operator, not the
     /// document, so [`Self::forget_document`] carries them.
-    pub align: align::AlignUi,
+    pub align: align::AlignState,
     /// What the operator has opened and picked in the Objects tree.
     ///
     /// A struct rather than three loose fields so the grouping says what it
@@ -490,7 +490,7 @@ impl PanelsState {
         // here explicitly.
         let previews_on = self.pages.cache.previews_on();
         let preview_budget = self.pages.cache.budget();
-        let align = self.align;
+        let align = std::mem::take(&mut self.align);
         let proof = std::mem::take(&mut self.proof);
         let warn = self.warn;
         *self = Self::default();

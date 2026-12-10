@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Two bars hanging from one horizontal dotted guide. Drawn for pdfcer; generic geometry, no trademark risk. -->
+  <line x1="4" y1="8" x2="44" y2="8" stroke-dasharray="3 6"/>
+  <g id="accent">
+    <rect x="9" y="13" width="11" height="30" rx="3"/>
+    <rect x="28" y="13" width="11" height="16" rx="3"/>
+  </g>
+</svg>

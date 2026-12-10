@@ -388,7 +388,7 @@ selection is correct.
 |---|---|
 | **Content** | Select all · Edit text · Add text · Reflow block · Paragraphs *(switch)* · Paragraphs on this page *(switch)* · This paragraph *(switch, for the paragraph the caret is in)* · Auto *(switch: each page measures its own gap width)* · Gap width *(slider: how wide a gap between glyphs reads as a space where a page is too sparse to measure, or with Auto off; commits on release)* |
 | **Insert** | Image… · Link… · Attachments · Shape ⌄ |
-| **Arrange** | Align and Distribute (one panel, as a drawing program's), with its seven one-click aligns beside it (left, right, top, bottom, centre on a vertical axis, centre on a horizontal axis, centre both — the Ctrl+Alt+keypad chords, against the panel's *Relative to*) · Bring to front · Bring forward · Send backward · Send to back · Group / Ungroup · Flip horizontal / vertical |
+| **Arrange** | Align and Distribute (one panel), with its seven one-click aligns beside it (left, right, top, bottom, centre on a vertical axis, centre on a horizontal axis, centre both — the Ctrl+Alt+keypad chords, against the panel's *match to*) · Bring to front · Bring forward · Send backward · Send to back · Group / Ungroup · Flip horizontal / vertical |
 
 **Reflow follows the tool that does the retyping**, not the tool that selects:
 an operator reflows a paragraph because they have just retyped a sentence in it.

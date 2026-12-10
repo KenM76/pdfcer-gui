@@ -33,7 +33,6 @@ file crates/egui-shell/src/dock/model.rs
 file crates/egui-shell/src/manifest/mod.rs
 file crates/egui-shell/src/ribbon/band.rs
 file crates/egui-shell/src/theme/mod.rs
-file crates/pdfcer-gui-base/src/alignlayout/rearrange/vpsc.rs
 file crates/pdfcer-gui-base/src/appaction.rs
 file crates/pdfcer-gui-base/src/declined.rs
 file crates/pdfcer-gui-base/src/dialoghost.rs
@@ -74,7 +73,6 @@ file crates/pdfcer-gui/src/dialogs/print/preview/mod.rs
 file crates/pdfcer-gui/src/dialogs/protect.rs
 file crates/pdfcer-gui/src/dialogs/redact.rs
 file crates/pdfcer-gui/src/dialogs/textannot.rs
-file crates/pdfcer-gui/src/panels/align.rs
 file crates/pdfcer-gui/src/panels/properties/fieldedit.rs
 file crates/pdfcer-gui/src/shell/commands/ledger.rs
 file crates/pdfcer-gui/src/shell/menus.rs
@@ -115,7 +113,6 @@ fn crates/egui-shell/src/tabstrip/mod.rs::settle_reorder
 fn crates/egui-shell/src/tabstrip/mod.rs::strip
 fn crates/egui-shell/src/theme/mod.rs::dark
 fn crates/egui-shell/src/theme/mod.rs::write_style
-fn crates/pdfcer-gui-base/src/alignlayout/rearrange/vpsc.rs::generate_constraints
 fn crates/pdfcer-gui-base/src/anchormarks.rs::draw_anchors
 fn crates/pdfcer-gui-base/src/cursor.rs::render_ibeam
 fn crates/pdfcer-gui-base/src/declined/fresh.rs::still_true
@@ -343,10 +340,6 @@ fn crates/pdfcer-gui/src/dialogs/textannot.rs::open
 fn crates/pdfcer-gui/src/dialogs/textannot.rs::show
 fn crates/pdfcer-gui/src/dialogs/textannot.rs::sizes
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
-fn crates/pdfcer-gui/src/panels/align.rs::align_tab
-fn crates/pdfcer-gui/src/panels/align.rs::measure
-fn crates/pdfcer-gui/src/panels/align.rs::moves_action
-fn crates/pdfcer-gui/src/panels/align/arrange.rs::circular_tab
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row
 fn crates/pdfcer-gui/src/panels/bookmarks/add.rs::show
@@ -406,7 +399,6 @@ fn crates/pdfcer-gui/src/text/glyphs.rs::string_literals
 fn tools/ui-verify/src/checks/about.rs::drive
 fn tools/ui-verify/src/checks/adopt_widget.rs::drive
 fn tools/ui-verify/src/checks/align_left.rs::drive
-fn tools/ui-verify/src/checks/align_left/arrange.rs::drive
 fn tools/ui-verify/src/checks/align_left/nodes.rs::drive
 fn tools/ui-verify/src/checks/annot_angle_typed.rs::drive
 fn tools/ui-verify/src/checks/annot_delete_gate.rs::drive

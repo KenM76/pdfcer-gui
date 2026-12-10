@@ -65,9 +65,10 @@ impl PdfcerApp {
         let front = side.columns[at.column].stacks[at.stack]
             .active_panel()
             .cloned();
-        // A list that picks objects keeps the front: covering it would hide
-        // the next row the operator walks to.
-        let picker = [Panel::Objects, Panel::Preflight].map(|p| PanelId::new(p.command_id()));
+        // A list that picks objects keeps the front, or the next row the
+        // operator walks to is hidden; so does a panel acting on the pick.
+        let picker = [Panel::Objects, Panel::Preflight, Panel::AlignDistribute]
+            .map(|p| PanelId::new(p.command_id()));
         if !tool && front.as_ref().is_some_and(|f| picker.contains(f)) && side.visible {
             return;
         }

@@ -4,7 +4,7 @@
 
 use egui::{Pos2, Ui};
 use pdfcer_core::page_tree::Page;
-use pdfcer_gui_base::alignlayout::Bx;
+use pdfcer_gui_align::pdfcer_align::Rect;
 
 use super::{APPLY_REGION, Bounds, GeometryDraft, POINTS, REGION, Subject, X_REGION, field};
 use crate::app::actions::Action;
@@ -27,7 +27,7 @@ pub(super) fn section(
     let Some(sheet) = doc.pages.get(m.page) else {
         return false;
     };
-    let Some(union) = m.boxes.iter().copied().reduce(Bx::union) else {
+    let Some(union) = m.boxes.iter().copied().reduce(Rect::union) else {
         return false;
     };
     let Some(bounds) = page_bounds(union, sheet) else {
@@ -85,7 +85,7 @@ pub(super) fn section(
 
 /// A canvas box as page-space bounds: both corners through the page's
 /// transform, which may flip or turn them.
-fn page_bounds(b: Bx, sheet: &Page) -> Option<Bounds> {
+fn page_bounds(b: Rect, sheet: &Page) -> Option<Bounds> {
     #[allow(clippy::cast_possible_truncation)]
     let corner = |x: f64, y: f64| canvas_to_pdf_space(Pos2::new(x as f32, y as f32), sheet);
     let (a, c) = (corner(b.x0, b.y0)?, corner(b.x1, b.y1)?);
@@ -107,7 +107,7 @@ fn canvas_delta(sheet: &Page, b: Bounds, (dx, dy): (f64, f64)) -> Option<(f64, f
 
 /// What the draft describes: the count and the union, so a different set
 /// with a different box reseeds.
-fn key(n: usize, b: Bx) -> u64 {
+fn key(n: usize, b: Rect) -> u64 {
     [b.x0, b.y0, b.x1, b.y1]
         .iter()
         .fold(n as u64, |h, v| h.rotate_left(13) ^ v.to_bits())

@@ -299,7 +299,7 @@ pub fn draw_selection(
         // disagree with the application about where they are.
         crate::diag::ui_rect(SELECTION_OUTLINE_REGION, box_);
         if grab.offer.resize {
-            crate::panels::align::publish_box(painter.ctx(), box_);
+            crate::panels::align::publish_box(painter, mapping, box_);
         }
         // The SAME `offer` the hit test was given, which for page content is
         // `GripSet::all()` at the Object rung and `GripSet::default()` at every

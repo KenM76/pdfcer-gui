@@ -1,104 +1,60 @@
-# Align and Distribute — how a drawing program's panel maps onto pdfcer
+# Align and Distribute
 
-`OPERATOR_REQUESTS.md` O263: *"a tab with exactly all the same functions and
-features of the alignment tab in a drawing program."* The reference, control by
-control, is `docs/reference/drawing-program-align-and-distribute.md`. This document
-records how each item lands here and why.
+Lines objects up, spaces them out, swaps and untangles them, and lays them in
+a grid or a ring. `OPERATOR_REQUESTS.md` O263, O264 and O484.
 
-## Where it lives
+The geometry, the panel and the icons are a clean-room implementation: written
+from `docs/cleanroom/align/SPEC.md`, with no access to any other program's
+source. `docs/cleanroom/align/NOTES-*.md` are the implementers' own notes.
 
-A dock panel, **Align and Distribute**, with a drawing program's three tabs (Align,
-Grid, Circular). It is opened from Edit ▸ Arrange (one control, `edit.align`)
-and by **Ctrl+Shift+A**. The Ctrl+Alt+keypad chords run the align buttons against
-the panel's current *Relative to*, as a drawing program's do. A panel rather than a
-ribbon tab because a drawing program's is a docked dialog with state (the Relative-to
-choice, the group toggle, gaps, grid and circle parameters) that a ribbon
-button cannot hold.
+## Where the code is
 
-## What it acts on
-
-Page content objects selected at the Object rung, on one page. That is the
-only multi-selection this shell has: a markup and a form widget are single
-selections, so there is nothing for them to align against. With a markup or
-field selected the panel says so rather than acting.
-
-Node mode acts on the selected anchors of the one entered object, through
-`move_nodes`.
-
-## The frame the arithmetic runs in
-
-**Canvas space** — points, y down, with the page's `/Rotate` applied
-(`viewer::canvas_to_pdf_space` at scale 1). A drawing program aligns in desktop space,
-which is what the operator sees. Doing it in PDF user space would make
-"left" mean the page's x axis, which on a rotated sheet is the operator's top.
-Each item's box is its canvas-space bounds; each result is a canvas vector,
-turned into a page delta by `canvas::moving::page_delta`.
-
-The arithmetic is pure and lives in `pdfcer-gui-base` (`alignlayout`), taking
-boxes and returning per-item deltas. It knows nothing of documents, which is
-what lets every drawing program formula be tested on numbers.
-
-## How a result is committed
-
-One action carries every item's own delta, in page-space points, and its arm
-makes one engine call, `EditSession::move_objects_each`: one plan, **one undo
-step**, all-or-nothing. The engine chooses the rewrite per object kind, so the
-shell does not split paths from images.
-
-## Item by item
-
-| A drawing program | Here |
+| Part | Place |
 |---|---|
-| Relative to: Last / First selected | `SelectionState::in_selection_order`. Shift-click appends; a marquee appends in document order. |
-| Biggest / Smallest object | As a drawing program: compared on the dimension perpendicular to the alignment. |
-| Page | The page's crop box, the sheet the operator sees. |
-| Drawing | The union of every content object's box on the page. |
-| Selection Area | The union of the selected boxes. |
-| One item selected | The list shrinks to Page and Drawing, default Page, remembered apart. |
-| Move/align selection as group | The toggle. |
-| Align edges, centres, to-anchor | As the reference's table. |
-| Align text anchors | Only text objects move, by their baseline origin: the first run's text matrix through the object's CTM. |
-| Distribute (8) and text (2) | As the reference. |
-| Exchange — selection / stacking / clockwise | Stacking order is paint order: the index in the page's object list. |
-| Randomize, Unclump | Ported. Randomize is seeded per click. |
-| Nicely arrange connector network | **Not offered.** A PDF has no connectors: no object records that it joins two others, so there is never a network to arrange. R9: nothing is drawn for it. |
-| Remove overlaps | Ported (VPSC), with H and V gaps in points. |
-| Node mode | Align and distribute the entered object's selected anchors. |
-| On-canvas alignment handles | With the panel's toggle on, nine handles inside the selection box of two or more objects; click aligns to that side of the selection area, Shift+click just outside. Not a third-click cycle: this canvas shows resize grips and the rotate handle together, so there is no cycle to extend. |
-| Grid tab | Ported, spacing in points. |
-| Circular tab | Parameterized works as a drawing program's. *First/last selected circle/ellipse/arc* takes a selected path whose shape is an ellipse, measured from its anchors. *Rotational centers* is the box centre, because a PDF object has no stored rotation centre. |
+| Geometry: pure arithmetic on boxes and points | `crates/pdfcer-align` |
+| The panel, its icons and wording, the on-canvas handles | `crates/pdfcer-gui-align` |
+| Wiring: measuring the selection, committing through the engine | `crates/pdfcer-gui/src/panels/align.rs` and `panels/align/` |
+| Commands and chords | `crates/pdfcer-gui/src/app/dispatch/aligning.rs` |
 
-## Staging
+## Opening it
 
-1. Selection order; the arithmetic for Align and Distribute; the panel's Align
-   and Distribute frames; the keypad chords; one driven check.
-2. Rearrange and Remove overlaps.
-3. Grid and Circular.
-4. Node mode and the on-canvas handles.
+Edit ▸ Arrange ▸ *Align and Distribute*, or Ctrl+Shift+A. Ctrl+Alt+keypad
+4/6/8/2/7/1/5 run left, right, top, bottom, centre across, centre down and
+both, and the same seven are one-click buttons in Edit ▸ Arrange. They use the
+panel's *match to* choice.
 
-Each stage ships driven before the next starts.
+## The panel
 
-**Built:** Stages 1–4. The panel has three tabs — Align, Grid, Circular —
-and switches to node rows when anchors are selected at the Node rung. Grid
-lays the selection out in rows and columns (rows 0 = as square as possible),
-equal heights or widths, a nine-way anchor in the cell, fitted or set
-spacing in points. Circular arranges on a Parameterized ellipse (centre,
-radii, start and end angle, canvas points, y down) or on the first or last
-selected object when its shape is an ellipse, anchored by object centre or
-box, optionally turning each object to follow the arc — one
-`transform_objects_each` call. Node mode aligns the entered object's
-selected anchors on a vertical or horizontal line or spreads them, relative
-to last, first, middle, min or max — one `move_nodes` call; anchors selected
-on a second path are not moved, and the panel says so. *On-canvas alignment*
-draws nine handles inside the selection box of two or more objects: a click
-aligns to that side of the selection area, Shift+click just outside it; the
-handles sit inside the box, not in a resize/rotate/align click cycle,
-because this canvas shows its resize grips and rotate handle together.
-The panel scrolls; Edit ▸ Arrange carries Align
-and Distribute and the seven one-click aligns; Ctrl+Shift+A opens the panel;
-Ctrl+Alt+keypad 4/6/8/2/7/1/5 run the aligns, keypad or top row. Rearrange
-offers Exchange (selection, stacking, clockwise), Randomize and Unclump;
-Remove overlaps takes H and V gaps in points. One driven check covers Align
-left, keypad 5 and Exchange, each as one undo step. Remove overlaps,
-Randomize and Unclump share Exchange's plan-and-commit path and are covered
-by unit tests only; the three-box fixture has no overlap to remove.
+One scrolling column of sections; the first two start open.
+
+- **Line up** — thirteen buttons: edges, centres, beyond each edge, text
+  starts and baselines. *Match to* the selection, the first or last picked,
+  the biggest or smallest object, the page or the drawing; *as group* moves
+  the selection as one piece. One object alone can match only the page or the
+  drawing.
+- **Space out** — equal spacing by edges, centres or gaps, and by text starts
+  or baselines; a set gap may replace the even one.
+- **Untangle** — separate overlapping objects, keeping given gaps; even out
+  the spacing of neighbours.
+- **Swap** — exchange places in the order picked, the stacking order or
+  clockwise; scatter at random.
+- **Grid** — rows and columns, order, cell position, matched sizes, set gaps
+  or fitted.
+- **Ring** — round an ellipse given by numbers or by a selected elliptical
+  path; *turn to follow* rotates each object about its grip point.
+- **Points** — in place of the object sections' first row while anchors are
+  selected at the Node rung: level, plumb, and even spacing either way.
+- **The handles switch** — nine handles on the selection box; one press lines
+  the objects up that way. They draw over the resize grips while on.
+
+## Rules
+
+- One press is one engine command and one undo step.
+- Directions are the operator's: boxes are measured in canvas space (y down,
+  after page rotation) and the shifts are carried back to page space.
+- A press that moves nothing, or cannot be done, writes no undo step and the
+  panel says why. Objects it leaves out (other pages, a part whose drawing is
+  also selected) are named in the panel.
+- A button that cannot act is greyed, with the reason in its tooltip.
+
+Driven by `align_left_moves_every_box_in_one_undo`.

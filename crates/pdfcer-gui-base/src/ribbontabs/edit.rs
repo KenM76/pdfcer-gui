@@ -96,7 +96,7 @@ pub fn tab() -> Tab {
                 ],
             ),
             // Arrange: one Align and Distribute control where `RIBBON_IA.md`
-            // once listed two, because a drawing program's is one panel holding both;
+            // once listed two, because one panel holds both;
             // beside it the seven one-click aligns its Ctrl+Alt+keypad chords
             // run.
             group(
