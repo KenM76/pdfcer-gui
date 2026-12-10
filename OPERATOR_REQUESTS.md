@@ -8613,7 +8613,7 @@ Expected behaviour (engineering reading):
 
 ---
 
-## O484 — **BUILT, awaiting Ken** — Align and Distribute is replaced by a clean-room version
+## O484 — **RELEASED v0.5.0-dev.20261210.1, awaiting Ken** — Align and Distribute is replaced by a clean-room version
 
 Ken, 2026-12-10: *"Clean room replacement is top priority now. Remember to use proper crates for everything. Release asap."*
 
