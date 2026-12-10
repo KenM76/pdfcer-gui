@@ -9,6 +9,7 @@
 
 use egui::{Context, Id, Vec2, vec2};
 
+use crate::glide::Glide;
 use crate::kinetic::{Kinetic, confine};
 
 /// This frame's finger scroll over one document's pages.
@@ -26,9 +27,11 @@ impl Pages {
     ///
     /// `serial` names the document, so each keeps its own fling. `display` and
     /// `vp` are the pages' and the viewport's sizes; `pasteboard(viewport,
-    /// overhang)` is the canvas's slack beyond the pages on one axis.
+    /// overhang)` is the canvas's slack beyond the pages on one axis. `glide`
+    /// is how long a fling runs.
     pub fn begin(
         ctx: &Context,
+        glide: Glide,
         serial: u64,
         display: Vec2,
         vp: Vec2,
@@ -56,7 +59,7 @@ impl Pages {
                 k.pinch();
             }
             if !touching && k.lock().is_some() {
-                k.release(k.previous_frame());
+                k.release(k.previous_frame(), glide.factor());
             }
             if other {
                 k.stop();
@@ -114,6 +117,7 @@ mod tests {
     fn begin(ctx: &Context) -> Pages {
         Pages::begin(
             ctx,
+            Glide::default(),
             7,
             vec2(400.0, 3000.0),
             vec2(300.0, 600.0),
@@ -218,6 +222,7 @@ mod tests {
         let _ = ctx.run_ui(RawInput::default(), |ui| {
             let fits = Pages::begin(
                 ui.ctx(),
+                Glide::default(),
                 1,
                 vec2(200.0, 3000.0),
                 vec2(300.0, 600.0),

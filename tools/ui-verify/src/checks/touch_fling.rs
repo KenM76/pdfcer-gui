@@ -5,8 +5,10 @@
 //! lines, past the last `src=pan`), every pan and fling line keeps the
 //! horizontal offset the open placed (centred, no drift), and the fling
 //! comes to rest on its own short of the document's end and lets the view go
-//! (`src=none` last). Per-frame steps are not read: off the desktop frames
-//! arrive unevenly, and the fling is timed by the clock, not by the frame.
+//! (`src=none` last). The same swipe with "How far a flick glides" at 50%
+//! carries the pages a markedly shorter way (O483). Per-frame steps are not
+//! read: off the desktop frames arrive unevenly, and the fling is timed by the
+//! clock, not by the frame.
 //! Driven off the desktop with a scripted touch.
 
 use super::dimdrive::{Fixture, launch_with, ui_rect_event};
@@ -36,16 +38,11 @@ impl Check for AFingerFlingsThePagesAndKeepsThemCentred {
     }
 
     fn defect(&self) -> &'static str {
-        "Finger scrolling stops dead when the finger lifts, or the pages drift sideways under a vertical swipe"
+        "Finger scrolling stops dead when the finger lifts, the pages drift sideways under a vertical swipe, or the glide setting changes nothing"
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        super::planted::run(self, ctx, drive)
     }
 }
 
@@ -65,13 +62,29 @@ fn floor(line: &TraceLine, top: f32) -> Option<f32> {
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let mut glides = [0.0; 2];
+    for (glide, prefs) in glides.iter_mut().zip(["", "flick_glide_percent = 50"]) {
+        super::planted::plant(ctx, prefs)?;
+        match swipe(ctx, report)? {
+            Ok(run) => *glide = run,
+            Err(failure) => return Ok(Some(failure)),
+        }
+    }
+    let [usual, half] = glides;
+    report.note(format!("glided {usual} pt as shipped and {half} pt at 50%"));
+    Ok((half > usual * 0.75)
+        .then(|| format!("★★★ a flick at 50% glided {half} pt against {usual} pt as shipped.")))
+}
+
+/// One launch and one swipe: how far the pages glid, or what was wrong.
+fn swipe(ctx: &CheckContext, report: &mut CheckReport) -> Result<std::result::Result<f32, String>> {
     let (session, pointer) = launch_with(ctx, report, &FIXTURE, "mode.read", "touch_fling", &[])?;
     let trace = session.trace()?;
     let Some(canvas) = declared(&trace, ui_rect_event(ctx)?, VIEWPORT) else {
         return Err(Error::new(format!("no `{VIEWPORT}` region. SKIPPED.")));
     };
     let Some((x0, y0)) = trace.events(PLACE).filter_map(want).last() else {
-        return Ok(Some(format!(
+        return Ok(Err(format!(
             "★★★ no `{PLACE}` line placed the view at open."
         )));
     };
@@ -87,8 +100,12 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     Ok(judge(report, (x0, y0), &after))
 }
 
-/// The verdict on the `canvas-place` lines after the swipe.
-fn judge(report: &mut CheckReport, (x0, y0): (f32, f32), after: &[&TraceLine]) -> Option<String> {
+/// The verdict on the `canvas-place` lines after the swipe: how far the fling ran.
+fn judge(
+    report: &mut CheckReport,
+    (x0, y0): (f32, f32),
+    after: &[&TraceLine],
+) -> std::result::Result<f32, String> {
     let wants = |s: &str| -> Vec<(f32, f32)> {
         after
             .iter()
@@ -105,10 +122,10 @@ fn judge(report: &mut CheckReport, (x0, y0): (f32, f32), after: &[&TraceLine]) -
         flings
     ));
     let (Some(pan), Some(fling)) = (pans.last(), flings.last()) else {
-        return Some("★★★ the swipe left no `src=pan` or no `src=fling` line: the view stopped when the finger lifted.".to_owned());
+        return Err("★★★ the swipe left no `src=pan` or no `src=fling` line: the view stopped when the finger lifted.".to_owned());
     };
     if flings.len() < 2 || fling.1 <= pan.1 {
-        return Some(format!(
+        return Err(format!(
             "★★★ the fling did not carry the view on: last pan y={}, last fling y={} over {} line(s).",
             pan.1,
             fling.1,
@@ -117,20 +134,20 @@ fn judge(report: &mut CheckReport, (x0, y0): (f32, f32), after: &[&TraceLine]) -
     }
     let end = after.iter().find_map(|l| floor(l, y0));
     if end.is_none_or(|end| fling.1 >= end - 0.5) {
-        return Some(format!(
+        return Err(format!(
             "★★★ the fling ran to the document's end (y={}, end {end:?}) instead of slowing to rest.",
             fling.1
         ));
     }
     if let Some(drift) = pans.iter().chain(&flings).find(|p| (p.0 - x0).abs() > 0.5) {
-        return Some(format!(
+        return Err(format!(
             "★★★ the pages drifted sideways: x={} against {x0} at open.",
             drift.0
         ));
     }
     match after.last().and_then(|l| l.get("src")) {
-        Some("none") => None,
-        last => Some(format!(
+        Some("none") => Ok(fling.1 - pan.1),
+        last => Err(format!(
             "★★★ the fling never came to rest: the last `{PLACE}` was src={last:?}."
         )),
     }

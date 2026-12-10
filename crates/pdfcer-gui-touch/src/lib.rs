@@ -9,6 +9,9 @@
 
 #![forbid(unsafe_code)]
 
+/// How long a flick glides: the setting, its file key and its slider.
+pub mod glide;
+
 /// Reading a pan off the pointer: a middle drag, or a primary drag where the
 /// tool pans, begun on and still over the canvas's own layer.
 pub mod hand;
@@ -22,3 +25,6 @@ pub mod pages;
 
 /// Pressed strokes as egui events, for the scripted-pointer channel.
 pub mod stroke;
+
+/// Every string the user can see.
+pub mod text;

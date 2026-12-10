@@ -375,18 +375,7 @@ pub fn scope_from_key(token: &str) -> Option<AnnotationScope> {
 // The file format for this group — the parser and the writer, together
 // ---------------------------------------------------------------------------
 
-/// What [`parse_key`] did with a line.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum KeyOutcome {
-    /// Not a key this group owns. The caller must keep looking.
-    NotMine,
-    /// Read and stored.
-    Accepted,
-    /// One of ours, and the value could not be read. The caller reports it and
-    /// this group's field keeps its default — per-key recovery, as everywhere
-    /// else in this file format.
-    BadValue,
-}
+pub(super) use pdfcer_gui_foundation::prefkeys::KeyOutcome;
 
 /// Read one `key = value` line into [`PrintPrefs`], if it belongs to this group.
 pub(super) fn parse_key(prefs: &mut PrintPrefs, key: &str, value: &str) -> KeyOutcome {

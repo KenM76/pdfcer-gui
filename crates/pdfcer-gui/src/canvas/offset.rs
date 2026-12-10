@@ -189,6 +189,7 @@ pub(super) fn decide(
 
     let hand = Pages::begin(
         ui.ctx(),
+        doc.prefs.flick_glide,
         doc.serial,
         display_size,
         vp,

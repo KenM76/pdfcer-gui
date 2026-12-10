@@ -426,12 +426,15 @@ def locked_revision() -> str | None:
 def engine_sources(repo: pathlib.Path, rev: str, crates: list[str]) -> dict[str, str]:
     """`{archive-relative path: text}` for every `.rs` file at `rev`.
 
+    Every engine crate, not only `crates`: `pdfcer-core` re-exports types
+    whose definitions and producers live in crates the shell never names.
+
     One `git archive` for the whole set. `LookupError` when git will not
     produce the tree, which the caller turns into a SKIP: a revision genuinely
     absent from the clone is a real state on a fresh machine and is not
     evidence about anything.
     """
-    paths = [f"crates/{c}/src" for c in crates]
+    paths = ["crates"] if crates else []
     try:
         p = subprocess.run(
             ["git", "-C", str(repo), "archive", rev, "--"] + paths,
@@ -446,6 +449,8 @@ def engine_sources(repo: pathlib.Path, rev: str, crates: list[str]) -> dict[str,
     with tarfile.open(fileobj=io.BytesIO(p.stdout)) as tf:
         for member in tf:
             if not member.isfile() or not member.name.endswith(".rs"):
+                continue
+            if member.name.split("/")[2] != "src":
                 continue
             fh = tf.extractfile(member)
             if fh is None:

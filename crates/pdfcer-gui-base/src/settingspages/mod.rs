@@ -13,6 +13,7 @@ pub mod images;
 pub mod keys;
 pub mod keyscatalog;
 pub mod measuring;
+pub mod moving;
 pub mod pages;
 pub mod preset;
 pub mod redaction;

@@ -1,4 +1,4 @@
-//! # `prefs::modelview` — the 3D viewer's defaults
+//! # `prefkeys::modelview` — the 3D viewer's defaults
 //!
 //! Keys: every key beginning `model3d_`, each a word or number written by
 //! *Save as default* or the Settings window and read back by the 3D viewer (see `pdfcer_gui::dialogs::model3d::memory`).
@@ -9,13 +9,14 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use super::printing::KeyOutcome;
+use super::KeyOutcome;
 
 /// The prefix every key of this group carries.
 pub const PREFIX: &str = "model3d_";
 
 /// Claim `key = value` if it is this group's.
-pub(super) fn parse_key(pref: &mut BTreeMap<String, String>, key: &str, value: &str) -> KeyOutcome {
+#[must_use]
+pub fn parse_key(pref: &mut BTreeMap<String, String>, key: &str, value: &str) -> KeyOutcome {
     if !key.starts_with(PREFIX) {
         return KeyOutcome::NotMine;
     }
@@ -28,7 +29,7 @@ pub(super) fn parse_key(pref: &mut BTreeMap<String, String>, key: &str, value: &
 }
 
 /// Append this group's block to a preferences file; nothing when empty.
-pub(super) fn write_block(pref: &BTreeMap<String, String>, out: &mut String) {
+pub fn write_block(pref: &BTreeMap<String, String>, out: &mut String) {
     if pref.is_empty() {
         return;
     }

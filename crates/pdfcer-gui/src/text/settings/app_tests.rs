@@ -84,7 +84,7 @@ mod tests {
     // two headers in Display: one is about switching, the other about closing.
     // The image decode limits are one header over two fields, memory and
     // pixels, because both answer the same question: why a picture is missing.
-    const SETTINGS_COUNT: usize = 60;
+    const SETTINGS_COUNT: usize = 61;
 
     /// The `(title, silence, radius)` triple for every setting in the window.
     fn triples() -> Vec<(&'static str, &'static str, &'static str)> {
@@ -235,6 +235,10 @@ mod tests {
             (card_title(), card_silence(), card_radius()),
             (overprint_title(), overprint_silence(), overprint_radius()),
             (settle_title(), settle_silence(), settle_radius()),
+            {
+                use pdfcer_gui_touch::text::{RADIUS, SILENCE, TITLE};
+                (TITLE, SILENCE, RADIUS)
+            },
             (
                 page_cache_title(),
                 page_cache_silence(),
@@ -396,6 +400,10 @@ mod tests {
         (
             "measuring",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/measuring.rs"),
+        ),
+        (
+            "moving",
+            include_str!("../../../../pdfcer-gui-base/src/settingspages/moving.rs"),
         ),
         (
             "pages",

@@ -249,6 +249,8 @@ answer that cannot put a comment on paper unasked.
 
 ### `enum KeyOutcome`
 
+Defined in `pdfcer_gui_foundation::prefkeys` and re-exported here; the groups modelstart, modelview, settingstext and walkeye live there too.
+
 Three outcomes rather than an `Option<bool>` because the caller has to tell
 *three* things apart and a boolean can only carry two: **not one of ours**
 must fall through to the next family and eventually to `UnknownKey`, while

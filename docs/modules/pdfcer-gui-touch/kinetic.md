@@ -20,6 +20,10 @@ are dp):
 `spline(speed)` gives `OverScroller`'s fling duration and distance for a
 launch speed.
 
+## Glide factor
+
+`glide::Glide` (percent, 50 to 400, step 10, default 100) is the operator's `flick_glide_percent`. `Kinetic::release` multiplies the fling's distance and duration by its factor; the launch speed is unchanged.
+
 ## The curve
 
 Position follows a cubic ease-out over the spline's duration:

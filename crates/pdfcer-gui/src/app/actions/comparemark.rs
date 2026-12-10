@@ -96,12 +96,10 @@ fn mark(
 
 impl crate::app::unlock::Refusal for ResultError {
     fn encrypted(&self) -> bool {
-        use pdfcer_core::edit::EditError;
-        use pdfcer_core::text_edit::PlaceTextError;
-        matches!(
-            self,
-            Self::Pages(EditError::DocumentEncrypted)
-                | Self::Summary(PlaceTextError::Insert(EditError::DocumentEncrypted))
-        )
+        match self {
+            Self::Pages(e) => e.encrypted(),
+            Self::Summary(e) => e.encrypted(),
+            _ => false,
+        }
     }
 }

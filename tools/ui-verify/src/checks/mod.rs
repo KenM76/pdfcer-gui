@@ -47,6 +47,7 @@ pub mod one_decompose;
 pub mod output_preview_press;
 pub mod overprint_default;
 pub mod paragraph_on_drawing;
+pub mod planted;
 pub mod properties_restyle_word;
 pub mod remove_ocr;
 pub mod repair_form_fonts;

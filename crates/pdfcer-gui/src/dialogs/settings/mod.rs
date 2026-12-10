@@ -42,6 +42,7 @@ pub use pdfcer_gui_base::settingspages::images;
 pub use pdfcer_gui_base::settingspages::measuring;
 /// The page list, the search box and the page pane.
 pub(crate) mod nav;
+pub use pdfcer_gui_base::settingspages::moving;
 pub use pdfcer_gui_base::settingspages::pages;
 pub use pdfcer_gui_base::settingspages::redaction;
 use pdfcer_gui_base::settingspages::remote;
@@ -360,7 +361,9 @@ fn page_body(
             ui.add_space(10.0);
             display::overprint_default(ui, prefs);
             ui.add_space(10.0);
-            display::zoom_settle(ui, prefs);
+            moving::zoom_settle(ui, prefs);
+            ui.add_space(10.0);
+            moving::flick_glide(ui, prefs);
             ui.add_space(10.0);
             display::page_cache(ui, prefs);
             ui.add_space(10.0);
@@ -454,6 +457,10 @@ mod tests {
         ("ocr", include_str!("ocr.rs")),
         ("printpresets", include_str!("printpresets.rs")),
         ("textsize", include_str!("textsize.rs")),
+        (
+            "moving",
+            include_str!("../../../../pdfcer-gui-base/src/settingspages/moving.rs"),
+        ),
         (
             "pages",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/pages.rs"),

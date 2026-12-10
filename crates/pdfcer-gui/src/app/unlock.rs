@@ -93,6 +93,13 @@ impl Refusal for pdfcer_core::text_edit::BlockEditError {
     }
 }
 
+impl Refusal for pdfcer_core::text_edit::SessionError {
+    fn encrypted(&self) -> bool {
+        self.downcast_ref::<pdfcer_core::edit::EditError>()
+            .is_some_and(Refusal::encrypted)
+    }
+}
+
 impl Refusal for pdfcer_core::text_edit::PlaceTextError {
     fn encrypted(&self) -> bool {
         match self {

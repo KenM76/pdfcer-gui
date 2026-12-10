@@ -92,6 +92,8 @@ at now, then settings that affect what happens next.
 
 ### `fn zoom_settle`
 
+The settings block now lives in `pdfcer_gui_base::settingspages::moving`, beside *How far a flick glides* (O483).
+
 # A slider, and linear
 
 Linear because the useful resolution is even: 50 ms against 150 ms matters

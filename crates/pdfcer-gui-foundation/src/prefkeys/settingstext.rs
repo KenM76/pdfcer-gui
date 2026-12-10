@@ -1,4 +1,4 @@
-//! # `prefs::settingstext` — how large the Settings window draws its text
+//! # `prefkeys::settingstext` — how large the Settings window draws its text
 //!
 //! Key: `settings_text_scale`, a multiplier on the program's own size, 0.8 to
 //! 2.5 in steps of 0.05, default 1.25. It applies to the Settings window
@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use super::printing::KeyOutcome;
+use super::KeyOutcome;
 
 /// The file key.
 const KEY: &str = "settings_text_scale";
@@ -32,7 +32,8 @@ pub fn normalise(raw: f32) -> f32 {
 }
 
 /// Claim `key = value` if it is this group's.
-pub(super) fn parse_key(pref: &mut f32, key: &str, value: &str) -> KeyOutcome {
+#[must_use]
+pub fn parse_key(pref: &mut f32, key: &str, value: &str) -> KeyOutcome {
     if key != KEY {
         return KeyOutcome::NotMine;
     }
@@ -46,7 +47,7 @@ pub(super) fn parse_key(pref: &mut f32, key: &str, value: &str) -> KeyOutcome {
 }
 
 /// Append this group's block to a preferences file.
-pub(super) fn write_block(pref: f32, out: &mut String) {
+pub fn write_block(pref: f32, out: &mut String) {
     out.push_str(
         "\n\
          # settings_text_scale: 0.8 to 2.5 in steps of 0.05 (default 1.25).\n\

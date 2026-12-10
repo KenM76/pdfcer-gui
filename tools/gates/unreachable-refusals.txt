@@ -19,12 +19,13 @@
 #     site <archive-relative path> | <normalised code line>
 
 symbol pdfcer_core::text_edit::ReflowApplyError::PageEditedThisSession
-  measured-at 025d703de07236efecbce5808a2c35b2b060e797
-  site crates/pdfcer-core/src/text_edit/reflow_apply.rs | PageEditedThisSession,
-  site crates/pdfcer-core/src/text_edit/reflow_apply.rs | Self::PageEditedThisSession => ReflowDecline::RetryAfterSaveAndReopen,
+  measured-at 16800d2727a6b61b5e33bb54fc380a692850bece
+  site crates/pdfcer-cli/src/text_reflow.rs | | ReflowApplyError::PageEditedThisSession
+  site crates/pdfcer-text-edit/src/reflow_apply.rs | PageEditedThisSession,
+  site crates/pdfcer-text-edit/src/reflow_apply.rs | Self::PageEditedThisSession => ReflowDecline::RetryAfterSaveAndReopen,
 
 symbol pdfcer_core::text_edit::ReflowDecline::RetryAfterSaveAndReopen
-  measured-at 025d703de07236efecbce5808a2c35b2b060e797
-  site crates/pdfcer-core/src/text_edit/reflow_apply.rs | RetryAfterSaveAndReopen,
-  site crates/pdfcer-core/src/text_edit/reflow_apply.rs | Self::PageEditedThisSession => ReflowDecline::RetryAfterSaveAndReopen,
-  site crates/pdfcer-core/src/text_edit/reflow_apply.rs | matches!(self.decline(), ReflowDecline::RetryAfterSaveAndReopen)
+  measured-at 16800d2727a6b61b5e33bb54fc380a692850bece
+  site crates/pdfcer-text-edit/src/reflow_apply.rs | RetryAfterSaveAndReopen,
+  site crates/pdfcer-text-edit/src/reflow_apply.rs | Self::PageEditedThisSession => ReflowDecline::RetryAfterSaveAndReopen,
+  site crates/pdfcer-text-edit/src/reflow_apply.rs | matches!(self.decline(), ReflowDecline::RetryAfterSaveAndReopen)

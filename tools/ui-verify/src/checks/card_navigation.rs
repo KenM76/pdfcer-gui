@@ -12,7 +12,6 @@ use std::time::{Duration, Instant};
 
 use super::dimdrive::{Fixture, launch_path, ui_rect_event};
 use crate::checks::driving::declared;
-use crate::checks::scripteddrive::userdata;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
@@ -64,16 +63,7 @@ impl Check for CardNavigation {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        let driven = drive(ctx, &mut report);
-        if let Ok(dir) = userdata(ctx) {
-            let _ = crate::sandbox::reset_prefs(&dir);
-        }
-        match driven {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        super::planted::run(self, ctx, drive)
     }
 }
 
@@ -151,8 +141,7 @@ fn document(ctx: &CheckContext, stem: &str) -> Result<std::path::PathBuf> {
 }
 
 fn bench(ctx: &CheckContext, report: &mut CheckReport, tag: &str, prefs: &str) -> Result<Run> {
-    crate::sandbox::write_prefs(&userdata(ctx)?, prefs)
-        .map_err(|e| Error::new(format!("could not plant the preferences: {e}")))?;
+    super::planted::plant(ctx, prefs)?;
     let stem = format!("card_navigation.{tag}");
     let doc = document(ctx, &stem)?;
     let (session, pointer) = launch_path(ctx, report, doc, "mode.read", &stem, &[])?;

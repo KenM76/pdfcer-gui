@@ -61,6 +61,7 @@ fn every_preference_round_trips_through_the_file() {
                     overprint_default: crate::prefs::OverprintDefault::Automatic,
                     page_labels: crate::prefs::PageLabelPolicy::InSequence,
                     walk_eye_mm: Some(1676),
+                    flick_glide: pdfcer_gui_touch::glide::Glide::percent(250),
                     model_start_walk: false,
                     model_view: [("model3d_stairs".to_owned(), "0".to_owned())].into(),
                     settings_text_scale: 1.75,
@@ -691,6 +692,7 @@ fn the_writer_emits_no_key_the_parser_rejects() {
         overprint_default: crate::prefs::OverprintDefault::PdfxOnly,
         page_labels: crate::prefs::PageLabelPolicy::InSequence,
         walk_eye_mm: Some(1520),
+        flick_glide: pdfcer_gui_touch::glide::Glide::percent(250),
         model_start_walk: false,
         settings_text_scale: 1.6,
         print_presets: crate::prefs::printpresets::PrintPresetFolders::default(),
@@ -1022,4 +1024,9 @@ fn a_remembered_document_outranks_the_standing_preference_which_outranks_the_mod
         PageDisplay::Single,
         "…which is single everywhere but Read"
     );
+}
+
+#[test]
+fn the_viewer_opens_walking_by_default() {
+    assert!(crate::prefs::Prefs::default().model_start_walk);
 }

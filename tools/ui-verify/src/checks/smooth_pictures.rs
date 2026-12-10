@@ -8,7 +8,6 @@
 
 use super::dimdrive::{Fixture, launch_with, ui_rect_event};
 use crate::checks::driving::declared;
-use crate::checks::scripteddrive::userdata;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
@@ -50,23 +49,13 @@ impl Check for SmoothPicturesSetting {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        let driven = drive(ctx, &mut report);
-        if let Ok(dir) = userdata(ctx) {
-            let _ = crate::sandbox::reset_prefs(&dir);
-        }
-        match driven {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        super::planted::run(self, ctx, drive)
     }
 }
 
 /// Launch under `prefs` and return the share of the box that is mid-grey.
 fn mid_share(ctx: &CheckContext, report: &mut CheckReport, tag: &str, prefs: &str) -> Result<f64> {
-    crate::sandbox::write_prefs(&userdata(ctx)?, prefs)
-        .map_err(|e| Error::new(format!("could not plant the preferences: {e}")))?;
+    super::planted::plant(ctx, prefs)?;
     let stem = format!("smooth_pictures.{tag}");
     let (session, pointer) = launch_with(ctx, report, &FIXTURE, "mode.read", &stem, &[])?;
     let trace = session.trace()?;

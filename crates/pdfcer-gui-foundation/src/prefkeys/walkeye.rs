@@ -1,4 +1,4 @@
-//! # `prefs::walkeye` — the 3D walker's eye height
+//! # `prefkeys::walkeye` — the 3D walker's eye height
 //!
 //! Key: `walk_eye_mm` (`auto` | whole millimetres, default 1676, 5 ft 6 in).
 //! Set in the 3D viewer's feet-and-inches fields while walking with ghost
@@ -10,7 +10,7 @@
 
 use std::fmt::Write as _;
 
-use super::printing::KeyOutcome;
+use super::KeyOutcome;
 
 /// The file key.
 const KEY: &str = "walk_eye_mm";
@@ -24,7 +24,8 @@ const AUTO: &str = "auto";
 
 /// Claim `key = value` if it is this group's. Zero is refused: a height
 /// is above the floor.
-pub(super) fn parse_key(pref: &mut Option<u32>, key: &str, value: &str) -> KeyOutcome {
+#[must_use]
+pub fn parse_key(pref: &mut Option<u32>, key: &str, value: &str) -> KeyOutcome {
     if key != KEY && key != OLD_KEY {
         return KeyOutcome::NotMine;
     }
@@ -46,7 +47,7 @@ pub(super) fn parse_key(pref: &mut Option<u32>, key: &str, value: &str) -> KeyOu
 }
 
 /// Append this group's block to a preferences file.
-pub(super) fn write_block(pref: Option<u32>, out: &mut String) {
+pub fn write_block(pref: Option<u32>, out: &mut String) {
     out.push_str(
         "\n\
          # walk_eye_mm: auto or whole millimetres (default 1676, 5 ft 6 in). The\n\

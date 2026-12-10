@@ -10,7 +10,7 @@ use crate::checks::driving::{declared_in, declared_names, list};
 use crate::checks::scripteddrive::userdata;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, WindowPoint};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
@@ -59,16 +59,7 @@ impl Check for CardSwitches {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        let driven = drive(ctx, &mut report);
-        if let Ok(dir) = userdata(ctx) {
-            let _ = crate::sandbox::reset_prefs(&dir);
-        }
-        match driven {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        super::planted::run(self, ctx, drive)
     }
 }
 
@@ -86,8 +77,7 @@ fn written(ctx: &CheckContext, key: &str) -> Result<Option<String>> {
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    crate::sandbox::write_prefs(&userdata(ctx)?, &format!("{PAGES_KEY} = true\n"))
-        .map_err(|e| Error::new(format!("could not plant the preferences: {e}")))?;
+    super::planted::plant(ctx, &format!("{PAGES_KEY} = true\n"))?;
     let ui_rect = ui_rect_event(ctx)?;
     let (session, pointer) =
         launch_with(ctx, report, &FIXTURE, OPEN_SETTINGS, "card_switches", &[])?;

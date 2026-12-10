@@ -38,8 +38,6 @@ pub mod card;
 mod families;
 pub mod formstyle;
 pub mod markuptools;
-pub mod modelstart;
-pub mod modelview;
 pub mod ocrmodels;
 /// **Whether the canvas grows to show what sits off the sheet — one answer
 /// per ribbon mode.** Its own file because *why the answer is per mode at all*
@@ -50,11 +48,10 @@ pub mod offpage;
 pub mod overprint;
 pub mod pagelabels;
 pub mod pictures;
-pub mod settingstext;
 pub mod shortcuts;
 pub mod snapshot;
 pub mod trust;
-pub mod walkeye;
+pub use pdfcer_gui_foundation::prefkeys::{modelstart, modelview, settingstext, walkeye};
 
 /// Which chord means which form-field paste — O58. Its own file because
 /// neither order is obviously right and the argument for each is worth keeping.
@@ -417,6 +414,8 @@ pub struct Prefs {
     /// The 3D walker's eye height, whole millimetres, 5 ft 6 in by default;
     /// `None` follows the model's size. See [`walkeye`].
     pub walk_eye_mm: Option<u32>,
+    /// How long a finger flick glides.
+    pub flick_glide: pdfcer_gui_touch::glide::Glide,
     /// The 3D viewer opens walking with ghost on; `false` orbiting. See
     /// [`modelstart`].
     pub model_start_walk: bool,
@@ -896,6 +895,7 @@ impl Default for Prefs {
             overprint_default: OverprintDefault::default(),
             page_labels: PageLabelPolicy::default(),
             walk_eye_mm: Some(walkeye::DEFAULT_MM),
+            flick_glide: pdfcer_gui_touch::glide::Glide::default(),
             model_start_walk: true,
             model_view: std::collections::BTreeMap::new(),
             settings_text_scale: settingstext::DEFAULT,

@@ -160,7 +160,8 @@ impl Kinetic {
 
     /// The finger lifted; `t` is the last frame it was still down, so a slow
     /// frame between the last motion and the lift reads as motion, not rest.
-    pub fn release(&mut self, t: f64) {
+    /// `glide` multiplies how far and how long a fling runs; 1 is Android's.
+    pub fn release(&mut self, t: f64, glide: f32) {
         let speed = self.velocity(t);
         self.lock = None;
         self.samples.clear();
@@ -171,10 +172,10 @@ impl Kinetic {
         let speed = speed * (MAX_FLING / speed.length()).min(1.0);
         let (duration, distance) = spline(f64::from(speed.length()));
         #[allow(clippy::cast_possible_truncation)]
-        let distance = speed.normalized() * distance as f32;
+        let distance = speed.normalized() * distance as f32 * glide;
         self.fling = Some(Fling {
             start: t,
-            duration,
+            duration: duration * f64::from(glide),
             distance,
             done: 0.0,
             live: [distance.x != 0.0, distance.y != 0.0],
@@ -311,7 +312,7 @@ mod tests {
     fn a_fast_fling_glides_and_comes_to_rest_in_android_time() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, -40.0), 10);
-        k.release(t);
+        k.release(t, 1.0);
         assert!(k.flinging());
         let (moved, took) = run_out(&mut k, t, 1.0 / 60.0);
         assert!(moved.y < -150.0 && moved.x == 0.0, "{moved:?}");
@@ -324,8 +325,8 @@ mod tests {
         let mut slow = Kinetic::default();
         let t = swipe(&mut fast, Vec2::new(0.0, 30.0), 8);
         swipe(&mut slow, Vec2::new(0.0, 30.0), 8);
-        fast.release(t);
-        slow.release(t);
+        fast.release(t, 1.0);
+        slow.release(t, 1.0);
         let a = run_out(&mut fast, t, 1.0 / 120.0).0;
         let b = run_out(&mut slow, t, 0.25).0;
         assert!((a.y - b.y).abs() < 0.01, "{a:?} {b:?}");
@@ -335,7 +336,7 @@ mod tests {
     fn the_launch_speed_matches_the_release_speed() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, 20.0), 10);
-        k.release(t);
+        k.release(t, 1.0);
         k.begin_frame(t + 0.001);
         let v = k.step(t + 0.001).unwrap().y / 0.001;
         assert!((v / 1200.0 - 1.0).abs() < 0.1, "{v}");
@@ -351,7 +352,7 @@ mod tests {
         k.begin_frame(1.06);
         k.drag(1.06, Vec2::new(0.0, -70.0));
         k.begin_frame(1.09);
-        k.release(k.previous_frame());
+        k.release(k.previous_frame(), 1.0);
         let first = k.step(1.09).unwrap_or_default();
         let moved = first + run_out(&mut k, 1.09, 1.0 / 30.0).0;
         assert!(moved.y < -100.0 && moved.x == 0.0, "{moved:?}");
@@ -362,7 +363,7 @@ mod tests {
         let mut k = Kinetic::default();
         k.press();
         k.drag(0.02, Vec2::new(0.0, 6.0));
-        k.release(0.02);
+        k.release(0.02, 1.0);
         assert!(!k.flinging());
     }
 
@@ -370,7 +371,7 @@ mod tests {
     fn a_touch_stops_the_fling() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, 40.0), 10);
-        k.release(t);
+        k.release(t, 1.0);
         k.press();
         assert!(!k.flinging());
         assert_eq!(k.step(t + 0.1), None);
@@ -380,7 +381,7 @@ mod tests {
     fn a_finger_that_rested_before_lifting_launches_nothing() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, 40.0), 10);
-        k.release(t + 0.1);
+        k.release(t + 0.1, 1.0);
         assert!(!k.flinging());
     }
 
@@ -389,7 +390,7 @@ mod tests {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, 40.0), 10);
         k.pinch();
-        k.release(t);
+        k.release(t, 1.0);
         assert!(!k.flinging());
     }
 
@@ -407,7 +408,7 @@ mod tests {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(3.0, -30.0), 10);
         assert_eq!(k.drag(t, Vec2::new(9.0, -30.0)).x, 0.0);
-        k.release(t);
+        k.release(t, 1.0);
         let (moved, _) = run_out(&mut k, t, 1.0 / 60.0);
         assert_eq!(moved.x, 0.0);
     }
@@ -424,7 +425,7 @@ mod tests {
     fn a_halted_axis_stops_and_both_halted_end_the_fling() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(20.0, 20.0), 10);
-        k.release(t);
+        k.release(t, 1.0);
         k.halt_axis(true, false);
         k.begin_frame(t + 0.05);
         assert_eq!(k.step(t + 0.05).unwrap().x, 0.0);
@@ -436,7 +437,7 @@ mod tests {
     fn a_skipped_step_cancels_the_fling() {
         let mut k = Kinetic::default();
         let t = swipe(&mut k, Vec2::new(0.0, 40.0), 10);
-        k.release(t);
+        k.release(t, 1.0);
         k.begin_frame(t + 0.016);
         k.begin_frame(t + 0.032);
         assert!(!k.flinging());
@@ -458,5 +459,25 @@ mod tests {
     fn confine_never_pushes_an_outside_view_further_out_or_jumps_it() {
         assert_eq!(confine(40.0, 30.0, 100.0, 400.0), 40.0);
         assert_eq!(confine(40.0, 60.0, 100.0, 400.0), 60.0);
+    }
+
+    /// Twice the glide goes twice as far in twice the time, at the same speed
+    /// off the finger.
+    #[test]
+    fn a_longer_glide_goes_further_and_leaves_at_the_same_speed() {
+        let glide = |factor: f32| {
+            let mut k = Kinetic::default();
+            let t = swipe(&mut k, Vec2::new(0.0, -20.0), 10);
+            k.release(t, factor);
+            let mut leaving = k.clone();
+            leaving.begin_frame(t + 0.004);
+            let first = leaving.step(t + 0.004).unwrap_or_default();
+            let (far, long) = run_out(&mut k, t, 0.004);
+            (first.y, far.y, long)
+        };
+        let (one, two) = (glide(1.0), glide(2.0));
+        assert!((two.0 / one.0 - 1.0).abs() < 0.05, "{one:?} {two:?}");
+        assert!((two.1 / one.1 - 2.0).abs() < 0.01, "{one:?} {two:?}");
+        assert!((two.2 / one.2 - 2.0).abs() < 0.1, "{one:?} {two:?}");
     }
 }

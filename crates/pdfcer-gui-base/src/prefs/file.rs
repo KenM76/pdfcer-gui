@@ -1030,6 +1030,7 @@ impl Prefs {
         modelview::write_block(&self.model_view, &mut out);
         settingstext::write_block(self.settings_text_scale, &mut out);
         printpresets::write_block(&self.print_presets, &mut out);
+        self.flick_glide.write_block(&mut out);
 
         out
     }

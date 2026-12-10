@@ -101,17 +101,6 @@ request's in the channel `INDEX.md`.
    a package that needs one builds its GUI-only part first and wires the rest
    when the reply lands.
 
-6. **O483, glide length for a finger flick (next version, not urgent).** A
-   Settings control for how long a flick keeps gliding. Today's glide stays the
-   default; his own preference is longer. In `crates/pdfcer-gui-touch/src/kinetic.rs`
-   the friction (`FRICTION_DP`, with `DECELERATION_RATE`) becomes a parameter
-   the caller passes, so the setting scales it there. The control goes in
-   Settings; which group holds it is read from `RIBBON_IA.md` and the existing
-   settings groups when it is built. Under O482 the core crates carry wiring
-   only (`check-core-placement.py`): the parameter, its default and its range
-   live in `pdfcer-gui-touch`, and the core only reads the preference and
-   hands it over.
-
 ---
 
 ## Harness: `title_bars_follow_the_theme` off-screen

@@ -8595,7 +8595,7 @@ Remedy (to be built):
 
 ---
 
-## O483 — **OPEN** — A setting for how long a flick glides before it stops
+## O483 — **BUILT, awaiting Ken** — A setting for how long a flick glides before it stops
 
 Ken, 2026-12-09: *"It works! We should add a sensitivity setting in the settings. I found it slowed a little too quickly than I'd prefer, but might be perfectly tuned for others. Can do this for whenever we make a next version. It's come a long way!"*
 
@@ -8605,11 +8605,11 @@ Expected behaviour (engineering reading):
 3. **A longer glide is reachable.** His own preference is a longer glide than today's, so the control's range must go past the default in that direction (and may go shorter for others).
 4. **Timing:** the next version; not urgent.
 
-**Status:** OPEN, not built. Scheduled in `GUI_ROADMAP.md` ("Parked for the next version"). Builds on O481.
+**Status:** BUILT, not yet published (release `v0.5.0-dev.20261210.2`). Settings ▸ Display has *How far a flick glides*: a slider from 50 to 400 %, step 10, default 100 % (today's Android feel). Preference key `flick_glide_percent`. `pdfcer_gui_touch::glide::Glide` holds the factor, range and default; `Kinetic::release` multiplies the fling's distance and duration by it, so the speed off the finger is unchanged. The page is `pdfcer_gui_base::settingspages::moving`. Builds on O481.
 
-**Verify (when built):** a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
+**Verify:** `a_finger_flings_the_pages_and_keeps_them_centred` is extended to this (not yet driven): a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
 
-**Awaiting:** build, then Ken on a phone. Only Ken closes this row.
+**Awaiting:** the driven run, then Ken on a phone. Only Ken closes this row.
 
 ---
 
@@ -8622,7 +8622,7 @@ Expected behaviour (engineering reading):
 2. **Every feature still works:** O263's list, O264's pictures, the ribbon buttons and the chords.
 3. **In its own crates:** `pdfcer-align` (geometry) and `pdfcer-gui-align` (panel and handles). The app holds wiring only.
 
-**Status:** BUILT, not yet published. The panel is sections instead of tabs; *Unclump* is now *Even out*; *On-canvas alignment* is a switch in the panel.
+**Status:** RELEASED in `v0.5.0-dev.20261210.1`. The panel is sections instead of tabs; *Unclump* is now *Even out*; *On-canvas alignment* is a switch in the panel.
 
 **Verify:** `align_left_moves_every_box_in_one_undo`; `cargo test -p pdfcer-align -p pdfcer-gui-align`.
 

@@ -10,8 +10,7 @@ use egui::Ui;
 
 use super::widgets;
 use crate::app::prefs::{
-    MAX_SETTLE_MS, MIN_SETTLE_MS, OpeningFit, OverprintDefault, PageCache, PasteChords, Prefs,
-    RenderQuality, WheelPaging,
+    OpeningFit, OverprintDefault, PageCache, PasteChords, Prefs, RenderQuality, WheelPaging,
 };
 use crate::text::settings as t;
 
@@ -122,22 +121,6 @@ pub fn page_cache(ui: &mut Ui, prefs: &mut Prefs) {
             Some(t::page_cache_note(*option)),
         );
     }
-}
-
-/// How long a zoom must stop changing before the page is redrawn sharply.
-pub fn zoom_settle(ui: &mut Ui, prefs: &mut Prefs) {
-    widgets::header(
-        ui,
-        t::settle_title(),
-        t::settle_silence(),
-        t::settle_radius(),
-    );
-    ui.add(
-        egui::Slider::new(&mut prefs.zoom_settle_ms, MIN_SETTLE_MS..=MAX_SETTLE_MS)
-            .suffix(t::settle_suffix())
-            .text(t::settle_slider_label()),
-    );
-    ui.label(egui::RichText::new(t::settle_note()).small().weak());
 }
 
 /// How the first page of a newly opened document is sized to the window.
@@ -337,6 +320,7 @@ pub fn page_chrome(ui: &mut Ui, prefs: &mut Prefs) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::prefs::{MAX_SETTLE_MS, MIN_SETTLE_MS};
 
     /// The shipped quality is the identity multiplier.
     #[test]

@@ -12,7 +12,7 @@ use super::printing::KeyOutcome;
 type Parse = fn(&mut Prefs, &str, &str) -> KeyOutcome;
 
 /// Every group, in the order a line is offered to them.
-const FAMILIES: [Parse; 18] = [
+const FAMILIES: [Parse; 19] = [
     |p, k, v| super::offpage::parse_key(&mut p.off_page, k, v),
     |p, k, v| super::printing::parse_key(&mut p.print, k, v),
     |p, k, v| super::exporting::parse_key(&mut p.export, k, v),
@@ -31,6 +31,7 @@ const FAMILIES: [Parse; 18] = [
     |p, k, v| super::modelview::parse_key(&mut p.model_view, k, v),
     |p, k, v| super::settingstext::parse_key(&mut p.settings_text_scale, k, v),
     |p, k, v| super::printpresets::parse_key(&mut p.print_presets, k, v),
+    |p, k, v| p.flick_glide.parse_key(k, v).into(),
 ];
 
 /// Offer `key = value` to every group; `NotMine` when none claims it.

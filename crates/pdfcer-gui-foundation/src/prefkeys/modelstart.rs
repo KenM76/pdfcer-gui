@@ -1,16 +1,17 @@
-//! # `prefs::modelstart` — how the 3D viewer opens
+//! # `prefkeys::modelstart` — how the 3D viewer opens
 //!
 //! Key: `model_view_start` (`walk` | `orbit`, default `walk`). `walk` opens
 //! the viewer walking with ghost on, from the opening view's eye; `orbit`
 //! opens it orbiting the model.
 
-use super::printing::KeyOutcome;
+use super::KeyOutcome;
 
 /// The file key.
 const KEY: &str = "model_view_start";
 
 /// Claim `key = value` if it is this group's; `walk` sets `true`.
-pub(super) fn parse_key(walk: &mut bool, key: &str, value: &str) -> KeyOutcome {
+#[must_use]
+pub fn parse_key(walk: &mut bool, key: &str, value: &str) -> KeyOutcome {
     if key != KEY {
         return KeyOutcome::NotMine;
     }
@@ -23,7 +24,7 @@ pub(super) fn parse_key(walk: &mut bool, key: &str, value: &str) -> KeyOutcome {
 }
 
 /// Append this group's block to a preferences file.
-pub(super) fn write_block(walk: bool, out: &mut String) {
+pub fn write_block(walk: bool, out: &mut String) {
     out.push_str(
         "\n\
          # model_view_start: walk or orbit (default walk). How the 3D viewer\n\
@@ -60,10 +61,5 @@ mod tests {
             KeyOutcome::NotMine
         ));
         assert!(walk);
-    }
-
-    #[test]
-    fn the_viewer_opens_walking_by_default() {
-        assert!(crate::prefs::Prefs::default().model_start_walk);
     }
 }
