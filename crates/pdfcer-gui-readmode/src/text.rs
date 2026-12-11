@@ -3,11 +3,11 @@
 //! Six strings, and **not one of them names a key.** Every chord below arrives
 //! as a parameter, resolved by `pdfcer_gui::app::window::chord_for` from the same
 //! keymap `app::keyboard` dispatches from. That is the rule
-//! [`crate::text::shortcuts`] states for the keyboard reference, applied here
+//! the base crate's `text::shortcuts` states for the keyboard reference, applied here
 //! for a harder reason: the reference is read by somebody browsing, and these
 //! sentences are read by somebody **stuck**.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/window.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-readmode/text.md`.
 
 /// **The window title's read-mode prefix**, when a chord turns the mode off.
 #[must_use]
@@ -43,10 +43,10 @@ pub const fn status_read_mode_unbound() -> &'static str {
     "Read mode — no key in this build turns it off."
 }
 
-/// **The escape hatch**, drawn only when no chord is bound.
+/// The status bar button that leaves read mode.
 #[must_use]
 pub const fn leave_read_mode_button() -> &'static str {
-    "Bring the ribbon and the panels back"
+    "Exit read mode"
 }
 
 #[cfg(test)]
@@ -88,13 +88,9 @@ mod tests {
     /// **The status line names what comes back**, in the command's own words.
     #[test]
     fn the_status_line_names_the_ribbon_and_the_panels() {
-        for text in [
-            status_read_mode("Ctrl+H"),
-            leave_read_mode_button().to_owned(),
-        ] {
-            assert!(text.contains("ribbon"), "{text}");
-            assert!(text.contains("panels"), "{text}");
-        }
+        let text = status_read_mode("Ctrl+H");
+        assert!(text.contains("ribbon"), "{text}");
+        assert!(text.contains("panels"), "{text}");
     }
 
     /// The title prefix is **short**, because it competes with four other facts

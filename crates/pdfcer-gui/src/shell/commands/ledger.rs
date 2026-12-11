@@ -451,9 +451,10 @@ fn registration_succeeds_and_registers_every_command() {
     // 277 → 278: Ink Manager, File ▸ Print.
     // 278 → 279: `markup.callout`, Markup ▸ Notes.
     // 279 → 280: `file.imposition`, File ▸ Print.
+    // 280 → 281: `view.exit_read_mode`, the canvas menus.
     assert_eq!(
         registry().len(),
-        280 + 2 * usize::from(cfg!(feature = "signing"))
+        281 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d"))
     );
@@ -913,9 +914,10 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     // 240 → 241: Ink Manager shares `preflight` too.
     // 241 → 242: `markup.callout`, with its own icon.
     // 242 → 243: `file.imposition` shares `print`.
+    // 243 → 244: `view.exit_read_mode` shares `read-mode`.
     assert_eq!(
         named,
-        243 + 2 * usize::from(cfg!(feature = "signing"))
+        244 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d")),
         "commands naming an icon"

@@ -21,6 +21,8 @@ crate-type = ["cdylib", "rlib"]
 # Every decoder that draws page content is on: a phone missing one shows the
 # page with that picture absent. `jpx` (JPEG 2000) and `jxl` are pure Rust.
 pdfcer-gui = { path = "../pdfcer-gui", default-features = false, features = ["3d", "jpx", "jxl"] }
+# Where the address opener is installed.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # GameActivity, not NativeActivity: eframe refuses `accesskit` together with
 # `android-native-activity`, and the workspace keeps `accesskit`.
 eframe = { workspace = true, features = ["android-game-activity"] }

@@ -563,6 +563,7 @@ pub(super) fn band() -> Vec<Command> {
         // named as having "no ribbon control at all" on a tab literally
         // called View. They have controls now, so they have glyphs.
         command("view.read_mode", t::view_read_mode(), 250).with_icon("read-mode"),
+        command("view.exit_read_mode", t::view_exit_read_mode(), 249).with_icon("read-mode"),
         command("view.fullscreen", t::view_fullscreen(), 251).with_icon("fullscreen"),
         //
         // Neither had anything behind it. `egui-shell`'s dock has no floating

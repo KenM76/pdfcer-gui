@@ -4,17 +4,14 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/read_mode_exit.md`.
 
-use crate::checks::driving::SHELL_DIAG_ENV;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
-use crate::launch::{LaunchSpec, Session};
+use crate::input::scripted::ScriptedPointer;
+use crate::launch::Session;
 use crate::report::CheckReport;
 
 /// The command rung through `PDFCER_DIAG_INVOKE`.
 const SUBJECT_ID: &str = "view.read_mode";
-
-/// The environment variable that rings a command without touching the pointer.
-const INVOKE_ENV: &str = "PDFCER_DIAG_INVOKE";
 
 /// The trace event the dispatcher writes when read mode flips.
 const TOGGLED: &str = "read-mode";
@@ -34,10 +31,6 @@ const REGION_BAR: &str = "status-bar";
 /// The rect-publishing event every named region uses.
 const UI_RECT: &str = "ui-rect";
 
-/// Off every monitor and `with_active(false)`, so it takes
-/// neither focus nor pointer.
-const VIEWPORT: &str = "-4200,-4200,1400,900";
-
 /// See the module documentation.
 pub struct ReadModeSaysHowToGetBackOut;
 
@@ -53,61 +46,35 @@ impl Check for ReadModeSaysHowToGetBackOut {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        super::dimdrive::run_on_with(
+            self,
+            ctx,
+            &super::weblink_prompt::LINKS,
+            SUBJECT_ID,
+            "read_mode_exit",
+            &[],
+            drive,
+        )
     }
 }
 
-fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let exe = crate::checks::shared::resolve_exe(ctx)?;
-
-    let mut spec = LaunchSpec::new(&exe, ctx.out("read_mode_exit.trace.txt"));
-    spec.env.push((
-        ctx.profile.diag_env.0.to_owned(),
-        ctx.profile.diag_env.1.to_owned(),
-    ));
-    spec.env
-        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
-    // The whole of the input for this check. One command id, rung through the
-    // same choke point a chord reaches — see `app::frame::scripted_invoke`.
-    spec.env
-        .push((INVOKE_ENV.to_owned(), SUBJECT_ID.to_owned()));
-    spec.allow_stale = ctx.allow_stale;
-    spec.source_root = ctx.source_root.clone();
-    if let Some(name) = ctx.profile.viewport_env {
-        spec.env.push((name.to_owned(), VIEWPORT.to_owned()));
-    }
-
-    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
-    report.note(format!(
-        "launched {} as pid {} with {INVOKE_ENV}={SUBJECT_ID} — no pointer and no keystroke is \
-         sent, so this can run beside somebody working",
-        exe.display(),
-        session.pid()
-    ));
-    report.artifact(session.trace_path().to_path_buf());
-    session.settle(60);
-
+fn drive(
+    _: &CheckContext,
+    report: &mut CheckReport,
+    session: &Session,
+    _: &ScriptedPointer,
+) -> Result<Option<String>> {
     let trace = session.trace()?;
 
     // --- the command has to have run at all --------------------------------
     let Some(toggled) = trace.last(TOGGLED) else {
         return Err(Error::new(format!(
-            "`{SUBJECT_ID}` was never dispatched — no `{TOGGLED}` line in the trace. That is a \
-             harness condition, not a defect in what the command would have done: \
-             `scripted_invoke` rings one id per frame and the settle may have been too short, or \
-             `{INVOKE_ENV}` may not be read by this build. Re-run before concluding anything."
+            "`{SUBJECT_ID}` was never dispatched: no `{TOGGLED}` line"
         )));
     };
     if toggled.get("on") != Some("true") {
         return Err(Error::new(format!(
-            "`{SUBJECT_ID}` ran and left read mode OFF: `{}`. The invoke may have been rung \
-             twice, or the mode was already on. Nothing about the exit statement can be judged \
-             from a build that is not in the state.",
+            "`{SUBJECT_ID}` left read mode off: `{}`",
             toggled.raw.trim()
         )));
     }
@@ -119,17 +86,11 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         .filter(|t| !t.is_empty())
         .collect();
     let (Some(first), Some(last)) = (titles.first(), titles.last()) else {
-        return Err(Error::new(format!(
-            "the application traced no `{TITLE}` line, so it never set a window title. Without \
-             one there is nothing to compare and the absence half of this check would be vacuous."
-        )));
+        return Err(Error::new(format!("no `{TITLE}` line in the trace")));
     };
     if first == last {
         return Err(Error::new(format!(
-            "the window title never changed: {first:?}. Read mode turned on (the `{TOGGLED}` \
-             line is present) and the title is the same before and after — either the title is \
-             sent unconditionally and de-duplication hid the change, or read mode reached the \
-             title composition after the last send. Re-run with a longer settle."
+            "the window title never changed: {first:?}"
         )));
     }
     report.note(format!("title before read mode: {first:?}"));
@@ -138,11 +99,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // --- the status bar's line ---------------------------------------------
     let Some(exit) = trace.last(EXIT_LINE) else {
         return Ok(Some(format!(
-            "read mode turned on and the status bar said NOTHING about how to leave it — no \
-             `{EXIT_LINE}` line at all. This is the reported defect exactly: the ribbon is \
-             hidden, the control that undoes read mode is on the ribbon, and the status bar is \
-             the one piece of chrome the mode deliberately keeps. If the bar drew the line but \
-             did not trace it, the trace is what a check can see and the line is unguarded."
+            "no `{EXIT_LINE}` line: the status bar does not say how to leave"
         )));
     };
     let chord = exit.get("chord").unwrap_or_default().to_owned();
@@ -151,12 +108,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 
     if chord.is_empty() {
         return Ok(Some(format!(
-            "the status bar drew its read-mode line and the keymap resolved NO CHORD for \
-             `{SUBJECT_ID}`: {line:?}. In the shipped manifest `Ctrl+H` is bound, so an empty \
-             `chord=` means either the keymap did not reach \
-             `app::window::publish_exit_chord`, or the binding was removed. Note which: a build \
-             with no chord is required to draw a BUTTON instead, and a line that neither names a \
-             key nor offers a control is a room with no door."
+            "the keymap holds no chord for `{SUBJECT_ID}`: {line:?}"
         )));
     }
     report.note(format!("the keymap resolved the chord {chord:?}"));
@@ -164,22 +116,13 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // --- the identity this check exists for ----------------------------
     if !line.contains(&chord) {
         return Ok(Some(format!(
-            "the keymap holds {chord:?} for `{SUBJECT_ID}` and the sentence the operator is \
-             shown does not contain it: {line:?}. That is the drift this mechanism exists to \
-             make impossible — a status bar naming one key while the keyboard answers to \
-             another, on the one surface somebody turns to when they are already stuck. Look for \
-             a hard-coded chord in `crate::text::window`, whose own test forbids one."
+            "the line does not name the bound chord {chord:?}: {line:?}"
         )));
     }
 
     let Some(prefix) = last.strip_suffix(first.as_str()) else {
         return Ok(Some(format!(
-            "the read-mode title is not the ordinary title with a statement in FRONT of it.\n  \
-             ordinary: {first:?}\n  read mode: {last:?}\nThe statement must be a prefix. A \
-             taskbar button truncates from the right, so a hint appended after the build stamp \
-             is the first thing the ellipsis eats — on the window of the operator who most needs \
-             it. It is also what keeps `the_title_bar_carries_the_build_time` aimed at the build \
-             stamp rather than at this sentence."
+            "the read-mode title must END with the ordinary one, which a taskbar truncates last: {first:?}, {last:?}"
         )));
     };
     let prefix = prefix.trim();
@@ -192,26 +135,19 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 
     if !prefix.contains(&chord) {
         return Ok(Some(format!(
-            "the window title's read-mode statement does not name the chord the keymap holds \
-             ({chord:?}): {prefix:?}. The operator asked for the key combo in \"the top bar that \
-             holds the window controls\" — a statement there that does not name the key answers \
-             a different question from the one he asked."
+            "the title prefix does not name {chord:?}: {prefix:?}"
         )));
     }
 
     // --- the absence half, on a run that reached the state --------------
     if first.contains(prefix) {
         return Ok(Some(format!(
-            "the exit statement is in the ORDINARY title too: {first:?}. A permanent hint is \
-             furniture nobody reads, and it is a false statement for every minute read mode is \
-             off — on the one surface that reaches an operator who is not looking at the \
-             application at all."
+            "the exit statement is in the ordinary title too: {first:?}"
         )));
     }
     if first.contains(&chord) {
         return Ok(Some(format!(
-            "the ordinary title already names {chord:?}: {first:?}. It must appear only while \
-             the mode it explains is on."
+            "the ordinary title already names {chord:?}: {first:?}"
         )));
     }
 
@@ -226,17 +162,10 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         .last()
         .and_then(|l| l.get_rect("rect"));
     let Some(rect) = rect else {
-        return Ok(Some(format!(
-            "the status bar traced its read-mode line but published no `{REGION}` rect, so \
-             nothing can say the sentence was laid out rather than merely built. Every other \
-             named line on this bar publishes one."
-        )));
+        return Ok(Some(format!("the status bar published no `{REGION}` rect")));
     };
     if rect.width() <= 0.0 || rect.height() <= 0.0 {
-        return Ok(Some(format!(
-            "the read-mode line was laid out with no area: {rect:?}. A zero-width label is a \
-             sentence the operator cannot read, which for this one is the whole failure."
-        )));
+        return Ok(Some(format!("the read-mode line has no area: {rect:?}")));
     }
     report.note(format!("the line occupies {rect:?}"));
 
@@ -250,10 +179,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             report.note(format!("…inside the status bar's strip {bar:?}"));
         } else {
             return Ok(Some(format!(
-                "the read-mode line at {rect:?} is not wholly inside the status bar's strip \
-                 {bar:?}. A line that runs past the bar's edge is a line whose visible half may \
-                 be the half without the key in it — the shape defect O44 found twice on this \
-                 surface at ui_scale 1.80."
+                "the line at {rect:?} is not inside the status bar {bar:?}"
             )));
         }
     }

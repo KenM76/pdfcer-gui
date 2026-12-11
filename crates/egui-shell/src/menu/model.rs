@@ -179,6 +179,20 @@ impl Menus {
         self
     }
 
+    /// Puts `item` and a separator at the top of every menu whose context
+    /// starts with `prefix`.
+    #[must_use]
+    pub fn headed(mut self, prefix: &str, item: &Item) -> Self {
+        for menu in &mut self.0 {
+            if menu.context.starts_with(prefix)
+                && let Some(rows) = &mut menu.items
+            {
+                rows.splice(0..0, [item.clone(), Item::Separator]);
+            }
+        }
+        self
+    }
+
     /// **Apply a customization layer, per menu and per item.**
     pub fn overlay(&mut self, layer: &Menus) {
         for incoming in &layer.0 {

@@ -74,7 +74,7 @@ pub fn web_blocked(host: &str) -> String {
 /// Status line when Windows would not open the address.
 #[must_use]
 pub fn web_failed(uri: &str, why: &str) -> String {
-    format!("Windows could not open {uri}: {why}")
+    format!("Could not open {uri}: {why}")
 }
 
 /// Status line for a link whose `/URI` could not be read.
@@ -93,6 +93,12 @@ pub const fn not_handable() -> &'static str {
 #[must_use]
 pub const fn no_launcher() -> &'static str {
     "Opening addresses outside pdfcer is available on Windows only."
+}
+
+/// Said when the phone has no app for the address, or it is not one it may open.
+#[must_use]
+pub const fn no_app_for_it() -> &'static str {
+    "No app on this device opens that address."
 }
 
 /// The Launch File prompt's title.
@@ -152,7 +158,7 @@ pub fn file_opened(file: &str) -> String {
 /// Status line when Windows would not open the file.
 #[must_use]
 pub fn file_failed(file: &str, why: &str) -> String {
-    format!("Windows could not open {file}: {why}")
+    format!("Could not open {file}: {why}")
 }
 
 /// Status line after the operator chose Do Not Open.

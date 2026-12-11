@@ -367,6 +367,7 @@ fn with_no_document_only_the_document_free_commands_are_enabled() {
         // gating these on `doc.open` would leave a window on screen with
         // no command able to act on it.
         "view.panel_close",
+        "view.exit_read_mode",
         "view.panel_dock",
         "view.panel_float",
         // The two auto-hide toggles are document-free ON PURPOSE. They

@@ -280,10 +280,10 @@ pub fn click(
     //
     // The cost of computing it on a click an armed tool will take is one cache
     // comparison: see `crate::app::cache::LinkCache`.
-    let link_hit = if caps.edit_content {
-        None
-    } else {
+    let link_hit = if crate::canvas::links::follows(ctx, caps.edit_content) {
         crate::canvas::links::under_pointer(doc, page_index, point)
+    } else {
+        None
     };
     // A 3D model opens in the viewer from a click in Read and Review, as the
     // Attachments panel's *View…* does; Edit selects it. See `canvas::models3d`.

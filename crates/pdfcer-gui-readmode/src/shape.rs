@@ -1,7 +1,7 @@
 //! # `windowshape` — the two verbs in View ▸ Window that change the *shape of
 //! the application* rather than anything about the document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/windowshape.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-readmode/shape.md`.
 
 use egui::{Id, ViewportCommand};
 
@@ -84,10 +84,21 @@ pub fn read_mode(ctx: &egui::Context) -> bool {
         .unwrap_or(false)
 }
 
+/// Turn read mode off, if it is on.
+pub fn leave_read_mode(ctx: &egui::Context) {
+    if read_mode(ctx) {
+        toggle_read_mode(ctx);
+    }
+}
+
 /// Flip read mode, and report the state it landed in.
 pub fn toggle_read_mode(ctx: &egui::Context) -> bool {
     let next = !read_mode(ctx);
     ctx.data_mut(|d| d.insert_temp(Id::new(READ_MODE_ID), next));
+    pdfcer_gui_foundation::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        format!("read-mode on={next}")
+    });
     // The chrome appearing or disappearing changes the space left for the
     // canvas, which an active `FitMode` recomputes its zoom from. Requesting
     // the repaint here rather than relying on the click's own is what makes
@@ -183,7 +194,7 @@ pub fn toggle_fullscreen(ctx: &egui::Context) -> bool {
     let pending: Option<(u64, bool)> = ctx.data(|d| d.get_temp(id));
     let reported = ctx.input(|i| i.viewport().fullscreen);
     let next = next_fullscreen(reported, pending, now);
-    crate::diag::trace(|| {
+    pdfcer_gui_foundation::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // It carries BOTH the report and the outstanding request, because the

@@ -79,7 +79,7 @@ what is **on screen**: it hides the ribbon and the side panels so the drawing
 has the whole window.
 
 While it is on, the title bar says how to get out — `Read mode — Ctrl+H to
-exit` — and so does the bar along the bottom. That is deliberate: the control
+exit` — and so does the bar along the bottom. A right click, or a tap and hold on a touch screen, on the page offers *Exit read mode* first in the menu. On a phone the bottom bar always carries the leave button. That is deliberate: the control
 that turns it off lives on the ribbon, and the ribbon is the thing it just hid.
 
 **F11** is full screen, and it shows **only the page**: no ribbon, panels or bar

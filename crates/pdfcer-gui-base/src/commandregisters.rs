@@ -449,6 +449,11 @@ pub const DIRECTED: &[(&str, &str)] = &[(
 /// a ribbon control could not be one.
 pub const TAB_SCOPED: &[(&str, &str)] = &[
     (
+        "view.exit_read_mode",
+        // ui-text-exempt: a register reason for a reviewer and a test; never rendered.
+        "It exists only while read mode has hidden the ribbon, so a ribbon control for it could never be drawn. The status bar's button does the same thing in plain sight.",
+    ),
+    (
         "view.panel_float",
         // ui-text-exempt: a register reason for a reviewer and a test; never rendered.
         "Its operand is THE PANEL THE OPERATOR RIGHT-CLICKED. A ribbon button has no such operand: at the moment it is pressed the pointer is on the ribbon, not on a panel, so the button would have to invent a subject (the active tab of which dock? the last one clicked?) and would then act on something other than what the operator was pointing at. The capability is discoverable from View ▸ Window's `view.dock_all_panels`, whose tooltip names floating panels.",

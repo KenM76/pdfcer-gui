@@ -273,6 +273,12 @@ fn kind_token(destination: &Destination) -> &'static str {
     }
 }
 
+/// Whether a click follows a link rather than selecting it: in a mode that
+/// cannot edit, and in read mode, which hides every tool that could.
+pub(super) fn follows(ctx: &egui::Context, edit_content: bool) -> bool {
+    !edit_content || crate::app::window::read_mode(ctx)
+}
+
 /// **Set the pointing hand over a link that can be followed.**
 pub(super) fn cursor(
     ctx: &egui::Context,
@@ -280,7 +286,7 @@ pub(super) fn cursor(
     pages: &[crate::canvas::strip::PageView],
     edit_content: bool,
 ) {
-    if edit_content {
+    if !follows(ctx, edit_content) {
         return;
     }
     let Some(pos) = ctx.pointer_latest_pos() else {

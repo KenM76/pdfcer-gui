@@ -426,7 +426,10 @@ fn each_menu_holds_exactly_the_documented_items() {
         ),
     ] {
         let menu = menus.get(context).expect("defined");
-        let ids: Vec<&str> = menu.command_ids().collect();
+        let mut ids: Vec<&str> = menu.command_ids().collect();
+        if context.starts_with("canvas.") {
+            assert_eq!(ids.remove(0), "view.exit_read_mode", "{context}");
+        }
         assert_eq!(
             ids, expected,
             "menu `{context}` no longer matches the table in this module's header"

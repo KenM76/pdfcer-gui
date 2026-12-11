@@ -218,6 +218,7 @@ MARKER_ROOTS = (
     ROOT / "crates" / "pdfcer-gui-ocr" / "src",
     ROOT / "crates" / "pdfcer-gui-3d" / "src",
     ROOT / "crates" / "pdfcer-gui-touch" / "src",
+    ROOT / "crates" / "pdfcer-gui-readmode" / "src",
     ROOT / "crates" / "pdfcer-gui-print" / "src",
     ROOT / "crates" / "pdfcer-align" / "src",
     ROOT / "crates" / "pdfcer-gui-align" / "src",

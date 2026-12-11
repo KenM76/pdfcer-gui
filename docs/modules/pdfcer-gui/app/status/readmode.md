@@ -58,21 +58,11 @@ frame after frame.
 
 # The two shapes: a statement, and (rarely) a control
 
-| the keymap binds `view.read_mode` to… | what is drawn |
-|---|---|
-| a chord | **a statement** naming it. R9: this is not a placeholder and not a greyed control; it is a fact |
-| nothing | **a button** that leaves read mode |
-
-The second row is not hedging. A build whose manifest binds no chord to
-`view.read_mode` is legal — the manifest's operator layer may rebind keys, and
-R8 lets a stripped build drop commands — and in that build the ribbon control
-is hidden, the chord does not exist, and **there is no way back at all short
-of restarting the application.** A statement has nothing true to say there;
-the choice is between a control and a trap.
-
-With a chord bound the statement is the better surface: it teaches the
-keyboard and leaves the bar a readout, where a button invites the operator
-back to the mouse for something they now know a key for.
+A button that leaves read mode, then a statement naming the chord bound to
+`view.read_mode`, or saying that none is. The button is always there and comes
+first: a phone has no keyboard, and in a narrow window the sentence elides
+while the button stays whole. Read mode hides the ribbon, so without the
+button there is no way back short of restarting the application.
 
 The button writes `egui::Memory` directly rather than raising an
 [`crate::app::actions::Action`], on the same licence the Find toggle takes:

@@ -143,8 +143,12 @@ fn launch(target: &str) -> Result<(), String> {
 }
 
 #[cfg(not(windows))]
-fn launch(_target: &str) -> Result<(), String> {
-    Err(crate::text::outward::no_launcher().to_owned())
+fn launch(target: &str) -> Result<(), String> {
+    match pdfcer_gui_foundation::opener::open(target) {
+        Some(true) => Ok(()),
+        Some(false) => Err(crate::text::outward::no_app_for_it().to_owned()),
+        None => Err(crate::text::outward::no_launcher().to_owned()),
+    }
 }
 
 #[cfg(test)]

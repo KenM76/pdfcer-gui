@@ -4,7 +4,8 @@
 //! and calling [`android_main`] on the GameActivity's native thread. It installs
 //! the document picker (`MainActivity.pickDocuments`, reached through JNI) and
 //! the system-bar insets (`MainActivity.systemBarInsets`) and the soft
-//! keyboard's text (which winit drops), and exports
+//! keyboard's text (which winit drops) and the address opener
+//! (`MainActivity.openAddress`), and exports
 //! `nativeViewed` for documents opened from another app,
 //! hands the `AndroidApp` to eframe through `NativeOptions::android_app`, and
 //! then runs the same application the desktop runs, through
@@ -34,6 +35,7 @@ fn android_main(app: AndroidApp) {
     let activity = Activity::new(&app);
     pdfcer_gui::insets::install(Box::new(activity.clone()));
     pdfcer_gui::softkeys::install(Box::new(softkeys::GameKeys::new(app.clone())));
+    pdfcer_gui_foundation::opener::install(Box::new(activity.clone()));
     settings_home(&app);
     let save_dir = app.internal_data_path().map(|p| p.join("save"));
     pdfcer_gui::filedialog::install(Box::new(picker::ActivityPicker::new(activity, save_dir)));

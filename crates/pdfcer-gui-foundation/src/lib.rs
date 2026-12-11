@@ -20,6 +20,9 @@ pub mod prefkeys;
 /// keeps as evidence.
 pub mod secret;
 
+/// Where an address goes on a platform whose entry point opens it.
+pub mod opener;
+
 /// The label and tooltip a command carries.
 pub mod commandtext;
 

@@ -314,7 +314,7 @@ pub fn show(
         // can be closed while it is on — and a bar that explained the way out
         // only when a document happened to be open would go silent in the state
         // where the window has the least in it.
-        readmode::show(ui);
+        readmode::show(ui, ROW_HEIGHT_PTS);
         remote.status_item(ui);
 
         // With nothing open there is no page to number, no zoom to report

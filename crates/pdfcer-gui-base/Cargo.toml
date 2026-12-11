@@ -58,6 +58,9 @@ pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # pdfcer-gui-touch: the scripted pointer's `drag` and `swipe` strokes.
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
+# pdfcer-gui-readmode: read mode and full screen.
+pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
+
 # pdfcer-gui-ocr: Recognise text, re-exported as `ocr`, `ocrlayerpref` and its
 # wording under `text`. Its recogniser features are forwarded below.
 pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }

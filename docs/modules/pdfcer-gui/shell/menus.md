@@ -278,6 +278,8 @@ Hand-written, and pinned by
 here — or an entry here with no menu — fails rather than silently
 halving a test sweep.
 
+While read mode is on, every `canvas.*` menu is headed by `view.exit_read_mode` (`Menus::headed`, egui-shell), so the page's menu can always leave it.
+
 ### `fn built_in`
 
 Deterministic and side-effect free, exactly as

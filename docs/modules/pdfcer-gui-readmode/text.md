@@ -143,14 +143,7 @@ of information and the second one is free.
 
 ### `fn leave_read_mode_button`
 
-A control rather than a sentence, and this is the one place in the
-feature where that is right. R9 forbids drawing a control that cannot work
-and forbids placeholders; it does not forbid the only working route to a
-capability. With a chord bound, a statement is the better surface — it
-teaches the keyboard and leaves the bar a readout. With **no** chord bound,
-a statement has nothing true to say, and the alternative to a button is an
-application whose ribbon and panels cannot be recovered without restarting
-it.
+The way out that needs no keyboard, drawn whether or not a chord is bound.
 
 A label, not a glyph: this button appears on a bar the operator has never
 seen it on, in a state they did not mean to be in, and an unfamiliar icon

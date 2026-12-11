@@ -276,6 +276,9 @@ pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 # pdfcer-gui-touch: the canvas's pan reading, finger slop, axis lock and fling.
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
+# pdfcer-gui-readmode: read mode and full screen.
+pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
+
 # eframe = egui's application shell. Version, backend and feature set are
 # pinned once in this workspace's root `[workspace.dependencies]` to match
 # `D:\Dev\pdfcer` exactly (glow rather than wgpu — the wgpu 29 stack fails

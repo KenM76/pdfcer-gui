@@ -864,6 +864,12 @@ pub fn built_in() -> Menus {
             Item::command("pages.rotate_right"),
             Item::command("pages.delete"),
         ]))
+        // Read mode hides every other control, and a phone has no chord.
+        .headed(
+            "canvas.",
+            &Item::command("view.exit_read_mode")
+                .shown_when(egui_shell::ribbon::selected_condition("view.read_mode")),
+        )
 }
 
 // ===========================================================================

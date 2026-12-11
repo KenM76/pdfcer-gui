@@ -98,6 +98,23 @@ public class MainActivity extends GameActivity {
         }
     }
 
+    /**
+     * Opens a web, mail or telephone address in whichever app handles it.
+     *
+     * @return false for any other address, or when no app takes it
+     */
+    public boolean openAddress(String address) {
+        Uri uri = Uri.parse(address);
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        if (!java.util.Arrays.asList("http", "https", "mailto", "tel").contains(scheme)) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri.normalizeScheme()));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     /** The MIME type Android knows for the name's extension, else a generic one. */
     private static String mimeOf(String name) {
         int dot = name.lastIndexOf('.');

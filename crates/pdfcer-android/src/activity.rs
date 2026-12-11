@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use jni::objects::{Global, JObject, JString};
-use jni::{JavaVM, jni_sig, jni_str};
+use jni::{JValue, JavaVM, jni_sig, jni_str};
 
 /// The VM and a global reference to `MainActivity`. Cheap to clone.
 #[derive(Clone)]
@@ -55,5 +55,23 @@ impl pdfcer_gui::insets::Insets for Activity {
             *slot = value.parse().unwrap_or(0.0);
         }
         px
+    }
+}
+
+impl pdfcer_gui_foundation::opener::Opener for Activity {
+    /// Asks `MainActivity.openAddress`; a failed call counts as no app found.
+    fn open(&self, address: &str) -> bool {
+        self.vm
+            .attach_current_thread(|env| -> jni::errors::Result<bool> {
+                let address = env.new_string(address)?;
+                env.call_method(
+                    &*self.object,
+                    jni_str!("openAddress"),
+                    jni_sig!((address: JString) -> jboolean),
+                    &[JValue::Object(&address)],
+                )?
+                .z()
+            })
+            .unwrap_or(false)
     }
 }

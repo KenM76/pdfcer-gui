@@ -925,6 +925,8 @@
         (
             context: "canvas.object",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "view.zoom_selection"),
                 Command(id: "format.properties"),
                 Command(id: "format.select_text_line", visible_when: "canvas.run_select_offered"),
@@ -953,6 +955,8 @@
         (
             context: "canvas.read-object",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "edit.copy"),
                 Command(id: "view.zoom_selection"),
             ],
@@ -960,6 +964,8 @@
         (
             context: "canvas.snapshot",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "edit.copy"),
                 Command(id: "edit.copy_snapshot_outlines"),
                 Command(id: "edit.copy_snapshot_text"),
@@ -974,6 +980,8 @@
         (
             context: "canvas.empty",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "view.zoom_fit_page"),
                 Command(id: "view.zoom_fit_width"),
                 Command(id: "view.zoom_fit_height"),
@@ -985,6 +993,8 @@
         (
             context: "canvas.field",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "format.properties"),
                 Command(id: "edit.form_use_as_default"),
                 Separator,
@@ -1001,6 +1011,8 @@
         (
             context: "canvas.markup",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "format.properties"),
                 Separator,
                 Command(id: "markup.add_node", visible_when: "markup.node_insert_offered"),
@@ -1019,6 +1031,8 @@
         (
             context: "canvas.dimension",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "format.properties"),
                 Command(
                     id: "format.dimension_diameter",
@@ -1038,6 +1052,8 @@
         (
             context: "canvas.text",
             items: [
+                Command(id: "view.exit_read_mode", visible_when: "selected:view.read_mode"),
+                Separator,
                 Command(id: "edit.reflow_block"),
                 Command(id: "edit.paragraphs"),
                 Command(id: "edit.paragraphs_page"),

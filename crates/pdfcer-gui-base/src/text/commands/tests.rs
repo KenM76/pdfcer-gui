@@ -78,6 +78,7 @@ fn all() -> Vec<CommandText> {
         view_panel_objects(),
         view_panel_forms(),
         view_read_mode(),
+        view_exit_read_mode(),
         view_fullscreen(),
         view_next_document(),
         view_previous_document(),

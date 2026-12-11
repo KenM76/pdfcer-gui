@@ -385,7 +385,7 @@ pub mod unshare;
 
 /// **The way back out of a mode that hides its own control** — the read-mode
 /// exit, said on the window title and on the status bar.
-pub mod window;
+pub use pdfcer_gui_readmode::text as window;
 
 /// The places a copy of the removed text can hide.
 pub mod redactcarriers;

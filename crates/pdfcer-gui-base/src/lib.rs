@@ -350,7 +350,7 @@ pub mod modecapability;
 pub mod recentfiles;
 
 /// The View > Window verbs that change the shape of the window.
-pub mod windowshape;
+pub use pdfcer_gui_readmode::shape as windowshape;
 
 /// Which ribbon groups give up their rows first.
 pub mod ribbonladder;

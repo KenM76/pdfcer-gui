@@ -2998,6 +2998,7 @@ dependencies = [
  "eframe",
  "jni",
  "pdfcer-gui",
+ "pdfcer-gui-foundation",
  "winit",
 ]
 
@@ -3208,6 +3209,7 @@ dependencies = [
  "pdfcer-gui-align",
  "pdfcer-gui-base",
  "pdfcer-gui-print",
+ "pdfcer-gui-readmode",
  "pdfcer-gui-touch",
  "pdfcer-print",
  "pdfcer-render",
@@ -3252,6 +3254,7 @@ dependencies = [
  "pdfcer-gui-foundation",
  "pdfcer-gui-ocr",
  "pdfcer-gui-print",
+ "pdfcer-gui-readmode",
  "pdfcer-gui-sign",
  "pdfcer-gui-touch",
  "pdfcer-host",
@@ -3292,6 +3295,15 @@ dependencies = [
  "pdfcer-gui-foundation",
  "pdfcer-print",
  "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-readmode"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-gui-foundation",
 ]
 
 [[package]]

@@ -23,9 +23,10 @@ const ALLOW: &str = "dialog.buttons.accept";
 const BLOCK: &str = "dialog.buttons.cancel";
 /// The `/URI` link's centre: rect 36,700–200,730 on page 1.
 const URI_LINK: (f64, f64) = (118.0, 715.0);
+const MENU_LEAVE: &str = "menu.item.canvas.empty.view.exit_read_mode";
 const TARGET: &str = "https://example.invalid/spec";
 const SITE: &str = "example.invalid";
-const LINKS: Fixture = Fixture {
+pub(super) const LINKS: Fixture = Fixture {
     file: "non-navigation-links.pdf",
     method: "Checked in; its four links are listed by `pdfcer list-links`.",
     page: PageGeometry {
@@ -103,6 +104,69 @@ fn drive(
 
     // 3 — the remembered Block refuses without a prompt.
     click_expect(ctx, report, session, pointer, "refuse")
+}
+
+/// On a phone-sized window in Edit, read mode follows links and its exit
+/// button, the only way back without a keyboard, is on screen.
+pub struct ReadModeOnAPhoneFollowsLinksAndCanBeLeft;
+
+impl Check for ReadModeOnAPhoneFollowsLinksAndCanBeLeft {
+    fn name(&self) -> &'static str {
+        "read_mode_on_a_phone_follows_links_and_can_be_left"
+    }
+
+    fn defect(&self) -> &'static str {
+        "on a phone read mode can be left only by a key, or a tap on a link does nothing in it"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        let viewport = ctx.profile.viewport_env.unwrap_or_default();
+        let env = [
+            ("PDFCER_DIAG_NO_LAUNCH", "1".to_owned()),
+            (viewport, "-4200,-4200,420,860".to_owned()),
+        ];
+        run_on_with(
+            self,
+            ctx,
+            &LINKS,
+            "view.read_mode",
+            "readphone",
+            &env,
+            leave,
+        )
+    }
+}
+
+fn leave(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    session: &Session,
+    pointer: &ScriptedPointer,
+) -> Result<Option<String>> {
+    if let Some(failure) = click_expect(ctx, report, session, pointer, "ask")? {
+        return Ok(Some(failure));
+    }
+    press(ctx, session, pointer, BLOCK)?;
+    for region in ["status-group:read-mode-leave", MENU_LEAVE] {
+        if region == MENU_LEAVE {
+            pointer.key(session, None, "H", Some("ctrl"))?;
+            session.settle(30);
+            pointer.right_click(session, super::leaftransform::point(200.0, 500.0))?;
+            session.settle(15);
+        }
+        let mark = session.trace()?.mark();
+        press(ctx, session, pointer, region)?;
+        session.settle(30);
+        let trace = session.trace()?;
+        let left = trace.last_after("read-mode", mark);
+        report.note(format!("{region}: {:?}", left.map(|l| &l.raw)));
+        if left.and_then(|l| l.get("on")) != Some("false") {
+            return Ok(Some(format!(
+                "pressing `{region}` did not leave read mode."
+            )));
+        }
+    }
+    Ok(None)
 }
 
 /// Click the link and require `weblink-decision decision=<want> site=<SITE>`;

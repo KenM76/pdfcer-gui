@@ -1,0 +1,15 @@
+# pdfcer-gui-readmode: read mode and full screen, and the ways back out of them.
+#
+# Never depends on base: base depends on this. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-readmode"
+description = "The pdfcer-gui read mode and full screen: their state, the status row and the words."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+egui-shell = { path = "../egui-shell" }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }

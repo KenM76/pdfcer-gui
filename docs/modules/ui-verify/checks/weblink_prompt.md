@@ -30,3 +30,9 @@ its own sandbox profile, so the remembered answer never outlives it.
 | second click | Allow was remembered though the box was not ticked |
 | Block | Block opened the address, or the checkbox was not carried |
 | third click | the remembered Block was not honoured, or it still prompts |
+
+## `read_mode_on_a_phone_follows_links_and_can_be_left`
+
+Opens the same file in a 420-point-wide window, in Edit, with
+`view.read_mode` rung. Clicking the link must ask, as above; then pressing
+`status-group:read-mode-leave` must trace `read-mode on=false`.

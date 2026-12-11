@@ -95,9 +95,10 @@ fn the_icon_column_lights_up_the_rows_whose_commands_already_name_a_glyph() {
     // no stacking glyph exists (see `ledger`'s refused count).
     // Blank 5 → 7: Group and Ungroup on the canvas object menu.
     // Blank 7 → 9: Continue path and Open path here on the canvas object menu.
+    // 76 → 84: Exit read mode at the head of the eight canvas menus.
     assert_eq!(
         (glyph, blank, absent),
-        (76, 9, 0),
+        (84, 9, 0),
         "menu rows by icon slot state; per-menu breakdown:\n{report}"
     );
     assert_eq!(

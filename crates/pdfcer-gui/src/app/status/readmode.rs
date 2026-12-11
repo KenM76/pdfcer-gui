@@ -3,97 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/status/readmode.md`.
 
-use egui::{Align, Layout, Vec2};
-
-use super::ROW_HEIGHT_PTS;
-use crate::text::window as t;
-
-/// The share of the bar this line may occupy before eliding.
-const EXIT_WIDTH_FRACTION: f32 = 0.60;
-
-/// The region the line publishes for `ui-verify`.
-///
-/// A published region name is a cross-repo stability contract with the
-/// harness: renaming it turns a check into a skip rather than a failure.
-pub(super) const REGION_READ_MODE_EXIT: &str = "status-group:read-mode-exit"; // ui-text-exempt: trace region name, never displayed
-
-/// The trace slot the line publishes, de-duplicated on the rendered sentence.
-const EXIT_SLOT: &str = "read-mode-exit"; // ui-text-exempt: trace slot name, never displayed
-
-/// Draw the exit statement, if read mode is on.
-pub(super) fn show(ui: &mut egui::Ui) {
-    let ctx = ui.ctx().clone();
-    if !crate::app::window::read_mode(&ctx) {
-        return;
-    }
-
-    // The chord comes from `app::window`'s published value, resolved once
-    // per frame from the keymap that dispatches. Nothing in this file spells a
-    // key, and `crate::text::window`'s own test forbids the catalog spelling one
-    // either — so there is no place left for the sentence and the binding to
-    // disagree.
-    let exit = crate::app::window::exit_chord(&ctx);
-
-    let width = (ui.available_width() * EXIT_WIDTH_FRACTION).max(0.0);
-    let mut line = String::new();
-    let rect = ui
-        .allocate_ui_with_layout(
-            Vec2::new(width, ROW_HEIGHT_PTS),
-            Layout::left_to_right(Align::Center),
-            |ui| match &exit {
-                Some(exit) => {
-                    line = t::status_read_mode(exit);
-                    statement(ui, &line);
-                }
-                // No chord is bound to `view.read_mode` in this build, so there
-                // is nothing true to say about a key and the only honest surface
-                // is the route itself. See the module header.
-                None => {
-                    line = t::status_read_mode_unbound().to_owned();
-                    statement(ui, &line);
-                    if ui.button(t::leave_read_mode_button()).clicked() {
-                        let on = crate::app::window::toggle_read_mode(ui.ctx());
-                        crate::diag::trace(|| {
-                            // ui-text-exempt: diagnostic trace, never displayed
-                            format!("read-mode on={on} by=status-bar")
-                        });
-                    }
-                }
-            },
-        )
-        .response
-        .rect;
-
-    crate::diag::ui_rect(REGION_READ_MODE_EXIT, rect);
-    // Plain quoted strings rather than `Option`'s `Some("…")` debug form: the
-    // harness's field parser gives `(` structural meaning, and an unbound chord
-    // is expressed as the empty string. A trace shape a check has to
-    // special-case is a trace shape a check gets wrong.
-    let chord_field = exit.clone().unwrap_or_default();
-    crate::diag::trace_changed(EXIT_SLOT, || {
-        // ui-text-exempt: diagnostic trace, never displayed in the UI
-        //
-        // `chord=` beside `line=` so a failing check can tell "the keymap
-        // resolved nothing" from "the sentence dropped the chord it was
-        // handed" — two different defects that produce the same missing text.
-        // It is also the tie a check needs: `chord=` is what the KEYMAP
-        // answered, `line=` is what the OPERATOR is shown, and asserting the
-        // second quotes the first is the only external statement that a
-        // re-introduced hard-coded chord would fail.
-        format!("{EXIT_SLOT} chord={chord_field:?} line={line:?}")
-    });
-}
-
-/// One elided label with the whole sentence on hover.
-fn statement(ui: &mut egui::Ui, line: &str) {
-    ui.add(egui::Label::new(line).truncate())
-        .on_hover_text(line.to_owned());
-    ui.separator();
-}
+pub(super) use pdfcer_gui_readmode::bar::show;
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::app::status::test_support::settled_bar_frame;
     use egui::Context;
 
@@ -132,7 +45,7 @@ mod tests {
         let published = crate::app::window::exit_chord(&ctx).expect("a published chord");
         assert_eq!(published, bound);
 
-        let sentence = t::status_read_mode(&published);
+        let sentence = crate::text::window::status_read_mode(&published);
         assert!(
             sentence.contains(bound),
             "the statement must name the live binding: {sentence:?} does not contain {bound:?}"

@@ -47,7 +47,7 @@ grepping it — a count only goes stale, a name can be born false.
 
 ## Do next, in the operator's order
 
-**Unreleased, for `v0.5.0-dev.20261210.2`:** O483 built (Settings ▸ Display ▸ *How far a flick glides*, 50 to 400 %, default 100 %, key `flick_glide_percent`; `pdfcer_gui_touch::glide::Glide`, page `pdfcer_gui_base::settingspages::moving`; the check `a_finger_flings_the_pages_and_keeps_them_centred` is extended, not yet driven); engine pin `16800d27`; O482 extraction (preference groups modelstart, modelview, settingstext, walkeye and `KeyOutcome` now in `pdfcer_gui_foundation::prefkeys`, the old `pdfcer_gui_base::prefs` paths re-exported; zoom_settle's settings block moved to `settingspages/moving.rs`; new ui-verify module `checks/planted.rs`).
+**Release `v0.5.0-dev.20261210.2`** (ships O483, O485, O486; O484 clean room was in .1). O485: `view.exit_read_mode` heads every `canvas.*` context menu in read mode (`Menus::headed`) and the status bar button is always drawn on a phone. O486: `pdfcer_gui_foundation::opener` -> `MainActivity.openAddress`; read mode follows links in Edit (`canvas::links::follows`); both driven by `read_mode_on_a_phone_follows_links_and_can_be_left` (the Android hand-off is not). O483 built (Settings ▸ Display ▸ *How far a flick glides*, 50 to 400 %, default 100 %, key `flick_glide_percent`; `pdfcer_gui_touch::glide::Glide`, page `pdfcer_gui_base::settingspages::moving`; the check `a_finger_flings_the_pages_and_keeps_them_centred` is extended, not yet driven); engine pin `16800d27`; O482 extraction (preference groups modelstart, modelview, settingstext, walkeye and `KeyOutcome` now in `pdfcer_gui_foundation::prefkeys`, the old `pdfcer_gui_base::prefs` paths re-exported; zoom_settle's settings block moved to `settingspages/moving.rs`; new ui-verify module `checks/planted.rs`).
 
 **`v0.5.0-dev.20261210.1`** (published; engine v0.196.0, shell f510a016), awaiting Ken (O484): Align and Distribute replaced by the clean-room crates `pdfcer-align` and `pdfcer-gui-align` (`docs/cleanroom/align/`); the panel also stays in front when the selection changes.
 
@@ -1624,6 +1624,10 @@ versioned home). `OcrRunner::reports_confidence()` is an R8 capability (`ocrs` a
   `find crates tools -name '*.rs' -not -path '*/target/*' -print0 | xargs -0 wc -l | grep -v ' total$' | sort -rn | head`
   — the `grep -v` is load-bearing, because `xargs` batches and emits one
   `total` line per batch.
+
+- **`check-engine-api-drift` sees only the crates our manifests name,** not
+  the crates `pdfcer-core` re-exports. Widening it to those was tried and
+  reverted: it pulled in about 14k internal symbols.
 
 ## Do not
 

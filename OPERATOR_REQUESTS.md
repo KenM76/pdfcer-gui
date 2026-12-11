@@ -8627,3 +8627,40 @@ Expected behaviour (engineering reading):
 **Verify:** `align_left_moves_every_box_in_one_undo`; `cargo test -p pdfcer-align -p pdfcer-gui-align`.
 
 **Awaiting:** Ken. Only Ken closes this row.
+
+---
+
+## O485 — **BUILT, awaiting Ken** — Leaving read mode on the Android version
+
+Ken, 2026-12-10: *"I went into read mode on the android version. How do I get back to regular mode? Also how do I open links on the Android version?"* (first question)
+
+Ken, 2026-12-10: *"Can probably add an additional way to exit read mode by adding it to the right click menu that comes up when I tap and hold on the page. I'm sure there are many little bugs as we rushed the android version just so I had something to use, and that is ok. It is pretty awesome."* (follow-up)
+
+Expected behaviour (engineering reading):
+1. **A phone can always leave read mode.** The only way out was Ctrl+H, and `status/readmode.rs` draws its leave button only when no chord is bound, so a phone, which has no keyboard, was trapped.
+2. **The leave button is always drawn on a phone**, first in the status line.
+3. **The page's context menu leaves it too.** Command `view.exit_read_mode` heads every `canvas.*` context menu while read mode is on (`Menus::headed`, egui-shell), so a tap and hold on the page offers it first.
+
+**Status:** BUILT, ships in `v0.5.0-dev.20261210.2`. Ken has not confirmed. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
+
+**Verify:** on a phone, enter read mode; the leave button is first in the line and returns to the regular mode; tap and hold on the page and the first menu item does the same.
+
+**Awaiting:** the build, then Ken on a phone. Only Ken closes this row.
+
+---
+
+## O486 — **BUILT, awaiting Ken** — Opening web links on the Android version
+
+Ken, 2026-12-10: *"I went into read mode on the android version. How do I get back to regular mode? Also how do I open links on the Android version?"* (second question)
+
+Expected behaviour (engineering reading):
+1. **A web link opens on a phone.** `pdfcer-gui-base` `outward::launch` returns `no_launcher` off Windows, so no link could open.
+2. **An installable launcher** lives in `pdfcer-gui-foundation`; `pdfcer-android` installs it and it calls a new `MainActivity.openAddress` (`ACTION_VIEW`).
+3. **Links follow in read mode** (chrome hidden) even when the mode is Edit (`canvas::links::follows`).
+4. **Android hand-off:** `pdfcer_gui_foundation::opener` calls `MainActivity.openAddress`; that hand-off itself is not driven.
+
+**Status:** BUILT, ships in `v0.5.0-dev.20261210.2`. Ken has not confirmed. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
+
+**Verify:** on a phone, tap a web link in a page, in Read and in Edit with the chrome hidden; the browser opens the address.
+
+**Awaiting:** the build, then Ken on a phone. Only Ken closes this row.

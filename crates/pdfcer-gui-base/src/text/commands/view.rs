@@ -604,6 +604,15 @@ pub const fn view_read_mode() -> CommandText {
     )
 }
 
+/// `view.exit_read_mode`
+#[must_use]
+pub const fn view_exit_read_mode() -> CommandText {
+    CommandText::new(
+        "Exit read mode",
+        "Bring the ribbon and the panels back (Ctrl+H).",
+    )
+}
+
 /// `view.fullscreen`
 #[must_use]
 pub const fn view_fullscreen() -> CommandText {

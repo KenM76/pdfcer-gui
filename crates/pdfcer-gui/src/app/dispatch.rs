@@ -1237,11 +1237,10 @@ impl PdfcerApp {
             }
             // Window chrome, not the document: no Action, no capability check; `app::window` owns the argument.
             "view.read_mode" => {
-                let on = crate::app::window::toggle_read_mode(ctx);
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed.
-                    format!("read-mode on={on}")
-                });
+                crate::app::window::toggle_read_mode(ctx);
+            }
+            "view.exit_read_mode" => {
+                crate::app::window::leave_read_mode(ctx);
             }
             // `asked=` rather than `on=`, and the difference is not pedantry: a
             // viewport command is queued and answered by the windowing backend,
