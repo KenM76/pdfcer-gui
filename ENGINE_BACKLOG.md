@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **39 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
+## `wanted` — a real gap — **40 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -111,6 +111,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
 | **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **wanted — G350, for O475 (double-click a text box to retype it in place).** The caret is placed from the authored rectangle, which is right for a plain box and wrong for a callout. |
+| **The ocrs detection model download** — `pdfcer_ocr_pins` `OCRS` pin, `text-detection.rten` | **wanted — G354, for the Manage OCR models… download.** The pinned host returns HTTP 403 for the whole bucket, so fetching the ocrs engine fails for everyone; point the pin at a host that serves the same bytes. The GUI reads the pin and needs no change. Driven: `ocr_models_download_into_the_models_folder` (FAILS). |
 
 ### Forms (AcroForm)
 
@@ -165,7 +166,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
+## `blocked` — waiting on something named — **1 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -182,7 +183,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -193,7 +194,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
+## `declined` — deliberately no surface — **21 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -240,7 +241,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **635 of 696** <!-- counted by tools/walk-engine-backlog.py, 2026-12-09; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **635 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 

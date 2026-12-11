@@ -8595,7 +8595,7 @@ Remedy (to be built):
 
 ---
 
-## O483 — **BUILT, awaiting Ken** — A setting for how long a flick glides before it stops
+## O483 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — A setting for how long a flick glides before it stops
 
 Ken, 2026-12-09: *"It works! We should add a sensitivity setting in the settings. I found it slowed a little too quickly than I'd prefer, but might be perfectly tuned for others. Can do this for whenever we make a next version. It's come a long way!"*
 
@@ -8605,11 +8605,11 @@ Expected behaviour (engineering reading):
 3. **A longer glide is reachable.** His own preference is a longer glide than today's, so the control's range must go past the default in that direction (and may go shorter for others).
 4. **Timing:** the next version; not urgent.
 
-**Status:** BUILT, not yet published (release `v0.5.0-dev.20261210.2`). Settings ▸ Display has *How far a flick glides*: a slider from 50 to 400 %, step 10, default 100 % (today's Android feel). Preference key `flick_glide_percent`. `pdfcer_gui_touch::glide::Glide` holds the factor, range and default; `Kinetic::release` multiplies the fling's distance and duration by it, so the speed off the finger is unchanged. The page is `pdfcer_gui_base::settingspages::moving`. Builds on O481.
+**Status:** BUILT, published in `v0.5.0-dev.20261210.2`, awaiting Ken. Settings ▸ Display has *How far a flick glides*: a slider from 50 to 400 %, step 10, default 100 % (today's Android feel). Preference key `flick_glide_percent`. `pdfcer_gui_touch::glide::Glide` holds the factor, range and default; `Kinetic::release` multiplies the fling's distance and duration by it, so the speed off the finger is unchanged. The page is `pdfcer_gui_base::settingspages::moving`. Builds on O481.
 
-**Verify:** `a_finger_flings_the_pages_and_keeps_them_centred` is extended to this (not yet driven): a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
+**Verify:** `a_finger_flings_the_pages_and_keeps_them_centred` is extended to this (driven in the release sweep, PASS): a driven check that the same scripted flick comes to rest further along with the longer setting than with the default, and at the same place as before with the control left at the default; the setting survives a restart.
 
-**Awaiting:** the driven run, then Ken on a phone. Only Ken closes this row.
+**Awaiting:** Ken on a phone. Only Ken closes this row.
 
 ---
 
@@ -8630,7 +8630,7 @@ Expected behaviour (engineering reading):
 
 ---
 
-## O485 — **BUILT, awaiting Ken** — Leaving read mode on the Android version
+## O485 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — Leaving read mode on the Android version
 
 Ken, 2026-12-10: *"I went into read mode on the android version. How do I get back to regular mode? Also how do I open links on the Android version?"* (first question)
 
@@ -8641,7 +8641,7 @@ Expected behaviour (engineering reading):
 2. **The leave button is always drawn on a phone**, first in the status line.
 3. **The page's context menu leaves it too.** Command `view.exit_read_mode` heads every `canvas.*` context menu while read mode is on (`Menus::headed`, egui-shell), so a tap and hold on the page offers it first.
 
-**Status:** BUILT, ships in `v0.5.0-dev.20261210.2`. Ken has not confirmed. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
+**Status:** BUILT, published in `v0.5.0-dev.20261210.2`, awaiting Ken. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
 
 **Verify:** on a phone, enter read mode; the leave button is first in the line and returns to the regular mode; tap and hold on the page and the first menu item does the same.
 
@@ -8649,7 +8649,7 @@ Expected behaviour (engineering reading):
 
 ---
 
-## O486 — **BUILT, awaiting Ken** — Opening web links on the Android version
+## O486 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — Opening web links on the Android version
 
 Ken, 2026-12-10: *"I went into read mode on the android version. How do I get back to regular mode? Also how do I open links on the Android version?"* (second question)
 
@@ -8659,7 +8659,7 @@ Expected behaviour (engineering reading):
 3. **Links follow in read mode** (chrome hidden) even when the mode is Edit (`canvas::links::follows`).
 4. **Android hand-off:** `pdfcer_gui_foundation::opener` calls `MainActivity.openAddress`; that hand-off itself is not driven.
 
-**Status:** BUILT, ships in `v0.5.0-dev.20261210.2`. Ken has not confirmed. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
+**Status:** BUILT, published in `v0.5.0-dev.20261210.2`, awaiting Ken. Driven on a phone-sized desktop viewport by `read_mode_on_a_phone_follows_links_and_can_be_left` (PASS); the real phone is not driven.
 
 **Verify:** on a phone, tap a web link in a page, in Read and in Edit with the chrome hidden; the browser opens the address.
 
