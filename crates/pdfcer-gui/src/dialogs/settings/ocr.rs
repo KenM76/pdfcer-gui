@@ -68,7 +68,7 @@ pub fn folders(ui: &mut Ui, prefs: &mut Prefs) {
     } else {
         add.on_hover_text(t::add_hover())
     };
-    if add.clicked()
+    if (add.clicked() || crate::app::files::answered(crate::app::files::DIAG_OCR_FOLDER_PATH))
         && let crate::app::files::Picked::Path(path) = crate::app::files::pick_ocr_folder()
         && models.add_folder(&path)
     {

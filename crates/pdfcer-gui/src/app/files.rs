@@ -9,7 +9,7 @@ use std::path::PathBuf;
 /// The environment variable that answers the dialog instead of opening it.
 const DIAG_INSERT_PATH: &str = "PDFCER_DIAG_INSERT_PATH"; // ui-text-exempt: an environment variable name, never displayed
 /// The seam that answers the **image** picker.
-const DIAG_IMAGE_PATH: &str = "PDFCER_DIAG_IMAGE_PATH"; // ui-text-exempt: an environment variable name, never displayed
+pub const DIAG_IMAGE_PATH: &str = "PDFCER_DIAG_IMAGE_PATH"; // ui-text-exempt: an environment variable name, never displayed
 
 pub const DIAG_OPEN_PATH: &str = "PDFCER_DIAG_OPEN_PATH"; // ui-text-exempt: an environment variable name, never displayed
 
@@ -178,6 +178,9 @@ pub fn pick_document() -> Picked {
         });
         return answer;
     }
+    if let Some(answer) = seeded(DIAG_OPEN_PATH) {
+        return answer;
+    }
     let answer = native_pick();
     crate::diag::trace(|| {
         format!(
@@ -218,6 +221,32 @@ fn queued(
 }
 
 /// Read the diagnostic seam, if it is set. Pure, so it can be tested.
+/// The answer `env` already has: the diagnostic seam's, or one Android's
+/// picker returned on a later frame (`filedialog::keyed`). With neither,
+/// names the native pick that follows `env`, so its answer is kept under it.
+#[must_use]
+pub fn seeded(env: &'static str) -> Option<Picked> {
+    if let Some(answer) = from_env(std::env::var_os(env)) {
+        return Some(answer);
+    }
+    if let Some(path) =
+        crate::filedialog::keyed::take_answer(env).and_then(|p| p.into_iter().next())
+    {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        crate::diag::trace(|| format!("pick-answered-later key={env}"));
+        return Some(Picked::Path(path));
+    }
+    crate::filedialog::keyed::ask_as(env);
+    None
+}
+
+/// Whether the pick named `env` has an answer waiting: a Browse button that
+/// draws every frame takes it as a second click.
+#[must_use]
+pub fn answered(env: &str) -> bool {
+    crate::filedialog::keyed::has_answer(env)
+}
+
 #[must_use]
 pub fn from_env(value: Option<OsString>) -> Option<Picked> {
     let value = value?;
@@ -278,7 +307,7 @@ fn native_pick() -> Picked {
 /// **Ask which PDF to take pages from** — `pages.insert_from_file`.
 #[must_use]
 pub fn pick_image_source(title: &str) -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_IMAGE_PATH)) {
+    if let Some(answer) = seeded(DIAG_IMAGE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("image-picked source=env answer={answer:?}")
@@ -304,7 +333,7 @@ pub fn pick_image_source(title: &str) -> Picked {
 /// **Ask which form-data file to read.**
 #[must_use]
 pub fn pick_form_data_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_FORM_DATA_PATH)) {
+    if let Some(answer) = seeded(DIAG_FORM_DATA_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("form-data-picked source=env answer={answer:?}")
@@ -330,7 +359,7 @@ pub fn pick_form_data_source() -> Picked {
 /// **Ask which text file to import as pages** — `file.import_text`,
 /// `pdfcer-core` `Pass 252.0`.
 pub fn pick_text_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_TEXT_IMPORT_PATH)) {
+    if let Some(answer) = seeded(DIAG_TEXT_IMPORT_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("text-import-picked source=env answer={answer:?}")
@@ -353,7 +382,7 @@ pub fn pick_text_source() -> Picked {
 /// **Ask which file to embed in the document** (ISO 32000-1 §7.11.4.1).
 #[must_use]
 pub fn pick_attachment_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_ATTACH_PATH)) {
+    if let Some(answer) = seeded(DIAG_ATTACH_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("attach-picked source=env answer={answer:?}")
@@ -375,7 +404,7 @@ pub fn pick_attachment_source() -> Picked {
 /// **Ask which WAV recording to attach to a page** (§12.5.6.16).
 #[must_use]
 pub fn pick_sound_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_SOUND_PATH)) {
+    if let Some(answer) = seeded(DIAG_SOUND_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("sound-picked source=env answer={answer:?}")
@@ -398,7 +427,7 @@ pub fn pick_sound_source() -> Picked {
 /// **Ask which video or audio clip to place in a page region** (§12.5.6.18).
 #[must_use]
 pub fn pick_media_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_MEDIA_PATH)) {
+    if let Some(answer) = seeded(DIAG_MEDIA_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("media-picked source=env answer={answer:?}")
@@ -439,7 +468,7 @@ pub(crate) fn model_filter() -> (&'static str, &'static [&'static str]) {
 /// **Ask which 3D model file to place on the page.**
 #[must_use]
 pub fn pick_model_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_MODEL_PATH)) {
+    if let Some(answer) = seeded(DIAG_MODEL_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("model-picked source=env answer={answer:?}")
@@ -462,7 +491,7 @@ pub fn pick_model_source() -> Picked {
 /// **Ask where to write one attachment out.**
 #[must_use]
 pub fn pick_attachment_target(suggested: &std::path::Path) -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_ATTACHMENT_SAVE_PATH)) {
+    if let Some(answer) = seeded(DIAG_ATTACHMENT_SAVE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("attachment-save-picked source=env answer={answer:?}")
@@ -490,7 +519,7 @@ pub fn pick_attachment_target(suggested: &std::path::Path) -> Picked {
 /// anything else is STL.
 #[must_use]
 pub fn pick_mesh_target(suggested: &std::path::Path) -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_MESH_SAVE_PATH)) {
+    if let Some(answer) = seeded(DIAG_MESH_SAVE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("mesh-save-picked source=env answer={answer:?}")
@@ -519,7 +548,7 @@ pub fn pick_mesh_target(suggested: &std::path::Path) -> Picked {
 /// JPEG.
 #[must_use]
 pub fn pick_picture_target(suggested: &std::path::Path, sphere: bool) -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_PICTURE_SAVE_PATH)) {
+    if let Some(answer) = seeded(DIAG_PICTURE_SAVE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("picture-save-picked source=env answer={answer:?}")
@@ -554,7 +583,7 @@ pub fn pick_picture_target(suggested: &std::path::Path, sphere: bool) -> Picked 
 /// **Ask which font file to restyle text into.**
 #[must_use]
 pub fn pick_font_file() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_FONT_FILE_PATH)) {
+    if let Some(answer) = seeded(DIAG_FONT_FILE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("font-file-picked source=env answer={answer:?}")
@@ -580,7 +609,7 @@ pub fn pick_font_file() -> Picked {
 /// **Ask which folder pdfcer may take fonts from.**
 #[must_use]
 pub fn pick_font_folder() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_FONT_FOLDER_PATH)) {
+    if let Some(answer) = seeded(DIAG_FONT_FOLDER_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("font-folder-picked source=env answer={answer:?}")
@@ -611,7 +640,7 @@ pub fn pick_ocr_folder() -> Picked {
 /// Ask for a pdfcer OCR add-on zip to install.
 #[must_use]
 pub fn pick_ocr_addon_zip() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_OCR_ADDON_ZIP)) {
+    if let Some(answer) = seeded(DIAG_OCR_ADDON_ZIP) {
         // ui-text-exempt: diagnostic trace, never displayed.
         crate::diag::trace(|| format!("ocr-addon-zip-picked source=env answer={answer:?}"));
         return answer;
@@ -649,8 +678,8 @@ pub fn pick_split_folder() -> Picked {
 
 /// A folder picker answered by `env` when it is set, else the native dialog,
 /// tracing `<event> source=<env|native> path=<path|none>`.
-pub(crate) fn pick_folder_traced(env: &str, title: &str, event: &str) -> Picked {
-    let (answer, source) = match from_env(std::env::var_os(env)) {
+pub(crate) fn pick_folder_traced(env: &'static str, title: &str, event: &str) -> Picked {
+    let (answer, source) = match seeded(env) {
         Some(answer) => (answer, "env"), // ui-text-exempt: trace token
         None => (
             crate::filedialog::FileDialog::new()
@@ -675,7 +704,7 @@ pub(crate) fn pick_folder_traced(env: &str, title: &str, event: &str) -> Picked 
 /// button.
 #[must_use]
 pub fn pick_acrobat() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_ACROBAT_PATH)) {
+    if let Some(answer) = seeded(DIAG_ACROBAT_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("acrobat-picked source=env answer={answer:?}")
@@ -699,7 +728,7 @@ pub fn pick_acrobat() -> Picked {
 /// signatures Browse button.
 #[must_use]
 pub fn pick_trust_store() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_TRUST_STORE_PATH)) {
+    if let Some(answer) = seeded(DIAG_TRUST_STORE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("trust-store-picked source=env answer={answer:?}")
@@ -723,7 +752,7 @@ pub fn pick_trust_store() -> Picked {
 #[cfg(feature = "signing")]
 #[must_use]
 pub fn pick_certificate() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_CERTIFICATE_PATH)) {
+    if let Some(answer) = seeded(DIAG_CERTIFICATE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
@@ -822,7 +851,7 @@ pub const DIAG_COMPARE_PATH: &str = "PDFCER_DIAG_COMPARE_PATH"; // ui-text-exemp
 /// **Ask for the older version** Tools > Compare compares the open document to.
 #[must_use]
 pub fn pick_compare_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_COMPARE_PATH)) {
+    if let Some(answer) = seeded(DIAG_COMPARE_PATH) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("compare-picked source=env answer={answer:?}")
@@ -844,7 +873,7 @@ pub fn pick_compare_source() -> Picked {
 
 #[must_use]
 pub fn pick_insert_source() -> Picked {
-    if let Some(answer) = from_env(std::env::var_os(DIAG_INSERT_PATH)) {
+    if let Some(answer) = seeded(DIAG_INSERT_PATH) {
         crate::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed.
@@ -885,7 +914,10 @@ pub fn pick_validation_evidence() -> Vec<PathBuf> {
             .map(PathBuf::from)
             .collect();
         ("env", paths)
+    } else if let Some(paths) = crate::filedialog::keyed::take_answer(DIAG_EVIDENCE_FILES) {
+        ("later", paths) // ui-text-exempt: trace token
     } else {
+        crate::filedialog::keyed::ask_as(DIAG_EVIDENCE_FILES);
         let t = crate::text::evidence::picker_title();
         let paths = crate::filedialog::FileDialog::new()
             .set_title(t)
@@ -948,7 +980,7 @@ pub fn pick_bates_folder() -> Picked {
 
 /// A several-PDF picker answered by `env` (`;`-separated) when it is set, else
 /// the native dialog, tracing `<event> source=<env|native> n=<count>`.
-fn pick_pdfs_traced(env: &str, title: &str, event: &str) -> Vec<PathBuf> {
+fn pick_pdfs_traced(env: &'static str, title: &str, event: &str) -> Vec<PathBuf> {
     let (answer, source) = if let Some(raw) = std::env::var_os(env) {
         let text = raw.to_string_lossy().into_owned();
         let answer: Vec<PathBuf> = text
@@ -957,7 +989,10 @@ fn pick_pdfs_traced(env: &str, title: &str, event: &str) -> Vec<PathBuf> {
             .map(PathBuf::from)
             .collect();
         (answer, "env") // ui-text-exempt: trace token
+    } else if let Some(answer) = crate::filedialog::keyed::take_answer(env) {
+        (answer, "later") // ui-text-exempt: trace token
     } else {
+        crate::filedialog::keyed::ask_as(env);
         let answer = crate::filedialog::FileDialog::new()
             .set_title(title)
             .add_filter(crate::text::files::filter_pdf(), &["pdf"])

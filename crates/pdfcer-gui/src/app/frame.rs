@@ -501,10 +501,17 @@ impl eframe::App for PdfcerApp {
                 .into_iter()
                 .map(crate::app::actions::Action::Open),
         );
+        // Actions and commands whose picks Android's picker has answered.
         #[cfg(target_os = "android")]
-        crate::app::dispatch::models::answered(&mut self.dialogs, &self.status);
+        actions.extend(
+            crate::filedialog::keyed::take_replays()
+                .into_iter()
+                .filter_map(|r| r.downcast::<crate::app::actions::Action>().ok())
+                .map(|a| *a),
+        );
         #[cfg(target_os = "android")]
         crate::app::dispatch::phoneprint::report_failure(&self.status);
+        crate::filedialog::waiting::show(&ctx);
 
         // Step 1 — **files dragged onto the window**, read before anything
         // is drawn.

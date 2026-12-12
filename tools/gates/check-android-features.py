@@ -34,15 +34,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ENGINE = "D:/Dev/pdfcer"
 ANDROID = os.path.join(ROOT, "crates", "pdfcer-android", "Cargo.toml")
 
-# Scope of the phone build is an operator call (GUI_ROADMAP.md, "Phone scope").
-NOT_ON_PHONE = {
-    "ocrs": "OCR on the phone is an open phone-scope question in GUI_ROADMAP.md",
-    "ocrcer": "OCR on the phone is an open phone-scope question in GUI_ROADMAP.md",
-    "paddle": "OCR on the phone is an open phone-scope question in GUI_ROADMAP.md",
-    "ocr-vl": "OCR on the phone is an open phone-scope question in GUI_ROADMAP.md",
-    "signing": "signing on the phone is an open phone-scope question in GUI_ROADMAP.md",
-    "svg-import": "Insert SVG on the phone is an open phone-scope question in GUI_ROADMAP.md",
-}
+# The phone carries every capability (OPERATOR_REQUESTS.md O487); an entry here
+# needs the operator's decision.
+NOT_ON_PHONE = {}
 
 
 def default_list(manifest):

@@ -373,7 +373,9 @@ impl SignDialog {
         });
         let open = !frame.closed;
         // Everything with a side effect, after the closure. See the field docs.
-        if std::mem::take(&mut self.pick_requested) {
+        if std::mem::take(&mut self.pick_requested)
+            || crate::app::files::answered(crate::app::files::DIAG_CERTIFICATE_PATH)
+        {
             self.pick_certificate();
         }
         if std::mem::take(&mut self.open_certificate_requested) {

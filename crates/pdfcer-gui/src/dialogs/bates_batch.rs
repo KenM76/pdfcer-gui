@@ -154,10 +154,13 @@ impl BatesBatchDialog {
             crate::diag::ui_rect(REGION_BODY, ui.max_rect());
             self.body(ui);
         });
-        if std::mem::take(&mut self.add_requested) {
+        if std::mem::take(&mut self.add_requested)
+            || crate::app::files::answered(crate::app::files::DIAG_BATES_SOURCES)
+        {
             self.add(crate::app::files::pick_bates_sources());
         }
-        if std::mem::take(&mut self.folder_requested)
+        if (std::mem::take(&mut self.folder_requested)
+            || crate::app::files::answered(crate::app::files::DIAG_BATES_FOLDER))
             && let crate::app::files::Picked::Path(folder) = crate::app::files::pick_bates_folder()
         {
             self.output.folder = Some(folder);

@@ -18,9 +18,9 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [target.'cfg(target_os = "android")'.dependencies]
-# Every decoder that draws page content is on: a phone missing one shows the
-# page with that picture absent. `jpx` (JPEG 2000) and `jxl` are pure Rust.
-pdfcer-gui = { path = "../pdfcer-gui", default-features = false, features = ["3d", "jpx", "jxl"] }
+# The desktop's whole feature set (O487): a capability left off is stripped
+# from the APK silently. tools/gates/check-android-features.py guards it.
+pdfcer-gui = { path = "../pdfcer-gui", default-features = false, features = ["jpx", "ocrs", "ocrcer", "paddle", "ocr-vl", "signing", "timestamp", "model-download", "ipps", "3d", "svg-import", "jxl", "jxl-write"] }
 # Where the address opener is installed.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # GameActivity, not NativeActivity: eframe refuses `accesskit` together with

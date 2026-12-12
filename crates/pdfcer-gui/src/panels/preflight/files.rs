@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use pdfcer_core::preflight::{Profile, report_text};
 
 use super::{PreflightUi, Results};
-use crate::app::files::{Picked, from_env};
+use crate::app::files::Picked;
 use crate::dialogs::filename::file_name_of;
 use crate::text::panels::preflight as t;
 
@@ -49,7 +49,7 @@ fn pick(ask: Ask) -> Picked {
         Ask::LoadProfile => DIAG_PROFILE_LOAD,
         Ask::SaveProfile => DIAG_PROFILE_SAVE,
     };
-    if let Some(answer) = from_env(std::env::var_os(seam)) {
+    if let Some(answer) = crate::app::files::seeded(seam) {
         return answer;
     }
     let all = crate::text::files::filter_all();
@@ -120,7 +120,7 @@ pub(super) fn profile_buttons(ui: &mut egui::Ui, pf: &mut PreflightUi) {
         .button(t::load_profile())
         .on_hover_text(t::load_profile_hover());
     crate::diag::ui_rect(REGION_LOAD_PROFILE, load.rect);
-    if load.clicked()
+    if (load.clicked() || crate::app::files::answered(DIAG_PROFILE_LOAD))
         && let Picked::Path(path) = pick(Ask::LoadProfile)
     {
         pf.file_note = Some(load_from(&path, pf));

@@ -16,7 +16,7 @@ pub use pdfcer_gui_base::clipboard;
 // Screen-anchored dialogs: one transaction each, with a start and an end.
 pub mod dialogs;
 // The system file pickers: rfd on the desktop, the platform's picker on Android.
-pub mod filedialog;
+pub use pdfcer_gui_filedialog as filedialog;
 // Find: the query, the one place a search runs, and the bar.
 pub mod find;
 // The system bars' insets, which eframe reports only on iOS.

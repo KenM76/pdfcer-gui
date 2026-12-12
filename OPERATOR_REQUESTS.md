@@ -8664,3 +8664,25 @@ Expected behaviour (engineering reading):
 **Verify:** on a phone, tap a web link in a page, in Read and in Edit with the chrome hidden; the browser opens the address.
 
 **Awaiting:** the build, then Ken on a phone. Only Ken closes this row.
+
+---
+
+## O487 — **OPEN, in progress** — Android gets every feature it is missing, starting with importing images
+
+Ken, 2026-12-12: *"Egads I can't import images in the Android version. Can you please add all the features that are missing in the Android version? Looks like you've got a good way going to access most features."*
+
+Ken, 2026-12-12, added: *"Also need a way to cancel a file pick."*
+
+Expected behaviour (engineering reading):
+1. **Every file and folder pick works on a phone.** `filedialog::FileDialog::pick_file` and `pick_folder` return `None` at once on Android; only 3D model picks have an async route (`Purpose::Model`). So every single-file and folder pick does nothing, silently: insert and replace image, button icon, signature pictures, attachments, sound, media, fonts, form data, import text, compare, insert pages, certificates, OCR add-ons, split and Bates folders, ICC profiles, compact profiles, preflight files. Multi-file picks work only for PDFs. Saves work.
+2. **The APK carries every engine capability.** The APK compiles `pdfcer-gui` with only `3d`, `jpx` and `jxl`. OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing, timestamp, model-download, `ipps`, `svg-import` and `jxl-write` are off; each gets turned on, or is named here with the reason it cannot be.
+3. **Nothing is silent.** A feature that still cannot run on a phone says so on screen rather than doing nothing.
+4. **A pick can be cancelled.** While the system picker is outstanding the screen shows a "Waiting for the file picker…" row with a Cancel button; Cancel closes the picker and answers the asker with no file.
+
+Decides GUI_ROADMAP's open question "Phone scope": Ken chose to carry everything.
+
+**Status:** OPEN, in progress. Built and driven on the Android emulator (release APK): Edit > All tools > Image opens the system picker and the picture is inserted and selected; an abandoned picker counts as cancelled and the next pick opens normally; Settings > Fonts > Add a folder works; Cancel during an 800 MB folder copy closes the Waiting row, drops the late folder, and the copy stops with the partial copy deleted (an orphan defect found and fixed). Not yet released or driven on a phone: crate `pdfcer-gui-filedialog` gives every file and folder pick an async route on Android (answers keyed by the seam env-var name, the asker re-run on a later frame), the waiting row with Cancel, and folder picks copied into the app cache and changed files copied back. `pdfcer-android` builds with every desktop feature.
+
+**Verify:** on a phone, insert an image into a page; then use one pick from each family above (single file, folder, multi-file) and each re-enabled capability.
+
+**Awaiting:** the build, then Ken on a phone. Only Ken closes this row.

@@ -137,7 +137,7 @@ impl PictureTab {
         ui.horizontal(|ui| {
             let choose = ui.button(t::choose_picture());
             crate::diag::ui_rect_visible(REGION_CHOOSE, choose.rect, ui.clip_rect());
-            if choose.clicked() {
+            if choose.clicked() || crate::app::files::answered(crate::app::files::DIAG_IMAGE_PATH) {
                 self.pick();
             }
             if let Some(c) = &mut self.chosen {

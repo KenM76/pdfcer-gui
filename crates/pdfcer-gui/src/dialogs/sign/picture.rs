@@ -60,7 +60,9 @@ impl Picture {
             self.error = None;
             self.trace();
         }
-        if !std::mem::take(&mut self.pick_requested) {
+        if !std::mem::take(&mut self.pick_requested)
+            && !crate::app::files::answered(crate::app::files::DIAG_IMAGE_PATH)
+        {
             return;
         }
         let Picked::Path(path) = crate::app::files::pick_image_source(t::picker_title()) else {

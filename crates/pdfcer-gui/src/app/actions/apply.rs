@@ -24,6 +24,8 @@ impl PdfcerApp {
 
     /// Apply a single action.
     fn apply(&mut self, action: Action, pixels_per_point: f32) {
+        #[cfg(target_os = "android")]
+        let _replay = crate::filedialog::keyed::Replaying::new(action.clone());
         // The three actions that are about WHICH document is open, matched
         // BEFORE the guard below.
         //

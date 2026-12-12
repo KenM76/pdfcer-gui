@@ -312,7 +312,8 @@ impl SplitPagesDialog {
             crate::diag::ui_rect(REGION_FOLDER, field.rect);
             let browse = ui.button(t::browse_button());
             crate::diag::ui_rect(REGION_BROWSE, browse.rect);
-            if browse.clicked()
+            if (browse.clicked()
+                || crate::app::files::answered(crate::app::files::DIAG_SPLIT_FOLDER_PATH))
                 && let Picked::Path(folder) = files::pick_split_folder()
             {
                 self.folder_text = folder.display().to_string();

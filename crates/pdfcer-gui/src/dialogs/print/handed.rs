@@ -110,7 +110,11 @@ fn hand(pdf: Vec<u8>, name: String) -> Result<(), String> {
     }
     #[cfg(target_os = "android")]
     {
-        crate::filedialog::print_later(pdf, name);
+        crate::filedialog::print_later(
+            pdf,
+            name,
+            crate::text::print::phone_print_refused().to_owned(),
+        );
         Ok(())
     }
     #[cfg(not(target_os = "android"))]

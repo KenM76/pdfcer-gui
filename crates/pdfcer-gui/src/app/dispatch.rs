@@ -157,6 +157,9 @@ impl PdfcerApp {
         id: &str,
         actions: &mut Vec<Action>,
     ) {
+        // Re-run once Android's picker answers a pick this command started.
+        #[cfg(target_os = "android")]
+        let _replay = crate::filedialog::keyed::Replaying::new(Action::Command(id.to_owned()));
         // **The operator's next act retires the last worded decline.**
         //
         // A decline — "Nothing to zoom to" — is a sentence about *one*

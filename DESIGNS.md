@@ -1869,6 +1869,7 @@ wording, when the engine splits the matching capability into its own crate
   no caller changed beyond those two groups' own.
 - **Built: `pdfcer-gui-touch`.** Touch scrolling: fling momentum, axis lock, edge clamp and page centring (O481); the core carries only the wiring in `canvas/offset.rs`, `canvas/input.rs` and `deep.rs`.
 - **Built: `pdfcer-gui-readmode`.** Read mode and full screen (O485): their state, the status row and the words; the core carries the wiring.
+- **Built: `pdfcer-gui-filedialog`.** The system pickers (O487): rfd on the desktop; on Android every pick named by its seam key, answered on a later frame by re-running the action, command or Browse button that asked, with a Cancel row while the picker is up. A folder pick is a local copy whose new and changed files are copied back.
 - **Built: `pdfcer-align` and `pdfcer-gui-align`.** Align and Distribute (O484): the geometry, and the panel with its icons, wording and handles; the core measures the selection and commits the moves.
 - **Built: `pdfcer-gui-3d`, paired with the engine's `pdfcer-3d`.** It holds
   the 3D viewer's modules that reach neither `ModelView` nor the app:

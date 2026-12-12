@@ -150,6 +150,7 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-3d/src"),
     pathlib.Path("crates/pdfcer-gui-touch/src"),
     pathlib.Path("crates/pdfcer-gui-readmode/src"),
+    pathlib.Path("crates/pdfcer-gui-filedialog/src"),
     pathlib.Path("crates/pdfcer-gui-print/src"),
     pathlib.Path("crates/pdfcer-align/src"),
     pathlib.Path("crates/pdfcer-gui-align/src"),

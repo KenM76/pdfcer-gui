@@ -83,7 +83,8 @@ pub fn store_path(ui: &mut Ui, draft: &mut super::Draft) {
         let browse = ui.button(t::store_path_browse());
         crate::diag::ui_rect_visible(REGION_BROWSE, browse.rect, ui.clip_rect());
         let browse = browse.on_hover_text(t::store_path_browse_hover());
-        if browse.clicked()
+        if (browse.clicked()
+            || crate::app::files::answered(crate::app::files::DIAG_TRUST_STORE_PATH))
             && let crate::app::files::Picked::Path(picked) = crate::app::files::pick_trust_store()
         {
             draft.working_prefs.acrobat_trust_store_path = picked.display().to_string();

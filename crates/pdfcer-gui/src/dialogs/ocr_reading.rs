@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use crate::ocr::{Dictionaries, ReadingOffer};
 use pdfcer_core::ocr::addons::OcrModel;
 
-use crate::app::files::{Picked, from_env};
+use crate::app::files::Picked;
 use crate::text::ocr as t;
 
 /// The word-list group, for a driven check.
@@ -189,7 +189,7 @@ impl Reading {
             .button(t::add_word_file())
             .on_hover_text(t::add_word_file_tooltip());
         crate::diag::ui_rect(REGION_ADD_WORDS, add.rect);
-        if add.clicked()
+        if (add.clicked() || crate::app::files::answered(DIAG_WORDS_PATH))
             && let Picked::Path(path) = pick_word_list()
         {
             self.user_words.push(path);
@@ -199,7 +199,7 @@ impl Reading {
 
 /// Ask for a word file: the diagnostic seam when set, else the native dialog.
 fn pick_word_list() -> Picked {
-    let (answer, source) = match from_env(std::env::var_os(DIAG_WORDS_PATH)) {
+    let (answer, source) = match crate::app::files::seeded(DIAG_WORDS_PATH) {
         Some(answer) => (answer, "env"), // ui-text-exempt: trace token
         None => (
             crate::filedialog::FileDialog::new()

@@ -93,7 +93,7 @@ fn add_button(ui: &mut Ui, list: &mut PrintPresetFolders) {
     } else {
         add.on_hover_text(t::add_hover())
     };
-    if add.clicked()
+    if (add.clicked() || crate::app::files::answered(DIAG_FOLDER_PATH))
         && let crate::app::files::Picked::Path(path) = pick()
         && list.add_folder(&path)
     {

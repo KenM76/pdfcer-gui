@@ -89,7 +89,7 @@ pub fn folders(ui: &mut Ui, prefs: &mut Prefs) {
     } else {
         add.on_hover_text(t::font_folder_add_hover())
     };
-    if add.clicked()
+    if (add.clicked() || crate::app::files::answered(crate::app::files::DIAG_FONT_FOLDER_PATH))
         && let crate::app::files::Picked::Path(path) = crate::app::files::pick_font_folder()
     {
         fonts::add(&mut prefs.font_folders, &path);

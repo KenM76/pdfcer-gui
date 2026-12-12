@@ -1,0 +1,17 @@
+# pdfcer-gui-filedialog: the system's open, save and folder pickers.
+#
+# Never depends on pdfcer-gui or base: both depend on this.
+[package]
+name = "pdfcer-gui-filedialog"
+description = "The pdfcer-gui file pickers: rfd on the desktop, Android's document picker answered on a later frame."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+
+# rfd has no Android backend; `android` answers picks there.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+rfd = "0.17.2"

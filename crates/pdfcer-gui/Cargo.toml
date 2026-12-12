@@ -278,6 +278,8 @@ pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
 # pdfcer-gui-readmode: read mode and full screen.
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
+# pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
+pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
 
 # eframe = egui's application shell. Version, backend and feature set are
 # pinned once in this workspace's root `[workspace.dependencies]` to match
@@ -546,6 +548,3 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # `visit` is generated code inside `syn` itself.
 syn = { version = "2.0.119", features = ["full", "visit"] }
 
-# rfd has no Android backend; `src/filedialog.rs` answers picks there.
-[target.'cfg(not(target_os = "android"))'.dependencies]
-rfd = "0.17.2"

@@ -386,7 +386,8 @@ impl OcrModelsDialog {
             let file = self.gated(ui, listing, egui::Button::new(t::install_file_button()));
             let file = file.on_hover_text(t::install_file_hover());
             crate::diag::ui_rect_visible(REGION_INSTALL_FILE, file.rect, ui.clip_rect());
-            if file.clicked()
+            if (file.clicked()
+                || crate::app::files::answered(crate::app::files::DIAG_OCR_ADDON_ZIP))
                 && let crate::app::files::Picked::Path(zip) =
                     crate::app::files::pick_ocr_addon_zip()
             {
@@ -395,7 +396,8 @@ impl OcrModelsDialog {
             let folder = self.gated(ui, listing, egui::Button::new(t::install_folder_button()));
             let folder = folder.on_hover_text(t::install_folder_hover());
             crate::diag::ui_rect_visible(REGION_INSTALL_FOLDER, folder.rect, ui.clip_rect());
-            if folder.clicked()
+            if (folder.clicked()
+                || crate::app::files::answered(crate::app::files::DIAG_OCR_ADDON_FOLDER))
                 && let crate::app::files::Picked::Path(dir) =
                     crate::app::files::pick_ocr_addon_folder()
             {

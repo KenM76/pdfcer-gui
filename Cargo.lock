@@ -3208,13 +3208,13 @@ dependencies = [
  "pdfcer-gui-3d",
  "pdfcer-gui-align",
  "pdfcer-gui-base",
+ "pdfcer-gui-filedialog",
  "pdfcer-gui-print",
  "pdfcer-gui-readmode",
  "pdfcer-gui-touch",
  "pdfcer-print",
  "pdfcer-render",
  "raw-window-handle",
- "rfd",
  "syn 2.0.119",
 ]
 
@@ -3262,6 +3262,14 @@ dependencies = [
  "pdfcer-print",
  "pdfcer-render",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "pdfcer-gui-filedialog"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "rfd",
 ]
 
 [[package]]

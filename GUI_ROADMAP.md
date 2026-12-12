@@ -464,7 +464,7 @@ It is a panel, not a view mode.
 
 **Android scroll feel (O481).** Published in `v0.5.0-dev.20261209.2` (`pdfcer-gui-touch`); flicks measured on the emulator at about 28 ms a frame. Awaiting Ken's close; he has tried it on a phone ("It works!"). Left to do: drive zoomed panning and pinch on a touch screen; the glide-length setting he asked for is O483.
 
-**Phone scope: which engine capabilities does the APK carry?** It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models. It does not carry OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing or Insert SVG; all are pure Rust, so nothing technical rules them out. The cost is APK size and phone memory for the OCR models. *Blocks:* those rows in `NOT_ON_PHONE` in `tools/gates/check-android-features.py`, which lists every exclusion against this question.
+**Phone scope: decided by Ken, 2026-12-12: the APK carries everything** (O487). It carries every decoder that draws page content (JPEG 2000, JPEG XL) and 3D models; OCR (`ocrs`, `ocrcer`, `paddle`, `ocr-vl`), signing, timestamp, model-download, `ipps`, `svg-import` and `jxl-write` are turned on in the APK build, and every single-file and folder pick on Android has an async route with a Cancel row (crate `pdfcer-gui-filedialog`); built, not yet released or driven on a phone. The cost is APK size and phone memory for the OCR models. *Blocks:* Ken driving it on a phone.
 
 **How much of cross-run text editing?** Is *edit one run at a time, refused in a
 sentence when the caret lands on a seam* an acceptable resting state for another

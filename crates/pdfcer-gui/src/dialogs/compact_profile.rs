@@ -21,7 +21,7 @@ use egui::Ui;
 use pdfcer_core::optimize::{OptimizeSettings, profile};
 use pdfcer_render::font::resubset::GLYPH_ZERO_RESUBSETTER;
 
-use crate::app::files::{Picked, from_env};
+use crate::app::files::Picked;
 use crate::dialogs::filename::file_name_of;
 use crate::text::compact_profile as t;
 
@@ -71,7 +71,7 @@ impl State {
             crate::diag::ui_rect_visible(REGION_LOAD, load.rect, ui.clip_rect());
             let save = ui.button(t::save_button()).on_hover_text(t::save_tooltip());
             crate::diag::ui_rect_visible(REGION_SAVE, save.rect, ui.clip_rect());
-            if load.clicked() {
+            if load.clicked() || crate::app::files::answered(DIAG_LOAD_PATH) {
                 changed = self.load();
             }
             if save.clicked() {
@@ -182,7 +182,7 @@ fn write_file(mut settings: OptimizeSettings) -> Result<Option<String>, String> 
 /// The file picker, or the diagnostic seam.
 fn pick(load: bool) -> Picked {
     let seam = if load { DIAG_LOAD_PATH } else { DIAG_SAVE_PATH };
-    if let Some(answer) = from_env(std::env::var_os(seam)) {
+    if let Some(answer) = crate::app::files::seeded(seam) {
         return answer;
     }
     let dialog = crate::filedialog::FileDialog::new()

@@ -40,7 +40,7 @@ pub fn path(
         // A picker as well as a field, because the value is a full path to a
         // program file and typing one from memory is how a letter goes
         // missing. `super::fonts`' Add-folder button is the same shape.
-        if browse.clicked()
+        if (browse.clicked() || crate::app::files::answered(crate::app::files::DIAG_ACROBAT_PATH))
             && let crate::app::files::Picked::Path(picked) = crate::app::files::pick_acrobat()
         {
             prefs.acrobat_path = picked.display().to_string();

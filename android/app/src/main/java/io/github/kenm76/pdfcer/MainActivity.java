@@ -6,6 +6,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintManager;
+import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
 import android.provider.OpenableColumns;
 import android.webkit.MimeTypeMap;
 
@@ -26,9 +28,10 @@ import java.util.concurrent.SynchronousQueue;
  * behaviour is what Android allows only an Activity to do: run the system
  * document picker, place a saved file where the operator chooses, show the
  * system print dialog, receive a document another app opens in pdfcer, and
- * report where the system bars cover the window. The Rust side calls {@link #pickDocuments} and
- * {@link #placeDocument} from threads of its own and blocks until the operator
- * answers.
+ * report where the system bars cover the window. The Rust side calls {@link #pickDocuments},
+ * {@link #pickFolder}, {@link #placeDocument} and {@link #placeInFolder} from
+ * threads of its own and blocks until the operator answers; {@link #cancelPick}
+ * abandons an open picker.
  */
 public class MainActivity extends GameActivity {
     static {
@@ -36,7 +39,10 @@ public class MainActivity extends GameActivity {
     }
 
     private static final int PICK = 1;
+    private static final int FOLDER = 3;
     private final SynchronousQueue<String> picked = new SynchronousQueue<>();
+    /** Whether a document or folder picker is up and its caller waits. */
+    private volatile boolean pickOpen;
     private static final int PLACE = 2;
     private final SynchronousQueue<Boolean> placed = new SynchronousQueue<>();
     /** The file the open create-document picker is placing. */
@@ -155,6 +161,7 @@ public class MainActivity extends GameActivity {
             intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
             startActivityForResult(intent, PICK);
         });
+        pickOpen = true;
         try {
             return picked.take();
         } catch (InterruptedException e) {
@@ -208,6 +215,147 @@ public class MainActivity extends GameActivity {
         return i.left + " " + i.top + " " + i.right + " " + i.bottom;
     }
 
+    /**
+     * Shows the folder picker and copies the folder chosen into the app's
+     * cache, keeping write access to it for {@link #placeInFolder}.
+     *
+     * @return the local copy's path and the folder's address, one per line;
+     *     empty when cancelled
+     */
+    public String pickFolder() {
+        runOnUiThread(() -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), FOLDER));
+        pickOpen = true;
+        try {
+            return picked.take();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "";
+        }
+    }
+
+    /** Closes an open picker; its caller is answered empty at once. */
+    public void cancelPick() {
+        if (!pickOpen) return;
+        pickOpen = false;
+        runOnUiThread(() -> {
+            finishActivity(PICK);
+            finishActivity(FOLDER);
+        });
+        picked.offer("");
+    }
+
+    /** Answers the waiting pick, unless it was cancelled. */
+    private void answerPick(String answer) {
+        if (!pickOpen) return;
+        pickOpen = false;
+        try {
+            picked.put(answer);
+        } catch (InterruptedException ignored) {
+        }
+    }
+
+    /**
+     * Copies the local file {@code local} to {@code relative} ('/'-separated)
+     * inside the folder at address {@code tree}, creating subfolders and
+     * replacing a file of that name.
+     */
+    public boolean placeInFolder(String tree, String relative, String local) {
+        try {
+            Uri treeUri = Uri.parse(tree);
+            Uri parent = DocumentsContract.buildDocumentUriUsingTree(
+                    treeUri, DocumentsContract.getTreeDocumentId(treeUri));
+            String[] parts = relative.split("/");
+            for (int i = 0; i < parts.length; i++) {
+                boolean last = i == parts.length - 1;
+                Uri child = childNamed(treeUri, parent, parts[i]);
+                if (child == null) {
+                    child = DocumentsContract.createDocument(getContentResolver(), parent,
+                            last ? mimeOf(parts[i]) : Document.MIME_TYPE_DIR, parts[i]);
+                }
+                if (child == null) return false;
+                parent = child;
+            }
+            return copyOut(local, parent);
+        } catch (RuntimeException | java.io.IOException e) {
+            return false;
+        }
+    }
+
+    /** The document named {@code name} directly inside {@code parent}, or null. */
+    private Uri childNamed(Uri treeUri, Uri parent, String name) {
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(
+                treeUri, DocumentsContract.getDocumentId(parent));
+        String[] cols = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME};
+        try (Cursor c = getContentResolver().query(children, cols, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                if (name.equals(c.getString(1))) {
+                    return DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Copies the folder {@code docId} of {@code treeUri} into {@code dir}; stops once the pick is cancelled. */
+    private void copyTree(Uri treeUri, String docId, File dir) throws java.io.IOException {
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("mkdirs");
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId);
+        String[] cols = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE};
+        try (Cursor c = getContentResolver().query(children, cols, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                if (!pickOpen) throw new java.io.IOException("cancelled");
+                File out = new File(dir, new File(c.getString(1)).getName());
+                if (Document.MIME_TYPE_DIR.equals(c.getString(2))) {
+                    copyTree(treeUri, c.getString(0), out);
+                    continue;
+                }
+                Uri doc = DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0));
+                try (InputStream in = getContentResolver().openInputStream(doc);
+                     OutputStream os = new FileOutputStream(out)) {
+                    if (in == null) continue;
+                    byte[] buf = new byte[1 << 16];
+                    for (int n; pickOpen && (n = in.read(buf)) > 0; ) os.write(buf, 0, n);
+                }
+            }
+        }
+    }
+
+    /** Deletes {@code f} and everything under it: a folder's earlier copy. */
+    private static void remove(File f) {
+        File[] inside = f.listFiles();
+        if (inside != null) for (File g : inside) remove(g);
+        f.delete();
+    }
+
+    /** The folder pick's answer: copies the tree off the UI thread. */
+    private void folderPicked(int resultCode, Intent data) {
+        final Uri tree = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        new Thread(() -> {
+            if (tree == null) {
+                answerPick("");
+                return;
+            }
+            try {
+                getContentResolver().takePersistableUriPermission(tree,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (SecurityException ignored) {
+            }
+            String docId = DocumentsContract.getTreeDocumentId(tree);
+            String name = docId.substring(docId.lastIndexOf(':') + 1);
+            name = new File(name.isEmpty() ? "folder" : name).getName();
+            File dir = new File(new File(getCacheDir(), "folders"), name);
+            try {
+                remove(dir);
+                copyTree(tree, docId, dir);
+                if (!pickOpen) throw new java.io.IOException("cancelled");
+                answerPick(dir.getAbsolutePath() + "\n" + tree);
+            } catch (java.io.IOException | RuntimeException e) {
+                remove(dir);
+                answerPick("");
+            }
+        }).start();
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -223,6 +371,10 @@ public class MainActivity extends GameActivity {
             }).start();
             return;
         }
+        if (requestCode == FOLDER) {
+            folderPicked(resultCode, data);
+            return;
+        }
         if (requestCode != PICK) return;
         StringBuilder paths = new StringBuilder();
         if (resultCode == RESULT_OK && data != null) {
@@ -235,12 +387,7 @@ public class MainActivity extends GameActivity {
             }
         }
         final String answer = paths.toString();
-        new Thread(() -> {
-            try {
-                picked.put(answer);
-            } catch (InterruptedException ignored) {
-            }
-        }).start();
+        new Thread(() -> answerPick(answer)).start();
     }
 
     private static void append(StringBuilder out, String path) {

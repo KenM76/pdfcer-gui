@@ -75,6 +75,8 @@ members = [
     "crates/pdfcer-gui-touch",
     # pdfcer-gui-readmode — read mode and full screen, and the ways out.
     "crates/pdfcer-gui-readmode",
+    # pdfcer-gui-filedialog — the file pickers; Android answers on a later frame.
+    "crates/pdfcer-gui-filedialog",
     # pdfcer-align — the geometry of aligning, spacing out and arranging objects.
     "crates/pdfcer-align",
     # pdfcer-gui-align — the Align and Distribute panel and on-canvas handles.

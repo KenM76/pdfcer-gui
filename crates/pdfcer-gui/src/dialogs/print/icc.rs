@@ -338,14 +338,13 @@ fn profile_combo(
                     *chosen = Some(path);
                 }
             }
-            if ui.selectable_label(false, t::other_file()).clicked()
-                && let Some(file) = crate::filedialog::FileDialog::new()
-                    .add_filter(t::file_filter(), &["icc", "icm"])
-                    .pick_file()
-            {
-                *chosen = Some(file.to_string_lossy().into_owned());
+            if ui.selectable_label(false, t::other_file()).clicked() {
+                pick_other(region, chosen);
             }
         });
+    if crate::filedialog::keyed::has_answer(region) {
+        pick_other(region, chosen);
+    }
     crate::diag::ui_rect_visible(region, combo.response.rect, ui.clip_rect());
 }
 
@@ -411,5 +410,20 @@ fn space_word(profile: &InstalledProfile) -> &'static str {
         ProfileSpace::Rgb => "rgb",   // ui-text-exempt: trace token
         ProfileSpace::Cmyk => "cmyk", // ui-text-exempt: trace token
         _ => "other",                 // ui-text-exempt: trace token
+    }
+}
+
+/// Any profile file, kept under the list's region while Android's picker answers.
+fn pick_other(region: &'static str, chosen: &mut Option<String>) {
+    let file = crate::filedialog::keyed::take_answer(region)
+        .and_then(|p| p.into_iter().next())
+        .or_else(|| {
+            crate::filedialog::keyed::ask_as(region);
+            crate::filedialog::FileDialog::new()
+                .add_filter(t::file_filter(), &["icc", "icm"])
+                .pick_file()
+        });
+    if let Some(file) = file {
+        *chosen = Some(file.to_string_lossy().into_owned());
     }
 }
