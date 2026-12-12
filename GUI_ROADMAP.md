@@ -109,6 +109,8 @@ It fails reliably off-screen (3 of 3 runs). The app traces `caption-theme dark=t
 
 Three more checks the harness cannot yet drive: `print_draws_sharp_edges_at_print_resolution` finds no `print.edges` region; `print_shop` finds no `ribbon.item.view.skip_tiny_details`; `print_dialog_body_does_not_deadlock_its_scrollbars` has a dialog that does not open at viewport `-4200,-4200,1600,1000`. Also `reading_by_layout_layers_each_region_apart` needs a paddle-vl model and `ocr_models_set_default_and_remove_down_to_none` wants `ribbon.item.file.ocr`. Fix each in the harness, not the app, once confirmed on a visible run.
 
+**Findings, 2026-12-12 (`--affected` sweep against the 9739c7bfa build):** the three print checks above skip identically on the previous release `v0.5.0-dev.20261210.2` driven as a control, so they predate O487. `ocr_models_set_default_and_remove_down_to_none` skips on a different cause: after *Remove all* there is no `ribbon.item.file.ocr` region although the ribbon declares it; fix the region, not the app. `reading_by_layout_layers_each_region_apart` skips only because the paddle-vl models are absent on this machine. `ocr_models_download_into_the_models_folder` fails on HTTP 403 from the upstream model host (engine-owned, G354, open in `ENGINE_BACKLOG.md`), not a harness fault. Re-driven with models beside the binary, 7 of the 10 OCR checks PASS.
+
 ## Housekeeping left open by the crate cuts
 
 - Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
