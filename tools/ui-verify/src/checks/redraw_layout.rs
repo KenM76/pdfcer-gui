@@ -19,7 +19,7 @@ const FIXTURE: &str = "autosize-fields.pdf";
 const METHOD: &str = "Rebuild it with `python fixtures/autosize-fields.PROVENANCE.py`.";
 const FIELD: &str = "FieldOne";
 const UI_RECT: &str = "ui-rect";
-/// `panels::properties::fieldedit::ALIGNMENT_REGION`'s combo button and its
+/// `pdfcer_gui_properties::fieldedit::ALIGNMENT_REGION`'s combo button and its
 /// Left option.
 const COMBO: &str = "properties.field_edit.alignment.combo";
 const LEFT: &str = "properties.field_edit.alignment.option.0";

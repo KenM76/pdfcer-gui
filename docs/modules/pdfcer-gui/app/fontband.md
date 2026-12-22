@@ -177,7 +177,7 @@ of the word within one inch of ribbon.
 
 Adding all of that twice is how *"a face offered in one surface and not the
 other"* happens, which this project has found more than once. So both
-surfaces call [`crate::panels::properties::face::popup_body`], and this
+surfaces call [`pdfcer_gui_properties::face::popup_body`], and this
 function keeps only what is genuinely the ribbon's: the width, the
 placeholder for a greyed control with no value, and parking the result as a
 [`StyleChange`] rather than raising an [`crate::app::actions::Action`].

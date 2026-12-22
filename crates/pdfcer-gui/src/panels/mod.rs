@@ -180,44 +180,9 @@ pub struct PanelsState {
     /// looks in the wrong place, and this struct already holds a `geometry`, a
     /// `text_style` and a `text_object` that ARE the Properties panel's.
     docprops: docprops::InfoDrafts,
-    /// The form-field rename draft, and which field it is for. See
-    /// [`Self::field_rename_mut`] for why the key is stored beside it.
-    field_rename: String,
-    /// The fully-qualified name [`Self::field_rename`] was seeded from.
-    field_rename_key: Option<String>,
-    /// The radio-group draft for the selected radio button, and the
-    /// `field#widget` it was seeded for.
-    radio_group: String,
-    radio_group_key: Option<String>,
-    /// The two TYPED properties of the selected form field — its tooltip and
-    /// its maximum length — and the `(name, epoch)` they were read at.
-    ///
-    /// Only two, and the omission is the design: every other property in
-    /// `properties::fieldedit` is a checkbox that reads `field.flags` straight
-    /// from the session each frame, so a press the engine refuses leaves the
-    /// box where it was. A draft-backed boolean would show the operator's
-    /// intent while the document silently disagreed with it.
-    ///
-    /// Here rather than on `OpenDoc` by this struct's own rule: a half-typed
-    /// tooltip is the operator's state, not the document's.
-    field_props: properties::fieldedit::FieldPropsDraft,
-    /// The selected choice field's **option list** as it is being typed,
-    /// and the `(name, epoch)` it was read at.
-    ///
-    /// Separate from [`Self::field_props`] rather than a field inside it,
-    /// because it is a list of rows rather than a handful of scalars and
-    /// because `properties::choiceopts` destructures it into three disjoint
-    /// borrows in one frame. Same stamp rule, different shape.
-    choice_opts: properties::choiceopts::ChoiceOptsDraft,
-    /// The selected WIDGET's four typed numbers and its caption, and the
-    /// `(name, widget index, epoch)` they were read at.
-    ///
-    /// Separate from [`Self::field_props`] rather than a field inside it,
-    /// because the two have different stamps: a field draft is keyed on the
-    /// name and this one has to be keyed on the name **and the placement**. One
-    /// field can be drawn in three places with three different boxes, and a
-    /// merged struct would need both keys and one reset rule for two lifetimes.
-    widget_props: properties::widgetedit::WidgetPropsDraft,
+    /// The selected form field's half-typed name, group, properties, option
+    /// list and box.
+    field_drafts: properties::drafts::FieldDrafts,
     /// The Properties panel's **geometry** draft — the four typed numbers, and
     /// the `(page, object, epoch)` they were seeded from.
     ///
@@ -550,24 +515,9 @@ impl PanelsState {
         &mut self.comments
     }
 
-    /// **The rename draft for the selected form field**, re-seeded whenever the
-    /// selection moves.
-    pub fn field_rename_mut(&mut self, for_field: &str) -> &mut String {
-        if self.field_rename_key.as_deref() != Some(for_field) {
-            self.field_rename_key = Some(for_field.to_owned());
-            self.field_rename = for_field.rsplit('.').next().unwrap_or(for_field).to_owned();
-        }
-        &mut self.field_rename
-    }
-
-    /// **The radio-group draft for the selected radio button**, seeded with
-    /// `group` and re-seeded whenever `key` (the `field#widget`) changes.
-    pub fn radio_group_mut(&mut self, key: &str, group: &str) -> &mut String {
-        if self.radio_group_key.as_deref() != Some(key) {
-            self.radio_group_key = Some(key.to_owned());
-            self.radio_group = group.to_owned();
-        }
-        &mut self.radio_group
+    /// The selected form field's drafts, for the Properties panel's field sections.
+    pub fn field_drafts_mut(&mut self) -> &mut properties::drafts::FieldDrafts {
+        &mut self.field_drafts
     }
 
     /// The Properties panel's geometry draft.
@@ -590,29 +540,6 @@ impl PanelsState {
     /// `properties::annotdelete`.
     pub fn annot_delete_mut(&mut self) -> &mut properties::annotdelete::DeletionPreview {
         &mut self.annot_delete
-    }
-
-    /// The selected form field's typed-property draft.
-    ///
-    /// No re-seed argument, like [`Self::text_style_mut`] and unlike
-    /// [`Self::field_rename_mut`]: the draft owns its own `(name, epoch)` stamp
-    /// and decides for itself when what it holds is stale, which is right here
-    /// because the staleness condition includes the edit epoch and a caller
-    /// would have to be handed that as well.
-    pub fn field_props_mut(&mut self) -> &mut properties::fieldedit::FieldPropsDraft {
-        &mut self.field_props
-    }
-
-    /// The selected choice field's option-list draft. See
-    /// [`Self::field_props_mut`]; this one owns the same `(name, epoch)` stamp.
-    pub fn choice_opts_mut(&mut self) -> &mut properties::choiceopts::ChoiceOptsDraft {
-        &mut self.choice_opts
-    }
-
-    /// The selected widget's typed-property draft. See
-    /// [`Self::field_props_mut`]; this one's stamp carries the placement too.
-    pub fn widget_props_mut(&mut self) -> &mut properties::widgetedit::WidgetPropsDraft {
-        &mut self.widget_props
     }
 
     pub fn geometry_mut(&mut self) -> &mut properties::geometry::GeometryDraft {

@@ -18,6 +18,10 @@ use crate::app::modes::Capabilities;
 use crate::canvas::selection::SelectionState;
 use crate::canvas::zoom;
 
+mod escaping;
+pub(crate) use escaping::note_popup_at_frame_start;
+use escaping::{escape_selection, popup_open_at_frame_start};
+
 /// Escape and Delete, for the canvas selection.
 pub(super) struct Keys<'a> {
     /// The egui context.
@@ -211,59 +215,6 @@ pub(super) struct Keys<'a> {
     pub pen: crate::canvas::markup::pen::Pen,
 }
 
-/// **Claimants 5 to 7**: the press no transient gesture took.
-///
-/// The text selection is tested first because it can be non-empty in Read,
-/// where the ladder has nothing to ascend. Then the ladder, then whatever is
-/// selected outside it (a markup, link or ce dimension, or a form field), and
-/// only with nothing selected does the press leave the container and, last, the
-/// page-only window: the most transient thing is retired first, one per press.
-fn escape_selection(
-    ctx: &egui::Context,
-    page_index: usize,
-    selected_field: Option<&crate::app::state::SelectedField>,
-    selection: &mut SelectionState,
-    text_selection: &mut Option<crate::canvas::textsel::TextSelection>,
-    actions: &mut Vec<Action>,
-) {
-    if text_selection.take().is_some() {
-        crate::canvas::trace::text_selection(page_index, None, "escape");
-        return;
-    }
-    let outcome = selection.escape();
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed in the UI
-        format!("canvas-escape outcome={outcome:?} sel={}", selection.len())
-    });
-    use crate::canvas::selection::EscapeOutcome;
-    if !matches!(
-        outcome,
-        EscapeOutcome::Nothing | EscapeOutcome::ClearedSelection
-    ) {
-        return;
-    }
-    // Clicking a form field selects it in both places, so the press that empties
-    // the ladder lets go of the rest too, or the field would outlive it.
-    // ui-text-exempt: diagnostic traces, never displayed in the UI
-    let said = if selection.clear_annot() {
-        "ClearedAnnotation"
-    } else if selected_field.is_some() {
-        actions.push(crate::app::actions::forms::FieldAction::Select(None).into());
-        crate::diag::trace(|| "form-field-selected none".to_owned());
-        "ClearedField"
-    } else if matches!(outcome, EscapeOutcome::ClearedSelection) {
-        return;
-    } else if crate::canvas::smart::leave(ctx) {
-        "LeftContainer"
-    } else if crate::app::window::leave_page_only(ctx) {
-        crate::diag::trace(|| "fullscreen asked=false by=escape".to_owned());
-        "LeftFullScreen"
-    } else {
-        return;
-    };
-    crate::diag::trace(|| format!("canvas-escape outcome={said}"));
-}
-
 pub(super) fn canvas_keys(
     keys: Keys<'_>,
     selection: &mut SelectionState,
@@ -323,7 +274,7 @@ pub(super) fn canvas_keys(
     //
     // typing-guard-exempt: this asks whether a WIDGET holds the keyboard, so
     // that Escape can still reach the rung that settles a canvas draft.
-    if ctx.text_edit_focused() || crate::app::keyclaim::escaped_field(ctx).is_some() {
+    if ctx.text_edit_focused() || egui_shell::escape::escaped_field(ctx).is_some() {
         // typing-guard-exempt: Escape must reach the draft-settling rung below;
         // Delete yields to a draft on its own branch. See the note above.
         return;
@@ -797,18 +748,3 @@ pub(super) fn canvas_keys(
 
 #[cfg(test)]
 mod tests;
-
-const POPUP_AT_START: &str = "canvas-keys-popup-at-start"; // ui-text-exempt: an egui data key, never displayed
-
-/// Record whether an egui popup was open as this frame began. Called first
-/// thing in the frame: a popup drawn before the canvas has already closed on
-/// this frame's Escape by the time the ladder reads the key.
-pub(crate) fn note_popup_at_frame_start(ctx: &egui::Context) {
-    let open = egui::Popup::is_any_open(ctx);
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new(POPUP_AT_START), open));
-}
-
-fn popup_open_at_frame_start(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new(POPUP_AT_START)))
-        .unwrap_or(false)
-}

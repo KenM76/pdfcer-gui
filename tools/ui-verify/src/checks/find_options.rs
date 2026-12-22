@@ -34,12 +34,9 @@ impl Check for ZoomOffHoldsTheViewOnAFindJump {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match assess_zoom(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| {
+            assess_zoom(ctx, report)
+        })
     }
 }
 
@@ -130,12 +127,9 @@ impl Check for ATrailingBlankDoesNotChangeWhatASearchFinds {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match assess_blank(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| {
+            assess_blank(ctx, report)
+        })
     }
 }
 

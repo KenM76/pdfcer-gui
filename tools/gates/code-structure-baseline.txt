@@ -2,8 +2,6 @@ dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/textedit/history.rs, crates/pdfcer-gui/src/canvas/textedit/note.rs
 dup crates/pdfcer-gui::mm_box in crates/pdfcer-gui/src/dialogs/new_document.rs, crates/pdfcer-gui/src/dialogs/page_size.rs
-dup crates/pdfcer-gui::page_text in crates/pdfcer-gui/src/canvas/textedit/facewall.rs, crates/pdfcer-gui/src/canvas/textedit/glyphwall.rs
-dup crates/pdfcer-gui::read in crates/pdfcer-gui/src/app/dispatch/ospaste.rs, crates/pdfcer-gui/src/canvas/clipshared.rs
 dup crates/pdfcer-gui::shown in crates/pdfcer-gui/src/panels/layers/combine.rs, crates/pdfcer-gui/src/panels/properties/layer.rs
 dup tools/ui-verify::about_centre in tools/ui-verify/src/checks/dimension_circular_label_drag.rs, tools/ui-verify/src/checks/dimension_display_menu.rs
 dup tools/ui-verify::after in tools/ui-verify/src/checks/markup_place.rs, tools/ui-verify/src/checks/radio_group.rs
@@ -72,8 +70,7 @@ file crates/pdfcer-gui-printdialog/src/print/preview/mod.rs
 file crates/pdfcer-gui/src/dialogs/protect.rs
 file crates/pdfcer-gui/src/dialogs/redact.rs
 file crates/pdfcer-gui/src/dialogs/textannot.rs
-file crates/pdfcer-gui/src/panels/properties/fieldedit.rs
-file crates/pdfcer-gui/src/shell/commands/ledger.rs
+file crates/pdfcer-gui-properties/src/fieldedit.rs
 file crates/pdfcer-gui/src/shell/menus.rs
 file tools/ui-verify/src/checks/dock_drop.rs
 file tools/ui-verify/src/checks/form_field.rs
@@ -118,8 +115,7 @@ fn crates/pdfcer-gui-base/src/declined/fresh.rs::still_true
 fn crates/pdfcer-gui-base/src/declined/line.rs::line
 fn crates/pdfcer-gui-base/src/dialoghost.rs::footer
 fn crates/pdfcer-gui-base/src/dialoghost.rs::show
-fn crates/pdfcer-gui-base/src/dimensionoverrides.rs::show
-fn crates/pdfcer-gui-base/src/editlatency.rs::edit_latency_the_commit_half
+fn crates/pdfcer-gui-properties/src/dimensionoverrides.rs::show
 fn crates/pdfcer-gui-base/src/find/bar.rs::show
 fn crates/pdfcer-gui-base/src/find/mod.rs::search
 fn crates/pdfcer-gui-base/src/find/reveal.rs::reveal_current
@@ -157,7 +153,7 @@ fn crates/pdfcer-gui-base/src/settingspages/preset.rs::detail
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::row
 fn crates/pdfcer-gui-base/src/snapmark.rs::snap_marker_shapes
 fn crates/pdfcer-gui-base/src/swatch.rs::show_mk
-fn crates/pdfcer-gui-base/src/tabordermodel.rs::collect
+fn crates/pdfcer-gui-forms/src/panel/tab_order/model.rs::collect
 fn crates/pdfcer-gui-base/src/text/about.rs::attributions
 fn crates/pdfcer-gui-base/src/text/clipboard.rs::refusal
 fn crates/pdfcer-gui-base/src/text/editrefusal.rs::line
@@ -167,7 +163,7 @@ fn crates/pdfcer-gui-base/src/text/panels/objects.rs::object_note
 fn crates/pdfcer-gui-base/src/text/status/selection.rs::line
 fn crates/pdfcer-gui-base/src/text/textedit.rs::refusal
 fn crates/pdfcer-gui-base/src/text/unshare.rs::line
-fn crates/pdfcer-gui-base/src/tolerance.rs::show
+fn crates/pdfcer-gui-properties/src/tolerance.rs::show
 fn crates/pdfcer-gui-base/src/viewer/strip.rs::new
 fn crates/pdfcer-gui-base/src/wordmarkup.rs::spec
 fn crates/pdfcer-gui-sign/src/lib.rs::prepare
@@ -357,27 +353,27 @@ fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::page_block
 fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::section
 fn crates/pdfcer-gui-forms/src/panel/tab_order/register.rs::rows
 fn crates/pdfcer-gui/src/panels/pages/previews.rs::row
-fn crates/pdfcer-gui/src/panels/properties/choiceopts.rs::section
-fn crates/pdfcer-gui/src/panels/properties/dimension/mod.rs::section
-fn crates/pdfcer-gui/src/panels/properties/face.rs::popup_body
-fn crates/pdfcer-gui/src/panels/properties/fieldedit.rs::section
-fn crates/pdfcer-gui/src/panels/properties/formfield.rs::rename_row
-fn crates/pdfcer-gui/src/panels/properties/formfield.rs::section
+fn crates/pdfcer-gui-properties/src/choiceopts.rs::section
+fn crates/pdfcer-gui-properties/src/dimension/mod.rs::section
+fn crates/pdfcer-gui-properties/src/face.rs::popup_body
+fn crates/pdfcer-gui-properties/src/fieldedit.rs::section
+fn crates/pdfcer-gui-properties/src/formfield.rs::rename_row
+fn crates/pdfcer-gui-properties/src/formfield.rs::section
 fn crates/pdfcer-gui/src/panels/properties/geometry.rs::section
 fn crates/pdfcer-gui/src/panels/properties/geometry/annot.rs::section
-fn crates/pdfcer-gui/src/panels/properties/markup.rs::section
-fn crates/pdfcer-gui/src/panels/properties/markup/rows.rs::endings_row
-fn crates/pdfcer-gui/src/panels/properties/markup/textannot.rs::icon_row
-fn crates/pdfcer-gui/src/panels/properties/markup/textannot.rs::size_row
+fn crates/pdfcer-gui-properties/src/markup.rs::section
+fn crates/pdfcer-gui-properties/src/markup/rows.rs::endings_row
+fn crates/pdfcer-gui-properties/src/markup/textannot.rs::icon_row
+fn crates/pdfcer-gui-properties/src/markup/textannot.rs::size_row
 fn crates/pdfcer-gui/src/panels/properties/mod.rs::body_sections
 fn crates/pdfcer-gui/src/panels/properties/mod.rs::object_section
 fn crates/pdfcer-gui/src/panels/properties/mod.rs::property_rows
-fn crates/pdfcer-gui/src/panels/properties/paint.rs::section
+fn crates/pdfcer-gui-properties/src/paint.rs::section
 fn crates/pdfcer-gui/src/panels/properties/refusedchar.rs::section
 fn crates/pdfcer-gui/src/panels/properties/text.rs::sync
 fn crates/pdfcer-gui/src/panels/properties/text/style.rs::forecast
 fn crates/pdfcer-gui/src/panels/properties/textobject.rs::section
-fn crates/pdfcer-gui/src/panels/properties/widgetedit.rs::border_style_row
+fn crates/pdfcer-gui-properties/src/widgetedit.rs::border_style_row
 fn crates/pdfcer-gui/src/panels/redact/appearance.rs::controls
 fn crates/pdfcer-gui/src/panels/redact/mod.rs::marking_controls
 fn crates/pdfcer-gui/src/panels/signatures.rs::body
@@ -389,8 +385,6 @@ fn crates/pdfcer-gui/src/shell/commands/catalog/markup.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/measure.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/pages.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/view.rs::band
-fn crates/pdfcer-gui/src/shell/commands/ledger.rs::registration_succeeds_and_registers_every_command
-fn crates/pdfcer-gui/src/shell/commands/ledger.rs::the_icon_coverage_split_adds_up_to_the_registry
 fn crates/pdfcer-gui/src/shell/commands/reach/guards.rs::guard_claiming
 fn crates/pdfcer-gui/src/shell/manifest/view.rs::tab
 fn crates/pdfcer-gui/src/shell/menus.rs::built_in

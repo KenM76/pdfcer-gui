@@ -23,7 +23,7 @@ const WANTED_PT: f64 = 30.0;
 /// How close two point sizes have to be before this check calls them the same.
 const SAME_PT: f64 = 0.5;
 
-/// The label-size spinner's region, as `panels::properties::markup::textannot`
+/// The label-size spinner's region, as `pdfcer_gui_properties::markup::textannot`
 /// publishes it.
 const SIZE_REGION: &str = "properties.markup.textannot.size";
 
@@ -58,12 +58,7 @@ impl Check for StampSizeInThePropertiesBox {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 

@@ -66,7 +66,7 @@ everywhere in this shell.
 ### `fn markup_not_restylable`
 
 The reachability test behind it, and why R9 wants a sentence here rather
-than an empty space, are in `crate::panels::properties::markup`'s header.
+than an empty space, are in `pdfcer_gui_properties::markup`'s header.
 This doc records the part that belongs to the **words**: each claim below
 is checked against a named engine verb, because a limitation sentence
 nobody checked is the one way this string can lie.
@@ -84,7 +84,7 @@ here that the mark cannot be restyled at all would be false for those.
   unless distortion is allowed — that refusal arrives from the engine with
   its own message and is not this sentence's subject.)
 - **delete** — [`markup_locked`] already promises it, and
-  `crate::panels::properties::annotdelete` speaks for any annotation: the
+  `pdfcer_gui_properties::annotdelete` speaks for any annotation: the
   verb is document-wide rather than per-subtype.
 - **the note** — `set_markup_note` refuses a ce dimension and a widget, and
   nothing else.

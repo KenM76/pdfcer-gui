@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use egui::{Pos2, Rect};
 use pdfcer_core::annot_author::Quad;
 use pdfcer_core::page_tree::{Page, Rect as PdfRect};
-use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, TextPosition};
+use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, GlyphRef, TextPosition};
 use pdfcer_core::text_extract::PageText;
 
 use bands::{Accum, Band};
@@ -420,6 +420,43 @@ fn resolve(
         return None;
     }
 
+    let boxes = glyph_boxes(model, &covered);
+    let text = selected_text(ctx, anchor, focus);
+
+    // The projection into canvas space, through `find::reveal::quad_to_canvas`
+    // — the SAME function Find projects its hits with. Reusing it rather than
+    // mapping two corners here is what makes a selection box and a find box over
+    // the same word land in the same place on a rotated page: it maps all four
+    // corners and bounds them, because `/Rotate 90` sends the `ul`/`lr` pair to
+    // two corners that are no longer the extremes.
+    //
+    // **Both spaces are kept, and they are pushed in the same iteration** —
+    // module header §5.1. A box whose projection declines contributes to
+    // *neither*: the two vectors are index-aligned by construction, and a
+    // `filter_map` on one with a plain `map` on the other would let the wash and
+    // the authored mark describe different sets of glyphs, in the direction
+    // nobody would notice (the mark is in the file; the wash is gone by the next
+    // frame).
+    let mut quads: Vec<Rect> = Vec::with_capacity(boxes.len());
+    let mut page_quads: Vec<Quad> = Vec::with_capacity(boxes.len());
+    for (_, accum) in boxes {
+        let quad = accum.quad();
+        if let Some(canvas) = crate::find::reveal::quad_to_canvas(&quad, ctx.page) {
+            quads.push(canvas);
+            page_quads.push(quad);
+        }
+    }
+    if quads.is_empty() {
+        return None;
+    }
+
+    Some(TextSelection::new(
+        ctx.index, anchor, focus, ctx.epoch, quads, page_quads, text,
+    ))
+}
+
+/// One box per line the covered glyphs sit on, in the order the lines are first met.
+fn glyph_boxes(model: &EditableTextModel<'_>, covered: &[GlyphRef]) -> Vec<(Band, Accum)> {
     // Which line the engine clustered each glyph onto. Built from
     // `model.lines()` rather than by re-clustering on baseline y: the engine's
     // lines already account for the backward-jump split that separates two
@@ -437,7 +474,7 @@ fn resolve(
     // on the line index: the count is one per line of the selection, so a linear
     // scan is cheaper than hashing, and the order is the point.
     let mut boxes: Vec<(Band, Accum)> = Vec::new();
-    for gref in &covered {
+    for gref in covered {
         let Some(glyph) = model.glyph(*gref) else {
             continue;
         };
@@ -487,7 +524,11 @@ fn resolve(
             None => boxes.push((band, cell)),
         }
     }
+    boxes
+}
 
+/// The selected characters, copied verbatim from the runs between `anchor` and `focus`.
+fn selected_text(ctx: &PageContext<'_>, anchor: TextPosition, focus: TextPosition) -> String {
     // The characters, from the runs themselves. `get(..)` rather than indexing:
     // core guarantees a `TextPosition`'s offset is on a glyph boundary and
     // therefore on a UTF-8 boundary, and a stale position that is not must
@@ -518,37 +559,7 @@ fn resolve(
             text.push_str(slice);
         }
     }
-
-    // The projection into canvas space, through `find::reveal::quad_to_canvas`
-    // — the SAME function Find projects its hits with. Reusing it rather than
-    // mapping two corners here is what makes a selection box and a find box over
-    // the same word land in the same place on a rotated page: it maps all four
-    // corners and bounds them, because `/Rotate 90` sends the `ul`/`lr` pair to
-    // two corners that are no longer the extremes.
-    //
-    // **Both spaces are kept, and they are pushed in the same iteration** —
-    // module header §5.1. A box whose projection declines contributes to
-    // *neither*: the two vectors are index-aligned by construction, and a
-    // `filter_map` on one with a plain `map` on the other would let the wash and
-    // the authored mark describe different sets of glyphs, in the direction
-    // nobody would notice (the mark is in the file; the wash is gone by the next
-    // frame).
-    let mut quads: Vec<Rect> = Vec::with_capacity(boxes.len());
-    let mut page_quads: Vec<Quad> = Vec::with_capacity(boxes.len());
-    for (_, accum) in boxes {
-        let quad = accum.quad();
-        if let Some(canvas) = crate::find::reveal::quad_to_canvas(&quad, ctx.page) {
-            quads.push(canvas);
-            page_quads.push(quad);
-        }
-    }
-    if quads.is_empty() {
-        return None;
-    }
-
-    Some(TextSelection::new(
-        ctx.index, anchor, focus, ctx.epoch, quads, page_quads, text,
-    ))
+    text
 }
 
 /// **Answer the text selection's own two chords, Ctrl+A and Ctrl+C.**

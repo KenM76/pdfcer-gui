@@ -28,7 +28,7 @@ const OFFER: &str = "redraw-offer"; // ui-text-exempt: a trace event name, never
 const STYLED: &str = "set-text-annot-style-applied"; // ui-text-exempt: a trace event name, never displayed
 const FADED: &str = "set-annot-opacity-applied"; // ui-text-exempt: a trace event name, never displayed
 const RECOLOURED: &str = "set-marker-colour-applied"; // ui-text-exempt: a trace event name, never displayed
-/// Mirror `panels::properties::markup::{textbox, anyannot, textannot}`'s regions.
+/// Mirror `pdfcer_gui_properties::markup::{textbox, anyannot, textannot}`'s regions.
 const TEXT_BOX: &str = "properties.markup.textbox";
 const WIDTH: &str = "properties.markup.textbox.width";
 const SIZE: &str = "properties.markup.textbox.size";

@@ -665,7 +665,7 @@ can miss the body test entirely.
 
 An annotation the walk cannot find has been deleted, and this function
 does **not** drop the selection for it. Deselection on delete is
-`panels::properties::annotdelete`'s job and it has an operator-facing
+`pdfcer_gui_properties::annotdelete`'s job and it has an operator-facing
 disclosure attached; a silent drop here would race it and produce two
 different behaviours for one event depending on which ran first.
 

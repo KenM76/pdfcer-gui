@@ -55,7 +55,7 @@ only ever talking about one of them:
 | which fill | whose surface | state |
 |---|---|---|
 | the fill the **pen** authors a NEW mark with | this module, the Markup ▸ Style group | ⬜ **deliberately absent**, and not a gap. `spec` passes `interior: None` for every shape, and on a CAD sheet an unfilled comment shape is the only kind that does not hide the content it is about |
-| the fill of a mark **already on the page** | `panels::properties::markup`, the contextual Format tab | ✅ being built — an operator who wants a filled shape places one and fills it, which is a decision they made about a specific mark rather than a default applied to every future one |
+| the fill of a mark **already on the page** | `pdfcer_gui_properties::markup`, the contextual Format tab | ✅ being built — an operator who wants a filled shape places one and fills it, which is a decision they made about a specific mark rather than a default applied to every future one |
 
 ⇒ The distinction is the whole answer to *"why can I fill that rectangle and
 not this pen?"*, and a row that named neither surface could not give it.

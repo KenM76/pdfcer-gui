@@ -326,7 +326,7 @@ the caret be dimmed **during** the drag, which is worth more than the
 sentence.
 
 ⇒ The engine's guard stays the authority; this is a forecast of it, in the
-same relationship `panels::properties::formfield::refuses_delete` has with
+same relationship `pdfcer_gui_properties::formfield::refuses_delete` has with
 `EditSession::deletion_refusal`. If the two ever disagree, the engine wins
 and [`bookmark_move_declined_engine`] is what the operator reads.
 

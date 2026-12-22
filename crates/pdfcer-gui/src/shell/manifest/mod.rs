@@ -53,7 +53,44 @@ pub fn apply_paste_chords(shell: &mut Shell, order: crate::app::prefs::PasteChor
 /// **The complete pdfcer shell.**
 #[must_use]
 pub fn built_in() -> Shell {
-    let mut shell = Shell::new()
+    let shell = with_chrome(with_modes(Shell::new()));
+    let mut shell =
+        navigation_and_stacking_chords(clipboard_and_tool_chords(document_chords(shell)));
+    // -------------------------------------------------------------------
+    // CONTEXT MENUS — `RIBBON_IA.md` §6, "the other half of making
+    // selection meaningful".
+    //
+    // Assigned rather than chained because `egui_shell::Shell` has no
+    // `with_menus` builder, and adding one is `egui-shell`'s change to
+    // make, not this crate's. The field is public and the assignment is
+    // one line; a builder method would be nicer and is not worth reaching
+    // across a crate boundary for.
+    //
+    // `Shell::validate` does NOT check this half — it walks tabs, the QAT
+    // and the keymap — so `super::menus`' own tests carry the checks that
+    // matter: every command a menu names is registered, and every menu has
+    // something to offer.
+    // -------------------------------------------------------------------
+    shell.menus = Some(super::menus::built_in());
+
+    // -------------------------------------------------------------------
+    // THE COLLAPSE LADDER — `RIBBON_SCALING.md` §3.2.
+    //
+    // Applied last, over the finished tab list, because a collapse
+    // priority is a RANKING OF GROUPS AGAINST EACH OTHER and the only way
+    // to review a ranking is to see all of it in one place. See
+    // `ladder`'s header for the rule the ranking follows (Word's: the
+    // group that never collapses is the one carrying the verb the
+    // operator came to the tab for, not the smallest one) and for the two
+    // tests that keep the table honest as the tabs move under it.
+    // -------------------------------------------------------------------
+    ladder::apply(&mut shell);
+    shell
+}
+
+/// The three modes, in capability order.
+fn with_modes(shell: Shell) -> Shell {
+    shell
         // -------------------------------------------------------------------
         // MODES — `MODES_AND_PANELS.md` Part 1.
         //
@@ -120,6 +157,11 @@ pub fn built_in() -> Shell {
                 "tools",
             ],
         ))
+}
+
+/// The tabs, the quick-access toolbar, the trailing region and the left rail.
+fn with_chrome(shell: Shell) -> Shell {
+    shell
         // -------------------------------------------------------------------
         // TABS
         // -------------------------------------------------------------------
@@ -187,78 +229,83 @@ pub fn built_in() -> Shell {
         // it, `merge` filters it, and an operator overlay can reorder it —
         // exactly as for the QAT, the tabs, the trailing region and the keymap.
         .with_rail(rail::groups())
-        // -------------------------------------------------------------------
-        // KEYMAP
-        //
-        // Chords are opaque strings here; parsing them into modifiers and a
-        // key is the renderer's job, and doing it in the manifest would
-        // mean a manifest could not be read by a tool that does not link
-        // egui.
-        //
-        // Every binding below is one the shipped build already honours and
-        // already documents in its own keyboard-shortcuts window, EXCEPT
-        // the last five, which are new and are marked. Carrying the
-        // existing spellings verbatim — including `Ctrl+Y or Ctrl+Shift+Z`
-        // as two separate bindings for redo — is what stops the shortcut
-        // list and the keymap from being two sources of truth.
-        //
-        // THIS KEYMAP IS THE ONLY PLACE A CHORD IS BOUND TO A MEANING.
-        //
-        //
-        // The list below is therefore load-bearing rather than explanatory,
-        // and `app::keyboard::tests::no_chord_has_two_owners` enforces it:
-        // every chord `app::keyboard::collect` binds outright is checked
-        // against this map, in every spelling, and the test fails naming the
-        // chord and both claimants. Add a binding here for one of them and it
-        // goes red.
-        //
-        // NOT bound here, deliberately:
-        //
-        //   Delete / Backspace   The shortcut window lists these for
-        //                        "delete the selected pages", but the same
-        //                        keys delete a selected OBJECT on the
-        //                        canvas. Which one applies depends on where
-        //                        focus is, and a global binding cannot
-        //                        express that. It stays canvas-scoped.
-        //   The four ARROWS  They nudge the selected markup a point at a
-        //                        time (`canvas::moving::nudge`), and their
-        //                        operand is the CANVAS SELECTION — which is
-        //                        not a command's operand and cannot be one.
-        //                        Canvas-scoped for Delete's reason exactly:
-        //                        which surface an arrow belongs to depends on
-        //                        where focus is, and a global binding cannot
-        //                        express that. `Alt+Up` / `Alt+Down` below ARE
-        //                        bound here and do not collide — the nudge
-        //                        refuses every modifier shape but bare and
-        //                        Ctrl, reading them itself rather than through
-        //                        `consume_key`, whose matching ignores extra
-        //                        Alt. See that module's `step_for`.
-        //   PageUp / PageDown / Home / End / Ctrl+Plus / Ctrl+Minus
-        //                        Viewer navigation, handled in the app's
-        //                        own keyboard layer against the view state.
-        //                        They are not ribbon commands and putting
-        //                        them here would give them a second owner.
-        // Ctrl+F IS bound here now, and the comment it replaces is worth
-        // keeping visible because it was right about the control and wrong
-        // about the chord:
-        //
-        //     Ctrl+F   Find lives in the status bar, which this manifest
-        //              does not describe.
-        //
-        // The first clause still holds — `RIBBON_IA.md` §6 puts the Find
-        // TOGGLE on the status bar, and `edit.find` is on no tab. The second
-        // does not follow from it. A keymap is not a description of controls;
-        // it is the ONE place a chord is bound to a meaning, which is the
-        // property the two-owner defect was fixed by establishing. Leaving
-        // Ctrl+F out of it would have meant binding it in
-        // `crate::app::keyboard` instead — a second owner, in the module whose
-        // whole header is about why there must not be one.
-        //
-        // So the rule is: the manifest binds every chord, whatever surface
-        // the control lives on; a surface this manifest does not describe is
-        // a reason for the command to be on no TAB, not a reason for its chord
-        // to be bound somewhere else.
-        // -------------------------------------------------------------------
+}
+
+// -------------------------------------------------------------------
+// KEYMAP
+//
+// Chords are opaque strings here; parsing them into modifiers and a
+// key is the renderer's job, and doing it in the manifest would
+// mean a manifest could not be read by a tool that does not link
+// egui.
+//
+// Every binding below is one the shipped build already honours and
+// already documents in its own keyboard-shortcuts window, EXCEPT
+// the last five, which are new and are marked. Carrying the
+// existing spellings verbatim — including `Ctrl+Y or Ctrl+Shift+Z`
+// as two separate bindings for redo — is what stops the shortcut
+// list and the keymap from being two sources of truth.
+//
+// THIS KEYMAP IS THE ONLY PLACE A CHORD IS BOUND TO A MEANING.
+//
+//
+// The list below is therefore load-bearing rather than explanatory,
+// and `app::keyboard::tests::no_chord_has_two_owners` enforces it:
+// every chord `app::keyboard::collect` binds outright is checked
+// against this map, in every spelling, and the test fails naming the
+// chord and both claimants. Add a binding here for one of them and it
+// goes red.
+//
+// NOT bound here, deliberately:
+//
+//   Delete / Backspace   The shortcut window lists these for
+//                        "delete the selected pages", but the same
+//                        keys delete a selected OBJECT on the
+//                        canvas. Which one applies depends on where
+//                        focus is, and a global binding cannot
+//                        express that. It stays canvas-scoped.
+//   The four ARROWS  They nudge the selected markup a point at a
+//                        time (`canvas::moving::nudge`), and their
+//                        operand is the CANVAS SELECTION — which is
+//                        not a command's operand and cannot be one.
+//                        Canvas-scoped for Delete's reason exactly:
+//                        which surface an arrow belongs to depends on
+//                        where focus is, and a global binding cannot
+//                        express that. `Alt+Up` / `Alt+Down` below ARE
+//                        bound here and do not collide — the nudge
+//                        refuses every modifier shape but bare and
+//                        Ctrl, reading them itself rather than through
+//                        `consume_key`, whose matching ignores extra
+//                        Alt. See that module's `step_for`.
+//   PageUp / PageDown / Home / End / Ctrl+Plus / Ctrl+Minus
+//                        Viewer navigation, handled in the app's
+//                        own keyboard layer against the view state.
+//                        They are not ribbon commands and putting
+//                        them here would give them a second owner.
+// Ctrl+F IS bound here now, and the comment it replaces is worth
+// keeping visible because it was right about the control and wrong
+// about the chord:
+//
+//     Ctrl+F   Find lives in the status bar, which this manifest
+//              does not describe.
+//
+// The first clause still holds — `RIBBON_IA.md` §6 puts the Find
+// TOGGLE on the status bar, and `edit.find` is on no tab. The second
+// does not follow from it. A keymap is not a description of controls;
+// it is the ONE place a chord is bound to a meaning, which is the
+// property the two-owner defect was fixed by establishing. Leaving
+// Ctrl+F out of it would have meant binding it in
+// `crate::app::keyboard` instead — a second owner, in the module whose
+// whole header is about why there must not be one.
+//
+// So the rule is: the manifest binds every chord, whatever surface
+// the control lives on; a surface this manifest does not describe is
+// a reason for the command to be on no TAB, not a reason for its chord
+// to be bound somewhere else.
+// -------------------------------------------------------------------
+/// File, select, align and undo chords.
+fn document_chords(shell: Shell) -> Shell {
+    shell
         // Ctrl+N — the universal chord, bound the day its command landed.
         //
         // Acrobat, a drawing program and SolidWorks all bind Ctrl+N to New, as does
@@ -316,6 +363,11 @@ pub fn built_in() -> Shell {
         .with_binding("Ctrl+Z", "edit.undo")
         .with_binding("Ctrl+Y", "edit.redo")
         .with_binding("Ctrl+Shift+Z", "edit.redo")
+}
+
+/// Clipboard, duplicate, tool-letter, text and format chords.
+fn clipboard_and_tool_chords(shell: Shell) -> Shell {
+    shell
         //
         // `V` `A` `T` `H` is not a preference — it is the layout Illustrator,
         // Photoshop, InDesign, Figma, Affinity and a drawing program (which uses `S`/`N`
@@ -370,6 +422,11 @@ pub fn built_in() -> Shell {
         .with_binding("Ctrl+B", "format.bold")
         .with_binding("Ctrl+I", "format.italic")
         .with_binding("Ctrl+U", "format.underline")
+}
+
+/// Document cycling, page, stacking, window and mode chords.
+fn navigation_and_stacking_chords(shell: Shell) -> Shell {
+    shell
         //
         // `Ctrl+Tab` / `Ctrl+Shift+Tab` to cycle and `Ctrl+W` to close: the
         // three every tabbed application on this desktop has bound, and
@@ -439,37 +496,7 @@ pub fn built_in() -> Shell {
         // arrow-key movement — not a mouse-only affordance.
         .with_binding("Ctrl+1", "mode.read")
         .with_binding("Ctrl+2", "mode.review")
-        .with_binding("Ctrl+3", "mode.edit");
-    // -------------------------------------------------------------------
-    // CONTEXT MENUS — `RIBBON_IA.md` §6, "the other half of making
-    // selection meaningful".
-    //
-    // Assigned rather than chained because `egui_shell::Shell` has no
-    // `with_menus` builder, and adding one is `egui-shell`'s change to
-    // make, not this crate's. The field is public and the assignment is
-    // one line; a builder method would be nicer and is not worth reaching
-    // across a crate boundary for.
-    //
-    // `Shell::validate` does NOT check this half — it walks tabs, the QAT
-    // and the keymap — so `super::menus`' own tests carry the checks that
-    // matter: every command a menu names is registered, and every menu has
-    // something to offer.
-    // -------------------------------------------------------------------
-    shell.menus = Some(super::menus::built_in());
-
-    // -------------------------------------------------------------------
-    // THE COLLAPSE LADDER — `RIBBON_SCALING.md` §3.2.
-    //
-    // Applied last, over the finished tab list, because a collapse
-    // priority is a RANKING OF GROUPS AGAINST EACH OTHER and the only way
-    // to review a ranking is to see all of it in one place. See
-    // `ladder`'s header for the rule the ranking follows (Word's: the
-    // group that never collapses is the one carrying the verb the
-    // operator came to the tab for, not the smallest one) and for the two
-    // tests that keep the table honest as the tabs move under it.
-    // -------------------------------------------------------------------
-    ladder::apply(&mut shell);
-    shell
+        .with_binding("Ctrl+3", "mode.edit")
 }
 
 pub use pdfcer_gui_base::ribbontabs::{

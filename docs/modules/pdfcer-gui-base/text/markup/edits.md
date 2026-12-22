@@ -235,7 +235,7 @@ which wrote one line to the trace and **said nothing at all to the
 operator** — it words one un-categorised sentence since O116 (2026-09-04),
 which names no cause and so replaces none of these.
 That is the identical shape the forms panel's `deletion_refusal`
-audit found the day before (`crate::panels::properties::formfield`), one
+audit found the day before (`pdfcer_gui_properties::formfield`), one
 annotation kind along, and it was found the same way: by asking what the
 engine offers rather than by re-reading this shell.
 
@@ -246,7 +246,7 @@ file** and only one of them is about a signature. An encrypted drawing and a
 certified one look identical on the canvas; telling an operator that a
 signature forbids the delete when in fact the file is encrypted sends them
 hunting for a signature that is not there. The mapping is
-[`crate::panels::properties::annotdelete::refusal_for`], a total match
+[`pdfcer_gui_properties::annotdelete::refusal_for`], a total match
 written in the engine's own guard order — exactly the shape
 `crate::app::actions::xobject::refusal_for` has for `unshare_form`, and for
 the same reason: a `_ =>` that silently swallows a mistyped variant name
@@ -275,7 +275,7 @@ Because it comes from a different place and has a different scope. Every
 member of that enum is derived from an `EditError` and describes the **whole
 document**; this is a bit in the selected annotation's own flags word, and
 two annotations on one page can disagree about it. Folding it in would make
-`crate::panels::properties::annotdelete::refusal_for` — a total match over
+`pdfcer_gui_properties::annotdelete::refusal_for` — a total match over
 `EditError` — answerable for a variant no `EditError` produces.
 
 # It is the more actionable of the two facts, and that is why it wins

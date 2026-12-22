@@ -224,12 +224,7 @@ impl Check for TheStripNeverOrdersARasterItCannotFill {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive_a(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive_a(ctx, report))
     }
 }
 
@@ -251,12 +246,7 @@ impl Check for TheRasterWallStopsTheZoomInsteadOfPaintingAnError {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive_b(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive_b(ctx, report))
     }
 }
 

@@ -58,12 +58,7 @@ impl Check for TheFaceChooserOffersAFaceTheDocumentDoesNotContain {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 
@@ -249,7 +244,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              opened and declared no `{ADDABLE_REGION}` region.\n\
              `pdfcer-core` v0.15.0 authors a standard-14 `/Font` resource on demand, so a page \
              built from one embedded face should offer thirteen or fourteen more. Three \
-             candidates. (1) **`panels::properties::face::choices` returned no addable rows** — \
+             candidates. (1) **`pdfcer_gui_properties::face::choices` returned no addable rows** — \
              it filters `Std14::ALL` against every `/BaseFont` in the pre-flight's `entries`, so \
              a fixture whose page genuinely carries all fourteen would legitimately produce \
              this; the Fonts panel says which fonts this page has. (2) **The popup never reached \

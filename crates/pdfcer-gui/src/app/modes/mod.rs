@@ -15,7 +15,9 @@ mod upgrade;
 pub use capability::Capabilities;
 pub use defaults::{ABSENT_PANELS, layout_for, layout_for_build};
 
-use egui_shell::dock::{Column, DockLayout, DockSide, DockState, PanelCatalog, PanelId, Stack};
+use egui_shell::dock::{
+    Column, DockLayout, DockSide, DockState, PanelAddress, PanelCatalog, PanelId, SideLayout, Stack,
+};
 use egui_shell::layout::{ResetScope, Unseen};
 use egui_shell::manifest::Shell;
 
@@ -122,59 +124,10 @@ impl Modes {
         let remembered = restored.is_some();
         let default = layout_for_build(mode_id, catalog);
 
-        // A PANEL ADDED IN A NEW RELEASE MUST NOT BE BORN INVISIBLE.
-        //
-        // A mode is a remembered workspace, so an operator who upgrades
-        // restores an arrangement saved before the new panel existed and never
-        // sees it — and the portable build's own `BUILD-INFO.txt` tells them
-        // to keep `userdata/`, so the more carefully they upgrade the more
-        // reliably they miss it. Measured before this landed: the Pages panel
-        // gave `remembered=true panels=1` against `remembered=false panels=2`
-        // on a fresh profile.
-        //
-        // Neither obvious fix works. Forcing the default over a remembered
-        // layout discards the operator's own arrangement, which is the whole
-        // feature. Leaving it means every panel from now on ships hidden.
-        //
-        // So `egui-shell` records which panels EXISTED when a workspace was
-        // written, and the two states a layout otherwise cannot tell apart —
-        // *closed on purpose* and *did not exist yet* — become distinguishable.
-        // This is the application half, and it is here rather than in the
-        // shell because what to do about an unstamped file is a decision about
-        // THIS product's upgrade path.
         let registered = registered_panels(catalog);
         let mut layout = restored.unwrap_or_else(|| default.clone());
         if remembered {
-            let candidates = match store.document().unseen_panels(&ws, &registered) {
-                // The ordinary case from the second launch onward: the file
-                // says what it knew, and only genuinely new panels appear.
-                Unseen::New(ids) => ids,
-                // Written before anything was recorded — the one-time upgrade.
-                // Every registered panel is a candidate, and `adopt` skips the
-                // ones already mounted, so the net effect is exactly the panels
-                // that are missing from a layout that predates the record.
-                //
-                // This can re-open a panel the operator closed BEFORE the
-                // record existed, once. That is the cost, it is bounded to a
-                // single launch per install, and the alternative is that the
-                // upgrade case silently does nothing forever — which is the
-                // defect.
-                Unseen::Unknown => registered.clone(),
-            };
-            let added = adopt(&mut layout, &default, &candidates);
-            if !added.is_empty() {
-                crate::diag::trace(|| {
-                    format!(
-                        // ui-text-exempt: diagnostic trace, never displayed.
-                        "mode-adopted-panels mode={mode_id} added={}",
-                        added
-                            .iter()
-                            .map(PanelId::as_str)
-                            .collect::<Vec<_>>()
-                            .join(",")
-                    )
-                });
-            }
+            adopt_unseen(store, &ws, mode_id, &mut layout, &default, &registered);
         }
         upgrade::apply(store.document_mut(), &ws, &mut layout, remembered);
         dock.set_layout(layout);
@@ -285,6 +238,67 @@ fn registered_panels(catalog: &dyn PanelCatalog) -> Vec<PanelId> {
         .collect()
 }
 
+/// Mount into a remembered `layout` the registered panels its workspace has not seen.
+fn adopt_unseen(
+    store: &LayoutStore,
+    ws: &str,
+    mode_id: &str,
+    layout: &mut DockLayout,
+    default: &DockLayout,
+    registered: &[PanelId],
+) {
+    // A PANEL ADDED IN A NEW RELEASE MUST NOT BE BORN INVISIBLE.
+    //
+    // A mode is a remembered workspace, so an operator who upgrades
+    // restores an arrangement saved before the new panel existed and never
+    // sees it — and the portable build's own `BUILD-INFO.txt` tells them
+    // to keep `userdata/`, so the more carefully they upgrade the more
+    // reliably they miss it. Measured before this landed: the Pages panel
+    // gave `remembered=true panels=1` against `remembered=false panels=2`
+    // on a fresh profile.
+    //
+    // Neither obvious fix works. Forcing the default over a remembered
+    // layout discards the operator's own arrangement, which is the whole
+    // feature. Leaving it means every panel from now on ships hidden.
+    //
+    // So `egui-shell` records which panels EXISTED when a workspace was
+    // written, and the two states a layout otherwise cannot tell apart —
+    // *closed on purpose* and *did not exist yet* — become distinguishable.
+    // This is the application half, and it is here rather than in the
+    // shell because what to do about an unstamped file is a decision about
+    // THIS product's upgrade path.
+    let candidates = match store.document().unseen_panels(ws, registered) {
+        // The ordinary case from the second launch onward: the file
+        // says what it knew, and only genuinely new panels appear.
+        Unseen::New(ids) => ids,
+        // Written before anything was recorded — the one-time upgrade.
+        // Every registered panel is a candidate, and `adopt` skips the
+        // ones already mounted, so the net effect is exactly the panels
+        // that are missing from a layout that predates the record.
+        //
+        // This can re-open a panel the operator closed BEFORE the
+        // record existed, once. That is the cost, it is bounded to a
+        // single launch per install, and the alternative is that the
+        // upgrade case silently does nothing forever — which is the
+        // defect.
+        Unseen::Unknown => registered.to_vec(),
+    };
+    let added = adopt(layout, default, &candidates);
+    if !added.is_empty() {
+        crate::diag::trace(|| {
+            format!(
+                // ui-text-exempt: diagnostic trace, never displayed.
+                "mode-adopted-panels mode={mode_id} added={}",
+                added
+                    .iter()
+                    .map(PanelId::as_str)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )
+        });
+    }
+}
+
 /// Mount `new` into `layout` wherever `default` puts them.
 fn adopt(layout: &mut DockLayout, default: &DockLayout, new: &[PanelId]) -> Vec<PanelId> {
     let mut added = Vec::new();
@@ -303,87 +317,96 @@ fn adopt(layout: &mut DockLayout, default: &DockLayout, new: &[PanelId]) -> Vec<
             DockSide::Left => &mut layout.left,
             DockSide::Right => &mut layout.right,
         };
-        // Fall back outwards rather than giving up: a remembered layout may
-        // have fewer columns or stacks than the default (the operator
-        // collapsed one), and the panel still has to arrive somewhere. The
-        // last stack of the last column is the closest surviving relative of
-        // the position the default asked for.
-        // Indices are resolved BEFORE borrowing, because `get_mut(..)
-        // .or_else(|| ..last_mut())` borrows the same vector twice and the
-        // compiler is right to refuse it.
-        let column_ix = at.column.min(side.columns.len().saturating_sub(1));
-        if let Some(column) = side.columns.get_mut(column_ix) {
-            let stack_ix = at.stack.min(column.stacks.len().saturating_sub(1));
-            if let Some(stack) = column.stacks.get_mut(stack_ix) {
-                stack.tabs.push(id.clone());
-                // **And it is RAISED, or the whole function is a no-op the
-                // trace reports as a success.**
-                //
-                //
-                // For a panel whose whole purpose is discoverability that is
-                // identical to not shipping it. The **Tool panel** is exactly
-                // that panel: built to answer *"no side bar area showing what
-                // tool is active"*, adopted correctly into every upgraded
-                // layout, and never once seen by the operator who reported the
-                // gap — because he has run this build for two weeks and his
-                // layout predates it.
-                //
-                // This function's own doc comment had already reasoned to the
-                // edge of it: *"a panel appended to the end of the first stack
-                // would land beside whatever happens to be there … the operator
-                // sees a tab bar grow by one and has no reason to think a
-                // feature arrived."* It then solved the placement half and left
-                // the visibility half, which is the harder half and the one an
-                // operator can actually perceive.
-                //
-                // **Once, on adoption — not every frame.** A panel that raised
-                // itself on every start would fight an operator who had
-                // deliberately tabbed it behind something else, which is a
-                // choice they are entitled to make about a panel they have
-                // already met. Adoption happens exactly once per panel per
-                // layout, which is precisely the moment "a feature arrived" is
-                // true.
-                stack.active = stack.tabs.len().saturating_sub(1);
-                added.push(id.clone());
-                continue;
-            }
+        if !raise_in_nearest_stack(side, &at, id) {
+            open_in_new_column(side, id);
         }
-        {
-            // The side is empty — Read mode's right dock, for instance. Not a
-            // fallback for an unexpected state: a mode with nothing on one
-            // side is an ordinary arrangement, and a panel the default puts
-            // there still has to arrive.
-            side.columns.push(Column {
-                stacks: vec![Stack::new(id.clone())],
-                share: 1.0,
-            });
-            // **And the side has to be shown, or this whole function is a
-            // no-op the trace reports as a success.**
-            //
-            // Found by running the binary, not by a test: adopting Forms into
-            // an upgraded Read layout printed `added=view.panel_forms`, the
-            // saved `layout.ron` carried the panel, and the window drew no
-            // right dock at all. A side that has never held anything is
-            // persisted `visible: false`, and adding a column to it does not
-            // change that.
-            //
-            // **The condition is `columns.is_empty()`, and the narrowness is
-            // the point.** `SideLayout::visible`'s own doc calls hiding "a
-            // view state, not a destruction" — an operator who collapses a
-            // populated dock has made a choice, and a new panel arriving must
-            // not overrule it; it goes into the arrangement the side keeps
-            // while hidden, and appears when they open it again. A side with
-            // no columns has no such choice behind it: nothing was ever there
-            // to collapse, so `false` means "empty", not "not now".
-            //
-            // This is the same distinction the upgrade path already draws one
-            // level up — a genuinely new panel appears, one closed on purpose
-            // stays closed — applied to the side rather than to the panel.
-            side.visible = true;
-            added.push(id.clone());
-        }
+        added.push(id.clone());
     }
     added
+}
+
+/// Push `id` into the stack nearest `at` on `side` and raise it; false if the side has no stack.
+fn raise_in_nearest_stack(side: &mut SideLayout, at: &PanelAddress, id: &PanelId) -> bool {
+    // Fall back outwards rather than giving up: a remembered layout may
+    // have fewer columns or stacks than the default (the operator
+    // collapsed one), and the panel still has to arrive somewhere. The
+    // last stack of the last column is the closest surviving relative of
+    // the position the default asked for.
+    // Indices are resolved BEFORE borrowing, because `get_mut(..)
+    // .or_else(|| ..last_mut())` borrows the same vector twice and the
+    // compiler is right to refuse it.
+    let column_ix = at.column.min(side.columns.len().saturating_sub(1));
+    if let Some(column) = side.columns.get_mut(column_ix) {
+        let stack_ix = at.stack.min(column.stacks.len().saturating_sub(1));
+        if let Some(stack) = column.stacks.get_mut(stack_ix) {
+            stack.tabs.push(id.clone());
+            // **And it is RAISED, or the whole function is a no-op the
+            // trace reports as a success.**
+            //
+            //
+            // For a panel whose whole purpose is discoverability that is
+            // identical to not shipping it. The **Tool panel** is exactly
+            // that panel: built to answer *"no side bar area showing what
+            // tool is active"*, adopted correctly into every upgraded
+            // layout, and never once seen by the operator who reported the
+            // gap — because he has run this build for two weeks and his
+            // layout predates it.
+            //
+            // This function's own doc comment had already reasoned to the
+            // edge of it: *"a panel appended to the end of the first stack
+            // would land beside whatever happens to be there … the operator
+            // sees a tab bar grow by one and has no reason to think a
+            // feature arrived."* It then solved the placement half and left
+            // the visibility half, which is the harder half and the one an
+            // operator can actually perceive.
+            //
+            // **Once, on adoption — not every frame.** A panel that raised
+            // itself on every start would fight an operator who had
+            // deliberately tabbed it behind something else, which is a
+            // choice they are entitled to make about a panel they have
+            // already met. Adoption happens exactly once per panel per
+            // layout, which is precisely the moment "a feature arrived" is
+            // true.
+            stack.active = stack.tabs.len().saturating_sub(1);
+            return true;
+        }
+    }
+    false
+}
+
+/// Open a new column on `side` holding `id`, and show the side.
+fn open_in_new_column(side: &mut SideLayout, id: &PanelId) {
+    // The side is empty — Read mode's right dock, for instance. Not a
+    // fallback for an unexpected state: a mode with nothing on one
+    // side is an ordinary arrangement, and a panel the default puts
+    // there still has to arrive.
+    side.columns.push(Column {
+        stacks: vec![Stack::new(id.clone())],
+        share: 1.0,
+    });
+    // **And the side has to be shown, or this whole function is a
+    // no-op the trace reports as a success.**
+    //
+    // Found by running the binary, not by a test: adopting Forms into
+    // an upgraded Read layout printed `added=view.panel_forms`, the
+    // saved `layout.ron` carried the panel, and the window drew no
+    // right dock at all. A side that has never held anything is
+    // persisted `visible: false`, and adding a column to it does not
+    // change that.
+    //
+    // **The condition is `columns.is_empty()`, and the narrowness is
+    // the point.** `SideLayout::visible`'s own doc calls hiding "a
+    // view state, not a destruction" — an operator who collapses a
+    // populated dock has made a choice, and a new panel arriving must
+    // not overrule it; it goes into the arrangement the side keeps
+    // while hidden, and appears when they open it again. A side with
+    // no columns has no such choice behind it: nothing was ever there
+    // to collapse, so `false` means "empty", not "not now".
+    //
+    // This is the same distinction the upgrade path already draws one
+    // level up — a genuinely new panel appears, one closed on purpose
+    // stays closed — applied to the side rather than to the panel.
+    side.visible = true;
 }
 
 /// The shared tail of the two start-up paths.

@@ -33,7 +33,7 @@ const ADD_WEB: &str = "add-link.web";
 const ADD_FIELD: &str = "add-link.field";
 const ADD_BORDER: &str = "add-link.border";
 const ADD_BUTTON: &str = "add-link.add";
-/// Mirror `panels::properties::link`.
+/// Mirror `pdfcer_gui_properties::link`.
 const PROPS_WEB: &str = "properties.link.web";
 const PROPS_FIELD: &str = "properties.link.field";
 const PROPS_BORDER: &str = "properties.link.border";
@@ -55,7 +55,7 @@ const CORNER_TO: (f64, f64) = (340.0, 250.0);
 const RESIZED: &str = "resize-annotation-applied"; // ui-text-exempt: a trace event name, never displayed
 const ARMED: &str = "place-armed"; // ui-text-exempt: a trace event name, never displayed
 const RECT: &str = "ui-rect"; // ui-text-exempt: a trace event name, never displayed
-/// Mirror `dialogs::link::REGION_BODY` and `panels::properties::link::REGION`.
+/// Mirror `dialogs::link::REGION_BODY` and `pdfcer_gui_properties::link::REGION`.
 const ADD_WINDOW: &str = "dialog:add-link";
 const PROPS_SECTION: &str = "properties.link";
 

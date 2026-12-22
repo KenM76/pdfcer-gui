@@ -94,7 +94,7 @@ fn part_rows(ui: &mut Ui, rows: &Rows<'_>, part: &Part, stroke: &mut PartStroke)
         (part.dash, Some(&dash_set)),
         rows.reach(part.picks[0]),
         |ui, value| {
-            pdfcer_gui_base::dimlinetype::line_type_editor(
+            pdfcer_gui_properties::dimlinetype::line_type_editor(
                 ui,
                 &dash_region,
                 Some(&dash_region),
@@ -145,7 +145,7 @@ fn mark_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (size, Some("dimension-groups.centre-mark.gap.set")), // ui-text-exempt: trace region name
         rows.reach(|p| p.centre_mark_gap),
         |ui, value| {
-            pdfcer_gui_base::dimensionoverrides::centre_mark_size_editor(
+            pdfcer_gui_properties::dimensionoverrides::centre_mark_size_editor(
                 ui,
                 "dimension-group-mark-gap",
                 value,
@@ -161,7 +161,7 @@ fn mark_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (size, Some("dimension-groups.centre-mark.extension.set")), // ui-text-exempt: trace region name
         rows.reach(|p| p.centre_mark_extension),
         |ui, value| {
-            pdfcer_gui_base::dimensionoverrides::centre_mark_size_editor(
+            pdfcer_gui_properties::dimensionoverrides::centre_mark_size_editor(
                 ui,
                 "dimension-group-mark-reach",
                 value,

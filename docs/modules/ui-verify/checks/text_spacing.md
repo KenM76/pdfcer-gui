@@ -5,7 +5,7 @@ Superscript, and the file changes.**
 
 ## What it guards
 
-The fold under the Text section (`panels::properties::textspacing`) carries
+The fold under the Text section (`pdfcer_gui_properties::textspacing`) carries
 tracking, word spacing, width, baseline shift and the three position buttons.
 Each raises `Action::TextStyle` with a `StyleChange` that `stamp` turns into
 `FormatRequest::char_spacing`, `word_spacing`, `h_scale`, `rise` or `script`.

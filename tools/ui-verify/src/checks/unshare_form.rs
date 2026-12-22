@@ -106,12 +106,9 @@ impl Check for TheContextMenuGivesThisPageItsOwnCopyOfASharedForm {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive_shared(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| {
+            drive_shared(ctx, report)
+        })
     }
 }
 
@@ -131,12 +128,9 @@ impl Check for TheUnshareDeclinesWhenNothingElseDrawsTheForm {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive_unshared(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| {
+            drive_unshared(ctx, report)
+        })
     }
 }
 

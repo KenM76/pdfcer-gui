@@ -119,7 +119,7 @@ reasoning is.
 
 ### `fn a_dotted_rename_is_worded_even_though_the_panel_greys_it`
 
-`panels::properties::formfield` greys Rename while the typed text contains
+`pdfcer_gui_properties::formfield` greys Rename while the typed text contains
 a period, so an operator cannot provoke this from that control. The
 assertion is here anyway, and NOT because more coverage is better:
 

@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup.md`.
 
 use egui::{Color32, Pos2};
-use pdfcer_core::annot_author::{LineEnding, MarkupSpec, Quad, TextMarkupKind};
+use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec, Quad, TextMarkupKind};
 use pdfcer_core::page_tree::Rect as PageRect;
 
 use crate::app::actions::Action;
@@ -100,8 +100,7 @@ pub enum Refusal {
     Mismatched,
 }
 
-/// The `/BE /I` intensity every revision cloud this shell authors carries.
-pub const CLOUD_INTENSITY: f64 = 1.0;
+pub use pdfcer_gui_properties::markup::CLOUD_INTENSITY;
 
 /// Build the `pdfcer-core` spec one markup gesture authors.
 #[must_use]
@@ -124,64 +123,9 @@ pub fn spec(kind: MarkupKind, geometry: &Geometry, pen: pen::Pen) -> Option<Mark
         (
             MarkupKind::Rectangle | MarkupKind::Ellipse | MarkupKind::Arrow | MarkupKind::Highlight,
             Geometry::Band { start, end },
-        ) => {
-            let rect = PageRect::from_corners(
-                start.0.min(end.0),
-                start.1.min(end.1),
-                start.0.max(end.0),
-                start.1.max(end.1),
-            );
-            Some(match kind {
-                MarkupKind::Rectangle => MarkupSpec::Square {
-                    rect,
-                    border: Some(color),
-                    // No fill. A filled comment shape hides the drawing it is a
-                    // comment about, which on a CAD sheet is the whole content
-                    // under it.
-                    interior: None,
-                    border_width: width,
-                    //
-                    // Named explicitly rather than absorbed by a struct update,
-                    // for the reason `to_engine_settings` states about the same
-                    // situation in the print adapter: a `..Default::default()`
-                    // would have taken this field silently and would take the
-                    // NEXT one too, which is how a shell comes to ignore a
-                    // capability the engine grew for it. The compile error this
-                    // replaced is the whole value of naming every field.
-                    //
-                    // The cloud is a SEPARATE control — `RIBBON_IA.md` §5.5's
-                    // revision-cloud row — and giving Rectangle a cloudy border
-                    // would change what a shipped control draws without asking.
-                    border_effect: None,
-                },
-                MarkupKind::Ellipse => MarkupSpec::Circle {
-                    rect,
-                    border,
-                    interior,
-                    border_width: width,
-                },
-                // RAW `start` and `end` — see this function's docs.
-                MarkupKind::Arrow => MarkupSpec::Line {
-                    start: *start,
-                    end: *end,
-                    color,
-                    width,
-                    // Tail then head, in the operator's own words. `None` at the
-                    // start is what makes the raw-endpoint rule above
-                    // load-bearing rather than decorative.
-                    endings: (LineEnding::None, LineEnding::OpenArrow),
-                    // An open arrowhead has nothing to fill.
-                    interior: None,
-                },
-                // Exactly one quad, always, so `validate_geometry`'s empty-quad
-                // refusal is structurally unreachable from this path.
-                _ => MarkupSpec::TextMarkup {
-                    kind: TextMarkupKind::Highlight,
-                    quads: vec![Quad::from_rect(rect)],
-                    color,
-                },
-            })
-        }
+        ) => Some(band_spec(
+            kind, *start, *end, color, width, border, interior,
+        )),
         (MarkupKind::PolyLine, Geometry::Vertices(vertices)) => Some(MarkupSpec::PolyLine {
             vertices: vertices.clone(),
             color,
@@ -196,30 +140,7 @@ pub fn spec(kind: MarkupKind, geometry: &Geometry, pen: pen::Pen) -> Option<Mark
             interior,
             width,
         }),
-        // **The revision cloud**, and the ONLY line in this module that
-        // distinguishes it from the arm above.
-        //
-        // `intensity` is the whole of the difference in the file. Table 167's
-        // `I` row is typed `number` and constrained *"in the range 0 to 2"* —
-        // a CONTINUOUS range, not the enumeration `{0, 1, 2}` it is routinely
-        // mis-read as; `pdfcer-core`'s `MarkupSpec::Cloud` carries the evidence
-        // (the sibling `S` row in the same four-line table uses the standard's
-        // enumeration idiom, and `I` does not). So a shell may pick any value
-        // in the range and 1.0 is a choice rather than the only legal one.
-        //
-        // **1.0 is Acrobat's own default cloud**, which is the whole argument.
-        // The standing tie-breaker for anything an operator will compare
-        // against the program they are replacing is *make it work the way the
-        // other program does*, and a reviewer who draws a cloud in pdfcer and a
-        // cloud in Acrobat over the same drawing must not be able to tell which
-        // is which by the size of the scallop.
-        //
-        // It is deliberately **not** exposed as a control. `markup.line_width`,
-        // `markup.fill` and `markup.opacity` are all in
-        // `crate::shell::manifest::PLANNED` for the same reason — Style sets the
-        // NEXT markup's properties and only colour has a control today — and a
-        // cloud-intensity slider arriving before a line-width one would be this
-        // shell offering the ninth-most-wanted property first.
+        // The revision cloud: `intensity` (see `CLOUD_INTENSITY`) is its only difference from Polygon.
         (MarkupKind::Cloud, Geometry::Vertices(vertices)) => Some(MarkupSpec::Cloud {
             vertices: vertices.clone(),
             border: Some(color),
@@ -243,6 +164,74 @@ pub fn spec(kind: MarkupKind, geometry: &Geometry, pen: pen::Pen) -> Option<Mark
     }
 }
 
+/// The spec for a two-point band kind; `start` and `end` are the raw gesture corners.
+fn band_spec(
+    kind: MarkupKind,
+    start: (f64, f64),
+    end: (f64, f64),
+    color: Color,
+    width: f64,
+    border: Option<Color>,
+    interior: Option<Color>,
+) -> MarkupSpec {
+    let rect = PageRect::from_corners(
+        start.0.min(end.0),
+        start.1.min(end.1),
+        start.0.max(end.0),
+        start.1.max(end.1),
+    );
+    match kind {
+        MarkupKind::Rectangle => MarkupSpec::Square {
+            rect,
+            border: Some(color),
+            // No fill. A filled comment shape hides the drawing it is a
+            // comment about, which on a CAD sheet is the whole content
+            // under it.
+            interior: None,
+            border_width: width,
+            //
+            // Named explicitly rather than absorbed by a struct update,
+            // for the reason `to_engine_settings` states about the same
+            // situation in the print adapter: a `..Default::default()`
+            // would have taken this field silently and would take the
+            // NEXT one too, which is how a shell comes to ignore a
+            // capability the engine grew for it. The compile error this
+            // replaced is the whole value of naming every field.
+            //
+            // The cloud is a SEPARATE control — `RIBBON_IA.md` §5.5's
+            // revision-cloud row — and giving Rectangle a cloudy border
+            // would change what a shipped control draws without asking.
+            border_effect: None,
+        },
+        MarkupKind::Ellipse => MarkupSpec::Circle {
+            rect,
+            border,
+            interior,
+            border_width: width,
+        },
+        // RAW `start` and `end` — see this function's docs.
+        MarkupKind::Arrow => MarkupSpec::Line {
+            start,
+            end,
+            color,
+            width,
+            // Tail then head, in the operator's own words. `None` at the
+            // start is what makes the raw-endpoint rule above
+            // load-bearing rather than decorative.
+            endings: (LineEnding::None, LineEnding::OpenArrow),
+            // An open arrowhead has nothing to fill.
+            interior: None,
+        },
+        // Exactly one quad, always, so `validate_geometry`'s empty-quad
+        // refusal is structurally unreachable from this path.
+        _ => MarkupSpec::TextMarkup {
+            kind: TextMarkupKind::Highlight,
+            quads: vec![Quad::from_rect(rect)],
+            color,
+        },
+    }
+}
+
 /// [`spec`] with the shipped pen — **for tests and for `apply`'s own
 /// falsifier only.**
 #[must_use]
@@ -261,25 +250,7 @@ pub fn action(
         return Err(Refusal::NotFinite);
     }
     match (&geometry, kind) {
-        (Geometry::Band { start, end }, k) if k.is_band() => {
-            // No second threshold, and none in page space. egui's own drag
-            // threshold has already separated a click from a drag in SCREEN
-            // space; all that is refused here is a drag that ended exactly where
-            // it began, which would author a 1-point mark nobody can see. See
-            // the module docs.
-            if start == end {
-                return Err(Refusal::NoExtent);
-            }
-            // A filled band with no outline — Highlight, or a washed shape —
-            // is invisible when flat in either axis.
-            let filled_only = k == MarkupKind::Highlight || pen.wash == pen::Wash::Shape;
-            if filled_only
-                && ((start.0 - end.0).abs() < f64::EPSILON
-                    || (start.1 - end.1).abs() < f64::EPSILON)
-            {
-                return Err(Refusal::NoExtent);
-            }
-        }
+        (Geometry::Band { start, end }, k) if k.is_band() => check_band(*start, *end, k, pen)?,
         (Geometry::Vertices(points), MarkupKind::PolyLine) => {
             if points.len() < 2 {
                 return Err(Refusal::TooFewVertices);
@@ -337,6 +308,32 @@ pub fn action(
         geometry,
         pen,
     })
+}
+
+/// Refuse a band gesture with no visible extent.
+fn check_band(
+    start: (f64, f64),
+    end: (f64, f64),
+    k: MarkupKind,
+    pen: pen::Pen,
+) -> Result<(), Refusal> {
+    // No second threshold, and none in page space. egui's own drag
+    // threshold has already separated a click from a drag in SCREEN
+    // space; all that is refused here is a drag that ended exactly where
+    // it began, which would author a 1-point mark nobody can see. See
+    // the module docs.
+    if start == end {
+        return Err(Refusal::NoExtent);
+    }
+    // A filled band with no outline — Highlight, or a washed shape —
+    // is invisible when flat in either axis.
+    let filled_only = k == MarkupKind::Highlight || pen.wash == pen::Wash::Shape;
+    if filled_only
+        && ((start.0 - end.0).abs() < f64::EPSILON || (start.1 - end.1).abs() < f64::EPSILON)
+    {
+        return Err(Refusal::NoExtent);
+    }
+    Ok(())
 }
 
 /// Whether every point in a run is the same point.

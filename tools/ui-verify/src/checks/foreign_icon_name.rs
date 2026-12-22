@@ -41,12 +41,7 @@ impl Check for AForeignIconNameReachesThePanel {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 
@@ -181,7 +176,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★★ THE ICON SUBSECTION DID NOT DRAW. No `{ROWS_EVENT}` line followed the \
              selection, and that line is written unconditionally at the top of \
-             `panels::properties::markup::textannot::rows`.\n\
+             `pdfcer_gui_properties::markup::textannot::rows`.\n\
              Three things produce this and they are in different files:\n\
              1. the Properties panel is not the visible dock tab — but this check clicked it \
              forward two steps ago, and said so above;\n\

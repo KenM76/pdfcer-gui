@@ -13,48 +13,18 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/panels/properties/mod.md`.
 
-/// **Whether the selected annotation can be deleted, and what would go with
-/// it** — `EditSession::annotation_deletion_refusal` and
-/// `annotation_deletion_preview`.
-pub mod annotdelete;
-/// The selected annotation's show, print and lock switches.
-pub mod annotflags;
-/// A push button's picture and its caption position, under the box's rows.
-pub mod buttonicon;
-/// A check box's mark, in place of the caption box.
-pub mod checkmark;
-/// A **choice field's `/Opt` list** and the three `/Ff` flags Acrobat groups
-/// with it. Its own module under R2 and on the seam the code takes:
-/// [`fieldedit`] draws a field's flags, this draws the list those flags
-/// describe.
-pub mod choiceopts;
-/// The **selected ce dimension's** own properties — a contextual section
-/// drawn above this panel's object form.
-mod dimension;
-/// **The Tool panel's disclosure block, re-homed** —
-/// `OPERATOR_REQUESTS.md` O123.
-mod disclose;
-/// The **face chooser**, which is one control drawn on two surfaces — this
-/// panel's [`text`] section and the ribbon's Format ▸ Font group in
-/// [`crate::app::fontband`], which draw the one loop from the one place.
-pub mod face;
-pub mod fielddelete;
-/// The **form field** clicked on the page in Edit mode. `pub` for the same
-/// reason [`geometry`] is: its rename box holds a draft in
-/// `crate::panels::PanelsState`.
-/// The editable half of a placed form field's properties —
-/// `EditSession::edit_field`. See its header for the sentence it deletes and
-/// for the field-vs-widget scope rule.
-pub mod fieldedit;
-/// A text field's scrolling, spell-check and file-select flags, and every
-/// field's export name.
-pub mod fieldextras;
-/// A text or drop-down field's format, validate and calculate scripts.
-pub mod fieldscripts;
-pub mod formfield;
+/// The sections that need nothing from the application live in
+/// `pdfcer-gui-properties`; this module keeps the ones tied to the canvas,
+/// the text pen and the dispatch, and the panel body that orders them all.
+pub use pdfcer_gui_properties::{
+    annotdelete, annotflags, buttonicon, checkmark, choiceopts, drafts, face, fielddelete,
+    fieldedit, fieldextras, fieldscripts, formfield, link, radiogroup, textspacing, widgetdash,
+    widgetedit, widgetturn,
+};
+use pdfcer_gui_properties::{
+    dimension, disclose, markup, opacityrow, paint, runwidth, strokestyle,
+};
 pub mod geometry;
-/// A radio button's group, and moving it into another.
-pub mod radiogroup;
 // The document's own properties are `crate::panels::docprops`, a panel of
 // its own, and never a section here: a block that draws with no reference to
 // the selection is on screen whenever nothing else has anything to say. See
@@ -62,29 +32,14 @@ pub mod radiogroup;
 // this panel keeps because of it.
 /// The selection's layer, and the Move to layer window.
 pub mod layer;
-/// A selected link's target and border.
-pub mod link;
-/// Restyling a markup that is already on the page — colour, line width and
-/// opacity, through `EditSession::set_markup_style`.
-mod markup;
 /// **One colour control, three honest states** — a swatch, an
 /// indeterminate swatch, and nothing at all over an ink pdfcer will not
 /// overwrite. Shared by [`paint`] and [`textobject`], because O89's two pieces
 /// have to answer the same three questions the same way.
 pub use pdfcer_gui_base::mkcolour;
-/// One opacity field, or the sentence saying the file's cannot be read.
-mod opacityrow;
-/// The colour of a selected path. `OPERATOR_REQUESTS.md` O89's vector half, and
-/// the colour of a whole **selection** of paths, with the indeterminate state
-/// the product class already agrees on.
-mod paint;
 /// **The character an edit was refused for, and the face that can type it**
 /// — `OPERATOR_REQUESTS.md` O141.
 pub mod refusedchar;
-/// One text run's width, typed in points (`G038`).
-mod runwidth;
-/// Line width, dash and opacity of selected page objects.
-mod strokestyle;
 
 /// A refused letter typed in a face from the font folders.
 pub mod installedletter;
@@ -94,8 +49,6 @@ pub mod text;
 /// **The colour of the text the operator CLICKED** — `OPERATOR_REQUESTS.md`
 /// O89, piece 1.
 pub mod textobject;
-/// Tracking, word spacing, width and baseline of the selected text.
-pub mod textspacing;
 /// **The armed tool's own settings** — the text pen's face, size and
 /// colour, the circular measure's pick list, and the three resize switches.
 pub mod tool;
@@ -103,14 +56,6 @@ pub mod tool;
 pub mod tooldim;
 mod toolhighlight;
 mod toolregion;
-/// The **box** a form field is drawn in — `EditSession::edit_widget`. Its own
-/// file rather than four more rows in [`fieldedit`],
-/// because the engine has two verbs and Acrobat's own scripting model has two
-/// scopes; see its header.
-pub mod widgetdash;
-pub mod widgetedit;
-/// A form field box's quarter turns, free tilt and opacity rows.
-pub mod widgetturn;
 /// The offer to make a refused text edit another way.
 pub mod workaround;
 
@@ -289,7 +234,7 @@ fn body_sections(
     // exclusive with all three by construction: a form field is selected by
     // `doc.selected_field`, which the object and annotation selections neither
     // set nor read. See `app::state::SelectedField` for why they are separate.
-    let drew_form_field = formfield::section(ui, doc, state, actions);
+    let drew_form_field = formfield::section(ui, doc, state.field_drafts_mut(), actions);
     // Before geometry, after markup. The restyle controls sit with the other
     // "change how this looks" rows and above the read-only facts, which is the
     // order `RIBBON_IA.md` §5.6 asks a properties surface to use.
@@ -322,6 +267,9 @@ fn body_sections(
     let drew_geometry = geometry::section(ui, doc, state.geometry_mut(), actions);
     let drew_paint = paint::section(ui, doc, actions);
     let drew_stroke_style = strokestyle::section(ui, doc, actions);
+    if drew_stroke_style {
+        replace_row(ui, doc, actions);
+    }
     let drew_layer = layer::section(ui, doc, actions);
     // **BOUND** — `OPERATOR_REQUESTS.md` O75: *has anything in this panel
     // described the selection?*
@@ -667,6 +615,24 @@ pub fn property_rows(
     }
 
     rows
+}
+
+/// The Replace image button under the stroke section.
+const REGION_REPLACE: &str = "properties.stroke.replace-image"; // ui-text-exempt: a trace region name
+
+/// Format ▸ Replace image's panel twin, drawn on the dispatcher's own test.
+fn replace_row(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
+    use crate::app::dispatch::replaceimage::{ID, replaceable_image};
+    if !crate::canvas::tool::capabilities(ui.ctx()).edit_content || replaceable_image(doc).is_none()
+    {
+        return;
+    }
+    let words = crate::text::commands::format_replace_image();
+    let button = ui.button(words.label).on_hover_text(words.tooltip);
+    crate::diag::ui_rect_visible(REGION_REPLACE, button.rect, ui.clip_rect());
+    if button.clicked() {
+        actions.push(Action::Command(ID.to_owned()));
+    }
 }
 
 #[cfg(test)]

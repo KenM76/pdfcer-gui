@@ -391,7 +391,7 @@ writing no objects and creating no undo entry, and it refuses
 
 The shell asks anyway, and the reason is the caret: a mark that could only
 be drawn *after* the release would be no use at all. This is the same
-relationship `panels::properties::formfield::refuses_delete` has with
+relationship `pdfcer_gui_properties::formfield::refuses_delete` has with
 `EditSession::deletion_refusal` — a query the shell can answer from what it
 can see, standing in front of a guard that remains the authority. Where the
 two disagree the engine wins, and the operator reads

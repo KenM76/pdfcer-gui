@@ -6,7 +6,7 @@ One preference, read and written through the egui context, shared by the
 
 * `dialogs::textannot` — placing a new stamp, where the operator picks a
   size before the mark exists;
-* `panels::properties::markup::textannot` — retyping the size of a stamp
+* `pdfcer_gui_properties::markup::textannot` — retyping the size of a stamp
   already on the page, which `pdfcer-core` `Pass 292.0` made possible.
 
 ## Why this is a preference and not a property read off the file

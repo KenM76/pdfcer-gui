@@ -15,7 +15,7 @@ shapes are deliberately identical.
 On 2026-08-29 the R83 pass closed the annotation door: `format.delete`
 acquired `visible_when: "selection.delete_permitted"` on the Format tab and
 on the `canvas.object` menu, `canvas::keys`' annotation rung acquired a
-gate, and `panels::properties::annotdelete` drew the sentence. Its commit
+gate, and `pdfcer_gui_properties::annotdelete` drew the sentence. Its commit
 claimed *"where a gate refuses the controls are not drawn at all."*
 
 That held for **one surface of three**, and for a form field the gate was a
@@ -84,7 +84,7 @@ Three of this check's assertions are that something is **not** there:
 `crate::checks`' rule 4 forbids treating an absence as evidence unless the
 thing that would have produced it has been shown to be working.
 
-All three are admissible for one reason: `panels::properties::formfield`
+All three are admissible for one reason: `pdfcer_gui_properties::formfield`
 writes its `form-field-gates` census line on **every frame the section
 runs**, refused or not. The check reads that line first — which proves the
 section drew and both gates were asked — and only then reads the regions.

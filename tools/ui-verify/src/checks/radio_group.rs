@@ -49,7 +49,7 @@ const SAVE_COPY: &str = "ribbon.item.file.save_copy"; // ui-text-exempt: a trace
 const FORMS_TAB: &str = "ribbon.tab.forms"; // ui-text-exempt: a trace region name
 const RADIO_TOOL: &str = "ribbon.item.edit.form_radio_button"; // ui-text-exempt: a trace region name
 const ACCEPT: &str = "dialog.form_field.accept"; // ui-text-exempt: a trace region name
-/// Mirror `panels::properties::radiogroup` and `::formfield`.
+/// Mirror `pdfcer_gui_properties::radiogroup` and `::formfield`.
 const GROUP_NAME: &str = "properties.form_field.radio_group.name"; // ui-text-exempt: a trace region name
 const GROUP_MOVE: &str = "properties.form_field.radio_group.move"; // ui-text-exempt: a trace region name
 const RENAME_NAME: &str = "properties.form_field.rename_name"; // ui-text-exempt: a trace region name

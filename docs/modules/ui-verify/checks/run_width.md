@@ -8,7 +8,7 @@ Driven off the desktop through the scripted pointer, so it runs under
 
 ## What it guards
 
-The Fit to width field (`panels::properties::runwidth`) raises
+The Fit to width field (`pdfcer_gui_properties::runwidth`) raises
 `StyleChange::RunWidth` when it loses focus with a changed value. The apply arm
 calls `EditSession::set_text_run_width` and traces
 `text-run-width … width=… detail=applied|<refusal>`. A field that draws but

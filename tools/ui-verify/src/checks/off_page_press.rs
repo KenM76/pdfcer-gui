@@ -11,8 +11,11 @@ use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
 use crate::fixture::workspace_root;
+use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
+use crate::trace::{Trace, TraceLine};
+use std::path::Path;
 
 /// Content selection needs Edit.
 const RIBBON_MODE: &str = "edit";
@@ -82,16 +85,10 @@ impl Check for ABandThatStartsInTheMarginReachesAnObjectOffThePage {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 
-#[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let exe = crate::checks::shared::resolve_exe(ctx)?;
     let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
@@ -110,8 +107,57 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         )));
     }
 
-    let mut spec = LaunchSpec::new(&exe, ctx.out("off-page-press.trace.txt"));
-    spec.pdf = Some(pdf.clone());
+    let (session, pointer) = launch(ctx, report, &exe, &pdf)?;
+    prepare(&session, &pointer, ui_rect, report)?;
+
+    // --- aim -----------------------------------------------------------------
+    //
+    // BOTH corners go through the off-page conversion here, where
+    // `off_page_marquee` sends only its destination that way. That asymmetry is
+    // the difference between the two checks stated in arithmetic: this gesture
+    // has no point on the paper at all.
+    press_in_margin(ctx, &session, &pointer, ui_rect, report)?;
+
+    // --- read ----------------------------------------------------------------
+    let trace = session.trace()?;
+    let surfaces = match grasped_surfaces(&trace, &session) {
+        Ok(surfaces) => surfaces,
+        Err(failure) => return Ok(Some(failure)),
+    };
+    if let Some(failure) = band_failure(&trace, &session, report) {
+        return Ok(Some(failure));
+    }
+
+    report.note(
+        "★★★ a press that began in the grey beside the sheet became a rubber band, and that \
+         band took exactly one object — which on this fixture can only be the square lying \
+         ENTIRELY off the left edge. That is O23's second half at the input surface: the space \
+         part A gave the operator to scroll into is now a space they can reach into",
+    );
+    report.note(format!(
+        "★ surfaces decided this run, in order: {}, and at least one of them carried \
+         `pastegesture=true` — the field a hover-only rectangle cannot produce. The trace is \
+         de-duplicated per slot, so this is the sequence of CHANGES and not one entry per frame",
+        list(&surfaces)
+    ));
+
+    let png = ctx.out("off-page-press.png");
+    if shot(&session, &pointer, &png).is_ok() {
+        report.artifact(png);
+    }
+    pointer.gone(&session)?;
+    Ok(None)
+}
+
+/// Launch the fixture off-screen with the diagnostic switches and wait for the trace to start.
+fn launch(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    exe: &Path,
+    pdf: &Path,
+) -> Result<(Session, ScriptedPointer)> {
+    let mut spec = LaunchSpec::new(exe, ctx.out("off-page-press.trace.txt"));
+    spec.pdf = Some(pdf.to_path_buf());
     spec.env.push((
         ctx.profile.diag_env.0.to_owned(),
         ctx.profile.diag_env.1.to_owned(),
@@ -144,7 +190,17 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             session.trace_path().display()
         )));
     }
-    click_mode_segment(&session, &pointer, ui_rect, RIBBON_MODE)?;
+    Ok((session, pointer))
+}
+
+/// Enter the edit mode, confirm a sheet is on screen and arm the select tool.
+fn prepare(
+    session: &Session,
+    pointer: &ScriptedPointer,
+    ui_rect: &str,
+    report: &mut CheckReport,
+) -> Result<()> {
+    click_mode_segment(session, pointer, ui_rect, RIBBON_MODE)?;
     session.settle(12);
 
     if declared(&session.trace()?, ui_rect, PAGE_REGION).is_none() {
@@ -153,19 +209,23 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             list(&declared_names(&session.trace()?, ui_rect, "page"))
         )));
     }
-    if !arm_select_from_ribbon(&session, &pointer, ui_rect, report)? {
+    if !arm_select_from_ribbon(session, pointer, ui_rect, report)? {
         return Err(Error::new(
             "the select tool could not be armed from the ribbon, so no rubber band could be \
              started. Nothing about pressing in the margin was measured.",
         ));
     }
+    Ok(())
+}
 
-    // --- aim -----------------------------------------------------------------
-    //
-    // BOTH corners go through the off-page conversion here, where
-    // `off_page_marquee` sends only its destination that way. That asymmetry is
-    // the difference between the two checks stated in arithmetic: this gesture
-    // has no point on the paper at all.
+/// Convert both off-page corners to window points and drag the band between them.
+fn press_in_margin(
+    ctx: &CheckContext,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    ui_rect: &str,
+    report: &mut CheckReport,
+) -> Result<()> {
     let trace = session.trace()?;
     let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, FIXTURE_PAGE, 0)?;
     let viewport = declared(&trace, ui_rect, VIEWPORT_REGION).ok_or_else(|| {
@@ -184,12 +244,13 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         BAND_FROM.0, BAND_FROM.1, BAND_TO.0, BAND_TO.1, -BAND_FROM.0
     ));
 
-    pointer.drag(&session, from, to, 8)?;
+    pointer.drag(session, from, to, 8)?;
     session.settle(40);
+    Ok(())
+}
 
-    // --- read ----------------------------------------------------------------
-    let trace = session.trace()?;
-
+/// The surfaces decided this run, or the failure when the pasteboard never held the gesture.
+fn grasped_surfaces(trace: &Trace, session: &Session) -> std::result::Result<Vec<String>, String> {
     // First: **did the pasteboard ever hold a GESTURE?** — not merely
     // "was the pasteboard chosen".
     //
@@ -215,7 +276,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         .events(SURFACE)
         .any(|l| l.get("surface") == Some(PASTEBOARD) && l.get("pastegesture") == Some("true"));
     if !grasped {
-        return Ok(Some(format!(
+        return Err(format!(
             "★★★ THE GREY NEVER HELD THE GESTURE: no `{SURFACE}` line reports \
              `surface={PASTEBOARD} … pastegesture=true`. Surfaces decided this run: {}.\n\n\
              ★★ Suspect the `Sense` on the scroll content FIRST — and note what this check is \
@@ -231,11 +292,15 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              the ones out here. Trace: {}.",
             list(&surfaces),
             session.trace_path().display()
-        )));
+        ));
     }
+    Ok(surfaces)
+}
 
+/// The failure, if the band never began, was not a crossing window, or took the wrong count.
+fn band_failure(trace: &Trace, session: &Session, report: &mut CheckReport) -> Option<String> {
     let Some(mode) = trace.events(MODE).last() else {
-        return Ok(Some(format!(
+        return Some(format!(
             "★★★ THE GREY HELD THE GESTURE AND NO BAND EVER BEGAN: `{SURFACE}` reported \
              `surface={PASTEBOARD} … pastegesture=true`, so the scroll content DID sense the \
              drag, and no `{MODE}` line followed it.\n\n\
@@ -247,24 +312,28 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              instead of a band. Look for `selection-set … via=press` in the trace to tell those \
              apart. Trace: {}.",
             session.trace_path().display()
-        )));
+        ));
     };
     report.note(format!("the band ran: `{}`", mode.raw));
 
     if mode.get("crossing") != Some("true") {
-        return Ok(Some(format!(
+        return Some(format!(
             "A RIGHT-TO-LEFT DRAG WAS NOT READ AS A CROSSING WINDOW: `{}`. The band went from \
              x={:.0} to x={:.0}, which is leftward. See `Drag::outcome`. This matters here \
              rather than being cosmetic: an enclosing band over this rect surrounds nothing, so \
              the hit count below would be zero for a reason that has nothing to do with the \
              pasteboard.",
             mode.raw, BAND_FROM.0, BAND_TO.0
-        )));
+        ));
     }
+    hits_failure(mode, session)
+}
 
+/// The failure when the band found nothing or more than the off-page square.
+fn hits_failure(mode: &TraceLine, session: &Session) -> Option<String> {
     let hits = mode.get_usize("hits").unwrap_or_default();
     if hits == 0 {
-        return Ok(Some(format!(
+        return Some(format!(
             "★★ A BAND BEGAN IN THE GREY AND FOUND NOTHING: `{}`.\n\n\
              The pasteboard took the press and the band ran, so O23's part B is live at the \
              input surface and the failure is in the hit test. The band covers x −100…−20, \
@@ -276,10 +345,10 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              intersects nothing while still looking like a rect. Trace: {}.",
             mode.raw,
             session.trace_path().display()
-        )));
+        ));
     }
     if hits > 1 {
-        return Ok(Some(format!(
+        return Some(format!(
             "★★ THE BAND TOOK MORE THAN THE OFF-PAGE SQUARE: {hits} hits from `{}`.\n\n\
              This fixture has exactly two objects and the band is aimed to miss the on-page one \
              on BOTH axes — it ends at x=−20 where that square starts at x=40, and its lower \
@@ -288,28 +357,9 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              reaching off the page and this check's whole argument is void. Re-derive the \
              geometry before touching the feature.",
             mode.raw
-        )));
+        ));
     }
-
-    report.note(
-        "★★★ a press that began in the grey beside the sheet became a rubber band, and that \
-         band took exactly one object — which on this fixture can only be the square lying \
-         ENTIRELY off the left edge. That is O23's second half at the input surface: the space \
-         part A gave the operator to scroll into is now a space they can reach into",
-    );
-    report.note(format!(
-        "★ surfaces decided this run, in order: {}, and at least one of them carried \
-         `pastegesture=true` — the field a hover-only rectangle cannot produce. The trace is \
-         de-duplicated per slot, so this is the sequence of CHANGES and not one entry per frame",
-        list(&surfaces)
-    ));
-
-    let png = ctx.out("off-page-press.png");
-    if shot(&session, &pointer, &png).is_ok() {
-        report.artifact(png);
-    }
-    pointer.gone(&session)?;
-    Ok(None)
+    None
 }
 
 #[cfg(test)]

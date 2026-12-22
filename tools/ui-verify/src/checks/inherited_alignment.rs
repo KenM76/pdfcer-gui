@@ -15,7 +15,7 @@ use crate::report::CheckReport;
 const FIXTURE: &str = "inherited-alignment.pdf";
 const METHOD: &str = "Rebuild it with `python fixtures/inherited-alignment.PROVENANCE.py`.";
 const FIELD: &str = "FieldOne";
-/// `panels::properties::fieldedit::ALIGNMENT_REGION`'s combo button.
+/// `pdfcer_gui_properties::fieldedit::ALIGNMENT_REGION`'s combo button.
 const COMBO: &str = "properties.field_edit.alignment.combo";
 const LEFT: &str = "properties.field_edit.alignment.option.0";
 const INHERIT: &str = "properties.field_edit.alignment.option.inherit";

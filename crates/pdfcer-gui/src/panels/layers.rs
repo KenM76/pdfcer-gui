@@ -71,17 +71,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         folders::rename_window(ui.ctx(), actions);
     }
     if read.diagnostics.no_optional_content {
-        ui.label(t::layers_none());
-        if authoring {
-            footer::show(
-                ui,
-                REGION_TOOLS,
-                panel_height,
-                t::layers_tools(),
-                |_| {},
-                Some(|ui: &mut egui::Ui| authoring::new_layer_row(ui, &read, actions)),
-            );
-        }
+        no_layers(ui, &read, authoring, panel_height, actions);
         return;
     }
     // The set the page is ACTUALLY drawn from: the operator's override if
@@ -112,6 +102,58 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         drawing: doc.draw_layer,
         draw_pick: &draw_pick,
     };
+    let toggled = rows(ui, &cx, &query, actions);
+    let notes: Vec<String> = report.into_iter().chain(granularity).collect();
+    let reset = tools_footer(
+        ui,
+        panel_height,
+        differing,
+        &notes,
+        authoring,
+        &read,
+        actions,
+    );
+    if reset {
+        actions.push(Action::ResetLayers);
+    }
+    if let Some((id, visible)) = toggled {
+        actions.extend(toggle_actions(&read, id, visible));
+    }
+    if let Some(layer) = draw_pick.get() {
+        actions.push(Action::Layer(
+            pdfcer_gui_base::layeraction::LayerAction::DrawOn { layer },
+        ));
+    }
+}
+
+/// The panel when the document has no optional content at all.
+fn no_layers(
+    ui: &mut egui::Ui,
+    read: &Layers,
+    authoring: bool,
+    panel_height: f32,
+    actions: &mut Vec<Action>,
+) {
+    ui.label(t::layers_none());
+    if authoring {
+        footer::show(
+            ui,
+            REGION_TOOLS,
+            panel_height,
+            t::layers_tools(),
+            |_| {},
+            Some(|ui: &mut egui::Ui| authoring::new_layer_row(ui, read, actions)),
+        );
+    }
+}
+
+/// The scrolling list of rows: the `/Order` tree, or the filtered flat list.
+fn rows(
+    ui: &mut egui::Ui,
+    cx: &row::RowCtx<'_>,
+    query: &str,
+    actions: &mut Vec<Action>,
+) -> Option<(ObjId, bool)> {
     let mut toggled = None;
     egui::ScrollArea::vertical()
         .id_salt("layers-rows")
@@ -119,13 +161,25 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         .auto_shrink([false, false])
         .show(ui, |ui| {
             toggled = if query.is_empty() {
-                let tree = pdfcer_gui_base::layerorder::tree(&read.order);
-                tree::show(ui, &cx, &tree, actions)
+                let tree = pdfcer_gui_base::layerorder::tree(&cx.read.order);
+                tree::show(ui, cx, &tree, actions)
             } else {
-                flat(ui, &cx, &query)
+                flat(ui, cx, query)
             };
         });
+    toggled
+}
 
+/// The footer: reset-overrides, selection notes, and the authoring tools. True when Reset was clicked.
+fn tools_footer(
+    ui: &mut egui::Ui,
+    panel_height: f32,
+    differing: usize,
+    notes: &[String],
+    authoring: bool,
+    read: &Layers,
+    actions: &mut Vec<Action>,
+) -> bool {
     let mut reset = false;
     footer::show(
         ui,
@@ -143,27 +197,17 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
                         .clicked();
                 });
             }
-            for line in report.iter().chain(granularity.iter()) {
+            for line in notes {
                 ui.label(egui::RichText::new(line).small());
             }
         },
         authoring.then_some(|ui: &mut egui::Ui| {
-            authoring::new_layer_row(ui, &read, actions);
-            folders::new_folder_row(ui, &read, actions);
-            combine::flatten_button(ui, &read);
+            authoring::new_layer_row(ui, read, actions);
+            folders::new_folder_row(ui, read, actions);
+            combine::flatten_button(ui, read);
         }),
     );
-    if reset {
-        actions.push(Action::ResetLayers);
-    }
-    if let Some((id, visible)) = toggled {
-        actions.extend(toggle_actions(&read, id, visible));
-    }
-    if let Some(layer) = draw_pick.get() {
-        actions.push(Action::Layer(
-            pdfcer_gui_base::layeraction::LayerAction::DrawOn { layer },
-        ));
-    }
+    reset
 }
 
 /// The lines about the document as a whole, above the search field.

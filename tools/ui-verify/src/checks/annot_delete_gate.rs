@@ -22,7 +22,7 @@ const CERTIFIED: &str = "../../fixtures/certified-comments.pdf";
 const ORDINARY: &str = "../../fixtures/threaded-comments.pdf";
 /// The line the canvas writes when a click selects an annotation.
 const SELECT_EVENT: &str = "annot-select";
-/// The per-frame census `panels::properties::annotdelete` writes.
+/// The per-frame census `pdfcer_gui_properties::annotdelete` writes.
 const GATES_EVENT: &str = "annot-delete-gates";
 /// The line `canvas::keys` writes when the Delete rung declines.
 const DECLINED_EVENT: &str = "canvas-delete-declined";
@@ -60,12 +60,7 @@ impl Check for ACertifiedDocumentWithholdsAnnotationDelete {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 

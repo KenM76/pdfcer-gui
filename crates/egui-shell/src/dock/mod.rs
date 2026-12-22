@@ -216,6 +216,7 @@ pub mod rail;
 pub mod report;
 #[cfg(test)]
 mod scroll_fade_repro;
+mod side;
 pub mod splitter;
 /// **One stack's frame** — its tab bar, then its active panel's body.
 mod stack;
@@ -273,13 +274,15 @@ mod width_tests;
 #[allow(clippy::duplicate_mod)]
 mod testfont;
 
+#[cfg(test)]
 use egui::{Rect, Vec2};
 
 use apply::apply;
 #[cfg(test)]
 use apply::equalize;
-use ctx::{Ctx, Intent};
-use splitter::Axis;
+use ctx::Ctx;
+#[cfg(test)]
+use ctx::Intent;
 
 pub use banner::BannerHandler;
 pub use compass::{Compass, DropLanding, DropZone};
@@ -557,35 +560,7 @@ impl<'a> Dock<'a> {
         let snapshot = state.layout.clone();
         let mut report = DockFrameReport::default();
 
-        let mut ctx = Ctx {
-            registry: self.registry,
-            theme: crate::theme::Theme::of(ui.ctx()),
-            reporter: report::Reporter::new(self.sink.take()),
-            id_salt: self
-                .id_salt
-                .unwrap_or_else(|| egui::Id::new("egui-shell-dock")),
-            // `take`, like the sink above: both are `&'a mut`, and a
-            // `Dock` is built per frame, so moving them into the frame's
-            // context rather than reborrowing keeps `show` free of a
-            // second lifetime parameter. A `Dock` shown twice draws its
-            // tabs the second time with the built-in menu — the same
-            // pre-existing quirk the sink has, and the same answer:
-            // build one per frame, which every caller does.
-            tab_menu: self.tab_menu.take(),
-            icons: self.icons.take(),
-            tab_label: self.tab_label,
-            chevron: None,
-            intents: Vec::new(),
-            geometry: DockGeometry::default(),
-            tab_drag: None,
-            drop_preview: None,
-            tear: None,
-            // Taken rather than borrowed: the gesture lasts exactly as long as
-            // the application renews it. See `DockState::set_float_drag`.
-            float_drag: state.float_drag.take(),
-            rail_drawn: false,
-            rail_show: crate::peek::Show::Inline,
-        };
+        let mut ctx = self.frame_ctx(ui, state);
 
         // The rail's auto-hide state, moved out for the frame and put back at
         // the end — `Ribbon::render`'s pattern and for its reason: `ctx` holds
@@ -636,13 +611,57 @@ impl<'a> Dock<'a> {
         // shell sensed for itself is never overruled by one it was told about.
         floatdrag::draw(ui, &mut ctx, &snapshot);
         drag::settle(ui, &mut ctx);
+        Self::finish(&mut ctx, state, &mut report, rail_peek);
+        report
+    }
+
+    /// The per-frame context, moving the borrowed handlers out of `self`.
+    fn frame_ctx(&mut self, ui: &egui::Ui, state: &mut DockState) -> Ctx<'a> {
+        Ctx {
+            registry: self.registry,
+            theme: crate::theme::Theme::of(ui.ctx()),
+            reporter: report::Reporter::new(self.sink.take()),
+            id_salt: self
+                .id_salt
+                .unwrap_or_else(|| egui::Id::new("egui-shell-dock")),
+            // `take`, like the sink above: both are `&'a mut`, and a
+            // `Dock` is built per frame, so moving them into the frame's
+            // context rather than reborrowing keeps `show` free of a
+            // second lifetime parameter. A `Dock` shown twice draws its
+            // tabs the second time with the built-in menu — the same
+            // pre-existing quirk the sink has, and the same answer:
+            // build one per frame, which every caller does.
+            tab_menu: self.tab_menu.take(),
+            icons: self.icons.take(),
+            tab_label: self.tab_label,
+            chevron: None,
+            intents: Vec::new(),
+            geometry: DockGeometry::default(),
+            tab_drag: None,
+            drop_preview: None,
+            tear: None,
+            // Taken rather than borrowed: the gesture lasts exactly as long as
+            // the application renews it. See `DockState::set_float_drag`.
+            float_drag: state.float_drag.take(),
+            rail_drawn: false,
+            rail_show: crate::peek::Show::Inline,
+        }
+    }
+
+    /// Publish the frame's previews and geometry, apply the intents and take the float census.
+    fn finish(
+        ctx: &mut Ctx<'_>,
+        state: &mut DockState,
+        report: &mut DockFrameReport,
+        rail_peek: crate::peek::Peek,
+    ) {
         report.tab_drag = ctx.tab_drag.clone();
         report.drop_preview = ctx.drop_preview.clone();
         report.tear = ctx.tear.clone();
         state.geometry = std::mem::take(&mut ctx.geometry);
 
         // Phase 3: apply. The one place the layout is mutable.
-        report.layout_changed = apply(&mut state.layout, &ctx.intents, &mut report);
+        report.layout_changed = apply(&mut state.layout, &ctx.intents, report);
         // The float census, taken from the layout AFTER the intents have
         // been applied — so a panel floated on this very frame is already in
         // the claim, and `show_floating` (which runs later in the same frame)
@@ -661,242 +680,6 @@ impl<'a> Dock<'a> {
         report.rail_show = ctx.rail_show;
         state.rail_peek = rail_peek;
         state.last_frame = report.clone();
-        report
-    }
-
-    /// Draw one side.
-    #[allow(clippy::too_many_arguments)]
-    fn draw_side(
-        &mut self,
-        ui: &mut egui::Ui,
-        ctx: &mut Ctx<'_>,
-        layout: &DockLayout,
-        side: DockSide,
-        width: f32,
-        rail_peek: &mut crate::peek::Peek,
-        report: &mut DockFrameReport,
-        body: &mut impl FnMut(&PanelId, &mut egui::Ui),
-    ) {
-        let panel = match side {
-            DockSide::Left => egui::Panel::left(egui::Id::new(("egui-shell-dock", side.key()))),
-            DockSide::Right => egui::Panel::right(egui::Id::new(("egui-shell-dock", side.key()))),
-        };
-
-        // The parent's `available_rect_before_wrap` is CONSTANT on frames
-        // where `.frame` below moves 0.3–0.4 pt, so the movement comes from
-        // inside egui's `Panel::show` and not from the space this call is
-        // handed.
-        let shown = panel
-            // `exact_size`, and only `exact_size`. See the module
-            // header's R128 section: this is the one API that makes the
-            // dock's outer width content-independent, and therefore the
-            // one that keeps a fit-to-viewport zoom next door from
-            // oscillating. `resizable` is off because the dock supplies
-            // its own splitter, whose drag writes to the layout the
-            // application saves — `egui`'s own resize handle would store
-            // the width in `egui`'s memory, where nothing can persist it.
-            .exact_size(width)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(egui::Frame::NONE.fill(ctx.theme.palette.panel))
-            .show(ui, |ui| {
-                // Any `ScrollArea` a panel body creates inherits this.
-                //
-                // `D:/dev/rag/egui/scrollstyle_solid_draws_the_handle_in_bg_fill_which_is_invisible_on_a_light_panel.md`:
-                // the default is `floating()` — a 2 pt sliver with
-                // `dormant_handle_opacity: 0.0`, i.e. fully transparent
-                // until hovered — and `solid()` alone still draws the
-                // handle from `widgets.inactive.bg_fill`, which on a
-                // light panel is near-white on near-white. Both halves
-                // are fixed here, once, for every panel body, rather
-                // than being rediscovered per panel.
-                let mut scroll = egui::style::ScrollStyle::solid();
-                scroll.foreground_color = true;
-                scroll.bar_width = 10.0;
-                ui.style_mut().spacing.scroll = scroll;
-
-                let area = ui.max_rect();
-                ctx.reporter.report(ui, area, || report::side(side));
-                // The banner is reserved off the TOP before the columns are
-                // resolved, so a side with one takes its height from the
-                // stacks once rather than painting over them. See
-                // [`banner`]'s header for why it is chrome and not a stack.
-                let area = banner::draw(ui, ctx, side, area, self.banner.as_mut());
-                // Reserved off the OUTER edge, for the banner's reason.
-                let area = rail::draw(ui, ctx, side, area, self.rail.as_mut(), rail_peek);
-                ctx.chevron = Some(collapse::chevron_rect(side, area));
-                self.draw_side_contents(ui, ctx, layout, side, area, report, body);
-                ctx.chevron = None;
-                // The collapse chevron, drawn LAST and OVER the columns.
-                //
-                // Over rather than inside, because inserting it into the column
-                // layout would take height from a panel body on every frame —
-                // and it is dock chrome, not a panel's content.
-                collapse::draw_collapse(ctx, ui, side, area);
-                // The union of everything drawn in the body — what egui's
-                // frame takes back as the panel's rect.
-                ctx.reporter.report(ui, ui.min_rect(), || {
-                    format!("{}.body_min", report::side(side))
-                });
-            });
-        // The rect egui ALLOCATED for this side, and — on a frame where it
-        // crosses the window's edge — the widgets that pushed it there. See
-        // [`overflow_probe`] for the mechanism and the retirement plan.
-        overflow_probe::publish(ui, ctx, side, shown.response.rect);
-    }
-
-    /// Lay out the side splitter and the columns within a side's rect.
-    #[allow(clippy::too_many_arguments)]
-    fn draw_side_contents(
-        &mut self,
-        ui: &mut egui::Ui,
-        ctx: &mut Ctx<'_>,
-        layout: &DockLayout,
-        side: DockSide,
-        area: Rect,
-        report: &mut DockFrameReport,
-        body: &mut impl FnMut(&PanelId, &mut egui::Ui),
-    ) {
-        // The side's own width handle sits on the INNER edge — the one
-        // facing the application's content — because that is the edge the
-        // operator is dragging *against*. A handle on the window edge
-        // would sit under the OS resize border, which is failure mode #1
-        // (*never nest a drag handle under OS chrome that looks the
-        // same*) reproduced exactly.
-        let t = plan::SPLITTER_THICKNESS;
-        let (columns_rect, handle_rect) = match side {
-            DockSide::Left => (
-                Rect::from_min_max(area.min, egui::pos2(area.right() - t, area.bottom())),
-                Rect::from_min_max(egui::pos2(area.right() - t, area.top()), area.max),
-            ),
-            DockSide::Right => (
-                Rect::from_min_max(egui::pos2(area.left() + t, area.top()), area.max),
-                Rect::from_min_max(area.min, egui::pos2(area.left() + t, area.bottom())),
-            ),
-        };
-
-        let outcome = splitter::splitter(
-            ui,
-            ctx.id("side-split", side, 0, 0),
-            handle_rect,
-            Axis::Horizontal,
-            &ctx.theme,
-        );
-        ctx.reporter
-            .report(ui, handle_rect, || report::side_splitter(side));
-        if outcome.changed() {
-            // Dragging the right dock's handle rightwards makes it
-            // NARROWER. Getting this sign wrong produces a dock that runs
-            // away from the pointer, which is the kind of defect that is
-            // obvious in one second of use and invisible to every
-            // headless test — hence the sign lives here, once, beside its
-            // reason.
-            let delta = match side {
-                DockSide::Left => outcome.delta,
-                DockSide::Right => -outcome.delta,
-            };
-            ctx.intents.push(Intent::DragSide { side, delta });
-        }
-
-        ctx.geometry.push_side(side, columns_rect);
-
-        let side_layout = layout.side(side);
-        let shares: Vec<f32> = side_layout.columns.iter().map(|c| c.share).collect();
-        // The same walk a drop preview replays. See [`preview`].
-        let rects = preview::columns_across(columns_rect, &shares);
-
-        for (i, rect) in rects.iter().copied().enumerate() {
-            ctx.reporter.report(ui, rect, || report::column(side, i));
-            ctx.geometry.push_column(ColumnAddr::new(side, i), rect);
-            self.draw_column(ui, ctx, layout, side, i, rect, report, body);
-
-            if i + 1 < rects.len() {
-                let split = Rect::from_min_size(
-                    egui::pos2(rect.right(), columns_rect.top()),
-                    Vec2::new(plan::SPLITTER_THICKNESS, columns_rect.height()),
-                );
-                let outcome = splitter::splitter(
-                    ui,
-                    ctx.id("col-split", side, i, 0),
-                    split,
-                    Axis::Horizontal,
-                    &ctx.theme,
-                );
-                ctx.reporter
-                    .report(ui, split, || report::column_splitter(side, i));
-                // A double-click and a drag are different gestures, so
-                // they are different intents — never both in one frame.
-                if outcome.equalize {
-                    ctx.intents
-                        .push(Intent::EqualizeColumns { side, boundary: i });
-                } else if outcome.changed() {
-                    ctx.intents.push(Intent::DragColumns {
-                        side,
-                        boundary: i,
-                        delta: outcome.delta,
-                    });
-                }
-            }
-        }
-    }
-
-    /// Lay out the stacks within one column's rect.
-    #[allow(clippy::too_many_arguments)]
-    fn draw_column(
-        &mut self,
-        ui: &mut egui::Ui,
-        ctx: &mut Ctx<'_>,
-        layout: &DockLayout,
-        side: DockSide,
-        column: usize,
-        rect: Rect,
-        report: &mut DockFrameReport,
-        body: &mut impl FnMut(&PanelId, &mut egui::Ui),
-    ) {
-        let stacks = &layout.side(side).columns[column].stacks;
-        let shares: Vec<f32> = stacks.iter().map(|s| s.share).collect();
-        // The same walk a drop preview replays. See [`preview`].
-        let rects = preview::stacks_down(rect, &shares);
-
-        for (i, stack_rect) in rects.iter().copied().enumerate() {
-            ctx.reporter
-                .report(ui, stack_rect, || report::stack(side, column, i));
-            ctx.geometry
-                .push_stack(StackAddr::new(side, column, i), stack_rect);
-            self.draw_stack(
-                ui, ctx, side, column, i, &stacks[i], stack_rect, report, body,
-            );
-
-            if i + 1 < rects.len() {
-                let split = Rect::from_min_size(
-                    egui::pos2(rect.left(), stack_rect.bottom()),
-                    Vec2::new(rect.width(), plan::SPLITTER_THICKNESS),
-                );
-                let outcome = splitter::splitter(
-                    ui,
-                    ctx.id("row-split", side, column, i),
-                    split,
-                    Axis::Vertical,
-                    &ctx.theme,
-                );
-                ctx.reporter
-                    .report(ui, split, || report::stack_splitter(side, column, i));
-                if outcome.equalize {
-                    ctx.intents.push(Intent::EqualizeStacks {
-                        side,
-                        column,
-                        boundary: i,
-                    });
-                } else if outcome.changed() {
-                    ctx.intents.push(Intent::DragStacks {
-                        side,
-                        column,
-                        boundary: i,
-                        delta: outcome.delta,
-                    });
-                }
-            }
-        }
     }
 }
 

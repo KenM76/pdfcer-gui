@@ -34,9 +34,13 @@ pub use pdfcer_gui_base::commentnote as note;
 /// the panel that holds the operator's unfinished words and the only part whose
 /// output is a verb.
 mod editor;
+/// The scrolling list of rows, and what its presses raised.
+mod list;
 mod rich;
 /// *Show on screen* on a hidden comment's row.
 mod shown;
+/// The filter and sort strip above the list.
+mod strip;
 
 use pdfcer_core::object::ObjId;
 
@@ -52,6 +56,7 @@ use self::editor::note_controls;
 use self::editor::{keeps_author, reply_is_postable};
 use self::model::{CommentRow, Listing, Note, Relation};
 use self::note::NoteDraft;
+use self::strip::filter_strip;
 
 /// The ribbon command that opens this panel.
 pub const COMMAND_ID: &str = "markup.comments";
@@ -113,6 +118,36 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     let filter_now = state.comments_mut().filter.clone();
     trace(doc, &listing, &filter_now);
 
+    if !list_disclosures(ui, &listing) {
+        return;
+    }
+    let (rows, narrowing) = narrowed(ui, &listing, &statuses, state);
+    let cx = list_ctx(ui, doc, &statuses, &narrowing);
+    let mut out = list::Outcome::default();
+    let ui_state = state.comments_mut();
+    // Taken before the closure borrows the state, and written back after — the
+    // scroll must happen once per selection CHANGE, and the closure needs to
+    // know what the last one was while it is deciding.
+    let already = ui_state.scrolled_to;
+    let draft = &mut ui_state.draft;
+    let scrolled_to = list::show(ui, &rows, &cx, already, draft, &mut out);
+    // Written back unconditionally, INCLUDING when nothing is selected — so
+    // deselecting and re-selecting the same annotation scrolls to it again,
+    // which is what an operator who has scrolled away and clicked the shape a
+    // second time is asking for.
+    // Publish the tally on the borrow that is already open, so it describes the
+    // frame that just happened — see `CommentsUi::writing_controls_drawn`.
+    ui_state.writing_controls_drawn = out.writing_controls_drawn;
+    ui_state.scrolled_to = if cx.selected.is_some() {
+        scrolled_to
+    } else {
+        None
+    };
+    finish(ui, doc, &listing, out, draft, actions);
+}
+
+/// The count and every disclosure above the list; false when there are no rows.
+fn list_disclosures(ui: &mut egui::Ui, listing: &Listing) -> bool {
     let excluded = t::comments_excluded(
         listing.excluded.widgets,
         listing.excluded.popups,
@@ -128,7 +163,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         if let Some(line) = excluded {
             ui.label(egui::RichText::new(line).small().weak());
         }
-        return;
+        return false;
     }
 
     // EVERY DISCLOSURE SITS ABOVE THE LIST, without exception.
@@ -152,7 +187,16 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
                 .weak(),
         );
     }
+    true
+}
 
+/// The filter and status strips, and the rows they leave.
+fn narrowed(
+    ui: &mut egui::Ui,
+    listing: &Listing,
+    statuses: &reviewstate::Statuses,
+    state: &mut PanelsState,
+) -> (Vec<CommentRow>, filter::Filter) {
     // The filter strip, and then the rows it left. `crate::panels::comments::filter`
     // carries the argument for what is offered and what is not; this is the
     // control strip and the **disclosure**, which is the half that makes
@@ -171,7 +215,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     // rather than from the rows — see `reviewstate::status_strip`. It writes
     // into the same `Filter`, so *Show all* lifts it and `is_narrowing` counts
     // it; that is the whole reason the state lives there and not beside it.
-    reviewstate::status_strip(ui, &statuses, &mut state.comments_mut().filter.status);
+    reviewstate::status_strip(ui, statuses, &mut state.comments_mut().filter.status);
     // Cloned out before the rows are borrowed, so the strip's `&mut` on the
     // panel state has ended by the time the list is drawn. A `Filter` is three
     // small fields; the alternative is threading a borrow through the whole
@@ -190,7 +234,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     // place and the predicate in two.
     let rows = reviewstate::narrow(
         filter::apply(listing.rows.clone(), &narrowing),
-        &statuses,
+        statuses,
         narrowing.status.as_ref(),
     );
     if narrowing.is_narrowing() {
@@ -204,30 +248,16 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         );
     }
     ui.separator();
+    (rows, narrowing)
+}
 
-    // Collected during the draw and applied after it — the actions-not-
-    // mutations discipline at its smallest, and the same shape
-    // `crate::panels::bookmarks` uses. One `Option`, not a `Vec`: two rows
-    // cannot be clicked in one frame, and a `Vec` would invite a future reader
-    // to push two navigations that would fight.
-    let mut go: Option<(usize, Option<ObjId>)> = None;
-    // The document verb one row raised, if any. One `Option` for the same
-    // reason `go` is one: two rows cannot be pressed in a single frame, and a
-    // `Vec` would invite a future reader to queue two edits that would each
-    // bump the epoch under the other.
-    let mut verb: Option<AnnotAction> = None;
-    // Whether the *Add note* region has been published this frame. See
-    // [`REGION_EDIT`]: one name, one row, and the first row is the only
-    // deterministic choice.
-    let mut published = false;
-    // The status a row asked to RECORD, and whether the Record-status region
-    // has been published this frame. Two more scalars for `RowSink`'s reason:
-    // two rows cannot be pressed in one frame, and a `Vec` would invite a
-    // future reader to queue two edits that would each bump the epoch under the
-    // other. Kept beside `verb` rather than inside `RowSink` so this feature
-    // adds nothing to that struct — see `reviewstate::RowStatusCtx`.
-    let mut status_verb: Option<(ObjId, pdfcer_core::edit::ReviewState)> = None;
-    let mut status_published = false;
+/// The per-frame answers every row reads: stance, deletability, selection.
+fn list_ctx<'a>(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    statuses: &'a reviewstate::Statuses,
+    narrowing: &filter::Filter,
+) -> list::ListCtx<'a> {
     // Whether the operator asked *which comments has nobody reviewed* — the one
     // condition under which an unreviewed row says so on its face. Read from
     // the filter that is already in hand rather than re-cloned.
@@ -235,13 +265,6 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         narrowing.status,
         Some(reviewstate::StatusChoice::Unrecorded)
     );
-    // The same, for the *Reply* control. See `RowSink::reply_published` for
-    // why it is a second flag rather than a second use of the first.
-    let mut reply_published = false;
-    // Tallied through `RowSink` and published to the panel's own state after
-    // the draw — see `CommentsUi::writing_controls_drawn`.
-    let mut writing_controls_drawn: u32 = 0;
-    let epoch = doc.edit_epoch;
     // Asked once per frame — see `RowSink::deletable`. A document-wide
     // question deserves one answer.
     //
@@ -300,101 +323,26 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     // `crate::panels::ObjectTreeUi::focus`' docs draw that line, and this is it
     // being respected rather than blurred.
     let selected = doc.selection.annot().map(|a| a.target.id);
-    let ui_state = state.comments_mut();
-    // Taken before the closure borrows the state, and written back after — the
-    // scroll must happen once per selection CHANGE, and the closure needs to
-    // know what the last one was while it is deciding.
-    let already = ui_state.scrolled_to;
-    let mut scrolled_to = already;
-    let draft = &mut ui_state.draft;
-    egui::ScrollArea::vertical()
-        .id_salt("comment-rows")
-        .show(ui, |ui| {
-            // The FILTERED rows. `last` is derived from the same vector the
-            // loop walks, which is what stops a separator being drawn after
-            // the final row when a filter has shortened the list — the kind of
-            // off-by-one that looks like a rendering fault.
-            let last = rows.len().saturating_sub(1);
-            for (i, comment) in rows.iter().enumerate() {
-                let is_selected = comment.id.is_some() && comment.id == selected;
-                // `push_id` per row, because two rows of the same subtype on
-                // the same page would otherwise give their **Go to** buttons
-                // the same egui id — which shows up as the wrong button
-                // responding to a hover, the same collision
-                // `crate::panels::bookmarks` keys its indent against.
-                let response = ui
-                    .push_id(i, |ui| {
-                        row(
-                            ui,
-                            comment,
-                            &mut RowSink {
-                                go: &mut go,
-                                verb: &mut verb,
-                                published: &mut published,
-                                reply_published: &mut reply_published,
-                                deletable,
-                                deletable_stance: authoring,
-                                writing_controls_drawn: &mut writing_controls_drawn,
-                            },
-                            draft,
-                            epoch,
-                            is_selected,
-                        );
-                        // The review status, drawn INSIDE the same `push_id`
-                        // so its chooser gets the row's own egui id — two rows
-                        // of the same subtype on the same page would otherwise
-                        // share one, which shows up as the wrong menu opening.
-                        //
-                        // Below the comment rather than above it: a status is a
-                        // disclosure ABOUT the comment, and the panel's rule
-                        // that disclosures come first is about caveats that
-                        // change what you conclude from a LIST, not about ones
-                        // that qualify a single row.
-                        reviewstate::row_status(
-                            ui,
-                            comment,
-                            &statuses,
-                            reviewstate::RowStatusCtx {
-                                authoring,
-                                unreviewed_asked: unreviewed,
-                                published: &mut status_published,
-                                controls_drawn: &mut writing_controls_drawn,
-                                verb: &mut status_verb,
-                            },
-                        );
-                    })
-                    .response;
-                // Scrolled to on the frame the selection MOVES, and not while
-                // it stands.
-                //
-                // `scroll_to_me` every frame would pin the list under the
-                // operator's own scrollbar: they could not look at any other row
-                // while a shape was selected on the canvas, which is a surface
-                // fighting its user. `CommentsUi::scrolled_to` is what makes
-                // this once-per-change rather than once-per-frame.
-                if is_selected && already != selected {
-                    response.scroll_to_me(Some(egui::Align::Center));
-                    scrolled_to = selected;
-                }
-                if i != last {
-                    ui.separator();
-                }
-            }
-        });
-    // Written back unconditionally, INCLUDING when nothing is selected — so
-    // deselecting and re-selecting the same annotation scrolls to it again,
-    // which is what an operator who has scrolled away and clicked the shape a
-    // second time is asking for.
-    // Publish the tally on the borrow that is already open, so it describes the
-    // frame that just happened — see `CommentsUi::writing_controls_drawn`.
-    ui_state.writing_controls_drawn = writing_controls_drawn;
-    ui_state.scrolled_to = if selected.is_some() {
-        scrolled_to
-    } else {
-        None
-    };
+    list::ListCtx {
+        statuses,
+        selected,
+        authoring,
+        deletable,
+        unreviewed,
+        epoch: doc.edit_epoch,
+    }
+}
 
-    if let Some((page, id)) = go {
+/// Turn what the rows raised into actions, after the draw.
+fn finish(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    listing: &Listing,
+    out: list::Outcome,
+    draft: &mut NoteDraft,
+    actions: &mut Vec<Action>,
+) {
+    if let Some((page, id)) = out.go {
         actions.push(Action::GoToPage(page));
         // …and open that comment where it lives. See the module header on
         // why this is written directly rather than carried as an `Action`: an
@@ -425,12 +373,12 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     // target, and … nothing about the target changes"*. The draft is
     // deliberately left alone for the same reason: recording a status is not an
     // edit to the note the operator may be halfway through typing.
-    if let Some((id, state)) = status_verb {
+    if let Some((id, state)) = out.status_verb {
         actions.push(Action::RecordReviewState(
             crate::app::actions::reviewstate::RecordStatus { id, state },
         ));
     }
-    if let Some(verb) = verb {
+    if let Some(verb) = out.verb {
         // The draft closes here rather than in the row that raised the verb,
         // and it closes for BOTH outcomes — a save the engine accepts and one
         // it refuses.
@@ -515,7 +463,32 @@ fn row(
     // index itself travels 0-based to `Action::GoToPage`; see
     // [`tests::the_page_index_travels_zero_based_and_prints_one_based`].
     let page_number = comment.page_index + 1;
+    heading_line(ui, comment, page_number, is_selected);
+    byline(ui, comment);
+    note_text(ui, comment);
+    row_flags(ui, comment);
+    rich::line(ui, comment);
 
+    // The note editor, and the control that opens it. Below the disclosures
+    // because it is the one thing on the row that *acts*, and an operator
+    // scanning the list reads downward and stops when they reach a button.
+    note_controls(ui, comment, draft, epoch, sink);
+
+    ui.horizontal(|ui| {
+        if ui
+            .button(t::comment_row_goto())
+            .on_hover_text(t::comment_row_goto_tooltip(page_number))
+            .clicked()
+        {
+            *sink.go = Some((comment.page_index, comment.id));
+        }
+        delete_control(ui, comment, sink);
+        shown::control(ui, comment, sink);
+    });
+}
+
+/// The row's heading: what the annotation is, its page, and whether it is selected.
+fn heading_line(ui: &mut egui::Ui, comment: &CommentRow, page_number: usize, is_selected: bool) {
     // THE HEADING SAYS WHAT THE ANNOTATION ACTUALLY IS.
     //
     // A ce dimension is named as one — project rule 15, and the constructive
@@ -544,8 +517,10 @@ fn row(
         heading
     };
     ui.label(egui::RichText::new(heading));
+}
 
-    // Author and modification date, when the annotation carries either.
+/// Author and modification date, when the annotation carries either.
+fn byline(ui: &mut egui::Ui, comment: &CommentRow) {
     //
     // `/T` is a Table 170 MARKUP key, so its absence on a `/Link` or a
     // `/PrinterMark` means "this subtype has no such concept", not "anonymous"
@@ -562,8 +537,10 @@ fn row(
             resp.on_hover_text(t::comment_row_modified_tooltip());
         }
     }
+}
 
-    // The note itself — three states, and collapsing any two would mislead.
+/// The note itself — three states, and collapsing any two would mislead.
+fn note_text(ui: &mut egui::Ui, comment: &CommentRow) {
     match &comment.note {
         Note::Text(text) => {
             ui.label(t::comment_row_body(text));
@@ -596,7 +573,10 @@ fn row(
             ui.label(egui::RichText::new(caption).small().weak());
         }
     }
+}
 
+/// The row's disclosures, each drawn only when it is true.
+fn row_flags(ui: &mut egui::Ui, comment: &CommentRow) {
     // The disclosures. Each is drawn only when it is true, so the marker means
     // something when it appears; a row of "not hidden / appearance fine /
     // not a reply" captions would be noise with the same information content
@@ -631,24 +611,6 @@ fn row(
         // relationship" would be a placeholder for a fact with no consequence.
         Some(Relation::Other) | None => {}
     }
-    rich::line(ui, comment);
-
-    // The note editor, and the control that opens it. Below the disclosures
-    // because it is the one thing on the row that *acts*, and an operator
-    // scanning the list reads downward and stops when they reach a button.
-    note_controls(ui, comment, draft, epoch, sink);
-
-    ui.horizontal(|ui| {
-        if ui
-            .button(t::comment_row_goto())
-            .on_hover_text(t::comment_row_goto_tooltip(page_number))
-            .clicked()
-        {
-            *sink.go = Some((comment.page_index, comment.id));
-        }
-        delete_control(ui, comment, sink);
-        shown::control(ui, comment, sink);
-    });
 }
 
 /// **Delete this comment.**
@@ -671,90 +633,6 @@ fn delete_control(ui: &mut egui::Ui, comment: &CommentRow, sink: &mut RowSink<'_
             page: comment.page_index,
             id,
         });
-    }
-}
-
-/// **The filter strip** — two choosers, a switch, an ordering and a way back.
-fn filter_strip(ui: &mut egui::Ui, all: &[CommentRow], state: &mut filter::Filter) {
-    let authors = filter::authors(all);
-    let subtypes = filter::subtypes(all);
-    ui.horizontal_wrapped(|ui| {
-        chooser(
-            ui,
-            "comments-filter-author", // ui-text-exempt: internal widget id, never displayed
-            t::comment_filter_author(),
-            &authors,
-            &mut state.author,
-        );
-        chooser(
-            ui,
-            "comments-filter-type", // ui-text-exempt: internal widget id, never displayed
-            t::comment_filter_type(),
-            &subtypes,
-            &mut state.subtype,
-        );
-    });
-    ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut state.with_note_only, t::comment_filter_with_note());
-        egui::ComboBox::from_id_salt("comments-sort") // ui-text-exempt: internal widget id, never displayed
-            .selected_text(sort_label(state.sort))
-            .show_ui(ui, |ui| {
-                for sort in filter::Sort::ALL {
-                    ui.selectable_value(&mut state.sort, *sort, sort_label(*sort));
-                }
-            })
-            .response
-            .on_hover_text(t::comment_sort_label());
-        if state.is_narrowing() {
-            let clear = ui.button(t::comment_filter_clear());
-            crate::diag::ui_rect_visible(REGION_FILTER_CLEAR, clear.rect, ui.clip_rect());
-            if clear.clicked() {
-                // The ORDERING survives, and the narrowing does not. They
-                // are different acts: *Show all* is the answer to "what am I
-                // missing", and an operator who asked for the list by author
-                // did not ask for that to be undone as well.
-                state.author = None;
-                state.subtype = None;
-                state.with_note_only = false;
-                // …and the status, which is why `Filter` holds it. A
-                // narrowing the operator can set and cannot lift from the one
-                // control labelled *Show all* is the trap version of a filter.
-                state.status = None;
-            }
-        }
-    });
-}
-
-/// One "All, or exactly this one" chooser over a list of document values.
-fn chooser(
-    ui: &mut egui::Ui,
-    id: &str,
-    label: &str,
-    values: &[String],
-    chosen: &mut Option<String>,
-) {
-    // The chooser's resting text is the LABEL, not "All": a strip reading
-    // `All  All  [ ] With text only` names nothing, and the operator has to
-    // open a menu to find out what the first one was about.
-    let selected = chosen.clone().unwrap_or_else(|| label.to_owned());
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(selected)
-        .show_ui(ui, |ui| {
-            ui.selectable_value(chosen, None, t::comment_filter_all());
-            for value in values {
-                ui.selectable_value(chosen, Some(value.clone()), value);
-            }
-        })
-        .response
-        .on_hover_text(label);
-}
-
-/// The label for one ordering.
-fn sort_label(sort: filter::Sort) -> &'static str {
-    match sort {
-        filter::Sort::Document => t::comment_sort_document(),
-        filter::Sort::Author => t::comment_sort_author(),
-        filter::Sort::Subtype => t::comment_sort_subtype(),
     }
 }
 

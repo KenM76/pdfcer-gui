@@ -34,7 +34,8 @@ mod choosing;
 /// document properties that dress it. Shared by the `/Tx` editor below and by
 /// [`choosing`]'s editable combo box, so a form cannot be typed into with the
 /// wrong quadding on one surface and the right one on the other.
-use pdfcer_gui_base::formtextbox as textbox;
+/// The in-place editor drawn over a text form field.
+mod textbox;
 
 use pdfcer_gui_base::fieldaction::FieldAction;
 use std::path::PathBuf;

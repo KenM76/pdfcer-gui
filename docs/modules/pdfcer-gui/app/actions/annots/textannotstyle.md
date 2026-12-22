@@ -18,7 +18,7 @@ own doc on `edit::TextAnnotStyle` is the argument:
 
 A single body with an `if subtype == "Text"` inside it would put the
 routing decision where nothing checks it. It is a `match` instead, on
-`crate::panels::properties::markup::textannot::Reach`, decided in the panel
+`pdfcer_gui_properties::markup::textannot::Reach`, decided in the panel
 by asking each of the two engine readers in turn — and this function is only
 ever reached down one arm of it.
 

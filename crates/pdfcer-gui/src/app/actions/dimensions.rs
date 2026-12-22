@@ -14,15 +14,20 @@ fn colour_key(colour: pdfcer_core::annot_author::Color) -> String {
     format!("{space}:{}", parts.join(","))
 }
 
+use crate::app::state::OpenDoc;
 #[cfg(test)]
 use pdfcer_core::dimension::{DimStandard, DimensionId, ScaleState, Unit};
-use pdfcer_core::edit::GroupDeletion;
 
-use crate::app::state::OpenDoc;
+mod groupverbs;
+mod verbs;
 
 pub use pdfcer_gui_base::editactions::DimensionAction;
 
 /// **Set or clear a ce dimension's caption.**
+///
+/// `set_dimension_label` owns the whole contract — the
+/// whitespace-only refusal, keeping the measurement, and regenerating
+/// the appearance at the new caption.
 fn set_label(
     doc: &mut OpenDoc,
     dimension: pdfcer_core::dimension::DimensionId,
@@ -55,6 +60,11 @@ fn set_label(
 
 /// **Add a group** with its number format, optionally starting from another
 /// group's calibration and optionally becoming the authoring group.
+///
+/// Creating a group regenerates nothing — it has no members yet — so
+/// it is not in `regenerates_the_whole_group` and clears no rasters.
+/// It is still a document edit: the sidecar gains a record, and a save
+/// taken afterwards carries the group.
 fn add_group(
     doc: &mut OpenDoc,
     name: &str,
@@ -188,387 +198,83 @@ fn anchor_tokens(anchors: &[(usize, pdfcer_core::dimension::Anchor)]) -> String 
 
 /// Apply one ce-dimension verb to the open document.
 pub(super) fn apply(doc: &mut OpenDoc, action: DimensionAction) {
+    use crate::app::status::decline;
+    use DimensionAction as A;
     if action.regenerates_the_whole_group() {
         doc.strip_rasters.clear();
     }
     match action {
-        // One `add_dimension`, one undo entry — the same contract
-        // `CommitMarkup` holds, through the same funnel, so the protocol is
-        // not written a second time.
-        DimensionAction::Commit {
+        A::Commit {
             page,
             group,
             kind,
             disclosures,
             anchors,
-        } => {
-            let constraint = match &kind {
-                pdfcer_core::dimension::DimensionKind::Linear { constraint, .. } => {
-                    constraint_token(*constraint)
-                }
-                _ => "-",
-            };
-            let shape = shape_token(&kind);
-            super::apply::vector_edit(doc, "add-dimension", page, 1, |session| {
-                // The gesture's disclosures are returned as the edit's, which
-                // is what puts them on the status bar stamped with the epoch
-                // this commit produced.
-                let anchored = anchor_tokens(&anchors);
-                session.dimensions_mut().add_dimension_anchored(page, group, kind, &anchors).map(|(annot, dim)| {
-                    crate::diag::trace(|| {
-                        // ui-text-exempt: diagnostic trace, never displayed
-                        format!(
-                            "dimension-added dim={} annot={}_{} group={} constraint={constraint} shape={shape} anchors={anchored}",
-                            dim.0, annot.num, annot.generation, group.0
-                        )
-                    });
-                    disclosures
-                })
-            });
-            trace_members_shown(doc, group);
-        }
-        DimensionAction::SetGroupScale {
+        } => verbs::commit(doc, page, group, kind, disclosures, &anchors),
+        A::SetGroupScale {
             group,
             scale,
             format,
-        } => {
-            super::apply::vector_edit(doc, "set-group-scale", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_group_scale(group, scale, format)
-                    .map(|_| Vec::new())
-            });
-            trace_members_shown(doc, group);
-        }
-        DimensionAction::SetGroupUnit { group, unit } => {
-            super::apply::vector_edit(doc, "set-group-unit", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_group_unit(group, unit)
-                    .map(|_| Vec::new())
-            });
-            trace_members_shown(doc, group);
-        }
-        // Creating a group regenerates nothing — it has no members yet — so
-        // it is not in `regenerates_the_whole_group` and clears no rasters.
-        // It is still a document edit: the sidecar gains a record, and a save
-        // taken afterwards carries the group.
-        DimensionAction::AddGroup {
+        } => groupverbs::set_group_scale(doc, group, scale, format),
+        A::SetGroupUnit { group, unit } => groupverbs::set_group_unit(doc, group, unit),
+        A::AddGroup {
             name,
             format,
             scale_from,
             author_into,
         } => add_group(doc, &name, format, scale_from, author_into),
-        DimensionAction::AddGroupLike { name, template } => add_group_like(doc, &name, template),
-        // The one group verb that regenerates NOTHING. No member's
-        // appearance depends on what its group is called, so no raster is
-        // dropped and `regenerates_the_whole_group` says so.
-        DimensionAction::RenameGroup { group, name } => {
-            super::apply::vector_edit(doc, "rename-dimension-group", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .rename_dimension_group(group, &name)
-                    .map(|()| Vec::new())
-            });
+        A::AddGroupLike { name, template } => add_group_like(doc, &name, template),
+        A::RenameGroup { group, name } => groupverbs::rename_group(doc, group, &name),
+        A::SetLabel { dimension, label } => set_label(doc, dimension, label.as_deref()),
+        A::DeleteGroup { group, policy } => groupverbs::delete_group(doc, group, policy),
+        A::SetDimensionGroup { dimension, group } => {
+            verbs::set_dimension_group(doc, dimension, group)
         }
-        // One line: `set_dimension_label` owns the whole contract — the
-        // whitespace-only refusal, keeping the measurement, and regenerating
-        // the appearance at the new caption.
-        DimensionAction::SetLabel { dimension, label } => {
-            set_label(doc, dimension, label.as_deref());
-        }
-        // Routed through `delete_dimension_group_with` for BOTH policies,
-        // including `Refuse` — which is exactly what the no-argument
-        // `delete_dimension_group` does.
-        //
-        // One call site rather than two, because the difference between them is
-        // a value this variant already carries, and a `match` here would be a
-        // second place for the default policy to be decided. The engine's own
-        // pair exists for callers who have no policy to express; this one
-        // always does.
-        //
-        // The returned count is the number REASSIGNED, and it is deliberately
-        // dropped: the dialog computed the member count before pressing, from
-        // the model it was already holding, and that is the number it showed.
-        // Reporting a second count afterwards would be two answers to one
-        // question — the shape `set_group_style`'s return value already taught
-        // this module to refuse.
-        DimensionAction::DeleteGroup { group, policy } => {
-            // A reassignment moves members between groups, which re-measures
-            // and redraws each of them wherever it is. A refusal moves nothing.
-            // Deciding here rather than in `regenerates_the_whole_group` because
-            // it is a property of the POLICY, not of the verb — the predicate
-            // takes the variant and cannot see inside it.
-            if matches!(policy, GroupDeletion::Reassign(_)) {
-                doc.strip_rasters.clear();
-            }
-            super::apply::vector_edit(doc, "delete-dimension-group", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .delete_dimension_group_with(group, policy)
-                    .map(|_| Vec::new())
-            });
-        }
-        // One annotation redrawn, and its printed NUMBER changes — see the
-        // variant. The page it is on is not known here (a `DimensionId` names a
-        // sidecar record, not a page), so page `0` is passed with the note every
-        // document-scoped verb in this file passes it with, and the strip is
-        // deliberately NOT cleared: exactly one annotation moved.
-        DimensionAction::SetDimensionGroup { dimension, group } => {
-            super::apply::vector_edit(doc, "set-dimension-group", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_group(dimension, group)
-                    .map(|()| Vec::new())
-            });
-        }
-        // Re-measures, so it owes a disclosure. `VertexOutcome` carries the
-        // label before and after, because the old value cannot be
-        // reconstructed once the geometry it came from is gone — and
-        // "12.40 m -> 13.85 m" is a disclosure where "13.85 m" is just the
-        // number already on the page.
-        DimensionAction::MoveVertex {
+        A::MoveVertex {
             dimension,
             index,
             dx,
             dy,
-        } => {
-            super::apply::vector_edit(doc, "move-dimension-vertex", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .move_dimension_vertex(dimension, index, dx, dy)
-                    .map(|outcome| {
-                        // Nothing to say when the number did not move - a
-                        // corner dragged along its own segment changes the
-                        // shape and not the length, and reporting "13.85 m ->
-                        // 13.85 m" would train the operator to ignore the line
-                        // that matters.
-                        if outcome.label == outcome.previous_label {
-                            Vec::new()
-                        } else {
-                            vec![crate::text::measure::vertex_remeasured(
-                                &outcome.previous_label,
-                                &outcome.label,
-                            )]
-                        }
-                    })
-            });
-        }
+        } => verbs::move_vertex(doc, dimension, index, dx, dy),
         // The one arm in this file that touches no document. See the variant:
         // it exists because the canvas cannot reach `app::status::decline`, and
         // a corner drag that is refused with no sentence is the founding defect
         // of this project wearing a new grip.
-        DimensionAction::DeclineVertexEdit { why } => {
-            crate::app::status::decline::record_vertex_edit_refused(why);
-        }
-        // The two verbs that change how many corners a measured shape has.
-        //
-        // Both re-measure, so both owe the disclosure `MoveVertex` owes, plus
-        // the corner count: that is the fact the gesture exists to change, and
-        // an insert that landed on the wrong segment looks exactly like one
-        // that landed on the right one until you read the number.
-        //
-        // Unlike `MoveVertex` above, the disclosure is NOT suppressed when
-        // the label is unchanged, and the asymmetry is deliberate. A corner
-        // dragged along its own segment changes the shape and not the length,
-        // so "13.85 m -> 13.85 m" there is noise. Here the operator changed the
-        // corner COUNT, which always changed even when the length happens not
-        // to have — a corner added exactly on a segment adds no length — and a
-        // gesture that altered the shape and said nothing is the silence this
-        // whole piece of work is about.
-        //
-        // Page `0` with the note every document-scoped verb in this file passes
-        // it with (a `DimensionId` names a sidecar record, not a page), and the
-        // strip is deliberately NOT cleared: exactly one annotation moved.
-        DimensionAction::InsertVertex {
+        A::DeclineVertexEdit { why } => decline::record_vertex_edit_refused(why),
+        A::InsertVertex {
             dimension,
             after,
             at,
-        } => {
-            super::apply::vector_edit(doc, "insert-dimension-vertex", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .insert_dimension_vertex(dimension, after, at)
-                    .map(|outcome| {
-                        vec![crate::text::measure::vertex_inserted(
-                            outcome.vertices,
-                            &outcome.previous_label,
-                            &outcome.label,
-                        )]
-                    })
-            });
-        }
-        DimensionAction::RemoveVertex { dimension, index } => {
-            super::apply::vector_edit(doc, "remove-dimension-vertex", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .remove_dimension_vertex(dimension, index)
-                    .map(|outcome| {
-                        vec![crate::text::measure::vertex_removed(
-                            outcome.vertices,
-                            &outcome.previous_label,
-                            &outcome.label,
-                        )]
-                    })
-            });
-        }
-        // One annotation redrawn, in place. No value is re-measured —
-        // `place_dimension` writes two fields the value function does not read
-        // — so unlike `SetDimensionGroup` there is not even a number to
-        // disclose. The page is not known here (a `DimensionId` names a sidecar
-        // record, not a page), so page `0` is passed with the note every
-        // document-scoped verb in this file passes it with.
-        DimensionAction::Place {
+        } => verbs::insert_vertex(doc, dimension, after, at),
+        A::RemoveVertex { dimension, index } => verbs::remove_vertex(doc, dimension, index),
+        A::Place {
             dimension,
             offset,
             text_along,
-        } => {
-            super::apply::vector_edit(doc, "place-dimension", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .place_dimension(dimension, offset, text_along)
-                    .map(|()| Vec::new())
-            });
+        } => verbs::place(doc, dimension, offset, text_along),
+        A::SetGroupStandard { group, standard } => {
+            groupverbs::set_group_standard(doc, group, standard)
         }
-        DimensionAction::SetGroupStandard { group, standard } => {
-            super::apply::vector_edit(doc, "set-group-standard", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_group_standard(group, standard)
-                    .map(|_| Vec::new())
-            });
-        }
-        DimensionAction::SetGroupStyle { group, style } => {
-            super::apply::vector_edit(doc, "set-group-style", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_group_style(group, *style)
-                    .map(|_| Vec::new())
-            });
-            trace_members_style(doc, group);
-        }
-        // The returned `bool` is the RESULTING visibility, and it is
-        // deliberately dropped. The dialog re-reads the model next frame, so
-        // carrying the answer back would give the surface two sources for one
-        // fact — and the one carried here would be the older of the two by the
-        // time anything drew it.
-        DimensionAction::ToggleLayer { group, visible } => {
-            super::apply::vector_edit(doc, "toggle-dimension-layer", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .toggle_dimension_layer(group, visible)
-                    .map(|_| Vec::new())
-            });
-        }
-        DimensionAction::SetStyle { dimension, style } => {
-            if let Some(colour) = style.color {
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed
-                    format!(
-                        "dimension-style id={} colour={}",
-                        dimension.0,
-                        colour_key(colour)
-                    )
-                });
-            }
-            super::apply::vector_edit(doc, "set-dimension-style", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_style(dimension, *style)
-                    .map(|_| Vec::new())
-            });
-        }
-        DimensionAction::SetDisplay {
+        A::SetGroupStyle { group, style } => groupverbs::set_group_style(doc, group, *style),
+        A::ToggleLayer { group, visible } => groupverbs::toggle_layer(doc, group, visible),
+        A::SetStyle { dimension, style } => verbs::set_style(doc, dimension, *style),
+        A::SetDisplay {
             dimension,
             show_diameter,
-        } => {
-            super::apply::vector_edit(doc, "set-dimension-display", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_display(dimension, show_diameter)
-                    .map(|_| Vec::new())
-            });
-        }
-        DimensionAction::SetCircleShown { dimension, shown } => {
-            super::apply::vector_edit(doc, "set-circle-shown", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_circular_circle_shown(dimension, shown)
-                    .map(|_| Vec::new())
-            });
-        }
-        DimensionAction::SetCentreMark { dimension, mark } => {
-            super::apply::vector_edit(doc, "set-centre-mark", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_centre_mark(dimension, mark)
-                    .map(|outcome| {
-                        if outcome.label_moved {
-                            vec![
-                                pdfcer_gui_base::text::panels::dimension::centre_mark_label_moved()
-                                    .to_owned(),
-                            ]
-                        } else {
-                            Vec::new()
-                        }
-                    })
-            });
-        }
-        DimensionAction::SetAnchor {
+        } => verbs::set_display(doc, dimension, show_diameter),
+        A::SetCircleShown { dimension, shown } => verbs::set_circle_shown(doc, dimension, shown),
+        A::SetCentreMark { dimension, mark } => verbs::set_centre_mark(doc, dimension, mark),
+        A::SetAnchor {
             dimension,
             point,
             anchor,
-        } => {
-            super::apply::vector_edit(doc, "set-dimension-anchor", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_anchor(dimension, point, anchor)
-                    .map(|outcome| match outcome.state {
-                        Some(pdfcer_core::dimension::AnchorState::Unsolvable(why)) => {
-                            vec![pdfcer_gui_base::text::panels::dimension::anchor_unsolved(
-                                why,
-                            )]
-                        }
-                        _ => Vec::new(),
-                    })
-            });
-        }
-        DimensionAction::SetArea { dimension, area } => {
-            super::apply::vector_edit(doc, "set-dimension-area", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_area(dimension, area)
-                    .map(|()| Vec::new())
-            });
-            // The engine's own label after the switch: what a driven check
-            // compares, since perimeter and area differ only in the printed text.
-            let shown = doc
-                .session
-                .dimensions()
-                .dimension_display(dimension)
-                .map(|d| d.text)
-                .unwrap_or_default();
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed in the UI
-                format!(
-                    "dimension-area-applied id={} area={} text=\"{shown}\"",
-                    dimension.0,
-                    u8::from(area)
-                )
-            });
-        }
-        DimensionAction::SetExtensionGap {
+        } => verbs::set_anchor(doc, dimension, point, anchor),
+        A::SetArea { dimension, area } => verbs::set_area(doc, dimension, area),
+        A::SetExtensionGap {
             dimension,
             end,
             gap,
-        } => {
-            super::apply::vector_edit(doc, "set-dimension-extension-gap", 0, 1, |session| {
-                session
-                    .dimensions_mut()
-                    .set_dimension_extension_gap(dimension, end, gap)
-                    .map(|()| Vec::new())
-            });
-        }
+        } => verbs::set_extension_gap(doc, dimension, end, gap),
     }
 }
 

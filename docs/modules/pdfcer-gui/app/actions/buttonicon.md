@@ -19,7 +19,7 @@ inside a frame's drawing would block the paint that raised it.
 `ForeignAppearance::ReplaceOnIconEdit`, replaces another program's artwork
 when an edit touches the icon; kept, it would hide the picture while the panel
 says it has one. The status line says when foreign artwork was replaced.
-`panels/properties/buttonicon.md`'s `push_edit` relies on the same default
+`pdfcer-gui-properties/src/buttonicon.md`'s `push_edit` relies on the same default
 for Remove and the caption position.
 
 Without a caption position the engine picks one: picture only for a button

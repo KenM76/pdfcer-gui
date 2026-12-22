@@ -279,6 +279,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-print" / "src",
     ROOT / "crates" / "pdfcer-gui-printdialog" / "src",
     ROOT / "crates" / "pdfcer-gui-forms" / "src",
+    ROOT / "crates" / "pdfcer-gui-properties" / "src",
     ROOT / "crates" / "pdfcer-align" / "src",
     ROOT / "crates" / "pdfcer-gui-align" / "src",
 ]

@@ -41,6 +41,8 @@ pub mod state;
 
 use egui::Pos2;
 use pdfcer_core::vector::Point;
+use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_gui_base::measure::place::Placing;
 
 use crate::app::actions::Action;
 use crate::app::actions::dimensions::DimensionAction;
@@ -375,22 +377,12 @@ pub(super) struct Pick<'a> {
 
 /// **Take one click for the armed measure tool.**
 pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
-    let Pick {
-        ctx,
-        doc,
-        page_index,
-        kind,
-        canvas_point,
-        double,
-        targets,
-        map,
-    } = pick;
-    let Some(page) = doc.current_page() else {
+    let Some(page) = pick.doc.current_page() else {
         return;
     };
     // The one conversion, through the renderer's own transform — never a
     // hand-written Y-flip. The rule `canvas::markup::endpoints` states.
-    let Some(pdf) = viewer::canvas_to_pdf_space(canvas_point, page) else {
+    let Some(pdf) = viewer::canvas_to_pdf_space(pick.canvas_point, page) else {
         return;
     };
     let picked = Point {
@@ -398,39 +390,15 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
         y: f64::from(pdf.y),
     };
 
-    let mut st = load(ctx, page_index, kind);
+    let (ctx, kind) = (pick.ctx, pick.kind);
+    let mut st = load(ctx, pick.page_index, kind);
 
     // A measured dimension waiting to be placed takes this click whatever
     // the tool, double-clicks included: its value text goes where the
     // pointer is, snapped as the preview drew it. The derived-candidate
     // confirm does not apply, because placing moves no measured point.
     if let Some(placing) = st.placing.take() {
-        let alt_held = ctx.input(|i| i.modifiers.alt);
-        let at = match resolve_hover(ctx, doc, page_index, Some(canvas_point), targets, map, kind) {
-            Some(r) => r.at,
-            None => {
-                let snaps = markupsnap::on_page(doc, page_index, targets);
-                snapped(&st, picked, alt_held, targets, page_index, map, &snaps).0
-            }
-        };
-        let placed = placing.at(at);
-        let text = placed.label_anchor().unwrap_or(at);
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed in the UI
-            format!(
-                "measure-place kind={kind:?} x={:.2} y={:.2} text_x={:.2} text_y={:.2}",
-                at.x, at.y, text.x, text.y
-            )
-        });
-        actions.push(Action::Dimension(DimensionAction::Commit {
-            page: page_index,
-            group: st.group,
-            kind: placed,
-            disclosures: placing.disclosures,
-            anchors: Vec::new(),
-        }));
-        trace_pick(kind, &st, true);
-        store(ctx, st);
+        place(&pick, st, placing, picked, actions);
         return;
     }
 
@@ -450,9 +418,9 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
     // The double-click stays above it because it is not a pick at all: it ends
     // the gesture, and running an ending through a point resolution would be
     // asking where a click landed in order to throw the answer away.
-    if kind == MeasureKind::Circular && double {
+    if kind == MeasureKind::Circular && pick.double {
         let before = actions.len();
-        circular::double_click(&mut st, page_index, actions);
+        circular::double_click(&mut st, pick.page_index, actions);
         trace_pick(kind, &st, actions.len() > before);
         store(ctx, st);
         return;
@@ -463,15 +431,7 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
     //
     // Falls back to the raw pick when the frame resolved nothing, which is the
     // honest answer: no decomposition, or snapping off, or nothing near.
-    let alt_held = ctx.input(|i| i.modifiers.alt);
-    let (p_raw, candidate) =
-        match resolve_hover(ctx, doc, page_index, Some(canvas_point), targets, map, kind) {
-            Some(r) => (r.at, r.candidate),
-            None => {
-                let snaps = markupsnap::on_page(doc, page_index, targets);
-                snapped(&st, picked, alt_held, targets, page_index, map, &snaps)
-            }
-        };
+    let (p_raw, candidate) = resolved_point(&pick, &st, picked);
 
     // The fuzzy-never-sneaky gate (rule 4). A **derived** candidate — a
     // centerline pdfcer inferred rather than one the file states — is not
@@ -492,33 +452,79 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
     st.snap_cycle = 0;
 
     let before = actions.len();
-    match kind {
-        MeasureKind::Linear => {
-            // The anchor is the snap's only when the pick IS the snapped
-            // point: a direction-aimed or promoted pick sits elsewhere.
-            let anchor = candidate
-                .filter(|c| c.point == p)
-                .and_then(|c| c.ce_dimension)
-                .and_then(|t| t.anchor);
-            match (st.linear.first, st.linear.second) {
-                (None, _) => st.linear_anchors = [anchor, None],
-                (Some(_), None) => st.linear_anchors[1] = anchor,
-                (Some(_), Some(_)) => {}
-            }
-            if let Some(authored) = st.linear.commit_point(p) {
-                actions.push(Action::Dimension(DimensionAction::Commit {
-                    page: page_index,
-                    group: st.group,
-                    kind: authored,
-                    // Nothing to disclose: the linear tool measures between two
-                    // points the operator picked, so its output is what they
-                    // pointed at rather than a classification of it. See
-                    // `DimensionAction::Commit`'s field.
-                    disclosures: Vec::new(),
-                    anchors: st.take_linear_anchors(),
-                }));
-            }
+    take_point(&pick, &mut st, page, p, candidate, actions);
+    trace_pick(kind, &st, actions.len() > before);
+    store(ctx, st);
+}
+
+/// The snapped point a click commits, or the raw snap query when the frame resolved nothing.
+fn resolved_point(
+    pick: &Pick<'_>,
+    st: &MeasureState,
+    picked: Point,
+) -> (Point, Option<SnapCandidate>) {
+    let Pick {
+        ctx,
+        doc,
+        page_index,
+        kind,
+        canvas_point,
+        targets,
+        map,
+        ..
+    } = *pick;
+    let alt_held = ctx.input(|i| i.modifiers.alt);
+    match resolve_hover(ctx, doc, page_index, Some(canvas_point), targets, map, kind) {
+        Some(r) => (r.at, r.candidate),
+        None => {
+            let snaps = markupsnap::on_page(doc, page_index, targets);
+            snapped(st, picked, alt_held, targets, page_index, map, &snaps)
         }
+    }
+}
+
+/// Place a measured dimension that is waiting for its value text's position.
+fn place(
+    pick: &Pick<'_>,
+    st: MeasureState,
+    placing: Placing,
+    picked: Point,
+    actions: &mut Vec<Action>,
+) {
+    let (kind, page_index) = (pick.kind, pick.page_index);
+    let at = resolved_point(pick, &st, picked).0;
+    let placed = placing.at(at);
+    let text = placed.label_anchor().unwrap_or(at);
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!(
+            "measure-place kind={kind:?} x={:.2} y={:.2} text_x={:.2} text_y={:.2}",
+            at.x, at.y, text.x, text.y
+        )
+    });
+    actions.push(Action::Dimension(DimensionAction::Commit {
+        page: page_index,
+        group: st.group,
+        kind: placed,
+        disclosures: placing.disclosures,
+        anchors: Vec::new(),
+    }));
+    trace_pick(kind, &st, true);
+    store(pick.ctx, st);
+}
+
+/// Commit the resolved point `p` to the armed tool.
+fn take_point(
+    pick: &Pick<'_>,
+    st: &mut MeasureState,
+    page: &pdfcer_core::page_tree::Page,
+    p: Point,
+    candidate: Option<SnapCandidate>,
+    actions: &mut Vec<Action>,
+) {
+    let page_index = pick.page_index;
+    match pick.kind {
+        MeasureKind::Linear => commit_linear(st, page_index, p, candidate, actions),
         // The perimeter tool takes its point HERE, after the snap
         // machinery above has run - unlike `Circular`, which is taken before
         // it. That is the whole reason this tool is a hybrid: its picks are
@@ -532,14 +538,14 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
         // `perimeter::closes_the_ring`.
         MeasureKind::Perimeter | MeasureKind::PathLength | MeasureKind::Area => {
             perimeter::click(
-                &mut st,
+                st,
                 perimeter::Click {
                     page_index,
                     picked: p,
-                    canvas_point,
-                    double,
+                    canvas_point: pick.canvas_point,
+                    double: pick.double,
                     page,
-                    map,
+                    map: pick.map,
                 },
             );
         }
@@ -556,7 +562,7 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
         // click would have landed on the very point being removed, so the two
         // readings of one gesture cannot disagree about which point is meant.
         MeasureKind::Circular => {
-            circular::take_point(&mut st, p, candidate, map.snap_tolerance());
+            circular::take_point(st, p, candidate, pick.map.snap_tolerance());
         }
         // The calibration pick. Two points measure a reference length; the
         // dialog then asks what that length IS on the real thing.
@@ -569,24 +575,58 @@ pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
         // operator says what the distance represents and accepts — the
         // fuzzy-never-sneaky rule, applied to the one gesture whose output is
         // a number every later dimension is multiplied by.
-        MeasureKind::Scale => {
-            if st.scale.commit_point(p) {
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed in the UI
-                    format!(
-                        "measure-scale-line pdf_length={:.3}",
-                        st.scale.measured.unwrap_or(0.0)
-                    )
-                });
-            }
-        }
+        MeasureKind::Scale => commit_scale(st, p),
         MeasureKind::TwoLine | MeasureKind::CentreLine => {
-            lines::take(&mut st, doc, page_index, p, targets, map, actions);
+            lines::take(st, pick.doc, page_index, p, pick.targets, pick.map, actions);
         }
     }
+}
 
-    trace_pick(kind, &st, actions.len() > before);
-    store(ctx, st);
+/// The linear tool's pick: note the snap's anchor, and commit once both ends are set.
+fn commit_linear(
+    st: &mut MeasureState,
+    page_index: usize,
+    p: Point,
+    candidate: Option<SnapCandidate>,
+    actions: &mut Vec<Action>,
+) {
+    // The anchor is the snap's only when the pick IS the snapped
+    // point: a direction-aimed or promoted pick sits elsewhere.
+    let anchor = candidate
+        .filter(|c| c.point == p)
+        .and_then(|c| c.ce_dimension)
+        .and_then(|t| t.anchor);
+    match (st.linear.first, st.linear.second) {
+        (None, _) => st.linear_anchors = [anchor, None],
+        (Some(_), None) => st.linear_anchors[1] = anchor,
+        (Some(_), Some(_)) => {}
+    }
+    if let Some(authored) = st.linear.commit_point(p) {
+        actions.push(Action::Dimension(DimensionAction::Commit {
+            page: page_index,
+            group: st.group,
+            kind: authored,
+            // Nothing to disclose: the linear tool measures between two
+            // points the operator picked, so its output is what they
+            // pointed at rather than a classification of it. See
+            // `DimensionAction::Commit`'s field.
+            disclosures: Vec::new(),
+            anchors: st.take_linear_anchors(),
+        }));
+    }
+}
+
+/// The calibration pick's point; the Set-scale dialog follows a completed line.
+fn commit_scale(st: &mut MeasureState, p: Point) {
+    if st.scale.commit_point(p) {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!(
+                "measure-scale-line pdf_length={:.3}",
+                st.scale.measured.unwrap_or(0.0)
+            )
+        });
+    }
 }
 
 /// The one `measure-pick` trace line, emitted from both click paths.

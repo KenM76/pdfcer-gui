@@ -30,7 +30,7 @@ button is grey, and the answer changes only when the selection does.
 ⇒ So this asks the same question from the **cheap side**: what the engine
 refuses is decided by the annotation's `/Subtype` and by one sidecar lookup,
 and the selection already carries the object id. One dictionary read, the
-same shape `panels::properties::annotdelete::gate` already uses for the
+same shape `pdfcer_gui_properties::annotdelete::gate` already uses for the
 delete gate, on the same cadence.
 
 ## The engine remains the authority, and that is not a formality

@@ -6,7 +6,7 @@
 
 # Why a sentence exists for a state every control already withholds
 
-It should be unreachable. `panels::properties::formfield::refuses_delete` is
+It should be unreachable. `pdfcer_gui_properties::formfield::refuses_delete` is
 asked by the panel's two delete buttons, by the condition behind the
 `canvas.field` menu's Delete, by the Delete key's rung 0 and by
 `app::dispatch::format`'s arm — four doors, one question. What is left is

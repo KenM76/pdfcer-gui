@@ -113,6 +113,22 @@ impl CheckReport {
         }
     }
 
+    /// **Run `drive` and finish from its verdict**: `Ok(Some(why))` fails,
+    /// `Ok(None)` passes, and an `Err` decides skip or fail by itself.
+    #[must_use]
+    pub fn conclude(
+        name: &'static str,
+        defect: &'static str,
+        drive: impl FnOnce(&mut Self) -> crate::error::Result<Option<String>>,
+    ) -> Self {
+        let mut report = Self::new(name, defect);
+        match drive(&mut report) {
+            Ok(Some(failure)) => report.fail(failure),
+            Ok(None) => report.pass(),
+            Err(why) => report.from_error(&why),
+        }
+    }
+
     /// Print the full report for one check.
     pub fn print(&self) {
         println!("[{}] {}", self.outcome.tag(), self.name);

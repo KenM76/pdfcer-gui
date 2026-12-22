@@ -18,7 +18,7 @@ with `/Q 1` added to the `/AcroForm`. No field states its own `/Q`.
 q=0`. Open it again, pick Inherited (`…option.inherit`): `own=0 q=1`.
 
 **What `own=` reads.** Whether the field's dictionary, through the session's
-overlay, carries `/Q` (`panels::properties::formfield::states_own_quadding`).
+overlay, carries `/Q` (`pdfcer_gui_properties::formfield::states_own_quadding`).
 The engine exposes only the resolved value; that lookup is reported to the
 engine as a workaround.
 

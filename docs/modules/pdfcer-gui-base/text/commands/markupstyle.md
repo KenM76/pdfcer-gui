@@ -52,7 +52,7 @@ command.
 ## What the fill tooltip has to say, and why it is the longest
 
 `canvas::markup::spec` authors every shape with `interior: None` — no fill —
-and its reason is quoted in `panels::properties::markup`'s header: *"a
+and its reason is quoted in `pdfcer_gui_properties::markup`'s header: *"a
 filled comment shape hides the drawing it is a comment about, which on a CAD
 sheet is the whole content under it."* Acrobat's default is the same.
 
@@ -122,7 +122,7 @@ than either name needs to be short.
 A `/C` that is not RGB or grey — DeviceCMYK, or a separation — has no
 faithful sRGB, so the swatch shows the default rather than a converted
 near-match that the next press would write back. That is
-`panels::properties::markup::rgb_of`'s rule and
+`pdfcer_gui_properties::markup::rgb_of`'s rule and
 [`crate::app::markupband`] re-derives it; stating it in the tooltip is what
 keeps the swatch from reading as broken on exactly the drawings this
 program is for.

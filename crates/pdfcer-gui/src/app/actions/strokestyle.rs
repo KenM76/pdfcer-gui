@@ -9,7 +9,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/strokestyle.md`.
 
 use pdfcer_core::edit::{EditError, PaintRefusalReason};
-use pdfcer_core::vector::{PageObjects, StrokeStyle, StrokeUnits, VectorObject};
+use pdfcer_core::vector::{StrokeStyle, StrokeUnits};
 
 use crate::app::state::OpenDoc;
 use crate::text::strokestyle as t;
@@ -80,15 +80,6 @@ fn in_points(style: &StrokeStyle) -> StrokeStyle {
     StrokeStyle {
         units: StrokeUnits::Page,
         ..style.clone()
-    }
-}
-
-/// Object `index` of `model`'s page list, or of its leaves when `leaves`.
-pub(crate) fn object_of(model: &PageObjects, index: usize, leaves: bool) -> Option<&VectorObject> {
-    if leaves {
-        model.leaves.get(index).map(|leaf| &leaf.object)
-    } else {
-        model.objects.get(index)
     }
 }
 

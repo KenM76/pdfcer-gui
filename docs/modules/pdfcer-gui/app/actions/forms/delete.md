@@ -51,7 +51,7 @@ Returns `true` when the caller must not proceed.
 
 THE LAST DOOR, and the one that is not a control. Every *drawn* route to
 these two verbs already asks
-[`crate::panels::properties::formfield::refuses_delete`] and withholds
+[`pdfcer_gui_properties::formfield::refuses_delete`] and withholds
 itself where it answers `true`: the Properties panel's two buttons, the
 condition behind the `canvas.field` menu's Delete, `canvas::keys`' Delete
 rung 0, and `app::dispatch::format`'s arm. A gate is a **forecast** of the
@@ -95,7 +95,7 @@ difference.
 The defect this replaces, in one sentence: `doc.selected_field = None`
 was the FIRST statement of both delete verbs, so a refused delete cleared
 the selection anyway — and the Properties panel's
-`panels::properties::formfield` section, which draws the sentence
+`pdfcer_gui_properties::formfield` section, which draws the sentence
 *"This document does not allow form fields to be removed"*, is drawn from
 exactly that field. The operator pressed Delete on a certified form, the box
 stayed, and the explanation vanished. A refused gesture that destroys its
@@ -120,7 +120,7 @@ asked the epoch.
 
 On success the clear is still wanted, and for the reason it was always
 wanted: the field or the box is gone, so a selection naming it describes
-nothing. `panels::properties::formfield`'s second early return handles the
+nothing. `pdfcer_gui_properties::formfield`'s second early return handles the
 dangling case (undo and redo do not clear selections), which is why this is
 tidiness rather than a correctness requirement on the success path.
 
@@ -184,7 +184,7 @@ group is inside the file and no second fixture is needed to supply it.
 The defect in one line: `doc.selected_field = None` was the first
 statement of this verb, so on a certified form the press cleared the
 selection whether or not the engine did anything — and
-`panels::properties::formfield`'s section, which draws
+`pdfcer_gui_properties::formfield`'s section, which draws
 *"This document does not allow form fields to be removed"*, is drawn
 from exactly that field. The box stayed, the selection vanished, and the
 sentence explaining why vanished with it.

@@ -282,6 +282,8 @@ pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
 pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
 # pdfcer-gui-forms: the form-field model, on-page editors and the Forms panel.
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+# pdfcer-gui-properties: the Properties panel's selection sections.
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.

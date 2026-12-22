@@ -1,0 +1,24 @@
+# pdfcer-gui-properties: the Properties panel's selection sections that need
+# nothing from the application: annotations, links, markups, ce dimensions,
+# form fields and their boxes, paths' paint and stroke, and the face chooser.
+# `pdfcer-gui` re-exports each at its old path under `panels::properties` and
+# keeps the panel body, the text, geometry, layer and armed-tool sections.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-properties"
+description = "The pdfcer-gui Properties panel's selection sections."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

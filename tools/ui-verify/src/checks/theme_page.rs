@@ -65,12 +65,9 @@ impl Check for EveryThemePresetKeepsThePageWhite {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match page_stays_white(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| {
+            page_stays_white(ctx, report)
+        })
     }
 }
 

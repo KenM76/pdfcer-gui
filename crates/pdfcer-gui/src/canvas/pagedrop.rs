@@ -83,7 +83,7 @@ pub(super) fn offer(
     // The release is read from RAW POINTER INPUT, not from a page's own
     // `Response`.
     //
-    // `panels::pages::settle_drag`'s discipline and its reason, unchanged: the
+    // `panels::pages::drag::settle_drag`'s discipline and its reason, unchanged: the
     // press that started this drag happened in another widget — usually in
     // another *panel*, sometimes for another *document* — so no response on
     // this canvas has ever seen it, and none of them will report its release.
@@ -130,7 +130,7 @@ pub(super) fn offer(
         return;
     }
 
-    // Sampled at the release, for `panels::pages::settle_drag`'s reason.
+    // Sampled at the release, for `panels::pages::drag::settle_drag`'s reason.
     let take = crate::pagedrag::wants_move(ui.ctx());
     crate::diag::trace(|| {
         format!(

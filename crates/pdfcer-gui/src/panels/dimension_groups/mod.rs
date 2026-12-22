@@ -11,7 +11,7 @@ mod parts;
 mod style;
 
 use egui::Ui;
-use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimStandard, GroupId, NumberFormat, Unit};
+use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimStandard, Group, GroupId, NumberFormat, Unit};
 
 use crate::app::actions::Action;
 use crate::app::actions::dimensions::DimensionAction;
@@ -211,29 +211,7 @@ impl DimensionGroupsUi {
             .id_salt("dimension-groups-scroll")
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-                ui.label(t::intro());
-                ui.add_space(6.0);
-                self.group_list(ui, &ctx, &model, active, actions);
-                ui.separator();
-                // **Adding comes directly under the LIST, above the selected
-                // group's settings**, and that is the window's own hard-won
-                // lesson carried over rather than a fresh preference.
-                //
-                // In the window the Add controls sat at the bottom, under every
-                // style, standard and layer control belonging to a group the
-                // operator was not trying to add to — and the note that moved
-                // them said why it was more than a reach problem: *"adding a
-                // group is an action on the LIST, not on the selected group,
-                // and a control's position is a claim about what it acts on."*
-                // The window fixed the reach by hoisting Add out of the scroll
-                // area into a reserved footer. This fixes the claim, which is
-                // the part that was actually wrong, and gets the reach for
-                // free — a fold three lines under the list cannot be pushed off
-                // anything.
-                self.add_group(ui, &model, actions);
-                ui.separator();
-                self.selected_group(ui, &model, actions);
+                self.contents(ui, &ctx, &model, active, actions);
             });
 
         // How far the content ran past the column, if it did. `<= 0` is the
@@ -248,6 +226,40 @@ impl DimensionGroupsUi {
                 self.overflow_x.max(0.0),
             )
         });
+    }
+
+    /// The scrolled body: intro, the group list, the add controls, the selected group.
+    fn contents(
+        &mut self,
+        ui: &mut Ui,
+        ctx: &egui::Context,
+        model: &pdfcer_core::dimension::DimensionModel,
+        active: GroupId,
+        actions: &mut Vec<Action>,
+    ) {
+        crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+        ui.label(t::intro());
+        ui.add_space(6.0);
+        self.group_list(ui, ctx, model, active, actions);
+        ui.separator();
+        // **Adding comes directly under the LIST, above the selected
+        // group's settings**, and that is the window's own hard-won
+        // lesson carried over rather than a fresh preference.
+        //
+        // In the window the Add controls sat at the bottom, under every
+        // style, standard and layer control belonging to a group the
+        // operator was not trying to add to — and the note that moved
+        // them said why it was more than a reach problem: *"adding a
+        // group is an action on the LIST, not on the selected group,
+        // and a control's position is a claim about what it acts on."*
+        // The window fixed the reach by hoisting Add out of the scroll
+        // area into a reserved footer. This fixes the claim, which is
+        // the part that was actually wrong, and gets the reach for
+        // free — a fold three lines under the list cannot be pushed off
+        // anything.
+        self.add_group(ui, model, actions);
+        ui.separator();
+        self.selected_group(ui, model, actions);
     }
 
     /// The list of groups: the authoring radio, the name, and the facts that
@@ -360,107 +372,17 @@ impl DimensionGroupsUi {
         // below — so an operator who changes one is standing in front of the
         // verb that governs the other whether the layout says so or not.
         section(ui, "scale", t::scale_heading(), true, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(t::scale_phrase(group.scale, group.format.unit));
-                if ui.button(t::set_scale_button()).clicked() {
-                    self.scale_requested = Some(group.id);
-                }
-            });
-
-            // --- unit -------------------------------------------------------
-            //
-            // `set_group_unit` re-expresses the calibration in the new unit, so
-            // every member keeps its real length (1000 mm reads 3.28 ft).
-            ui.horizontal_wrapped(|ui| {
-                ui.label(t::unit_label());
-                let mut unit = group.format.unit;
-                let combo = egui::ComboBox::from_id_salt("dimension-group-unit")
-                    .selected_text(crate::text::scale::unit_name(unit))
-                    .show_ui(ui, |ui| {
-                        for option in Unit::all().iter().copied() {
-                            let row = ui.selectable_value(
-                                &mut unit,
-                                option,
-                                crate::text::scale::unit_name(option),
-                            );
-                            crate::diag::ui_rect(
-                                // ui-text-exempt: trace region name, never displayed
-                                &format!("{REGION_UNIT_OPTION_PREFIX}{}", option.token()),
-                                row.rect,
-                            );
-                        }
-                    });
-                crate::diag::ui_rect(REGION_UNIT_COMBO, combo.response.rect);
-                if unit != group.format.unit {
-                    actions.push(Action::Dimension(DimensionAction::SetGroupUnit {
-                        group: group.id,
-                        unit,
-                    }));
-                }
-            });
-            ui.weak(t::unit_hint());
-
-            // --- number style -----------------------------------------------
-            //
-            // Decimals or fractions for every member, through the same
-            // `set_group_scale` the Scale dialog commits.
-            crate::diag::ui_rect(REGION_NUMBER_STYLE, ui.available_rect_before_wrap());
-            ui.label(t::number_style_label());
-            let mut fraction = group.format.fraction;
-            pdfcer_gui_base::dimensionoverrides::fraction_editor(ui, &mut fraction);
-            if fraction != group.format.fraction {
-                let mut format = group.format;
-                format.fraction = fraction;
-                actions.push(Action::Dimension(DimensionAction::SetGroupScale {
-                    group: group.id,
-                    scale: group.scale,
-                    format,
-                }));
-            }
+            self.scale_section(ui, group, actions);
         });
 
         // --- drafting standard ------------------------------------------
         section(ui, "standard", t::standard_heading(), false, |ui| {
-            ui.label(t::standard_hint());
-            let mut standard = group.standard;
-            ui.horizontal_wrapped(|ui| {
-                for option in [DimStandard::Ansi, DimStandard::Iso] {
-                    ui.radio_value(&mut standard, option, t::standard_name(option));
-                }
-            });
-            // The whole group moves, always — the standard has no per-ce-dimension
-            // tier on `Group`, so no member can be following anything else. The
-            // count is therefore the member count itself, and it is still shown,
-            // because "all 40 will be redrawn" is exactly the sentence the operator
-            // asked for and its absence here would read as "this one is different".
-            let members = model.member_count(group.id);
-            ui.weak(t::members_that_will_move(members, members));
-            if standard != group.standard {
-                actions.push(Action::Dimension(DimensionAction::SetGroupStandard {
-                    group: group.id,
-                    standard,
-                }));
-            }
+            standard_section(ui, model, group, actions);
         });
 
         // --- layer ------------------------------------------------------
         section(ui, "layer", t::layer_heading(), false, |ui| {
-            if group.id == DEFAULT_GROUP_ID {
-                // R9: the affordance is ABSENT, not greyed. The engine refuses to
-                // hide the default group, so a switch here could never be honoured
-                // — and the sentence in its place is why an omission does not read
-                // as a bug.
-                ui.weak(t::layer_default_group());
-            } else {
-                let mut visible = group.visible;
-                if ui.checkbox(&mut visible, t::layer_visible()).changed() {
-                    actions.push(Action::Dimension(DimensionAction::ToggleLayer {
-                        group: group.id,
-                        visible,
-                    }));
-                }
-                ui.weak(t::layer_hint());
-            }
+            layer_section(ui, group, actions);
         });
 
         // --- appearance defaults ----------------------------------------
@@ -472,6 +394,41 @@ impl DimensionGroupsUi {
         section(ui, "appearance", t::appearance_heading(), false, |ui| {
             style::show(ui, model, group, actions);
         });
+    }
+
+    /// The scale section: the calibration, the unit, and the number style.
+    fn scale_section(&mut self, ui: &mut Ui, group: &Group, actions: &mut Vec<Action>) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(t::scale_phrase(group.scale, group.format.unit));
+            if ui.button(t::set_scale_button()).clicked() {
+                self.scale_requested = Some(group.id);
+            }
+        });
+
+        // --- unit -------------------------------------------------------
+        //
+        // `set_group_unit` re-expresses the calibration in the new unit, so
+        // every member keeps its real length (1000 mm reads 3.28 ft).
+        unit_row(ui, group, actions);
+        ui.weak(t::unit_hint());
+
+        // --- number style -----------------------------------------------
+        //
+        // Decimals or fractions for every member, through the same
+        // `set_group_scale` the Scale dialog commits.
+        crate::diag::ui_rect(REGION_NUMBER_STYLE, ui.available_rect_before_wrap());
+        ui.label(t::number_style_label());
+        let mut fraction = group.format.fraction;
+        pdfcer_gui_properties::dimensionoverrides::fraction_editor(ui, &mut fraction);
+        if fraction != group.format.fraction {
+            let mut format = group.format;
+            format.fraction = fraction;
+            actions.push(Action::Dimension(DimensionAction::SetGroupScale {
+                group: group.id,
+                scale: group.scale,
+                format,
+            }));
+        }
     }
 
     /// The new-group controls.
@@ -506,7 +463,7 @@ impl DimensionGroupsUi {
         ui.horizontal(|ui| self.new_unit_combo(ui));
         ui.weak(t::new_unit_hint());
         ui.label(t::number_style_label());
-        pdfcer_gui_base::dimensionoverrides::fraction_editor_in(
+        pdfcer_gui_properties::dimensionoverrides::fraction_editor_in(
             ui,
             &mut self.new_format.fraction,
             REGION_NEW_NUMBERS_PREFIX,
@@ -626,6 +583,86 @@ impl DimensionGroupsUi {
         if self.new_scale_from.is_some() {
             ui.weak(t::new_scale_hint());
         }
+    }
+}
+
+/// The group unit combo.
+fn unit_row(ui: &mut Ui, group: &Group, actions: &mut Vec<Action>) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(t::unit_label());
+        let mut unit = group.format.unit;
+        let combo = egui::ComboBox::from_id_salt("dimension-group-unit")
+            .selected_text(crate::text::scale::unit_name(unit))
+            .show_ui(ui, |ui| {
+                for option in Unit::all().iter().copied() {
+                    let row = ui.selectable_value(
+                        &mut unit,
+                        option,
+                        crate::text::scale::unit_name(option),
+                    );
+                    crate::diag::ui_rect(
+                        // ui-text-exempt: trace region name, never displayed
+                        &format!("{REGION_UNIT_OPTION_PREFIX}{}", option.token()),
+                        row.rect,
+                    );
+                }
+            });
+        crate::diag::ui_rect(REGION_UNIT_COMBO, combo.response.rect);
+        if unit != group.format.unit {
+            actions.push(Action::Dimension(DimensionAction::SetGroupUnit {
+                group: group.id,
+                unit,
+            }));
+        }
+    });
+}
+
+/// The drafting-standard section's body.
+fn standard_section(
+    ui: &mut Ui,
+    model: &pdfcer_core::dimension::DimensionModel,
+    group: &Group,
+    actions: &mut Vec<Action>,
+) {
+    ui.label(t::standard_hint());
+    let mut standard = group.standard;
+    ui.horizontal_wrapped(|ui| {
+        for option in [DimStandard::Ansi, DimStandard::Iso] {
+            ui.radio_value(&mut standard, option, t::standard_name(option));
+        }
+    });
+    // The whole group moves, always — the standard has no per-ce-dimension
+    // tier on `Group`, so no member can be following anything else. The
+    // count is therefore the member count itself, and it is still shown,
+    // because "all 40 will be redrawn" is exactly the sentence the operator
+    // asked for and its absence here would read as "this one is different".
+    let members = model.member_count(group.id);
+    ui.weak(t::members_that_will_move(members, members));
+    if standard != group.standard {
+        actions.push(Action::Dimension(DimensionAction::SetGroupStandard {
+            group: group.id,
+            standard,
+        }));
+    }
+}
+
+/// The layer section's body.
+fn layer_section(ui: &mut Ui, group: &Group, actions: &mut Vec<Action>) {
+    if group.id == DEFAULT_GROUP_ID {
+        // R9: the affordance is ABSENT, not greyed. The engine refuses to
+        // hide the default group, so a switch here could never be honoured
+        // — and the sentence in its place is why an omission does not read
+        // as a bug.
+        ui.weak(t::layer_default_group());
+    } else {
+        let mut visible = group.visible;
+        if ui.checkbox(&mut visible, t::layer_visible()).changed() {
+            actions.push(Action::Dimension(DimensionAction::ToggleLayer {
+                group: group.id,
+                visible,
+            }));
+        }
+        ui.weak(t::layer_hint());
     }
 }
 

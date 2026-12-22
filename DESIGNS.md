@@ -497,7 +497,7 @@ keyed by a `/BaseFont` the document already names, never an offer list.
 2. **Widen the pen's face** to `enum PenFace { Standard(Std14), Installed(String) }`.
    `pen::FACES` stays as the first group.
 3. **The combo grows a second group**, in the shape the restyle chooser already
-   ships in `panels/properties/face.rs`: page faces first, faces pdfcer would
+   ships in `pdfcer-gui-properties/src/face.rs`: page faces first, faces pdfcer would
    add to the document second, with the disclosure drawn in the popup before any
    addable row. The check
    `the_face_chooser_offers_a_face_the_document_does_not_contain` asserts that
@@ -1175,7 +1175,7 @@ and unexposed in the shell for the fraction half.
    coherent with the new unit; otherwise fall to `default_format()` **and say so
    in the panel**. Rule 4: the substitution must be visible.
 3. Per-ce-dimension precision already exists and overrides this
-   (`crates/pdfcer-gui-base/src/dimensionoverrides.rs`), so the group row is the default,
+   (`crates/pdfcer-gui-properties/src/dimensionoverrides.rs`), so the group row is the default,
    not the only control.
 
 **Driven checks owed:** `an_existing_group_offers_a_fraction_control`,
@@ -1185,14 +1185,14 @@ and unexposed in the shell for the fraction half.
 
 All eleven cascade properties are drawn on the per-ce-dimension surface, by
 `pub fn show(ui, group, overrides) -> bool` in
-`crates/pdfcer-gui-base/src/dimensionoverrides.rs`: unit, fraction/precision, decimal
+`crates/pdfcer-gui-properties/src/dimensionoverrides.rs`: unit, fraction/precision, decimal
 marker, drafting standard, text height, line width, arrow length, arrow form,
 colour, tolerance, tolerance precision. A test asserts the set is complete —
 `const DRAWN: [&str; 11]` and `fn no_property_of_the_cascade_is_left_without_a_row`,
 checked against the engine's
 `StyleProvenance::each() -> [(&'static str, StyleSource); 11]`.
 
-The action path is whole: `panels/properties/dimension/mod.rs` reads
+The action path is whole: `pdfcer-gui-properties/src/dimension/mod.rs` reads
 `record.style`, calls `overrides::show`, and on a validated change raises
 `DimensionAction::SetStyle { dimension, style }`; `app/actions/dimensions.rs`
 routes it to `session.set_dimension_style`, wrapped in
@@ -1247,7 +1247,7 @@ members a group-tier change visibly moves, and the panel shows it per press.
 operator's-decision item, not a bug and not a hand-off. If the decision is
 overruled, the work is small — a tolerance row and a tolerance-precision row in
 `panels/dimension_groups/style.rs` using the existing
-`panels/properties/dimension/tolerance.rs` editor, routed through
+`pdfcer-gui-properties/src/tolerance.rs` editor, routed through
 `DimensionAction::SetGroupStyle` to `session.set_group_style`.
 
 **The counter-argument is answerable.** SolidWorks carries a document-level
@@ -1261,9 +1261,9 @@ members that will change, including when it is zero, and say why it is zero.
 
 ### 4. "Tolerance does not work on the override either" — false; same mask as item 2
 
-`crates/pdfcer-gui-base/src/dimensionoverrides.rs` draws the tolerance row
+`crates/pdfcer-gui-properties/src/dimensionoverrides.rs` draws the tolerance row
 (`valid &= super::tolerance::show(ui, value, unit)`) and the tolerance-precision
-row. `panels/properties/dimension/tolerance.rs` provides
+row. `pdfcer-gui-properties/src/tolerance.rs` provides
 `pub fn show(ui, value, unit) -> bool`, `const FORMS: [Tolerance; 7]`, a drag
 speed constant, `fn same_form` and `fn reshape`. It renders fields, not a
 specimen: the label is never previewed by concatenation, because a limit
@@ -1271,7 +1271,7 @@ tolerance suppresses the nominal and only `author_dimension` knows the exact
 baked string.
 
 **It raises nothing until it validates.** `overrides::show` returns `valid`, and
-`panels/properties/dimension/mod.rs` pushes `SetStyle` only when
+`pdfcer-gui-properties/src/dimension/mod.rs` pushes `SetStyle` only when
 `valid && next != record.style`. An inverted limit pair is refused with the
 engine's own sentence through `text/panels/dimension.rs`'s `tolerance_refused`,
 with `tolerance_unit_note` carrying the note that tolerance values are in the
@@ -1482,7 +1482,7 @@ and 9 stop being complaints.
 
 ### 8. "Radius ce dimensions have no controls at all" — two shipped, two absent
 
-**8a. Radius versus diameter is shipped.** `panels/properties/dimension/mod.rs`
+**8a. Radius versus diameter is shipped.** `pdfcer-gui-properties/src/dimension/mod.rs`
 draws `display_toggle`, a radio pair raising
 `DimensionAction::SetDisplay { dimension, show_diameter }` under the region
 constant `REGION_DISPLAY = "properties.dimension.display"`; the measured readout
@@ -1522,7 +1522,7 @@ In `pdfcer-core/src/dimension/`:
   property: `GroupStyle::arrow_length`, `StyleOverrides::arrow_form` and
   `::arrow_length`.
 - **Per ce dimension:** the arrow-form combo and arrow-length row in
-  `crates/pdfcer-gui-base/src/dimensionoverrides.rs`, named through
+  `crates/pdfcer-gui-properties/src/dimensionoverrides.rs`, named through
   `crate::text::dimension_groups::arrow_form_name`.
 - **Per group:** the arrow-form row in `panels/dimension_groups/style.rs`, one of
   the seven `GroupStyle` properties the panel draws, with the members-will-move

@@ -13,9 +13,11 @@ use pdfcer_core::vartext::Quadding;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 
-pub use pdfcer_gui_base::formeditortext::{editor_align, editor_font_size};
+/// How a form field's in-place editor sets its text.
+pub(crate) mod editortext;
+pub use editortext::{editor_align, editor_font_size};
 #[cfg(test)]
-use {egui::Align, pdfcer_gui_base::formeditortext::EDITOR_TEXT_RANGE};
+use {editortext::EDITOR_TEXT_RANGE, egui::Align};
 
 /// The smallest an editor may be drawn, in **screen** points.
 const MIN_EDITOR: Vec2 = Vec2::new(60.0, 18.0);
@@ -305,110 +307,157 @@ pub fn classify(field: &Field, widget: &Widget, rotate: u16) -> Result<BoxKind, 
 
     match (field.field_type, field.button_kind) {
         // A rich-text field is typed into as rich text (`FillRichText`).
-        (Some(FieldType::Text), _) => {
-            if !rotate.is_multiple_of(360) {
-                return Err(NotOnCanvas::RotatedPage);
-            }
-            Ok(BoxKind::Text {
-                multiline: field.flags.has(FieldFlags::MULTILINE),
-                password: field.flags.has(FieldFlags::PASSWORD),
-                // Negative and absurd `/MaxLen` values are real in the wild;
-                // `try_from` rejecting them is the same guard the panel's row
-                // applies, expressed as an `Option` rather than as an `if`.
-                max_len: field
-                    .max_len
-                    .filter(|m| *m > 0)
-                    .and_then(|m| usize::try_from(m).ok()),
-                // Read off the FIELD rather than off the widget, because that
-                // is where `/Q` lives: §12.7.3.3 makes it an entry of the
-                // variable-text field dictionary, and core has already
-                // resolved it up the field tree and through the AcroForm
-                // default (`Field::quadding`, default `Left` per Table 222).
-                // A widget of a centred field is centred; there is no
-                // per-widget override to look for.
-                align: field.quadding,
-            })
-        }
+        (Some(FieldType::Text), _) => classify_text(field, rotate),
         (Some(FieldType::Button), Some(kind @ (ButtonKind::Check | ButtonKind::Radio))) => {
-            // The clicked widget's OWN on-state, not the field's first. For a
-            // check box the two are the same; for a radio group they are the
-            // whole point — each kid carries the name selecting *it*.
-            let Some(on_state) = widget.on_states.first() else {
-                // No on-state on this widget means `set_button_state` would
-                // refuse every name but `Off`, which is not a click. The panel
-                // draws the same case disabled and explained.
-                return Err(NotOnCanvas::NotOffered);
-            };
-            let on_state = String::from_utf8_lossy(on_state).into_owned();
-            let on = match &field.value {
-                FieldValue::Name(n) => String::from_utf8_lossy(n) == on_state,
-                _ => false,
-            };
-            Ok(match kind {
-                ButtonKind::Check => BoxKind::Check { on_state, on },
-                _ => BoxKind::Radio { on_state, on },
-            })
+            classify_button(field, widget, kind)
         }
-        (Some(FieldType::Choice), _) => {
-            // An empty `/Opt` is not offered, and that is the same rule as a
-            // button with no on-state: there is no pick to make. The panel
-            // says so in words (`form_field_choice_no_options`); an empty
-            // popup over the page would be a placeholder.
-            if field.options.is_empty() {
-                return Err(NotOnCanvas::NotOffered);
-            }
-            // Rotation is NOT asked here, unlike the text case above, and the
-            // asymmetry is the rotated-page decision stated exactly. What
-            // `RotatedPage` refuses is an `egui::TextEdit` laid OVER the
-            // appearance it is editing, running horizontally across text the
-            // `/AP` draws vertically. A choice field has no editor over the
-            // box: the ring traces the box, and the list is drawn beside it in
-            // screen space. Neither overlays the widget's own text, so a
-            // `/Rotate 90` sheet's choice fields are offered exactly as any
-            // other sheet's are.
-            //
-            // Both halves come from the panel's own readers rather than from a
-            // second decode here, for the reason the `block_reason` call above
-            // exists: two statements of one rule is how the page and the panel
-            // come to offer different options for one field.
-            Ok(BoxKind::Choice {
-                options: crate::panel::rows::choice_options(field),
-                selected: crate::panel::rows::choice_selections(field),
-                multi: field.flags.has(FieldFlags::MULTI_SELECT),
-                combo: field.flags.has(FieldFlags::COMBO),
-                editable: field.flags.has(FieldFlags::COMBO) && field.flags.has(FieldFlags::EDIT),
-                align: field.quadding,
-            })
-        }
+        (Some(FieldType::Choice), _) => classify_choice(field),
         _ => Err(NotOnCanvas::NotOffered),
     }
+}
+
+/// [`classify`] for a text field.
+fn classify_text(field: &Field, rotate: u16) -> Result<BoxKind, NotOnCanvas> {
+    if !rotate.is_multiple_of(360) {
+        return Err(NotOnCanvas::RotatedPage);
+    }
+    Ok(BoxKind::Text {
+        multiline: field.flags.has(FieldFlags::MULTILINE),
+        password: field.flags.has(FieldFlags::PASSWORD),
+        // Negative and absurd `/MaxLen` values are real in the wild;
+        // `try_from` rejecting them is the same guard the panel's row
+        // applies, expressed as an `Option` rather than as an `if`.
+        max_len: field
+            .max_len
+            .filter(|m| *m > 0)
+            .and_then(|m| usize::try_from(m).ok()),
+        // Read off the FIELD rather than off the widget, because that
+        // is where `/Q` lives: §12.7.3.3 makes it an entry of the
+        // variable-text field dictionary, and core has already
+        // resolved it up the field tree and through the AcroForm
+        // default (`Field::quadding`, default `Left` per Table 222).
+        // A widget of a centred field is centred; there is no
+        // per-widget override to look for.
+        align: field.quadding,
+    })
+}
+
+/// [`classify`] for a check box or radio button widget.
+fn classify_button(
+    field: &Field,
+    widget: &Widget,
+    kind: ButtonKind,
+) -> Result<BoxKind, NotOnCanvas> {
+    // The clicked widget's OWN on-state, not the field's first. For a
+    // check box the two are the same; for a radio group they are the
+    // whole point — each kid carries the name selecting *it*.
+    let Some(on_state) = widget.on_states.first() else {
+        // No on-state on this widget means `set_button_state` would
+        // refuse every name but `Off`, which is not a click. The panel
+        // draws the same case disabled and explained.
+        return Err(NotOnCanvas::NotOffered);
+    };
+    let on_state = String::from_utf8_lossy(on_state).into_owned();
+    let on = match &field.value {
+        FieldValue::Name(n) => String::from_utf8_lossy(n) == on_state,
+        _ => false,
+    };
+    Ok(match kind {
+        ButtonKind::Check => BoxKind::Check { on_state, on },
+        _ => BoxKind::Radio { on_state, on },
+    })
+}
+
+/// [`classify`] for a choice field.
+fn classify_choice(field: &Field) -> Result<BoxKind, NotOnCanvas> {
+    // An empty `/Opt` is not offered, and that is the same rule as a
+    // button with no on-state: there is no pick to make. The panel
+    // says so in words (`form_field_choice_no_options`); an empty
+    // popup over the page would be a placeholder.
+    if field.options.is_empty() {
+        return Err(NotOnCanvas::NotOffered);
+    }
+    // Rotation is NOT asked here, unlike the text case above, and the
+    // asymmetry is the rotated-page decision stated exactly. What
+    // `RotatedPage` refuses is an `egui::TextEdit` laid OVER the
+    // appearance it is editing, running horizontally across text the
+    // `/AP` draws vertically. A choice field has no editor over the
+    // box: the ring traces the box, and the list is drawn beside it in
+    // screen space. Neither overlays the widget's own text, so a
+    // `/Rotate 90` sheet's choice fields are offered exactly as any
+    // other sheet's are.
+    //
+    // Both halves come from the panel's own readers rather than from a
+    // second decode here, for the reason the `block_reason` call above
+    // exists: two statements of one rule is how the page and the panel
+    // come to offer different options for one field.
+    Ok(BoxKind::Choice {
+        options: crate::panel::rows::choice_options(field),
+        selected: crate::panel::rows::choice_selections(field),
+        multi: field.flags.has(FieldFlags::MULTI_SELECT),
+        combo: field.flags.has(FieldFlags::COMBO),
+        editable: field.flags.has(FieldFlags::COMBO) && field.flags.has(FieldFlags::EDIT),
+        align: field.quadding,
+    })
 }
 
 /// Every fillable box in a document, in canvas space, plus the counts for the
 /// fields that got none.
 #[must_use]
 pub fn place(form: &AcroForm, pages: &[Page], annots: &[Vec<(ObjId, [f64; 4])>]) -> Placed {
-    // Widget object id -> (page index, normalised `/Rect`). First listing wins:
-    // a widget appearing in two pages' `/Annots` is malformed, and the earlier
-    // page is the one a reader draws it on.
-    let mut placement: std::collections::HashMap<ObjId, (usize, [f64; 4])> =
-        std::collections::HashMap::new();
-    // Kept alongside, because a hit test needs `/Annots` order and a `HashMap`
-    // has none. `rank` is "how late in its page's `/Annots` this widget is",
-    // which is what "drawn over" means.
-    let mut rank: std::collections::HashMap<ObjId, usize> = std::collections::HashMap::new();
-    for (page_index, page_annots) in annots.iter().enumerate() {
-        for (order, (id, rect)) in page_annots.iter().enumerate() {
-            placement.entry(*id).or_insert((page_index, *rect));
-            rank.entry(*id).or_insert(order);
+    let mut walk = Walk::new(pages, annots);
+    for field in &form.fields {
+        walk.field(field);
+    }
+    walk.finish()
+}
+
+type Placement = std::collections::HashMap<ObjId, (usize, [f64; 4])>;
+type Rank = std::collections::HashMap<ObjId, usize>;
+
+/// [`place`]'s walk: the `/Annots` index and everything placed so far, each
+/// entry with its `/Annots` rank.
+struct Walk<'a> {
+    pages: &'a [Page],
+    placement: Placement,
+    rank: Rank,
+    out: Vec<(usize, WidgetBox)>,
+    targets: Vec<(usize, FieldTarget)>,
+    unsigned: Vec<(usize, FieldTarget)>,
+    routing: Routing,
+}
+
+impl<'a> Walk<'a> {
+    /// Index every widget's page, `/Rect` and `/Annots` rank.
+    fn new(pages: &'a [Page], annots: &[Vec<(ObjId, [f64; 4])>]) -> Self {
+        // Widget object id -> (page index, normalised `/Rect`). First listing wins:
+        // a widget appearing in two pages' `/Annots` is malformed, and the earlier
+        // page is the one a reader draws it on.
+        let mut placement: Placement = std::collections::HashMap::new();
+        // Kept alongside, because a hit test needs `/Annots` order and a `HashMap`
+        // has none. `rank` is "how late in its page's `/Annots` this widget is",
+        // which is what "drawn over" means.
+        let mut rank: Rank = std::collections::HashMap::new();
+        for (page_index, page_annots) in annots.iter().enumerate() {
+            for (order, (id, rect)) in page_annots.iter().enumerate() {
+                placement.entry(*id).or_insert((page_index, *rect));
+                rank.entry(*id).or_insert(order);
+            }
+        }
+
+        Self {
+            pages,
+            placement,
+            rank,
+            out: Vec::new(),
+            targets: Vec::new(),
+            unsigned: Vec::new(),
+            routing: Routing::default(),
         }
     }
 
-    let mut out: Vec<(usize, WidgetBox)> = Vec::new();
-    let mut targets: Vec<(usize, FieldTarget)> = Vec::new();
-    let mut unsigned: Vec<(usize, FieldTarget)> = Vec::new();
-    let mut routing = Routing::default();
-    for field in &form.fields {
+    /// Place every widget of `field` and count it in the routing.
+    fn field(&mut self, field: &Field) {
         let signable =
             field.field_type == Some(FieldType::Signature) && field.value == FieldValue::Absent;
         // A field is routed to the panel only when NO widget of it can be
@@ -417,98 +466,108 @@ pub fn place(form: &AcroForm, pages: &[Page], annots: &[Vec<(ObjId, [f64; 4])>])
         let mut reasons: Vec<NotOnCanvas> = Vec::new();
         let mut screen_drawn = false;
         for (widget_index, widget) in field.widgets.iter().enumerate() {
-            let Some((page_index, rect)) = placement.get(&widget.id).copied() else {
-                reasons.push(NotOnCanvas::NotPlaced);
-                continue;
-            };
-            let Some(page) = pages.get(page_index) else {
-                reasons.push(NotOnCanvas::NotPlaced);
-                continue;
-            };
-            // A projection failure here is a non-invertible page transform or a
-            // degenerate rectangle — the one case both coordinate bridges
-            // decline together, and a widget with no area on screen.
-            let Some(canvas) = pdfcer_gui_base::canvasmapping::annot_canvas_rect(rect, page) else {
-                reasons.push(NotOnCanvas::NotPlaced);
-                continue;
-            };
-            // SELECTABLE FROM HERE, and the position of this push is the
-            // whole point: it is **above** the `classify` call and below the
-            // rectangle, so a widget is selectable exactly when it has a place
-            // on the canvas and regardless of whether it can be filled. A
-            // drop-down and a push button reach this line and are refused by
-            // `classify` one line down; they are still things the operator can
-            // see and must be able to click.
-            targets.push((
-                rank.get(&widget.id).copied().unwrap_or(0),
-                FieldTarget {
-                    page: page_index,
-                    field: field.fully_qualified_name.clone(),
-                    widget: widget_index,
-                    rect: canvas,
-                },
-            ));
-            if signable && let Some((order, target)) = targets.last() {
-                unsigned.push((*order, target.clone()));
-            }
-            // `reachable` is answered by `classify` and NOT by the
-            // rectangle pushed above, and the two are easy to conflate.
-            //
-            // `reachable` means *"some widget of this field can be FILLED on
-            // the page"*, and it is what suppresses the panel's
-            // `routing.unreachable` disclosure. A rectangle makes a widget
-            // SELECTABLE; a successful `classify` makes it FILLABLE; only the
-            // second answers `reachable`.
-            let kind = match classify(field, widget, page.rotate) {
-                Ok(kind) => kind,
-                Err(reason) => {
-                    reasons.push(reason);
-                    continue;
+            match self.widget(field, widget_index, widget, signable) {
+                Ok(()) => {
+                    reachable = true;
+                    screen_drawn |= !widget.has_normal_appearance;
                 }
-            };
-            reachable = true;
-            screen_drawn |= !widget.has_normal_appearance;
-            out.push((
-                rank.get(&widget.id).copied().unwrap_or(0),
-                WidgetBox {
-                    page: page_index,
-                    field: field.fully_qualified_name.clone(),
-                    widget: widget_index,
-                    id: widget.id,
-                    kind,
-                    rect: canvas,
-                    fill: editor_fill(widget),
-                },
-            ));
+                Err(reason) => reasons.push(reason),
+            }
         }
-        routing.screen_drawn += usize::from(screen_drawn);
+        self.routing.screen_drawn += usize::from(screen_drawn);
         if reachable || reasons.is_empty() {
-            continue;
+            return;
         }
         if reasons
             .iter()
             .any(|r| matches!(r, NotOnCanvas::RotatedPage | NotOnCanvas::NotPlaced))
         {
-            routing.unreachable += 1;
+            self.routing.unreachable += 1;
         }
     }
 
-    // Back into `/Annots` order within each page. The field walk above visits
-    // in `/Fields` order, and [`hit`] resolves overlaps by taking the LAST
-    // match — which is only "the one drawn on top" if this list is in paint
-    // order. A stable sort, so two widgets that somehow share a rank keep the
-    // order the pages listed them in.
-    out.sort_by_key(|(order, b)| (b.page, *order));
-    // The same paint-order sort, for the same reason: [`hit_target`] takes the
-    // LAST match, which is only "the one drawn on top" if this list is in
-    // `/Annots` order within each page.
-    targets.sort_by_key(|(order, t)| (t.page, *order));
-    unsigned.sort_by_key(|(order, t)| (t.page, *order));
-    Placed {
-        boxes: out.into_iter().map(|(_, b)| b).collect(),
-        routing,
-        targets: targets.into_iter().map(|(_, t)| t).collect(),
-        unsigned: unsigned.into_iter().map(|(_, t)| t).collect(),
+    /// Place one widget as a target and, when it is fillable, as a box.
+    fn widget(
+        &mut self,
+        field: &Field,
+        widget_index: usize,
+        widget: &Widget,
+        signable: bool,
+    ) -> Result<(), NotOnCanvas> {
+        let Some((page_index, rect)) = self.placement.get(&widget.id).copied() else {
+            return Err(NotOnCanvas::NotPlaced);
+        };
+        let Some(page) = self.pages.get(page_index) else {
+            return Err(NotOnCanvas::NotPlaced);
+        };
+        // A projection failure here is a non-invertible page transform or a
+        // degenerate rectangle — the one case both coordinate bridges
+        // decline together, and a widget with no area on screen.
+        let Some(canvas) = pdfcer_gui_base::canvasmapping::annot_canvas_rect(rect, page) else {
+            return Err(NotOnCanvas::NotPlaced);
+        };
+        // SELECTABLE FROM HERE, and the position of this push is the
+        // whole point: it is **above** the `classify` call and below the
+        // rectangle, so a widget is selectable exactly when it has a place
+        // on the canvas and regardless of whether it can be filled. A
+        // drop-down and a push button reach this line and are refused by
+        // `classify` one line down; they are still things the operator can
+        // see and must be able to click.
+        self.targets.push((
+            self.rank.get(&widget.id).copied().unwrap_or(0),
+            FieldTarget {
+                page: page_index,
+                field: field.fully_qualified_name.clone(),
+                widget: widget_index,
+                rect: canvas,
+            },
+        ));
+        if signable && let Some((order, target)) = self.targets.last() {
+            self.unsigned.push((*order, target.clone()));
+        }
+        // `reachable` is answered by `classify` and NOT by the
+        // rectangle pushed above, and the two are easy to conflate.
+        //
+        // `reachable` means *"some widget of this field can be FILLED on
+        // the page"*, and it is what suppresses the panel's
+        // `routing.unreachable` disclosure. A rectangle makes a widget
+        // SELECTABLE; a successful `classify` makes it FILLABLE; only the
+        // second answers `reachable`.
+        let kind = classify(field, widget, page.rotate)?;
+        self.out.push((
+            self.rank.get(&widget.id).copied().unwrap_or(0),
+            WidgetBox {
+                page: page_index,
+                field: field.fully_qualified_name.clone(),
+                widget: widget_index,
+                id: widget.id,
+                kind,
+                rect: canvas,
+                fill: editor_fill(widget),
+            },
+        ));
+        Ok(())
+    }
+
+    /// Sort every list back into paint order and hand them over.
+    fn finish(mut self) -> Placed {
+        // Back into `/Annots` order within each page. The field walk above visits
+        // in `/Fields` order, and [`hit`] resolves overlaps by taking the LAST
+        // match — which is only "the one drawn on top" if this list is in paint
+        // order. A stable sort, so two widgets that somehow share a rank keep the
+        // order the pages listed them in.
+        self.out.sort_by_key(|(order, b)| (b.page, *order));
+        // The same paint-order sort, for the same reason: [`hit_target`] takes the
+        // LAST match, which is only "the one drawn on top" if this list is in
+        // `/Annots` order within each page.
+        self.targets.sort_by_key(|(order, t)| (t.page, *order));
+        self.unsigned.sort_by_key(|(order, t)| (t.page, *order));
+        Placed {
+            boxes: self.out.into_iter().map(|(_, b)| b).collect(),
+            routing: self.routing,
+            targets: self.targets.into_iter().map(|(_, t)| t).collect(),
+            unsigned: self.unsigned.into_iter().map(|(_, t)| t).collect(),
+        }
     }
 }
 

@@ -46,12 +46,7 @@ impl Check for AResizedCheckBoxIsRedrawn {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 
@@ -277,7 +272,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              authored (a FOREIGN one refuses by name instead, which would show as \
              `stale=true`), and this shell must pass the operator's scale answers through \
              `WidgetEdit::with_resize` — from `canvas::resizing` for the drag and from \
-             `panels::properties::widgetedit` for the typed route. Trace: {}.",
+             `pdfcer_gui_properties::widgetedit` for the typed route. Trace: {}.",
             applied.raw,
             session.trace_path().display()
         )));

@@ -16,7 +16,7 @@ use crate::report::CheckReport;
 const INVOKE: &str = "mode.edit,file.properties";
 const SHOWN: &str = "stroke-style-shown"; // ui-text-exempt: a trace event name, never displayed
 const CALLS: &str = "stroke-style-calls"; // ui-text-exempt: a trace event name, never displayed
-/// Mirrors `panels::properties::strokestyle`'s regions.
+/// Mirrors `pdfcer_gui_properties::strokestyle`'s regions.
 const WIDTH: &str = "properties.stroke.width";
 const DASH: &str = "properties.stroke.dash";
 /// The third entry of `LineStyle::ALL`, the long dash, `[8 4]` points.

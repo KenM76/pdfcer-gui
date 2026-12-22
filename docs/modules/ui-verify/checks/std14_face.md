@@ -21,7 +21,7 @@ and unreachable.
 
 ## The way this feature can pass every unit test and be dead
 
-`panels::properties::face::choices` is unit-tested: give it a page carrying
+`pdfcer_gui_properties::face::choices` is unit-tested: give it a page carrying
 `ArialMT` and it answers fourteen addable faces. **Every one of those tests
 would still pass on a build where the popup never draws them** — where the
 two group headings are never reached, where the disclosure is drawn off the

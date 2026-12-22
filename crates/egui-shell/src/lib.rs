@@ -126,6 +126,7 @@
 
 pub mod commands;
 pub mod dock;
+pub mod escape;
 pub mod layout;
 pub mod manifest;
 pub mod menu;

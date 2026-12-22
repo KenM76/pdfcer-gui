@@ -27,7 +27,7 @@ const SELECTED: &str = "form-field-selected"; // ui-text-exempt: a trace event n
 const TURNED: &str = "turn-widget-applied"; // ui-text-exempt: a trace event name, never displayed
 const EDITED: &str = "edit-widget-applied"; // ui-text-exempt: a trace event name, never displayed
 /// Mirror `canvas::overlay::ROTATE_HANDLE_REGION` and
-/// `panels::properties::widgetturn`.
+/// `pdfcer_gui_properties::widgetturn`.
 const HANDLE: &str = "canvas.rotate-handle";
 const UPRIGHT: &str = "properties.widget_edit.upright";
 const OPACITY: &str = "properties.widget_edit.opacity";

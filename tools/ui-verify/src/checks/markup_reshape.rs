@@ -26,7 +26,7 @@ const SELECT: &str = "annot-select"; // ui-text-exempt: a trace event name, neve
 const RESPAN: &str = "markup-respan"; // ui-text-exempt: a trace event name, never displayed
 const RESPANNED: &str = "respan-text-markup-applied"; // ui-text-exempt: a trace event name, never displayed
 const STYLED: &str = "set-markup-style-applied"; // ui-text-exempt: a trace event name, never displayed
-/// Mirror `canvas::respan::END_REGION` and `panels::properties::markup::rows`.
+/// Mirror `canvas::respan::END_REGION` and `pdfcer_gui_properties::markup::rows`.
 const END: &str = "canvas.markup-end.1";
 const FILL: &str = "properties.markup.fill";
 const FILL_PICKER: &str = "properties.markup.fill.picker";

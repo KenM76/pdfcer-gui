@@ -137,7 +137,7 @@ carry text is the same disagreement arrived at from the other side.
 
 ### `fn the_icon_list_covers_every_variant_the_engine_has`
 
-The same guard `panels::properties::markup::ALL_ENDINGS` carries, and
+The same guard `pdfcer_gui_properties::markup::ALL_ENDINGS` carries, and
 for the same reason: the engine publishes no `ALL` for this enum, so the
 list above is written by hand and would otherwise go quietly short the
 day the engine gains an eighth icon — quietly, and in the direction that
@@ -231,7 +231,7 @@ decision in it.
 It is nonetheless written out here rather than taken from an `ALL`
 constant, because the engine publishes none — the same position
 `annot_author::LineEnding` is in, and
-`panels::properties::markup::ALL_ENDINGS` is the precedent. What stops it
+`pdfcer_gui_properties::markup::ALL_ENDINGS` is the precedent. What stops it
 drifting is [`tests::the_icon_list_covers_every_variant_the_engine_has`],
 which `match`es an **exhaustive** set of variants with no wildcard: an icon
 the engine gains fails to compile here rather than quietly going missing
@@ -333,7 +333,7 @@ Measured against `annot_author.rs` at pin `d4a4e3b`.
 by name in preference to widening `applied_autosize`'s meaning — to both
 the authoring outcome and the restyle change.
 [`crate::app::actions::textannot`] takes the reporting entry point to read
-it, and [`crate::panels::properties::markup::textannot`] reads the restyle
+it, and [`pdfcer_gui_properties::markup::textannot`] reads the restyle
 half. **The engine limit is gone.**
 
 ## Why the placing dialog still shows no fit control anyway

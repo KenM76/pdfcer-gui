@@ -4,7 +4,7 @@
 comments, and says so.**
 
 The driven assertion for `EditSession::annotation_deletion_refusal`, which
-`crate::panels::properties::annotdelete` consumes.
+`pdfcer_gui_properties::annotdelete` consumes.
 
 # The failure this refuses, and why only driving can prove it gone
 
@@ -52,7 +52,7 @@ forbids treating an absence as evidence unless the thing that would have
 produced it has been shown to be working.
 
 Both are admissible here, and for the same reason:
-`panels::properties::annotdelete` writes its `annot-delete-gates` census
+`pdfcer_gui_properties::annotdelete` writes its `annot-delete-gates` census
 line on **every frame the section runs**, refused or not, collateral or not.
 So the check first reads that line — which proves the section drew and the
 gate was asked — and only then reads the regions. Without it, "no collateral

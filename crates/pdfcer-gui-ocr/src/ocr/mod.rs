@@ -68,6 +68,7 @@ use std::sync::Arc;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::ocr::OcrPage;
 use pdfcer_core::page_tree::{self, Rect};
+use pdfcer_core::view::DocumentView;
 
 /// **The raster size recognition is run at, as a pixel count** — measured,
 /// not chosen.
@@ -586,42 +587,11 @@ fn recognise_one(
     // stream will not parse is exactly the kind of page a recogniser is for,
     // and refusing to look at it because the parser gave up would be the guard
     // producing the harm it exists to prevent.
-    if request.skip_pages_with_text {
-        let has_text = pdfcer_core::text_extract::extract_page_view(
-            &view,
-            page,
-            page_index,
-            &request.extract_options,
-        )
-        .map(|text| !text.plain_text().trim().is_empty())
-        .unwrap_or(false);
-        if has_text {
-            return Err(Refusal::AlreadyHasText);
-        }
+    if request.skip_pages_with_text && page_has_text(request, &view, page, page_index) {
+        return Err(Refusal::AlreadyHasText);
     }
 
-    let box_ = page.crop_box;
-    let width_pt = box_.urx - box_.llx;
-    let height_pt = box_.ury - box_.lly;
-    // `is_finite` first, then a plain comparison — see [`fitted_dpi`] for why
-    // the negated form is avoided. A degenerate crop box is not hypothetical:
-    // a malformed `/CropBox` normalises to a zero-area rect rather than
-    // failing, and rasterizing one would produce an image with no pixels for
-    // the recogniser to reject in a less comprehensible way.
-    if !width_pt.is_finite() || !height_pt.is_finite() || width_pt <= 0.0 || height_pt <= 0.0 {
-        return Err(Refusal::EmptyPage);
-    }
-
-    let dpi = fitted_dpi(width_pt, height_pt);
-    let rendered = pdfcer_render::render_page_with_view(
-        &view,
-        page,
-        raster_scale(dpi),
-        &request.render_options,
-    )
-    .map_err(|e| Refusal::Engine(e.to_string()))?;
-    let (w, h) = (rendered.pixmap.width(), rendered.pixmap.height());
-    let grey = greyscale(rendered.pixmap.data(), w, h);
+    let (dpi, w, h, grey) = rasterize(request, &view, page)?;
 
     // A program add-on re-checks its pinned files before each page; a file
     // changed mid-run fails here, and the run stops with the engine's sentence.
@@ -633,41 +603,7 @@ fn recognise_one(
         .map_err(|e| Refusal::Engine(e.to_string()))?;
     let words = &read.words;
     let words_recognised = words.len();
-    // The flip, and the ONLY place it happens. See the module header.
-    //
-    //
-    // `pdfcer-render` honours `/Rotate`: `page_device_geometry` swaps the
-    // raster's axes at 90° and 270°. The mapping BACK to page space did not,
-    // so on an odd quarter turn every recognised word landed on the wrong axis
-    // at the wrong scale.
-    //
-    // And the failure is invisible by construction, which is why it needed
-    // reporting rather than noticing. The OCR layer is Table 106 mode 3 —
-    // rendered but not shown — so a page whose every word is misplaced **looks
-    // exactly like a page whose every word is right**. The only symptom is that
-    // selecting or searching picks the wrong thing, and an operator meeting
-    // that would reasonably blame the recogniser rather than the geometry.
-    //
-    // Not an edge case in the one population OCR exists for: scanner drivers
-    // and "rotate pages" commands in other tools write `/Rotate` rather than
-    // re-imaging the pixels, so a rotated scan is the norm rather than the
-    // exception.
-    let placed = pdfcer_core::ocr::words_to_page_space_on(
-        words,
-        w,
-        h,
-        pdfcer_core::ocr::PagePlacement::new(
-            // `page_rect` is the CROP box rather than the media box: the
-            // rasterizer draws the crop box (Table 30 — content is clipped to
-            // it at display time), so the image the recogniser saw covers
-            // exactly that region and nothing else. Handing the media box here
-            // would offset and scale every word by the difference on any page
-            // whose two boxes differ, which is most scanned material and all
-            // trimmed drawings.
-            Rect::from_corners(box_.llx, box_.lly, box_.urx, box_.ury),
-            i32::from(page.rotate),
-        ),
-    );
+    let placed = place_words(words, w, h, page);
     if placed.is_empty() {
         return Err(Refusal::NothingRecognised);
     }
@@ -690,6 +626,94 @@ fn recognise_one(
         dpi,
         raster: (w, h),
     })
+}
+
+/// The doubling guard's measurement: whether `page` already has extractable text.
+fn page_has_text(
+    request: &Request,
+    view: &DocumentView<'_>,
+    page: &page_tree::Page,
+    page_index: usize,
+) -> bool {
+    pdfcer_core::text_extract::extract_page_view(view, page, page_index, &request.extract_options)
+        .map(|text| !text.plain_text().trim().is_empty())
+        .unwrap_or(false)
+}
+
+/// Rasterize `page`'s crop box at its fitted resolution: `(dpi, width, height, grey)`.
+fn rasterize(
+    request: &Request,
+    view: &DocumentView<'_>,
+    page: &page_tree::Page,
+) -> Result<(f32, u32, u32, Vec<u8>), Refusal> {
+    let box_ = page.crop_box;
+    let width_pt = box_.urx - box_.llx;
+    let height_pt = box_.ury - box_.lly;
+    // `is_finite` first, then a plain comparison — see [`fitted_dpi`] for why
+    // the negated form is avoided. A degenerate crop box is not hypothetical:
+    // a malformed `/CropBox` normalises to a zero-area rect rather than
+    // failing, and rasterizing one would produce an image with no pixels for
+    // the recogniser to reject in a less comprehensible way.
+    if !width_pt.is_finite() || !height_pt.is_finite() || width_pt <= 0.0 || height_pt <= 0.0 {
+        return Err(Refusal::EmptyPage);
+    }
+
+    let dpi = fitted_dpi(width_pt, height_pt);
+    let rendered = pdfcer_render::render_page_with_view(
+        view,
+        page,
+        raster_scale(dpi),
+        &request.render_options,
+    )
+    .map_err(|e| Refusal::Engine(e.to_string()))?;
+    let (w, h) = (rendered.pixmap.width(), rendered.pixmap.height());
+    let grey = greyscale(rendered.pixmap.data(), w, h);
+    Ok((dpi, w, h, grey))
+}
+
+/// Map the recogniser's raster-space words into `page`'s default user space.
+fn place_words(
+    words: &[pdfcer_core::ocr::RecognizedWord],
+    w: u32,
+    h: u32,
+    page: &page_tree::Page,
+) -> Vec<pdfcer_core::ocr::RecognizedWord> {
+    let box_ = page.crop_box;
+    // The flip, and the ONLY place it happens. See the module header.
+    //
+    //
+    // `pdfcer-render` honours `/Rotate`: `page_device_geometry` swaps the
+    // raster's axes at 90° and 270°. The mapping BACK to page space did not,
+    // so on an odd quarter turn every recognised word landed on the wrong axis
+    // at the wrong scale.
+    //
+    // And the failure is invisible by construction, which is why it needed
+    // reporting rather than noticing. The OCR layer is Table 106 mode 3 —
+    // rendered but not shown — so a page whose every word is misplaced **looks
+    // exactly like a page whose every word is right**. The only symptom is that
+    // selecting or searching picks the wrong thing, and an operator meeting
+    // that would reasonably blame the recogniser rather than the geometry.
+    //
+    // Not an edge case in the one population OCR exists for: scanner drivers
+    // and "rotate pages" commands in other tools write `/Rotate` rather than
+    // re-imaging the pixels, so a rotated scan is the norm rather than the
+    // exception.
+    pdfcer_core::ocr::words_to_page_space_on(
+        words,
+        w,
+        h,
+        pdfcer_core::ocr::PagePlacement::new(
+            // `page_rect` is the CROP box rather than the media box: the
+            // rasterizer draws the crop box (Table 30 — content is clipped to
+            // it at display time), so the image the recogniser saw covers
+            // exactly that region and nothing else. Handing the media box here
+            // would offset and scale every word by the difference on any page
+            // whose two boxes differ, which is most scanned material and all
+            // trimmed drawings.
+            Rect::from_corners(box_.llx, box_.lly, box_.urx, box_.ury),
+            i32::from(page.rotate),
+        ),
+    )
 }
 
 /// The page list, with the page-tree error carried out by name.

@@ -10,6 +10,7 @@ pub(crate) mod follow;
 mod layered;
 mod placed;
 mod rowclick;
+mod rowdraw;
 pub use pdfcer_gui_base::objectprovider as provider;
 #[cfg(test)]
 mod provider_node_rung_tests;
@@ -21,8 +22,8 @@ mod summary_tests;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::panels::{PanelsState, elide_to_width, text_width};
-use crate::shell::menus::{self, MenuHost};
+use crate::panels::{ObjectTreeUi, PanelsState};
+use crate::shell::menus::MenuHost;
 use crate::text::panels::objects as t;
 use egui_shell::HandlerToken;
 use provider::ObjectModelProvider;
@@ -111,6 +112,55 @@ pub fn body(
         return Vec::new();
     }
 
+    header(ui, doc, page_index, provider);
+
+    let frame = ui.ctx().cumulative_frame_nr();
+    let picked = doc.selection.object_indices_on(page_index);
+    let follow = follow::unfold(tree, provider, (page_index, frame), &picked);
+    let (rows, base, layers_read) = layout(doc, provider, tree, page_index);
+
+    // Three intents, captured and applied after the closure so a click
+    // cannot mutate state the rows drawn after it are still reading. The
+    // same defer-then-apply the rest of this shell uses, at its smallest
+    // scale — and here it is also what keeps `tree` immutably borrowed for
+    // the whole of the draw.
+    let mut out = rowdraw::Intents::default();
+    // **The row highlight is READ FROM THE SELECTION**, never from a
+    // panel-local variable.
+    //
+    // This panel does not *hold* an opinion about which object is being worked
+    // on; it renders the one opinion there is. A click on the canvas therefore
+    // highlights the matching row and a click on a row selects on the canvas —
+    // the two are the same fact seen from two ends.
+    //
+    // Object-scoped, and deliberately: `object_indices_on` answers about page
+    // CONTENT, which is what this tree lists. An annotation or a ce dimension
+    // selected on the canvas leaves every row here unhighlighted, correctly —
+    // none of these rows is that thing.
+    let selected = picked;
+    let (area, row_height) = rows_area(ui, follow, tree, &rows, &selected);
+    let cx = rowdraw::Ctx {
+        doc,
+        provider,
+        tree,
+        rows: &rows,
+        selected: &selected,
+        base,
+        host,
+        layers_read: layers_read.as_ref(),
+    };
+    let shown = area.show_rows(ui, row_height, rows.len(), |ui, range| {
+        rowdraw::visible(ui, &cx, range, &mut out);
+    });
+    tree.followed
+        .drawn(shown.state.offset.y, shown.inner_rect.height());
+    apply(tree, out, (page_index, frame), &rows, &selected, actions)
+}
+
+/// The intro, census and disclosures above a non-empty tree.
+fn header(ui: &mut egui::Ui, doc: &OpenDoc, page_index: usize, provider: &ObjectModelProvider) {
+    let objects = &provider.page_objects().objects;
+    let diagnostics = &provider.page_objects().diagnostics;
     // `object_kind` rather than `describe_object(..).kind`: the full
     // description counts every anchor of every subpath, and on the measured
     // CAD sheet one object alone holds 6,681 of them. A header line must not
@@ -121,10 +171,15 @@ pub fn body(
     disagree::lines(ui, page_index, diagnostics);
     placed::lines(ui, doc, page_index, objects);
     ui.separator();
+}
 
-    let frame = ui.ctx().cumulative_frame_nr();
-    let picked = doc.selection.object_indices_on(page_index);
-    let follow = follow::unfold(tree, provider, (page_index, frame), &picked);
+/// The tree's rows, their base indent, and the layer read their headings need.
+fn layout(
+    doc: &OpenDoc,
+    provider: &ObjectModelProvider,
+    tree: &ObjectTreeUi,
+    page_index: usize,
+) -> (Vec<ObjectTreeRow>, f32, Option<rowdraw::LayersRead>) {
     let rows = build_tree(
         provider,
         &tree.objects_expanded,
@@ -149,39 +204,21 @@ pub fn body(
         layered::trace_headings(read, page_index, &rows);
     }
     let total_rows = rows.len();
-    let object_count = objects.len();
+    let object_count = provider.page_objects().objects.len();
     crate::diag::trace(|| {
         format!("objects-panel page={page_index} objects={object_count} rows={total_rows}")
     });
+    (rows, base, layers_read)
+}
 
-    // Three intents, captured and applied after the closure so a click
-    // cannot mutate state the rows drawn after it are still reading. The
-    // same defer-then-apply the rest of this shell uses, at its smallest
-    // scale — and here it is also what keeps `tree` immutably borrowed for
-    // the whole of the draw.
-    let mut toggle_object: Option<usize> = None;
-    let mut toggle_part: Option<(usize, usize)> = None;
-    let mut toggle_layer: Option<Option<pdfcer_core::object::ObjId>> = None;
-    let mut row_click: Option<rowclick::RowClick> = None;
-    // The commands invoked from a row's context menu, collected across the
-    // visible rows and returned. Not applied here — a panel raises intent.
-    let mut tokens: Vec<HandlerToken> = Vec::new();
-    // **The row highlight is READ FROM THE SELECTION**, never from a
-    // panel-local variable.
-    //
-    // This panel does not *hold* an opinion about which object is being worked
-    // on; it renders the one opinion there is. A click on the canvas therefore
-    // highlights the matching row and a click on a row selects on the canvas —
-    // the two are the same fact seen from two ends.
-    //
-    // Object-scoped, and deliberately: `object_indices_on` answers about page
-    // CONTENT, which is what this tree lists. An annotation or a ce dimension
-    // selected on the canvas leaves every row here unhighlighted, correctly —
-    // none of these rows is that thing.
-    let selected = picked;
-    let expanded_objects = &tree.objects_expanded;
-    let expanded_parts = &tree.parts_expanded;
-
+/// The rows' scroll area, offset to follow the selection, and the row height.
+fn rows_area(
+    ui: &egui::Ui,
+    follow: bool,
+    tree: &ObjectTreeUi,
+    rows: &[ObjectTreeRow],
+    selected: &[usize],
+) -> (egui::ScrollArea, f32) {
     // A selectable label's height floor is `interact_size.y`; declaring the
     // same value as the row height is what keeps `show_rows`' virtual-scroll
     // arithmetic in step with what is actually painted.
@@ -201,278 +238,47 @@ pub fn body(
     // mechanism it would exist for.
     let step = row_height + ui.spacing().item_spacing.y;
     let scroll_to = follow
-        .then(|| follow::offset(&tree.followed, &rows, &selected, step))
+        .then(|| follow::offset(&tree.followed, rows, selected, step))
         .flatten();
     let mut area = egui::ScrollArea::vertical().id_salt("objects-tree-rows");
     if let Some(y) = scroll_to {
         area = area.vertical_scroll_offset(y);
     }
-    let shown = area.show_rows(ui, row_height, total_rows, |ui, range| {
-            // The pane's width is taken from the **inner** `Ui`, not from
-            // the panel's, and the difference is the vertical scrollbar.
-            //
-            // `super::scroll_style` sets `bar_width` to 10 pt and turns the
-            // floating bar off, so a bar allocates real width — and the outer
-            // `available_width` does not know that yet. Eliding against the
-            // outer number would leave every row about one character too long,
-            // which is a row clipped by ten points with a trace line swearing
-            // it fits. That is the shape of defect this whole change is about,
-            // and it would have been introduced by the fix for it.
-            let viewport = ui.available_width();
-            // Label every row in the visible range FIRST, and measure each
-            // against its own indent — a point row indented twice has 28 pt
-            // less text room than the object row above it, and shortening both
-            // to the same character count would leave the deep row short and
-            // the shallow row cut.
-            let labelled: Vec<RowText> = range
-                .filter_map(|i| rows.get(i).copied())
-                .map(|row| {
-                    let (label, room) = match (row, &layers_read) {
-                        (ObjectTreeRow::Layer { group, count }, Some((read, off))) => {
-                            let view = doc.session.view();
-                            let hidden = |oc| pdfcer_core::annot::oc_is_hidden(&view, oc, off);
-                            (layered::label(read, hidden, group, count), row_text_room(viewport, row))
-                        }
-                        _ => (row_label(provider, row), row_text_room(viewport - base, row)),
-                    };
-                    let shortened =
-                        elide_to_width(&label, room, |candidate| text_width(ui, candidate));
-                    RowText {
-                        row,
-                        full: label,
-                        shortened,
-                        description: row_description(provider, row),
-                    }
-                })
-                .collect();
+    (area, row_height)
+}
 
-            // **The elision report, and it is the ONLY channel a driven
-            // check can read this decision through** — `OPERATOR_REQUESTS.md`
-            // O123.
-            //
-            // `objects-panel` above counts LAID-OUT rows, produced before the
-            // draw, and the recorded lesson
-            // `a_per_item_diagnostic_line_is_not_a_list_of_what_you_can_click`
-            // is about exactly that: it answers *what was computed*, never
-            // *what is on screen*. This line answers the second question, for
-            // the rows actually in the viewport.
-            //
-            // ⚠ It is the application marking its own homework, and it is
-            // published anyway because there is no substitute — the harness
-            // cannot read the text a panel renders. What makes the check built
-            // on it non-circular is the PIXEL half:
-            // `the_inspector_is_one_tab_bar` samples the pane's right
-            // edge, and a column of background there cannot be produced by an
-            // arithmetic error in the same function that writes this line.
-            //
-            // `trace_changed`, not `trace`: a still panel would otherwise write
-            // this sixty times a second.
-            crate::diag::trace_changed(ROWS_SLOT, || {
-                let elided = labelled.iter().filter(|r| r.shortened.is_some()).count();
-                let visible = labelled.len();
-                // ui-text-exempt: diagnostic trace, never displayed.
-                // `overflow=` — the WORST row's overshoot. `elided=` alone
-                // is a count, and a count cannot say whether shortened rows
-                // mean the width regressed, the rows grew, or the rows are
-                // simply longer than any dock width a person would want.
-                //
-                // ⇒ The overshoot says which. A row that needs 380 pt in a
-                // 354 pt pane is a width problem; one that needs 900 is what
-                // ellipsis exists for, and no width fixes it.
-                //
-                // It measures the **headline**, which is what the row draws
-                // — see `row_label` — so it asks the honest question: *"how
-                // much wider would this pane have to be for the row it
-                // actually draws to fit?"*
-                let overflow = labelled
-                    .iter()
-                    .filter(|r| r.shortened.is_some())
-                    .map(|r| text_width(ui, &r.full))
-                    .fold(0.0_f32, f32::max);
-                // ui-text-exempt: diagnostic trace, never displayed in the UI
-                format!(
-                    // ui-text-exempt: diagnostic trace, never displayed in the UI
-                    "objects-rows visible={visible} elided={elided} pane={viewport:.1} overflow={overflow:.1}"
-                )
-            });
-
-            for RowText {
-                row,
-                full,
-                shortened,
-                description,
-            } in labelled
-            {
-                // Three strings per row from here down, and the trio is the
-                // whole of O123's row work: `label` is what is DRAWN, `full` is
-                // the un-shortened form of that same text, and `description` is
-                // the object's LONG form. The first two are the same string on
-                // a row that fits, and `full` is not hung on a hover then — a
-                // tooltip repeating a fully visible label is noise.
-                //
-                // `description` is different in kind and is hung on **every**
-                // object row, elided or not: the drawn text is a headline that
-                // omits the paint style, the stroke width and the font, so a
-                // row that fits perfectly is still a summary and the operator
-                // is still owed the rest. It is a superset of
-                // `full` — same record, more clauses — so where it is attached
-                // it recovers the elided tail as well.
-                let overflows = shortened.is_some();
-                let label = shortened.unwrap_or_else(|| full.clone());
-                match row {
-                    ObjectTreeRow::Layer { group, .. } => {
-                        ui.horizontal(|ui| {
-                            let open = !tree.layers_collapsed.contains(&group);
-                            if expander(ui, open)
-                                .on_hover_text(t::object_tree_layer_expander_tooltip())
-                                .clicked()
-                            {
-                                toggle_layer = Some(group);
-                            }
-                            let resp = ui
-                                .label(label.as_str())
-                                .on_hover_text(t::object_tree_layer_tooltip());
-                            if overflows {
-                                resp.on_hover_text(full.as_str());
-                            }
-                        });
-                    }
-                    ObjectTreeRow::Object { index } => {
-                        ui.horizontal(|ui| {
-                            ui.add_space(base);
-                            if provider.part_count(index) > 0 {
-                                let open = expanded_objects.contains(&index);
-                                if expander(ui, open).clicked() {
-                                    toggle_object = Some(index);
-                                }
-                            } else {
-                                // R83: the gap is held so labels stay
-                                // aligned, but no dead control is drawn — a
-                                // leaf has nothing to expand and should not
-                                // offer to.
-                                ui.add_space(t::OBJECT_TREE_EXPANDER_WIDTH);
-                            }
-                            let mut resp = ui
-                                .selectable_label(selected.contains(&index), label.as_str())
-                                .on_hover_text(t::objects_dock_row_tooltip());
-                            // The long form, always — see the note above the
-                            // match. `None` is unreachable for an object row
-                            // whose index resolved, and the `else` arm is the
-                            // row whose object has gone: it falls back to the
-                            // elided-tail hover rather than inventing one.
-                            if let Some(description) = description.as_deref() {
-                                resp = resp.on_hover_text(description);
-                            } else if overflows {
-                                resp = resp.on_hover_text(full.as_str());
-                            }
-                            if crate::diag::enabled() {
-                                crate::diag::ui_rect_visible(
-                                    &format!("objects.row.{index}"),
-                                    resp.rect,
-                                    ui.clip_rect(),
-                                );
-                            }
-                            // See `rowclick`: a right-click inside the
-                            // selection keeps it for the menu.
-                            if let Some(click) = rowclick::RowClick::read(&resp, index) {
-                                row_click = Some(click);
-                            }
-                            // Attached on every frame, not only on the frame
-                            // of the click: `egui` draws an open popup until
-                            // it is dismissed. With no host, or with nothing
-                            // on offer, this does nothing and opens nothing.
-                            if let Some(host) = host {
-                                tokens.extend(host.attach(&resp, menus::OBJECTS_ROW));
-                            }
-                        });
-                    }
-                    ObjectTreeRow::Part { object, part } => {
-                        ui.horizontal(|ui| {
-                            ui.add_space(base + t::OBJECT_TREE_INDENT);
-                            // A part has points exactly when it is a
-                            // SUBPATH; a text run has no anchors. Asking the
-                            // provider's one dispatcher rather than matching
-                            // on the object's kind here is what stops a
-                            // second predicate drifting out of step with it.
-                            if matches!(
-                                provider.part_kind(object),
-                                Some(provider::PartKind::Subpath)
-                            ) {
-                                let open = expanded_parts.contains(&(object, part));
-                                if expander(ui, open).clicked() {
-                                    toggle_part = Some((object, part));
-                                }
-                            } else {
-                                ui.add_space(t::OBJECT_TREE_EXPANDER_WIDTH);
-                            }
-                            let resp = ui
-                                .label(label.as_str())
-                                .on_hover_text(t::object_tree_part_tooltip());
-                            if overflows {
-                                resp.on_hover_text(full.as_str());
-                            }
-                        });
-                    }
-                    ObjectTreeRow::Point { .. } => {
-                        ui.horizontal(|ui| {
-                            ui.add_space(base + POINT_ROW_INDENT);
-                            // A point row gains the recovery hover it never
-                            // had. It could not overflow before — it was
-                            // horizontally scrollable like every other row —
-                            // and it can now, because it is shortened like
-                            // every other row. A coordinate pair cut
-                            // mid-number is exactly the failure O123 names.
-                            let resp = ui
-                                .label(label.as_str())
-                                .on_hover_text(t::object_tree_node_tooltip());
-                            if overflows {
-                                resp.on_hover_text(full.as_str());
-                            }
-                        });
-                    }
-                    ObjectTreeRow::PointsCapped { .. } => {
-                        ui.horizontal(|ui| {
-                            ui.add_space(base + POINT_ROW_INDENT);
-                            let resp = ui.label(egui::RichText::new(label.as_str()).small().weak());
-                            // The capped-rows notice carries BOTH numbers by
-                            // design — a silently truncated list is
-                            // indistinguishable from a short one — so it is the
-                            // one row here that must never lose its tail
-                            // without a way back to it.
-                            if overflows {
-                                resp.on_hover_text(full.as_str());
-                            }
-                        });
-                    }
-                }
-            }
-        });
-
-    tree.followed
-        .drawn(shown.state.offset.y, shown.inner_rect.height());
-    if let Some(index) = toggle_object {
+/// Apply the rows' clicks after the draw; returns the context-menu commands.
+fn apply(
+    tree: &mut ObjectTreeUi,
+    out: rowdraw::Intents,
+    (page_index, frame): (usize, u64),
+    rows: &[ObjectTreeRow],
+    selected: &[usize],
+    actions: &mut Vec<Action>,
+) -> Vec<HandlerToken> {
+    if let Some(index) = out.toggle_object {
         tree.toggle_object(index);
     }
-    if let Some((object, part)) = toggle_part {
+    if let Some((object, part)) = out.toggle_part {
         tree.toggle_part(object, part);
     }
-    if let Some(group) = toggle_layer {
+    if let Some(group) = out.toggle_layer {
         tree.toggle_layer(group);
     }
     // A row click SELECTS, through `doc.selection` — the one notion of what
     // is being worked on, which the canvas reads too. See `rowclick`.
-    if let Some(click) = row_click {
+    if let Some(click) = out.row_click {
         tree.followed.row_clicked(frame);
         rowclick::apply(
             click,
             page_index,
-            &rows,
-            &selected,
+            rows,
+            selected,
             &mut tree.range_anchor,
             actions,
         );
     }
-    tokens
+    out.tokens
 }
 
 /// **Everything [`body`] has decided about one row's text before it draws it.**
@@ -480,7 +286,7 @@ struct RowText {
     /// Which row this is, and therefore which arm of the draw match it takes.
     row: ObjectTreeRow,
     /// The row's own text at full length — the headline for an object row, the
-    /// whole label for every other kind. What [`elide_to_width`] was measured
+    /// whole label for every other kind. What [`elide_to_width`](crate::panels::elide_to_width) was measured
     /// against, and what the `overflow=` field reports the width of.
     full: String,
     /// `Some` when [`full`](Self::full) did not fit the row's text room, and
@@ -701,6 +507,7 @@ pub(crate) mod test_support {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::panels::text_width;
     use pdfcer_core::content::ContentStream;
     use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
     use pdfcer_render::tiny_skia::Transform;

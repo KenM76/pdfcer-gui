@@ -101,12 +101,7 @@ impl Check for FormFieldPlaceAndSelect {
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
-        let mut report = CheckReport::new(self.name(), self.defect());
-        match drive(ctx, &mut report) {
-            Ok(Some(failure)) => report.fail(failure),
-            Ok(None) => report.pass(),
-            Err(why) => report.from_error(&why),
-        }
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
 }
 
@@ -517,7 +512,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ A FIELD IS SELECTED AND ITS PROPERTIES CANNOT BE CHANGED: no `{REQUIRED_REGION}` \
              region, though `{PROPERTIES_REGION}` drew.\n\
-             `panels::properties::fieldedit` draws Required, Read only and a tooltip for every \
+             `pdfcer_gui_properties::fieldedit` draws Required, Read only and a tooltip for every \
              field type, so the section is either not being called or returned early. What an \
              operator meets if this regresses is the state O39 shipped in: a pane that describes \
              their field and offers no way to change it, under a sentence advising them to \
@@ -549,7 +544,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         report.note(format!(
             "note: `{REQUIRED_REGION}` drew and `{EDITABLE_REGION}` did not. That is a \
              publishing-convention question rather than a defect in the feature — see this \
-             check's own comment and `panels::properties::fieldedit`'s"
+             check's own comment and `pdfcer_gui_properties::fieldedit`'s"
         ));
     }
 
@@ -632,7 +627,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         }
         return Ok(Some(format!(
             "★ THE FIELD'S BOX CANNOT BE MOVED: no `{WIDGET_X_REGION}` region.\n\
-             `panels::properties::widgetedit` draws X, Y, Width, Height and an Apply for every \
+             `pdfcer_gui_properties::widgetedit` draws X, Y, Width, Height and an Apply for every \
              widget whose `/Rect` reads back. Two candidates: the section is not being called, \
              or the widget's `/Rect` was `None` — which is the malformed case only, because a \
              zero-area rect normalises to a `Rect` rather than to `None`. What an operator \

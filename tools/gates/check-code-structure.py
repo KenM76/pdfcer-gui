@@ -2,7 +2,8 @@
 """Structure gate: long functions, long files, copy-pasted helpers.
 
 Measures production Rust under `crates/` and every `tools/<crate>/` (a file's
-text before its first `#[cfg(test)]`; `tests/`, `benches/`, `fuzz/`,
+text outside its test items, as `rustlines.test_item_spans` scopes them: a
+`#[cfg(test)]` hides the one item it annotates, never the rest of the file; `tests/`, `benches/`, `fuzz/`,
 `examples/` and `target/` are skipped, as is a `tests.rs` or `*_tests.rs`
 file, which this repository only ever includes under `#[cfg(test)]`) for:
 
@@ -26,6 +27,9 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rustlines import blank_spans, covered_lines, test_item_spans  # noqa: E402
+
 MAX_FN_LINES = 80
 MAX_FILE_LINES = 800
 SKIP_DIRS = {"tests", "benches", "fuzz", "examples", "target", ".git", ".claude"}
@@ -36,12 +40,12 @@ TEST_FILE = re.compile(r"(^|_)tests?\.rs$")
 BASELINE = Path(__file__).resolve().parent / "code-structure-baseline.txt"
 
 
-def production_lines(text: str) -> list[str]:
-    lines = text.split("\n")
-    for i, line in enumerate(lines):
-        if line.strip().startswith("#[cfg(test)]"):
-            return lines[:i]
-    return lines
+def production_lines(text: str) -> tuple[list[str], int]:
+    """The lines of `text` with test items blanked (indices kept), and the
+    file's production length: its lines not wholly inside a test item."""
+    spans = test_item_spans(text)
+    lines = blank_spans(text, spans).split("\n")
+    return lines, len(lines) - covered_lines(text, spans)
 
 
 def functions(lines: list[str]):
@@ -96,8 +100,8 @@ def measure(root: Path) -> set[str]:
     helpers: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     for path in sources(root):
         name = path.relative_to(root).as_posix()
-        lines = production_lines(path.read_text(encoding="utf-8", errors="replace"))
-        if len(lines) > MAX_FILE_LINES:
+        lines, length = production_lines(path.read_text(encoding="utf-8", errors="replace"))
+        if length > MAX_FILE_LINES:
             found.add(f"file {name}")
         for fn, start, length, body in functions(lines):
             if length > MAX_FN_LINES:
@@ -111,8 +115,8 @@ def measure(root: Path) -> set[str]:
 
 
 def self_test() -> int:
-    """Plants one of each violation and a clean file; all three must be found
-    and nothing else."""
+    """Plants one of each violation, the same fn and file violations behind an
+    early test-only helper, and a clean file; exactly those five are found."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         src = root / "crates" / "c" / "src"
@@ -126,9 +130,15 @@ def self_test() -> int:
         (src / "x_tests.rs").write_text(long_fn, newline="")
         tested = "fn ok() {}\n#[cfg(test)]\nmod t {\n" + "    fn f() {}\n" * 900 + "}\n"
         (src / "clean.rs").write_text(tested, newline="")
+        early = "#[cfg(test)]\nfn helper() {}\n\n"
+        (src / "early.rs").write_text(early + long_fn.replace("long", "late"), newline="")
+        early_file = early + "const X: u8 = 1;\n" * (MAX_FILE_LINES + 1)
+        (src / "earlybig.rs").write_text(early_file, newline="")
         found = measure(root)
     want = {
         "fn crates/c/src/a.rs::long",
+        "fn crates/c/src/early.rs::late",
+        "file crates/c/src/earlybig.rs",
         "file crates/c/src/big.rs",
         "dup crates/c::twin in crates/c/src/a.rs, crates/c/src/b.rs",
     }

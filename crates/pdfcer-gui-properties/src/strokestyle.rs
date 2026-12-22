@@ -1,0 +1,386 @@
+//! # `panels::properties::strokestyle` — line width, dash and opacity of the
+//! selected page objects, or of the selected parts of one placed drawing
+//!
+//! Paths get Width, Style, Line opacity and Fill opacity; pictures and placed
+//! drawings get one Picture opacity. Width and dash are shown and sent in
+//! **points**: read through `PathObject::line_width_pt` and `dash_pt`, and sent
+//! as `StrokeUnits::Page` (`app::actions::strokestyle`).
+//! A row whose members disagree shows the first member's value and says so; a
+//! new value sets them all. An opacity the file does not state readably gets
+//! no field (`super::opacityrow`).
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-properties/strokestyle.md`.
+
+use egui::Ui;
+use pdfcer_core::vector::{Dash, StrokeStyle, VectorObject};
+use pdfcer_gui_base::entry;
+use pdfcer_gui_base::linestyle::{DashReading, LineStyle};
+
+use super::opacityrow::{self, Alpha};
+use crate::text::strokestyle as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider as _;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+/// The trace slot, and the prefix of every region this section publishes.
+const REGION: &str = "properties.stroke"; // ui-text-exempt: a trace region name
+const REGION_WIDTH: &str = "properties.stroke.width"; // ui-text-exempt: a trace region name
+const REGION_DASH: &str = "properties.stroke.dash"; // ui-text-exempt: a trace region name
+const REGION_LINE_ALPHA: &str = "properties.stroke.line-opacity"; // ui-text-exempt: a trace region name
+const REGION_FILL_ALPHA: &str = "properties.stroke.fill-opacity"; // ui-text-exempt: a trace region name
+const REGION_PICTURE_ALPHA: &str = "properties.stroke.picture-opacity"; // ui-text-exempt: a trace region name
+
+/// The widest line the field offers, in points.
+const MAX_WIDTH_PT: f64 = 144.0;
+/// Dash lengths in points are compared to the offered patterns at this
+/// resolution, so a pattern scaled through a CTM still reads as itself.
+const DASH_RESOLUTION: f64 = 1e-3;
+
+/// One value across a selection: the first member's, and whether any differ.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Reading {
+    first: f64,
+    mixed: bool,
+}
+
+impl Reading {
+    fn of(values: impl IntoIterator<Item = f64>) -> Option<Self> {
+        let mut it = values.into_iter();
+        let first = it.next()?;
+        let mixed = it.any(|v| (v - first).abs() > 1e-6);
+        Some(Self { first, mixed })
+    }
+
+    fn token(self) -> String {
+        if self.mixed {
+            "mixed".to_owned() // ui-text-exempt: trace token
+        } else {
+            format!("{:.3}", self.first)
+        }
+    }
+}
+
+/// A selected path as the rows show it.
+struct PathRead {
+    index: usize,
+    width_pt: f64,
+    dash: DashReading,
+    /// `None` where the file's opacity could not be read.
+    stroke_alpha: Option<f64>,
+    /// `None` where the file's opacity could not be read.
+    fill_alpha: Option<f64>,
+}
+
+/// What the selection holds that this section can act on.
+struct Subjects {
+    paths: Vec<PathRead>,
+    /// Pictures and placed drawings: `(index, fill_alpha)`, `None` where the
+    /// file's opacity could not be read.
+    pictures: Vec<(usize, Option<f64>)>,
+}
+
+/// Draw the section. `true` if anything was drawn.
+pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
+    if doc.selection.annot().is_some() {
+        return false;
+    }
+    let page = doc.view.page_index;
+    let Some((objects, leaves)) = selected(doc, page) else {
+        return false;
+    };
+    let Some(subjects) = read(doc, page, &objects, leaves) else {
+        return false;
+    };
+    if subjects.paths.is_empty() && subjects.pictures.is_empty() {
+        return false;
+    }
+    trace(&subjects, leaves);
+
+    ui.add_space(6.0);
+    ui.separator();
+    ui.add_space(6.0);
+    ui.label(t::heading());
+
+    let mut chosen: Option<(Vec<usize>, StrokeStyle)> = None;
+    if !subjects.paths.is_empty() {
+        let indices: Vec<usize> = subjects.paths.iter().map(|p| p.index).collect();
+        let mut send = |style: StrokeStyle| chosen = Some((indices.clone(), style));
+        path_rows(ui, &subjects.paths, &mut send);
+    }
+    if let Some(alpha) = Alpha::of(subjects.pictures.iter().map(|&(_, a)| a))
+        && let Some(a) =
+            opacityrow::row(ui, t::picture_opacity_label(), alpha, REGION_PICTURE_ALPHA)
+    {
+        chosen = Some((
+            subjects.pictures.iter().map(|&(i, _)| i).collect(),
+            // A placed drawing starts from both alphas; an image reads only
+            // the fill one, and the stroke one is inert there.
+            StrokeStyle {
+                fill_alpha: Some(a),
+                stroke_alpha: Some(a),
+                ..StrokeStyle::default()
+            },
+        ));
+    }
+    if let Some((objects, style)) = chosen {
+        actions.push(Action::SetObjectStrokeStyle {
+            page,
+            objects,
+            leaves,
+            style,
+        });
+    }
+    true
+}
+
+/// The four path rows; `send` takes the one edit a frame can raise.
+fn path_rows(ui: &mut Ui, paths: &[PathRead], send: &mut impl FnMut(StrokeStyle)) {
+    if let Some(reading) = Reading::of(paths.iter().map(|p| p.width_pt))
+        && let Some(w) = width_row(ui, reading)
+    {
+        send(StrokeStyle {
+            width: Some(w),
+            ..StrokeStyle::default()
+        });
+    }
+    if let Some(style) = dash_row(ui, dash_of(paths)) {
+        send(StrokeStyle {
+            dash: Some(Dash::new(
+                style.pattern().map_or_else(Vec::new, <[f64]>::to_vec),
+                0.0,
+            )),
+            ..StrokeStyle::default()
+        });
+    }
+    if let Some(alpha) = Alpha::of(paths.iter().map(|p| p.stroke_alpha))
+        && let Some(a) = opacityrow::row(ui, t::line_opacity_label(), alpha, REGION_LINE_ALPHA)
+    {
+        send(StrokeStyle {
+            stroke_alpha: Some(a),
+            ..StrokeStyle::default()
+        });
+    }
+    if let Some(alpha) = Alpha::of(paths.iter().map(|p| p.fill_alpha))
+        && let Some(a) = opacityrow::row(ui, t::fill_opacity_label(), alpha, REGION_FILL_ALPHA)
+    {
+        send(StrokeStyle {
+            fill_alpha: Some(a),
+            ..StrokeStyle::default()
+        });
+    }
+}
+
+/// What the style sections act on: the selected page objects, else the
+/// selected parts of a placed drawing (`true`). A selection holding both acts
+/// on its page objects, because one verb call cannot take both index spaces.
+pub(super) fn selected(doc: &OpenDoc, page: usize) -> Option<(Vec<usize>, bool)> {
+    let objects = doc.selection.object_indices_on(page);
+    if !objects.is_empty() {
+        return Some((objects, false));
+    }
+    let leaves = doc.selection.leaf_indices_on(page);
+    (!leaves.is_empty()).then_some((leaves, true))
+}
+
+/// Read every selected object in one borrow of the provider, dropped before
+/// anything is drawn.
+fn read(doc: &OpenDoc, page: usize, objects: &[usize], leaves: bool) -> Option<Subjects> {
+    let provider = doc.page_objects()?;
+    let model = provider.page_objects_model(page)?;
+    let mut subjects = Subjects {
+        paths: Vec::new(),
+        pictures: Vec::new(),
+    };
+    for &index in objects {
+        match object_of(model, index, leaves) {
+            Some(VectorObject::Path(path)) => {
+                subjects.paths.push(PathRead {
+                    index,
+                    width_pt: path.line_width_pt(),
+                    dash: dash_reading(&path.dash_pt()),
+                    stroke_alpha: path.stroke_alpha_known.then_some(path.stroke_alpha),
+                    fill_alpha: path.fill_alpha_known.then_some(path.fill_alpha),
+                });
+            }
+            Some(VectorObject::Image(image)) => subjects
+                .pictures
+                .push((index, image.fill_alpha_known.then_some(image.fill_alpha))),
+            _ => {}
+        }
+    }
+    Some(subjects)
+}
+
+/// A path's dash in points (`PathObject::dash_pt`), as the chooser names it.
+fn dash_reading(dash: &Dash) -> DashReading {
+    if dash.is_solid() {
+        return DashReading::Solid;
+    }
+    let pt: Vec<f64> = dash
+        .array
+        .iter()
+        .map(|v| (v / DASH_RESOLUTION).round() * DASH_RESOLUTION)
+        .collect();
+    LineStyle::of_pattern(&pt).map_or(DashReading::Foreign, DashReading::Offered)
+}
+
+/// The selection's dash: the members' common reading, or [`DashReading::Mixed`].
+fn dash_of(paths: &[PathRead]) -> DashReading {
+    let first = paths.first().map_or(DashReading::Solid, |p| p.dash);
+    if paths.iter().all(|p| p.dash == first) {
+        first
+    } else {
+        DashReading::Mixed
+    }
+}
+
+/// The width field, in points. `Some` once, when a drag or an edit ends on a
+/// new value.
+fn width_row(ui: &mut Ui, reading: Reading) -> Option<f64> {
+    let mut width = reading.first;
+    let mut chosen = None;
+    ui.horizontal(|ui| {
+        ui.label(t::width_label());
+        let (widget, refusal) = entry::drag_value(
+            ui,
+            &mut width,
+            entry::Kind::Length(entry::LengthUnit::Point),
+        );
+        let response = refusal.show(ui.add(widget.range(0.0..=MAX_WIDTH_PT).speed(0.1)));
+        crate::diag::ui_rect_visible(REGION_WIDTH, response.rect, ui.clip_rect());
+        // Once, at the end of the gesture: every pixel of a drag is otherwise a
+        // content rewrite and an undo entry.
+        if (response.drag_stopped() || response.lost_focus())
+            && (width - reading.first).abs() > 1e-6
+        {
+            chosen = Some(width);
+        }
+        mixed_note(ui, reading.mixed);
+    });
+    chosen
+}
+
+/// The dash chooser, with each entry's rect published for a driven check.
+fn dash_row(ui: &mut Ui, current: DashReading) -> Option<LineStyle> {
+    let mut picked = None;
+    ui.horizontal(|ui| {
+        ui.label(t::dash_label());
+        let combo = egui::ComboBox::from_id_salt(REGION_DASH)
+            .selected_text(current.label())
+            .show_ui(ui, |ui| {
+                for (i, &style) in LineStyle::ALL.iter().enumerate() {
+                    let selected = current.selected() == Some(style);
+                    let entry = ui.selectable_label(selected, style.label());
+                    crate::diag::ui_rect_visible(
+                        &format!("{REGION_DASH}.{i}"), // ui-text-exempt: a trace region name
+                        entry.rect,
+                        ui.clip_rect(),
+                    );
+                    if entry.clicked() && !selected {
+                        picked = Some(style);
+                    }
+                }
+            });
+        crate::diag::ui_rect_visible(REGION_DASH, combo.response.rect, ui.clip_rect());
+    });
+    picked
+}
+
+fn mixed_note(ui: &mut Ui, mixed: bool) {
+    if mixed {
+        ui.label(egui::RichText::new(t::mixed()).small().weak());
+    }
+}
+
+/// One line per change of what the section shows, for a driven check.
+fn trace(subjects: &Subjects, leaves: bool) {
+    let none = || "none".to_owned(); // ui-text-exempt: trace token
+    let paths = &subjects.paths;
+    crate::diag::trace_changed(REGION, || {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed
+            "stroke-style-shown leaves={leaves} paths={} pictures={} width_pt={} dash={} \
+             line_alpha={} fill_alpha={} picture_alpha={}",
+            paths.len(),
+            subjects.pictures.len(),
+            Reading::of(paths.iter().map(|p| p.width_pt)).map_or_else(none, Reading::token),
+            if paths.is_empty() {
+                "none" // ui-text-exempt: trace token
+            } else {
+                crate::widgetdash::token(dash_of(paths))
+            },
+            Alpha::of(paths.iter().map(|p| p.stroke_alpha)).map_or_else(none, Alpha::token),
+            Alpha::of(paths.iter().map(|p| p.fill_alpha)).map_or_else(none, Alpha::token),
+            Alpha::of(subjects.pictures.iter().map(|&(_, a)| a)).map_or_else(none, Alpha::token),
+        )
+    });
+}
+
+/// Object `index` of `model`'s page list, or of its leaves when `leaves`.
+pub(crate) fn object_of(
+    model: &pdfcer_core::vector::PageObjects,
+    index: usize,
+    leaves: bool,
+) -> Option<&pdfcer_core::vector::VectorObject> {
+    if leaves {
+        model.leaves.get(index).map(|leaf| &leaf.object)
+    } else {
+        model.objects.get(index)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `dash_pt` of a pattern drawn through a 0.24 scale is off by rounding.
+    #[test]
+    fn a_pattern_off_by_rounding_still_reads_as_itself() {
+        let dash = Dash::new(vec![3.0 / 0.24 * 0.24], 0.0);
+        assert_eq!(dash_reading(&dash), DashReading::Offered(LineStyle::Dashed));
+    }
+
+    #[test]
+    fn an_unoffered_pattern_is_foreign_and_no_dash_is_solid() {
+        assert_eq!(
+            dash_reading(&Dash::new(vec![5.0, 2.0], 0.0)),
+            DashReading::Foreign
+        );
+        assert_eq!(dash_reading(&Dash::default()), DashReading::Solid);
+    }
+
+    fn path(dash: DashReading) -> PathRead {
+        PathRead {
+            index: 0,
+            width_pt: 1.0,
+            dash,
+            stroke_alpha: Some(1.0),
+            fill_alpha: Some(1.0),
+        }
+    }
+
+    /// Mixed only when members disagree; the counterpart test keeps `Mixed`
+    /// from being returned unconditionally.
+    #[test]
+    fn disagreeing_dashes_read_as_mixed_and_agreeing_ones_do_not() {
+        let solid = path(DashReading::Solid);
+        let dashed = path(DashReading::Offered(LineStyle::Dashed));
+        assert_eq!(dash_of(&[solid, dashed]), DashReading::Mixed);
+        let a = path(DashReading::Offered(LineStyle::Dashed));
+        let b = path(DashReading::Offered(LineStyle::Dashed));
+        assert_eq!(dash_of(&[a, b]), DashReading::Offered(LineStyle::Dashed));
+    }
+
+    #[test]
+    fn a_reading_is_mixed_only_when_values_differ() {
+        assert_eq!(
+            Reading::of([2.0, 2.0]),
+            Some(Reading {
+                first: 2.0,
+                mixed: false
+            })
+        );
+        assert!(Reading::of([2.0, 3.0]).is_some_and(|r| r.mixed));
+        assert_eq!(Reading::of(std::iter::empty()), None);
+    }
+}

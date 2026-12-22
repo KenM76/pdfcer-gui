@@ -403,21 +403,7 @@ pub fn prepare_redaction_apply(
         return Err(RedactApplyRefusal::NothingToApply);
     }
 
-    // Full rewrite #1 — materialise. `to_full_bytes`, never
-    // `to_incremental_bytes`: see §1.1. A failure here is a refusal, not a cue
-    // to try the other method.
-    let (materialised, materialise_report) = session
-        .to_full_bytes(&SaveOptions::identity())
-        .map_err(|err| RedactApplyRefusal::FullRewriteUnavailable {
-            broken_xref_stream: matches!(err, WriteError::HybridFullRewrite),
-            reason: err.to_string(),
-        })?;
-
-    let doc = Document::from_bytes(materialised).map_err(|err| {
-        RedactApplyRefusal::MaterialisedDocumentUnreadable {
-            reason: err.to_string(),
-        }
-    })?;
+    let (doc, promoted_by_materialisation) = materialise(session)?;
 
     // Full rewrite #2 — the removal itself. `apply_redactions_with` forces its
     // own full rewrite internally (R35); this call site cannot ask it for
@@ -451,6 +437,38 @@ pub fn prepare_redaction_apply(
     // engine can. The refusal survives at the write (`to_verified_document` /
     // `write_to`) for a survivor he was never shown.
     let proven = proof::prove(&bytes, &report.redacted_text);
+    trace_proof(&proven);
+
+    Ok(PreparedRedaction {
+        bytes,
+        report,
+        verification: proven.verification,
+        promoted_by_materialisation,
+    })
+}
+
+/// Full rewrite #1: materialise the session and reopen it, returning the objects it promoted.
+fn materialise(session: &EditSession) -> Result<(Document, Vec<ObjId>), RedactApplyRefusal> {
+    // Full rewrite #1 — materialise. `to_full_bytes`, never
+    // `to_incremental_bytes`: see §1.1. A failure here is a refusal, not a cue
+    // to try the other method.
+    let (materialised, materialise_report) = session
+        .to_full_bytes(&SaveOptions::identity())
+        .map_err(|err| RedactApplyRefusal::FullRewriteUnavailable {
+            broken_xref_stream: matches!(err, WriteError::HybridFullRewrite),
+            reason: err.to_string(),
+        })?;
+
+    let doc = Document::from_bytes(materialised).map_err(|err| {
+        RedactApplyRefusal::MaterialisedDocumentUnreadable {
+            reason: err.to_string(),
+        }
+    })?;
+    Ok((doc, materialise_report.promoted))
+}
+
+/// Trace the absence proof's counts.
+fn trace_proof(proven: &proof::Proof) {
     crate::diag::trace(|| {
         format!(
             "redact-prove drawn_content_hits={} residuals={} short={} undecoded={} unparsed={} unextracted={}",
@@ -462,13 +480,6 @@ pub fn prepare_redaction_apply(
             u8::from(proven.verification.text_unextracted),
         )
     });
-
-    Ok(PreparedRedaction {
-        bytes,
-        report,
-        verification: proven.verification,
-        promoted_by_materialisation: materialise_report.promoted,
-    })
 }
 
 // ===========================================================================
@@ -579,6 +590,16 @@ pub fn stage_into_session(
     // collapsing would report 0 here, and `tests` would say so.
     let undo_depth_preserved = session.undo_depth();
 
+    trace_staged(&report, undo_depth_preserved);
+
+    Ok(StagedRedaction {
+        report,
+        undo_depth_preserved,
+    })
+}
+
+/// Trace what staging armed.
+fn trace_staged(report: &RedactionReport, undo_depth_preserved: usize) {
     crate::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed.
@@ -602,11 +623,6 @@ pub fn stage_into_session(
             undo_depth_preserved,
         )
     });
-
-    Ok(StagedRedaction {
-        report,
-        undo_depth_preserved,
-    })
 }
 
 /// **Take a staged redaction back off.**

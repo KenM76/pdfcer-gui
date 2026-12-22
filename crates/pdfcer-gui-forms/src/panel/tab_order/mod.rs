@@ -6,10 +6,11 @@
 /// Turning a document into a per-page widget sequence — the classification,
 /// testable without a `Ui`.
 mod drag;
-pub use pdfcer_gui_base::tabordermodel as model;
+pub mod model;
 /// The rows that register an unclaimed widget back into the form.
 mod register;
-pub use pdfcer_gui_base::taborderstated as tabs;
+/// What the file states about tab order.
+pub mod tabs;
 
 use pdfcer_core::edit::PageTabs as EngineTabs;
 use pdfcer_core::forms::AcroForm;

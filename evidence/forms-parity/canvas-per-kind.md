@@ -127,7 +127,7 @@ It **is** selectable in Edit mode: `boxes/mod.rs:572–580` pushes the `FieldTar
 | `panels/forms/rows.rs:198` | `(Some(FieldType::Choice), _) => choice_row(…)` — **the panel's kind match DOES have a choice arm.** |
 | `panels/forms/edit.rs:340–365` | `FormEdit::SetChoice{field, values}` — the action variant; docs `/Opt` `[export display]` pairs at `edit.rs:354` and *"The selections, in the order `/Opt` lists them"* at `edit.rs:360`. |
 | `panels/forms/edit.rs:765` | `session.set_choice_value(field, &refs)?` — **the only call to the engine's choice verb in the whole GUI.** |
-| `panels/properties/fieldedit.rs:246`, `:66`, `:256` | choice-field property editing (`with_combo(false)` → `ChoiceEditWithoutCombo`) |
+| `pdfcer-gui-properties/src/fieldedit.rs:246`, `:66`, `:256` | choice-field property editing (`with_combo(false)` → `ChoiceEditWithoutCombo`) |
 | `app/actions/forms.rs:781` | doc comment on `/Opt` order (Table 230) |
 | `app/actions/forms.rs:1234–1236` | `outcome.disclosures.has_no_options → form_field_no_options()` |
 | `canvas/formfield/draft.rs:122–134`, `:161–167`, `:219–220` | the authoring dialog's `options: String` (one per line), `combo: bool`, `edit`, `multi`, `sort` |
@@ -191,10 +191,10 @@ Every `FieldType::` site in `crates/pdfcer-gui/src` (non-test):
 | `panels/forms/rows.rs:280–283` | `Some(Button) => match button_kind { Some(Push) => note, _ => None }` | `_ => None` at `:282` |
 | `panels/forms/rows.rs:301` | `matches!(…, Some(Text))` | — |
 | `panels/forms/edit.rs:1027` | `f.field_type == Some(Text)` | — |
-| `panels/properties/fieldedit.rs:186` | `matches!(…, Some(Text))` | — |
-| `panels/properties/fieldedit.rs:228` | `matches!(…, Some(Button))` | — |
-| `panels/properties/fieldedit.rs:246` | `matches!(…, Some(Choice))` | yes |
-| `panels/properties/fieldedit.rs:285` | `Some(Text \| Choice \| Button)` | yes |
+| `pdfcer-gui-properties/src/fieldedit.rs:186` | `matches!(…, Some(Text))` | — |
+| `pdfcer-gui-properties/src/fieldedit.rs:228` | `matches!(…, Some(Button))` | — |
+| `pdfcer-gui-properties/src/fieldedit.rs:246` | `matches!(…, Some(Choice))` | yes |
+| `pdfcer-gui-properties/src/fieldedit.rs:285` | `Some(Text \| Choice \| Button)` | yes |
 | `sign/mod.rs:505` | `== Some(Signature)` | — |
 | `text/panels/formfield.rs:107–115` | label match, all four | yes `:114` |
 | `text/panels/formfield.rs:172`, `:183` | `matches!(…, Some(Text))` / `Some(Choice)` | yes |

@@ -59,7 +59,7 @@ were gone the **next day**, and neither of which anything checked:
 **`EditSession::set_markup_style` shipped on 2026-08-18**, and
 `canvas::selection::annot::AnnotTarget` — an `ObjId`, a page, an
 `AnnotKind` and the `/F` lock bit — landed the same day.
-`panels::properties::markup` has been calling the verb through
+`pdfcer_gui_properties::markup` has been calling the verb through
 `Action::SetMarkupStyle` since 2026-08-19. Every sentence above was false
 from the moment the panel it argues for existed, and this file went on
 stating both as present-tense facts about the engine until the operator

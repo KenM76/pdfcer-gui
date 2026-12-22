@@ -1,7 +1,7 @@
 # `text::panels::textannotstyle` — the words for restyling a mark that
 carries WORDS
 
-Copy for `crate::panels::properties::markup::textannot`: the sticky note's
+Copy for `pdfcer_gui_properties::markup::textannot`: the sticky note's
 and the stamp's style rows, which reach `EditSession::set_text_annot_style`
 rather than `set_markup_style`.
 

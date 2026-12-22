@@ -8,7 +8,7 @@
 | the per-tool instructions and live stages | [`crate::app::toolstatus`] — the right dock's permanent one-line strip |
 | the second sentence of the stages that had one | the same strip, in its hover |
 | the text pen's labels, the measure pick list, the resize switches | [`crate::panels::properties::tool`] |
-| the disclosure heading | [`crate::panels::properties::disclose`] |
+| the disclosure heading | [`pdfcer_gui_properties::disclose`] |
 
 ⚠ **What was DELETED, and it is the only deletion**: the fifteen strings the
 panel's tool LIST used — `tools_heading`, `tools_hint`, `row_home` and the

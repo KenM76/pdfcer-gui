@@ -86,28 +86,8 @@ fn paste(doc: &mut OpenDoc, clip: &pdfcer_core::attachments::AttachmentClip, rep
 /// **Embed a file**, as one undoable command, disclosing what the page cannot
 /// show.
 fn attach(doc: &mut OpenDoc, description: Option<&str>) {
-    let crate::app::files::Picked::Path(source) = crate::app::files::pick_attachment_source()
-    else {
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed
-            "attach-file-cancelled".to_owned()
-        });
+    let Some((source, bytes)) = read_attach_source(doc) else {
         return;
-    };
-
-    let bytes = match std::fs::read(&source) {
-        Ok(bytes) => bytes,
-        Err(error) => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!("attach-file-unreadable detail={error}")
-            });
-            super::record_note(
-                doc.edit_epoch,
-                t::attach_source_unreadable(&error.to_string()),
-            );
-            return;
-        }
     };
 
     let name = source.file_name().map_or_else(
@@ -120,19 +100,7 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
     // Stamping it is what makes the sentence stand until the next real edit
     // moves past it — see `super::disclosure`.
     let epoch = doc.edit_epoch;
-    // The attached file's own modification date, which is what `/ModDate`
-    // means (ISO 32000-1 §7.11.4.2); none when the file system reports none.
-    let modified = std::fs::metadata(&source)
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(crate::app::clock::pdf_date_of);
-    let mut options = pdfcer_core::edit::AttachFileOptions::default();
-    if let Some(d) = description {
-        options = options.with_description(d);
-    }
-    if let Some(m) = &modified {
-        options = options.with_modified(m.as_str());
-    }
+    let (options, modified) = attach_options(&source, description);
 
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed. The name and the
@@ -174,6 +142,54 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
             }
         }
     });
+}
+
+/// Pick the file to embed and read it; `None` (traced, noted) when cancelled or unreadable.
+fn read_attach_source(doc: &OpenDoc) -> Option<(std::path::PathBuf, Vec<u8>)> {
+    let crate::app::files::Picked::Path(source) = crate::app::files::pick_attachment_source()
+    else {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed
+            "attach-file-cancelled".to_owned()
+        });
+        return None;
+    };
+
+    match std::fs::read(&source) {
+        Ok(bytes) => Some((source, bytes)),
+        Err(error) => {
+            crate::diag::trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed
+                format!("attach-file-unreadable detail={error}")
+            });
+            super::record_note(
+                doc.edit_epoch,
+                t::attach_source_unreadable(&error.to_string()),
+            );
+            None
+        }
+    }
+}
+
+/// The embed options for `source`, with the file's modification date when it has one.
+fn attach_options(
+    source: &std::path::Path,
+    description: Option<&str>,
+) -> (pdfcer_core::edit::AttachFileOptions, Option<String>) {
+    // The attached file's own modification date, which is what `/ModDate`
+    // means (ISO 32000-1 §7.11.4.2); none when the file system reports none.
+    let modified = std::fs::metadata(source)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(crate::app::clock::pdf_date_of);
+    let mut options = pdfcer_core::edit::AttachFileOptions::default();
+    if let Some(d) = description {
+        options = options.with_description(d);
+    }
+    if let Some(m) = &modified {
+        options = options.with_modified(m.as_str());
+    }
+    (options, modified)
 }
 
 /// **Remove one document-level attachment**, as one undoable command,

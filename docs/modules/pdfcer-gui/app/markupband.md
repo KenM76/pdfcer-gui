@@ -48,7 +48,7 @@ edits the document is a registered command, and a registered command is
 invoked through `PdfcerApp::dispatch_command`, which is the same point a
 chord and a context-menu row reach.
 
-⚠ **`panels::properties::markup` pushes an `Action` straight into the queue
+⚠ **`pdfcer_gui_properties::markup` pushes an `Action` straight into the queue
 and this must not copy it.** That is the panel's established path and
 `app::surfaces` states the rule at the ribbon's own custom-item closure: the
 three Font controls *"DO return a token, where the pen's swatch above does
@@ -70,7 +70,7 @@ the rule and the reason:
 The failure that prevents is specific and this surface is where it would
 have happened: five controls drawn from one annotation, one of them stale by
 a frame, and a colour change that silently reverts a width set a moment
-earlier. `panels::properties::markup` §"Every control is `None` unless the
+earlier. `pdfcer_gui_properties::markup` §"Every control is `None` unless the
 operator touched it" argues it at length; this module obeys the same rule
 through a type rather than through care.
 
@@ -171,7 +171,7 @@ and each of them is the reason:
   this group is already sized to fit inside it; a button beside the combo
   would have spent the budget on the rarest control in the group.
 - **It is ABSENT when there is no `/LE` to remove**, which is the rule
-  [`fill`]'s Clear and `panels::properties::markup`'s three Clears already
+  [`fill`]'s Clear and `pdfcer_gui_properties::markup`'s three Clears already
   obey: *a Clear beside a mark that has nothing to clear is a control whose
   only possible effect is an undo entry the operator did not earn.* That is
   what [`Current::endings_key_present`] is for, and it is read off the
@@ -189,7 +189,7 @@ ways.
 ## Rule 15 — a ce dimension is a different verb and must not appear here
 
 **ce dimensions** are the ones pdfcer authors; **pdf dimensions** are CAD
-page content. A ce dimension is `panels::properties::dimension`'s and uses
+page content. A ce dimension is `pdfcer_gui_properties::dimension`'s and uses
 `set_dimension_style`; handing one to `set_markup_style` regenerates it as a
 bare line with its label and witness lines gone, and the engine refuses it
 by name.
@@ -205,7 +205,7 @@ dimensions into bare lines and would look correct while doing it.
 panel's reader
 
 [`Current::read`] is a twenty-line dictionary read that
-`panels::properties::markup::Current::read` also performs. Duplicating it is
+`pdfcer_gui_properties::markup::Current::read` also performs. Duplicating it is
 the deliberate choice: that function is private to its module, five tracks
 were writing in this tree on the day this landed, and making it
 `pub(crate)` would have been an edit to another author's file to save
@@ -214,7 +214,7 @@ twenty lines.
 ⚠ **Corrected 2026-09-06.** This paragraph used to end: *"The two are
 allowed to differ, and one of them does — this one also reads `/LE` and the
 interior, which the panel offers no control for."* That was true when it was
-written and stopped being true the same day: `panels::properties::markup`
+written and stopped being true the same day: `pdfcer_gui_properties::markup`
 gained `fill_row` and `endings_row` in the session that added this band, so
 **both surfaces now read all five terms**. The permission still stands — the
 two readers are allowed to differ — but the example of a difference is gone,
@@ -238,7 +238,7 @@ tooltips and in the Properties panel's standing note.
 
 ### `const MIN_WIDTH_PT`
 
-The same floor `panels::properties::markup` and `canvas::markup::pen` use,
+The same floor `pdfcer_gui_properties::markup` and `canvas::markup::pen` use,
 and the reason is theirs: §8.4.3.2 gives `0` a defined meaning — *the
 thinnest line the device can render* — which on a 600 dpi plot is a hairline
 and on screen at 25 % is invisible. An operator who wants a mark they cannot
@@ -309,7 +309,7 @@ eight days.
 The verb these controls raise rewrites the very values they display, and an
 action is applied *after* the frame that raised it — so a cached copy would
 be stale for exactly the frame the operator is looking at, which is the
-frame they judge the result on. `panels::properties::markup` states the same
+frame they judge the result on. `pdfcer_gui_properties::markup` states the same
 rule for the same reason.
 
 # The `AnnotKind` guard is here AND in `app::conditions`, deliberately
@@ -419,7 +419,7 @@ is not a rare act there, it is the state every mark starts in.
 widgets where [`stroke`] is one
 
 `canvas::markup::spec` authors every shape with `interior: None`, and its
-reason is quoted in `panels::properties::markup`'s header: *"a filled
+reason is quoted in `pdfcer_gui_properties::markup`'s header: *"a filled
 comment shape hides the drawing it is a comment about, which on a CAD sheet
 is the whole content under it."* Acrobat's default is the same for every
 shape.
@@ -457,7 +457,7 @@ not get back through, and would re-plan the annotation forty times.
 
 **Absent** rather than greyed when the mark has no border to widen: a
 highlight is `/QuadPoints` and has nothing to stroke. R9, and the same
-answer `panels::properties::markup::width_row` gives.
+answer `pdfcer_gui_properties::markup::width_row` gives.
 
 
 ⇒ [`Current::offers_width`] therefore carries two terms and both are needed.

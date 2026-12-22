@@ -9,6 +9,7 @@
 /// `OPERATOR_REQUESTS.md` O67. The panel's half of `app::filedrag`'s claim
 /// protocol; every refusal in it is a fall-through to the ordinary meaning of
 /// a drop rather than a message.
+mod drag;
 pub mod import;
 pub use pdfcer_gui_base::pageops as ops;
 pub mod previews;
@@ -16,17 +17,18 @@ pub use pdfcer_gui_base::pageselection as select;
 #[cfg(test)]
 mod select_tests;
 pub mod thumbnails;
+mod tile;
 pub mod zoom;
 
 use egui_shell::HandlerToken;
 
 use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
 use crate::app::state::OpenDoc;
 use crate::panels::PanelsState;
 use crate::shell::menus::MenuHost;
 use crate::text::pages as t;
-use thumbnails::TileState;
+use drag::DropTarget;
+use tile::{GridCtx, GridOut};
 
 /// Right-click on a page tile in the Pages panel.
 pub const PAGES_ROW: &str = "pages.row"; // ui-text-exempt: a menu context id, never displayed
@@ -68,6 +70,65 @@ pub fn body(
     let here = crate::pagedrag::active(ui.ctx()).unwrap_or_default();
     let pages = state.pages_mut();
 
+    if !header(ui, doc, pages, pixels_per_point, actions) {
+        return Vec::new();
+    }
+
+    let ctx = GridCtx {
+        doc,
+        current,
+        host,
+        here: &here,
+    };
+    let mut out = GridOut::default();
+    // Where a drag in flight would land, resolved during the layout pass
+    // because that is the only place a tile's rectangle exists. `None` when no
+    // drag is in flight, or when the pointer is over no tile at all.
+    let grid = egui::ScrollArea::vertical()
+        .id_salt("pages-grid")
+        .show(ui, |ui| {
+            tile::grid_rows(ui, &ctx, pages, &mut out);
+            // Painted INSIDE the scroll area and AFTER the rows, which is what
+            // puts it on top of the tiles rather than under them — egui paints
+            // in call order. Outside the closure the caret would be in the
+            // parent's coordinate space and would not scroll with the grid it
+            // is pointing into.
+            drag::paint_caret(ui, out.drop.as_ref());
+        });
+    pages.zoom.wheel(ui, grid.inner_rect);
+    let GridOut {
+        visible,
+        go,
+        tokens,
+        drop,
+    } = out;
+
+    finish_drag(ui, doc, pages, drop.as_ref(), &here, actions);
+
+    // The two named regions a pixel check aims at. The panel's own rect comes
+    // from the `Ui` rather than from a response, because the body is a column
+    // of widgets and not a single one.
+    crate::diag::ui_rect("panel-pages", ui.min_rect());
+    crate::diag::ui_rect("panel-pages-grid", grid.inner_rect);
+
+    drive_previews(ui, doc, pages, &visible, current);
+    trace_panel(pages, page_count, current, &visible);
+
+    if let Some(page) = go {
+        actions.push(Action::GoToPage(page));
+    }
+    tokens
+}
+
+/// Sync the cache and selection and draw the header rows; `false` when there are no pages.
+fn header(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    pages: &mut PagesUi,
+    pixels_per_point: f32,
+    actions: &mut Vec<Action>,
+) -> bool {
+    let page_count = doc.pages.len();
     // Everything that must be true before a tile is drawn, in one place:
     // the cache describes this revision at this density, and no picked page
     // names a sheet that has stopped existing.
@@ -79,7 +140,7 @@ pub fn body(
         // Reachable: a damaged `/Pages` node can flatten to nothing while the
         // file still opens. An empty grid would read as a panel that failed.
         ui.label(t::pages_none());
-        return Vec::new();
+        return false;
     }
     if !pages.selection.is_empty() {
         ui.label(t::pages_selected(pages.selection.len()));
@@ -124,39 +185,19 @@ pub fn body(
     previews::row(ui, pages, actions);
     pages.zoom.buttons(ui);
     ui.separator();
+    true
+}
 
-    let mut go: Option<usize> = None;
-    let mut tokens: Vec<HandlerToken> = Vec::new();
-    let mut visible: Vec<usize> = Vec::new();
-    // Where a drag in flight would land, resolved during the layout pass
-    // because that is the only place a tile's rectangle exists. `None` when no
-    // drag is in flight, or when the pointer is over no tile at all.
-    let mut drop: Option<DropTarget> = None;
-
-    let grid = egui::ScrollArea::vertical()
-        .id_salt("pages-grid")
-        .show(ui, |ui| {
-            grid_rows(
-                ui,
-                doc,
-                pages,
-                current,
-                host,
-                &here,
-                &mut visible,
-                &mut go,
-                &mut tokens,
-                &mut drop,
-            );
-            // Painted INSIDE the scroll area and AFTER the rows, which is what
-            // puts it on top of the tiles rather than under them — egui paints
-            // in call order. Outside the closure the caret would be in the
-            // parent's coordinate space and would not scroll with the grid it
-            // is pointing into.
-            paint_caret(ui, drop.as_ref());
-        });
-    pages.zoom.wheel(ui, grid.inner_rect);
-
+/// Publish the drop landing, settle a page drag, and claim a file drop.
+fn finish_drag(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    pages: &mut PagesUi,
+    drop: Option<&DropTarget>,
+    here: &crate::pagedrag::ActiveDocument,
+    actions: &mut Vec<Action>,
+) {
+    let page_count = doc.pages.len();
     // The release is read from RAW POINTER INPUT, not from the tile's own
     // `Response`.
     //
@@ -194,7 +235,7 @@ pub fn body(
             },
         );
     }
-    settle_drag(ui, doc, pages, drop.as_ref(), &here, actions);
+    drag::settle_drag(ui, doc, pages, drop, here, actions);
 
     // **A file dropped on this panel imports its pages** —
     // `OPERATOR_REQUESTS.md` O67. Immediately after the page drag settles,
@@ -208,17 +249,20 @@ pub fn body(
     import::claim(
         ui.ctx(),
         ui.min_rect(),
-        drop.as_ref().map(|d| d.gap),
+        drop.map(|d| d.gap),
         page_count,
         actions,
     );
+}
 
-    // The two named regions a pixel check aims at. The panel's own rect comes
-    // from the `Ui` rather than from a response, because the body is a column
-    // of widgets and not a single one.
-    crate::diag::ui_rect("panel-pages", ui.min_rect());
-    crate::diag::ui_rect("panel-pages-grid", grid.inner_rect);
-
+/// Drive the background preview renders for the tiles on screen.
+fn drive_previews(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    pages: &mut PagesUi,
+    visible: &[usize],
+    current: usize,
+) {
     // Previews render on the worker's background slot, one page at a time,
     // nearest the current page first, and never hold this frame. A new one is
     // not started until `SETTLE_AFTER_EDIT` after an edit, because an edit is
@@ -237,7 +281,7 @@ pub fn body(
     if let Some((page_index, elapsed)) =
         pages
             .cache
-            .drive(ui.ctx(), doc, &visible, current, !settling)
+            .drive(ui.ctx(), doc, visible, current, !settling)
     {
         crate::diag::trace(|| {
             format!(
@@ -255,7 +299,10 @@ pub fn body(
         });
         ui.ctx().request_repaint();
     }
+}
 
+/// Trace the panel summary and the visible tiles' census, each once per change.
+fn trace_panel(pages: &PagesUi, page_count: usize, current: usize, visible: &[usize]) {
     crate::diag::trace_changed(PANEL_SLOT, || {
         format!(
             "pages-panel pages={page_count} current={} selected={} visible={} \
@@ -273,7 +320,7 @@ pub fn body(
         )
     });
 
-    let census = pages.cache.census(&visible);
+    let census = pages.cache.census(visible);
     crate::diag::trace_changed(TILES_SLOT, || {
         format!(
             "pages-tiles visible={} ready={} fine={} stale={} pending={} blank={}",
@@ -285,11 +332,6 @@ pub fn body(
             census.blank,
         )
     });
-
-    if let Some(page) = go {
-        actions.push(Action::GoToPage(page));
-    }
-    tokens
 }
 
 /// Trace slot for the panel's once-per-change summary.
@@ -309,519 +351,6 @@ const SETTLE_AFTER_EDIT: std::time::Duration = std::time::Duration::from_millis(
 /// Indexed by **page index**, not by position in the visible set, so a check
 /// that scrolls or reorders keeps naming the same sheet.
 const TILE_REGION_PREFIX: &str = "panel-pages-tile."; // ui-text-exempt: trace region name, never displayed
-
-/// **Where a drag in flight would land**, resolved during the layout pass.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct DropTarget {
-    /// The gap index the pointer is nearest, in [`ops`]' sense: `0` is before
-    /// the first sheet, `page_count` is after the last.
-    gap: usize,
-    /// The line to draw, in the scroll area's own coordinate space.
-    caret: egui::Rect,
-    /// Whether releasing here would actually change the order.
-    ///
-    /// Computed by [`ops::drag_is_a_no_op`] against the operand set — the one
-    /// place that rule lives, and the reason it is carried rather than
-    /// recomputed at paint time is that the paint pass has no operand set: it
-    /// runs after the borrow of `PagesUi` the grid needed.
-    lands: bool,
-}
-
-/// How thick the insertion caret is drawn.
-const CARET_PTS: f32 = 2.0;
-
-/// How much of the caret's colour survives when the drop would change nothing.
-const CARET_DIMMED: f32 = 0.35;
-
-/// Draw the insertion caret for a drag in flight.
-fn paint_caret(ui: &egui::Ui, drop: Option<&DropTarget>) {
-    let Some(drop) = drop else {
-        return;
-    };
-    let base = egui_shell::theme::Theme::canvas_selection_ink(ui.ctx());
-    let colour = if drop.lands {
-        base
-    } else {
-        base.gamma_multiply(CARET_DIMMED)
-    };
-    // A gap at the panel's edge (one column, or the last tile of a row) puts
-    // the line on the clip boundary, where half its stroke is cut away. Pull
-    // it inside the clip so the whole stroke shows.
-    let inner = ui.clip_rect().shrink(CARET_PTS);
-    let x = if inner.width() > 0.0 {
-        drop.caret.left().clamp(inner.left(), inner.right())
-    } else {
-        drop.caret.left()
-    };
-    let caret = egui::Rect::from_x_y_ranges(x..=x, drop.caret.y_range());
-    ui.painter().line_segment(
-        [caret.left_top(), caret.left_bottom()],
-        egui::Stroke::new(CARET_PTS, colour),
-    );
-    crate::diag::ui_rect_visible(
-        // ui-text-exempt: trace region name, never displayed
-        "panel-pages-drop-caret",
-        caret.expand(CARET_PTS),
-        ui.clip_rect(),
-    );
-}
-
-/// **End a drag** — read the release, raise the reorder, clear the state.
-fn settle_drag(
-    ui: &egui::Ui,
-    doc: &OpenDoc,
-    pages: &mut PagesUi,
-    drop: Option<&DropTarget>,
-    here: &crate::pagedrag::ActiveDocument,
-    actions: &mut Vec<Action>,
-) {
-    let Some(drag) = crate::pagedrag::current(ui.ctx()) else {
-        return;
-    };
-    // The cursor says the panel is carrying something. Set every frame of the
-    // drag rather than once at the start: egui resolves the cursor per frame
-    // from whatever asked most recently, so a request made at `drag_started`
-    // would be overwritten by the next widget the pointer passed over.
-    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
-    if !ui
-        .ctx()
-        .input(|i| i.pointer.button_released(egui::PointerButton::Primary))
-    {
-        return;
-    }
-    // Ends the drag AND clears the landing, in one call, which is what stops
-    // a landing sentence outliving the gesture that produced it by a frame.
-    // See `pagedrag::end`.
-    crate::pagedrag::end(ui.ctx());
-    let _ = &pages;
-
-    let page_count = doc.pages.len();
-    let Some(target) = drop else {
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed
-            "pages-drag-release gap=none reordered=0".to_owned()
-        });
-        return;
-    };
-
-    // **The branch that makes this two features.**
-    //
-    // Released in the document the pages came from, this is the reorder it has
-    // always been — one `reorder_pages`, one undo entry, nothing copied.
-    //
-    // Released anywhere else, it is a **copy into this document**, and the
-    // source is left exactly as it was. `crate::app::actions::crossdoc` §2
-    // carries the reason it is a copy rather than a move, which is that a move
-    // would be two commands on two undo stacks and no single Ctrl+Z could
-    // reverse it.
-    if drag.source_slot != here.slot {
-        let position = crate::pagedrag::insert_position(target.gap, page_count);
-        // Sampled HERE, at the release, not at the press. Windows reads the
-        // drag modifiers at the drop — which is why Explorer's cursor badge
-        // changes under your hand as you press and release the key mid-drag —
-        // and it is what lets an operator start a drag, read the caption, and
-        // change their mind without letting go.
-        let take = crate::pagedrag::wants_move(ui.ctx());
-        crate::diag::trace(|| {
-            format!(
-                // ui-text-exempt: diagnostic trace, never displayed
-                "pages-drag-release from-slot={} gap={} moving={} copied=1 take={}",
-                drag.source_slot,
-                target.gap,
-                drag.pages.len(),
-                u8::from(take),
-            )
-        });
-        actions.push(Action::InsertPagesFromOpenDocument {
-            source_slot: drag.source_slot,
-            pages: drag.pages,
-            position,
-            take,
-        });
-        return;
-    }
-
-    match ops::drop_order(&drag.pages, page_count, target.gap) {
-        Ok(order) => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "pages-drag-release gap={} moving={} reordered=1",
-                    target.gap,
-                    drag.pages.len()
-                )
-            });
-            actions.push(Action::Page(PageAction::ReorderPages { order }));
-        }
-        Err(refusal) => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "pages-drag-release gap={} moving={} reordered=0 refusal={refusal:?}",
-                    target.gap,
-                    drag.pages.len()
-                )
-            });
-        }
-    }
-}
-
-/// Lay the grid out row by row, drawing only the rows that are on screen.
-#[allow(
-    clippy::too_many_arguments,
-    reason = "each argument is a distinct output the body collects during one \
-              layout pass — navigation, menu tokens and the visible set are \
-              three different answers, and bundling them into a struct would \
-              name a type whose only purpose is to be destructured immediately" // ui-text-exempt: clippy lint justification, never displayed
-)]
-fn grid_rows(
-    ui: &mut egui::Ui,
-    doc: &OpenDoc,
-    pages: &mut PagesUi,
-    current: usize,
-    host: Option<&MenuHost<'_>>,
-    here: &crate::pagedrag::ActiveDocument,
-    visible: &mut Vec<usize>,
-    go: &mut Option<usize>,
-    tokens: &mut Vec<HandlerToken>,
-    drop: &mut Option<DropTarget>,
-) {
-    let spacing = ui.spacing().item_spacing.x;
-    let full_width = ui.available_width();
-    let columns = columns_at(
-        full_width,
-        spacing,
-        MIN_TILE_WIDTH_PTS * pages.zoom.factor(),
-    );
-    let tile_width = tile_width_for(full_width, spacing, columns);
-    pages.cache.set_tile_width(tile_width);
-
-    let mut first = 0usize;
-    while first < doc.pages.len() {
-        let last = (first + columns).min(doc.pages.len());
-        let row = first..last;
-
-        // The row's height is the tallest sheet in it, so a landscape A1
-        // beside a portrait A4 sit on one baseline instead of stepping.
-        let thumb_height = row
-            .clone()
-            .filter_map(|i| doc.pages.get(i))
-            .map(|p| tile_height_for(p, tile_width))
-            .fold(1.0f32, f32::max);
-        let row_height = thumb_height + CAPTION_HEIGHT_PTS;
-
-        let (row_rect, _) =
-            ui.allocate_exact_size(egui::vec2(full_width, row_height), egui::Sense::hover());
-        if ui.is_rect_visible(row_rect) {
-            for (column, page_index) in row.clone().enumerate() {
-                let Some(page) = doc.pages.get(page_index) else {
-                    continue;
-                };
-                visible.push(page_index);
-                let height = tile_height_for(page, tile_width);
-                let origin = egui::pos2(
-                    row_rect.left() + column as f32 * (tile_width + spacing),
-                    // Bottom-aligned within the row, so the captions line up
-                    // and the sheets stand on a common baseline.
-                    row_rect.top() + (thumb_height - height),
-                );
-                let rect = egui::Rect::from_min_size(origin, egui::vec2(tile_width, height));
-                tile(
-                    ui, doc, pages, page_index, current, rect, host, here, go, tokens, drop,
-                );
-            }
-        }
-        first = last;
-    }
-}
-
-/// Draw one tile and read whatever the operator did to it.
-#[allow(
-    clippy::too_many_arguments,
-    reason = "same as `grid_rows` — three independent outputs plus the four \
-              inputs a tile is a function of" // ui-text-exempt: clippy lint justification, never displayed
-)]
-fn tile(
-    ui: &mut egui::Ui,
-    doc: &OpenDoc,
-    pages: &mut PagesUi,
-    page_index: usize,
-    current: usize,
-    rect: egui::Rect,
-    host: Option<&MenuHost<'_>>,
-    here: &crate::pagedrag::ActiveDocument,
-    go: &mut Option<usize>,
-    tokens: &mut Vec<HandlerToken>,
-    drop: &mut Option<DropTarget>,
-) {
-    let id = ui.id().with(("pages-tile", page_index));
-    // `click_and_drag`, not `click`. A click-only tile senses nothing of the
-    // gesture every operator tries first, and reordering is then two ribbon
-    // buttons that move one place at a time.
-    let response = ui.interact(rect, id, egui::Sense::click_and_drag());
-    let visuals = ui.visuals().clone();
-    let painter = ui.painter();
-
-    // The selection mat, painted first so everything else sits on top of it.
-    if pages.selection.contains(page_index) {
-        painter.rect_filled(
-            rect.expand(SELECTION_MAT_PTS),
-            2.0,
-            // The content-area selection wash by its role name, never
-            // `visuals.selection.bg_fill`. That is `egui`'s selected-WIDGET
-            // fill, this theme points it at the accent plate, and painting a
-            // thumbnail mat with it would flood the tile. A thumbnail is
-            // document content, so it takes the content channel.
-            egui_shell::theme::Theme::canvas_selection_fill(ui.ctx()),
-        );
-    }
-    // The sheet itself: paper, then a hairline, then either the picture or
-    // the words that say why there is not one.
-    painter.rect_filled(rect, 2.0, visuals.extreme_bg_color);
-    painter.rect_stroke(
-        rect,
-        2.0,
-        visuals.widgets.noninteractive.bg_stroke,
-        egui::StrokeKind::Inside,
-    );
-
-    match pages.cache.state(page_index) {
-        TileState::Ready | TileState::Stale => {
-            if let Some(texture) = pages.cache.texture(page_index) {
-                egui::Image::from_texture(texture)
-                    .fit_to_exact_size(rect.size())
-                    .paint_at(ui, rect);
-            }
-        }
-        state => {
-            // Words, never a blank rectangle. See this module's header and
-            // `crate::text::pages`': paper-coloured emptiness is a picture of
-            // an empty page, and an empty page is a thing a PDF can contain.
-            let words = match state {
-                // ui-text-exempt: a panic message for an arm the match above
-                // already took; never rendered.
-                TileState::Ready | TileState::Stale => unreachable!("handled above"),
-                TileState::NotDrawnYet => t::thumbnail_not_drawn_yet(),
-                TileState::PreviewsOff => t::thumbnail_previews_off(),
-                TileState::Abandoned => t::thumbnail_abandoned(),
-                TileState::Failed => t::thumbnail_failed(),
-            };
-            ui.painter().text(
-                rect.center(),
-                egui::Align2::CENTER_CENTER,
-                words,
-                egui::TextStyle::Small.resolve(ui.style()),
-                visuals.weak_text_color(),
-            );
-        }
-    }
-
-    // Every visible tile publishes its rectangle, so a driven check can aim
-    // at a page rather than at a guess. Without it only the container regions
-    // (`panel-pages`, `panel-pages-grid`) and the one current tile are
-    // addressable, and a drag needs two arbitrary tiles — one to lift and one
-    // to land beside.
-    //
-    // `ui_rect_visible` rather than `ui_rect`: this is inside a `ScrollArea`,
-    // and a tile scrolled out of view must not keep publishing a rectangle a
-    // check would then click on. `diag.rs`'s own header records the
-    // false-failure that rule exists for.
-    crate::diag::ui_rect_visible(
-        // ui-text-exempt: trace region name, never displayed
-        &format!("{TILE_REGION_PREFIX}{page_index}"),
-        rect,
-        ui.clip_rect(),
-    );
-
-    // The current page's ring, outside the sheet so it cannot hide a hairline
-    // of the picture. "Which page am I on" must be answerable at a glance,
-    // and it must be answerable on an undrawn tile too — which is why it is
-    // drawn after the words rather than only over a picture.
-    if page_index == current {
-        ui.painter().rect_stroke(
-            rect,
-            2.0,
-            egui::Stroke::new(
-                CURRENT_RING_PTS,
-                egui_shell::theme::Theme::canvas_selection_fill(ui.ctx()),
-            ),
-            egui::StrokeKind::Outside,
-        );
-        crate::diag::ui_rect("panel-pages-current-tile", rect);
-    }
-
-    // The caption. Always drawn, for every state — the number and the sheet's
-    // shape both come from the page tree rather than from rendering, so a
-    // tile is never a row that says nothing.
-    ui.painter().text(
-        egui::pos2(rect.center().x, rect.bottom() + 2.0),
-        egui::Align2::CENTER_TOP,
-        t::page_caption(page_index, doc.page_label(page_index).as_deref()),
-        egui::TextStyle::Small.resolve(ui.style()),
-        if page_index == current {
-            visuals.strong_text_color()
-        } else {
-            visuals.text_color()
-        },
-    );
-
-    let (width_pts, height_pts) = doc
-        .pages
-        .get(page_index)
-        .map_or((0.0, 0.0), crate::viewer::page_extent_pts);
-    let response = response.on_hover_text(t::page_tile_tooltip(
-        page_index,
-        f64::from(width_pts),
-        f64::from(height_pts),
-    ));
-
-    // A drag begins here, and it begins by settling the OPERAND SET.
-    //
-    // The same rule the context menu already follows
-    // (`PageSelection::right_click`): a gesture's verbs must apply to the tile
-    // the operator pointed at. Dragging a page that is not in the selection
-    // means *"move this one"*, not *"move those other ones I picked earlier"* —
-    // and a drag that silently carried a selection made three minutes ago on a
-    // different part of the document would be the most surprising thing this
-    // panel could do.
-    // `drag_started_by(Primary)`, not `drag_started()`. egui's plain predicate
-    // is true for the middle button as well, and a right-press that wandered a
-    // few pixels before releasing would start a reorder the operator meant as
-    // a context menu — the gesture they use to reach the very commands this
-    // one replaces.
-    if response.drag_started_by(egui::PointerButton::Primary) {
-        pages.selection.right_click(page_index);
-        // The operand set is CAPTURED HERE, not resolved at release;
-        // `crate::pagedrag`'s header carries the argument in full.
-        //
-        // The one-line form: a drag that crosses into another document
-        // springs a tab open on the way, and activating a tab clears this
-        // panel's selection. Resolving at release would resolve against the
-        // *target's* selection, or against nothing at all.
-        let carrying = ops::operands(pages.selection.pages(), current, doc.pages.len());
-        crate::pagedrag::begin(
-            ui.ctx(),
-            crate::pagedrag::PageDrag {
-                source_slot: here.slot,
-                origin: page_index,
-                source_label: here.label.clone(),
-                pages: carrying,
-            },
-        );
-    }
-
-    // While a drag is in flight, every tile the pointer is over offers itself
-    // as a landing boundary. The nearer vertical edge wins, which is what makes
-    // a caret feel like it snaps to a gap rather than to a tile.
-    // **TWO drags reach this block, and they resolve the same geometry.**
-    //
-    // A page drag from a thumbnail (possibly in another document), and **a FILE
-    // dragged in from Explorer** (`OPERATOR_REQUESTS.md` O67). They differ in
-    // where the pointer comes from and in whether a gap can be a no-op; they do
-    // not differ in what a gap *is*, so they share this code rather than
-    // growing a second copy of the nearer-edge rule.
-    //
-    // The file drag's pointer comes from `crate::app::filedrag` because the
-    // toolkit does not have one: `winit` discards the OLE drop point and no
-    // mouse-move message arrives during a drag, so `pointer_latest_pos` is
-    // stale from before the drag began. Its header carries the citation.
-    let dragging: Option<(egui::Pos2, Option<crate::pagedrag::PageDrag>)> =
-        match crate::pagedrag::current(ui.ctx()) {
-            Some(drag) => ui.ctx().pointer_latest_pos().map(|p| (p, Some(drag))),
-            // A file drag: still hovering, or landed this frame and not yet
-            // claimed. Both use the same point, which is what stops the caret
-            // an operator watched from being a promise the drop does not keep.
-            None => (crate::app::filedrag::hovering(ui.ctx())
-                || crate::app::filedrag::landed(ui.ctx()).is_some())
-            .then(|| crate::app::filedrag::aim(ui.ctx()))
-            .flatten()
-            .map(|p| (p, None)),
-        };
-
-    if let Some((pointer, drag)) = dragging
-        && rect.expand(SELECTION_MAT_PTS).contains(pointer)
-    {
-        let after = pointer.x > rect.center().x;
-        let gap = if after { page_index + 1 } else { page_index };
-        // ONE spelling of the nearer-edge rule above, and one of the
-        // no-op rule here. The file drag has no operands of its own in this
-        // document, so every gap accepts it.
-        let lands = drag.is_none_or(|d| {
-            d.source_slot != here.slot
-                || !ops::drag_is_a_no_op(&d.pages.iter().copied().collect(), gap)
-        });
-        let caret_x = if after { rect.right() } else { rect.left() };
-        *drop = Some(DropTarget {
-            gap,
-            // Half the inter-tile spacing beyond the sheet on each side, so the
-            // line sits IN the gap rather than on the sheet's own edge, where
-            // it would read as a border the page had grown.
-            caret: egui::Rect::from_min_max(
-                egui::pos2(caret_x, rect.top() - SELECTION_MAT_PTS),
-                egui::pos2(caret_x, rect.bottom() + SELECTION_MAT_PTS),
-            ),
-            // Two different questions, because a drop from ELSEWHERE is a
-            // different verb from a drop from here — resolved above, where the
-            // pointer is, because the answer depends on which drag this is.
-            //
-            // Within one document the drag is a reorder, and a reorder onto a
-            // boundary inside its own operand run moves nothing —
-            // `ops::drag_is_a_no_op` is the one place that rule lives.
-            //
-            // From another document, or from Explorer, it is a copy, and a
-            // copy always lands: every gap is a legal place to put a sheet that
-            // is not there yet, including the boundaries either side of a page
-            // that happens to share an index with one of the operands. Asking
-            // the no-op question of a cross-document drag would dim the caret
-            // over exactly the pages the operator was aiming between.
-            //
-            // The set is built from the drag's own captured operands rather
-            // than from `pages.selection`. They agree today — a drag starts by
-            // selecting the tile it began on — and they would stop agreeing the
-            // moment a drag could cross a document, because activating another
-            // tab clears the selection and the caret would go dim over every
-            // gap.
-            lands,
-        });
-    }
-
-    if response.clicked() {
-        let modifiers = ui.input(|i| i.modifiers);
-        // `command` rather than `ctrl`: it is Ctrl everywhere and Cmd on
-        // macOS, which is what an operator's hand expects on the machine
-        // they are using.
-        let outcome = pages
-            .selection
-            .click(page_index, modifiers.command, modifiers.shift);
-        if outcome.navigate {
-            *go = Some(page_index);
-        }
-        crate::diag::trace(|| {
-            format!(
-                "pages-tile-click page={} ctrl={} shift={} navigate={} selected={}",
-                page_index + 1,
-                u8::from(modifiers.command),
-                u8::from(modifiers.shift),
-                u8::from(outcome.navigate),
-                pages.selection.len(),
-            )
-        });
-    }
-    // The operand rule, before the attach: a menu's verbs must apply to the
-    // tile the operator pointed at. See `select::PageSelection::right_click`.
-    if response.secondary_clicked() && pages.selection.right_click(page_index) {
-        crate::diag::trace(|| {
-            format!(
-                "pages-tile-right-click page={} selected={}",
-                page_index + 1,
-                pages.selection.len(),
-            )
-        });
-    }
-    if let Some(host) = host {
-        tokens.extend(host.attach(&response, PAGES_ROW));
-    }
-}
 
 /// How many columns of the default narrowest tile fit in `available` points.
 #[must_use]

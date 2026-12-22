@@ -165,7 +165,7 @@ fn stroke_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (StyleDefaults::FACTORY.dash, Some(REGION_DASH_SET)),
         rows.reach(|p| p.dash),
         |ui, value| {
-            pdfcer_gui_base::dimlinetype::line_type_editor(
+            pdfcer_gui_properties::dimlinetype::line_type_editor(
                 ui,
                 "dimension-group-dash",
                 Some(REGION_DASH),
@@ -187,7 +187,7 @@ fn stroke_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (StyleDefaults::FACTORY.opacity, Some(REGION_OPACITY_SET)),
         rows.reach(|p| p.opacity),
         |ui, value| {
-            let r = pdfcer_gui_base::dimensionoverrides::opacity_editor(ui, value);
+            let r = pdfcer_gui_properties::dimensionoverrides::opacity_editor(ui, value);
             crate::diag::ui_rect(REGION_OPACITY, r.rect);
         },
         t::percent_value,
@@ -202,7 +202,7 @@ fn stroke_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (StyleDefaults::FACTORY.centre_mark_size, None),
         rows.reach(|p| p.centre_mark_size),
         |ui, value| {
-            pdfcer_gui_base::dimensionoverrides::centre_mark_size_editor(
+            pdfcer_gui_properties::dimensionoverrides::centre_mark_size_editor(
                 ui,
                 "dimension-group-centre-mark",
                 value,

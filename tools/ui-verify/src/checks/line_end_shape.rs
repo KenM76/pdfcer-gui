@@ -15,7 +15,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const PROPERTIES_TAB: &str = "dock.tab.file.properties"; // ui-text-exempt: a trace region name
-/// Mirrors `panels::properties::markup::rows::LINE_END_REGION`.
+/// Mirrors `pdfcer_gui_properties::markup::rows::LINE_END_REGION`.
 const LINE_END: &str = "properties.markup.line-end"; // ui-text-exempt: a trace region name
 /// The *Circle* entry: the region, a dot, and the `/LE` name.
 const CIRCLE: &str = "properties.markup.line-end.Circle"; // ui-text-exempt: a trace region name

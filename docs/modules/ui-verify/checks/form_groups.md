@@ -86,7 +86,7 @@ properties it has to keep — it loads, `deletion_refusal` is `Some`,
 flourish.** Edit's default dock puts Properties and Forms in ONE tabbed
 stack, and a tabbed stack draws only its active tab — so phase F's own
 `View ▸ Forms` click pushed Properties to the back and
-`panels::properties::formfield::section` stopped running. The 2026-08-29
+`pdfcer_gui_properties::formfield::section` stopped running. The 2026-08-29
 sweep reported *"a field is selected and the Properties pane traced no
 `form-field-gates` line"* about a pane the check had itself hidden; the
 selection in that same trace is real. See `PROPERTIES_ITEM`.
@@ -141,7 +141,7 @@ Properties, Comments, Forms, Redact, Dimension groups and Attachments in one
 stack (`app::modes::defaults`), so phase F's own `ribbon.item.view.panel_forms` click — the
 one that brings the Forms panel forward to read the Field-groups section —
 **pushes Properties to the back of the same stack**, and
-`panels::properties::formfield::section` stops running entirely.
+`pdfcer_gui_properties::formfield::section` stops running entirely.
 
 That is why the 2026-08-29 sweep reported *"a field is selected and the
 Properties pane traced no `form-field-gates` line"*: the selection was real

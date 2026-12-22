@@ -22,9 +22,9 @@ const SAVE_PATH_ENV: &str = "PDFCER_DIAG_SAVE_PATH"; // ui-text-exempt: an envir
 const TOGGLED: &str = "form-field-toggled"; // ui-text-exempt: a trace event name
 const BOXES_APPLIED: &str = "delete-widgets-applied"; // ui-text-exempt: a trace event name
 const FIELDS_APPLIED: &str = "delete-fields-applied"; // ui-text-exempt: a trace event name
-/// Mirrors `panels::properties::fielddelete::REGION_DELETE_BOXES`.
+/// Mirrors `pdfcer_gui_properties::fielddelete::REGION_DELETE_BOXES`.
 const BOXES: &str = "properties.form_field.delete_boxes"; // ui-text-exempt: a trace region name
-/// Mirrors `panels::properties::fielddelete::REGION_DELETE_FIELDS`.
+/// Mirrors `pdfcer_gui_properties::fielddelete::REGION_DELETE_FIELDS`.
 const FIELDS: &str = "properties.form_field.delete_fields"; // ui-text-exempt: a trace region name
 /// The Properties panel's body, which scrolls.
 const PANEL_BODY: &str = "dock.body.file.properties"; // ui-text-exempt: a trace region name

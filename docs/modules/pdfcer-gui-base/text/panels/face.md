@@ -2,7 +2,7 @@
 
 One control, two surfaces, one catalog. The Properties panel's *This text*
 section and the ribbon's Format ▸ Font group draw the **same** face chooser
-through [`crate::panels::properties::face`], so its wording lives in its own
+through [`pdfcer_gui_properties::face`], so its wording lives in its own
 module rather than inside [`super::properties`]: the face chooser is the
 largest single subject either surface has, and it owes a disclosure neither
 of the others does.

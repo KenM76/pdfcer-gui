@@ -227,7 +227,7 @@ the deadlock, and for why the cheap half is a separate function.
 The strip the right dock reserves above its columns, naming what is armed
 and offering to put it down. It is the surviving half of the Tool panel;
 that panel's live controls moved to `crate::panels::properties::tool` and
-its disclosure block to `crate::panels::properties::disclose`. The module
+its disclosure block to `pdfcer_gui_properties::disclose`. The module
 header tabulates every piece and where it went.
 
 ### `struct PdfcerApp`

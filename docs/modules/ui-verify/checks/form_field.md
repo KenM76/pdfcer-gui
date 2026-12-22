@@ -74,7 +74,7 @@ run without it.** Edit mode's default dock puts Properties in a TABBED stack
 with Comments, Forms, Redact, Dimension groups and Attachments
 (`app::modes::defaults`), and a tabbed stack draws only its **active** tab.
 If Properties is not the active tab then
-`panels::properties::formfield::section` never runs on a single frame, no
+`pdfcer_gui_properties::formfield::section` never runs on a single frame, no
 `properties.form_field` region is ever declared, and phase D reports a
 properties pane that "did not draw" about a pane that was never asked to
 draw. `file.properties` is `show_panel`, not a toggle — it mounts
@@ -182,7 +182,7 @@ to look at one more control in the same section would cost thirty seconds
 per run to assert something this one is already looking at.
 
 ⚠ **Text fields only.** `/DV` is a text string on a `/Tx` and a NAME on a
-`/Btn`, so `panels::properties::fieldedit` gates the row on the field type —
+`/Btn`, so `pdfcer_gui_properties::fieldedit` gates the row on the field type —
 and this check authors a text field, which is why the assertion is
 unconditional here and would not be in a check that authored a checkbox.
 

@@ -352,7 +352,7 @@ This is **not** called per keystroke.
 or on Enter in the box, both gated on the same readiness flag — so every
 call here is a deliberate commit, which is what makes recording a decline
 safe rather than noisy. Measured at
-`crate::panels::properties::formfield`, not inferred from these returns.
+`pdfcer_gui_properties::formfield`, not inferred from these returns.
 
 # Rule 4: pdfcer rewrites buttons the operator did not touch
 

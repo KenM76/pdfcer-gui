@@ -158,8 +158,8 @@ above `ALL: [Self; 7]`.
 
 ## 2. The Properties panel
 
-37 rows: `panels/properties/mod.rs:473` → `panels/properties/formfield.rs:266-406`
-(early returns `:272-285`). FF = `panels/properties/formfield.rs`,
+37 rows: `panels/properties/mod.rs:473` → `pdfcer-gui-properties/src/formfield.rs:266-406`
+(early returns `:272-285`). FF = `pdfcer-gui-properties/src/formfield.rs`,
 FE = `…/fieldedit.rs`, WE = `…/widgetedit.rs`, MK = `…/mkcolour.rs`,
 SW = `…/swatch.rs`, TP = `text/panels/formfield.rs`.
 

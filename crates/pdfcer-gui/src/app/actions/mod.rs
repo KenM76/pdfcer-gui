@@ -165,20 +165,15 @@ mod foldeach;
 /// changes a document passes through. Its header carries why a router and a
 /// protocol are two subjects.
 pub(crate) mod funnel;
+/// Commit Group and Ungroup.
+pub mod group;
+/// Group and Ungroup inside a placed drawing.
+mod groupform;
 mod movemixed;
 mod onestep;
 /// The three arms that mark content for removal. Its header carries the seam
 /// argument and names the one thing deliberately absent from it.
 mod redact;
-/// One restyle gesture as one `format_texts` call.
-mod restylebatch;
-/// Line width, dash and opacity of page objects, in points.
-mod strokestyle;
-pub(crate) use strokestyle::object_of as styled_object;
-/// Commit Group and Ungroup.
-pub mod group;
-/// Group and Ungroup inside a placed drawing.
-mod groupform;
 pub mod redactimg;
 /// **Redact what is selected on the page** — the third marking route, and the
 /// first that does not go through text. Its header carries why the search box
@@ -188,6 +183,8 @@ mod redactsel;
 mod replace;
 /// Page objects moved in paint order.
 mod restack;
+/// One restyle gesture as one `format_texts` call.
+mod restylebatch;
 /// **Record a comment's review status** — `/State` and `/StateModel`,
 /// §12.5.6.3. Its own file rather than a place in [`annots`], because that
 /// module is *"what happens to a thing that already exists"* and this one adds
@@ -201,6 +198,8 @@ mod runsplit;
 /// no verb for it to call.
 #[cfg(feature = "signing")]
 pub mod sign;
+/// Line width, dash and opacity of page objects, in points.
+mod strokestyle;
 
 // ---------------------------------------------------------------------------
 // The edit disclosure — what [`vector_edit`] carries out to `app::status`

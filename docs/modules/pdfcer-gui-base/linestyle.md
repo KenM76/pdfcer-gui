@@ -205,7 +205,7 @@ list reads as increasing distance from a solid line rather than in an
 order somebody happened to type.
 
 A `const` rather than a literal at each call site, for
-`panels::properties::markup::ALL_ENDINGS`' reason: three choosers writing
+`pdfcer_gui_properties::markup::ALL_ENDINGS`' reason: three choosers writing
 their own lists would come to offer different sets, and the one that went
 stale would be the one nobody opened.
 

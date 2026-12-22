@@ -25,7 +25,7 @@ They are properties of what is selected or about to be drawn.
 | the text pen's **font, size and colour** | `crate::panels::properties::tool` |
 | the circular measure's **pick list** | `crate::panels::properties::tool` |
 | the three **scale switches** | `crate::panels::properties::tool` |
-| the **disclosure block** (Block C) | `crate::panels::properties::disclose` |
+| the **disclosure block** (Block C) | `pdfcer_gui_properties::disclose` |
 
 The tool list is the only genuine subtraction, and it is the one he asked
 for by name. It answered a **discoverability** defect — `panels::tool`

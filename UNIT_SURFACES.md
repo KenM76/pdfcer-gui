@@ -57,7 +57,7 @@ five without an edit. Names come from `text/scale.rs::unit_name`, which
 | 53b | Set Scale — *Show dimensions in* | `dialogs/scale.rs` — `unit_combo`, id `scale.unit` | `Unit::all()` |
 | 55a | Dimension Groups — selected group's unit | `panels/dimension_groups/mod.rs`, combo `dimension-group-unit` | `Unit::all()` |
 | 55b | Dimension Groups — new group's starting unit | `panels/dimension_groups/mod.rs`, combo `dimension-groups-new-unit` | `Unit::all()`, default `Millimeter` |
-| 37 | Per-dimension unit override | `crates/pdfcer-gui-base/src/dimensionoverrides.rs` — the `unit` row | `Unit::all()` |
+| 37 | Per-dimension unit override | `crates/pdfcer-gui-properties/src/dimensionoverrides.rs` — the `unit` row | `Unit::all()` |
 
 ### 1c. Hard points, no control — 19
 
@@ -72,15 +72,15 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 7 | Properties — size readout | `text/panels/properties.rs` — `value_size` | `"{width:.1} × {height:.1} pt"` |
 | 8 | Properties — line width | `text/panels/properties.rs` — `value_line_width` | `"{width:.2} pt"` |
 | 9 | Markup line-weight spinner (ribbon) | `app/markupband.rs` — `width`; `text/panels/properties/markup.rs` — `markup_width_suffix` | fixed `" pt"` |
-| 10 | Markup line-weight spinner (properties) | `panels/properties/markup/rows.rs` — `width_row` | fixed `" pt"` |
+| 10 | Markup line-weight spinner (properties) | `pdfcer-gui-properties/src/markup/rows.rs` — `width_row` | fixed `" pt"` |
 | 11 | Pen width on the markup swatch | `markupswatch.rs` (base) — `show`; `text/markup.rs` — `width_suffix` | fixed `" pt"` |
 | 12 | Dimension group text height / arrow size / gap | `panels/dimension_groups/style.rs` — `show`; `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"`, inside the dimensioning feature itself. See §4 — provisionally excluded, and the one exclusion worth raising with the operator |
 | 13 | Import-text margin and size | `dialogs/import_text.rs` — `body`; `text/import_text.rs` — `points_suffix` | fixed `" pt"` |
 | 20 | Page-size off-sheet warning | `text/page_size.rs` — `overhang` | `"{right:.0} pt past the right edge"` and three siblings |
-| 38 | Tolerance ± magnitude | `panels/properties/dimension/tolerance.rs` — `show` | no suffix, deliberately; `tolerance_unit_note` names the unit once below the fields |
+| 38 | Tolerance ± magnitude | `pdfcer-gui-properties/src/tolerance.rs` — `show` | no suffix, deliberately; `tolerance_unit_note` names the unit once below the fields |
 | 39 | Stamp size chooser | `text/textannot.rs` — `stamp_size_label`; `dialogs/textannot.rs` | `StampSize::Points(pt)` renders `"{pt} pt"` |
-| 45 | Widget border-width spinner | `panels/properties/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
-| 40 | Stamp text size | `panels/properties/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
+| 45 | Widget border-width spinner | `pdfcer-gui-properties/src/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
+| 40 | Stamp text size | `pdfcer-gui-properties/src/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 41 | Font size on the ribbon | `app/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 42 | Font size in properties | `panels/properties/text.rs` — `section` | fixed `" pt"` — excluded, §4 |
 | 43 | Text-pen size | `panels/properties/tool.rs` — `block_for`; `text/tool.rs` — `text_pen_size_suffix` | fixed `" pt"` — excluded, §4 |
@@ -329,7 +329,7 @@ in millimetres is not a thing any drawing or publishing program offers, and
 Acrobat does not:
 
 `app/fontband.rs` · `panels/properties/text.rs` · `panels/properties/tool.rs` ·
-`panels/properties/markup/textannot.rs` · `text/forms/mod.rs` ·
+`pdfcer-gui-properties/src/markup/textannot.rs` · `text/forms/mod.rs` ·
 `text/textannot.rs`
 
 Each carries an in-source note pointing at `crate::units`. **Annotate a new one

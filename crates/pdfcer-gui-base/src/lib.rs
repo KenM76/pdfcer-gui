@@ -216,9 +216,6 @@ pub mod swatch;
 /// A restyle refused for a look pdfcer did not draw, held for the redraw offer.
 pub mod redrawoffer;
 
-/// The seven tolerance forms of a ce dimension and their editors.
-pub mod tolerance;
-
 /// The two questions the bookmarks panel asks of an outline tree.
 pub mod bookmarktree;
 
@@ -251,9 +248,6 @@ pub mod stampfit;
 
 /// Keeping a spinner's value alive between frames.
 pub mod spinnerdraft;
-
-/// The forms panel-to-canvas channel: which field to spotlight.
-pub mod formspotlight;
 
 /// How big the program's own controls are drawn.
 pub mod chromescale;
@@ -318,9 +312,6 @@ pub mod linestyle;
 
 /// Where the redacted document goes.
 pub mod redactdestination;
-
-/// What the file states about tab order.
-pub mod taborderstated;
 
 /// Narrowing the Layers list as you type.
 pub mod layersearch;
@@ -500,28 +491,14 @@ pub mod commentreviewstate;
 /// The note being typed, and the stamp that keeps it honest.
 pub mod commentnote;
 
-/// Fixtures for this crate's tests.
-#[cfg(test)]
-pub mod testsupport;
-
 /// A Preflight panel fix, carried from the panel to the edit funnel.
 pub mod preflightfix;
 /// A print-production verb, carried from its window to the edit funnel.
 pub mod prepress;
-/// The form tab-order working list and its reorder arithmetic.
-pub mod tabordermodel;
 pub mod tagtree;
 
 /// A form field's appearance colours, as a picker.
 pub mod mkcolour;
-
-/// A ce dimension's text and tolerance overrides.
-pub mod dimensionoverrides;
-
-/// A ce dimension's named line-type chooser.
-pub mod dimlinetype;
-/// A ce dimension's circle and centre-part style rows.
-pub mod dimpartrows;
 
 /// Which markup annotation the markup tool draws.
 pub mod markupkind;
@@ -539,12 +516,6 @@ pub mod keychord;
 pub mod keyscripted;
 /// Scripted clicks, drags and wheel turns for a window OS input cannot reach.
 pub mod pointerscripted;
-
-/// How a form field's in-place editor sets its text.
-pub mod formeditortext;
-
-/// The in-place editor drawn over a text form field.
-pub mod formtextbox;
 
 /// The per-domain verbs an Action carries, as data.
 pub mod subactions;

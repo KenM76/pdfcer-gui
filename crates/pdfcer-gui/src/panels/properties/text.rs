@@ -761,13 +761,4 @@ fn colour_row(
 // a standard this program should have been holding itself to. The pre-flight is
 // not an optimisation of it; it is the correct answer where that was a guess.
 
-/// A `/BaseFont` without its §9.6.4 subset tag, for display only.
-pub(crate) fn shorten(base_font: &str) -> &str {
-    match base_font.split_once('+') {
-        // A subset tag is exactly six uppercase letters (§9.6.4). Anything else
-        // before a `+` is part of the name and is kept — `Foo+Bar` is a legal,
-        // if unusual, font name.
-        Some((tag, rest)) if tag.len() == 6 && tag.bytes().all(|b| b.is_ascii_uppercase()) => rest,
-        _ => base_font,
-    }
-}
+pub(crate) use pdfcer_gui_properties::face::shorten;
