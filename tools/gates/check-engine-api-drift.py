@@ -432,6 +432,8 @@ MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui-properties" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-textedit" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-measure" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-pages" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-objects" / "Cargo.toml",
 ]
 MANIFEST_NAMES = ", ".join(str(m.relative_to(ROOT)) for m in MANIFESTS)
 LOCK = ROOT / "Cargo.lock"

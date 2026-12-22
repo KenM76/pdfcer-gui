@@ -13,7 +13,7 @@
 #[cfg(test)]
 use std::collections::BTreeSet;
 
-use pdfcer_core::layers::{Layer, Layers};
+use pdfcer_core::layers::Layers;
 use pdfcer_core::object::ObjId;
 
 use crate::app::actions::Action;
@@ -29,6 +29,7 @@ use crate::text::panels::layersearch as ts;
 
 /// Narrowing the list as you type: the predicate and the counts.
 use pdfcer_gui_base::layersearch as search;
+pub(crate) use pdfcer_gui_objects::layername::{layer_name_for, row_name};
 
 /// Which layer the current selection is on.
 pub(crate) mod highlight;
@@ -312,22 +313,6 @@ fn flat(ui: &mut egui::Ui, cx: &row::RowCtx<'_>, query: &str) -> Option<(ObjId, 
         toggled = toggled.or(row::draw(ui, cx, l, |_| {}).toggled);
     }
     toggled
-}
-
-/// What this layer's row is called: the one spelling the row and the search
-/// both use. An undeclared `/Name` (Required, Table 98) shows as a
-/// placeholder, never an invented one.
-fn row_name(l: &Layer) -> String {
-    if l.name_declared {
-        l.name.clone()
-    } else {
-        t::layer_unnamed().to_owned()
-    }
-}
-
-/// **What a layer is called, for a surface that is not this panel.**
-pub(crate) fn layer_name_for(read: &pdfcer_core::layers::Layers, id: ObjId) -> Option<String> {
-    read.layers.iter().find(|l| l.id == id).map(row_name)
 }
 
 /// Is `id` a group the document marks `/Locked`?

@@ -96,6 +96,10 @@ members = [
     "crates/pdfcer-gui-textedit",
     # pdfcer-gui-measure — the measure tools and ce dimensions.
     "crates/pdfcer-gui-measure",
+    # pdfcer-gui-pages — the Pages panel: the thumbnail grid.
+    "crates/pdfcer-gui-pages",
+    # pdfcer-gui-objects — the Objects panel: the page's object tree.
+    "crates/pdfcer-gui-objects",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

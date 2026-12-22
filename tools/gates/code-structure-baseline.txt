@@ -352,7 +352,6 @@ fn crates/pdfcer-gui-forms/src/panel/rows.rs::text_row
 fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::page_block
 fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::section
 fn crates/pdfcer-gui-forms/src/panel/tab_order/register.rs::rows
-fn crates/pdfcer-gui/src/panels/pages/previews.rs::row
 fn crates/pdfcer-gui-properties/src/choiceopts.rs::section
 fn crates/pdfcer-gui-properties/src/dimension/mod.rs::section
 fn crates/pdfcer-gui-properties/src/face.rs::popup_body

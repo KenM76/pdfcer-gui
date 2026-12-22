@@ -15,7 +15,7 @@ shell built could be written to disk, for the whole life of the project,
 and it was within an hour of being released that way. An audit the same
 day found the identical shape in `edit.undo`/`edit.redo` (QAT, three
 chords) and in **every** page operation, six of which the Pages panel's
-context menu offered while `panels/pages/select.rs` maintained a
+context menu offered while `pdfcer-gui-base/src/pageselection.rs` maintained a
 multi-select model to feed them.
 
 Five surfaces promise a command works — the registry, the ribbon, the

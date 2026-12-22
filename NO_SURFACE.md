@@ -178,9 +178,9 @@ are all 1:50 in millimetres re-picks the unit on every document.
 | Tunable | Value | Defined | Surface / verdict |
 |---|---|---|---|
 | In-frame render budget | 12 ms | `render/worker.rs:166` | none |
-| Thumbnail cache | 64 | `panels/pages/thumbnails.rs:355` | none |
-| Thumbnail width, and the tile floor | 140 pt, floor 112 pt at `panels/pages/mod.rs:177` | `panels/pages/thumbnails.rs:216` | none |
-| Thumbnail quality | pinned `Normal` | `panels/pages/thumbnails.rs:1028` | none — **deliberate**, argued in place; do not "fix" |
+| Thumbnail cache | 64 | `pdfcer-gui-pages/src/thumbnails.rs:38` | none |
+| Thumbnail width, and the tile floor | 140 pt, floor 112 pt at `pdfcer-gui-pages/src/lib.rs:45` | `pdfcer-gui-pages/src/thumbnails.rs:31` | none |
+| Thumbnail quality | pinned `Normal` | `pdfcer-gui-pages/src/thumbnails.rs:721` | none — **deliberate**, argued in place; do not "fix" |
 | Overlay alphas: ghost, find hit, current hit, text selection | 150, 40, 96, 40 of 255 | `canvas/overlay.rs:235,850,884,957` | none — the find-highlight **colour** is unreachable |
 | Redaction minimum verifiable length | 4 characters | `redact/proof.rs:149` | none — it governs the refusal half of the proof as well as the disclosure |
 | OCR target pixels | 8,400,000 | `ocr/mod.rs:227` | none |
@@ -228,7 +228,7 @@ roll-fed plotter operator is the likely reporter.
 | Icon size | 16.0 pt | `icons/mod.rs:171` | none for the 16 itself — it is a size *in points* that the UI-scale setting multiplies through `pixels_per_point` |
 | Icon cache | 512 | `icons/cache.rs:92` | none |
 | Status bar height and row height | 30.0 and 24.0 pt | `app/status.rs:435,516` | none |
-| Object-tree point rows per part | 200 | `panels/objects/mod.rs:246` | none |
+| Object-tree point rows per part | 200 | `pdfcer-gui-objects/src/lib.rs:47` | none |
 | Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-forms/src/canvas/boxes/editortext.rs:9,12` | none |
 | Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |
 | Glyph ascent and descent | 0.85 and 0.22 | `canvas/textsel.rs:415,419` | none |
@@ -250,7 +250,7 @@ than as a rendering fault. `panels/properties/text.rs::shorten` strips for
 display only and pushes the **full** name on the action, because `set_font`
 accepts either and the shell is better off not owning the stripping rule.
 
-`panels/objects/summary.rs` does not state the rule, and it is where someone
+`pdfcer-gui-base/src/objectsummary.rs` does not state the rule, and it is where someone
 building a fourth readout would look.
 
 ### Where the value-editing widgets are

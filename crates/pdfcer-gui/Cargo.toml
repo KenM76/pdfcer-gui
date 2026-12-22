@@ -288,6 +288,10 @@ pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
 # pdfcer-gui-measure: the measure tools and ce dimensions, re-exported at their old paths.
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
+# pdfcer-gui-pages: the Pages panel, re-exported at `panels::pages`.
+pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+# pdfcer-gui-objects: the Objects panel, re-exported at `panels::objects`.
+pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.

@@ -9,48 +9,18 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dropped.md`.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::filedrag::Landed;
 use crate::app::state::Status;
 
-/// What a dropped file turned out to be.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Dropped {
-    /// A PDF. Open it.
-    Document(PathBuf),
-    /// A raster image `image_import` should be able to read.
-    Image(PathBuf),
-    /// A plain-text file. Set it as new pages.
-    Text(PathBuf),
-    /// Something pdfcer does not take. Carries the extension, lower-cased, for
-    /// the sentence — an empty string when the file had none.
-    Unknown(String),
-}
+pub use pdfcer_gui_pages::import::{Dropped, classify};
 
 /// How far each further dropped picture sits from the one before, in points,
 /// down and to the right.
 pub const CASCADE_PT: f64 = 18.0;
-
-/// Classify one dropped path by its extension.
-#[must_use]
-pub fn classify(path: &Path) -> Dropped {
-    let ext = path
-        .extension()
-        .map(|e| e.to_string_lossy().to_ascii_lowercase())
-        .unwrap_or_default();
-    if ext == "pdf" {
-        Dropped::Document(path.to_path_buf())
-    } else if pdfcer_gui_base::picture::EXTENSIONS.contains(&ext.as_str()) {
-        Dropped::Image(path.to_path_buf())
-    } else if ext == "txt" {
-        Dropped::Text(path.to_path_buf())
-    } else {
-        Dropped::Unknown(ext)
-    }
-}
 
 /// A drop's files by what each one is, in the order they were dropped.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -262,6 +232,7 @@ fn place(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     #[test]
     fn a_pdf_opens_and_an_image_inserts() {

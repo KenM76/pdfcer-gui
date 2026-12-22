@@ -1680,8 +1680,8 @@ a_radius_ce_dimension_offers_a_centre_mark
 ## The Objects panel re-describes every object on every frame
 
 `summary::describe_object` is called once per visible row with no cache, at two
-points inside the row map in `panels/objects/mod.rs`, and it counts every anchor
-of every subpath — its own doc in `panels/objects/summary.rs` says so. The cheap
+points inside the row map in `pdfcer-gui-objects/src/lib.rs`, and it counts every anchor
+of every subpath — its own doc in `pdfcer-gui-base/src/objectsummary.rs` says so. The cheap
 classifier `object_kind`, in the same module, exists precisely because the full
 description is not cheap, and it is what the panel's kind census uses instead.
 

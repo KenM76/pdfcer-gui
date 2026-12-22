@@ -235,7 +235,7 @@ fn draw(ui: &egui::Ui, painter: &egui::Painter, rect: egui::Rect) {
 RS
 
     # (2) A violation through a BINDING, which the `visuals.selection` pattern
-    #     alone would miss. This is the `panels/pages` thumbnail shape.
+    #     alone would miss. This is the `pdfcer-gui-pages` thumbnail shape.
     cat > "$tmp/src/bad_binding.rs" <<'RS'
 fn draw(ui: &egui::Ui, rect: egui::Rect) {
     let v = ui.visuals().clone();

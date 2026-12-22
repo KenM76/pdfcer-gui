@@ -26,6 +26,8 @@ pub use pdfcer_gui_base::panelfooter as footer;
 pub use pdfcer_gui_forms::panel as forms;
 pub mod layers;
 pub mod objects;
+pub use pdfcer_gui_objects::ObjectTreeUi;
+pub use pdfcer_gui_objects::elide::{ELLIPSIS, content_width, elide_to_width, text_width};
 pub mod output_preview;
 pub mod pages;
 pub mod preflight;
@@ -64,13 +66,19 @@ pub fn show(
         Panel::Layers => layers::body(ui, doc, state, actions),
         Panel::Signatures => signatures::body(ui, doc, state, actions),
         Panel::Fonts => fonts::body(ui, doc, state, actions),
-        Panel::Objects => return objects::body(ui, doc, state, host, actions),
+        Panel::Objects => {
+            let menu = host.map(|h| row_menu(h, crate::shell::menus::OBJECTS_ROW));
+            return objects::body(ui, doc, state.tree_mut(), menu.as_deref(), actions);
+        }
         Panel::Properties => properties::body(ui, doc, state, actions),
         Panel::DocumentProperties => docprops::body(ui, doc, state.docprops_mut(), actions),
         Panel::Forms => forms::body(ui, doc, actions),
         // The second panel with a menu, and the second `return` for the
         // same reason: it has tokens to hand back.
-        Panel::Pages => return pages::body(ui, doc, state, host, actions),
+        Panel::Pages => {
+            let menu = host.map(|h| row_menu(h, crate::shell::menus::PAGES_ROW));
+            return pages::body(ui, doc, state.pages_mut(), menu.as_deref(), actions);
+        }
         Panel::Comments => comments::body(ui, doc, state, actions),
         Panel::Redact => redact::body(ui, doc, state, actions),
         Panel::DimensionGroups => state.dimension_groups.show(ui, doc, actions),
@@ -81,6 +89,15 @@ pub fn show(
         Panel::Preflight => preflight::body(ui, doc, state, actions),
     }
     Vec::new()
+}
+
+/// A row menu bound to its host, owned for the length of one panel draw.
+type BoundMenu<'h> = Box<dyn Fn(&egui::Response) -> Vec<HandlerToken> + 'h>;
+
+/// A panel row's context menu: `host`'s menu for `context`, bound for a
+/// feature crate that cannot name the menu document.
+fn row_menu<'h>(host: &'h MenuHost<'_>, context: &'static str) -> BoundMenu<'h> {
+    Box::new(move |response| host.attach(response, context))
 }
 
 /// The little state the panel bodies own between frames.
@@ -328,93 +345,6 @@ pub struct PanelsState {
     warn: output_preview::warnings::WarnUi,
 }
 
-/// What the operator has opened and picked in the Objects tree.
-#[derive(Default)]
-pub struct ObjectTreeUi {
-    /// Which object rows are expanded, by paint-order index.
-    pub(crate) objects_expanded: std::collections::BTreeSet<usize>,
-    /// Which part rows are expanded, by `(object, part)`.
-    pub(crate) parts_expanded: std::collections::BTreeSet<(usize, usize)>,
-    /// Which layer headings are folded; `None` is the no-layer heading.
-    pub(crate) layers_collapsed: std::collections::BTreeSet<Option<pdfcer_core::object::ObjId>>,
-    /// One paint-order index, **retired**: nothing in production writes or
-    /// reads it.
-    ///
-    /// **It is not a selection**, and the distinction is load-bearing enough
-    /// to have its own name. A selection is document-scoped, multi-valued,
-    /// survives a page change, drives the contextual Format tab, and is what
-    /// an edit acts on. This is one `usize` naming a row, page-scoped and
-    /// cleared by [`PanelsState::sync`] on any page or revision change.
-    ///
-    /// # A panel-local focus is DELETED, never grown
-    ///
-    /// The distinction is what stops a shell acquiring two selections.
-    /// [`properties`] reads `OpenDoc::selection`, the Objects panel's row
-    /// highlight reads the same, and a row click raises `Action::SelectObject`
-    /// rather than writing here. Growing this instead — making it a `Vec`,
-    /// letting it survive a page change, letting an edit act on it — produces
-    /// a second, weaker selection that the canvas and the panel have to keep
-    /// in step, and the drift between them is invisible until an edit acts on
-    /// the wrong object.
-    ///
-    /// # Why the field is still declared
-    ///
-    /// Because three tests in `app::files` and `app::lifecycle` use it to pin a
-    /// property that is still real and still worth pinning: **closing or
-    /// re-opening a document must forget the paint-order indices the panels
-    /// hold**, because an index names a position in a document that is no
-    /// longer open. Those tests reach for the one index-bearing field they can
-    /// set from outside, and deleting it would delete the assertion with it.
-    ///
-    focus: Option<usize>,
-    /// The row a Shift+click range runs from: the last row clicked without
-    /// Shift. Not a selection — it names where a range starts, and resets with
-    /// the rest of this state on a page or revision change.
-    pub(crate) range_anchor: Option<usize>,
-    /// What the tree last followed of the selection.
-    pub(crate) followed: objects::follow::Followed,
-}
-
-impl ObjectTreeUi {
-    /// The retired paint-order focus index. See the field for why it is still
-    /// declared.
-    #[must_use]
-    pub fn focus(&self) -> Option<usize> {
-        self.focus
-    }
-
-    /// Set the retired focus index, **toggling**: setting the index already
-    /// there clears it, so a row click would be its own undo.
-    pub fn set_focus(&mut self, index: usize) {
-        self.focus = if self.focus == Some(index) {
-            None
-        } else {
-            Some(index)
-        };
-    }
-
-    /// Toggle an object row's expansion.
-    pub(crate) fn toggle_object(&mut self, index: usize) {
-        if !self.objects_expanded.remove(&index) {
-            self.objects_expanded.insert(index);
-        }
-    }
-
-    /// Fold or unfold a layer heading.
-    pub(crate) fn toggle_layer(&mut self, group: Option<pdfcer_core::object::ObjId>) {
-        if !self.layers_collapsed.remove(&group) {
-            self.layers_collapsed.insert(group);
-        }
-    }
-
-    /// Toggle a part row's expansion.
-    pub(crate) fn toggle_part(&mut self, object: usize, part: usize) {
-        if !self.parts_expanded.remove(&(object, part)) {
-            self.parts_expanded.insert((object, part));
-        }
-    }
-}
-
 impl PanelsState {
     /// Drop anything that no longer describes `doc`'s current page.
     fn sync(&mut self, doc: &OpenDoc) {
@@ -583,67 +513,6 @@ pub fn scroll_style(ui: &mut egui::Ui) {
     scroll.foreground_color = true;
     scroll.bar_width = 10.0;
     ui.style_mut().spacing.scroll = scroll;
-}
-
-/// The width a scrolling container must declare so its rows are not
-/// squeezed.
-#[must_use]
-pub fn content_width(row_widths: impl IntoIterator<Item = f32>, viewport: f32) -> f32 {
-    row_widths
-        .into_iter()
-        .filter(|w| w.is_finite())
-        .fold(viewport, f32::max)
-}
-
-/// The character this crate ends a shortened row with.
-pub const ELLIPSIS: char = '\u{2026}';
-
-/// **Shorten `label` until it fits `available`, or say that it already does** —
-/// `OPERATOR_REQUESTS.md` **O123**: *"rows that ellipsise with a tooltip
-/// instead of hard-clipping mid-character."*
-#[must_use]
-pub fn elide_to_width(
-    label: &str,
-    available: f32,
-    measure: impl Fn(&str) -> f32,
-) -> Option<String> {
-    if !available.is_finite() || available <= 0.0 {
-        // No width to fit into. Nothing sensible to shorten to, and returning
-        // `None` here is deliberate: the caller draws the whole label, `egui`
-        // clips it, and the frame in which a pane has no width is not one worth
-        // making a layout decision inside.
-        return None;
-    }
-    if measure(label) <= available {
-        return None;
-    }
-    let chars: Vec<char> = label.chars().collect();
-    // `lo` always fits, `hi` never does. `lo` starts at zero because the bare
-    // ellipsis is the floor of what this function will return.
-    let (mut lo, mut hi) = (0usize, chars.len());
-    while lo + 1 < hi {
-        let mid = lo + (hi - lo) / 2;
-        let mut candidate: String = chars[..mid].iter().collect();
-        candidate.push(ELLIPSIS);
-        if measure(&candidate) <= available {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    let mut out: String = chars[..lo].iter().collect();
-    out.push(ELLIPSIS);
-    Some(out)
-}
-
-/// Measure the intrinsic width of a row's text, in points.
-#[must_use]
-pub fn text_width(ui: &egui::Ui, text: &str) -> f32 {
-    let font_id = egui::TextStyle::Body.resolve(ui.style());
-    ui.painter()
-        .layout_no_wrap(text.to_owned(), font_id, egui::Color32::PLACEHOLDER)
-        .rect
-        .width()
 }
 
 mod tests;
