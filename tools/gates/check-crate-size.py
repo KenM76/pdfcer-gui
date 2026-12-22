@@ -5,7 +5,7 @@ The same rule and numbers as pdfcer's `tools/check-crate-size.py`, so the two
 workspaces split to one standard.
 
 Counts production CODE lines per crate (every `crates/*` and `tools/*` with a
-`Cargo.toml`): each `src/` file up to its first `#[cfg(test)]`, skipping
+`Cargo.toml`): each `src/` file minus every `#[cfg(test)]` item, skipping
 `tests.rs`, `*_tests.rs` and anything under a `tests/`, `benches/` or
 `examples/` directory. Comment and blank lines never count (`rustlines.py`),
 so trimming comments buys no room. Where a feature lands is
