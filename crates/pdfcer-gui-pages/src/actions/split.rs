@@ -1,4 +1,4 @@
-//! # `app::actions::split` — Pages ▸ Split…: one document written as several
+//! # `actions::split` — Pages ▸ Split…: one document written as several
 //!
 //! The window's preview and the write share [`plan`], which calls the engine's
 //! `pageops::plan_split` — the same function `split_with_labels` calls — so the
@@ -8,7 +8,7 @@
 //! the files carry unsaved edits, and writes bytes to disk. Every target is
 //! checked against the open document's own path before anything is written.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/split.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/actions/split.md`.
 
 use std::path::Path;
 
@@ -18,8 +18,9 @@ use pdfcer_core::pageops::{
 
 pub use pdfcer_gui_base::subactions::SplitRequest;
 
-use crate::app::state::OpenDoc;
+use super::host::SameFileFn;
 use crate::text::split_pages as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What the window shows before Split: the files, or why there are none.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,13 +49,14 @@ pub fn stem_of(doc: &OpenDoc) -> String {
 }
 
 /// The preview for `request` against `view`. `source` is the open document's
-/// own file, which no part may be written over.
+/// own file, which no part may be written over, as `same_file` judges it.
 #[must_use]
 pub fn plan(
     view: &DocumentView<'_>,
     request: &SplitRequest,
     stem: &str,
     source: Option<&Path>,
+    same_file: SameFileFn,
 ) -> Preview {
     if let Some(refusal) = template_refusal(&request.template) {
         return Preview::Refused(refusal.to_owned());
@@ -73,7 +75,7 @@ pub fn plan(
     let mut existing = 0;
     for part in &parts {
         let target = request.folder.join(&part.name);
-        if source.is_some_and(|s| crate::app::files::same_file(s, &target)) {
+        if source.is_some_and(|s| same_file(s, &target)) {
             return Preview::Refused(t::would_overwrite_source(&part.name));
         }
         existing += usize::from(target.exists());
@@ -106,8 +108,13 @@ fn refusal(error: &PageOpError) -> String {
 /// made while the window was open cannot make the files disagree with the
 /// check against the source path. The status line gets the receipt or the
 /// failure, naming how many files reached the disk first.
-pub(super) fn split(doc: &OpenDoc, request: &SplitRequest, separations: SeparationPolicy) {
-    let note = match write(doc, request, separations) {
+pub fn split(
+    doc: &OpenDoc,
+    request: &SplitRequest,
+    separations: SeparationPolicy,
+    same_file: SameFileFn,
+) {
+    let note = match write(doc, request, separations, same_file) {
         Ok(Written {
             files,
             kept_labels,
@@ -150,10 +157,11 @@ fn write(
     doc: &OpenDoc,
     request: &SplitRequest,
     separations: SeparationPolicy,
+    same_file: SameFileFn,
 ) -> Result<Written, (usize, String)> {
     let view = doc.session.view();
     let stem = stem_of(doc);
-    if let Preview::Refused(why) = plan(&view, request, &stem, doc.stored_under()) {
+    if let Preview::Refused(why) = plan(&view, request, &stem, doc.stored_under(), same_file) {
         trace_failed(0, &why);
         return Err((0, why));
     }

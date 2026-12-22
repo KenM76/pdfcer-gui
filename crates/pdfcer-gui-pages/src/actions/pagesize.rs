@@ -1,10 +1,10 @@
-//! # `app::actions::pagesize` — changing the **paper** an open drawing sits on
+//! # `actions::pagesize` — changing the **paper** an open drawing sits on
 //!
 //! The body of [`PageAction::SetPageSize`], and the pre-commit
 //! [`survey`] the sheet-size window reads to tell the operator, *before* he
 //! commits, which of two very different things he is about to get.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/pagesize.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/actions/pagesize.md`.
 
 use pdfcer_core::edit::{
     CropBoxEntry, CropFollow, EditError, EditSession, MediaBoxChange, MediaBoxEntry, PageBox,
@@ -13,8 +13,8 @@ use pdfcer_core::edit::{
 use pdfcer_core::page_tree::Rect;
 use pdfcer_core::pageops::{OrientationPolicy, ScaleMode, ScaleReport, ScaleRequest};
 
-use crate::app::state::OpenDoc;
 use crate::text::page_size as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// **What the picked sheets are, and what is drawn on them** — everything the
 /// sheet-size window needs to answer *"what will this do to my drawing?"*
@@ -22,7 +22,7 @@ use crate::text::page_size as t;
 #[derive(Debug, Clone, PartialEq)]
 pub struct SheetSurvey {
     /// The operand pages, 0-based, ascending and unique — whatever
-    /// `crate::panels::pages::ops::operands` resolved: the picked sheets when
+    /// `crate::ops::operands` resolved: the picked sheets when
     /// there are any, the current sheet when there are none.
     pub pages: Vec<usize>,
     /// Each operand's resolved media box, in `pages` order.
@@ -222,7 +222,7 @@ pub fn survey(doc: &OpenDoc, pages: &[usize]) -> SheetSurvey {
 
 /// **The engine call behind [`PageAction::SetPageSize`], with its disclosures.**
 ///
-/// Handed to `super::apply::vector_edit` as a closure rather than run here, so
+/// Handed to `super::vector_edit` as a closure rather than run here, so
 /// the whole four-step protocol — cancel the worker, mutate through
 /// `Arc::get_mut`, bump the epoch, drop the texture, resync — is the one in
 /// `apply.rs` and not a fifth copy.
@@ -261,12 +261,8 @@ pub fn survey(doc: &OpenDoc, pages: &[usize]) -> SheetSurvey {
 /// `MediaBoxDegenerate` is unreachable from the window, which bounds its own
 /// custom fields.
 ///
-/// [`PageAction::SetPageSize`]: super::pages::PageAction::SetPageSize
-pub(super) fn set(
-    session: &mut EditSession,
-    pages: &[usize],
-    rect: Rect,
-) -> Result<Vec<String>, String> {
+/// [`PageAction::SetPageSize`]: super::PageAction::SetPageSize
+pub fn set(session: &mut EditSession, pages: &[usize], rect: Rect) -> Result<Vec<String>, String> {
     // `WhenItMatched`: a crop box that showed the whole old sheet becomes the
     // new sheet, so a resize grows what is seen — the Word, Acrobat and CAD
     // shape. One cropped to a smaller region keeps its crop, and says so below.
@@ -286,7 +282,7 @@ pub(super) fn set(
     // Traced from the SESSION's own page tree, re-walked after the commit —
     // not from `rect`, and not from `change.after`.
     //
-    // `crate::app::blank`'s `document_sized` makes the identical argument for
+    // `pdfcer_gui_base::blank`'s `document_sized` makes the identical argument for
     // the identical reason, and `ui-verify` reads that line for it: *a trace of
     // the request says what this function was told; a trace of the page tree
     // says what a reader of the resulting file will see.* A build that recorded
@@ -686,7 +682,7 @@ mod tests {
     /// refusal is worded with a 1-based page.**
     #[test]
     fn scaling_lands_the_sheet_and_words_its_refusal() {
-        let (doc, _pages) = crate::app::blank::document().expect("the template parses");
+        let (doc, _pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         let mut session = EditSession::new(doc);
         let before = session.pages().expect("the page tree walks")[0].media_box;
         let half = ScaleRequest::new(before.width() / 2.0, before.height() / 2.0);
@@ -813,7 +809,7 @@ mod tests {
     /// DIRECTION of the change.**
     #[test]
     fn the_verb_reaches_the_document_and_only_shrinking_is_disclosed() {
-        let (doc, _pages) = crate::app::blank::document().expect("the template parses");
+        let (doc, _pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         let mut session = EditSession::new(doc);
 
         let a1 =
@@ -847,7 +843,7 @@ mod tests {
     /// **A certified document is refused, by name, with nothing written.**
     #[test]
     fn a_refused_change_leaves_the_document_exactly_as_it_was() {
-        let (doc, _pages) = crate::app::blank::document().expect("the template parses");
+        let (doc, _pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         let mut session = EditSession::new(doc);
         let before = session.pages().expect("the page tree walks")[0].media_box;
 

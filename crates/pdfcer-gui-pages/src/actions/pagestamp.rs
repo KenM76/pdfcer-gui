@@ -1,4 +1,4 @@
-//! # `app::actions::pagestamp` — **header & footer and printer's marks**
+//! # `actions::pagestamp` — **header & footer and printer's marks**
 //!
 //! The bodies of `PageAction::StampRunningText` and
 //! `PageAction::AddPrinterMarks`: one engine call each, one undo step each,

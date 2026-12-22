@@ -90,7 +90,7 @@ pub(crate) mod merge;
 mod reface;
 /// Writing one document as several files — Pages ▸ Split…. The window's
 /// preview reads its `plan`, so it is reachable from `crate::dialogs`.
-pub(crate) mod split;
+pub(crate) use pdfcer_gui_pages::actions::split;
 /// Author an Acrobat **stamp collection** from this document's pages —
 /// `OPERATOR_REQUESTS.md` O169.
 mod stamps;
@@ -135,19 +135,14 @@ mod historymove;
 pub use chrome::ViewChrome;
 pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
-/// Pages ▸ Insert blank…, as copies of a one-page blank document.
-mod insertblank;
-mod pageinsert;
-/// The four page verbs' bodies, and the structural resync every edit owes.
+/// The page verbs' host: the funnel, Extract and the same-file test they
+/// reach `pdfcer_gui_pages::actions` through.
 pub mod pages;
-/// **Changing the paper an open drawing sits on** — `set_media_boxes`, and
-/// the pre-commit survey that tells the operator whether he is about to crop
-/// his drawing or leave it alone.
-pub mod pagesize;
+/// **Changing the paper an open drawing sits on**, and the pre-commit survey.
+pub use pdfcer_gui_pages::actions::pagesize;
 /// Header & footer and printer's marks.
-pub mod pagestamp;
+pub use pdfcer_gui_pages::actions::pagestamp;
 mod region;
-mod whitemargins;
 
 pub use disclosure::{EditDisclosure, last_edit_disclosure};
 // Crate-visible rather than `pub`, and re-exported here rather than reached

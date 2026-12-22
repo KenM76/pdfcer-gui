@@ -551,7 +551,7 @@ genuinely new question — what happens to the source when the gesture was a mov
 | the drop resolves a gap and raises the action | `canvas/pagedrop.rs` — `pagedrag::end`, `wants_move`, `insert_position` |
 | the cross-document arm | `app/actions/crossdoc.rs` — `PdfcerApp::apply_insert_from_open_document(source_slot, pages, position, take)` |
 | the transfer itself | `app/actions/crossdoc.rs` calls `super::pages::insert_from_view(target, &view, pages, position)` |
-| the shared insert half | `app/actions/pages.rs` — `pub(super) fn insert_from_view(doc, view, pages, position) -> usize` |
+| the shared insert half | `pdfcer-gui-pages/src/actions/pageinsert.rs` — `pub fn insert_from_view(doc, view, pages, position, labels) -> usize` |
 | the engine verb | `pdfcer_core::edit::EditSession::insert_pages(view, pages, position)` |
 | the move's second half | `app/actions/crossdoc.rs` — `fn take_pages_from`, running `vector_edit(source, "page-move-take", ..)` around `super::pages::delete` |
 
@@ -926,7 +926,7 @@ from the `InsertPosition` (Start to 0, End to `doc.pages.len()`, `Before(n)` to
 `n`, `After(n)` to `n + 1`, otherwise the current view page) and never returned;
 the function returns only a `usize` count. Change the return to
 `{ inserted: usize, landing: usize }`. `insert_from_view` has exactly two
-callers, in `app/actions/pages.rs` and `app/actions/crossdoc.rs`.
+callers, in `pdfcer-gui-pages/src/actions/pageinsert.rs` and `app/actions/crossdoc.rs`.
 
 **5.3 Two commands on one stack, folded.** `insert_pages` commits one
 `CommandKind::InsertPages`; `paste_outline_item` coalesces its own into one

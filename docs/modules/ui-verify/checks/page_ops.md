@@ -116,7 +116,7 @@ no `/Rotate`):
 *"`ribbon.item.pages.rotate_right` WAS INVOKED AND THE ENGINE NEVER RAN
 … the application traced `command-unimplemented id=pages.rotate_right`"*.
 
-**Plant 2** — the resync's renumbering test in `app/actions/pages.rs`
+**Plant 2** — the resync's renumbering test in `pdfcer-gui-pages/src/actions/resync.rs`
 reduced to `before.len() != now.len()`. **FAIL at C**: *"A REORDER WAS NOT
 TREATED AS A RENUMBERING: `pages-resync was=4 now=4 renumbered=0`"*, having
 passed B.

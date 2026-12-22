@@ -1,6 +1,6 @@
-# `app::actions::split` — one document written as several
+# `pdfcer_gui_pages::actions::split` — one document written as several
 
-The body of `PageAction::SplitDocument`. The arm is in `app::actions::pages`.
+The body of `PageAction::SplitDocument`. The arm is in `pdfcer_gui_pages::actions`.
 
 ## Contract
 

@@ -8,7 +8,6 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions.md`.
 
 use crate::app::state::OpenDoc;
-use pdfcer_core::edit::EditSession;
 pub use pdfcer_gui_forms::actions::{
     FieldAction, FieldDoc, Host, Refused, author, delete, edit_properties, edit_widget,
     field_names, groups, paste, radiogroup, scripts, widget,
@@ -17,7 +16,7 @@ pub use pdfcer_gui_forms::actions::{
 /// What every field verb runs against: the app's funnel, decline line and
 /// undo depth.
 pub(crate) const HOST: Host = Host {
-    edit,
+    edit: super::funnel::host_edit,
     decline: crate::app::status::decline::record_declined,
     within_undo_depth: super::foldeach::within_undo_depth,
 };
@@ -25,16 +24,6 @@ pub(crate) const HOST: Host = Host {
 /// The open document as a field verb sees it.
 pub(crate) fn field_doc(doc: &mut OpenDoc) -> FieldDoc<'_> {
     FieldDoc::new(doc, HOST)
-}
-
-fn edit(
-    doc: &mut OpenDoc,
-    label: &str,
-    page: usize,
-    operands: usize,
-    edit: &mut dyn FnMut(&mut EditSession) -> Result<Vec<String>, Refused>,
-) {
-    super::apply::vector_edit(doc, label, page, operands, |session| edit(session));
 }
 
 impl crate::app::unlock::Refusal for Refused {

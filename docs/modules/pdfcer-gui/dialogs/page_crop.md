@@ -35,7 +35,7 @@ Below the summary: **Keep around the ink** (whole mm, 0–500, default 0) and
 the **Remove white margins** button. Pressing it closes the window and raises
 `PageAction::RemoveWhiteMargins` on the same page scope as Crop; the margin
 boxes above play no part. The measuring is
-[`app::actions::whitemargins`](../app/actions/whitemargins.md). The group is
+[`pdfcer_gui_pages::actions::whitemargins`](../../pdfcer-gui-pages/actions/whitemargins.md). The group is
 absent while the scope names no page.
 
 ## Trace and regions

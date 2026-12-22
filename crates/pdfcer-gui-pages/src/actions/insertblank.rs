@@ -8,8 +8,8 @@ use pdfcer_core::pageops::InsertPosition;
 /// blank document of that size, made here and inserted as the list
 /// `[0; count]` in one `insert_pages` call: one undo step, and a fresh page
 /// object per repeat because the engine copies a repeated index afresh.
-pub(super) fn insert_blank(
-    doc: &mut crate::app::state::OpenDoc,
+pub fn insert_blank(
+    doc: &mut super::PageDoc<'_>,
     size_pt: (f64, f64),
     count: usize,
     position: InsertPosition,
@@ -34,5 +34,5 @@ pub(super) fn insert_blank(
             size_pt.0, size_pt.1
         )
     });
-    super::pages::insert_from_view(doc, &blank.view(), &vec![0; count], position, labels);
+    super::insert_from_view(doc, &blank.view(), &vec![0; count], position, labels);
 }

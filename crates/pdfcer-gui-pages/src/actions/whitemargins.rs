@@ -1,4 +1,4 @@
-//! # `app::actions::whitemargins` — Pages ▸ Crop ▸ Remove white margins
+//! # `actions::whitemargins` — Pages ▸ Crop ▸ Remove white margins
 //!
 //! Contract: [`apply`] measures each page in scope with
 //! `pdfcer_render::white_margin_crop`, then sets every measured crop through
@@ -9,12 +9,13 @@
 //! Measuring renders each page at 144 dpi on the UI thread, as image export
 //! does; `DocumentView` borrows the session, so it cannot leave the thread.
 //!
-//! Design: `docs/modules/pdfcer-gui/app/actions/whitemargins.md`.
+//! Design: `docs/modules/pdfcer-gui-pages/actions/whitemargins.md`.
 
 use pdfcer_core::edit::{CropBoxEdit, PageBox, PageBoxEdit};
 
-use crate::app::state::OpenDoc;
+use super::PageDoc;
 use crate::text::page_crop as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What measuring the pages found.
 #[derive(Debug, Default)]
@@ -26,12 +27,12 @@ struct Measured {
 
 /// Measure `pages` and crop the ones that paint something, keeping
 /// `margin_mm` of paper around the ink.
-pub(super) fn apply(doc: &mut OpenDoc, pages: &[usize], margin_mm: i64) {
+pub fn apply(doc: &mut PageDoc<'_>, pages: &[usize], margin_mm: i64) {
     #[allow(
         clippy::cast_precision_loss,
         reason = "a millimetre count is exact in f64" // ui-text-exempt: lint justification
     )]
-    let margin_pt = crate::units::points_from_mm(margin_mm.max(0) as f64);
+    let margin_pt = pdfcer_gui_base::units::points_from_mm(margin_mm.max(0) as f64);
     let found = measure(doc, pages, margin_pt);
     crate::diag::trace(|| {
         let first = found.edits.first().and_then(|e| match e.edit {
@@ -60,7 +61,7 @@ pub(super) fn apply(doc: &mut OpenDoc, pages: &[usize], margin_mm: i64) {
         return;
     };
     let (cropped, blank, failed) = (found.edits.len(), found.blank, found.failed);
-    super::apply::vector_edit(doc, "page-crop-changed", first, cropped, |session| {
+    super::vector_edit(doc, "page-crop-changed", first, cropped, |session| {
         let mut notes = vec![t::white_cropped(cropped, blank, failed)];
         notes.extend(super::pagesize::crop(session, &found.edits)?);
         Ok::<_, pdfcer_core::edit::EditError>(notes)

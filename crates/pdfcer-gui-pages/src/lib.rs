@@ -11,6 +11,7 @@
 
 pub(crate) use pdfcer_gui_base::{diag, pagedrag, text, viewer};
 
+pub mod actions;
 /// **A drawing dropped on the thumbnails becomes pages in this one** —
 /// `OPERATOR_REQUESTS.md` O67. The panel's half of `app::filedrag`'s claim
 /// protocol; every refusal in it is a fall-through to the ordinary meaning of

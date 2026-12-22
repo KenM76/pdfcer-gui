@@ -80,8 +80,14 @@ impl PdfcerApp {
         // Everything past this point is an ordinary insert, and deliberately
         // the *same* one an Insert-from-file performs. See that function's
         // docs for the disclosure and for why the view goes to what arrived.
-        let inserted =
-            super::pages::insert_from_view(target, &view, pages, position, self.prefs.page_labels);
+        let labels = self.prefs.page_labels;
+        let inserted = pdfcer_gui_pages::actions::insert_from_view(
+            &mut super::pages::page_doc(target),
+            &view,
+            pages,
+            position,
+            labels,
+        );
         if !take || inserted == 0 {
             return;
         }

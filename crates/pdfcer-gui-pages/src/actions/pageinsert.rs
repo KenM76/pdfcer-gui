@@ -1,15 +1,16 @@
-//! # `app::actions::pageinsert` — inserting another document's pages, and what comes with them
+//! # `actions::pageinsert` — inserting another document's pages, and what comes with them
 //!
-//! Split from `pages`; design in `docs/modules/pdfcer-gui/app/actions/pages.md`.
+//! Split from `pages`; design in `docs/modules/pdfcer-gui-pages/actions.md`.
 
 use std::path::Path;
 
 use pdfcer_gui_base::prefs::PageLabelPolicy;
 
-use crate::app::state::OpenDoc;
+use super::PageDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
-pub(super) fn insert_from_file(
-    doc: &mut OpenDoc,
+pub fn insert_from_file(
+    doc: &mut PageDoc<'_>,
     path: &Path,
     pages: &[usize],
     position: pdfcer_core::pageops::InsertPosition,
@@ -50,8 +51,8 @@ fn carry(labels: PageLabelPolicy) -> pdfcer_core::pageops::InsertOptions {
 }
 
 /// **The half of an insert that does not care where the source came from.**
-pub(super) fn insert_from_view(
-    doc: &mut OpenDoc,
+pub fn insert_from_view(
+    doc: &mut PageDoc<'_>,
     view: &pdfcer_core::view::DocumentView<'_>,
     pages: &[usize],
     position: pdfcer_core::pageops::InsertPosition,
@@ -79,7 +80,7 @@ pub(super) fn insert_from_view(
     let landing = landing_of(doc, position);
     let before = doc.pages.len();
 
-    super::apply::vector_edit(doc, "insert-pages", landing, count, |session| {
+    super::vector_edit(doc, "insert-pages", landing, count, |session| {
         session
             .page_ops_mut()
             .insert_pages_with_options(view, pages, position, &carry(labels))
@@ -100,7 +101,7 @@ pub(super) fn insert_from_view(
 /// Only when the page count grew: a refused insert must not move the view.
 fn go_to_inserted(doc: &mut OpenDoc, landing: usize, before: usize) {
     if doc.pages.len() > before {
-        super::pages::trace_labels(doc, "insert");
+        super::trace_labels(doc, "insert");
         let target = landing.min(doc.pages.len().saturating_sub(1));
         doc.view.go_to_page(target, doc.pages.len());
         // `tracked_page` is deliberately left behind: under a continuous display

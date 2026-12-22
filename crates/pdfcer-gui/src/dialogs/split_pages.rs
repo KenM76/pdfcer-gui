@@ -214,6 +214,7 @@ impl SplitPagesDialog {
                 request,
                 &stem_of(doc),
                 doc.stored_under(),
+                crate::app::files::same_file,
             ),
         };
         crate::diag::trace(|| match &self.preview {

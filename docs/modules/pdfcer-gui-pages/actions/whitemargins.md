@@ -1,4 +1,4 @@
-# `app::actions::whitemargins` — Pages ▸ Crop ▸ Remove white margins
+# `pdfcer_gui_pages::actions::whitemargins` — Pages ▸ Crop ▸ Remove white margins
 
 The body of `PageAction::RemoveWhiteMargins { pages, margin_mm }`, raised by
 the button in the Crop pages window ([`dialogs::page_crop`](../../dialogs/page_crop.md)).

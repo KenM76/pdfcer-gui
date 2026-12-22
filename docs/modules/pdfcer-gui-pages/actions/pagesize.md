@@ -1,4 +1,4 @@
-# `app::actions::pagesize` — changing the **paper** an open drawing sits on
+# `pdfcer_gui_pages::actions::pagesize` — changing the **paper** an open drawing sits on
 
 The body of [`PageAction::SetPageSize`], and the pre-commit
 [`survey`] the sheet-size window reads to tell the operator, *before* he

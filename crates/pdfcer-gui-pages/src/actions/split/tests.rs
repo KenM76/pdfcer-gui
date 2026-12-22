@@ -4,7 +4,10 @@
 use std::path::PathBuf;
 
 use super::*;
-use crate::app::state::{FOUR_PAGES, open_fixture, open_local_fixture};
+
+/// Path equality stands in for the application's same-file test.
+const SAME: SameFileFn = <Path as PartialEq>::eq;
+use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture, open_local_fixture};
 
 /// An empty scratch folder under the OS temporary directory.
 fn scratch(name: &str) -> PathBuf {
@@ -40,7 +43,7 @@ fn the_preview_names_each_part() {
     let folder = scratch("preview");
     let every = request(SplitCriterion::EveryN(2), "{stem}_{n}.pdf", &folder);
     assert_eq!(
-        names(&plan(&view, &every, "s", None)),
+        names(&plan(&view, &every, "s", None, SAME)),
         ["s_1.pdf", "s_2.pdf"]
     );
     let after = request(
@@ -49,7 +52,7 @@ fn the_preview_names_each_part() {
         &folder,
     );
     assert_eq!(
-        names(&plan(&view, &after, "s", None)),
+        names(&plan(&view, &after, "s", None, SAME)),
         ["p-1-1.pdf", "p-2-3.pdf", "p-4-4.pdf"]
     );
 }
@@ -66,7 +69,7 @@ fn a_pattern_naming_a_folder_or_no_pdf_is_refused() {
     ] {
         let r = request(SplitCriterion::EveryN(1), template, &folder);
         assert_eq!(
-            plan(&view, &r, "s", None),
+            plan(&view, &r, "s", None, SAME),
             Preview::Refused(want.to_owned()),
             "{template}"
         );
@@ -82,17 +85,17 @@ fn each_refusal_has_its_sentence() {
     let folder = scratch("refusals");
     let missing = request(SplitCriterion::EveryN(1), "{n}.pdf", &folder.join("absent"));
     assert_eq!(
-        plan(&view, &missing, "s", None),
+        plan(&view, &missing, "s", None, SAME),
         Preview::Refused(t::folder_not_found().to_owned())
     );
     let whole = request(SplitCriterion::AfterPages(vec![3]), "{n}.pdf", &folder);
     assert_eq!(
-        plan(&view, &whole, "s", None),
+        plan(&view, &whole, "s", None, SAME),
         Preview::Refused(t::no_split_points().to_owned())
     );
     let same = request(SplitCriterion::EveryN(1), "same.pdf", &folder);
     assert_eq!(
-        plan(&view, &same, "s", None),
+        plan(&view, &same, "s", None, SAME),
         Preview::Refused(t::ambiguous_names(1, 2))
     );
 }
@@ -108,10 +111,10 @@ fn the_source_is_never_a_target_and_existing_files_are_counted() {
     std::fs::write(&source, b"%PDF-1.7").expect("scratch file");
     let r = request(SplitCriterion::EveryN(2), "{stem}_{n}.pdf", &folder);
     assert_eq!(
-        plan(&view, &r, "s", Some(&source)),
+        plan(&view, &r, "s", Some(&source), SAME),
         Preview::Refused(t::would_overwrite_source("s_1.pdf"))
     );
-    match plan(&view, &r, "s", None) {
+    match plan(&view, &r, "s", None, SAME) {
         Preview::Parts { existing, .. } => assert_eq!(existing, 1),
         Preview::Refused(why) => panic!("{why}"),
     }
@@ -132,8 +135,8 @@ fn the_split_writes_every_part_with_or_without_labels() {
         let folder = scratch(labels_token(labels));
         let mut r = request(SplitCriterion::EveryN(2), "{n}.pdf", &folder);
         r.labels = labels;
-        let written =
-            write(&doc, &r, SeparationPolicy::default()).unwrap_or_else(|(_, why)| panic!("{why}"));
+        let written = write(&doc, &r, SeparationPolicy::default(), SAME)
+            .unwrap_or_else(|(_, why)| panic!("{why}"));
         assert_eq!(written.files, 2);
         for (name, want) in ["1.pdf", "2.pdf"].iter().zip(want) {
             let reopened = Document::load(&folder.join(name)).expect("the part must open");
@@ -198,8 +201,8 @@ fn each_part_keeps_its_ce_dimensions_in_their_group() {
 
     let folder = scratch("ce-dimensions");
     let r = request(SplitCriterion::EveryN(2), "{n}.pdf", &folder);
-    let written =
-        write(&doc, &r, SeparationPolicy::default()).unwrap_or_else(|(_, why)| panic!("{why}"));
+    let written = write(&doc, &r, SeparationPolicy::default(), SAME)
+        .unwrap_or_else(|(_, why)| panic!("{why}"));
     assert_eq!(written.files, 2);
     assert!(!written.ce.sidecar_newer);
     assert_eq!(written.ce.carried, 2, "{:?}", written.ce);

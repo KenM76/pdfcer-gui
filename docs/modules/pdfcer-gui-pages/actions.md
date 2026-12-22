@@ -1,7 +1,32 @@
-# `app::actions::pages` — the four page verbs, and the resync a structural
+# `pdfcer_gui_pages::actions` — the page verbs, and the resync a structural
 edit owes
 
-[`super::apply`] is the interpreter for every [`Action`]; this file is the
+## The seam
+
+The verbs take a [`PageDoc`]: the open document (it dereferences to
+`OpenDoc`) plus a `Copy` [`Host`] of function pointers that `pdfcer-gui`
+names once in `app::actions::pages::HOST`:
+
+| field | the application's answer |
+|---|---|
+| `edit` | its edit funnel, `app::actions::apply::vector_edit` |
+| `extract` | Pages ▸ Extract's body, which opens a native save dialog |
+| `same_file` | `app::files::same_file`, which keeps Split off the open file |
+
+An edit's refusal is a [`Refused`]: the engine's `EditError`, or a sentence
+the verb worded itself. The application implements its `Refusal` trait on it
+so an encryption refusal still reaches the unlock prompt. The handle does not
+narrow the document because [`resync`] re-establishes every piece of view
+state an index names. The Pages panel's picks arrive as a `PageSelection`.
+
+## The router
+
+[`apply`] routes every `PageAction`; this module is the
+body of the four that act on **pages** rather than on the marks drawn on
+them — [`Action::RotatePages`], [`Action::DeletePages`],
+[`Action::ReorderPages`] and [`Action::ExtractPages`] — plus the one
+function every *other* edit in the application now calls as well,
+[`resync`].
 body of the four that act on **pages** rather than on the marks drawn on
 them — [`Action::RotatePages`], [`Action::DeletePages`],
 [`Action::ReorderPages`] and [`Action::ExtractPages`] — plus the one
@@ -209,7 +234,7 @@ first is again the one that decided it:
 
 ### `fn resync`
 
-Called from `super::apply::vector_edit`'s success path — every document
+Called from the application's edit funnel's success path — every document
 change in the application, including an undo or a redo of one. See the
 module header for why it lives there rather than in the four page arms, and
 for the table of what each kind of edit invalidates.
@@ -233,6 +258,25 @@ page facts anything in this application caches:
 A page whose *media box* changed would be missed. No verb in this build
 changes one, and the honest note is here rather than in a comment claiming
 completeness: the day a crop verb lands, its extent belongs in this pair.
+
+# The page vector is replaced on every edit
+
+An early return on `now == before` is the tempting shape and it is wrong: a
+`page_tree::Page` is a RESOLVED page, with its `/Contents` and `/Resources`
+in it. `EditSession::add_image` turns `/Contents` from a stream into an
+array and adds an `/XObject`, and the page's id does not move. Skipping the
+replacement leaves the canvas and the Objects panel reading the old
+`/Contents`: an inserted image that appears on neither, while the bytes on
+disk are right. A markup is read from `/Annots` through the session, and a
+move rewrites a stream in place, so those edits would look fine either way.
+Replacing it costs one `Vec` assignment; `after` has already been walked.
+
+# Why the current page's raster is dropped only here
+
+`vector_edit` keeps the raster and signals staleness through the page
+texture epoch: after a content edit the old raster is an older picture of
+the same sheet. After a delete or a reorder it is a picture of a different
+sheet, so [`resync`] drops it when the page set changed and nowhere else.
 
 # What a failed page walk does
 
@@ -349,7 +393,7 @@ refusal they never saw.
 
 Because the answer to *"what does this edit do to what is on screen?"* is
 **different for each of the five**, and three of the answers are about the
-Pages panel's own picks, which live on [`crate::panels::PanelsState`] rather
+Pages panel's own picks, which live on the panel's `PageSelection` rather
 than on the document:
 
 | verb | canvas selection | panel picks |
@@ -360,7 +404,7 @@ than on the document:
 | insert | — | — (the view navigates instead) |
 | extract | — | — (no document changes at all) |
 
-`vector_edit` cannot reach `PanelsState`, so the choice has to be made by
+`vector_edit` cannot reach the panel, so the choice has to be made by
 the caller of it — and making it *here*, beside the bodies, is what keeps
 the table above in one place instead of spread across five arms in the
 interpreter.
