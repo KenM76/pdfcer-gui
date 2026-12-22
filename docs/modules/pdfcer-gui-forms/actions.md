@@ -1,8 +1,36 @@
-# `app::actions::forms` — everything done to a form FIELD
+# `pdfcer_gui_forms::actions` — everything done to a form FIELD
 
-A sibling of [`super::dimensions`], [`super::pages`], [`super::vector`] and
-[`super::export`], and it owns both halves of its subject: the action enum
-[`FieldAction`] and the apply logic every one of its variants reaches.
+The apply logic the field verbs of [`FieldAction`] reach. The app's
+`app::actions::forms` builds the handle and applies the five variants that
+need more than the document.
+
+## The handle: `FieldDoc` and `Host`
+
+A verb takes `FieldDoc`, not `OpenDoc`. It holds the open document privately
+and exposes only what a field verb touches: the session (read), the edit
+epoch, the current page, the selection (`selected`, `selection`), the
+certification gate (`refuses_delete`) and, for the group preview alone, a
+sole-owner session (`session_for_query`, which waits out the render worker).
+
+What only the application can do comes through `Host`, a `Copy` struct of
+function pointers the app supplies as `app::actions::forms::HOST`:
+
+| field | the app's answer |
+|---|---|
+| `edit` | the edit funnel, `app::actions::apply::vector_edit` |
+| `decline` | `app::status::decline::record_declined` |
+| `within_undo_depth` | `app::actions::foldeach::within_undo_depth` |
+
+Every write goes through `host::vector_edit(doc, "label", …)`, which keeps
+the shape `check-trace-names.py` reads labels from. A refusal travels as
+`Refused` (an `EditError`, plus whether this crate words it); the app
+implements `unlock::Refusal` for it so the funnel still offers Unlock on an
+encrypted document. The host is passed, never registered globally, so a
+test that forgets it fails to compile rather than running a silent verb.
+
+Read-only queries (`field_names`, `radiogroup::exports`) take
+`&EditSession`, so the app can ask them while other parts of `doc` are
+borrowed.
 
 ## Why the family is a family
 
@@ -16,8 +44,8 @@ lives. `/AcroForm` is in the document catalog (§12.7.2), a field is reached
 through it, and a widget is reached through the field that claims it — never
 through the page that happens to draw it.
 
-It is the same test the neighbouring seams pass: [`super::vector`] is the
-verbs that address paint-order indices, [`super::pages`] the verbs that
+It is the same test the neighbouring seams pass: `app::actions::vector` is the
+verbs that address paint-order indices, `app::actions::pages` the verbs that
 address page positions. A size-driven cut would not produce this grouping
 and would not survive the next variant; this one tells you where the next
 verb goes without anyone having to decide.
@@ -80,7 +108,7 @@ that gets the original back.
 ## Why this uses the funnel
 
 `adopt_widget` writes `/AcroForm` and `/T`. It is a document edit with one
-undo entry, so it goes through [`super::apply::vector_edit`] like every
+undo entry, so it goes through the app funnel (`Host::edit`) like every
 other one — the render worker stopped, the mutation, the epoch bumped, the
 page invalidated. Nothing here is special except the wording.
 
@@ -88,7 +116,7 @@ page invalidated. Nothing here is special except the wording.
 
 ### `fn from`
 
-The same reasoning [`super::vector`]'s `From` carries: which sub-enum a
+The same reasoning `app::actions::vector`'s `From` carries: which sub-enum a
 verb is filed under is this module's business, and a panel button that
 renames a field has none of it. `.into()` at the push, `From` here.
 
@@ -135,10 +163,15 @@ in a panel, and where the armed preview is kept.
 
 ### `fn apply`
 
+Returns the action untouched when it is not a field verb this crate can
+apply: `PickButtonIcon` (a file dialog), `Edit` (the Forms panel's edit),
+`ReorderAnnotations`, `SetPageTabs` and `AdjustHandSign` go back to
+`app::actions::forms::apply`.
+
 # Why two variants are NOT here
 
 [`FieldAction::Begin`] and [`FieldAction::Commit`] stay in
-[`super::apply`], and the reason is a borrow rather than a preference.
+`app::actions::apply`, and the reason is a borrow rather than a preference.
 `Begin` opens a dialog and `Commit` remembers the operator's settings, so
 both need `PdfcerApp`'s own fields — and `doc` in that function *is*
 `&mut self.status`, so no signature exists that takes both. That arm's
@@ -155,7 +188,7 @@ name would **override** it rather than supply something missing.
 
 # Why the refusal is inspected here and the error is still returned
 
-[`super::apply::vector_edit`] takes `Display` and does one thing with an
+The app funnel (`Host::edit`) takes `Display` and does one thing with an
 `Err`: it traces it and leaves the document alone. That is right, and it is
 not enough for this verb, because two of `adopt_widget`'s five refusals are
 **things the operator can fix in the next three seconds** — retype the name,
@@ -165,7 +198,7 @@ or supply one. A refusal an operator can act on that reaches only
 So the closure records a decline on the way past and then hands the error
 back unchanged. Both halves matter:
 
-- **recording, not returning a message**, because `crate::app::status::decline`
+- **recording, not returning a message**, because `pdfcer_gui::app::status::decline`
   already owns the store, the retirement rule and the one line in the bar,
   and a second mechanism beside it would be the one that forgot to retire
   itself — that module's own header says so;
@@ -176,7 +209,7 @@ back unchanged. Both halves matter:
   that an error type's prose is not permission to route UI text through it.
 
 The three refusals with no arm are unreachable from this surface rather than
-unhandled — see [`decline::record_adopt_refusal`], which carries the table.
+unhandled — see "Adopt's refusals" below, which carries the table.
 
 ### `fn field_names`
 
@@ -403,3 +436,52 @@ Nothing is disclosed for the ordinary one-widget field, for
 `text::embed`'s reason applied here: a sentence that fires on every drag is
 one an operator learns to skip, and the day it says something is the day
 they skip it too.
+
+## Adopt's refusals (`Host::decline` in `adopt`)
+
+Recorded from inside the funnel's closure: the arm holding the session is
+the one that can tell which refusal happened.
+
+### Why only two of the engine's five refusals reach here
+
+`adopt_widget` refuses five ways. Three of them cannot happen from this
+surface and wording them would be wording states the operator cannot be in:
+
+| refusal | why it is unreachable here |
+|---|---|
+| `NotAWidget` | the ids come from `page_annotations(..).is_widget()`, in this document |
+| `WidgetAlreadyOwned` | the ids are exactly the ones no field claimed, from the same walk |
+| `FieldNameEmpty` | the box is trimmed and an empty one sends `None`, not `Some("")` |
+
+They still reach the trace through the app funnel (`Host::edit`)'s
+error branch, which is where an impossible refusal's *reason* belongs:
+visible to whoever is debugging, and never on the status bar in the engine's
+own words.
+
+Those three still reach the bar as [`Declined::EditRefused`] — *"That
+change was refused, and the document is unchanged."* — because the funnel's
+floor words every refusal no verb claimed (O116). That is the right outcome
+rather than a leak: an unreachable refusal that somehow happened is still a
+gesture that did nothing, and the operator is owed a sentence about it. What
+stays off the bar is the engine's *prose*, which is the property this
+paragraph defends.
+
+
+## Rename's refusals (`Host::decline` in `rename`)
+
+Recorded from inside the funnel's closure, which is where the session is and therefore
+the only place that can tell which refusal happened.
+
+### Why rename records its own refusal
+
+Without it, `rename` maps only the success case of
+`session.rename_field` and every way a rename can fail reaches the operator
+as `decline::floor`'s generic *"That change was refused"*. The floor works
+exactly as designed, and that is what makes such a gap invisible: there is
+a sentence, it just is not an answer.
+
+⇒ And the one that matters is a **collision**, not anything exotic. The
+Properties panel greys its button on every refusal it can predict from the
+typed string alone; a collision needs the field tree, so it is the one
+refusal that must arrive from the engine — and the one an operator meets.
+

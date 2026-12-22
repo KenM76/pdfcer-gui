@@ -29,6 +29,9 @@ pub mod filename;
 /// The label and tooltip a command carries.
 pub mod commandtext;
 
+/// One engine verb per item, folded into one undo step.
+pub mod foldeach;
+
 /// **The one length-conversion table for this program.**
 ///
 /// Points to millimetres, inches, metres or any other engine [`Unit`], and

@@ -370,7 +370,7 @@ pub enum Declined {
     /// register panel's adopt boxes, which take free text and gate only on
     /// non-empty. The rename box greys its commit button on a period and the
     /// signature window offers only names that already exist, so neither can
-    /// produce the input. See `crate::app::actions::forms::correctable`,
+    /// produce the input. See `pdfcer_gui_forms::actions::correctable`,
     /// which carries the route table.
     ///
     /// # The distinction from [`Self::FieldPathCrossesTerminal`] directly

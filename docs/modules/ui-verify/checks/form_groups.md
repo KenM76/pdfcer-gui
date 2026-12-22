@@ -57,7 +57,7 @@ and the only nested one (`nested-form.pdf`) was uncertified, so the fix was
 a **fixture**, not a rewrite: `tools/gen-certified-nested-fixture.py` copies
 `nested-form.pdf`'s field tree under `certified-p2-form.pdf`'s
 certification. Its header carries the whole argument, and
-`crates/pdfcer-gui/src/app/actions/forms/delete.rs`'s
+`crates/pdfcer-gui/src/app/actions/forms/tests/delete.rs`'s
 `the_certified_nested_fixture_is_both_certified_and_nested` pins the four
 properties it has to keep — it loads, `deletion_refusal` is `Some`,
 `AcroForm::groups` is non-empty, and `fill_refusal` is `None`.

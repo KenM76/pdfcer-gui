@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/forms/paste`
+# `pdfcer-gui-forms/actions/paste`
 
 ## Item notes
 

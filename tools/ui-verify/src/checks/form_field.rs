@@ -328,7 +328,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // CLEAR THE SELECTION ON BLANK PAPER FIRST, AND ASSERT THAT IT
     // CLEARED. `checks::formaim`'s header carries the whole finding.
     //
-    // The field authored above is ALREADY SELECTED — `app::actions::forms`
+    // The field authored above is ALREADY SELECTED — `pdfcer_gui_forms::actions`
     // selects what it places (`OPERATOR_REQUESTS.md` O53) — and
     // `canvas::forms::select_click` raises its action and writes its trace line
     // **only on a change**. So the previous shape of this phase clicked a field

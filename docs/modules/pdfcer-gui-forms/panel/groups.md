@@ -49,7 +49,7 @@ is a decision, the second is a receipt.
 The preview runs in the funnel and not here, and that is a compile-time fact
 rather than a convention: `field_group_deletion_preview` takes `&mut self`,
 this body is handed `&OpenDoc`, and the session lives behind an `Arc`. See
-[`crate::app::actions::forms::groups`] for the whole argument, including why
+[`pdfcer_gui_forms::actions::groups`] for the whole argument, including why
 this is not a modal dialog.
 
 ## R83 — the refusal is asked BEFORE any control is drawn

@@ -37,6 +37,13 @@ operator presses twice.
 
 ## Item notes
 
+### `fn record_declined`
+
+The recorder the field verbs reach as `pdfcer_gui_forms::actions::Host::decline`.
+They live in another crate and name the refusal themselves, so the
+per-refusal reasoning sits with each call site, in
+`docs/modules/pdfcer-gui-forms/actions.md` and its `actions/` siblings.
+
 ### `fn record`
 
 **Written unconditionally**, including for a grant, which stores `None`.
@@ -66,15 +73,6 @@ Called from the dispatch arm rather than from the apply phase, unlike
 [`record_save_failure`], because the refusal is knowable **before** the
 action is raised — `flatten_refusal` is a query — and raising an action the
 apply arm would then have to refuse would put the same rule in two places.
-
-### `fn record_field_group_preview_refused`
-
-These two use the decline slot and never `record_note`, and the channel is
-the point. `record_note` renders under **`⚑ About your last edit:`**, which
-`crate::text::status`' own rule forbids for a decline — *"an operator who
-reads 'About your last edit' after a gesture that did nothing has been told
-a small lie confidently."* Nothing happened; the slot that says so is this
-one, and it wears `⊗`.
 
 ### `fn record_custom_stamp_unavailable`
 
@@ -108,27 +106,6 @@ This is the **only** report of that refusal. The gesture preflights, so
 no action is raised, no funnel is entered and no `EditRefused` is recorded;
 if this call is removed the operator gets a drag that does nothing and says
 nothing, which is the exact defect the variant exists for.
-
-### `fn record_field_delete_refused`
-
-Called from `crate::app::actions::forms::delete`, in the **apply** phase —
-which is unusual for a refusal that is knowable from a query, and is the
-honest place for it here. [`record_flatten_certified`] is called from the
-dispatch arm precisely so that no action is raised for a refusal already
-known; these two verbs have **four** doors instead of one, every one of
-which already asks `formfield::refuses_delete` before offering anything.
-What is left for the verb to say is the residue those four cannot cover — a
-chord, a stale frame, an engine guard the query does not forecast, and a
-delete arriving with no field selected — and the verb is the one place all
-of it passes through.
-
-Without this call that residue is a **silence**:
-`crate::app::actions::apply::vector_edit`'s `Err` arm writes a trace line
-and, by its own recorded decision, says nothing to the operator. The
-funnel's floor words it as [`Declined::EditRefused`] (O116), which is a
-floor rather than a replacement — it cannot say *form fields* or
-*certification*. R83's rule is not *gate the controls*; it is *a refusal
-must be a sentence*. See [`Declined::FieldDeleteRefused`].
 
 ### `fn record_bookmark_move_refused`
 
@@ -263,93 +240,6 @@ as the state it is reporting and a third stack would not silently become a
 fourth meaning of `true`. Only the two history variants are constructible
 here in practice; passing anything else records a decline the arm did not
 mean, which is why the two callers are one arm apart in one function.
-
-### `fn record_adopt_refusal`
-
-Called from `crate::app::actions::forms`, the apply phase, exactly as
-[`record_history_empty`] is and for the same reason: the arm holding the
-session is the one that can tell.
-
-# Why only two of the engine's five refusals reach here
-
-`adopt_widget` refuses five ways. Three of them cannot happen from this
-surface and wording them would be wording states the operator cannot be in:
-
-| refusal | why it is unreachable here |
-|---|---|
-| `NotAWidget` | the ids come from `page_annotations(..).is_widget()`, in this document |
-| `WidgetAlreadyOwned` | the ids are exactly the ones no field claimed, from the same walk |
-| `FieldNameEmpty` | the box is trimmed and an empty one sends `None`, not `Some("")` |
-
-They still reach the trace through [`super::super::actions::apply::vector_edit`]'s
-error branch, which is where an impossible refusal's *reason* belongs:
-visible to whoever is debugging, and never on the status bar in the engine's
-own words.
-
-Those three still reach the bar as [`Declined::EditRefused`] — *"That
-change was refused, and the document is unchanged."* — because the funnel's
-floor words every refusal no verb claimed (O116). That is the right outcome
-rather than a leak: an unreachable refusal that somehow happened is still a
-gesture that did nothing, and the operator is owed a sentence about it. What
-stays off the bar is the engine's *prose*, which is the property this
-paragraph defends.
-
-### `fn record_field_author_refusal`
-
-Called from `crate::app::actions::forms::author`, inside the funnel's
-closure, exactly as [`record_adopt_refusal`] is and for the same reason: the
-arm holding the session is the one that can tell which refusal happened.
-
-# Why this is a second function with an identical body rather than a
-second caller of the first
-
-Because the name is the documentation. `record_adopt_refusal`'s doc carries
-a table of which of `adopt_widget`'s five refusals are reachable from the
-register panel, and that table is about a surface this call site is not on.
-A reader following this call into a doc comment about widget adoption learns
-something false about where they are. The bodies being the same line is not
-a reason to merge them; `record_history_empty` above makes the same argument
-and has the same body.
-
-# Why a decline and not a `record_note`
-
-`crate::app::actions::record_note` is the channel for a sentence the shell
-produces on its own before any verb runs. A note reports something that
-**happened**; this reports that nothing did. The funnel's floor
-(`decline::floor`) exists precisely to word a refusal no verb claimed, and
-its contract is that a verb recording from inside the closure **speaks
-first** and the floor yields to it — so using the note channel here would
-put a specific sentence in one slot while the floor put a generic one in
-the other, for a single gesture.
-
-### `fn record_field_rename_refusal`
-
-Called from `crate::app::actions::forms::rename`, from inside
-`apply::vector_edit`'s closure, which is where the session is and therefore
-the only place that can tell which refusal happened.
-
-# The third one-line sibling, and the same argument as the second
-
-[`record_adopt_refusal`] and [`record_field_author_refusal`] have this
-body. So does [`record_history_empty`]. The family's rule is in this file's
-header — *one constructor per source of truth* — and the reason is that the
-name is the documentation: a reader following a call into a doc comment
-about widget adoption, when they are standing in a rename, learns something
-false about where they are. Identical bodies are not a reason to merge; the
-bodies are not what a reader is reading.
-
-# Why the rename route needs a recorder of its own
-
-Without one, `forms::rename` maps only the success case of
-`session.rename_field` and every way a rename can fail reaches the operator
-as `decline::floor`'s generic *"That change was refused"*. The floor works
-exactly as designed, and that is what makes such a gap invisible: there is
-a sentence, it just is not an answer.
-
-⇒ And the one that matters is a **collision**, not anything exotic. The
-Properties panel greys its button on every refusal it can predict from the
-typed string alone; a collision needs the field tree, so it is the one
-refusal that must arrive from the engine — and the one an operator meets.
 
 ### `fn record_markup_node_refused`
 

@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/forms/widget`
+# `pdfcer-gui-forms/actions/widget`
 
 ## Item notes
 

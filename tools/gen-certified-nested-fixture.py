@@ -42,7 +42,7 @@ nothing** — the section early-returns, no arm control is drawn, and "no arm
 control was drawn" is exactly what the assertion looks for. That is strictly
 worse than the SKIP it replaces, because a SKIP is legible in the report and a
 vacuous pass is not. Hence the four-point verification recorded below, and
-hence the unit test in ``crates/pdfcer-gui/src/app/actions/forms/delete.rs``
+hence the unit test in ``crates/pdfcer-gui/src/app/actions/forms/tests/delete.rs``
 that pins all four *from inside the crate* so a regression in the engine's
 walk cannot quietly re-empty the list.
 
@@ -166,7 +166,7 @@ VERIFIED, WITH THE ENGINE, NOT BY EYE
 ===========================================================================
 
 The four properties this fixture exists to have, each asserted by
-``crates/pdfcer-gui/src/app/actions/forms/delete.rs``'s
+``crates/pdfcer-gui/src/app/actions/forms/tests/delete.rs``'s
 ``the_certified_nested_fixture_is_both_certified_and_nested``:
 
   1. it **loads** — ``Document::load`` succeeds and the page tree parses;

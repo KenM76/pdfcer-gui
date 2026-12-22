@@ -1220,7 +1220,7 @@ reason paragraph should name this row.
 |---|---|
 | `canvas/textsel/tests.rs:286` | `assert!(path.exists(), …)` — fails, and the message says where to re-point it. `#[ignore]`d, so only a deliberate run sees it. |
 | `ocr/fixture.rs:731` | `Document::load(…).unwrap()` — panics. `#[ignore]`d. |
-| `app/actions/forms/tests.rs:635` | `if !path.exists() { return; }` — **returns, and the test reports green.** It is not `#[ignore]`d, so it runs in the ordinary suite. |
+| `app/actions/forms/tests.rs` (`authoring_is_available`) | `if !path.exists() { return; }` — **returns, and the test reports green.** It is not `#[ignore]`d, so it runs in the ordinary suite. |
 
 The first two are the right shape and merely carry a dead address. The third
 is the defect. `a_field_can_be_authored_and_only_the_tooltip_is_required`

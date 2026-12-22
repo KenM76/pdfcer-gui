@@ -1,4 +1,4 @@
-//! # `app::actions::forms::radiogroup` — putting a radio button into a group
+//! # `pdfcer_gui_forms::actions::radiogroup` — putting a radio button into a group
 //!
 //! Properties ▸ *Radio group* moves the selected button into the named group,
 //! or into a new one. (Another button pasted into its group is
@@ -10,12 +10,14 @@
 
 use pdfcer_core::forms::Field;
 
-use crate::app::state::{OpenDoc, SelectedField};
+use pdfcer_gui_base::opendoc::SelectedField;
+
+use super::host::{FieldDoc, vector_edit};
 
 /// Every export value the radio group `fqn` uses, empty when there is none.
 #[must_use]
-pub fn exports(doc: &OpenDoc, fqn: &str) -> Vec<String> {
-    with_field(doc, fqn, |f| {
+pub fn exports(session: &pdfcer_core::edit::EditSession, fqn: &str) -> Vec<String> {
+    with_field(session, fqn, |f| {
         f.widgets
             .iter()
             .flat_map(|w| w.on_states.iter())
@@ -30,7 +32,7 @@ pub fn exports(doc: &OpenDoc, fqn: &str) -> Vec<String> {
 ///
 /// It is one `move_widget_to_field`: the widget keeps its object and its
 /// look, and the engine picks a free on-state.
-pub(super) fn move_to(doc: &mut OpenDoc, from: &SelectedField, to: &str) {
+pub fn move_to(doc: &mut FieldDoc<'_>, from: &SelectedField, to: &str) {
     let to = to.trim();
     if to.is_empty() || to == from.field {
         return;
@@ -38,11 +40,11 @@ pub(super) fn move_to(doc: &mut OpenDoc, from: &SelectedField, to: &str) {
     regroup(doc, from, to);
 }
 
-fn regroup(doc: &mut OpenDoc, from: &SelectedField, to: &str) {
+fn regroup(doc: &mut FieldDoc<'_>, from: &SelectedField, to: &str) {
     let page = from.page;
     let (field, widget) = (from.field.clone(), from.widget);
-    let before = doc.edit_epoch;
-    crate::app::actions::apply::vector_edit(doc, "radio-move", page, 1, |session| {
+    let before = doc.edit_epoch();
+    vector_edit(doc, "radio-move", page, 1, |session| {
         let done = session
             .forms_mut()
             .move_widget_to_field(&field, widget, to)?;
@@ -72,20 +74,25 @@ fn regroup(doc: &mut OpenDoc, from: &SelectedField, to: &str) {
 }
 
 /// Leave the new member selected, if the edit happened.
-fn select_last(doc: &mut OpenDoc, before: u64, group: &str, page: usize) {
-    if doc.edit_epoch == before {
+fn select_last(doc: &mut FieldDoc<'_>, before: u64, group: &str, page: usize) {
+    if doc.edit_epoch() == before {
         return;
     }
-    let widget = with_field(doc, group, |f| f.widgets.len().saturating_sub(1)).unwrap_or(0);
-    doc.selected_field = Some(SelectedField {
+    let widget =
+        with_field(doc.session(), group, |f| f.widgets.len().saturating_sub(1)).unwrap_or(0);
+    *doc.selected() = Some(SelectedField {
         field: group.to_owned(),
         widget,
         page,
     });
 }
 
-fn with_field<T>(doc: &OpenDoc, fqn: &str, read: impl FnOnce(&Field) -> T) -> Option<T> {
-    let view = doc.session.view();
+fn with_field<T>(
+    session: &pdfcer_core::edit::EditSession,
+    fqn: &str,
+    read: impl FnOnce(&Field) -> T,
+) -> Option<T> {
+    let view = session.view();
     let form = pdfcer_core::forms::parse_acroform(&view)?;
     form.field_by_name(fqn).map(read)
 }

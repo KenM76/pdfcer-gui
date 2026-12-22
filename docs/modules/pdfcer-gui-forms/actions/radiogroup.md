@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/forms/radiogroup`
+# `pdfcer-gui-forms/actions/radiogroup`
 
 Puts a radio button into a radio group, by two routes: `Ctrl+Shift+V` over a
 copied radio (`add_member`) and Properties ▸ Radio group or a rename onto a

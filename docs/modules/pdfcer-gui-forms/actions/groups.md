@@ -1,8 +1,8 @@
-# `app::actions::forms::groups` — deleting a grouping node, and the preview
+# `pdfcer_gui_forms::actions::groups` — deleting a grouping node, and the preview
 that has to happen first
 
-The apply half of [`super::FieldAction::ArmGroupDeletion`] and
-[`super::FieldAction::DeleteGroup`]. The vocabulary stays in [`super`] with
+The apply half of [`FieldAction::ArmGroupDeletion`] and
+[`FieldAction::DeleteGroup`]. The vocabulary stays in [`super`] with
 the rest of the field verbs; only the logic and the store live here.
 
 ## Why this is a file rather than two more functions in [`super`]
@@ -65,15 +65,13 @@ Three reasons, in order of weight:
 
 ## Where the armed preview is kept, and why it is a thread-local
 
-Exactly [`crate::app::actions::disclosure`]'s answer, restated because the
+Exactly [`pdfcer_gui::app::actions::disclosure`]'s answer, restated because the
 reasoning has to be re-checked rather than inherited:
 
 - It **should** be a field on `OpenDoc`, beside `selected_field`. It is
   per-document state with a per-document lifetime.
-- `OpenDoc` is declared in `crate::app::state`, which sits at 1,494 of R2's
-  1,500-line budget. Extending it is not a design judgement here, it is a
-  file that has no room — stated so whoever splits that file knows where
-  this belongs.
+- `OpenDoc` is declared in `pdfcer-gui-base`, which the core-placement gate
+  does not let grow; a forms-only field does not belong there.
 - It is nonetheless sound: this is **not document state**. It cannot change
   a pixel, it cannot reach a save, and nothing reads it except the section
   that drew the row. `eframe`'s update loop is one thread, so the writer and
@@ -226,7 +224,7 @@ happened — a success and a refusal are the identical screen. A trace line is
 not a disclosure; the operator cannot read it.
 
 So this follows `import_data`'s precedent — the one other form verb that
-words its own decline through [`crate::app::actions::record_note`] — and
+words its own decline through [`pdfcer_gui::app::actions::record_note`] — and
 resolves the slot-sharing hazard in the **wording** rather than by adding a
 second mechanism: [`crate::text::forms::field_group_delete_refused`] says
 *"the form is unchanged. Nothing was removed."* in the sentence itself, so
@@ -236,3 +234,47 @@ The epoch is captured **before** the call and is the right stamp on either
 outcome: a refusal does not move it, so the sentence is current; a success
 moves it, and the success path's own disclosure is stamped with the new one
 by `vector_edit`.
+
+## The group refusals use the decline slot
+
+These two use the decline slot and never `record_note`, and the channel is
+the point. `record_note` renders under **`⚑ About your last edit:`**, which
+`crate::text::status`' own rule forbids for a decline — *"an operator who
+reads 'About your last edit' after a gesture that did nothing has been told
+a small lie confidently."* Nothing happened; the slot that says so is this
+one, and it wears `⊗`.
+
+
+## Inside `arm`
+
+### Trace names
+
+The cancel line is `form-group-preview-cleared`, not the bare name, and the
+suffix is load-bearing. The armed line is also `form-group-preview …`, and a
+harness reads a trace by its first token. With a cancel step added to the
+two-press protocol, `.last()` would find the cleared line, `terminals` would
+parse to 0 through `unwrap_or_default`, and the check would fire "the preview
+resolved and reported ZERO fields" against a correct build.
+`check-trace-names.py` compares module lines against funnel labels, never
+against each other, so this class is outside that gate.
+
+### Why the preview stops the render worker
+
+`RenderWorker` clones the session `Arc` into its request, so `Arc::get_mut`
+fails while a raster is in flight, which is after every scroll, zoom, page
+turn and mode change. Without `FieldDoc::session_for_query` cancelling it,
+pressing *Delete group…* just after moving the view writes one trace line
+and nothing to the screen; a second press works. That is the inert-control
+failure. A raster cancelled for a read is not waste: the operator pressed a
+button, and the raster restarts next frame from a cache the preview does not
+invalidate. This is the only production `Arc::get_mut` outside the app's
+`vector_edit`, which takes the same step first.
+
+### A refused preview
+
+Close to unreachable: the section asks `deletion_refusal` before drawing the
+control, and `field_group_deletion_preview` runs the same two gates. Reaching
+it means the pure query and the preview came apart, or the name resolves to
+a terminal. It is worded anyway (`Declined::FieldGroupPreviewRefused`): R83
+buys a control not offered when it cannot work, not silence when the offer
+was wrong.

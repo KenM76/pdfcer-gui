@@ -74,7 +74,7 @@ nowhere else: the `canvas.field` context menu's Delete carried no
 so the gate was a no-op by construction on exactly the state it was written
 for.
 
-Worse, `app::actions::forms`' delete verbs cleared `doc.selected_field`
+Worse, `pdfcer_gui_forms::actions`' delete verbs cleared `doc.selected_field`
 *before* calling the engine, and this section is drawn from that field. So
 on an ordinary certified fillable form, pressing the Delete those three
 surfaces offered left the box in place, said nothing, **and blanked the
@@ -82,7 +82,7 @@ sentence above** — a refused gesture that destroys its own explanation.
 
 ⇒ [`refuses_delete`] is now the single derivation all four doors read, and
 the verb clears the selection on success only
-(`app::actions::forms::delete`). The driven proof is
+(`pdfcer_gui_forms::actions::delete`). The driven proof is
 `tools/ui-verify`'s `field_delete_gate`, which presses Delete on a
 certified form and asserts the sentence is **still on screen afterwards**.
 
@@ -239,7 +239,7 @@ function is that they cannot disagree:
 Two further readers ask [`document_refuses_delete`] instead, and only
 because they hold a field that is **not** `doc.selected_field`:
 `crate::canvas::rightclick`, correcting the menu's condition on the frame
-the right-click lands, and `crate::app::actions::forms::delete`, the verb
+the right-click lands, and `pdfcer_gui_forms::actions::delete`, the verb
 itself. That entry point's doc carries why the scope split is real and not
 a second derivation.
 
@@ -317,7 +317,7 @@ whether they additionally require a selection:
    row would be drawn, for one frame, on a document that refuses it. R9
    says a permanently refused control renders nothing, and "for one frame"
    is not nothing.
-2. **`crate::app::actions::forms::delete`**, which takes a field **by
+2. **`pdfcer_gui_forms::actions::delete`**, which takes a field **by
    name** and can be reached with no selection at all — a chord that fired
    after the selection moved, an action queued a frame earlier — where
    `refuses_delete` would wave through the very press it exists to stop.

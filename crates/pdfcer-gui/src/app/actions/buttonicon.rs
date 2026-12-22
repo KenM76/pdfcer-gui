@@ -30,7 +30,13 @@ pub(super) fn pick(doc: &mut OpenDoc, field: &str, widget: usize) {
             // An icon edit replaces another producer's artwork by default
             // (`ForeignAppearance::ReplaceOnIconEdit`); the status line says so.
             let edit = WidgetEdit::new().with_button_icon(image);
-            super::forms::edit_widget(doc, field, widget, &edit, t::touched_icon());
+            super::forms::edit_widget(
+                &mut super::forms::field_doc(doc),
+                field,
+                widget,
+                &edit,
+                t::touched_icon(),
+            );
             return;
         }
         Ok(drawing) => (drawing.kind(), t::icon_not_a_drawing(drawing.kind())),

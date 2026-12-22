@@ -1,5 +1,5 @@
 //! The grouping-node deletion the operator has armed in the Forms panel and
-//! not yet confirmed. `app::actions::forms::groups` arms and performs it; the
+//! not yet confirmed. `pdfcer_gui_forms::actions::groups` arms and performs it; the
 //! panel's Groups section draws it.
 
 use std::cell::RefCell;
@@ -20,7 +20,7 @@ pub struct Armed {
     /// `nodes_removed` here is a **prediction** — core says so explicitly, and
     /// overwrites it with the truth in the returned report of the deletion
     /// itself. The pre-press sentence is allowed to be a prediction; the
-    /// post-press one is not, and `app::actions::forms::groups::delete` builds it from the report.
+    /// post-press one is not, and `pdfcer_gui_forms::actions::groups::delete` builds it from the report.
     pub preview: FieldGroupDeletion,
 }
 

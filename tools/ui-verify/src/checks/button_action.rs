@@ -252,7 +252,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              never called.\n\
              The button is on the page and does nothing, which is EXACTLY the defect this \
              feature exists to remove, arriving through the surface built to remove it. Look at \
-             `app::actions::forms::author`'s push-button arm: the action has to cross into the \
+             `pdfcer_gui_forms::actions::author`'s push-button arm: the action has to cross into the \
              `vector_edit` closure and `ButtonDoes::to_core` has to answer `Some`. Trace: {}.",
             session.trace_path().display()
         )));

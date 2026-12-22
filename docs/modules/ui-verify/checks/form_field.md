@@ -30,7 +30,7 @@ the first frame it is authorable. This harness drives **one** window — the
 one `Session::launch` found — and the dialog is a deferred viewport with a
 window of its own, so without the seam everything downstream of placing is
 unreachable: the five engine verbs, the narrowing in
-`app::actions::forms::author`, and all four rule-4 disclosures.
+`pdfcer_gui_forms::actions::author`, and all four rule-4 disclosures.
 
 Two seams already exist for exactly this shape — `PDFCER_DIAG_OPEN_PATH` and
 `PDFCER_DIAG_INSERT_PATH`, both substituting the answer to a native picker.

@@ -1,4 +1,4 @@
-//! # `app::actions::forms::paste` — putting a copied form field back
+//! # `pdfcer_gui_forms::actions::paste` — putting a copied form field back
 //!
 //! One verb, `EditSession::paste_field`, and the reason it is a module of its
 //! own is R2: `super`'s file hit the 1,500-line ceiling the moment this arrived,
@@ -28,13 +28,13 @@
 //! fact, one wording*, and the engine's version is the authoritative one because
 //! it reports what the operation **did** rather than what the shell intended.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/forms/paste.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/paste.md`.
 
-use crate::app::state::OpenDoc;
+use super::host::{FieldDoc, vector_edit};
 
 /// **Author the form control that came off the clipboard.**
-pub(super) fn paste(
-    doc: &mut OpenDoc,
+pub fn paste(
+    doc: &mut FieldDoc<'_>,
     page: usize,
     rect: pdfcer_core::page_tree::Rect,
     clip: &[u8],
@@ -54,11 +54,11 @@ pub(super) fn paste(
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("paste-field-refused page={page} reason=unreadable-clip err={e}")
             });
-            crate::app::actions::record_note(
-                doc.edit_epoch,
-                crate::text::fieldclip::refusal(&crate::canvas::fieldclip::Refusal::EngineRefused(
-                    e.to_string(),
-                )),
+            pdfcer_gui_base::editdisclosure::record_note(
+                doc.edit_epoch(),
+                crate::text::fieldclip::refusal(
+                    &pdfcer_gui_base::refusals::fieldclip::Refusal::EngineRefused(e.to_string()),
+                ),
             );
             return;
         }
@@ -106,10 +106,10 @@ pub(super) fn paste(
     //
     // ⇒ The sentence here is the ENGINE's, verbatim, through `disclosures`. The
     // field that says which of the two happened is `created`, not `merged`.
-    let before = doc.edit_epoch;
+    let before = doc.edit_epoch();
     let widgets = std::cell::Cell::new(0usize);
 
-    crate::app::actions::apply::vector_edit(doc, "paste-field", page, 1, |session| {
+    vector_edit(doc, "paste-field", page, 1, |session| {
         session
             .forms_mut()
             .paste_field(&clip, page, rect, policy)
@@ -138,9 +138,9 @@ pub(super) fn paste(
     // O53 — leave what was just placed selected. Guarded on the epoch, so a
     // refusal leaves the previous selection alone rather than pointing at a
     // field that was never created.
-    if doc.edit_epoch != before && !wanted.is_empty() {
+    if doc.edit_epoch() != before && !wanted.is_empty() {
         let index = widget_index_after_paste(doc, &wanted);
-        doc.selected_field = Some(crate::app::state::SelectedField {
+        *doc.selected() = Some(pdfcer_gui_base::opendoc::SelectedField {
             field: wanted,
             widget: index,
             page,
@@ -158,8 +158,8 @@ fn trace_radio(group: &str, state: &str, page: usize) {
 }
 
 /// Which widget of `fqn` the paste just added — the last one.
-fn widget_index_after_paste(doc: &OpenDoc, fqn: &str) -> usize {
-    let view = doc.session.view();
+fn widget_index_after_paste(doc: &FieldDoc<'_>, fqn: &str) -> usize {
+    let view = doc.session().view();
     pdfcer_core::forms::parse_acroform(&view)
         .and_then(|form| {
             form.fields_named(fqn)
@@ -180,17 +180,18 @@ struct Step {
 }
 
 /// **Paste several copied fields as one undo step**, leaving them selected.
-pub(super) fn many(doc: &mut OpenDoc, items: &[pdfcer_gui_base::fieldaction::FieldPaste]) {
+pub fn many(doc: &mut FieldDoc<'_>, items: &[pdfcer_gui_base::fieldaction::FieldPaste]) {
     let Some(page) = items.first().map(|i| i.page) else {
         return;
     };
     let Some((steps, names)) = decode(doc, items) else {
         return;
     };
-    let before = doc.edit_epoch;
+    let before = doc.edit_epoch();
     let mut report = (0_usize, false);
-    crate::app::actions::apply::vector_edit(doc, "paste-fields", page, steps.len(), |session| {
-        commit(session, &steps, &mut report)
+    let depth = doc.host().within_undo_depth;
+    vector_edit(doc, "paste-fields", page, steps.len(), |session| {
+        commit(session, &steps, depth, &mut report)
     });
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -201,27 +202,26 @@ pub(super) fn many(doc: &mut OpenDoc, items: &[pdfcer_gui_base::fieldaction::Fie
             report.1
         )
     });
-    if doc.edit_epoch == before {
+    if doc.edit_epoch() == before {
         return;
     }
-    let placed: Vec<crate::app::state::SelectedField> = names
+    let placed: Vec<pdfcer_gui_base::opendoc::SelectedField> = names
         .into_iter()
         .take(report.0)
-        .map(|(field, page)| crate::app::state::SelectedField {
+        .map(|(field, page)| pdfcer_gui_base::opendoc::SelectedField {
             widget: widget_index_after_paste(doc, &field),
             field,
             page,
         })
         .collect();
-    doc.selected_field =
-        doc.field_set
-            .band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
+    let (selected, set) = doc.selection();
+    *selected = set.band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
 }
 
 /// **Paste a set of copied fields onto `page`** with the lower-left of its
 /// bounding box at `origin`, as one undo step, leaving them selected.
-pub(super) fn set(
-    doc: &mut OpenDoc,
+pub fn set(
+    doc: &mut FieldDoc<'_>,
     page: usize,
     origin: (f64, f64),
     bytes: &[u8],
@@ -230,18 +230,18 @@ pub(super) fn set(
     let set = match pdfcer_core::formclip::FieldClipSet::from_bytes(bytes) {
         Ok(s) => s,
         Err(e) => {
-            crate::app::actions::record_note(
-                doc.edit_epoch,
-                crate::text::fieldclip::refusal(&crate::canvas::fieldclip::Refusal::EngineRefused(
-                    e.to_string(),
-                )),
+            pdfcer_gui_base::editdisclosure::record_note(
+                doc.edit_epoch(),
+                crate::text::fieldclip::refusal(
+                    &pdfcer_gui_base::refusals::fieldclip::Refusal::EngineRefused(e.to_string()),
+                ),
             );
             return;
         }
     };
-    let before = doc.edit_epoch;
+    let before = doc.edit_epoch();
     let names = std::cell::RefCell::new(Vec::new());
-    crate::app::actions::apply::vector_edit(doc, "paste-fields", page, set.len(), |session| {
+    vector_edit(doc, "paste-fields", page, set.len(), |session| {
         session
             .forms_mut()
             .paste_fields(&set, page, origin, policy)
@@ -262,20 +262,19 @@ pub(super) fn set(
             set.object_count()
         )
     });
-    if doc.edit_epoch == before {
+    if doc.edit_epoch() == before {
         return;
     }
-    let placed: Vec<crate::app::state::SelectedField> = names
+    let placed: Vec<pdfcer_gui_base::opendoc::SelectedField> = names
         .into_iter()
-        .map(|field| crate::app::state::SelectedField {
+        .map(|field| pdfcer_gui_base::opendoc::SelectedField {
             widget: widget_index_after_paste(doc, &field),
             field,
             page,
         })
         .collect();
-    doc.selected_field =
-        doc.field_set
-            .band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
+    let (selected, set) = doc.selection();
+    *selected = set.band(None, placed, pdfcer_gui_base::fieldset::BandMerge::Replace);
 }
 
 /// A pasted field's name and page.
@@ -284,7 +283,7 @@ type Placed = (String, usize);
 /// The steps, and the field each one leaves to select with its page. `None`
 /// when a clip cannot be read back, which is said.
 fn decode(
-    doc: &OpenDoc,
+    doc: &FieldDoc<'_>,
     items: &[pdfcer_gui_base::fieldaction::FieldPaste],
 ) -> Option<(Vec<Step>, Vec<Placed>)> {
     use pdfcer_core::formclip::{FieldClip, FieldPastePolicy};
@@ -298,10 +297,12 @@ fn decode(
         let clip = match FieldClip::from_bytes(&item.clip) {
             Ok(c) => c,
             Err(e) => {
-                crate::app::actions::record_note(
-                    doc.edit_epoch,
+                pdfcer_gui_base::editdisclosure::record_note(
+                    doc.edit_epoch(),
                     crate::text::fieldclip::refusal(
-                        &crate::canvas::fieldclip::Refusal::EngineRefused(e.to_string()),
+                        &pdfcer_gui_base::refusals::fieldclip::Refusal::EngineRefused(
+                            e.to_string(),
+                        ),
                     ),
                 );
                 return None;
@@ -323,16 +324,18 @@ fn decode(
 fn commit(
     session: &mut pdfcer_core::edit::EditSession,
     steps: &[Step],
+    within_undo_depth: super::host::DepthFn,
     report: &mut (usize, bool),
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
-    use crate::app::actions::foldeach::{OnRefusal, fold_each};
     use pdfcer_core::edit::CommandKind;
     use pdfcer_core::formclip::FieldPastePolicy;
+    use pdfcer_gui_foundation::foldeach::{OnRefusal, fold_each};
     let done = fold_each(
         session,
         steps.iter(),
         CommandKind::PasteFormField,
         OnRefusal::Stop,
+        within_undo_depth,
         |session, step| {
             let outcome =
                 session
@@ -371,138 +374,4 @@ fn commit(
         said.push(crate::text::fieldclip::fields_pasted_not_one_undo().to_owned());
     }
     Ok(said)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::app::state::open_local_fixture;
-    use pdfcer_core::formclip::{FieldPastePolicy, PasteTooltip};
-    use pdfcer_core::page_tree::Rect;
-    use pdfcer_gui_base::fieldaction::FieldPaste;
-
-    fn item(doc: &OpenDoc, source: &str, lly: f64, policy: FieldPastePolicy) -> FieldPaste {
-        FieldPaste {
-            page: 0,
-            rect: Rect {
-                llx: 300.0,
-                lly,
-                urx: 400.0,
-                ury: lly + 20.0,
-            },
-            clip: doc
-                .session
-                .forms()
-                .copy_field(source)
-                .expect("copy")
-                .to_bytes(),
-            policy: Box::new(policy),
-        }
-    }
-
-    fn new_field(name: &str) -> FieldPastePolicy {
-        FieldPastePolicy::NewField {
-            name: name.to_owned(),
-            tooltip: PasteTooltip::Carry,
-            copy_value: false,
-            copy_actions: true,
-        }
-    }
-
-    fn widgets(doc: &OpenDoc) -> Vec<(String, usize)> {
-        pdfcer_core::forms::parse_acroform(&doc.session.view())
-            .expect("a form")
-            .fields
-            .iter()
-            .map(|f| (f.fully_qualified_name.clone(), f.widgets.len()))
-            .collect()
-    }
-
-    fn undo(doc: &mut OpenDoc) {
-        std::sync::Arc::get_mut(&mut doc.session)
-            .expect("sole owner in a test")
-            .undo()
-            .expect("one undo");
-    }
-
-    /// Two new fields land, both end up selected, and one Undo removes both.
-    #[test]
-    fn several_new_fields_paste_as_one_undo_step_and_stay_selected() {
-        let mut doc = open_local_fixture("all-field-kinds.pdf");
-        let before = widgets(&doc);
-        let items = [
-            item(&doc, "TextOne", 100.0, new_field("TextOne2")),
-            item(&doc, "CheckOne", 140.0, new_field("CheckOne2")),
-        ];
-        many(&mut doc, &items);
-        let after = widgets(&doc);
-        assert_eq!(after.len(), before.len() + 2, "{after:?}");
-        let selected: Vec<String> = doc
-            .field_set
-            .all(doc.selected_field.as_ref())
-            .into_iter()
-            .map(|f| f.field)
-            .collect();
-        assert_eq!(selected, ["TextOne2", "CheckOne2"]);
-        undo(&mut doc);
-        assert_eq!(widgets(&doc), before, "one Undo did not remove both");
-    }
-
-    /// Another box of a radio group and of a text field, in one step: the
-    /// radio goes by `add_radio_button`, which `paste_field` would refuse.
-    #[test]
-    fn another_box_of_a_radio_and_a_text_field_is_one_undo_step() {
-        let mut doc = open_local_fixture("all-field-kinds.pdf");
-        let before = widgets(&doc);
-        let again = |name: &str| FieldPastePolicy::AdditionalWidget {
-            existing: name.to_owned(),
-        };
-        let items = [
-            item(&doc, "RadioGroup", 100.0, again("RadioGroup")),
-            item(&doc, "TextOne", 140.0, again("TextOne")),
-        ];
-        many(&mut doc, &items);
-        let grew: Vec<_> = widgets(&doc)
-            .into_iter()
-            .zip(&before)
-            .filter(|(a, b)| a.1 == b.1 + 1)
-            .map(|(a, _)| a.0)
-            .collect();
-        assert_eq!(grew.len(), 2, "both fields gain a box: {grew:?}");
-        undo(&mut doc);
-        assert_eq!(widgets(&doc), before, "one Undo did not remove both boxes");
-    }
-
-    /// Two fields pasted as a set land as new fields under engine-chosen
-    /// names, stay selected, and one Undo removes both.
-    #[test]
-    fn a_set_of_fields_pastes_through_paste_fields_as_one_step() {
-        use pdfcer_core::formclip::{FieldCopyNaming, FieldSetPastePolicy};
-        let mut doc = open_local_fixture("all-field-kinds.pdf");
-        let before = widgets(&doc);
-        let bytes = doc
-            .session
-            .forms()
-            .copy_fields(&["TextOne", "CheckOne"])
-            .expect("copy")
-            .to_bytes();
-        let policy = FieldSetPastePolicy::NewFields {
-            names: None,
-            naming: FieldCopyNaming::default(),
-            tooltip: PasteTooltip::Carry,
-            copy_value: false,
-            copy_actions: true,
-        };
-        set(&mut doc, 0, (300.0, 100.0), &bytes, &policy);
-        assert_eq!(widgets(&doc).len(), before.len() + 2);
-        let selected = doc.field_set.all(doc.selected_field.as_ref());
-        assert_eq!(selected.len(), 2, "{selected:?}");
-        assert!(
-            selected
-                .iter()
-                .all(|f| f.field != "TextOne" && f.field != "CheckOne")
-        );
-        undo(&mut doc);
-        assert_eq!(widgets(&doc), before, "one Undo did not remove both");
-    }
 }

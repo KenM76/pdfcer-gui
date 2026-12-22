@@ -1,5 +1,9 @@
 # `pdfcer-gui/app/actions/foldeach`
 
+`each`, `fold_each` and `OnRefusal` live in `pdfcer_gui_foundation::foldeach`
+(`docs/modules/pdfcer-gui-foundation/foldeach.md`); this module keeps the
+undo-depth check, which records a decline, and passes it in.
+
 ## Item notes
 
 ### `fn within_undo_depth`
@@ -13,12 +17,6 @@ the funnel's generic "That change was refused" appears only when no verb
 recorded one. The engine's own `SelectionTooLargeForOneUndo` text is worded
 for a cut and goes to the trace only. Driven by
 `an_align_too_large_for_one_undo_is_refused`.
-
-### `fn each`
-
-`OnRefusal::Stop` is for verbs whose later items depend on the earlier ones
-(a delete or paste in order); `Continue` is for independent items (a mixed
-move), where one refusal should not strand the rest.
 
 ### `fn fold_or_say`
 

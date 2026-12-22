@@ -213,7 +213,7 @@ pub(super) fn rows(ui: &mut egui::Ui, doc: &OpenDoc, listing: &Listing, actions:
                     // `Some("")`. The engine refuses an empty name with
                     // `FieldNameEmpty`, and that refusal is unreachable from this
                     // surface precisely because of this line — see
-                    // `pdfcer_gui::app::status::decline::record_adopt_refusal`'s table,
+                    // the table in `docs/modules/pdfcer-gui-forms/actions.md` ("Adopt's refusals"),
                     // which claims it is unreachable and would be wrong without it.
                     let typed = draft.trim();
                     let name = (!typed.is_empty()).then(|| typed.to_owned());

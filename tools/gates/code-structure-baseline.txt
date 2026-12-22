@@ -180,10 +180,9 @@ fn crates/pdfcer-gui/src/app/actions/export.rs::form_data
 fn crates/pdfcer-gui/src/app/actions/export.rs::image
 fn crates/pdfcer-gui/src/app/actions/export.rs::text
 fn crates/pdfcer-gui/src/app/actions/export_tables.rs::export
-fn crates/pdfcer-gui/src/app/actions/forms.rs::apply
-fn crates/pdfcer-gui/src/app/actions/forms.rs::edit_widget
-fn crates/pdfcer-gui/src/app/actions/forms.rs::import_data
-fn crates/pdfcer-gui/src/app/actions/forms/paste.rs::paste
+fn crates/pdfcer-gui-forms/src/actions.rs::edit_widget
+fn crates/pdfcer-gui-forms/src/actions.rs::import_data
+fn crates/pdfcer-gui-forms/src/actions/paste.rs::paste
 fn crates/pdfcer-gui/src/app/actions/funnel.rs::vector_edit_scoped
 fn crates/pdfcer-gui/src/app/actions/handsign.rs::place_picture
 fn crates/pdfcer-gui/src/app/actions/handsign.rs::place_typed

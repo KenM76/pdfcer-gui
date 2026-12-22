@@ -50,15 +50,15 @@
 12. `forms::commit` `forms.rs:912–939` → `FormEdit::FillText{field, value}` at `forms.rs:932–938`
 13. `forms::cursor` `forms.rs:1362–1378`
 14. Later the same frame: `interact::interact` `interact.rs:306` → `clicking::click` `interact.rs:570` → the 12-rung ladder in `clicking.rs:230+`. **Rung 4 (`annot_hit`) deliberately excludes `/Widget`** — `selection/annot.rs:207`: *"the form field surface owns it — a click there focuses an editor, and two owners of one press is how a field becomes unfillable."*
-15. `app::actions::forms::apply` `app/actions/forms.rs:593–658` → `FieldAction::Edit(edit) => panels::forms::edit::apply(doc, &edit)` at `forms.rs:647` → `panels/forms/edit.rs:run` → engine verb.
+15. `app::actions::forms::apply` `crates/pdfcer-gui-forms/src/actions.rs:593–658` → `FieldAction::Edit(edit) => panels::forms::edit::apply(doc, &edit)` at `forms.rs:647` → `panels/forms/edit.rs:run` → engine verb.
 
 ### B. Select path (Edit)
 
-`forms::overlay` `forms.rs:785` → `selecting::select_click` `forms/selecting.rs:47–128` → `boxes::hit_target(targets, …)` `selecting.rs:96` (→ `boxes/mod.rs:672–676`) → `actions.push(FieldAction::Select(picked).into())` **`selecting.rs:127`** → `apply` sets `doc.selected_field` at `app/actions/forms.rs:597`. Then `selecting::select_cursor` `selecting.rs:182` and `selecting::selection_overlay` `selecting.rs:217–285`.
+`forms::overlay` `forms.rs:785` → `selecting::select_click` `forms/selecting.rs:47–128` → `boxes::hit_target(targets, …)` `selecting.rs:96` (→ `boxes/mod.rs:672–676`) → `actions.push(FieldAction::Select(picked).into())` **`selecting.rs:127`** → `apply` sets `doc.selected_field` at `crates/pdfcer-gui-forms/src/actions.rs:597`. Then `selecting::select_cursor` `selecting.rs:182` and `selecting::selection_overlay` `selecting.rs:217–285`.
 
 ### C. Authoring path (placing a *new* field)
 
-`clicking.rs:675–711` (`CanvasTool::Form(kind)` rung 9) → `formfield::ghost::click_rect` → `FieldAction::Begin{page,kind,rect}` `clicking.rs:703`; or the drag, `interact.rs:809–838` `GestureOutcome::FormField` → same `FieldAction::Begin` at `interact.rs:825`. Dialog → `app/actions/forms/author.rs`.
+`clicking.rs:675–711` (`CanvasTool::Form(kind)` rung 9) → `formfield::ghost::click_rect` → `FieldAction::Begin{page,kind,rect}` `clicking.rs:703`; or the drag, `interact.rs:809–838` `GestureOutcome::FormField` → same `FieldAction::Begin` at `interact.rs:825`. Dialog → `pdfcer-gui-forms/src/actions/author.rs`.
 
 ---
 
@@ -128,10 +128,10 @@ It **is** selectable in Edit mode: `boxes/mod.rs:572–580` pushes the `FieldTar
 | `panels/forms/edit.rs:340–365` | `FormEdit::SetChoice{field, values}` — the action variant; docs `/Opt` `[export display]` pairs at `edit.rs:354` and *"The selections, in the order `/Opt` lists them"* at `edit.rs:360`. |
 | `panels/forms/edit.rs:765` | `session.set_choice_value(field, &refs)?` — **the only call to the engine's choice verb in the whole GUI.** |
 | `pdfcer-gui-properties/src/fieldedit.rs:246`, `:66`, `:256` | choice-field property editing (`with_combo(false)` → `ChoiceEditWithoutCombo`) |
-| `app/actions/forms.rs:781` | doc comment on `/Opt` order (Table 230) |
-| `app/actions/forms.rs:1234–1236` | `outcome.disclosures.has_no_options → form_field_no_options()` |
+| `crates/pdfcer-gui-forms/src/actions.rs:781` | doc comment on `/Opt` order (Table 230) |
+| `crates/pdfcer-gui-forms/src/actions.rs:1234–1236` | `outcome.disclosures.has_no_options → form_field_no_options()` |
 | `canvas/formfield/draft.rs:122–134`, `:161–167`, `:219–220` | the authoring dialog's `options: String` (one per line), `combo: bool`, `edit`, `multi`, `sort` |
-| `app/actions/forms/author.rs:166–187` | `K::Choice =>` builds `Vec<ChoiceOption>` via `ChoiceOption::plain` (`author.rs:172–176`), `spec.combo = draft.combo` (`author.rs:178`), `session.add_choice_field(&spec)` (`author.rs:187`) — **so pdfcer can author `/Opt`, it just can't pick from it on the page** |
+| `pdfcer-gui-forms/src/actions/author.rs:166–187` | `K::Choice =>` builds `Vec<ChoiceOption>` via `ChoiceOption::plain` (`author.rs:172–176`), `spec.combo = draft.combo` (`author.rs:178`), `session.add_choice_field(&spec)` (`author.rs:187`) — **so pdfcer can author `/Opt`, it just can't pick from it on the page** |
 | `dialogs/formfield.rs:570`, `:647–664` | `choice_rows`; `ui.radio_value(&mut self.draft.combo, false, t::list_box())` at `:662` |
 | `canvas/forms/boxes/tests.rs:802`, `:820` | the codebase's own assertion: *"A drop-down (`/Ch`) is `NotOffered` — this shell has no canvas gesture"*; failure message *"a drop-down has no canvas fill gesture and must not offer one"* |
 | `icons/catalog/mod.rs:700–706`, `shell/commands/catalog/edit.rs:371` | `Icon::DropDown`, `edit.form_choice` ribbon item ("Drop-down") |
@@ -234,7 +234,7 @@ Match sites:
 | `dialogs/formfield.rs:258–276` | `content_height` | `:270` |
 | `dialogs/formfield.rs:567–571` | row dispatch | `:570 Choice => self.choice_rows(ui)` |
 | `dialogs/formfield.rs:746` | `== Radio` | — |
-| `app/actions/forms/author.rs:166–187` | `K::Choice =>` build `NewChoiceField` | yes |
+| `pdfcer-gui-forms/src/actions/author.rs:166–187` | `K::Choice =>` build `NewChoiceField` | yes |
 | `text/formfield.rs:41–45`, `:53–59`, `:74` | titles / intros / name label | `:44 "New drop-down list"`, `:58 "A list people can pick from."` |
 | `canvas/tool/mod.rs:596` | `form_kind() -> Option<FormFieldKind>` | n/a |
 | `shell/commands/mapping.rs:381–382` | `form_for_command` — scans `ALL` | n/a |

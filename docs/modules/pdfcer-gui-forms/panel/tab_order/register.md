@@ -208,7 +208,7 @@ about to succeed.
 
 ### `fn a_dotted_name_greys_the_register_button_and_the_hover_names_the_rule`
 
-[`crate::app::actions::forms::correctable`]'s reachability table marks
+[`pdfcer_gui_forms::actions::correctable`]'s reachability table marks
 this surface **yes** for `DottedPartialName` — the one route of three
 that can raise it — on the grounds that this box is free text gated only
 on non-empty. True of *this shell's* gate. Beside the point, because the

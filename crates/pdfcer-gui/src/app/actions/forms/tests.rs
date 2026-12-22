@@ -12,7 +12,11 @@
 // reported 16 assertion needles as operator-facing copy.
 
 use super::*;
+use crate::text::status as t;
 use pdfcer_core::edit::EditError as E;
+use pdfcer_core::object::ObjId;
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_forms::actions::{adopt, correctable, field_names, rename};
 
 /// The two the operator can fix are worded; the ones they cannot are not.
 #[test]
@@ -85,7 +89,7 @@ fn a_rename_puts_the_retargeting_sentence_in_the_disclosure_store() {
     crate::app::actions::record_edit_disclosure(None);
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
-    super::rename(&mut doc, "Amount", "Total");
+    rename(&mut field_doc(&mut doc), "Amount", "Total");
 
     let recorded = crate::app::actions::last_edit_disclosure(doc.edit_epoch).expect(
             "the rename succeeded, so the funnel must have recorded a disclosure at the epoch it \
@@ -123,7 +127,7 @@ fn renaming_onto_a_name_that_is_taken_says_so() {
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
     let before = doc.edit_epoch;
 
-    super::rename(&mut doc, "Amount", "ResetIt");
+    rename(&mut field_doc(&mut doc), "Amount", "ResetIt");
 
     assert_eq!(
         doc.edit_epoch, before,
@@ -145,7 +149,7 @@ fn a_dotted_rename_is_worded_even_though_the_panel_greys_it() {
     crate::app::status::decline::retire();
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
-    super::rename(&mut doc, "Amount", "A.B");
+    rename(&mut field_doc(&mut doc), "Amount", "A.B");
 
     let recorded = crate::app::status::decline::recorded_for_test().expect(
         "`rename_field` refuses a dotted partial name unconditionally, so the `inspect_err` arm\
@@ -167,16 +171,21 @@ fn an_unowned_widget_adopts_under_an_ordinary_name() {
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
-    super::adopt(&mut doc, 0, widget, Some("Claimed".to_owned()));
+    adopt(
+        &mut field_doc(&mut doc),
+        0,
+        widget,
+        Some("Claimed".to_owned()),
+    );
 
     assert!(
         crate::app::status::decline::recorded_for_test().is_none(),
         "adopting an unowned widget under an undotted name must not decline. A decline here means one of `adopt_plan`'s five earlier refusals fired, and the dotted test below would then be passing for a reason that has nothing to do with the period"
     );
     assert!(
-        super::field_names(&doc).iter().any(|n| n == "Claimed"),
+        field_names(&doc.session).iter().any(|n| n == "Claimed"),
         "the registration must produce a field under the supplied name; names now: {:?}",
-        super::field_names(&doc)
+        field_names(&doc.session)
     );
 }
 
@@ -188,7 +197,12 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
-    super::adopt(&mut doc, 0, widget, Some("Text.2".to_owned()));
+    adopt(
+        &mut field_doc(&mut doc),
+        0,
+        widget,
+        Some("Text.2".to_owned()),
+    );
 
     let recorded = crate::app::status::decline::recorded_for_test()
         .expect("nothing AT ALL recorded means the verb did not refuse — `adopt_widget` authored `Text.2` — which is what an engine pin older than the 2026-09-12 guard does. It is not what a lost `correctable` arm does: the decline floor records `Declined::EditRefused` for any refused vector edit, and that case goes red on the equality below, not here");
@@ -198,9 +212,9 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
         "the decline must name THIS refusal and carry the operator's own string. Recorded: {recorded:?}"
     );
     assert!(
-        super::field_names(&doc).is_empty(),
+        field_names(&doc.session).is_empty(),
         "the refusal must leave the document unchanged — no field, dotted or otherwise. Names now: {:?}",
-        super::field_names(&doc)
+        field_names(&doc.session)
     );
 }
 
@@ -227,7 +241,7 @@ fn a_delete_puts_the_orphan_warning_in_the_disclosure_store() {
     crate::app::actions::record_edit_disclosure(None);
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
-    super::delete::field(&mut doc, "Amount");
+    pdfcer_gui_forms::actions::delete::field(&mut field_doc(&mut doc), "Amount");
 
     let recorded = crate::app::actions::last_edit_disclosure(doc.edit_epoch)
         .expect("the delete succeeded, so a disclosure must be recorded at the bumped epoch");
@@ -250,7 +264,7 @@ fn renaming_a_field_nothing_names_records_no_second_sentence() {
     crate::app::actions::record_edit_disclosure(None);
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
-    super::rename(&mut doc, "ResetIt", "ResetAll");
+    rename(&mut field_doc(&mut doc), "ResetIt", "ResetAll");
 
     let recorded = crate::app::actions::last_edit_disclosure(doc.edit_epoch)
         .expect("the rename succeeded, so its own receipt must be recorded");
@@ -277,7 +291,9 @@ mod dotted_names {
 
     #[test]
     fn author_words_the_engines_refusal_rather_than_pre_empting_it() {
-        let src = code_only(include_str!("../forms/author.rs"));
+        let src = code_only(include_str!(
+            "../../../../../pdfcer-gui-forms/src/actions/author.rs"
+        ));
         assert!(
             src.contains("super::correctable(error)"),
             "★ `author` must read the ENGINE's refusal and word it. Until 2026-09-11 it \
@@ -357,7 +373,7 @@ fn a_default_text_field_is_authored_with_a_black_outline() {
     draft.tooltip = "Outlined field".to_owned();
     let rect = pdfcer_core::page_tree::Rect::from_corners(100.0, 100.0, 300.0, 130.0);
 
-    super::author::author(&mut doc, 0, rect, &draft);
+    author::author(&mut field_doc(&mut doc), 0, rect, &draft);
 
     let view = doc.session.view();
     let form = pdfcer_core::forms::parse_acroform(&view).expect("the field was authored");
@@ -372,3 +388,7 @@ fn a_default_text_field_is_authored_with_a_black_outline() {
         "a default text field must carry a stated border colour"
     );
 }
+
+mod delete;
+mod groups;
+mod paste;

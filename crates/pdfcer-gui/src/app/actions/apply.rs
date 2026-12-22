@@ -616,7 +616,7 @@ impl PdfcerApp {
             // `doc` above IS `&mut self.status`. Passing `doc` and
             // `&self.status` to one function is two borrows of one field and
             // will not compile. It works *inside* an arm only because NLL ends
-            // `doc`'s borrow at its last use, which is `field_names(doc)` on
+            // `doc`'s borrow at its last use, which is `field_names(&doc.session)` on
             // the line before. That is a real constraint on how far this
             // family's arms can be moved, not an accident of style.
             //
@@ -627,9 +627,9 @@ impl PdfcerApp {
             // name needs the existing ones and a gesture has no business
             // parsing an `/AcroForm`.
             Action::Field(FieldAction::Begin { page, kind, rect }) => {
-                let existing = super::forms::field_names(doc);
+                let existing = super::forms::field_names(&doc.session);
                 let draft = self.form_defaults.next_in(kind, &existing, |group| {
-                    super::forms::radiogroup::exports(doc, group)
+                    super::forms::radiogroup::exports(&doc.session, group)
                 });
                 self.dialogs
                     .open_form_field(&self.status, page, rect, draft);
@@ -644,7 +644,7 @@ impl PdfcerApp {
             // operator then cancelled.
             Action::Field(FieldAction::Commit { page, rect, draft }) => {
                 self.form_defaults.remember(&draft);
-                super::forms::author::author(doc, page, rect, &draft);
+                super::forms::author::author(&mut super::forms::field_doc(doc), page, rect, &draft);
             }
             // The restyle family, routed like every other sub-verb. Its arm
             // is one line and its module is four hundred, which is the right

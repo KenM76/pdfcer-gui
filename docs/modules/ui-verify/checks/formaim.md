@@ -35,7 +35,7 @@ ui-rect name=canvas.selection-outline rect=[[436.0 426.1] - [483.3 432.0]]
 ```
 
 47.3 × 5.9 px at zoom 0.2955 is 160 × 20 canvas units — **the new field,
-already drawn selected**. `app::actions::forms`' authoring arm sets
+already drawn selected**. `pdfcer_gui_forms::actions`' authoring arm sets
 `doc.selected_field` to what it just placed (`OPERATOR_REQUESTS.md` **O53**:
 *"every program in this class leaves a newly drawn object selected"*), and
 `canvas::forms::select_click` raises `FieldAction::Select` — and writes its

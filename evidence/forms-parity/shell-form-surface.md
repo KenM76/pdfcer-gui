@@ -34,7 +34,7 @@ Paths are relative to `crates/pdfcer-gui/src/` unless prefixed `ENGINE:`
 | Check box | `FormFieldKind::CheckBox`; `Button` + `ButtonKind::Check` | `canvas/formfield.rs:60-85`; ENGINE:`forms.rs:281-290` |
 | Radio button | `FormFieldKind::Radio`; `Button` + `ButtonKind::Radio` | same |
 | Combo box | `FormFieldKind::Choice` with `draft.combo == true` | `canvas/formfield/draft.rs:129`, default `true` at `:220` |
-| **List box** | **the same `Choice` kind with `draft.combo == false`** — a radio pair inside the Drop-down placer, **not a sixth command** | `dialogs/formfield.rs:661-662` → `app/actions/forms/author.rs:178` |
+| **List box** | **the same `Choice` kind with `draft.combo == false`** — a radio pair inside the Drop-down placer, **not a sixth command** | `dialogs/formfield.rs:661-662` → `pdfcer-gui-forms/src/actions/author.rs:178` |
 | Push button | `FormFieldKind::PushButton`; `Button` + `ButtonKind::Push` | `canvas/formfield.rs:60-85` |
 | **Signature** | **not in `FormFieldKind` at all** — read / fill-block / sign / delete only | `canvas/formfield.rs:89-95` (`ALL: [Self; 5]`); `text/fieldclip.rs:69` *"there is still no `add_signature_field`"* |
 
@@ -112,7 +112,7 @@ Kind fork at `:565-573` `fn specific()`.
 | Required `/Ff`2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `:722` |
 | Read-only `/Ff`1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `:724` |
 | Border width `/BS /W` `0..=12` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `:729-733` |
-| **Border style `/BS /S`** | **ABSENT for every kind** — hard-coded `BorderStyle::Solid` | | | | | | `app/actions/forms/author.rs:77-80`; would go at `:729` |
+| **Border style `/BS /S`** | **ABSENT for every kind** — hard-coded `BorderStyle::Solid` | | | | | | `pdfcer-gui-forms/src/actions/author.rs:77-80`; would go at `:729` |
 | Background `/MK /BG` | ✅ | ✅ | ✅ round swatch | ✅ | ✅ | ✅ | `:748-767`; `disc = kind == Radio` `:746` |
 | Border colour `/MK /BC` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `:769-791` |
 | **Alignment `/Q`** | **ABSENT at placement** (available later in Properties) | | | | | | would go at `:576-616`; ENGINE:`edit.rs:21825` |
@@ -128,7 +128,7 @@ Per-kind window height `:258-276`. Harness hook `PDFCER_DIAG_FORM_ACCEPT`
 panel does** — it is the only `/Opt` editor, the only sort / editable /
 multi-select author point, and the only button-caption author point.
 
-### 1.4 What the write path emits — `app/actions/forms/author.rs`
+### 1.4 What the write path emits — `pdfcer-gui-forms/src/actions/author.rs`
 
 | Kind | Engine spec | Arm | Post-steps |
 |---|---|---|---|
@@ -474,8 +474,8 @@ Strings `text/panels/formfield.rs:1120`, `:1126`, `:1137`, `:1143`.
 
 ### 5.2 The chain
 
-`widgetedit.rs:337-338` → `FieldAction::RotateWidget` (`app/actions/forms.rs:229`)
-→ dispatch `app/actions/forms.rs:602-606` → `app/actions/forms/widget.rs:28-51`
+`widgetedit.rs:337-338` → `FieldAction::RotateWidget` (`crates/pdfcer-gui-forms/src/actions.rs:229`)
+→ dispatch `crates/pdfcer-gui-forms/src/actions.rs:602-606` → `pdfcer-gui-forms/src/actions/widget.rs:28-51`
 (`session.rotate_widget`, traces `rotate-widget-applied … regenerated={} siblings={}`,
 pushes `widget_rotation_stale(why)` only when `report.appearance_stale` is `Some`)
 → ENGINE:`edit.rs:24982-25085`.
@@ -524,7 +524,7 @@ emits `/BBox [0 0 w h]` with no `/Matrix`. The renderer implements §12.5.5 from
 | **Check box** | ✅ | **❌** | **nothing moves; the status bar says "Turned to 90° anticlockwise."** | ENGINE:`edit.rs:24805-24807`, `:38402` |
 | **Radio** | ✅ | ❌ | same | same |
 | **Push button** | ✅ | ❌ | same (a rotated caption would be the visible tell) | same |
-| **Signature** | ✅ | ❌ (`Ok(false)`) | staleness caveat **is** shown | ENGINE:`edit.rs:24808`; caveat `app/actions/forms/widget.rs:28-51` |
+| **Signature** | ✅ | ❌ (`Ok(false)`) | staleness caveat **is** shown | ENGINE:`edit.rs:24808`; caveat `pdfcer-gui-forms/src/actions/widget.rs:28-51` |
 
 Two observable outcomes for a `/Btn`:
 
@@ -663,7 +663,7 @@ authoring a fixture.**
 | C2 | ⬜ "Push buttons can be placed and can never do anything … Reset only … Submit is argued against" | DOC:`FEATURES.md:455` | **every clause false** — `canvas/formfield/action.rs:90-97` (`ALL: [Self; 7]` incl. Uri and SubmitForm), `:320-352`, `panels/forms/button.rs:71-80`/`:164`, UV:`checks/button_action.rs:1`/`:117`, `catalog/edit.rs:425-427` + `app/conditions/mod.rs:154`. Also self-contradicts DOC:`ENGINE_BACKLOG.md:299` and DOC:`MANUAL.md:677-690`, which already say "seven ways" |
 | C3 | "The circle is offered, and it routes by kind" | DOC:`ENGINE_BACKLOG.md:304` | no circle at all (`canvas/pressing.rs:279-296` `GripSet::scale_only()`), and `rotation_row` `widgetedit.rs:284-346` has **no kind gate whatsoever**. DOC:`FEATURES.md:205` says the opposite and is correct |
 | C4/C5 | the five tab-sequence verbs are `wanted` | DOC:`EDITABLE_SURFACES.md:148`, `:159` | all reached — `canvas/forms/ring.rs:271`; `dialogs/settings/forms.rs:45`, `:52`, `:79`, `:107-120` |
-| C6 | `WidgetChrome` / `AppearanceOutcome` / `toggle_no_view` all `wanted` | DOC:`EDITABLE_SURFACES.md:160` | two of three reached — `app/actions/forms/author.rs:117`, `app/actions/forms.rs:904`. Only `AnnotFlags::toggle_no_view` is a real gap (zero occurrences under `src/`) |
+| C6 | `WidgetChrome` / `AppearanceOutcome` / `toggle_no_view` all `wanted` | DOC:`EDITABLE_SURFACES.md:160` | two of three reached — `pdfcer-gui-forms/src/actions/author.rs:117`, `crates/pdfcer-gui-forms/src/actions.rs:904`. Only `AnnotFlags::toggle_no_view` is a real gap (zero occurrences under `src/`) |
 | C7 | "`/MK /BC` is NOT consumed" | DOC:`ENGINE_BACKLOG.md:296` | it is — `widgetedit.rs:720-741`, `dialogs/formfield.rs:741-780`, `mkcolour.rs:43-108`. DOC:`ENGINE_BACKLOG.md:121` already records the correction, so the file contradicts itself |
 | C8 | ✅ "Field list in tab order" | DOC:`FEATURES.md:451` | the panel numbers from `/Annots` order — `tab_order/mod.rs:7`/`:11`/`:37`/`:43`, `model.rs:34`/`:118`/`:168`/`:281`. DOC:`FEATURES.md:446` admits this in the same section |
 | C9 | "whether it is visible and whether it prints" (two switches) | DOC:`MANUAL.md:704` | one four-value combo — `widgetedit.rs:546-591` — and sometimes **no control at all** `:561-564` |

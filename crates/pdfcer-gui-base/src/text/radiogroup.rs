@@ -1,6 +1,6 @@
 //! # `text::radiogroup` — the words for putting a radio button into a group
 //!
-//! Consumed by `app::actions::forms::radiogroup` (the edit's confirmation)
+//! Consumed by `pdfcer_gui_forms::actions::radiogroup` (the edit's confirmation)
 //! and `panels::properties::radiogroup` (the Properties row).
 
 /// The Properties row's label.

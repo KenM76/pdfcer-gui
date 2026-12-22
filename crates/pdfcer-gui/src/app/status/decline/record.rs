@@ -7,6 +7,12 @@
 use super::{Declined, LAST};
 use crate::canvas::zoom::ZoomOutcome;
 
+/// Record a decline that carries everything it says — the field verbs'
+/// recorder (`pdfcer_gui_forms::actions::Host::decline`).
+pub(crate) fn record_declined(declined: Declined) {
+    LAST.with_borrow_mut(|slot| *slot = Some(declined));
+}
+
 /// Record what a framing zoom did, so the bar can say so if it declined.
 pub(crate) fn record(outcome: ZoomOutcome) {
     let declined = super::of(outcome);
@@ -21,17 +27,6 @@ pub(crate) fn record_text_style(why: crate::text::status::TextStyleRefusal) {
 /// Record that a flatten was refused by the document's certification.
 pub(crate) fn record_flatten_certified() {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::FlattenCertified));
-}
-
-/// Record that a field-group deletion **preview** was refused.
-pub(crate) fn record_field_group_preview_refused() {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FieldGroupPreviewRefused));
-}
-
-/// Record that a field-group deletion was refused after confirmation.
-/// See [`record_field_group_preview_refused`].
-pub(crate) fn record_field_group_delete_refused() {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FieldGroupDeleteRefused));
 }
 
 /// Record that **one of the operator's own stamps could not be placed** —
@@ -50,12 +45,6 @@ pub(crate) fn record_node_tool_needs_edit_mode() {
 /// away — [`Declined::VertexEditRefused`].
 pub(crate) fn record_vertex_edit_refused(why: crate::text::measure::VertexEditRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::VertexEditRefused(why)));
-}
-
-/// Record that a **form-field or widget delete** was refused by the document's
-/// structure gate.
-pub(crate) fn record_field_delete_refused() {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FieldDeleteRefused));
 }
 
 /// Record that a **bookmark move** did not happen, and which of the two
@@ -174,25 +163,6 @@ pub(crate) fn record_settings_not_saved() {
 
 /// Record that `edit.undo` or `edit.redo` arrived with an empty stack.
 pub(crate) fn record_history_empty(declined: Declined) {
-    LAST.with_borrow_mut(|slot| *slot = Some(declined));
-}
-
-/// Record that `adopt_widget` refused, and which of its two correctable
-/// refusals it was.
-pub(crate) fn record_adopt_refusal(declined: Declined) {
-    LAST.with_borrow_mut(|slot| *slot = Some(declined));
-}
-
-/// Record that **authoring a new form field** refused, and which refusal it
-/// was — today, only [`super::Declined::FieldPathCrossesTerminal`].
-pub(crate) fn record_field_author_refusal(declined: Declined) {
-    LAST.with_borrow_mut(|slot| *slot = Some(declined));
-}
-
-/// Record that **renaming a form field** refused, and which refusal it was —
-/// in practice always [`super::Declined::FieldNameTaken`], because that is the
-/// only one the Rename button's gate lets through.
-pub(crate) fn record_field_rename_refusal(declined: Declined) {
     LAST.with_borrow_mut(|slot| *slot = Some(declined));
 }
 

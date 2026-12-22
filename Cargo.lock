@@ -3292,6 +3292,8 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-properties",
 ]
 
 [[package]]

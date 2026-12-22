@@ -11,7 +11,7 @@ recorders has: **it runs after the verb, over every verb.** A plain
 `edit_text` and destructive for six others — `record_rotate`,
 `record_unshare`, `record_resize_not_rebuildable`,
 `record_bookmark_move_refused`, `record_text_style` and
-`record_adopt_refusal` are all called from **inside** the closure, so their
+`record_declined` are all called from **inside** the closure, so their
 sentence is already in the slot by the time the arm runs, and an
 unconditional write would replace *"turn on Scale line weight and this will
 be exact"* with *"that change was refused"*.

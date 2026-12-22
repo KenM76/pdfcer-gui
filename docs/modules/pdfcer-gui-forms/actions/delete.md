@@ -1,4 +1,4 @@
-# `app::actions::forms::delete` — the structural delete verbs, and the
+# `pdfcer_gui_forms::actions::delete` — the structural delete verbs, and the
 gate that is the last door to them
 
 `EditSession` has two verbs for removing part of a form and they are
@@ -27,7 +27,7 @@ the engine refuses, and on an ordinary certified fillable form — `/Perms
 1. right-click a widget, or press Delete over it;
 2. the box stays, because `deletion_refusal` was always going to refuse;
 3. the selection vanishes anyway;
-4. nothing is said, because `crate::app::actions::apply::vector_edit`'s
+4. nothing is said, because `pdfcer_gui::app::actions::apply::vector_edit`'s
    `Err` arm words an un-categorised decline and names no field;
 5. **and the Properties panel, which was correctly showing "This document
    does not allow form fields to be removed", goes blank**, because that
@@ -60,7 +60,7 @@ chord bound to `format.delete` (a chord consults no `visible_when`), a
 condition gone stale within a frame, and a refusal the query does not
 predict.
 
-Left to `crate::app::actions::apply::vector_edit`'s `Err` arm, that residue
+Left to `pdfcer_gui::app::actions::apply::vector_edit`'s `Err` arm, that residue
 gets an un-categorised decline — the floor under every verb, and no
 substitute for a sentence that names the field. R83's rule is not *gate the
 controls*; it is **a refusal must be a sentence, never a silence.**
@@ -108,10 +108,10 @@ it there is nothing on screen to read.
 forecast. This covers **every other way the engine can decline** — a field
 the document no longer has, a widget index that moved under an undo, a
 borrowed session — none of which any query predicts and all of which reach
-`crate::app::actions::apply::vector_edit`'s `Err` arm, where the selection would otherwise
+`pdfcer_gui::app::actions::apply::vector_edit`'s `Err` arm, where the selection would otherwise
 have been cleared by a delete that did not happen.
 
-`crate::app::actions::apply::vector_edit` bumps `OpenDoc::edit_epoch` on `Ok` and on `Ok`
+`pdfcer_gui::app::actions::apply::vector_edit` bumps `OpenDoc::edit_epoch` on `Ok` and on `Ok`
 only, so the epoch having moved is the one observable that means *the
 document changed*. Reading it is not a second mechanism for the same
 outcome; it is the only mechanism, because the funnel returns `()` and
@@ -253,3 +253,25 @@ and said. The selection clears only if the epoch moved,
 like [`widget`]; clearing the primary invalidates the `FieldSet` with it.
 
 Trace: `delete-widgets-applied deleted=k/n one_step=`.
+
+## `Declined::FieldDeleteRefused`, in the apply phase
+
+Called from `pdfcer_gui_forms::actions::delete`, in the **apply** phase —
+which is unusual for a refusal that is knowable from a query, and is the
+honest place for it here. [`record_flatten_certified`] is called from the
+dispatch arm precisely so that no action is raised for a refusal already
+known; these two verbs have **four** doors instead of one, every one of
+which already asks `formfield::refuses_delete` before offering anything.
+What is left for the verb to say is the residue those four cannot cover — a
+chord, a stale frame, an engine guard the query does not forecast, and a
+delete arriving with no field selected — and the verb is the one place all
+of it passes through.
+
+Without this call that residue is a **silence**:
+`pdfcer_gui::app::actions::apply::vector_edit`'s `Err` arm writes a trace line
+and, by its own recorded decision, says nothing to the operator. The
+funnel's floor words it as [`Declined::EditRefused`] (O116), which is a
+floor rather than a replacement — it cannot say *form fields* or
+*certification*. R83's rule is not *gate the controls*; it is *a refusal
+must be a sentence*. See [`Declined::FieldDeleteRefused`].
+

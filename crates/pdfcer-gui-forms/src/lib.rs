@@ -8,5 +8,6 @@
 
 pub(crate) use pdfcer_gui_base::{diag, text, viewer};
 
+pub mod actions;
 pub mod canvas;
 pub mod panel;

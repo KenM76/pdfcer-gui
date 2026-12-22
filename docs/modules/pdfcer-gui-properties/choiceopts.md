@@ -34,7 +34,7 @@ written before it is written, and it reorders through
 `pdfcer_core::edit::sort_choice_options` rather than through a comparator
 of its own: one exported ordering cannot disagree with the gate that checks
 it. `FieldEditOutcome::options_sorted` is the tripwire for the case where
-it does anyway — see [`crate::app::actions::forms`].
+it does anyway — see [`pdfcer_gui_forms::actions`].
 
 ## The duplicate refusal, and which half of it is the shell's
 

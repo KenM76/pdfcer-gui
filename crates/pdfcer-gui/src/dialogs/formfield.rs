@@ -251,7 +251,7 @@ impl FormFieldDialog {
         // `Session::launch` found — and this dialog is a deferred viewport with
         // a window of its own. So without this, everything downstream of
         // placing a field is unreachable: the five engine verbs, the narrowing
-        // in `app::actions::forms::author`, and all four rule-4 disclosures
+        // in `pdfcer_gui_forms::actions::author`, and all four rule-4 disclosures
         // would be implemented, unit-tested, and never once exercised in a
         // running window.
         //

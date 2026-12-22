@@ -1,4 +1,4 @@
-//! # `app::actions::forms::scripts` — set or clear one of a field's scripts
+//! # `pdfcer_gui_forms::actions::scripts` — set or clear one of a field's scripts
 //!
 //! `EditSession::set_field_format`, `set_field_validation` and
 //! `set_field_calculation`, one undo entry each. The status lines name what
@@ -8,11 +8,11 @@
 use pdfcer_core::edit::FieldScriptChange;
 use pdfcer_gui_base::fieldscript::ScriptEdit;
 
-use crate::app::state::OpenDoc;
+use super::host::{FieldDoc, vector_edit};
 
 /// Apply `edit` to the field named `field`.
-pub(super) fn set(doc: &mut OpenDoc, field: &str, edit: ScriptEdit) {
-    super::super::apply::vector_edit(doc, "set-field-script", 0, 1, |session| {
+pub fn set(doc: &mut FieldDoc<'_>, field: &str, edit: ScriptEdit) {
+    vector_edit(doc, "set-field-script", 0, 1, |session| {
         let change = match edit {
             ScriptEdit::Format(h) => session.forms_mut().set_field_format(field, h),
             ScriptEdit::Validate(h) => session.forms_mut().set_field_validation(field, h),

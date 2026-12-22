@@ -1,4 +1,4 @@
-//! # `app::actions::forms::widget` — verbs about the BOX, not the field
+//! # `pdfcer_gui_forms::actions::widget` — verbs about the BOX, not the field
 //!
 //! `rotate_widget` and `turn_widget`. The seam is the one `EditSession` already draws
 //! between `edit_field` and `edit_widget`: a field has one name, one value and
@@ -9,17 +9,15 @@
 //!
 //! Its own file under **R2**, along that seam rather than at a line count.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/forms/widget.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/widget.md`.
 
-use pdfcer_core::edit::EditError;
-
-use crate::app::state::OpenDoc;
+use super::host::{FieldDoc, vector_edit};
 use crate::text::panels::widgetturn as t;
 
 /// **Turn one of a field's boxes.**
-pub(super) fn rotate(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: i64) {
-    let page = doc.view.page_index;
-    crate::app::actions::apply::vector_edit(doc, "rotate-widget", page, 1, |session| {
+pub fn rotate(doc: &mut FieldDoc<'_>, fqn: &str, index: usize, degrees: i64) {
+    let page = doc.page_index();
+    vector_edit(doc, "rotate-widget", page, 1, |session| {
         session.forms_mut().rotate_widget(fqn, index, degrees).map(|report| {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
@@ -49,9 +47,9 @@ pub(super) fn rotate(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: i64) {
 
 /// **Tilt one of a field's boxes** to `degrees` counterclockwise on top of
 /// its quarter turn — absolute, so `0.0` stands it back up.
-pub(super) fn turn(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: f64) {
-    let page = doc.view.page_index;
-    crate::app::actions::apply::vector_edit(doc, "turn-widget", page, 1, |session| {
+pub fn turn(doc: &mut FieldDoc<'_>, fqn: &str, index: usize, degrees: f64) {
+    let page = doc.page_index();
+    vector_edit(doc, "turn-widget", page, 1, |session| {
         session
             .forms_mut()
             .turn_widget(fqn, index, degrees)
@@ -68,27 +66,6 @@ pub(super) fn turn(doc: &mut OpenDoc, fqn: &str, index: usize, degrees: f64) {
                 notes.extend(turn.disclosures);
                 notes
             })
-            .map_err(Worded)
+            .map_err(super::host::Refused::worded)
     });
-}
-
-/// An engine refusal, worded for the operator where the engine's sentence
-/// names a verb or a key.
-pub(super) struct Worded(pub(super) EditError);
-
-impl std::fmt::Display for Worded {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match &self.0 {
-            EditError::WidgetTurnNeedsAppearance { .. } => f.write_str(t::needs_appearance()),
-            EditError::WidgetTurnSharedAppearance { .. } => f.write_str(t::shared_appearance()),
-            EditError::WidgetTurned { degrees, .. } => f.write_str(&t::needs_upright(*degrees)),
-            other => other.fmt(f),
-        }
-    }
-}
-
-impl crate::app::unlock::Refusal for Worded {
-    fn encrypted(&self) -> bool {
-        crate::app::unlock::Refusal::encrypted(&self.0)
-    }
 }

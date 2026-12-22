@@ -83,7 +83,7 @@ explanation is indistinguishable from an oversight.
 Nothing here marks the canvas. Every disclosure — a value that no longer
 fits its own limit, a `Sort` claim the list does not meet, three widgets
 changed by one write — lands in the status bar through
-`app::actions::forms`. The field renders exactly as the saved file will
+`pdfcer_gui_forms::actions`. The field renders exactly as the saved file will
 render it.
 
 ## Item notes
@@ -319,7 +319,7 @@ The refactor was forced by a test and is right on its own: `Field` has
 no `Default`, so a unit test could not build one without a document —
 and this function reads exactly two things off it. Taking those two
 makes the dependency honest and the staleness rule testable in
-isolation, which is the same move `app::actions::forms::disclosures`
+isolation, which is the same move `pdfcer_gui_forms::actions::disclosures`
 made and for the same stated reason.
 
 [`Self::read`] is the one place the two are pulled off a real field, so

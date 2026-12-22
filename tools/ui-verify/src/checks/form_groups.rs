@@ -457,7 +457,7 @@ fn drive_refusals(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option
     //
     // `certified-nested-form.pdf` is the fixture that closes it, and the
     // engine's answer on it is not in doubt:
-    // `crates/pdfcer-gui/src/app/actions/forms/delete.rs`'s
+    // `crates/pdfcer-gui/src/app/actions/forms/tests/delete.rs`'s
     // `the_certified_nested_fixture_is_both_certified_and_nested` asserts
     // `AcroForm::groups == ["Personal.Address", "Personal"]` from inside the
     // crate, every `cargo test` run. So `nodes=0` here cannot mean "this
