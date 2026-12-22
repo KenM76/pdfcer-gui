@@ -1,4 +1,4 @@
-# `pdfcer-gui/panels/properties/markup/tests`
+# `pdfcer-gui-properties/markup/tests`
 
 ## Item notes
 

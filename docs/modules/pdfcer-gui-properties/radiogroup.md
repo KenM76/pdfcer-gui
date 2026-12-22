@@ -1,4 +1,4 @@
-# `pdfcer-gui/panels/properties/radiogroup`
+# `pdfcer-gui-properties/radiogroup`
 
 The Radio group row of a selected radio button: a name box seeded with the
 button's group, a list of the document's other radio groups, and Move to

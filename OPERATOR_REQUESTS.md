@@ -3754,7 +3754,7 @@ the list:
 2. **A drop-down's option list cannot be edited in Properties.** `/Opt` is the
    list of choices; without an editor the kind can be placed and never made
    useful, which is R9's shape with the refusal moved one step later.
-   **Built 2026-09-16** — `panels/properties/choiceopts.rs`, all seven
+   **Built 2026-09-16** — `pdfcer-gui-properties/src/choiceopts.rs`, all seven
    operations plus the default choice and the three `/Ff` bits Acrobat groups
    with them. Unit-tested, gate-green, and **driven 2026-09-16** —
    `the_option_arrows_are_greyed_only_at_the_ends_of_the_list` asserts all six

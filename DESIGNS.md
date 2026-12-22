@@ -1197,7 +1197,7 @@ The action path is whole: `pdfcer-gui-properties/src/dimension/mod.rs` reads
 `DimensionAction::SetStyle { dimension, style }`; `app/actions/dimensions.rs`
 routes it to `session.set_dimension_style`, wrapped in
 `super::apply::vector_edit(doc, "set-dimension-style", 0, 1, ..)`. The panel is
-drawn, not dead code — `panels/properties/mod.rs` calls `dimension::section` and
+drawn, not dead code — `panels/properties/mod.rs` calls `pdfcer_gui_properties::dimension::section` and
 feeds its return into `something_drew`.
 
 **Why the operator sees nothing.** Two candidates, both addressed elsewhere in
@@ -1641,7 +1641,7 @@ A: T4 delivers most of item 6's value without it.
   Group trap is a live candidate for a row that looks inert. Drive it before
   closing items 2 and 4.
 - **Whether the Properties panel is open by default**, and what it takes to find
-  it. `panels/properties/mod.rs` calls `dimension::section`; whether the panel is
+  it. `panels/properties/mod.rs` calls `pdfcer_gui_properties::dimension::section`; whether the panel is
   visible at the moment of the click is a layout and session-state question. This
   is load-bearing for T2.
 - **The ui-spec the overrides panel was built against.** `overrides.rs` and
@@ -1952,7 +1952,7 @@ wording, when the engine splits the matching capability into its own crate
   crate), `THIRD_PARTY_LICENSES.md`, and the fold-in copy list in
   `PROJECT_PLAN.md`.
 
-- **The size ceiling counts code, and placement is enforced (O482).** `check-crate-size.py` ratchets each crate's production code lines (source up to the first `#[cfg(test)]`, comments and blank lines not counted, so trimming comments buys no room). `check-core-placement.py` refuses net production code added to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring list `tools/gates/core-placement-wiring.txt` (command registration and dispatch), so a new capability lands in its own feature crate; the ceiling only lowers when lines leave. One extraction per release is scheduled work, taken in the order above; every agent brief names the destination crate. Measure the standing with `python tools/gates/check-crate-size.py`.
+- **The size ceiling counts code, and placement is enforced (O482).** `check-crate-size.py` ratchets each crate's production code lines (source outside `#[cfg(test)]` items, comments and blank lines not counted, so trimming comments buys no room). `check-core-placement.py` refuses net production code added to `pdfcer-gui` or `pdfcer-gui-base` outside the wiring list `tools/gates/core-placement-wiring.txt` (command registration and dispatch), so a new capability lands in its own feature crate; the ceiling only lowers when lines leave. One extraction per release is scheduled work, taken in the order above; every agent brief names the destination crate. Measure the standing with `python tools/gates/check-crate-size.py`.
 
 ### A scheduling constraint that applies to every stage
 

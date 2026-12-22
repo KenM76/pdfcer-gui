@@ -1,4 +1,4 @@
-# `pdfcer-gui/panels/properties/markup/rows`
+# `pdfcer-gui-properties/markup/rows`
 
 **One function per markup property row.** Each takes the value the
 parent already read and offers exactly one edit.
