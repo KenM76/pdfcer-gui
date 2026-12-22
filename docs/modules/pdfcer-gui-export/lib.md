@@ -146,27 +146,11 @@ the rule lives, and the rule is `format!("{stem}.{ext}")`.
 
 ### `fn a_dotted_document_name_keeps_its_revision`
 
-`Path::set_extension` replaces everything after the **last** dot, so
-under that call `plan.rev2` becomes `plan` and the suggested name is
-`plan.dxf`.
-
-⇒ The consequence is data loss, not untidiness: `plan.rev2.pdf` and
-`plan.rev3.pdf` would both suggest `plan.dxf`, so exporting the second
-**overwrites the first** — behind nothing but the operating system's
-generic "a file with that name already exists". `.rev2` / `.rev3` is an
-ordinary CAD naming shape, and the two files that collide are the two an
-operator is most likely to want side by side.
-
-The reasoning that makes `set_extension` look safe reads as true until
-the helper meets a stem with a dot in it. **A claim in a comment is not
-a test.** This is that comment, executed.
+The suggested name is `format!("{stem}.{ext}")`, never `Path::set_extension`, which replaces everything after the **last** dot: `plan.rev2.pdf` and `plan.rev3.pdf` would both suggest `plan.dxf`, and exporting the second would **overwrite the first** behind nothing but the operating system's generic overwrite prompt. `.rev2` / `.rev3` is an ordinary CAD naming shape. The test executes this.
 
 ### `fn an_ordinary_name_and_a_bare_one_both_gain_the_extension`
 
-The old comment's one true claim was that a document called `plan`
-with no extension *"would gain one only through this call"*. It still
-does: the stem of `plan` is `plan`, and the format string appends
-unconditionally.
+A document called `plan` with no extension gains one through this call: the stem of `plan` is `plan`, and the format string appends unconditionally.
 
 ### `fn dxf`
 
@@ -208,21 +192,7 @@ how many of the files were written (`stopped_part_way`).
 
 ### `fn form_data`
 
-`file.export_form_data`. This command was registered, drawn on
-File ▸ Export, and **inert**, behind a `SCAFFOLDED` reason claiming the
-writer did not exist and citing a `FEATURES.md` row saying the
-FDF/XFDF/CSV half was unbuilt.
-
-# The recorded reason was false, and it is the sixth of these
-
-Three writers exist: `fdf::FormData::to_fdf`, `to_xfdf`, and
-`formcsv::to_csv`, reached through `EditSession::export_form_data`. The
-`FEATURES.md` row the entry cited was itself stale, so the reason was a
-**citation of a citation** and nothing had re-read either.
-
-⇒ The rule now written on the allow-list's own assertion: *when you touch
-that list for any purpose, re-derive the reason of the entry beside the one
-you came for.* This one was found by doing exactly that.
+`file.export_form_data`. Three writers back it: `fdf::FormData::to_fdf`, `to_xfdf` and `formcsv::to_csv`, reached through `EditSession::export_form_data`.
 
 # The format is chosen by the EXTENSION, not by a third dialog
 
@@ -363,7 +333,7 @@ At the plan's defaults, the bytes this writes are exactly what
 `ExtractOptions`, `plain_text()`, U+000C between pages, no BOM, no
 line-ending rewrite. `app::dispatch::textcopy`'s header makes the argument
 for its two verbs sharing one extraction; this is the same argument with a
-file on the end of it. **Two answers to "what is the text of this document"
+file on the end of it. Two answers to "what is the text of this document"
 inside one program is worse than either**, because both of them look like
 text and nothing on screen would say which one you have.
 
