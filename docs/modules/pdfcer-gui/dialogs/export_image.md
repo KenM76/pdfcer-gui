@@ -55,7 +55,7 @@ than none of it.
 **The EMF work here is not a consolation prize for that.** It is the same
 bytes the clipboard's second entry will carry, produced by the same call,
 disclosed by the same sentences. When the placement half is built it reuses
-`app::actions::export::emf_bytes`'s options and `text::export_image::
+`pdfcer_gui_export::image::writers::emf_bytes`'s options and `text::export_image::
 emf_fidelity`'s wording without re-deriving either.
 
 ## The sentence the whole window is arranged around

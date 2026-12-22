@@ -1,0 +1,24 @@
+# pdfcer-gui-export: what leaves the document. The DXF, image, text, form-data,
+# table and Word exports; each reads the open document and writes another file.
+# `pdfcer-gui` reaches them through `app::actions::export`, which supplies the
+# save dialog.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-export"
+description = "The pdfcer-gui export actions."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# `jxl-write` — the image export encodes JPEG XL; without it a JXL plan writes PNG.
+jxl-write = ["pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write"]
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }

@@ -102,7 +102,7 @@ visible only when a raster page is enlarged past its natural size.
 ### `fn render_options`
 
 Through the settings funnel, never `RenderOptions::default()`. That is
-the rule `app::actions::export` states and a `syn` check in `app::settings`
+the rule `pdfcer_gui_export` states and a `syn` check in `app::settings`
 enforces from the other side — it fails the build on any call site that
 constructs its own — so that one place turns the operator's configuration
 into render options, and an exported picture, a printed page and a copied

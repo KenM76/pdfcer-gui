@@ -51,7 +51,6 @@ file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui/src/app/actions/annots.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
-file crates/pdfcer-gui/src/app/actions/export.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
 file crates/pdfcer-gui/src/app/files.rs
 file crates/pdfcer-gui/src/app/frame.rs
@@ -176,10 +175,6 @@ fn crates/pdfcer-gui/src/app/actions/apply.rs::apply
 fn crates/pdfcer-gui/src/app/actions/crossdoc.rs::apply_insert_from_open_document
 fn crates/pdfcer-gui/src/app/actions/crossdoc.rs::take_pages_from
 fn crates/pdfcer-gui/src/app/actions/customstamp.rs::place
-fn crates/pdfcer-gui/src/app/actions/export.rs::form_data
-fn crates/pdfcer-gui/src/app/actions/export.rs::image
-fn crates/pdfcer-gui/src/app/actions/export.rs::text
-fn crates/pdfcer-gui/src/app/actions/export_tables.rs::export
 fn crates/pdfcer-gui-forms/src/actions.rs::edit_widget
 fn crates/pdfcer-gui-forms/src/actions.rs::import_data
 fn crates/pdfcer-gui-forms/src/actions/paste.rs::paste

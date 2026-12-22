@@ -9,7 +9,7 @@ pure parts of making one
 This module is the **shell-side value** a text export is described by, plus
 everything about producing one that can be computed without a `Document`:
 which pages, how the pages are joined, how the bytes are encoded, what the
-file is called, and what came out empty. [`super::export::text`] does the
+file is called, and what came out empty. [`pdfcer_gui_export::text`] does the
 parts that need the open document — the extraction, the picker and the
 write.
 

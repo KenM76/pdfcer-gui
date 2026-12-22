@@ -100,6 +100,8 @@ members = [
     "crates/pdfcer-gui-pages",
     # pdfcer-gui-objects — the Objects panel: the page's object tree.
     "crates/pdfcer-gui-objects",
+    # pdfcer-gui-export — what leaves the document: the export actions.
+    "crates/pdfcer-gui-export",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

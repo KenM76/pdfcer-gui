@@ -1,12 +1,12 @@
-//! # `app::actions::export_word` — File ▸ Export ▸ Word document…
+//! # `word` — File ▸ Export ▸ Word document…
 //!
 //! The plan's pages through `pdfcer_core::export::docx::write_docx`, with the
 //! window's page-break, table and structure choices. A tagged PDF whose tree
 //! qualifies gives its own headings, paragraphs, lists and tables
-//! (`super::tagged`); otherwise blocks are inferred and tables come from
-//! `detect_tables_in_pages`. Every inference (a block's style guessed, running
-//! text moved to the header or footer, a table found by alignment) is counted
-//! in the receipt, off-canvas (R8b).
+//! (`pdfcer_gui_base::taggedexport`); otherwise blocks are inferred and tables
+//! come from `detect_tables_in_pages`. Every inference (a block's style
+//! guessed, running text moved to the header or footer, a table found by
+//! alignment) is counted in the receipt, off-canvas (R8b).
 //!
 //! The refusal runs before the picker: pages with no text would write an
 //! empty `.docx`, indistinguishable on disk from a successful export.
@@ -16,12 +16,14 @@ use std::path::PathBuf;
 use pdfcer_core::export::docx::{self, DocxOptions, DocxReport};
 use pdfcer_core::table_detect::{self, BoundarySource, Table, TableOptions};
 use pdfcer_core::tagged_layout::FallbackReason;
+use pdfcer_gui_base::editdisclosure;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::taggedexport::{StructureSource, Structured};
+use pdfcer_gui_base::text::export_tables as tt;
+use pdfcer_gui_base::text::export_word as t;
+use pdfcer_gui_base::wordexport::WordExportPlan;
 
-use super::tagged::{StructureSource, Structured};
-use super::wordexport::WordExportPlan;
-use crate::app::state::OpenDoc;
-use crate::text::export_tables as tt;
-use crate::text::export_word as t;
+use crate::ExportDoc;
 
 /// The tables to write, and the receipt's counts about how they were found.
 #[derive(Default)]
@@ -34,13 +36,14 @@ struct Found {
     failed: Option<String>,
 }
 
-pub(super) fn export(doc: &mut OpenDoc, plan: &WordExportPlan) {
-    use crate::app::settings::SettingsExt;
+/// **Write the plan's pages out as a Word document.**
+pub fn word(doc: &mut ExportDoc<'_>, plan: &WordExportPlan) {
+    use pdfcer_gui_base::settings::SettingsExt;
 
     if plan.pages.is_empty() {
-        super::record_note(
+        editdisclosure::record_note(
             doc.edit_epoch,
-            crate::text::export_text::no_pages().to_owned(),
+            pdfcer_gui_base::text::export_text::no_pages().to_owned(),
         );
         return;
     }
@@ -49,7 +52,7 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &WordExportPlan) {
         .extract_options()
         .with_ocr_layer(plan.ocr_layer);
     let view = doc.session.view();
-    let structured = match super::tagged::lay_out(
+    let structured = match pdfcer_gui_base::taggedexport::lay_out(
         &view,
         &doc.pages,
         &options,
@@ -58,18 +61,18 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &WordExportPlan) {
     ) {
         Ok(structured) => structured,
         Err(error) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("export-word-failed reason=layout detail={error}")
             });
-            super::record_note(doc.edit_epoch, t::layout_failed(&error.to_string()));
+            editdisclosure::record_note(doc.edit_epoch, t::layout_failed(&error.to_string()));
             return;
         }
     };
 
     let layout = &structured.layout;
     if layout.pages.iter().all(|page| page.blocks.is_empty()) {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-word-refused reason=no-text pages={}",
@@ -77,17 +80,15 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &WordExportPlan) {
             )
         });
         let mut notes = vec![t::no_text(plan.pages.len())];
-        notes.extend(super::export::honesty_notes(&layout.text.diagnostics));
-        super::record_notes(doc.edit_epoch, notes);
+        notes.extend(crate::honesty_notes(&layout.text.diagnostics));
+        editdisclosure::record_notes(doc.edit_epoch, notes);
         return;
     }
 
     let found = find_tables(&view, &structured, plan, &options);
     let suggested = suggested_path(&doc.path);
-    let crate::app::files::Picked::Path(target) =
-        crate::app::files::pick_save_path(&suggested, t::save_dialog_title())
-    else {
-        crate::diag::trace(|| {
+    let Some(target) = doc.save_path(&suggested, t::save_dialog_title()) else {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "export-word-cancelled".to_owned()
         });
@@ -160,25 +161,25 @@ fn write(
         Ok(report) => {
             trace_report(&report, found.aligned, structured, &options, target);
             let mut notes = receipt(&report, target);
-            notes.extend(crate::text::export_text::recognised_receipt(plan.ocr_layer));
-            notes.extend(super::tagged::notes(&structured.report));
+            notes.extend(pdfcer_gui_base::text::export_text::recognised_receipt(
+                plan.ocr_layer,
+            ));
+            notes.extend(pdfcer_gui_base::taggedexport::notes(&structured.report));
             if plan.structure == StructureSource::Tags
                 && structured.report.fallback == Some(FallbackReason::NoStructureTree)
             {
                 notes.push(t::no_tags_to_follow().to_owned());
             }
             notes.extend(table_notes(found));
-            notes.extend(super::export::honesty_notes(
-                &structured.layout.text.diagnostics,
-            ));
-            super::record_notes(doc.edit_epoch, notes);
+            notes.extend(crate::honesty_notes(&structured.layout.text.diagnostics));
+            editdisclosure::record_notes(doc.edit_epoch, notes);
         }
         Err(detail) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("export-word-failed reason=write detail={detail}")
             });
-            super::record_note(doc.edit_epoch, t::export_failed(&detail));
+            editdisclosure::record_note(doc.edit_epoch, t::export_failed(&detail));
         }
     }
 }
@@ -250,7 +251,7 @@ fn trace_report(
     options: &DocxOptions,
     target: &std::path::Path,
 ) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(
             "export-word pages={} headings={} paragraphs={} list_items={} captions={} \
@@ -275,7 +276,7 @@ fn trace_report(
             report.characters_dropped,
             u8::from(options.page_breaks),
             u8::from(options.tables),
-            super::tagged::trace_fields(&structured.report),
+            pdfcer_gui_base::taggedexport::trace_fields(&structured.report),
             target.display(),
         )
     });

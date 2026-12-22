@@ -316,7 +316,7 @@ impl std::error::Error for PlaceError {}
 /// decide whether to publish half a transaction.
 ///
 /// It also discharges a check `pdfcer-gui`'s exporter explicitly logged as
-/// owed. `app::actions::export`'s `emf_bytes` notes that a *file* export need
+/// owed. `pdfcer_gui_export`'s `emf_bytes` notes that a *file* export need
 /// not validate its metafile but *"the clipboard path is the one that owes this
 /// check, because there `SetEnhMetaFileBits` is handed a raw buffer and a bad
 /// one is a GDI failure rather than a refusal."* Staging turns that GDI failure

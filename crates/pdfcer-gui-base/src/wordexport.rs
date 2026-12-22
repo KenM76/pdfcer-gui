@@ -2,7 +2,7 @@
 //!
 //! The window's decisions, resolved before the press: the pages, and the
 //! engine's three choices — `DocxOptions::page_breaks`, `DocxOptions::tables`
-//! and where headings and tables come from. `pdfcer_gui::app::actions::export_word`
+//! and where headings and tables come from. `pdfcer_gui_export::word`
 //! carries them out.
 
 pub use crate::taggedexport::StructureSource;

@@ -1,12 +1,12 @@
-//! # `app::actions::export_tables` — File ▸ Export ▸ Tables…
+//! # `tables` — the tables on one or more pages written as CSV or a workbook
 //!
 //! Takes the tables a tagged PDF states when its tree is followed
-//! (`super::tagged`), else runs `pdfcer_core::table_detect::detect_tables_in_pages`
-//! on the plan's pages, and writes one CSV per table or one workbook through
-//! the engine's Excel and OpenDocument writers, with the plan's sheet grouping
-//! and number reading. Every inference — an aligned table, a guessed header, a
-//! merged cell, a cell written as a number — is counted in the receipt,
-//! off-canvas (R8b).
+//! (`pdfcer_gui_base::taggedexport`), else runs
+//! `pdfcer_core::table_detect::detect_tables_in_pages` on the plan's pages,
+//! and writes one CSV per table or one workbook through the engine's Excel and
+//! OpenDocument writers, with the plan's sheet grouping and number reading.
+//! Every inference (an aligned table, a guessed header, a merged cell, a cell
+//! written as a number) is counted in the receipt, off-canvas (R8b).
 
 use std::path::{Path, PathBuf};
 
@@ -15,10 +15,15 @@ use pdfcer_core::export::xlsx::{self, XlsxOptions};
 use pdfcer_core::table_detect::{
     self, BoundarySource, HeaderEvidence, Table, TableCell, TableOptions,
 };
+use pdfcer_gui_base::diag::trace;
+use pdfcer_gui_base::editdisclosure;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_gui_base::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
+use pdfcer_gui_base::taggedexport::{self as tagged, Structured};
+use pdfcer_gui_base::text::export_tables as t;
 
-use super::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
-use crate::app::state::OpenDoc;
-use crate::text::export_tables as t;
+use crate::ExportDoc;
 
 /// One table ready to write: its name parts and its grid.
 struct Named {
@@ -48,27 +53,95 @@ struct Counts {
     merged: usize,
 }
 
-pub(super) fn export(doc: &mut OpenDoc, plan: &TableExportPlan) {
-    use crate::app::settings::SettingsExt;
+/// The tables found on the plan's pages, and what the finding has to say.
+struct Found {
+    tables: Vec<Table>,
+    /// Pages skipped as too dense to detect on.
+    dense: usize,
+    /// Pages that could not be read.
+    unreadable: usize,
+    /// The structure tree's sentences, when the file is tagged.
+    tree_notes: Vec<String>,
+    /// The structure tree's trace fields.
+    tree_trace: String,
+}
 
+/// A workbook or CSV run's result: the first file written, what a workbook
+/// reported, and the format's own disclosures.
+struct Written {
+    first: Result<PathBuf, String>,
+    book: Book,
+    format_notes: Vec<String>,
+}
+
+/// **Write the tables on the plan's pages out as CSV, XLSX or ODS.**
+pub fn tables(doc: &mut ExportDoc<'_>, plan: &TableExportPlan) {
     if plan.pages.is_empty() {
-        super::record_note(
+        editdisclosure::record_note(
             doc.edit_epoch,
-            crate::text::export_text::no_pages().to_owned(),
+            pdfcer_gui_base::text::export_text::no_pages().to_owned(),
         );
         return;
     }
+    let Some(found) = find(doc, plan) else {
+        return;
+    };
+    let mut counts = Counts::default();
+    let tables = named_tables(&found.tables, &mut counts);
+    if tables.is_empty() {
+        trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed
+            format!(
+                "export-tables-refused reason=no-tables pages={}", // ui-text-exempt: diagnostic trace
+                plan.pages.len()
+            )
+        });
+        let mut notes = vec![t::no_tables(plan.pages.len())];
+        notes.extend(found.tree_notes);
+        notes.extend(page_notes(found.dense, found.unreadable));
+        editdisclosure::record_notes(doc.edit_epoch, notes);
+        return;
+    }
+
+    let suggested = tableexport::suggested_path(&doc.path, plan.format);
+    let Some(target) = doc.save_path(&suggested, t::save_dialog_title()) else {
+        trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed
+            "export-tables-cancelled".to_owned()
+        });
+        return;
+    };
+    let written = write_tables(plan, &target, &found.tables, &tables);
+    match written.first {
+        Ok(ref first) => {
+            trace_written(plan, &found, &counts, &written.book, tables.len(), first);
+            let notes = receipt(plan, found, &counts, written, tables.len());
+            editdisclosure::record_notes(doc.edit_epoch, notes);
+        }
+        Err(detail) => {
+            trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed
+                format!("export-tables-failed reason=write detail={detail}")
+            });
+            editdisclosure::record_note(doc.edit_epoch, t::export_failed(&detail));
+        }
+    }
+}
+
+/// The tables on the plan's pages: the structure tree's when a tagged file's
+/// tree is followed, else detected; `None` after recording a failure.
+fn find(doc: &OpenDoc, plan: &TableExportPlan) -> Option<Found> {
     let options = doc.settings.extract_options();
     let view = doc.session.view();
     // An untagged file skips the tree read, which extracts every page.
-    let structured = pdfcer_core::structure_tree::has_structure_tree(&view)
+    let structured: Option<Structured> = pdfcer_core::structure_tree::has_structure_tree(&view)
         .then(|| {
-            super::tagged::lay_out(
+            tagged::lay_out(
                 &view,
                 &doc.pages,
                 &options,
                 Some(&plan.pages),
-                super::tagged::StructureSource::Auto,
+                tagged::StructureSource::Auto,
             )
             .ok()
         })
@@ -87,65 +160,49 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &TableExportPlan) {
             (found.tables, dense, unreadable)
         }),
     };
-    let (found_tables, dense, unreadable) = match found {
+    let (tables, dense, unreadable) = match found {
         Ok(found) => found,
         Err(error) => {
-            crate::diag::trace(|| {
+            trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("export-tables-failed reason=detect detail={error}")
             });
-            super::record_note(doc.edit_epoch, t::detect_failed(&error.to_string()));
-            return;
+            editdisclosure::record_note(doc.edit_epoch, t::detect_failed(&error.to_string()));
+            return None;
         }
     };
+    Some(Found {
+        tables,
+        dense,
+        unreadable,
+        tree_notes: structured
+            .as_ref()
+            .map(|s| tagged::notes(&s.report))
+            .unwrap_or_default(),
+        tree_trace: structured.as_ref().map_or_else(
+            || "structure=untagged".to_owned(),
+            |s| tagged::trace_fields(&s.report),
+        ), // ui-text-exempt: a trace field, never displayed
+    })
+}
 
-    let mut counts = Counts::default();
-    let tables = named_tables(&found_tables, &mut counts);
-    let tree_notes = structured
-        .as_ref()
-        .map(|s| super::tagged::notes(&s.report))
-        .unwrap_or_default();
-    let tree_trace = structured.as_ref().map_or_else(
-        || "structure=untagged".to_owned(),
-        |s| super::tagged::trace_fields(&s.report),
-    ); // ui-text-exempt: a trace field, never displayed
-
-    if tables.is_empty() {
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed
-            format!(
-                "export-tables-refused reason=no-tables pages={}",
-                plan.pages.len()
-            )
-        });
-        let mut notes = vec![t::no_tables(plan.pages.len())];
-        notes.extend(tree_notes);
-        notes.extend(page_notes(dense, unreadable));
-        super::record_notes(doc.edit_epoch, notes);
-        return;
-    }
-
-    let suggested = tableexport::suggested_path(&doc.path, plan.format);
-    let crate::app::files::Picked::Path(target) =
-        crate::app::files::pick_save_path(&suggested, t::save_dialog_title())
-    else {
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed
-            "export-tables-cancelled".to_owned()
-        });
-        return;
-    };
-
-    // What a workbook wrote, and the format's own disclosures.
+/// Write `tables` in the plan's format: one CSV per table, or one workbook of
+/// `found` through the engine's writer.
+fn write_tables(
+    plan: &TableExportPlan,
+    target: &Path,
+    found: &[Table],
+    tables: &[Named],
+) -> Written {
     let mut book = Book::default();
     let mut format_notes = Vec::new();
-    let written = match plan.format {
-        TableFormat::Csv => write_csv(&target, &tables),
-        TableFormat::Xlsx => write_workbook(&target, || {
+    let first = match plan.format {
+        TableFormat::Csv => write_csv(target, tables),
+        TableFormat::Xlsx => write_workbook(target, || {
             let options = XlsxOptions::default()
                 .with_sheets(plan.sheets.engine())
                 .with_numbers(plan.numbers.engine());
-            xlsx::write_xlsx(&found_tables, &options)
+            xlsx::write_xlsx(found, &options)
         })
         .map(|report| {
             book = Book {
@@ -159,13 +216,13 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &TableExportPlan) {
                 report.cells_truncated,
                 report.cells_beyond_limits,
             );
-            target.clone()
+            target.to_path_buf()
         }),
-        TableFormat::Ods => write_workbook(&target, || {
+        TableFormat::Ods => write_workbook(target, || {
             let options = OdsOptions::default()
                 .with_sheets(plan.sheets.engine())
                 .with_numbers(plan.numbers.engine());
-            ods::write_ods(&found_tables, &options)
+            ods::write_ods(found, &options)
         })
         .map(|report| {
             book = Book {
@@ -179,61 +236,81 @@ pub(super) fn export(doc: &mut OpenDoc, plan: &TableExportPlan) {
                 0,
                 report.cells_beyond_limits,
             );
-            target.clone()
+            target.to_path_buf()
         }),
     };
-    match written {
-        Ok(first) => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "export-tables format={} tables={} aligned={} headers={} merged={} \
-                     numbers={} ambiguous={} sheets={} sheet_option={} number_option={} \
-                     dense={dense} unreadable={unreadable} {tree_trace} first={}",
-                    plan.format.extension(),
-                    tables.len(),
-                    counts.aligned,
-                    counts.headers,
-                    counts.merged,
-                    book.numbers,
-                    book.ambiguous,
-                    book.sheets,
-                    plan.sheets.key(),
-                    plan.numbers.key(),
-                    first.display(),
-                )
-            });
-            let shown = first.display().to_string();
-            let mut notes = vec![if plan.format == TableFormat::Csv {
-                t::wrote_csv(&shown, tables.len())
-            } else {
-                t::wrote_workbook(&shown, tables.len(), book.sheets)
-            }];
-            if book.numbers > 0 {
-                notes.push(t::numbers_written(book.numbers));
-            }
-            notes.append(&mut format_notes);
-            if counts.aligned > 0 {
-                notes.push(t::aligned_tables(counts.aligned));
-            }
-            if counts.headers > 0 {
-                notes.push(t::headers_guessed(counts.headers));
-            }
-            if counts.merged > 0 {
-                notes.push(t::merged_cells(counts.merged));
-            }
-            notes.extend(tree_notes);
-            notes.extend(page_notes(dense, unreadable));
-            super::record_notes(doc.edit_epoch, notes);
-        }
-        Err(detail) => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!("export-tables-failed reason=write detail={detail}")
-            });
-            super::record_note(doc.edit_epoch, t::export_failed(&detail));
-        }
+    Written {
+        first,
+        book,
+        format_notes,
     }
+}
+
+/// The `export-tables` line for a written run.
+fn trace_written(
+    plan: &TableExportPlan,
+    found: &Found,
+    counts: &Counts,
+    book: &Book,
+    tables: usize,
+    first: &Path,
+) {
+    let (dense, unreadable, tree_trace) = (found.dense, found.unreadable, &found.tree_trace);
+    trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed
+        format!(
+            "export-tables format={} tables={tables} aligned={} headers={} merged={} \
+             numbers={} ambiguous={} sheets={} sheet_option={} number_option={} \
+             dense={dense} unreadable={unreadable} {tree_trace} first={}",
+            plan.format.extension(),
+            counts.aligned,
+            counts.headers,
+            counts.merged,
+            book.numbers,
+            book.ambiguous,
+            book.sheets,
+            plan.sheets.key(),
+            plan.numbers.key(),
+            first.display(),
+        )
+    });
+}
+
+/// A written run's receipt: the file first, then each count that is not zero.
+fn receipt(
+    plan: &TableExportPlan,
+    found: Found,
+    counts: &Counts,
+    mut written: Written,
+    tables: usize,
+) -> Vec<String> {
+    let shown = written
+        .first
+        .as_ref()
+        .map(|first| first.display().to_string())
+        .unwrap_or_default();
+    let book = &written.book;
+    let mut notes = vec![if plan.format == TableFormat::Csv {
+        t::wrote_csv(&shown, tables)
+    } else {
+        t::wrote_workbook(&shown, tables, book.sheets)
+    }];
+    if book.numbers > 0 {
+        notes.push(t::numbers_written(book.numbers));
+    }
+    notes.append(&mut written.format_notes);
+    if counts.aligned > 0 {
+        notes.push(t::aligned_tables(counts.aligned));
+    }
+    if counts.headers > 0 {
+        notes.push(t::headers_guessed(counts.headers));
+    }
+    if counts.merged > 0 {
+        notes.push(t::merged_cells(counts.merged));
+    }
+    notes.extend(found.tree_notes);
+    notes.extend(page_notes(found.dense, found.unreadable));
+    notes
 }
 
 /// The page-level disclosures, when there is anything to say.

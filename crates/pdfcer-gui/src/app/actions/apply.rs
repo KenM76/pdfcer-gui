@@ -1139,23 +1139,27 @@ impl PdfcerApp {
             }
             Action::Write(write) => match write {
                 // (the enum is `super::write::WriteAction`)
+                // The export actions and their whole disclosures live in
+                // `pdfcer_gui_export`; `export::export_doc` lends them the
+                // document with the app's save dialog.
                 super::write::WriteAction::Dxf { pages, options } => {
-                    super::export::dxf(doc, &pages, &options)
+                    pdfcer_gui_export::dxf(&mut super::export::export_doc(doc), &pages, &options)
                 }
-                // O120. The refusal of an impossible combination, the picker
-                // and the whole disclosure live in `super::export::image`.
-                super::write::WriteAction::Image { plan } => super::export::image(doc, &plan),
-                // The extraction, the scan refusal, the picker and the whole
-                // disclosure live in `super::export::text`. The refusal is the
-                // interesting half: a scanned page extracts successfully and
-                // returns nothing, and a zero-byte `.txt` on disk is
-                // indistinguishable from a successful export.
-                super::write::WriteAction::Text { plan } => super::export::text(doc, &plan),
+                super::write::WriteAction::Image { plan } => {
+                    pdfcer_gui_export::image(&mut super::export::export_doc(doc), &plan)
+                }
+                super::write::WriteAction::Text { plan } => {
+                    pdfcer_gui_export::text(&mut super::export::export_doc(doc), &plan)
+                }
                 super::write::WriteAction::Tables { plan } => {
-                    super::export_tables::export(doc, &plan)
+                    pdfcer_gui_export::tables(&mut super::export::export_doc(doc), &plan)
                 }
-                super::write::WriteAction::FormData => super::export::form_data(doc),
-                super::write::WriteAction::Word { plan } => super::export_word::export(doc, &plan),
+                super::write::WriteAction::FormData => {
+                    pdfcer_gui_export::form_data(&mut super::export::export_doc(doc))
+                }
+                super::write::WriteAction::Word { plan } => {
+                    pdfcer_gui_export::word(&mut super::export::export_doc(doc), &plan)
+                }
                 super::write::WriteAction::PurgePasswords => {
                     super::purge_passwords::purge(doc);
                 }

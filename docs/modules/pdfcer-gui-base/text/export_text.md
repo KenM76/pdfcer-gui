@@ -199,7 +199,7 @@ file present as a scan.
 
 # Why this is one of the few `TextDiagnostics` counters worth a sentence
 
-[`honesty_notes`](crate::app::actions::export) takes three of roughly
+[`honesty_notes`](pdfcer_gui_export::honesty_notes) takes three of roughly
 thirty, on the test *"does it change what the operator should do next?"*.
 This one passes that test for a reason that is easy to miss: §7.8.3 lets a
 **Type 3 font** omit its own `/Resources` and inherit **the page's**, so a

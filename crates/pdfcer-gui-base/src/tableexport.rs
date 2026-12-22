@@ -5,7 +5,7 @@
 //! the export action. CSV is one file per table; a workbook holds every table,
 //! grouped onto sheets as [`SheetGrouping`] says.
 //! `pdfcer_core::table_detect` finds the tables;
-//! `pdfcer_gui::app::actions::export_tables` writes them.
+//! `pdfcer_gui_export::tables` writes them.
 
 use std::path::{Path, PathBuf};
 

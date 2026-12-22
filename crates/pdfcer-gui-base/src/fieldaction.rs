@@ -165,7 +165,7 @@ pub enum FieldAction {
     /// knows which file.
     ///
     /// What they share is the reason a picker is not opened from a widget's
-    /// `clicked()` branch — `actions::export`'s header — namely that a native
+    /// `clicked()` branch — `pdfcer_gui_export`'s header — namely that a native
     /// modal blocks the thread while egui is part-way through building a frame
     /// that will not finish until the operator answers.
     Import {

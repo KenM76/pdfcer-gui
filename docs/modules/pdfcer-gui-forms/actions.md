@@ -298,11 +298,11 @@ resolving, and the operator's next act is very often a second nudge.
 
 ### `fn import_data`
 
-The mirror of `actions::export::form_data`.
+The mirror of `pdfcer_gui_export::form_data`.
 
 # Why this lives in `forms` and its twin lives in `export`
 
-`actions::export`'s header draws that boundary and it is a real one: *"none
+`pdfcer_gui_export`'s header draws that boundary and it is a real one: *"none
 of them changes the document at all. No `vector_edit`, no undo entry, no
 epoch bump, no cache invalidation. They read the open file and write a
 different one."*

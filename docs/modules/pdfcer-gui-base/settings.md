@@ -317,7 +317,7 @@ A test that "exports are unaffected" passes trivially if it never turns
 the mode on. So this turns it on — through the real
 [`crate::viewer::ViewState`], on a real opened document — and then asks
 the **funnel** what an export would be given. The funnel is what
-`app::actions::export`, `pdfcer_gui_printdialog::print`, `clipboard::place` and
+`pdfcer_gui_export`, `pdfcer_gui_printdialog::print`, `clipboard::place` and
 `panels::pages::thumbnails` all build from, so one assertion covers
 every one of them without four copies that could each be got wrong.
 

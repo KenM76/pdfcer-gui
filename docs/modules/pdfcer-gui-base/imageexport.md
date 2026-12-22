@@ -45,7 +45,7 @@ that will one day be worded for the wrong reason.**
 parse the typed range to decide whether its Export button is usable, so
 parsing again in the apply phase would be a second call to the same parser
 against a document that may have changed pages in between — the exact
-staleness `super::export::dxf`'s header refuses for `PageObjects`, arriving
+staleness `pdfcer_gui_export::dxf`'s header refuses for `PageObjects`, arriving
 by a different door.
 
 `ExportDxfDialog` freezes its page index at open for the same reason and
@@ -89,7 +89,7 @@ state"* at the site that sets it.
 
 `is_vector` decides what the *resolution hint* says and whether a JPEG
 quality control is drawn. It deliberately does not choose the writer:
-`app::actions::export::image` matches on the format, so a fifth format
+`pdfcer_gui_export::image` matches on the format, so a fifth format
 is a compile error there rather than a silent write of an EMF through
 the SVG encoder — which is precisely what an `if is_vector()` would
 have done on the day EMF was added.
@@ -209,7 +209,7 @@ count, so the hint has to say the second thing, and there is no
 quality control because nothing is being compressed.
 
 It is deliberately **not** the predicate that chooses the writer.
-`crate::app::actions::export::image` matches on the format itself, so
+`pdfcer_gui_export::image` matches on the format itself, so
 that adding a fifth format is a compile error there rather than a
 silent routing into whichever branch this happens to select. Two
 vector formats going through one `if` is exactly how the second one
@@ -385,7 +385,7 @@ assembled as one string and set once, and
 ### `fn suggested_path`
 
 Beside the document and named after it, with the chosen format's extension
-— `super::export::suggested_path`'s rule and its reason: *"a picker that
+— `pdfcer_gui_export::dxf::suggested_path`'s rule and its reason: *"a picker that
 opens in the last-used directory of some other application is a picker that
 makes the operator navigate back to their own project every time."*
 

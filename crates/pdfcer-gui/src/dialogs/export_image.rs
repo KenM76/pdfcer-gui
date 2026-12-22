@@ -32,7 +32,7 @@
 //!   position and size across openings within a session.
 //! - G7 destructive-verbs-named: **NOT APPLICABLE, and deliberately so.**
 //!   Nothing here is destructive: an export cannot change the document (see
-//!   `app::actions::export`'s header on why that is what makes these verbs a
+//!   `pdfcer_gui_export`'s header on why that is what makes these verbs a
 //!   family). The one thing it *can* overwrite is a file on disk, and that
 //!   confirmation is the system save dialog's, which G2 says is where it
 //!   belongs.

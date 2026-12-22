@@ -76,7 +76,7 @@ pub const PLANNED: &[(&str, &str)] = &[
     //    what the operator's documents will do.** A scanned drawing extracts
     //    text successfully and returns nothing, so a save-dialog-only text
     //    export would write a zero-byte `.txt` indistinguishable from a
-    //    successful export of a blank page. `app::actions::export::text`
+    //    successful export of a blank page. `pdfcer_gui_export::text`
     //    refuses before the picker opens and names `Recognise text`.
     // 3. **An entry here is REMOVED when the command ships, never annotated.**
     //    `planned_commands_are_genuinely_absent` asserts in both directions —

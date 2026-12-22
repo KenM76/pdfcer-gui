@@ -26,5 +26,5 @@ Off the desktop, scripted pointer only.
 
 ## Falsified by
 
-Ignoring `plan.plates` in `app::actions::export::image` writes one composite
+Ignoring `plan.plates` in `pdfcer_gui_export::image` writes one composite
 metafile and no `export-image-plate` line.

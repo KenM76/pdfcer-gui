@@ -21,7 +21,7 @@ which is also what `read_structure_tree_in_pages` requires.
 
 ## What it runs
 
-`app::actions::export_word::export` with the `WordExportPlan`:
+`pdfcer_gui_export::word` with the `WordExportPlan`:
 
 1. `taggedexport::lay_out` over the plan's pages, under the chosen
    `StructureSource`. *The page layout only* is `StructureUse::Never`: the

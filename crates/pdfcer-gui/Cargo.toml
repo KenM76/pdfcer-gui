@@ -62,7 +62,7 @@ jpx = ["pdfcer-core/jpx", "pdfcer-render/jpx"]
 # `jxl` — JPEG XL pictures drawn on the page and placed by Insert image.
 jxl = ["pdfcer-core/jxl", "pdfcer-render/jxl", "pdfcer-gui-base/jxl"]
 # `jxl-write` — Export as image writes JPEG XL. Without it the format is not offered.
-jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write"]
+jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdfcer-gui-export/jxl-write"]
 
 # `3d` — the PRC reader in `pdfcer-3d`, for the Attachments panel's
 # *Save as mesh…* (STL/OBJ), and the engine's poster drawn from the model when
@@ -292,6 +292,8 @@ pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
 # pdfcer-gui-objects: the Objects panel, re-exported at `panels::objects`.
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+# pdfcer-gui-export: the export actions, reached through `app::actions::export`.
+pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.

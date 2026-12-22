@@ -112,7 +112,7 @@ pub use pdfcer_gui_base::editdisclosure as disclosure;
 /// The four actions that replace the open document — Open, New, NewSized,
 /// Close — and the two guards all four share.
 mod document;
-/// What leaves the document — DXF today, and the sixth sibling of [`apply`].
+/// What leaves the document: the wiring for `pdfcer_gui_export`.
 pub mod export;
 /// The document-level font verbs — embedding the programs a document names but
 /// does not carry. Its header carries the one thing a reader must not move:
@@ -305,10 +305,6 @@ pub use pdfcer_gui_base::exporttext;
 /// and CSV encoding.
 pub use pdfcer_gui_base::tableexport;
 pub use pdfcer_gui_base::wordexport;
-/// File ▸ Export ▸ Tables…: detect, filter to the plan, write.
-mod export_tables;
-/// File ▸ Export ▸ Word document…: lay out, find tables, write `.docx`.
-mod export_word;
 /// **A text file becomes pages** — `Action::ImportText`'s body, on
 /// `EditSession::place_text`. Mostly a disclosure: its header lists the
 /// judgements `PlaceTextReport` carries about the operator's own file, and why
@@ -324,8 +320,6 @@ mod remove_metadata;
 pub mod selecting;
 /// File ▸ Export ▸ the QDF round trip: export for hand editing, compile back.
 mod structure;
-/// A tagged PDF's own structure for the Word and table exports, with its disclosure.
-use pdfcer_gui_base::taggedexport as tagged;
 
 #[cfg(test)]
 mod tests;

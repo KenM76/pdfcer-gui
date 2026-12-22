@@ -542,7 +542,7 @@ mod tests {
     /// Because the paragraph already exists, at four sites, and this project
     /// has spent several corrections proving that a rule written next to the
     /// code it governs is not a mechanism. The concrete danger has a name and
-    /// it is one line long: `app::actions::export`'s image export deliberately
+    /// it is one line long: `pdfcer_gui_export`'s image export deliberately
     /// reads the *document's* annotation stance and layer overrides, arguing —
     /// correctly — that an export should be **"a picture of what you can
     /// see"**. Extending that reasoning by one field, in good faith, next year,

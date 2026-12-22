@@ -53,7 +53,7 @@ window that offers to extract the document.
 ⇒ So this window states the **standing** losses (layout, derived breaks,
 style) where an operator can weigh them before pressing, and the *counted*
 ones — the empty pages, the unreadable fonts, the scan refusal — arrive
-afterwards, off-canvas, from `app::actions::export::text`. That is the same
+afterwards, off-canvas, from `pdfcer_gui_export::text`. That is the same
 two-part shape [`crate::text::export_text`]'s header sets out, and it is why
 the losses are said twice in two different registers rather than once.
 

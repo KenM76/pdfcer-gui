@@ -789,7 +789,7 @@ impl PdfcerApp {
             // No dialog, unlike its DXF neighbour one line above: the format
             // is the extension the operator types in the save picker, which is
             // how every application on this desktop does it and is one modal
-            // window rather than two. See `actions::export::form_data`.
+            // window rather than two. See `pdfcer_gui_export::form_data`.
             // The SECOND-ROUTE arms live in `dispatch::routes` — three of
             // them.
             //

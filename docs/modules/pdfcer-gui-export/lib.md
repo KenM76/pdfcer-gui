@@ -1,46 +1,35 @@
-# `app::actions::export` — writing part of the document out as something
-else
+# `pdfcer-gui-export` — what leaves the document
 
-## Why this is its own file
+The export actions: DXF, image (PNG, JPEG, JPEG XL, SVG, EMF and EMF plates),
+plain text, tables (CSV, XLSX, ODS), form data (FDF, XFDF, CSV) and Word.
+None of them changes the document: no `vector_edit`, no undo entry, no epoch
+bump. They read the open file (through `session.view()`, so unsaved edits
+are exported) and write a different one, so the rules that apply are file
+rules: a save picker, a refusal before it when the result would be empty,
+and a receipt recorded off-canvas through `pdfcer_gui_base::editdisclosure`.
 
-The sixth sibling of [`super::apply`], drawn along the same seam the other
-five are: *what class of thing does this verb act on?* — pages there,
-annotations in `annots`, the dimensioning model in `dimensions`, page
-content in `apply`, redaction marks in `redact`. This is **what leaves the
-document**.
+## The seam
 
-It is a real subject rather than a size-driven cut, and the evidence is the
-property every verb here shares and no verb elsewhere does: **none of them
-changes the document at all.** No `vector_edit`, no undo entry, no epoch
-bump, no cache invalidation. They read the open file and write a different
-one, which makes every rule the mutation funnel enforces irrelevant to them
-and every rule about *file* handling — a save picker, an overwrite, a
-partial write — apply instead.
+Every action takes an `ExportDoc`: the open document (it dereferences to
+`pdfcer_gui_base::opendoc::OpenDoc`) plus a `Copy` `Host` of function
+pointers that `pdfcer-gui` names once in `app::actions::export::HOST`, with
+`export_doc()` building the handle. The actions are reached from
+`app::actions::apply` on `Action::Write`.
 
-`super::pages::extract` is the same shape and stayed in `pages` because its
-subject is a page set. If a third export lands, that is the moment to move
-it here.
+| field | the application's answer |
+|---|---|
+| `save_path` | the native save dialog (`app::files::pick_save_path`); `None` when dismissed or unavailable |
 
-## The third export landed, and the trigger above FIRED
+`page_list` is re-exported at `app::actions::export` for the DXF dialog.
+The plans (`imageexport`, `exporttext`, `tableexport`, `wordexport`), the
+tagged-structure reader (`taggedexport`), the settings funnel and the
+sentences are `pdfcer-gui-base`'s.
 
-[`image`] — `OPERATOR_REQUESTS.md` **O120**, PNG / JPEG / SVG — is the third,
-and it is written here rather than in a module of its own, which is the
-easier half of what the sentence above asks for. The harder half is
-**`pages::extract` has not moved**, and that is recorded rather than quietly
-not done:
-
-* The condition is met. Three exports now exist and the family is real.
-* Moving `extract` is a change to `pages`, to `apply`'s dispatch and to
-  whatever names it, made in the same pass as a new feature — and this
-  project's own record of what that produces is `RIBBON_IA.md`'s repeated
-  lesson that a taxonomy move and a capability arriving together make a diff
-  nobody can review as either.
-
-⇒ So the trigger is left **armed and stated** rather than silently reset. The
-next reader of this header is looking at a condition that has fired, with
-the reason it was not acted on written beside it, which is the shape this
-project uses everywhere else for a decision deferred on purpose. What must
-not happen is the sentence above being read as still-waiting: it is not.
+Modules: `host.rs` (seam types), `dxf.rs`, `form.rs`, `image.rs` with
+`image/writers.rs` (the per-format byte writers) and `image/plates.rs`,
+`text.rs` (also `honesty_notes`, shared with Word), `tables.rs`, `word.rs`.
+`pages::extract` writes a file too and stays in `pdfcer-gui-pages`: its
+subject is a page set.
 
 ## Why an export is an `Action` at all
 

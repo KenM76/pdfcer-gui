@@ -83,7 +83,7 @@ invalidation.
 
 # The order of operations, and why the picker is first
 
-Opposite to `super::export::dxf`, which writes first and asks second. That
+Opposite to `pdfcer_gui_export::dxf`, which writes first and asks second. That
 verb can do it because its write *cannot fail*; this one has nothing to
 produce until the operator has named a file, so the picker is the first
 step by necessity rather than by choice.
@@ -182,7 +182,7 @@ frame can take the row away before this action is applied.
 ### `fn suggested_path`
 
 Beside the **document**, named after the attachment — which is the
-combination the two halves of the rule give. `super::export::suggested_path`
+combination the two halves of the rule give. `pdfcer_gui_export::dxf::suggested_path`
 states the directory half and its reason: *"a picker that opens in the
 last-used directory of some other application is a picker that makes the
 operator navigate back to their own project every time."* The name half is

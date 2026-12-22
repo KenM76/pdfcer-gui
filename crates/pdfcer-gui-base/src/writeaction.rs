@@ -120,7 +120,7 @@ pub enum WriteAction {
     /// dialog collected both before the action was raised. This one has no
     /// dialog: the format is decided by the extension the operator types in the
     /// save picker, and the picker opens inside the apply phase for the reason
-    /// `actions::export`'s header gives — **a native file dialog must not open
+    /// `pdfcer_gui_export`'s header gives — **a native file dialog must not open
     /// inside a layout pass**, because it blocks the thread while egui is
     /// part-way through a frame.
     ///

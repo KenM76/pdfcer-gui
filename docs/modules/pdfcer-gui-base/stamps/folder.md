@@ -106,5 +106,5 @@ better for anyone who ever opens that folder.
 same hazard applies to building the string. A category of `Rev. 2` would
 have `set_extension` replace `2` and produce `Rev..pdf`, so the extension
 is concatenated, never substituted. The finding is
-`app/actions/export.rs`'s and is repeated here because the next person to
+`pdfcer-gui-export/src/dxf.rs`'s and is repeated here because the next person to
 write a suggested filename will not have read that one.

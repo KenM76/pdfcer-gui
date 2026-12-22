@@ -3208,6 +3208,7 @@ dependencies = [
  "pdfcer-gui-3d",
  "pdfcer-gui-align",
  "pdfcer-gui-base",
+ "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
@@ -3274,6 +3275,16 @@ dependencies = [
  "pdfcer-print",
  "pdfcer-render",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "pdfcer-gui-export"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
+ "pdfcer-emf",
+ "pdfcer-gui-base",
+ "pdfcer-render",
 ]
 
 [[package]]

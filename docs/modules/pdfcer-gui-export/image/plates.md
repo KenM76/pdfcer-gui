@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/export/plates`
+# `pdfcer-gui-export/image/plates`
 
 One page of an image export written as one EMF per separation plate, through
 `pdfcer_emf::export_emf_plates_view`. The recording scale and patch
