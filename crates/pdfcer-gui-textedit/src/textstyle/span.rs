@@ -27,26 +27,20 @@ use pdfcer_core::text_edit::{
 };
 
 use super::StyleChange;
-use crate::app::actions::text::Decoration;
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
-use crate::canvas::textsel::{self, PageContext, TextSelection};
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::textselection::TextSelection;
+use pdfcer_gui_base::textverbs::Decoration;
+
+use super::host::StyleDoc;
 use crate::text::status as t;
 
 /// A range's two ends, start inclusive and end exclusive.
-pub(in crate::app::actions) type Span = (TextPosition, TextPosition);
+pub type Span = (TextPosition, TextPosition);
 
 /// The range read against the current page, if it still names `expected`.
-fn fresh(doc: &OpenDoc, page: usize, span: Span, expected: &str) -> Option<TextSelection> {
-    let text = doc.provenance_page_text(page)?;
-    let page_ref = doc.pages.get(page)?;
-    let ctx = PageContext {
-        text: &text,
-        page: page_ref,
-        index: page,
-        epoch: doc.edit_epoch,
-    };
-    textsel::span(&ctx, span.0, span.1).filter(|s| s.text == expected)
+fn fresh(doc: &StyleDoc<'_>, page: usize, span: Span, expected: &str) -> Option<TextSelection> {
+    (doc.host().select_span)(doc.doc(), page, span.0, span.1).filter(|s| s.text == expected)
 }
 
 /// One `format_text` call of a range restyle.
@@ -75,12 +69,12 @@ fn pieces(doc: &OpenDoc, page: usize, span: Span) -> Result<Vec<Piece>, t::TextS
         } else {
             r.text.len()
         };
-        for op in crate::canvas::textedit::pin::operators_in_run(&model, &text, run) {
+        for op in crate::pin::operators_in_run(&model, &text, run) {
             let (a, b) = (lo.max(op.text.start), hi.min(op.text.end));
             if a >= b {
                 continue;
             }
-            let crate::canvas::textedit::pin::Pinned {
+            let crate::pin::Pinned {
                 span: pin, target, ..
             } = op.pin;
             let req = if a == op.text.start && b == op.text.end {
@@ -112,15 +106,15 @@ fn occurrence(whole: &str, cut: &str, at: usize) -> Option<usize> {
 }
 
 /// Restyle exactly the characters `span` covers, then keep them selected.
-pub(in crate::app::actions) fn apply(
-    doc: &mut OpenDoc,
+pub fn apply(
+    doc: &mut StyleDoc<'_>,
     page: usize,
     span: Span,
     expected: &str,
     change: &StyleChange,
 ) {
     if fresh(doc, page, span, expected).is_none() {
-        refuse(page, t::TextStyleRefusal::SpanMoved, "moved");
+        refuse(doc, page, t::TextStyleRefusal::SpanMoved, "moved");
         return;
     }
     let Some(pieces) = checked_pieces(doc, page, span) else {
@@ -128,7 +122,7 @@ pub(in crate::app::actions) fn apply(
     };
     // Bold and Italic offer the operator's donor faces to the ladder's rung 3.
     let donors = if matches!(change, StyleChange::Weight { .. }) {
-        super::donor::plans(doc, &super::donor::chars_of([expected]))
+        super::donor::plans(doc.doc(), &super::donor::chars_of([expected]))
     } else {
         Vec::new()
     };
@@ -143,8 +137,9 @@ pub(in crate::app::actions) fn apply(
         })
         .collect();
     let (applied, total) = run_pieces(doc, page, pieces);
-    doc.text_selection = fresh(doc, page, span, expected);
-    let kept = doc.text_selection.is_some();
+    let renewed = fresh(doc, page, span, expected);
+    let kept = renewed.is_some();
+    *doc.text_selection() = renewed;
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(
@@ -156,15 +151,15 @@ pub(in crate::app::actions) fn apply(
 }
 
 /// The pieces of `span`, or `None` after saying why there are none.
-fn checked_pieces(doc: &OpenDoc, page: usize, span: Span) -> Option<Vec<Piece>> {
-    match pieces(doc, page, span) {
+fn checked_pieces(doc: &StyleDoc<'_>, page: usize, span: Span) -> Option<Vec<Piece>> {
+    match pieces(doc.doc(), page, span) {
         Ok(pieces) if !pieces.is_empty() => Some(pieces),
         Ok(_) => {
-            refuse(page, t::TextStyleRefusal::NoRun, "no-glyphs");
+            refuse(doc, page, t::TextStyleRefusal::NoRun, "no-glyphs");
             None
         }
         Err(why) => {
-            refuse(page, why, "pieces");
+            refuse(doc, page, why, "pieces");
             None
         }
     }
@@ -172,8 +167,8 @@ fn checked_pieces(doc: &OpenDoc, page: usize, span: Span) -> Option<Vec<Piece>> 
 
 /// Send each piece's request, last first, stopping at the first refusal;
 /// records the gesture's disclosures and returns `(applied, total)`.
-fn run_pieces(doc: &mut OpenDoc, page: usize, pieces: Vec<Piece>) -> (usize, usize) {
-    let policy = doc.settings.style_policy;
+fn run_pieces(doc: &mut StyleDoc<'_>, page: usize, pieces: Vec<Piece>) -> (usize, usize) {
+    let policy = doc.doc().settings.style_policy;
     let total = pieces.len();
     let mut carried: Vec<String> = Vec::new();
     let mut applied = 0_usize;
@@ -186,7 +181,7 @@ fn run_pieces(doc: &mut OpenDoc, page: usize, pieces: Vec<Piece>) -> (usize, usi
             }
             Err(error) => {
                 if applied > 0 {
-                    decline::record_text_style(t::TextStyleRefusal::PartOnly);
+                    doc.decline(Declined::TextStyle(t::TextStyleRefusal::PartOnly));
                 }
                 let run = piece.run;
                 crate::diag::trace(|| {
@@ -203,28 +198,22 @@ fn run_pieces(doc: &mut OpenDoc, page: usize, pieces: Vec<Piece>) -> (usize, usi
     if applied > 0 {
         // One range is one piece of text to the operator, however many
         // operators it crossed, so no "N runs" sentence.
-        super::emit_carried(doc, page, applied, 1, &carried);
+        super::emit_carried(doc.doc(), page, applied, 1, &carried);
     }
     (applied, total)
 }
 
 /// Turn an underline or strikethrough on or off under exactly the characters
 /// `span` covers, then keep them selected.
-pub(in crate::app::actions) fn decorate(
-    doc: &mut OpenDoc,
-    page: usize,
-    span: Span,
-    expected: &str,
-    kind: Decoration,
-) {
+pub fn decorate(doc: &mut StyleDoc<'_>, page: usize, span: Span, expected: &str, kind: Decoration) {
     if fresh(doc, page, span, expected).is_none() {
-        refuse(page, t::TextStyleRefusal::SpanMoved, "moved");
+        refuse(doc, page, t::TextStyleRefusal::SpanMoved, "moved");
         return;
     }
     let Some(pieces) = checked_pieces(doc, page, span) else {
         return;
     };
-    let lines = |at| crate::canvas::textedit::weight::lines_at(doc, page, at).unwrap_or_default();
+    let lines = |at| crate::weight::lines_at(doc.doc(), page, at).unwrap_or_default();
     let on = !carries(lines(span.0), kind);
     let pieces: Vec<Piece> = pieces
         .into_iter()
@@ -234,7 +223,7 @@ pub(in crate::app::actions) fn decorate(
         })
         .collect();
     let (applied, total) = run_pieces(doc, page, pieces);
-    doc.text_selection = fresh(doc, page, span, expected);
+    *doc.text_selection() = fresh(doc, page, span, expected);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(
@@ -261,8 +250,8 @@ const fn with(set: DecorationSet, kind: Decoration, on: bool) -> DecorationSet {
 }
 
 /// Say why on the bar and in the trace; change nothing.
-fn refuse(page: usize, why: t::TextStyleRefusal, reason: &str) {
-    decline::record_text_style(why);
+fn refuse(doc: &StyleDoc<'_>, page: usize, why: t::TextStyleRefusal, reason: &str) {
+    doc.decline(Declined::TextStyle(why));
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!("text-style-declined page={page} reason={reason}")

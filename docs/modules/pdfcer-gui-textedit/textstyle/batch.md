@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/restylebatch`
+# `pdfcer-gui-textedit/textstyle/batch`
 
 One restyle gesture (a size typed in Properties, a font, bold, italic, colour,
 a decoration) over any number of runs, as **one** `EditSession::format_texts`

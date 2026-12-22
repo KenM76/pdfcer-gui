@@ -88,7 +88,7 @@ claim in writing on 2026-08-27 after reproducing the counter-example.
 may not map every glyph in the run, in which case `set_font` refuses it and
 synthesis is already gated off. On `textedit/format_family.pdf` bold is
 reachable by neither verb. Filed, confirmed, and queued first by the
-engine; `crate::app::actions::textstyle`'s header carries the whole of it.
+engine; `pdfcer_gui_textedit::textstyle`'s header carries the whole of it.
 
 The conclusion survives its premise, which is why the two buttons still
 do not grey. Greying them would mean predicting a refusal that depends on a
@@ -98,7 +98,7 @@ named refusal, which is what happens.
 
 pdfcer-core's instruction, verbatim: *"Do not grey out a bold button. Offer
 it, and surface the disclosure when synthesis fires."*
-`crate::app::actions::textstyle` takes whichever verb the page allows and
+`pdfcer_gui_textedit::textstyle` takes whichever verb the page allows and
 discloses which one it took.
 
 

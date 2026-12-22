@@ -149,7 +149,7 @@ benchmark sheet. Two calls would be two extractions for one question.
 
 ### `fn operators`
 
-The form `crate::app::actions::textstyle` wants: a restyle acts on operators
+The form `crate::textstyle` wants: a restyle acts on operators
 and a selection names runs, and this is the hop between them. See
 [`operators_in_run`] for why the two are not the same thing.
 
@@ -260,7 +260,7 @@ their own `text_start`/`text_len`. Every byte comes from a glyph, so no
 
 Content order, ascending. A caller wanting the descending order that keeps
 byte offsets stable across edits reverses it, and
-`crate::app::actions::textstyle` does, with the argument.
+`crate::textstyle` does, with the argument.
 
 ### `struct ObjectText`
 

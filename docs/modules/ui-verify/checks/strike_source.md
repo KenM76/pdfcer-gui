@@ -5,7 +5,7 @@
 clause for that source and no other.
 
 The engine writes the clause into `FormatReport::disclosures`, which
-`app::actions::textstyle::format_op` passes through verbatim. The shell
+`pdfcer_gui_textedit::textstyle::format_op` passes through verbatim. The shell
 composes no strikethrough sentence of its own, so what it owes is the trace:
 `text-strike-source page=… source=font_table|x_height|quarter_em`, and the
 gesture's notes on `text-style-disclosed … notes=…` so a check can read what

@@ -122,15 +122,30 @@ pub(in crate::canvas) fn drag(
     // From here on the gesture is over: the trail must not survive into the next
     // stroke whatever happens below, including every refusal.
     clear(ctx);
+    commit(pen, kind, page_index, page, &kept, raw, actions);
+    None
+}
+
+/// Author the finished stroke `kept` (simplified from `raw` distinct points),
+/// or decline it.
+fn commit(
+    pen: super::pen::Pen,
+    kind: MarkupKind,
+    page_index: usize,
+    page: Option<&Page>,
+    kept: &[Pos2],
+    raw: usize,
+    actions: &mut Vec<Action>,
+) {
     let Some(page) = page else {
         super::decline(kind, page_index, super::Refusal::NoPage);
-        return None;
+        return;
     };
     let mut points: Vec<(f64, f64)> = Vec::with_capacity(kept.len());
-    for at in &kept {
+    for at in kept {
         let Some(point) = super::vertex::page_point(*at, page) else {
             super::decline(kind, page_index, super::Refusal::DegeneratePage);
-            return None;
+            return;
         };
         points.push(point);
     }
@@ -158,7 +173,6 @@ pub(in crate::canvas) fn drag(
         }
         Err(reason) => super::decline(kind, page_index, reason),
     }
-    None
 }
 
 /// Paint the freehand trail.

@@ -49,7 +49,7 @@ itself that caller and it already performs the write — on both of its paths:
   writes for one object id in one command would let the later silently win.
 
 Both also push a disclosure when the target `/Resources` turns out to be
-shared with other pages. `crate::app::actions::textstyle` already surfaces
+shared with other pages. `pdfcer_gui_textedit::textstyle` already surfaces
 the engine's disclosures verbatim, so that one arrives on the status bar with
 no code here.
 

@@ -37,12 +37,7 @@ fn on_page<R>(body: impl FnOnce(&PageContext<'_>) -> R) -> R {
     let doc: OpenDoc = open_fixture(FOUR_PAGES);
     let text = doc.page_text().expect("the fixture's first page extracts");
     let page = doc.pages.first().expect("the fixture has pages");
-    body(&PageContext {
-        text: &text,
-        page,
-        index: 0,
-        epoch: doc.edit_epoch,
-    })
+    body(&PageContext::new(&text, page, 0, doc.edit_epoch))
 }
 
 /// Run `body` against page 0 of **this** repository's rotated-text fixture.
@@ -50,12 +45,7 @@ fn on_rotated_page<R>(body: impl FnOnce(&PageContext<'_>) -> R) -> R {
     let doc: OpenDoc = open_local_fixture(ROTATED_TEXT);
     let text = doc.page_text().expect("the fixture's page extracts");
     let page = doc.pages.first().expect("the fixture has a page");
-    body(&PageContext {
-        text: &text,
-        page,
-        index: 0,
-        epoch: doc.edit_epoch,
-    })
+    body(&PageContext::new(&text, page, 0, doc.edit_epoch))
 }
 
 /// The canvas point on a rotated string, `fraction` of the way along it.

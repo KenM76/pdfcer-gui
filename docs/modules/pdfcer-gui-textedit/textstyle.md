@@ -1,4 +1,4 @@
-# `app::actions::textstyle` — changing how existing text looks
+# `textstyle` — changing how existing text looks
 
 > *"We should also have all the font tools available that Word does."*
 > — `OPERATOR_REQUESTS.md` **O37**
@@ -11,6 +11,25 @@ how existing text looked at all. Every cross in that column was wrong:
 twice since. **An absence claim about a crate you do not build is a claim
 about every route, and one verb is not every route.** This module exists
 because somebody asked the engine instead of inferring from its index.
+
+## The handle
+
+Every verb takes a `host::StyleDoc` rather than the whole open document: the
+document to read, the text selection and the style donors to write, and a
+`host::Host` that `pdfcer-gui` supplies once as `app::actions::textstyle::HOST`.
+
+| `Host` field | what the application does |
+|---|---|
+| `edit` | runs the edit through its funnel, scoped by `host::Scope` (`Document`, or `Page` for a run-width fit) |
+| `decline` | puts a `Declined::TextStyle` or `Declined::Reflow` on the status line |
+| `select_span` | resolves a character span against the provenance text cache (`canvas::textsel::span`) |
+| `reselect` | re-resolves the operator's sweep after an edit (`canvas::textsel::reresolve`) |
+| `pick_font_file` | the font-file dialog; `None` when cancelled |
+
+An engine refusal reaches the funnel as `host::Refused` (`Format` or
+`Reflow`), for which the application implements its encryption test. A decline
+recorded from inside an edit closure is recorded before the funnel's own
+generic sentence, which then stands aside.
 
 ## What can actually be changed
 
@@ -146,7 +165,7 @@ defect that ships because the case that breaks it is the one nobody tries.
 A gesture's requests go to `EditSession::format_texts` in one call: one
 plan of the stream, one undo entry, one re-render. The engine refuses a
 batch it must apply one request at a time above the undo depth, and only
-then is the gesture split. See `restylebatch.md`.
+then is the gesture split. See `textstyle/batch.md`.
 
 ## Item notes
 
@@ -189,7 +208,7 @@ across an extraction, which `TextSelection::runs` does not yet offer.
 Sweep three words. Press **Bold**: it applies. Press **Italic**: nothing
 happens, and nothing says why. The wash has also gone from the page.
 
-Bold is an edit, `super::apply::vector_edit` bumps `edit_epoch` on success,
+Bold is an edit, the application's funnel (`Host::edit`) bumps `edit_epoch` on success,
 and `TextSelection::live` is an equality test against that number. From the
 frame after Bold the selection reports itself stale: it paints nothing and
 `TextSelection::runs` hands back an empty list, so Italic's operand is empty

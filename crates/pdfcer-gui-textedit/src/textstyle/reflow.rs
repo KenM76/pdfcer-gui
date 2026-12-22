@@ -2,8 +2,11 @@
 
 use pdfcer_core::text_edit::{BlockAlignment, ReflowApplyReport, ReflowRequest};
 
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::host::{Scope, StyleDoc, vector_edit};
 use super::reflow_refusal;
-use crate::app::state::OpenDoc;
 
 /// **Re-wrap one paragraph to its own box.** `OPERATOR_REQUESTS.md` **O54**.
 ///
@@ -48,8 +51,8 @@ use crate::app::state::OpenDoc;
 ///
 /// `alignment` is `None` to keep the paragraph's own alignment (O54) and
 /// `Some` to set it (O271).
-pub(in crate::app::actions) fn reflow(
-    doc: &mut OpenDoc,
+pub fn reflow(
+    doc: &mut StyleDoc<'_>,
     page: usize,
     block: usize,
     alignment: Option<BlockAlignment>,
@@ -77,10 +80,11 @@ pub(in crate::app::actions) fn reflow(
     // after `File > Open`.
     //
     // ⇒ What stands in its place is **nothing**. The call below routes the
-    // engine's refusal through `record_reflow`, so the operator meets a specific
+    // engine's refusal to the host's decline as `Declined::Reflow`, so the operator meets a specific
     // sentence rather than a blanket one, and the sentence stays the engine's.
-    let request = reflow_request(doc, page, alignment, width);
-    crate::app::actions::apply::vector_edit(doc, "reflow-block", page, 1, |session| {
+    let request = reflow_request(doc.doc(), page, alignment, width);
+    let decline = doc.host().decline;
+    vector_edit(doc, ("reflow-block", page, 1), Scope::Document, |session| {
         session
             .text_mut()
             .reflow_block(page, block, &request)
@@ -102,7 +106,7 @@ pub(in crate::app::actions) fn reflow(
             // documented purpose (*"unless the verb already said something
             // better"*); this is the first verb to use it.
             .inspect_err(|error| {
-                crate::app::status::decline::record_reflow(reflow_refusal(error));
+                decline(Declined::Reflow(reflow_refusal(error)));
             })
             .map(|report| {
                 applied = true;

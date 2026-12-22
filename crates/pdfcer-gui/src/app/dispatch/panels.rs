@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/panels.md`.
 
-use egui_shell::dock::PanelId;
+use egui_shell::dock::{DockLayout, PanelId};
 
 use crate::app::PdfcerApp;
 
@@ -38,6 +38,34 @@ impl PdfcerApp {
     /// Dispatch one of the panel-layout commands.
     pub(in crate::app) fn dispatch_panel_layout(&mut self, id: &str) -> bool {
         match id {
+            "view.panel_float" | "view.panel_dock" | "view.panel_close" => {
+                self.dispatch_panel_menu(id)
+            }
+            "view.dock_all_panels" => self.dock_all_panels(),
+            "view.ribbon_auto_hide" | "view.rail_auto_hide" => self.toggle_auto_hide(id),
+            _ => false,
+        }
+    }
+
+    /// Take the menu's panel, apply `op` to the layout, and record the layout
+    /// when it changed. Returns the panel and whether `op` changed anything.
+    fn relocate_menu_panel(
+        &mut self,
+        op: impl FnOnce(&mut DockLayout, &PanelId) -> bool,
+    ) -> (Option<PanelId>, bool) {
+        let panel = self.take_menu_panel();
+        let changed = panel
+            .as_ref()
+            .is_some_and(|p| op(self.dock.layout_mut(), p));
+        if changed {
+            self.record_panel_layout();
+        }
+        (panel, changed)
+    }
+
+    /// The right-clicked panel's own verbs: float, dock back, close.
+    fn dispatch_panel_menu(&mut self, id: &str) -> bool {
+        match id {
             // **Float** — tear the right-clicked panel out into a
             // window.
             //
@@ -47,13 +75,7 @@ impl PdfcerApp {
             // the attempt, because "the command ran" and "the panel
             // moved" are different facts and a harness needs the second.
             "view.panel_float" => {
-                let panel = self.take_menu_panel();
-                let moved = panel
-                    .as_ref()
-                    .is_some_and(|p| self.dock.layout_mut().float(p));
-                if moved {
-                    self.record_panel_layout();
-                }
+                let (panel, moved) = self.relocate_menu_panel(DockLayout::float);
                 crate::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
@@ -67,13 +89,7 @@ impl PdfcerApp {
             // `egui_shell::dock::float::DockLayout::dock_back` for why the
             // home is rebuilt rather than clamped into.
             "view.panel_dock" => {
-                let panel = self.take_menu_panel();
-                let moved = panel
-                    .as_ref()
-                    .is_some_and(|p| self.dock.layout_mut().dock_back(p));
-                if moved {
-                    self.record_panel_layout();
-                }
+                let (panel, moved) = self.relocate_menu_panel(DockLayout::dock_back);
                 crate::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
@@ -93,13 +109,7 @@ impl PdfcerApp {
             // depending on where the panel happened to be would be two
             // commands sharing a name.
             "view.panel_close" => {
-                let panel = self.take_menu_panel();
-                let closed = panel
-                    .as_ref()
-                    .is_some_and(|p| self.dock.layout_mut().close(p));
-                if closed {
-                    self.record_panel_layout();
-                }
+                let (panel, closed) = self.relocate_menu_panel(DockLayout::close);
                 crate::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
@@ -109,47 +119,51 @@ impl PdfcerApp {
                 });
                 true
             }
-            // **Dock all** — the recovery verb, and it takes no
-            // operand.
-            //
-            // It takes none deliberately: the state it exists to recover
-            // from is one where the operator cannot point at the window,
-            // so a version that needed them to name a panel would be
-            // unusable exactly when it is needed. See
-            // `crate::text::commands::view_dock_all_panels` for the whole
-            // argument, and `egui_shell::dock::float::honour_position` for
-            // what the heuristic half cannot promise and this can.
-            "view.dock_all_panels" => {
-                // The parked operand is dropped rather than read: this
-                // command can be raised from the ribbon, where there is no
-                // panel, and leaving a stale one parked would hand it to
-                // whatever ran next.
-                let _ = self.take_menu_panel();
-                let docked = self.dock.layout_mut().dock_all_floating();
-                if docked > 0 {
-                    self.record_panel_layout();
-                }
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed.
-                    format!("panels-dock-all docked={docked}")
-                });
-                true
-            }
-            // THE TWO AUTO-HIDE TOGGLES. See `egui_shell::peek` for the
-            // interaction model and for the R128 bound that keeps it out of a
-            // feedback loop.
-            //
-            // Each writes the PREFERENCE and lets the frame loop push it
-            // into the shell, rather than calling `set_auto_hide` here. The two
-            // routes would otherwise disagree the moment a preferences file is
-            // reloaded: `RibbonState::sync_auto_hide` runs every frame and
-            // would immediately undo a shell-only change. One source of truth,
-            // and it is the one that survives a restart.
-            //
-            // `save_prefs` rather than a dirty flag, for the reason
-            // `view.smart_select`'s arm gives: a setting the operator changed
-            // from a control and lost on a crash is a control that reports
-            // having done something it did not do.
+            _ => false,
+        }
+    }
+
+    /// **Dock all** — the recovery verb, and it takes no operand.
+    ///
+    /// It takes none deliberately: the state it exists to recover from is one
+    /// where the operator cannot point at the window, so a version that needed
+    /// them to name a panel would be unusable exactly when it is needed. See
+    /// `crate::text::commands::view_dock_all_panels` for the whole argument,
+    /// and `egui_shell::dock::float::honour_position` for what the heuristic
+    /// half cannot promise and this can.
+    fn dock_all_panels(&mut self) -> bool {
+        // The parked operand is dropped rather than read: this
+        // command can be raised from the ribbon, where there is no
+        // panel, and leaving a stale one parked would hand it to
+        // whatever ran next.
+        let _ = self.take_menu_panel();
+        let docked = self.dock.layout_mut().dock_all_floating();
+        if docked > 0 {
+            self.record_panel_layout();
+        }
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed.
+            format!("panels-dock-all docked={docked}")
+        });
+        true
+    }
+
+    /// The two auto-hide toggles. See `egui_shell::peek` for the interaction
+    /// model and for the R128 bound that keeps it out of a feedback loop.
+    ///
+    /// Each writes the PREFERENCE and lets the frame loop push it into the
+    /// shell, rather than calling `set_auto_hide` here. The two routes would
+    /// otherwise disagree the moment a preferences file is reloaded:
+    /// `RibbonState::sync_auto_hide` runs every frame and would immediately
+    /// undo a shell-only change. One source of truth, and it is the one that
+    /// survives a restart.
+    ///
+    /// `save_prefs` rather than a dirty flag, for the reason
+    /// `view.smart_select`'s arm gives: a setting the operator changed from a
+    /// control and lost on a crash is a control that reports having done
+    /// something it did not do.
+    fn toggle_auto_hide(&mut self, id: &str) -> bool {
+        match id {
             "view.ribbon_auto_hide" => {
                 let _ = self.take_menu_panel();
                 self.prefs.ribbon_auto_hide = !self.prefs.ribbon_auto_hide;

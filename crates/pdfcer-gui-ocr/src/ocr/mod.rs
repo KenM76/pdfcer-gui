@@ -404,86 +404,16 @@ pub(in crate::ocr) fn recognise(
     if request.pages.is_empty() {
         return Err(Refusal::NothingRecognised);
     }
-    // `Some(n)` once Stop has been honoured, carrying how many pages were
-    // attempted. Read by the caller to choose `Outcome::Stopped` over
-    // `Outcome::Complete` — the two must not be confused, or a run ended at
-    // page 40 of 200 reports as a whole document recognised.
-    let mut stopped_after: Option<usize> = None;
-
     let recogniser = load(request)?;
-
-    let mut pages = Vec::new();
-    let mut total_words = 0usize;
-    let mut pages_skipped = 0usize;
-    let mut dpi = 0.0f32;
-    let mut raster = (0u32, 0u32);
-    // Counted separately from `pages_skipped`, and only so that a run which
-    // produced nothing can say WHY. See the refusal below.
-    let mut already_had_text = 0usize;
-
-    let of = request.pages.len();
-    for (attempted, &page_index) in request.pages.iter().enumerate() {
-        // **CHECKED BETWEEN PAGES, NEVER INSIDE ONE**, and that is what
-        // makes "Stop keeps the finished pages" true by construction: there is
-        // no moment in this loop at which a half-recognised page exists.
-        //
-        // Cancel is checked here too rather than only at the top, so an
-        // abandonment costs at most the page in hand — the same bound Stop
-        // has, for the same reason. What differs is what happens to that page,
-        // not how long it takes.
-        match report.wish() {
-            progress::Wish::Cancel => {
-                return Err(Refusal::Cancelled { attempted });
-            }
-            progress::Wish::StopAfterThisPage => {
-                stopped_after = Some(attempted);
-                break;
-            }
-            progress::Wish::Continue => {}
-        }
-        match recognise_one(request, &recogniser, page_index) {
-            Ok(one) => {
-                total_words += one.words;
-                dpi = one.dpi;
-                raster = one.raster;
-                // Sent BEFORE the page is pushed, so the count the operator
-                // reads is the count of pages ATTEMPTED rather than kept. A
-                // progress line that stalled on a run of skipped pages would
-                // look exactly like the freeze this feature exists to disprove.
-                report.page(progress::PageDone {
-                    index: page_index,
-                    attempted: attempted + 1,
-                    of,
-                    words: one.words,
-                    chars: one.chars,
-                });
-                pages.push((page_index, one.recognised));
-            }
-            // A page with nothing on it is not a failure of the run.
-            Err(Refusal::NothingRecognised) => {
-                pages_skipped += 1;
-                report.page(progress::PageDone {
-                    index: page_index,
-                    attempted: attempted + 1,
-                    of,
-                    words: 0,
-                    chars: 0,
-                });
-            }
-            Err(Refusal::AlreadyHasText) => {
-                pages_skipped += 1;
-                already_had_text += 1;
-                report.page(progress::PageDone {
-                    index: page_index,
-                    attempted: attempted + 1,
-                    of,
-                    words: 0,
-                    chars: 0,
-                });
-            }
-            Err(other) => return Err(other),
-        }
-    }
+    let Pages {
+        pages,
+        total_words,
+        pages_skipped,
+        already_had_text,
+        dpi,
+        raster,
+        stopped_after,
+    } = read_pages(request, &recogniser, report)?;
 
     if pages.is_empty() {
         // **WHICH nothing — the two empty results are not the same.**
@@ -518,6 +448,103 @@ pub(in crate::ocr) fn recognise(
         enlarged: Enlarged::of(recogniser.upscale(), raster),
         words_recognised: total_words,
         pages_skipped,
+        stopped_after,
+    })
+}
+
+/// What the page loop of [`recognise`] gathered.
+struct Pages {
+    pages: Vec<(usize, OcrPage)>,
+    total_words: usize,
+    pages_skipped: usize,
+    /// Counted separately from `pages_skipped`, and only so that a run which
+    /// produced nothing can say WHY (see [`recognise`]).
+    already_had_text: usize,
+    dpi: f32,
+    raster: (u32, u32),
+    /// `Some(n)` once Stop has been honoured, carrying how many pages were
+    /// attempted. Read by the caller to choose `Outcome::Stopped` over
+    /// `Outcome::Complete`: the two must not be confused, or a run ended at
+    /// page 40 of 200 reports as a whole document recognised.
+    stopped_after: Option<usize>,
+}
+
+/// Read each requested page in order, honouring Stop and Cancel between pages.
+fn read_pages(
+    request: &Request,
+    recogniser: &OcrRunner,
+    report: &job::Reporter,
+) -> Result<Pages, Refusal> {
+    let mut stopped_after: Option<usize> = None;
+
+    let mut pages = Vec::new();
+    let mut total_words = 0usize;
+    let mut pages_skipped = 0usize;
+    let mut dpi = 0.0f32;
+    let mut raster = (0u32, 0u32);
+    let mut already_had_text = 0usize;
+
+    let of = request.pages.len();
+    for (attempted, &page_index) in request.pages.iter().enumerate() {
+        // **CHECKED BETWEEN PAGES, NEVER INSIDE ONE**, and that is what
+        // makes "Stop keeps the finished pages" true by construction: there is
+        // no moment in this loop at which a half-recognised page exists.
+        //
+        // Cancel is checked here too rather than only at the top, so an
+        // abandonment costs at most the page in hand — the same bound Stop
+        // has, for the same reason. What differs is what happens to that page,
+        // not how long it takes.
+        match report.wish() {
+            progress::Wish::Cancel => {
+                return Err(Refusal::Cancelled { attempted });
+            }
+            progress::Wish::StopAfterThisPage => {
+                stopped_after = Some(attempted);
+                break;
+            }
+            progress::Wish::Continue => {}
+        }
+        match recognise_one(request, recogniser, page_index) {
+            Ok(one) => {
+                total_words += one.words;
+                dpi = one.dpi;
+                raster = one.raster;
+                // Sent BEFORE the page is pushed, so the count the operator
+                // reads is the count of pages ATTEMPTED rather than kept. A
+                // progress line that stalled on a run of skipped pages would
+                // look exactly like the freeze this feature exists to disprove.
+                report.page(progress::PageDone {
+                    index: page_index,
+                    attempted: attempted + 1,
+                    of,
+                    words: one.words,
+                    chars: one.chars,
+                });
+                pages.push((page_index, one.recognised));
+            }
+            // A page with nothing on it is not a failure of the run.
+            Err(skip @ (Refusal::NothingRecognised | Refusal::AlreadyHasText)) => {
+                pages_skipped += 1;
+                already_had_text += usize::from(matches!(skip, Refusal::AlreadyHasText));
+                report.page(progress::PageDone {
+                    index: page_index,
+                    attempted: attempted + 1,
+                    of,
+                    words: 0,
+                    chars: 0,
+                });
+            }
+            Err(other) => return Err(other),
+        }
+    }
+
+    Ok(Pages {
+        pages,
+        total_words,
+        pages_skipped,
+        already_had_text,
+        dpi,
+        raster,
         stopped_after,
     })
 }

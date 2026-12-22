@@ -229,7 +229,7 @@ pub enum TextStyleRefusal {
     /// meaning exactly, decided by the side that knows what it tried.
     ///
     /// ⇒ The probe is deleted and `refusal_of` in
-    /// `pdfcer_gui::app::actions::textstyle` maps the engine's error here. The
+    /// `pdfcer_gui_textedit::textstyle` maps the engine's error here. The
     /// variant is reached **less often** than before and that is the
     /// improvement: it now fires only when pdfcer genuinely had no real face to
     /// offer, where the shell's own probe also fired on pages where a
@@ -500,7 +500,7 @@ fn axes(bold: bool, italic: bool) -> &'static str {
 ///
 /// `same_family` is `Option<bool>` and `None` — *nothing was bound* — must
 /// **not** be flattened into `Some(false)`. Neither of this pair fires for it;
-/// see `pdfcer_gui::app::actions::textstyle::ladder_note`, which traces it as an
+/// see `pdfcer_gui_textedit::textstyle::ladder_note`, which traces it as an
 /// engine invariant breaking rather than inventing a third sentence.
 ///
 /// [`StyleLadder`]: pdfcer_core::text_edit::StyleLadder
@@ -621,7 +621,7 @@ pub fn text_style_already_without(bold: bool, italic: bool) -> String {
 /// …"* clause, verbatim, into the very same status line, one line below this
 /// one. Adding a shell sentence naming the same faces would be the same fact
 /// twice, and this module's own rule — stated in
-/// `pdfcer_gui::app::actions::textstyle::ladder_note` — is that **a disclosure
+/// `pdfcer_gui_textedit::textstyle::ladder_note` — is that **a disclosure
 /// repeated is a disclosure skipped**.
 ///
 /// ⇒ Where the structure went instead is the surface that had nothing:

@@ -183,8 +183,6 @@ mod redactsel;
 mod replace;
 /// Page objects moved in paint order.
 mod restack;
-/// One restyle gesture as one `format_texts` call.
-mod restylebatch;
 /// **Record a comment's review status** — `/State` and `/StateModel`,
 /// §12.5.6.3. Its own file rather than a place in [`annots`], because that
 /// module is *"what happens to a thing that already exists"* and this one adds

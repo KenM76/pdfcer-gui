@@ -10,16 +10,18 @@
 
 use pdfcer_core::text_edit::{FollowerDisposition, FormatError, FormatReport};
 
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
-use crate::canvas::target::TargetId;
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::declined::Declined;
+
+use super::host::{Scope, StyleDoc, vector_edit};
 use crate::text::status as t;
 
 /// Set run `run` of the text object `target` on `page` to `width` points.
-pub(super) fn apply(doc: &mut OpenDoc, page: usize, target: TargetId, run: usize, width: f64) {
+pub(super) fn apply(doc: &mut StyleDoc<'_>, page: usize, target: TargetId, run: usize, width: f64) {
     let mut outcome: Option<String> = None;
     let in_form = target.is_leaf();
-    super::super::apply::vector_edit_on_page(doc, "text-run-width", page, 1, |session| {
+    let decline = doc.host().decline;
+    vector_edit(doc, ("text-run-width", page, 1), Scope::Page, |session| {
         let fitted = match target {
             TargetId::Object(object) => usize::try_from(object)
                 .map_err(|_| FormatError::PageIndex(page))
@@ -44,7 +46,7 @@ pub(super) fn apply(doc: &mut OpenDoc, page: usize, target: TargetId, run: usize
         match fitted {
             Ok((report, remedy)) => Ok(notes_of(report, remedy)),
             Err(error) => {
-                decline::record_text_style(super::refusal_of(&error));
+                decline(Declined::TextStyle(super::refusal_of(&error)));
                 outcome = Some(error.to_string());
                 Err(FormatError::NoOp)
             }

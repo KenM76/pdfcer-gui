@@ -71,7 +71,7 @@ the Edit tab, so the registry's own gate is the single gate.
 
 Takes `&Status` rather than `&mut OpenDoc`: this resolves an operand and
 raises an [`Action`]. The document is changed by
-`crate::app::actions::textstyle::reflow`, one funnel later, which is where
+`pdfcer_gui_textedit::textstyle::reflow`, one funnel later, which is where
 every ENGINE-side refusal is worded — the added-text guard, the encrypted
 document, the composite font. Those are about the page and the session; this
 one is about the caret, and they are deliberately not merged.

@@ -78,7 +78,7 @@ The relaxed recognition merges paragraphs the default separates, so the
 block the engine re-wraps can be **larger than the line the operator
 clicked**. He is owed that fact and he already gets it: the engine's
 [`ReflowApplyReport`](pdfcer_core::text_edit::ReflowApplyReport) reports
-`lines_before`/`lines_after` and `crate::app::actions::textstyle::reflow`
+`lines_before`/`lines_after` and `crate::textstyle::reflow`
 forwards them to the status line verbatim. A second sentence written here
 would be a second author for one fact — the rule that module already keeps.
 

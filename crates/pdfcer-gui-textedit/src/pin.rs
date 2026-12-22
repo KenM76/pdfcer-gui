@@ -414,7 +414,7 @@ pub struct ObjectText {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum RunFill {
     /// The run carries no glyphs, so it has no colour and cannot disagree with
-    /// one. `crate::app::actions::textstyle::apply` skips these runs for the
+    /// one. `crate::textstyle::apply` skips these runs for the
     /// same reason: there is no show operator behind them to restyle.
     NoGlyphs,
     /// Glyphs, and **no colour operator in force** — §8.6.8's default, black.
@@ -483,7 +483,7 @@ pub fn object_text(doc: &OpenDoc, page: usize, object: usize) -> Option<ObjectTe
     // The fills for the whole inclusive range, INCLUDING the glyphless runs the
     // loop above skipped: the range is the operand, so the reading has to
     // describe the range. A glyphless run is neither a colour that agrees nor
-    // one that disagrees — `crate::app::actions::textstyle::apply` skips it for
+    // one that disagrees — `crate::textstyle::apply` skips it for
     // the same reason.
     let fills = (first_run..=last)
         .map(|run| match model.provenance(GlyphRef::new(run, 0)) {

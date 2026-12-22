@@ -11,17 +11,20 @@
 
 use pdfcer_core::font_embed::FontEmbedPlan;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::host::StyleDoc;
 
 /// Ask for a font file and offer it to Bold and Italic.
-pub(crate) fn add(doc: &mut OpenDoc) {
-    let crate::app::files::Picked::Path(path) = crate::app::files::pick_font_file() else {
+pub fn add(doc: &mut StyleDoc<'_>) {
+    let Some(path) = (doc.host().pick_font_file)() else {
         return;
     };
-    if !doc.style_donors.contains(&path) {
-        doc.style_donors.push(path.clone());
+    let style_donors = doc.style_donors();
+    if !style_donors.contains(&path) {
+        style_donors.push(path.clone());
     }
-    let donors = doc.style_donors.len();
+    let donors = style_donors.len();
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("text-style-donor-added donors={donors} file={path:?}")
@@ -30,7 +33,7 @@ pub(crate) fn add(doc: &mut OpenDoc) {
 
 /// One plan per donor file that covers `wanted`; a file that cannot is traced
 /// and left out.
-pub(crate) fn plans(doc: &OpenDoc, wanted: &[char]) -> Vec<FontEmbedPlan> {
+pub fn plans(doc: &OpenDoc, wanted: &[char]) -> Vec<FontEmbedPlan> {
     doc.style_donors
         .iter()
         .filter_map(|path| match plan(path, wanted) {
@@ -47,7 +50,7 @@ pub(crate) fn plans(doc: &OpenDoc, wanted: &[char]) -> Vec<FontEmbedPlan> {
 }
 
 /// The characters `text` holds, sorted and deduplicated, as a plan wants them.
-pub(crate) fn chars_of<'a>(text: impl IntoIterator<Item = &'a str>) -> Vec<char> {
+pub fn chars_of<'a>(text: impl IntoIterator<Item = &'a str>) -> Vec<char> {
     let mut wanted: Vec<char> = text.into_iter().flat_map(str::chars).collect();
     wanted.sort_unstable();
     wanted.dedup();

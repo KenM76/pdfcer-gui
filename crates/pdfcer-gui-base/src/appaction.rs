@@ -1245,7 +1245,7 @@ pub enum Action {
     /// A `pinned_span` is a byte offset into a content stream, and applying
     /// this action *rewrites that stream*. A pin measured here would be
     /// correct for the first run and wrong for every one after it. The apply
-    /// arm re-resolves one per step, and `super::textstyle`'s header carries
+    /// arm re-resolves one per step, and `pdfcer_gui_textedit::textstyle`'s header carries
     /// the argument — including why the runs are then walked backwards.
     TextStyle {
         /// The 0-based page the runs are on.

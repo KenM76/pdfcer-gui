@@ -606,12 +606,8 @@ pub fn click(
             // `textsel::PageContext::opts` documents why a bare
             // `ExtractOptions::default()` here would be a defect rather than a
             // shortcut.
-            let text_ctx = super::textsel::PageContext {
-                text: &page_text,
-                page,
-                index: page_index,
-                epoch: doc.edit_epoch,
-            };
+            let text_ctx =
+                super::textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
             let (taken, via) = super::textsel::click(
                 &text_ctx,
                 text_selection.as_ref(),
@@ -1032,11 +1028,6 @@ fn text_under(doc: &OpenDoc, page_index: usize, point: egui::Pos2) -> bool {
     let (Some(page_text), Some(page)) = (doc.page_text(), doc.pages.get(page_index)) else {
         return false;
     };
-    let ctx = super::textsel::PageContext {
-        text: &page_text,
-        page,
-        index: page_index,
-        epoch: doc.edit_epoch,
-    };
+    let ctx = super::textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
     super::textsel::word_at(&ctx, point).is_some()
 }

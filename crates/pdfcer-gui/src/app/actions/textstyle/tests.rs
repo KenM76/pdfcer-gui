@@ -27,8 +27,13 @@
 // operator-facing copy — which is how a 28-hit report once trained people to
 // ignore this gate.
 
-use super::{StyleChange, apply};
+use super::StyleChange;
 use crate::app::state::{OpenDoc, ROTATED_TEXT, open_local_fixture};
+
+/// Restyle `runs` of `page` through the application's [`super::HOST`].
+fn apply(doc: &mut OpenDoc, page: usize, runs: &[usize], change: &StyleChange) {
+    super::apply(&mut super::style_doc(doc), page, runs, change);
+}
 
 /// The `Tf` size and `/BaseFont` in force on `run` of page 0, read fresh.
 ///
@@ -809,12 +814,7 @@ fn a_restyle_inside_a_draft_reopens_it_on_the_selection() {
     let (from, to) = (TextPosition::new(0, 0), TextPosition::new(0, cut));
     let sel = {
         let text = doc.provenance_page_text(0).unwrap();
-        let pc = PageContext {
-            text: &text,
-            page: &doc.pages[0],
-            index: 0,
-            epoch: doc.edit_epoch,
-        };
+        let pc = PageContext::new(&text, &doc.pages[0], 0, doc.edit_epoch);
         textsel::span(&pc, from, to).expect("the first two letters select")
     };
     let expected = sel.text.clone();
@@ -841,7 +841,7 @@ fn a_restyle_inside_a_draft_reopens_it_on_the_selection() {
 
     let (size, _) = style_of(&doc, 0);
     super::span::apply(
-        &mut doc,
+        &mut super::style_doc(&mut doc),
         0,
         (from, to),
         &expected,

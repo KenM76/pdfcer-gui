@@ -27,6 +27,73 @@ impl PdfcerApp {
     /// Route one Export-band command.
     pub(in crate::app) fn dispatch_exchange(&mut self, id: &str, actions: &mut Vec<Action>) {
         match id {
+            "file.import_text" | "file.import_form_data" | "file.import_structure" => {
+                self.dispatch_import(id, actions);
+            }
+            _ => self.dispatch_export(id, actions),
+        }
+    }
+
+    /// The imports: each names its source file before anything else runs.
+    fn dispatch_import(&mut self, id: &str, actions: &mut Vec<Action>) {
+        match id {
+            // **Import text as pages** — the other half of that ask.
+            //
+            // A picker THEN a dialog, which is `file.insert_pages`' shape and
+            // not `file.export_text`'s. The difference is which end the
+            // decisions are at: an export decides how to write the file it is
+            // about to create, so the window comes first and the save picker
+            // last; an import decides what to do with a file that already
+            // exists, so the picker names the subject and the window configures
+            // the output.
+            //
+            // ⚠ Unlike `file.insert_pages`, **nothing is read from
+            // the file here** — `dialogs::open::open_import_text` carries the
+            // argument, and the short form is that nothing this window asks
+            // depends on the file's contents.
+            "file.import_text" => {
+                if let Status::Open(doc) = &self.status {
+                    let current = doc.view.page_index;
+                    if let crate::app::files::Picked::Path(path) =
+                        crate::app::files::pick_text_source()
+                    {
+                        self.dialogs.open_import_text(path, current);
+                    }
+                }
+            }
+            // The picker runs HERE, before the action, where the export's runs
+            // inside the apply phase. Both are right for their case: an export
+            // computes the bytes before it can honestly ask where they go, and
+            // an import has nothing to compute until it knows which file.
+            //
+            // `dispatch_command` is not a layout pass — it runs between frames,
+            // from the drained token queue — so a modal here blocks nothing
+            // egui is part-way through.
+            "file.import_form_data" => {
+                if let crate::app::files::Picked::Path(path) =
+                    crate::app::files::pick_form_data_source()
+                {
+                    actions.push(Action::Field(
+                        crate::app::actions::forms::FieldAction::Import { path },
+                    ));
+                }
+            }
+            // Picked here for `file.import_form_data`'s reason.
+            "file.import_structure" => {
+                if let crate::app::files::Picked::Path(edited) = crate::app::files::pick_document()
+                {
+                    actions.push(Action::Write(
+                        crate::app::actions::write::WriteAction::CompileStructure { edited },
+                    ));
+                }
+            }
+            _ => (),
+        }
+    }
+
+    /// The exports: each opens its settings window or raises its write.
+    fn dispatch_export(&mut self, id: &str, actions: &mut Vec<Action>) {
+        match id {
             "file.export_dxf" => self
                 .dialogs
                 .open_export_dxf(&self.status, &self.prefs.export.dxf),
@@ -43,7 +110,7 @@ impl PdfcerApp {
             // **Export text**, on the operator's ask: *"also the engine can
             // export PDFs as text. we should have export/import for that."*
             //
-            // A dialog rather than a bare picker, unlike `file.export_form_data`
+            // A dialog rather than a bare picker, unlike `file.export_form_data`,
             // below, because the separator, the line endings and the byte-order
             // mark all have to be settled before the bytes exist, and a save
             // picker can express none of them.
@@ -53,30 +120,6 @@ impl PdfcerApp {
             "file.export_tables" => self
                 .dialogs
                 .open_export_tables(&self.status, &self.prefs.export.tables),
-            // **Import text as pages** — the other half of that ask.
-            //
-            // A picker THEN a dialog, which is `file.insert_pages`' shape and
-            // not `file.export_text`'s. The difference is which end the
-            // decisions are at: an export decides how to write the file it is
-            // about to create, so the window comes first and the save picker
-            // last; an import decides what to do with a file that already
-            // exists, so the picker names the subject and the window configures
-            // the output.
-            //
-            // ⚠ Unlike `insert_pages` directly above, **nothing is read from
-            // the file here** — `dialogs::open::open_import_text` carries the
-            // argument, and the short form is that nothing this window asks
-            // depends on the file's contents.
-            "file.import_text" => {
-                if let Status::Open(doc) = &self.status {
-                    let current = doc.view.page_index;
-                    if let crate::app::files::Picked::Path(path) =
-                        crate::app::files::pick_text_source()
-                    {
-                        self.dialogs.open_import_text(path, current);
-                    }
-                }
-            }
             // **Save as stamp collection — `OPERATOR_REQUESTS.md` O169.**
             //
             // In this band because it is the same act every other verb here is:
@@ -99,35 +142,9 @@ impl PdfcerApp {
                 crate::app::actions::write::WriteAction::FormData,
             )),
             "file.export_word" => self.dialogs.open_export_word(&self.status),
-            // The picker runs HERE, before the action, where the export's runs
-            // inside the apply phase. Both are right for their case: an export
-            // computes the bytes before it can honestly ask where they go, and
-            // an import has nothing to compute until it knows which file.
-            //
-            // `dispatch_command` is not a layout pass — it runs between frames,
-            // from the drained token queue — so a modal here blocks nothing
-            // egui is part-way through.
-            "file.import_form_data" => {
-                if let crate::app::files::Picked::Path(path) =
-                    crate::app::files::pick_form_data_source()
-                {
-                    actions.push(Action::Field(
-                        crate::app::actions::forms::FieldAction::Import { path },
-                    ));
-                }
-            }
             "file.export_structure" => actions.push(Action::Write(
                 crate::app::actions::write::WriteAction::Structure,
             )),
-            // Picked here for `file.import_form_data`'s reason.
-            "file.import_structure" => {
-                if let crate::app::files::Picked::Path(edited) = crate::app::files::pick_document()
-                {
-                    actions.push(Action::Write(
-                        crate::app::actions::write::WriteAction::CompileStructure { edited },
-                    ));
-                }
-            }
             _ => (),
         }
     }

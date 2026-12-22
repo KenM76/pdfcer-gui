@@ -494,7 +494,7 @@ forbids outright.
 
 ### `fn runs`
 
-The operand of every restyle. `crate::app::actions::textstyle` turns
+The operand of every restyle. `pdfcer_gui_textedit::textstyle` turns
 this list into one `format_text` call per run.
 
 # Why a list of ordinals and not the two `TextPosition`s

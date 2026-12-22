@@ -277,7 +277,7 @@ pub enum Refusal {
 /// the exemption was standing in for.
 ///
 /// **The same shape bit twice in one evening, in unrelated code.** Hours
-/// earlier, `app::actions::textstyle::reflow_refusal`'s wildcard was about to
+/// earlier, `pdfcer_gui_textedit::textstyle::reflow_refusal`'s wildcard was about to
 /// swallow `ReflowApplyError::PageEditedThisSession` — the engine's reply
 /// warned about it by name — and the repair there was the same: route through
 /// a discriminant the engine declares **exhaustive on purpose**, so the

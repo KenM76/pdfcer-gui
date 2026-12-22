@@ -171,7 +171,7 @@ and is the wrong question here.
 
 Called from **two positions**, which is deliberate rather than untidy:
 `app::dispatch::text` resolves the caret and can decline before any verb
-runs, and `app::actions::textstyle` maps the engine's own refusal after one
+runs, and `pdfcer_gui_textedit::textstyle` maps the engine's own refusal after one
 has. Both name a cause the operator can act on, and neither can see the
 other's — so merging them would mean one of the two speaking for a condition
 it cannot observe.

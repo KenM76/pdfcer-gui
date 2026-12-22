@@ -401,7 +401,7 @@ narrowed**: narrowing it would have been a second implementation of the engine's
 own predicate, in a second crate, over the same `/Contents` list — two
 self-consistent predicates over one model, with no test of either able to see them
 disagree. The engine owns the question; the shell words the answer
-(`app/actions/textstyle.rs:1156`).
+(`pdfcer_gui_textedit::textstyle::reflow`).
 
 ### D22 — RULE: one key, one meaning, everywhere
 

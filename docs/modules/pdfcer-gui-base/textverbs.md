@@ -28,7 +28,7 @@ because the plan is read from the session's graph and
 appended run is inside the plan's source and is carried through verbatim
 rather than dropped. The engine discloses the collapse in its own report —
 *"multi-stream page: N additional /Contents stream(s) were collapsed into
-the first"* — and `app::actions::textstyle::reflow` forwards that
+the first"* — and `pdfcer_gui_textedit::textstyle::reflow` forwards that
 disclosure to the status line verbatim, which is the whole of what the
 operator is owed about it.
 

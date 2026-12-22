@@ -135,6 +135,10 @@ becoming a control that traces `command-unimplemented`.
 
 ### `fn dispatch_panel_layout`
 
+Float, Dock and Close on a panel's menu go through `dispatch_panel_menu`, which
+moves the menu's panel with `relocate_menu_panel`; Dock all and Auto-hide are
+`dock_all_panels` and `toggle_auto_hide`.
+
 Returns `false` when `id` is not one of them, so
 [`super::PdfcerApp::dispatch_command`] can fall through to its
 other arms — the shape a guard arm needs when the set it claims is

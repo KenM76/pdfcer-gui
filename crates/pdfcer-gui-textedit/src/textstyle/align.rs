@@ -8,15 +8,10 @@
 
 use pdfcer_core::text_edit::BlockAlignment;
 
-use crate::app::state::OpenDoc;
+use super::host::StyleDoc;
 
 /// Align every paragraph in `blocks` (relaxed-recognition numbering).
-pub(in crate::app::actions) fn align(
-    doc: &mut OpenDoc,
-    page: usize,
-    blocks: &[usize],
-    alignment: BlockAlignment,
-) {
+pub fn align(doc: &mut StyleDoc<'_>, page: usize, blocks: &[usize], alignment: BlockAlignment) {
     let mut ordered = blocks.to_vec();
     ordered.sort_unstable();
     ordered.dedup();

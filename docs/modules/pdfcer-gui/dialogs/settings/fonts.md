@@ -59,7 +59,7 @@ strokes under all three postures.
 
 That is the right contract for a crate whose caller might genuinely mean
 *"fake it"*. It is not what this shell's Bold button means. Here the button
-means **"make this bold"**, and `crate::app::actions::textstyle` already
+means **"make this bold"**, and `pdfcer_gui_textedit::textstyle` already
 prefers a real face under every posture — it asks the gate with `Refuse`
 pinned, purely to learn which real face is on offer, and then takes it.
 

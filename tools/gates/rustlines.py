@@ -90,6 +90,14 @@ def _block_end(text: str, start: int) -> int:
     return n
 
 
+# The start of a line declaring a function, up to its name: any same-line
+# attributes, any visibility (`pub(in a::b)` included), then the qualifiers in
+# any order (`default const async unsafe safe extern "abi"`), then `fn`.
+FN_HEAD = (
+    r"^[ \t]*(?:\#!?\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?"
+    r'(?:(?:default|const|async|unsafe|safe|extern(?:\s*"[^"]*")?)\s+)*fn\s+(?:r\#)?'
+)
+
 _ATTR = re.compile(r"^[ \t]*#\[cfg\(test\)\]", re.M)
 _INNER_ATTR = re.compile(r"^[ \t]*#!\[cfg\(test\)\]", re.M)
 # An item that ends at its closing brace (or at a `;` when it has no body).

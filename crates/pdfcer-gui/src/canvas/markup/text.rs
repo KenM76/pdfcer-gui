@@ -132,12 +132,8 @@ pub fn swept(frame: Swept<'_>, actions: &mut Vec<Action>) -> Option<Vec<egui::Re
     // The SAME options the extraction ran with — `textsel::PageContext::opts`
     // — so the runs this drag sweeps are segmented exactly as the runs the
     // canvas paints and the find bar searches.
-    let ctx = crate::canvas::textsel::PageContext {
-        text: &page_text,
-        page,
-        index: page_index,
-        epoch: doc.edit_epoch,
-    };
+    let ctx =
+        crate::canvas::textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
     let mut selection = crate::canvas::textsel::drag(&ctx, from, to)?;
     let dropped = clamp(&mut selection, from, to);
     let marks = selection.highlights(page_index, doc.edit_epoch);

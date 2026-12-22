@@ -13,7 +13,7 @@ seconds of using the program.
 
 ## The specific way this feature can pass its unit tests and be dead
 
-`app::actions::textstyle` is tested against a document. It calls
+`pdfcer_gui_textedit::textstyle` is tested against a document. It calls
 `format_text`, reads the file back, and asserts the size changed. **Every
 one of those tests would still pass on a build where the panel never draws**
 — where the section's guard is wrong, where the operator's sweep produces no

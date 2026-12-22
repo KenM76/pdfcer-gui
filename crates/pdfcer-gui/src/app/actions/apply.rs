@@ -8,6 +8,7 @@ use super::RedactAction;
 use super::forms::FieldAction;
 
 use super::Action;
+use super::textstyle as ts;
 use crate::app::PdfcerApp;
 use crate::app::prefs::offpage;
 use crate::app::state::Status;
@@ -651,9 +652,9 @@ impl PdfcerApp {
             // proportion: what happens here is a decision about WHICH runs and
             // in WHAT ORDER, and neither is a fact this file knows.
             Action::TextStyle { page, runs, change } => {
-                super::textstyle::apply(doc, page, &runs, &change);
+                ts::apply(&mut ts::style_doc(doc), page, &runs, &change);
             }
-            Action::AddStyleDonor => super::textstyle::donor::add(doc),
+            Action::AddStyleDonor => ts::donor::add(&mut ts::style_doc(doc)),
             // Everything else in the family needs the document and nothing
             // else, so it routes the way `Vector`, `Dimension` and `Page` do.
             Action::Field(FieldAction::Sign { field, page, rect }) => {
@@ -1077,27 +1078,33 @@ impl PdfcerApp {
             // `Action`s only because a native dialog must not open inside a
             // layout pass, and none of them changes the open document.
             Action::Text(super::text::TextAction::Reflow { page, block, width }) => {
-                super::textstyle::reflow(doc, page, block, None, width);
+                ts::reflow(&mut ts::style_doc(doc), page, block, None, width);
             }
             Action::Text(super::text::TextAction::Align {
                 page,
                 blocks,
                 alignment,
-            }) => super::textstyle::align(doc, page, &blocks, alignment),
+            }) => ts::align(&mut ts::style_doc(doc), page, &blocks, alignment),
             Action::Text(super::text::TextAction::SpanStyle {
                 page,
                 from,
                 to,
                 expected,
                 change,
-            }) => super::textstyle::span::apply(doc, page, (from, to), &expected, &change),
+            }) => ts::span::apply(
+                &mut ts::style_doc(doc),
+                page,
+                (from, to),
+                &expected,
+                &change,
+            ),
             Action::Text(super::text::TextAction::Decorate {
                 page,
                 from,
                 to,
                 expected,
                 kind,
-            }) => super::textstyle::span::decorate(doc, page, (from, to), &expected, kind),
+            }) => ts::span::decorate(&mut ts::style_doc(doc), page, (from, to), &expected, kind),
             // The one arm here that changes no document. It carries a
             // sentence from a keystroke handler across the `crate::app`
             // boundary to the bar — see the variant's own docs for why a

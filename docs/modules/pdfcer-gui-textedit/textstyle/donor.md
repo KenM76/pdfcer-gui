@@ -1,9 +1,9 @@
-# `app::actions::textstyle::donor`
+# `textstyle::donor`
 
 The operator's font files offered to Bold and Italic as donor faces: the
 ladder's rung 3 (`StyleRung::SuppliedFaceEmbedded`).
 
-- `add(doc)` — asks for a file through `files::pick_font_file` and appends
+- `add(doc)` — asks for a file through `Host::pick_font_file` and appends
   it to `OpenDoc::style_donors` if new. Traces
   `text-style-donor-added donors= file=`. The list lasts the session and is
   never saved.

@@ -94,7 +94,7 @@ answer. Every reachable call is therefore a cache hit.
 
 Nothing here marks the canvas and nothing here can — it returns run
 ordinals. Every disclosure a restyle causes is raised off-canvas by
-[`crate::app::actions::textstyle`], and restyled text renders exactly as the
+[`pdfcer_gui_textedit::textstyle`], and restyled text renders exactly as the
 saved file will render it.
 
 ## Item notes

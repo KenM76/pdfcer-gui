@@ -58,7 +58,7 @@ returned and decides nothing about it.
 
 ### `fn record_text_style`
 
-Called from `crate::app::actions::textstyle`, in the **apply** phase like
+Called from `pdfcer_gui_textedit::textstyle`, in the **apply** phase like
 [`record_save_failure`] rather than in the dispatcher — the refusal comes
 from the engine, which is only reached once the action is being applied.
 

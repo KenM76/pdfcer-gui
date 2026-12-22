@@ -303,7 +303,7 @@ fn held(
     if ms > HOLD_MS {
         return Some(format!(
             "★ the window stopped painting for {ms} ms while the restyle ran (limit {HOLD_MS} ms): \
-             `{}`. The restyle must be one engine call (`app::actions::restylebatch`). \
+             `{}`. The restyle must be one engine call (`pdfcer_gui_textedit::textstyle::batch`). \
              Verdict: `{}`.",
             worst.raw, verdict.raw
         ));

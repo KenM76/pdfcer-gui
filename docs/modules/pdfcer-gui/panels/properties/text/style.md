@@ -190,13 +190,13 @@ neither call gave — is deleted; see [`TextStyleDraft::sync`].
 rung 4 is a **refusal**, not a synthesis. The engine says so at the
 method — *"pass the same `FormatOptions` the commit will use"* — and
 this passes the operator's own posture out of the settings store, the
-same value `crate::app::actions::textstyle` puts on the commit. A
+same value `pdfcer_gui_textedit::textstyle` puts on the commit. A
 preview run under a default posture would promise thickened letters to
 an operator who had ticked *never fake it*, which is the exact defect
 the deleted `Refuse`-pinned probe used to cause from the other side.
 
 The forecast is `EditSession::preview_style_ladder_with_donors`, given the
-donors [`crate::app::actions::textstyle::donor::plans`] builds from
+donors [`pdfcer_gui_textedit::textstyle::donor::plans`] builds from
 `OpenDoc::style_donors` for the run's characters, so a file the operator
 offered changes the forecast as it will change the press. Each resolved
 forecast traces `text-style-forecast axis= rung= donors=`.

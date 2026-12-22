@@ -1,4 +1,4 @@
-//! # `app::actions::restylebatch` — one restyle gesture, one engine command
+//! # `textstyle::batch` — one restyle gesture, one engine command
 //!
 //! Every show operator a restyle covers goes to `EditSession::format_texts` in
 //! one call through the funnel: one plan of the page, one undo entry, one
@@ -12,7 +12,7 @@
 //! of that depth, each folded into the first with `coalesce_last`, so it is
 //! still one undo entry.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/restylebatch.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/textstyle/batch.md`.
 
 use std::time::Instant;
 
@@ -22,13 +22,14 @@ use pdfcer_core::text_edit::{
     FormatBatch, FormatBatchError, FormatError, FormatOptions, FormatRequest,
 };
 
-use super::textstyle::{emit_carried, refusal_of, report_notes, resweep, stop};
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
+use pdfcer_gui_base::declined::Declined;
+
+use super::host::{Scope, StyleDoc, vector_edit};
+use super::{emit_carried, refusal_of, report_notes, resweep, stop};
 use crate::text::status as t;
 
 /// One restyle gesture: what it covers and how it was asked for.
-pub(super) struct Gesture {
+pub(crate) struct Gesture {
     pub page: usize,
     pub policy: StylePolicy,
     pub change: &'static str,
@@ -51,15 +52,16 @@ struct Outcome {
 }
 
 /// Restyle with `requests`, all in one engine call where the engine allows.
-pub(super) fn run(doc: &mut OpenDoc, gesture: &Gesture, requests: &[FormatRequest]) {
+pub(crate) fn run(doc: &mut StyleDoc<'_>, gesture: &Gesture, requests: &[FormatRequest]) {
     let began = Instant::now();
     let mut out = Outcome {
         planned_once: true,
         ..Outcome::default()
     };
-    let (page, policy) = (gesture.page, gesture.policy);
-    super::apply::vector_edit(doc, "format-text", page, requests.len(), |session| {
-        apply_all(session, page, policy, requests, &mut out);
+    let (page, policy, decline) = (gesture.page, gesture.policy, doc.host().decline);
+    let label = ("format-text", page, requests.len());
+    vector_edit(doc, label, Scope::Document, |session| {
+        apply_all(session, (page, policy, decline), requests, &mut out);
         if out.applied == 0 {
             return Err(FormatError::NoOp);
         }
@@ -84,8 +86,7 @@ pub(super) fn run(doc: &mut OpenDoc, gesture: &Gesture, requests: &[FormatReques
 /// batch is longer than one undo entry can hold.
 fn apply_all(
     session: &mut EditSession,
-    page: usize,
-    policy: StylePolicy,
+    (page, policy, decline): (usize, StylePolicy, fn(Declined)),
     requests: &[FormatRequest],
     out: &mut Outcome,
 ) {
@@ -93,7 +94,7 @@ fn apply_all(
     // The engine's one-at-a-time path holds one undo entry per request until
     // the fold, so it refuses more than the undo depth at once.
     let Err(FormatBatchError::TooManyForOneUndo { limit, .. }) =
-        call(session, page, policy, &options, requests, out)
+        call(session, (page, policy, decline), &options, requests, out)
     else {
         return;
     };
@@ -104,7 +105,7 @@ fn apply_all(
     out.notes
         .push(t::text_style_in_steps(requests.len(), limit));
     for chunk in requests.chunks(limit.max(1)) {
-        if call(session, page, policy, &options, chunk, out).is_err() {
+        if call(session, (page, policy, decline), &options, chunk, out).is_err() {
             return;
         }
         if out.calls > 1 && !session.coalesce_last(2, CommandKind::FormatText) {
@@ -120,8 +121,7 @@ fn apply_all(
 /// of one request is recorded on the bar.
 fn call(
     session: &mut EditSession,
-    page: usize,
-    policy: StylePolicy,
+    (page, policy, decline): (usize, StylePolicy, fn(Declined)),
     options: &FormatOptions,
     requests: &[FormatRequest],
     out: &mut Outcome,
@@ -133,13 +133,13 @@ fn call(
             Ok(())
         }
         Err(FormatBatchError::Request { index, error }) => {
-            decline::record_text_style(refusal_of(&error));
+            decline(Declined::TextStyle(refusal_of(&error)));
             out.failed = Some(format!("request {index}: {error}")); // ui-text-exempt: trace detail, never displayed
             Err(FormatBatchError::Request { index, error })
         }
         Err(other) => {
             if !matches!(other, FormatBatchError::TooManyForOneUndo { .. }) {
-                decline::record_text_style(t::TextStyleRefusal::Other);
+                decline(Declined::TextStyle(t::TextStyleRefusal::Other));
                 out.failed = Some(other.to_string());
             }
             Err(other)
@@ -164,12 +164,12 @@ fn absorb(page: usize, policy: StylePolicy, batch: FormatBatch, out: &mut Outcom
 }
 
 /// The traces and disclosures the gesture owes, once it is over.
-fn summarise(doc: &mut OpenDoc, gesture: &Gesture, out: &Outcome) {
+fn summarise(doc: &StyleDoc<'_>, gesture: &Gesture, out: &Outcome) {
     let (page, applied, runs) = (gesture.page, out.applied, gesture.runs);
     if let Some(detail) = &out.failed {
         if applied > 0 {
-            decline::record_text_style(t::TextStyleRefusal::PartOnly);
-            emit_carried(doc, page, applied, runs, &out.notes);
+            doc.decline(Declined::TextStyle(t::TextStyleRefusal::PartOnly));
+            emit_carried(doc.doc(), page, applied, runs, &out.notes);
         }
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -177,7 +177,7 @@ fn summarise(doc: &mut OpenDoc, gesture: &Gesture, out: &Outcome) {
         });
         return;
     }
-    emit_carried(doc, page, applied, runs, &out.notes);
+    emit_carried(doc.doc(), page, applied, runs, &out.notes);
     if gesture.stopped {
         stop(doc, applied, t::TextStyleRefusal::Unpinnable);
         return;

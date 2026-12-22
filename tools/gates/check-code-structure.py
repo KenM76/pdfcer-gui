@@ -28,14 +28,12 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rustlines import blank_spans, covered_lines, test_item_spans  # noqa: E402
+from rustlines import FN_HEAD, blank_spans, covered_lines, test_item_spans  # noqa: E402
 
 MAX_FN_LINES = 80
 MAX_FILE_LINES = 800
 SKIP_DIRS = {"tests", "benches", "fuzz", "examples", "target", ".git", ".claude"}
-FN_RE = re.compile(
-    r"^\s*(?:pub(?:\([a-z]+\))?\s+)?(?:const\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)"
-)
+FN_RE = re.compile(FN_HEAD + r"(\w+)")
 TEST_FILE = re.compile(r"(^|_)tests?\.rs$")
 BASELINE = Path(__file__).resolve().parent / "code-structure-baseline.txt"
 
@@ -116,7 +114,8 @@ def measure(root: Path) -> set[str]:
 
 def self_test() -> int:
     """Plants one of each violation, the same fn and file violations behind an
-    early test-only helper, and a clean file; exactly those five are found."""
+    early test-only helper, a long fn under each declaration head `FN_HEAD`
+    reads, and a clean file; exactly those are found."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         src = root / "crates" / "c" / "src"
@@ -134,8 +133,18 @@ def self_test() -> int:
         (src / "early.rs").write_text(early + long_fn.replace("long", "late"), newline="")
         early_file = early + "const X: u8 = 1;\n" * (MAX_FILE_LINES + 1)
         (src / "earlybig.rs").write_text(early_file, newline="")
+        heads = {
+            "inpath": "pub(in crate::x) fn ",
+            "externc": 'extern "C" fn ',
+            "constunsafe": "pub(crate) const unsafe fn ",
+            "special": "    default fn ",
+            "attributed": "#[inline] #[must_use] pub fn ",
+            "raw": "pub(super) async unsafe extern fn r#",
+        }
+        forms = "".join(long_fn.replace("fn long", f"{h}{n}") for n, h in heads.items())
+        (src / "forms.rs").write_text(forms, newline="")
         found = measure(root)
-    want = {
+    want = {f"fn crates/c/src/forms.rs::{n}" for n in heads} | {
         "fn crates/c/src/a.rs::long",
         "fn crates/c/src/early.rs::late",
         "file crates/c/src/earlybig.rs",

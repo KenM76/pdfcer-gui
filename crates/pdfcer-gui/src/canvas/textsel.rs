@@ -69,6 +69,19 @@ pub struct PageContext<'a> {
     pub epoch: u64,
 }
 
+impl<'a> PageContext<'a> {
+    /// The context for page `index`, whose text and page are already in hand.
+    #[must_use]
+    pub const fn new(text: &'a PageText, page: &'a Page, index: usize, epoch: u64) -> Self {
+        Self {
+            text,
+            page,
+            index,
+            epoch,
+        }
+    }
+}
+
 /// **Run one frame of a sweep gesture against the open document**, and trace it.
 #[must_use]
 pub fn sweep(
@@ -85,12 +98,7 @@ pub fn sweep(
             // segment lines differently from the one the page was drawn and
             // cached from, so a sweep would select against text that does not
             // match what is on screen.
-            let ctx = PageContext {
-                text: &page_text,
-                page,
-                index: page_index,
-                epoch: doc.edit_epoch,
-            };
+            let ctx = PageContext::new(&page_text, page, page_index, doc.edit_epoch);
             drag(&ctx, from, to)
         } else {
             None
@@ -575,12 +583,7 @@ pub fn keys(
         && takes_the_press(active_tool, caps)
         && let (Some(page_text), Some(page)) = (doc.page_text(), doc.pages.get(page_index))
     {
-        let text_ctx = PageContext {
-            text: &page_text,
-            page,
-            index: page_index,
-            epoch: doc.edit_epoch,
-        };
+        let text_ctx = PageContext::new(&page_text, page, page_index, doc.edit_epoch);
         apply_key(ctx, doc, &text_ctx, key, selection);
     }
 }

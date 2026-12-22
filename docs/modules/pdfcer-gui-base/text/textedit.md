@@ -59,7 +59,7 @@ is NOT is evidence that either refusal can be produced.
   by `tools/gates/check-unreachable-refusals`, which re-measures the
   engine source at the pinned revision on every commit.
 * `PageSetChanged` is dead because of something in THIS crate — no arm
-  of `app::actions::textstyle::reflow_refusal` produces it. That is a
+  of `pdfcer_gui_textedit::textstyle::reflow_refusal` produces it. That is a
   fact about a twelve-line function, and the instrument is the unit
   test beside it (`…::tests`, which asserts the `Unsupported` arm has
   not drifted back onto it). A gate is the wrong tool for a question
@@ -143,7 +143,7 @@ a page NOBODY edited if the producer split its content across streams —
 `request_G015`, O198, measured on a sheet carrying eight. The sentence below
 is then false about the cause and its remedy does not work. It is still the
 engine's sentence and this shell will not invent a better one; see
-`app::actions::textstyle::reflow` for why a second predicate here is refused.
+`pdfcer_gui_textedit::textstyle::reflow` for why a second predicate here is refused.
 
 It says **save and reopen**, in those words, because that is the whole of
 what an operator has to do and it is not guessable from *"cannot reflow"*.
@@ -195,7 +195,7 @@ failed, because nothing did.
 
 Because the five functions were being written to **the wrong slot**, and
 nothing in the type system could say so. `app::dispatch::text` and
-`app::actions::textstyle` both called `crate::app::actions::record_note`,
+`pdfcer_gui_textedit::textstyle` both called `crate::app::actions::record_note`,
 which the status bar renders under **`⚑ About your last edit:`** — and
 `app::status::decline`'s own header forbids exactly that for a decline:
 

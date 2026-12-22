@@ -264,12 +264,7 @@ fn respanned(
 ) -> Option<Vec<Quad>> {
     let text = doc.page_text()?;
     let page = doc.pages.get(page_index)?;
-    let ctx = crate::canvas::textsel::PageContext {
-        text: &text,
-        page,
-        index: page_index,
-        epoch: doc.edit_epoch,
-    };
+    let ctx = crate::canvas::textsel::PageContext::new(&text, page, page_index, doc.edit_epoch);
     let picked = crate::canvas::textsel::drag(&ctx, anchor, focus)?;
     let quads = picked.marks(doc.edit_epoch);
     (!quads.is_empty()).then(|| quads.to_vec())

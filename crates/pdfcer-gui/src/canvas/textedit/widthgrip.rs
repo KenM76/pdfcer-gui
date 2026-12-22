@@ -73,31 +73,9 @@ pub(in crate::canvas) fn offer(
         return false;
     };
     let edge = Rect::from_two_pos(top, bottom);
-    let upright = edge.width() <= edge.height();
-    let reach = if upright {
-        edge.expand2(Vec2::new(REACH, 0.0))
-    } else {
-        edge.expand2(Vec2::new(0.0, REACH))
-    };
-    let id = Id::new((STATE, draft.page, block));
-    let response = ui.interact(reach, id, Sense::drag());
-    // ui-text-exempt: a diagnostic region name, never displayed.
-    crate::diag::ui_rect("text.paragraph-width", reach);
-    let cursor = if upright {
-        egui::CursorIcon::ResizeHorizontal
-    } else {
-        egui::CursorIcon::ResizeVertical
-    };
-    if response.hovered() || response.dragged() {
-        ui.ctx().set_cursor_icon(cursor);
-    }
+    let response = handle(ui, edge, Id::new((STATE, draft.page, block)));
     let accent = egui_shell::theme::Theme::of(ui.ctx()).palette.accent;
     let painter = ui.painter();
-    painter.rect_filled(
-        Rect::from_center_size(edge.center(), Vec2::splat(GRIP)),
-        1.0,
-        accent,
-    );
 
     let wanted = response
         .interact_pointer_pos()
@@ -123,21 +101,57 @@ pub(in crate::canvas) fn offer(
     if response.drag_stopped() {
         ctx.data_mut(|d| d.remove::<f64>(Id::new(STATE)));
         if let Some(width) = width.filter(|w| (w - (urx - llx)).abs() > DEAD_PT) {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                format!(
-                    "text-edit-width-dragged page={} block={block} width={width:.2} was={:.2}",
-                    draft.page,
-                    urx - llx
-                )
-            });
-            super::settle(ctx, actions);
-            actions.push(Action::Text(TextAction::Reflow {
-                page: draft.page,
-                block,
-                width: Some(width),
-            }));
+            release(ctx, actions, (draft.page, block), width, urx - llx);
         }
     }
     response.hovered() || response.dragged() || response.drag_stopped()
+}
+
+/// Register the handle over the paragraph's right `edge` and draw its grip.
+fn handle(ui: &Ui, edge: Rect, id: Id) -> egui::Response {
+    let upright = edge.width() <= edge.height();
+    let reach = if upright {
+        edge.expand2(Vec2::new(REACH, 0.0))
+    } else {
+        edge.expand2(Vec2::new(0.0, REACH))
+    };
+    let response = ui.interact(reach, id, Sense::drag());
+    // ui-text-exempt: a diagnostic region name, never displayed.
+    crate::diag::ui_rect("text.paragraph-width", reach);
+    let cursor = if upright {
+        egui::CursorIcon::ResizeHorizontal
+    } else {
+        egui::CursorIcon::ResizeVertical
+    };
+    if response.hovered() || response.dragged() {
+        ui.ctx().set_cursor_icon(cursor);
+    }
+    let accent = egui_shell::theme::Theme::of(ui.ctx()).palette.accent;
+    ui.painter().rect_filled(
+        Rect::from_center_size(edge.center(), Vec2::splat(GRIP)),
+        1.0,
+        accent,
+    );
+    response
+}
+
+/// Settle the draft and raise the re-wrap of `(page, block)` at `width` PDF
+/// points, from its present width `was`.
+fn release(
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+    (page, block): (usize, usize),
+    width: f64,
+    was: f64,
+) {
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed
+        format!("text-edit-width-dragged page={page} block={block} width={width:.2} was={was:.2}")
+    });
+    super::settle(ctx, actions);
+    actions.push(Action::Text(TextAction::Reflow {
+        page,
+        block,
+        width: Some(width),
+    }));
 }

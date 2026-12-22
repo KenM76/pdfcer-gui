@@ -126,6 +126,8 @@ LB, RB = chr(91), chr(93)
 BS = chr(92)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from rustlines import FN_HEAD  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SNAPSHOT = os.path.join(HERE, "completeness-snapshot.txt")
 
@@ -133,7 +135,7 @@ SNAPSHOT = os.path.join(HERE, "completeness-snapshot.txt")
 # enforced: nothing here objects to a hand-written array in a test called
 # `two_widths_wrap_the_same_way`.
 FN = re.compile(
-    r"^[ \t]*(?:pub )?fn ("
+    FN_HEAD + r"("
     r"(?:every|all|each)_[a-z0-9_]*"
     r"|[a-z0-9_]*_(?:complete|completeness|exhaustive)[a-z0-9_]*"
     r")\s*\("
@@ -386,6 +388,8 @@ FOREIGN_FN = (
     + CB + NL
 )
 
+QUALIFIED_FN = COPY_FN.replace("fn every_", "#" + LB + "test" + RB + " pub(in crate::t) fn every_")
+
 SITE = "crates/x/src/lib.rs::every_colour_is_named"
 FSITE = "crates/x/src/lib.rs::all_errors_speak"
 
@@ -398,6 +402,7 @@ def self_test():
         ("inputs are not a set",     0, INPUTS_FN, []),
         ("name makes no promise",    0, PLAIN_FN, []),
         ("foreign type is caught",   1, FOREIGN_FN, []),
+        ("qualified header is read", 1, QUALIFIED_FN, []),
     ]
     failures = 0
     for label, expect, rs, snap in cases:
@@ -416,7 +421,7 @@ def self_test():
               + " of " + str(len(cases)) + " sabotages went undetected.")
         return 1
     print("completeness-tests --self-test: clean - all " + str(len(cases))
-          + " cases behaved (registered, new, stale, inputs, plain name, foreign).")
+          + " cases behaved (registered, new, stale, inputs, plain name, foreign, qualified).")
     return 0
 
 

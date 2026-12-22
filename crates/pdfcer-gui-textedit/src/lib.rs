@@ -135,6 +135,7 @@ pub mod shapedblock;
 mod splice;
 /// A text-tool drag that starts on text selects it instead of drawing a box.
 pub mod sweep;
+pub mod textstyle;
 
 pub use place::{Click, begin_box, click};
 // The experiment that decides whose defect O141's last step is: ONE

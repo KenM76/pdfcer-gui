@@ -1320,12 +1320,8 @@ pub(super) fn interact(
                 .and_then(|p| {
                     let page = doc.pages.get(page_index)?;
                     let page_text = doc.page_text()?;
-                    let text_ctx = textsel::PageContext {
-                        text: &page_text,
-                        page,
-                        index: page_index,
-                        epoch: doc.edit_epoch,
-                    };
+                    let text_ctx =
+                        textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
                     textsel::tilt_at(&text_ctx, map.to_page(p))
                 })
                 .map_or(crate::canvas::cursor::Tilt::UPRIGHT, |degrees| {

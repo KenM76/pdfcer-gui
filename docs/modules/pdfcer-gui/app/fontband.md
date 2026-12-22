@@ -78,7 +78,7 @@ a row from the Tool panel.
 
 Nothing here marks the canvas, and nothing here can. Every disclosure a
 press causes — a synthetic weight, a real face substituted, a colour space
-narrowed — is raised by `app::actions::textstyle` into the status bar. The
+narrowed — is raised by `pdfcer_gui_textedit::textstyle` into the status bar. The
 restyled text renders exactly as the saved file will render it.
 
 ## Item notes

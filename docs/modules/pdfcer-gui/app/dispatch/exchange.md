@@ -49,6 +49,8 @@ not start with `export` and are the reason this module is not called that.
 
 ### `fn dispatch_exchange`
 
+The three imports route to `dispatch_import`, the rest to `dispatch_export`.
+
 Every arm here is either *open a window* or *pick a file, then open a
 window* — never *do the thing*. That is the band's shape and it is worth
 stating once: each of these verbs has at least one decision that cannot

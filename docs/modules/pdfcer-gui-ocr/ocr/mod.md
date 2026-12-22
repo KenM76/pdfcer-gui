@@ -388,6 +388,9 @@ in one place instead of at a `spawn` call.
 
 ### `fn recognise`
 
+`recognise` loads the document; the page loop is `read_pages`, which returns
+the recognised pages and their tallies as a `Pages`.
+
 Written as a free function taking `&Request` for the same reason
 `render::worker::render_on_worker` is: a body that cannot reach `self` is a
 body that provably shares nothing with the UI thread.
