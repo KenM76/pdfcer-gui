@@ -151,9 +151,9 @@ is published, delete the copy and call it.
 | Canvas fit margin | 16.0 | `canvas/present.rs:82` | none |
 | Grip size and grab slack | 8.0 and 2.0 px | `canvas/handles.rs:100,109` | none |
 | Page row and spread gap | 12.0 and 6.0 | `viewer/strip.rs:98,106` | none |
-| Snap marker size | 6.0 pt | `canvas/measure/mod.rs:1269` | none |
-| Arc preview steps | 24 | `canvas/measure/pick.rs:551` | none |
-| Measure scale-entry seeds | real length in Meter, ratio basis Inch, ratio 1:100 | `canvas/measure/scale.rs:150-158` | none — `Default`-only |
+| Snap marker size | 6.0 pt | `pdfcer-gui-measure/src/measure/draw.rs` `SNAP_MARKER_PT` | none |
+| Arc preview steps | 24 | `pdfcer-gui-base/src/measure/pick.rs:551` | none |
+| Measure scale-entry seeds | real length in Meter, ratio basis Inch, ratio 1:100 | `pdfcer-gui-base/src/measure/scale.rs:150-158` | none — `Default`-only |
 
 ### Selection is tighter than snap, and they are siblings rather than duplicates
 

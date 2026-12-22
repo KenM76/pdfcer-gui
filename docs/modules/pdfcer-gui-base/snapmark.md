@@ -26,7 +26,7 @@ document, and every rule below is unit-tested without a window.
 ## What consumes it
 
 The **measure tools**, in
-[`crate::canvas::measure`](super::measure) (`canvas/measure/`). They own the
+[`crate::canvas::measure`](super::measure) (`pdfcer-gui-measure/src/measure/`). They own the
 tool-mode frame the indicator draws in, so they are the ones who:
 
 | per frame | calls |
@@ -79,7 +79,7 @@ first of them; see its docs for the honest `None` it can return and what that
 ## ⚠ The `#[allow(dead_code)]` attributes below are stale
 
 Every item below carries `#[allow(dead_code, reason = …)]` describing itself
-as waiting for a consumer. `canvas/measure/` is that consumer and it has
+as waiting for a consumer. `pdfcer-gui-measure/src/measure/` is that consumer and it has
 arrived: `resolve.rs` calls [`snap_query_enabled`] and
 [`active_snap_candidate`], `mod.rs` calls [`next_snap_index`],
 [`snap_commit_clicks`] and [`snap_marker_shapes`], `canvas::painting` calls

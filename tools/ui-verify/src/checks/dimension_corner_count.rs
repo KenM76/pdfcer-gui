@@ -419,7 +419,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let Some(handle_new) = declared(&trace, ui_rect, &format!("{VERTEX_REGION}.2")) else {
         return Ok(Some(format!(
             "the shape gained a corner and published no `{VERTEX_REGION}.2`, so the handle list \
-             did not grow with the shape. `canvas::dimdrag::vertices` reads the sidecar record, \
+             did not grow with the shape. `pdfcer_gui_measure::dimdrag::vertices` reads the sidecar record, \
              so this means the record and the drawn handles disagree — which would leave the \
              operator with a corner they can see and cannot grab. Regions seen: {}.",
             list(&crate::checks::driving::declared_names(

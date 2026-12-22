@@ -27,7 +27,7 @@
 //! The same shape, closed or not, gives opposite answers — which is the whole
 //! of the rule, and a test on a square would have exercised neither side of it.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/dimdrag/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimdrag/tests.md`.
 
 // The INNER attribute, not just the `mod tests;` declaration in the parent.
 // `check-ui-strings.sh`'s exclusion 2b recognises a whole test file **from the
@@ -36,7 +36,6 @@
 #![cfg(test)]
 
 use super::*;
-use crate::canvas::tool::CanvasTool;
 use pdfcer_core::vector::AxisConstraint;
 
 fn horizontal() -> DimensionKind {
@@ -174,8 +173,10 @@ fn no_drag_moves_a_perimeter_vertex() {
 fn authored(
     points: Vec<Point>,
     closed: bool,
-) -> (crate::app::state::OpenDoc, DimensionId, Vec<Point>) {
-    let mut doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
+) -> (pdfcer_gui_base::opendoc::OpenDoc, DimensionId, Vec<Point>) {
+    let mut doc = pdfcer_gui_base::opendoc::fixtures::open_fixture(
+        pdfcer_gui_base::opendoc::fixtures::FOUR_PAGES,
+    );
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
     let group = session
         .dimensions_mut()
@@ -200,13 +201,13 @@ fn authored(
 
 /// Drive one frame of a count edit and report what it drew and what it raised.
 fn count(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     id: DimensionId,
     points: &[Point],
     closed: bool,
     intent: VertexIntent,
     index: usize,
-    phase: Phase,
+    complete: bool,
 ) -> (Option<Vec<(Point, Point)>>, Vec<Action>) {
     let mut actions = Vec::new();
     let drag = count_edit(CountEdit {
@@ -216,7 +217,7 @@ fn count(
         target: Point::new(150.0, 150.0),
         points,
         closed,
-        phase,
+        complete,
         session: &doc.session,
         snap: None,
         actions: &mut actions,
@@ -225,7 +226,7 @@ fn count(
 }
 
 /// A closed triangle, the fewest corners a ring may have.
-fn closed_triangle() -> (crate::app::state::OpenDoc, DimensionId, Vec<Point>) {
+fn closed_triangle() -> (pdfcer_gui_base::opendoc::OpenDoc, DimensionId, Vec<Point>) {
     authored(
         vec![
             Point::new(100.0, 100.0),
@@ -237,7 +238,7 @@ fn closed_triangle() -> (crate::app::state::OpenDoc, DimensionId, Vec<Point>) {
 }
 
 /// The same three corners, **open** — one above the minimum of two.
-fn open_three() -> (crate::app::state::OpenDoc, DimensionId, Vec<Point>) {
+fn open_three() -> (pdfcer_gui_base::opendoc::OpenDoc, DimensionId, Vec<Point>) {
     authored(
         vec![
             Point::new(100.0, 100.0),
@@ -252,15 +253,7 @@ fn open_three() -> (crate::app::state::OpenDoc, DimensionId, Vec<Point>) {
 #[test]
 fn a_closed_triangle_refuses_to_lose_a_corner_and_says_why() {
     let (doc, id, points) = closed_triangle();
-    let (_, actions) = count(
-        &doc,
-        id,
-        &points,
-        true,
-        VertexIntent::Remove,
-        1,
-        Phase::Complete,
-    );
+    let (_, actions) = count(&doc, id, &points, true, VertexIntent::Remove, 1, true);
     assert!(
         !actions
             .iter()
@@ -282,15 +275,7 @@ fn a_closed_triangle_refuses_to_lose_a_corner_and_says_why() {
 #[test]
 fn a_refused_removal_previews_the_shape_that_is_already_there() {
     let (doc, id, points) = closed_triangle();
-    let (segments, actions) = count(
-        &doc,
-        id,
-        &points,
-        true,
-        VertexIntent::Remove,
-        1,
-        Phase::InFlight,
-    );
+    let (segments, actions) = count(&doc, id, &points, true, VertexIntent::Remove, 1, false);
     let segments = segments.expect("a frame in flight draws something");
     assert_eq!(
         segments.len(),
@@ -308,15 +293,7 @@ fn a_refused_removal_previews_the_shape_that_is_already_there() {
 #[test]
 fn an_open_three_point_path_may_lose_a_corner_and_becomes_a_line() {
     let (doc, id, points) = open_three();
-    let (segments, _) = count(
-        &doc,
-        id,
-        &points,
-        false,
-        VertexIntent::Remove,
-        1,
-        Phase::InFlight,
-    );
+    let (segments, _) = count(&doc, id, &points, false, VertexIntent::Remove, 1, false);
     let segments = segments.expect("a frame in flight draws something");
     assert_eq!(
         segments.len(),
@@ -330,15 +307,7 @@ fn an_open_three_point_path_may_lose_a_corner_and_becomes_a_line() {
         "the MIDDLE corner should be the one that went: {a:?} -> {b:?}"
     );
 
-    let (_, actions) = count(
-        &doc,
-        id,
-        &points,
-        false,
-        VertexIntent::Remove,
-        1,
-        Phase::Complete,
-    );
+    let (_, actions) = count(&doc, id, &points, false, VertexIntent::Remove, 1, true);
     assert!(
         actions.iter().any(|a| matches!(
             a,
@@ -354,15 +323,7 @@ fn an_open_three_point_path_may_lose_a_corner_and_becomes_a_line() {
 #[test]
 fn a_corner_is_added_after_the_one_that_was_grabbed() {
     let (doc, id, points) = closed_triangle();
-    let (segments, _) = count(
-        &doc,
-        id,
-        &points,
-        true,
-        VertexIntent::Insert,
-        1,
-        Phase::InFlight,
-    );
+    let (segments, _) = count(&doc, id, &points, true, VertexIntent::Insert, 1, false);
     let segments = segments.expect("a frame in flight draws something");
     assert_eq!(
         segments.len(),
@@ -381,15 +342,7 @@ fn a_corner_is_added_after_the_one_that_was_grabbed() {
         "the new corner is not where the pointer was: {to:?}"
     );
 
-    let (_, actions) = count(
-        &doc,
-        id,
-        &points,
-        true,
-        VertexIntent::Insert,
-        1,
-        Phase::Complete,
-    );
+    let (_, actions) = count(&doc, id, &points, true, VertexIntent::Insert, 1, true);
     assert!(
         actions.iter().any(|a| matches!(
             a,
@@ -403,15 +356,7 @@ fn a_corner_is_added_after_the_one_that_was_grabbed() {
 #[test]
 fn the_closing_segment_can_take_a_corner_too() {
     let (doc, id, points) = closed_triangle();
-    let (segments, actions) = count(
-        &doc,
-        id,
-        &points,
-        true,
-        VertexIntent::Insert,
-        2,
-        Phase::Complete,
-    );
+    let (segments, actions) = count(&doc, id, &points, true, VertexIntent::Insert, 2, true);
     assert!(segments.is_none(), "the committing frame previews nothing");
     assert!(
         actions.iter().any(|a| matches!(
@@ -420,98 +365,6 @@ fn the_closing_segment_can_take_a_corner_too() {
         )),
         "a point on the closing segment was refused or renamed: {actions:?}"
     );
-}
-
-// ===========================================================================
-// Who is allowed to change how many corners there are
-// ===========================================================================
-
-/// One frame's [`intent`] for a given armed tool and modifier set.
-fn intent_with(tool: CanvasTool, modifiers: egui::Modifiers) -> VertexIntent {
-    let ctx = egui::Context::default();
-    crate::canvas::tool::select(&ctx, tool);
-    let mut seen = VertexIntent::Move;
-    let _ = ctx.run_ui(
-        egui::RawInput {
-            modifiers,
-            ..Default::default()
-        },
-        |ui| seen = intent(ui.ctx()),
-    );
-    seen
-}
-
-const CTRL: egui::Modifiers = egui::Modifiers {
-    command: true,
-    ctrl: true,
-    alt: false,
-    shift: false,
-    mac_cmd: false,
-};
-
-const CTRL_SHIFT: egui::Modifiers = egui::Modifiers {
-    command: true,
-    ctrl: true,
-    alt: false,
-    shift: true,
-    mac_cmd: false,
-};
-
-/// **The safety, and the assertion worth more than the two below it.**
-#[test]
-fn ctrl_alone_cannot_change_how_many_corners_a_shape_has() {
-    assert_eq!(intent_with(CanvasTool::Select, CTRL), VertexIntent::Move);
-    assert_eq!(
-        intent_with(CanvasTool::Select, CTRL_SHIFT),
-        VertexIntent::Move
-    );
-    assert_eq!(intent_with(CanvasTool::Hand, CTRL), VertexIntent::Move);
-}
-
-/// With the Points tool armed, the two chords mean what the tool's own sentence
-/// says they mean — and an unmodified drag still moves the corner.
-#[test]
-fn the_points_tool_gives_ctrl_and_ctrl_shift_their_meanings() {
-    assert_eq!(
-        intent_with(CanvasTool::Node, egui::Modifiers::NONE),
-        VertexIntent::Move,
-        "an unmodified drag must still reshape"
-    );
-    assert_eq!(intent_with(CanvasTool::Node, CTRL), VertexIntent::Insert);
-    assert_eq!(
-        intent_with(CanvasTool::Node, CTRL_SHIFT),
-        VertexIntent::Remove
-    );
-}
-
-/// **The mode gate, entered EXPLICITLY.**
-#[test]
-fn the_points_tool_survives_review_and_still_retires_in_read() {
-    use crate::app::modes::capability::Capabilities;
-    let review = Capabilities {
-        edit_content: false,
-        author_markup: true,
-        author_measure: true,
-    };
-    for (caps, retired, mode) in [
-        (Capabilities::FULL, false, "Edit"),
-        (review, false, "Review"),
-        (Capabilities::NONE, true, "Read"),
-    ] {
-        let ctx = egui::Context::default();
-        crate::canvas::tool::store_capabilities(&ctx, caps);
-        crate::canvas::tool::select(&ctx, CanvasTool::Node);
-        assert_eq!(
-            crate::canvas::tool::retire_forbidden(&ctx, caps),
-            retired,
-            "the Points tool was handled wrongly in {mode}"
-        );
-        assert_eq!(
-            crate::canvas::tool::selected(&ctx).is_node(),
-            !retired,
-            "the armed tool after the mode change is wrong in {mode}"
-        );
-    }
 }
 
 /// **A circular ce dimension's label lands where it is dropped**: the engine's

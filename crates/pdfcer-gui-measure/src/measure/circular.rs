@@ -1,20 +1,20 @@
 //! # `canvas::measure::circular` — the radius/diameter tool, and the gesture
 //! the operator has to end
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/measure/circular.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/circular.md`.
 
 use pdfcer_core::vector::snap::SnapKind;
 
 use super::circpick::CircularOutputs;
 use super::pick::PickOrigin;
 use super::{MeasureKind, MeasureState, read, store};
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
 use pdfcer_gui_base::measure::place::Placing;
 
 /// **The circular pick set that is ready to become a dimension**, or `None`.
-fn pending(ctx: &egui::Context) -> Option<MeasureState> {
-    if crate::canvas::tool::selected(ctx).measure_kind() != Some(MeasureKind::Circular) {
+fn pending(ctx: &egui::Context, armed: Option<MeasureKind>) -> Option<MeasureState> {
+    if armed != Some(MeasureKind::Circular) {
         return None;
     }
     let st = read(ctx)?;
@@ -24,8 +24,8 @@ fn pending(ctx: &egui::Context) -> Option<MeasureState> {
 /// **Is there a circle fit waiting to be committed?** — the application state
 /// behind the `measure.finishable` condition.
 #[must_use]
-pub fn finishable(ctx: &egui::Context) -> bool {
-    pending(ctx).is_some()
+pub fn finishable(ctx: &egui::Context, armed: Option<MeasureKind>) -> bool {
+    pending(ctx, armed).is_some()
 }
 
 /// What the tool's two switches are set to, or their defaults before the
@@ -87,8 +87,8 @@ pub(super) fn complete(st: &mut MeasureState) -> bool {
 
 /// **The `measure.finish` command's whole effect**, reporting whether it did
 /// anything.
-pub fn finish(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-    let Some(mut st) = pending(ctx) else {
+pub fn finish(ctx: &egui::Context, armed: Option<MeasureKind>, actions: &mut Vec<Action>) -> bool {
+    let Some(mut st) = pending(ctx, armed) else {
         return false;
     };
     let page_index = st.page_index;
@@ -206,8 +206,8 @@ fn origin_tag(origin: PickOrigin) -> &'static str {
 }
 
 /// Plant a pick set in memory, for tests in sibling modules.
-#[cfg(test)]
-pub(crate) fn plant_pick_for_test(ctx: &egui::Context, page_index: usize) {
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn plant_pick_for_test(ctx: &egui::Context, page_index: usize) {
     let mut st = MeasureState::for_kind(page_index, MeasureKind::Circular);
     for at in samples_on_a_circle() {
         st.circular
@@ -219,7 +219,7 @@ pub(crate) fn plant_pick_for_test(ctx: &egui::Context, page_index: usize) {
 /// A square inscribed in a circle of radius 10 centred at (30, 40) — a
 /// four-point set that fits **exactly**, so the residual is 0 and any drift in
 /// the authored geometry shows up rather than being absorbed by the fit.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-hooks"))]
 fn samples_on_a_circle() -> Vec<pdfcer_core::vector::Point> {
     use pdfcer_core::vector::Point;
     vec![
@@ -234,8 +234,10 @@ fn samples_on_a_circle() -> Vec<pdfcer_core::vector::Point> {
 #[allow(clippy::panic, reason = "a test that cannot destructure has failed")] // ui-text-exempt: clippy lint justification, never displayed
 mod tests {
     use super::*;
-    use crate::canvas::tool::{self, CanvasTool};
     use pdfcer_core::vector::Point;
+
+    /// The armed tool these tests finish under.
+    const CIRCULAR: Option<MeasureKind> = Some(MeasureKind::Circular);
 
     /// A snapped node, which is what most picks are.
     const NODE: PickOrigin = PickOrigin::Snapped(SnapKind::Node);
@@ -300,7 +302,6 @@ mod tests {
     #[test]
     fn removing_a_point_from_the_panel_changes_the_set_the_canvas_draws() {
         let ctx = egui::Context::default();
-        tool::select(&ctx, CanvasTool::Measure(MeasureKind::Circular));
         plant_pick_for_test(&ctx, 0);
         assert_eq!(read(&ctx).expect("planted").circular.point_count(), 4);
 
@@ -326,7 +327,7 @@ mod tests {
     /// selection (ui-spec §3.1), and the two must not leak into each other.
     #[test]
     fn the_pick_never_reaches_the_selection() {
-        use crate::canvas::selection::{ClickHit, SelectionState};
+        use pdfcer_gui_base::{selectionidentity::ClickHit, selectionstate::SelectionState};
 
         let mut selection = SelectionState::default();
         let mut st = MeasureState::for_kind(0, MeasureKind::Circular);
@@ -340,7 +341,7 @@ mod tests {
         selection.click(
             0,
             ClickHit {
-                object: Some(crate::canvas::target::TargetId::Object(1)),
+                object: Some(pdfcer_gui_base::canvastarget::TargetId::Object(1)),
                 ..ClickHit::default()
             },
             false,
@@ -362,13 +363,15 @@ mod tests {
 
         // Ending 2: the ribbon command, through `egui::Memory`.
         let ctx = egui::Context::default();
-        tool::select(&ctx, CanvasTool::Measure(MeasureKind::Circular));
         let mut by_command = MeasureState::for_kind(2, MeasureKind::Circular);
         for at in samples_on_a_circle() {
             by_command.circular.toggle_point(at, NODE, 0.0);
         }
         store(&ctx, by_command);
-        assert!(finish(&ctx, &mut Vec::new()), "the command finishes");
+        assert!(
+            finish(&ctx, CIRCULAR, &mut Vec::new()),
+            "the command finishes"
+        );
         let by_command = read(&ctx).unwrap_or_else(|| panic!("the state is kept"));
 
         assert_eq!(
@@ -434,39 +437,44 @@ mod tests {
         let ctx = egui::Context::default();
 
         // 1. Nothing armed, no state.
-        assert!(!finishable(&ctx), "an unarmed canvas has nothing to finish");
+        assert!(
+            !finishable(&ctx, None),
+            "an unarmed canvas has nothing to finish"
+        );
 
         // 2. Armed, but nothing picked.
-        tool::select(&ctx, CanvasTool::Measure(MeasureKind::Circular));
         store(&ctx, MeasureState::for_kind(0, MeasureKind::Circular));
-        assert!(!finishable(&ctx), "an empty pick set is not a circle");
+        assert!(
+            !finishable(&ctx, CIRCULAR),
+            "an empty pick set is not a circle"
+        );
 
         // 3. Armed with a real fit.
         plant_pick_for_test(&ctx, 0);
-        assert!(finishable(&ctx), "four points on a circle are finishable");
+        assert!(
+            finishable(&ctx, CIRCULAR),
+            "four points on a circle are finishable"
+        );
 
         // 4. The same set, with the tool put down.
-        tool::select(&ctx, CanvasTool::Select);
         assert!(
-            !finishable(&ctx),
+            !finishable(&ctx, None),
             "a set nothing is marking must not keep offering Finish"
         );
         assert!(
-            !finish(&ctx, &mut Vec::new()),
+            !finish(&ctx, None, &mut Vec::new()),
             "…and the command refuses it too, by the same predicate"
         );
 
         // 5. A *different* measure tool armed is not this tool's ending.
-        tool::select(&ctx, CanvasTool::Measure(MeasureKind::Linear));
-        assert!(!finishable(&ctx));
+        assert!(!finishable(&ctx, Some(MeasureKind::Linear)));
     }
 
     /// **Asking whether Finish is available does not manufacture state.**
     #[test]
     fn asking_whether_finish_is_available_creates_no_measure_state() {
         let ctx = egui::Context::default();
-        tool::select(&ctx, CanvasTool::Measure(MeasureKind::Circular));
-        assert!(!finishable(&ctx));
+        assert!(!finishable(&ctx, CIRCULAR));
         assert!(
             read(&ctx).is_none(),
             "the question must not answer itself into existence"

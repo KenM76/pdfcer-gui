@@ -281,6 +281,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-forms" / "src",
     ROOT / "crates" / "pdfcer-gui-properties" / "src",
     ROOT / "crates" / "pdfcer-gui-textedit" / "src",
+    ROOT / "crates" / "pdfcer-gui-measure" / "src",
     ROOT / "crates" / "pdfcer-align" / "src",
     ROOT / "crates" / "pdfcer-gui-align" / "src",
 ]

@@ -16,7 +16,7 @@ pub mod attachments;
 pub mod bookmarks;
 pub mod comments;
 pub mod compare;
-pub mod dimension_groups;
+pub use pdfcer_gui_measure::dimension_groups;
 /// **The document's own properties**, a panel of its own rather than a
 /// permanently-drawn section of [`properties`]. Its header carries the
 /// argument.
@@ -73,7 +73,7 @@ pub fn show(
         Panel::Pages => return pages::body(ui, doc, state, host, actions),
         Panel::Comments => comments::body(ui, doc, state, actions),
         Panel::Redact => redact::body(ui, doc, state, actions),
-        Panel::DimensionGroups => dimension_groups::body(ui, doc, state, actions),
+        Panel::DimensionGroups => state.dimension_groups.show(ui, doc, actions),
         Panel::AlignDistribute => align::body(ui, doc, &mut state.align, actions),
         Panel::OutputPreview => output_preview::body(ui, doc, state, actions),
         Panel::Compare => compare::body(ui, doc, state, actions),

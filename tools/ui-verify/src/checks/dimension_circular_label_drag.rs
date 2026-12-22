@@ -274,7 +274,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     else {
         return Ok(Some(format!(
             "★ NO LIVE PREVIEW WHILE THE LABEL WAS DRAGGED: no `{PREVIEW_EVENT} baked=1` line. \
-             The press did not reach `canvas::dimdrag::drag`, or `dimpreview::paint` declined. \
+             The press did not reach `pdfcer_gui_measure::dimdrag::drag`, or `dimpreview::paint` declined. \
              Trace: {}.",
             session.trace_path().display()
         )));

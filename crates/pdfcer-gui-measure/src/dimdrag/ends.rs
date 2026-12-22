@@ -8,8 +8,8 @@
 use pdfcer_core::dimension::{DimensionId, DimensionKind};
 use pdfcer_core::vector::Point;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::selection::{AnnotKind, SelectionState};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};
 
 /// The selected ce dimension's record, of any kind.
 pub(super) fn record(
@@ -56,7 +56,7 @@ pub fn vertices(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
         .filter_map(|p| {
             #[allow(clippy::cast_possible_truncation)]
             let as_pos = egui::Pos2::new(p.x as f32, p.y as f32);
-            crate::viewer::pdf_space_to_canvas(as_pos, page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page)
         })
         .collect()
 }
@@ -88,7 +88,7 @@ pub(super) fn preview(kind: &DimensionKind, moved: &[Point], closed: bool) -> Ve
         },
         _ => return Vec::new(),
     };
-    super::super::measure::pick::dimension_preview_segments(&shaped)
+    crate::measure::pick::dimension_preview_segments(&shaped)
 }
 
 #[cfg(test)]

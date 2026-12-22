@@ -52,8 +52,8 @@ pub mod textobject;
 /// **The armed tool's own settings** — the text pen's face, size and
 /// colour, the circular measure's pick list, and the three resize switches.
 pub mod tool;
-/// **The dimension tools' group and direction**, drawn inside [`tool`]'s block.
-pub mod tooldim;
+/// **The measure tools' group and direction**, drawn inside [`tool`]'s block.
+pub use pdfcer_gui_measure::tooldim;
 mod toolhighlight;
 mod toolregion;
 /// The offer to make a refused text edit another way.

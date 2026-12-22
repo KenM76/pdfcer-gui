@@ -29,7 +29,7 @@ const TO: (f64, f64) = (288.0, 18.0);
 const LINE_AT: (f64, f64) = (153.0, 90.0);
 const SET_SCALE: &str = "ribbon.item.measure.set_scale";
 const MEASURE_TAB: &str = "ribbon.tab.measure";
-/// Mirrors `dialogs::scale`'s regions.
+/// Mirrors `pdfcer_gui_measure::scale_dialog`'s regions.
 const CALIBRATE: &str = "scale.calibrate";
 const REAL_LENGTH: &str = "scale.real_length";
 const ACCEPT: &str = "dialog:set-scale.accept";

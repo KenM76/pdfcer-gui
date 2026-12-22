@@ -215,8 +215,8 @@ pub mod unsaved;
 /// costs.
 mod unsaved_host;
 
-/// The Set-scale dialog — what a dimension's number *means*.
-pub mod scale;
+/// The Set-scale dialog — what a ce dimension's number *means*.
+pub use pdfcer_gui_measure::scale_dialog as scale;
 /// The words half of a text-bearing annotation — the second half of the
 /// place-then-type gesture. Its header argues why it is a dialog.
 pub mod textannot;
@@ -1095,7 +1095,9 @@ impl DialogsState {
         // nor name the group it is aimed at (O193). A group is a thing you
         // *read* as well as a thing you *write*, and a window that only writes
         // is a window that overwrites.
-        if self.scale.as_mut().map(|d| d.show(ctx, doc, actions)) == Some(false) {
+        if let Some(d) = self.scale.as_mut()
+            && !d.show(ctx, crate::canvas::measure::scale_armed(ctx), doc, actions)
+        {
             self.scale = None;
         }
         // Beside `scale`, below the no-document guard, and taking no `doc` —

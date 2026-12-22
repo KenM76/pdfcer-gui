@@ -360,6 +360,21 @@ fn scale_switches(ui: &mut Ui, ctx: &egui::Context) {
 mod tests {
     use super::*;
 
+    /// Every region sits under the Tool options prefix, so a sweep of
+    /// `properties.tool` finds them.
+    #[test]
+    fn every_region_is_under_the_tool_section() {
+        for name in [
+            super::super::tooldim::REGION_GROUP_COMBO,
+            super::super::tooldim::REGION_GROUP_OPTION_PREFIX,
+            super::super::tooldim::REGION_NEW_NAME,
+            super::super::tooldim::REGION_CREATE,
+            super::super::tooldim::REGION_DIRECTION_PREFIX,
+        ] {
+            assert!(name.starts_with(REGION), "{name}");
+        }
+    }
+
     /// Every region is its own name and every one is under this section's
     /// prefix, so a driven check sweeping `properties.tool` finds all of them
     /// and none of anything else.

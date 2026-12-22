@@ -15,7 +15,7 @@ const INVOKE: &str = "mode.review,measure.manage_groups";
 const ROW: &str = "dimension-groups.row.0"; // ui-text-exempt: trace region name
 const HEADING: &str = "dimension-groups.heading.appearance"; // ui-text-exempt: trace region name
 const PANE: &str = "dock.right.frame"; // ui-text-exempt: trace region name
-/// Mirrors `panels::dimension_groups::parts`' circle dash row.
+/// Mirrors `pdfcer_gui_measure::dimension_groups::parts`' circle dash row.
 const SET: &str = "dimension-groups.circle.dash.set"; // ui-text-exempt: trace region name
 const COMBO: &str = "dimension-groups.circle.dash.combo"; // ui-text-exempt: trace region name
 const PHANTOM: &str = "dimension-groups.circle.dash.option.phantom"; // ui-text-exempt: trace region name

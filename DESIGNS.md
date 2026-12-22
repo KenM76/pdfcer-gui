@@ -1133,7 +1133,7 @@ leader style and centre mark are absent from the engine and need a hand-off.
 
 **Unit is changeable on an existing ce-dimension group.** The control is
 `egui::ComboBox::from_id_salt("dimension-group-unit")` in
-`panels/dimension_groups/mod.rs`, populated from `Unit::all()`, raising
+`pdfcer-gui-measure/src/dimension_groups/mod.rs`, populated from `Unit::all()`, raising
 `Action::Dimension(DimensionAction::SetGroupScale { group, scale, format })`.
 The group's scale is carried through unchanged — `set_group_scale` takes both,
 and passing anything but the group's own scale would recalibrate the drawing
@@ -1150,10 +1150,10 @@ is **no fraction or precision control anywhere on an existing group** to put it
 back.
 
 The only `fraction_combo` in the shell is in the Set-scale dialog
-(`dialogs/scale.rs`), fed by `const FRACTIONS` in the same file — Decimal 0/1/2/3
+(`pdfcer-gui-measure/src/scale_dialog.rs`), fed by `const FRACTIONS` in the same file — Decimal 0/1/2/3
 and Fraction 8/16/32 — committed through `DimensionAction::SetGroupScale`. The
 dimension-groups panel's rows are unit, scale and drafting standard, plus
-rename/delete in `panels/dimension_groups/identity.rs`, and draw-into. There is
+rename/delete in `pdfcer-gui-measure/src/dimension_groups/identity.rs`, and draw-into. There is
 no fraction row.
 
 The engine has no objection: `set_group_scale` takes a whole
@@ -1168,8 +1168,8 @@ and unexposed in the shell for the fraction half.
 
 **Fix, shell only.**
 
-1. Add a fraction/precision row to `panels/dimension_groups/mod.rs` beside the
-   unit combo, reusing `dialogs/scale.rs`'s `FRACTIONS` rather than inventing a
+1. Add a fraction/precision row to `pdfcer-gui-measure/src/dimension_groups/mod.rs` beside the
+   unit combo, reusing `pdfcer-gui-measure/src/scale_dialog.rs`'s `FRACTIONS` rather than inventing a
    second list.
 2. When the unit combo changes, keep the operator's fraction mode if it is
    coherent with the new unit; otherwise fall to `default_format()` **and say so
@@ -1230,7 +1230,7 @@ The engine supports it: `GroupStyle` (`pdfcer-core/src/dimension/style.rs`)
 carries seven `Option` fields, of which two are `tolerance` and
 `tolerance_places`.
 
-The shell deliberately does not draw them. `panels/dimension_groups/style.rs`
+The shell deliberately does not draw them. `pdfcer-gui-measure/src/dimension_groups/style.rs`
 draws only the other five and carries a section arguing the case: a tolerance is
 a statement about one manufactured feature, and two holes on the same drawing
 routinely carry different ones even though they share the drawing's units and
@@ -1246,7 +1246,7 @@ members a group-tier change visibly moves, and the panel shows it per press.
 **Class:** present in the engine, deliberately unexposed. This is an
 operator's-decision item, not a bug and not a hand-off. If the decision is
 overruled, the work is small — a tolerance row and a tolerance-precision row in
-`panels/dimension_groups/style.rs` using the existing
+`pdfcer-gui-measure/src/dimension_groups/style.rs` using the existing
 `pdfcer-gui-properties/src/tolerance.rs` editor, routed through
 `DimensionAction::SetGroupStyle` to `session.set_group_style`.
 
@@ -1329,17 +1329,17 @@ with no tranche, and the engine's refusal to guess is the right refusal.
 ### 6. "No live preview when creating or moving, and no way to tell TEXT from LINE" — first half false, second half real
 
 **The preview ships, on create and on move, drawn by the same function that
-draws the committed article.** `canvas/dimdrag.rs` states the rule: the segments
+draws the committed article.** `pdfcer-gui-measure/src/dimdrag.rs` states the rule: the segments
 come from `measure::pick::dimension_preview_segments`, the same function a
 committed dimension is drawn from.
 
-- Create: `canvas/measure/pick.rs` — `pub fn placing_preview(&self, p: Point) -> Option<DimensionKind>`
+- Create: `pdfcer-gui-base/src/measure/pick.rs` — `pub fn placing_preview(&self, p: Point) -> Option<DimensionKind>`
   and `pub fn dimension_preview_segments(kind: &DimensionKind) -> Vec<(Point, Point)>`;
-  wired from `canvas/measure/mod.rs` for the scale/line, linear and remaining
+  wired from `pdfcer-gui-measure/src/measure/mod.rs` for the scale/line, linear and remaining
   tools, with the `Preview` struct and `pub(super) fn preview` in the same
   module. Asserted by the unit test
   `the_placing_preview_is_exactly_what_the_placing_click_authors`.
-- Move and drag: `canvas/dimdrag.rs` returns
+- Move and drag: `pdfcer-gui-measure/src/dimdrag.rs` returns
   `Some(dimension_preview_segments(&moved))` every frame that is not the
   committing frame. Nothing is previewed on the committing frame: the annotation
   is about to be regenerated and drawn for real, and a preview left over it would
@@ -1354,7 +1354,7 @@ committed dimension is drawn from.
 **The second half is real: nothing says whether the text or the line is being
 dragged.**
 
-- **There is one grab box and it is the whole `/Rect`.** `canvas/dimdrag.rs`'s
+- **There is one grab box and it is the whole `/Rect`.** `pdfcer-gui-measure/src/dimdrag.rs`'s
   `pub fn grab_box` returns `map.rect_to_screen(annot.outline)` — label and lines
   together.
 - **One drag moves both.** The commit pushes
@@ -1372,7 +1372,7 @@ dragged.**
   Crosshair and Text/Ibeam; `canvas/tool/arm.rs` maps `DragKind` to `CursorIcon`
   with `Move`, `Rotate` and `MarkupVertex` all to `Grabbing` and `TextSelect` to
   `Text`. There is no ce-dimension-label case.
-- `canvas/dimdrag.rs`'s header records that the label drag itself failed twice
+- `pdfcer-gui-measure/src/dimdrag.rs`'s header records that the label drag itself failed twice
   before it worked, so this surface is harder than it looks.
 
 **Class: split.**
@@ -1524,7 +1524,7 @@ In `pdfcer-core/src/dimension/`:
 - **Per ce dimension:** the arrow-form combo and arrow-length row in
   `crates/pdfcer-gui-properties/src/dimensionoverrides.rs`, named through
   `crate::text::dimension_groups::arrow_form_name`.
-- **Per group:** the arrow-form row in `panels/dimension_groups/style.rs`, one of
+- **Per group:** the arrow-form row in `pdfcer-gui-measure/src/dimension_groups/style.rs`, one of
   the seven `GroupStyle` properties the panel draws, with the members-will-move
   count from `fn will_move`.
 
@@ -1544,9 +1544,9 @@ not a shell row.
 |---|---|---|---|
 | T1 — stop the comment box | Item 7: the ce-dimension arm in `clicked_on`'s gate, the preference in `settingspages/measuring.rs` (in `pdfcer-gui-base`), one key in `app/prefs/` | half a day | The single highest return. It makes items 2, 4, 8a and 9 stop being complaints, because it stops hiding the panel they all live in. Four of nine, closed by one gate. |
 | T2 — say where the controls are | Pure discoverability: on selecting a ce dimension make the Properties section visibly the place — expand it by default, and if the panel is closed surface a one-line affordance pointing at it. No new control, no engine call. | half a day | T1 removes the distraction; T2 supplies the direction. They ship together — T1 alone is a subtraction. |
-| T3 — fractions on an existing group | Item 1's real defect: a fraction/precision row beside the unit combo, reusing `dialogs/scale.rs`'s `FRACTIONS`, and disclosure of a fraction mode that could not survive a unit change | one day | Genuinely missing, cheap, shell only, and the half of item 1 that is true. |
+| T3 — fractions on an existing group | Item 1's real defect: a fraction/precision row beside the unit combo, reusing `pdfcer-gui-measure/src/scale_dialog.rs`'s `FRACTIONS`, and disclosure of a fraction mode that could not survive a unit change | one day | Genuinely missing, cheap, shell only, and the half of item 1 that is true. |
 | T4 — two grips, not one | Item 6's second half, the free part: a distinct grip and cursor for the label anchor versus the dimension line, so `text_along` and `offset` are separately draggable | two to three days | The disclosure Rule 4 wants, built from geometry the shell already holds. No engine dependency. |
-| T5 — group-tier tolerance | Item 3, if the recorded decision is overruled: two rows in `panels/dimension_groups/style.rs` through the existing tolerance editor and `SetGroupStyle`, with the members-will-move count saying when it is a no-op and why | one day | Small because both the engine field and the editor exist. Gated on a decision, not on work. |
+| T5 — group-tier tolerance | Item 3, if the recorded decision is overruled: two rows in `pdfcer-gui-measure/src/dimension_groups/style.rs` through the existing tolerance editor and `SetGroupStyle`, with the members-will-move count saying when it is a no-op and why | one day | Small because both the engine field and the editor exist. Gated on a decision, not on work. |
 | T6 — label box from the engine | Item 6's engine half, hand-off B: a read verb returning the label rectangle, so the label can be highlighted rather than merely gripped | a week, mostly waiting on the engine | Only worth doing if T4 proves insufficient in use. It is the sanctioned fix; guessing the box is forbidden. |
 | T7 — radius leaders and centre marks | Item 8b, hand-off A: leader side, a leader-style enum, and a centre-mark model in the engine first, then a shell section | a week minimum in the engine, then two to three days in the shell | Genuinely new capability with no engine substrate. The largest real work in O183 and the only class-(b) item. |
 
@@ -1645,7 +1645,7 @@ A: T4 delivers most of item 6's value without it.
   visible at the moment of the click is a layout and session-state question. This
   is load-bearing for T2.
 - **The ui-spec the overrides panel was built against.** `overrides.rs` and
-  `panels/dimension_groups/style.rs` both cite it, the latter by clause (§C.11.1),
+  `pdfcer-gui-measure/src/dimension_groups/style.rs` both cite it, the latter by clause (§C.11.1),
   but there is no `docs/ui_specs/` directory in this repository and
   `tool-options-dock-and-ce-dimension-properties.md` is not present. The spec is
   cited but absent where the code points, and one of the cited clauses reads as

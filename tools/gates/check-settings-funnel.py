@@ -116,7 +116,7 @@ consumer, and five of them reach the engine at their own call site rather
 than through the funnel — `separations` through `app/actions/`,
 `style_policy` through the text-style verb, `acrobat_trust_store` through
 the signature panel, `theme` through `app/frame.rs`,
-`parallel_epsilon_degrees` through `canvas/measure/`. That is fine and
+`parallel_epsilon_degrees` through `pdfcer-gui-measure`. That is fine and
 deliberate: those are not members of any options struct, so there is
 nothing for the funnel to assign.
 """
@@ -156,6 +156,7 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-forms/src"),
     pathlib.Path("crates/pdfcer-gui-properties/src"),
     pathlib.Path("crates/pdfcer-gui-textedit/src"),
+    pathlib.Path("crates/pdfcer-gui-measure/src"),
     pathlib.Path("crates/pdfcer-align/src"),
     pathlib.Path("crates/pdfcer-gui-align/src"),
 ]
@@ -305,7 +306,7 @@ def without_test_items(text: str) -> str:
     """`text` with every `#[cfg(test)]` item removed.
 
     ★ An earlier version cut from the first `#[cfg(test)]` to end of file, and
-    that is wrong in this crate: `canvas/measure/mod.rs` declares a test-only
+    that is wrong in this workspace: `pdfcer-gui-measure/src/measure/mod.rs` declares a test-only
     `const` at line 259 and the real consumer of
     `Settings::parallel_epsilon_degrees` sits at line 845, so the whole file
     below the attribute vanished and a working setting was reported discarded.

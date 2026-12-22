@@ -368,7 +368,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                 "`measure.manage_groups` was clicked, traced neither a decline, nor an \
                  unimplemented line, nor a `{CLOSED_EVENT}`, and no `{PANEL}` region appeared. \
                  The arm ran, the toggle took its OPENING branch, and the panel's body drew \
-                 nothing. That is the panel itself: `panels::dimension_groups::body` returned \
+                 nothing. That is the panel itself: `pdfcer_gui_measure::dimension_groups::DimensionGroupsUi::show` returned \
                  before declaring its region, or the panel was mounted on a side the dock is \
                  not showing."
             )
@@ -410,7 +410,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // some of the presses reach the canvas behind the panel.
     //
     // **What that means and what it does not.** It does not mean the folds are
-    // broken: `crate::panels::dimension_groups`' own unit tests cover the
+    // broken: `pdfcer_gui_measure::dimension_groups`' own unit tests cover the
     // fold policy, and the six headings publish their rects, which is how this
     // check found them. It means **this harness cannot currently aim at a
     // control inside a dock panel that has just been raised**, and that is a

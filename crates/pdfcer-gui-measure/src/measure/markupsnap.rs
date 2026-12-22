@@ -17,13 +17,13 @@ use std::rc::Rc;
 use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::SnapGeometry;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::target::CanvasTargetProvider;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What a page offers a snap query beside its paths, and the paths a hidden
 /// layer withholds, as `PageObjects` indices.
 #[derive(Clone, Default)]
-pub(in crate::canvas) struct PageSnap {
+pub struct PageSnap {
     pub geometry: Rc<[SnapGeometry]>,
     pub skip: Rc<BTreeSet<usize>>,
 }
@@ -38,11 +38,7 @@ thread_local! {
 /// The snap targets `page` offers, page space. Empty when the page cannot be
 /// read.
 #[must_use]
-pub(in crate::canvas) fn on_page(
-    doc: &OpenDoc,
-    page: usize,
-    targets: Option<&dyn CanvasTargetProvider>,
-) -> PageSnap {
+pub fn on_page(doc: &OpenDoc, page: usize, targets: Option<&dyn CanvasTargetProvider>) -> PageSnap {
     let model = targets.and_then(|t| t.page_objects_model(page));
     let key = (
         doc.serial,
@@ -88,7 +84,7 @@ pub(in crate::canvas) fn on_page(
 /// [`on_page`] without the annotation `own`: a markup or ce dimension being
 /// reshaped does not snap to where it was.
 #[must_use]
-pub(in crate::canvas) fn on_page_but(
+pub fn on_page_but(
     doc: &OpenDoc,
     page: usize,
     targets: Option<&dyn CanvasTargetProvider>,

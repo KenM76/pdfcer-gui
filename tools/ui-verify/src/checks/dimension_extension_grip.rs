@@ -254,7 +254,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let Some(grip) = declared(&trace, ui_rect, GRIP) else {
         return Ok(Some(format!(
             "★ NO EXTENSION-LINE GRIP. The dimension was clicked on its line and no `{GRIP}` \
-             region was published. Either the click did not select it, or `canvas::dimext::grips` \
+             region was published. Either the click did not select it, or `pdfcer_gui_measure::dimext::grips` \
              offered nothing. Regions declared under `canvas.dimension`: {}.",
             list(&crate::checks::driving::declared_names(
                 &trace,
@@ -308,7 +308,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ THE SHORTENING DID NOT SHOW DURING THE DRAG. With the button down the stretch \
              {cut:?} still carries {mid_account} (before: {was_account}), so the committed line \
-             shows through the preview. `canvas::dimpreview::underlay` covers it."
+             shows through the preview. `pdfcer_gui_measure::dimpreview::underlay` covers it."
         )));
     }
     report.note(format!(
@@ -329,7 +329,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ THE GRIP DID NOT FOLLOW THE DRAG. With the button down it sat {along:.1} px \
              along a {:.1} px drag, so a shortening drag shows the operator nothing until \
-             release. `canvas::dimext::grips_drawn` draws the live grip.",
+             release. `pdfcer_gui_measure::dimext::grips_drawn` draws the live grip.",
             asked.x.hypot(asked.y)
         )));
     }
@@ -354,7 +354,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     else {
         return Ok(Some(format!(
             "★ NO LIVE PREVIEW WHILE THE GRIP WAS DRAGGED: no `{PREVIEW_EVENT} baked=1` line. \
-             The press did not reach `canvas::dimext::drag`, or `dimpreview::paint` declined. \
+             The press did not reach `pdfcer_gui_measure::dimext::drag`, or `dimpreview::paint` declined. \
              Trace: {}.",
             session.trace_path().display()
         )));

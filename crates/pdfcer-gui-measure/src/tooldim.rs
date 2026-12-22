@@ -3,18 +3,18 @@
 //! Which group the next ce dimension joins, a new group made from here, and
 //! the linear tool's Aligned / Horizontal / Vertical choice.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/properties/tooldim.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/tooldim.md`.
 
 use egui::Ui;
 use pdfcer_core::dimension::GroupId;
 use pdfcer_core::vector::AxisConstraint;
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::measure::MeasureKind;
+use crate::measure::MeasureKind;
 use crate::text::dimension_groups as gt;
 use crate::text::tool as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The group combo.
 pub const REGION_GROUP_COMBO: &str = "properties.tool.dim.group.combo"; // ui-text-exempt: trace region name, never displayed
@@ -39,7 +39,7 @@ const DIRECTIONS: [(AxisConstraint, &str); 3] = [
 
 /// Draw the group row for any dimension tool, and the direction row for the
 /// linear one.
-pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, kind: MeasureKind, actions: &mut Vec<Action>) {
+pub fn section(ui: &mut Ui, doc: &OpenDoc, kind: MeasureKind, actions: &mut Vec<Action>) {
     let ctx = ui.ctx().clone();
     ui.label(t::measure_heading());
     group_row(ui, &ctx, doc, actions);
@@ -52,12 +52,12 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, kind: MeasureKind, actions: &m
 fn group_row(ui: &mut Ui, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let model = doc.session.dimensions().dimension_model();
     let default = pdfcer_core::dimension::DEFAULT_GROUP_ID;
-    let mut active = crate::canvas::measure::active_group(ctx).unwrap_or(default);
+    let mut active = crate::measure::active_group(ctx).unwrap_or(default);
     // A group deleted from under the tool falls back to the one that always
     // exists, so the combo never names a group the commit cannot reach.
     if model.group(active).is_none() {
         active = default;
-        crate::canvas::measure::set_active_group(ctx, active);
+        crate::measure::set_active_group(ctx, active);
     }
     let draft_id = egui::Id::new(DRAFT_KEY);
     let mut draft: Option<String> = ctx.data_mut(|d| d.get_temp(draft_id)).flatten();
@@ -95,7 +95,7 @@ fn group_row(ui: &mut Ui, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<
         crate::diag::ui_rect_visible(REGION_GROUP_COMBO, combo.response.rect, ui.clip_rect());
     });
     if let Some(group) = chosen.filter(|g| *g != active) {
-        crate::canvas::measure::set_active_group(ctx, group);
+        crate::measure::set_active_group(ctx, group);
         draft = None;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
@@ -158,7 +158,7 @@ fn new_group_row(
 
 /// The linear tool's direction: Aligned, Horizontal or Vertical.
 fn direction_row(ui: &mut Ui, ctx: &egui::Context) {
-    let current = crate::canvas::measure::linear_constraint(ctx);
+    let current = crate::measure::linear_constraint(ctx);
     let mut picked = current;
     ui.horizontal_wrapped(|ui| {
         ui.label(t::measure_direction_label());
@@ -177,7 +177,7 @@ fn direction_row(ui: &mut Ui, ctx: &egui::Context) {
     });
     ui.weak(t::measure_direction_hint());
     if picked != current {
-        crate::canvas::measure::set_linear_constraint(ctx, picked);
+        crate::measure::set_linear_constraint(ctx, picked);
         let token = DIRECTIONS
             .iter()
             .find(|(c, _)| *c == picked)
@@ -192,21 +192,6 @@ fn direction_row(ui: &mut Ui, ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Every region sits under the Tool options prefix, so a sweep of
-    /// `properties.tool` finds them.
-    #[test]
-    fn every_region_is_under_the_tool_section() {
-        for name in [
-            REGION_GROUP_COMBO,
-            REGION_GROUP_OPTION_PREFIX,
-            REGION_NEW_NAME,
-            REGION_CREATE,
-            REGION_DIRECTION_PREFIX,
-        ] {
-            assert!(name.starts_with(super::super::tool::REGION), "{name}");
-        }
-    }
 
     /// Each of the engine's three directions is offered once.
     #[test]

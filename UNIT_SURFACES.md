@@ -53,10 +53,10 @@ five without an edit. Names come from `text/scale.rs::unit_name`, which
 
 | # | Surface | Where | Menu contents |
 |---|---|---|---|
-| 53a | Set Scale — *Paper measured in* | `dialogs/scale.rs` — `unit_combo`, id `scale.basis` | `Unit::all()` |
-| 53b | Set Scale — *Show dimensions in* | `dialogs/scale.rs` — `unit_combo`, id `scale.unit` | `Unit::all()` |
-| 55a | Dimension Groups — selected group's unit | `panels/dimension_groups/mod.rs`, combo `dimension-group-unit` | `Unit::all()` |
-| 55b | Dimension Groups — new group's starting unit | `panels/dimension_groups/mod.rs`, combo `dimension-groups-new-unit` | `Unit::all()`, default `Millimeter` |
+| 53a | Set Scale — *Paper measured in* | `pdfcer-gui-measure/src/scale_dialog.rs` — `unit_combo`, id `scale.basis` | `Unit::all()` |
+| 53b | Set Scale — *Show dimensions in* | `pdfcer-gui-measure/src/scale_dialog.rs` — `unit_combo`, id `scale.unit` | `Unit::all()` |
+| 55a | Dimension Groups — selected group's unit | `pdfcer-gui-measure/src/dimension_groups/mod.rs`, combo `dimension-group-unit` | `Unit::all()` |
+| 55b | Dimension Groups — new group's starting unit | `pdfcer-gui-measure/src/dimension_groups/mod.rs`, combo `dimension-groups-new-unit` | `Unit::all()`, default `Millimeter` |
 | 37 | Per-dimension unit override | `crates/pdfcer-gui-properties/src/dimensionoverrides.rs` — the `unit` row | `Unit::all()` |
 
 ### 1c. Hard points, no control — 19
@@ -74,7 +74,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 9 | Markup line-weight spinner (ribbon) | `app/markupband.rs` — `width`; `text/panels/properties/markup.rs` — `markup_width_suffix` | fixed `" pt"` |
 | 10 | Markup line-weight spinner (properties) | `pdfcer-gui-properties/src/markup/rows.rs` — `width_row` | fixed `" pt"` |
 | 11 | Pen width on the markup swatch | `markupswatch.rs` (base) — `show`; `text/markup.rs` — `width_suffix` | fixed `" pt"` |
-| 12 | Dimension group text height / arrow size / gap | `panels/dimension_groups/style.rs` — `show`; `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"`, inside the dimensioning feature itself. See §4 — provisionally excluded, and the one exclusion worth raising with the operator |
+| 12 | Dimension group text height / arrow size / gap | `pdfcer-gui-measure/src/dimension_groups/style.rs` — `show`; `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"`, inside the dimensioning feature itself. See §4 — provisionally excluded, and the one exclusion worth raising with the operator |
 | 13 | Import-text margin and size | `dialogs/import_text.rs` — `body`; `text/import_text.rs` — `points_suffix` | fixed `" pt"` |
 | 20 | Page-size off-sheet warning | `text/page_size.rs` — `overhang` | `"{right:.0} pt past the right edge"` and three siblings |
 | 38 | Tolerance ± magnitude | `pdfcer-gui-properties/src/tolerance.rs` — `show` | no suffix, deliberately; `tolerance_unit_note` names the unit once below the fields |

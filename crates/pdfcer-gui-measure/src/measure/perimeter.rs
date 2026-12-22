@@ -1,14 +1,14 @@
 //! # `canvas::measure::perimeter` — **click around a shape; one number for the
 //! whole way round**
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/measure/perimeter.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/perimeter.md`.
 
 use egui::Pos2;
 
 use pdfcer_core::dimension::DimensionKind;
 use pdfcer_core::vector::Point;
 
-use crate::canvas::mapping::PageMapping;
+use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::measure::place::Placing;
 
 use super::state::MeasureState;
@@ -309,7 +309,7 @@ fn closes_the_ring(
     };
     #[allow(clippy::cast_possible_truncation)]
     let as_pos = Pos2::new(first.x as f32, first.y as f32);
-    let Some(first_canvas) = crate::viewer::pdf_space_to_canvas(as_pos, page) else {
+    let Some(first_canvas) = pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page) else {
         return false;
     };
     // **The SNAP tolerance, not the click tolerance** - and this was wrong

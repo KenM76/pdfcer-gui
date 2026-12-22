@@ -193,7 +193,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         if taken != n + 1 {
             return Ok(Some(format!(
                 "click {} of {} produced {taken} `{VERTEX_EVENT}` line(s) in total, not {}. A \
-                 click that becomes no vertex means `canvas::measure::click`'s Perimeter arm was \
+                 click that becomes no vertex means `pdfcer_gui_measure::measure::click`'s Perimeter arm was \
                  not reached — the gesture machine swallowed the press, the click landed outside \
                  the page rect, or the point resolution declined it.",
                 n + 1,

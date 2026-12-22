@@ -1410,7 +1410,7 @@ carries `ribbon-command-invoked id=measure.set_scale`, then
 `scale-seeded group=GroupId(0) name="Default" ratio_paper=1 ratio_real=100`, so
 `Dialogs::scale` is `Some` with a seeded group. After that the trace carries no
 `viewport-inner` line and no `ui-rect name=dialog:set-scale` — the region name
-`ScaleDialog` emits from inside `Host::show`'s closure (`dialogs/scale.rs:115`,
+`ScaleDialog` emits from inside `Host::show`'s closure (`pdfcer-gui-measure/src/scale_dialog.rs:115`,
 recorded at `:519`). The trace then stops, having produced one frame where the
 check's `settle(16)` asked for sixteen.
 

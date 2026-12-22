@@ -1,12 +1,12 @@
 //! # `canvas::measure` — the dimensioning tools
 //!
 //! Phase 7. Placed under `canvas/` rather than at `tools/measure/`, following
-//! the precedent this shell sets: [`crate::canvas::markup`] is the other
+//! the precedent this shell sets: `canvas::markup` is the other
 //! on-canvas
 //! authoring tool, it lives here, and a measure tool is the same kind of thing
 //! — a gesture that reads the page and raises an `Action`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/measure/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/mod.md`.
 
 pub mod circular;
 /// **What the tools draw**, and the one projection they draw through — the
@@ -15,15 +15,15 @@ pub mod circular;
 /// module's name; the re-export below is what keeps `measure::preview` and
 /// `measure::page_to_screen` spelled the way every call site spells them.
 mod draw;
-pub(in crate::canvas) mod markupsnap;
-pub(in crate::canvas) use draw::{Preview, SNAP_MARKER_PT, page_to_screen, preview};
+pub mod markupsnap;
+pub use draw::{Preview, SNAP_MARKER_PT, page_to_screen, preview};
 /// The hover affordance: which line or entity a measuring click will take.
 pub use pdfcer_gui_base::measurehover as hover;
 /// One derivation of where a click would land and on what.
-pub(in crate::canvas) mod resolve;
+pub mod resolve;
 
 use resolve::snapped;
-pub(in crate::canvas) use resolve::{Resolved, resolve_hover, snap_point};
+pub use resolve::{Resolved, resolve_hover, snap_point};
 /// The perimeter tool - click around a shape, one number for the whole way
 /// round. A hybrid of the two tools beside it: point picks with snapping like
 /// `Linear`, an open-ended gesture like `Circular`, plus an ending of its own
@@ -44,20 +44,20 @@ use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::SnapCandidate;
 use pdfcer_gui_base::measure::place::Placing;
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::snap;
-use crate::canvas::target::CanvasTargetProvider;
-use crate::viewer;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::snapmark as snap;
+use pdfcer_gui_base::viewer;
 
 use state::{ClickOutcome, MeasureState};
 
 /// Where the in-progress pick lives between frames.
 ///
 /// `egui::Memory`, beside the armed tool and the gesture machine, and for the
-/// same reason [`crate::canvas::tool`]'s header gives: this is **transient UI
+/// same reason `canvas::tool`'s header gives: this is **transient UI
 /// state**, not document state. It must not sit on `OpenDoc`, because a
 /// half-finished pick is not part of the document and a document saved
 /// mid-gesture must not carry one.
@@ -92,8 +92,8 @@ fn store(ctx: &egui::Context, st: MeasureState) {
 }
 
 /// Plant a Linear pick with its first point taken, for the Escape ladder.
-#[cfg(test)]
-pub(crate) fn plant_linear_first_for_test(ctx: &egui::Context, page_index: usize) {
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn plant_linear_first_for_test(ctx: &egui::Context, page_index: usize) {
     let mut st = MeasureState::for_kind(page_index, MeasureKind::Linear);
     st.linear.commit_point(Point::new(1.0, 2.0));
     store(ctx, st);
@@ -190,9 +190,9 @@ pub use circular::{finish as finish_circular, finishable as finishable_circular}
 /// **Is there a gesture waiting for `measure.finish`?** - the application state
 /// behind the `measure.finishable` condition, over every open-ended tool.
 #[must_use]
-pub fn finishable(ctx: &egui::Context) -> bool {
-    match crate::canvas::tool::selected(ctx).measure_kind() {
-        Some(MeasureKind::Circular) => finishable_circular(ctx),
+pub fn finishable(ctx: &egui::Context, armed: Option<MeasureKind>) -> bool {
+    match armed {
+        Some(MeasureKind::Circular) => finishable_circular(ctx, armed),
         Some(MeasureKind::Perimeter | MeasureKind::PathLength) => {
             read(ctx).is_some_and(|st| st.perimeter.author().is_some())
         }
@@ -207,9 +207,9 @@ pub fn finishable(ctx: &egui::Context) -> bool {
 
 /// **The `measure.finish` command's whole effect**, reporting whether it did
 /// anything.
-pub fn finish(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-    match crate::canvas::tool::selected(ctx).measure_kind() {
-        Some(MeasureKind::Circular) => finish_circular(ctx, actions),
+pub fn finish(ctx: &egui::Context, armed: Option<MeasureKind>, actions: &mut Vec<Action>) -> bool {
+    match armed {
+        Some(MeasureKind::Circular) => finish_circular(ctx, armed, actions),
         Some(MeasureKind::Perimeter | MeasureKind::PathLength | MeasureKind::Area) => {
             let Some(mut st) = read(ctx) else {
                 return false;
@@ -280,8 +280,8 @@ pub fn abandon(ctx: &egui::Context) -> bool {
 /// the loss this rule exists to prevent. A ce dimension's text can be moved
 /// afterwards. Linear, Scale and Two-line picks, and a measured ce dimension
 /// already waiting for its placing click, are abandoned as before.
-pub fn escape(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-    if commit_run(ctx, actions) {
+pub fn escape(ctx: &egui::Context, armed: Option<MeasureKind>, actions: &mut Vec<Action>) -> bool {
+    if commit_run(ctx, armed, actions) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=FinishedMeasureRun".to_owned()
@@ -294,8 +294,8 @@ pub fn escape(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
 /// Commit the armed open-ended tool's run, if it is long enough to author,
 /// with its text at the default place. A run already finished and waiting for
 /// its placing click is committed as it stands.
-fn commit_run(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-    let Some(kind) = crate::canvas::tool::selected(ctx).measure_kind() else {
+fn commit_run(ctx: &egui::Context, armed: Option<MeasureKind>, actions: &mut Vec<Action>) -> bool {
+    let Some(kind) = armed else {
         return false;
     };
     let Some(mut st) = read(ctx) else {
@@ -344,7 +344,7 @@ fn is_run_kind(kind: MeasureKind) -> bool {
 }
 
 /// **Everything one measure click is resolved against.**
-pub(super) struct Pick<'a> {
+pub struct Pick<'a> {
     /// Where the in-progress pick is stored between frames.
     pub ctx: &'a egui::Context,
     /// The open document, for the page transform.
@@ -376,7 +376,7 @@ pub(super) struct Pick<'a> {
 }
 
 /// **Take one click for the armed measure tool.**
-pub(super) fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
+pub fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
     let Some(page) = pick.doc.current_page() else {
         return;
     };
@@ -706,7 +706,6 @@ mod tests {
     // =====================================================================
 
     fn perimeter_run(ctx: &egui::Context, kind: MeasureKind, points: &[(f64, f64)]) {
-        crate::canvas::tool::arm_measure(ctx, kind);
         let mut st = MeasureState::for_kind(0, kind);
         for &(x, y) in points {
             st.perimeter.push(Point::new(x, y));
@@ -723,7 +722,10 @@ mod tests {
             &[(0.0, 0.0), (10.0, 0.0), (10.0, 5.0)],
         );
         let mut actions = Vec::new();
-        assert!(escape(&ctx, &mut actions), "the press is taken");
+        assert!(
+            escape(&ctx, Some(MeasureKind::PathLength), &mut actions),
+            "the press is taken"
+        );
         assert!(
             matches!(
                 actions.as_slice(),
@@ -750,7 +752,10 @@ mod tests {
         assert!(perimeter::complete(&mut st), "three corners finish");
         store(&ctx, st);
         let mut actions = Vec::new();
-        assert!(escape(&ctx, &mut actions), "the press is taken");
+        assert!(
+            escape(&ctx, Some(MeasureKind::Perimeter), &mut actions),
+            "the press is taken"
+        );
         assert!(
             matches!(
                 actions.as_slice(),
@@ -766,7 +771,10 @@ mod tests {
         let ctx = egui::Context::default();
         perimeter_run(&ctx, MeasureKind::Area, &[(0.0, 0.0), (10.0, 0.0)]);
         let mut actions = Vec::new();
-        assert!(escape(&ctx, &mut actions), "the press is still taken");
+        assert!(
+            escape(&ctx, Some(MeasureKind::Area), &mut actions),
+            "the press is still taken"
+        );
         assert!(actions.is_empty(), "two corners are not an area");
         assert!(read(&ctx).is_some_and(|s| !s.gesture_in_progress()));
     }
@@ -776,7 +784,7 @@ mod tests {
         let ctx = egui::Context::default();
         perimeter_run(&ctx, MeasureKind::Perimeter, &[]);
         let mut actions = Vec::new();
-        assert!(!escape(&ctx, &mut actions));
+        assert!(!escape(&ctx, Some(MeasureKind::Perimeter), &mut actions));
         assert!(actions.is_empty());
     }
 

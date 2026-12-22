@@ -119,7 +119,7 @@ pub fn resolve_pick(
         let [line] = new.as_slice() else {
             return Ok(Err(format!(
                 "GESTURE: click {clicks} of pick {label} produced {} `{PICK_EVENT}` line(s), not \
-                 1. `canvas::measure::click` traces once per click it is handed, so zero means \
+                 1. `pdfcer_gui_measure::measure::click` traces once per click it is handed, so zero means \
                  the click never became a pick and more than one means it was delivered twice. \
                  New lines: {}.",
                 new.len(),

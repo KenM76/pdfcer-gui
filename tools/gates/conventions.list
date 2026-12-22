@@ -74,7 +74,7 @@
 
 crates/pdfcer-gui/src/canvas/selection/annot.rs      click-selects
 crates/pdfcer-gui/src/canvas/clicking.rs             click-selects
-crates/pdfcer-gui/src/canvas/dimdrag.rs              drag-moves
+crates/pdfcer-gui-measure/src/dimdrag.rs           drag-moves
 crates/pdfcer-gui/src/canvas/moving/mod.rs               drag-moves
 crates/pdfcer-gui/src/canvas/resizing.rs             drag-moves
 crates/pdfcer-gui/src/canvas/handledrag.rs           drag-moves
@@ -84,7 +84,7 @@ crates/pdfcer-gui-textedit/src/lib.rs               text-caret
 crates/pdfcer-gui-base/src/editmodel/caret.rs       text-caret
 crates/pdfcer-gui-printdialog/src/print/mod.rs           dialogs
 crates/pdfcer-gui/src/dialogs/insert_image.rs        dialogs
-crates/pdfcer-gui/src/dialogs/scale.rs               dialogs
+crates/pdfcer-gui-measure/src/scale_dialog.rs      dialogs
 crates/pdfcer-gui/src/dialogs/export_image.rs        dialogs
 crates/pdfcer-gui-base/src/acrobatprompt.rs         dialogs
 crates/pdfcer-gui/src/canvas/moving/nudge.rs         drag-moves

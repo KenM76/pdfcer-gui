@@ -911,7 +911,7 @@ pub(super) fn interact(
                     end,
                     from,
                     at,
-                    phase,
+                    complete: phase == crate::canvas::gesture::Phase::Complete,
                     doc,
                     selection: &selection,
                 },

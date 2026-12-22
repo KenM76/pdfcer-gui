@@ -23,15 +23,15 @@
 //! the segment outline instead: the bake was refused, the box is off screen,
 //! or it would exceed [`MAX_SIDE_PX`].
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/dimpreview.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimpreview.md`.
 
 use egui::{Color32, Pos2, Rect};
 use pdfcer_core::dimension::{DimensionId, DimensionKind, DimensionPreview, GroupId};
 use pdfcer_render::tiny_skia;
 
-use crate::app::settings::SettingsExt;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::settings::SettingsExt;
 
 const TEXTURE: &str = "dimension-drag-ink"; // ui-text-exempt: a texture name, never displayed.
 const TRACE: &str = "dim-preview"; // ui-text-exempt: diagnostic trace event name.
@@ -97,12 +97,9 @@ pub fn bake_new(
 
 /// The page-space to screen affine, `[a, b, c, d, e, f]` with
 /// `x' = a·x + c·y + e`, read off three mapped points.
-pub(crate) fn page_to_screen(
-    page: &pdfcer_core::page_tree::Page,
-    map: &PageMapping,
-) -> Option<[f32; 6]> {
+pub fn page_to_screen(page: &pdfcer_core::page_tree::Page, map: &PageMapping) -> Option<[f32; 6]> {
     let at = |x: f64, y: f64| {
-        crate::canvas::measure::page_to_screen(pdfcer_core::vector::Point::new(x, y), page, map)
+        crate::measure::page_to_screen(pdfcer_core::vector::Point::new(x, y), page, map)
     };
     let o = at(0.0, 0.0)?;
     let ex = at(1.0, 0.0)? - o;
@@ -112,7 +109,7 @@ pub(crate) fn page_to_screen(
 
 /// A transparent pixmap covering a page rectangle on screen, and the
 /// transform that paints page user space into it.
-pub(crate) struct Patch {
+pub struct Patch {
     /// Where the pixmap lands, in screen points, snapped to whole pixels.
     pub body: Rect,
     /// Pixmap width, device pixels.
@@ -129,7 +126,7 @@ pub(crate) struct Patch {
 /// clipped to `clip`. `None` when nothing of it is on screen or it is larger
 /// than [`MAX_SIDE_PX`].
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-pub(crate) fn patch(
+pub fn patch(
     ctx: &egui::Context,
     m: [f32; 6],
     r: pdfcer_core::page_tree::Rect,
@@ -224,9 +221,9 @@ pub fn paint(
         &mut pixmap,
     );
     let image = egui::ColorImage::from_rgba_premultiplied([w as usize, h as usize], pixmap.data());
-    crate::render::pressure::record_other(
+    pdfcer_gui_base::pressure::record_other(
         ctx,
-        crate::render::pressure::Surface::DimensionDrag,
+        pdfcer_gui_base::pressure::Surface::DimensionDrag,
         w,
         h,
     );
@@ -356,9 +353,9 @@ fn underlay(
             [w as usize, h as usize],
             rendered.pixmap.data(),
         );
-        crate::render::pressure::record_other(
+        pdfcer_gui_base::pressure::record_other(
             ctx,
-            crate::render::pressure::Surface::DimensionDrag,
+            pdfcer_gui_base::pressure::Surface::DimensionDrag,
             w,
             h,
         );

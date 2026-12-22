@@ -131,9 +131,11 @@ pub fn moved(frame: &Frame<'_>, delta: Vec2, phase: Phase, actions: &mut Vec<Act
     } else if selection.annot().is_some() {
         if let Some(placed) = dimdrag::drag(
             dimdrag::Frame {
-                delta,
-                phase,
-                page: doc.current_page(),
+                delta: doc
+                    .current_page()
+                    .and_then(|page| crate::canvas::moving::page_delta(delta, page))
+                    .map(|d| (d.dx, d.dy)),
+                complete: phase == Phase::Complete,
             },
             doc,
             selection,

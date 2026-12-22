@@ -6,15 +6,15 @@
 //! > *"A group cannot yet be renamed or removed — pdfcer's editing engine has no
 //! > command for either … Both are requested."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/dimension_groups/identity.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimension_groups/identity.md`.
 
 use egui::Ui;
 use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimensionModel, Group, GroupId};
 use pdfcer_core::edit::GroupDeletion;
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
 use crate::text::dimension_groups as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
 
 /// The region the rename field publishes.
 pub const REGION_RENAME: &str = "dimension-groups.rename"; // ui-text-exempt: trace region name, never displayed

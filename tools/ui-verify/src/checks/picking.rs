@@ -9,7 +9,7 @@ use crate::report::CheckReport;
 use crate::trace::TraceLine;
 
 /// `measure-pick …` — **one line per click** the armed measure tool resolved,
-/// from `canvas::measure::click`.
+/// from `pdfcer_gui_measure::measure::click`.
 ///
 /// One event name, two shapes:
 ///
@@ -71,7 +71,7 @@ pub fn resolve_pick(
             return Ok(Err(PickFailure {
                 why: format!(
                     "GESTURE: click {clicks} of pick {label} produced {} `{PICK_EVENT}` line(s), \
-                     not 1. `canvas::measure::click` traces exactly once per click it is handed \
+                     not 1. `pdfcer_gui_measure::measure::click` traces exactly once per click it is handed \
                      — on the promote path and on the resolve path alike — so zero means the \
                      click never became a pick and more than one means it was delivered twice. \
                      Zero is the interesting case and has three readings: the gesture machine \
@@ -107,7 +107,7 @@ pub fn resolve_pick(
                          point the snap query resolved to MOVED between two clicks of a \
                          stationary pointer — and a derived candidate that can never be \
                          confirmed is a candidate the operator can never pick. Look at \
-                         `canvas::measure::snapped` and at whether \
+                         `pdfcer_gui_measure::measure::snapped` and at whether \
                          `snap::active_snap_candidate` is being handed a stable `snap_cycle`. \
                          Line: `{}`.",
                         line.raw

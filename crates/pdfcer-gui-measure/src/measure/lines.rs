@@ -12,11 +12,11 @@ use pdfcer_gui_base::measure::place::Placing;
 
 use super::MeasureKind;
 use super::state::MeasureState;
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::target::CanvasTargetProvider;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Take one click of a line-picking tool at page point `p`.
 ///
@@ -74,7 +74,7 @@ fn two_line(st: &mut MeasureState, doc: &OpenDoc, epsilon: f64) {
         // sentence can go. The pair is cleared so the next click is a first
         // pick, as the operator will expect.
         Some(Err(refusal)) => {
-            crate::app::actions::record_note(
+            pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
                 crate::text::measure::two_line_refused(refusal).to_owned(),
             );
@@ -130,7 +130,7 @@ fn centre_line(st: &mut MeasureState, doc: &OpenDoc, epsilon: f64, actions: &mut
 
 /// Say by name why no centre line was drawn.
 fn refused(doc: &OpenDoc, refusal: CentreLineRefusal) {
-    crate::app::actions::record_note(
+    pdfcer_gui_base::editdisclosure::record_note(
         doc.edit_epoch,
         crate::text::measure::centre_line_refused(refusal).to_owned(),
     );

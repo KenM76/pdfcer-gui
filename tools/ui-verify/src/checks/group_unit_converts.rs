@@ -16,9 +16,9 @@ const OFFSCREEN: &str = "-4200,-4200,1200,1000";
 const INVOKE: &str = "mode.review,measure.manage_groups";
 const FIXTURE: &str = "dimension-scaled.pdf";
 const METHOD: &str = "Rebuild it with `python fixtures/dimension-scaled.PROVENANCE.py`.";
-/// The default group's row. Mirrors `panels::dimension_groups::REGION_ROW_PREFIX`.
+/// The default group's row. Mirrors `pdfcer_gui_measure::dimension_groups::REGION_ROW_PREFIX`.
 const ROW: &str = "dimension-groups.row.0";
-/// Mirrors `panels::dimension_groups::REGION_UNIT_COMBO`.
+/// Mirrors `pdfcer_gui_measure::dimension_groups::REGION_UNIT_COMBO`.
 const COMBO: &str = "dimension-groups.unit.combo";
 /// Decimal feet. Mirrors `REGION_UNIT_OPTION_PREFIX` plus `Unit::token`.
 const FEET: &str = "dimension-groups.unit.option.ft";

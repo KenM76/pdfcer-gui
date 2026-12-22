@@ -5,7 +5,7 @@
 //! clearest statement of a missing arm in the crate"*, and the block on it was
 //! never the model — it was this window.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/scale.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/scale_dialog.md`.
 //!
 //! ## conventions: dialogs
 //!
@@ -44,12 +44,12 @@ use egui::Ui;
 use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimensionModel, FractionMode, GroupId, Unit};
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::measure::scale::{Reference, ScaleEntryFields};
+use crate::measure::scale::{Reference, ScaleEntryFields};
 use crate::text::dimension_groups as gt;
 use crate::text::scale as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:set-scale"; // ui-text-exempt: trace region name, never displayed
@@ -119,11 +119,9 @@ pub struct ScaleDialog {
     /// on the drawing. `ScaleEntryFields::entry` reads it through
     /// `ScaleEntry::real_length_on`, so the page's `/UserUnit` is honoured.
     reference: Option<Reference>,
-    /// Set by the calibrate button, consumed after the window's closure.
-    ///
-    /// It no longer means "close me". See [`Self::hidden`] for what replaced
-    /// that, and why the difference is a defect the operator had not yet got
-    /// around to reporting.
+    /// Set by the calibrate button, consumed after the window's closure. It
+    /// starts the pick; it does not close the window, which only hides while
+    /// the pick is out on the page (`show`'s `out_on_page`).
     calibrate_requested: bool,
 }
 
@@ -267,21 +265,22 @@ impl ScaleDialog {
         self.fields.use_real_length = true;
     }
 
-    /// **Is this window out on the page, waiting for the operator to point?**
-    #[must_use]
-    pub fn hidden(ctx: &egui::Context) -> bool {
-        crate::canvas::tool::selected(ctx)
-            == crate::canvas::tool::CanvasTool::Measure(crate::canvas::measure::MeasureKind::Scale)
-    }
-
     /// Whether the operator asked to measure the reference line on the drawing.
     pub fn take_calibrate_request(&mut self) -> bool {
         std::mem::take(&mut self.calibrate_requested)
     }
 
-    /// Draw one frame. Returns `false` when it should close.
-    pub fn show(&mut self, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
-        if Self::hidden(ctx) {
+    /// Draw one frame. Returns `false` when it should close. `out_on_page` is
+    /// whether the Scale measure tool is armed: the window hides while the
+    /// operator points at the reference line, and stays open.
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        out_on_page: bool,
+        doc: &OpenDoc,
+        actions: &mut Vec<Action>,
+    ) -> bool {
+        if out_on_page {
             return true;
         }
         // Read once per frame and read from the SESSION, the same rule the
@@ -308,7 +307,7 @@ impl ScaleDialog {
         );
 
         let _ = pos;
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "set-scale", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             size,
@@ -641,11 +640,11 @@ fn fraction_combo(ui: &mut Ui, fraction: &mut Option<FractionMode>) {
 }
 
 /// The reference line `measured` user-space units long on page `page` of `doc`.
-pub(super) fn reference_on(
-    doc: &crate::app::state::OpenDoc,
+pub fn reference_on(
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     measured: f64,
     page: usize,
-) -> Option<crate::canvas::measure::scale::Reference> {
+) -> Option<crate::measure::scale::Reference> {
     let page = doc.pages.get(page)?.clone();
-    Some(crate::canvas::measure::scale::Reference { page, measured })
+    Some(crate::measure::scale::Reference { page, measured })
 }

@@ -8,9 +8,9 @@
 use egui::Ui;
 use pdfcer_core::dimension::{DimensionModel, Group};
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
 use crate::text::dimension_groups as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
 
 /// The row menu's command.
 pub const REGION_MENU: &str = "dimension-groups.row-menu.like"; // ui-text-exempt: trace region name, never displayed

@@ -1,7 +1,7 @@
 //! # `panels::dimension_groups::style` — a group's appearance defaults, and
 //! the count that stops them being a surprise
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/dimension_groups/style.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimension_groups/style.md`.
 
 use egui::Ui;
 use pdfcer_core::dimension::{
@@ -9,9 +9,9 @@ use pdfcer_core::dimension::{
     style_provenance,
 };
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
 use crate::text::dimension_groups as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
 
 /// The region the appearance section publishes, so a driven check can find it.
 pub const REGION: &str = "dimension-groups.appearance"; // ui-text-exempt: trace region name, never displayed

@@ -242,8 +242,8 @@ fn crates/pdfcer-gui/src/canvas/clicking.rs::click
 fn crates/pdfcer-gui/src/canvas/clipboard.rs::cut
 fn crates/pdfcer-gui/src/canvas/deep.rs::track
 fn crates/pdfcer-gui/src/canvas/destination.rs::arrive
-fn crates/pdfcer-gui/src/canvas/dimdrag.rs::count_edit
-fn crates/pdfcer-gui/src/canvas/dimdrag.rs::inner
+fn crates/pdfcer-gui-measure/src/dimdrag.rs::count_edit
+fn crates/pdfcer-gui-measure/src/dimdrag.rs::inner
 fn crates/pdfcer-gui/src/canvas/dragroute.rs::moved
 fn crates/pdfcer-gui/src/canvas/fit.rs::placement
 fn crates/pdfcer-gui-forms/src/canvas.rs::click_at
@@ -261,7 +261,7 @@ fn crates/pdfcer-gui/src/canvas/gesture/outcome.rs::outcome
 fn crates/pdfcer-gui/src/canvas/input.rs::probe
 fn crates/pdfcer-gui/src/canvas/interact.rs::interact
 fn crates/pdfcer-gui/src/canvas/keys.rs::canvas_keys
-fn crates/pdfcer-gui/src/canvas/measure/perimeter.rs::click
+fn crates/pdfcer-gui-measure/src/measure/perimeter.rs::click
 fn crates/pdfcer-gui/src/canvas/menus.rs::attach
 fn crates/pdfcer-gui/src/canvas/moving/mod.rs::drag
 fn crates/pdfcer-gui/src/canvas/notepopup/mod.rs::body
@@ -320,7 +320,7 @@ fn crates/pdfcer-gui/src/dialogs/protect.rs::change_section
 fn crates/pdfcer-gui/src/dialogs/redact.rs::commit
 fn crates/pdfcer-gui/src/dialogs/redact.rs::gates
 fn crates/pdfcer-gui/src/dialogs/redact.rs::report
-fn crates/pdfcer-gui/src/dialogs/scale.rs::body
+fn crates/pdfcer-gui-measure/src/scale_dialog.rs::body
 fn crates/pdfcer-gui/src/dialogs/settings/fonts.rs::folders
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::page_body
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::show

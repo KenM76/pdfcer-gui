@@ -3211,6 +3211,7 @@ dependencies = [
  "pdfcer-gui-filedialog",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-measure",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
  "pdfcer-gui-properties",
@@ -3297,6 +3298,18 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "pdfcer-core",
+]
+
+[[package]]
+name = "pdfcer-gui-measure"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-properties",
+ "pdfcer-render",
 ]
 
 [[package]]

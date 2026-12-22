@@ -12,7 +12,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const ADD_HEADING: &str = "dimension-groups.heading.add";
-/// Mirrors `panels::dimension_groups`'s regions.
+/// Mirrors `pdfcer_gui_measure::dimension_groups`'s regions.
 const NEW_NAME: &str = "dimension-groups.new_name";
 const NEW_UNIT: &str = "dimension-groups.new_unit.combo";
 const NEW_UNIT_FT_IN: &str = "dimension-groups.new_unit.option.ft-in";

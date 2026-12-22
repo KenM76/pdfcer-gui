@@ -1,0 +1,742 @@
+//! # `canvas::dimdrag` — **dragging a ce dimension to where it should be drawn**
+//!
+//! ## The operator's report, verbatim
+//!
+//! > *"I need to be able to move the dimension after it has been laid down,
+//! > and there should be a preview of the dimensioning lines as I lay it down
+//! > and click to position it when it is created and after the fact."*
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimdrag.md`.
+//!
+//! ## conventions: drag-moves
+//!
+//! The corpus is `ui-conventions/drag-moves.md`. Every row answered, because
+//! the unanswered ones are the ones the operator finds.
+//!
+//! - D1 live-preview: the dimension follows the pointer from the first frame,
+//!   drawn through `dimension_preview_segments` — the same function a committed
+//!   dimension is drawn from. **This row failed twice.** The label drag never
+//!   previewed (the arm was written and unreachable), and the vertex drag
+//!   converted screen→canvas twice, so it tracked at `1/zoom` and sat off by the
+//!   scroll origin. Both fixed 2026-08-20; see `drag_vertex`.
+//! - D2 derived-from-commit: `placed` returns the geometry AND the two scalars
+//!   the commit writes, so preview and commit are one calculation. A caller
+//!   cannot draw one placement and commit another without going out of its way.
+//! - D3 escape-cancels: WAIVED — the gesture machine owns Escape and drops the
+//!   drag before this module is reached. Nothing is written until `Complete`, so
+//!   an abandoned drag leaves the document untouched by construction.
+//! - D4 one-undo-entry: `place_dimension`, `move_dimension_vertex`,
+//!   `insert_dimension_vertex` and `remove_dimension_vertex` are each one
+//!   engine command, so one gesture is one Ctrl+Z. For the three vertex
+//!   verbs that is not an accident of granularity — they share one body,
+//!   `EditSession::apply_vertex_edit`, which plans the edit, rewrites the
+//!   record, regenerates the annotation **and its baked `/AP`**, rewrites the
+//!   sidecar catalog, and commits all of it as a single `Command`. A shell
+//!   that raised two actions for one gesture would break that, which is why
+//!   each gesture below pushes exactly one.
+//! - D5 modifiers-constrain: **Shift locks both drags to one axis**, applied
+//!   by `canvas::interact` before either reaches this module —
+//!   [`pdfcer_gui_base::constrain::translate`] for the label, whose outcome is a
+//!   delta, and `reposition` for a vertex, whose outcome is a position and
+//!   which therefore filters the displacement from the press so the grab point
+//!   survives (D8). A label held to its *standoff* or its *slide* specifically —
+//!   the dimension-space pair rather than the page axes — is a further
+//!   refinement and is not built; recorded as a gap rather than claimed.
+//! - D6 snapping: **a vertex drag snaps**, as of 2026-08-20, through the same
+//!   `snap_candidates` query and the same operator settings the measure tools
+//!   use — [`crate::measure::snap_point`], which exists precisely so
+//!   there is one answer to *"where would this land"* rather than two. Alt
+//!   suspends it, exactly as it does for a pick, and the marker is drawn at the
+//!   target before the release. **The LABEL drag still does not snap**, and
+//!   that is deliberate rather than pending: a label's position is
+//!   presentational, it changes no measured value, and snapping a caption to a
+//!   wall would move it onto the drawing rather than clear of it. The old row
+//!   read: a vertex drag does not snap, while the tool that
+//!   PLACED that vertex does. So an operator can pick a corner onto geometry and
+//!   then be unable to put it back. The sharpest of the gaps here.
+//! - D7 no-op-is-not-an-edit: **GAP** — a zero-travel release still raises the
+//!   action. The engine may collapse it; this module does not check.
+//! - D8 grab-point: the vertex moves by the pointer's DELTA, so whatever part of
+//!   the handle was grabbed stays under the cursor. The label drag has always
+//!   been a delta, and its header carries the argument for why the absolute form
+//!   is right for authoring and wrong for moving.
+//! - D9 disclosure: `MoveVertex` re-measures and says so off-canvas, with the
+//!   label before and after — the "before" cannot be reconstructed once the
+//!   geometry that produced it is gone. `Place` writes fields the value function
+//!   does not read, so it has nothing to disclose and says nothing.
+//!   `InsertVertex` and `RemoveVertex` re-measure too, and disclose the same
+//!   pair **plus the corner count**, because the count is the thing the
+//!   operator asked to change and the thing a mis-aimed gesture would get
+//!   wrong.
+
+use egui::Rect;
+use pdfcer_core::dimension::{DimensionId, DimensionKind};
+use pdfcer_core::vector::Point;
+
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::selectionstate::SelectionState;
+
+/// The trace channel a driven check reads to prove a placement committed.
+pub const TRACE: &str = "dimension-place"; // ui-text-exempt: diagnostic trace name
+
+/// The dimension under the selection, if one is selected **and** it is a kind
+/// this module can drag.
+#[must_use]
+pub fn selected(doc: &OpenDoc, selection: &SelectionState) -> Option<(DimensionId, DimensionKind)> {
+    let (id, kind) = ends::record(doc, selection)?;
+    // The gate that keeps an un-draggable kind from ever starting a gesture.
+    // See the module header: an angular dimension's placement is a radius and
+    // an angle, and this module's delta is in points.
+    //
+    // A circular one's pair is polar (text distance past the rim, leader
+    // angle), which `placed` resolves through the engine's own
+    // `placement_from_point`.
+    if !matches!(
+        kind,
+        DimensionKind::Linear { .. }
+            | DimensionKind::Perimeter { .. }
+            | DimensionKind::Circular { .. }
+    ) {
+        return None;
+    }
+    Some((id, kind))
+}
+
+/// The screen-space box a press must land in to mean *move this dimension*.
+#[must_use]
+pub fn grab_box(doc: &OpenDoc, map: &PageMapping, selection: &SelectionState) -> Option<Rect> {
+    selected(doc, selection)?;
+    let annot = selection.annot()?;
+    Some(map.rect_to_screen(annot.outline))
+}
+
+/// **The rule.** A page-space delta, applied in the dimension's own frame.
+#[must_use]
+pub fn placed(kind: &DimensionKind, dx: f64, dy: f64) -> Option<(DimensionKind, f64, f64)> {
+    // A PERIMETER'S PLACEMENT IS IN PAGE AXES, AND THAT IS WHY IT NEEDS NO
+    // PROJECTION.
+    //
+    // A linear dimension's `offset` and `text_along` are measured along its own
+    // axis frame — the whole reason [`placed`]'s linear arm takes two dot
+    // products. A perimeter has no single axis to have a frame around, so the
+    // engine anchors its label at `centroid + (text_along, offset)` in the
+    // PAGE's own axes, and says so:
+    //
+    // > *"It resolves with no projection at all — the pointer delta IS the
+    // > answer, so unlike the linear case, dropping the label anywhere is
+    // > expressible rather than flattened onto one axis."*
+    //
+    // So this arm is the delta, unchanged. `text_along` takes x and `offset`
+    // takes y, which reads backwards until you remember that `offset` is
+    // "away from the thing" and for a perimeter that direction is page +y by
+    // definition rather than by derivation.
+    //
+    // It is strictly MORE expressive than the linear case: a linear label
+    // dragged diagonally is flattened onto its axis, and this one lands where
+    // the operator dropped it. That is not an inconsistency to fix — it is the
+    // difference between a label that belongs to a line and one that belongs to
+    // a shape.
+    if let DimensionKind::Perimeter {
+        points,
+        closed,
+        area,
+        offset,
+        text_along,
+    } = kind
+    {
+        let (offset, text_along) = (offset + dy, text_along + dx);
+        return Some((
+            DimensionKind::Perimeter {
+                points: points.clone(),
+                closed: *closed,
+                area: *area,
+                offset,
+                text_along,
+            },
+            offset,
+            text_along,
+        ));
+    }
+    if let DimensionKind::Circular { .. } = kind {
+        return circular_placed(kind, dx, dy);
+    }
+    let DimensionKind::Linear {
+        a,
+        b,
+        constraint,
+        offset,
+        text_along,
+        extension_gap,
+    } = *kind
+    else {
+        return None;
+    };
+    let (u, n) = kind.axis_frame()?;
+    let offset = offset + dx * n.x + dy * n.y;
+    let text_along = text_along + dx * u.x + dy * u.y;
+    Some((
+        DimensionKind::Linear {
+            a,
+            b,
+            constraint,
+            offset,
+            text_along,
+            extension_gap,
+        },
+        offset,
+        text_along,
+    ))
+}
+
+/// A circular ce dimension's label moved by a page-space delta: the engine
+/// resolves the moved anchor into `(text distance, leader angle)`, and the
+/// distance is the clamped one the verb will store.
+fn circular_placed(kind: &DimensionKind, dx: f64, dy: f64) -> Option<(DimensionKind, f64, f64)> {
+    let at = kind.label_anchor()?;
+    let (distance, angle) = kind.placement_from_point(Point::new(at.x + dx, at.y + dy))?;
+    let mut moved = kind.clone();
+    if let DimensionKind::Circular {
+        leader_angle,
+        text_distance,
+        ..
+    } = &mut moved
+    {
+        *leader_angle = angle;
+        *text_distance = Some(distance);
+    }
+    let distance = moved.circular_text_distance()?;
+    if let DimensionKind::Circular { text_distance, .. } = &mut moved {
+        *text_distance = Some(distance);
+    }
+    Some((moved, distance, angle))
+}
+
+/// Everything one frame of a placement drag needs, gathered at the call site.
+pub struct Frame {
+    /// How far the pointer has travelled since the press, in page space
+    /// (y up). `None` when there is no page to convert the canvas delta on.
+    pub delta: Option<(f64, f64)>,
+    /// True on the release frame: commit rather than preview.
+    pub complete: bool,
+}
+
+/// One frame's preview of a placement drag.
+pub struct Placed {
+    /// The moved dimension as page-space segments: the fallback outline.
+    pub segments: Vec<(Point, Point)>,
+    /// The engine's bake of the moved dimension, drawn instead of
+    /// [`Self::segments`] whenever it can be. `None` when the engine refused.
+    pub baked: Option<crate::dimpreview::Baked>,
+}
+
+/// Advance one frame of a placement drag.
+pub fn drag(
+    frame: Frame,
+    doc: &OpenDoc,
+    selection: &SelectionState,
+    actions: &mut Vec<Action>,
+) -> Option<Placed> {
+    let Frame { delta, complete } = frame;
+    let (id, kind) = selected(doc, selection)?;
+    let (dx, dy) = delta?;
+    let (moved, offset, text_along) = placed(&kind, dx, dy)?;
+
+    if complete {
+        crate::diag::trace(|| {
+            format!(
+                // ui-text-exempt: diagnostic trace, never displayed in the UI
+                "{TRACE} id={} offset={offset:.2} text_along={text_along:.2}",
+                id.0
+            )
+        });
+        actions.push(Action::Dimension(DimensionAction::Place {
+            dimension: id,
+            offset,
+            text_along,
+        }));
+        // Nothing is previewed on the frame that commits: the annotation is
+        // about to be regenerated and drawn for real, and a preview left on
+        // screen over it would be a second copy of the same line, one frame
+        // stale.
+        return None;
+    }
+    Some(Placed {
+        segments: crate::measure::pick::dimension_preview_segments(&moved),
+        baked: crate::dimpreview::bake(doc, id, &moved),
+    })
+}
+
+// ===========================================================================
+// Vertex editing — the perimeter's corners
+// ===========================================================================
+
+/// The screen-space size of a vertex handle, in points.
+pub const VERTEX_HANDLE_PT: f32 = 7.0;
+
+/// The trace region prefix each vertex handle is published under, suffixed with
+/// its index — `canvas.dimension-vertex.0`, `.1`, …
+///
+/// Published by the painter so a driven check can aim at a corner. See its call
+/// site for why a harness must never guess this.
+pub const VERTEX_REGION: &str = "canvas.dimension-vertex"; // ui-text-exempt: trace region name
+
+/// How much slack a press gets around a vertex handle, in points.
+const VERTEX_GRAB_SLACK_PT: f32 = 3.0;
+
+/// **Which vertex a press at `screen` landed on**, if any.
+#[must_use]
+pub fn vertex_at(
+    doc: &OpenDoc,
+    map: &PageMapping,
+    selection: &SelectionState,
+    screen: egui::Pos2,
+) -> Option<usize> {
+    let tolerance = VERTEX_HANDLE_PT / 2.0 + VERTEX_GRAB_SLACK_PT;
+    vertices(doc, selection)
+        .into_iter()
+        .enumerate()
+        .rfind(|(_, canvas)| map.to_screen(*canvas).distance(screen) <= tolerance)
+        .map(|(index, _)| index)
+}
+
+/// Advance one frame of a **vertex** drag.
+pub fn drag_vertex(frame: VertexFrame<'_>, actions: &mut Vec<Action>) -> VertexDrag {
+    let VertexFrame {
+        ctx,
+        index,
+        from,
+        at,
+        complete,
+        intent,
+        doc,
+        selection,
+        targets,
+        map,
+        alt_held,
+    } = frame;
+    inner(
+        ctx, index, from, at, complete, intent, doc, selection, targets, map, alt_held, actions,
+    )
+    .unwrap_or_default()
+}
+
+/// What one frame of a vertex drag needs, gathered at the call site.
+pub struct VertexFrame<'a> {
+    /// The frame's context. Read only — the snap settings live in it.
+    pub ctx: &'a egui::Context,
+    /// Which vertex, sampled at the press.
+    pub index: usize,
+    /// Where the press landed, in canvas space — the grab point.
+    pub from: egui::Pos2,
+    /// Where the pointer is now, in canvas space.
+    pub at: egui::Pos2,
+    /// True on the release frame: commit rather than preview.
+    pub complete: bool,
+    /// What the drag means: move the corner, or add or remove one. The
+    /// application reads it from the armed tool and the live modifiers.
+    pub intent: VertexIntent,
+    /// The open document.
+    pub doc: &'a OpenDoc,
+    /// The current selection, which is what names the perimeter.
+    pub selection: &'a SelectionState,
+    /// The decomposition, for the snap query. `None` means no snapping this
+    /// frame rather than an error — see [`crate::measure::snap_point`].
+    pub targets: Option<&'a dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
+    /// The frame's mapping, which owns the snap tolerance in page units.
+    pub map: &'a PageMapping,
+    /// Whether Alt is down **this frame** — the operator saying *"not this
+    /// time"*, and the same override a measure pick honours.
+    pub alt_held: bool,
+}
+
+pub use pdfcer_gui_base::vertexintent::VertexIntent;
+
+/// What one frame of a vertex drag produced.
+#[derive(Default)]
+pub struct VertexDrag {
+    /// The polyline the release would commit, as page-space segments, or `None`
+    /// when this frame previews nothing.
+    pub segments: Option<Vec<(Point, Point)>>,
+    /// What the corner is snapping to, if anything.
+    ///
+    /// `drag-moves` D6: *"a snap is an inference. It is announced by an
+    /// indicator at the target while the drag is live — never applied
+    /// silently."* This is what the painter draws that indicator from, and it
+    /// is the **same candidate** the release commits — one derivation, which is
+    /// the rule `measure::Resolved` exists to enforce and the reason a snap
+    /// marker once sat away from the point it described for four days.
+    pub snap: Option<pdfcer_core::vector::snap::SnapCandidate>,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn inner(
+    ctx: &egui::Context,
+    index: usize,
+    from: egui::Pos2,
+    at: egui::Pos2,
+    complete: bool,
+    intent: VertexIntent,
+    doc: &OpenDoc,
+    selection: &SelectionState,
+    targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
+    map: &PageMapping,
+    alt_held: bool,
+    actions: &mut Vec<Action>,
+) -> Option<VertexDrag> {
+    let (id, kind, points, closed) = ends::reshapeable(doc, selection)?;
+    let page = doc.pages.get(doc.view.page_index)?;
+    let old = *points.get(index)?;
+
+    //
+    // > *"as soon as I click one, the preview of the dragging of it is offset
+    // > from the mouse and moves at a different speed than my mouse movements,
+    // > so the distance from the pointer varies as you move it."*
+    //
+    // This read `map.to_page(at)` first — the SCREEN -> canvas hop — applied to
+    // a value that had already had it. So the corner tracked at `1/zoom` of the
+    // pointer's speed and sat off by the scroll origin. `canvas::handledrag`
+    // does the identical job correctly in one hop, eleven lines long, in the
+    // module next door.
+    //
+    // This is the second instance in this codebase and both were written by
+    // somebody who had read the first one's post-mortem. `egui::Pos2` is screen,
+    // canvas AND page space, so the compiler cannot object. The durable fix is
+    // typed coordinates, not care — see `drag-moves` D1a.
+    //
+    // And the GRAB POINT is preserved (D8): the vertex moves by the
+    // pointer's DELTA, not to the pointer's position. Assigning the pointer
+    // straight to the vertex teleports the corner under the cursor on the first
+    // frame, so an operator who grabbed a handle three pixels off centre sees
+    // the shape jump before they have moved anything.
+    let grab = at - from;
+    let was = pdfcer_gui_base::viewer::pdf_space_to_canvas(
+        #[allow(clippy::cast_possible_truncation)]
+        egui::Pos2::new(old.x as f32, old.y as f32),
+        page,
+    )?;
+    let new = pdfcer_gui_base::viewer::canvas_to_pdf_space(was + grab, page)?;
+
+    let mut moved: Vec<Point> = points.to_vec();
+    #[allow(clippy::cast_lossless)]
+    let free = Point::new(f64::from(new.x), f64::from(new.y));
+
+    // THE SNAP, and it deliberately OVERRIDES the grab point.
+    //
+    // D8 (the grab point is preserved) and D6 (snapping) pull in opposite
+    // directions here, and every program in the class resolves it the same way:
+    // **snapping wins.** The whole content of the gesture is landing the corner
+    // exactly on something, and preserving a three-pixel grab offset would put
+    // it exactly three pixels off the thing it snapped to — which is a corner
+    // that looks snapped and is not, the worst of the three outcomes.
+    //
+    // The grab is still what decides *which* candidate is near, because `free`
+    // is computed from the delta above; it is only the final placement that
+    // yields.
+    //
+    // The same query, the same tolerance and the same operator settings the
+    // measure tools use. See `measure::snap_point` for why that is one function
+    // and not two.
+    // The dimension being reshaped is a snap target too; its old vertices
+    // are not.
+    let own = selection.annot().map(|a| a.target.id);
+    let snaps = match own {
+        Some(own) => {
+            crate::measure::markupsnap::on_page_but(doc, doc.view.page_index, targets, own)
+        }
+        None => crate::measure::markupsnap::on_page(doc, doc.view.page_index, targets),
+    };
+    let (target, snap) = crate::measure::snap_point(
+        ctx,
+        doc.view.page_index,
+        free,
+        alt_held,
+        targets,
+        map,
+        &snaps,
+    );
+
+    //
+    // They share everything up to this line — the grab, the delta, the page
+    // conversion, the snap — because a corner being added is placed by exactly
+    // the same arithmetic as a corner being moved, and a second derivation of
+    // "where would this land" is the defect `measure::Resolved` exists to
+    // prevent. What differs is only which engine verb the release reaches and
+    // what the preview draws, and both of those live in [`count_edit`].
+    if intent != VertexIntent::Move {
+        return count_edit(CountEdit {
+            id,
+            intent,
+            index,
+            target,
+            points: &points,
+            closed,
+            complete,
+            session: &doc.session,
+            snap,
+            actions,
+        });
+    }
+    *moved.get_mut(index)? = target;
+
+    if complete {
+        let (dx, dy) = (target.x - old.x, target.y - old.y);
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            //
+            // `snap=` carries the candidate KIND, not a boolean. A wrong
+            // build that snapped to the nearest thing of any sort still reports
+            // `snap=1`; one that reports `snap=Endpoint` when the operator was
+            // over a midpoint is telling a driven check something a bool
+            // cannot. `resize-commit`'s own note makes the same argument: a
+            // trace line must carry the number a wrong build would get wrong.
+            format!(
+                "dimension-vertex id={} index={index} dx={dx:.2} dy={dy:.2} snap={}",
+                id.0,
+                snap.map_or_else(|| "none".to_owned(), |c| format!("{:?}", c.kind))
+            )
+        });
+        actions.push(Action::Dimension(DimensionAction::MoveVertex {
+            dimension: id,
+            index,
+            dx,
+            dy,
+        }));
+        // Nothing is previewed on the frame that commits — the dimension is
+        // about to be regenerated and drawn for real — and the marker goes with
+        // it, because a snap indicator over a snap that has already happened is
+        // describing the past.
+        return Some(VertexDrag::default());
+    }
+
+    // The preview, through the same segment function a committed ce
+    // dimension is drawn from — this module's standing rule, and
+    // `measure::pick` supplies a ring's closing segment.
+    Some(VertexDrag {
+        segments: Some(ends::preview(&kind, &moved, closed)),
+        snap,
+    })
+}
+
+/// Everything one frame of an **add-a-corner** or **remove-a-corner** drag
+/// needs.
+struct CountEdit<'a> {
+    /// The ce dimension being reshaped.
+    id: DimensionId,
+    /// Add or remove. [`VertexIntent::Move`] never reaches here.
+    intent: VertexIntent,
+    /// The corner the drag grabbed: the one to remove, or the one the new
+    /// corner goes after.
+    index: usize,
+    /// Where the pointer is, in page space, **after** snapping — the same
+    /// `target` a move would have used, which is the whole reason the two
+    /// paths share their arithmetic.
+    target: Point,
+    /// The shape's current corners.
+    points: &'a [Point],
+    /// Whether the shape closes — needed by the preview, and by the engine's
+    /// minimum-count rule (open keeps two, closed keeps three).
+    closed: bool,
+    /// True on the release frame: commit rather than preview.
+    complete: bool,
+    /// The read side of the document, for the preflight.
+    session: &'a pdfcer_core::edit::EditSession,
+    /// What the new corner is snapping to, if anything. Carried through for an
+    /// insert and dropped for a remove, which has no destination to snap.
+    snap: Option<pdfcer_core::vector::snap::SnapCandidate>,
+    /// Where the release's one action goes.
+    actions: &'a mut Vec<Action>,
+}
+
+/// The page-space segments a perimeter with these corners would be drawn as.
+fn preview_of(points: &[Point], closed: bool) -> Vec<(Point, Point)> {
+    crate::measure::pick::dimension_preview_segments(&DimensionKind::Perimeter {
+        points: points.to_vec(),
+        closed,
+        area: false,
+        offset: 0.0,
+        text_along: 0.0,
+    })
+}
+
+/// Which of the shell's three sentences an engine refusal is.
+fn refusal_for(error: &pdfcer_core::edit::EditError) -> crate::text::measure::VertexEditRefusal {
+    use crate::text::measure::VertexEditRefusal as R;
+    use pdfcer_core::edit::EditError as E;
+    match error {
+        E::PerimeterWouldBeDegenerate { .. } => R::WouldLeaveTooFew,
+        E::DimensionVertexCountFixed { .. } => R::CountFixed,
+        E::VertexNotPlaceable { .. } => R::Unplaceable,
+        _ => R::Refused,
+    }
+}
+
+/// Advance one frame of an **add-a-corner** or **remove-a-corner** drag.
+fn count_edit(edit: CountEdit<'_>) -> Option<VertexDrag> {
+    let CountEdit {
+        id,
+        intent,
+        index,
+        target,
+        points,
+        closed,
+        complete,
+        session,
+        snap,
+        actions,
+    } = edit;
+    let planned = match intent {
+        // Filtered by the caller. Returning `None` rather than asserting: an
+        // unreachable arm that draws nothing is a frame with no preview, which
+        // is recoverable, and a panic here would take the window with it during
+        // a drag.
+        VertexIntent::Move => return None,
+        VertexIntent::Insert => pdfcer_core::edit::VertexEdit::Insert {
+            after: index,
+            at: target,
+        },
+        VertexIntent::Remove => pdfcer_core::edit::VertexEdit::Remove { index },
+    };
+    if let Err(why) = session.dimensions().vertex_edit_preview(id, planned) {
+        if complete {
+            crate::diag::trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed in the UI
+                format!(
+                    "dimension-vertex-declined id={} index={index} intent={intent:?} reason={why:?}",
+                    id.0
+                )
+            });
+            // Handed INWARD as an action rather than recorded here: the
+            // decline store is `pub(super)` inside the application and the canvas
+            // is outside that boundary. See `DimensionAction::DeclineVertexEdit`
+            // for the argument, and for why this is not `record_note`.
+            actions.push(Action::Dimension(DimensionAction::DeclineVertexEdit {
+                why: refusal_for(&why),
+            }));
+            // Nothing is previewed on the frame the gesture ends, refused or
+            // not: the annotation is on screen already, drawn by
+            // `pdfcer-render` from its own appearance stream, and a preview of
+            // the identical shape laid over it is a second copy of one line.
+            return Some(VertexDrag::default());
+        }
+        // The shape exactly as it is. See this function's header: a preview
+        // that showed the edit would be promising a release that refuses.
+        return Some(VertexDrag {
+            segments: Some(preview_of(points, closed)),
+            snap: None,
+        });
+    }
+
+    let mut shape: Vec<Point> = points.to_vec();
+    match intent {
+        // `index + 1`, and `index + 1 == len` is an APPEND rather than a
+        // panic — which is the case the engine went out of its way to make
+        // meaningful: on a closed perimeter `after == len - 1` names the
+        // closing segment back to corner 0, and on an open path it extends the
+        // path past its end. Both are the point on the segment the operator
+        // grabbed the near end of.
+        VertexIntent::Insert => shape.insert(index + 1, target),
+        VertexIntent::Remove => {
+            shape.remove(index);
+        }
+        VertexIntent::Move => {}
+    }
+
+    if complete {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            //
+            // `corners=` carries the count AFTER the edit, which is the one
+            // number a wrong build gets wrong: an insert that landed on the
+            // wrong segment, a remove that took the neighbour, and a working
+            // gesture all move the shape. Only the count and the index
+            // together say which of the three happened. Same argument
+            // `dimension-vertex`'s `snap=` makes one function up.
+            format!(
+                "{} id={} index={index} corners={} x={:.2} y={:.2}",
+                match intent {
+                    VertexIntent::Insert => "dimension-vertex-insert",
+                    _ => "dimension-vertex-remove",
+                },
+                id.0,
+                shape.len(),
+                target.x,
+                target.y
+            )
+        });
+        actions.push(Action::Dimension(match intent {
+            VertexIntent::Insert => DimensionAction::InsertVertex {
+                dimension: id,
+                after: index,
+                at: target,
+            },
+            _ => DimensionAction::RemoveVertex {
+                dimension: id,
+                index,
+            },
+        }));
+        // Nothing is previewed on the frame that commits, for [`drag_vertex`]'s
+        // reason: the annotation is about to be regenerated and drawn for real,
+        // and a preview over it would be a second copy of the same shape, one
+        // frame stale.
+        return Some(VertexDrag::default());
+    }
+
+    Some(VertexDrag {
+        segments: Some(preview_of(&shape, closed)),
+        // A removal has no destination, so there is nothing for a snap marker
+        // to describe and drawing one would point at a corner that is about to
+        // stop existing.
+        snap: (intent == VertexIntent::Insert).then_some(snap).flatten(),
+    })
+}
+
+/// **Every ce dimension's drawn ink on the current page**, in canvas space,
+/// keyed by its annotation id.
+#[must_use]
+pub fn annot_shapes(
+    doc: &OpenDoc,
+    ce_dimensions: &std::collections::BTreeSet<pdfcer_core::object::ObjId>,
+) -> std::collections::BTreeMap<pdfcer_core::object::ObjId, Vec<(egui::Pos2, egui::Pos2)>> {
+    let mut out = std::collections::BTreeMap::new();
+    let Some(page) = doc.pages.get(doc.view.page_index) else {
+        return out;
+    };
+    let model = doc.session.dimensions().dimension_model();
+    for record in model.dimensions() {
+        let Some(annot) = record.annot else { continue };
+        if !ce_dimensions.contains(&annot) {
+            continue;
+        }
+        let segments: Vec<(egui::Pos2, egui::Pos2)> =
+            crate::measure::pick::dimension_preview_segments(&record.kind)
+                .into_iter()
+                .filter_map(|(a, b)| {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let to_canvas = |p: Point| {
+                        pdfcer_gui_base::viewer::pdf_space_to_canvas(
+                            egui::Pos2::new(p.x as f32, p.y as f32),
+                            page,
+                        )
+                    };
+                    Some((to_canvas(a)?, to_canvas(b)?))
+                })
+                .collect();
+        // Empty means "this kind reports no segments" — a circular dimension
+        // today. Left OUT of the map rather than inserted empty, so the caller
+        // falls back to the rectangle: an annotation nothing can claim is
+        // unselectable, which is worse than one that claims too much.
+        if !segments.is_empty() {
+            out.insert(annot, segments);
+        }
+    }
+    out
+}
+
+mod ends;
+pub use ends::vertices;
+
+#[cfg(test)]
+mod tests;

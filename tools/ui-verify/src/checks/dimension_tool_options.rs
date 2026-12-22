@@ -13,13 +13,13 @@ use crate::report::CheckReport;
 
 const PROPERTIES_TAB: &str = "dock.tab.file.properties";
 const ADD_HEADING: &str = "dimension-groups.heading.add";
-/// Mirrors `panels::properties::tooldim`'s regions.
+/// Mirrors `pdfcer_gui_measure::tooldim`'s regions.
 const DIM_COMBO: &str = "properties.tool.dim.group.combo";
 const DIM_NEW: &str = "properties.tool.dim.group.option.new";
 const DIM_NAME: &str = "properties.tool.dim.new_name";
 const DIM_CREATE: &str = "properties.tool.dim.create";
 const HORIZONTAL: &str = "properties.tool.dim.direction.horizontal";
-/// Mirrors `panels::dimension_groups`'s regions.
+/// Mirrors `pdfcer_gui_measure::dimension_groups`'s regions.
 const NEW_NAME: &str = "dimension-groups.new_name";
 const NEW_UNIT: &str = "dimension-groups.new_unit.combo";
 const NEW_UNIT_FEET: &str = "dimension-groups.new_unit.option.ft";

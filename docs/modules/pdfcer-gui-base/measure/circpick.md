@@ -1,4 +1,4 @@
-# `pdfcer-gui/canvas/measure/circpick`
+# `pdfcer-gui-base/measure/circpick`
 
 ## Item notes
 

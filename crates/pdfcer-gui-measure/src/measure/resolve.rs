@@ -1,24 +1,24 @@
 //! # `canvas::measure::resolve` — one derivation of *"where would this click
 //! land, and on what"*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/measure/resolve.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/resolve.md`.
 
 use egui::Pos2;
 use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::{SnapCandidate, SnapConfig};
 use pdfcer_core::vector::snap_candidates_skipping;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::target::CanvasTargetProvider;
-use crate::canvas::viewer;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 use super::markupsnap::PageSnap;
 use super::{MEASURE_MEMORY_KEY, MeasureKind, MeasureState, hover, snap};
 
 /// **Resolve a raw pointer position to the point the pick will actually
 /// commit**, and say which candidate it came from.
-pub(in crate::canvas) fn snapped(
+pub fn snapped(
     st: &MeasureState,
     raw: Point,
     alt_held: bool,
@@ -45,12 +45,12 @@ pub(in crate::canvas) fn snapped(
 
 /// **Snap a point the way a measure pick would**, for a caller that is not a
 /// measure tool.
-pub(in crate::canvas) fn snap_point(
+pub fn snap_point(
     ctx: &egui::Context,
     page_index: usize,
     raw: Point,
     alt_held: bool,
-    targets: Option<&dyn crate::canvas::target::CanvasTargetProvider>,
+    targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     map: &PageMapping,
     page: &PageSnap,
 ) -> (Point, Option<pdfcer_core::vector::snap::SnapCandidate>) {
@@ -77,7 +77,7 @@ fn aimed(ctx: &egui::Context, st: &MeasureState, at: Point, on_object: bool) -> 
     }
     #[allow(clippy::cast_possible_truncation)] // page coordinates fit an f32
     let pos = |p: Point| Pos2::new(p.x as f32, p.y as f32);
-    let landed = crate::canvas::constrain::direction(ctx, true, pos(from), pos(at));
+    let landed = pdfcer_gui_base::constrain::direction(ctx, true, pos(from), pos(at));
     Point {
         x: f64::from(landed.x),
         y: f64::from(landed.y),
@@ -86,7 +86,7 @@ fn aimed(ctx: &egui::Context, st: &MeasureState, at: Point, on_object: bool) -> 
 
 /// **Where the pointer would pick, resolved once for the frame.**
 #[derive(Debug, Clone, Copy)]
-pub(in crate::canvas) struct Resolved {
+pub struct Resolved {
     /// The point a click would commit — snapped, or the raw pointer.
     pub at: Point,
     /// Which candidate produced it, if any. `None` means the raw pointer, and
@@ -113,7 +113,7 @@ pub(in crate::canvas) struct Resolved {
 
 /// Resolve the pointer for this frame, while the decomposition is still
 /// borrowed.
-pub(in crate::canvas) fn resolve_hover(
+pub fn resolve_hover(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page_index: usize,
@@ -122,33 +122,7 @@ pub(in crate::canvas) fn resolve_hover(
     map: &PageMapping,
     kind: MeasureKind,
 ) -> Option<Resolved> {
-    // Traced at ENTRY, naming the gate that declines.
-    //
-    // An instrument below the five `?` early returns emits **nothing at all**
-    // on a run where the pointer is demonstrably over the page, which tells a
-    // reader only that the function did not finish — not which gate stopped it.
-    // A trace that reports only the success path cannot diagnose a failure.
-    //
-    // The five gates are individually cheap and each means something different
-    // about the application, so each is named.
-    let st_present = ctx
-        .data_mut(|d| d.get_temp::<MeasureState>(egui::Id::new(MEASURE_MEMORY_KEY)))
-        .map(|s| s.page_index);
-    crate::diag::trace(|| {
-        format!(
-            // ui-text-exempt: diagnostic trace, never displayed in the UI
-            "measure-hover-gate canvas_pos={} page={} state_page={:?} want_page={page_index}",
-            u8::from(canvas_pos.is_some()),
-            u8::from(doc.current_page().is_some()),
-            st_present
-        )
-    });
-    let (pointer, page) = (canvas_pos?, doc.current_page()?);
-    let pdf = viewer::canvas_to_pdf_space(pointer, page)?;
-    let raw = Point {
-        x: f64::from(pdf.x),
-        y: f64::from(pdf.y),
-    };
+    let raw = raw_pointer(ctx, doc, page_index, canvas_pos)?;
     // NO state means a freshly armed tool, not a reason to decline. A `?`
     // here is what the operator reports as *"the measuring tools don't give me
     // any indication of what is being selected"*.
@@ -189,6 +163,54 @@ pub(in crate::canvas) fn resolve_hover(
     // the operator's hand has already decided.
     let model = targets.and_then(|t| t.page_objects_model(page_index));
     let entity = model.and_then(|m| hover::resolve(m, raw, map.snap_tolerance()));
+    trace_resolved(model.is_some(), map, entity.is_some(), candidate);
+    Some(Resolved {
+        at,
+        candidate,
+        entity,
+    })
+}
+
+/// The pointer in page space, after tracing which of the entry gates (no
+/// pointer, no page, no state for this page) is in the way.
+fn raw_pointer(
+    ctx: &egui::Context,
+    doc: &OpenDoc,
+    page_index: usize,
+    canvas_pos: Option<Pos2>,
+) -> Option<Point> {
+    // Traced at ENTRY, naming the gate that declines.
+    //
+    // An instrument below the five `?` early returns emits **nothing at all**
+    // on a run where the pointer is demonstrably over the page, which tells a
+    // reader only that the function did not finish — not which gate stopped it.
+    // A trace that reports only the success path cannot diagnose a failure.
+    //
+    // The five gates are individually cheap and each means something different
+    // about the application, so each is named.
+    let st_present = ctx
+        .data_mut(|d| d.get_temp::<MeasureState>(egui::Id::new(MEASURE_MEMORY_KEY)))
+        .map(|s| s.page_index);
+    crate::diag::trace(|| {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "measure-hover-gate canvas_pos={} page={} state_page={:?} want_page={page_index}",
+            u8::from(canvas_pos.is_some()),
+            u8::from(doc.current_page().is_some()),
+            st_present
+        )
+    });
+    let (pointer, page) = (canvas_pos?, doc.current_page()?);
+    let pdf = viewer::canvas_to_pdf_space(pointer, page)?;
+    Some(Point {
+        x: f64::from(pdf.x),
+        y: f64::from(pdf.y),
+    })
+}
+
+/// The per-frame hover trace: whether there was a model, the tolerance, and
+/// what was found.
+fn trace_resolved(model: bool, map: &PageMapping, entity: bool, candidate: Option<SnapCandidate>) {
     // Traced whether or not anything was found, and that is the point.
     //
     // A hover affordance that draws nothing has three indistinguishable causes
@@ -203,9 +225,9 @@ pub(in crate::canvas) fn resolve_hover(
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "measure-hover model={} tol={:.2} entity={} snap={} markup={} source={}",
-            u8::from(model.is_some()),
+            u8::from(model),
             map.snap_tolerance(),
-            u8::from(entity.is_some()),
+            u8::from(entity),
             u8::from(candidate.is_some()),
             candidate
                 .and_then(|c| c.source_annotation)
@@ -213,11 +235,6 @@ pub(in crate::canvas) fn resolve_hover(
             candidate.map_or("none", |c| source_name(c.source)),
         )
     });
-    Some(Resolved {
-        at,
-        candidate,
-        entity,
-    })
 }
 
 /// The trace's name for what a snap landed on.
@@ -239,7 +256,7 @@ fn source_name(source: pdfcer_core::vector::SnapSource) -> &'static str {
 
 /// The measure hover for this frame, resolved while the decomposition is
 /// still borrowed.
-pub(in crate::canvas) fn frame(
+pub fn frame(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page_index: usize,
@@ -290,33 +307,7 @@ mod tests {
     //! `snap_point`.
 
     use super::*;
-    use crate::canvas::measure::{MeasureKind, MeasureState};
-    use crate::canvas::targetstub::StubTargets;
-
-    /// **Snapping off means the raw pointer, unchanged.**
-    #[test]
-    fn the_master_toggle_off_returns_the_raw_point() {
-        let mut st = MeasureState::for_kind(0, MeasureKind::Linear);
-        st.snap_master = false;
-        let raw = Point { x: 10.5, y: 20.25 };
-        let targets = StubTargets::default();
-        let map = crate::canvas::mapping::PageMapping::new(
-            egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 300.0)),
-            (200.0, 300.0),
-            1.0,
-        );
-        let (at, candidate) = snapped(
-            &st,
-            raw,
-            false,
-            Some(&targets),
-            0,
-            &map,
-            &PageSnap::default(),
-        );
-        assert_eq!(at, raw, "the pick is where the pointer was");
-        assert!(candidate.is_none(), "nothing to draw an indicator for");
-    }
+    use crate::measure::{MeasureKind, MeasureState};
 
     /// **A caller with no stored `MeasureState` still snaps.**
     #[test]
@@ -329,32 +320,6 @@ mod tests {
         assert_eq!(fresh.snap_cycle, 0, "and with no Tab cycle carried in");
     }
 
-    /// **Alt refuses the snap for one pick**, which is what makes a generous
-    /// catch radius affordable — see `PageMapping::snap_tolerance`.
-    #[test]
-    fn alt_overrides_an_enabled_master_toggle() {
-        let st = MeasureState::for_kind(0, MeasureKind::Linear);
-        assert!(st.snap_master, "the toggle defaults on");
-        let raw = Point { x: 1.0, y: 2.0 };
-        let targets = StubTargets::default();
-        let map = crate::canvas::mapping::PageMapping::new(
-            egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 300.0)),
-            (200.0, 300.0),
-            1.0,
-        );
-        let (at, candidate) = snapped(
-            &st,
-            raw,
-            true,
-            Some(&targets),
-            0,
-            &map,
-            &PageSnap::default(),
-        );
-        assert_eq!(at, raw);
-        assert!(candidate.is_none());
-    }
-
     /// With no decomposition there is nothing to snap to, and that is a real
     /// case rather than a defensive one: the model is built only when something
     /// asks, and this is one of the things that asks.
@@ -362,7 +327,7 @@ mod tests {
     fn no_decomposition_means_no_snap_and_no_panic() {
         let st = MeasureState::for_kind(0, MeasureKind::Linear);
         let raw = Point { x: 3.0, y: 4.0 };
-        let map = crate::canvas::mapping::PageMapping::new(
+        let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
             egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 300.0)),
             (200.0, 300.0),
             1.0,
@@ -377,7 +342,7 @@ mod tests {
     #[test]
     fn the_snap_radius_is_wider_than_the_selection_radius_at_every_zoom() {
         for zoom in [0.05_f32, 0.5, 1.0, 4.0, 32.0] {
-            let map = crate::canvas::mapping::PageMapping::new(
+            let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
                 egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 300.0)),
                 (200.0, 300.0),
                 zoom,

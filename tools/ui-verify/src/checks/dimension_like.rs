@@ -16,7 +16,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const INVOKE: &str = "mode.review,measure.manage_groups"; // ui-text-exempt: ribbon command ids
-/// Mirrors `panels::dimension_groups`'s regions.
+/// Mirrors `pdfcer_gui_measure::dimension_groups`'s regions.
 const ROW: &str = "dimension-groups.row."; // ui-text-exempt: a trace region name
 const MENU_LIKE: &str = "dimension-groups.row-menu.like"; // ui-text-exempt: a trace region name
 const BUTTON_LIKE: &str = "dimension-groups.add-like"; // ui-text-exempt: a trace region name

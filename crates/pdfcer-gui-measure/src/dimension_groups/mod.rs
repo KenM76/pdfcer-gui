@@ -1,7 +1,7 @@
 //! # `panels::dimension_groups` — where dimension groups are made, chosen and
 //! configured
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/dimension_groups/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimension_groups/mod.md`.
 
 /// Renaming a group and removing one.
 mod identity;
@@ -13,10 +13,10 @@ mod style;
 use egui::Ui;
 use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimStandard, Group, GroupId, NumberFormat, Unit};
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
 use crate::text::dimension_groups as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The region the group's number-style editor publishes.
 pub const REGION_NUMBER_STYLE: &str = "dimension-groups.number-style"; // ui-text-exempt: trace region name, never displayed
@@ -112,7 +112,7 @@ pub struct DimensionGroupsUi {
     new_format: NumberFormat,
     /// The group whose calibration the new one starts with, if any.
     new_scale_from: Option<GroupId>,
-    /// Set by the *Set scale…* button, drained by `crate::app::PdfcerApp`.
+    /// Set by the *Set scale…* button, drained by the application.
     ///
     /// **A request rather than a call**, and the reason changed shape when
     /// this became a panel without changing conclusion. As a window it was
@@ -122,7 +122,7 @@ pub struct DimensionGroupsUi {
     /// else** — it cannot see `DialogsState` at all, which is the seam that
     /// keeps a panel from opening arbitrary windows.
     ///
-    /// Drained in `PdfcerApp::docks`, immediately after the dock body closes and
+    /// Drained by the application, immediately after the dock body closes and
     /// releases its borrows, which is the one place that can see both halves.
     /// The Set-scale window's own guards (`open_scale`'s no-document and
     /// already-open checks) stay on the one path that builds it.
@@ -160,14 +160,14 @@ impl DimensionGroupsUi {
     }
 
     /// The whole panel body.
-    fn show(&mut self, ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
+    pub fn show(&mut self, ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         // Read once per frame, and read from the SESSION rather than from any
         // cache. `dimension_model()` clones out of the `/PieceInfo` sidecar, so
         // this is the model as the document currently stands including every
         // unsaved edit — which is what the operator is looking at.
         let model = doc.session.dimensions().dimension_model();
         let ctx = ui.ctx().clone();
-        let active = crate::canvas::measure::active_group(&ctx).unwrap_or(DEFAULT_GROUP_ID);
+        let active = crate::measure::active_group(&ctx).unwrap_or(DEFAULT_GROUP_ID);
 
         // Seeded on the first frame that draws rather than in a constructor —
         // see the struct's own header. `None` keeps following the authoring
@@ -307,7 +307,7 @@ impl DimensionGroupsUi {
                     response.rect,
                 );
                 if response.clicked() {
-                    crate::canvas::measure::set_active_group(ctx, group.id);
+                    crate::measure::set_active_group(ctx, group.id);
                     crate::diag::trace(|| {
                         // ui-text-exempt: diagnostic trace, never displayed
                         format!("dimension-authoring-group id={}", group.id.0)
@@ -687,20 +687,9 @@ fn section(
     ui.add_space(2.0);
 }
 
-/// Draw the panel.
-pub fn body(
-    ui: &mut Ui,
-    doc: &OpenDoc,
-    state: &mut crate::panels::PanelsState,
-    actions: &mut Vec<Action>,
-) {
-    state.dimension_groups.show(ui, doc, actions);
-}
-
 #[cfg(test)]
 mod width_tests {
-    use super::body;
-    use eframe::egui;
+    use super::DimensionGroupsUi;
 
     /// **The dock column this panel is designed for**, in points.
     const NARROW: f32 = 250.0;
@@ -709,8 +698,10 @@ mod width_tests {
     #[test]
     fn no_row_in_this_panel_outruns_a_narrow_dock() {
         let ctx = egui::Context::default();
-        let doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
-        let mut state = crate::panels::PanelsState::default();
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_fixture(
+            pdfcer_gui_base::opendoc::fixtures::FOUR_PAGES,
+        );
+        let mut state = DimensionGroupsUi::default();
         let mut actions = Vec::new();
         let mut overflow = f32::NAN;
 
@@ -727,8 +718,8 @@ mod width_tests {
         // first guess.
         for _ in 0..2 {
             let _ = ctx.run_ui(input.clone(), |ui| {
-                body(ui, &doc, &mut state, &mut actions);
-                overflow = state.dimension_groups.overflow_for_test();
+                state.show(ui, &doc, &mut actions);
+                overflow = state.overflow_for_test();
             });
         }
 

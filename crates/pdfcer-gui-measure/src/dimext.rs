@@ -7,24 +7,23 @@
 //! the dimension prints never changes.
 //!
 //! The live preview is the engine's own bake of the dimension with the new
-//! gap, through [`crate::canvas::dimpreview`], so what is shown mid-drag is
+//! gap, through [`crate::dimpreview`], so what is shown mid-drag is
 //! what the release writes.
 //!
 //! Coordinate spaces: grips are published in CANVAS space; the gap is in page
 //! space, points, measured along the extension line from the picked point.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/dimext.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/dimext.md`.
 
 use pdfcer_core::dimension::{DimensionEnd, DimensionId, DimensionKind, resolve_style};
 use pdfcer_core::vector::Point;
 
-use crate::app::actions::Action;
-use crate::app::actions::dimensions::DimensionAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::dimdrag::Placed;
-use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::selection::SelectionState;
+use crate::dimdrag::Placed;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::editactions::DimensionAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::selectionstate::SelectionState;
 
 /// The trace region each grip is published under, suffixed with the end's
 /// index — `canvas.dimension-extension.0` (end A) and `.1` (end B).
@@ -47,7 +46,7 @@ fn selected(
     DimensionKind,
     pdfcer_core::dimension::DimensionStyle,
 )> {
-    let (id, kind) = crate::canvas::dimdrag::selected(doc, selection)?;
+    let (id, kind) = crate::dimdrag::selected(doc, selection)?;
     if !matches!(kind, DimensionKind::Linear { .. }) {
         return None;
     }
@@ -129,7 +128,10 @@ fn segment_starts(
             let (start, _) = (*s)?;
             #[allow(clippy::cast_possible_truncation)]
             let at = egui::Pos2::new(start.x as f32, start.y as f32);
-            Some((end_of(i), crate::viewer::pdf_space_to_canvas(at, page)?))
+            Some((
+                end_of(i),
+                pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?,
+            ))
         })
         .collect()
 }
@@ -142,7 +144,7 @@ pub fn grip_at(
     selection: &SelectionState,
     screen: egui::Pos2,
 ) -> Option<DimensionEnd> {
-    let tolerance = crate::canvas::dimdrag::VERTEX_HANDLE_PT / 2.0 + 3.0;
+    let tolerance = crate::dimdrag::VERTEX_HANDLE_PT / 2.0 + 3.0;
     grips(doc, selection)
         .into_iter()
         .rfind(|(_, canvas)| map.to_screen(*canvas).distance(screen) <= tolerance)
@@ -193,8 +195,8 @@ pub struct Frame<'a> {
     pub from: egui::Pos2,
     /// Where the pointer is now, in canvas space.
     pub at: egui::Pos2,
-    /// Draw, or commit.
-    pub phase: Phase,
+    /// True on the release frame: commit rather than preview.
+    pub complete: bool,
     /// The open document.
     pub doc: &'a OpenDoc,
     /// The selection naming the dimension.
@@ -210,18 +212,18 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Placed> {
         end,
         from,
         at,
-        phase,
+        complete,
         doc,
         selection,
     } = frame;
     let (id, kind, style) = selected(doc, selection)?;
     let page = doc.pages.get(doc.view.page_index)?;
-    let a = crate::viewer::canvas_to_pdf_space(from, page)?;
-    let b = crate::viewer::canvas_to_pdf_space(at, page)?;
+    let a = pdfcer_gui_base::viewer::canvas_to_pdf_space(from, page)?;
+    let b = pdfcer_gui_base::viewer::canvas_to_pdf_space(at, page)?;
     let delta = Point::new(f64::from(b.x - a.x), f64::from(b.y - a.y));
     let gap = dragged_gap(&kind, style, end, along_line(&kind, end, delta)?)?;
 
-    if phase == Phase::Complete {
+    if complete {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("{TRACE} id={} end={} gap={gap:.2}", id.0, end.index())
@@ -245,8 +247,8 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Placed> {
         ctx.data_mut(|d| d.insert_temp(live_id(), Live { pass, end, at }));
     }
     Some(Placed {
-        segments: super::measure::pick::dimension_preview_segments(&moved),
-        baked: super::dimpreview::bake(doc, id, &moved),
+        segments: crate::measure::pick::dimension_preview_segments(&moved),
+        baked: crate::dimpreview::bake(doc, id, &moved),
     })
 }
 

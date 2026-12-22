@@ -12,9 +12,9 @@
 use egui::Pos2;
 use pdfcer_core::dimension::{DimensionId, DimensionKind};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::selectionstate::SelectionState;
 
 /// The trace region the text's screen bounds are published under while a
 /// linear ce dimension is selected.
@@ -25,7 +25,7 @@ const SLACK_PT: f32 = 2.0;
 
 /// The selected ce dimension, when it is linear.
 fn selected(doc: &OpenDoc, selection: &SelectionState) -> Option<(DimensionId, DimensionKind)> {
-    let (id, kind) = crate::canvas::dimdrag::selected(doc, selection)?;
+    let (id, kind) = crate::dimdrag::selected(doc, selection)?;
     matches!(kind, DimensionKind::Linear { .. }).then_some((id, kind))
 }
 
@@ -78,7 +78,7 @@ pub fn screen_quad(
     for (slot, p) in out.iter_mut().zip(quad) {
         #[allow(clippy::cast_possible_truncation)]
         let at = Pos2::new(p.x as f32, p.y as f32);
-        *slot = map.to_screen(crate::viewer::pdf_space_to_canvas(at, page)?);
+        *slot = map.to_screen(pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?);
     }
     Some(out)
 }
@@ -105,14 +105,14 @@ pub fn canvas_quad_of(
     for (slot, p) in out.iter_mut().zip(quad) {
         #[allow(clippy::cast_possible_truncation)]
         let at = Pos2::new(p.x as f32, p.y as f32);
-        *slot = crate::viewer::pdf_space_to_canvas(at, page)?;
+        *slot = pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?;
     }
     Some(out)
 }
 
 /// Whether `p` lies in the convex quad `q`, of either winding, widened by
 /// `slack` on every side.
-pub(crate) fn inside(q: [Pos2; 4], p: Pos2, slack: f32) -> bool {
+pub fn inside(q: [Pos2; 4], p: Pos2, slack: f32) -> bool {
     let mut distances = [0.0_f32; 4];
     for (i, d) in distances.iter_mut().enumerate() {
         let (a, b) = (q[i], q[(i + 1) % 4]);

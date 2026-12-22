@@ -286,6 +286,8 @@ pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 # pdfcer-gui-textedit: the on-canvas text editor, re-exported at `canvas::textedit`.
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+# pdfcer-gui-measure: the measure tools and ce dimensions, re-exported at their old paths.
+pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
@@ -478,6 +480,8 @@ embed-resource = "3.0"
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
 # The Forms panel's test hook `panels::forms::edit::plant_fill_disclosure_for_test`.
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
+# The measure tools' test hooks (`plant_*_for_test`), for the app's Escape-ladder tests.
+pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
 # flate2 — used by ONE ignored test, `ocr::fixture::write_synthetic_image_only`,
 # which generates `fixtures/synthetic-image-only.pdf`: a genuinely image-only
 # PDF with no text layer, for verifying OCR end to end.

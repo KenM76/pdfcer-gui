@@ -14,14 +14,14 @@ use crate::report::CheckReport;
 use crate::trace::TraceLine;
 
 const INVOKE: &str = "mode.review,measure.manage_groups";
-/// The default group's row. Mirrors `panels::dimension_groups::REGION_ROW_PREFIX`.
+/// The default group's row. Mirrors `pdfcer_gui_measure::dimension_groups::REGION_ROW_PREFIX`.
 const ROW: &str = "dimension-groups.row.0";
 /// The folded appearance section. Mirrors `REGION_HEADING_PREFIX` + `"appearance"`.
 const HEADING: &str = "dimension-groups.heading.appearance";
 /// The right dock's frame, which clips the panel as it scrolls; the panel's own
 /// rect is its content and moves with it.
 const PANE: &str = "dock.right.frame";
-/// Mirrors `panels::dimension_groups::style::REGION_DASH_SET`.
+/// Mirrors `pdfcer_gui_measure::dimension_groups::style::REGION_DASH_SET`.
 const DASH_SET: &str = "dimension-groups.dash.set";
 /// Mirrors `style::REGION_DASH` + `.combo`, as `linestyle::chooser_in` publishes it.
 const DASH_COMBO: &str = "dimension-groups.dash.combo";

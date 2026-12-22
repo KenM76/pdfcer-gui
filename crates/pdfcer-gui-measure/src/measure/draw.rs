@@ -20,29 +20,29 @@
 //! ## Reach
 //!
 //! `Preview`, `preview`, `SNAP_MARKER_PT` and `page_to_screen` are spelled
-//! `pub(in crate::canvas)` rather than `pub(super)`, and the distinction is
-//! load-bearing: `super` here is `crate::canvas::measure`, one level narrower
+//! `pub` rather than `pub(super)`, and the distinction is
+//! load-bearing: `super` here is `crate::measure`, one level narrower
 //! than it was in the parent, and `canvas::painting` — which calls all four —
 //! sits outside it. The parent re-exports them so `measure::preview` and
 //! `measure::page_to_screen` stay the spelling every caller and every citation
 //! uses.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/measure/draw.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/draw.md`.
 
 use egui::{Pos2, Ui};
 use pdfcer_core::dimension::DimensionKind;
 use pdfcer_core::vector::Point;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::snap;
-use crate::viewer;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::snapmark as snap;
+use pdfcer_gui_base::viewer;
 
 use super::state::MeasureState;
 use super::{MeasureKind, Resolved, hover, pick, read};
 
 /// **Draw what the next click would commit.**
-pub(in crate::canvas) struct Preview<'a> {
+pub struct Preview<'a> {
     /// The open document, for the page transform.
     pub doc: &'a OpenDoc,
     /// The page being drawn on.
@@ -56,7 +56,7 @@ pub(in crate::canvas) struct Preview<'a> {
     pub hover: Option<Resolved>,
 }
 
-pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
+pub fn preview(ui: &Ui, preview: Preview<'_>) {
     let Preview {
         doc,
         page_index,
@@ -91,6 +91,67 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
     let color = snap::snap_indicator_tint(ctx)
         .unwrap_or_else(|| egui_shell::theme::Theme::canvas_selection_ink(ctx));
 
+    let painter = ui.painter();
+    let stroke = egui::Stroke::new(1.5, color);
+    let ink = Ink {
+        painter,
+        doc,
+        page,
+        map,
+        color,
+        stroke,
+    };
+    draw_picks(&ink, &st);
+    draw_hover_entity(&ink, hover);
+    draw_snap_marker(&ink, hover);
+
+    if !st.gesture_in_progress() {
+        return;
+    }
+
+    // A measured dimension waiting for its placing click follows the pointer,
+    // value text included, whatever tool measured it.
+    if st.placing.is_some() {
+        draw_placing(&ink, &st, hover);
+        return;
+    }
+
+    let segments = pending_segments(&ink, &st, kind, hover);
+    if segments.is_empty() {
+        return;
+    }
+
+    for (a, b) in segments {
+        let (Some(sa), Some(sb)) = (page_to_screen(a, page, map), page_to_screen(b, page, map))
+        else {
+            continue;
+        };
+        painter.line_segment([sa, sb], stroke);
+    }
+}
+
+/// One frame's drawing context: where marks go, through which projection,
+/// and in what ink.
+#[derive(Clone, Copy)]
+struct Ink<'a> {
+    painter: &'a egui::Painter,
+    doc: &'a OpenDoc,
+    page: &'a pdfcer_core::page_tree::Page,
+    map: &'a PageMapping,
+    color: egui::Color32,
+    stroke: egui::Stroke,
+}
+
+/// The circular tool's picked points, each marked with its snap glyph.
+fn draw_picks(ink: &Ink<'_>, st: &MeasureState) {
+    let Ink {
+        painter,
+        page,
+        map,
+        color,
+        stroke,
+        ..
+    } = *ink;
     // The picked POINTS, marked, and drawn on EVERY frame the set is
     // non-empty — not only while the pointer is over the canvas.
     //
@@ -107,8 +168,6 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
     // Nothing distinguishes it ON THE CANVAS, deliberately — rule 4 puts that
     // disclosure off-canvas, in the Tool panel's list, where it can be read
     // rather than decoded.
-    let painter = ui.painter();
-    let stroke = egui::Stroke::new(1.5, color);
     for point in st.circular.points() {
         // `None` when the page transform refuses the point — the same bail
         // every other projection here takes, and the right one: one marker
@@ -136,7 +195,17 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
         // midpoint pick stopped being distinguishable to make room.
         painter.circle_stroke(at, SNAP_MARKER_PT * PICKED_RING_SCALE, stroke);
     }
+}
 
+/// The hovered entity's outline, under the snap marker.
+fn draw_hover_entity(ink: &Ink<'_>, hover: Option<Resolved>) {
+    let Ink {
+        painter,
+        page,
+        map,
+        color,
+        ..
+    } = *ink;
     // The hovered entity, drawn UNDER the snap marker.
     //
     // Order is the whole of it: the highlight is a wide translucent stroke and
@@ -166,11 +235,22 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
                 u8::from(entity.segment.is_some())
             )
         });
-        ui.painter().extend(hover::shapes(entity, color, |p| {
+        painter.extend(hover::shapes(entity, color, |p| {
             page_to_screen(p, page, map)
         }));
     }
+}
 
+/// The snap marker at the point the next click would take.
+fn draw_snap_marker(ink: &Ink<'_>, hover: Option<Resolved>) {
+    let Ink {
+        painter,
+        page,
+        map,
+        color,
+        ..
+    } = *ink;
+    let ctx = painter.ctx();
     // The snap indicator is drawn BEFORE the in-progress check, and that is
     // the point of it.
     //
@@ -220,98 +300,78 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
         });
         // Zoom-invariant: the marker is a screen-space affordance, so its size
         // is in points and does not grow with magnification.
-        ui.painter().extend(snap::snap_marker_shapes(
+        painter.extend(snap::snap_marker_shapes(
             screen,
             c.kind,
             color,
             SNAP_MARKER_PT,
         ));
     }
+}
 
-    if !st.gesture_in_progress() {
+/// A measured ce dimension waiting for its placing click, drawn at the pointer.
+fn draw_placing(ink: &Ink<'_>, st: &MeasureState, hover: Option<Resolved>) {
+    let Ink {
+        painter,
+        doc,
+        page,
+        map,
+        color,
+        stroke,
+    } = *ink;
+    let Some(placing) = &st.placing else {
         return;
-    }
-
-    // A measured dimension waiting for its placing click follows the pointer,
-    // value text included, whatever tool measured it.
-    if let Some(placing) = &st.placing {
-        let Some(at) = hover.map(|h| h.at) else {
-            return;
-        };
-        let kind = placing.at(at);
-        // The engine's own bake, the pixels `add_dimension` will write; the
-        // outline and label below stand in only when it refuses or is off
-        // screen.
-        let bake = crate::canvas::dimpreview::bake_new(doc, st.page_index, st.group, &kind);
-        let baked = bake.as_ref().is_some_and(|b| {
-            crate::canvas::dimpreview::paint(painter, doc, page, map, painter.clip_rect(), b)
-        });
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed
-            //
-            // `label` is the baked value text, the number `add_dimension` will
-            // write on this page; `length_pt` is the same measurement in the
-            // page's user-space units, before its `/UserUnit`.
-            format!(
-                "measure-place-preview baked={} page={} length_pt={:.3} label=\"{}\"",
-                u8::from(baked),
-                st.page_index,
-                kind.measured_points(),
-                bake.as_ref()
-                    .map_or("", |b| b.preview.appearance.label.as_str())
-            )
-        });
-        if !baked {
-            draw_dimension(painter, stroke, &kind, page, map);
-            draw_label(painter, doc, &st, &kind, page, map, color);
-        }
+    };
+    let Some(at) = hover.map(|h| h.at) else {
         return;
-    }
-
-    let segments: Vec<(Point, Point)> = match kind {
-        // The reference line, drawn exactly as the linear tool draws its
-        // measuring segment — because it IS one. `ScalePick::line` is a
-        // `LinearPick`, so an operator calibrating sees the same constrained
-        // A-to-pointer rubber band, the same snap markers and the same
-        // H/V/aligned behaviour they already know from placing a dimension.
+    };
+    let kind = placing.at(at);
+    // The engine's own bake, the pixels `add_dimension` will write; the
+    // outline and label below stand in only when it refuses or is off
+    // screen.
+    let bake = crate::dimpreview::bake_new(doc, st.page_index, st.group, &kind);
+    let baked = bake
+        .as_ref()
+        .is_some_and(|b| crate::dimpreview::paint(painter, doc, page, map, painter.clip_rect(), b));
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed
         //
-        // Once both points are picked the segment stops following the pointer
-        // and the dialog is up, so the line stays drawn while the operator
-        // types what it represents — which is the picture that makes the
-        // question answerable: *this* line is how long?
-        MeasureKind::Scale => {
-            if st.scale.measured.is_some() {
-                // Complete: hold the committed line still while the operator
-                // types. `placing_preview` is fed the pointer only so it can
-                // answer at all; with both points picked the segment it
-                // returns is the picked line and does not follow the pointer.
-                hover
-                    .and_then(|h| st.scale.line.placing_preview(h.at))
-                    .as_ref()
-                    .map_or_else(Vec::new, pick::dimension_preview_segments)
-            } else {
-                let Some(at) = hover.map(|h| h.at) else {
-                    return;
-                };
-                st.scale.line.preview_segment(at).into_iter().collect()
-            }
-        }
-        MeasureKind::Linear => {
-            // The placing preview needs the pointer; the measuring one does
-            // too. With the pointer off the widget there is nothing honest to
-            // draw, so nothing is.
-            let Some(at) = hover.map(|h| h.at) else {
-                return;
-            };
-            if let Some(authored) = st.linear.placing_preview(at) {
-                // Placing: draw the dimension itself, exactly as it will land.
-                draw_label(painter, doc, &st, &authored, page, map, color);
-                pick::dimension_preview_segments(&authored)
-            } else {
-                // Measuring: the constrained A→pointer segment.
-                st.linear.preview_segment(at).into_iter().collect()
-            }
-        }
+        // `label` is the baked value text, the number `add_dimension` will
+        // write on this page; `length_pt` is the same measurement in the
+        // page's user-space units, before its `/UserUnit`.
+        format!(
+            "measure-place-preview baked={} page={} length_pt={:.3} label=\"{}\"",
+            u8::from(baked),
+            st.page_index,
+            kind.measured_points(),
+            bake.as_ref()
+                .map_or("", |b| b.preview.appearance.label.as_str())
+        )
+    });
+    if !baked {
+        draw_dimension(painter, stroke, &kind, page, map);
+        draw_label(painter, doc, st, &kind, page, map, color);
+    }
+}
+
+/// The segments the armed tool's next click would commit; empty when there is
+/// nothing honest to draw.
+fn pending_segments(
+    ink: &Ink<'_>,
+    st: &MeasureState,
+    kind: MeasureKind,
+    hover: Option<Resolved>,
+) -> Vec<(Point, Point)> {
+    let Ink {
+        painter,
+        doc,
+        page,
+        map,
+        color,
+        ..
+    } = *ink;
+    match kind {
+        MeasureKind::Scale | MeasureKind::Linear => line_segments(ink, st, kind, hover),
         // The fitted circle, from the value the commit would author.
         //
         // `author()` is `None` for a degenerate set — one arc, or three points
@@ -336,11 +396,11 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
         // the next click commits.
         MeasureKind::Perimeter | MeasureKind::PathLength | MeasureKind::Area => {
             let Some(at) = hover.map(|h| h.at) else {
-                return;
+                return Vec::new();
             };
             let area = kind == MeasureKind::Area;
             if area {
-                area_readout(painter, doc, &st, at, (page, map), color);
+                area_readout(painter, doc, st, at, (page, map), color);
             }
             st.perimeter
                 .preview(at, area)
@@ -353,17 +413,70 @@ pub(in crate::canvas) fn preview(ui: &Ui, preview: Preview<'_>) {
         // that needs the hover query this call site does not yet run — see the
         // module header's note on what remains.
         MeasureKind::TwoLine | MeasureKind::CentreLine => Vec::new(),
-    };
-    if segments.is_empty() {
-        return;
     }
+}
 
-    for (a, b) in segments {
-        let (Some(sa), Some(sb)) = (page_to_screen(a, page, map), page_to_screen(b, page, map))
-        else {
-            continue;
-        };
-        painter.line_segment([sa, sb], stroke);
+/// The Scale and Linear tools' segment: the reference line, or the measuring
+/// rubber band, or the placed ce dimension.
+fn line_segments(
+    ink: &Ink<'_>,
+    st: &MeasureState,
+    kind: MeasureKind,
+    hover: Option<Resolved>,
+) -> Vec<(Point, Point)> {
+    let Ink {
+        painter,
+        doc,
+        page,
+        map,
+        color,
+        ..
+    } = *ink;
+    match kind {
+        // The reference line, drawn exactly as the linear tool draws its
+        // measuring segment — because it IS one. `ScalePick::line` is a
+        // `LinearPick`, so an operator calibrating sees the same constrained
+        // A-to-pointer rubber band, the same snap markers and the same
+        // H/V/aligned behaviour they already know from placing a dimension.
+        //
+        // Once both points are picked the segment stops following the pointer
+        // and the dialog is up, so the line stays drawn while the operator
+        // types what it represents — which is the picture that makes the
+        // question answerable: *this* line is how long?
+        MeasureKind::Scale => {
+            if st.scale.measured.is_some() {
+                // Complete: hold the committed line still while the operator
+                // types. `placing_preview` is fed the pointer only so it can
+                // answer at all; with both points picked the segment it
+                // returns is the picked line and does not follow the pointer.
+                hover
+                    .and_then(|h| st.scale.line.placing_preview(h.at))
+                    .as_ref()
+                    .map_or_else(Vec::new, pick::dimension_preview_segments)
+            } else {
+                let Some(at) = hover.map(|h| h.at) else {
+                    return Vec::new();
+                };
+                st.scale.line.preview_segment(at).into_iter().collect()
+            }
+        }
+        MeasureKind::Linear => {
+            // The placing preview needs the pointer; the measuring one does
+            // too. With the pointer off the widget there is nothing honest to
+            // draw, so nothing is.
+            let Some(at) = hover.map(|h| h.at) else {
+                return Vec::new();
+            };
+            if let Some(authored) = st.linear.placing_preview(at) {
+                // Placing: draw the dimension itself, exactly as it will land.
+                draw_label(painter, doc, st, &authored, page, map, color);
+                pick::dimension_preview_segments(&authored)
+            } else {
+                // Measuring: the constrained A→pointer segment.
+                st.linear.preview_segment(at).into_iter().collect()
+            }
+        }
+        _ => Vec::new(),
     }
 }
 
@@ -473,13 +586,13 @@ fn draw_label(
 }
 
 /// How large the snap marker is drawn, in **points**.
-pub(in crate::canvas) const SNAP_MARKER_PT: f32 = 6.0;
+pub const SNAP_MARKER_PT: f32 = 6.0;
 
 /// How much wider than the snap glyph the **committed-pick ring** is drawn.
 const PICKED_RING_SCALE: f32 = 1.7;
 
 /// **PDF user space → screen**, both hops, in one place.
-pub(in crate::canvas) fn page_to_screen(
+pub fn page_to_screen(
     p: Point,
     page: &pdfcer_core::page_tree::Page,
     map: &PageMapping,

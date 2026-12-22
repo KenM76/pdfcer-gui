@@ -46,7 +46,7 @@ const ARM_EVENT: &str = "measure-tool";
 const ARM_VALUE: &str = "Measure(Linear)";
 
 /// `measure-pick …` — **one line per click** the armed tool resolved, from
-/// `canvas::measure::click`.
+/// `pdfcer_gui_measure::measure::click`.
 ///
 /// One event name, two shapes, and telling them apart is the whole of the
 /// rule-4 handling in this file:
@@ -611,7 +611,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             if new.len() != 1 {
                 failures.push(format!(
                     "GESTURE: one click on the page produced {} `{PICK_EVENT}` line(s), not 1. \
-                     `canvas::measure::click` traces exactly once per click it is handed — on \
+                     `pdfcer_gui_measure::measure::click` traces exactly once per click it is handed — on \
                      the promote path and on the resolve path alike — so zero means the click \
                      never became a pick and more than one means it was delivered twice. Zero \
                      is the interesting case and has three readings: the gesture machine \
@@ -646,7 +646,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                          point the snap query resolved to MOVED between two clicks of a \
                          stationary pointer — and a derived candidate that can never be \
                          confirmed is a candidate the operator can never pick. Look at \
-                         `canvas::measure::snapped` and at whether \
+                         `pdfcer_gui_measure::measure::snapped` and at whether \
                          `snap::active_snap_candidate` is being handed a stable `snap_cycle`. \
                          Line: `{}`.",
                         n + 1,

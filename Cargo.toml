@@ -94,6 +94,8 @@ members = [
     "crates/pdfcer-gui-properties",
     # pdfcer-gui-textedit — the on-canvas text editor.
     "crates/pdfcer-gui-textedit",
+    # pdfcer-gui-measure — the measure tools and ce dimensions.
+    "crates/pdfcer-gui-measure",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

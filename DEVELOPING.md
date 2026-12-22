@@ -774,7 +774,7 @@ clipped-and-visible, simply absent, with every gate green because the widget
 was constructed and its rect exists. Reserving a fixed strip for the control
 and giving the scroll area the rest only moves the failure to the first
 window size the reservation was not tuned for. Budget the control first and
-give the scroll area what is left. `panels/dimension_groups/mod.rs` builds
+give the scroll area what is left. `pdfcer-gui-measure/src/dimension_groups/mod.rs` builds
 its whole layout on this rule and cites the defect that bought it: an Add
 button rendered at y=958 inside a body that ended at y=793.
 
@@ -870,7 +870,7 @@ grep -rlwiE "dimensions?" --include=*.rs --include=*.md . | grep -v '^./target' 
 
 which lists the files that mention the word and never once say which kind they
 mean. In a file that can only hold one kind — everything under
-`canvas/measure/`, for instance — that is harmless. In a file that reads page
+`pdfcer-gui-measure/src/measure/`, for instance — that is harmless. In a file that reads page
 content **and** authors it, it is the defect this rule exists to prevent.
 
 ### 5.1 Rust

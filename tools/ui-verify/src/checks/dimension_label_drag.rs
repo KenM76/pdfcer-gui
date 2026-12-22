@@ -297,7 +297,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     else {
         return Ok(Some(format!(
             "★ NO BAKED PREVIEW WAS DRAWN WHILE THE LABEL WAS DRAGGED: no `{PREVIEW_EVENT} \
-             baked=1` line. Either the press did not reach `canvas::dimdrag::drag` (a \
+             baked=1` line. Either the press did not reach `pdfcer_gui_measure::dimdrag::drag` (a \
              `{PLACE_EVENT}` line after the release would say it did), or `dimpreview::paint` \
              declined — box off screen or over its size cap. Trace: {}.",
             session.trace_path().display()
