@@ -171,7 +171,7 @@ What does not survive is the *file*. Where its contents are:
 
 | Content | Approx. lines | Where it is |
 |---|---:|---|
-| Form filling, field authoring, FDF/XFDF/CSV | ~1,600 | `panels/forms/` — eleven files, including a `tab_order/` subtree the estimate did not anticipate |
+| Form filling, field authoring, FDF/XFDF/CSV | ~1,600 | `crates/pdfcer-gui-forms/src/panel/` — ten files, including a `tab_order/` subtree the estimate did not anticipate |
 | Text editing — runs, caret, formatting, reflow host | ~3,500 | `canvas/textedit/` — nineteen files. Caret, keystroke loop, disposition chooser, plan, proof, pin, place, glyph and face walls, and the reflow host. ⬜ Cross-run editing (**D4a**) still needs a multi-run engine request |
 | Vector object editing, node/handle | ~1,200 | Distributed across `canvas/` — `vertexroute.rs`, `annotnodes/`, `handledrag.rs`. There is no `tools/vector/` module |
 | Measure/dimension hosting | ~900 | `canvas/measure/` |
