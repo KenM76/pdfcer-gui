@@ -1,16 +1,16 @@
 # `pdfcer_gui_pages::actions::split` — one document written as several
 
-The body of `PageAction::SplitDocument`. The arm is in `pdfcer_gui_pages::actions`.
+The body of `PageAction::SplitDocument`, routed by `pdfcer_gui_pages::actions::apply`.
 
 ## Contract
 
-- `plan(view, request, stem, source)` is the preview and the write's first
+- `plan(view, request, stem, source, same_file)` is the preview and the write's first
   step. Its refusals, in order: a pattern holding `\ / : * ? " < > |` or not
   ending `.pdf`; no folder; a folder that does not exist; the engine's
   `plan_split` errors (`NoSplitPoints`, `AmbiguousNames`, else its Display);
   a part whose target is the open document's own file. Otherwise the parts
   and how many targets already exist.
-- `split(doc, request, separations)` re-plans against the document as it is
+- `split(doc, request, separations, same_file)` re-plans against the document as it is
   now, assembles with `pageops::split_with_labels` and writes each part with
   `std::fs::write`, replacing a file of the same name. A failure stops the
   run; files written before it stay, and the receipt says how many.
@@ -21,8 +21,9 @@ The body of `PageAction::SplitDocument`. The arm is in `pdfcer_gui_pages::action
 ## Why the source check is here
 
 The engine names files and never sees a folder, so only the shell knows
-that `{stem}.pdf` in the document's own folder is the document. The check is
-by canonical path, case-insensitive where either path does not exist yet.
+that `{stem}.pdf` in the document's own folder is the document. The test is
+the `SameFileFn` in the page `Host` (`app::files::same_file`): canonical
+path, case-insensitive where either path does not exist yet.
 
 ## Receipt and trace
 

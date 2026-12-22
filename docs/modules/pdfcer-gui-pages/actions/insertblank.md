@@ -2,7 +2,7 @@
 
 The engine has no blank-page verb. `insert_blank` builds a one-page blank
 document of the chosen size with `pdfcer_gui_base::blank::document_sized`
-and inserts the list `vec![0; count]` through `pages::insert_from_view`, the
+and inserts the list `vec![0; count]` through `actions::insert_from_view`, the
 funnel every page insert uses.
 
 That is one `insert_pages` call. `EditSession::insert_pages` gives a source

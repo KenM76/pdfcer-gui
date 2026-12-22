@@ -1,12 +1,12 @@
 # `pdfcer_gui_pages::actions::whitemargins` — Pages ▸ Crop ▸ Remove white margins
 
 The body of `PageAction::RemoveWhiteMargins { pages, margin_mm }`, raised by
-the button in the Crop pages window ([`dialogs::page_crop`](../../dialogs/page_crop.md)).
+the button in the Crop pages window ([`dialogs::page_crop`](../../pdfcer-gui/dialogs/page_crop.md)).
 
 **Contract.** Each page in scope is measured with
 `pdfcer_render::white_margin_crop(view, page, margin_pt)`, and every page that
 draws something gets `CropBoxEdit::Set(crop)`. All of them go through
-`apply::vector_edit` as **one** undo step, through `pagesize::crop`, so the
+the page edit funnel (`vector_edit`) as **one** undo step, through `pagesize::crop`, so the
 overhang and inherited disclosures of a hand crop are raised here too.
 
 | Engine answer | What happens to the page | Counted as |

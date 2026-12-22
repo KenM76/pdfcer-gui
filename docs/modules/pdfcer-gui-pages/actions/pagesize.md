@@ -1,28 +1,19 @@
 # `pdfcer_gui_pages::actions::pagesize` — changing the **paper** an open drawing sits on
 
 The body of [`PageAction::SetPageSize`], and the pre-commit
-[`survey`] the sheet-size window reads to tell the operator, *before* he
-commits, which of two very different things he is about to get.
-
-Its own file under **R2** rather than part of [`super::pages`], whose
-subject is *"a page index is a position, not an identity"* — the resync a
-**structural** edit owes. A media
-box change is not structural in that sense. It adds, removes and renumbers
-nothing, so every one of that file's five table rows is "unchanged" for this
-verb, and putting it there would have made the reader look for a row that is
-not there.
+[`survey`] the sheet-size window reads to tell the operator, before the
+commit, which of two very different things the change will be.
 
 ---
 
-## 1. THE ONE FACT THIS MODULE EXISTS TO CARRY
+## 1. The one fact this module carries
 
 **`/MediaBox` is the paper. Changing it does not move, scale or reflow one
 byte of what is drawn on the page.**
 
 So an A1 drawing put onto A4 paper is **cropped, not shrunk**, and the
 operator who reaches for this control expecting *"print it smaller"* loses
-his title block instead. Every other page-size control he has ever used —
-Word, LibreOffice, a print dialog's Fit-to-page — reflows or scales. This
+the title block instead. Every other page-size control (Word, LibreOffice, a print dialog's Fit-to-page) reflows or scales. This
 one does not.
 
 ### Measured, not assumed
@@ -41,7 +32,7 @@ Through the engine's own `set-page-size` (the `/MediaBox` write
 | a certified document | refused by name, `CertificationForbidsChange` |
 | an encrypted document with no password | refused by name at open |
 
-**R8b rule 15, and the reason this verb is safe.** A **pdf dimension** —
+**Engine Rule 15, and the reason this verb is safe.** A **pdf dimension** —
 the printed measurement a CAD exporter drew — is page content: it does not
 move, and it can end up off the sheet. A **ce dimension** — the one pdfcer
 authored — is an annotation plus a `/PieceInfo` sidecar: it does not move
@@ -86,7 +77,7 @@ facility yet"*.
 That sentence is true of `EditSession` and **false of `pdfcer-core`**:
 `pdfcer_core::vector::PageObjects::page_bbox` is *"the union of every
 object's page bbox — the page's drawn extent in page space"*, and this shell
-already holds one per page in [`crate::app::cache`]. So the disclosure the
+already holds one per page in the open document's object-model cache (`OpenDoc::page_objects`). So the disclosure the
 engine could only make in geometry — *"the sheet lost area"* — is made here
 in the operator's terms: *"the drawing runs 1,636 pt past the right edge"*.
 
@@ -124,9 +115,9 @@ three that each silently stop counting it.
 of what the CLI does and right for the opposite reason. The CLI's invocation
 *is* the commit and it has one file in front of it, so it prints a note per
 page. This surface is a status line an operator reads in passing while the
-document is on screen in front of him: *"7 sheets lost area"* is a fact he
-can act on, and seven sentences differing only in a number is a wall he will
-stop reading — which is how a disclosure stops being one.
+document is on screen: *"7 sheets lost area"* is a fact the
+operator can act on, and seven sentences differing only in a number are a wall
+nobody reads — which is how a disclosure stops being one.
 
 The print boxes the new sheet no longer contains (`MediaBoxChange`'s
 `bleed_box_outside`, `trim_box_outside`, `art_box_outside`) get one sentence
@@ -136,10 +127,10 @@ box past it is only cut where another tool places the page.
 
 ### `fn his_title_block_is_measured_as_running_off_the_right_edge`
 
-His A1 title block sits at x 1831–2207 pt (measured from
+The A1 title block sits at x 1831–2207 pt (measured from
 `fixtures/a1-titleblock.pdf` with `extract-text --json`). A4 stops at
-595.28. This is the arithmetic the window shows him before he presses
-anything, and getting it wrong in either direction is the difference
+595.28. This is the arithmetic the window shows before anything is
+pressed, and getting it wrong in either direction is the difference
 between a warning he heeds and one he ignores.
 
 ### `fn an_unmeasured_extent_is_none_and_not_zero`
@@ -154,7 +145,7 @@ silently turn a stated boundary into a promise.
 
 The other half of the pair above. Without this, a build that returned
 `None` whenever the overhang was zero would pass the test above and
-never once show the operator the sentence that says he is safe.
+never once show the operator the sentence that says the drawing fits.
 
 ### `fn producer_rounding_does_not_make_a_uniform_set_mixed`
 
@@ -196,8 +187,7 @@ A build with the two arms swapped, or with the disclosure raised
 unconditionally, passes neither half. A build that never calls the
 engine passes neither, because the assertion is on `session.pages()`.
 
-R1 still applies: this is not a report of working software. It cannot
-see the ribbon, the window, the operand rule or the save. That is
+This test cannot see the ribbon, the window, the operand rule or the save. That is
 `ui-verify`'s `resizing_a_sheet_changes_the_paper_in_the_saved_file`,
 whose verdict is taken in a different process from a written file.
 
@@ -219,7 +209,7 @@ rather than half-resized.
 ### `fn an_origin_anchored_sheet_is_exactly_the_engines_rectangle`
 
 What makes [`SheetSurvey::target_rect`]'s corner rule safe to apply
-unconditionally: on a page at `(0, 0)` — every CAD export in his corpus
+unconditionally: on a page at `(0, 0)` — every CAD export in the test corpus
 — it produces exactly what `PaperSize::rect_with` produces, so the
 offset case costs the common case nothing.
 
@@ -245,7 +235,7 @@ mixed.
 
 Reported rather than a bare "they differ" because *"9 sheets in 2
 different sizes"* tells the operator he has one odd sheet and *"9 sheets
-in 7 different sizes"* tells him he has picked the wrong thing.
+in 7 different sizes"* tells the operator the pick is wrong.
 
 ### `fn overhang`
 
@@ -285,7 +275,7 @@ than the choice being made quietly.
 
 ### `fn survey`
 
-`pages` is the operand list `crate::app::dispatch::pages` already resolved,
+`pages` is the operand list the application's operand resolution already produced,
 so this function never re-decides which sheets are meant — one statement of
 the operand rule, which is the same argument
 `SelectionState::deletable_objects_on` makes.
