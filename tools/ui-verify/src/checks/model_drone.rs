@@ -25,7 +25,7 @@ const IMAGE: &str = "model3d.image";
 const IMMERSIVE: &str = "model3d.immersive";
 const STICK: &str = "model3d.drone.stick.";
 const BUTTON: &str = "model3d.drone.button.";
-/// `dialogs::model3d::nav::REGION_GHOST`.
+/// `pdfcer_gui_3d::model3d::nav::REGION_GHOST`.
 const GHOST: &str = "model3d.ghost";
 /// The sticks and buttons, as `nav.rs` numbers them.
 const LEFT: u8 = 0;

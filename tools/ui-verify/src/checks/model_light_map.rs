@@ -33,7 +33,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const METHOD: &str = "python fixtures/glow-room.PROVENANCE.py <pdfcer.exe>";
-/// `dialogs::model3d::lightmap::REGION_MAP`.
+/// `pdfcer_gui_3d::model3d::lightmap::REGION_MAP`.
 const SWITCH: &str = "model3d.light_map";
 pub(crate) const READY: &str = "model-light-map-ready";
 pub(crate) const FAILED: &str = "model-light-map-failed";

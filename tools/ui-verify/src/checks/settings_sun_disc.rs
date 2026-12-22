@@ -28,7 +28,7 @@ const OPEN_SETTINGS: &str = "file.settings";
 const DIALOG: &str = "dialog:settings";
 const HEADING: &str = "settings.heading.model3d";
 const PAGE_BODY: &str = "settings.page"; // ui-text-exempt: a trace region name
-/// `dialogs::model3d::sunlight::REGION_SUN_DISC`.
+/// `pdfcer_gui_3d::model3d::sunlight::REGION_SUN_DISC`.
 const DISC: &str = "model3d.sun.disc";
 /// Wheel rolls allowed to bring the disc into view.
 const MAX_SCROLLS: usize = 40;

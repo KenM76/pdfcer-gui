@@ -21,9 +21,9 @@ const INVOKE: &str = "mode.edit,edit.attachments";
 const VIEW_REGION: &str = "models.view";
 const ISOMETRIC_REGION: &str = "model3d.view.0";
 const FILE_VIEW_REGION: &str = "model3d.view.file";
-/// *Saved views* (`dialogs::model3d::saved::REGION_MENU`).
+/// *Saved views* (`pdfcer_gui_3d::model3d::saved::REGION_MENU`).
 const SAVED_MENU: &str = "model3d.saved_views";
-/// Its second item, "Side" (`dialogs::model3d::saved::REGION_ITEM_PREFIX`).
+/// Its second item, "Side" (`pdfcer_gui_3d::model3d::saved::REGION_ITEM_PREFIX`).
 const SAVED_SIDE: &str = "model3d.saved_view.1";
 /// The listing the viewer traces as it opens: three views, the third saving
 /// no camera, the first the default.

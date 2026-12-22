@@ -39,18 +39,18 @@ use crate::report::CheckReport;
 
 const METHOD: &str =
     "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe> [lamps]`.";
-/// `dialogs::model3d::sunlight::REGION_BRIGHTNESS`.
+/// `pdfcer_gui_3d::model3d::sunlight::REGION_BRIGHTNESS`.
 const BRIGHTNESS: &str = "model3d.brightness";
-/// `dialogs::model3d::lights::REGION_LIGHTING` and two of its items.
+/// `pdfcer_gui_3d::model3d::lights::REGION_LIGHTING` and two of its items.
 const LIGHTING: &str = "model3d.lighting";
 const DAY: &str = "model3d.lighting.day";
 const ARTWORK: &str = "model3d.lighting.artwork";
-/// `dialogs::model3d::effects::REGION_SHADOW_LIGHT` and its aimed item.
+/// `pdfcer_gui_3d::model3d::effects::REGION_SHADOW_LIGHT` and its aimed item.
 const CASTER: &str = "model3d.shadow_light";
 const AIMED: &str = "model3d.shadow_light.aimed";
-/// `dialogs::model3d::sunlight::REGION_SUN_DISC`.
+/// `pdfcer_gui_3d::model3d::sunlight::REGION_SUN_DISC`.
 const SUN_DISC: &str = "model3d.sun.disc";
-/// `dialogs::model3d::looks::REGION_LAMPS_DRAWN` and its four item.
+/// `pdfcer_gui_3d::model3d::looks::REGION_LAMPS_DRAWN` and its four item.
 const LAMPS_DRAWN: &str = "model3d.lamps_drawn";
 const FOUR: &str = "model3d.lamps_drawn.4";
 /// egui's slider rail, points from the slider's left edge: the value box

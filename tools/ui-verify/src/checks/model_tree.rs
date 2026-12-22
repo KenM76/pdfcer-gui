@@ -20,7 +20,7 @@ use crate::report::CheckReport;
 /// A PRC assembly: a root placing one part twice.
 const MODEL: &str = "D:/Dev/pdfcer/fixtures/synthetic/prc/assembly.prc";
 
-/// The part list's region (`dialogs::model3d::parts::REGION_PARTS`).
+/// The part list's region (`pdfcer_gui_3d::model3d::parts::REGION_PARTS`).
 const PARTS_REGION: &str = "model3d.parts";
 
 /// Nodes the engine lists for [`MODEL`].

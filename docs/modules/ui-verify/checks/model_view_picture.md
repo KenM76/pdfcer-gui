@@ -13,7 +13,7 @@ Oracles:
 
 - a `model-picture-saved` line;
 - the file decodes as PNG and its long side is 1,200 pixels
-  (`dialogs::model3d::POSTER_SIDE`);
+  (`pdfcer_gui_3d::model3d::POSTER_SIDE`);
 - at least 5,000 of its pixels are more than 40 below white in some channel,
   so the model is drawn in it, not only the background.
 

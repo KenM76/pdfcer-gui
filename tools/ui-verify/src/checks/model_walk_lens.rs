@@ -22,12 +22,12 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const IMAGE: &str = "model3d.image";
-/// `dialogs::model3d::lensmenu::REGION_LENS`.
+/// `pdfcer_gui_3d::model3d::lensmenu::REGION_LENS`.
 const LENS: &str = "model3d.lens";
 /// The aspect past which the walk narrows its vertical field.
 const WIDEST: f64 = 16.0 / 9.0;
 
-/// `dialogs::model3d::lensmenu::REGION_CURVE`.
+/// `pdfcer_gui_3d::model3d::lensmenu::REGION_CURVE`.
 const CURVE: &str = "model3d.lens.curve";
 
 /// Pick `item` from the `combo` drop-down (the lens's `flat`, `fisheye`,

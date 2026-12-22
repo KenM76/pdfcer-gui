@@ -27,7 +27,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 use crate::trace::TraceLine;
 
-/// The viewer's picture: `dialogs::model3d::REGION_IMAGE`.
+/// The viewer's picture: `pdfcer_gui_3d::model3d::REGION_IMAGE`.
 const IMAGE: &str = "model3d.image";
 const PIVOT: &str = "model-orbit-pivot";
 const RENDERED: &str = "model-view-rendered";

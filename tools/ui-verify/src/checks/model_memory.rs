@@ -14,7 +14,7 @@ use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
 use crate::report::CheckReport;
 
-/// `dialogs::model3d::options::REGION_TAB` for the Picture tab.
+/// `pdfcer_gui_3d::model3d::options::REGION_TAB` for the Picture tab.
 const PICTURE_TAB: &str = "model3d.options.tab.picture";
 const PLANTED: &str = "model3d_stairs = 1\nmodel3d_speed = 2.000\nmodel3d_tab = 1\n";
 

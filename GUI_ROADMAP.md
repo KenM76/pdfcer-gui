@@ -122,7 +122,7 @@ Three more checks the harness cannot yet drive: `print_draws_sharp_edges_at_prin
 The card draws every pass the engine publishes: faces, lines and points, the
 emissive repeat, the key light's map, lamp cube maps, extra directional
 casters, see-through casters and ambient occlusion. It declines a frame
-(`dialogs::model3d::gpu::declined`) only for points wider than the driver
+(`pdfcer_gui_3d::model3d::gpu::declined`) only for points wider than the driver
 draws (`ProcessorReason::WidePoints`), which the processor draws and the
 line under the picture says. No fixture carries such points, so that path is
 not driven.

@@ -25,7 +25,7 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-lamp.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe> lamp`.";
-/// `dialogs::model3d::looks::REGION_LAMP_CUT`.
+/// `pdfcer_gui_3d::model3d::looks::REGION_LAMP_CUT`.
 const LAMP_CUT: &str = "model3d.lamp_cut";
 /// Its shortest choice, sixteen 8-bit levels.
 const SHORTEST: &str = "model3d.lamp_cut.1600";

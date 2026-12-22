@@ -6,7 +6,7 @@
 //! view says*.
 //!
 //! First, *Draw as* is on the View tab, above the projection switch
-//! (`dialogs::model3d::options::REGION_PERSPECTIVE`): the operator asked
+//! (`pdfcer_gui_3d::model3d::options::REGION_PERSPECTIVE`): the operator asked
 //! for it at the top, under View.
 //!
 //! Oracles, from the `model-view-rendered` line (the viewer is an immediate
@@ -34,7 +34,7 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-box.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe>`.";
-/// `dialogs::model3d::looks::REGION_MODE`.
+/// `pdfcer_gui_3d::model3d::looks::REGION_MODE`.
 const MODE: &str = "model3d.render_mode";
 /// Its *Solid with edges* item.
 const EDGES: &str = "model3d.render_mode.SolidWireframe";
@@ -95,7 +95,7 @@ fn choose(session: &Session, pointer: &ScriptedPointer, ui_rect: &str, item: &st
     Ok(true)
 }
 
-/// The View tab's region: `dialogs::model3d::options::REGION_TAB` + `view`.
+/// The View tab's region: `pdfcer_gui_3d::model3d::options::REGION_TAB` + `view`.
 const VIEW_TAB: &str = "model3d.options.tab.view";
 /// The View tab's projection switch.
 const PERSPECTIVE: &str = "model3d.perspective";

@@ -29,11 +29,11 @@ use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
 
-/// `dialogs::model3d::shot::REGION_SHOT_SCALE`: the slider's rail.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_SCALE`: the slider's rail.
 const SCALE: &str = "model3d.shot.scale";
-/// `dialogs::model3d::shot::REGION_SHOT_WIDTH`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_WIDTH`.
 const WIDTH_ENTRY: &str = "model3d.shot.width";
-/// `dialogs::model3d::shot::REGION_SHOT_DPI`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_DPI`.
 const DPI_ENTRY: &str = "model3d.shot.dpi";
 /// The viewer's *Save picture…* button.
 const SAVE_REGION: &str = "model3d.save_picture";

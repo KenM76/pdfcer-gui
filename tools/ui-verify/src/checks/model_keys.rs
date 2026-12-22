@@ -21,7 +21,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const MODEL: &str = "D:/Dev/pdfcer/fixtures/synthetic/prc/assembly.prc";
-/// `dialogs::model3d::navkeys`'s regions.
+/// `pdfcer_gui_3d::model3d::navkeys`'s regions.
 const SHOOTER: &str = "model3d.controls.preset.shooter";
 const DEFAULT: &str = "model3d.controls.preset.default";
 const SWAP: &str = "model3d.controls.swap";

@@ -35,11 +35,11 @@ use crate::report::CheckReport;
 /// A cube on a floor: the lit floor lights the cube's sides.
 const MODEL: &str = "floor-box.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe>`.";
-/// `dialogs::model3d::lights::REGION_LIGHTING`.
+/// `pdfcer_gui_3d::model3d::lights::REGION_LIGHTING`.
 const LIGHTING: &str = "model3d.lighting";
 /// Its Night item: the region plus the scheme's PDF name in lower case.
 const NIGHT: &str = "model3d.lighting.night";
-/// `dialogs::model3d::lights::REGION_LIGHT_FRAME`.
+/// `pdfcer_gui_3d::model3d::lights::REGION_LIGHT_FRAME`.
 const LIGHT_FRAME: &str = "model3d.light_frame";
 
 /// See the module documentation.

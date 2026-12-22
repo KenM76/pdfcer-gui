@@ -3222,10 +3222,14 @@ dependencies = [
 name = "pdfcer-gui-3d"
 version = "0.1.0"
 dependencies = [
+ "eframe",
  "egui",
  "egui-shell",
  "native-mesh",
+ "native-window",
  "pdfcer-3d",
+ "pdfcer-3d-nav",
+ "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-render",
 ]

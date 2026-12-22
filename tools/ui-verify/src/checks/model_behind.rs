@@ -17,9 +17,9 @@ use crate::report::CheckReport;
 
 const IMAGE: &str = "model3d.image";
 const WALK: &str = "model3d.walk";
-/// `dialogs::model3d::nav::REGION_BEHIND`.
+/// `pdfcer_gui_3d::model3d::nav::REGION_BEHIND`.
 const BEHIND: &str = "model3d.behind";
-/// `dialogs::model3d::behind::REGION_FIGURE`.
+/// `pdfcer_gui_3d::model3d::behind::REGION_FIGURE`.
 const FIGURE: &str = "model3d.figure";
 const RENDERED: &str = "model-view-rendered"; // ui-text-exempt: a trace event name
 const DRAWN: &str = "model-figure"; // ui-text-exempt: a trace event name

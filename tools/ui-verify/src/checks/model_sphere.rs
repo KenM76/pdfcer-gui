@@ -26,9 +26,9 @@ use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
 
-/// `dialogs::model3d::shot::REGION_SHOT_SPHERE`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_SPHERE`.
 const SPHERE: &str = "model3d.shot.sphere";
-/// `dialogs::model3d::shot::REGION_SHOT_SPHERE_SIZE`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_SPHERE_SIZE`.
 const SIZE: &str = "model3d.shot.sphere_size";
 /// The viewer's *Save picture…* button.
 const SAVE_REGION: &str = "model3d.save_picture";

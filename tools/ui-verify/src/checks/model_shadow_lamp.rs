@@ -25,7 +25,7 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-lamp.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe> lamp`.";
-/// `dialogs::model3d::looks::REGION_LAMP_SHADOWS`.
+/// `pdfcer_gui_3d::model3d::looks::REGION_LAMP_SHADOWS`.
 const LAMP_SHADOWS: &str = "model3d.lamp_shadows";
 
 /// See the module documentation.

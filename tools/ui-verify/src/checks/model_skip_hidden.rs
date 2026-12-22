@@ -29,7 +29,7 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-lamp.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe> lamp`.";
-/// `dialogs::model3d::looks::REGION_SKIP_HIDDEN`.
+/// `pdfcer_gui_3d::model3d::looks::REGION_SKIP_HIDDEN`.
 const SKIP_HIDDEN: &str = "model3d.skip_hidden";
 
 /// See the module documentation.

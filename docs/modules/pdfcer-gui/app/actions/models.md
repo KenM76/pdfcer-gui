@@ -62,7 +62,7 @@ The page picture's status line (`poster_note`) counts the poster's
 
 Re-lists and extracts as `save` does, then `assemble`s; the error is the
 sentence `apply` records as a note (with `model-view-declined page=`). On
-success `apply` opens `dialogs::model3d`.
+success `apply` opens `pdfcer_gui_3d::model3d`.
 
 Driven by `ui-verify` check `a_3d_model_turns_under_the_pointer`.
 

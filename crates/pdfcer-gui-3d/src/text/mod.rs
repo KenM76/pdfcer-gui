@@ -12,3 +12,5 @@ pub mod model3dmeasure;
 pub mod model3dreadout;
 /// The 3D viewer's face, edge and corner measure.
 pub mod model3dselect;
+
+pub use pdfcer_gui_base::text::*;

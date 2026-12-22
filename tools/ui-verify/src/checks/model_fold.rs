@@ -17,7 +17,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const MODEL: &str = "D:/Dev/pdfcer/fixtures/synthetic/prc/assembly.prc";
-/// `dialogs::model3d::partstree::REGION_FOLD_PREFIX` and the root's index.
+/// `pdfcer_gui_3d::model3d::partstree::REGION_FOLD_PREFIX` and the root's index.
 const ROOT_FOLD: &str = "model3d.part.fold.0";
 const FOLD: &str = "model-view-parts-fold"; // ui-text-exempt: a trace event name, never displayed
 

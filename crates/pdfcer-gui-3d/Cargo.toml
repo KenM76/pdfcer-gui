@@ -6,7 +6,7 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-3d"
-description = "The pdfcer-gui 3D viewer's navigation, lighting, panorama and GPU-uniform parts."
+description = "The pdfcer-gui 3D model viewer window and its navigation, lighting, panorama and GPU parts."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -15,8 +15,12 @@ license.workspace = true
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 native-mesh = { path = "../native-mesh" }
+native-window = { path = "../native-window" }
+eframe.workspace = true
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-3d-nav = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["3d"] }

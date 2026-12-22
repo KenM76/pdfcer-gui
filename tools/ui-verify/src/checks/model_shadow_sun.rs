@@ -34,9 +34,9 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-box.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe>`.";
-/// `dialogs::model3d::REGION_IMAGE`.
+/// `pdfcer_gui_3d::model3d::REGION_IMAGE`.
 const IMAGE: &str = "model3d.image";
-/// `dialogs::model3d::effects::REGION_SHADOW_LIGHT`.
+/// `pdfcer_gui_3d::model3d::effects::REGION_SHADOW_LIGHT`.
 const CASTER: &str = "model3d.shadow_light";
 /// Its *The lighting* item.
 const SCHEME: &str = "model3d.shadow_light.scheme";

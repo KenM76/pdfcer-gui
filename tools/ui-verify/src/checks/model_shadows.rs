@@ -30,9 +30,9 @@ use crate::report::CheckReport;
 /// A cube on a floor: it shadows the floor and creases at its foot.
 const MODEL: &str = "floor-box.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe>`.";
-/// `dialogs::model3d::effects::REGION_SHADOWS`.
+/// `pdfcer_gui_3d::model3d::effects::REGION_SHADOWS`.
 const SHADOWS: &str = "model3d.shadows";
-/// `dialogs::model3d::effects::REGION_OCCLUSION`.
+/// `pdfcer_gui_3d::model3d::effects::REGION_OCCLUSION`.
 const OCCLUSION: &str = "model3d.occlusion";
 
 /// See the module documentation.

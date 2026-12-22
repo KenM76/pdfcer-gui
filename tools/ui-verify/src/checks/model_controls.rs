@@ -32,11 +32,11 @@ use crate::report::CheckReport;
 
 const MODEL: &str = "floor-box.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe>`.";
-/// `dialogs::model3d::controls::REGION_BAR`.
+/// `pdfcer_gui_3d::model3d::controls::REGION_BAR`.
 const BAR: &str = "model3d.bar";
-/// `dialogs::model3d::controls::REGION_SHOT`.
+/// `pdfcer_gui_3d::model3d::controls::REGION_SHOT`.
 const SHOT: &str = "model3d.shot";
-/// `dialogs::model3d::controls::REGION_STICKS`.
+/// `pdfcer_gui_3d::model3d::controls::REGION_STICKS`.
 const STICKS: &str = "model3d.sticks";
 /// The gimbal's `+X` tip.
 const TIP: &str = "model3d.gimbal.tip.0";

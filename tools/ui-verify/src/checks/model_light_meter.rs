@@ -393,7 +393,7 @@ impl Meter<'_> {
     }
 }
 
-/// The headline drawn: `dialogs::model3d::lightmeter`'s `model-light-said`.
+/// The headline drawn: `pdfcer_gui_3d::model3d::lightmeter`'s `model-light-said`.
 const SAID: &str = "model-light-said";
 
 /// Why the headline drawn for `reading` does not say what it measured;

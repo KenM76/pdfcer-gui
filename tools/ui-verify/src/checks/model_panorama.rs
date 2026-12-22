@@ -30,15 +30,15 @@ use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
 
-/// `dialogs::model3d::shot::REGION_SHOT_SPHERE`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_SPHERE`.
 const SPHERE: &str = "model3d.shot.sphere";
-/// `dialogs::model3d::shot::REGION_SHOT_SPHERE_SIZE`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_SPHERE_SIZE`.
 const SIZE: &str = "model3d.shot.sphere_size";
-/// `dialogs::model3d::shot::REGION_SHOT_PANO_ACROSS`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_PANO_ACROSS`.
 const ACROSS_ENTRY: &str = "model3d.shot.pano_across";
-/// `dialogs::model3d::shot::REGION_SHOT_PANO_UP_DOWN`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_PANO_UP_DOWN`.
 const UP_DOWN_ENTRY: &str = "model3d.shot.pano_up_down";
-/// `dialogs::model3d::shot::REGION_SHOT_PANO_TILT`.
+/// `pdfcer_gui_3d::model3d::shot::REGION_SHOT_PANO_TILT`.
 const TILT: &str = "model3d.shot.pano_tilt";
 /// The viewer's *Save picture…* button.
 const SAVE_REGION: &str = "model3d.save_picture";

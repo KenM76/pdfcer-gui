@@ -2,7 +2,7 @@
 //!
 //! The viewer keeps its views, look, navigation, window and picture
 //! settings behind one glyph at the picture's top-left
-//! (`dialogs::model3d::options::REGION_OPTIONS`), on tabs. A control in that
+//! (`pdfcer_gui_3d::model3d::options::REGION_OPTIONS`), on tabs. A control in that
 //! menu is drawn only while the menu is open on its tab, so a check that
 //! wants one opens the menu and walks the tabs to it. The menu stays open
 //! while its switches are used, and covers part of the picture until it is
@@ -15,7 +15,7 @@ use crate::geom::LRect;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 
-/// The options glyph: `dialogs::model3d::options::REGION_OPTIONS`.
+/// The options glyph: `pdfcer_gui_3d::model3d::options::REGION_OPTIONS`.
 pub const OPTIONS: &str = "model3d.options";
 
 /// `name`'s rect and viewport, opening the options menu when it is not
@@ -54,7 +54,7 @@ pub fn reach(
     Ok(None)
 }
 
-/// The options menu's tabs: `dialogs::model3d::options::REGION_TAB` and
+/// The options menu's tabs: `pdfcer_gui_3d::model3d::options::REGION_TAB` and
 /// each tab's word.
 const TABS: [&str; 6] = [
     "model3d.options.tab.view",
@@ -132,7 +132,7 @@ pub fn open_tab(
     Ok(true)
 }
 
-/// The open menu's frame: `dialogs::model3d::options::REGION_MENU`.
+/// The open menu's frame: `pdfcer_gui_3d::model3d::options::REGION_MENU`.
 pub const MENU: &str = "model3d.options.menu";
 
 /// Close the options menu by its glyph when it is open, so the picture
@@ -149,7 +149,7 @@ pub fn close(session: &Session, pointer: &ScriptedPointer, ui_rect: &str) -> Res
     Ok(())
 }
 
-/// The viewer's picture: `dialogs::model3d::REGION_IMAGE`.
+/// The viewer's picture: `pdfcer_gui_3d::model3d::REGION_IMAGE`.
 const IMAGE: &str = "model3d.image";
 /// How far the glyph may sit from the picture's top-left corner, points.
 const CORNER: f32 = 64.0;

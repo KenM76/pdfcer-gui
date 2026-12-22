@@ -25,13 +25,13 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const PLANTED: &str = "model3d_gimbal = 1\n";
-/// `dialogs::model3d::card::REGION_CARD_PART` for `CardPart::Shadows`.
+/// `pdfcer_gui_3d::model3d::card::REGION_CARD_PART` for `CardPart::Shadows`.
 const SHADOWS_ON_CARD: &str = "model3d.card.part.0";
-/// `dialogs::model3d::nav::REGION_GIMBAL`.
+/// `pdfcer_gui_3d::model3d::nav::REGION_GIMBAL`.
 const GIMBAL: &str = "model3d.gimbal";
-/// `dialogs::model3d::options::REGION_SAVE_DEFAULTS`.
+/// `pdfcer_gui_3d::model3d::options::REGION_SAVE_DEFAULTS`.
 const SAVE: &str = "model3d.options.save_default";
-/// `dialogs::model3d::options::REGION_RESET_DEFAULTS`.
+/// `pdfcer_gui_3d::model3d::options::REGION_RESET_DEFAULTS`.
 const RESET: &str = "model3d.options.reset_default";
 const FIELDS: [&str; 3] = ["gpu", "gpu-declined", "hash"];
 /// The keys read from the file at each step.

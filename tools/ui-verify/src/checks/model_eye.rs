@@ -22,14 +22,14 @@ use crate::report::CheckReport;
 const IMAGE: &str = "model3d.image";
 const WALK: &str = "model3d.walk";
 const GHOST: &str = "model3d.ghost";
-/// `dialogs::model3d::eye::REGION_EYE_HEIGHT`, in the options menu: the
+/// `pdfcer_gui_3d::model3d::eye::REGION_EYE_HEIGHT`, in the options menu: the
 /// feet field, then inches.
 const EYE: &str = "model3d.eye-height";
 /// The gimbal's centre: the zone after its six ends.
 const CENTRE: &str = "model3d.gimbal.tip.6";
 /// The gimbal's +X tip.
 const TIP_X: &str = "model3d.gimbal.tip.0";
-/// `dialogs::model3d::options::REGION_SAVE_DEFAULTS`.
+/// `pdfcer_gui_3d::model3d::options::REGION_SAVE_DEFAULTS`.
 const SAVE_DEFAULTS: &str = "model3d.options.save_default";
 /// `prefs::walkeye`'s file key.
 const KEY: &str = "walk_eye_mm";

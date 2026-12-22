@@ -1878,7 +1878,7 @@ wording, when the engine splits the matching capability into its own crate
   `stick`, `sundisc`, and the wording
   `text::model3dlens`, `model3dlight`, `model3dmap`, `model3dmeasure`,
   `model3dreadout` and `model3dselect`, which `pdfcer-gui`'s `text`
-  re-exports. `pdfcer-gui` takes it behind `3d`; `dialogs::model3d`
+  re-exports. `pdfcer-gui` takes it behind `3d`; `pdfcer_gui_3d::model3d`
   imports each module at its old path. The rest of the viewer hangs off
   `ModelView`, which reaches `app::actions`, `app::prefs`, `canvas` and
   `render`; it moves when those reach it through an extension point.

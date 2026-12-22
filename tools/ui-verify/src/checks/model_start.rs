@@ -16,7 +16,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const IMAGE: &str = "model3d.image";
-/// `dialogs::model3d::nav::REGION_GHOST`.
+/// `pdfcer_gui_3d::model3d::nav::REGION_GHOST`.
 const GHOST: &str = "model3d.ghost";
 /// A traced angle or coordinate that moved: past its print precision.
 const MOVED: f64 = 0.002;

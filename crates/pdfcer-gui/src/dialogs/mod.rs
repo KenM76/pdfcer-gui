@@ -157,7 +157,7 @@ pub mod bates_batch;
 pub mod close_model;
 pub mod labels;
 #[cfg(feature = "3d")]
-pub mod model3d;
+pub use pdfcer_gui_3d::model3d;
 #[cfg(feature = "3d")]
 pub mod model_trust;
 /// **Changing the paper an open drawing sits on** — `pages.resize`. Its
@@ -341,6 +341,9 @@ pub struct DialogsState {
     /// closes with the document.
     #[cfg(feature = "3d")]
     model3d: Option<model3d::ModelView>,
+    /// What the 3D viewer's close question is about, while it is up.
+    #[cfg(feature = "3d")]
+    close_pending: Option<close_model::Closing>,
     /// The 3D prompt, raised while Play 3D content is off; it names the model
     /// it would show, so it closes with the document.
     #[cfg(feature = "3d")]
@@ -1127,6 +1130,8 @@ impl DialogsState {
         if let (Some(view), Status::Open(doc)) = (self.model3d.as_mut(), status) {
             view.sync_saved(doc);
         }
+        #[cfg(feature = "3d")]
+        model3d::set_drafting(ctx, crate::canvas::textedit::read(ctx).is_some());
         #[cfg(feature = "3d")]
         if self.model3d.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
             self.model3d = None;

@@ -17,7 +17,7 @@ const IMAGE: &str = "model3d.image";
 /// The gimbal's +X end.
 const TIP_X: &str = "model3d.gimbal.tip.0";
 const WALK: &str = "model3d.walk";
-/// `dialogs::model3d::options::REGION_PERSPECTIVE`.
+/// `pdfcer_gui_3d::model3d::options::REGION_PERSPECTIVE`.
 const PERSPECTIVE: &str = "model3d.perspective";
 const GHOST: &str = "model3d.ghost";
 /// How close a traced unit direction must come to the expected one.
