@@ -345,7 +345,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
          `{sheet_before}` after trying {} of this driver's {} form(s) ({}). The job is being laid \
          out against the device's default sheet and printed onto the requested one — the pages \
          will be scaled for the wrong paper, no clip will be reported, and nothing on screen will \
-         say so. `dialogs::print::spooler::plan` must read `printer_caps_for(printer, config, \
+         say so. `pdfcer_gui_printdialog::print::spooler::plan` must read `printer_caps_for(printer, config, \
          paper)`, not `printer_caps(printer)`.",
         attempts.len(),
         entries.len().saturating_sub(1),

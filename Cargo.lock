@@ -3209,7 +3209,9 @@ dependencies = [
  "pdfcer-gui-align",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
+ "pdfcer-gui-foundation",
  "pdfcer-gui-print",
+ "pdfcer-gui-printdialog",
  "pdfcer-gui-readmode",
  "pdfcer-gui-touch",
  "pdfcer-print",
@@ -3305,6 +3307,22 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
+ "pdfcer-print",
+ "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-printdialog"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-emf",
+ "pdfcer-gui-base",
+ "pdfcer-gui-filedialog",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-print",
  "pdfcer-print",
  "pdfcer-render",
 ]

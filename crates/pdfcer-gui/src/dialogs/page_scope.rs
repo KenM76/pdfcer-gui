@@ -51,7 +51,7 @@ impl Scope {
             }
             // The PRINT dialog's parser, so every page-range field in the
             // program accepts the same text.
-            Self::Range => crate::dialogs::print::tabs::parse_page_range(range, count)
+            Self::Range => pdfcer_gui_base::pageselection::parse_page_range(range, count)
                 .filter(|pages| !pages.is_empty()),
         }
     }
@@ -232,7 +232,8 @@ mod tests {
         for input in ["1-3", "2,4", "1-2, 5", "3"] {
             assert_eq!(
                 Scope::Range.pages(0, 5, input, &[]),
-                crate::dialogs::print::tabs::parse_page_range(input, 5).filter(|p| !p.is_empty()),
+                pdfcer_gui_base::pageselection::parse_page_range(input, 5)
+                    .filter(|p| !p.is_empty()),
                 "the two must agree on {input:?}"
             );
         }

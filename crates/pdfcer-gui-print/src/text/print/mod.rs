@@ -1,6 +1,6 @@
 //! # `text::print` — every word the print dialog shows
 //!
-//! The catalog area for `pdfcer_gui::dialogs::print`. One module per surface is
+//! The catalog area for `pdfcer_gui_printdialog::print`. One module per surface is
 //! the rule this directory's `mod.rs` states; the print dialog is a surface,
 //! and it is a large one — three tabs, a preview, a device selector and a
 //! commit button whose label is itself a disclosure.

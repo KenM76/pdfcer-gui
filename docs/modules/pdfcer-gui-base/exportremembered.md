@@ -12,7 +12,7 @@ from what it is handed.
 
 # Why one file for three windows rather than three `remembered.rs`
 
-`pdfcer_gui::dialogs::print::remembered` is the precedent and it is one window,
+`pdfcer_gui_printdialog::print::remembered` is the precedent and it is one window,
 so it put its argument beside its projection. Here the projection is three
 different struct literals — an image format is nothing like a DXF unit — but
 **the argument is identical three times**, and an argument written out three
@@ -72,7 +72,7 @@ window, changed the resolution, thought better of it, and cancelled.
 Persisting on close would make that abandoned configuration the state the
 next export opens in, which is the opposite of what cancelling means.
 
-That is [`crate::dialogs::print::PrintDialog::remember`]'s ruling, applied
+That is [`pdfcer_gui_printdialog::print::PrintDialog::remember`]'s ruling, applied
 unchanged, and it is stated here as well because the three call sites are in
 three other files and a rule visible only from the print window is a rule
 the next export window will not find.

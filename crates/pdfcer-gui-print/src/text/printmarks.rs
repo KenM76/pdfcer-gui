@@ -2,7 +2,7 @@
 //!
 //! File ▸ Print ▸ Printer's marks…: its window, its live check and the
 //! receipt, which discloses how far the sheets grew and which pages had no
-//! trim box of their own. Consumed by `pdfcer_gui::dialogs::printmarks`.
+//! trim box of their own. Consumed by `pdfcer_gui_printdialog::printmarks`.
 
 use pdfcer_core::printer_marks::PrinterMarksError;
 

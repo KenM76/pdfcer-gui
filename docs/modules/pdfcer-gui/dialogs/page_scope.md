@@ -10,7 +10,7 @@ answer "which pages" with the same four choices and the same range parser.
 | All pages (default) | every page |
 | This page | the page shown when the window opened |
 | Selected pages (n) | the thumbnail rail's selection at open; offered only when it is not empty (R9) |
-| Pages: | a typed range, parsed by `dialogs::print::tabs::parse_page_range` — the print dialog's parser, so every range field in the program accepts the same text |
+| Pages: | a typed range, parsed by `pdfcer_gui_printdialog::print::tabs::parse_page_range` — the print dialog's parser, so every range field in the program accepts the same text |
 
 `PageScope::pages(count)` resolves the answer to zero-based ascending
 indices, or `None` when it names no page. The caller greys its run button on

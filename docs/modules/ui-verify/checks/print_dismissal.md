@@ -207,7 +207,7 @@ which, and none of them is reported as a pass.
 ### `const PAPER`
 
 `print.paper.auto` is deliberately outside the `print.paper.item.N`
-namespace — see that constant's own doc in `dialogs/print/mod.rs`, which
+namespace — see that constant's own doc in `pdfcer-gui-printdialog/src/print/mod.rs`, which
 says numbering it would have silently re-aimed an existing driven check.
 This check depends on that separation: it wants *pdfcer's policy*, at a
 fixed name, not the driver's first enumerated form.

@@ -169,7 +169,7 @@ properties dialog produces a real `DEVMODE`, which the next job carries.
 
 ### `fn scale_custom_disabled`
 
-`dialogs::print::tabs` has always argued that greying is the correct side
+`pdfcer_gui_printdialog::print::tabs` has always argued that greying is the correct side
 of R9 here *because* the field is only **temporarily** unavailable: one
 click on the radio beside it makes it live. R9's other half is that the
 argument has to reach the operator, and it never did — the control was

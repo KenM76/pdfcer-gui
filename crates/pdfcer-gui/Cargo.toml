@@ -278,6 +278,10 @@ pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
 # pdfcer-gui-readmode: read mode and full screen.
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
+# pdfcer-gui-printdialog: the Print window and Printer's marks.
+pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
+# pdfcer-gui-foundation: `dialogs::filename`.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
 
@@ -414,7 +418,7 @@ pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # pdfcer-print — printer enumeration, device capabilities and spooling.
 #
 # `compose` lays a job's sheets out as a new PDF for a printer that reads PDF
-# (`dialogs::print::direct`); it is what makes `pdfcer-print` depend on
+# (`pdfcer_gui_printdialog::print::direct`); it is what makes `pdfcer-print` depend on
 # `pdfcer-core`. Its `svg-import` (cut marks, n-up cell borders) rides this
 # crate's own `svg-import`; without it a job asking for either goes through
 # the driver, and the receipt says why.

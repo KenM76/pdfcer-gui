@@ -20,7 +20,7 @@ last DRAWN at, which is the position the operator pressed on.
 
 The offsets are *within the printable area*, not within the sheet, which is
 why this takes `printable` rather than the sheet origin — see
-[`crate::dialogs::print::spooler::Placement`].
+[`pdfcer_gui_printdialog::print::spooler::Placement`].
 
 The `Placement` here is the spooler's, spelled out in full because
 this module has a private enum of its own by the same name (the dialog-or-

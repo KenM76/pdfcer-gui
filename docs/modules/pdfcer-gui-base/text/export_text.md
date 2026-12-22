@@ -76,7 +76,7 @@ that saves a support question is the one about what was left behind.
 
 The same syntax the Print window, the Insert-pages window, the OCR window
 and the image export all accept, because they all call
-`dialogs::print::tabs::parse_page_range`. An operator who learned it in one
+`pdfcer_gui_printdialog::print::tabs::parse_page_range`. An operator who learned it in one
 window is entitled to it in the next.
 
 ### `fn pages_range_invalid`

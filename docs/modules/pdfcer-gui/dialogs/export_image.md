@@ -87,7 +87,7 @@ disclosures, each drawn beside the control that causes it:
 
 ## Why the render is not previewed
 
-`dialogs::print::preview` draws the page because a print job **places**
+`pdfcer_gui_printdialog::print::preview` draws the page because a print job **places**
 it — margins, scaling, a clip that will happen — and the preview is the only
 way to see the placement. An image export places nothing. What comes out is
 what the canvas is already showing, at a different number of pixels, so a

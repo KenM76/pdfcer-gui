@@ -1,6 +1,6 @@
 //! # `text::print::running` — a header or footer on the printed copy only
 //!
-//! The words for `pdfcer_gui::dialogs::print::running`, on the Print window's
+//! The words for `pdfcer_gui_printdialog::print::running`, on the Print window's
 //! Comments tab. The edge and alignment names are `text::running`'s.
 
 /// The section's heading.

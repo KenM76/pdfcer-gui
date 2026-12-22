@@ -18,7 +18,7 @@ from `prefs::printpresets`.
 **`dialog`** holds the print dialog's parts that reach neither `PrintDialog`
 nor `OpenDoc`: the finishing pickers, the document's print permission and a
 page's separation plates. `pdfcer-gui` depends on this crate directly for
-them and imports each at its old `dialogs::print` path.
+them and imports each at its old `pdfcer_gui_printdialog::print` path.
 
 **What stays out.** The print preferences (`prefs::print_*`, `printpresets`)
 stay in base's `prefs`, beside the file they are written to. The dialog

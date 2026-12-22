@@ -84,6 +84,9 @@ members = [
     # pdfcer-gui-print — printing's logic and wording, paired with the engine's
     # pdfcer-print.
     "crates/pdfcer-gui-print",
+    # pdfcer-gui-printdialog — the Print window and Printer's marks; beside
+    # pdfcer-gui-print because it depends on base and that one cannot.
+    "crates/pdfcer-gui-printdialog",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

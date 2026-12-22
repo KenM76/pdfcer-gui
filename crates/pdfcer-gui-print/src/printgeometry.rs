@@ -8,7 +8,7 @@
 //! ## Why it is a module of its own
 //!
 //! Everything here is a pure function of a job, a rectangle and a scale, so
-//! the preview tests in `pdfcer_gui::dialogs::print::preview` assert the hatch
+//! the preview tests in `pdfcer_gui_printdialog::print::preview` assert the hatch
 //! geometry with no `egui` context, no printer and no rendered page.
 //!
 //! ## What it must not learn

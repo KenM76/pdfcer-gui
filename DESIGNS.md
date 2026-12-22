@@ -1896,8 +1896,15 @@ wording, when the engine splits the matching capability into its own crate
   `text::printmarks`; base re-exports each at its old path. Its `dialog`
   module holds the print dialog's parts that reach neither `PrintDialog` nor
   `OpenDoc` (`finishing`, `permission`, `plates`), which
-  `pdfcer_gui::dialogs::print` imports at their old paths. The print
+  `pdfcer_gui_printdialog::print` imports at their old paths. The print
   preferences stay in base's `prefs`, beside every other preference.
+- **Built: `pdfcer-gui-printdialog`**, the Print window, the Imposition window
+  and Printer's marks (`print`, `printmarks`), beside `pdfcer-gui-print`
+  because it depends on base and that crate cannot. `pdfcer-gui` re-exports
+  both at `dialogs::`. One seam: Save as PDF asks through
+  `print::set_save_picker`, which `PdfcerApp::new` points at
+  `app::files::pick_save_path`. `dialogs::filename` moved to
+  `pdfcer-gui-foundation`. Design: `docs/modules/pdfcer-gui-printdialog/print/mod.md`.
 - **Built: `ui-verify-pixels`**, the harness's counterpart cut: the pixel
   oracle (`image`, `png`, `pixels`) and the `geom` and `error` types it
   speaks in, std only. `ui-verify` re-exports each at its old path.

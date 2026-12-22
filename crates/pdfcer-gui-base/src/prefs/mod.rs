@@ -105,7 +105,7 @@ pub use pictures::PicturePrefs;
 pub use shortcuts::ShortcutPrefs;
 pub use snapshot::SnapshotPrefs;
 pub use trust::TrustPrefs;
-// `pub(crate)`, not `pub`: `PrintPrefs` carries `dialogs::print::spooler`'s own
+// `pub(crate)`, not `pub`: `PrintPrefs` carries `pdfcer_gui_printdialog::print::spooler`'s own
 // `pub(crate)` types, so it can be no more visible than they are. `Prefs` stays
 // `pub` and holds it on a `pub(crate)` field, which is legal and is what keeps
 // `private_interfaces` quiet.
@@ -837,7 +837,7 @@ pub struct Prefs {
     /// **O166**, his words of 2026-09-10: *"the printer dialogue box needs to
     /// remember our last settings."*
     ///
-    /// Read once by `crate::dialogs::print::PrintDialog::open`, written back
+    /// Read once by `pdfcer_gui_printdialog::print::PrintDialog::open`, written back
     /// when a job is committed. See [`PrintPrefs`] for the rule that decides
     /// which of that window's controls are in here and which are deliberately
     /// not — the short version being that a setting is remembered only if it

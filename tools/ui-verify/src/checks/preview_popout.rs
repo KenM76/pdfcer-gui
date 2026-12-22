@@ -181,7 +181,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if declared(&trace, ui_rect, POPPED_BODY).is_none() {
         return Ok(Some(format!(
             "the dialog says the preview popped out and NO SECOND WINDOW DREW: no \
-             `{POPPED_BODY}` region. `dialogs::print::popout` opens a `Host` keyed \
+             `{POPPED_BODY}` region. `pdfcer_gui_printdialog::print::popout` opens a `Host` keyed \
              `print-preview`; a host that reports no body is a viewport that was never created, \
              which on a backend with no multi-viewport support is `ViewportClass::Embedded`. \
              Regions beginning `print`: {}. Trace: {}.",

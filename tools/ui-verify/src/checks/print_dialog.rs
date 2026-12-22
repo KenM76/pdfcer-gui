@@ -231,7 +231,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     if unavailable.contains("NotLinked") {
         return Ok(Some(format!(
             "the print dialog opened and reported `unavailable={unavailable}`. That is the \
-             refusal the four adapter holes in `dialogs::print::spooler` returned before they \
+             refusal the four adapter holes in `pdfcer_gui_printdialog::print::spooler` returned before they \
              were filled — and it is now unconstructible in source, so this binary predates the \
              fix. Rebuild, or pass --exe at the build under test."
         )));
@@ -289,7 +289,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
              That is the operator's report of 2026-08-20 — a dialog locked inside the \
              application's window, which cannot be moved off the document it is asking about, \
              cannot go to a second monitor and does not appear in the taskbar. Look at \
-             `dialogs::print::PrintDialog::show`: it must go through `dialogs::host::Host`, not \
+             `pdfcer_gui_printdialog::print::PrintDialog::show`: it must go through `dialogs::host::Host`, not \
              `egui::Window`. Trace: {}.",
             session.trace_path().display()
         )));

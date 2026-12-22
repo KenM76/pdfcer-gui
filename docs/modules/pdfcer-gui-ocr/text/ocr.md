@@ -195,7 +195,7 @@ believed.
 ### `fn scope_range_hint`
 
 Shows the syntax by example rather than describing it, because the syntax
-is `dialogs::print::tabs::parse_page_range`'s and an example is both shorter
+is `pdfcer_gui_printdialog::print::tabs::parse_page_range`'s and an example is both shorter
 and harder to get subtly wrong than a description of it.
 
 ### `fn scope_range_unresolved`

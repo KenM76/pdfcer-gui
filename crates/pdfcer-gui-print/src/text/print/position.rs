@@ -12,7 +12,7 @@
 //! worded as geometry and never as loss.
 //!
 //! The implementation these words label is
-//! `pdfcer_gui::dialogs::print::position`.
+//! `pdfcer_gui_printdialog::print::position`.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-print/text/print/position.md`.
 

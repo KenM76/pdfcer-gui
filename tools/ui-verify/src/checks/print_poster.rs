@@ -141,7 +141,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let (tiles, sheets, line) = counts(&session)?;
     if tiles == 0 || sheets < tiles {
         return Ok(Some(format!(
-            "Poster was chosen and the job was not tiled: `{line}`. `dialogs::print::poster::apply` \
+            "Poster was chosen and the job was not tiled: `{line}`. `pdfcer_gui_printdialog::print::poster::apply` \
              replaces each tiled page by its sheets. Trace: {}.",
             session.trace_path().display()
         )));

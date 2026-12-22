@@ -78,7 +78,7 @@ pub mod export_word;
 /// Pages ▸ Extract…: which pages, their labels, and whether they leave.
 pub mod extract_pages;
 /// A path's file name, for any dialog that names a file.
-pub mod filename;
+pub use pdfcer_gui_foundation::filename;
 pub mod formfield;
 /// The *Sign here* window: a signature drawn by hand, placed in a box.
 pub mod handsign;
@@ -168,7 +168,7 @@ pub mod model_trust;
 /// itself names as a residual it does not have.
 pub mod page_crop;
 pub mod page_size;
-pub mod printmarks;
+pub use pdfcer_gui_printdialog::printmarks;
 pub mod running;
 /// The Save-as-stamp-collection window — this document's pages, named, in
 /// the file Acrobat reads its custom stamps out of. `OPERATOR_REQUESTS.md`
@@ -182,7 +182,7 @@ pub mod netprint;
 pub mod offpage;
 pub mod password;
 pub mod placing;
-pub mod print;
+pub use pdfcer_gui_printdialog::print;
 /// **Encrypt… and Permissions…** — `OPERATOR_REQUESTS.md` O119. Its header
 /// carries the three disclosures O119 named and where each is drawn, why the
 /// form is two sections in a fixed order, and why the saving mechanism is

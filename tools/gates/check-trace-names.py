@@ -277,6 +277,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-readmode" / "src",
     ROOT / "crates" / "pdfcer-gui-filedialog" / "src",
     ROOT / "crates" / "pdfcer-gui-print" / "src",
+    ROOT / "crates" / "pdfcer-gui-printdialog" / "src",
     ROOT / "crates" / "pdfcer-align" / "src",
     ROOT / "crates" / "pdfcer-gui-align" / "src",
 ]

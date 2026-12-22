@@ -88,7 +88,7 @@ impl InsertPagesDialog {
         if self.all {
             return Some((0..self.source_pages).collect());
         }
-        crate::dialogs::print::tabs::parse_page_range(&self.range_text, self.source_pages)
+        pdfcer_gui_base::pageselection::parse_page_range(&self.range_text, self.source_pages)
             .filter(|pages| !pages.is_empty())
     }
 

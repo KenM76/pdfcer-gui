@@ -359,7 +359,7 @@ No `Action`, no `HandlerToken`, no return value. The funnel's invariant is
 that no code path runs from a widget to a **document**, and this touches no
 document: it sets the pen the *next* gesture will use, which is application
 state with no undo log to order against and nothing to alias. The same
-argument `crate::dialogs::print` makes about spooling, one size down.
+argument `pdfcer_gui_printdialog::print` makes about spooling, one size down.
 
 # Horizontal, and narrow on purpose
 

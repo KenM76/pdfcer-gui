@@ -1,6 +1,6 @@
 # `text::print` — every word the print dialog shows
 
-The catalog area for [`crate::dialogs::print`]. One module per surface is
+The catalog area for [`pdfcer_gui_printdialog::print`]. One module per surface is
 the rule this directory's `mod.rs` states; the print dialog is a surface,
 and it is a large one — three tabs, a preview, a device selector and a
 commit button whose label is itself a disclosure.
@@ -46,7 +46,7 @@ enumerate printers at all' would collapse two different facts into one and
 send a caller looking for hardware"* — `list_printers`'s
 `#[cfg(not(windows))]` stub. The error type
 carries that distinction across the port in
-[`crate::dialogs::print::spooler`]; these three sentences are what it is
+[`pdfcer_gui_printdialog::print::spooler`]; these three sentences are what it is
 carried *for*.
 
 ## Why the commit button's label is a format string
@@ -177,7 +177,7 @@ with printers, in a build that had the printing crate linked into it.
 
 The wording is now about the **spooler**, not the build, because that is
 the only thing this sentence can honestly be about: a query was attempted
-and it failed. [`crate::dialogs::print::spooler::Unavailable`] carries the
+and it failed. [`pdfcer_gui_printdialog::print::spooler::Unavailable`] carries the
 engine's own account of *why*, and [`spooler_detail`] is how it is shown —
 a general sentence an operator can act on, plus the specific one they can
 quote at whoever administers the machine.
@@ -233,7 +233,7 @@ keeps it.
 ### `fn range_hint`
 
 **States the syntax by example**, because the syntax is shared verbatim
-with `pdfcer` — see [`crate::dialogs::print::tabs::parse_page_range`]
+with `pdfcer` — see [`pdfcer_gui_printdialog::print::tabs::parse_page_range`]
 for why there is exactly one parser — and an operator who learns it here
 can use it there.
 
@@ -624,7 +624,7 @@ The job-wide count above stays the statement about the job.
 # Why "nothing is printed there" rather than "nothing will be lost"
 
 The stronger phrasing would be a promise about the outcome, and the ink test
-has a threshold in it (`dialogs::print::ink::INK_MAX_LEVEL`) — a mark
+has a threshold in it (`pdfcer_gui_printdialog::print::ink::INK_MAX_LEVEL`) — a mark
 lighter than about 4% grey is treated as paper. Saying what was *observed*
 on the sheet is a claim this code can support; saying what *will* happen at
 the printer is one it cannot.

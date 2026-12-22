@@ -36,7 +36,7 @@
 # SCOPE, WHICH IS A CLAIM
 # ═══════════════════════════════════════════════════════════════════════════
 #
-# It checks `crates/pdfcer-gui/src/dialogs/print/` — a DIRECTORY, so a module
+# It checks `crates/pdfcer-gui-printdialog/src/print/` — a DIRECTORY, so a module
 # added there is covered the day it is added and no list has to be maintained.
 #
 # It does NOT check the panels, the ribbon, or any other scroll area, and that
@@ -77,7 +77,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 
-ROOTS=("crates/pdfcer-gui/src/dialogs/print")
+ROOTS=("crates/pdfcer-gui-printdialog/src/print")
 
 # The forms that do not clamp. `horizontal_wrapped` is absent on purpose: it is
 # the remedy. `horizontal_centered` and `horizontal_top` differ from

@@ -724,6 +724,13 @@ impl PdfcerApp {
     pub fn new() -> Self {
         let mut commands = egui_shell::commands::CommandRegistry::new();
         crate::shell::commands::register(&mut commands);
+        // Save as PDF in the Print and Imposition windows asks through the app's picker.
+        crate::dialogs::print::set_save_picker(|suggested, title| {
+            match crate::app::files::pick_save_path(suggested, title) {
+                crate::app::files::Picked::Path(path) => Some(path),
+                _ => None,
+            }
+        });
 
         //
         // The comment on this constructor already said the merge resolves

@@ -23,6 +23,9 @@ pub mod secret;
 /// Where an address goes on a platform whose entry point opens it.
 pub mod opener;
 
+/// A path's file name, for any sentence that names a file.
+pub mod filename;
+
 /// The label and tooltip a command carries.
 pub mod commandtext;
 

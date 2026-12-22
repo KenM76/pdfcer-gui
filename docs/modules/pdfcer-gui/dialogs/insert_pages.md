@@ -30,7 +30,7 @@ would be silent, because both spellings compile and both insert *somewhere*.
 
 ## The range grammar is the print dialog's, deliberately
 
-[`crate::dialogs::print::tabs::parse_page_range`] parses `3`, `1-4`,
+[`pdfcer_gui_printdialog::print::tabs::parse_page_range`] parses `3`, `1-4`,
 `5,1-2`, and its own header carries the argument for why there is exactly
 one of it: two range parsers eventually disagree about something like
 `5,1-2` — whether it reorders, whether it deduplicates — and an operator

@@ -2,7 +2,7 @@
 //!
 //! ## Read this first: this module is the ADAPTER, and it is now live
 //!
-//! Everything else in `pdfcer_gui::dialogs::print` — the three tabs, the range
+//! Everything else in `pdfcer_gui_printdialog::print` — the three tabs, the range
 //! parser, the zoom anchor, the preview raster cache, the clip disclosure,
 //! the commit button's label — is written against the types *in here*.
 //! Nothing else in the dialog names a printing type, which is what confined
@@ -269,7 +269,7 @@ pub struct PagePlan {
     /// first.
     pub render_scale: f64,
     /// The poster sheet this is, when poster mode tiled the page; see
-    /// `dialogs::print::poster`. `None` for an ordinary page.
+    /// `pdfcer_gui_printdialog::print::poster`. `None` for an ordinary page.
     pub tile: Option<crate::poster::Tile>,
 }
 

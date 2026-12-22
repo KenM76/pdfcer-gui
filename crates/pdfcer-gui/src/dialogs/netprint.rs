@@ -19,9 +19,9 @@ use pdfcer_gui_base::printspooler::network::{self as net, NetJob, NetPrinter, Ne
 use pdfcer_print::finishing::Fold;
 use pdfcer_print::ipp::Sides;
 
-use super::print::finishing::pick;
 use crate::text::print::finishing as tf;
 use crate::text::print::network as t;
+use pdfcer_gui_print::dialog::finishing::pick;
 
 /// Prefills the address field, for `ui-verify`.
 pub const DIAG_NETPRINT_URI: &str = "PDFCER_DIAG_NETPRINT_URI"; // ui-text-exempt: an environment variable name, never displayed

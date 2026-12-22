@@ -186,10 +186,10 @@ are all 1:50 in millimetres re-picks the unit on every document.
 | OCR target pixels | 8,400,000 | `ocr/mod.rs:227` | none |
 | OCR DPI ceiling and floor | 300 and 50 | `ocr/mod.rs:236,244` | none |
 | OCR language | none — one model directory, no language selection | `ocr/mod.rs:252` | none |
-| Print preview render DPI, and maximum side | 150, 2200 px | `dialogs/print/preview.rs:231,249` | none |
-| Print preview zoom minimum, maximum, step | 0.25, 40, 1.25 | `dialogs/print/preview.rs:256,258,261` | none |
-| Print preview strip height, canvas height bounds, fit margin | 96 pt, 160 to 1400 pt, 0.92 | `dialogs/print/preview.rs:191,196,204,220` | none |
-| Default paper for a job that plans **no** pages | US Letter portrait, 612 × 792 pt | `dialogs/print/mod.rs:1464` | none — **and deliberately none** |
+| Print preview render DPI, and maximum side | 150, 2200 px | `pdfcer-gui-printdialog/src/print/preview.rs:231,249` | none |
+| Print preview zoom minimum, maximum, step | 0.25, 40, 1.25 | `pdfcer-gui-printdialog/src/print/preview.rs:256,258,261` | none |
+| Print preview strip height, canvas height bounds, fit margin | 96 pt, 160 to 1400 pt, 0.92 | `pdfcer-gui-printdialog/src/print/preview.rs:191,196,204,220` | none |
+| Default paper for a job that plans **no** pages | US Letter portrait, 612 × 792 pt | `pdfcer-gui-printdialog/src/print/mod.rs:1464` | none — **and deliberately none** |
 | Custom paper size, given by dimensions rather than by the driver's form list | not constructible — `PaperChoice` has no `Custom` variant | `PaperChoice` (base `printspooler`) | partly reachable, deliberately |
 
 **The find-highlight colour cannot be a control until the theme has a role for

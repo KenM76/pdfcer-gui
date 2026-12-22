@@ -15,7 +15,7 @@ The request, verbatim:
 
 # Why this check has to exist, and why the unit tests are not enough
 
-`dialogs::print::position` has fifteen unit tests and they cover the
+`pdfcer_gui_printdialog::print::position` has fifteen unit tests and they cover the
 arithmetic completely: centre is not reset, centring is idempotent, a
 fitting page dragged off the near edge clips, the engine still starts an
 oversized page flush at the corner. Every one of them calls the verb

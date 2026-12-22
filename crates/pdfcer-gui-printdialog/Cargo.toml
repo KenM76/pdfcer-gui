@@ -1,0 +1,30 @@
+# pdfcer-gui-printdialog: the Print window, the Imposition window and Printer's
+# marks. `pdfcer-gui` re-exports each at its old `dialogs::` path and keeps the
+# wiring.
+#
+# Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-print`
+# because that one sits beneath base and must not depend on it. See
+# `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-printdialog"
+description = "The pdfcer-gui Print window, its preview, layouts and routes, and Printer's marks."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-print = { path = "../pdfcer-gui-print" }
+pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main", features = ["compose"] }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

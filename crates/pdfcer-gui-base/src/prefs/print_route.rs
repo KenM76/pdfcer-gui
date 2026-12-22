@@ -26,7 +26,7 @@ pub struct VectorRoute {
     /// job only (`EmfText::EmbeddedFonts`); off sends every glyph as a shape.
     pub text_as_text: bool,
     /// A job goes to a printer that reads PDF as a PDF: the document, or
-    /// sheets pdfcer composed for its layout (`dialogs::print::direct`). Off
+    /// sheets pdfcer composed for its layout (`pdfcer_gui_printdialog::print::direct`). Off
     /// by default: it asks the network.
     pub pdf_direct: bool,
 }

@@ -102,7 +102,7 @@ pub struct PrintPrefs {
 pub struct LineWidthPrefs {
     /// Replace the document's line weights with one width.
     pub fixed: bool,
-    /// Let pdfcer choose the width; see `dialogs::print::lines::AUTO_MM`.
+    /// Let pdfcer choose the width; see `pdfcer_gui_printdialog::print::lines::AUTO_MM`.
     pub auto: bool,
     /// The typed width on paper, millimetres, used when `auto` is off.
     pub width_mm: f64,
@@ -896,10 +896,10 @@ mod tests {
 
         // --- the body of `PrintDialog::open` -------------------------------
         let dialog =
-            std::fs::read_to_string(here.join("../../pdfcer-gui/src/dialogs/print/mod.rs"))
+            std::fs::read_to_string(here.join("../../pdfcer-gui-printdialog/src/print/mod.rs"))
                 .expect("the print dialog's source");
         let (_, after) = dialog
-            .split_once("pub(super) fn open(doc: &OpenDoc, remembered:")
+            .split_once("pub fn open(doc: &OpenDoc, remembered:")
             .expect("the constructor's signature, verbatim");
         // Bounded at the next item so that a mention anywhere else in this
         // 1,400-line file cannot satisfy the assertion below.

@@ -321,7 +321,7 @@ checks.
 
 ### `fn resolve_pages`
 
-The typed case delegates to `crate::dialogs::print::tabs::parse_page_range`
+The typed case delegates to `pdfcer_gui_printdialog::print::tabs::parse_page_range`
 — **the print dialog's parser, called rather than copied**. Three surfaces
 already do this (`dialogs::ocr`, `dialogs::insert_pages`, the print dialog
 itself), and that module's own doc gives the reason: a second range parser

@@ -72,11 +72,11 @@ not one of them.
 ## Why the values are the dialog's own types and not a mirrored set
 
 Because a mirrored enum is a second source of truth that drifts. This module
-stores [`crate::dialogs::print::spooler`]'s own [`Orientation`], [`Duplex`],
+stores [`pdfcer_gui_printdialog::print::spooler`]'s own [`Orientation`], [`Duplex`],
 [`ScaleMode`], [`PageSubset`] and [`PaperChoice`], and
 `pdfcer_render::AnnotationScope` — the exact values the dialog holds — so a
 variant added to any of them is a compile error here rather than a silent
-round-trip to the default. That is why `dialogs::print::spooler` is
+round-trip to the default. That is why `pdfcer_gui_printdialog::print::spooler` is
 `pub(crate)` rather than private, and why [`PrintPrefs`] and its field on
 [`Prefs`](super::Prefs) are `pub(crate)`: the visibility follows the type it
 carries.

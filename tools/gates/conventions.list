@@ -82,7 +82,7 @@ crates/pdfcer-gui-base/src/constrain.rs              drag-moves
 crates/pdfcer-gui-base/src/handles.rs              handles
 crates/pdfcer-gui/src/canvas/textedit/mod.rs         text-caret
 crates/pdfcer-gui-base/src/editmodel/caret.rs       text-caret
-crates/pdfcer-gui/src/dialogs/print/mod.rs           dialogs
+crates/pdfcer-gui-printdialog/src/print/mod.rs           dialogs
 crates/pdfcer-gui/src/dialogs/insert_image.rs        dialogs
 crates/pdfcer-gui/src/dialogs/scale.rs               dialogs
 crates/pdfcer-gui/src/dialogs/export_image.rs        dialogs

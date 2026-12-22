@@ -1,4 +1,4 @@
-//! The print dialog's self-contained parts; `pdfcer_gui::dialogs::print`
+//! The print dialog's self-contained parts; `pdfcer_gui_printdialog::print`
 //! imports each at its old path.
 
 /// Staple, punch and output tray: the driver's finishing, as pickers.

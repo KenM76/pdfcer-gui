@@ -1,0 +1,732 @@
+//! `print::layout` — where the print dialog's two columns go.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-printdialog/print/layout.md`.
+
+use egui::Ui;
+
+use super::{PrintDialog, preview};
+use crate::print::spooler::Job;
+use crate::text::print as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+/// The **narrowest** the options column may be squeezed to, in egui points.
+pub(super) const OPTIONS_COLUMN_MIN_WIDTH_PTS: f32 = 400.0;
+
+/// The **narrowest** the preview column may be dragged to, in egui points.
+pub(super) const PREVIEW_MIN_WIDTH_PTS: f32 = 220.0;
+
+/// Where the splitter sits on a freshly opened dialog, and where a double-click
+/// on it returns to.
+///
+/// The same 340 pt the column was fixed at before it became draggable, so the
+/// dialog opens looking exactly as it did and the new freedom is opt-in.
+pub(super) const PREVIEW_DEFAULT_WIDTH_PTS: f32 = 340.0;
+
+/// The splitter's hit width, in egui points.
+pub(super) const SPLITTER_WIDTH_PTS: f32 = 8.0;
+
+/// How far the splitter's drawn line stops short of the column's ends.
+///
+/// Purely visual: a divider that runs edge to edge reads as a border round the
+/// preview rather than as a control between two things.
+pub(super) const SPLITTER_INSET_PTS: f32 = 4.0;
+
+/// The space reserved out of the body so that a scrollbar's appearance on one
+/// axis cannot raise one on the other.
+pub(super) const SCROLLBAR_ALLOWANCE_PTS: f32 = 16.0;
+
+/// The narrowest the body's content may become before it scrolls, in egui
+/// points: both column floors plus the splitter.
+pub(super) const MIN_CONTENT_WIDTH_PTS: f32 =
+    PREVIEW_MIN_WIDTH_PTS + SPLITTER_WIDTH_PTS + OPTIONS_COLUMN_MIN_WIDTH_PTS;
+
+/// The width a solid scrollbar occupies, in egui points.
+pub(super) const SCROLLBAR_WIDTH_PTS: f32 = 10.0;
+
+/// The floor on the body's height, in egui points.
+pub(super) const MIN_BODY_HEIGHT_PTS: f32 = 200.0;
+
+/// The splitter's declared region, for the driven harness.
+pub(super) const REGION_SPLITTER: &str = "print.splitter";
+
+/// The preview column's own rect, for the driven harness.
+pub(super) const REGION_PREVIEW_COLUMN: &str = "print.preview.column";
+
+/// **The body's horizontal division, decided once and in one place.**
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Columns {
+    /// The width the columns are laid out into, after the scrollbar allowance
+    /// and the item gaps have been taken out of the window.
+    pub(super) content: f32,
+    /// The preview column's width. **Exactly zero** when it is popped out.
+    pub(super) preview: f32,
+    /// The options column's width — the whole of [`Self::content`] when the
+    /// preview is elsewhere.
+    pub(super) options: f32,
+    /// How many `item_spacing` gaps egui will insert between the children of
+    /// the body's row: two for three children, none for one.
+    pub(super) gaps: f32,
+    /// The splitter's width, or zero when there is nothing to split.
+    pub(super) splitter: f32,
+}
+
+impl Columns {
+    /// Divide `outer_width` between the two columns.
+    pub(super) fn split(outer_width: f32, gap: f32, preference: f32, popped: bool) -> Self {
+        if popped {
+            // One child, so no gaps; and the only floor still in play is the
+            // options column's own, because there is no second column left to
+            // squeeze. Using `MIN_CONTENT_WIDTH_PTS` here would refuse to lay
+            // the body out below 628 pt when 400 is the truth, and the refusal
+            // presents as a horizontal scrollbar on a comfortable window.
+            let content = (outer_width - SCROLLBAR_ALLOWANCE_PTS).max(OPTIONS_COLUMN_MIN_WIDTH_PTS);
+            return Self {
+                content,
+                preview: 0.0,
+                options: content,
+                gaps: 0.0,
+                splitter: 0.0,
+            };
+        }
+        let gaps = gap * 2.0;
+        let content = (outer_width - SCROLLBAR_ALLOWANCE_PTS - gaps).max(MIN_CONTENT_WIDTH_PTS);
+        let widest_preview = (content - OPTIONS_COLUMN_MIN_WIDTH_PTS - SPLITTER_WIDTH_PTS)
+            .max(PREVIEW_MIN_WIDTH_PTS);
+        let preview = preference.clamp(PREVIEW_MIN_WIDTH_PTS, widest_preview);
+        let options = (content - preview - SPLITTER_WIDTH_PTS).max(OPTIONS_COLUMN_MIN_WIDTH_PTS);
+        Self {
+            content,
+            preview,
+            options,
+            gaps,
+            splitter: SPLITTER_WIDTH_PTS,
+        }
+    }
+
+    /// What the row will actually measure, for the `print-body` trace line.
+    pub(super) fn laid_out(self) -> f32 {
+        self.preview + self.splitter + self.options + self.gaps
+    }
+}
+
+/// Height reserved under the scrolling body for the footer row.
+pub(super) const FOOTER_HEIGHT_PTS: f32 = 46.0;
+
+impl PrintDialog {
+    /// The two-column body: preview on the left, a draggable splitter, options
+    /// on the right.
+    ///
+    ///
+    /// The operator: *"I have two scroll bars in the pop up window that won't
+    /// go away no matter how."* They would not, and the previous version of
+    /// this function is why. It did:
+    ///
+    /// ```text
+    /// let body_width = ui.available_width();
+    /// ...
+    /// ui.set_width(BODY_CONTENT_WIDTH_PTS.max(body_width));
+    /// ```
+    ///
+    /// — i.e. it forced the content to be **exactly as wide as the space it had
+    /// been offered**. But `available_width` is measured *before* the
+    /// `ScrollArea` reserves room for its own vertical bar. So the sequence at
+    /// any window wider than the two columns was:
+    ///
+    /// 1. content width := viewport width;
+    /// 2. the vertical bar takes 10 pt, leaving a viewport 10 pt narrower than
+    ///    the content;
+    /// 3. a horizontal bar therefore appears, and takes 10 pt of height;
+    /// 4. the columns had been allocated at exactly `body_height`, so the
+    ///    content was now taller than what remained — keeping the vertical bar
+    ///    alive, which is where step 2 came from.
+    ///
+    /// **The two bars were each other's cause.** Measured at 1000 x 760 and
+    /// 1300 x 900: both bars present, two thirds of the window empty, nothing
+    /// needing to scroll.
+    ///
+    /// And the failure was **inverted**, which a single screenshot would
+    /// have missed and walking the size series found: at 700 x 520 the options
+    /// column was clipped below "Landscape" — the entire Paper section
+    /// unreachable — with **no vertical bar at all**. Bars where nothing needed
+    /// scrolling; no bar where content was genuinely cut off.
+    ///
+    /// # How it works now
+    ///
+    /// The columns are laid out to the width actually available and the
+    /// `ScrollArea` is told nothing about how wide the content should be. It
+    /// therefore does the only honest thing: a bar appears when, and only when,
+    /// the content does not fit.
+    ///
+    ///
+    /// `context` is the frame's one cache context — see
+    /// [`super::verdicts::Context`]. It is `Some` exactly when `job` is, and
+    /// the two are zipped below rather than unwrapped separately: the preview
+    /// needs both or neither, and a `job` drawn against a context from a
+    /// different device is the staleness the whole type exists to prevent.
+    pub(super) fn body(
+        &mut self,
+        ui: &mut Ui,
+        doc: &OpenDoc,
+        job: Option<&Job>,
+        page_sizes: &[(f64, f64)],
+        context: Option<&super::verdicts::Context>,
+    ) {
+        // ═══════════════════════════════════════════════════════════════════
+        // EVERY NUMBER BELOW IS DERIVED FROM THE OUTER SPACE AND CONSTANTS.
+        // Nothing is measured from inside the scroll area. That is the whole
+        // fix; see this function's doc comment for the deadlock it breaks.
+        // ═══════════════════════════════════════════════════════════════════
+        //
+        // The footer is reserved out of the height because it is drawn AFTER
+        // the body, and a scroll area given the whole window would push the
+        // commit button off the bottom of a dialog whose purpose is that
+        // button.
+        let body_height = (ui.available_height() - FOOTER_HEIGHT_PTS).max(MIN_BODY_HEIGHT_PTS);
+        let outer_width = ui.available_width();
+
+        // The allowance, subtracted ONCE, from the outer size.
+        //
+        // In the common case this makes the content strictly narrower and
+        // shorter than the viewport, so neither bar is drawn and the ten points
+        // are simply unused. In the narrow case the content hits its floor,
+        // genuinely exceeds the viewport, and one bar appears — into space that
+        // was already reserved for it, so its appearance cannot change the
+        // other axis. **The allowance is what decouples the two axes.**
+        //
+        // THE TWO ITEM GAPS ARE IN THE ARITHMETIC, and leaving them out was
+        // this defect's third layer.
+        //
+        // `horizontal_top` inserts `spacing.item_spacing.x` between every child,
+        // and the row has three children — preview, splitter, options — so it
+        // adds **two** gaps that no column's width accounts for. Measured:
+        // `content_w=1260` against an `outer_w=1276` that should have left 16 pt
+        // spare, with the horizontal bar still drawn. The 16 the allowance
+        // reserved and the 16 the spacing consumed were the same 16.
+        //
+        // Read from the style rather than assumed to be 8, because this
+        // shell's `Metrics::gutter` differs per theme preset — so a hard-coded
+        // gap would be right in one preset and reintroduce the bar in another,
+        // which is precisely the kind of defect that gets reported as
+        // "sometimes".
+        //
+        // Setting `item_spacing.x = 0` was tried first and is WORSE, though
+        // it also removes the bar. The zero inherits into every child `Ui`, so
+        // the radio rows inside the options column lost their spacing too —
+        // *"Subset ●Every page ○Odd only"*, *"Sheet 1 of 1Next"*. Fixing a
+        // layout defect by removing the layout is how one defect becomes
+        // several, and it was visible in the very next capture.
+        let gap = ui.spacing().item_spacing.x;
+        //
+        // With the preview in its own window the row has **one** child, not
+        // three, so `horizontal_top` inserts **no** gaps and the two column
+        // floors are no longer both in play. Carrying the three-child numbers
+        // into the one-child case would reserve 16 pt of spacing that nothing
+        // consumes and refuse to lay the body out below 628 pt of content when
+        // 400 pt is now the honest floor — i.e. it would raise a horizontal
+        // scrollbar on a dialog narrow enough to be perfectly comfortable.
+        // That is the same class of defect as the one this whole file was
+        // rewritten for, arrived at from the opposite direction.
+        //
+        // ⇒ [`Columns`] is where both cases are decided, together, as a pure
+        // function of three numbers. See its own docs for why that is worth a
+        // type.
+        let split = Columns::split(outer_width, gap, self.preview_width, self.preview_popped);
+        let column_height = (body_height - SCROLLBAR_ALLOWANCE_PTS).max(MIN_BODY_HEIGHT_PTS);
+
+        // `preview_width` is a preference; `Columns::split` clamps only the
+        // value used for layout, so widening the window restores it. The drag
+        // is expressed against the clamped value (`Self::splitter`).
+        let preview_width = split.preview;
+        let options_width = split.options;
+
+        // SOLID SCROLLBARS, not egui's floating default.
+        //
+        // `ScrollStyle::default()` is `floating()`: a 2 pt sliver that
+        // allocates no space and fades out when the pointer is elsewhere.
+        // Functionally the body scrolls either way — but the operator's report
+        // was that a too-small dialog cuts content off, and a scrollbar nobody
+        // can see does not answer it.
+        //
+        // `foreground_color` on top of `solid()`, and that second step is not
+        // cosmetic either: a solid handle defaults to
+        // `widgets.inactive.bg_fill`, which in a light theme is a near-white
+        // against a near-white panel — measured on a capture, the bar was
+        // present, opaque, correctly sized, and invisible. `foreground_color`
+        // draws the handle from the same visuals' TEXT colour instead, so it
+        // inherits whatever contrast the active theme gives its text.
+        let mut scroll = egui::style::ScrollStyle::solid();
+        scroll.foreground_color = true;
+        scroll.bar_width = SCROLLBAR_WIDTH_PTS;
+        ui.style_mut().spacing.scroll = scroll;
+
+        let out = egui::ScrollArea::both()
+            // `auto_shrink` TRUE ON BOTH AXES, and the previous value was
+            // the defect rather than a setting near it.
+            //
+            // `auto_shrink([false, false])` means *"the content is at least as
+            // big as the viewport"* — and egui takes "the viewport" to be the
+            // area BEFORE its own bars are subtracted. So the content was, by
+            // construction, always at least one scrollbar wider than the space
+            // it was being measured against, and a bar could never be
+            // dismissed by any amount of resizing.
+            //
+            // Measured at 1300 x 900 after the widths had already been fixed:
+            // `print-body avail=1262 content=1262` — content exactly equal to
+            // the viewport, and both bars still drawn. That measurement is what
+            // moved the diagnosis from the widths to this flag.
+            //
+            // With it true the content is whatever the columns actually need,
+            // which is the only number a scrollbar decision can honestly be
+            // made from. The body no longer stretches to fill the window; it
+            // does not need to, because the columns are laid out to
+            // `content_width` and that is already the window less the
+            // allowance.
+            .auto_shrink([true, true])
+            .max_height(body_height)
+            .id_salt("print-dialog-body")
+            .show(ui, |ui| {
+                // scroll-row-exempt: its two children are the explicitly
+                // sized columns; wrapping them would stack the preview
+                // above the options rather than beside them.
+                ui.horizontal_top(|ui| {
+                    // R9, AND IT IS THE WHOLE OF ASK 2's DESIGN: WHILE THE
+                    // PREVIEW IS POPPED OUT, THIS COLUMN DRAWS NOTHING AT ALL.
+                    //
+                    // Not a greyed rectangle. Not a *"the preview is in another
+                    // window"* placard holding the same 340 pt open. Not a
+                    // dotted outline where it used to be. The column and its
+                    // splitter are **absent**, and the options take every point
+                    // they were using — which is why [`Columns::split`] gives
+                    // `options` the whole content width in that case rather
+                    // than merely giving the preview a width of zero.
+                    //
+                    // A stub here would be the exact thing this project's
+                    // no-placeholders rule exists to forbid: a surface that
+                    // occupies space, answers no question, and teaches the
+                    // operator that the dialog has a dead region in it.
+                    //
+                    // The route back is the popped window's own close button
+                    // — `Frame::closed`, which `popout::popped_preview` turns
+                    // straight into `preview_popped = false`. So there is
+                    // nothing for this branch to draw a control for either: the
+                    // window is in the taskbar, and closing it is the gesture.
+                    if !self.preview_popped {
+                        let placed = ui.allocate_ui_with_layout(
+                            egui::vec2(preview_width, column_height),
+                            egui::Layout::top_down(egui::Align::Min),
+                            |ui| match job.zip(context) {
+                                Some((job, context)) => preview::column(
+                                    ui,
+                                    &preview::Inputs {
+                                        doc,
+                                        job,
+                                        page_sizes,
+                                        context,
+                                    },
+                                    self,
+                                    column_height,
+                                    preview_width,
+                                    preview::Placement::InDialog,
+                                ),
+                                // The device would not describe itself.
+                                // Everything this column draws — sheet,
+                                // printable rectangle, margins — comes from
+                                // that description, and a guessed rectangle is
+                                // exactly the confidently wrong preview the
+                                // feature exists to prevent.
+                                None if self.device_pending => {
+                                    ui.horizontal_wrapped(|ui| {
+                                        let colour =
+                                            egui_shell::theme::Theme::of(ui.ctx()).palette.text;
+                                        ui.add(egui::Spinner::new().color(colour));
+                                        ui.label(t::device_pending());
+                                    });
+                                }
+                                None => {
+                                    ui.label(t::device_unavailable());
+                                }
+                            },
+                        );
+                        // The column's own rect, and it is published with
+                        // the UNGATED `ui_rect` on purpose.
+                        //
+                        // Its job is to answer *"was this column laid out at
+                        // all"*, and `diag::end_ui_frame` turns the frame it
+                        // stops being laid out into a `ui-rect-gone` line. That
+                        // line is the oracle for the absence half of
+                        // `ui-verify`'s `the_print_preview_pops_into_its_own_
+                        // window` — the half that separates "the pop-out window
+                        // appeared" from "the pop-out window appeared AND the
+                        // column went away", which is the difference between the
+                        // feature and a second copy of the preview.
+                        //
+                        // The visibility-gated form would be wrong here: a
+                        // column scrolled out of view is still laid out, and
+                        // reporting it as gone would make the check pass for a
+                        // reason that has nothing to do with popping out.
+                        crate::diag::ui_rect(REGION_PREVIEW_COLUMN, placed.response.rect);
+                        self.splitter(ui, column_height, preview_width);
+                    }
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(options_width, column_height),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| self.options_column(ui, job, doc.pages.len(), page_sizes),
+                    );
+                });
+            });
+
+        // The numbers this layout turned on, so a driven check can assert the
+        // deadlock is gone WITHOUT reading pixels — and so that "which width
+        // did it use" is answerable from outside the process, which is the
+        // question this defect turned on twice. Costs nothing when
+        // `PDFCER_DIAG` is unset.
+        // `content_w` is the LAID-OUT width — the columns plus the item gaps
+        // egui inserts between them — not the sum of the columns. Reporting the
+        // sum would report a number that is not what the scroll area measures,
+        // which is the mistake this whole defect was made of.
+        //
+        let content = split.laid_out();
+        let popped = self.preview_popped;
+        crate::diag::trace(|| {
+            format!(
+                "print-body outer_w={outer_width:.1} content_w={content:.1} popped={popped} \
+                 preview_w={preview_width:.1} options_w={options_width:.1} gap={gap:.1} egui_content={:?} egui_view={:?} \
+                 body_h={body_height:.1} column_h={column_height:.1}",
+                out.content_size,
+                out.inner_rect.size()
+            )
+        });
+    }
+
+    /// The draggable divider between the preview and the options.
+    fn splitter(&mut self, ui: &mut Ui, height: f32, effective_width: f32) {
+        let (rect, response) = ui.allocate_exact_size(
+            egui::vec2(SPLITTER_WIDTH_PTS, height),
+            egui::Sense::click_and_drag(),
+        );
+        // Against the EFFECTIVE width, not the stored preference. If the
+        // window is currently too narrow to honour the preference the two
+        // differ, and adding the delta to the preference would move a number
+        // nothing is drawing — the operator would drag and see nothing happen
+        // until the hidden value had unwound back into range. Adding it to what
+        // is on screen makes the first pixel of movement visible, always.
+        if response.dragged_by(egui::PointerButton::Primary) {
+            self.preview_width = effective_width + response.drag_delta().x;
+        }
+        // Double-click restores the default, which is the convention every
+        // splitter on this machine carries and costs one line. Without it a
+        // width dragged to an extreme has no way back except by feel.
+        if response.double_clicked() {
+            self.preview_width = PREVIEW_DEFAULT_WIDTH_PTS;
+        }
+        if response.hovered() || response.dragged() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+        }
+        // The line itself, centred in the hit area. The hit area is wider than
+        // the line on purpose: a 1 pt drag target is a 1 pt drag target.
+        let visuals = ui.visuals();
+        let stroke = if response.hovered() || response.dragged() {
+            egui::Stroke::new(2.0, visuals.widgets.hovered.fg_stroke.color)
+        } else {
+            egui::Stroke::new(1.0, visuals.widgets.noninteractive.bg_stroke.color)
+        };
+        let x = rect.center().x;
+        ui.painter().line_segment(
+            [
+                egui::pos2(x, rect.top() + SPLITTER_INSET_PTS),
+                egui::pos2(x, rect.bottom() - SPLITTER_INSET_PTS),
+            ],
+            stroke,
+        );
+        crate::diag::ui_rect(REGION_SPLITTER, rect);
+    }
+
+    //
+    // `mod.rs` owns what a print job IS — the device, the plan, the commit,
+    // what the operator is told afterwards. This file owns **where things are
+    // drawn and how wide they are**. The footer is a `ui.horizontal` that
+    // places two things in a row and picks no policy: the label it shows is
+    // chosen by `verdicts::ClipClaim::commit_label`, the ordering and the
+    // theme fill are `Host::buttons`', and all it does itself is set two
+    // request flags that `mod.rs` acts on after the frame. That is layout.
+    //
+    // It was moved because `mod.rs` stood at 1,492 lines against R2's 1,500
+    // and the pop-out preview needed a field, a call site and their reasons.
+    // Growing a file past a ceiling to add a feature is how a file gets a
+    // second reason to exist; moving the block whose subject this file already
+    // names — [`FOOTER_HEIGHT_PTS`] has lived here since the split — is how it
+    // keeps one. Nothing about the footer changed in the move; the diff is a
+    // cut and a paste plus two `super::` qualifications on `verdicts`.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// The footer: Close, the commit button, and the last outcome.
+    pub(super) fn footer(
+        &mut self,
+        ui: &mut Ui,
+        job: Option<&Job>,
+        page_sizes: &[(f64, f64)],
+        context: Option<&super::verdicts::Context>,
+    ) {
+        // scroll-row-exempt: drawn AFTER the body, so outside the scroll
+        // area that could raise a bar, and its one variable-width child
+        // is `.truncate()`d.
+        ui.horizontal(|ui| {
+            // Enter presses Print, drawn only when there is a job to send
+            // (`Host::buttons` owns order, fill and the Enter guard). The
+            // outcome is drawn FIRST: after the right-to-left button block it
+            // would sit past the row's edge and `Host::fit` would grow the
+            // window by its width every frame. `truncate()` bounds a driver's
+            // error text for the same reason; the trace keeps it whole.
+            match &self.outcome {
+                // A SUCCESS DRAWS NOTHING HERE, and the arm is kept rather
+                // than folded into `None` so the reason is where somebody
+                // looking for the missing receipt will find it.
+                //
+                //
+                // Drawing it in both places was considered and refused: two
+                // copies of one sentence is how they come to disagree, and the
+                // footer's copy would be the one nobody could act on.
+                Some(Ok(_)) => {}
+                Some(Err(detail)) => {
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(t::failed(detail))
+                                .color(ui.visuals().error_fg_color),
+                        )
+                        .truncate(),
+                    );
+                }
+                None => {}
+            }
+            match job.filter(|j| !j.plans.is_empty()) {
+                Some(job) => {
+                    // `ClipClaim::None` when there is no context, which
+                    // happens only when there is no job — and this arm has
+                    // one. The plain label is therefore not a fallback that
+                    // could hide a clip; it is what an unclipped job says.
+                    let label = context
+                        .map(|context| self.verdicts.claim(context, job, page_sizes))
+                        .unwrap_or(super::verdicts::ClipClaim::None)
+                        .commit_label()
+                        .unwrap_or_else(|| t::commit().to_owned());
+                    // THREE ROUTES, NOT TWO — `OPERATOR_REQUESTS.md` **O185**.
+                    //
+                    // Until 2026-09-14 the footer offered Print and Close, and
+                    // the operator's complaint was that neither said the thing
+                    // he meant: *"I set the printer up, close the window to go
+                    // check something, and it's all gone."* Keeping and
+                    // abandoning were sharing one button, so the button had to
+                    // pick one, and whichever it picked was wrong half the
+                    // time.
+                    //
+                    // Each arm below sets a [`super::Dismissal`] rather than a
+                    // close flag. The reason is read once, at `show`'s single
+                    // return, which is the only place that knows all three.
+                    self.save_pdf_button(ui);
+                    let (accepted, cancelled, kept) = pdfcer_gui_base::dialoghost::Host::footer(
+                        ui,
+                        (&label, t::commit_hover()),
+                        (t::cancel(), t::cancel_hover()),
+                        Some((t::keep_and_close(), t::keep_and_close_hover())),
+                    );
+                    if accepted {
+                        self.commit_requested = true;
+                    }
+                    if cancelled {
+                        self.dismissal = Some(super::Dismissal::Revert);
+                    }
+                    if kept {
+                        self.dismissal = Some(super::Dismissal::Keep);
+                    }
+                }
+                None => {
+                    // The same two meanings the job arm offers, minus the one
+                    // there is nothing to do. With no job there is nothing to
+                    // print, so the AFFIRMATIVE button is *Keep and close* —
+                    // which is why this is `buttons` and not `footer`: the
+                    // third route is not missing here, it has been promoted to
+                    // the first.
+                    //
+                    // Leaving it as the bare Close it was until O185 would
+                    // reproduce that request in miniature. An operator who
+                    // opens Print on a document with no printable pages, fixes
+                    // the copy count and the tray, then closes, would find the
+                    // window had thrown the settings away — on the one arm
+                    // where there was never a Print press available to keep
+                    // them.
+                    let (kept, cancelled) = pdfcer_gui_base::dialoghost::Host::buttons(
+                        ui,
+                        t::keep_and_close(),
+                        t::cancel(),
+                    );
+                    if kept {
+                        self.dismissal = Some(super::Dismissal::Keep);
+                    }
+                    if cancelled {
+                        self.dismissal = Some(super::Dismissal::Revert);
+                    }
+                }
+            }
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The relationships between this file's own constants.
+    //!
+    //! These are deliberately the ONLY thing asserted here. Whether a
+    //! scrollbar actually appears is egui's decision, made against a viewport
+    //! that exists only in a laid-out frame — see this module's header. It is
+    //! asserted by `ui-verify`'s
+    //! `print_dialog_body_does_not_deadlock_its_scrollbars`, which reads
+    //! egui's own numbers out of a running process and was falsified by
+    //! planting the defect back in.
+
+    use super::*;
+
+    //
+    // It asserted `BODY_CONTENT_WIDTH_PTS > COLUMN + COLUMN`, and its stated
+    // purpose was that a forgotten change *"would silently reintroduce the
+    // squeezed-column defect the `set_width` call exists to fix."* The
+    // relationship it pinned was true for every one of the many frames in which
+    // the operator was looking at two scrollbars he could not dismiss.
+    //
+    // It was a test of the WRONG QUANTITY, and that is worth keeping. A
+    // scrollbar appears when the content exceeds the **viewport**, and the
+    // viewport is egui's, is smaller than the space the widths were derived
+    // from, and does not exist until a frame has been laid out. No relationship
+    // between our own constants can decide it. The test could only ever have
+    // confirmed that we had been self-consistent about a number that was not
+    // the number.
+    //
+    // What replaced it is in two halves, because the question has two halves:
+    //
+    //  · the constants keep a property that is genuinely theirs — below;
+    //  · whether a bar is actually drawn is read out of a **running frame** by
+    //    `ui-verify`'s `print_dialog_body_does_not_deadlock_its_scrollbars`,
+    //    which reads egui's own `content_size` and `inner_rect` and was
+    //    falsified by planting this defect back in.
+
+    /// **The allowance must exceed the bar it allows for**, which is the single
+    /// property that decouples the two scroll axes.
+    #[test]
+    fn the_scrollbar_allowance_exceeds_the_scrollbar() {
+        // Bound to locals rather than compared as constant paths: comparing the
+        // paths directly is const-folded (`clippy::assertions_on_constants`),
+        // which makes a test pass by being erased rather than by being true.
+        let allowance = SCROLLBAR_ALLOWANCE_PTS;
+        let bar = SCROLLBAR_WIDTH_PTS;
+        assert!(
+            allowance > bar,
+            "the reservation ({allowance}) must exceed the bar's drawn width ({bar}), and by \
+             more than egui's own extra padding for a solid bar. At or below it, a bar on one \
+             axis consumes space the other axis was counting on and raises a second bar that \
+             cannot be dismissed."
+        );
+    }
+
+    /// **The default preview width sits inside its own bounds**, so a fresh
+    /// dialog and a double-clicked splitter both land somewhere legal.
+    #[test]
+    fn the_default_preview_width_is_within_its_own_floor() {
+        let default = PREVIEW_DEFAULT_WIDTH_PTS;
+        let floor = PREVIEW_MIN_WIDTH_PTS;
+        assert!(
+            default >= floor,
+            "the opening width ({default}) must be at least the floor ({floor}), or opening the \
+             dialog and double-clicking the splitter give two different layouts"
+        );
+    }
+
+    /// **The content floor is exactly its parts**, so the narrow case scrolls
+    /// rather than shredding a column.
+    #[test]
+    fn popping_the_preview_out_collapses_its_column_and_gives_the_room_away() {
+        let split = Columns::split(1000.0, 8.0, PREVIEW_DEFAULT_WIDTH_PTS, true);
+        assert!(
+            (split.preview - 0.0).abs() < f32::EPSILON,
+            "the preview column must be exactly zero wide while the preview is in its own \
+             window, and it was {}. Any positive width is a reserved hole in the dialog.",
+            split.preview
+        );
+        assert!(
+            (split.splitter - 0.0).abs() < f32::EPSILON,
+            "there is nothing to split, so the splitter must be zero wide and it was {}",
+            split.splitter
+        );
+        assert!(
+            (split.options - split.content).abs() < f32::EPSILON,
+            "the options column must take the whole content width ({}) when the preview is \
+             popped out, and it took {}. The difference is a hole the operator can see and \
+             cannot use.",
+            split.content,
+            split.options
+        );
+        assert!(
+            (split.laid_out() - split.content).abs() < f32::EPSILON,
+            "a one-child row has no item gaps, so what is laid out ({}) must equal the content \
+             width ({}); anything more is width the scroll area will raise a bar for",
+            split.laid_out(),
+            split.content
+        );
+    }
+
+    /// **And with it in place, both columns are there** — the other position of
+    /// the same switch.
+    #[test]
+    fn with_the_preview_in_place_both_columns_are_laid_out() {
+        let split = Columns::split(1000.0, 8.0, PREVIEW_DEFAULT_WIDTH_PTS, false);
+        assert!(
+            split.preview >= PREVIEW_MIN_WIDTH_PTS,
+            "the preview column must be at least its floor ({}) and was {}",
+            PREVIEW_MIN_WIDTH_PTS,
+            split.preview
+        );
+        assert!(
+            split.options >= OPTIONS_COLUMN_MIN_WIDTH_PTS,
+            "the options column must be at least its floor ({}) and was {}",
+            OPTIONS_COLUMN_MIN_WIDTH_PTS,
+            split.options
+        );
+        assert!(
+            (split.splitter - SPLITTER_WIDTH_PTS).abs() < f32::EPSILON,
+            "the splitter must be drawn between two columns"
+        );
+        assert!(
+            split.laid_out() <= split.content + split.gaps + f32::EPSILON,
+            "the row must not be laid out wider than the content width it was given plus the \
+             gaps that width already accounts for: {} against {} + {}",
+            split.laid_out(),
+            split.content,
+            split.gaps
+        );
+    }
+
+    /// **A narrow window with the preview popped out must not scroll**, which
+    /// is the reason the popped case has a floor of its own.
+    #[test]
+    fn a_narrow_dialog_with_the_preview_popped_out_still_fits_its_options() {
+        // 560 pt outer: comfortably above the window's own 520 pt floor and
+        // comfortably below `MIN_CONTENT_WIDTH_PTS`.
+        let split = Columns::split(560.0, 8.0, PREVIEW_DEFAULT_WIDTH_PTS, true);
+        assert!(
+            split.laid_out() <= 560.0 - SCROLLBAR_ALLOWANCE_PTS + f32::EPSILON,
+            "with the preview elsewhere, a 560 pt dialog must lay its options out in {} pt or \
+             less and it wanted {}",
+            560.0 - SCROLLBAR_ALLOWANCE_PTS,
+            split.laid_out()
+        );
+    }
+
+    #[test]
+    fn the_content_floor_is_the_sum_of_the_column_floors() {
+        let floor = MIN_CONTENT_WIDTH_PTS;
+        let parts = PREVIEW_MIN_WIDTH_PTS + SPLITTER_WIDTH_PTS + OPTIONS_COLUMN_MIN_WIDTH_PTS;
+        assert!(
+            (floor - parts).abs() < f32::EPSILON,
+            "the content floor ({floor}) must be exactly its parts ({parts}); anything less \
+             squeezes a column below its minimum without offering a scrollbar"
+        );
+    }
+}

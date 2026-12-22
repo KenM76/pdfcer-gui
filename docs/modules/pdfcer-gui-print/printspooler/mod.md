@@ -2,7 +2,7 @@
 
 ## Read this first: this module is the ADAPTER, and it is now live
 
-Everything else in [`crate::dialogs::print`] — the three tabs, the range
+Everything else in [`pdfcer_gui_printdialog::print`] — the three tabs, the range
 parser, the zoom anchor, the preview raster cache, the clip disclosure,
 the commit button's label — is written against the types *in here*.
 Nothing else in the dialog names a printing type, which is what confined

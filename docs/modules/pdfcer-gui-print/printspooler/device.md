@@ -11,7 +11,7 @@ offers, and what its driver currently holds.
 ## What is still true of both halves
 
 **This module and its parent are the only files in the crate that name
-`pdfcer_print`.** Everything else in [`crate::dialogs::print`] — the three
+`pdfcer_print`.** Everything else in [`pdfcer_gui_printdialog::print`] — the three
 tabs, the preview, the footer — is written against the mirrored types
 here. That is what confined "make printing work" to one module in
 August 2026, and it is worth keeping: see [`super`]'s header for the full
@@ -66,7 +66,7 @@ why the type has nowhere to put that case.
 ### `fn device_features`
 
 Consulted **before** offering the duplex control at all (R83), never
-after. [`crate::dialogs::print::PrintDialog::refresh_device`] calls it once per change
+after. [`pdfcer_gui_printdialog::print::PrintDialog::refresh_device`] calls it once per change
 of the selected printer — which is the fix for a defect the old shell
 still carries: it read features only for the *initially* selected device
 and never again, so switching printers left the duplex control gated on

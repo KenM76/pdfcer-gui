@@ -1,6 +1,6 @@
 //! # `text::print::batch` — printing several files with one setup
 //!
-//! The words for `pdfcer_gui::dialogs::print::batch`: the file list at the
+//! The words for `pdfcer_gui_printdialog::print::batch`: the file list at the
 //! top of the Print window when it was opened from Tools ▸ Batch ▸ Batch
 //! print…, and the one sentence a finished or partial batch leaves.
 

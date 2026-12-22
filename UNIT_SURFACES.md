@@ -133,8 +133,8 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 
 | # | Surface | Where | Why out of scope |
 |---|---|---|---|
-| 30 | Print scaling | `text/print.rs`; `dialogs/print/tabs.rs` | a percentage, not a length |
-| 31 | Print resolution | `dialogs/print/tabs.rs`; `text/print.rs` — `dpi_suffix` | a DPI — inches are implied by the unit itself, and it is not switchable in any print dialogue |
+| 30 | Print scaling | `text/print.rs`; `pdfcer-gui-printdialog/src/print/tabs.rs` | a percentage, not a length |
+| 31 | Print resolution | `pdfcer-gui-printdialog/src/print/tabs.rs`; `text/print.rs` — `dpi_suffix` | a DPI — inches are implied by the unit itself, and it is not switchable in any print dialogue |
 | 48 | DXF export *Units* control | `text/export_dxf.rs` — `units_heading`, `units_name`; enum in `pdfcer-core/src/export/dxf.rs` | a file-format field (`$INSUNITS`), separate vocabulary, two entries. See §2 |
 | 49 | DXF scale field | `text/export_dxf.rs` | a unitless ratio |
 | 50 | Find panel position | `text/find.rs` — `position` | `n of N`, not a coordinate |
@@ -442,7 +442,7 @@ unit, breaks a parser.
 | PDF `/Measure` `/U` | engine `Unit::abbrev` | the `/U` string, number format dictionary | it is **both** a file field and a UI label — see below |
 | DXF `$INSUNITS` | `pdfcer-core/src/export/dxf.rs` | `1` or `4` | a header integer |
 | Clipboard DIB | `clipboard.rs` — `dib_v5`, `pixels_per_metre` | pixels-per-metre `u32` | Win32 `BITMAPINFOHEADER` |
-| Raster / OCR scale | `ocr/mod.rs`, `app/actions/imageexport.rs`, `dialogs/print/preview.rs` | `units::scale_from_dpi` | passed to the renderer, never displayed |
+| Raster / OCR scale | `ocr/mod.rs`, `app/actions/imageexport.rs`, `pdfcer-gui-printdialog/src/print/preview.rs` | `units::scale_from_dpi` | passed to the renderer, never displayed |
 | Test assertion messages | `app/status/fitting.rs`, `canvas/rulers.rs`, `render/strategy.rs` and others | `"… {} pt …"` inside `assert!` | developer-facing, and these are **egui UI points** — layout units, not document lengths. Exclude the whole class |
 
 The last row is the one that wastes a day: a naive grep for `pt` in this crate is

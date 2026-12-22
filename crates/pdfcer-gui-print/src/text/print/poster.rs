@@ -1,6 +1,6 @@
 //! # `text::print::poster` — poster printing, one page across many sheets
 //!
-//! The words for `pdfcer_gui::dialogs::print::poster`. Acrobat's option names
+//! The words for `pdfcer_gui_printdialog::print::poster`. Acrobat's option names
 //! are kept (*Tile scale*, *Overlap*, *Cut marks*, *Labels*, *Tile only
 //! large pages*) so an operator who knows that dialog finds the same words.
 

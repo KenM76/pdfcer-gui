@@ -66,7 +66,7 @@ protection is the operating system's generic overwrite warning.
 
 ### `fn the_typed_range_is_the_print_dialogs_parser`
 
-Asserted here as well as in `dialogs::print::tabs` because the claim
+Asserted here as well as in `pdfcer_gui_printdialog::print::tabs` because the claim
 being made is not *"the parser works"* — that is tested there — it is
 *"this feature reaches THAT parser"*. A second implementation would pass
 the first assertion and fail the intent, and the way it would be

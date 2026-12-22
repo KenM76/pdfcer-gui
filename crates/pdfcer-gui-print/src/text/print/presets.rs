@@ -1,6 +1,6 @@
 //! # `text::print::presets` — the document's own print settings
 //!
-//! The words for `pdfcer_gui::dialogs::print::presets`.
+//! The words for `pdfcer_gui_printdialog::print::presets`.
 
 use crate::printspooler::Duplex;
 

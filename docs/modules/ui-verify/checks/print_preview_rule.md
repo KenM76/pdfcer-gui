@@ -4,7 +4,7 @@
 the file's `Print` layer usage, not the screen's rule.
 
 The preview and the spool take their options from one builder,
-`dialogs::print::commit::render_options`, so the preview's pixels stand for both.
+`pdfcer_gui_printdialog::print::commit::render_options`, so the preview's pixels stand for both.
 The check reads the share of the preview's raster that is not white
 (`print-preview-render ink= of=`) on one 200-point page built at run time:
 

@@ -46,14 +46,14 @@ rather than being taken on trust here.
 
 # Why the clearance is 95 pt and not 5
 
-`dialogs::print::ink` quantises the page into 256 cells on its long side —
+`pdfcer_gui_printdialog::print::ink` quantises the page into 256 cells on its long side —
 3.9 pt per cell here — and `InkMask::ink_extent` snaps an extent OUT to whole
 cells deliberately, so ink within one cell of a crop line reads as ink in the
 band. 95 pt is twenty-four cells.
 
 # ★ The page paints NO background rectangle, and that is load-bearing
 
-`dialogs::print::ink`'s header records the measurement: a real CAD export lays
+`pdfcer_gui_printdialog::print::ink`'s header records the measurement: a real CAD export lays
 a near-white background rectangle over the whole sheet — `(249, 249, 249)` in
 the file that was measured — and under a naive "anything not pure white is ink"
 test 97% of that sheet reads as ink. `INK_MAX_LEVEL` is 246 for that reason.

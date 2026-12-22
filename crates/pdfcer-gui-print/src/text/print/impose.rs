@@ -1,6 +1,6 @@
 //! # `text::print::impose` — several pages per sheet, and booklets
 //!
-//! The words for `pdfcer_gui::dialogs::print::impose`. Acrobat's names are
+//! The words for `pdfcer_gui_printdialog::print::impose`. Acrobat's names are
 //! kept (*Multiple*, *Booklet*, *Pages per sheet*, *Page order*, *Binding*).
 
 use pdfcer_print::imposition::{

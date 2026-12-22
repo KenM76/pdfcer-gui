@@ -1,6 +1,6 @@
 //! # `text::print::lines` — one fixed line width for the whole print
 //!
-//! The words for `pdfcer_gui::dialogs::print::lines`.
+//! The words for `pdfcer_gui_printdialog::print::lines`.
 
 /// The checkbox that replaces the document's line weights with one width.
 #[must_use]

@@ -1,6 +1,6 @@
 //! # `text::print::saved` — the words of the Print window's Preset row
 //!
-//! The words for `pdfcer_gui::dialogs::print::saved`.
+//! The words for `pdfcer_gui_printdialog::print::saved`.
 
 use crate::presetname::{MAX_NAME, NameRefusal};
 
