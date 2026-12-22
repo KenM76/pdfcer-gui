@@ -92,6 +92,8 @@ members = [
     "crates/pdfcer-gui-forms",
     # pdfcer-gui-properties — the Properties panel's selection sections.
     "crates/pdfcer-gui-properties",
+    # pdfcer-gui-textedit — the on-canvas text editor.
+    "crates/pdfcer-gui-textedit",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

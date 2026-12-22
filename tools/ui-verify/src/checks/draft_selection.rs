@@ -207,7 +207,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              {presses} presses.\n\
              The shell publishes this line on every draft change, with `none` when nothing is \
              selected — so silence about a selection means `Draft::mark` never left `None`. Look \
-             at the ArrowRight arm in `canvas::textedit::typing`: it must call `caret::moved` \
+             at the ArrowRight arm in `pdfcer_gui_textedit::typing`: it must call `caret::moved` \
              with the event's own `modifiers.shift`, and reading the FRAME's modifiers instead \
              is the classic way for a Shift that was genuinely held to arrive as `false`. \
              Trace: {}.",
@@ -243,7 +243,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if !dropped {
         return Ok(Some(format!(
             "★ THE SELECTION SURVIVED AN UNSHIFTED MOVE: the last `{SELECT_EVENT}` line is `{}`.\n\
-             Rule 4 in `canvas::textedit::caret`'s selection section — any movement without Shift \
+             Rule 4 in `pdfcer_gui_textedit::caret`'s selection section — any movement without Shift \
              drops it. Its absence leaves a highlight on screen after the caret has walked out of \
              it, and the NEXT keystroke then deletes text the operator is no longer looking at, \
              which is the worst outcome available here. Every movement arm must pass \
@@ -291,10 +291,10 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ THE POINTER SWEEP SELECTED NOTHING: the drag across the editor box raised no \
              `{SELECT_EVENT}` line with a non-zero `n`.\n\
-             Three places to look, in order. `canvas::textedit::paint` must publish the box and \
-             the galley through `canvas::textedit::hit` — if it does not, the pointer handler \
+             Three places to look, in order. `pdfcer_gui_textedit::paint` must publish the box and \
+             the galley through `pdfcer_gui_textedit::hit` — if it does not, the pointer handler \
              has nothing to hit-test against and answers `false` every frame. \
-             `canvas::textedit::keys::pointer` must read `press_origin` rather than the current \
+             `pdfcer_gui_textedit::keys::pointer` must read `press_origin` rather than the current \
              position to decide the gesture belongs to the box. And `place::click` must stand \
              aside for a press inside the box, or the ladder commits the draft and opens a new \
              one from the PAGE at that point — which is not the text on screen, because the box \

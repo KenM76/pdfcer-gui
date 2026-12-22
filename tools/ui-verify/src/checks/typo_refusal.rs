@@ -271,7 +271,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              · `span_from_pin=0` with `one_operator=false` is the defect he reported, returned. \
              `Pass 256.0`: *a pinned request never spans*, so a `find` sent beside a pin is \
              confined to one show operator, and his producer writes one glyph per operator. \
-             `canvas::textedit::plan` must set `EditRequest::span_from_pin` whenever the run \
+             `pdfcer_gui_textedit::plan` must set `EditRequest::span_from_pin` whenever the run \
              is written across more than one.\n\
              · `pinned=false` is the pin having been dropped, which is the other way to get \
              here and the dangerous one — `find_anchor` tries a single-operator match across \
@@ -279,7 +279,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              when a single-operator twin exists on that page.\n\
              · no `edit-text-pin` line means the plan read no provenance at all, so nothing \
              was measured and the pin was never even a decision.\n\
-             ★★ `canvas::textedit::glyphwall` holds this as unit tests over two authored \
+             ★★ `pdfcer_gui_textedit::glyphwall` holds this as unit tests over two authored \
              fixtures; run it first, because if it is GREEN the planner is fine and the \
              problem is between the caret and the plan. Trace: {}.",
             session.trace_path().display()
@@ -362,7 +362,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  edit here is not a defect he reports; it is one he finds later, in a file he \
                  has already sent.\n\
                  ★ The shipped mechanism keeps the pin: `EditRequest::spanning_from` starts \
-                 the span search at the pinned operator. `canvas::textedit::Plan::occurrences` \
+                 the span search at the pinned operator. `pdfcer_gui_textedit::Plan::occurrences` \
                  carries the engine's own ruling that counting occurrences is NOT a weaker \
                  version of the same thing, and \
                  `glyphwall::a_typo_that_appears_twice_on_the_page_edits_the_one_that_was_clicked` \
@@ -375,7 +375,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             return Ok(Some(format!(
                 "★★★ THE EDIT LANDED AND THE PLAN'S OWN LINE DOES NOT ADD UP: `pinned={p} \
                  span_from_pin={} one_operator={}`.\n\
-                 ★ `canvas::textedit::plan` emits exactly two shapes. \
+                 ★ `pdfcer_gui_textedit::plan` emits exactly two shapes. \
                  `span_from_pin=0 one_operator=true` — one show operator, the pin alone names \
                  it. `span_from_pin=1 one_operator=false` — several, and the match spans from \
                  the pin. Anything else means the emitter and the decision have drifted apart, \
@@ -393,7 +393,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  line carrying `pinned=`, so this check cannot tell a build that kept the pin \
                  from one that drops it unconditionally — and those two are a working program \
                  and a silent wrong-edit waiting to happen. The trace field is the whole \
-                 instrument here; `canvas::textedit::plan` writes it. Trace: {}.",
+                 instrument here; `pdfcer_gui_textedit::plan` writes it. Trace: {}.",
                 session.trace_path().display()
             )));
         }

@@ -259,7 +259,7 @@ fn refusal(trace: &crate::trace::Trace, typed: &str, path: &str) -> Option<Strin
     {
         return Some(format!(
             "★★★★ `{typed}` was refused at the keystroke (`{}`): the keystroke query \
-             (`canvas::textedit::repertoire`) was not asked with the installed faces. Trace: {path}.",
+             (`pdfcer_gui_textedit::repertoire`) was not asked with the installed faces. Trace: {path}.",
             line.raw
         ));
     }

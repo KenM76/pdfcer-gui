@@ -1,6 +1,6 @@
 dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates/pdfcer-gui-base/src/smartselect.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
-dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/textedit/history.rs, crates/pdfcer-gui/src/canvas/textedit/note.rs
+dup crates/pdfcer-gui-textedit::id in crates/pdfcer-gui-textedit/src/history.rs, crates/pdfcer-gui-textedit/src/note.rs
 dup crates/pdfcer-gui::mm_box in crates/pdfcer-gui/src/dialogs/new_document.rs, crates/pdfcer-gui/src/dialogs/page_size.rs
 dup crates/pdfcer-gui::shown in crates/pdfcer-gui/src/panels/layers/combine.rs, crates/pdfcer-gui/src/panels/properties/layer.rs
 dup tools/ui-verify::about_centre in tools/ui-verify/src/checks/dimension_circular_label_drag.rs, tools/ui-verify/src/checks/dimension_display_menu.rs
@@ -279,11 +279,11 @@ fn crates/pdfcer-gui/src/canvas/rotating.rs::commit_annotation
 fn crates/pdfcer-gui/src/canvas/rotating.rs::drag
 fn crates/pdfcer-gui/src/canvas/selection/annot.rs::selectable_on
 fn crates/pdfcer-gui/src/canvas/strip.rs::track_current_page
-fn crates/pdfcer-gui/src/canvas/textedit/paint.rs::preview
-fn crates/pdfcer-gui/src/canvas/textedit/place.rs::click
-fn crates/pdfcer-gui/src/canvas/textedit/place.rs::resolve_run
-fn crates/pdfcer-gui/src/canvas/textedit/plan.rs::plan
-fn crates/pdfcer-gui/src/canvas/textedit/shaped.rs::paint
+fn crates/pdfcer-gui-textedit/src/paint.rs::preview
+fn crates/pdfcer-gui-textedit/src/place.rs::click
+fn crates/pdfcer-gui-textedit/src/place.rs::resolve_run
+fn crates/pdfcer-gui-textedit/src/plan.rs::plan
+fn crates/pdfcer-gui-textedit/src/shaped.rs::paint
 fn crates/pdfcer-gui/src/canvas/tier.rs::decide
 fn crates/pdfcer-gui/src/canvas/tool/arm.rs::cursor_for
 fn crates/pdfcer-gui/src/canvas/tool/arm.rs::retire_forbidden

@@ -582,7 +582,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // --- 5: THE OFFER FINISHES THE JOB, WITH NO SECOND GESTURE ------------
     //
     //
-    // They travel with the refusal now (`canvas::textedit::Committing`), so the
+    // They travel with the refusal now (`pdfcer_gui_textedit::Committing`), so the
     // block re-raises `Action::CommitTextEdit` itself on the frame the face
     // lands. A commit line after this point therefore has exactly one possible
     // author, because the harness has stopped touching the machine.
@@ -611,7 +611,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              nothing after the face was chosen.\n\
              Taking the offer must re-apply the edit the operator already typed. Three things \
              can break that and each leaves this exact silence: the refusal was recorded \
-             without `canvas::textedit::last_commit`, so `RefusedCharacter::typed` is `None` \
+             without `pdfcer_gui_textedit::last_commit`, so `RefusedCharacter::typed` is `None` \
              and there is nothing to retype; `plan` stopped writing that slot, so the words \
              were never kept; or `refusedchar::section` reached the `swapped` arm and pushed \
              no `Action::CommitTextEdit`. From the operator's chair all three are the font \
@@ -641,7 +641,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // `Pass 257.0` (engine `5e95805`, released in v0.41.0) paid it. Every
     // text-edit planner takes `&DocumentView<'_>`; every `EditSession` verb
     // passes `self.view()`; handing a planner the base revision is a compile
-    // error. `pdfcer-gui`'s `canvas::textedit::facewall::\
+    // error. `pdfcer-gui`'s `pdfcer_gui_textedit::facewall::\
     // the_engine_types_into_a_face_it_just_swapped_in` asserts the SUCCESS now,
     // in both request shapes.
     //
@@ -696,12 +696,12 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              into the session overlay, and this check accepted the refusal provided the \
              block said so. The engine fixed that, so the refusal is a defect again.\n\
              \u{2605}\u{2605} READ THIS FIRST, because it decides which repository to open: \
-             run `cargo test -p pdfcer-gui --lib canvas::textedit::facewall`. That module \
+             run `cargo test -p pdfcer-gui --lib pdfcer_gui_textedit::facewall`. That module \
              makes one `EditSession`, calls `format_text` then `edit_text`, and locates both \
              by find text alone \u{2014} **no operand this shell computes is in the request**. \
              If it is RED the engine has regressed and the fix is not here. If it is GREEN \
              the engine is fine and the shell is handing it something stale: read \
-             `canvas::textedit::plan`, which re-derives the pin from the page as it now \
+             `pdfcer_gui_textedit::plan`, which re-derives the pin from the page as it now \
              stands, and `refusedchar::section`'s retype arm.\n\
              \u{26a0} If the refusal you are reading says the run's font resource is \
              `unresolvable in the target stream's resources`, that IS the old engine defect \

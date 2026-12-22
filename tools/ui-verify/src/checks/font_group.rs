@@ -362,7 +362,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              read the trace and found `properties-panel ... kind=Text` over a selection of \
              exactly one: the object IS text by `summary::object_kind`, and it is not a \
              multi-selection. What is left. (1) **The object's byte span holds no placeable \
-             show operator**, so `canvas::textedit::pin::object_text` found no runs - the one \
+             show operator**, so `pdfcer_gui_textedit::pin::object_text` found no runs - the one \
              direction in which the condition `selection.text_runs` and the operand are \
              allowed to disagree, and it is documented as harmless because the verbs decline. \
              Look for a `text-operand-resolved ... runs=0` line in the trace; if it is there, \

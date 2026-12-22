@@ -89,7 +89,7 @@ impl PdfcerApp {
     }
 }
 
-/// Every command this build has, plus the start-up hooks dialogs and canvas need.
+/// Every command this build has, plus the start-up hooks dialogs, canvas and editor need.
 fn registered_commands() -> CommandRegistry {
     let mut commands = CommandRegistry::new();
     crate::shell::commands::register(&mut commands);
@@ -105,6 +105,13 @@ fn registered_commands() -> CommandRegistry {
         fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
         grace_frames: crate::canvas::minreveal::REVEAL_GRACE_FRAMES,
     });
+    // The text editor copies through the shell's clipboard and asks Save's question.
+    crate::canvas::textedit::hooks::set_hooks(crate::canvas::textedit::hooks::Hooks {
+        copy: crate::canvas::textsel::clipboard::copy,
+        has_file: crate::app::save::has_a_file,
+    });
+    // A typed letter's subset may grow from this computer's fonts; a suite never reads them.
+    crate::canvas::textedit::installed::search_os_fonts(!cfg!(test));
     commands
 }
 

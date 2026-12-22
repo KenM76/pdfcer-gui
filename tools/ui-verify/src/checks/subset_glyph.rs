@@ -123,7 +123,7 @@ fn judge(session: &Session) -> Result<std::result::Result<String, String>> {
     {
         return Ok(Err(format!(
             "★★★★ `{TYPED}` was refused at the keystroke (`{}`), though the subset's program \
-             outlines it. The keystroke query (`canvas::textedit::repertoire`) and the \
+             outlines it. The keystroke query (`pdfcer_gui_textedit::repertoire`) and the \
              commit (`editmodel::disposition::options`) must both carry the embedded \
              program reader from `editmodel::disposition::typing`. Trace: {path}.",
             line.raw

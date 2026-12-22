@@ -190,7 +190,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             format_args!(
                 "`{NOWHERE_EVENT}` line after Down and Up, from run {from}. The second half of \
                      that is what makes this an accusation rather than a guess: \
-                     `canvas::textedit::blocks::step` traces BOTH outcomes, so a build whose model \
+                     `pdfcer_gui_textedit::blocks::step` traces BOTH outcomes, so a build whose model \
                      merely found nothing would still have said so. Silence means the key events \
                      did not arrive at `typing`'s arrow arm at all — look for an earlier arm that \
                      swallowed them, a draft that is not run-anchored, or a frame where the canvas \

@@ -284,6 +284,8 @@ pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 # pdfcer-gui-properties: the Properties panel's selection sections.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+# pdfcer-gui-textedit: the on-canvas text editor, re-exported at `canvas::textedit`.
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.

@@ -806,13 +806,14 @@ pub(super) fn interact(
                 });
                 if phase == crate::canvas::gesture::Phase::Complete
                     && let Some(page) = doc.current_page()
+                    && let Some(ends) = markup::band::endpoints(from, to, page)
                 {
                     crate::canvas::textedit::begin_box(
                         &ctx,
-                        (page_index, page),
+                        page_index,
                         kind.unwrap_or(crate::canvas::textedit::TextEditKind::Add),
                         from,
-                        to,
+                        ends,
                     );
                 }
             }

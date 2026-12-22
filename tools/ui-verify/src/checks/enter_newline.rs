@@ -203,7 +203,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if means != "NewLine" {
         return Ok(Some(format!(
             "★★★ ENTER MEANT `{means}` IN A CLICKED DRAFT, and it must mean `NewLine`.\n\
-             `canvas::textedit::keys::enter_means` decides this and is unit-tested, so a \
+             `pdfcer_gui_textedit::keys::enter_means` decides this and is unit-tested, so a \
              disagreement here means the ARM is not asking it, or the anchor is not what the \
              caret line says. `Commit` in particular is the pre-O127 behaviour returning: the \
              operator's *\"can the enter key create new lines\"* answered by an edit finishing \

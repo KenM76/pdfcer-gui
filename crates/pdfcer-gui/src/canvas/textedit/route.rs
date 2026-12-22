@@ -4,7 +4,7 @@
 //! [`super::click`]. A click on a note or on a fillable form field settles any
 //! open draft and opens no caret, leaving the click to that surface. Otherwise
 //! the caret is placed; a refusal is raised as
-//! [`CanvasDecline::TextClick`] for the status bar and traced as
+//! `CanvasDecline::TextClick` for the status bar and traced as
 //! `text-edit-declined reason=…`, with `via` appended.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/textedit/route.md`.
@@ -18,7 +18,7 @@ use crate::canvas::mapping::PageMapping;
 use crate::canvas::pick::{PickClass, PickFilter};
 use crate::canvas::tool::CanvasTool;
 use crate::panels::objects::provider::ObjectModelProvider;
-use pdfcer_gui_base::subactions::CanvasDecline;
+pub use pdfcer_gui_textedit::sweep::decline;
 
 /// One text-tool click, as `canvas::clicking` resolved it.
 pub struct Routed<'a> {
@@ -70,15 +70,6 @@ pub fn click(r: &Routed<'_>, actions: &mut Vec<Action>) -> bool {
             false
         }
     }
-}
-
-/// Raise `refusal` for the status bar and trace it with `via` appended.
-pub fn decline(actions: &mut Vec<Action>, refusal: super::Refusal, via: &str) {
-    actions.push(Action::DeclineOnCanvas(CanvasDecline::TextClick(refusal)));
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        format!("text-edit-declined reason={refusal:?}{via}")
-    });
 }
 
 /// The surface other than the caret that owns this click, if any.

@@ -20,7 +20,8 @@
 //!
 //! ## The harness seam lives here, not in the preference
 //!
-//! [`folders`] appends a directory named by an environment variable, so
+//! [`folders`] appends a directory named by an environment variable
+//! (`pdfcer_gui_textedit::installed::search`), so
 //! `ui-verify` can supply the one input an operator supplies through Settings
 //! without the harness rewriting `userdata/preferences.txt` — a file that
 //! belongs to whoever is running the build, and that a check has no business
@@ -36,16 +37,6 @@ use crate::app::prefs::Prefs;
 use crate::app::state::Status;
 use crate::dialogs::DialogsState;
 
-/// A font folder supplied by the harness, in addition to the operator's.
-///
-/// **Additional, never a replacement.** A variable that *replaced* the
-/// preference would let a check pass on a build whose preference plumbing was
-/// broken end to end — the harness would be testing its own environment
-/// variable. Appending means the operator's folders are still read on the same
-/// run, so the check exercises the real path and only adds to its input.
-// ui-text-exempt: an environment variable name, never displayed.
-const FONT_DIR_ENV: &str = "PDFCER_DIAG_FONT_DIR";
-
 /// Whether this file owns `id`.
 #[must_use]
 pub(crate) fn handles(id: &str) -> bool {
@@ -56,38 +47,7 @@ pub(crate) fn handles(id: &str) -> bool {
 /// Where pdfcer may look for a donor font on this run.
 #[must_use]
 pub(crate) fn folders(prefs: &Prefs) -> Vec<PathBuf> {
-    search(prefs, prefs.use_os_fonts)
-}
-
-/// Where a typed letter's embedded subset may be extended from: this
-/// computer's font folder whatever `use_os_fonts` says, because a face there
-/// is used only once the engine has proved it is the subset's own font. Tests
-/// leave it out, so a suite never reads the machine's fonts.
-#[must_use]
-pub(crate) fn augment_folders(prefs: &Prefs) -> Vec<PathBuf> {
-    search(prefs, !cfg!(test))
-}
-
-fn search(prefs: &Prefs, os: bool) -> Vec<PathBuf> {
-    // The operator's own folders, then this computer's if they asked for
-    // them (`OPERATOR_REQUESTS.md` O50), then anything the harness named.
-    //
-    // `search_path` owns the second step, including the rule that a folder
-    // already listed by hand is not added twice -- so an operator who typed
-    // `C:\Windows\Fonts` into the list and then ticked the box does not spend
-    // two of their `prefs::fonts::MAX_FOLDERS` slots saying one thing.
-    let mut out = crate::app::prefs::fonts::search_path(&prefs.font_folders, os);
-    if let Ok(extra) = std::env::var(FONT_DIR_ENV) {
-        // Semicolon-separated, matching the platform's own `PATH` convention
-        // rather than inventing one. A colon would be ambiguous with a drive
-        // letter on the platform this ships on.
-        for part in extra.split(';') {
-            if let Some(path) = crate::app::prefs::fonts::parse_one(part) {
-                crate::app::prefs::fonts::add(&mut out, &path);
-            }
-        }
-    }
-    out
+    pdfcer_gui_textedit::installed::search(prefs, prefs.use_os_fonts)
 }
 
 /// Dispatch a font command.

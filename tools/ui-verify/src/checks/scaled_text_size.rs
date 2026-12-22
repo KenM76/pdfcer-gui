@@ -261,7 +261,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if let Some(drawn) = subject.drawn.filter(|d| (read.size - d).abs() > 0.05) {
         return Ok(Some(format!(
             "★ Properties reads `{:.2}` pt for text drawn at {drawn} pt (`1 Tf` under a \
-             {drawn}-point text matrix). `canvas::textedit::pin::inspect` must report \
+             {drawn}-point text matrix). `pdfcer_gui_textedit::pin::inspect` must report \
              `drawn_size`, the Tf operand times `em_scale`. Trace: {}.",
             read.size,
             session.trace_path().display()

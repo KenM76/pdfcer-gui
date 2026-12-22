@@ -273,7 +273,7 @@ fn arrows_and_enter(d: &Drive<'_>, report: &mut CheckReport) -> Result<Option<St
         };
         return Ok(Some(format!(
             "★★★★ Enter inside the draft pressed a ribbon button: `{}`. An earlier Tab \
-             walked egui's focus out of the draft; `canvas::textedit::claim_tab`, run from \
+             walked egui's focus out of the draft; `pdfcer_gui_textedit::claim_tab`, run from \
              the `app::keyclaim` plugin, is what keeps it in. Trace: {}.",
             pressed.raw, d.path
         )));

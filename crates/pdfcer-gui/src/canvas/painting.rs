@@ -792,6 +792,7 @@ pub(super) fn draw(
                 map,
                 pen,
             },
+            crate::canvas::textedit::freetext::paint,
         );
     }
 

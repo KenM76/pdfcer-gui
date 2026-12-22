@@ -210,7 +210,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              the Enter committed the draft instead — so the first line was written, the second \
              line's keystrokes went nowhere, and the operator is left with an ordinary \
              single-line run as evidence that something happened.\n\
-             Look at `canvas::textedit::typing`'s Enter arm: it must insert when the anchor is \
+             Look at `pdfcer_gui_textedit::typing`'s Enter arm: it must insert when the anchor is \
              `Anchor::Box` and the command modifier is absent, and commit otherwise. `n=0` \
              would mean the text never reached the request at all. Trace: {}.",
             session.trace_path().display()

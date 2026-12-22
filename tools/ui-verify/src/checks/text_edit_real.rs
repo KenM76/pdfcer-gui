@@ -45,7 +45,7 @@ const BECAME_ADD_EVENT: &str = "text-edit-became-add";
 const MAX_FOLLOWERS: u64 = 64;
 
 /// `edit-text-left-edge` — the edited line's position in PDF user-space points,
-/// read either side of the commit. `canvas::textedit::report::trace_left_edge`
+/// read either side of the commit. `pdfcer_gui_textedit::report::trace_left_edge`
 /// carries the argument for why displacement and not the follower count.
 const LEFT_EDGE_EVENT: &str = "edit-text-left-edge";
 
@@ -245,7 +245,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `Pass 119.0` (2026-08-20) made form-XObject text editable and \
              `Editability::InsideForm` is `#[deprecated]` and never returned by the engine. A \
              build reporting it has reinstated the shell-side guard that was deleted the same \
-             day — see `canvas::textedit::Refusal`, whose `InsideForm` variant's replacement \
+             day — see `pdfcer_gui_textedit::Refusal`, whose `InsideForm` variant's replacement \
              carries the whole episode. On this document that guard refuses roughly 99 % of the \
              text the operator wants to edit: 1,696 show operators inside the form against 3,007 \
              metadata glyphs in the page stream. Trace: {}.",
@@ -265,7 +265,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // (`pdfcer extract-text --pages 1 --json`); the nearest to the aim is
     // `DRAWING NO` at `x 2151.5-2186.5`. The point is a hundred and fifty
     // points of blank title-block paper. The shell then did what
-    // `canvas::textedit::place` has done since 2026-08-19, at the operator's
+    // `pdfcer_gui_textedit::place` has done since 2026-08-19, at the operator's
     // own request — *"How do I make new text when I click on the canvas and
     // expect to edit there?"* — and turned the Edit draft into an Add draft:
     //
@@ -533,7 +533,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // theoretical collision. The result would be an edit that succeeded on the
     // wrong glyph, silently.
     //
-    // `canvas::textedit::plan` therefore names the target from the same
+    // `pdfcer_gui_textedit::plan` therefore names the target from the same
     // provenance record it takes the pin from — the two fields are one fact —
     // and `edit-text-target` is that decision, observable.
     //
@@ -745,7 +745,7 @@ fn decline_message(session: &Session, declined: Option<&str>) -> String {
         }
         None => format!(
             "THE CLICK PRODUCED NEITHER A CARET NOR A DECLINE. The tool armed and the press \
-             reached no `canvas::textedit::click` at all, so the routing dropped it before the \
+             reached no `pdfcer_gui_textedit::click` at all, so the routing dropped it before the \
              hit test. Look at `gesture::press_kind`'s caret rung and `canvas::interact`'s click \
              routing. ★ This is the worst of the three outcomes: it is silent on both channels, \
              which is precisely what the operator described. Trace: {trace}."

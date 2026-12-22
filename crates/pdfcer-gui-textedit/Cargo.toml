@@ -1,0 +1,27 @@
+# pdfcer-gui-textedit: the on-canvas text editor. The draft, its caret and
+# keys, the planning of an edit into one engine request, the shaped preview,
+# reflow, the text box typed in place, and the fonts it searches.
+# `pdfcer-gui` re-exports it at `canvas::textedit` and keeps the halves that
+# name the armed tool, the page view or the dispatch: the click route, the
+# width grip, the text-box rubber band and raster patch.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-textedit"
+description = "The pdfcer-gui on-canvas text editor."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

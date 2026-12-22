@@ -468,7 +468,7 @@ good directory.
 
 ### What is true
 
-`canvas/textedit/pen.rs` types `TextPen::face` as `Std14` and holds
+`pdfcer-gui-base/src/editmodel/pen.rs` types `TextPen::face` as `Std14` and holds
 `pub const FACES: &[Std14]`, fourteen entries written out by hand. An installed
 font is not expressible on the pen, and the module header says a donor font is
 deliberately not there.

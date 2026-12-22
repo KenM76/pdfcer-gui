@@ -16,7 +16,8 @@
 #      mid-word.
 #
 # So any guard that means "the operator is typing, leave this key alone" has to
-# ask about both. `canvas::textedit::composing` is that question.
+# ask about both. `pdfcer_gui_textedit::composing` (re-exported as
+# `canvas::textedit::composing`) is that question.
 #
 # ---------------------------------------------------------------------------
 # The two defects that produced this file
@@ -58,7 +59,7 @@
 # WHAT IS ALLOWED
 # ===========================================================================
 #
-# * `canvas::textedit::composing` — the one implementation.
+# * `pdfcer_gui_textedit::composing` — the one implementation.
 # * comments and doc comments, which discuss the predicate constantly.
 # * `app::keyboard`'s tests, which assert on the raw egui state to prove the
 #   harness reaches the condition at all.
@@ -93,7 +94,7 @@ fi
 
 echo "check-typing-guard: one predicate for \"is the operator typing?\"…"
 
-ALLOWED_FILE="crates/pdfcer-gui/src/canvas/textedit/mod.rs"
+ALLOWED_FILE="crates/pdfcer-gui-textedit/src/lib.rs"
 
 violations=0
 while IFS= read -r hit; do

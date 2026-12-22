@@ -221,7 +221,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             return Ok(Some(format!(
                 "THE CLICK PLACED NO CARET. The tool armed and a click on `{REPLACED}` produced \
                  no `text-edit-caret` line. Either the press was not routed to \
-                 `canvas::textedit::click` (check `gesture::press_kind`'s caret rung and \
+                 `pdfcer_gui_textedit::click` (check `gesture::press_kind`'s caret rung and \
                  `canvas::interact`'s click routing) or the hit test found no run — a \
                  `text-edit-declined` line would say which. Trace: {}.",
                 session.trace_path().display()
@@ -252,7 +252,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             return Ok(Some(format!(
                 "CLICKING AWAY COMMITTED NOTHING. A caret was placed, `{TYPE_ENV}` seeded it \
                  with {TYPED:?}, and a click on blank paper produced no `text-edit-plan` — \
-                 so `canvas::textedit::click`'s commit-the-existing-draft rule did not fire. \
+                 so `pdfcer_gui_textedit::click`'s commit-the-existing-draft rule did not fire. \
                  Trace: {}.",
                 session.trace_path().display()
             )));

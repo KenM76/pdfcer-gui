@@ -499,7 +499,7 @@ fn drive_blank_paper(ctx: &CheckContext, report: &mut CheckReport) -> Result<Opt
              The text tool was armed and the pointer was put at page {} ({aim_x}, {aim_y}) in \
              PDF user space, and `{CARET_EVENT}` was not emitted after that gesture. This is \
              NOT the old defect — the old defect emitted a caret naming the wrong run. It \
-             means the click did not reach `canvas::textedit::place::click` at all.\n\
+             means the click did not reach `pdfcer_gui_textedit::place::click` at all.\n\
              Look at, in order: (1) whether the point converted — a `--doc-point` page that \
              does not exist makes `doc_to_window` succeed and aim at nothing; (2) whether the \
              bare `T` is still arming the caret rather than the sweep; (3) whether a panel or \

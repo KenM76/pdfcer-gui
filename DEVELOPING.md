@@ -783,7 +783,7 @@ cannot object.** `egui::Pos2` is screen space, canvas space, page space and
 per-viewport space at once — one type for four coordinate systems, so a
 position computed twice by two routes type-checks whichever route is wrong.
 The discipline is to compute once and pass it along: *the galley that was
-drawn is the galley that is hit-tested* (`canvas/textedit/hit.rs`). Where a
+drawn is the galley that is hit-tested* (`pdfcer-gui-textedit/src/hit.rs`). Where a
 second derivation is unavoidable, assert the two agree rather than trusting
 that they will.
 

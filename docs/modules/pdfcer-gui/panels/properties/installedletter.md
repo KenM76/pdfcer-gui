@@ -11,7 +11,7 @@ Only when all hold (`canvas::textedit::installed::letter_commit`):
 - a text draft is still open on that page's run;
 - no face is already planned for the run (`canvas::textedit::reface`); that
   route needs no installed font;
-- there is at least one font folder (`app::dispatch::fonts::augment_folders`).
+- there is at least one font folder (`pdfcer_gui_textedit::installed::augment_folders`).
 
 Otherwise nothing is drawn, not a disabled button.
 

@@ -33,7 +33,7 @@ const DECLINED_EVENT: &str = "text-edit-declined";
 /// `text-edit-became-add reason=no-run-under-the-click` — the aim was on paper.
 const BECAME_ADD_EVENT: &str = "text-edit-became-add";
 
-/// The draft's own account of its selection, as `canvas::textedit::keys`
+/// The draft's own account of its selection, as `pdfcer_gui_textedit::keys`
 /// publishes it: `from=… to=… n=…`, or `none caret=…`.
 const SELECT_EVENT: &str = "text-select";
 
@@ -215,7 +215,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // --- 3: select every character, and CHECK THAT IT HAPPENED --------------
     //
     // `Ctrl+A` in a live draft means *this text*, not *every object on the
-    // page* — `canvas::textedit::keys` takes the chord first and consumes it.
+    // page* — `pdfcer_gui_textedit::keys` takes the chord first and consumes it.
     // That is the operator's own gesture and it is also the one place this
     // sequence could silently do nothing.
     driver.press_chord(&[vk::CONTROL], vk::A)?;
@@ -284,7 +284,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `{PLAN_EVENT}` line followed, so no action was raised, no plan was built, no \
              `{EDIT_EVENT}` was attempted and no `{REFUSED_EVENT}` was classified. The operator \
              is told nothing and the document is unchanged, which is his report exactly. The \
-             guard that did this is `canvas::textedit::commit_into`'s `Anchor::Run` arm; it \
+             guard that did this is `pdfcer_gui_textedit::commit_into`'s `Anchor::Run` arm; it \
              belongs on `Origin` and `Box` alone. Trace: {}.",
             session.trace_path().display()
         )));
