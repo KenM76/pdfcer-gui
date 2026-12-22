@@ -4,7 +4,7 @@
 panel's 3D models section, or by a click on the model's annotation on the page
 in Read or Review (`canvas::models3d`, the same `AttachmentAction::ViewModel`;
 Edit selects it instead) (feature `3d`). Holds the placed meshes
-(`app::actions::models::Assembled`) and a camera, and shows the engine's
+(`pdfcer_gui_3d::assembly::Assembled`) and a camera, and shows the engine's
 software rendering (`pdfcer_3d::render_model`: each mesh in its own colour or
 texture picture, grey where the file gives neither) as a texture.
 
@@ -284,6 +284,24 @@ picture, saved views, saved measurements) are refused rather than applied to
 the wrong document, with a status message and
 `model-view-write-refused reason=other-document picture= views= measurements=`.
 A picture saved to a file of its own still goes.
+
+## Seams with the app
+
+The window lives in `pdfcer-gui-3d` as `pdfcer_gui_3d::model3d`; `pdfcer-gui`
+re-exports it at `dialogs::model3d` under the `3d` feature. The assembly half
+of `app::actions::models` (`Assembled`, `Unassembled`, `assemble`,
+`assemble_as`, `refit`, `mesh_bytes`, `load_view`) is
+`pdfcer_gui_3d::assembly`; placing, saving and re-picturing stay in the app.
+The crate cannot see the app, so three things cross as arguments:
+
+- `ModelView::open(owner, artwork, own_poster, model, eye_mm, walk)`: the app
+  computes `panels::attachments::models::has_own_poster` and passes it in.
+- `model3d::closeask::Closing` is `{Tab, Quit}` only. The app keeps the path
+  in `DialogsState::close_pending` and asks with its own
+  `dialogs::close_model::Closing { Tab(PathBuf), Quit }`.
+- `model3d::set_drafting(ctx, bool)` carries the canvas caret into the viewer's
+  `model3d::composing`, so the typing guard exempts keys while the operator
+  types on the page.
 
 Traces: `model-close-asked reason=tab|quit owner=`,
 `model-close-answered reason= choice=close|cancel`,

@@ -18,6 +18,10 @@ The question's state lives in `ModelView` (`asking`, `answered`), so it
 closes with the viewer. If the viewer is closed while the question is up,
 the pending close is dropped and the operator closes again.
 
+This is the app's `Closing { Tab(PathBuf), Quit }`; the viewer's own
+`pdfcer_gui_3d::model3d::closeask::Closing` is `{Tab, Quit}` and the app keeps
+the path in `DialogsState::close_pending`.
+
 `Closing::Tab` carries the document's path, not a slot: slots renumber when
 a tab closes. The answer is acted on by `app::quitting::step_model_close`.
 

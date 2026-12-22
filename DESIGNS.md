@@ -1879,9 +1879,15 @@ wording, when the engine splits the matching capability into its own crate
   `text::model3dlens`, `model3dlight`, `model3dmap`, `model3dmeasure`,
   `model3dreadout` and `model3dselect`, which `pdfcer-gui`'s `text`
   re-exports. `pdfcer-gui` takes it behind `3d`; `pdfcer_gui_3d::model3d`
-  imports each module at its old path. The rest of the viewer hangs off
-  `ModelView`, which reaches `app::actions`, `app::prefs`, `canvas` and
-  `render`; it moves when those reach it through an extension point.
+  imports each module at its old path. The window itself, `dialogs/model3d`
+  (`ModelView` and its files), is `pdfcer_gui_3d::model3d`, and the assembly
+  half of `app::actions::models` is `pdfcer_gui_3d::assembly`; `pdfcer-gui`
+  re-exports both at their old paths (`dialogs::model3d` under `3d`). The
+  seams are arguments: `ModelView::open` takes `own_poster` (the app computes
+  `has_own_poster`), the close question's `Closing` is `{Tab, Quit}` with the
+  path kept in `DialogsState::close_pending`, and `model3d::set_drafting`
+  carries the canvas caret to `model3d::composing`. Design:
+  `docs/modules/pdfcer-gui-3d/model3d.md`.
 - **Built: `pdfcer-gui-print`, paired with the engine's `pdfcer-print`.** It
   holds `printspooler`, `imposition`, `poster`, `sheettext`, `printink`,
   `printregions`, `printpreviewkey`, `printverdicts`, `printgeometry`,

@@ -115,7 +115,7 @@ Three more checks the harness cannot yet drive: `print_draws_sharp_edges_at_prin
 
 - Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
 - `PROJECT_PLAN.md`'s fold-in copy list names the `pdfcer-gui*` crates, `native-window` and `native-clipboard` only; the repository's other crates (`command-remote`, `egui-shell`, `native-gl`, `native-mesh`, `native-pipe`, `pdfcer-android`, `pdfcer-remote`) are not in it. Decide for each whether it folds in, then fix the list.
-- **Keep new capability out of the core crate (O482).** Gates built (`check-crate-size.py` counts code only; `check-core-placement.py` refuses feature code in the core). To do: one scheduled extraction per release in `DESIGNS.md` Stage 4 order; the destination crate named in every agent brief. Argument and figures: `OPERATOR_REQUESTS.md` O482 and the crate-split section of `DESIGNS.md`.
+- **Keep new capability out of the core crate (O482).** Gates built (`check-crate-size.py` counts code only; `check-core-placement.py` refuses feature code in the core). Latest: the 3D viewer window moved to `pdfcer-gui-3d`; `pdfcer-gui` is 112,228 code lines against a 40,000 goal (`python tools/gates/check-crate-size.py`). To do: one scheduled extraction per release in `DESIGNS.md` Stage 4 order; the destination crate named in every agent brief. Argument and figures: `OPERATOR_REQUESTS.md` O482 and the crate-split section of `DESIGNS.md`.
 
 ## The 3D viewer on the graphics card: what is still drawn in software
 
