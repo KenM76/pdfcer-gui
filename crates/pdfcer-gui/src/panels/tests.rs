@@ -391,3 +391,30 @@ fn opening_a_document_does_not_throw_away_the_preview_preferences() {
         "the carry works in both directions for the limit as well"
     );
 }
+
+/// **The Forms panel is reachable from the ribbon.**
+#[test]
+fn the_forms_command_is_reachable_from_the_ribbon() {
+    let shell = manifest::built_in();
+    let mut registry = CommandRegistry::new();
+    commands::register(&mut registry);
+    let referenced: BTreeSet<String> = shell
+        .command_references()
+        .into_iter()
+        .map(|(_, id)| id)
+        .collect();
+
+    assert!(
+        referenced.contains(forms::COMMAND_ID),
+        "the Forms panel names `{}`, and no tab, QAT slot or key \
+         binding references it. An operator cannot open this panel.",
+        forms::COMMAND_ID
+    );
+    assert!(
+        registry.get(forms::COMMAND_ID).is_some(),
+        "the Forms panel names `{}`, which is not registered — so \
+         the ribbon has an id with no label, no tooltip and no enable \
+         predicate, and draws nothing for it.",
+        forms::COMMAND_ID
+    );
+}

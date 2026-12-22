@@ -70,7 +70,7 @@
 # every `.rs` file here at `check-file-size.sh`'s limit, so a `.rs:<N>` with
 # `N` past that limit provably names a file somewhere else. This is the
 # detector that catches a bare `edit.rs:25026`, where D1 and D2 both see
-# nothing and where this repository's own `panels/forms/edit.rs` makes the
+# nothing and where this repository's own `pdfcer-gui-forms/src/panel/edit.rs` makes the
 # basename look local.
 #
 #   ★ D3 BORROWS ANOTHER GATE'S INVARIANT, so it asserts it rather than

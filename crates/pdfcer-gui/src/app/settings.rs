@@ -404,7 +404,7 @@ mod tests {
                 // This blind spot was found on 2026-09-10 by an **R2 split**,
                 // not by a report: `canvas/forms/boxes.rs` reached 1,501 lines
                 // and its `mod tests { … }` moved out into
-                // `canvas/forms/boxes/tests.rs`. Not one line of test code
+                // `pdfcer-gui-forms/src/canvas/boxes/tests.rs`. Not one line of test code
                 // changed — but the `#[cfg(test)]` that had exempted those
                 // tests stayed behind in the parent, as `#[cfg(test)] mod
                 // tests;`, and three call sites that had been invisible for
@@ -465,12 +465,14 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
+        let forms = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-forms/src");
         assert!(root.is_dir(), "cannot find src at {}", root.display());
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
         walk(&root, &mut violations);
         walk(&base, &mut violations);
         walk(&print, &mut violations);
+        walk(&forms, &mut violations);
 
         // Calibrate the exemption before trusting the emptiness below.
         //
@@ -487,7 +489,7 @@ mod tests {
         // either file is renamed, `is_file()` fails loudly here rather than the
         // calibration quietly becoming vacuous — the failure mode this project
         // has recorded more often than any other.
-        let test_only = root.join("canvas/forms/boxes/tests.rs");
+        let test_only = root.join("canvas/forms/tool_tests.rs");
         let shipped = root.join("app/settings.rs");
         assert!(
             test_only.is_file() && shipped.is_file(),
@@ -497,7 +499,7 @@ mod tests {
         );
         assert!(
             declared_test_only(&test_only),
-            "`canvas/forms/boxes/tests.rs` is declared `#[cfg(test)] mod tests;` by its \
+            "`canvas/forms/tool_tests.rs` is declared `#[cfg(test)] mod tool_tests;` by its \
              parent and must be recognised as test-only — otherwise every R2 split of a \
              module away from its tests reports violations of a rule the code does not \
              break"

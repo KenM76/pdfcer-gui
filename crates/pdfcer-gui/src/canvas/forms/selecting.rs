@@ -222,7 +222,7 @@ pub fn band_select(
     if !caps.edit_content
         || !fields_allowed
         || !doc.annotations_visible()
-        || boxes::types_into_fields(tool)
+        || super::types_into_fields(tool)
     {
         return;
     }

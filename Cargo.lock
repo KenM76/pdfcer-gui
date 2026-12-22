@@ -3209,6 +3209,7 @@ dependencies = [
  "pdfcer-gui-align",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
+ "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
@@ -3276,6 +3277,16 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "rfd",
+]
+
+[[package]]
+name = "pdfcer-gui-forms"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
 ]
 
 [[package]]

@@ -3,41 +3,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/forms/groups.md`.
 
-use std::cell::RefCell;
-
-use pdfcer_core::edit::FieldGroupDeletion;
-
 use crate::app::state::OpenDoc;
 use crate::text::forms as t;
 
-/// A grouping-node deletion the operator has asked about and not yet confirmed.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Armed {
-    /// The `OpenDoc::edit_epoch` this preview was taken against.
-    ///
-    /// See the module header's staleness table. A preview whose epoch is not
-    /// the document's current one describes a form that has since changed and
-    /// must not be drawn from.
-    pub epoch: u64,
-    /// What the engine says deleting it would remove.
-    ///
-    /// `nodes_removed` here is a **prediction** — core says so explicitly, and
-    /// overwrites it with the truth in the returned report of the deletion
-    /// itself. The pre-press sentence is allowed to be a prediction; the
-    /// post-press one is not, and [`delete`] below builds it from the report.
-    pub preview: FieldGroupDeletion,
-}
-
-thread_local! {
-    /// The one armed preview, if any.
-    static ARMED: RefCell<Option<Armed>> = const { RefCell::new(None) };
-}
-
-/// What the operator has armed, if it still describes the document on screen.
-#[must_use]
-pub fn armed(epoch: u64) -> Option<Armed> {
-    ARMED.with_borrow(|slot| slot.as_ref().filter(|a| a.epoch == epoch).cloned())
-}
+use pdfcer_gui_forms::panel::armed::set_armed;
+pub use pdfcer_gui_forms::panel::armed::{Armed, armed};
 
 /// **Arm a grouping-node deletion, or disarm.**
 ///
@@ -64,7 +34,7 @@ pub fn armed(epoch: u64) -> Option<Armed> {
 /// inert-control failure this project exists to remove.
 pub(in crate::app::actions) fn arm(doc: &mut OpenDoc, group: Option<String>) {
     let Some(name) = group else {
-        ARMED.with_borrow_mut(|slot| *slot = None);
+        set_armed(None);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             // `-cleared`, not the bare name, and the suffix is load-bearing
@@ -135,7 +105,7 @@ pub(in crate::app::actions) fn arm(doc: &mut OpenDoc, group: Option<String>) {
                     preview.nodes_removed,
                 )
             });
-            ARMED.with_borrow_mut(|slot| *slot = Some(Armed { epoch, preview }));
+            set_armed(Some(Armed { epoch, preview }));
         }
         Err(error) => {
             // Close to unreachable, because the section asks
@@ -151,7 +121,7 @@ pub(in crate::app::actions) fn arm(doc: &mut OpenDoc, group: Option<String>) {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("form-group-preview-refused epoch={epoch} detail={error}")
             });
-            ARMED.with_borrow_mut(|slot| *slot = None);
+            set_armed(None);
             crate::app::status::decline::record_field_group_preview_refused();
         }
     }

@@ -229,8 +229,8 @@ roll-fed plotter operator is the likely reporter.
 | Icon cache | 512 | `icons/cache.rs:92` | none |
 | Status bar height and row height | 30.0 and 24.0 pt | `app/status.rs:435,516` | none |
 | Object-tree point rows per part | 200 | `panels/objects/mod.rs:246` | none |
-| Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `canvas/forms/boxes/mod.rs:71,78` | none |
-| Maximum traced form boxes | 64 | `canvas/forms.rs:690` | none |
+| Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-base/src/formeditortext.rs:9,12` | none |
+| Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |
 | Glyph ascent and descent | 0.85 and 0.22 | `canvas/textsel.rs:415,419` | none |
 | Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `panels::properties::text::shorten`, the Fonts panel `body` | none — and the three must agree |
 

@@ -179,7 +179,7 @@ that misses is a failure about the ribbon rather than about forms.
 
 ### `fn first_target`
 
-The application's numbers, not the fixture's. `canvas/forms.rs` publishes
+The application's numbers, not the fixture's. `pdfcer-gui-forms/src/canvas.rs` publishes
 one line per widget precisely so a harness can aim at where the program says
 the box is; a check that computed the rect from the PDF would be asserting
 that two independent derivations agree and would report a disagreement as a

@@ -1,0 +1,352 @@
+//! # `canvas::forms::tabbing` — Tab walks the form, and a focused button waits
+//!
+//! `OPERATOR_REQUESTS.md` O204, the field half:
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/tabbing.md`.
+
+use std::sync::OnceLock;
+
+use egui::Ui;
+
+use super::ring;
+use super::{Focus, load_focus, note_escape, raise_button, store_focus, stored_value};
+use crate::canvas::boxes::{BoxKind, WidgetBox};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::tabnav;
+
+/// A canvas-space rectangle on a page, as fractions of the page's extent:
+/// `(min, max)` corners, as `Action::RevealRect` takes them.
+pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+
+/// How the canvas scrolls a rectangle into view: the page fractions of a
+/// canvas-space rectangle on a page, and how many frames a focus that a Tab
+/// moved waits for that scroll to land (see [`Focus::waiting`]).
+#[derive(Clone, Copy)]
+pub struct Reveal {
+    /// `rect`'s corners as fractions of `page`'s extent, as
+    /// `Action::RevealRect` takes them.
+    pub fracs: PageFracs,
+    /// Frames a Tab-moved focus survives not being drawable.
+    pub grace_frames: u8,
+}
+
+static REVEAL: OnceLock<Reveal> = OnceLock::new();
+
+/// Name how Tab reveals the field it moves to. The application calls it once
+/// at start; the first call wins. Unset, Tab moves the focus without scrolling.
+pub fn set_reveal(reveal: Reveal) {
+    let _ = REVEAL.set(reveal);
+}
+
+/// O204 decision 3: the field ring crosses pages.
+const CROSS_PAGES: bool = true;
+
+/// The `why` a Tab-driven reveal carries into the trace.
+const WHY_TAB: &str = "tab-field"; // ui-text-exempt: diagnostic token, never displayed
+
+/// **Spend this frame's Tab press**, if one was claimed for the field ring.
+pub fn advance(ctx: &egui::Context, doc: &OpenDoc, list: &[WidgetBox], actions: &mut Vec<Action>) {
+    let Some(request) = tabnav::take(ctx, tabnav::Scope::Field) else {
+        return;
+    };
+    let table = ring::rings(ctx, doc, list);
+    let Some(focus) = load_focus(ctx) else {
+        // The hook claims only for a published id that still holds focus, and
+        // only a drawn focus publishes — so reaching here means the focus was
+        // dropped between the hook and this call. Traced rather than ignored:
+        // the symptom is a Tab that does nothing, which nobody can debug from
+        // outside the process.
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "tab-field-unfocused".to_owned()
+        });
+        return;
+    };
+
+    let Some(at) = locate(&table, list, &focus) else {
+        // The focused box is on no ring: an undo removed it, or the engine
+        // says a reader does not visit it. Nothing to step from.
+        tabnav::discard(ctx);
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!(
+                "tab-field-unringed page={} field={}",
+                focus.page, focus.field
+            )
+        });
+        return;
+    };
+
+    let Some((page, pos)) = tabnav::step(&table.lens(), at, request.backwards, CROSS_PAGES) else {
+        return;
+    };
+    let Some(target) = table.at(page, pos).and_then(|index| list.get(index)) else {
+        return;
+    };
+    if target.page == focus.page && target.field == focus.field && target.widget == focus.widget {
+        // A ring of one. The press is spent and the focus does not move, which
+        // is the right answer and is not the same as the press being ignored.
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!("tab-field-alone page={page} field={}", focus.field)
+        });
+        return;
+    }
+    move_focus(ctx, doc, Some(&focus), target, actions);
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!(
+            "tab-field backwards={} from_page={} from={} to_page={} to={} widget={}",
+            request.backwards, focus.page, focus.field, target.page, target.field, target.widget
+        )
+    });
+}
+
+/// Where the focused box sits on its page's ring.
+fn locate(table: &ring::TabRings, list: &[WidgetBox], focus: &Focus) -> Option<(usize, usize)> {
+    let here = list
+        .iter()
+        .position(|b| b.page == focus.page && b.field == focus.field && b.widget == focus.widget);
+    if let Some(at) = here.and_then(|index| table.locate(focus.page, index)) {
+        return Some(at);
+    }
+    let (_, stops) = table.rings.iter().find(|(p, _)| *p == focus.page)?;
+    let pos = stops
+        .iter()
+        .position(|index| list.get(*index).is_some_and(|b| b.field == focus.field))?;
+    Some((focus.page, pos))
+}
+
+/// **Move the focus to `target`**, committing whatever `leaving` held and
+/// asking for the smallest scroll that brings the new box into view.
+fn move_focus(
+    ctx: &egui::Context,
+    doc: &OpenDoc,
+    leaving: Option<&Focus>,
+    target: &WidgetBox,
+    actions: &mut Vec<Action>,
+) {
+    if let Some(leaving) = leaving
+        && leaving.path == doc.path
+        && leaving.epoch == doc.edit_epoch
+    {
+        super::commit(leaving, doc, actions);
+    }
+    store_focus(
+        ctx,
+        Some(Focus {
+            path: doc.path.clone(),
+            epoch: doc.edit_epoch,
+            page: target.page,
+            field: target.field.clone(),
+            widget: target.widget,
+            // Seeded from the document, which is also what makes a button's
+            // focus harmless: its draft is never edited, so it always equals
+            // the stored value and `commit` writes nothing.
+            draft: stored_value(doc, &target.field).unwrap_or_default(),
+            seated: false,
+            // The new box may be below the fold or on another page, and the
+            // scroll that reveals it lands a frame or more later. See
+            // `Focus::waiting`.
+            waiting: REVEAL.get().map_or(0, |r| r.grace_frames),
+        }),
+    );
+
+    // The page turn FIRST, because the reveal below is solved only on a frame
+    // that is drawing the page it names, and under a paged display mode that
+    // frame does not arrive until this command has been applied.
+    if leaving.is_none_or(|f| f.page != target.page) {
+        actions.push(Action::GoToPage(target.page));
+    }
+    // …then the reveal, which outranks the page command's own scroll in
+    // `canvas::offset` precisely so that the page turn cannot park the view at
+    // the top of the sheet and leave the field unvisited.
+    if let (Some(page), Some(reveal)) = (doc.pages.get(target.page), REVEAL.get()) {
+        let (min, max) = (reveal.fracs)(target.rect, page);
+        actions.push(Action::RevealRect {
+            page: target.page,
+            min,
+            max,
+            why: WHY_TAB,
+        });
+    }
+}
+
+/// **Hold a focus that this frame cannot draw, or settle it.**
+pub(super) fn hold_or_settle(
+    ctx: &egui::Context,
+    doc: &OpenDoc,
+    focus: Focus,
+    actions: &mut Vec<Action>,
+) -> bool {
+    if focus.waiting == 0 {
+        super::settle(ctx, doc, actions);
+        return false;
+    }
+    let waiting = focus.waiting - 1;
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!(
+            "tab-field-waiting page={} field={} left={waiting}",
+            focus.page, focus.field
+        )
+    });
+    store_focus(ctx, Some(Focus { waiting, ..focus }));
+    false
+}
+
+/// **The focus a check box or radio button holds**, and the keys it reads.
+pub(super) fn button_focus(
+    ui: &mut Ui,
+    doc: &OpenDoc,
+    list: &[WidgetBox],
+    focus: Focus,
+    widget_box: &WidgetBox,
+    rect: egui::Rect,
+    actions: &mut Vec<Action>,
+) -> bool {
+    let ctx = ui.ctx().clone();
+    let id = focus.editor_id();
+    // The arrow keys the radio group below reads are only reachable because
+    // this locks them to the field; see [`super::keyboard_box`], which also
+    // holds the reason the sense is `focusable_noninteractive`.
+    let response = super::keyboard_box(ui, id, rect);
+    if !focus.seated {
+        response.request_focus();
+    } else if !response.has_focus() {
+        // Something else took the keyboard — a panel field, a dialog, a click
+        // on the page. The ring is over; nothing to commit, because a button
+        // keeps no draft.
+        store_focus(&ctx, None);
+        return false;
+    }
+
+    tabnav::publish(&ctx, tabnav::Scope::Field, id);
+    // `canvas_selection_ink`, whose own doc names "the selected form field's
+    // box" as its role. Never `visuals.selection.stroke` — that is egui's
+    // CHROME channel and `tools/gates/check-selection-channel.sh` keeps it out
+    // of the content area.
+    ui.painter().rect_stroke(
+        rect,
+        egui::CornerRadius::ZERO,
+        egui::Stroke::new(1.5, egui_shell::theme::Theme::canvas_selection_ink(&ctx)),
+        egui::StrokeKind::Outside,
+    );
+
+    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        store_focus(&ctx, None);
+        note_escape(&ctx);
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!("form-button-abandon field={}", widget_box.field)
+        });
+        return true;
+    }
+
+    // Space and Enter both, because the two conventions disagree by platform
+    // and by program and an operator who tries the wrong one concludes the ring
+    // is broken rather than that they used the wrong key.
+    if ctx.input(|i| i.key_pressed(egui::Key::Space) || i.key_pressed(egui::Key::Enter)) {
+        activate(widget_box, actions);
+    } else if let Some(direction) = arrow(&ctx) {
+        // Within a radio group only: the arrow keys move between the widgets of
+        // ONE field and Tab moves past the whole group, which is the split
+        // `EditSession::page_tab_sequence`'s own doc asks a caller to make.
+        if let Some(target) = sibling(list, &focus, direction) {
+            let target = target.clone();
+            move_focus(&ctx, doc, Some(&focus), &target, actions);
+            // Arrowing onto a radio selects it, which is the convention and is
+            // also the only thing that makes the gesture useful: a group where
+            // the arrows moved a ring but chose nothing would need a Space
+            // after every press.
+            activate(&target, actions);
+            crate::diag::trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed in the UI
+                format!(
+                    "form-radio-arrow field={} widget={}",
+                    target.field, target.widget
+                )
+            });
+            return false;
+        }
+    }
+
+    store_focus(
+        &ctx,
+        Some(Focus {
+            seated: true,
+            waiting: 0,
+            ..focus
+        }),
+    );
+    false
+}
+
+/// Raise the state change a press on this button means.
+fn activate(widget_box: &WidgetBox, actions: &mut Vec<Action>) {
+    match &widget_box.kind {
+        BoxKind::Check { on_state, on } => {
+            let state = if *on {
+                "Off".to_owned()
+            } else {
+                on_state.clone()
+            };
+            raise_button(&widget_box.field, state, actions);
+        }
+        // Choosing the chosen one is not a change — see `BoxKind::Radio`.
+        BoxKind::Radio { on_state, on } => {
+            if !*on {
+                raise_button(&widget_box.field, on_state.clone(), actions);
+            }
+        }
+        // A caret's keys do not reach here: `super::editor` routes a text box
+        // to the `TextEdit` before this function can be called.
+        BoxKind::Text { .. } => {}
+        // Nor a choice field's: `super::editor` routes it to
+        // `super::choosing`, which owns its own ring, its own Enter and its
+        // own arrows — and which must, because Enter on a closed list opens it
+        // rather than answering the form. Listed as its own arm rather than
+        // folded in above so that adding a kind cannot compile without
+        // deciding what a keyboard activation of it means.
+        BoxKind::Choice { .. } => {}
+    }
+}
+
+/// Which way an arrow key points, or `None` when none was pressed.
+///
+/// Both axes, because a radio group may be laid out in a row or a column and
+/// nothing in the file says which.
+fn arrow(ctx: &egui::Context) -> Option<bool> {
+    ctx.input(|i| {
+        if i.key_pressed(egui::Key::ArrowDown) || i.key_pressed(egui::Key::ArrowRight) {
+            Some(false)
+        } else if i.key_pressed(egui::Key::ArrowUp) || i.key_pressed(egui::Key::ArrowLeft) {
+            Some(true)
+        } else {
+            None
+        }
+    })
+}
+
+/// The next widget of the focused radio group, wrapping.
+fn sibling<'a>(list: &'a [WidgetBox], focus: &Focus, backwards: bool) -> Option<&'a WidgetBox> {
+    let group: Vec<&WidgetBox> = list
+        .iter()
+        .filter(|b| {
+            b.page == focus.page
+                && b.field == focus.field
+                && matches!(b.kind, BoxKind::Radio { .. })
+        })
+        .collect();
+    if group.len() < 2 {
+        return None;
+    }
+    let here = group.iter().position(|b| b.widget == focus.widget)?;
+    let next = if backwards {
+        (here + group.len() - 1) % group.len()
+    } else {
+        (here + 1) % group.len()
+    };
+    group.get(next).copied()
+}

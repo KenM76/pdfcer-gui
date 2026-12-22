@@ -101,7 +101,7 @@ which excludes drop-downs, push buttons and any widget with no appearance.
 
 ### `struct WidgetBox`
 
-The application's numbers, never the fixture's: `canvas/forms.rs` publishes
+The application's numbers, never the fixture's: `pdfcer-gui-forms/src/canvas.rs` publishes
 this census precisely so a harness can aim at where the *program* says the
 box is. A check that recomputed the rect from the PDF would be asserting
 that two independent derivations agree, and would report a disagreement as

@@ -1905,6 +1905,18 @@ wording, when the engine splits the matching capability into its own crate
   `print::set_save_picker`, which `PdfcerApp::new` points at
   `app::files::pick_save_path`. `dialogs::filename` moved to
   `pdfcer-gui-foundation`. Design: `docs/modules/pdfcer-gui-printdialog/print/mod.md`.
+- **Built: `pdfcer-gui-forms`**, PDF form fields: the field model the canvas
+  fills (`canvas`: widget boxes, the typing focus, the text and choice
+  editors, the Tab ring) and the Forms panel (`panel`). `pdfcer-gui`
+  re-exports them at `canvas::forms` and `panels::forms`. The app keeps the
+  per-frame canvas layer that needs its tools and drawn pages (`overlay`,
+  `offer`, the selection, the signature tags, the button looks, the marks)
+  and the action dispatch in `app::actions::forms`. Seams: the app finds the
+  clicked page and calls `canvas::click_at` with a page-space point; `editor`
+  takes `(page, PageMapping)` pairs; Tab's scroll-into-view comes through
+  `canvas::set_reveal`, which `PdfcerApp::new` points at
+  `canvas::minreveal`; the armed group deletion is `panel::armed`, which the
+  dispatch writes through `set_armed`. Design: `docs/modules/pdfcer-gui-forms/canvas.md`.
 - **Built: `ui-verify-pixels`**, the harness's counterpart cut: the pixel
   oracle (`image`, `png`, `pixels`) and the `geom` and `error` types it
   speaks in, std only. `ui-verify` re-exports each at its old path.

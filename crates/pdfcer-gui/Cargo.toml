@@ -280,6 +280,8 @@ pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
 # pdfcer-gui-printdialog: the Print window and Printer's marks.
 pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
+# pdfcer-gui-forms: the form-field model, on-page editors and the Forms panel.
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
@@ -470,6 +472,8 @@ embed-resource = "3.0"
 [dev-dependencies]
 # The fixtures `app::state` re-exports for this crate's tests.
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+# The Forms panel's test hook `panels::forms::edit::plant_fill_disclosure_for_test`.
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 # flate2 — used by ONE ignored test, `ocr::fixture::write_synthetic_image_only`,
 # which generates `fixtures/synthetic-image-only.pdf`: a genuinely image-only
 # PDF with no text layer, for verifying OCR end to end.

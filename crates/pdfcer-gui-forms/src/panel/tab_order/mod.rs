@@ -1,0 +1,846 @@
+//! # `panels::forms::tab_order` — the order this form is tabbed through, per
+//! page, and the drag that changes it
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/panel/tab_order/mod.md`.
+
+/// Turning a document into a per-page widget sequence — the classification,
+/// testable without a `Ui`.
+mod drag;
+pub use pdfcer_gui_base::tabordermodel as model;
+/// The rows that register an unclaimed widget back into the form.
+mod register;
+pub use pdfcer_gui_base::taborderstated as tabs;
+
+use pdfcer_core::edit::PageTabs as EngineTabs;
+use pdfcer_core::forms::AcroForm;
+use pdfcer_core::view::DocumentView;
+
+use crate::text::forms as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use self::model::{Listing, PageTabs};
+use self::tabs::{TabsEntry, TabsMode};
+
+/// The tallest the list may grow before it scrolls, in points.
+const MAX_LIST_HEIGHT: f32 = 260.0;
+
+/// How many rows the trace will print before it stops.
+const REGION_HEADER: &str = "forms.tab_order.header"; // ui-text-exempt: trace region name, never displayed
+
+/// The trace slot for whether the section is expanded.
+// ui-text-exempt: trace slot name, never displayed
+const OPEN_SLOT: &str = "forms-tab-order-open";
+
+const MAX_TRACED_ROWS: usize = 200;
+
+/// Draw the Tab order section.
+pub(super) fn section(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    view: &DocumentView<'_>,
+    form: Option<&AcroForm>,
+    actions: &mut Vec<Action>,
+) {
+    // `page_slots` rather than `doc.pages`, because a slot carries the
+    // `ancestors` chain `model::page_tabs` reads and a `Page` does not.
+    //
+    // An error here is very close to unreachable — `doc.pages` came from the
+    // same page tree in the same session, so the tree has already been walked
+    // successfully once — and there is nothing honest to draw for it: this
+    // section has no capability of its own to refuse, only a reading that could
+    // not be made. So it renders nothing and says so in the trace, which is the
+    // no-placeholders rule applied to a failure rather than to an absence.
+    let Ok(slots) = doc.session.page_slots() else {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "forms-tab-order pages=? error=page-tree-unreadable".to_owned()
+        });
+        return;
+    };
+
+    let listing = model::collect(view, &slots, form);
+    trace(&listing);
+
+    // NOTHING TO ORDER, SO NO SECTION — R9.
+    //
+    // Drawn unconditionally, the header is a *"Tab order"* expander in the
+    // Fill-form panel that opens onto nothing: the no-AcroForm path in
+    // `panels::forms` calls this function with `form = None`, so on every
+    // document with no form fields — nearly every drawing this operator opens —
+    // the panel would offer a disclosure triangle whose whole content is an
+    // explainer about reordering an empty list.
+    //
+    // R9 in its exact words: an unavailable capability renders **nothing**.
+    // A heading is not exempt from that because it is cheap — a heading is a
+    // claim that something is behind it, and this project's own no-placeholders
+    // rule makes no distinction between an inert button and an inert expander.
+    //
+    // The trap worth naming: the sibling branch that reaches this function
+    // invokes R9 by name, three lines above the call, to explain why it skips
+    // *everything else* on the no-fields path. **A rule cited at a call site is
+    // not enforced inside the callee** — it has to be applied again, here.
+    //
+    // The listing is empty rather than the form being `None`, deliberately: a
+    // document can carry an `/AcroForm` whose fields are all unreachable, and
+    // that is equally nothing to order. The condition is what the section would
+    // SHOW, not what it was handed.
+    // EVERYTHING THIS SECTION CAN SHOW has to be in the condition, and
+    // there are THREE sources, not two:
+    //
+    //   · `total_rows()`            sums `PageTabs::rows` — fields WITH widgets
+    //   · `fields_without_widgets`  `/Fields` entries with no `/Widget` anywhere
+    //   · `PageTabs::unclaimed`     a `/Widget` no listed field owns
+    //
+    // The third is the one a guard written for the header alone omits, and it
+    // is the expensive one: unclaimed widgets are exactly what `register::rows`
+    // — called further down THIS function — exists to offer a Register control
+    // for. Leave it out and the early return fires on the one document shape
+    // that most needs that control, a form's pages inserted into another
+    // document, and **the Register rows are never drawn**.
+    // `adopt_widget_puts_a_form_control_back` is the check that catches it, by
+    // pairing unclaimed widgets in the listing against traced `adopt-row`
+    // lines.
+    //
+    // The rule behind that: an early return is a claim about **everything
+    // the function does**, not about the part that prompted it. The condition
+    // names all three sources, and the doc comment on `Listing` is where the
+    // list of them lives.
+    //
+    // `anonymous` is deliberately NOT in the condition. A direct-dictionary
+    // `/Widget` has no identity to adopt, so `register::rows` can offer nothing
+    // for it; its disclosure belongs to a page that has other rows anyway.
+    let unclaimed: usize = listing.pages.iter().map(|p| p.unclaimed.len()).sum();
+    if listing.total_rows() == 0 && listing.fields_without_widgets == 0 && unclaimed == 0 {
+        return;
+    }
+
+    let mut go: Option<usize> = None;
+    // The header publishes its own rectangle so a driven check can OPEN
+    // the section. It ships closed on purpose — the section is a diagnostic
+    // rather than the panel's main job — and a check that assumed it open would
+    // report the whole feature missing on a correct build.
+    let header = egui::CollapsingHeader::new(t::tab_order_heading())
+        .id_salt("pdfcer-forms-tab-order")
+        .default_open(false)
+        .show(ui, |ui| {
+            // EVERY DISCLOSURE ABOVE THE LIST, without exception — the rule
+            // four other panels follow, for one reason: an operator who reads a
+            // short list and stops has drawn their conclusion by the time a
+            // footnote would reach them.
+            //
+            // The order is by how much it changes what they should conclude:
+            // what this list IS **and how to reorder it**, then how big it is,
+            // then what is missing from it.
+            //
+            // The first of those teaches the drag, because it is the only
+            // thing that can: there is no handle, no grip glyph and no button,
+            // so a sentence is the entire discoverability surface for the
+            // gesture.
+            // Pinned by
+            // `tests::the_explainer_teaches_the_drag_and_no_longer_claims_to_be_read_only`.
+            ui.label(t::tab_order_explainer());
+            ui.label(t::tab_order_count(
+                listing.pages.len(),
+                listing.total_rows(),
+            ));
+            if listing.fields_without_widgets > 0 {
+                ui.label(
+                    egui::RichText::new(t::tab_order_fields_without_widgets(
+                        listing.fields_without_widgets,
+                    ))
+                    .small()
+                    .weak(),
+                );
+            }
+            if listing.total_rows() == 0 {
+                // Reachable on a document that HAS an `/AcroForm` full of
+                // fields — none of whose widgets any page lists. Said out loud,
+                // because an empty list under a populated fill list above reads
+                // as a broken section.
+                ui.label(t::tab_order_empty());
+            }
+
+            // The remedy, ABOVE the scroll area and above the list.
+            //
+            // Every unclaimed widget in the document, gathered here rather than
+            // left inside the page block that counts it. The per-page sentence
+            // is a fact about that page and stays there; the *action* is about
+            // the document, and it has to be where the disclosure that sends
+            // the operator here points.
+            //
+            // See `register::rows` for what the driven run found: on a 37-sheet
+            // drawing with one inserted form page, rows drawn per page sat 36
+            // page-blocks down a scroll area, and a click on the published
+            // rectangle hit nothing at all.
+            let unclaimed_total: usize = listing.pages.iter().map(|p| p.unclaimed.len()).sum();
+            if unclaimed_total > 0 {
+                ui.separator();
+                ui.colored_label(
+                    ui.visuals().warn_fg_color,
+                    t::tab_order_unclaimed(unclaimed_total),
+                );
+                register::rows(ui, doc, &listing, actions);
+            }
+            ui.separator();
+
+            egui::ScrollArea::vertical()
+                .id_salt("pdfcer-forms-tab-order-rows")
+                .max_height(MAX_LIST_HEIGHT)
+                .show(ui, |ui| {
+                    for page in &listing.pages {
+                        // `push_id` per page, or two pages' **Go to** buttons
+                        // share one egui id and the wrong one responds to a
+                        // hover — the collision `pdfcer_gui::panels::comments` keys
+                        // its rows against.
+                        ui.push_id(page.page_index, |ui| {
+                            page_block(ui, doc, page, &mut go, actions);
+                        });
+                        ui.separator();
+                    }
+                });
+        });
+    crate::diag::ui_rect(REGION_HEADER, header.header_response.rect);
+    // WHETHER THE SECTION IS OPEN, as its own trace line.
+    //
+    // Without it a driven check cannot tell three states apart, all of which
+    // look like "no rows on screen":
+    //
+    //   * the section is collapsed (it ships that way, deliberately);
+    //   * it is open and its rows are clipped by a short docked pane;
+    //   * it is open, on screen, and genuinely has no rows.
+    //
+    // A rectangle for the header answers none of them — the header is drawn in
+    // all three. `openness` is `egui`'s own animated 0..=1, so `> 0.99` is
+    // "fully open" rather than "mid-animation", which matters because a check
+    // reads the trace one frame after clicking.
+    crate::diag::trace_changed(OPEN_SLOT, || {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "forms-tab-order-open open={} rows_drawn={}",
+            u8::from(header.openness > 0.99),
+            if header.openness > 0.99 {
+                listing.total_rows()
+            } else {
+                0
+            }
+        )
+    });
+
+    if let Some(page) = go {
+        actions.push(Action::GoToPage(page));
+    }
+}
+
+/// One page: its heading, what the file says about its tab order, its rows, and
+/// what could not be listed.
+fn page_block(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    page: &PageTabs,
+    go: &mut Option<usize>,
+    actions: &mut Vec<Action>,
+) {
+    // 1-based **only here**, where a human reads it. The index travels 0-based
+    // to `Action::GoToPage`; see
+    // [`tests::the_page_index_travels_zero_based_and_prints_one_based`].
+    let page_number = page.page_index + 1;
+
+    // A PLAIN LABEL, NOT `RichText::strong()`, and this is a measurement
+    // rather than a preference.
+    //
+    //
+    // That is `DEFECTS.md` D2 in a new place — the same near-white-foreground
+    // shape, arrived at from the other end — and it is **not this work's to
+    // fix**: `egui-shell`'s theme is another territory, and the contrast gate
+    // there checks foregrounds against the fills they are painted on, not
+    // against the panel a `strong` label lands on. Reported rather than worked
+    // around silently, because five other call sites in this crate have the
+    // same line. Found only by driving the binary and looking at the pixels —
+    // no test in this crate could have contradicted it.
+    ui.label(t::tab_order_page_heading(page_number, page.rows.len()));
+    // On its own line rather than beside the heading. In a horizontal row the
+    // heading is a whole sentence and the button is fixed-width, so at any dock
+    // width where the two do not both fit, `egui` clamps the button hard
+    // against the text — measured at the default 320 pt pane, where they
+    // already touch. A dock this narrow is the ordinary case, not the edge one.
+    //
+    // Guarded rather than assumed. `page_slots` and `doc.pages` are two walks
+    // of one page tree and cannot normally disagree — but this index is the one
+    // number that LEAVES this view, and a navigation to a page that is not
+    // there would look like a document defect rather than an arithmetic one.
+    if page.page_index < doc.pages.len()
+        && ui
+            .button(t::tab_order_goto())
+            .on_hover_text(t::tab_order_goto_tooltip(page_number))
+            .clicked()
+    {
+        *go = Some(page.page_index);
+    }
+
+    // THE `/Tabs` SENTENCE, ALWAYS, ON EVERY PAGE.
+    //
+    // Not conditional, unlike almost every other disclosure in this panel. The
+    // conditional rule — "draw it only when it is true, so the marker means
+    // something when it appears" — is right for a *flag*, and wrong here: the
+    // common case (no `/Tabs`) is itself the fact an operator most needs, and a
+    // page that said nothing would be indistinguishable from a page whose
+    // sentence had been forgotten.
+    let (sentence, warn) = tabs_note(&page.tabs);
+    if warn {
+        ui.colored_label(ui.visuals().warn_fg_color, sentence);
+    } else {
+        ui.label(egui::RichText::new(sentence).small().weak());
+    }
+
+    tabs_chooser(ui, page, actions);
+
+    if page.rows.is_empty() {
+        ui.label(
+            egui::RichText::new(t::tab_order_page_no_widgets())
+                .small()
+                .weak(),
+        );
+    }
+
+    // Where a drag in flight would land, resolved DURING the row loop and
+    // carried out of it — `pdfcer_gui::panels::pages`' shape, for its reason: a gap
+    // is a rectangle, and a rectangle does not exist until the rows have been
+    // laid out. Nothing outside this function is in a position to compute it.
+    let mut drop: Option<drag::DropTarget> = None;
+    let in_flight = drag::current(ui.ctx()).filter(|d| d.page_index == page.page_index);
+    let pointer = ui.ctx().pointer_interact_pos();
+
+    for (index, row) in page.rows.iter().enumerate() {
+        // `/TU` when the field has a non-blank one, the fully-qualified name
+        // otherwise — the fill rows' preference, so the operator reads the
+        // string an assistive technology speaks. The raw name is one hover
+        // away, through the SAME tooltip the fill rows use, so a name copied
+        // out of either list is the same string.
+        let label = row.label.as_deref().unwrap_or(row.field.as_str());
+        // No `dnd_drag_source`. egui 0.35's built-in drag-and-drop paints the
+        // dragged widget under the cursor as a floating preview, which is the
+        // wrong affordance for a *list reorder*: the operator is not carrying
+        // the row somewhere, they are choosing a boundary, and the thing that
+        // has to be legible is the boundary. The page rail made the same call,
+        // and the operator's own words are "clear markers of where the field is
+        // going to move to" — the marker is the feature; the ghost competes.
+        //
+        // A PLAIN LABEL, THEN `ui.interact` OVER ITS RECT — and this is the
+        // fix for a drag that did not start at all.
+        //
+        // `Label::new(..).sense(Sense::drag())` is the obvious spelling and
+        // produces a row that senses **nothing** inside a `ScrollArea`: a press
+        // and a 39 pt drag trace no `tab-order-drag-begin` at all, and every
+        // unit test stays green, because the permutation arithmetic is reached
+        // only by a gesture.
+        //
+        // `pdfcer_gui::panels::pages` — the panel this is deliberately copying — uses
+        // `ui.interact(rect, id, Sense::click_and_drag())` with a stable id,
+        // and that is the shape that works. Copying a panel's *look* without
+        // its *mechanism* is the failure this guards against, and only a driven
+        // check can see it.
+        //
+        // `click_and_drag`, not `drag`: a row is also a click target for a
+        // tooltip, and a `Sense::drag()`-only widget swallows the press without
+        // ever reporting the click.
+        let placed = ui.add(egui::Label::new(t::tab_order_row(row.position, label)));
+        let response = ui
+            .interact(
+                placed.rect,
+                // ui-text-exempt: an egui id salt, never displayed.
+                ui.id()
+                    .with(("pdfcer-tab-order-row", page.page_index, index)),
+                egui::Sense::click_and_drag(),
+            )
+            .on_hover_text(t::form_field_row_tooltip(&row.field));
+        // `ui_rect_visible`, NOT `ui_rect`.
+        //
+        // These rows live in a `ScrollArea` inside a docked panel, at the
+        // bottom of a section that itself sits below the fill list. On a real
+        // document they are frequently **off the bottom of the window** —
+        // measured at y = 1406 in a client area 1369 points tall.
+        //
+        // Published unconditionally, that rectangle is a lie a driven check
+        // cannot detect: the harness reads it, converts it to a screen point 37
+        // points below the window, presses there, and reports that the row does
+        // not sense a drag — a confident, specific and entirely wrong defect
+        // report about working code.
+        //
+        // `ui_rect_visible` intersects with the clip rectangle and publishes
+        // NOTHING when the row is out of view, which turns that silent mis-aim
+        // into an honest "the row is not on screen". `register::rows` carries
+        // the same rule for the same reason, 36 page-blocks down a scroll
+        // area.
+        crate::diag::ui_rect_visible(
+            &format!("{}{}.{index}", drag::REGION_ROW_PREFIX, page.page_index),
+            response.rect,
+            ui.clip_rect(),
+        );
+        // `drag_started_by(Primary)`, not `drag_started()` — the page rail's
+        // reason, unchanged: egui's plain predicate is true for the middle
+        // button too, and a right-press that wandered a few pixels before
+        // releasing would start a reorder the operator meant as a context menu.
+        if response.drag_started_by(egui::PointerButton::Primary) {
+            drag::begin(
+                ui.ctx(),
+                drag::Drag {
+                    page_index: page.page_index,
+                    from: index,
+                },
+            );
+        }
+        // The grab cursor is requested EVERY FRAME of the drag, not once at
+        // `drag_started` — `pdfcer_gui::panels::pages` learnt this the hard way and
+        // recorded it: egui resolves the cursor per frame from whatever asked
+        // most recently, so a request made only at the start is overwritten by
+        // the next widget the pointer passes over, which during a drag down a
+        // list is every row below the one being carried.
+        if in_flight.is_some() || response.hovered() {
+            ui.ctx().set_cursor_icon(if in_flight.is_some() {
+                egui::CursorIcon::Grabbing
+            } else {
+                egui::CursorIcon::Grab
+            });
+        }
+        if let (Some(dragging), Some(pos)) = (in_flight, pointer) {
+            drag::consider(response.rect, index, pos, dragging, &mut drop);
+        }
+        ui.label(
+            egui::RichText::new(t::tab_order_row_where(
+                page_number,
+                row.widget + 1,
+                row.widget_count,
+            ))
+            .small()
+            .weak(),
+        );
+    }
+
+    // The caret is painted AFTER the rows, so it lies over them rather than
+    // under the row drawn next — an insertion mark on a boundary shares its
+    // pixels with the rows either side of it.
+    drag::paint(ui, drop.as_ref());
+    // Settling reads raw input and so runs unconditionally, including on the
+    // frame no gap was resolved: a drag released past the end of the list, or
+    // outside the panel entirely, still has to END. See `drag::settle`.
+    drag::settle(ui, page, drop.as_ref(), actions);
+
+    // What this page could not list, each counted separately because each is a
+    // different fact — see [`model`]'s §5. Conditional, because zero of any of
+    // them says nothing.
+    if !page.unclaimed.is_empty() {
+        ui.colored_label(
+            ui.visuals().warn_fg_color,
+            t::tab_order_unclaimed(page.unclaimed.len()),
+        );
+    }
+    if page.anonymous > 0 {
+        ui.colored_label(
+            ui.visuals().warn_fg_color,
+            t::tab_order_anonymous(page.anonymous),
+        );
+    }
+    if page.other_annots > 0 {
+        ui.label(
+            egui::RichText::new(t::tab_order_other_annots(page.other_annots))
+                .small()
+                .weak(),
+        );
+    }
+}
+
+/// The sentence for one page's `/Tabs` state, and whether it is a warning.
+/// The rect prefix of the per-page `/Tabs` chooser; the page index follows,
+/// and each choice appends `.<code>` (`absent`, `R`, `C`, `S`, `A`, `W`).
+pub const REGION_CHOOSER_PREFIX: &str = "forms.tab_order.tabs."; // ui-text-exempt: trace region name, never displayed
+
+/// Every value the chooser can write, in menu order.
+const CHOICES: [EngineTabs; 6] = [
+    EngineTabs::Absent,
+    EngineTabs::Row,
+    EngineTabs::Column,
+    EngineTabs::Structure,
+    EngineTabs::ArrayOrder,
+    EngineTabs::WidgetOrder,
+];
+
+/// Pick the page's `/Tabs`, pushing `FieldAction::SetPageTabs` on a change.
+/// An ancestor's entry does not reach the page, so it shows as not stated.
+fn tabs_chooser(ui: &mut egui::Ui, page: &PageTabs, actions: &mut Vec<Action>) {
+    let current = match &page.tabs {
+        TabsEntry::Absent | TabsEntry::OnAncestor(_) => EngineTabs::Absent,
+        TabsEntry::OnPage(mode) => match mode {
+            TabsMode::Row => EngineTabs::Row,
+            TabsMode::Column => EngineTabs::Column,
+            TabsMode::Structure => EngineTabs::Structure,
+            TabsMode::AnnotsArray => EngineTabs::ArrayOrder,
+            TabsMode::Widgets => EngineTabs::WidgetOrder,
+            TabsMode::Unrecognised(name) => EngineTabs::Other(name.clone()),
+        },
+    };
+    let prefix = format!("{REGION_CHOOSER_PREFIX}{}", page.page_index);
+    let mut chosen = None;
+    ui.horizontal(|ui| {
+        ui.label(t::tab_order_choose_label());
+        let combo = egui::ComboBox::from_id_salt(("tab-order-tabs", page.page_index))
+            .selected_text(choice_name(&current))
+            .show_ui(ui, |ui| {
+                for choice in CHOICES {
+                    let row = ui.selectable_label(choice == current, choice_name(&choice));
+                    crate::diag::ui_rect(&format!("{prefix}.{}", tabs_name(&choice)), row.rect);
+                    if row.clicked() && choice != current {
+                        chosen = Some(choice);
+                    }
+                }
+            });
+        let combo = combo.response.on_hover_text(t::tab_order_choose_hover());
+        crate::diag::ui_rect_visible(&prefix, combo.rect, ui.clip_rect());
+    });
+    if let Some(tabs) = chosen {
+        actions.push(Action::Field(
+            pdfcer_gui_base::fieldaction::FieldAction::SetPageTabs {
+                page: page.page_index,
+                tabs,
+            },
+        ));
+    }
+}
+
+/// The operator's name for a `/Tabs` value.
+#[must_use]
+pub fn choice_name(tabs: &EngineTabs) -> String {
+    match tabs {
+        EngineTabs::Absent => t::tab_order_choice_absent().to_owned(),
+        EngineTabs::Row => t::tab_order_choice_row().to_owned(),
+        EngineTabs::Column => t::tab_order_choice_column().to_owned(),
+        EngineTabs::Structure => t::tab_order_choice_structure().to_owned(),
+        EngineTabs::ArrayOrder => t::tab_order_choice_array().to_owned(),
+        EngineTabs::WidgetOrder => t::tab_order_choice_widgets().to_owned(),
+        other => t::tab_order_choice_other(&tabs_name(other)),
+    }
+}
+
+/// The `/Tabs` name a value writes, or `absent`; for traces and region names.
+#[must_use]
+pub fn tabs_name(tabs: &EngineTabs) -> String {
+    match tabs {
+        EngineTabs::Absent => "absent".to_owned(),
+        EngineTabs::Row => "R".to_owned(),
+        EngineTabs::Column => "C".to_owned(),
+        EngineTabs::Structure => "S".to_owned(),
+        EngineTabs::ArrayOrder => "A".to_owned(),
+        EngineTabs::WidgetOrder => "W".to_owned(),
+        EngineTabs::Other(name) => name.clone(),
+        _ => "?".to_owned(),
+    }
+}
+
+fn tabs_note(tabs: &TabsEntry) -> (String, bool) {
+    match tabs {
+        TabsEntry::Absent => (t::tab_order_no_tabs_entry().to_owned(), false),
+        // Disclosed, never applied. The mode's own sentence is deliberately NOT
+        // appended: it would describe an order this page does not have, and two
+        // sentences about two different orders is how an operator concludes the
+        // wrong one is in force.
+        TabsEntry::OnAncestor(mode) => (t::tab_order_tabs_on_ancestor(&mode_name(mode)), false),
+        TabsEntry::OnPage(mode) => match mode {
+            TabsMode::Row => (t::tab_order_tabs_row().to_owned(), true),
+            TabsMode::Column => (t::tab_order_tabs_column().to_owned(), true),
+            TabsMode::Structure => (t::tab_order_tabs_structure().to_owned(), true),
+            TabsMode::AnnotsArray => (t::tab_order_tabs_annots_array().to_owned(), false),
+            TabsMode::Widgets => (t::tab_order_tabs_widgets().to_owned(), false),
+            TabsMode::Unrecognised(name) => (t::tab_order_tabs_unrecognised(name), true),
+        },
+    }
+}
+
+/// The `/Tabs` name as the file spells it.
+fn mode_name(mode: &TabsMode) -> String {
+    match mode {
+        TabsMode::Row => "R".to_owned(),
+        TabsMode::Column => "C".to_owned(),
+        TabsMode::Structure => "S".to_owned(),
+        TabsMode::AnnotsArray => "A".to_owned(),
+        TabsMode::Widgets => "W".to_owned(),
+        TabsMode::Unrecognised(name) => name.clone(),
+    }
+}
+
+/// Where a `/Tabs` was found, for the trace.
+///
+/// Three values rather than two, because "on an ancestor" is a third state
+/// this view reports and does not apply — see [`model`]'s §4.
+fn tabs_field(tabs: &TabsEntry) -> String {
+    match tabs {
+        TabsEntry::Absent => "absent".to_owned(),
+        TabsEntry::OnPage(m) => format!("page:{}", mode_name(m)),
+        TabsEntry::OnAncestor(m) => format!("ancestor:{}", mode_name(m)),
+    }
+}
+
+/// The trace: a summary, a line per page, then a capped line per row.
+fn trace(listing: &Listing) {
+    crate::diag::trace(|| {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "forms-tab-order pages={} rows={} no_widget_fields={} declares_tabs={} derived_pages={}",
+            listing.pages.len(),
+            listing.total_rows(),
+            listing.fields_without_widgets,
+            listing.any_page_declares_tabs(),
+            listing.pages_with_derived_order(),
+        )
+    });
+    if !crate::diag::enabled() {
+        return;
+    }
+    let mut traced_rows = 0usize;
+    for page in &listing.pages {
+        crate::diag::trace(|| {
+            format!(
+                // ui-text-exempt: diagnostic trace, never displayed in the UI
+                "forms-tab-page page={} tabs={} sequence={:?} widgets={} listed={} \
+                 unclaimed={} anonymous={} other_annots={}",
+                page.page_index,
+                tabs_field(&page.tabs),
+                page.tabs.sequence(),
+                page.widgets_seen(),
+                page.rows.len(),
+                page.unclaimed.len(),
+                page.anonymous,
+                page.other_annots,
+            )
+        });
+        for row in &page.rows {
+            if traced_rows >= MAX_TRACED_ROWS {
+                return;
+            }
+            traced_rows += 1;
+            crate::diag::trace(|| {
+                format!(
+                    // ui-text-exempt: diagnostic trace, never displayed in the UI
+                    "forms-tab-row page={} pos={} field={} widget={}/{} label={}",
+                    page.page_index,
+                    row.position,
+                    row.field,
+                    row.widget + 1,
+                    row.widget_count,
+                    row.label.as_deref().unwrap_or("-"),
+                )
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use self::tabs::Sequence;
+    use super::*;
+
+    /// Every choice has a distinct name and a distinct region suffix.
+    #[test]
+    fn every_tabs_choice_is_named_and_addressable_apart() {
+        let names: std::collections::HashSet<_> = CHOICES.iter().map(choice_name).collect();
+        let keys: std::collections::HashSet<_> = CHOICES.iter().map(tabs_name).collect();
+        assert_eq!(names.len(), CHOICES.len());
+        assert_eq!(keys.len(), CHOICES.len());
+        assert_eq!(tabs_name(&EngineTabs::Other("Q".into())), "Q");
+        assert!(choice_name(&EngineTabs::Other("Q".into())).contains("/Q"));
+    }
+
+    /// **Only the states where the sequence is NOT the tab order warn.**
+    #[test]
+    fn the_derived_orders_warn_and_the_stored_ones_do_not() {
+        for mode in [TabsMode::Row, TabsMode::Column, TabsMode::Structure] {
+            let (sentence, warn) = tabs_note(&TabsEntry::OnPage(mode.clone()));
+            assert!(warn, "{mode:?} is a DERIVED order and must warn");
+            assert!(
+                sentence.contains("NOT the tab order"),
+                "{mode:?}: the sentence must say the list is not the tab \
+                 order, in those words: {sentence}"
+            );
+            assert_eq!(mode.sequence(), Sequence::Derived);
+        }
+
+        for mode in [TabsMode::AnnotsArray, TabsMode::Widgets] {
+            let (sentence, warn) = tabs_note(&TabsEntry::OnPage(mode.clone()));
+            assert!(
+                !warn,
+                "{mode:?} IS the /Annots order — warning would be false: {sentence}"
+            );
+            assert!(
+                !sentence.contains("NOT"),
+                "{mode:?} must not deny being the tab order: {sentence}"
+            );
+            assert_eq!(mode.sequence(), Sequence::AnnotsOrder);
+        }
+
+        // An unrecognised name warns, but hedges rather than asserting.
+        let odd = TabsMode::Unrecognised("Q".to_owned());
+        let (sentence, warn) = tabs_note(&TabsEntry::OnPage(odd));
+        assert!(warn);
+        assert!(sentence.contains("/Tabs /Q"), "{sentence}");
+        assert!(
+            sentence.contains("may not be"),
+            "a name nobody has defined must not be described with certainty: \
+             {sentence}"
+        );
+    }
+
+    /// **An absent `/Tabs` is reported as absent, with NO mode name.**
+    #[test]
+    fn an_absent_tabs_entry_is_named_absent_and_nothing_else() {
+        let (sentence, warn) = tabs_note(&TabsEntry::Absent);
+        assert!(!warn, "an absent /Tabs is not a warning: {sentence}");
+        assert!(
+            sentence.contains("no /Tabs entry"),
+            "it must say what the file says: {sentence}"
+        );
+        let lower = sentence.to_lowercase();
+        for invented in ["unspecified", "manual", "default order", "automatic"] {
+            assert!(
+                !lower.contains(invented),
+                "an absent /Tabs was given the mode name “{invented}”, which \
+                 nobody has been able to source: {sentence}"
+            );
+        }
+    }
+
+    /// **An ancestor's `/Tabs` is disclosed, named, and not applied.**
+    #[test]
+    fn an_ancestor_tabs_is_disclosed_without_being_applied() {
+        let (sentence, warn) = tabs_note(&TabsEntry::OnAncestor(TabsMode::Structure));
+        assert!(
+            !warn,
+            "an unapplied ancestor value must not warn: {sentence}"
+        );
+        assert!(sentence.contains("no /Tabs entry of its own"), "{sentence}");
+        assert!(sentence.contains("/Tabs /S"), "{sentence}");
+        assert!(
+            sentence.contains("inheritable"),
+            "the sentence must say WHY it is not applied, or it reads as pdfcer \
+             ignoring the file: {sentence}"
+        );
+        assert_eq!(
+            TabsEntry::OnAncestor(TabsMode::Structure).sequence(),
+            Sequence::AnnotsOrder
+        );
+    }
+
+    /// **No two `/Tabs` sentences read alike.**
+    #[test]
+    fn every_tabs_state_has_its_own_sentence() {
+        let all = [
+            tabs_note(&TabsEntry::Absent).0,
+            tabs_note(&TabsEntry::OnAncestor(TabsMode::Row)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::Row)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::Column)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::Structure)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::AnnotsArray)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::Widgets)).0,
+            tabs_note(&TabsEntry::OnPage(TabsMode::Unrecognised("Q".to_owned()))).0,
+        ];
+        for (i, a) in all.iter().enumerate() {
+            for b in all.iter().skip(i + 1) {
+                assert_ne!(a, b, "two /Tabs states share a sentence");
+            }
+        }
+    }
+
+    /// **Every warning survives its glyph being stripped.**
+    #[test]
+    fn a_warning_glyph_is_never_load_bearing() {
+        let warnings = [
+            t::tab_order_tabs_row().to_owned(),
+            t::tab_order_tabs_column().to_owned(),
+            t::tab_order_tabs_structure().to_owned(),
+            t::tab_order_tabs_unrecognised("Q"),
+            t::tab_order_unclaimed(2),
+            t::tab_order_anonymous(1),
+        ];
+        for s in &warnings {
+            // The glyph has to BE there before it can be checked for being
+            // load-bearing, and this half is the tripwire. Every one of these
+            // is drawn in `warn_fg_color`; with no glyph the warning-ness is
+            // carried by colour alone, which is exactly what R84 forbids — and
+            // `trim_start_matches` on a string that never had a glyph is a
+            // no-op, so the assertions below would sail over a colour-only
+            // warning without noticing.
+            assert!(
+                s.starts_with('⚠'),
+                "a warn-coloured sentence carries its warning in the colour \
+                 alone: {s}"
+            );
+            let stripped = s.trim_start_matches(['⚠', ' ']);
+            assert!(
+                stripped.len() > 40,
+                "the sentence is carried by its glyph: {s}"
+            );
+            assert!(
+                stripped.starts_with(|c: char| c.is_alphanumeric()),
+                "stripping the glyph must leave a sentence, not a fragment: {s}"
+            );
+            assert!(
+                stripped.trim_end().ends_with('.'),
+                "a disclosure must be a complete sentence: {s}"
+            );
+        }
+    }
+
+    /// **The page index travels 0-based and prints 1-based.**
+    #[test]
+    fn the_page_index_travels_zero_based_and_prints_one_based() {
+        for index in [0usize, 1, 35] {
+            let human = index + 1;
+            assert_eq!(Action::GoToPage(index), Action::GoToPage(index));
+            let heading = t::tab_order_page_heading(human, 3);
+            assert!(heading.contains(&human.to_string()), "{heading}");
+            let tip = t::tab_order_goto_tooltip(human);
+            assert!(tip.contains(&human.to_string()), "{tip}");
+            // …and the row's "where" line prints the same 1-based page, plus a
+            // 1-based widget number over a 0-based index.
+            let where_line = t::tab_order_row_where(human, 1, 3);
+            assert!(
+                where_line.contains(&format!("page {human}")),
+                "{where_line}"
+            );
+            assert!(where_line.contains("widget 1 of 3"), "{where_line}");
+        }
+    }
+
+    /// **The explainer must TEACH THE GESTURE, and must not claim the
+    /// view is read-only.**
+    #[test]
+    fn the_explainer_teaches_the_drag_and_no_longer_claims_to_be_read_only() {
+        let explainer = t::tab_order_explainer().to_lowercase();
+        assert!(explainer.contains("drag"), "{explainer}");
+        assert!(explainer.contains("line"), "{explainer}");
+        for stale in ["does not change", "read-only", "reports the order;"] {
+            assert!(
+                !explainer.contains(stale),
+                "the view now reorders, so '{stale}' is stale: {explainer}"
+            );
+        }
+    }
+
+    /// **Still no labelled reorder control, and that is deliberate.**
+    #[test]
+    fn no_row_carries_a_labelled_reorder_button() {
+        for s in [
+            t::tab_order_row(1, "Full name"),
+            t::tab_order_row_where(1, 1, 2),
+            t::tab_order_goto().to_owned(),
+            t::tab_order_goto_tooltip(1),
+        ] {
+            let lower = s.to_lowercase();
+            for verb in ["move up", "move down", "rearrange"] {
+                assert!(
+                    !lower.contains(verb),
+                    "{verb} appeared in a row string: {s}"
+                );
+            }
+        }
+    }
+}

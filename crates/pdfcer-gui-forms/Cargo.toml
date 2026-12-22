@@ -1,0 +1,28 @@
+# pdfcer-gui-forms: PDF form fields. The field model the canvas fills
+# (`canvas`: widget boxes, the typing focus, the text and choice editors, the
+# Tab ring) and the Forms panel (`panel`). `pdfcer-gui` re-exports both at
+# their old paths (`canvas::forms`, `panels::forms`) and keeps the per-frame
+# canvas layer and the action dispatch.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-forms"
+description = "The pdfcer-gui form-field model, on-page editors and the Forms panel."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The test hooks `pdfcer-gui`'s own tests call; never on in a shipped build.
+test-hooks = []
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

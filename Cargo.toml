@@ -87,6 +87,9 @@ members = [
     # pdfcer-gui-printdialog — the Print window and Printer's marks; beside
     # pdfcer-gui-print because it depends on base and that one cannot.
     "crates/pdfcer-gui-printdialog",
+    # pdfcer-gui-forms — form fields: the field model, on-page editors and the
+    # Forms panel.
+    "crates/pdfcer-gui-forms",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

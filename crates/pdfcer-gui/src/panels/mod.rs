@@ -23,7 +23,7 @@ pub mod dimension_groups;
 pub mod docprops;
 pub mod fonts;
 pub use pdfcer_gui_base::panelfooter as footer;
-pub mod forms;
+pub use pdfcer_gui_forms::panel as forms;
 pub mod layers;
 pub mod objects;
 pub mod output_preview;
@@ -67,7 +67,7 @@ pub fn show(
         Panel::Objects => return objects::body(ui, doc, state, host, actions),
         Panel::Properties => properties::body(ui, doc, state, actions),
         Panel::DocumentProperties => docprops::body(ui, doc, state.docprops_mut(), actions),
-        Panel::Forms => forms::body(ui, doc, state, actions),
+        Panel::Forms => forms::body(ui, doc, actions),
         // The second panel with a menu, and the second `return` for the
         // same reason: it has tokens to hand back.
         Panel::Pages => return pages::body(ui, doc, state, host, actions),

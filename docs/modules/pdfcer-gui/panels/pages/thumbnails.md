@@ -102,7 +102,7 @@ documents this application exists for.
 
 1. moving a second `RenderWorker` onto `OpenDoc` beside `render_worker`,
    so the existing `cancel_and_wait` calls can reach it (`pdfcer-gui-base/src/opendoc.rs`,
-   `app/actions.rs`, `panels/forms/edit.rs`); or
+   `app/actions.rs`, `pdfcer-gui-forms/src/panel/edit.rs`); or
 2. `BENCHMARK.md`'s own recommendation 2 — a **thread pool** for
    thumbnails and adjacent-page prerender — which needs the same
    cancellation reach and would then fill the grid in proportion to core

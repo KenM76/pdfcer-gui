@@ -731,6 +731,11 @@ impl PdfcerApp {
                 _ => None,
             }
         });
+        // Tab onto a field off screen scrolls it into view through the canvas's reveal.
+        crate::canvas::forms::set_reveal(crate::canvas::forms::Reveal {
+            fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+            grace_frames: crate::canvas::minreveal::REVEAL_GRACE_FRAMES,
+        });
 
         //
         // The comment on this constructor already said the merge resolves
