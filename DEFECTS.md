@@ -894,12 +894,17 @@ therefore **the same arm forms travel through**, minus the `continue`. Closing
 D37 means writing an alpha test against the image’s own samples; there is no
 second exclusion available, because a raster image genuinely is a candidate.
 
-### D38 — OPEN: `summary::describe_object` runs per visible row on every frame with no cache
+### D38 — OPEN (source now caches it; confirm and close): `summary::describe_object` per visible row
 
-Called inside the row map at `crates/pdfcer-gui/src/panels/objects/mod.rs:797` and
-`:829`. Its own doc (`panels/objects/summary.rs:395`) states it counts every
-anchor of every subpath — which is why the cheap classifier `object_kind`
-(`summary.rs:405`) was split out of it and is used at `mod.rs:333`. On the
+Rows reach it through `row_label` and `row_description`
+(`crates/pdfcer-gui-objects/src/lib.rs:356`, `:377`), which call
+`ObjectModelProvider::summary` (`crates/pdfcer-gui-base/src/objectprovider/mod.rs:322`);
+that fills a per-object `OnceLock` once per provider, so the per-frame re-count
+this entry described is not present in source. `describe_object` itself
+(`crates/pdfcer-gui-base/src/objectsummary.rs:209`) still counts every anchor of
+every subpath, which is why the cheap classifier `object_kind` (`:195`) is used
+for the census (`crates/pdfcer-gui-objects/src/lib.rs:182`). Unverified: a
+re-measure on the `BENCHMARK.md` sheet. The original report: on the
 benchmark CAD sheet the heaviest objects carry several thousand anchors each, so a
 scroll over those rows re-counts them every frame. Re-measure with `BENCHMARK.md`'s
 sheet.
@@ -965,7 +970,7 @@ it.
 
 ### D45 — OPEN: a path that both fills and strokes reports only its fill colour
 
-`visible_colour` (`crates/pdfcer-gui/src/panels/objects/summary.rs:540-548`)
+`visible_colour` (`crates/pdfcer-gui-base/src/objectsummary.rs:310-318`)
 tests `style.fill` first and returns, so a `B`-operator path — filled *and*
 stroked, and the common case for a CAD-exported hatched region with a border —
 reports one colour and gives no hint a second exists.
@@ -1000,7 +1005,7 @@ wrote a panel-local **focus**, not a selection — so a Delete gated on
 than the row under the pointer.
 
 A row click now raises `SelectionAction::SelectObject`
-(`crates/pdfcer-gui/src/panels/objects/mod.rs`), which is the exact condition
+(`crates/pdfcer-gui-objects/src/rowclick.rs`), which is the exact condition
 both comment sites named as the day Delete could be added. Nobody revisited
 them. Deletion is not lost — the click selects and the canvas Delete then
 applies — so this is a discoverability gap, not a dead end, and the decision to
