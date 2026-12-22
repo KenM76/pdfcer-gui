@@ -146,7 +146,7 @@ the forcing function; this is the right home independently of it.
 | a live text sweep | dragged across text on the page | `canvas::textsel::clipboard` |
 
 A draft counts **even with no selection inside it**, and that is deliberate.
-`canvas::textedit::composing` is also true for a focused ordinary widget —
+`pdfcer_gui_textedit::composing` is also true for a focused ordinary widget —
 the Find field, the status bar's page box — and an operator pressing Ctrl+C
 in the Find field is copying their search term. Letting the object clipboard
 answer that keystroke would copy something off the page instead, which is

@@ -52,7 +52,7 @@ nothing was nudged — because a test that presses an arrow into a bare
 `Context` with no widgets passes whatever the guard says, which is precisely
 how the founding defect shipped.
 
-Falsified: replacing [`crate::canvas::textedit::composing`] with a
+Falsified: replacing [`pdfcer_gui_textedit::composing`] with a
 constant `false` in [`super::keys`] turns this red on the *second* assertion
 while the first stays green — which is the proof that the first assertion is
 doing its job.
@@ -62,7 +62,7 @@ doing its job.
 The second claimant, and the one `text_edit_focused()` answers `false` for.
 The caret this shell paints sits in PDF space at the glyphs' own scale, so it
 is deliberately not an `egui::TextEdit` — which is why the predicate has to
-be [`crate::canvas::textedit::composing`] and not egui's own.
+be [`pdfcer_gui_textedit::composing`] and not egui's own.
 
 Asserting `!text_focused && composing` is the whole content of that gap: the
 second instance of D1 cost the operator the space bar because a guard asked

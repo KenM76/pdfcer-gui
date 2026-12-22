@@ -47,7 +47,7 @@ canvas click onward.
 `ctx.text_edit_focused()` is the right half, and it is only half: this shell's
 canvas caret is deliberately not a widget, so `text_edit_focused()` is `false`
 for an operator who is visibly mid-word. Both claimants are asked, once, in
-`canvas::textedit::composing`.
+`pdfcer_gui_textedit::composing`.
 
 Enforced by `tools/gates/check-typing-guard.sh`. It is a source gate rather than
 a test because a `Context` built in a test has no canvas draft and no focused

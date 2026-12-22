@@ -93,7 +93,7 @@ ticked from the keyboard at all — the same shape as the operator's
 *"it doesn't accept spaces"* about the text caret.
 
 Not a second spelling of the typing guard
-(`crate::canvas::textedit::composing`): that one answers *is the operator
+(`pdfcer_gui_textedit::composing`): that one answers *is the operator
 composing text*, this one answers *does this canvas ring own the keyboard*,
 and a focused push button is the case where those differ.
 

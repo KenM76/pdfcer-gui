@@ -206,7 +206,7 @@ yield to both:
 | claimant | seen by | where it is asked |
 |---|---|---|
 | a real `egui::TextEdit` — a form field, the page box, the Find bar | `Context::text_edit_focused` | [`crate::canvas::keys::canvas_keys`]'s first line, which returns before this is reached |
-| the **canvas caret**, which is deliberately not a widget | nothing egui offers | [`crate::canvas::textedit::composing`], asked here |
+| the **canvas caret**, which is deliberately not a widget | nothing egui offers | [`pdfcer_gui_textedit::composing`], asked here |
 
 ⇒ So the predicate asked here is `composing`, the wide one — the single
 implementation `tools/gates/check-typing-guard.sh` exists to keep single —
