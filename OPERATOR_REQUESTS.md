@@ -5605,7 +5605,7 @@ I'm not at the PC. it is yours to use."*
 Five more were fixed beyond the crash (A3's real defect, A4, A5, A9's R9 hole,
 and the harness gap); thirteen were confirmed and queued; seven were already
 decided against. Every queued defect is now fixed in source — A11
-`dialogs/about.rs:42-44`, A12b `canvas/forms.rs:999`, A12c `canvas/forms.rs:488`,
+`dialogs/about.rs:42-44`, A12b `pdfcer_gui_forms::canvas::boxes::editortext::editor_align`, A12c `pdfcer_gui_forms::canvas::store_focus`,
 A15f `dialogs::ocr` (now `pdfcer-gui-ocrdialog`), A16a `dialogs::formfield` (now `pdfcer-gui-forms`), A16c
 `dialogs/host.rs:465`, Part C `tools/ui-verify/src/checks/theme_page.rs`.
 
