@@ -52,7 +52,7 @@ the table it encodes:
 | `SignatureImpact` | Surface | Why |
 |---|---|---|
 | `None` | **nothing at all** | the engine's own instruction: *"Nothing to say, and a front end should add no friction at all."* Most documents this operator opens are unsigned drawings, and a save that paused to tell them so would be a nag on the commonest path in the application |
-| `ByteRangePreserved` | a status-bar **note, after** the save | the fact is real but it is not a decision — there is nothing to consent to, because the save does not disturb what any signature covers. See [`crate::text::signature::preserved_note`] for why this shell pairs the fact with its uncertainty rather than taking the permitted option of saying nothing |
+| `ByteRangePreserved` | a status-bar **note, after** the save | the fact is real but it is not a decision — there is nothing to consent to, because the save does not disturb what any signature covers. See [`pdfcer_gui_base::text::signature::preserved_note`] for why this shell pairs the fact with its uncertainty rather than taking the permitted option of saying nothing |
 | `Invalidated` | a **window, before** the save, plus a note after | there is an irreversible-looking decision to make and the operator is the only one who can make it |
 
 ### Why the middle row is not a window
@@ -89,7 +89,7 @@ cannot tell them apart from the variant alone"*:
   (fuzzy-never-sneaky), not a spec citation"*. The copy must therefore
   report the verdict **and** whose it is.
 
-[`crate::text::signature`]'s header carries the wording rules that follow
+[`pdfcer_gui_base::text::signature`]'s header carries the wording rules that follow
 from this, and its tests guard them. What lives here is the plumbing: the
 basis is computed once, at the moment the question is raised, and travels
 with the dialog — because the census it was computed from describes the
@@ -118,14 +118,14 @@ signature really is what separates a spec citation from a cautious report.
 every signature outright. [`pdfcer_gui::dialogs::compact`] already:
 
 * takes a `signature_census()` when it opens,
-* draws [`crate::text::compact::signature_line`] full-size and conditionally
+* draws [`pdfcer_gui_base::text::compact::signature_line`] full-size and conditionally
   when the count is non-zero,
 * says the loss **cannot be repaired**, which is stronger than anything this
   module says and is correct there and only there,
 * and does all of it **before** its file picker opens.
 
-That is the same disclosure this module makes, one command over, already
-shipped and already correct on the spec's own terms. Adding a second window
+That is the same disclosure this module makes, one command over, and already
+correct on the spec's own terms. Adding a second window
 in front of it would put two modals on one gesture — and the second would be
 the weaker of the two, which is the wrong one to leave standing.
 
@@ -174,7 +174,7 @@ left to be discovered:
    that makes deferring the disclosure safe on this route and would not make
    it safe for save-in-place.
 
-What that route gets instead is [`crate::text::signature::invalidated_note`],
+What that route gets instead is [`pdfcer_gui_base::text::signature::invalidated_note`],
 recorded by [`pdfcer_gui::app::save`] on every successful write, so the operator
 is told — after, rather than before. That is a real difference and it is
 **named as a difference** rather than smoothed over. If `file.save` ever
@@ -226,7 +226,7 @@ must still not produce a window.
 
 Both halves are load-bearing and they fail in opposite directions.
 `Silent` would be the engine's permitted option and this shell's
-choice against — see [`crate::text::signature::preserved_note`] for the
+choice against — see [`pdfcer_gui_base::text::signature::preserved_note`] for the
 argument. `WarnBeforeSaving` would be worse: a window asking the
 operator to consent to something that changes nothing they could
 decline, which is exactly the friction that teaches a person to dismiss
@@ -396,15 +396,14 @@ variant, added precisely because it mattered, ship as nothing at all.
 The one place `EditSession::signature_impact_of_save` is called, and the
 one place `SignatureImpact::documentation_basis` is. Returns the surface
 together with the census's signature count, because every sentence in
-[`crate::text::signature`] that is not a button label needs the count and
+[`pdfcer_gui_base::text::signature`] that is not a button label needs the count and
 re-taking a census to get it would be a second walk of the field tree for a
 number the first walk already had.
 
 `SaveMode::Incremental` is not a parameter, and that is a statement about
 this shell rather than a simplification. `pdfcer_gui::app::save`'s §1 records
-that the save mode was *"decided by a shipped promise rather than by this
-module"* — `file.save_copy`'s tooltip has promised an appended update since
-the day the command was registered — and that the honest response to an
+that the save mode is *"decided by a shipped promise rather than by this
+module"* — `file.save_copy`'s tooltip promises an appended update — and that the honest response to an
 input where incremental is impossible is **to refuse and say so**, never to
 fall back to a rewrite. So there is no route through this function on which
 a full rewrite could arrive, and accepting a mode would invite one.

@@ -24,8 +24,7 @@ was picked.
 ### `fn the_disabled_hover_names_the_first_outstanding_thing`
 
 R9: greying is only ever for temporarily unavailable, and it is **always
-explained on hover**. `OPERATOR_REQUESTS.md` O77's sweep found seven greyed
-controls with no explanation.
+explained on hover**.
 
 The order matters because both can be outstanding at once, and the
 certificate is the one the operator must deal with first — a sentence about
@@ -54,7 +53,7 @@ second one written over the first if the destination was *replace*.
 
 ### `fn the_debug_impl_carries_neither_the_passphrase_nor_the_certificate`
 
-The mechanism, asserted rather than trusted. `crate::secret`'s header
+The mechanism, asserted rather than trusted. `pdfcer_gui_foundation::secret`'s header
 records what the alternative costs: `Action` derives `Debug`, this crate
 traces to stderr under `PDFCER_DIAG`, and **`tools/ui-verify` captures that
 stderr to a file it keeps as evidence** — so a single `{:?}` on this struct
@@ -72,20 +71,20 @@ just replaced — which is the one sentence on this window that must never
 describe a different file from the one that will sign — or an error about a
 file they are no longer using.
 
-### `fn the_five_refusals_are_five_different_sentences`
+### `fn the_six_refusals_are_six_different_sentences`
 
 The cheap test that catches the expensive mistake: a `match` whose arms
-were filled in by copying the one above it. Five refusals, five different
+were filled in by copying the one above it. Six refusals, six different
 next moves for the operator, and a build that gave two of them the same
 words would send somebody to take the password off a document that has a
 redaction armed.
 
 ### `fn nothing_on_this_surface_claims_a_signature_is_trusted`
 
-`crate::text::sign`'s first rule, enforced rather than remembered.
+`pdfcer_gui_sign::text::sign`'s first rule, enforced rather than remembered.
 Authoring a signature and a recipient trusting it are different facts
 settled by different parties, and this surface only ever performs the first.
-[`crate::panels::signatures`] is the only place in pdfcer that reports the
+[`pdfcer_gui::panels::signatures`] is the only place in pdfcer that reports the
 second; it reports three facts that never collapse into one, and one
 cheerful word here would undo that design before the panel is opened.
 
@@ -95,30 +94,22 @@ a reviewer who thinks the word is fine has to say so in a commit.
 
 ### `fn the_box_is_described_as_carrying_the_name_and_the_date`
 
-Until `Cargo.lock` moved to `d6b998f` (v0.42.0),
-[`crate::text::sign::placement_note`] told the operator *"The box is an
-empty frame: pdfcer does not yet draw your name or the date inside it."*
-Engine `Pass 10.14` composes the signer's CN, the date and the reason and
-location into it — so the sentence became false the moment the pin moved.
+[`pdfcer_gui_sign::text::sign::placement_note`] must not tell the operator
+that the box is an empty frame: the engine composes the signer's CN, the date
+and the reason and location into it, and a sentence that under-promises
+reports nothing when it is wrong, because no screen looks broken.
 
-⚠ **And it became false in the direction nothing reports.** An operator told
-the box would be empty, who then finds his name in it, has been
-under-promised; he files nothing, no screen looks wrong, and no test was
-asserting the claim. What caught it was a doc comment carrying its own
-expiry date and the engine commit that would void it.
-
-⇒ **Where a claim about the engine CAN be an assertion, make it one.** This
-is that assertion. It names both old wordings so a future "simplification"
-cannot reinstate one out of git history, and it requires the two facts the
-box now actually carries.
+Where a claim about the engine CAN be an assertion, make it one. The test
+rejects the empty-frame wordings, so a "simplification" cannot reinstate one, and
+requires the two facts the box carries.
 
 ### `fn an_author_imposed_refusal_names_the_author_and_not_pdfcer`
 
-The single most important property of any string added on 2026-09-06.
-`Pass 10.13` enforces a signature field's `/SV` dictionary in full and is
+The single most important property of any string in this window.
+The engine enforces a signature field's `/SV` dictionary in full and is
 deliberately stricter than Acrobat, so the operator **will** meet refusals
 here on documents another reader signs. The general wording,
-[`crate::text::sign::engine_refused`] — *"pdfcer did not sign the document:
+[`pdfcer_gui_sign::text::sign::engine_refused`] — *"pdfcer did not sign the document:
 …"* — would tell him, in plain English, that pdfcer is broken; he would be
 right to conclude it from the sentence and wrong about the program, and a
 working feature would be reported as a defect.

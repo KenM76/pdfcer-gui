@@ -28,7 +28,7 @@ this was written (the `other` arm).
 The engine refuses a certified document, and an encrypted document, before
 anything is written. Those refusals reach the operator through the funnel's
 refusal line. A stamp on a signed-but-not-certified document invalidates the
-signature; the save-time question (`dialogs::signature`) asks about that, as it
+signature; the save-time question (`pdfcer_gui_signdialog::signature`) asks about that, as it
 does for every page edit.
 
 ## Trace and regions

@@ -1,7 +1,7 @@
 # `sign` — the window that puts the operator's signature on a
 document
 
-The surface for [`crate::sign`]; read that module's header first, because
+The surface for [`pdfcer_gui_sign`]; read that module's header first, because
 every rule this window enforces is argued there and none of it is repeated
 here. What this file adds is the **order things are asked in**, and that
 order is the design.
@@ -66,9 +66,9 @@ wrong for a private key:
 | `Clone` | copies of the key material nobody is counting |
 | `PartialEq` | a **non-constant-time comparison** over secret bytes |
 
-So the loaded [`crate::sign::Identity`] stays in this struct, and the action
+So the loaded [`pdfcer_gui_sign::Identity`] stays in this struct, and the action
 carries the certificate's **path** and the passphrase as a
-[`crate::secret::Secret`] — a type whose whole guarantee is that its value
+[`pdfcer_gui_foundation::secret::Secret`] — a type whose whole guarantee is that its value
 cannot be formatted, and which this enum already carries for
 `Action::OpenWithPassword`.
 
@@ -82,9 +82,8 @@ the operator between the two is caught rather than assumed away.
 
 ## The section headings are NOT `.strong()`
 
-`pdfcer_gui::dialogs::protect`'s §6, taken rather than re-argued and caught by
-`tools/gates/check-strong-text.sh` on the first draft of this file exactly
-as it was on that one. egui has no separate role for emphasised text, so
+`pdfcer_gui::dialogs::protect`'s §6, taken rather than re-argued, and enforced by
+`tools/gates/check-strong-text.sh`. egui has no separate role for emphasised text, so
 `.strong()` resolves to the **accent-filled widget** colour — pale text on a
 pale panel (`DEFECTS.md` D11). The hierarchy here is carried by layout and
 wording instead: a rule and a gap between sections, headings that are
@@ -121,7 +120,7 @@ of which means anything.
 Two fields here touch a private key: [`Self::passphrase`], which is a
 `String` only because `egui::TextEdit` binds to one, and
 [`Self::identity`], which holds the key itself. A derived `Debug` would
-print the first, and `crate::secret`'s header records exactly what that
+print the first, and `pdfcer_gui_foundation::secret`'s header records exactly what that
 costs — a `{:?}` anywhere on the path writes it into the trace file
 `tools/ui-verify` keeps as evidence.
 
@@ -140,7 +139,7 @@ produced until the press.
 ### `fn ready_to_confirm`
 
 Pure, and the whole of the gate's rule, so every property of it is
-asserted headlessly — `crate::viewer`'s standing split applied to the
+asserted headlessly — `pdfcer_gui_base::viewer`'s standing split applied to the
 control that attaches somebody's legal identity to a file.
 
 The conditions, and each one is a different failure:
@@ -204,9 +203,7 @@ proved correct by *Open certificate*.
 ### `fn disabled_reason`
 
 R9: greying is only ever for temporarily unavailable, and it is
-**always explained on hover**. `OPERATOR_REQUESTS.md` O77's sweep found
-seven greyed controls with no explanation; this is the shape that
-discharges it.
+**always explained on hover**; this is the shape that does it.
 
 It stays HERE rather than moving to [`sections`] with the row that
 draws it, because it is a statement about the window's gate — the same
@@ -217,7 +214,7 @@ condition is being explained.
 ### `const REGION_PASSPHRASE`
 
 Its RECTANGLE, which carries nothing about what is typed into it — a
-region name is a position, and `crate::diag::ui_rect` publishes a rect and a
+region name is a position, and `pdfcer_gui_foundation::diag::ui_rect` publishes a rect and a
 name and never a value. A driven check needs somewhere to click before it
 types, and this is it.
 
@@ -262,7 +259,7 @@ than *"greyed"* if the region has a name to be missing under.
 
 A function rather than a constant because there is one per field and a
 check has to aim at a particular one. The index is the position in
-[`crate::sign::Standing::empty_fields`], which is the order the engine's own
+[`pdfcer_gui_sign::Standing::empty_fields`], which is the order the engine's own
 form projection returns — stable for a given document, which is all a check
 needs.
 
@@ -276,7 +273,7 @@ third arm owns a `String`. The two are converted once, at
 
 ### `enum Destination`
 
-[`pdfcer_gui::dialogs::protect::Destination`]'s twin; §6 of [`crate::sign`]'s
+[`pdfcer_gui::dialogs::protect::Destination`]'s twin; §6 of [`pdfcer_gui_sign`]'s
 header is the argument, including why replacing is more defensible here
 than for a redaction and still not the default.
 

@@ -13,7 +13,7 @@ not consent to.
 
 ### `fn kind_section`
 
-`Pass 10.12`. §2d of [`crate::sign`]'s header argues why this is a radio
+§2d of [`pdfcer_gui_sign`]'s header argues why this is a radio
 pair here rather than a second ribbon command.
 
 **The certifying option is ABSENT, not greyed, on a document that
