@@ -1,4 +1,4 @@
-//! # `dialogs::handsign::picture` — the *Sign here* window's Picture tab
+//! # `handsign::picture` — the *Sign here* window's Picture tab
 //!
 //! Contract: [`PictureTab::show`] offers a file choice and, once a picture
 //! reads, the make-white-see-through option when the picture can have it;
@@ -6,7 +6,7 @@
 //! engine's own drawing of the picture (`handsign::picture::preview`), so a
 //! cleared white shows cleared.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/handsign.md`.
 
 use std::sync::Arc;
 
@@ -15,6 +15,7 @@ use egui_shell::theme::Theme;
 use pdfcer_gui_base::handsign::picture::{self, SigPicture};
 
 use super::placing::Ink;
+use crate::host::{Host, Pick, Seam};
 use crate::text::handsign as t;
 
 /// The Choose picture button.
@@ -99,10 +100,10 @@ impl PictureTab {
     /// Ask for a file and read it. A new picture has white cleared when it
     /// can be: a scanned signature's paper is what the operator least wants
     /// over the form.
-    fn pick(&mut self) {
-        let crate::app::files::Picked::Path(path) =
-            crate::app::files::pick_image_source(crate::text::images::window_title())
-        else {
+    fn pick(&mut self, host: Host) {
+        let Some(path) = (host.pick)(Pick::Image {
+            title: crate::text::images::window_title(),
+        }) else {
             return;
         };
         match std::fs::read(&path) {
@@ -131,14 +132,14 @@ impl PictureTab {
     }
 
     /// The choice row, and why a file did not read.
-    pub fn show(&mut self, ui: &mut Ui) {
+    pub fn show(&mut self, ui: &mut Ui, host: Host) {
         ui.label(t::picture_intro());
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             let choose = ui.button(t::choose_picture());
             crate::diag::ui_rect_visible(REGION_CHOOSE, choose.rect, ui.clip_rect());
-            if choose.clicked() || crate::app::files::answered(crate::app::files::DIAG_IMAGE_PATH) {
-                self.pick();
+            if choose.clicked() || (host.answered)(Seam::Image) {
+                self.pick(host);
             }
             if let Some(c) = &mut self.chosen {
                 let clear = ui
@@ -196,9 +197,9 @@ fn drawn(
         reason = "the preview is at most a few hundred pixels a side" // ui-text-exempt: a lint justification
     )]
     let (w, h) = (size[0] as u32, size[1] as u32);
-    crate::render::pressure::record_other(
+    pdfcer_gui_base::pressure::record_other(
         ctx,
-        crate::render::pressure::Surface::SignaturePicture,
+        pdfcer_gui_base::pressure::Surface::SignaturePicture,
         w,
         h,
     );

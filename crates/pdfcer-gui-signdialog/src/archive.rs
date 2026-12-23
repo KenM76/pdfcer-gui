@@ -3,9 +3,9 @@
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
 use crate::text::archive as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -42,9 +42,9 @@ impl ArchiveDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "archive-timestamp", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(520.0, 260.0),
@@ -79,7 +79,7 @@ impl ArchiveDialog {
         });
         ui.add_space(12.0);
         ui.separator();
-        let ready = crate::sign::timestamp::requested(&self.server).is_some();
+        let ready = pdfcer_gui_base::sign::timestamp::requested(&self.server).is_some();
         ui.horizontal(|ui| {
             let save = ui
                 .add_enabled(ready, egui::Button::new(t::save_button()))

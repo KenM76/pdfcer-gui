@@ -1,4 +1,4 @@
-# `dialogs::handsign` — the *Sign here* window
+# `handsign` — the *Sign here* window
 
 Opens on a click on an unsigned signature box. Three tabs, **Draw**, **Type**
 and **Picture**, above a preview of the box showing where the signature will

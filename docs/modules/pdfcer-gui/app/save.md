@@ -215,7 +215,7 @@ write paths this module owns — has invalidated a signature silently.
 question, so the answer is there for the asking and the only way to get it
 wrong is not to ask.
 
-The whole design lives in [`crate::dialogs::signature`]; what belongs in
+The whole design lives in `pdfcer_gui_signdialog::signature`; what belongs in
 this header is the half this module performs:
 
 | when | who | what |
@@ -237,7 +237,7 @@ Three properties of that split are worth stating where the writes are:
    rewrite, `crate::dialogs::compact` already discloses the loss before its
    picker opens, in stronger words than this module is entitled to, and
    those words are correct there and only there. See
-   `crate::dialogs::signature`'s §4 and §5 — including the trap that
+   `pdfcer_gui_signdialog::signature`'s §4 and §5 — including the trap that
    `SignatureImpact::documentation_basis` cannot see the `SaveMode` and so
    must not be asked about a rewrite.
 
@@ -277,7 +277,7 @@ The third row is a **receipt for something the operator was asked about**
 on the two routes that ask — and on `crate::app::lifecycle`'s
 resume-after-unsaved route it is the whole of what they are told, because
 that route deliberately does not stack a second window on an
-already-answered question. `crate::dialogs::signature`'s §7 carries the
+already-answered question. `pdfcer_gui_signdialog::signature`'s §7 carries the
 argument. Repeating it here for the routes that did warn is cheap and is
 the right trade: a confirmation dismissed quickly is a confirmation not
 read, and the bar is where every other consequence of a write is recorded.

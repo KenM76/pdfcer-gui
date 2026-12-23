@@ -1,23 +1,24 @@
-//! # `dialogs::sign` — the window that puts the operator's signature on a
+//! # `sign` — the window that puts the operator's signature on a
 //! document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/sign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/sign.md`.
 
 use std::path::PathBuf;
 
-use super::filename::file_name_of;
+use pdfcer_gui_foundation::filename::file_name_of;
 
 use egui_shell::theme::Theme;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
+use crate::host::{Host, Pick, Seam};
 use crate::secret::Secret;
 use pdfcer_core::document::EncryptedRefusal;
 use pdfcer_core::sign::apply::MdpPermission;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
-use crate::sign::{Authored, Identity, IdentityFailure, Placement, Refusal, Standing};
 use crate::text::protect as tp;
 use crate::text::sign as t;
+use pdfcer_gui_base::sign::{Authored, Identity, IdentityFailure, Placement, Refusal, Standing};
 
 // Named regions, matched literally by `tools/ui-verify`: a rename un-aims its check.
 
@@ -109,7 +110,7 @@ enum Phase {
         /// Where the operator put it.
         path: PathBuf,
         /// Whether that path was the document that is open. Carried rather
-        /// than re-derived, exactly as `crate::dialogs::protect` carries it:
+        /// than re-derived, exactly as `pdfcer_gui::dialogs::protect` carries it:
         /// the sentence must describe **what happened**.
         replaced: bool,
         /// The engine's own account of what it wrote.
@@ -126,7 +127,7 @@ pub(super) enum Place {
     /// Nothing is drawn on any page. The default — [`Placement`]'s header
     /// argues why.
     Nothing,
-    /// A box this shell places, at [`crate::sign::default_rect`].
+    /// A box this shell places, at [`pdfcer_gui_base::sign::default_rect`].
     Box,
     /// A box the document's author already placed. `Pass 10.13`.
     Existing,
@@ -156,7 +157,7 @@ pub struct SignDialog {
     ///
     /// A `String` because that is what `egui::TextEdit` binds to; it becomes
     /// a [`Secret`] the instant it leaves this struct. See this module's §3 and
-    /// `crate::sign`'s §5.
+    /// `pdfcer_gui_sign`'s §5.
     passphrase: String,
     /// The opened identity. `None` until *Open certificate* succeeds, and
     /// **nothing below it is drawn while it is `None`** — see §1.
@@ -178,7 +179,7 @@ pub struct SignDialog {
     /// The 0-based page a box this shell places goes on.
     page: usize,
     /// Which pre-placed field is chosen — an index into
-    /// [`crate::sign::Standing::empty_fields`].
+    /// [`pdfcer_gui_base::sign::Standing::empty_fields`].
     ///
     /// An index HERE and a name in the request, and the asymmetry is
     /// deliberate. A radio group binds to a value it can compare, and an index
@@ -211,7 +212,7 @@ pub struct SignDialog {
     /// Where the bytes go.
     destination: Destination,
     /// The acknowledgement asked for **only** while the operator has chosen to
-    /// replace the open file. Conditional for `crate::dialogs::redact`'s
+    /// replace the open file. Conditional for `pdfcer_gui::dialogs::redact`'s
     /// standing reason: a box that is always there is a box that is always
     /// ticked.
     overwrite_acknowledged: bool,
@@ -219,6 +220,8 @@ pub struct SignDialog {
     open_certificate_requested: bool,
     /// Set by the file-picker control, consumed after the closure.
     pick_requested: bool,
+    /// The application's pickers.
+    host: Host,
     /// The *Create a digital ID* form, while it is open.
     create: Option<create_id::CreateId>,
     /// The picture a visible signature is drawn with.
@@ -258,9 +261,9 @@ impl std::fmt::Debug for SignDialog {
 
 impl SignDialog {
     /// **Read the document, then build the window around what it said.**
-    fn open(doc: &OpenDoc, remembered_server: Option<&str>) -> Self {
+    fn open(doc: &OpenDoc, remembered_server: Option<&str>, host: Host) -> Self {
         let standing = Standing::read(&doc.session, &doc.path, &doc.pages);
-        let signing_time = crate::app::clock::pdf_date_utc();
+        let signing_time = pdfcer_gui_base::clock::pdf_date_utc();
         // The clock failure is a REFUSAL, not a warning. PAdES requires `/M`
         // and the engine will not invent one, so a machine whose clock is
         // before the epoch cannot sign — and finding that out after filling in
@@ -270,47 +273,7 @@ impl SignDialog {
             (None, false) => Phase::Failed(t::clock_unusable().to_owned()),
             (None, true) => Phase::Filling,
         };
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed.
-            //
-            // The DOCUMENT's own state, so a harness can tell "the window
-            // opened onto a form" from "it opened onto a refusal" and, when it
-            // is a refusal, which one — without which a check asserting a
-            // refusal cannot tell the right refusal from any refusal.
-            //
-            // `empty_fields=` and `signable_fields=` are two numbers rather
-            // than one, and the difference is the whole of `Pass 10.13`'s
-            // list-with-a-reason rule: a field that is present and cannot be
-            // signed into is listed WITH its reason rather than filtered out,
-            // so a check must be able to tell *"the document has no box"* from
-            // *"the document has a box this build will not offer"*. One number
-            // makes those indistinguishable.
-            //
-            // ⚠ No field NAMES here. They are text out of the operator's own
-            // document and this trace is kept as evidence.
-            format!(
-                "sign-opened refusal={} encrypted={} redaction_pending={} recovered={} \
-                 certification={} prior={} pages={} on_disk={} empty_fields={} \
-                 signable_fields={} may_certify={}",
-                refusal_token(standing.refusal()),
-                u8::from(standing.encrypted.is_some()),
-                u8::from(standing.redaction_pending),
-                u8::from(standing.recovered),
-                standing
-                    .certification_permission
-                    .map_or_else(|| "none".to_owned(), |p| p.to_string()),
-                standing.prior_signatures,
-                standing.pages,
-                u8::from(standing.on_disk),
-                standing.empty_fields.len(),
-                standing
-                    .empty_fields
-                    .iter()
-                    .filter(|f| f.selectable())
-                    .count(),
-                u8::from(standing.may_certify().is_ok()),
-            )
-        });
+        trace_opened(&standing);
         Self {
             source: doc.path.clone(),
             standing,
@@ -339,6 +302,7 @@ impl SignDialog {
             overwrite_acknowledged: false,
             open_certificate_requested: false,
             pick_requested: false,
+            host,
             create: None,
             picture: picture::Picture::default(),
             confirm_requested: false,
@@ -348,20 +312,20 @@ impl SignDialog {
     }
 
     /// Draw one frame. Returns `false` when the dialog should close.
-    pub(super) fn show(
+    pub fn show(
         &mut self,
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
         // Read BEFORE the body draws its fields, so a box ticked or a
         // character typed on this frame does not enable the confirm control
-        // until the next one. `crate::dialogs::redact` §4's rule, and it is
+        // until the next one. `pdfcer_gui::dialogs::redact` §4's rule, and it is
         // owed here for the replace branch, which writes over the operator's
         // file with no picker in between.
         let ready = self.ready_to_confirm();
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "sign", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(720.0, 660.0),
@@ -373,16 +337,14 @@ impl SignDialog {
         });
         let open = !frame.closed;
         // Everything with a side effect, after the closure. See the field docs.
-        if std::mem::take(&mut self.pick_requested)
-            || crate::app::files::answered(crate::app::files::DIAG_CERTIFICATE_PATH)
-        {
+        if std::mem::take(&mut self.pick_requested) || (self.host.answered)(Seam::Certificate) {
             self.pick_certificate();
         }
         if std::mem::take(&mut self.open_certificate_requested) {
             self.open_identity();
         }
         self.create_id_after(ctx);
-        self.picture.after();
+        self.picture.after(self.host);
         if std::mem::take(&mut self.confirm_requested) && ready {
             self.commit(doc, actions);
             self.remember_server(prefs);
@@ -399,15 +361,15 @@ impl SignDialog {
     /// The server this signing asks, or `None` — always `None` in a build
     /// that cannot ask one, whatever a remembered preference says.
     fn server_requested(&self) -> Option<&str> {
-        crate::sign::timestamp::available()
-            .then(|| crate::sign::timestamp::requested(&self.timestamp_server))
+        pdfcer_gui_base::sign::timestamp::available()
+            .then(|| pdfcer_gui_base::sign::timestamp::requested(&self.timestamp_server))
             .flatten()
     }
 
     /// Keep the server just signed with for next time, once a signing was
     /// actually sent.
-    fn remember_server(&self, prefs: &mut crate::app::prefs::Prefs) {
-        if !matches!(self.phase, Phase::Signing) || !crate::sign::timestamp::available() {
+    fn remember_server(&self, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+        if !matches!(self.phase, Phase::Signing) || !pdfcer_gui_base::sign::timestamp::available() {
             return;
         }
         let server = self.server_requested().map(str::to_owned);
@@ -418,9 +380,9 @@ impl SignDialog {
     }
 
     /// **Take the outcome the handler produced.**
-    pub(super) fn outcome(&mut self, outcome: crate::sign::Outcome) {
+    pub fn outcome(&mut self, outcome: pdfcer_gui_base::sign::Outcome) {
         self.phase = match outcome {
-            crate::sign::Outcome::Written {
+            pdfcer_gui_base::sign::Outcome::Written {
                 path,
                 replaced,
                 details,
@@ -429,7 +391,7 @@ impl SignDialog {
                 replaced,
                 details,
             },
-            crate::sign::Outcome::Failed(detail) => Phase::Failed(detail),
+            pdfcer_gui_base::sign::Outcome::Failed(detail) => Phase::Failed(detail),
         };
     }
 
@@ -461,7 +423,7 @@ impl SignDialog {
     }
 
     /// Choose the pre-placed field `name`, when the operator may sign into it.
-    pub(super) fn point_at(&mut self, name: &str) -> bool {
+    pub fn point_at(&mut self, name: &str) -> bool {
         let Some(index) = self
             .standing
             .empty_fields
@@ -491,7 +453,7 @@ impl SignDialog {
 
     /// Open the file picker and take its answer.
     fn pick_certificate(&mut self) {
-        if let crate::app::files::Picked::Path(path) = crate::app::files::pick_certificate() {
+        if let Some(path) = (self.host.pick)(Pick::Certificate) {
             self.certificate = Some(path);
             // A new file retires the old identity AND the old error. Leaving
             // either would show the operator a read-back of the certificate
@@ -587,13 +549,14 @@ impl SignDialog {
             // the field.
             Destination::ReplaceOriginal => self.source.clone(),
             Destination::NewFile => {
-                let suggested = crate::sign::suggested_path(
+                let suggested = pdfcer_gui_base::sign::suggested_path(
                     &self.source,
                     crate::text::sign::suggested_suffix(),
                 );
-                let crate::app::files::Picked::Path(chosen) =
-                    crate::app::files::pick_save_path(&suggested, tp::save_dialog_title())
-                else {
+                let Some(chosen) = (self.host.pick)(Pick::SaveCopy {
+                    suggested: &suggested,
+                    title: tp::save_dialog_title(),
+                }) else {
                     // Cancelled, or a build with no picker. Nothing is lost and
                     // nothing is said: a cancelled save is a complete and
                     // uninteresting outcome, and the form is still filled in.
@@ -659,7 +622,7 @@ impl SignDialog {
                 // The rule-4 disclosure: what pdfcer actually wrote.
                 ui.label(details.clone());
                 ui.add_space(10.0);
-                // What the OPEN document now is — `crate::sign` §3. Not a
+                // What the OPEN document now is — `pdfcer_gui_sign` §3. Not a
                 // footnote: an operator who pressed Ctrl+S after this without
                 // being told would append a revision onto a stale base.
                 ui.label(
@@ -690,55 +653,7 @@ impl SignDialog {
                     .id_salt(REGION_DIALOG)
                     .auto_shrink([false, true])
                     .max_height((ui.available_height() - FOOTER_RESERVE).max(BODY_FLOOR))
-                    .show(ui, |ui| {
-                        // The viewport, not the content — see `REGION_BODY`.
-                        crate::diag::ui_rect(REGION_BODY, ui.clip_rect());
-                        ui.label(t::intro());
-                        if self.standing.prior_signatures > 0 {
-                            ui.add_space(6.0);
-                            ui.label(
-                                egui::RichText::new(t::already_signed(
-                                    self.standing.prior_signatures,
-                                ))
-                                .color(theme.palette.text_muted),
-                            );
-                        }
-                        ui.add_space(10.0);
-                        ui.separator();
-                        ui.add_space(6.0);
-                        self.certificate_section(ui, &theme);
-                        // §1: NOTHING below the identity is drawn while
-                        // there is no identity. Not greyed — absent. R9's other
-                        // half: greying is for temporarily unavailable, and
-                        // these controls are not unavailable, they are
-                        // premature.
-                        if self.identity.is_some() {
-                            ui.add_space(10.0);
-                            ui.separator();
-                            ui.add_space(6.0);
-                            self.details_section(ui, &theme);
-                            ui.add_space(10.0);
-                            ui.separator();
-                            ui.add_space(6.0);
-                            // BEFORE placement, deliberately. *What kind of
-                            // signature this is* is the bigger of the two
-                            // decisions — a certification states what anybody
-                            // may change afterwards — and *where the box goes*
-                            // is a decision about a picture. The order on a form
-                            // is a claim about which question matters.
-                            self.kind_section(ui, &theme);
-                            ui.add_space(10.0);
-                            ui.separator();
-                            ui.add_space(6.0);
-                            self.placement_section(ui, &theme);
-                            let boxed = self.place != Place::Nothing;
-                            self.picture.show(ui, &theme, boxed);
-                            ui.add_space(10.0);
-                            ui.separator();
-                            ui.add_space(6.0);
-                            self.destination_section(ui);
-                        }
-                    });
+                    .show(ui, |ui| self.form(ui, &theme));
                 ui.add_space(8.0);
                 ui.separator();
                 self.confirm_row(ui);
@@ -764,6 +679,50 @@ impl SignDialog {
         }
     }
 }
+/// The `sign-opened` trace: the document's own state as the window found it.
+fn trace_opened(standing: &Standing) {
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        //
+        // The DOCUMENT's own state, so a harness can tell "the window
+        // opened onto a form" from "it opened onto a refusal" and, when it
+        // is a refusal, which one — without which a check asserting a
+        // refusal cannot tell the right refusal from any refusal.
+        //
+        // `empty_fields=` and `signable_fields=` are two numbers rather
+        // than one, and the difference is the whole of `Pass 10.13`'s
+        // list-with-a-reason rule: a field that is present and cannot be
+        // signed into is listed WITH its reason rather than filtered out,
+        // so a check must be able to tell *"the document has no box"* from
+        // *"the document has a box this build will not offer"*. One number
+        // makes those indistinguishable.
+        //
+        // ⚠ No field NAMES here. They are text out of the operator's own
+        // document and this trace is kept as evidence.
+        format!(
+            "sign-opened refusal={} encrypted={} redaction_pending={} recovered={} \
+                 certification={} prior={} pages={} on_disk={} empty_fields={} \
+                 signable_fields={} may_certify={}",
+            refusal_token(standing.refusal()),
+            u8::from(standing.encrypted.is_some()),
+            u8::from(standing.redaction_pending),
+            u8::from(standing.recovered),
+            standing
+                .certification_permission
+                .map_or_else(|| "none".to_owned(), |p| p.to_string()),
+            standing.prior_signatures,
+            standing.pages,
+            u8::from(standing.on_disk),
+            standing.empty_fields.len(),
+            standing
+                .empty_fields
+                .iter()
+                .filter(|f| f.selectable())
+                .count(),
+            u8::from(standing.may_certify().is_ok()),
+        )
+    });
+}
 
 /// The single-token name of a refusal, for a trace line.
 ///
@@ -781,14 +740,15 @@ const fn refusal_token(refusal: Option<Refusal>) -> &'static str {
 }
 
 /// Build the window for `doc`, or nothing when there is no document.
-pub(super) fn open_for(
-    status: &crate::app::state::Status,
+pub fn open_for(
+    status: &pdfcer_gui_base::opendoc::Status,
     remembered_server: Option<&str>,
+    host: Host,
 ) -> Option<SignDialog> {
-    let crate::app::state::Status::Open(doc) = status else {
+    let pdfcer_gui_base::opendoc::Status::Open(doc) = status else {
         return None;
     };
-    Some(SignDialog::open(doc, remembered_server))
+    Some(SignDialog::open(doc, remembered_server, host))
 }
 
 mod create_id;

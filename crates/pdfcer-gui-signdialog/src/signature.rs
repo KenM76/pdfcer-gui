@@ -1,14 +1,14 @@
-//! # `dialogs::signature` — the question Save has never asked about a signed
+//! # `signature` — the question Save has never asked about a signed
 //! document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/signature.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/signature.md`.
 
 use egui::Ui;
 
 use pdfcer_core::signature::{ImpactBasis, SaveMode, SignatureImpact};
 
-use crate::app::state::Status;
 use crate::text::signature as t;
+use pdfcer_gui_base::opendoc::Status;
 
 /// The region the window body publishes.
 pub const REGION_BODY: &str = "dialog:signature"; // ui-text-exempt: trace region name, never displayed
@@ -20,10 +20,10 @@ pub const REGION_CANCEL: &str = "signature.cancel"; // ui-text-exempt: trace reg
 /// **Which save is waiting on the answer.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PendingSave {
-    /// `Action::Save` — [`crate::app::save::save_in_place`]. Writes over the
+    /// `Action::Save` — `pdfcer_gui::app::save::save_in_place`. Writes over the
     /// document's own file.
     InPlace,
-    /// `Action::SaveCopy` — [`crate::app::save::save_copy`]. Asks for a
+    /// `Action::SaveCopy` — `pdfcer_gui::app::save::save_copy`. Asks for a
     /// destination and writes a new file; the original is untouched.
     Copy,
 }
@@ -71,7 +71,7 @@ pub fn disclosure_for(impact: SignatureImpact, basis: ImpactBasis) -> Disclosure
 
 /// **Ask the engine what this save would do, and decide what to show.**
 #[must_use]
-pub fn impact_of_saving(doc: &crate::app::state::OpenDoc) -> (Disclosure, usize) {
+pub fn impact_of_saving(doc: &pdfcer_gui_base::opendoc::OpenDoc) -> (Disclosure, usize) {
     let census = doc.session.signing().signature_census();
     let impact = doc
         .session
@@ -151,7 +151,7 @@ impl SignatureDialog {
     /// the drain is correct in isolation (it acts on whatever it is given), and
     /// the defect lives entirely in the *lifetime* between them.
     ///
-    /// So the retirement rule is now [`crate::dialogs::retire`]: a window that
+    /// So the retirement rule is now `pdfcer_gui::dialogs::retire`: a window that
     /// closed **because it was answered** stays in its slot until the answer
     /// has been taken out of it.
     #[must_use]
@@ -174,7 +174,7 @@ impl SignatureDialog {
         // condition it was meant to prevent. Taller than the unsaved window
         // because the sentences are longer; the floor equals the opening size
         // for the same reason it does there.
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "signature", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 280.0),
@@ -438,7 +438,7 @@ mod tests {
     /// and really does move between the two surfaces when a page goes.**
     #[test]
     fn the_signed_fixture_moves_from_a_note_to_a_window_when_a_page_goes() {
-        use crate::app::state::{SIGNED_TWO_PAGES, open_local_fixture};
+        use pdfcer_gui_base::opendoc::fixtures::{SIGNED_TWO_PAGES, open_local_fixture};
 
         let mut doc = open_local_fixture(SIGNED_TWO_PAGES);
         let census = doc.session.signing().signature_census();

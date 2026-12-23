@@ -1,4 +1,4 @@
-# `dialogs::sign::create_id` — Create a digital ID
+# `sign::create_id` — Create a digital ID
 
 The Sign window's first step for an operator with no `.pfx`. A button,
 *Create a digital ID…*, sits beside *Choose certificate…* and opens a form in

@@ -21,7 +21,7 @@ pub mod cardswitches;
 pub use pdfcer_gui_base::buttonactionpicker as buttonaction;
 /// Security ▸ Add archive time-stamp….
 #[cfg(feature = "timestamp")]
-pub mod archive;
+pub use pdfcer_gui_signdialog::archive;
 /// The Embed-fonts confirmation - everything `embed_fonts` would do to the
 /// document, computed by the verb's own planner and shown before any of it
 /// happens.
@@ -46,9 +46,6 @@ pub mod defaultapp;
 /// elided line does not have.
 pub mod diagnostics;
 pub mod embed;
-/// Security ▸ Add validation evidence….
-#[cfg(feature = "signing")]
-pub mod evidence;
 /// The export windows: DXF, image, tables, text and Word, and the
 /// recognised-text choice the Text and Word windows share.
 pub use pdfcer_gui_export::dialogs::{
@@ -68,8 +65,6 @@ pub mod xfa_preview;
 /// A path's file name, for any dialog that names a file.
 pub use pdfcer_gui_foundation::filename;
 pub mod formfield;
-/// The *Sign here* window: a signature drawn by hand, placed in a box.
-pub mod handsign;
 /// **A dialog is an OS window** — the operator's report, and
 /// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
 /// and the right answer are the same call; its header carries what an OS
@@ -164,13 +159,18 @@ pub mod protect;
 pub mod redact;
 /// Redact outside the region: which pages, and the outside hatched meanwhile.
 pub mod redact_outside;
-/// The window that puts the operator's own digital signature on a document.
+/// The window that puts the operator's own digital signature on a document
+/// (`sign`), and Security ▸ Add validation evidence… (`evidence`).
 #[cfg(feature = "signing")]
-pub mod sign;
+pub use pdfcer_gui_signdialog::{evidence, sign};
 /// The question Save has never asked about a **signed** document — the
 /// warning that stands between a structural edit and a revision written over a
 /// legal artifact.
-pub mod signature;
+///
+/// The *Sign here* window (`handsign`): a signature drawn by hand, placed in a box.
+pub use pdfcer_gui_signdialog::{handsign, signature};
+/// The pickers and grip painter the signature windows are handed.
+mod signhost;
 /// The Remove-fonts confirmation - the destructive twin of `embed`, and the
 /// disclosure surface its own scaffold entry named as the thing blocking it.
 pub mod unembed;

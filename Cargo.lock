@@ -3220,6 +3220,7 @@ dependencies = [
  "pdfcer-gui-printdialog",
  "pdfcer-gui-properties",
  "pdfcer-gui-readmode",
+ "pdfcer-gui-signdialog",
  "pdfcer-gui-textedit",
  "pdfcer-gui-touch",
  "pdfcer-print",
@@ -3426,6 +3427,18 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
+]
+
+[[package]]
+name = "pdfcer-gui-signdialog"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+ "pdfcer-render",
 ]
 
 [[package]]

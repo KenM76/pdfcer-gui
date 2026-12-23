@@ -1,7 +1,7 @@
 # `text::signature` — what this shell says about a digital signature before
 and after it writes
 
-The copy for [`crate::dialogs::signature`] and for the two status-bar notes
+The copy for `pdfcer_gui_signdialog::signature` and for the two status-bar notes
 [`crate::app::save`] records once a file has been written.
 
 ## THE RULE THAT GOVERNS EVERY STRING IN THIS FILE
@@ -397,7 +397,7 @@ It exists for a path where it is the **only** disclosure, and that is
 why it repeats what the window said rather than assuming the window was
 seen. `crate::app::lifecycle::resume_after_unsaved` writes a copy from
 inside an already-answered question, and this shell does not stack a second
-modal on that gesture — see `crate::dialogs::signature`'s header for the
+modal on that gesture — see `pdfcer_gui_signdialog::signature`'s header for the
 argument. On that route this note is the whole of what the operator is
 told, so it has to stand alone.
 

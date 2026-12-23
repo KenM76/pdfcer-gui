@@ -6,7 +6,7 @@ warning needs.
 WHY THIS FILE EXISTS
 ===========================================================================
 
-``crate::dialogs::signature`` puts a window in front of any save that
+``pdfcer_gui_signdialog::signature`` puts a window in front of any save that
 ``pdfcer-core`` reports as invalidating a digital signature. R1 says a feature
 is not done until it has been asserted by **driving the running binary**, and
 ``tools/ui-verify``'s ``signature_save`` check does that: it launches on a

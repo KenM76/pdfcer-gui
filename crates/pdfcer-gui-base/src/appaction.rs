@@ -69,7 +69,7 @@ pub enum Action {
     /// **Sign the open document with the operator's own certificate, and
     /// write the signed bytes where they chose.**
     ///
-    /// Raised by [`crate::dialogs::sign`]; handled in
+    /// Raised by `pdfcer_gui_signdialog::sign`; handled in
     /// [`crate::app::actions::sign`].
     ///
     /// # Why an action rather than the dialog doing it

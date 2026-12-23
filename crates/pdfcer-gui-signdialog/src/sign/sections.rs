@@ -1,4 +1,4 @@
-//! # `dialogs::sign::sections` — the five sections of the Sign form
+//! # `sign::sections` — the five sections of the Sign form
 //!
 //!
 //! ## The seam, and why it is a real one rather than a cut at a line number
@@ -21,25 +21,25 @@
 //! ## Why the fields stay private and this is a child module
 //!
 //! Rust's privacy is *"visible to the defining module and its descendants"*, so
-//! `dialogs::sign::sections` can read [`super::SignDialog`]'s private fields
+//! `sign::sections` can read [`super::SignDialog`]'s private fields
 //! without any of them becoming `pub(super)` or `pub(crate)`. That is the whole
 //! reason for the nesting: a sibling module would have forced the passphrase
 //! and the loaded identity — the two fields this window's `Debug` impl goes out
 //! of its way to hide — to be widened to `pub(super)` in order to draw a text
 //! box. **A layout split must not widen the visibility of key material.**
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/sign/sections.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/sign/sections.md`.
 
 use egui_shell::theme::Theme;
 use pdfcer_core::sign::apply::MdpPermission;
 use pdfcer_gui_base::entry;
 
 use super::{
-    FIELD_WIDTH, Place, REGION_BOX_WHERE, REGION_CERTIFY, REGION_CHOOSE_CERTIFICATE,
+    FIELD_WIDTH, Place, REGION_BODY, REGION_BOX_WHERE, REGION_CERTIFY, REGION_CHOOSE_CERTIFICATE,
     REGION_CONFIRM, REGION_EXISTING, REGION_IDENTITY, REGION_OPEN_CERTIFICATE, REGION_PAGE,
     REGION_PASSPHRASE, REGION_PLACE_BOX, SignDialog, field_region, file_name_of,
 };
-use crate::dialogs::sign::Destination;
+use crate::sign::Destination;
 use crate::text::protect as tp;
 use crate::text::sign as t;
 
@@ -99,6 +99,11 @@ impl SignDialog {
             ui.label(egui::RichText::new(error.clone()).color(theme.palette.danger));
         }
 
+        self.identity_lines(ui, theme);
+    }
+
+    /// What the opened identity says, read back.
+    fn identity_lines(&self, ui: &mut egui::Ui, theme: &Theme) {
         let Some(identity) = &self.identity else {
             return;
         };
@@ -127,6 +132,56 @@ impl SignDialog {
                 egui::RichText::new(t::identity_unrelated(report.unrelated_certificates))
                     .color(theme.palette.text_muted),
             );
+        }
+    }
+
+    /// The scrolled form: the certificate, then, once an identity is open,
+    /// everything else.
+    pub(super) fn form(&mut self, ui: &mut egui::Ui, theme: &Theme) {
+        // The viewport, not the content — see `REGION_BODY`.
+        crate::diag::ui_rect(REGION_BODY, ui.clip_rect());
+        ui.label(t::intro());
+        if self.standing.prior_signatures > 0 {
+            ui.add_space(6.0);
+            ui.label(
+                egui::RichText::new(t::already_signed(self.standing.prior_signatures))
+                    .color(theme.palette.text_muted),
+            );
+        }
+        ui.add_space(10.0);
+        ui.separator();
+        ui.add_space(6.0);
+        self.certificate_section(ui, theme);
+        // §1: NOTHING below the identity is drawn while
+        // there is no identity. Not greyed — absent. R9's other
+        // half: greying is for temporarily unavailable, and
+        // these controls are not unavailable, they are
+        // premature.
+        if self.identity.is_some() {
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(6.0);
+            self.details_section(ui, theme);
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(6.0);
+            // BEFORE placement, deliberately. *What kind of
+            // signature this is* is the bigger of the two
+            // decisions — a certification states what anybody
+            // may change afterwards — and *where the box goes*
+            // is a decision about a picture. The order on a form
+            // is a claim about which question matters.
+            self.kind_section(ui, theme);
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(6.0);
+            self.placement_section(ui, theme);
+            let boxed = self.place != Place::Nothing;
+            self.picture.show(ui, theme, boxed);
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(6.0);
+            self.destination_section(ui);
         }
     }
 
@@ -172,7 +227,7 @@ impl SignDialog {
         }
         // Offered only when this build can ask a server (R8), and blank
         // unless the operator named one: naming it is the consent to contact it.
-        if crate::sign::timestamp::available() {
+        if pdfcer_gui_base::sign::timestamp::available() {
             ui.add_space(8.0);
             ui.label(t::timestamp_label());
             let field = ui.add(
@@ -260,7 +315,9 @@ impl SignDialog {
         // you were promised is not in this file" are the same picture and
         // completely different facts.
         let fields = &self.standing.empty_fields;
-        let any = fields.iter().any(crate::sign::SigField::selectable);
+        let any = fields
+            .iter()
+            .any(pdfcer_gui_base::sign::SigField::selectable);
         let existing = ui.add_enabled(
             any,
             egui::RadioButton::new(
@@ -282,39 +339,7 @@ impl SignDialog {
         }
 
         match self.place {
-            Place::Nothing | Place::Box => {
-                ui.add_space(4.0);
-                ui.label(egui::RichText::new(t::placement_note()).color(
-                    if self.place == Place::Box {
-                        theme.palette.danger
-                    } else {
-                        theme.palette.text_muted
-                    },
-                ));
-                if self.place == Place::Box {
-                    ui.add_space(4.0);
-                    let where_line = ui.label(
-                        egui::RichText::new(t::placement_where()).color(theme.palette.text_muted),
-                    );
-                    crate::diag::ui_rect(REGION_BOX_WHERE, where_line.rect);
-                    ui.add_space(4.0);
-                    // A one-page document gets no chooser — a control with
-                    // one possible value is a label pretending to be a choice.
-                    if self.standing.pages > 1 {
-                        ui.horizontal(|ui| {
-                            ui.label(t::page_label());
-                            // 1-based on screen, 0-based in the request. The
-                            // engine takes an index; an operator counts pages.
-                            let mut shown = self.page + 1;
-                            let (widget, refusal) =
-                                entry::drag_value(ui, &mut shown, entry::Kind::Count);
-                            let drag = refusal.show(ui.add(widget.range(1..=self.standing.pages)));
-                            crate::diag::ui_rect(REGION_PAGE, drag.rect);
-                            self.page = shown.saturating_sub(1);
-                        });
-                    }
-                }
-            }
+            Place::Nothing | Place::Box => self.box_controls(ui, theme),
             // THE PLACEMENT CONTROLS RETIRE, AND THE SENTENCE SAYS WHY.
             // The engine refuses `--visible`/`--page` alongside a field name by
             // name; this shell makes the combination unrepresentable, so
@@ -328,6 +353,39 @@ impl SignDialog {
                 );
                 ui.add_space(6.0);
                 self.field_list(ui, theme);
+            }
+        }
+    }
+
+    /// The invisible-or-box note and, for a box, where it goes.
+    fn box_controls(&mut self, ui: &mut egui::Ui, theme: &Theme) {
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new(t::placement_note()).color(if self.place == Place::Box {
+                theme.palette.danger
+            } else {
+                theme.palette.text_muted
+            }),
+        );
+        if self.place == Place::Box {
+            ui.add_space(4.0);
+            let where_line =
+                ui.label(egui::RichText::new(t::placement_where()).color(theme.palette.text_muted));
+            crate::diag::ui_rect(REGION_BOX_WHERE, where_line.rect);
+            ui.add_space(4.0);
+            // A one-page document gets no chooser — a control with
+            // one possible value is a label pretending to be a choice.
+            if self.standing.pages > 1 {
+                ui.horizontal(|ui| {
+                    ui.label(t::page_label());
+                    // 1-based on screen, 0-based in the request. The
+                    // engine takes an index; an operator counts pages.
+                    let mut shown = self.page + 1;
+                    let (widget, refusal) = entry::drag_value(ui, &mut shown, entry::Kind::Count);
+                    let drag = refusal.show(ui.add(widget.range(1..=self.standing.pages)));
+                    crate::diag::ui_rect(REGION_PAGE, drag.rect);
+                    self.page = shown.saturating_sub(1);
+                });
             }
         }
     }

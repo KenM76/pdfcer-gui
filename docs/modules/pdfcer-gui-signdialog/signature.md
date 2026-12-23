@@ -1,4 +1,4 @@
-# `dialogs::signature` — the question Save has never asked about a signed
+# `signature` — the question Save has never asked about a signed
 document
 
 ## The gap
@@ -13,7 +13,7 @@ So `file.save`, `file.save_copy` and the *Save a copy…* button inside the
 unsaved-edits window all wrote a revision over, or beside, a digitally
 signed document **and said nothing at all** — not before, not after, not on
 any surface. The compacted-save path was the one exception, because
-[`crate::dialogs::compact`] measures a census and shows a sentence before
+[`pdfcer_gui::dialogs::compact`] measures a census and shows a sentence before
 its picker opens; see §5 below for why that path needed nothing from this
 module.
 
@@ -115,7 +115,7 @@ signature really is what separates a spec citation from a cautious report.
 ## 5. Why the compacted path is untouched
 
 `file.save_compacted` is a full rewrite, and §12.8.1 makes that destroy
-every signature outright. [`crate::dialogs::compact`] already:
+every signature outright. [`pdfcer_gui::dialogs::compact`] already:
 
 * takes a `signature_census()` when it opens,
 * draws [`crate::text::compact::signature_line`] full-size and conditionally
@@ -131,11 +131,11 @@ the weaker of the two, which is the wrong one to leave standing.
 
 ## 6. The shape is `dialogs::unsaved`'s, deliberately and exactly
 
-[`crate::dialogs::unsaved`] is this shell's existing *ask before
+[`pdfcer_gui::dialogs::unsaved`] is this shell's existing *ask before
 proceeding* machinery and this module copies it rather than paraphrasing
 it: a parked intent, a one-shot answer drained by the application, a guard
 returning *"did I interrupt you"*, and the destructive act performed by
-`crate::app::lifecycle` rather than by the window.
+`pdfcer_gui::app::lifecycle` rather than by the window.
 
 Its header also carries the argument this module inherits wholesale — that
 a second predicate beside `save_pending` was correct rather than a
@@ -147,7 +147,7 @@ answered by the engine rather than by this shell, and it composes with the
 other two rather than replacing either.
 
 ⇒ The guard therefore returns `true` for *"stop, the window is up"*, for
-[`crate::dialogs::DialogsState::ask_unsaved`]'s stated reason: read as
+[`pdfcer_gui::dialogs::DialogsState::ask_unsaved`]'s stated reason: read as
 *"may I proceed"*, a guard that somebody inverts or forgets fails **open**
 and the destructive thing happens. Read this way it fails **closed** — a
 missing `if` asks a question whose answer performs the save anyway, so the
@@ -155,7 +155,7 @@ operator sees one redundant window instead of an unannounced write.
 
 ## 7. The one route that is told afterwards rather than asked first
 
-`crate::app::lifecycle::resume_after_unsaved` writes a copy when the
+`pdfcer_gui::app::lifecycle::resume_after_unsaved` writes a copy when the
 operator presses *Save a copy…* inside the unsaved-edits window. That call
 does **not** raise this window, and the reasoning is stated here rather than
 left to be discovered:
@@ -175,7 +175,7 @@ left to be discovered:
    it safe for save-in-place.
 
 What that route gets instead is [`crate::text::signature::invalidated_note`],
-recorded by [`crate::app::save`] on every successful write, so the operator
+recorded by [`pdfcer_gui::app::save`] on every successful write, so the operator
 is told — after, rather than before. That is a real difference and it is
 **named as a difference** rather than smoothed over. If `file.save` ever
 joins that window's buttons, this paragraph stops being true and the guard
@@ -287,7 +287,7 @@ not go away.
 
 ### `fn an_answer_is_visible_until_it_is_taken_and_not_after`
 
-[`crate::dialogs::retire`] is the fix and it reads [`Self::answered`],
+[`pdfcer_gui::dialogs::retire`] is the fix and it reads [`Self::answered`],
 so the two edges asserted here are the ones it depends on:
 
 * **`true` before the drain** — or the window is dropped and the save is
@@ -301,7 +301,7 @@ means.
 
 ### `fn a_cancelled_window_is_holding_nothing`
 
-The other half of [`crate::dialogs::retire`]'s input: `answered()` must
+The other half of [`pdfcer_gui::dialogs::retire`]'s input: `answered()` must
 distinguish *closed because answered* from *closed because dismissed*,
 or the ✕ would keep a window alive that has nothing to say.
 
@@ -349,7 +349,7 @@ they differ in the one way that matters to somebody deciding: whether the
 file they already have is the one being written over.
 
 It carries no operand. A save has nothing to re-derive after the frame —
-unlike `crate::dialogs::unsaved::PendingIntent::Open`, which carries the
+unlike `pdfcer_gui::dialogs::unsaved::PendingIntent::Open`, which carries the
 picked path because that path *is* the operand — so the variant is the whole
 of what has to survive until the answer comes back.
 
@@ -401,7 +401,7 @@ re-taking a census to get it would be a second walk of the field tree for a
 number the first walk already had.
 
 `SaveMode::Incremental` is not a parameter, and that is a statement about
-this shell rather than a simplification. `crate::app::save`'s §1 records
+this shell rather than a simplification. `pdfcer_gui::app::save`'s §1 records
 that the save mode was *"decided by a shipped promise rather than by this
 module"* — `file.save_copy`'s tooltip has promised an appended update since
 the day the command was registered — and that the honest response to an
@@ -416,13 +416,13 @@ at all; see the header's §5.
 Existence is the "open" state, as everywhere in [`super`]. Everything it
 needs was computed when the question was raised: the footing, the count and
 the file name are all facts about the moment the operator was asked, which
-is what a confirmation's text is for — `crate::dialogs::unsaved::UnsavedDialog`
+is what a confirmation's text is for — `pdfcer_gui::dialogs::unsaved::UnsavedDialog`
 captures its edit count at open time for the same reason and says so.
 
 ### `fn take_confirmation`
 
 Returns the pending save **with** the confirmation, for
-`crate::dialogs::unsaved::UnsavedDialog::take_outcome`'s reason: the
+`pdfcer_gui::dialogs::unsaved::UnsavedDialog::take_outcome`'s reason: the
 owner needs both, and holding them apart would let a future edit drain
 one without the other and resume the wrong save.
 
@@ -432,7 +432,7 @@ performing the save on every frame after one press.
 ### `fn ask_for`
 
 Returns `None` when there is nothing to ask about, and the caller then
-proceeds unchanged. That shape is `crate::dialogs::unsaved::ask_for`'s
+proceeds unchanged. That shape is `pdfcer_gui::dialogs::unsaved::ask_for`'s
 deliberately: the guard is **one call at the top of an arm** whose `None`
 answer is the unchanged path, so adding it to a third save route later is
 one line rather than a new rule.
@@ -446,4 +446,4 @@ caller that could use the distinction:
 * **no signature** — `SignatureImpact::None`, the overwhelmingly common
   case, and the one the engine says must cost the operator nothing;
 * **`ByteRangePreserved`** — real, disclosed, and disclosed *after* the
-  write by [`crate::app::save`], because there is no decision to make.
+  write by [`pdfcer_gui::app::save`], because there is no decision to make.

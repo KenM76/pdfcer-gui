@@ -1,4 +1,4 @@
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/sign/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/sign/tests.md`.
 #![cfg(test)]
 //! Tests for [`super`] — the Sign window's pure decisions.
 //!
@@ -9,7 +9,7 @@
 //! identity to a file, and the sentence shown when it is closed.
 //!
 //! ⚠ **The window's actual behaviour is proved by driving it.** See
-//! `tools/ui-verify`'s `signing`, and `crate::sign::tests`' header for why the
+//! `tools/ui-verify`'s `signing`, and `pdfcer_gui_base::sign::tests`' header for why the
 //! oracle has to live in another process.
 
 use super::*;
@@ -18,7 +18,7 @@ use super::*;
 fn filling() -> SignDialog {
     SignDialog {
         source: PathBuf::from("D:/drawings/SW41177.pdf"),
-        standing: crate::sign::Standing {
+        standing: pdfcer_gui_base::sign::Standing {
             encrypted: None,
             redaction_pending: false,
             recovered: false,
@@ -47,6 +47,7 @@ fn filling() -> SignDialog {
         overwrite_acknowledged: false,
         open_certificate_requested: false,
         pick_requested: false,
+        host: crate::host::INERT,
         create: None,
         picture: super::picture::Picture::default(),
         confirm_requested: false,
@@ -120,7 +121,7 @@ fn re_selecting_the_same_destination_leaves_the_acknowledgement_alone() {
 #[test]
 fn no_phase_but_filling_offers_a_confirm() {
     for phase in [
-        Phase::Refused(crate::sign::Refusal::Encrypted(
+        Phase::Refused(pdfcer_gui_base::sign::Refusal::Encrypted(
             pdfcer_core::document::EncryptedRefusal::PermissionDenied,
         )),
         Phase::Signing,
@@ -172,7 +173,7 @@ fn the_debug_impl_carries_neither_the_passphrase_nor_the_certificate() {
 fn the_handlers_outcome_moves_the_window_out_of_the_signing_phase() {
     let mut dialog = filling();
     dialog.phase = Phase::Signing;
-    dialog.outcome(crate::sign::Outcome::Written {
+    dialog.outcome(pdfcer_gui_base::sign::Outcome::Written {
         path: PathBuf::from("D:/drawings/SW41177-signed.pdf"),
         replaced: false,
         details: "Signature field Signature1".to_owned(),
@@ -187,7 +188,7 @@ fn the_handlers_outcome_moves_the_window_out_of_the_signing_phase() {
 
     let mut dialog = filling();
     dialog.phase = Phase::Signing;
-    dialog.outcome(crate::sign::Outcome::Failed("no".to_owned()));
+    dialog.outcome(pdfcer_gui_base::sign::Outcome::Failed("no".to_owned()));
     assert!(matches!(dialog.phase, Phase::Failed(_)));
 }
 
@@ -198,7 +199,7 @@ fn choosing_a_new_certificate_clears_what_the_old_one_said() {
     dialog.identity_error = Some("wrong passphrase".to_owned());
     // `pick_certificate` reads the picker; the clearing it performs is asserted
     // through the field it sets, because a picker cannot run in a test. This is
-    // the same shape `crate::dialogs::redact::tests` uses for its own
+    // the same shape `pdfcer_gui::dialogs::redact::tests` uses for its own
     // picker-adjacent state.
     dialog.certificate = Some(PathBuf::from("D:/keys/other.pfx"));
     dialog.identity = None;
@@ -213,7 +214,7 @@ fn choosing_a_new_certificate_clears_what_the_old_one_said() {
 /// **Every refusal has its own sentence, and no two are the same.**
 #[test]
 fn the_six_refusals_are_six_different_sentences() {
-    use crate::sign::Refusal;
+    use pdfcer_gui_base::sign::Refusal;
     let lines: Vec<String> = [
         Refusal::RedactionPending,
         Refusal::Encrypted(pdfcer_core::document::EncryptedRefusal::PermissionDenied),
@@ -277,7 +278,7 @@ fn nothing_on_this_surface_claims_a_signature_is_trusted() {
     copy.push(t::field_locks("All"));
     copy.push(t::field_locks("Include"));
     copy.push(t::field_constrained().to_owned());
-    copy.push(t::field_unusable(crate::sign::FieldBar::HasKids));
+    copy.push(t::field_unusable(pdfcer_gui_base::sign::FieldBar::HasKids));
     copy.push(t::no_existing_fields().to_owned());
     copy.push(t::author_imposed("the field requires Reasons"));
     copy.push(t::field_refused("that box is already signed."));
@@ -307,11 +308,11 @@ fn nothing_on_this_surface_claims_a_signature_is_trusted() {
         copy.push(t::mdp_level(level).to_owned());
     }
     copy.push(t::certify_unavailable(
-        crate::sign::CertifyBar::AlreadyCertified,
+        pdfcer_gui_base::sign::CertifyBar::AlreadyCertified,
     ));
-    copy.push(t::certify_unavailable(crate::sign::CertifyBar::NotFirst {
-        existing: 2,
-    }));
+    copy.push(t::certify_unavailable(
+        pdfcer_gui_base::sign::CertifyBar::NotFirst { existing: 2 },
+    ));
 
     // "checked" is NOT on this list, deliberately: `identity_integrity` says
     // the container's own checksum was checked, which is a true statement about
@@ -535,7 +536,7 @@ fn the_appearance_counter_measures_the_sentence_not_the_slice() {
 #[test]
 fn choosing_the_senders_box_produces_no_rectangle() {
     let mut dialog = filling();
-    dialog.standing.empty_fields = vec![crate::sign::SigField {
+    dialog.standing.empty_fields = vec![pdfcer_gui_base::sign::SigField {
         name: "SignHere".to_owned(),
         page: Some(1),
         invisible: false,
@@ -543,19 +544,22 @@ fn choosing_the_senders_box_produces_no_rectangle() {
         constrained: false,
         unusable: None,
     }];
-    assert_eq!(dialog.placement(), crate::sign::Placement::Invisible);
+    assert_eq!(
+        dialog.placement(),
+        pdfcer_gui_base::sign::Placement::Invisible
+    );
 
     dialog.place = Place::Box;
     dialog.page = 2;
     assert_eq!(
         dialog.placement(),
-        crate::sign::Placement::Visible { page: 2 }
+        pdfcer_gui_base::sign::Placement::Visible { page: 2 }
     );
 
     dialog.place = Place::Existing;
     assert_eq!(
         dialog.placement(),
-        crate::sign::Placement::ExistingField {
+        pdfcer_gui_base::sign::Placement::ExistingField {
             name: "SignHere".to_owned()
         },
         "the field is named and no page or rectangle travels with it"
@@ -568,5 +572,8 @@ fn a_field_index_with_no_field_draws_nothing() {
     let mut dialog = filling();
     dialog.place = Place::Existing;
     dialog.field = 7;
-    assert_eq!(dialog.placement(), crate::sign::Placement::Invisible);
+    assert_eq!(
+        dialog.placement(),
+        pdfcer_gui_base::sign::Placement::Invisible
+    );
 }

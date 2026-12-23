@@ -1,4 +1,4 @@
-//! # `dialogs::handsign::placing` — where the signature lands in its box, chosen before it is placed
+//! # `handsign::placing` — where the signature lands in its box, chosen before it is placed
 //!
 //! Contract: [`Placing::show`] draws the box to scale with the room above it a
 //! signature may rise into, the signature where it would land, and grips. A
@@ -9,7 +9,7 @@
 //! back to the fit, because a placement made for one shape would stretch
 //! another.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/handsign.md`.
 
 use egui::{Painter, Pos2, Rect, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use egui_shell::theme::Theme;
@@ -54,8 +54,10 @@ impl Ink {
 }
 
 /// The operator's choice of where the signature goes, and the drag making it.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(super) struct Placing {
+    /// The application's grip painter, so the preview's grips are the canvas's.
+    grips: GripPainter,
     chosen: Option<Placement>,
     /// The tab and the ink proportions `chosen` was made for.
     made_for: Option<(u8, Vec2)>,
@@ -63,7 +65,20 @@ pub(super) struct Placing {
     drag: Option<(Grip, Rect)>,
 }
 
+/// [`crate::host::Host::draw_grips`].
+type GripPainter = fn(&Painter, &egui::Visuals, Rect, GripSet);
+
 impl Placing {
+    /// No placement chosen yet, painting grips with `grips`.
+    pub fn new(grips: GripPainter) -> Self {
+        Self {
+            grips,
+            chosen: None,
+            made_for: None,
+            drag: None,
+        }
+    }
+
     /// The placement the operator chose; `None` lands by the fit rule.
     pub fn chosen(&self) -> Option<Placement> {
         self.chosen
@@ -85,7 +100,7 @@ impl Placing {
         if let (Some((was_tab, was)), Some(now)) = (self.made_for, ink)
             && (was_tab != tab || !same_shape(was, now))
         {
-            *self = Self::default();
+            *self = Self::new(self.grips);
         }
         ui.small(t::placement_hint(stretchable));
         let region = place::allowed(target);
@@ -122,12 +137,7 @@ impl Placing {
             Stroke::new(1.0, accent),
             egui::StrokeKind::Outside,
         );
-        crate::canvas::overlay::draw_grips(
-            &painter,
-            ui.visuals(),
-            at.screen,
-            GripSet::scale_only(),
-        );
+        (self.grips)(&painter, ui.visuals(), at.screen, GripSet::scale_only());
         self.drag_on(ui, &response, at, target, stretchable);
         if let Some(ink) = ink {
             self.made_for = self.chosen.map(|_| (tab, ink));
@@ -187,7 +197,7 @@ impl Placing {
             .on_hover_text(t::reset_fit_hover());
         crate::diag::ui_rect_visible(REGION_RESET, reset.rect, ui.clip_rect());
         if reset.clicked() {
-            *self = Self::default();
+            *self = Self::new(self.grips);
             // ui-text-exempt: diagnostic trace, never displayed.
             crate::diag::trace(|| "hand-sign-placement reset=1".to_owned());
         }

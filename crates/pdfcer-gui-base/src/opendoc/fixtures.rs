@@ -83,7 +83,7 @@ pub const PAINTED_LAYERS: &str = "layers/painted-layers.pdf";
 /// **Two pages, one approval signature.** Built by
 /// `tools/gen-signed-fixture.py`, whose header carries why the engine's own
 /// signature fixtures (all one page, none to spare) could not be used; its
-/// load-bearing properties are asserted in `crate::dialogs::signature`.
+/// load-bearing properties are asserted in `pdfcer_gui_signdialog::signature`.
 pub const SIGNED_TWO_PAGES: &str = "signed-two-pages.pdf";
 /// **A document whose catalog names `/PageMode` twice, with two different
 /// values** — hand-authored because nothing else in either corpus reaches

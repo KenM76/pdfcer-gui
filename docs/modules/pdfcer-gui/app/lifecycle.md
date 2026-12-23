@@ -442,7 +442,7 @@ belongs to the application rather than to a dialog.
 
 # Why it runs AFTER the unsaved drain and not before
 
-The two questions cannot be live at once — `crate::dialogs::signature`'s
+The two questions cannot be live at once — `pdfcer_gui_signdialog::signature`'s
 §7 records why the unsaved window's *Save a copy…* button deliberately
 does not raise this one — so the order cannot matter today. It is
 nonetheless fixed, in the direction that stays correct if that ever

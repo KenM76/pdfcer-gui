@@ -1,4 +1,4 @@
-//! # `dialogs::sign::create_id` — the Sign window's *Create a digital ID* form
+//! # `sign::create_id` — the Sign window's *Create a digital ID* form
 //!
 //! Contract: opened by the button beside *Choose certificate…* and drawn in
 //! the certificate section. *Create and save…* generates the ID with
@@ -7,10 +7,10 @@
 //! dialog. The saved `.pfx` becomes the window's chosen certificate, its
 //! password the passphrase, and the identity is opened at once. The SHA-256
 //! fingerprint is shown, and the certificate alone can be saved as `.cer` to
-//! share. A child of `dialogs::sign` so it can set the window's private
+//! share. A child of `sign` so it can set the window's private
 //! certificate fields without widening them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/sign/create_id.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/sign/create_id.md`.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -21,7 +21,7 @@ use pdfcer_core::sign::digital_id::{
 };
 
 use super::{FIELD_WIDTH, SignDialog, file_name_of};
-use crate::app::files::{self, Picked};
+use crate::host::Pick;
 use crate::text::digital_id as t;
 
 const REGION_OPEN: &str = "sign-create-id"; // ui-text-exempt: trace region name, never displayed
@@ -159,7 +159,7 @@ impl SignDialog {
             }
         }
         if std::mem::take(&mut form.share_requested) {
-            form.share(&self.source);
+            form.share(&self.source, self.host);
         }
         if !std::mem::take(&mut form.close_requested) {
             self.create = Some(form);
@@ -170,7 +170,9 @@ impl SignDialog {
     /// certificate with its identity open.
     fn adopt(&mut self, form: &mut CreateId, id: &DigitalId) {
         let suggested = suggested(&self.source, &form.name, "pfx"); // ui-text-exempt: a file extension, never displayed
-        let Picked::Path(path) = files::pick_new_digital_id_target(&suggested) else {
+        let Some(path) = (self.host.pick)(Pick::NewDigitalId {
+            suggested: &suggested,
+        }) else {
             form.stage = Stage::Filling(None);
             return;
         };
@@ -215,7 +217,7 @@ impl CreateId {
             self.stage = Stage::Filling(Some(t::mismatch().to_owned()));
             return;
         }
-        let Some(now) = crate::app::clock::unix_now() else {
+        let Some(now) = pdfcer_gui_base::clock::unix_now() else {
             trace_refused("clock");
             self.stage = Stage::Filling(Some(t::clock_unusable().to_owned()));
             return;
@@ -257,12 +259,14 @@ impl CreateId {
     }
 
     /// Ask where the bare certificate goes, and write it.
-    fn share(&mut self, source: &Path) {
+    fn share(&mut self, source: &Path, host: crate::host::Host) {
         let Stage::Done(made) = &mut self.stage else {
             return;
         };
         let suggested = suggested(source, &self.name, "cer"); // ui-text-exempt: a file extension, never displayed
-        let Picked::Path(path) = files::pick_shared_certificate_target(&suggested) else {
+        let Some(path) = (host.pick)(Pick::SharedCertificate {
+            suggested: &suggested,
+        }) else {
             return;
         };
         made.shared = Some(match std::fs::write(&path, &made.certificate) {

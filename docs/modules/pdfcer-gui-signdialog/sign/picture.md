@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/sign/picture`
+# `pdfcer-gui-signdialog/sign/picture`
 
 The Sign window's *Picture in the box* row, shown when the signature has a box.
 

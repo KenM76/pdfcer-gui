@@ -7,7 +7,7 @@ loading), `10.8` (the CAdES `SignedData`, PAdES B-B) and `10.9`
 (`EditSession::sign`) — whose own module header says it is *"the family the
 `pdfcer-gui` request of 2026-09-03 asked for."*
 
-The window is [`crate::dialogs::sign`]; this module is everything that can
+The window is `pdfcer_gui_signdialog::sign`; this module is everything that can
 be decided **without a `Ui`** — what the document says about itself, what
 may be offered, which identity is loaded, and the atomic write at the end.
 The split is [`crate::protect`]'s and [`crate::redact`]'s, taken rather than
@@ -213,7 +213,7 @@ editing must re-open the returned bytes. A CLI writes the bytes and is done;
 a GUI reloads."*
 
 ⇒ So after a successful write this surface offers, and does not perform,
-**[`crate::dialogs::sign`]'s *Open the signed document*** — a second
+**`pdfcer_gui_signdialog::sign`'s *Open the signed document*** — a second
 document tab on the file that was just written. Offering rather than
 performing, because replacing the operator's open document out from under
 them would discard an undo history they can still see; and offered rather

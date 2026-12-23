@@ -1,7 +1,7 @@
 # `text::digital_id`
 
 Every operator-facing string on the Sign window's *Create a digital ID* form
-(`pdfcer_gui::dialogs::sign::create_id`). Compiled only with `signing`.
+(`pdfcer_gui_signdialog::sign::create_id`). Compiled only with `signing`.
 
 `refusal` gives each `IdError` variant a sentence that says what to change;
 the engine's `field` names map to this form's labels (*common name* is

@@ -222,6 +222,7 @@ MARKER_ROOTS = (
     ROOT / "crates" / "pdfcer-gui-filedialog" / "src",
     ROOT / "crates" / "pdfcer-gui-print" / "src",
     ROOT / "crates" / "pdfcer-gui-printdialog" / "src",
+    ROOT / "crates" / "pdfcer-gui-signdialog" / "src",
     ROOT / "crates" / "pdfcer-gui-forms" / "src",
     ROOT / "crates" / "pdfcer-gui-properties" / "src",
     ROOT / "crates" / "pdfcer-gui-textedit" / "src",

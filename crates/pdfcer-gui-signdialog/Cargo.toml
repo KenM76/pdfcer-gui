@@ -1,0 +1,32 @@
+# pdfcer-gui-signdialog: the signature windows. Sign (a digital signature),
+# Sign here (a hand-drawn one), the warning before a save that invalidates a
+# signature, Add validation evidence and Add archive time-stamp. `pdfcer-gui`
+# re-exports each at its old `dialogs::` path and keeps the slots and wiring.
+#
+# Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-sign`
+# because base depends on that one and it must not depend on base. See
+# `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-signdialog"
+description = "The pdfcer-gui signature windows: Sign, Sign here, the signature warning, evidence and archive."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+
+[features]
+# The Sign, evidence and archive windows exist only in a build that signs.
+signing = ["pdfcer-gui-base/signing", "pdfcer-core/signing"]
+timestamp = ["signing", "pdfcer-gui-base/timestamp"]
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

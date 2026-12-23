@@ -3,7 +3,7 @@
 [`Action::SignDocument`]'s body, kept beside its reasoning rather than
 inside [`super::apply`]'s match.
 
-The window is [`crate::dialogs::sign`] and the model is [`crate::sign`];
+The window is `pdfcer_gui_signdialog::sign` and the model is [`crate::sign`];
 read the second of those first, because everything about *what a signature
 is and which refusals exist* is argued there. This file is about what has to
 happen, in order, on the far side of the action queue.
@@ -181,6 +181,6 @@ this one rather than spelling the pattern a second time.
 
 See §2 for the four steps and for why this arm does not go through
 `vector_edit`. Every exit hands an [`Outcome`] to the window; there is no
-path out of [`crate::dialogs::sign`]'s `Signing` phase but this one, so a
+path out of `pdfcer_gui_signdialog::sign`'s `Signing` phase but this one, so a
 `return` that said nothing would leave the operator looking at a window that
 never answers.

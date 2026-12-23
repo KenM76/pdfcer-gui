@@ -7,10 +7,10 @@
 
 use egui_shell::theme::Theme;
 
-use crate::app::files::Picked;
-use crate::dialogs::filename::file_name_of;
-use crate::sign::picture::AppearancePicture;
+use crate::host::{Host, Pick, Seam};
 use crate::text::sign_picture as t;
+use pdfcer_gui_base::sign::picture::AppearancePicture;
+use pdfcer_gui_foundation::filename::file_name_of;
 
 const REGION_CHOOSE: &str = "sign-picture"; // ui-text-exempt: trace region name, never displayed
 const REGION_NAME: &str = "sign-picture-name"; // ui-text-exempt: trace region name, never displayed
@@ -54,18 +54,18 @@ impl Picture {
     }
 
     /// The side effects the draw asked for, run after the window's closure.
-    pub(super) fn after(&mut self) {
+    pub(super) fn after(&mut self, host: Host) {
         if std::mem::take(&mut self.remove_requested) {
             self.chosen = None;
             self.error = None;
             self.trace();
         }
-        if !std::mem::take(&mut self.pick_requested)
-            && !crate::app::files::answered(crate::app::files::DIAG_IMAGE_PATH)
-        {
+        if !std::mem::take(&mut self.pick_requested) && !(host.answered)(Seam::Image) {
             return;
         }
-        let Picked::Path(path) = crate::app::files::pick_image_source(t::picker_title()) else {
+        let Some(path) = (host.pick)(Pick::Image {
+            title: t::picker_title(),
+        }) else {
             return;
         };
         match AppearancePicture::read(&path) {

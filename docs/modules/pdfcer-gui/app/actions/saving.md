@@ -27,7 +27,7 @@ cannot invalidate anything.
 `DialogsState::ask_signature` answers `true` when the question is **on
 screen**, and every arm here returns on `true`. Read the other way round it
 fails open — a build that proceeded when the dialog appeared would write the
-file the operator was still being asked about. `crate::dialogs::signature`
+file the operator was still being asked about. `pdfcer_gui_signdialog::signature`
 carries the design; this note exists because the polarity is the one thing
 about these three arms that a reader can get backwards.
 

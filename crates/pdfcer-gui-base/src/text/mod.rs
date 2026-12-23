@@ -328,7 +328,7 @@ pub use pdfcer_gui_sign::text::{archive, digital_id, evidence, sign, sign_pictur
 /// writes.** The claim-bearing area of the catalog: every sentence is a
 /// translation of a distinction `pdfcer-core`'s `signature` module draws, and
 /// its header carries the three things no string in it is allowed to say.
-/// Consumed by `pdfcer_gui::dialogs::signature` and `pdfcer_gui::app::save`.
+/// Consumed by `pdfcer_gui_signdialog::signature` and `pdfcer_gui::app::save`.
 pub mod signature;
 
 pub mod settings;

@@ -1,4 +1,4 @@
-# `dialogs::sign` — the window that puts the operator's signature on a
+# `sign` — the window that puts the operator's signature on a
 document
 
 The surface for [`crate::sign`]; read that module's header first, because
@@ -50,10 +50,10 @@ outright while the render worker holds its clone, so a mutation attempted
 from inside a draw would be *silently declined*, which is the worst of the
 available failures.
 
-⚠ [`crate::dialogs::protect`] does the opposite — it calls the engine from
+⚠ [`pdfcer_gui::dialogs::protect`] does the opposite — it calls the engine from
 inside `commit` — and the difference is real rather than inconsistency:
 `set_encryption` takes `&self`. Every verb that takes `&mut` reaches the
-session through [`crate::app::actions::Action`], and this one does too.
+session through [`pdfcer_gui::app::actions::Action`], and this one does too.
 
 ## 3. THE PRIVATE KEY DOES NOT TRAVEL IN THE ACTION QUEUE
 
@@ -82,7 +82,7 @@ the operator between the two is caught rather than assumed away.
 
 ## The section headings are NOT `.strong()`
 
-`crate::dialogs::protect`'s §6, taken rather than re-argued and caught by
+`pdfcer_gui::dialogs::protect`'s §6, taken rather than re-argued and caught by
 `tools/gates/check-strong-text.sh` on the first draft of this file exactly
 as it was on that one. egui has no separate role for emphasised text, so
 `.strong()` resolves to the **accent-filled widget** colour — pale text on a
@@ -112,7 +112,7 @@ About, OCR, print, protect and redaction dialogs all record the same trap.
 ### `enum Phase`
 
 A state machine rather than several `Option`s, for
-`crate::dialogs::redact::Phase`'s reason: the states are mutually exclusive
+`pdfcer_gui::dialogs::redact::Phase`'s reason: the states are mutually exclusive
 and an `Option` quadruple has combinations that would all compile and none
 of which means anything.
 
@@ -126,7 +126,7 @@ costs — a `{:?}` anywhere on the path writes it into the trace file
 `tools/ui-verify` keeps as evidence.
 
 The **certificate's path is omitted too**, which goes further than
-`crate::dialogs::protect`'s equivalent. A path is not key material; it
+`pdfcer_gui::dialogs::protect`'s equivalent. A path is not key material; it
 is a durable pointer at where somebody keeps their digital ID, and a
 trace file is kept and shared. What is printed is whether one was
 chosen.
@@ -179,12 +179,12 @@ a guard has already excluded, not a live path.
 ### `fn can_replace_original`
 
 `is_file` rather than a flag, asked of the **file system**, exactly as
-`crate::app::save::has_a_file` asks it: a second source of truth drifts,
+`pdfcer_gui::app::save::has_a_file` asks it: a second source of truth drifts,
 and the failure when it does is writing over the wrong file.
 
 ### `fn choose_destination`
 
-`crate::dialogs::redact::choose_destination`'s rule, pure for the same
+`pdfcer_gui::dialogs::redact::choose_destination`'s rule, pure for the same
 reason. Without it, an operator could tick the box, think better of it,
 select *a new file*, change their mind again, and arrive back at
 *replace* with the button already live — the consent standing from a
@@ -193,7 +193,7 @@ decision they had explicitly withdrawn in between.
 ### `fn commit`
 
 The destination is settled here — before the action — for
-`crate::dialogs::protect::commit`'s reason inverted: there, the engine
+`pdfcer_gui::dialogs::protect::commit`'s reason inverted: there, the engine
 runs before the picker so a refusal never arrives after a picker has
 been filled in and dismissed. Here the engine call is in the handler and
 cannot run first, so the picker comes first and the two known refusals
@@ -276,7 +276,7 @@ third arm owns a `String`. The two are converted once, at
 
 ### `enum Destination`
 
-[`crate::dialogs::protect::Destination`]'s twin; §6 of [`crate::sign`]'s
+[`pdfcer_gui::dialogs::protect::Destination`]'s twin; §6 of [`crate::sign`]'s
 header is the argument, including why replacing is more defensible here
 than for a redaction and still not the default.
 

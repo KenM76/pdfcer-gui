@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/sign/tests`
+# `pdfcer-gui-signdialog/sign/tests`
 
 ## Item notes
 
@@ -34,7 +34,7 @@ wrong end of the window.
 
 ### `fn changing_the_destination_retires_the_overwrite_acknowledgement`
 
-`crate::dialogs::redact::choose_destination`'s rule. Without it an operator
+`pdfcer_gui::dialogs::redact::choose_destination`'s rule. Without it an operator
 could tick the box, think better of it, select *a new file*, change their
 mind again, and arrive back at *replace* with the consent still standing
 from a decision they had explicitly withdrawn in between — on the one
@@ -62,7 +62,7 @@ would write the operator's passphrase to disk, in a directory whose whole
 purpose is to be kept and read.
 
 The **path** is asserted absent too, which goes further than
-`crate::dialogs::protect`'s equivalent. A path is not key material; it is a
+`pdfcer_gui::dialogs::protect`'s equivalent. A path is not key material; it is a
 durable pointer at where somebody keeps their digital ID.
 
 ### `fn choosing_a_new_certificate_clears_what_the_old_one_said`

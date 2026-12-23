@@ -1905,6 +1905,14 @@ wording, when the engine splits the matching capability into its own crate
   `print::set_save_picker`, which `PdfcerApp::new` points at
   `app::files::pick_save_path`. `dialogs::filename` moved to
   `pdfcer-gui-foundation`. Design: `docs/modules/pdfcer-gui-printdialog/print/mod.md`.
+- **Built: `pdfcer-gui-signdialog`**, the Sign window, *Sign here*, the
+  signature warning on save, Add validation evidence and Add archive
+  time-stamp (`sign`, `handsign`, `signature`, `evidence`, `archive`), beside
+  `pdfcer-gui-sign` because base depends on that crate. `pdfcer-gui`
+  re-exports each at `dialogs::`. The app's file pickers, its scripted-answer
+  test and the canvas grip painter reach the windows through `host::Host`,
+  supplied once by `dialogs::signhost::HOST`. Design:
+  `docs/modules/pdfcer-gui-signdialog/sign.md`.
 - **Built: `pdfcer-gui-forms`**, PDF form fields: the field model the canvas
   fills (`canvas`: widget boxes, the typing focus, the text and choice
   editors, the Tab ring) and the Forms panel (`panel`). `pdfcer-gui`

@@ -304,10 +304,6 @@ fn crates/pdfcer-gui/src/dialogs/settings/fonts.rs::folders
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::page_body
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::show
 fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
-fn crates/pdfcer-gui/src/dialogs/sign.rs::body
-fn crates/pdfcer-gui/src/dialogs/sign.rs::open
-fn crates/pdfcer-gui/src/dialogs/sign/sections.rs::certificate_section
-fn crates/pdfcer-gui/src/dialogs/sign/sections.rs::placement_section
 fn crates/pdfcer-gui/src/dialogs/textannot.rs::custom_stamps
 fn crates/pdfcer-gui/src/dialogs/textannot.rs::field
 fn crates/pdfcer-gui/src/dialogs/textannot.rs::open

@@ -116,13 +116,13 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdf
 # feature, and naming a feature a crate does not declare is a hard Cargo
 # error rather than a silent no-op, which is the safe direction of this
 # mistake.
-signing = ["pdfcer-core/signing", "pdfcer-gui-base/signing"]
+signing = ["pdfcer-core/signing", "pdfcer-gui-base/signing", "pdfcer-gui-signdialog/signing"]
 
 # `timestamp` — PAdES B-T: the Sign window may name an RFC 3161 server. The
 # only network code in the binary. Off, the server field is absent
 # (`pdfcer_gui_base::sign::timestamp::available`), never a field that fails.
 # Its TLS root store brings CDLA-Permissive-2.0 (see `about.toml`).
-timestamp = ["signing", "pdfcer-gui-base/timestamp"]
+timestamp = ["signing", "pdfcer-gui-base/timestamp", "pdfcer-gui-signdialog/timestamp"]
 
 # `model-download` — the Download buttons in File ▸ Recognise ▸ Manage OCR
 # models…, which fetch the engine's pinned model files into `models/` beside
@@ -280,6 +280,8 @@ pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
 # pdfcer-gui-printdialog: the Print window and Printer's marks.
 pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
+# pdfcer-gui-signdialog: the signature windows, re-exported at their `dialogs::` paths.
+pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
 # pdfcer-gui-forms: the form-field model, on-page editors and the Forms panel.
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 # pdfcer-gui-properties: the Properties panel's selection sections.

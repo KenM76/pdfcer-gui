@@ -189,7 +189,7 @@ impl DialogsState {
         if self.sign.is_some() {
             return;
         }
-        self.sign = super::sign::open_for(status, remembered_server);
+        self.sign = super::sign::open_for(status, remembered_server, super::signhost::HOST);
     }
 
     /// **Open the *Sign here* window on the box `rect` (canvas space) of the
@@ -209,6 +209,7 @@ impl DialogsState {
             &self.last_signature,
             typeable,
             crate::app::settings::SettingsExt::render_options(&doc.settings),
+            super::signhost::HOST,
         ));
         // ui-text-exempt: diagnostic trace, never displayed. No field name: it
         // is text from the operator's own document.
@@ -220,7 +221,7 @@ impl DialogsState {
     #[cfg(feature = "signing")]
     pub fn open_sign_on(&mut self, status: &Status, remembered_server: Option<&str>, field: &str) {
         if self.sign.is_none() {
-            self.sign = super::sign::open_for(status, remembered_server);
+            self.sign = super::sign::open_for(status, remembered_server, super::signhost::HOST);
         }
         let found = self.sign.as_mut().is_some_and(|d| d.point_at(field));
         // ui-text-exempt: diagnostic trace, never displayed.

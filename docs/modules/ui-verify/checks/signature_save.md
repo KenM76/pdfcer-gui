@@ -20,7 +20,7 @@ session.changes_structure() -> bool
 
 ## Why no unit test can make this claim
 
-`crates/pdfcer-gui/src/dialogs/signature.rs` already asserts, headlessly and
+`crates/pdfcer-gui-signdialog/src/signature.rs` already asserts, headlessly and
 against this same fixture, that the engine reports the invalidation and that
 `ask_for` builds a dialog for it. Every one of those assertions passes on a
 build where:

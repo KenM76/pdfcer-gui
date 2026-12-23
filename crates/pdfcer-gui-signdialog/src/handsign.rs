@@ -1,4 +1,4 @@
-//! # `dialogs::handsign` — the *Sign here* window: draw, type or choose a picture of a signature, place it in the box
+//! # `handsign` — the *Sign here* window: draw, type or choose a picture of a signature, place it in the box
 //!
 //! Opened by a click on an unsigned signature box. Contract: Place pushes one
 //! [`FieldAction::HandSign`] carrying the drawn mark (normalised), the typed
@@ -9,7 +9,7 @@
 //! drawn only when `file.sign` is registered. The window writes nothing to the
 //! document itself.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/handsign.md`.
 
 use egui::{FontFamily, FontId, Painter, Pos2, Sense, Stroke, Ui, Vec2, vec2};
 use egui_shell::theme::Theme;
@@ -22,9 +22,10 @@ mod placing;
 
 use placing::Ink;
 
-use crate::app::actions::Action;
-use crate::app::actions::forms::FieldAction;
+use crate::host::Host;
 use crate::text::handsign as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::fieldaction::FieldAction;
 
 /// The window body, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -149,6 +150,8 @@ pub struct HandSignDialog {
     place_requested: bool,
     id_requested: bool,
     close_requested: bool,
+    /// The application's pickers.
+    host: Host,
 }
 
 impl HandSignDialog {
@@ -164,6 +167,7 @@ impl HandSignDialog {
         last: &LastSignature,
         upright: bool,
         render: pdfcer_render::RenderOptions,
+        host: Host,
     ) -> Self {
         let saved = handsign::load_saved();
         let saved_typed = typed::load();
@@ -208,7 +212,8 @@ impl HandSignDialog {
             focus_name: tab == Tab::Type,
             coverage: None,
             picture: picture::PictureTab::with(picture_last, render),
-            placing: placing::Placing::default(),
+            placing: placing::Placing::new(host.draw_grips),
+            host,
             remember,
             place_requested: false,
             id_requested: false,
@@ -224,7 +229,7 @@ impl HandSignDialog {
         actions: &mut Vec<Action>,
         offer_id: bool,
     ) -> (bool, Option<Signature>) {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "hand-sign", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(560.0, 640.0),
@@ -337,7 +342,7 @@ impl HandSignDialog {
         match self.tab {
             Tab::Draw => self.draw_tab(ui),
             Tab::Type => self.type_tab(ui),
-            Tab::Picture => self.picture.show(ui),
+            Tab::Picture => self.picture.show(ui, self.host),
         }
         ui.add_space(6.0);
         self.placement(ui);

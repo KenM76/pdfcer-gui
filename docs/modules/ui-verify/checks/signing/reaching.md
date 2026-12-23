@@ -81,7 +81,7 @@ It is normalised **here** rather than fixed at the emitter, and the reason
 is ownership rather than preference: `crates/pdfcer-gui/src/panels/` belongs
 to no track this session and a concurrent edit would lose one of them. The
 one-line fix — a bare token, `none` for the absent case, spelled by a `const
-fn` the way `dialogs::sign::refusal_token` is — is reported to the operator
+fn` the way `pdfcer_gui_signdialog::sign::refusal_token` is — is reported to the operator
 instead. **This function is the workaround, not the remedy**, and it is
 deliberately tolerant of the fixed form so that it keeps working the day the
 emitter is corrected.

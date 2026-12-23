@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/sign/sections`
+# `pdfcer-gui-signdialog/sign/sections`
 
 ## Item notes
 

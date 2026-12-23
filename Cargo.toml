@@ -87,6 +87,9 @@ members = [
     # pdfcer-gui-printdialog — the Print window and Printer's marks; beside
     # pdfcer-gui-print because it depends on base and that one cannot.
     "crates/pdfcer-gui-printdialog",
+    # pdfcer-gui-signdialog — the Sign, Sign here, signature-warning, evidence
+    # and archive windows; beside pdfcer-gui-sign because base depends on that one.
+    "crates/pdfcer-gui-signdialog",
     # pdfcer-gui-forms — form fields: the field model, on-page editors and the
     # Forms panel.
     "crates/pdfcer-gui-forms",
