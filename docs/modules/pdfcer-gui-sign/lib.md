@@ -1,60 +1,33 @@
 # `sign` — putting the operator's own digital signature on a document
 
-The answer to the request this shell filed on **2026-09-03**: *"a document
-cannot be signed."* `pdfcer-core` answered it on 2026-09-05 with
-`pdfcer_core::sign` — 101 public items across `Pass 10.7` (PKCS#12 identity
-loading), `10.8` (the CAdES `SignedData`, PAdES B-B) and `10.9`
-(`EditSession::sign`) — whose own module header says it is *"the family the
-`pdfcer-gui` request of 2026-09-03 asked for."*
+The engine's `pdfcer_core::sign` (PKCS#12 identity loading, the CAdES
+`SignedData` for PAdES B-B, `EditSession::sign`) is the signing capability.
 
 The window is `pdfcer_gui_signdialog::sign`; this module is everything that can
-be decided **without a `Ui`** — what the document says about itself, what
+be decided **without a `Ui`**: what the document says about itself, what
 may be offered, which identity is loaded, and the atomic write at the end.
-The split is [`crate::protect`]'s and [`crate::redact`]'s, taken rather than
-re-argued: every rule on this surface is a rule about **the operator's
-file**, and a rule that can only be exercised by driving a window is a rule
-that gets asserted once, by hand, and then drifts.
+The split is `pdfcer_gui_base::protect`'s and `redact`'s: every rule on this
+surface is a rule about the operator's file, and a rule that can only be
+exercised by driving a window gets asserted once, by hand, and then drifts.
 
 ---
 
-# 1. THE SUBSYSTEM WAS SHIPPED, ANSWERED OUR OWN REQUEST, AND WAS NOT
-IN THE BINARY FOR THREE DAYS
+## The engine feature
 
-This module exists because of a defect worth stating before any of its
-design, since the defect is the more transferable half.
-
-`crates/pdfcer-gui/Cargo.toml` took `pdfcer-core` with
-`default-features = false` and forwarded `jpx` and `ocrs`. The engine's
-`signing` feature is **default on**; a `default-features = false` dependency
-that does not re-name it strips it. So `pdfcer_core::sign` did not exist in
-this build at all. **Nothing failed to compile. No test went red.**
-
-That is the JPX incident, repeating, three days after the warning about
-it was written into the very manifest that repeated it — the comment at
-`Cargo.toml`'s feature block records the day the GUI silently lost JPEG 2000
-decoding to the identical omission and says, in as many words, *"forgetting
-to forward does not fail to compile."*
-
-⇒ **A warning does not protect a code path written after it.** The
-mechanism that does is `tools/gates/check-forwarded-features.sh`, which
-reads the engine's own `default = [...]` and fails the build when a name in
-it is neither forwarded nor listed with a reason.
-
-And it went unnoticed for two of those days because
-`tools/gates/check-verb-coverage.sh` scored `EditSession::sign` as
-**consumed** on the bare word `sign` appearing in `app/actions/bookmarks.rs`
-— in a documentation table about the arithmetic **sign of `/Count`**. That
-gate now matches call shape. Two independent instruments, both green, both
-about nothing.
+`pdfcer-core` is taken with `default-features = false`, so the engine's
+`signing` feature must be forwarded by name. Nothing fails to compile when it
+is not. `tools/gates/check-forwarded-features.sh` reads the engine's own
+`default = [...]` and fails the build when a name in it is neither forwarded
+nor listed with a reason; `tools/gates/check-verb-coverage.sh` matches call
+shape.
 
 ---
 
-# 2. The engine's verbs, verified against the source at the pinned revision
+# 2. The engine's verbs
 
-`D:\Dev\pdfcer\crates\pdfcer-core\src\`, at the revision `Cargo.lock` pins
-(`pdfcer-core 0.42.0`, `d6b998f`). Checked at that commit rather than at
-`main`, on [`crate::protect`]'s standing rule: what compiles here is the
-pin, and a sentence about the engine has a shelf life measured in hours.
+At the revision `Cargo.lock` pins, in `D:\Dev\pdfcer\crates\pdfcer-core\src\`.
+A sentence about the engine is a citation: it names the symbol, and is
+re-read when the pin moves.
 
 ```text
 sign::pkcs12::Pkcs12Signer::from_der(&[u8], &str) -> Result<Pkcs12Signer, Pkcs12Error>
@@ -67,38 +40,20 @@ forms::parse_acroform(&SessionGraph)              -> Option<AcroForm>
 ---
 
 
-The lock went `f9bc7c8` (v0.41.0) → `d6b998f` (v0.42.0), thirteen commits,
-carrying three signing Passes. **Nothing failed to compile** — every one of
-them is additive on a `#[non_exhaustive]` struct — which is precisely why
-the interesting half is the prose:
-
-| Pass | what arrived | what it falsified here |
-|---|---|---|
-| `10.12` (`02bb1ba`) | `SignRequest::certify` — a **certifying** (`/DocMDP`) signature | nothing; the capability was simply absent |
-| `10.13` (`ab40127`) | `SignRequest::field_name` resolving an EXISTING empty `/FT /Sig` field — signing **into** a box somebody else placed | nothing; absent |
-| `10.14` (`187fa09`) | a **composed** visible appearance: signer CN, date, reason, location, Helvetica, shrink-to-fit | [`crate::text::sign::placement_note`], which told the operator in as many words that *"the box is an empty frame"* |
-
-That third row is the one worth carrying, because the falsehood was
-**under-promising** and therefore unreportable: an operator told the box
-would be empty, who then finds his own name in it, has been pleasantly
-surprised and will never file a defect. Nothing on the screen, in a test, or
-in a gate could have gone red. What caught it was that the string's own doc
-comment carried the date, the engine commit and the instruction *"when the
-pin moves past `f9bc7c8`, re-read this string first"* — a dated citation
-that names its own expiry.
-
-⇒ **A claim about the engine is a citation, and a citation gets a date and a
-successor.** The corrected string carries the same apparatus.
+Engine capabilities the window reaches: `SignRequest::certify` (a certifying
+`/DocMDP` signature), `SignRequest::field_name` (an existing empty `/FT /Sig`
+field) and the composed visible appearance (signer CN, date, reason, location,
+Helvetica, shrink-to-fit), which `text::sign::placement_note` describes.
 
 ---
 
 # 2c. SIGNING INTO A BOX THE SENDER PLACED — the half that matters
 
-What shipped on 2026-09-06 signs by **creating** a signature field. That is
-the wrong half for this operator's ordinary day: a drawing goes out for
+Signing by **creating** a signature field is not this operator's ordinary
+day: a drawing goes out for
 approval, the sender places a *"sign here"* box on the title block, and it
-comes back needing a signature **in that box**. `Pass 10.13` is the other
-half, and it changes three things here.
+comes back needing a signature **in that box**. Signing into an existing field
+(`Pass 10.13`) is the other half, and it brings three things.
 
 **1. The field is chosen, not created.** [`Standing::empty_fields`] lists
 every `/FT /Sig` field in the document that has no `/V` — read once, when the
@@ -294,8 +249,7 @@ the one [`crate::protect`] works to.
 
 # 6. Where the bytes go — [`crate::redact`]'s shape, part for part
 
-Settled by the operator hours before the redaction work started, in his own
-words: *"why does it have to save to a new file right away? Why can't it
+The operator's words: *"why does it have to save to a new file right away? Why can't it
 just wait on saving until I choose to save over the existing file or save as
 a new file?"* So, unchanged here:
 
@@ -309,7 +263,7 @@ a new file?"* So, unchanged here:
 3. **The write is atomic** — temp file, then rename ([`Prepared::write_to`]).
 
 Replacing is genuinely reasonable here in a way it is not for a redaction:
-a signature is an *incremental update*, so the replaced file still contains
+a signature is an incremental update, so the replaced file still contains
 every byte it had. Nothing is lost by signing in place. It is still not the
 default, because "the file I sent out" and "the file I signed" being one
 keystroke apart is worth one deliberate act.
@@ -451,33 +405,27 @@ renders, and there is nothing provisional about it. So the default draws
 nothing, the box is offered, and the copy on the control says what will be
 inside it before it is chosen.
 
-**What is inside it changed under this shell on 2026-09-06.** At the old
-pin the appearance was *"a thin frame only — no text"*, and this type's
-documentation and [`crate::text::sign::placement_note`] both said so. Engine
-`Pass 10.14` (`187fa09`, in the pin since `d6b998f`) **composes** the signer
-CN, the date, and the reason and location when given, in Helvetica, shrunk to
-fit, and refuses a rectangle too small for them by name
-(`SignApplyError::AppearanceOverflow`) before anything is staged. See §2b.
+**What is inside it.** The engine composes the signer CN, the date, and the
+reason and location when given, in Helvetica, shrunk to fit, and refuses a
+rectangle too small for them by name (`SignApplyError::AppearanceOverflow`)
+before anything is staged.
 
-⇒ The default is still invisible, and the argument for that survives the
-correction intact but is now a **different** argument: not *"the box would be
-empty and read as a defect"* but *"a signature the reader shows in its own
+=> The default is invisible because a signature the reader shows in its own
 panel does not need a stamp on the drawing, and a stamp is content the
-operator did not draw."* An operator who wants the box now gets a box with
-his name in it.
+operator did not draw. An operator who wants the box gets one with their name
+in it.
 
-**The third arm is not a placement at all, and that is the point.**
-[`Self::ExistingField`] names a box **somebody else already placed**; its own
-`/Rect` and page decide where the appearance goes, and the engine refuses a
-`visible` rectangle beside it by name. Modelling all three as one enum makes
-the refused combination unrepresentable rather than reachable-and-explained.
+**The third arm is not a placement at all.** `Self::ExistingField` names a box
+somebody else already placed; its own `/Rect` and page decide where the
+appearance goes, and the engine refuses a `visible` rectangle beside it by
+name. Modelling all three as one enum makes the refused combination
+unrepresentable rather than reachable-and-explained.
 
-⚠ **Not `Copy`**, because [`Self::ExistingField`] owns the field's name. The
-name is carried rather than an index into [`Standing::empty_fields`] for the
-reason every stale-index bug has: the vector is read once when the window
-opens and the request is built later, and an index that survives into a list
-that changed points at the wrong field silently, while a name that no longer
-exists is refused by the engine, by name.
+Not `Copy`, because `Self::ExistingField` owns the field's name. The name is
+carried rather than an index into `Standing::empty_fields`: the vector is read
+once when the window opens and the request is built later, so an index could
+point at the wrong field silently, while a vanished name is refused by the
+engine, by name.
 
 ### `fn default_rect`
 

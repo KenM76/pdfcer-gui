@@ -1,7 +1,6 @@
 //! # `dialogs::compact` — the window before a full rewrite
 //!
-//! `file.save_compacted`, wired 2026-08-28. `OPERATOR_REQUESTS.md` **O48**,
-//! answered *"yes to all three"*.
+//! `file.save_compacted`. `OPERATOR_REQUESTS.md` **O48**.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-optimize/dialogs/compact.md`.
 
@@ -100,8 +99,8 @@ pub struct CompactDialog {
 impl CompactDialog {
     /// Serialise the compacted copy and open on the result.
     ///
-    /// `None` when the engine refuses the rewrite — see [`open_for`], which
-    /// turns that into a sentence rather than into silence.
+    /// `Err` carries the engine's refusal of the rewrite; [`open_for`] turns it
+    /// into a sentence rather than into silence.
     pub fn open(
         doc: &OpenDoc,
         start: compact_target::Start,

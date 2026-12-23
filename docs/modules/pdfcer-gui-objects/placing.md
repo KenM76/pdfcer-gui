@@ -6,9 +6,10 @@
 > dialogue box to place it with the mouse instead of by positional
 > co-ordinates."*
 
-The dialog half of [`crate::canvas::placing`]. That module owns the gesture
+The dialog half of `canvas::placing` in `pdfcer-gui`. That module owns the gesture
 and the pending record; this owns the button, the note, and the one derived
-predicate that makes the whole arm safe.
+predicate that makes the whole arm safe. The predicate is the `Host`
+field `image_placement_pending` (`host.rs`).
 
 ## Opting in is three edits and no new state
 
@@ -40,16 +41,12 @@ time it is asked, by the application's half of the window's host
 (`pdfcer-gui`'s `dialogs::objectshost`), because this crate cannot name the
 canvas.
 
-The alternative — a stored `hidden: bool` — is what the precedent this arm
-generalises actually does, and it is broken. See `canvas::placing`'s header
-for the Set-scale stranding case in full; the short version is that every
-route out of a placement (Escape, a mode change, another tool, the document
-closing) becomes a place somebody has to remember to clear a flag, and one
-of them was forgotten.
+A stored `hidden: bool` would need every route out of a placement (Escape, a
+mode change, another tool, the document closing) to clear it, and one would be
+forgotten; `canvas::placing`'s header gives the Set-scale stranding case.
 
 With it derived there is nothing to forget. Whatever clears the pending
-record — including a route written next year by somebody who has never read
-this file — the window is back on the next frame.
+record — including a route added later — the window is back on the next frame.
 
 ## Item notes
 

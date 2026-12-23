@@ -93,7 +93,7 @@ answer. An operator working in feet gets no more choice here than in §1c.
 
 | # | Surface | Where | What it is |
 |---|---|---|---|
-| 14 | Insert-image X / Y / W / H | `dialogs/insert_image.rs` — `spinner`; `text/images.rs` — `millimetres` | fixed `" mm"` |
+| 14 | Insert-image X / Y / W / H | `pdfcer-gui-objects/src/insert_image.rs` — `spinner`; `text/images.rs` — `millimetres` | fixed `" mm"` |
 | 15 | Image's declared size readout | `text/images.rs` — `natural_size` | `"{w} × {h} mm at the {x:.0} dpi…"` |
 | 16 | Page-size Width / Height | `text/page_size.rs` — `custom_width`, `custom_height` | `"Width (mm)"`, `"Height (mm)"` — the unit is welded into the label, not a suffix |
 | 17 | Page-size sheet summary | `text/page_size.rs` — `sheet_summary` | pt and mm, both fixed |
