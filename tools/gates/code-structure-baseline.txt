@@ -228,12 +228,9 @@ fn crates/pdfcer-gui/src/canvas/dragroute.rs::moved
 fn crates/pdfcer-gui/src/canvas/fit.rs::placement
 fn crates/pdfcer-gui-forms/src/canvas.rs::click_at
 fn crates/pdfcer-gui-forms/src/canvas.rs::editor
-fn crates/pdfcer-gui/src/canvas/forms.rs::overlay
 fn crates/pdfcer-gui-forms/src/canvas/choosing.rs::choose
 fn crates/pdfcer-gui-forms/src/canvas/choosing.rs::list
 fn crates/pdfcer-gui-forms/src/canvas/choosing/typing.rs::type_into
-fn crates/pdfcer-gui/src/canvas/forms/selecting.rs::select_click
-fn crates/pdfcer-gui/src/canvas/forms/sigadjust.rs::drive
 fn crates/pdfcer-gui-forms/src/canvas/tabbing.rs::button_focus
 fn crates/pdfcer-gui/src/canvas/gesture/meaning.rs::press_kind
 fn crates/pdfcer-gui/src/canvas/gesture/mod.rs::update

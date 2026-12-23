@@ -154,7 +154,7 @@ that stays off.
 [`PickClass::of_annot_subtype`], so Markup, Dimensions and Links each let a
 click pass through when off.
 
-[`PickClass::FormField`] off: `canvas::forms::overlay` neither selects (Edit)
+[`PickClass::FormField`] off: `pdfcer_gui_forms::canvas::layer::overlay` neither selects (Edit)
 nor focuses (Read, Review) a field and drops a field selection;
 `canvas::pressing::look` grants no widget body or grip; right-click and
 text-edit routing skip the field hit.

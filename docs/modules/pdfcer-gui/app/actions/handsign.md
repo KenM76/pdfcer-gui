@@ -29,7 +29,7 @@ are signed* in `pdfcer-gui-base/handsign.md`).
 ## Adjusted
 
 `adjust` moves or resizes a placed signature, any kind, so what spans `from`
-spans `to` (PDF user space; `canvas::forms::sigadjust` has already clamped
+spans `to` (PDF user space; `pdfcer_gui_forms::canvas::layer::sigadjust` has already clamped
 `to`). One `EditSession::transform_objects` call through the funnel with the
 scale-and-translate matrix between the two: one undo step. The objects are
 the union of `HandSignatureMark::objects` over this field's marks from

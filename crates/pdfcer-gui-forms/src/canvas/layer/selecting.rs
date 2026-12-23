@@ -1,9 +1,17 @@
 //! **Selecting a form field, rather than filling it** — the Edit-mode half of
 //! [`super`].
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/forms/selecting.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/layer/selecting.md`.
 
-use super::*;
+use egui_shell::theme::Theme;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::multiset::BandMerge;
+use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
+
+use super::super::{boxes, placed};
+use super::{Frame, Host, PageView};
 
 /// The environment variable that selects a form field when no pointer can.
 ///
@@ -20,7 +28,7 @@ use super::*;
 /// be driven on any day he was working, which is most days.
 ///
 /// It is the same wall `DIAG_OPEN_PATH` and
-/// [`DIAG_TYPE`](crate::canvas::textedit::DIAG_TYPE) are behind, arriving from
+/// `DIAG_TYPE` are behind, arriving from
 /// the other side: not *"synthetic input cannot reach this dialog"* but
 /// *"synthetic input cannot be produced at all right now"*.
 ///
@@ -84,11 +92,7 @@ pub(super) fn seeded_select(
         return;
     };
     DONE.store(true, Ordering::Relaxed);
-    let picked = crate::app::state::SelectedField {
-        field: target.field.clone(),
-        widget: target.widget,
-        page: target.page,
-    };
+    let picked = selected_of(target);
     if doc.selected_field.as_ref() == Some(&picked) {
         return;
     }
@@ -97,93 +101,53 @@ pub(super) fn seeded_select(
 
 /// A click in **Edit mode**: select the field under the pointer, or clear the
 /// selection.
+///
+/// **A right-click selects too, and the two buttons are not the same rule.**
+/// O53's ruling (anything the engine can do to an object is reachable by
+/// clicking that object) reaches the context menu, and a menu about a field
+/// the operator did not point at is the select-first defect in another
+/// costume. The difference is what happens over paper:
+///
+/// | | primary | secondary |
+/// |---|---|---|
+/// | over a field | select it | select it |
+/// | over the selected field | no change | no change |
+/// | over blank paper | **clear** | **change nothing** |
+///
+/// The last row is `canvas::menus`' rule 3: a left click on paper is an
+/// unambiguous deselect, a right-click opens a question.
 pub(super) fn select_click(
     ctx: &egui::Context,
     doc: &OpenDoc,
-    pages: &[PageView],
-    drawn: &[DrawnPage],
+    frame: Frame<'_>,
     targets: &[boxes::FieldTarget],
     actions: &mut Vec<Action>,
 ) {
     let Some(pos) = ctx.pointer_interact_pos() else {
         return;
     };
-    // **A right-click selects too, and the two buttons are NOT the same
-    // rule.** `OPERATOR_REQUESTS.md` O53's ruling — anything the engine can do
-    // to an object must be reachable by clicking that object — reaches the
-    // context menu, and a menu about a field the operator did not point at is
-    // the `canvas.object` select-first defect in another costume: point at
-    // field B while field A is selected, choose Delete, and A is gone.
-    //
-    // ⇒ The difference is **what happens over PAPER**:
-    //
-    // | | primary | secondary |
-    // |---|---|---|
-    // | over a field | select it | select it |
-    // | over the selected field | no change | no change |
-    // | over blank paper | **clear** | **change nothing** |
-    //
-    // The last row is `canvas::menus`' rule 3 and its reason carries here
-    // unchanged: a left click on paper is an unambiguous *"deselect"*, a
-    // right-click is the opening of a question. An operator who right-clicks
-    // slightly wide of the field they meant, sees the wrong menu and presses
-    // Escape should still have their field.
-    let primary = drawn
-        .iter()
-        .find(|d| d.response.clicked_by(egui::PointerButton::Primary))
-        .map(|d| d.page);
-    let secondary = drawn
-        .iter()
-        .find(|d| d.response.clicked_by(egui::PointerButton::Secondary))
-        .map(|d| d.page);
-    let Some(page) = primary.or(secondary) else {
+    let primary = frame.clicked(egui::PointerButton::Primary);
+    let Some(page) = primary.or_else(|| frame.clicked(egui::PointerButton::Secondary)) else {
         return;
     };
     let clearing = primary.is_some();
-    let Some(map) = pages.iter().find(|v| v.page == page).map(|v| v.map) else {
+    let Some(map) = frame.map_of(page) else {
         return;
     };
+    let picked = boxes::hit_target(targets, page, map.to_page(pos)).map(selected_of);
 
-    let point = map.to_page(pos);
-    let picked =
-        boxes::hit_target(targets, page, point).map(|t| crate::app::state::SelectedField {
-            field: t.field.clone(),
-            widget: t.widget,
-            page: t.page,
-        });
-
-    // **Shift or Ctrl with a primary click adds the field or takes it out**,
-    // the convention every drawing program shares. Over paper it does
-    // nothing: a modified click that missed is not a "deselect all".
+    // Shift or Ctrl with a primary click adds the field or takes it out. Over
+    // paper it does nothing: a modified click that missed is not a deselect.
     let (shift, command) = ctx.input(|i| (i.modifiers.shift, i.modifiers.command));
     if clearing && (shift || command) {
         if let Some(field) = picked {
-            let n = doc.field_set.all(doc.selected_field.as_ref()).len();
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed in the UI
-                format!(
-                    "form-field-toggled page={} field={} widget={} before={n}",
-                    field.page, field.field, field.widget
-                )
-            });
-            actions.push(FieldAction::Toggle(field).into());
+            toggle(doc, field, actions);
         }
         return;
     }
-
-    // Raised only on a CHANGE. A click that re-selects what is already
-    // selected, or that clears an empty selection, is not an event — and this
-    // surface is asked on every frame the pointer is down, so raising
-    // unconditionally would put an action on the queue sixty times a second
-    // and bump the epoch with it.
-    if picked == doc.selected_field {
-        return;
-    }
-    // The one asymmetry between the buttons, and it is the table above's
-    // last row. A secondary click that hit nothing leaves the selection alone;
-    // a primary one clears it. Placed after the no-change guard so an
-    // unchanged selection still costs nothing either way.
-    if picked.is_none() && !clearing {
+    // Raised only on a change: this is asked on every frame the pointer is
+    // down. A secondary click on paper leaves the selection alone.
+    if picked == doc.selected_field || (picked.is_none() && !clearing) {
         return;
     }
     crate::diag::trace(|| {
@@ -199,31 +163,49 @@ pub(super) fn select_click(
     actions.push(FieldAction::Select(picked).into());
 }
 
+/// The selection a placement target stands for.
+fn selected_of(t: &boxes::FieldTarget) -> SelectedField {
+    SelectedField {
+        field: t.field.clone(),
+        widget: t.widget,
+        page: t.page,
+    }
+}
+
+/// A modified click on a field: add it to the selection or take it out.
+fn toggle(doc: &OpenDoc, field: SelectedField, actions: &mut Vec<Action>) {
+    let n = doc.field_set.all(doc.selected_field.as_ref()).len();
+    crate::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!(
+            "form-field-toggled page={} field={} widget={} before={n}",
+            field.page, field.field, field.widget
+        )
+    });
+    actions.push(FieldAction::Toggle(field).into());
+}
+
 /// **A completed select-band over form fields**, in Edit mode.
 ///
 /// `rect` is the band in canvas space, the space `boxes::FieldTarget::rect`
 /// is in. A window band takes the fields it contains, a crossing band the ones
-/// it touches; `combine` is the same Shift/Ctrl reading the content marquee
-/// uses, so one band selects content and fields alike.
+/// it touches; `merge` is the same Shift/Ctrl reading the content marquee
+/// uses, so one band selects content and fields alike, with its trace word.
+/// `typing`: the armed tool is a text tool, which fills rather than selects.
 #[allow(clippy::too_many_arguments)]
 pub fn band_select(
     ctx: &egui::Context,
     doc: &OpenDoc,
-    caps: &crate::app::modes::Capabilities,
+    caps: &Capabilities,
     fields_allowed: bool,
-    tool: CanvasTool,
+    typing: bool,
     page: usize,
     band: (egui::Rect, bool),
-    combine: crate::canvas::marquee::Combine,
+    (merge, said): (BandMerge, &'static str),
     actions: &mut Vec<Action>,
 ) {
-    use crate::canvas::marquee::Combine;
     let (rect, crossing) = band;
-    if !caps.edit_content
-        || !fields_allowed
-        || !doc.annotations_visible()
-        || super::types_into_fields(tool)
-    {
+    if !caps.edit_content || !fields_allowed || !doc.annotations_visible() || typing {
         return;
     }
     let placed = placed(ctx, doc);
@@ -238,16 +220,11 @@ pub fn band_select(
                 rect.contains_rect(t.rect)
             }
         })
-        .map(|t| crate::app::state::SelectedField {
-            field: t.field.clone(),
-            widget: t.widget,
-            page: t.page,
-        })
+        .map(selected_of)
         .collect();
-    if fields.is_empty() && (combine != Combine::Replace || doc.selected_field.is_none()) {
+    if fields.is_empty() && (merge != BandMerge::Replace || doc.selected_field.is_none()) {
         return;
     }
-    let (merge, said) = (crate::canvas::marquee::merge(combine), combine.label());
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
@@ -263,7 +240,7 @@ pub fn band_select(
 pub fn right_click_hits_a_field(
     ctx: &egui::Context,
     doc: &OpenDoc,
-    caps: &crate::app::modes::Capabilities,
+    caps: &Capabilities,
     page: usize,
     point: egui::Pos2,
 ) -> bool {
@@ -301,6 +278,7 @@ pub(super) fn selection_overlay(
     doc: &OpenDoc,
     pages: &[PageView],
     targets: &[boxes::FieldTarget],
+    host: Host,
 ) {
     let Some(selected) = doc.selected_field.as_ref() else {
         return;
@@ -309,7 +287,7 @@ pub(super) fn selection_overlay(
         egui::Order::Foreground,
         egui::Id::new("form-field-selection"), // ui-text-exempt: a layer id.
     ));
-    let screen_of = |f: &crate::app::state::SelectedField| {
+    let screen_of = |f: &SelectedField| {
         let target = targets
             .iter()
             .find(|t| t.page == f.page && t.field == f.field && t.widget == f.widget)?;
@@ -323,7 +301,7 @@ pub(super) fn selection_overlay(
             painter.rect_stroke(
                 screen,
                 egui::CornerRadius::ZERO,
-                egui::Stroke::new(1.5, egui_shell::theme::Theme::canvas_selection_ink(ctx)),
+                egui::Stroke::new(1.5, Theme::canvas_selection_ink(ctx)),
                 egui::StrokeKind::Middle,
             );
         }
@@ -344,7 +322,7 @@ pub(super) fn selection_overlay(
     // application share this outline's colour, so a theme that wanted one
     // changed cannot change it without the other.
     // `tools/gates/check-selection-channel.sh` keeps that address out.
-    let stroke = egui::Stroke::new(1.5, egui_shell::theme::Theme::canvas_selection_ink(ctx));
+    let stroke = egui::Stroke::new(1.5, Theme::canvas_selection_ink(ctx));
     painter.rect_stroke(
         screen,
         egui::CornerRadius::ZERO,
@@ -354,13 +332,13 @@ pub(super) fn selection_overlay(
     // Published under the SAME region name every other selection outline
     // uses, so a driven check aiming at a grip reads one name whatever is
     // selected. `handles::grip_rects` derives all eight from this box.
-    crate::diag::ui_rect(crate::canvas::overlay::SELECTION_OUTLINE_REGION, screen);
+    crate::diag::ui_rect(host.selection_region, screen);
     // The same set `pressing::grabbable` hands the hit test (H7):
     // `widgetturn::offer` decides it for both.
-    crate::canvas::overlay::draw_grips(
+    (host.draw_grips)(
         &painter,
         visuals,
         screen,
-        crate::canvas::widgetturn::offer(ctx, doc),
+        super::super::widgetturn::offer(ctx, doc),
     );
 }

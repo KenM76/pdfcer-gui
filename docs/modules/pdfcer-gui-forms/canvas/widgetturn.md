@@ -1,4 +1,4 @@
-# `canvas::widgetturn` — a selected form field's box turned by its rotate grip
+# `pdfcer-gui-forms/canvas/widgetturn` — a selected form field's box turned by its rotate grip
 
 # Contract
 
@@ -6,7 +6,7 @@
   field name, widget index, free angle, `/MK /R`, and the unturned size. It is
   cached in egui temp memory keyed by `(path, edit_epoch, field, widget)`.
 - `offer(ctx, doc)` is the grip set: all nine grips upright, the rotate grip
-  alone while turned. `pressing` and `forms::selecting` both call it, so the
+  alone while turned. `pressing` and the form layer's `selecting` both call it, so the
   grips painted and the grips hit-tested are the same set.
 - `commit(target, degrees, actions)` turns a release angle (counterclockwise,
   page space) into actions:

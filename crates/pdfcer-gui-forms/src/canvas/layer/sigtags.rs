@@ -5,10 +5,11 @@
 use egui::{Pos2, Ui, vec2};
 use egui_shell::theme::Theme;
 
-use super::boxes::{FieldTarget, hit_target};
-use crate::app::actions::Action;
-use crate::app::actions::forms::FieldAction;
-use crate::canvas::strip::{DrawnPage, PageView};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::fieldaction::FieldAction;
+
+use super::super::boxes::{FieldTarget, hit_target};
+use super::{Frame, PageView};
 use crate::text::forms as t;
 
 /// The tag's leg on screen, in points; a smaller box caps it.
@@ -20,8 +21,7 @@ const TIP_OFFSET: f32 = 16.0;
 /// Returns whether this frame's click was taken.
 pub(super) fn overlay(
     ui: &Ui,
-    pages: &[PageView],
-    drawn: &[DrawnPage],
+    frame: Frame<'_>,
     unsigned: &[FieldTarget],
     signed: &pdfcer_gui_base::handsign::HandSigned,
     actions: &mut Vec<Action>,
@@ -42,7 +42,7 @@ pub(super) fn overlay(
     // The signature-needed red of Acrobat's tag is the palette's warning red.
     let tag = Theme::of(ui.ctx()).palette.danger;
     for (k, target) in unsigned.iter().enumerate() {
-        let Some(view) = pages.iter().find(|v| v.page == target.page) else {
+        let Some(view) = frame.pages.iter().find(|v| v.page == target.page) else {
             continue;
         };
         let screen = view.map.rect_to_screen(target.rect);
@@ -62,7 +62,7 @@ pub(super) fn overlay(
     }
     let ctx = ui.ctx().clone();
     if let Some(pos) = ctx.pointer_latest_pos()
-        && under(&ctx, pages, unsigned, pos).is_some()
+        && under(&ctx, frame.pages, unsigned, pos).is_some()
     {
         ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
         let tip = t::sign_box_tooltip();
@@ -74,7 +74,7 @@ pub(super) fn overlay(
                 egui::Frame::popup(ui.style()).show(ui, |ui| ui.label(tip));
             });
     }
-    click(&ctx, pages, drawn, unsigned, actions)
+    click(&ctx, frame, unsigned, actions)
 }
 
 /// The unsigned box under `pos`, unless a window is over it.
@@ -99,21 +99,17 @@ fn under<'a>(
 /// A primary click on an unsigned box asks for the *Sign here* window on it.
 fn click(
     ctx: &egui::Context,
-    pages: &[PageView],
-    drawn: &[DrawnPage],
+    frame: Frame<'_>,
     unsigned: &[FieldTarget],
     actions: &mut Vec<Action>,
 ) -> bool {
-    if !drawn
-        .iter()
-        .any(|d| d.response.clicked_by(egui::PointerButton::Primary))
-    {
+    if frame.clicked(egui::PointerButton::Primary).is_none() {
         return false;
     }
     let Some(pos) = ctx.pointer_interact_pos() else {
         return false;
     };
-    let Some(target) = under(ctx, pages, unsigned, pos) else {
+    let Some(target) = under(ctx, frame.pages, unsigned, pos) else {
         return false;
     };
     // ui-text-exempt: diagnostic trace, never displayed. No field name: it is

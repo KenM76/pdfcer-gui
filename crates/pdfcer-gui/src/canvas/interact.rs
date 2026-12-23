@@ -448,10 +448,10 @@ pub(super) fn interact(
                 doc,
                 &caps,
                 pick.allows(crate::canvas::pick::PickClass::FormField),
-                active_tool,
+                crate::canvas::forms::types_into_fields(active_tool),
                 page_index,
                 (rect, crossing),
-                combine,
+                (crate::canvas::marquee::merge(combine), combine.label()),
                 actions,
             );
         }

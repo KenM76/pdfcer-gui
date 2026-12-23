@@ -37,6 +37,13 @@ mod choosing;
 /// The in-place editor drawn over a text form field.
 mod textbox;
 
+/// The per-frame layer over the drawn pages: selecting, filling and the
+/// signature marks, fed the frame's pages and the app's painters.
+pub mod layer;
+
+/// A selected field's box turned by its rotate grip.
+pub mod widgetturn;
+
 use pdfcer_gui_base::fieldaction::FieldAction;
 use std::path::PathBuf;
 use std::sync::Arc;

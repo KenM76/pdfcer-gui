@@ -41,7 +41,7 @@ Each mutation run alone:
   click selected FieldOne; the drag selected 15 characters.
 - `Press::sweeps_text` forced true in `canvas::pressing::look` → the
   Characters check FAILs at step 3 (15 characters).
-- The `!fields` early return in `canvas::forms::overlay` disabled → the Form
+- The `!fields` early return in `pdfcer_gui_forms::canvas::layer::overlay` disabled → the Form
   fields check FAILs at step 2.
 - The tool status line's `sweeps_text` branch forced true → the Characters
   check FAILs at step 2.

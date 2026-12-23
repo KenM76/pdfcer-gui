@@ -1,8 +1,9 @@
 # pdfcer-gui-forms: PDF form fields. The field model the canvas fills
 # (`canvas`: widget boxes, the typing focus, the text and choice editors, the
-# Tab ring) and the Forms panel (`panel`). `pdfcer-gui` re-exports both at
-# their old paths (`canvas::forms`, `panels::forms`) and keeps the per-frame
-# canvas layer and the action dispatch. The placement and XFA preview windows
+# Tab ring, the per-frame layer over the drawn pages, the rotate grip) and the
+# Forms panel (`panel`). `pdfcer-gui` re-exports both at their old paths
+# (`canvas::forms`, `panels::forms`) and keeps the tool gates, the canvas
+# painters the layer's `Host` names, and the action dispatch. The placement and XFA preview windows
 # (`dialogs`) are re-exported at `dialogs::`. The field verbs (`actions`) take a
 # narrow handle and reach the app's edit funnel through `actions::Host`.
 #

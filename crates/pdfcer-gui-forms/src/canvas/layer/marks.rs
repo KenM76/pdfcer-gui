@@ -1,4 +1,4 @@
-//! # `canvas::forms::marks` — the two marks the canvas draws over fillable fields
+//! # `canvas::layer::marks` — the two marks the canvas draws over fillable fields
 //!
 //!
 //! ## The two marks, and they answer different questions
@@ -11,7 +11,7 @@
 //! They are deliberately different weights. Every fillable field already wears
 //! the wash, so a spotlight drawn as a second wash would be invisible on top of
 //! the first — hence an outline, argued at
-//! [`crate::canvas::overlay::draw_field_spotlight`].
+//! the app's spotlight painter (`Host::spotlight`).
 //!
 //! ## Rule 4, for both, and the answer is the same
 //!
@@ -27,11 +27,13 @@
 //! content* as provisional, and a field's own appearance stream is drawn
 //! identically either way.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/form_marks.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/layer/marks.md`.
 
-use crate::app::state::OpenDoc;
-use crate::canvas::forms::boxes::{FieldTarget, WidgetBox};
-use crate::canvas::strip::PageView;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::super::boxes::{FieldTarget, WidgetBox};
+use super::{FieldMark, PageView};
 
 /// The trace slot for the panel→canvas spotlight — `OPERATOR_REQUESTS.md` O98.
 ///
@@ -62,8 +64,13 @@ const TARGETS_SLOT: &str = "canvas-form-targets";
 const SHADE_SLOT: &str = "canvas-form-shade";
 
 /// **Outline the field the Forms panel is pointing at** — O98.
-pub(super) fn spotlight(ui: &egui::Ui, pages: &[PageView], list: &[WidgetBox]) {
-    let Some(spot) = crate::panels::forms::spotlight::get(ui.ctx()) else {
+pub(super) fn spotlight(
+    ui: &egui::Ui,
+    pages: &[PageView],
+    list: &[WidgetBox],
+    paint: fn(&egui::Painter, &PageMapping, egui::Rect),
+) {
+    let Some(spot) = crate::panel::spotlight::get(ui.ctx()) else {
         // Traced, and NOT as a silence. "The panel is pointing at nothing"
         // and "the panel is pointing at a field this canvas cannot find" are
         // different states with the same appearance — no outline — and a check
@@ -82,7 +89,7 @@ pub(super) fn spotlight(ui: &egui::Ui, pages: &[PageView], list: &[WidgetBox]) {
             .iter()
             .filter(|b| b.page == view.page && b.field == spot.field)
         {
-            crate::canvas::overlay::draw_field_spotlight(&painter, &view.map, widget_box.rect);
+            paint(&painter, &view.map, widget_box.rect);
             drawn += 1;
         }
     }
@@ -114,7 +121,13 @@ pub(super) fn spotlight(ui: &egui::Ui, pages: &[PageView], list: &[WidgetBox]) {
 }
 
 /// **Wash every fillable field on screen** — `OPERATOR_REQUESTS.md` O96.
-pub(super) fn shade(ui: &egui::Ui, doc: &OpenDoc, pages: &[PageView], list: &[WidgetBox]) {
+pub(super) fn shade(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    pages: &[PageView],
+    list: &[WidgetBox],
+    paint: FieldMark,
+) {
     // `doc.prefs`, which is the snapshot taken when the document opened —
     // the same field `canvas::paging` reads for the wheel gesture. A live read
     // would be wrong for the reason `OpenDoc::prefs` states: this is drawn per
@@ -137,7 +150,7 @@ pub(super) fn shade(ui: &egui::Ui, doc: &OpenDoc, pages: &[PageView], list: &[Wi
     let mut drawn = 0usize;
     for view in pages {
         for widget_box in list.iter().filter(|b| b.page == view.page) {
-            crate::canvas::overlay::draw_field_shade(&painter, visuals, &view.map, widget_box.rect);
+            paint(&painter, visuals, &view.map, widget_box.rect);
             drawn += 1;
         }
     }
@@ -159,13 +172,18 @@ pub(super) fn shade(ui: &egui::Ui, doc: &OpenDoc, pages: &[PageView], list: &[Wi
 
 /// **Outline every widget the Edit-mode surface can select** — O209, *"when I
 /// am in edit mode I can't see these boxes."*
-pub(super) fn authoring_boxes(ui: &egui::Ui, pages: &[PageView], targets: &[FieldTarget]) {
+pub(super) fn authoring_boxes(
+    ui: &egui::Ui,
+    pages: &[PageView],
+    targets: &[FieldTarget],
+    paint: FieldMark,
+) {
     let painter = ui.painter().clone();
     let visuals = ui.visuals();
     let mut drawn = 0usize;
     for view in pages {
         for target in targets.iter().filter(|t| t.page == view.page) {
-            crate::canvas::overlay::draw_field_target(&painter, visuals, &view.map, target.rect);
+            paint(&painter, visuals, &view.map, target.rect);
             drawn += 1;
         }
     }

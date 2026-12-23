@@ -147,7 +147,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 
     // --- 1: launch ---------------------------------------------------------
     //
-    // No mode click: `canvas::forms::overlay` is not mode-gated, so a field is
+    // No mode click: `pdfcer_gui_forms::canvas::layer::overlay` is not mode-gated, so a field is
     // answerable in whichever mode the shell starts in. A mode segment click
     // this check does not need is one more way for it to fail with a message
     // about the wrong thing.

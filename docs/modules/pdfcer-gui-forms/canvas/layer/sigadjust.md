@@ -1,4 +1,4 @@
-# `canvas::forms::sigadjust`
+# `pdfcer-gui-forms/canvas/layer/sigadjust`
 
 Moving or resizing a hand signature already in its box, on the page (O287
 part 3).

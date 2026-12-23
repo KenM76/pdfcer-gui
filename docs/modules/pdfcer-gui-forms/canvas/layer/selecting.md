@@ -1,4 +1,4 @@
-# `pdfcer-gui/canvas/forms/selecting`
+# `pdfcer-gui-forms/canvas/layer/selecting`
 
 **Selecting a form field, rather than filling it** — the Edit-mode half of
 [`super`].

@@ -18,8 +18,9 @@ use pdfcer_core::forms::FieldType;
 use pdfcer_core::graph::ObjectGraph;
 use pdfcer_core::object::{ObjId, Object};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::strip::PageView;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::PageView;
 
 /// `egui::Memory` key for the widgets that carry a look, per revision.
 const BOXES_KEY: &str = "pdfcer-canvas-form-looks"; // ui-text-exempt: internal memory id, never displayed
@@ -43,11 +44,11 @@ pub(crate) struct LookBox {
 }
 
 /// A look the render is asked for: `(page, widget, kind)`.
-pub(crate) type Look = (usize, ObjId, AppearanceKind);
+pub type Look = (usize, ObjId, AppearanceKind);
 
 /// The look the last frame's overlay decided, removed so a frame that does
 /// not reach the overlay asks for none.
-pub(crate) fn take(ctx: &egui::Context) -> Option<Look> {
+pub fn take(ctx: &egui::Context) -> Option<Look> {
     ctx.data_mut(|d| d.remove_temp::<Option<Look>>(Id::new(WANTED_KEY)))
         .flatten()
 }
@@ -67,7 +68,7 @@ pub(super) fn track(ctx: &egui::Context, doc: &OpenDoc, pages: &[PageView]) {
 }
 
 /// The trace's words for a look.
-pub(crate) fn describe(look: Option<Look>) -> String {
+pub fn describe(look: Option<Look>) -> String {
     match look {
         None => "kind=none".to_owned(),
         Some((page, id, kind)) => format!(
@@ -156,7 +157,7 @@ fn build(doc: &OpenDoc) -> Vec<LookBox> {
             if !(rollover || down) {
                 continue;
             }
-            if let Some(rect) = crate::canvas::mapping::annot_canvas_rect(rect, page) {
+            if let Some(rect) = pdfcer_gui_base::canvasmapping::annot_canvas_rect(rect, page) {
                 out.push(LookBox {
                     page: page_index,
                     id,

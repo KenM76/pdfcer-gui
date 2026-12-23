@@ -271,7 +271,7 @@ fn fields_redrawn_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
 ///
 /// **The canvas's standing claim is that what is drawn is what will be saved
 /// and printed.** Every other feature in this program is built to keep that
-/// claim (`canvas::form_marks`' wash argues its own exemption at length on
+/// claim (`pdfcer_gui_forms::canvas::layer::marks`' wash argues its own exemption at length on
 /// precisely this ground — it is a *control's* affordance, not content). This
 /// mode suspends the claim, on purpose, for the page content itself. A
 /// suspended claim is stated, or the next surprising thing the operator sees is

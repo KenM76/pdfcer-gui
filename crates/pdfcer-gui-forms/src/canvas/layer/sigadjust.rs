@@ -5,7 +5,7 @@
 //! selection. The outline, grips and the dragged rectangle are the cursor:
 //! the signature itself is drawn by the page, as it saves.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/forms/sigadjust.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/layer/sigadjust.md`.
 
 use egui::{Id, Pos2, Rect, Sense, Stroke, Ui, pos2};
 use egui_shell::theme::Theme;
@@ -13,10 +13,11 @@ use pdfcer_core::page_tree::{Page, Rect as PageRect};
 use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::handsign::{HandSigned, place};
 
-use super::boxes::FieldTarget;
-use crate::app::actions::Action;
-use crate::app::actions::forms::FieldAction;
-use crate::canvas::strip::{DrawnPage, PageView};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::fieldaction::FieldAction;
+
+use super::super::boxes::FieldTarget;
+use super::{Frame, GripsFn, PageView};
 use crate::viewer;
 
 /// Where the selection lives between frames.
@@ -51,15 +52,14 @@ struct OnPage<'a> {
 /// taken.
 pub(super) fn overlay(
     ui: &Ui,
-    sheets: &[Page],
-    pages: &[PageView],
-    drawn: &[DrawnPage],
+    (sheets, signed): (&[Page], &HandSigned),
+    frame: Frame<'_>,
     targets: &[FieldTarget],
-    signed: &HandSigned,
+    draw_grips: GripsFn,
     actions: &mut Vec<Action>,
 ) -> bool {
     let ctx = ui.ctx().clone();
-    let marks = on_pages(sheets, pages, targets, signed);
+    let marks = on_pages(sheets, frame.pages, targets, signed);
     let mut selected =
         load(&ctx).filter(|s| marks.iter().any(|m| m.field == s.field && m.page == s.page));
     if let Some(first) = marks.first() {
@@ -71,14 +71,10 @@ pub(super) fn overlay(
     }
     let mut taken = false;
     for mark in &marks {
-        taken |= drive(ui, mark, &mut selected, actions);
+        taken |= drive(ui, mark, &mut selected, draw_grips, actions);
     }
     // A click on the page that no signature took drops the selection.
-    if !taken
-        && drawn
-            .iter()
-            .any(|d| d.response.clicked_by(egui::PointerButton::Primary))
-    {
+    if !taken && frame.clicked(egui::PointerButton::Primary).is_some() {
         selected = None;
     }
     store(&ctx, selected);
@@ -119,10 +115,10 @@ fn drive(
     ui: &Ui,
     mark: &OnPage<'_>,
     selected: &mut Option<Selection>,
+    draw_grips: GripsFn,
     actions: &mut Vec<Action>,
 ) -> bool {
-    let map = &mark.view.map;
-    let screen = map.rect_to_screen(mark.canvas);
+    let screen = mark.view.map.rect_to_screen(mark.canvas);
     let is_selected = selected
         .as_ref()
         .is_some_and(|s| s.field == mark.field && s.page == mark.page);
@@ -133,26 +129,9 @@ fn drive(
     };
     let id = Id::new((STATE, mark.field, mark.page));
     let response = ui.interact(reach, id, Sense::click_and_drag());
-    let painter = ui.painter();
     let accent = Theme::of(ui.ctx()).palette.accent;
     let offer = GripSet::scale_only();
-    if let Some(p) = response.hover_pos() {
-        let grip = if is_selected {
-            grip_at(screen, p, offer)
-        } else {
-            None
-        };
-        ui.ctx()
-            .set_cursor_icon(grip.map_or(egui::CursorIcon::PointingHand, Grip::cursor));
-        if !is_selected {
-            painter.rect_stroke(
-                screen,
-                0.0,
-                Stroke::new(1.0, accent),
-                egui::StrokeKind::Outside,
-            );
-        }
-    }
+    hover(ui, &response, screen, is_selected, accent);
     let press = ui.input(|i| i.pointer.press_origin());
     if response.clicked() || response.drag_started_by(egui::PointerButton::Primary) {
         let grip = press
@@ -176,16 +155,63 @@ fn drive(
     };
     // ui-text-exempt: a diagnostic region name, never displayed.
     crate::diag::ui_rect("form.hand-sig.selected", screen);
+    let painter = ui.painter();
     painter.rect_stroke(
         screen,
         0.0,
         Stroke::new(1.0, accent),
         egui::StrokeKind::Outside,
     );
-    crate::canvas::overlay::draw_grips(painter, ui.visuals(), screen, offer);
-    let Some((grip, original, last)) = sel.drag else {
+    draw_grips(painter, ui.visuals(), screen, offer);
+    if sel.drag.is_none() {
         return response.clicked();
+    }
+    drag(ui, mark, sel, &response, (press, accent), actions);
+    true
+}
+
+/// The pointer over a signature: its cursor, and an outline when unselected.
+fn hover(
+    ui: &Ui,
+    response: &egui::Response,
+    screen: Rect,
+    is_selected: bool,
+    accent: egui::Color32,
+) {
+    let Some(p) = response.hover_pos() else {
+        return;
     };
+    let grip = if is_selected {
+        grip_at(screen, p, GripSet::scale_only())
+    } else {
+        None
+    };
+    ui.ctx()
+        .set_cursor_icon(grip.map_or(egui::CursorIcon::PointingHand, Grip::cursor));
+    if !is_selected {
+        ui.painter().rect_stroke(
+            screen,
+            0.0,
+            Stroke::new(1.0, accent),
+            egui::StrokeKind::Outside,
+        );
+    }
+}
+
+/// A drag in progress on the selected signature: the clamped rectangle it
+/// asks for, drawn while dragging and raised on release.
+fn drag(
+    ui: &Ui,
+    mark: &OnPage<'_>,
+    sel: &mut Selection,
+    response: &egui::Response,
+    (press, accent): (Option<Pos2>, egui::Color32),
+    actions: &mut Vec<Action>,
+) {
+    let Some((grip, original, last)) = sel.drag else {
+        return;
+    };
+    let map = &mark.view.map;
     let shift = ui.input(|i| i.modifiers.shift);
     let wanted = match (press, response.interact_pointer_pos()) {
         (Some(from), Some(to)) => {
@@ -199,7 +225,7 @@ fn drive(
     };
     sel.drag = Some((grip, original, wanted));
     if response.dragged_by(egui::PointerButton::Primary) {
-        painter.rect_stroke(
+        ui.painter().rect_stroke(
             map.rect_to_screen(wanted),
             0.0,
             Stroke::new(1.5, accent),
@@ -210,7 +236,6 @@ fn drive(
         sel.drag = None;
         raise(mark, original, wanted, grip, actions);
     }
-    true
 }
 
 /// Ask for the signature to move from `from` to `to` (canvas space).

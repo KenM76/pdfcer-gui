@@ -13,7 +13,6 @@
 
 // Filling an interactive form where it is drawn: the boxes, the hit test that
 // deliberately takes no tolerance, and the one editor a focused field gets.
-pub mod form_marks;
 pub mod formfield;
 pub mod forms;
 pub mod inkhover;
@@ -370,7 +369,7 @@ pub mod tool;
 // ceiling when markup node editing landed.
 pub mod vertexroute;
 // A selected form field's box turned by its rotate grip.
-pub mod widgetturn;
+pub use pdfcer_gui_forms::canvas::widgetturn;
 // The anchor rule, the two-frame handshake it rides on, and the five zoom
 // paths that route through it.
 pub mod zoom;

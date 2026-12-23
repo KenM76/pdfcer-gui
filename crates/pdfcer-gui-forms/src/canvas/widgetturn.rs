@@ -5,14 +5,14 @@
 //! A drag that lands on a quarter turn commits `rotate_widget` instead, which
 //! writes `/MK /R` where every viewer keeps it.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/widgetturn.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/widgetturn.md`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::app::actions::Action;
-use crate::app::actions::forms::FieldAction;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::widgetread;
 
 /// The egui memory slot the per-revision reading is cached in.
@@ -87,10 +87,10 @@ fn read(doc: &OpenDoc, field: &str, index: usize) -> Option<Target> {
 
 /// The grips a selected widget offers: all nine upright, and the rotate
 /// handle alone while turned, because `resize_widget` refuses a turned box.
-pub fn offer(ctx: &egui::Context, doc: &OpenDoc) -> crate::canvas::handles::GripSet {
+pub fn offer(ctx: &egui::Context, doc: &OpenDoc) -> pdfcer_gui_base::handles::GripSet {
     match target(ctx, doc) {
-        Some(t) if t.turned() => crate::canvas::handles::GripSet::rotate_only(),
-        _ => crate::canvas::handles::GripSet::all(),
+        Some(t) if t.turned() => pdfcer_gui_base::handles::GripSet::rotate_only(),
+        _ => pdfcer_gui_base::handles::GripSet::all(),
     }
 }
 
@@ -100,7 +100,7 @@ pub fn offer(ctx: &egui::Context, doc: &OpenDoc) -> crate::canvas::handles::Grip
 #[must_use]
 pub fn ghost_box(
     target: &Target,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
     grip_box: egui::Rect,
 ) -> (egui::Vec2, f32) {
     match target.size {

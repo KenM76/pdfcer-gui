@@ -507,7 +507,7 @@ pub enum Action {
     /// **Bring a rectangle on `page` into view with the least movement.**
     ///
     /// `OPERATOR_REQUESTS.md` O204's reveal, and the only way the canvas can
-    /// ask for one: `canvas::forms::overlay` holds the document as a shared
+    /// ask for one: the form layer (`canvas::layer::overlay`) holds the document as a shared
     /// reference on purpose, so the park has to travel as an action like
     /// every other outcome that surface produces.
     ///

@@ -502,7 +502,8 @@ already silences every other one.
 
 ### `fn overlay`
 
-Called from [`crate::canvas::show_in`] immediately after
+`layer::overlay`, reached through the app's `canvas::forms::overlay` (see
+`canvas/layer.md`). Called from [`crate::canvas::show_in`] immediately after
 [`crate::canvas::guides::canvas_drag`] — the same place, the same layer and
 for the same reason: everything registered here is later than every page
 widget, so the focused editor is the topmost thing under the pointer and
