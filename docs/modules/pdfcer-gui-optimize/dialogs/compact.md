@@ -1,7 +1,6 @@
 # `dialogs::compact` — the window before a full rewrite
 
-`file.save_compacted`, wired 2026-08-28. `OPERATOR_REQUESTS.md` **O48**,
-answered *"yes to all three"*.
+`file.save_compacted`; `OPERATOR_REQUESTS.md` **O48**.
 
 ## It writes the file BEFORE it opens, and that is the design
 
@@ -51,20 +50,13 @@ unchanged.
 
 ## Item notes
 
-### `fn open_for`
+### `open_for` and `CompactDialog::open`
 
 `Err` carries a sentence rather than a flag, because the one thing that
-can go wrong here is the engine refusing by name — a hybrid file whose
+can go wrong here is the engine refusing by name: a hybrid file whose
 `/XRefStm` does not parse, or one whose object numbering is too sparse for
-§7.5.4's single-section table. Both are facts about the operator's file
-that they can act on, and collapsing them to *"could not"* would waste the
-only useful thing the refusal carries.
-
-The first of those read *"a hybrid-reference file"* until 2026-09-11.
-`Pass 281.0` narrowed the engine's refusal to the unparseable case, so
-compacting an ordinary hybrid now succeeds where this comment said it
-could not. The sentence the operator reads is the engine's own and was
-never wrong; only the account of it here was.
+§7.5.4's single-section table. Both are facts about the operator's file that
+they can act on, and the sentence shown is the engine's own (`text::compact::refused`).
 
 ## Recompress
 
