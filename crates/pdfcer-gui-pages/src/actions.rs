@@ -23,7 +23,7 @@ use pdfcer_gui_base::pageselection::PageSelection;
 use pdfcer_gui_base::prefs::PageLabelPolicy;
 
 pub(crate) use host::vector_edit;
-pub use host::{Host, PageDoc, Refused};
+pub use host::{Host, PageDoc, Pick, Refused};
 pub use pageinsert::{insert_from_file, insert_from_view};
 pub use pdfcer_gui_base::subactions::PageAction;
 pub use resync::resync;

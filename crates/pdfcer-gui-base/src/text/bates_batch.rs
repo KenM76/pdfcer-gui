@@ -2,7 +2,7 @@
 //!
 //! Tools ▸ Batch ▸ Bates numbering…: its file list, its naming and folder
 //! choices, the refusals its preflight reports per file, and the outcome of a
-//! run. Design: `docs/modules/pdfcer-gui/dialogs/bates_batch.md`.
+//! run. Design: `docs/modules/pdfcer-gui-pages/dialogs/bates_batch.md`.
 
 use std::path::Path;
 

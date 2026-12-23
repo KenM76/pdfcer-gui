@@ -1,7 +1,7 @@
 # `text::page_size` — the words for **changing the paper an open drawing
 sits on**
 
-The catalogue for [`crate::dialogs::page_size`] and for the disclosures
+The catalogue for `pdfcer_gui_pages::dialogs::page_size` and for the disclosures
 [`crate::app::actions::pagesize`] raises after the commit. R1: every string
 a human can read is defined here and nowhere else.
 

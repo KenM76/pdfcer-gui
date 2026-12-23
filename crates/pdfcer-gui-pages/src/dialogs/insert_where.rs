@@ -11,7 +11,7 @@ use crate::text::pages as t;
 
 /// Where the pages land, as the radios offer it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Where {
+pub enum Where {
     /// Before the page the operator is looking at.
     BeforeCurrent,
     /// After it. **The default**, because it is what "insert here" means to
@@ -26,7 +26,7 @@ pub(crate) enum Where {
 impl Where {
     /// The engine's position, with `current` the 0-based page the dialog was
     /// opened on.
-    pub(crate) const fn position(self, current: usize) -> InsertPosition {
+    pub const fn position(self, current: usize) -> InsertPosition {
         match self {
             Self::BeforeCurrent => InsertPosition::Before(current),
             Self::AfterCurrent => InsertPosition::After(current),
@@ -42,7 +42,7 @@ impl Where {
     /// The current page is named in the labels rather than left as "here",
     /// because the dialog is centred over a document the operator may have
     /// scrolled: the number is what makes the choice checkable.
-    pub(crate) fn radios(&mut self, ui: &mut Ui, current: usize, region_prefix: &str) {
+    pub fn radios(&mut self, ui: &mut Ui, current: usize, region_prefix: &str) {
         ui.label(t::insert_where_heading());
         let page = current.saturating_add(1);
         for (n, (option, label)) in [

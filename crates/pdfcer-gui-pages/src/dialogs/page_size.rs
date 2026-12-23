@@ -4,17 +4,17 @@
 //! sheets are A1 and I want them A3"* — and, before it does anything, tells the
 //! operator which of two very different things he is about to get.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/page_size.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/page_size.md`.
 
 use egui::Ui;
 use pdfcer_core::pageops::ScaleMode;
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
-use crate::app::actions::pagesize::{SheetSurvey, survey};
-use crate::app::state::OpenDoc;
+use crate::actions::PageAction;
+use crate::actions::pagesize::{SheetSurvey, survey};
 use crate::text::page_size as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "page-size.body";
@@ -116,24 +116,7 @@ impl PageSizeDialog {
         let survey = survey(doc, pages);
         let current = survey.uniform();
 
-        // Classify with the engine's own tolerance and its own table. A
-        // hand-rolled comparison here would answer `None` for essentially every
-        // real A4 page — 595.276, 595.28 and 595.32 all occur in the wild — and
-        // the window would open on Custom for documents that are plainly A4.
-        let classified = current.as_ref().and_then(|rect| {
-            pdfcer_core::paper::PaperSize::classify(
-                rect,
-                pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE,
-            )
-        });
-
-        let (choice, landscape) = match classified {
-            Some((size, orientation)) => (
-                Choice::Standard(size),
-                orientation == pdfcer_core::paper::Orientation::Landscape,
-            ),
-            None => (Choice::Custom, false),
-        };
+        let (choice, landscape) = opening_choice(current.as_ref());
 
         // The millimetre fields open on the sheets' own size when there is one
         // to open on, so Custom is a correction rather than a blank form. A4's
@@ -168,32 +151,7 @@ impl PageSizeDialog {
             )
         });
 
-        // Every sheet in the DOCUMENT, for `ui-verify`: reopening a saved file
-        // in a fresh binary and reading this is the oracle for "the picked
-        // sheet changed AND its neighbour did not". Capped, and the cap is
-        // announced on the summary line so a truncated census says so.
-        for (index, page) in doc.pages.iter().enumerate().take(DOCUMENT_SURVEY_CAP) {
-            let media = page.media_box;
-            crate::diag::trace(|| {
-                format!(
-                    // ui-text-exempt: diagnostic trace, never displayed in the UI
-                    "page-size-document index={index} w={:.2} h={:.2} llx={:.2} lly={:.2}",
-                    media.urx - media.llx,
-                    media.ury - media.lly,
-                    media.llx,
-                    media.lly,
-                )
-            });
-        }
-        crate::diag::trace(|| {
-            format!(
-                // ui-text-exempt: diagnostic trace, never displayed in the UI
-                "page-size-census pages={} listed={} truncated={}",
-                doc.pages.len(),
-                doc.pages.len().min(DOCUMENT_SURVEY_CAP),
-                u8::from(doc.pages.len() > DOCUMENT_SURVEY_CAP),
-            )
-        });
+        trace_document(doc);
 
         (!survey.pages.is_empty()).then_some(Self {
             survey,
@@ -209,7 +167,7 @@ impl PageSizeDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "page-size", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(520.0, 620.0),
@@ -646,40 +604,38 @@ impl PageSizeDialog {
         let weak = ui.visuals().weak_text_color();
         let warn = ui.visuals().warn_fg_color;
 
+        let stroke = |width: f32, colour: egui::Color32, rect: &pdfcer_core::page_tree::Rect| {
+            painter.rect_stroke(
+                to_screen(rect),
+                0.0,
+                egui::Stroke::new(width, colour),
+                egui::StrokeKind::Middle,
+            );
+        };
         if let Some(old) = old_sheet {
-            painter.rect_stroke(
-                to_screen(&old),
-                0.0,
-                egui::Stroke::new(1.0, weak),
-                egui::StrokeKind::Middle,
-            );
+            stroke(1.0, weak, &old);
         }
-        painter.rect_stroke(
-            to_screen(&new_sheet),
-            0.0,
-            egui::Stroke::new(2.0, accent),
-            egui::StrokeKind::Middle,
-        );
+        stroke(2.0, accent, &new_sheet);
         if let Some(drawn) = self.survey.drawn {
-            painter.rect_stroke(
-                to_screen(&drawn),
-                0.0,
-                egui::Stroke::new(1.0, warn),
-                egui::StrokeKind::Middle,
-            );
+            stroke(1.0, warn, &drawn);
         }
-
-        // The legend, because three unlabelled rectangles are a puzzle. Drawn
-        // as coloured words rather than swatches-plus-words: the words are the
-        // swatches, which is half the vertical space and no worse to read.
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(t::legend_now()).small().color(weak));
-            ui.label(egui::RichText::new(t::legend_new()).small().color(accent));
-            if self.survey.drawn.is_some() {
-                ui.label(egui::RichText::new(t::legend_drawn()).small().color(warn));
-            }
-        });
+        legend(ui, [weak, accent, warn], self.survey.drawn.is_some());
     }
+}
+
+/// The diagram's legend, because three unlabelled rectangles are a puzzle.
+/// Drawn as coloured words rather than swatches-plus-words: the words are the
+/// swatches, which is half the vertical space and no worse to read. `colours`
+/// are the now, new and drawn outlines'.
+fn legend(ui: &mut Ui, colours: [egui::Color32; 3], drawn: bool) {
+    let [weak, accent, warn] = colours;
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(t::legend_now()).small().color(weak));
+        ui.label(egui::RichText::new(t::legend_new()).small().color(accent));
+        if drawn {
+            ui.label(egui::RichText::new(t::legend_drawn()).small().color(warn));
+        }
+    });
 }
 
 /// The commit trace's name for a drawing choice.
@@ -691,8 +647,62 @@ const fn drawing_id(scale: Option<ScaleMode>) -> &'static str {
     }
 }
 
-/// A millimetre box: shows `mm`, reads a typed unit or arithmetic.
-fn mm_box<'a>(ui: &mut Ui, value: &'a mut i64) -> (egui::DragValue<'a>, entry::Refusal) {
+/// The sheet and orientation the window opens on: the sheets' own standard
+/// size when they share one, else Custom.
+fn opening_choice(current: Option<&pdfcer_core::page_tree::Rect>) -> (Choice, bool) {
+    // Classify with the engine's own tolerance and its own table. A
+    // hand-rolled comparison here would answer `None` for essentially every
+    // real A4 page — 595.276, 595.28 and 595.32 all occur in the wild — and
+    // the window would open on Custom for documents that are plainly A4.
+    let classified = current.and_then(|rect| {
+        pdfcer_core::paper::PaperSize::classify(
+            rect,
+            pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE,
+        )
+    });
+
+    match classified {
+        Some((size, orientation)) => (
+            Choice::Standard(size),
+            orientation == pdfcer_core::paper::Orientation::Landscape,
+        ),
+        None => (Choice::Custom, false),
+    }
+}
+
+/// Trace every sheet in the document, capped.
+fn trace_document(doc: &OpenDoc) {
+    // Every sheet in the DOCUMENT, for `ui-verify`: reopening a saved file
+    // in a fresh binary and reading this is the oracle for "the picked
+    // sheet changed AND its neighbour did not". Capped, and the cap is
+    // announced on the summary line so a truncated census says so.
+    for (index, page) in doc.pages.iter().enumerate().take(DOCUMENT_SURVEY_CAP) {
+        let media = page.media_box;
+        crate::diag::trace(|| {
+            format!(
+                // ui-text-exempt: diagnostic trace, never displayed in the UI
+                "page-size-document index={index} w={:.2} h={:.2} llx={:.2} lly={:.2}",
+                media.urx - media.llx,
+                media.ury - media.lly,
+                media.llx,
+                media.lly,
+            )
+        });
+    }
+    crate::diag::trace(|| {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "page-size-census pages={} listed={} truncated={}",
+            doc.pages.len(),
+            doc.pages.len().min(DOCUMENT_SURVEY_CAP),
+            u8::from(doc.pages.len() > DOCUMENT_SURVEY_CAP),
+        )
+    });
+}
+
+/// A millimetre box: shows `mm`, reads a typed unit or arithmetic. New
+/// document's size boxes use it too.
+pub fn mm_box<'a>(ui: &mut Ui, value: &'a mut i64) -> (egui::DragValue<'a>, entry::Refusal) {
     entry::drag_value(
         ui,
         value,

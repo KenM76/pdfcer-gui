@@ -11,6 +11,7 @@ plus a `Copy` `Host` of function pointers that `pdfcer-gui` names once in
 | `edit` | its edit funnel (`funnel::host_edit`, shared with the forms host) |
 | `extract` | Pages ▸ Extract's body, which opens a native save dialog |
 | `same_file` | `app::files::same_file`, which keeps Split off the open file |
+| `answered`, `pick` | `app::files`' scripted-answer test and native pickers, for the `Pick` a page dialog asks (Split's folder, Bates batch's sources and folder) |
 
 An edit's refusal is a `Refused`: `Engine(EditError)`, or `Worded(String)`
 for a sentence the verb worded itself. The application implements its

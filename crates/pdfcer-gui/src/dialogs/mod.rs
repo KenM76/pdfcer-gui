@@ -54,8 +54,12 @@ pub mod evidence;
 pub use pdfcer_gui_export::dialogs::{
     export_dxf, export_image, export_tables, export_text, export_word, recognised,
 };
-/// Pages ▸ Extract…: which pages, their labels, and whether they leave.
-pub mod extract_pages;
+/// The page-structure windows: page size, crop, insert blank pages, insert
+/// pages and where they land, labels, split, extract, Bates and its batch.
+pub use pdfcer_gui_pages::dialogs::{
+    bates, bates_batch, extract_pages, insert_blank, insert_pages, insert_where, labels, page_crop,
+    page_size, split_pages,
+};
 /// File ▸ Recognise ▸ Manage OCR models….
 pub mod ocr_models;
 pub mod recompress;
@@ -66,8 +70,6 @@ pub use pdfcer_gui_foundation::filename;
 pub mod formfield;
 /// The *Sign here* window: a signature drawn by hand, placed in a box.
 pub mod handsign;
-/// Pages ▸ Split…: the rule, the file names, the folder and the preview.
-pub mod split_pages;
 /// **A dialog is an OS window** — the operator's report, and
 /// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
 /// and the right answer are the same call; its header carries what an OS
@@ -83,14 +85,9 @@ pub mod drop_pdf;
 /// CREATE a page, not only to copy one) and why it is a CHOOSER where its
 /// export sibling is a warning.
 pub mod import_text;
-/// Pages ▸ Insert blank pages… — size, count and position.
-pub mod insert_blank;
 pub mod insert_image;
 /// Insert ▸ 3D model….
 pub mod insert_model;
-pub mod insert_pages;
-/// The four "where do the pages land" radios both insert dialogs share.
-pub(crate) mod insert_where;
 pub mod launch;
 pub mod link;
 pub mod new_document;
@@ -133,23 +130,12 @@ pub mod weblink;
 /// Its header carries why there is no third *"open without saving"* button,
 /// which is the one place it deliberately departs from [`unsaved`]'s shape.
 pub use pdfcer_gui_base::acrobatprompt as open_in_acrobat;
-pub mod bates;
-pub mod bates_batch;
 /// The question asked before a document with an open 3D viewer closes.
 pub mod close_model;
-pub mod labels;
 #[cfg(feature = "3d")]
 pub use pdfcer_gui_3d::model3d;
 #[cfg(feature = "3d")]
 pub mod model_trust;
-/// **Changing the paper an open drawing sits on** — `pages.resize`. Its
-/// header carries the design decision the window is built around: a
-/// `/MediaBox` change crops, it does not shrink, so the window's real product
-/// is a *measurement* of how far the drawing would run past the paper being
-/// chosen — computed before the operator commits, from a facility the engine
-/// itself names as a residual it does not have.
-pub mod page_crop;
-pub mod page_size;
 pub use pdfcer_gui_printdialog::printmarks;
 pub mod running;
 /// The Save-as-stamp-collection window — this document's pages, named, in
@@ -818,7 +804,12 @@ impl DialogsState {
         if self.new_document.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
             self.new_document = None;
         }
-        if self.bates_batch.as_mut().map(|d| d.show(ctx)) == Some(false) {
+        if self
+            .bates_batch
+            .as_mut()
+            .map(|d| d.show(ctx, crate::app::actions::pages::HOST))
+            == Some(false)
+        {
             self.bates_form = self.bates_batch.take().map(|d| d.remembered());
         }
         // Beside them, and ABOVE the no-document guard, for the sharpest
@@ -984,7 +975,7 @@ impl DialogsState {
         if self
             .split_pages
             .as_mut()
-            .map(|d| d.show(ctx, actions, status))
+            .map(|d| d.show(ctx, actions, status, crate::app::actions::pages::HOST))
             == Some(false)
         {
             self.split_pages = None;

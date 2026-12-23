@@ -4,7 +4,7 @@
 [`crate::app::dispatch`] under **R2**.
 
 `tools.bates_files` asks for the files and opens
-[`crate::dialogs::bates_batch`] on them with a clone of the settings; an empty
+`pdfcer_gui_pages::dialogs::bates_batch` on them with a clone of the settings; an empty
 pick opens nothing and traces `bates-batch-cancelled
 reason=no-sources-chosen`.
 

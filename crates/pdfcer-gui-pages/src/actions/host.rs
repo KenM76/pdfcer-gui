@@ -5,9 +5,9 @@
 //! edit re-establishes the whole view (see [`super::resync`]), so the handle
 //! does not narrow the document; it dereferences to it and carries the host.
 //! [`Host`] is the application's half, named once by `pdfcer-gui`: its edit
-//! funnel, its Extract body and its same-file test. The funnel owns the
-//! protocol around an edit (cancel the render, bump the epochs, resync the
-//! pages, carry the disclosures).
+//! funnel, its Extract body, its same-file test and the pickers the page
+//! dialogs use. The funnel owns the protocol around an edit (cancel the
+//! render, bump the epochs, resync the pages, carry the disclosures).
 
 use std::ops::{Deref, DerefMut};
 use std::path::Path;
@@ -40,7 +40,30 @@ pub struct Host {
     pub extract: ExtractFn,
     /// The test that keeps Split from writing over the open file.
     pub same_file: SameFileFn,
+    /// Whether a scripted answer is waiting for a pick, which a Browse button
+    /// that draws every frame takes as a second click.
+    pub answered: AnsweredFn,
+    /// Ask the operator for what a page dialog needs from the file system.
+    pub pick: PickFn,
 }
+
+/// What a page dialog asks the file system for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pick {
+    /// The folder Pages ▸ Split writes its parts to.
+    SplitFolder,
+    /// The PDFs the Bates batch numbers.
+    BatesSources,
+    /// The folder the Bates batch writes its copies to.
+    BatesFolder,
+}
+
+/// Whether a scripted answer is waiting for `Pick`.
+pub type AnsweredFn = fn(Pick) -> bool;
+
+/// The paths picked; empty when the operator dismissed the picker. A folder
+/// pick returns at most one.
+pub type PickFn = fn(Pick) -> Vec<std::path::PathBuf>;
 
 /// The open document as a page verb sees it.
 pub struct PageDoc<'a> {

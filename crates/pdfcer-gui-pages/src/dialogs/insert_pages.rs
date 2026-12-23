@@ -3,14 +3,14 @@
 //! The second half of `pages.insert_from_file`. The picker asks *which file*;
 //! this asks the two questions a picker cannot.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/insert_pages.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/insert_pages.md`.
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
+use crate::actions::PageAction;
 use crate::dialogs::insert_where::Where;
 use crate::text::pages as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "insert-pages.body";
@@ -100,8 +100,8 @@ impl InsertPagesDialog {
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
         // ITS OWN OS WINDOW. Size is an opening bid; see
-        // [`crate::dialogs::host::Host::fit`].
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        // [`pdfcer_gui_base::dialoghost::Host::fit`].
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "insert-pages", // ui-text-exempt: a viewport key, never displayed.
             t::insert_window_title(),
             egui::vec2(480.0, 560.0),

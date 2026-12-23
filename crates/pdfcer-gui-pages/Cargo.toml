@@ -1,5 +1,6 @@
 # pdfcer-gui-pages: the Pages panel. The thumbnail grid, its previews and
-# budget, the tile drag that reorders or moves pages and a file dropped on it.
+# budget, the tile drag that reorders or moves pages and a file dropped on it;
+# the page verbs and the page-structure dialogs.
 # `pdfcer-gui` re-exports it at `panels::pages` and keeps the halves that name
 # the panel host, the menu document or the dispatch.
 #

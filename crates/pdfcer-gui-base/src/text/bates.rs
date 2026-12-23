@@ -2,7 +2,7 @@
 //!
 //! Pages ▸ Stamp ▸ Bates numbering…: its window, its live check of the
 //! numbering, and the receipt its commit raises. Design:
-//! `docs/modules/pdfcer-gui/dialogs/bates.md`.
+//! `docs/modules/pdfcer-gui-pages/dialogs/bates.md`.
 
 use pdfcer_core::bates::{BatesError, BatesPosition};
 

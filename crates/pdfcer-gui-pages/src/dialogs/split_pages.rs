@@ -14,13 +14,13 @@ use std::path::PathBuf;
 use egui::Ui;
 use pdfcer_core::pageops::{ExtractedPageLabels, SplitCriterion};
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
-use crate::app::actions::split::{Preview, SplitRequest, plan, stem_of};
-use crate::app::files::{self, Picked};
-use crate::app::state::{OpenDoc, Status};
+use crate::actions::PageAction;
+use crate::actions::split::{Preview, SplitRequest, plan, stem_of};
+use crate::actions::{Host, Pick};
 use crate::text::export_text as tt;
 use crate::text::split_pages as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:split-pages"; // ui-text-exempt: trace region name, never displayed
@@ -134,13 +134,14 @@ impl SplitPagesDialog {
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
         status: &Status,
+        host: Host,
     ) -> bool {
         let doc = match status {
             Status::Open(doc) if doc.path == self.doc_path => Some(&**doc),
             _ => None,
         };
-        self.refresh(doc);
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        self.refresh(doc, host);
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "split-pages", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(480.0, 560.0),
@@ -148,7 +149,7 @@ impl SplitPagesDialog {
         )
         .show(ctx, |ui| {
             crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-            self.body(ui);
+            self.body(ui, host);
         });
         if std::mem::take(&mut self.split_requested)
             && let (Some(_), Ok(request), Preview::Parts { .. }) =
@@ -193,7 +194,7 @@ impl SplitPagesDialog {
     }
 
     /// Recompute the preview when an input or the document changed.
-    fn refresh(&mut self, doc: Option<&OpenDoc>) {
+    fn refresh(&mut self, doc: Option<&OpenDoc>, host: Host) {
         let Some(doc) = doc else {
             let name = self.doc_path.file_name().map_or_else(
                 || self.doc_path.display().to_string(),
@@ -214,7 +215,7 @@ impl SplitPagesDialog {
                 request,
                 &stem_of(doc),
                 doc.stored_under(),
-                crate::app::files::same_file,
+                host.same_file,
             ),
         };
         crate::diag::trace(|| match &self.preview {
@@ -235,12 +236,12 @@ impl SplitPagesDialog {
         self.preview_key = Some(key);
     }
 
-    fn body(&mut self, ui: &mut Ui) {
+    fn body(&mut self, ui: &mut Ui, host: Host) {
         ui.label(t::intro());
         ui.add_space(8.0);
         self.rule_section(ui);
         ui.add_space(8.0);
-        self.output_section(ui);
+        self.output_section(ui, host);
         ui.add_space(8.0);
         ui.separator();
         self.preview_section(ui);
@@ -300,7 +301,7 @@ impl SplitPagesDialog {
         }
     }
 
-    fn output_section(&mut self, ui: &mut Ui) {
+    fn output_section(&mut self, ui: &mut Ui, host: Host) {
         ui.horizontal(|ui| {
             ui.label(t::template_label());
             let field = ui.text_edit_singleline(&mut self.template);
@@ -313,9 +314,8 @@ impl SplitPagesDialog {
             crate::diag::ui_rect(REGION_FOLDER, field.rect);
             let browse = ui.button(t::browse_button());
             crate::diag::ui_rect(REGION_BROWSE, browse.rect);
-            if (browse.clicked()
-                || crate::app::files::answered(crate::app::files::DIAG_SPLIT_FOLDER_PATH))
-                && let Picked::Path(folder) = files::pick_split_folder()
+            if (browse.clicked() || (host.answered)(Pick::SplitFolder))
+                && let Some(folder) = (host.pick)(Pick::SplitFolder).pop()
             {
                 self.folder_text = folder.display().to_string();
             }

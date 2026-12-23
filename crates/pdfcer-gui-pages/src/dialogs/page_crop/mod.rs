@@ -11,17 +11,17 @@
 //! Remove button resets them, so they default to the crop box. Enter applies;
 //! Escape cancels.
 //!
-//! Design: `docs/modules/pdfcer-gui/dialogs/page_crop.md`.
+//! Design: `docs/modules/pdfcer-gui-pages/dialogs/page_crop.md`.
 
 use egui::Ui;
 use pdfcer_core::edit::{CropBoxEdit, PageBox, PageBoxEdit};
 use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
-use crate::app::state::OpenDoc;
+use crate::actions::PageAction;
 use crate::text::page_crop as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 mod boxes;
 
@@ -265,7 +265,7 @@ impl PageCropDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "page-crop", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(440.0, 680.0),

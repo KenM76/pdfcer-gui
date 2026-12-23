@@ -37,7 +37,7 @@ from a byte copy, never from `git checkout`.
 **The one thing that would make this check worthless** and must be watched
 for: if `page-size-document` were ever published from the *request* rather
 than from `doc.pages`, every phase below would still pass on a build that
-wrote nothing. That line's own comment in `dialogs::page_size` carries the
+wrote nothing. That line's own comment in `pdfcer_gui_pages::dialogs::page_size` carries the
 argument; this is the check that would silently stop meaning anything if it
 were ignored.
 

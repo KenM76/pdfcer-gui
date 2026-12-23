@@ -4,16 +4,16 @@
 //! `PageAction::InsertBlankPages`; the sheets themselves are made by
 //! `app::actions::insertblank::insert_blank`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/insert_blank.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/insert_blank.md`.
 
 use egui::Ui;
 use pdfcer_core::paper::{Orientation, PaperSize};
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
+use crate::actions::PageAction;
 use crate::dialogs::insert_where::Where;
 use crate::text::insertblank as t;
 use crate::text::new_document as sheets;
+use pdfcer_gui_base::appaction::Action;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "insert-blank.body";
@@ -99,7 +99,7 @@ impl InsertBlankDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "insert-blank", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 480.0),

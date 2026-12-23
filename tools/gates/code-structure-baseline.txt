@@ -1,7 +1,6 @@
 dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates/pdfcer-gui-base/src/smartselect.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
 dup crates/pdfcer-gui-textedit::id in crates/pdfcer-gui-textedit/src/history.rs, crates/pdfcer-gui-textedit/src/note.rs
-dup crates/pdfcer-gui::mm_box in crates/pdfcer-gui/src/dialogs/new_document.rs, crates/pdfcer-gui/src/dialogs/page_size.rs
 dup crates/pdfcer-gui::shown in crates/pdfcer-gui/src/panels/layers/combine.rs, crates/pdfcer-gui/src/panels/properties/layer.rs
 dup tools/ui-verify::about_centre in tools/ui-verify/src/checks/dimension_circular_label_drag.rs, tools/ui-verify/src/checks/dimension_display_menu.rs
 dup tools/ui-verify::after in tools/ui-verify/src/checks/markup_place.rs, tools/ui-verify/src/checks/radio_group.rs
@@ -274,21 +273,17 @@ fn crates/pdfcer-gui/src/canvas/tool/arm.rs::cursor_for
 fn crates/pdfcer-gui/src/canvas/tool/arm.rs::retire_forbidden
 fn crates/pdfcer-gui/src/canvas/vertexroute.rs::dragged
 fn crates/pdfcer-gui/src/canvas/viewpos.rs::position
-fn crates/pdfcer-gui/src/dialogs/bates_batch/run.rs::run
 fn crates/pdfcer-gui/src/dialogs/diagnostics.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::open
 fn crates/pdfcer-gui/src/dialogs/formfield.rs::show
 fn crates/pdfcer-gui/src/dialogs/import_text.rs::body
 fn crates/pdfcer-gui/src/dialogs/insert_image.rs::body
-fn crates/pdfcer-gui/src/dialogs/labels.rs::body
 fn crates/pdfcer-gui/src/dialogs/mod.rs::close_document_scoped
 fn crates/pdfcer-gui/src/dialogs/mod.rs::show
 fn crates/pdfcer-gui/src/dialogs/new_document.rs::body
 fn crates/pdfcer-gui/src/dialogs/ocr.rs::body
 fn crates/pdfcer-gui/src/dialogs/ocr.rs::poll_worker
-fn crates/pdfcer-gui/src/dialogs/page_size.rs::diagram
-fn crates/pdfcer-gui/src/dialogs/page_size.rs::open
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::body
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::footer
 fn crates/pdfcer-gui-printdialog/src/print/mod.rs::open

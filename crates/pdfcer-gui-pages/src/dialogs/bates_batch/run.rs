@@ -10,17 +10,17 @@
 //! therefore leaves no copies, which matters because the copies after it
 //! would carry numbers that assumed it was there.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/bates_batch.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/bates_batch.md`.
 
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 
-use pdfcer_core::bates::BatesStamp;
+use pdfcer_core::bates::{BatesOutcome, BatesStamp};
 use pdfcer_core::document::{DocError, Document};
 use pdfcer_core::settings::Settings;
 
-use crate::app::settings::SettingsExt;
 use crate::text::bates_batch as t;
+use pdfcer_gui_base::settings::SettingsExt;
 
 /// What the worker tells the window.
 pub enum Msg {
@@ -193,64 +193,30 @@ pub fn run(
     let mut parts: Vec<PathBuf> = Vec::with_capacity(jobs.len());
     let mut labels: Option<(String, String)> = None;
     let (mut pages, mut next) = (0, 0);
-    let fail = |parts: &[PathBuf], job: &Job, detail: String| {
-        for p in parts {
-            let _ = std::fs::remove_file(p);
-        }
-        Outcome::Failed {
-            name: name_of(&job.source),
-            detail,
-        }
-    };
     for (index, job) in jobs.iter().enumerate() {
-        let doc = match Document::load(&job.source) {
-            Ok(doc) => doc,
-            Err(e) => return fail(&parts, job, e.to_string()),
+        let outcome = match write_part(settings, job, stamp, index) {
+            Ok((part, outcome)) => {
+                parts.push(part);
+                outcome
+            }
+            Err(detail) => {
+                for p in &parts {
+                    let _ = std::fs::remove_file(p);
+                }
+                return Outcome::Failed {
+                    name: name_of(&job.source),
+                    detail,
+                };
+            }
         };
-        let mut session = settings.open_session(doc);
-        let outcome = match session.stamp_bates(stamp, job.first) {
-            Ok(o) => o,
-            Err(e) => return fail(&parts, job, e.to_string()),
-        };
-        let bytes = match session.to_incremental_bytes(&settings.save_options()) {
-            Ok((bytes, _)) => bytes,
-            Err(e) => return fail(&parts, job, e.to_string()),
-        };
-        let part = part_of(&job.target);
-        if let Err(e) = std::fs::write(&part, &bytes) {
-            let _ = std::fs::remove_file(&part);
-            return fail(&parts, job, e.to_string());
-        }
-        parts.push(part);
-        crate::diag::trace(|| {
-            format!(
-                // ui-text-exempt: diagnostic trace, never displayed in the UI
-                "bates-batch-wrote index={index} source={:?} target={:?} pages={} first_label={} last_label={} next={}",
-                name_of(&job.source),
-                name_of(&job.target),
-                outcome.pages.len(),
-                outcome.first_label,
-                outcome.last_label,
-                outcome.next,
-            )
-        });
         pages += outcome.pages.len();
         next = outcome.next;
         let first = labels.take().map_or(outcome.first_label, |(f, _)| f);
         labels = Some((first, outcome.last_label));
         wrote(index);
     }
-    for (placed, (part, job)) in parts.iter().zip(jobs).enumerate() {
-        if let Err(e) = std::fs::rename(part, &job.target) {
-            for rest in &parts[placed..] {
-                let _ = std::fs::remove_file(rest);
-            }
-            return Outcome::Partly {
-                written: placed,
-                of: jobs.len(),
-                detail: e.to_string(),
-            };
-        }
+    if let Some(partly) = place(&parts, jobs) {
+        return partly;
     }
     let (first, last) = labels.unwrap_or_default();
     Outcome::Done {
@@ -260,4 +226,58 @@ pub fn run(
         last,
         next,
     }
+}
+
+/// Number one job and write it to its part file; the part and the stamp's
+/// outcome, or why it failed. A failed write leaves no part behind.
+fn write_part(
+    settings: &Settings,
+    job: &Job,
+    stamp: &BatesStamp,
+    index: usize,
+) -> Result<(PathBuf, BatesOutcome), String> {
+    let doc = Document::load(&job.source).map_err(|e| e.to_string())?;
+    let mut session = settings.open_session(doc);
+    let outcome = session
+        .stamp_bates(stamp, job.first)
+        .map_err(|e| e.to_string())?;
+    let (bytes, _) = session
+        .to_incremental_bytes(&settings.save_options())
+        .map_err(|e| e.to_string())?;
+    let part = part_of(&job.target);
+    if let Err(e) = std::fs::write(&part, &bytes) {
+        let _ = std::fs::remove_file(&part);
+        return Err(e.to_string());
+    }
+    crate::diag::trace(|| {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "bates-batch-wrote index={index} source={:?} target={:?} pages={} first_label={} last_label={} next={}",
+            name_of(&job.source),
+            name_of(&job.target),
+            outcome.pages.len(),
+            outcome.first_label,
+            outcome.last_label,
+            outcome.next,
+        )
+    });
+    Ok((part, outcome))
+}
+
+/// Rename every part over its target; on a failed rename the remaining parts
+/// are removed and the outcome says how many were placed.
+fn place(parts: &[PathBuf], jobs: &[Job]) -> Option<Outcome> {
+    for (placed, (part, job)) in parts.iter().zip(jobs).enumerate() {
+        if let Err(e) = std::fs::rename(part, &job.target) {
+            for rest in &parts[placed..] {
+                let _ = std::fs::remove_file(rest);
+            }
+            return Some(Outcome::Partly {
+                written: placed,
+                of: jobs.len(),
+                detail: e.to_string(),
+            });
+        }
+    }
+    None
 }

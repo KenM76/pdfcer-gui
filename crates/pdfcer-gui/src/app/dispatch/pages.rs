@@ -58,7 +58,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // `Action`, and it has to: the operator is being asked TWO questions,
         // and the second one is not a choice — it is whether he has understood
         // that a smaller sheet CROPS his drawing rather than shrinking it. See
-        // `crate::dialogs::page_size`, whose header carries the measurement.
+        // `pdfcer_gui_pages::dialogs::page_size`, whose header carries the measurement.
         //
         // The operand list is resolved by the same `page_operands` every
         // other arm calls, and it is resolved BEFORE `app.dialogs` is borrowed

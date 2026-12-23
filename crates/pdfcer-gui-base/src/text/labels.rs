@@ -1,6 +1,6 @@
 //! # `text::labels` — every string Pages ▸ Number pages… shows
 //!
-//! Consumed by `pdfcer_gui::dialogs::labels` and the labels arms of
+//! Consumed by `pdfcer_gui_pages::dialogs::labels` and the labels arms of
 //! `pdfcer_gui::app::actions::pages`.
 
 use pdfcer_core::page_labels::{LabelFormat, LabelRange, LabelStyle};

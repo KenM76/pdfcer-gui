@@ -434,7 +434,7 @@ pub enum PageAction {
     /// **Put the operand pages on a different size of paper**, as one
     /// undoable command however many sheets it touched.
     ///
-    /// Raised by `crate::dialogs::page_size` and by nothing else — the
+    /// Raised by `pdfcer_gui_pages::dialogs::page_size` and by nothing else — the
     /// window is the only place the two questions this verb needs answering
     /// (*which sheet, and do you understand it will crop*) can both be put.
     ///

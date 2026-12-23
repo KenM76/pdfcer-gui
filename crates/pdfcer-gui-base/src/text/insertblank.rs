@@ -1,6 +1,6 @@
 //! # `text::insertblank` — the copy of the Insert-blank-pages dialog
 //!
-//! Every operator-facing string `pdfcer_gui::dialogs::insert_blank` draws
+//! Every operator-facing string `pdfcer_gui_pages::dialogs::insert_blank` draws
 //! that no neighbouring dialog already owns, and the one sentence an insert
 //! owes when a page list stops part-way. The size names, orientation pair and
 //! sheet summary are `text::new_document`'s; the four "where" radios are

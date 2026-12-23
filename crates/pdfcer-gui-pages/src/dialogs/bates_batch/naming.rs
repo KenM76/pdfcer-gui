@@ -4,7 +4,7 @@
 //! run from writing over an original or two copies over each other. Pure: no
 //! filesystem access, so the window can run it every frame.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/bates_batch.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/bates_batch.md`.
 
 use std::path::{Path, PathBuf};
 

@@ -9,6 +9,9 @@ The thumbnail grid — `FEATURES.md`'s Phase 3 row, and one of the surfaces
 | Acts on the document | [`Action::GoToPage`], and **nothing else** |
 | Owns | [`select::PageSelection`] — the operand list the ribbon's Pages tab already promises |
 
+The page verbs are `actions` (see `actions.md`) and the windows that gather
+their choices are `dialogs` (designs in `dialogs/`).
+
 ## Why a page panel sits in **Review**, and not only in Edit
 
 It is in all three default arrangements (`crate::app::modes::defaults::spec`), and

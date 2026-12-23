@@ -6,15 +6,15 @@
 //! outlives the window: on a stamp its start number advances past the last
 //! label, so the next document of a batch opens the window continuing the run.
 //!
-//! Design: `docs/modules/pdfcer-gui/dialogs/bates.md`.
+//! Design: `docs/modules/pdfcer-gui-pages/dialogs/bates.md`.
 
 use egui::Ui;
 use pdfcer_core::bates::{BatesNumbering, BatesPosition, BatesStamp};
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
+use crate::actions::PageAction;
 use crate::text::bates as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "bates.body";
@@ -283,7 +283,7 @@ impl BatesDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "bates", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(440.0, 420.0),

@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/dialogs/new_document.md`.
 
 use egui::Ui;
-use pdfcer_gui_base::entry;
+use pdfcer_gui_pages::dialogs::page_size::mm_box;
 
 use crate::app::actions::Action;
 use crate::text::new_document as t;
@@ -293,17 +293,6 @@ impl NewDocumentDialog {
             }
         });
     }
-}
-
-/// A millimetre box: shows `mm`, reads a typed unit or arithmetic.
-fn mm_box<'a>(ui: &mut Ui, value: &'a mut i64) -> (egui::DragValue<'a>, entry::Refusal) {
-    entry::drag_value(
-        ui,
-        value,
-        entry::Kind::Length(entry::LengthUnit::Of(
-            pdfcer_core::dimension::Unit::Millimeter,
-        )),
-    )
 }
 
 #[cfg(test)]

@@ -2,7 +2,7 @@
 //!
 //! Pages ▸ Transform ▸ Crop…: its window and the disclosures its commit
 //! raises. A `box_` index counts crop 0, bleed 1, trim 2, art 3. Design:
-//! `docs/modules/pdfcer-gui/dialogs/page_crop.md`.
+//! `docs/modules/pdfcer-gui-pages/dialogs/page_crop.md`.
 
 /// The box names, by index.
 const BOX_NAMES: [&str; 4] = ["crop box", "bleed box", "trim box", "art box"];

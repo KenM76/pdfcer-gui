@@ -57,7 +57,7 @@ pub mod attachclip;
 /// What making a markup part of the page says.
 pub mod bakeappear;
 /// Pages ▸ Stamp ▸ Bates numbering…: its window and its receipt.
-/// Consumed by `pdfcer_gui::dialogs::bates`.
+/// Consumed by `pdfcer_gui_pages::dialogs::bates`.
 pub mod bates;
 /// Tools ▸ Batch ▸ Bates number files…: its window.
 pub mod bates_batch;
@@ -160,7 +160,7 @@ pub mod insertblank;
 pub mod insertfields;
 pub mod insertoutline;
 /// Pages ▸ Stamp ▸ Number pages…: its window and its receipts.
-/// Consumed by `pdfcer_gui::dialogs::labels`.
+/// Consumed by `pdfcer_gui_pages::dialogs::labels`.
 pub mod labels;
 /// Every word of adding and editing a link.
 pub mod linkedit;
@@ -208,13 +208,14 @@ pub mod offpage;
 pub mod ospaste;
 pub mod outward;
 /// The words for **the visible area of a sheet** — the Crop… window and the
-/// disclosures its commit raises. Consumed by `pdfcer_gui::dialogs::page_crop`
+/// disclosures its commit raises. Consumed by `pdfcer_gui_pages::dialogs::page_crop`
 /// and `pdfcer_gui::app::actions::pagesize::crop`.
 pub mod page_crop;
 /// The words for **changing the paper an open drawing sits on** — the
 /// sheet-size window and the disclosures its commit raises. Consumed by
-/// `pdfcer_gui::dialogs::page_size` and `pdfcer_gui::app::actions::pagesize`. Its header
-/// carries the one sentence the whole module exists for: a `/MediaBox` change
+/// `pdfcer_gui_pages::dialogs::page_size` and
+/// `pdfcer_gui::app::actions::pagesize`. Its header carries the one sentence
+/// the whole module exists for: a `/MediaBox` change
 /// changes the **paper**, and does not move or scale anything drawn on the
 /// page — which is the opposite of what every other "page size" control an
 /// operator has ever used does.

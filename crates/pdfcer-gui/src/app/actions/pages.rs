@@ -2,13 +2,14 @@
 //!
 //! The verbs live in `pdfcer_gui_pages::actions`, reached through a
 //! [`PageDoc`] over the open document. This module supplies the [`HOST`] that
-//! handle carries: the edit funnel, the Extract body and the same-file test.
+//! handle carries: the edit funnel, the Extract body, the same-file test and
+//! the pickers the page dialogs ask through.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`.
 
 use crate::app::state::OpenDoc;
 pub use pdfcer_gui_pages::actions::{
-    Host, PageAction, PageDoc, PagePolicy, Refused, delete, resync, trace_labels,
+    Host, PageAction, PageDoc, PagePolicy, Pick, Refused, delete, resync, trace_labels,
 };
 
 /// What every page verb runs against.
@@ -16,7 +17,31 @@ pub(crate) const HOST: Host = Host {
     edit: super::funnel::host_edit,
     extract: super::extract::extract,
     same_file: crate::app::files::same_file,
+    answered,
+    pick,
 };
+
+fn answered(pick: Pick) -> bool {
+    use crate::app::files::{DIAG_BATES_FOLDER, DIAG_BATES_SOURCES, DIAG_SPLIT_FOLDER_PATH};
+    crate::app::files::answered(match pick {
+        Pick::SplitFolder => DIAG_SPLIT_FOLDER_PATH,
+        Pick::BatesSources => DIAG_BATES_SOURCES,
+        Pick::BatesFolder => DIAG_BATES_FOLDER,
+    })
+}
+
+fn pick(pick: Pick) -> Vec<std::path::PathBuf> {
+    use crate::app::files::{self, Picked};
+    let folder = match pick {
+        Pick::BatesSources => return files::pick_bates_sources(),
+        Pick::SplitFolder => files::pick_split_folder(),
+        Pick::BatesFolder => files::pick_bates_folder(),
+    };
+    match folder {
+        Picked::Path(path) => vec![path],
+        _ => Vec::new(),
+    }
+}
 
 /// The open document as a page verb sees it.
 pub(crate) fn page_doc(doc: &mut OpenDoc) -> PageDoc<'_> {

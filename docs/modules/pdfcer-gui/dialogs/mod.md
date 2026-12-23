@@ -137,6 +137,14 @@ same action rather than the one that should have shipped.
 and `recognised` are `pdfcer_gui_export::dialogs`, re-exported here; their
 designs are in `docs/modules/pdfcer-gui-export/dialogs/`.
 
+### The page-structure windows
+
+`bates`, `bates_batch`, `extract_pages`, `insert_blank`, `insert_pages`,
+`insert_where`, `labels`, `page_crop`, `page_size` and `split_pages` are
+`pdfcer_gui_pages::dialogs`, re-exported here; their designs are in
+`docs/modules/pdfcer-gui-pages/dialogs/`. Split and Bates batch reach the
+file system through `pdfcer_gui_pages::actions::Host`.
+
 ### `mod stamp_collection`
 
 Its header carries the finding the whole feature turns on: **there is no

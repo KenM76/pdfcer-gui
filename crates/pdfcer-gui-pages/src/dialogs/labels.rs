@@ -5,16 +5,16 @@
 //! labels* is `clear_page_labels`. The window lists the ranges the document
 //! stores now and previews the labels the range will get.
 //!
-//! Design: `docs/modules/pdfcer-gui/dialogs/labels.md`.
+//! Design: `docs/modules/pdfcer-gui-pages/dialogs/labels.md`.
 
 use std::num::NonZeroU32;
 
 use egui::Ui;
 use pdfcer_core::page_labels::{LabelFormat, LabelRange, LabelStyle};
 
-use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
+use crate::actions::PageAction;
 use crate::text::labels as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The dialog body's published region, for `ui-verify`.
 pub const REGION_BODY: &str = "labels.body"; // ui-text-exempt: trace region name, never displayed
@@ -120,7 +120,7 @@ impl LabelsDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "page-labels", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 440.0),
@@ -164,7 +164,20 @@ impl LabelsDialog {
     fn body(&mut self, ui: &mut Ui) {
         ui.label(t::intro());
         ui.add_space(8.0);
+        self.current_ranges(ui);
+        ui.add_space(8.0);
+        self.range_and_style(ui);
+        ui.add_space(4.0);
+        self.prefix_and_start(ui);
+        ui.add_space(8.0);
+        let range = self.preview(ui);
+        ui.add_space(12.0);
+        ui.separator();
+        self.buttons(ui, range.is_some());
+    }
 
+    /// The labels the document already carries.
+    fn current_ranges(&self, ui: &mut Ui) {
         if self.current.is_empty() {
             ui.small(t::none_yet());
         } else {
@@ -174,8 +187,10 @@ impl LabelsDialog {
                 ui.small(t::range_line(range, next, self.of));
             }
         }
-        ui.add_space(8.0);
+    }
 
+    /// The page range and the numbering style.
+    fn range_and_style(&mut self, ui: &mut Ui) {
         let max = to_u32(self.of);
         ui.horizontal(|ui| {
             ui.label(t::from_page());
@@ -198,8 +213,10 @@ impl LabelsDialog {
                 ui.clip_rect(),
             );
         }
+    }
 
-        ui.add_space(4.0);
+    /// The prefix and the starting number.
+    fn prefix_and_start(&mut self, ui: &mut Ui) {
         egui::Grid::new("labels-form") // ui-text-exempt: widget id, never displayed
             .num_columns(2)
             .show(ui, |ui| {
@@ -222,8 +239,10 @@ impl LabelsDialog {
                 crate::diag::ui_rect_visible(REGION_START, start.rect, ui.clip_rect());
                 ui.end_row();
             });
+    }
 
-        ui.add_space(8.0);
+    /// The labels the range would get, or why it is refused; the range.
+    fn preview(&self, ui: &mut Ui) -> Option<(usize, usize)> {
         let range = self.range();
         match range {
             Some((first, last)) => {
@@ -241,11 +260,13 @@ impl LabelsDialog {
                 ui.label(t::bad_range(self.of));
             }
         }
+        range
+    }
 
-        ui.add_space(12.0);
-        ui.separator();
+    /// Apply, Clear and Close; Apply only for a range that can be applied.
+    fn buttons(&mut self, ui: &mut Ui, can_apply: bool) {
         ui.horizontal(|ui| {
-            let apply = ui.add_enabled(range.is_some(), egui::Button::new(t::apply_button()));
+            let apply = ui.add_enabled(can_apply, egui::Button::new(t::apply_button()));
             crate::diag::ui_rect_visible(REGION_APPLY, apply.rect, ui.clip_rect());
             if apply.clicked() {
                 self.apply_requested = true;

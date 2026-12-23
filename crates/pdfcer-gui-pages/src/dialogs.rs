@@ -1,0 +1,19 @@
+//! # `dialogs` — the page-structure windows
+//!
+//! Page size, crop, insert blank pages, insert pages, page labels, split,
+//! extract, Bates numbering and the Bates batch. Each queues a
+//! [`crate::actions::PageAction`] (or runs its own batch) and reaches the
+//! file system only through [`crate::actions::Host`]. `pdfcer-gui` owns their
+//! slots and reaches them as `dialogs::*`.
+
+pub mod bates;
+pub mod bates_batch;
+pub mod extract_pages;
+pub mod insert_blank;
+pub mod insert_pages;
+/// The four "where do the pages land" radios the insert dialogs share.
+pub mod insert_where;
+pub mod labels;
+pub mod page_crop;
+pub mod page_size;
+pub mod split_pages;

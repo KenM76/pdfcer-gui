@@ -3,15 +3,18 @@
 //! The thumbnail grid — `FEATURES.md`'s Phase 3 row, and one of the surfaces
 //! `MODES_AND_PANELS.md` Part 1's table gives **all three** modes.
 //! `pdfcer-gui` re-exports it at `panels::pages`; the panel's state reaches it
-//! as `&mut PagesUi` and a tile's context menu as a [`RowMenu`].
+//! as `&mut PagesUi` and a tile's context menu as a [`RowMenu`]. The page
+//! verbs are in [`actions`] and the windows that gather their choices in
+//! [`dialogs`].
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/lib.md`.
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, pagedrag, text, viewer};
+pub(crate) use pdfcer_gui_base::{diag, pagedrag, text, units, viewer};
 
 pub mod actions;
+pub mod dialogs;
 /// **A drawing dropped on the thumbnails becomes pages in this one** —
 /// `OPERATOR_REQUESTS.md` O67. The panel's half of `app::filedrag`'s claim
 /// protocol; every refusal in it is a fall-through to the ordinary meaning of

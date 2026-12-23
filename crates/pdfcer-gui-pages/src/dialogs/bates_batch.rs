@@ -12,7 +12,7 @@
 //! named in its row before anything runs, and Number files is absent until
 //! the list is clean (R9). The run itself is another worker.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/bates_batch.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/bates_batch.md`.
 
 pub mod naming;
 pub mod run;
@@ -24,6 +24,7 @@ use egui::Ui;
 use pdfcer_core::settings::Settings;
 
 use super::bates::BatesForm;
+use crate::actions::{Host, Pick};
 use crate::text::bates_batch as t;
 use naming::{Labels, NameMode, Output};
 use run::{Msg, Outcome};
@@ -138,13 +139,13 @@ impl BatesBatchDialog {
     }
 
     /// Draw it. Returns `false` when it should close.
-    pub fn show(&mut self, ctx: &egui::Context) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, host: Host) -> bool {
         if !self.unprobed.is_empty() {
             let paths = std::mem::take(&mut self.unprobed);
             run::spawn_probe(ctx, self.settings.clone(), paths, self.tx.clone());
         }
         self.drain();
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "bates_batch", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(620.0, 640.0),
@@ -154,14 +155,11 @@ impl BatesBatchDialog {
             crate::diag::ui_rect(REGION_BODY, ui.max_rect());
             self.body(ui);
         });
-        if std::mem::take(&mut self.add_requested)
-            || crate::app::files::answered(crate::app::files::DIAG_BATES_SOURCES)
-        {
-            self.add(crate::app::files::pick_bates_sources());
+        if std::mem::take(&mut self.add_requested) || (host.answered)(Pick::BatesSources) {
+            self.add((host.pick)(Pick::BatesSources));
         }
-        if (std::mem::take(&mut self.folder_requested)
-            || crate::app::files::answered(crate::app::files::DIAG_BATES_FOLDER))
-            && let crate::app::files::Picked::Path(folder) = crate::app::files::pick_bates_folder()
+        if (std::mem::take(&mut self.folder_requested) || (host.answered)(Pick::BatesFolder))
+            && let Some(folder) = (host.pick)(Pick::BatesFolder).pop()
         {
             self.output.folder = Some(folder);
             self.output.one_folder = true;

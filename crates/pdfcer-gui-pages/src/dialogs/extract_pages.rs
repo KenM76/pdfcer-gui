@@ -8,12 +8,12 @@
 use egui::Ui;
 use pdfcer_core::pageops::ExtractedPageLabels;
 
-use crate::app::actions::Action;
-use crate::app::actions::imageexport::{PageScope, resolve_pages};
-use crate::app::actions::pages::PageAction;
-use crate::app::state::OpenDoc;
+use crate::actions::PageAction;
 use crate::text::export_text as tt;
 use crate::text::extract_pages as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:extract-pages"; // ui-text-exempt: trace region name, never displayed
@@ -93,7 +93,7 @@ impl ExtractPagesDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "extract-pages", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(440.0, 400.0),
