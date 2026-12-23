@@ -1,0 +1,27 @@
+# pdfcer-gui-optimize: the file-optimisation windows. Save a compacted copy
+# (with its picture, starting-point, Brotli, version and settings-file rows
+# and the recompression job) and Format > Make pictures smaller.
+# `pdfcer-gui` re-exports each at its old `dialogs::` path and keeps the
+# slots and wiring.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-optimize"
+description = "The pdfcer-gui file-optimisation windows: Save a compacted copy and Make pictures smaller."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

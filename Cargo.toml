@@ -90,6 +90,11 @@ members = [
     # pdfcer-gui-signdialog — the Sign, Sign here, signature-warning, evidence
     # and archive windows; beside pdfcer-gui-sign because base depends on that one.
     "crates/pdfcer-gui-signdialog",
+    # pdfcer-gui-optimize — Save a compacted copy and Make pictures smaller.
+    "crates/pdfcer-gui-optimize",
+    # pdfcer-gui-ocrdialog — Straighten and Enlarge scans and the page-scope radios;
+    # beside pdfcer-gui-ocr because base depends on that one.
+    "crates/pdfcer-gui-ocrdialog",
     # pdfcer-gui-forms — form fields: the field model, on-page editors and the
     # Forms panel.
     "crates/pdfcer-gui-forms",

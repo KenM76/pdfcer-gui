@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/compact_classes`
+# `pdfcer-gui-optimize/dialogs/compact_classes`
 
 Separate picture settings for colour, grey and black-and-white pictures in
 Save a compacted copy, the split Acrobat's PDF Optimizer makes in its Images

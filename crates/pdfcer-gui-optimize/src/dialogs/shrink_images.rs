@@ -11,9 +11,10 @@
 
 use pdfcer_core::object::ObjId;
 
-use crate::app::actions::{Action, VectorAction};
 use crate::dialogs::compact_images::{self, Pictures};
 use crate::text::compact_images as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::subactions::VectorAction;
 
 /// The window body.
 pub const REGION_BODY: &str = "shrink-images.body"; // ui-text-exempt: trace region name, never displayed
@@ -62,7 +63,7 @@ impl ShrinkImagesDialog {
         if active != self.doc {
             return false;
         }
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "shrink-images", // ui-text-exempt: a viewport key, never displayed.
             t::shrink_title(),
             egui::vec2(440.0, 320.0),

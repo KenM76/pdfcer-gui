@@ -19,24 +19,15 @@ pub mod cardswitches;
 /// dialog for a push button. Its own module because it is the only row group
 /// there that carries a disclosure obligation.
 pub use pdfcer_gui_base::buttonactionpicker as buttonaction;
+/// Save a compacted copy and the rows it is built from, and Format ▸ Make
+/// pictures smaller.
+pub use pdfcer_gui_optimize::dialogs::{
+    compact, compact_classes, compact_compare, compact_images, compact_profile, compact_streams,
+    compact_target, compact_version, recompress, shrink_images,
+};
 /// Security ▸ Add archive time-stamp….
 #[cfg(feature = "timestamp")]
 pub use pdfcer_gui_signdialog::archive;
-/// The Embed-fonts confirmation - everything `embed_fonts` would do to the
-/// document, computed by the verb's own planner and shown before any of it
-/// happens.
-pub mod compact;
-/// The compact window's picture options.
-pub mod compact_classes;
-pub mod compact_compare;
-pub mod compact_images;
-/// The compact window's starting point and size target.
-pub mod compact_profile;
-/// The compact window's Brotli switch.
-pub mod compact_streams;
-pub mod compact_target;
-/// The compact window's *Make compatible with* list.
-pub mod compact_version;
 /// The startup offer O173 asks for - *"Ask once with a don't show me again
 /// check box option"*. Its header carries the three ways the question can be
 /// answered and which two of them stop it coming back.
@@ -45,7 +36,11 @@ pub mod defaultapp;
 /// with the page currently on the canvas, with the room the status bar's one
 /// elided line does not have.
 pub mod diagnostics;
+/// The Embed-fonts confirmation - everything `embed_fonts` would do to the
+/// document, computed by the verb's own planner and shown before any of it
+/// happens.
 pub mod embed;
+mod optimizehost;
 /// The export windows: DXF, image, tables, text and Word, and the
 /// recognised-text choice the Text and Word windows share.
 pub use pdfcer_gui_export::dialogs::{
@@ -59,7 +54,6 @@ pub use pdfcer_gui_pages::dialogs::{
 };
 /// File ▸ Recognise ▸ Manage OCR models….
 pub mod ocr_models;
-pub mod recompress;
 /// A dynamic XFA form's computed pages, `view.form_preview`.
 pub mod xfa_preview;
 /// A path's file name, for any dialog that names a file.
@@ -71,8 +65,8 @@ pub mod formfield;
 /// window actually buys, how it degrades on the web target, and the two rows
 /// (G3 ownership, G5 focus trapping) that eframe 0.35 cannot express.
 pub use pdfcer_gui_base::dialoghost as host;
-/// File ▸ Straighten scans: which pages, and the run's report.
-pub mod deskew;
+/// File ▸ Straighten scans and Enlarge scans: which pages, and the run's report.
+pub use pdfcer_gui_ocrdialog::dialogs::deskew;
 /// A PDF dropped alone on an open document: open, insert or place it.
 pub mod drop_pdf;
 /// **A text file becomes pages** — the return journey. Its header records
@@ -105,7 +99,7 @@ pub mod open;
 mod open_pages;
 mod open_region;
 /// The "which pages" group Recognise text and Remove OCR text share.
-mod page_scope;
+use pdfcer_gui_ocrdialog::dialogs::page_scope;
 /// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
 /// Convert to PDF/X.
 pub mod prepress;
@@ -113,8 +107,6 @@ pub mod prepress;
 pub mod remove_metadata;
 /// File ▸ Remove OCR text: which pages, and which recogniser's text.
 pub mod remove_ocr;
-/// Format ▸ Make pictures smaller.
-pub mod shrink_images;
 pub mod trust_sites;
 pub mod weblink;
 /// **The question that comes before pdfcer lets go of the file** —

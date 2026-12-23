@@ -12,7 +12,7 @@
 //! each with how many objects use it and the lowest-numbered one, marking
 //! those newer than the target; [`lines`] shows the list folded.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/compact_version.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-optimize/dialogs/compact_version.md`.
 
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 

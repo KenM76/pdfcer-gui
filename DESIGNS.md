@@ -1913,6 +1913,21 @@ wording, when the engine splits the matching capability into its own crate
   test and the canvas grip painter reach the windows through `host::Host`,
   supplied once by `dialogs::signhost::HOST`. Design:
   `docs/modules/pdfcer-gui-signdialog/sign.md`.
+- **Built: `pdfcer-gui-optimize`**, Save a compacted copy and Format ▸ Make
+  pictures smaller: `compact` and its rows (`compact_classes`,
+  `compact_compare`, `compact_images`, `compact_profile`, `compact_streams`,
+  `compact_target`, `compact_version`), `recompress` and `shrink_images`.
+  `pdfcer-gui` re-exports each at `dialogs::`. The settings-profile picker's
+  scripted answers reach the app through `host::Host`, supplied once by
+  `dialogs::optimizehost::HOST`; the native file dialog is called in place.
+  Design: `docs/modules/pdfcer-gui-optimize/dialogs/compact.md`.
+- **Built: `pdfcer-gui-ocrdialog`**, Straighten scans and Enlarge scans
+  (`deskew`) and the page-scope radios Recognise text shares (`page_scope`),
+  beside `pdfcer-gui-ocr` because base depends on that crate. `pdfcer-gui`
+  re-exports both at `dialogs::`. The interpreter that turns each page stays
+  in `app::actions::deskew`; it reports each turn and the run's fold through
+  `pdfcer_gui_ocrdialog::runlog`, which the window reads. Design:
+  `docs/modules/pdfcer-gui-ocrdialog/dialogs/page_scope.md`.
 - **Built: `pdfcer-gui-forms`**, PDF form fields: the field model the canvas
   fills (`canvas`: widget boxes, the typing focus, the text and choice
   editors, the Tab ring) and the Forms panel (`panel`). `pdfcer-gui`

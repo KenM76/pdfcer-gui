@@ -48,10 +48,10 @@ use pdfcer_core::settings::Settings;
 use pdfcer_core::writer::{RebuildReport, SaveOptions};
 use pdfcer_render::font::resubset::GLYPH_ZERO_RESUBSETTER;
 
-use crate::app::settings::SettingsExt;
 use crate::dialogs::compact_classes::Classes;
 use crate::dialogs::compact_images::{Pictures, Tally};
 use crate::text::compact as t;
+use pdfcer_gui_base::settings::SettingsExt;
 
 /// Brotli's quality when [`Choices::brotli`] is on: the engine's smallest.
 const BROTLI_QUALITY: u8 = 11;

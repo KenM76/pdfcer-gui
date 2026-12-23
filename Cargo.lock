@@ -3215,6 +3215,8 @@ dependencies = [
  "pdfcer-gui-foundation",
  "pdfcer-gui-measure",
  "pdfcer-gui-objects",
+ "pdfcer-gui-ocrdialog",
+ "pdfcer-gui-optimize",
  "pdfcer-gui-pages",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
@@ -3359,6 +3361,29 @@ dependencies = [
  "pdfcer-fetch",
  "pdfcer-gui-foundation",
  "pdfcer-ocr-host",
+ "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-ocrdialog"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+]
+
+[[package]]
+name = "pdfcer-gui-optimize"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-filedialog",
+ "pdfcer-gui-foundation",
  "pdfcer-render",
 ]
 

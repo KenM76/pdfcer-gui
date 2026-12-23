@@ -512,7 +512,7 @@ impl DialogsState {
         if self.compact.is_some() {
             return None;
         }
-        match compact::open_for(status, start)? {
+        match compact::open_for(status, start, super::optimizehost::HOST)? {
             Ok(dialog) => {
                 self.compact = Some(dialog);
                 None

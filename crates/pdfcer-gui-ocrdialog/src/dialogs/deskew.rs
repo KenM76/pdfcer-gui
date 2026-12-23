@@ -18,12 +18,12 @@ use pdfcer_core::edit::DeskewEncoding;
 use pdfcer_core::ocr::upscale::UpscaleFilter;
 use pdfcer_core::vector::{ImageSource, VectorObject};
 
-use crate::app::actions::Action;
-use crate::app::actions::deskew::{self as step, Folded, Logged, Outcome};
-use crate::app::state::{OpenDoc, Status};
+use crate::runlog::{self as step, Folded, Logged, Outcome};
 use crate::text::deskew as t;
 use crate::text::enlarge as e;
+use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::deskewstep::{DeskewStep, ScanJob};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::prefs::Prefs;
 
 use super::page_scope::PageScope;
@@ -222,7 +222,7 @@ impl DeskewDialog {
         if here {
             self.advance(actions);
         }
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "deskew", // ui-text-exempt: a viewport key, never displayed.
             match self.kind {
                 ScanKind::Straighten => t::title(),

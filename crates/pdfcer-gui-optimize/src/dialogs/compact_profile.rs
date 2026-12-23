@@ -21,9 +21,9 @@ use egui::Ui;
 use pdfcer_core::optimize::{OptimizeSettings, profile};
 use pdfcer_render::font::resubset::GLYPH_ZERO_RESUBSETTER;
 
-use crate::app::files::Picked;
-use crate::dialogs::filename::file_name_of;
+use crate::host::Host;
 use crate::text::compact_profile as t;
+use pdfcer_gui_foundation::filename::file_name_of;
 
 /// The file Load settings… reads, for `ui-verify`; empty is a cancel.
 pub const DIAG_LOAD_PATH: &str = "PDFCER_DIAG_COMPACT_PROFILE_LOAD"; // ui-text-exempt: an environment variable name, never displayed
@@ -46,13 +46,21 @@ pub(crate) struct Loaded {
 }
 
 /// The row's state: the file in use, and the last thing it said.
-#[derive(Default)]
 pub(crate) struct State {
     loaded: Option<Loaded>,
     said: Option<String>,
+    host: Host,
 }
 
 impl State {
+    pub(crate) const fn new(host: Host) -> Self {
+        Self {
+            loaded: None,
+            said: None,
+            host,
+        }
+    }
+
     /// The loaded file's settings, when one is in use.
     pub(crate) fn settings(&self) -> Option<&OptimizeSettings> {
         self.loaded.as_ref().map(|l| &l.settings)
@@ -71,7 +79,7 @@ impl State {
             crate::diag::ui_rect_visible(REGION_LOAD, load.rect, ui.clip_rect());
             let save = ui.button(t::save_button()).on_hover_text(t::save_tooltip());
             crate::diag::ui_rect_visible(REGION_SAVE, save.rect, ui.clip_rect());
-            if load.clicked() || crate::app::files::answered(DIAG_LOAD_PATH) {
+            if load.clicked() || (self.host.answered)(DIAG_LOAD_PATH) {
                 changed = self.load();
             }
             if save.clicked() {
@@ -79,7 +87,7 @@ impl State {
                     Some(s) => Ok(s.clone()),
                     None => current(),
                 };
-                match settings.and_then(write_file) {
+                match settings.and_then(|s| write_file(self.host, s)) {
                     Ok(Some(name)) => self.said = Some(t::saved(&name)),
                     Ok(None) => {}
                     Err(why) => self.said = Some(t::failed(&why)),
@@ -108,7 +116,7 @@ impl State {
 
     /// Ask for a file and use it; whether one was taken.
     fn load(&mut self) -> bool {
-        let Picked::Path(path) = pick(true) else {
+        let Some(path) = pick(self.host, true) else {
             return false;
         };
         match read(&path) {
@@ -160,8 +168,8 @@ fn read(path: &Path) -> Result<OptimizeSettings, String> {
 
 /// Ask where, and write `settings` there; the file's name, or `None` when
 /// the picker was cancelled.
-fn write_file(mut settings: OptimizeSettings) -> Result<Option<String>, String> {
-    let Picked::Path(path) = pick(false) else {
+fn write_file(host: Host, mut settings: OptimizeSettings) -> Result<Option<String>, String> {
+    let Some(path) = pick(host, false) else {
         return Ok(None);
     };
     settings.allow_signed = false;
@@ -180,23 +188,22 @@ fn write_file(mut settings: OptimizeSettings) -> Result<Option<String>, String> 
 }
 
 /// The file picker, or the diagnostic seam.
-fn pick(load: bool) -> Picked {
+fn pick(host: Host, load: bool) -> Option<PathBuf> {
     let seam = if load { DIAG_LOAD_PATH } else { DIAG_SAVE_PATH };
-    if let Some(answer) = crate::app::files::seeded(seam) {
+    if let Some(answer) = (host.seeded)(seam) {
         return answer;
     }
-    let dialog = crate::filedialog::FileDialog::new()
+    let dialog = pdfcer_gui_filedialog::FileDialog::new()
         .add_filter(t::filter(), &["toml"])
         .add_filter(crate::text::files::filter_all(), &["*"]);
-    let picked: Option<PathBuf> = if load {
+    if load {
         dialog.set_title(t::load_title()).pick_file()
     } else {
         dialog
             .set_title(t::save_title())
             .set_file_name(t::suggested_name())
             .save_file()
-    };
-    picked.map_or(Picked::Cancelled, Picked::Path)
+    }
 }
 
 #[cfg(test)]

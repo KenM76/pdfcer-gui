@@ -11,13 +11,13 @@
 //! the group's rect under the caller's region name, and traces
 //! `<tag> pages= first= last=` on change.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/page_scope.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocrdialog/dialogs/page_scope.md`.
 
 use crate::text::ocr as t;
 
 /// Which pages a run covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Scope {
+pub enum Scope {
     /// Every page of the document. The default.
     All,
     /// Only the page the operator was looking at when the dialog opened.
@@ -33,7 +33,7 @@ pub(super) enum Scope {
 
 impl Scope {
     /// The pages this scope names, zero-based and in order.
-    pub(super) fn pages(
+    pub fn pages(
         self,
         current: usize,
         count: usize,
@@ -59,13 +59,13 @@ impl Scope {
 
 /// The scope group's state.
 #[derive(Debug)]
-pub(super) struct PageScope {
+pub struct PageScope {
     /// The page the dialog opened on, zero-based.
-    pub(super) page_index: usize,
+    pub page_index: usize,
     /// The rail's selection at open: zero-based, ascending, possibly empty —
     /// empty means [`Scope::Picked`] is not offered (R9).
     picked: Vec<usize>,
-    pub(super) scope: Scope,
+    pub scope: Scope,
     /// Kept as text so a half-typed `1-` is a state the field can hold.
     range: String,
     /// The page list last traced, so the trace fires on a change.
@@ -74,7 +74,7 @@ pub(super) struct PageScope {
 
 impl PageScope {
     /// All pages by default — what every surveyed tool defaults to.
-    pub(super) fn new(page_index: usize, picked: Vec<usize>) -> Self {
+    pub fn new(page_index: usize, picked: Vec<usize>) -> Self {
         Self {
             page_index,
             picked,
@@ -85,14 +85,14 @@ impl PageScope {
     }
 
     /// The pages the current answer names, for a document of `count` pages.
-    pub(super) fn pages(&self, count: usize) -> Option<Vec<usize>> {
+    pub fn pages(&self, count: usize) -> Option<Vec<usize>> {
         self.scope
             .pages(self.page_index, count, &self.range, &self.picked)
     }
 
     /// Draw the group. `region` names its rect and prefixes each radio's
     /// (`.all`, `.current`, `.picked`); `tag` names its trace line.
-    pub(super) fn show(&mut self, ui: &mut egui::Ui, count: usize, region: &str, tag: &str) {
+    pub fn show(&mut self, ui: &mut egui::Ui, count: usize, region: &str, tag: &str) {
         ui.label(t::scope_heading());
         ui.add_space(4.0);
         let group = ui

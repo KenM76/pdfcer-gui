@@ -3,13 +3,11 @@
 //! `file.save_compacted`, wired 2026-08-28. `OPERATOR_REQUESTS.md` **O48**,
 //! answered *"yes to all three"*.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/compact.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-optimize/dialogs/compact.md`.
 
 use egui::Ui;
 use pdfcer_core::space_audit::SpaceCategory;
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
 use crate::dialogs::compact_images::{self, Pictures};
 use crate::dialogs::compact_target;
 use crate::dialogs::compact_version::{self, Lowering};
@@ -17,6 +15,8 @@ use crate::dialogs::recompress::{Choices, Job, Recompressed};
 use crate::text::compact as t;
 use pdfcer_core::PdfVersion;
 use pdfcer_core::optimize::{DiscardObject, DiscardOptions};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -102,8 +102,12 @@ impl CompactDialog {
     ///
     /// `None` when the engine refuses the rewrite — see [`open_for`], which
     /// turns that into a sentence rather than into silence.
-    pub fn open(doc: &OpenDoc, start: compact_target::Start) -> Result<Self, String> {
-        use crate::app::settings::SettingsExt;
+    pub fn open(
+        doc: &OpenDoc,
+        start: compact_target::Start,
+        host: crate::host::Host,
+    ) -> Result<Self, String> {
+        use pdfcer_gui_base::settings::SettingsExt;
         // The SAME `SaveOptions` the ordinary save uses. Two settings ride on
         // it — the cross-reference entry line ending and the trailing newline —
         // and both change the bytes of the file the operator receives. A
@@ -140,7 +144,7 @@ impl CompactDialog {
                 budget,
             },
             recompress: Recompress::Off,
-            profile: crate::dialogs::compact_profile::State::default(),
+            profile: crate::dialogs::compact_profile::State::new(host),
             version: None,
             lowering: Lowering::Off,
             settings: doc.settings.clone(),
@@ -152,7 +156,7 @@ impl CompactDialog {
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
         self.recompress_step(ctx);
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "compact-copy", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(520.0, 340.0),
@@ -179,7 +183,7 @@ impl CompactDialog {
             // a second serialisation between what the window promised and what
             // the operator receives.
             actions.push(Action::Write(
-                crate::app::actions::write::WriteAction::Compacted {
+                pdfcer_gui_base::writeaction::WriteAction::Compacted {
                     bytes: self.take_chosen(),
                     before: self.before,
                 },
@@ -352,7 +356,7 @@ impl CompactDialog {
             && matches!(self.lowering, Lowering::Off)
             && !matches!(self.recompress, Recompress::Working(_))
         {
-            use crate::app::settings::SettingsExt;
+            use pdfcer_gui_base::settings::SettingsExt;
             let copy = chosen(&self.bytes, &self.recompress, &Lowering::Off).to_vec();
             self.lowering = Lowering::start(ctx, copy, target, self.settings.save_options());
         }
@@ -571,9 +575,10 @@ pub fn breakdown(now: Option<&[u8]>, copy: &[u8]) -> Option<Breakdown> {
 pub fn open_for(
     status: &Status,
     start: compact_target::Start,
+    host: crate::host::Host,
 ) -> Option<Result<CompactDialog, String>> {
     match status {
-        Status::Open(doc) => Some(CompactDialog::open(doc, start)),
+        Status::Open(doc) => Some(CompactDialog::open(doc, start, host)),
         _ => None,
     }
 }
@@ -662,7 +667,7 @@ mod tests {
     /// `hello.pdf` with an incremental update that replaces its content
     /// stream, so the replaced body is still in the file.
     fn updated() -> (Vec<u8>, Vec<u8>) {
-        let path = crate::panels::objects::test_support::engine_fixture("hello.pdf");
+        let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("hello.pdf");
         let clean = std::fs::read(path).expect("fixture");
         let mut file = clean.clone();
         let body = file.len() + 1;

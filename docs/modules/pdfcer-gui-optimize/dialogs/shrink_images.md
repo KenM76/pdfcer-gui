@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/shrink_images`
+# `pdfcer-gui-optimize/dialogs/shrink_images`
 
 **Format ▸ Make pictures smaller** — the picture options of the compact window,
 applied in place to the pictures selected in the open document.
