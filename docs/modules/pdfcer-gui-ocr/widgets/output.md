@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/ocr_output`
+# `ocrwidgets::output`
 
 Recognise text's output choice: *Searchable image* (default, invisible words
 over the untouched scan) or *Editable text and images*

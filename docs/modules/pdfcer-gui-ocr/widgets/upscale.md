@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/ocr_upscale`
+# `ocrwidgets::upscale`
 
 The **Enlarge each page before reading** group in File ▸ Recognise text….
 It is for a scan whose text is smaller than the recogniser reads well.

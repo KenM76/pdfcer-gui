@@ -5606,7 +5606,7 @@ Five more were fixed beyond the crash (A3's real defect, A4, A5, A9's R9 hole,
 and the harness gap); thirteen were confirmed and queued; seven were already
 decided against. Every queued defect is now fixed in source — A11
 `dialogs/about.rs:42-44`, A12b `canvas/forms.rs:999`, A12c `canvas/forms.rs:488`,
-A15f `dialogs/ocr.rs:600`, A16a `dialogs/formfield.rs:104`, A16c
+A15f `dialogs::ocr` (now `pdfcer-gui-ocrdialog`), A16a `dialogs/formfield.rs:104`, A16c
 `dialogs/host.rs:465`, Part C `tools/ui-verify/src/checks/theme_page.rs`.
 
 **Five items are amendments to `RIBBON_IA.md`, which is settled and yours to

@@ -48,7 +48,7 @@ stops the run.
 3. With no remembered model: the first runnable model of the remembered
    `ocr_engine`, else of the first engine in `EngineId::ALL` order.
 
-# The dialog (`pdfcer-gui/dialogs/ocr_model`)
+# The dialog (`dialogs::ocr_model`, in `pdfcer-gui-ocrdialog`)
 
 A ComboBox (`ocr-model`, items `ocr-model.item.N` in catalog order). Runnable
 entries are selectable; unrunnable ones are disabled buttons whose hover gives

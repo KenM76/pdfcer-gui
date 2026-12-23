@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/redact/tests`
+# `dialogs::redact::tests`
 
 ## Item notes
 
@@ -77,10 +77,8 @@ property of somebody's producer.
 ### `fn the_default_destination_writes_nothing`
 
 The safety property the default has to carry, expressed as a property
-rather than as an identity. Until this afternoon the default was
-[`Destination::NewFile`], and it was safe because it never *overwrote*;
-it is now [`Destination::OpenDocument`], which is safe because it never
-*writes*. An operator who presses the confirm control without reading
+rather than as an identity. The default, [`Destination::OpenDocument`], is safe because it never
+*writes*; the write-now destinations are safe by other means. An operator who presses the confirm control without reading
 the destination group loses nothing on disk either way, and that is the
 invariant a future re-ordering of the radio buttons must not break.
 
@@ -90,9 +88,8 @@ a non-writing one to pass.
 
 ### `fn the_staging_consequence_is_disclosed_before_the_operator_can_commit`
 
-`Pass 250.2` charges no such price: the undo log survives. What is
-disclosed in the same place, in the same warning role, from the same
-region, is the fact that replaced it — **the page does not change**, and
+Staging keeps the undo log. What is disclosed in the same place, in the
+same warning role, from the same region, is the fact that matters instead — **the page does not change**, and
 the removal happens at the save. That is more surprising rather than
 less, and it is the one thing about this destination an operator cannot
 work out by looking.

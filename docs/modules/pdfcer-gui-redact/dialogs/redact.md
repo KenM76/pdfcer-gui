@@ -28,7 +28,7 @@ about bytes that do not exist yet.
 ## 1. Why the report comes BEFORE the write, and the operator chooses the
 destination
 
-`crate::dialogs::ocr`'s argument, one operation further along the scale of
+Recognise text's argument, one operation further along the scale of
 consequence. That dialog recognises, discloses what it inferred, and only
 then offers to save — so *"the operator reads the disclosure while holding
 the one thing that gives it force: the ability to not save."*
@@ -40,23 +40,12 @@ dropped a file picker in front of the operator would be technically
 disclosive and practically a program that quietly shipped a partially
 redacted document.
 
-**2026-09-04 — the destination is the operator's, not this dialog's.**
-This section used to end by arguing that the write must always be to a new
-file. The operator overruled that: *"why does it have to save to a new file
-right away? Why can't it just wait on saving until I choose to save over the
-existing file or save as a new file?"* [`Destination`] carries the whole
-argument and what survives of the old ruling (the safe default, and
-[`suggested_path`] never proposing the source).
-
-**CORRECTED the same evening.** That paragraph ended, at midday, by
-naming *"the one half of his request the engine cannot express — deferring
-the write to a later Save, which would need a redaction that mutates an
-`EditSession` and there is no such verb."* **There is now.** `Pass 250.1`
-shipped `EditSession::apply_redactions` the same afternoon, in answer to
-this shell's filing, and [`Destination::OpenDocument`] is the deferred
-destination it makes possible — **and it is the default**. There are three
-destinations now, not two, and the write-now pair is what is left of the
-original design rather than the whole of it.
+**The destination is the operator's, not this dialog's.** There are three:
+[`Destination::OpenDocument`], the default, defers the removal to the next
+Save through `EditSession::apply_redactions` and writes nothing now;
+[`Destination::NewFile`] and [`Destination::ReplaceOriginal`] write now.
+[`Destination`] carries the argument; [`suggested_path`] never proposes the
+source.
 
 ## 2. Why the removal runs synchronously, on open
 
@@ -94,7 +83,7 @@ Four gates, and each closes a different failure:
    is a drawing decision and not a mechanism.
 3. **[`crate::text::redact::overwrite_acknowledgement_checkbox`]** —
    present **only when the operator has chosen to replace the open file**
-   (2026-09-04). A different fact from gate 1: that one is about the
+   A different fact from gate 1: that one is about the
    *content*, this one is about the *document*. Somebody can have taken in
    that the text is going for good without noticing that the file they
    opened is going with it. Conditional for gate 2's reason — a box that is
@@ -134,18 +123,10 @@ between the two — which on this dialog means an irreversible operation
 reached by a gesture the operator made at a disabled control.
 
 
-What stood here at midday, and it was right about the world it described:
-
-> *"[`super`]'s rule: a dialog uses the action funnel when it edits **this**
-> document, and this one never does. Applying produces *bytes on disk*; the
-> open document keeps its marks, its undo log and its epoch whichever
-> destination was chosen."*
-
-[`Destination::OpenDocument`] edits **this** document, so it takes the
-funnel, and by [`super`]'s own rule rather than despite it. The two
-write-now destinations are unchanged and still push nothing: they produce
-bytes on disk and leave the session alone.
-
+[`super`]'s rule is that a dialog uses the action funnel when it edits **this**
+document. [`Destination::OpenDocument`] edits it, so it takes the funnel; the
+two write-now destinations produce bytes on disk, leave the session alone and
+push nothing.
 
 | press | what it changes | route |
 |---|---|---|
@@ -164,11 +145,8 @@ outcome sentence says so.** The session was not touched, so the canvas goes
 on drawing the marks and the content underneath them while the file those
 bytes came from contains neither.
 
-The reason that used to be given for it — *"`EditSession` has no verb
-that could"* — is no longer true, and the staleness is now a **consequence
-of the destination the operator chose** rather than a limit of the program.
-It is still not tidied away by swapping the session underneath, and the old
-argument for refusing that manoeuvre stands untouched: a swap discards the
+The staleness is a **consequence of the destination the operator chose**.
+It is not tidied away by swapping the session underneath: a swap discards the
 whole undo log without saying so, and `crate::app::save::save_as` refuses it
 for the same reason. An operator who wants the open document to change now
 has a control that says so. One who chose to write a file gets a file, and
@@ -178,7 +156,7 @@ which file to reopen. Rule 4: report separately, and do not pretend.
 
 ## 6. It is document-scoped, and closing the document discards the bytes
 
-`crate::dialogs::ocr`'s ruling, and it matters more here: a redaction is of
+Recognise text's ruling, and it matters more here: a redaction is of
 *these marks* on *this file*, and writing prepared bytes after the operator
 has put the document away would produce a redacted file derived from a
 document nobody is looking at any more.
@@ -321,31 +299,11 @@ surface exists to prevent.
 
 ### `fn commit`
 
-> *"It asks, every time, and the suggestion is never the file that was
-> opened — see [`suggested_path`]. There is no 'save over the original'
-> branch to find, because there is none to write, and on this operation
-> that is the difference between a copy and the destruction of the only
-> remaining source of the content being removed."*
+Both defaults are safe, for **different reasons**: `NewFile` never
+*overwrote*, `OpenDocument` never *writes*. [`suggested_path`] still never
+proposes the source file.
 
-The operator overruled it, and the reasoning is in [`Destination`]. What
-survives of the old ruling is the part that was a *mechanism* rather than
-a *prohibition*: [`suggested_path`] still never proposes the source file.
-What is gone is the refusal to write the branch at all.
-
-⚠ **Corrected 2026-09-05.** This paragraph said *"[`Destination::NewFile`]
-is still the default"* — and by then [`DEFAULT_DESTINATION`] two hundred
-lines above it read [`Destination::OpenDocument`], moved on 2026-09-04.
-**One file asserting two different defaults about itself**, which is
-worse than a stale sentence in a document nobody reads: this is the
-paragraph a future session consults *before* changing the default.
-
-The claim it was making is still true of the mechanism, and that is
-why it survived a rewrite of the surrounding argument: both defaults are
-safe, for **different reasons** — `NewFile` never *overwrote*,
-`OpenDocument` never *writes*. A sentence that is right about the
-principle and wrong about the value is the hardest kind to notice.
-
-So there are now two paths, and the asymmetry between them is the whole
+There are two write-now paths, and the asymmetry between them is the whole
 safety argument:
 
 | destination | how the path is obtained | what stands between the click and the write |
@@ -433,7 +391,7 @@ they are removing. That is the standing rule expressed as a default rather
 than as a warning — a warning is something to click past.
 
 The same shape and the same argument as `crate::app::save::suggested_path`
-and `crate::dialogs::ocr::suggested_path`, with a different suffix, and the
+and Recognise text's `suggested_path`, with a different suffix, and the
 extension is forced to `.pdf` for their reason: the bytes are a PDF whatever
 the source was called.
 
