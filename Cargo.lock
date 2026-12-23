@@ -3424,6 +3424,7 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-ocrdialog",
  "pdfcer-gui-print",
  "pdfcer-print",
  "pdfcer-render",

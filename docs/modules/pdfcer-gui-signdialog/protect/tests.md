@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/protect/tests`
+# `pdfcer-gui-signdialog/protect/tests`
 
 ## Item notes
 

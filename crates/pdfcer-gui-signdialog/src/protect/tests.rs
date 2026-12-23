@@ -1,15 +1,15 @@
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/protect/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/protect/tests.md`.
 #![cfg(test)]
 //! # `dialogs::protect::tests` — the window's own rules, asserted without one
 //!
 //! Every rule below decides whether a control the operator can press writes
 //! over their file, and every one of them is expressed as a **pure function on
-//! the dialog's state** for exactly that reason — `crate::viewer`'s standing
+//! the dialog's state** for exactly that reason — `pdfcer_gui_base::viewer`'s standing
 //! split: *a rule that can only be exercised by driving a window is a rule that
 //! gets asserted once, by hand, and then drifts.*
 //!
 //! The model's own properties — what the document says, what a change
-//! preserves, what the engine refuses — live in `crate::protect::tests` and are
+//! preserves, what the engine refuses — live in `pdfcer_gui_base::protect::tests` and are
 //! not repeated here.
 //!
 //! | test | the defect it catches |
@@ -25,11 +25,15 @@
 
 use super::*;
 
-use crate::app::state::open_local_fixture;
+use pdfcer_gui_base::opendoc::fixtures::open_local_fixture;
 
 /// A dialog over the plain fixture, opened from **Encrypt…**.
 fn plain_password_dialog() -> ProtectDialog {
-    ProtectDialog::open(&open_local_fixture("four-pages.pdf"), Task::Password)
+    ProtectDialog::open(
+        &open_local_fixture("four-pages.pdf"),
+        Task::Password,
+        crate::host::INERT,
+    )
 }
 
 /// **A document on disk that really does decline something**, and a
@@ -68,8 +72,8 @@ fn restricted_permissions_dialog(tag: &str, granted: &[PermissionBit]) -> Protec
     let document =
         Document::load_with_password(&path, Some(OWNER)).expect("the owner password opens it");
     let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
-    let doc = crate::app::state::OpenDoc::new(path, EditSession::new(document), pages);
-    ProtectDialog::open(&doc, Task::Permissions)
+    let doc = pdfcer_gui_base::opendoc::OpenDoc::new(path, EditSession::new(document), pages);
+    ProtectDialog::open(&doc, Task::Permissions, crate::host::INERT)
 }
 
 /// **The form opens showing what the FILE says, not what is convenient.**
@@ -128,7 +132,7 @@ fn the_form_opens_seeded_from_the_document_not_from_a_default() {
 fn a_signed_document_draws_no_form_at_all() {
     let doc = open_local_fixture("signed-two-pages.pdf");
     for task in [Task::Password, Task::Permissions] {
-        let dialog = ProtectDialog::open(&doc, task);
+        let dialog = ProtectDialog::open(&doc, task, crate::host::INERT);
         let Phase::Refused(Refusal::Signed { signatures }) = dialog.phase else {
             panic!(
                 "a signed document must refuse before the form: {:?}",
@@ -320,7 +324,7 @@ fn each_failure_says_something_different() {
             opened_as: AuthKind::User,
         }),
         failure_line(&PrepareFailure::Engine(
-            crate::protect::EngineRefusal::AlreadyEncrypted,
+            pdfcer_gui_base::protect::EngineRefusal::AlreadyEncrypted,
         )),
     ];
     for (i, a) in lines.iter().enumerate() {

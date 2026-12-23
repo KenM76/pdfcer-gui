@@ -1,4 +1,4 @@
-//! # `dialogs::prepress` — File ▸ Print's Fix hairlines, Flatten
+//! # `prepress` — File ▸ Print's Fix hairlines, Flatten
 //! transparency, Convert colours and Ink Manager, and the Preflight panel's
 //! Convert to PDF/X
 //!
@@ -21,11 +21,11 @@ mod inks;
 use pdfcer_core::transparency::FlattenOptions;
 use pdfcer_gui_base::prepress::{PrepressNote, PrepressRun, PrepressVerb, next_run};
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
 use crate::text::prepress as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
-use super::page_scope::PageScope;
+use pdfcer_gui_ocrdialog::dialogs::page_scope::PageScope;
 
 /// Every region below is published suffixed `.{kind}` ([`Kind::token`]),
 /// because two windows of different kinds can be open at once.
@@ -185,7 +185,7 @@ impl PrepressDialog {
             .prepress_note
             .as_ref()
             .filter(|n| Some(n.run) == self.asked);
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             self.kind.key(),
             self.kind.title(),
             egui::vec2(520.0, 560.0),

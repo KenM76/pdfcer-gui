@@ -1,4 +1,4 @@
-//! # `dialogs::prepress::colour` — the destination and options of Convert
+//! # `prepress::colour` — the destination and options of Convert
 //! colours and Convert to PDF/X
 //!
 //! Destinations offered: the document's own output intent when it carries
@@ -15,8 +15,8 @@ use pdfcer_core::prepress::{
 use pdfcer_print::icc_profiles::{InstalledProfile, installed_profiles};
 
 use super::Kind;
-use crate::app::state::OpenDoc;
 use crate::text::prepress as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Each region is suffixed `.{kind}` as in the parent module; an entry's
 /// suffix follows its kind's.

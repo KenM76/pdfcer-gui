@@ -180,7 +180,7 @@ impl DialogsState {
         if self.protect.is_some() {
             return;
         }
-        self.protect = protect::open_for(status, task);
+        self.protect = protect::open_for(status, task, super::signhost::HOST);
     }
 
     /// **Open the Sign window** — `file.sign`.
@@ -574,7 +574,7 @@ impl DialogsState {
         if self.insert_image.is_some() {
             return;
         }
-        self.insert_image = insert_image::open_for(status, image, name);
+        self.insert_image = insert_image::open_for(status, image, name, super::objectshost::HOST);
     }
 
     /// Open Insert 3D model on `source`, to place it on `page`.

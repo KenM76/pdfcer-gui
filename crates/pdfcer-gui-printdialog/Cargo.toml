@@ -7,7 +7,7 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-printdialog"
-description = "The pdfcer-gui Print window, its preview, layouts and routes, and Printer's marks."
+description = "The pdfcer-gui Print window, its preview, layouts and routes, Printer's marks and the prepress windows."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -18,6 +18,7 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+pdfcer-gui-ocrdialog = { path = "../pdfcer-gui-ocrdialog" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

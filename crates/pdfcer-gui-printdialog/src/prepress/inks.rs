@@ -1,4 +1,4 @@
-//! # `dialogs::prepress::inks` — the Ink Manager's list and choices
+//! # `prepress::inks` — the Ink Manager's list and choices
 //!
 //! Lists `EditSession::inks` once per edit epoch, so a run's result is the
 //! next list the window shows, and holds one choice per spot ink: print as
@@ -18,8 +18,8 @@ use std::collections::BTreeMap;
 use pdfcer_core::prepress::{InkKind, InkUse};
 use pdfcer_gui_base::prepress::PrepressVerb;
 
-use crate::app::state::OpenDoc;
 use crate::text::inks as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// One spot ink's choice combo box, suffixed `:<ink>`.
 pub const REGION_CHOICE: &str = "prepress.ink-choice"; // ui-text-exempt: trace region name, never displayed

@@ -1,6 +1,7 @@
 # pdfcer-gui-signdialog: the signature windows. Sign (a digital signature),
 # Sign here (a hand-drawn one), the warning before a save that invalidates a
-# signature, Add validation evidence and Add archive time-stamp. `pdfcer-gui`
+# signature, Add validation evidence, Add archive time-stamp and the
+# password-and-permissions window (Protect). `pdfcer-gui`
 # re-exports each at its old `dialogs::` path and keeps the slots and wiring.
 #
 # Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-sign`
@@ -8,7 +9,7 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-signdialog"
-description = "The pdfcer-gui signature windows: Sign, Sign here, the signature warning, evidence and archive."
+description = "The pdfcer-gui signature windows: Sign, Sign here, the signature warning, evidence, archive and Protect."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true

@@ -1,13 +1,13 @@
-//! # `dialogs::unembed` — the confirmation before font programs come OUT of a
+//! # `unembed` — the confirmation before font programs come OUT of a
 //! document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/unembed.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-optimize/dialogs/unembed.md`.
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
 use crate::text::unembed as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -105,7 +105,7 @@ impl UnembedDialog {
 
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "unembed-fonts", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(560.0, 580.0),

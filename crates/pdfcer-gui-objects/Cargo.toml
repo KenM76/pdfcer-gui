@@ -1,12 +1,13 @@
 # pdfcer-gui-objects: the Objects panel. The page's object tree, its rows,
-# the layer headings, the placed-drawing and decomposition disclosures.
+# the layer headings, the placed-drawing and decomposition disclosures, and
+# the Insert-image window with its offer to point at the page.
 # `pdfcer-gui` re-exports it at `panels::objects` and keeps the halves that name
 # the panel host, the menu document or the dispatch.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-objects"
-description = "The pdfcer-gui Objects panel."
+description = "The pdfcer-gui Objects panel and Insert-image window."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true

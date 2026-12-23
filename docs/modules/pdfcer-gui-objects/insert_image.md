@@ -1,4 +1,4 @@
-# `dialogs::insert_image` — putting a picture on the page
+# `insert_image` — putting a picture on the page
 
 ## The gap this closes
 

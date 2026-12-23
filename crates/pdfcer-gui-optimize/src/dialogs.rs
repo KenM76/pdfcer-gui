@@ -6,7 +6,8 @@
 //! version list ([`compact_version`]), the settings files
 //! ([`compact_profile`]), the per-picture comparison ([`compact_compare`]) and
 //! the recompression job ([`recompress`]). [`shrink_images`] reuses the
-//! picture rows on a selection.
+//! picture rows on a selection. [`embed`] and [`unembed`] put font programs
+//! into a document and take them out.
 
 pub mod compact;
 pub mod compact_classes;
@@ -16,5 +17,7 @@ pub mod compact_profile;
 pub mod compact_streams;
 pub mod compact_target;
 pub mod compact_version;
+pub mod embed;
 pub mod recompress;
 pub mod shrink_images;
+pub mod unembed;

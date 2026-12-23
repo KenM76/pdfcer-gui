@@ -39,7 +39,7 @@ pub mod diagnostics;
 /// The Embed-fonts confirmation - everything `embed_fonts` would do to the
 /// document, computed by the verb's own planner and shown before any of it
 /// happens.
-pub mod embed;
+pub use pdfcer_gui_optimize::dialogs::embed;
 mod optimizehost;
 /// The export windows: DXF, image, tables, text and Word, and the
 /// recognised-text choice the Text and Word windows share.
@@ -74,12 +74,14 @@ pub mod drop_pdf;
 /// CREATE a page, not only to copy one) and why it is a CHOOSER where its
 /// export sibling is a warning.
 pub mod import_text;
-pub mod insert_image;
+pub use pdfcer_gui_objects::insert_image;
 /// Insert ▸ 3D model….
 pub mod insert_model;
 pub mod launch;
 pub mod link;
 pub mod new_document;
+/// The canvas's answer to the Insert-image window.
+mod objectshost;
 /// File ▸ Recognise text: which pages, which model, and the run's outcome.
 pub use pdfcer_gui_ocrdialog::dialogs::ocr;
 /// Recognise text's word-list picker, handed to its window.
@@ -101,7 +103,7 @@ mod open_region;
 use pdfcer_gui_ocrdialog::dialogs::page_scope;
 /// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
 /// Convert to PDF/X.
-pub mod prepress;
+pub use pdfcer_gui_printdialog::prepress;
 /// Security ▸ Remove metadata: the description entries, ticked to remove.
 pub mod remove_metadata;
 /// File ▸ Remove OCR text: which pages, and which recogniser's text.
@@ -135,19 +137,19 @@ pub mod netprint;
 /// document could answer, because off-page content does not render.
 pub use pdfcer_gui_redact::dialogs::offpage;
 pub mod password;
-pub mod placing;
+pub use pdfcer_gui_objects::placing;
 pub use pdfcer_gui_printdialog::print;
-/// **Encrypt… and Permissions…** — `OPERATOR_REQUESTS.md` O119. Its header
-/// carries the three disclosures O119 named and where each is drawn, why the
-/// form is two sections in a fixed order, and why the saving mechanism is
-/// [`redact`]'s part for part rather than a second answer to a settled question.
-pub mod protect;
 /// The Apply-redactions transaction — the report, the two acknowledgements, and
 /// the write. The **irreversible** half of the redaction feature; its
 /// reversible twin is `crate::panels::redact`. See its header for why the
 /// removal runs on open, why confirmation is three gates rather than one click,
 /// and why the destination is asked for every time.
 pub use pdfcer_gui_redact::dialogs::redact;
+/// **Encrypt… and Permissions…** — `OPERATOR_REQUESTS.md` O119. Its header
+/// carries the three disclosures O119 named and where each is drawn, why the
+/// form is two sections in a fixed order, and why the saving mechanism is
+/// [`redact`]'s part for part rather than a second answer to a settled question.
+pub use pdfcer_gui_signdialog::protect;
 /// Redact outside the region: which pages, and the outside hatched meanwhile.
 pub mod redact_outside;
 /// The save picker Apply redactions is handed.
@@ -166,7 +168,7 @@ pub use pdfcer_gui_signdialog::{handsign, signature};
 mod signhost;
 /// The Remove-fonts confirmation - the destructive twin of `embed`, and the
 /// disclosure surface its own scaffold entry named as the thing blocking it.
-pub mod unembed;
+pub use pdfcer_gui_optimize::dialogs::unembed;
 /// The question `file.close` promised in its own tooltip and never asked —
 /// the confirmation that stands between an operator's afternoon of markup and
 /// `Status::Empty`.

@@ -110,7 +110,7 @@ enum Phase {
         /// Where the operator put it.
         path: PathBuf,
         /// Whether that path was the document that is open. Carried rather
-        /// than re-derived, exactly as `pdfcer_gui::dialogs::protect` carries it:
+        /// than re-derived, exactly as [`crate::protect`] carries it:
         /// the sentence must describe **what happened**.
         replaced: bool,
         /// The engine's own account of what it wrote.

@@ -62,7 +62,7 @@ pub fn arm(ctx: &egui::Context, kind: PlaceKind, page: usize) {
 
 /// Who is waiting, if anyone.
 ///
-/// The one read [`crate::dialogs::placing::PlaceHandoff::hidden`] derives from.
+/// The one read the Insert-image window's host (`dialogs::objectshost`) derives from.
 #[must_use]
 pub fn pending(ctx: &egui::Context) -> Option<Pending> {
     ctx.data(|d| d.get_temp::<Pending>(id(PLACING_MEMORY_KEY)))

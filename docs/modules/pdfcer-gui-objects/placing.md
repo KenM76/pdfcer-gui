@@ -1,4 +1,4 @@
-# `dialogs::placing` — **how a window offers to step aside**
+# `placing` — **how a window offers to step aside**
 
 `OPERATOR_REQUESTS.md` **O66**:
 
@@ -19,10 +19,11 @@ pub struct MyDialog {
 }
 
 // 2. in the body, beside the numeric controls
-self.place.button(ui, PlaceKind::MyThing, REGION_PLACE);
+self.place.button(ui, REGION_PLACE);
 
-// 3. the FIRST line of `show`, before the window is built
-if self.place.hidden(ctx, PlaceKind::MyThing) { return true; }
+// 3. the FIRST line of `show`, before the window is built; the answer is
+//    the window's host's, which the application derives from the canvas
+if (self.host.my_thing_placement_pending)(ctx) { return true; }
 ```
 
 Note what the third line does: it returns *"still open"* while drawing
@@ -34,8 +35,10 @@ and it is the whole reason the operator's numbers survive the trip.
 ## `hidden` is DERIVED, and that is the safety property
 
 [`PlaceHandoff`] has **one** field, and it is not the hidden flag. Whether
-the window is on screen is computed from
-[`crate::canvas::placing::pending`] every time it is asked.
+the window is on screen is computed from `canvas::placing::pending` every
+time it is asked, by the application's half of the window's host
+(`pdfcer-gui`'s `dialogs::objectshost`), because this crate cannot name the
+canvas.
 
 The alternative — a stored `hidden: bool` — is what the precedent this arm
 generalises actually does, and it is broken. See `canvas::placing`'s header
@@ -50,12 +53,10 @@ this file — the window is back on the next frame.
 
 ## Item notes
 
-### `fn hidden_follows_the_pending_record_and_nothing_else`
-
-The property the whole design rests on, and the one a stored flag would
-not have. The test deliberately cancels through `canvas::placing` — a
-module this one does not otherwise touch — because that is the point:
-the un-hiding is not something `PlaceHandoff` participates in.
+The test of that property, `hidden_follows_the_pending_record_and_nothing_else`,
+lives beside the derivation in `dialogs::objectshost`: it cancels through
+`canvas::placing`, and the window's un-hiding is not something
+`PlaceHandoff` participates in.
 
 ### `struct PlaceHandoff`
 

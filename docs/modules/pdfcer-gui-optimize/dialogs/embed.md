@@ -1,4 +1,4 @@
-# `dialogs::embed` — the confirmation before font programs go into a
+# `embed` — the confirmation before font programs go into a
 document
 
 

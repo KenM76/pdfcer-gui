@@ -1,4 +1,4 @@
-# `dialogs::unembed` — the confirmation before font programs come OUT of a
+# `unembed` — the confirmation before font programs come OUT of a
 document
 
 

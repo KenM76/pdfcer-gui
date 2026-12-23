@@ -1,4 +1,4 @@
-//! # `dialogs::insert_image` — putting a picture on the page
+//! # `insert_image` — putting a picture on the page
 //!
 //! ## The gap this closes
 //!
@@ -7,7 +7,7 @@
 //! reason was, verbatim, **"No recorded reason for the missing arm."** One of
 //! only three entries in that list of which that was true.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/insert_image.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-objects/insert_image.md`.
 //!
 //! ## conventions: dialogs
 //!
@@ -50,8 +50,11 @@ use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::picture::Picture;
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+
+use crate::host::Host;
+use crate::placing::PlaceHandoff;
 use crate::text::images as t;
 
 /// The region this dialog publishes for its body.
@@ -59,9 +62,9 @@ pub const REGION_BODY: &str = "dialog:insert-image"; // ui-text-exempt: trace re
 /// The region the width field publishes, so a driven check has a numeric
 /// control it can move.
 pub const REGION_WIDTH: &str = "insert-image.width"; // ui-text-exempt: trace region name, never displayed
-/// The region the Insert button publishes.
 /// The **Place it on the page…** button's region — `OPERATOR_REQUESTS.md` O66.
 pub const REGION_PLACE: &str = "insert-image.place"; // ui-text-exempt: trace region name, never displayed
+/// The region the Insert button publishes.
 pub const REGION_INSERT: &str = "insert-image.insert"; // ui-text-exempt: trace region name, never displayed
 
 /// The smallest box that can be placed, in millimetres.
@@ -69,7 +72,7 @@ const MIN_MM: f64 = 1.0;
 
 /// The Insert-image window's live state.
 ///
-/// Existence is the "open" state, as everywhere in [`super`].
+/// Existence is the "open" state, as for every dialog.
 pub struct InsertImageDialog {
     /// The imported picture or drawing, shared with the `Action` this window
     /// raises so its megabytes are never copied.
@@ -82,7 +85,7 @@ pub struct InsertImageDialog {
     name: String,
     /// The page it will go on, frozen at open.
     ///
-    /// Frozen for [`super::insert_pages`]' reason, one control smaller: an
+    /// Frozen for the Insert-pages window's reason, one control smaller: an
     /// operator who opens this window on page 7 and then pages away must not
     /// find the picture landing on page 9. The window says which page, so the
     /// choice is checkable.
@@ -91,9 +94,9 @@ pub struct InsertImageDialog {
     page_size_pt: (f64, f64),
     /// The box, in millimetres from the page's bottom-left.
     /// The operator's offer to point at the page instead of typing —
-    /// `OPERATOR_REQUESTS.md` O66. See [`crate::dialogs::placing`]; it holds
+    /// `OPERATOR_REQUESTS.md` O66. See [`crate::placing`]; it holds
     /// one boolean and derives everything else.
-    place: crate::dialogs::placing::PlaceHandoff,
+    place: PlaceHandoff,
     x_mm: f64,
     /// See [`Self::x_mm`].
     y_mm: f64,
@@ -112,15 +115,17 @@ pub struct InsertImageDialog {
     insert_requested: bool,
     /// Set by Cancel, consumed by [`Self::show`].
     close_requested: bool,
+    /// What this window asks of the application.
+    host: Host,
 }
 
 impl InsertImageDialog {
     /// Open the window for an already-imported picture.
     #[must_use]
-    pub fn open(image: Arc<Picture>, name: String, doc: &OpenDoc) -> Self {
+    pub fn open(image: Arc<Picture>, name: String, doc: &OpenDoc, host: Host) -> Self {
         let page_index = doc.view.page_index;
         let (pw, ph) = doc.pages.get(page_index).map_or((0.0, 0.0), |page| {
-            let (w, h) = crate::viewer::page_extent_pts(page);
+            let (w, h) = pdfcer_gui_base::viewer::page_extent_pts(page);
             (f64::from(w), f64::from(h))
         });
         let (nw, nh) = image.natural_size_pt();
@@ -139,14 +144,15 @@ impl InsertImageDialog {
             name,
             page_index,
             page_size_pt: (pw, ph),
-            place: crate::dialogs::placing::PlaceHandoff::default(),
-            x_mm: crate::units::mm_from_points(((pw - w) / 2.0).max(0.0)),
-            y_mm: crate::units::mm_from_points(((ph - h) / 2.0).max(0.0)),
-            width_mm: crate::units::mm_from_points(w).max(MIN_MM),
-            height_mm: crate::units::mm_from_points(h).max(MIN_MM),
+            place: PlaceHandoff::default(),
+            x_mm: pdfcer_gui_base::units::mm_from_points(((pw - w) / 2.0).max(0.0)),
+            y_mm: pdfcer_gui_base::units::mm_from_points(((ph - h) / 2.0).max(0.0)),
+            width_mm: pdfcer_gui_base::units::mm_from_points(w).max(MIN_MM),
+            height_mm: pdfcer_gui_base::units::mm_from_points(h).max(MIN_MM),
             fit: ImageFit::Contain,
             insert_requested: false,
             close_requested: false,
+            host,
         }
     }
 
@@ -162,17 +168,14 @@ impl InsertImageDialog {
         // That is the difference between stepping aside and being dismissed,
         // and it is why his numbers survive the trip.
         //
-        // `hidden` is DERIVED from `canvas::placing`'s pending record, so
+        // The answer is DERIVED from `canvas::placing`'s pending record, so
         // whatever clears that record brings this window back — Escape, a mode
         // change, another tool, the document closing. There is no flag here to
         // forget to clear, which is the bug the Set-scale round trip has.
-        if self
-            .place
-            .hidden(ctx, crate::canvas::placing::PlaceKind::Image)
-        {
+        if (self.host.image_placement_pending)(ctx) {
             return true;
         }
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "insert-image", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(480.0, 620.0),
@@ -235,12 +238,12 @@ impl InsertImageDialog {
 
     /// **Write a placed rectangle back into the four millimetre fields** — O66.
     pub fn place(&mut self, rect: Rect) {
-        self.x_mm = crate::units::mm_from_points(rect.llx);
-        self.y_mm = crate::units::mm_from_points(rect.lly);
+        self.x_mm = pdfcer_gui_base::units::mm_from_points(rect.llx);
+        self.y_mm = pdfcer_gui_base::units::mm_from_points(rect.lly);
         let (w, h) = (rect.urx - rect.llx, rect.ury - rect.lly);
         if w > 0.0 && h > 0.0 {
-            self.width_mm = crate::units::mm_from_points(w).max(MIN_MM);
-            self.height_mm = crate::units::mm_from_points(h).max(MIN_MM);
+            self.width_mm = pdfcer_gui_base::units::mm_from_points(w).max(MIN_MM);
+            self.height_mm = pdfcer_gui_base::units::mm_from_points(h).max(MIN_MM);
         }
     }
 
@@ -281,6 +284,63 @@ impl InsertImageDialog {
         self.source_rows(ui);
         ui.add_space(8.0);
 
+        self.placement_rows(ui);
+
+        // --- how it fits ---------------------------------------------------
+        if self.image.raster().is_none() {
+            ui.weak(t::drawing_fills_the_box());
+            ui.add_space(8.0);
+            self.commit_row(ui);
+            return;
+        }
+        ui.label(t::fit_heading());
+        for option in [ImageFit::Contain, ImageFit::Stretch] {
+            ui.radio_value(&mut self.fit, option, t::fit_name(option));
+        }
+        ui.weak(t::fit_hint(self.fit));
+        let Some(spec) = self.spec(self.rect_pt()) else {
+            return;
+        };
+
+        // The landing, from the ENGINE's own arithmetic. Shown only when it
+        // differs from the box, which under `Stretch` is never.
+        let placed = spec.placed_rect();
+        let asked = self.rect_pt();
+        let differs = (placed.urx - placed.llx - (asked.urx - asked.llx)).abs() > 0.5
+            || (placed.ury - placed.lly - (asked.ury - asked.lly)).abs() > 0.5;
+        if differs {
+            ui.weak(t::placed_note(
+                pdfcer_gui_base::units::mm_from_points(placed.urx - placed.llx),
+                pdfcer_gui_base::units::mm_from_points(placed.ury - placed.lly),
+            ));
+        }
+        // The resolution, previewed — the number that decides whether the
+        // sheet plots, shown beside the spinners that set it rather than after
+        // the commit that fixes it.
+        //
+        // From `effective_dpi()` and `below_screen_resolution()`, which are the
+        // SAME calls `add_image` makes to build its own disclosure. Nothing
+        // here computes a resolution: the naive four-liner would have measured
+        // `rect` rather than the placed rectangle and reported a figure low by
+        // exactly the letterbox ratio under `Contain`.
+        //
+        // Not `weak` when it is soft. This is the one line in the window that
+        // changes what an operator should do, and a quiet grey sentence is the
+        // one they skip.
+        let dpi = t::dpi_preview(spec.effective_dpi(), spec.below_screen_resolution());
+        if spec.below_screen_resolution() {
+            ui.label(dpi);
+        } else {
+            ui.weak(dpi);
+        }
+        ui.add_space(8.0);
+
+        self.commit_row(ui);
+    }
+
+    /// Where the picture goes: the page, the four millimetre fields, and
+    /// the offer to point at the page instead.
+    fn placement_rows(&mut self, ui: &mut Ui) {
         // --- where it goes ------------------------------------------------
         // No `.strong()` — R84 / DEFECTS.md D11.
         ui.label(t::placement_heading());
@@ -290,7 +350,7 @@ impl InsertImageDialog {
 
         let max_mm = {
             let (pw, ph) = self.page_size_pt;
-            crate::units::mm_from_points(pw.max(ph)).max(MIN_MM)
+            pdfcer_gui_base::units::mm_from_points(pw.max(ph)).max(MIN_MM)
         };
         ui.horizontal(|ui| {
             ui.label(t::placement_x());
@@ -321,57 +381,6 @@ impl InsertImageDialog {
         // says out loud.
         self.place.button(ui, REGION_PLACE);
         ui.add_space(8.0);
-
-        // --- how it fits ---------------------------------------------------
-        if self.image.raster().is_none() {
-            ui.weak(t::drawing_fills_the_box());
-            ui.add_space(8.0);
-            self.commit_row(ui);
-            return;
-        }
-        ui.label(t::fit_heading());
-        for option in [ImageFit::Contain, ImageFit::Stretch] {
-            ui.radio_value(&mut self.fit, option, t::fit_name(option));
-        }
-        ui.weak(t::fit_hint(self.fit));
-        let Some(spec) = self.spec(self.rect_pt()) else {
-            return;
-        };
-
-        // The landing, from the ENGINE's own arithmetic. Shown only when it
-        // differs from the box, which under `Stretch` is never.
-        let placed = spec.placed_rect();
-        let asked = self.rect_pt();
-        let differs = (placed.urx - placed.llx - (asked.urx - asked.llx)).abs() > 0.5
-            || (placed.ury - placed.lly - (asked.ury - asked.lly)).abs() > 0.5;
-        if differs {
-            ui.weak(t::placed_note(
-                crate::units::mm_from_points(placed.urx - placed.llx),
-                crate::units::mm_from_points(placed.ury - placed.lly),
-            ));
-        }
-        // The resolution, previewed — the number that decides whether the
-        // sheet plots, shown beside the spinners that set it rather than after
-        // the commit that fixes it.
-        //
-        // From `effective_dpi()` and `below_screen_resolution()`, which are the
-        // SAME calls `add_image` makes to build its own disclosure. Nothing
-        // here computes a resolution: the naive four-liner would have measured
-        // `rect` rather than the placed rectangle and reported a figure low by
-        // exactly the letterbox ratio under `Contain`.
-        //
-        // Not `weak` when it is soft. This is the one line in the window that
-        // changes what an operator should do, and a quiet grey sentence is the
-        // one they skip.
-        let dpi = t::dpi_preview(spec.effective_dpi(), spec.below_screen_resolution());
-        if spec.below_screen_resolution() {
-            ui.label(dpi);
-        } else {
-            ui.weak(dpi);
-        }
-        ui.add_space(8.0);
-
-        self.commit_row(ui);
     }
 
     /// The source file's name, then what the picture or drawing is and its
@@ -383,8 +392,8 @@ impl InsertImageDialog {
         });
         let (nw, nh) = self.image.natural_size_pt();
         let (w_mm, h_mm) = (
-            crate::units::mm_from_points(nw),
-            crate::units::mm_from_points(nh),
+            pdfcer_gui_base::units::mm_from_points(nw),
+            pdfcer_gui_base::units::mm_from_points(nh),
         );
         let Some(raster) = self.image.raster() else {
             ui.horizontal(|ui| {
@@ -437,10 +446,10 @@ impl InsertImageDialog {
 #[must_use]
 fn rect_pt(x_mm: f64, y_mm: f64, width_mm: f64, height_mm: f64) -> Rect {
     Rect {
-        llx: crate::units::points_from_mm(x_mm),
-        lly: crate::units::points_from_mm(y_mm),
-        urx: crate::units::points_from_mm(x_mm + width_mm),
-        ury: crate::units::points_from_mm(y_mm + height_mm),
+        llx: pdfcer_gui_base::units::points_from_mm(x_mm),
+        lly: pdfcer_gui_base::units::points_from_mm(y_mm),
+        urx: pdfcer_gui_base::units::points_from_mm(x_mm + width_mm),
+        ury: pdfcer_gui_base::units::points_from_mm(y_mm + height_mm),
     }
 }
 
@@ -479,10 +488,15 @@ fn spinner(ui: &mut Ui, value: &mut f64, range: std::ops::RangeInclusive<f64>) -
 
 /// Open the window for `status`, or decline.
 #[must_use]
-pub fn open_for(status: &Status, image: Arc<Picture>, name: String) -> Option<InsertImageDialog> {
+pub fn open_for(
+    status: &Status,
+    image: Arc<Picture>,
+    name: String,
+    host: Host,
+) -> Option<InsertImageDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => {
-            Some(InsertImageDialog::open(image, name, doc))
+            Some(InsertImageDialog::open(image, name, doc, host))
         }
         _ => None,
     }
@@ -500,10 +514,10 @@ mod tests {
     #[test]
     fn a_millimetre_is_the_definition() {
         // A4's width, to the precision a placement needs.
-        assert!((crate::units::points_from_mm(210.0) - 595.2755905511812).abs() < 1e-9);
+        assert!((pdfcer_gui_base::units::points_from_mm(210.0) - 595.2755905511812).abs() < 1e-9);
         // And back, because this dialogue round-trips: the operator drags in
         // points and types in millimetres, in the same session, on one box.
-        assert!((crate::units::mm_from_points(595.2755905511812) - 210.0).abs() < 1e-9);
+        assert!((pdfcer_gui_base::units::mm_from_points(595.2755905511812) - 210.0).abs() < 1e-9);
     }
 
     /// A4 in points, the sheet every case below is measured against.
