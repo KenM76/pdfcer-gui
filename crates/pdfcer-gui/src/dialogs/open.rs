@@ -77,7 +77,7 @@ impl DialogsState {
         if self.ocr.is_some() {
             return;
         }
-        self.ocr = ocr::open_for(status, picked, prefs);
+        self.ocr = ocr::open_for(status, picked, prefs, super::ocrhost::HOST);
     }
 
     /// Open Security ▸ Remove metadata for the document in `status`.

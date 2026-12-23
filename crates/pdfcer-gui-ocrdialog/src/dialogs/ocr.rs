@@ -5,15 +5,16 @@
 //! **enforcement point for two rules** that would otherwise have nowhere to
 //! live in this build.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/ocr.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocrdialog/dialogs/ocr.md`.
 
 use std::path::{Path, PathBuf};
 
 use egui_shell::theme::Theme;
 
-use crate::app::state::{OpenDoc, Status};
-use crate::ocr::{self, EngineId, Job, ProgramRun, Refusal, Request};
+use crate::host::Host;
+use crate::ocr::{self, EngineId, Job, Refusal, Request};
 use crate::text::ocr as t;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 use super::page_scope::PageScope;
 
@@ -46,15 +47,9 @@ const REGION_SKIP: &str = "ocr-skip"; // ui-text-exempt: trace region name, neve
 const REGION_NO_ENGINE: &str = "ocr-no-engine"; // ui-text-exempt: trace region name, never displayed
 const REGION_OPEN_MANAGER: &str = "ocr-open-manager"; // ui-text-exempt: trace region name, never displayed
 /// The command the no-engine button runs.
-const MANAGER_COMMAND: &str = "file.ocr_models"; // ui-text-exempt: a command id, never displayed
+pub const MANAGER_COMMAND: &str = "file.ocr_models"; // ui-text-exempt: a command id, never displayed
 /// The control that starts recognition.
 const REGION_RUN: &str = "ocr-run"; // ui-text-exempt: trace region name, never displayed
-/// The live progress line, drawn once a page has finished.
-const REGION_PROGRESS: &str = "ocr-progress"; // ui-text-exempt: trace region name
-/// The control that finishes the page in hand and keeps everything.
-const REGION_STOP: &str = "ocr-stop"; // ui-text-exempt: trace region name
-/// The control that abandons the run.
-const REGION_CANCEL: &str = "ocr-cancel"; // ui-text-exempt: trace region name
 /// Close on the refusal, where there is nothing to run.
 const REGION_CLOSE: &str = "ocr-close"; // ui-text-exempt: trace region name
 
@@ -74,32 +69,7 @@ enum Phase {
     ///
     /// It carries the run's counts rather than the words, which have already
     /// been handed to the session by the time this phase is entered.
-    Applied {
-        /// How many pages got words.
-        written: usize,
-        /// How many were visited and produced none.
-        skipped: usize,
-        /// How many words in total.
-        words: usize,
-        /// `Some((attempted, of))` when the operator pressed **Stop**.
-        ///
-        /// The whole reason this field exists: a stopped run is a success
-        /// with a caveat, and the caveat must be SAID. Without it, somebody who
-        /// ended a 200-page recognition at page 40 is left believing the
-        /// document is done — and finds out months later, searching for a word
-        /// on page 150 that is not in the layer.
-        stopped_at: Option<(usize, usize)>,
-        /// Whether the engine scored its words.
-        confidence: bool,
-        /// The engine's own sentence about the run, shown verbatim.
-        disclosure: Option<String>,
-        /// The separate program that read the pages, when one did.
-        program: Option<ProgramRun>,
-        /// The word lists the run used, in the engine's words.
-        word_lists: String,
-        /// The enlargement the pages were read through, when one was asked.
-        enlarged: Option<crate::ocr::Enlarged>,
-    },
+    Applied(super::ocr_phase::Applied),
     /// **The operator pressed Cancel.** Nothing was kept and nothing written.
     ///
     /// Its own phase rather than a `Refused`, because it is not a refusal:
@@ -134,6 +104,8 @@ pub struct OcrDialog {
     models: super::ocr_model::ModelPicker,
     /// Word lists and read-by-layout.
     reading: super::ocr_reading::Reading,
+    /// The application's word-list picker.
+    host: Host,
     /// Enlarge before reading.
     enlarge: crate::ocrwidgets::upscale::Enlarge,
     /// Searchable image or editable text.
@@ -188,7 +160,8 @@ impl OcrDialog {
     pub(super) fn open(
         doc: &OpenDoc,
         picked: Vec<usize>,
-        prefs: &crate::app::prefs::Prefs,
+        prefs: &pdfcer_gui_base::prefs::Prefs,
+        host: Host,
     ) -> Self {
         let models = super::ocr_model::ModelPicker::open(prefs);
         let engine = models
@@ -202,6 +175,7 @@ impl OcrDialog {
             skip_pages_with_text: true,
             models,
             reading: super::ocr_reading::Reading::default(),
+            host,
             enlarge: crate::ocrwidgets::upscale::Enlarge::default(),
             output: crate::ocrwidgets::output::Output::default(),
             engine,
@@ -215,12 +189,12 @@ impl OcrDialog {
     }
 
     /// Draw one frame. Returns `false` when the dialog should close.
-    pub(super) fn show(
+    pub fn show(
         &mut self,
         ctx: &egui::Context,
         doc: &OpenDoc,
-        actions: &mut Vec<crate::app::actions::Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
         self.poll_worker(actions);
         // The manager added or removed a model while this window was open.
@@ -238,7 +212,7 @@ impl OcrDialog {
         // there is no `egui::Window` response rect to take it from;
         // `ui.max_rect()` is the same rectangle in the coordinates the harness
         // converts, and `dialogs::host` tags it with this viewport.
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "ocr", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(560.0, 420.0),
@@ -255,7 +229,7 @@ impl OcrDialog {
         if std::mem::take(&mut self.open_manager) {
             // ui-text-exempt: diagnostic trace, never displayed.
             crate::diag::trace(|| "ocr-open-manager".to_owned());
-            actions.push(crate::app::actions::Action::Command(
+            actions.push(pdfcer_gui_base::appaction::Action::Command(
                 MANAGER_COMMAND.to_owned(),
             ));
         }
@@ -281,7 +255,7 @@ impl OcrDialog {
     }
 
     /// Move a finished job into the phase that describes its answer.
-    fn poll_worker(&mut self, actions: &mut Vec<crate::app::actions::Action>) {
+    fn poll_worker(&mut self, actions: &mut Vec<pdfcer_gui_base::appaction::Action>) {
         let Phase::Working(job) = &mut self.phase else {
             return;
         };
@@ -318,62 +292,17 @@ impl OcrDialog {
         };
         self.phase = match outcome {
             Ok(recognised) => {
-                crate::diag::trace(|| {
-                    format!(
-                        // ui-text-exempt: diagnostic trace, never displayed.
-                        //
-                        // `recognised=` beside the page counts, because a
-                        // count of pages alone is not an ink trail: a
-                        // build whose placement silently dropped every word
-                        // would emit an otherwise identical line, and the pair
-                        // is what makes the numbers comparable from a trace
-                        // alone. What was WRITTEN is reported separately by
-                        // the edit itself — see `Action::ApplyOcr` — because
-                        // that is now a different subsystem's answer.
-                        "ocr-recognised pages={} skipped={} recognised={} dpi={:.0} enlarged={}",
-                        recognised.pages_written,
-                        recognised.pages_skipped,
-                        recognised.words_recognised,
-                        recognised.effective_dpi,
-                        recognised.enlarged.map_or_else(
-                            || "none".to_owned(),
-                            |e| format!("{}x{}->{}x{}", e.from.0, e.from.1, e.to.0, e.to.1),
-                        ),
-                    )
-                });
-                let phase = Phase::Applied {
-                    written: recognised.pages_written,
-                    skipped: recognised.pages_skipped,
-                    words: recognised.words_recognised,
-                    confidence: recognised.confidence,
-                    disclosure: recognised.disclosure.clone(),
-                    program: recognised.program.clone(),
-                    word_lists: recognised.dictionary_note.clone(),
-                    enlarged: recognised.enlarged,
-                    // Carried into the outcome so the sentence the operator
-                    // reads afterwards can say the run ended early. A partial
-                    // layer reported as a whole one is the failure this whole
-                    // pair of buttons has to avoid.
-                    stopped_at,
-                };
-                // **The edit is raised here, in the poll, rather than in the
-                // window body.**
-                //
-                // Two reasons, and the second is the one that matters. A dialog
-                // scrolled behind another window still polls, so the operator's
-                // recognition lands whether or not this window drew — the same
-                // argument that put `poll_worker` outside `body` in the first
-                // place. And a body that raised an edit would raise it on
-                // *every* frame it drew this phase, which is forty undo entries
-                // for one recognition.
-                actions.push(crate::app::actions::Action::ApplyOcr {
+                let applied = super::ocr_phase::Applied::of(&recognised, stopped_at);
+                // The edit is raised in the poll, not the body: a window behind
+                // another still polls, so the recognition lands whether or not
+                // it drew, and a body would raise it on every frame it drew.
+                actions.push(pdfcer_gui_base::appaction::Action::ApplyOcr {
                     pages: recognised.pages,
                     engine: recognised.engine,
-                    // Drawn only while Ready, so it is the choice the run
-                    // started with.
+                    // Drawn only while Ready: the choice the run started with.
                     output: self.output.chosen(),
                 });
-                phase
+                Phase::Applied(applied)
             }
             Err(refusal) => {
                 crate::diag::trace(|| {
@@ -406,183 +335,8 @@ impl OcrDialog {
 
         match &self.phase {
             Phase::Ready => self.ready(ui, doc),
-            Phase::Working(job) => {
-                // **Ask for the next frame explicitly, and do not rely on
-                // the spinner to do it.**
-                //
-                // The worker is on another thread and nothing it does generates
-                // an input event. egui is immediate-mode and idle: with no
-                // input and no repaint request, this window would draw ONCE at
-                // the moment the run started and then hold that frame until the
-                // operator moved the mouse over it — a stopped spinner above a
-                // progress line reading `Page 1 of 8`, which is a **pixel-exact
-                // rendition of the frozen application he asked us to rule out.**
-                //
-                // It works today without this line, and that is the trap.
-                // `egui::Spinner` calls `ui.request_repaint()` itself because
-                // it is animated (`egui-0.35.0/src/widgets/spinner.rs:40`). So the
-                // whole visibility of this feature currently rests on a
-                // side effect of a decorative widget, and anyone replacing the
-                // spinner with a progress bar — a completely reasonable change,
-                // and one this dialog will plausibly get — would silently take
-                // the live progress with it and leave every unit test green.
-                //
-                // One redundant call per frame during a run costs nothing.
-                // Stating the dependency is the point.
-                ui.ctx().request_repaint();
-                ui.horizontal(|ui| {
-                    // **A BARE `ui.spinner()` IS INVISIBLE IN ALL THREE
-                    // PRESETS — A15f, which the widened contrast gate catches,
-                    // and it is the funniest defect in the tree because this
-                    // control exists to prove the program has not frozen.**
-                    //
-                    // `egui::Spinner` resolves its own colour from
-                    // `visuals.strong_text_color()` (egui-0.35
-                    // `egui-0.35.0/src/widgets/spinner.rs:44`) and draws it on
-                    // `window_fill`. That accessor **is**
-                    // `widgets.active.fg_stroke.color` — the ink meant for the
-                    // accent FILL — so on a dialog background the luminance gap
-                    // measures **Quiet 17.9 / Airy 5.0 / Dark 29.1** against a
-                    // readable floor of 90. Airy is white on white to within
-                    // five levels.
-                    //
-                    // Those are the same three numbers as `DEFECTS.md` D2,
-                    // because it is the same pair: a plate colour used against
-                    // a background nobody paired it with. The fourth
-                    // recurrence.
-                    //
-                    // And `check-strong-text.sh` structurally cannot see it.
-                    // That gate greps for a `.strong()` or a colour named at a
-                    // call site; **a bare `ui.spinner()` names no colour at
-                    // all**. It took a gate that enumerates what a `Style` will
-                    // RENDER rather than what a source file SAYS.
-                    //
-                    // ⇒ Stated at the call site, in the body-text role, because
-                    // that is what this is: a spinner beside "Working…" is
-                    // content at the same weight as the sentence next to it,
-                    // not an emphasis and not a selection. Measured on
-                    // `window_fill`: Quiet 204.0 / Airy 217.1 / Dark 183.1.
-                    ui.add(
-                        egui::Spinner::new().color(egui_shell::Theme::of(ui.ctx()).palette.text),
-                    );
-                    ui.label(t::working());
-                });
-                // **WHAT IT IS DOING** — so the operator can see that the
-                // program is doing something and has not frozen on a large
-                // document.
-                //
-                // Drawn only once a page has finished. Before that the tally is
-                // all zeros, and "Page 0 of 36 — 0 words" beside a spinner says
-                // less than the spinner alone while looking like a stall on the
-                // very first page, which is the longest wait in the run.
-                let tally = job.tally();
-                if tally.attempted > 0 {
-                    ui.add_space(4.0);
-                    let said = ui.label(t::working_progress(
-                        tally.attempted,
-                        tally.of,
-                        tally.words,
-                        tally.chars,
-                    ));
-                    crate::diag::ui_rect(REGION_PROGRESS, said.rect);
-                    // The numbers the label is showing, carried out of the
-                    // borrow so they can be traced. See `traced_progress`.
-                    progress_seen = Some((tally.attempted, tally.of, tally.words, tally.chars));
-                }
-                ui.add_space(8.0);
-                // STOP FIRST, and the order is the argument. It is the
-                // non-destructive one, and this project's standing rule for a
-                // row of controls is least-destructive-first — the same reading
-                // that orders the Format tab's group. An operator reaching in a
-                // hurry meets the button that keeps their work.
-                ui.horizontal(|ui| {
-                    let stop = ui.button(t::stop_button()).on_hover_text(t::stop_tooltip());
-                    crate::diag::ui_rect(REGION_STOP, stop.rect);
-                    if stop.clicked() {
-                        job.stop();
-                    }
-                    let cancel = ui
-                        .button(t::cancel_button())
-                        .on_hover_text(t::cancel_tooltip());
-                    crate::diag::ui_rect(REGION_CANCEL, cancel.rect);
-                    if cancel.clicked() {
-                        job.cancel();
-                    }
-                });
-            }
-            Phase::Applied {
-                written,
-                skipped,
-                words,
-                stopped_at,
-                confidence,
-                disclosure,
-                program,
-                word_lists,
-                enlarged,
-            } => {
-                // **What this says now, and what it no longer has to.**
-                //
-                // Everything about choosing a destination is gone: the words
-                // are in the document, `Ctrl+Z` takes them out and `Ctrl+S`
-                // writes them. What is left is the outcome and the one
-                // disclosure this surface owes.
-                //
-                // The engine's per-page report is NOT re-rendered here. It
-                // goes through `crate::app::actions`' edit-disclosure channel
-                // with every other edit's, which is where the operator already
-                // looks — a second, differently-worded copy on this window
-                // would be two accounts of one run that could drift.
-                ui.label(t::pages_outcome(*written, *skipped));
-                // THE CAVEAT, before the reassurance.
-                //
-                // A stopped run is a success and an incomplete one, and the
-                // order these two sentences appear in decides which the
-                // operator remembers. *"It is in your document"* directly under
-                // *"40 of 200 pages"* reads as a whole job done; the other way
-                // round it reads as what it is.
-                if let Some((attempted, of)) = stopped_at {
-                    ui.add_space(6.0);
-                    ui.label(t::stopped_early(*attempted, *of));
-                }
-                ui.add_space(6.0);
-                ui.label(t::applied_to_document());
-                ui.add_space(10.0);
-                ui.separator();
-                ui.add_space(6.0);
-                // The confidence sentence stays, and stays prominent. It is the
-                // one fact a reader who skims must not miss, and it is about
-                // the RECOGNITION rather than about the edit — so it does not
-                // belong on the disclosure channel with the counts.
-                // The list below it is the engine's sentence and the program
-                // line; the confidence sentence is drawn once, above them.
-                let scored = *confidence;
-                let disclosures: Vec<String> = disclosure
-                    .iter()
-                    .cloned()
-                    .chain(program.as_ref().map(program_sentence))
-                    .chain(std::iter::once(t::word_lists_used(word_lists)))
-                    .chain(enlarged.map(|e| {
-                        crate::text::ocrupscale::enlarged(
-                            e.upscale.factor(),
-                            e.upscale.filter().as_str(),
-                            e.from,
-                            e.to,
-                        )
-                    }))
-                    .collect();
-                Self::answered(ui, &theme, confidence_sentence(scored), &disclosures);
-                let ran = program
-                    .as_ref()
-                    .map_or_else(|| "none".to_owned(), |p| p.program.display().to_string());
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed.
-                    format!(
-                        "ocr-applied written={written} skipped={skipped} words={words} scored={scored} disclosed={} program={ran}",
-                        disclosures.len(),
-                    )
-                });
-            }
+            Phase::Working(job) => progress_seen = super::ocr_phase::working(ui, job),
+            Phase::Applied(applied) => super::ocr_phase::applied(ui, &theme, applied),
             // Cancelled draws its own sentence rather than a refusal's.
             // Nothing went wrong, so there is nothing to diagnose — the
             // sentence says what was discarded and the ordinary Recognise
@@ -655,7 +409,7 @@ impl OcrDialog {
         }
         self.models.show(ui);
         self.reading
-            .show(ui, self.models.chosen().map(|c| &c.model));
+            .show(ui, self.models.chosen().map(|c| &c.model), self.host);
         let count = doc.pages.len();
         self.scope_group(ui, count);
         let first = self.scope.pages(count).and_then(|p| p.first().copied());
@@ -750,7 +504,7 @@ impl OcrDialog {
             skip_pages_with_text: self.skip_pages_with_text,
             // Through the funnel. See `ocr::Request::extract_options`.
             extract_options: {
-                use crate::app::settings::SettingsExt as _;
+                use pdfcer_gui_base::settings::SettingsExt as _;
                 doc.settings.extract_options()
             },
             policy: self.models.policy(),
@@ -759,50 +513,13 @@ impl OcrDialog {
             upscale,
             // Through the funnel, then smoothed: see `ocr::raster`.
             render_options: {
-                use crate::app::settings::SettingsExt as _;
+                use pdfcer_gui_base::settings::SettingsExt as _;
                 crate::ocr::raster_options(doc.settings.render_options(), &model)
             },
             model,
         }));
         self.remember = Some(name);
     }
-
-    /// The disclosure block: the confidence statement, then the engine's own
-    /// lines.
-    fn answered(ui: &mut egui::Ui, theme: &Theme, confidence: &str, disclosures: &[String]) {
-        ui.label(t::what_was_inferred());
-        ui.add_space(6.0);
-        ui.label(confidence);
-        ui.add_space(8.0);
-        egui::ScrollArea::vertical()
-            .auto_shrink([false, true])
-            // The same negative-height trap the About dialog documents: a
-            // window shorter than its own header makes `available_height()`
-            // minus a reservation go negative, and a negative `max_height` is
-            // a scroll area that silently draws nothing rather than an error.
-            .max_height((ui.available_height() - FOOTER_RESERVE).max(LIST_FLOOR))
-            .show(ui, |ui| {
-                for line in disclosures {
-                    ui.label(egui::RichText::new(line).color(theme.palette.text_muted));
-                    ui.add_space(4.0);
-                }
-            });
-    }
-}
-
-/// Height kept clear below the disclosure list for the save and close rows.
-const FOOTER_RESERVE: f32 = 96.0;
-
-/// The least height the disclosure list may be given.
-const LIST_FLOOR: f32 = 48.0;
-
-/// The sentence naming the separate program a run started.
-fn program_sentence(run: &ProgramRun) -> String {
-    t::program_ran(
-        &run.program.display().to_string(),
-        &run.languages,
-        run.hashed_files,
-    )
 }
 
 /// The operator-visible sentence for a refusal.
@@ -855,25 +572,17 @@ pub fn suggested_path(source: &Path) -> PathBuf {
         .map_or_else(|| PathBuf::from(&name), |dir| dir.join(&name))
 }
 
-/// The sentence saying what the engine's scores are, or that it has none.
-fn confidence_sentence(scored: bool) -> &'static str {
-    if scored {
-        t::scored_confidence()
-    } else {
-        t::no_confidence()
-    }
-}
-
 /// Open the dialog for the document in `status`, if there is one.
-pub(super) fn open_for(
+pub fn open_for(
     status: &Status,
     picked: Vec<usize>,
-    prefs: &crate::app::prefs::Prefs,
+    prefs: &pdfcer_gui_base::prefs::Prefs,
+    host: Host,
 ) -> Option<OcrDialog> {
     let Status::Open(doc) = status else {
         return None;
     };
-    Some(OcrDialog::open(doc, picked, prefs))
+    Some(OcrDialog::open(doc, picked, prefs, host))
 }
 
 #[cfg(test)]
@@ -954,20 +663,13 @@ mod tests {
             open_for(
                 &Status::Empty,
                 Vec::new(),
-                &crate::app::prefs::Prefs::default()
+                &pdfcer_gui_base::prefs::Prefs::default(),
+                crate::host::Host {
+                    words_answered: || false,
+                    pick_words: || None,
+                },
             )
             .is_none()
-        );
-    }
-
-    /// The no-engine button raises the command the ribbon registers.
-    #[test]
-    fn the_manager_button_raises_a_registered_command() {
-        let mut registry = egui_shell::commands::CommandRegistry::new();
-        crate::shell::commands::register(&mut registry);
-        assert!(
-            registry.get(MANAGER_COMMAND).is_some(),
-            "`{MANAGER_COMMAND}` is not registered, so the button would do nothing"
         );
     }
 }

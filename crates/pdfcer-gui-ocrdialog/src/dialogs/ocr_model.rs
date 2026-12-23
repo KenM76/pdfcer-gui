@@ -6,9 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/catalog.md`.
 
-use crate::app::prefs::Prefs;
 use crate::ocr::catalog::{self, Catalog, Choice, Start};
 use crate::text::ocrmodels as t;
+use pdfcer_gui_base::prefs::Prefs;
 
 /// The drop-down's rect; item `N` is `ocr-model.item.N`.
 const REGION: &str = "ocr-model"; // ui-text-exempt: trace region name, never displayed

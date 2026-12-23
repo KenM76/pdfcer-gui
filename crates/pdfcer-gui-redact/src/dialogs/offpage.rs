@@ -6,15 +6,16 @@
 //! **Ken, 2026-09-10:** *"how do I view and edit objects that are off of the
 //! page? we added this feature but I didn't see how to enable it."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/offpage.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-redact/dialogs/offpage.md`.
 
 use egui::Ui;
 
 use pdfcer_core::offpage::{self, PageScan, UnreadablePage};
 
-use crate::app::actions::{Action, RedactAction};
-use crate::app::state::{OpenDoc, Status};
 use crate::text::offpage as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::RedactAction;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -161,7 +162,7 @@ impl OffPageDialog {
             ctx.request_repaint();
         }
 
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "offpage", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(620.0, 560.0),

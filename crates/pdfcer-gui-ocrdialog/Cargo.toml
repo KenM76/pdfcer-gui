@@ -1,14 +1,14 @@
-# pdfcer-gui-ocrdialog: the scan-repair windows. File > Straighten scans and
-# Enlarge scans, the run's outcome log, and the page-scope radios Recognise
-# text shares. `pdfcer-gui` re-exports each at its old `dialogs::` path and
-# keeps the slots, wiring and the interpreter that turns each page.
+# pdfcer-gui-ocrdialog: the scan windows. File > Straighten scans, Enlarge
+# scans, Recognise text and Remove OCR text, the run's outcome log, and the
+# page-scope radios they share. `pdfcer-gui` re-exports each at its old
+# `dialogs::` path and keeps the slots, wiring and the edits the runs queue.
 #
 # Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-ocr`
 # because base depends on that one and it must not depend on base. See
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-ocrdialog"
-description = "The pdfcer-gui scan-repair windows: Straighten scans, Enlarge scans and the page-scope radios."
+description = "The pdfcer-gui scan windows: Straighten scans, Enlarge scans, Recognise text, Remove OCR text and the page-scope radios."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true

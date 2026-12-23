@@ -1,0 +1,26 @@
+# pdfcer-gui-redact: the irreversible half of redaction. Edit > Apply
+# redactions (the report, the acknowledgements and the write) and the census
+# of content drawn off the page. `pdfcer-gui` re-exports each at its old
+# `dialogs::` path and keeps the slots, wiring and the edits the windows queue.
+#
+# Depends on base, never on `pdfcer-gui`. Redaction's model lives in base, so
+# this crate sits beside it rather than under a feature crate. See
+# `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-redact"
+description = "The pdfcer-gui redaction windows: Apply redactions and the off-page census."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

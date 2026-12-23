@@ -92,9 +92,12 @@ members = [
     "crates/pdfcer-gui-signdialog",
     # pdfcer-gui-optimize — Save a compacted copy and Make pictures smaller.
     "crates/pdfcer-gui-optimize",
-    # pdfcer-gui-ocrdialog — Straighten and Enlarge scans and the page-scope radios;
+    # pdfcer-gui-ocrdialog — Straighten and Enlarge scans, Recognise text, Remove OCR text;
     # beside pdfcer-gui-ocr because base depends on that one.
     "crates/pdfcer-gui-ocrdialog",
+    # pdfcer-gui-redact — Apply redactions and the off-page census; beside base,
+    # which owns redaction's model.
+    "crates/pdfcer-gui-redact",
     # pdfcer-gui-forms — form fields: the field model, on-page editors and the
     # Forms panel.
     "crates/pdfcer-gui-forms",

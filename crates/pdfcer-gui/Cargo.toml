@@ -284,8 +284,10 @@ pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
 pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
 # pdfcer-gui-optimize: the file-optimisation windows, re-exported at their `dialogs::` paths.
 pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
-# pdfcer-gui-ocrdialog: the scan-repair windows, re-exported at their `dialogs::` paths.
+# pdfcer-gui-ocrdialog: the scan and OCR windows, re-exported at their `dialogs::` paths.
 pdfcer-gui-ocrdialog = { path = "../pdfcer-gui-ocrdialog" }
+# pdfcer-gui-redact: the redaction windows, re-exported at their `dialogs::` paths.
+pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
 # pdfcer-gui-forms: the form-field model, on-page editors and the Forms panel.
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 # pdfcer-gui-properties: the Properties panel's selection sections.

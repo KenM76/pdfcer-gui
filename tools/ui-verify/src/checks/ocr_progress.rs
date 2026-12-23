@@ -298,8 +298,8 @@ fn drive_progress(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option
              (about {} seconds) passed with no `{PROGRESS_EVENT}` line at all — not one page \
              finished, or a page finished and the dialog did not draw the tally.\n\n\
              This is the operator's own complaint, reproduced: *\"the user can see that it is \
-             doing something and hasn't frozen\"*. Look at `dialogs::ocr`'s `Phase::Working` \
-             arm and at `Job::tally`. Trace: {}.",
+             doing something and hasn't frozen\"*. Look at `dialogs::ocr_phase::working` \
+             and at `Job::tally`. Trace: {}.",
             u64::from(FIRST_PAGE_FRAMES) * 25 / 1000,
             session.trace_path().display()
         )));
@@ -362,7 +362,7 @@ fn drive_progress(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option
              still frame, and it is exactly what an operator reads as a frozen program.\n\n\
              The likeliest cause is that nothing requested the next frame. egui is \
              immediate-mode and idle; the OCR worker is on another thread and generates no \
-             input events, so unless `dialogs::ocr`'s `Phase::Working` arm calls \
+             input events, so unless `dialogs::ocr_phase::working` calls \
              `ctx.request_repaint()` the window holds whatever frame it drew when the run \
              started. It also worked, for a while, purely because `egui::Spinner` requests a \
              repaint for its own animation — so check whether the spinner is still there. \

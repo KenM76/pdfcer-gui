@@ -281,6 +281,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-signdialog" / "src",
     ROOT / "crates" / "pdfcer-gui-optimize" / "src",
     ROOT / "crates" / "pdfcer-gui-ocrdialog" / "src",
+    ROOT / "crates" / "pdfcer-gui-redact" / "src",
     ROOT / "crates" / "pdfcer-gui-forms" / "src",
     ROOT / "crates" / "pdfcer-gui-properties" / "src",
     ROOT / "crates" / "pdfcer-gui-textedit" / "src",

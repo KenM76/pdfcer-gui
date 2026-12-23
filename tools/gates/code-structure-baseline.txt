@@ -61,11 +61,9 @@ file crates/pdfcer-gui/src/canvas/interact.rs
 file crates/pdfcer-gui/src/canvas/painting.rs
 file crates/pdfcer-gui/src/canvas/present.rs
 file crates/pdfcer-gui/src/dialogs/mod.rs
-file crates/pdfcer-gui/src/dialogs/ocr.rs
 file crates/pdfcer-gui-printdialog/src/print/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/preview/mod.rs
 file crates/pdfcer-gui/src/dialogs/protect.rs
-file crates/pdfcer-gui/src/dialogs/redact.rs
 file crates/pdfcer-gui/src/dialogs/textannot.rs
 file crates/pdfcer-gui-properties/src/fieldedit.rs
 file crates/pdfcer-gui/src/shell/menus.rs
@@ -282,8 +280,6 @@ fn crates/pdfcer-gui/src/dialogs/insert_image.rs::body
 fn crates/pdfcer-gui/src/dialogs/mod.rs::close_document_scoped
 fn crates/pdfcer-gui/src/dialogs/mod.rs::show
 fn crates/pdfcer-gui/src/dialogs/new_document.rs::body
-fn crates/pdfcer-gui/src/dialogs/ocr.rs::body
-fn crates/pdfcer-gui/src/dialogs/ocr.rs::poll_worker
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::body
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::footer
 fn crates/pdfcer-gui-printdialog/src/print/mod.rs::open
@@ -296,9 +292,6 @@ fn crates/pdfcer-gui-printdialog/src/print/preview/mod.rs::paint
 fn crates/pdfcer-gui-printdialog/src/print/preview/mod.rs::strip
 fn crates/pdfcer-gui-printdialog/src/print/tabs.rs::pages_layout
 fn crates/pdfcer-gui/src/dialogs/protect.rs::change_section
-fn crates/pdfcer-gui/src/dialogs/redact.rs::commit
-fn crates/pdfcer-gui/src/dialogs/redact.rs::gates
-fn crates/pdfcer-gui/src/dialogs/redact.rs::report
 fn crates/pdfcer-gui-measure/src/scale_dialog.rs::body
 fn crates/pdfcer-gui/src/dialogs/settings/fonts.rs::folders
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::page_body

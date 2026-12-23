@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use crate::ocr::{Dictionaries, ReadingOffer};
 use pdfcer_core::ocr::addons::OcrModel;
 
-use crate::app::files::Picked;
+use crate::host::Host;
 use crate::text::ocr as t;
 
 /// The word-list group, for a driven check.
@@ -30,8 +30,6 @@ const REGION_ADD_WORDS: &str = "ocr-add-words"; // ui-text-exempt: trace region 
 const REGION_LAYOUT: &str = "ocr-by-layout"; // ui-text-exempt: trace region name
 /// The engine's refusal of the whole choice.
 const REGION_REFUSED: &str = "ocr-reading-refused"; // ui-text-exempt: trace region name
-/// Answers the word-file picker in driven runs.
-const DIAG_WORDS_PATH: &str = "PDFCER_DIAG_WORDS_PATH"; // ui-text-exempt: an environment variable name
 
 /// One question put to the engine: the model's folder and name, the word
 /// lists and whether to read by layout.
@@ -119,7 +117,7 @@ impl Reading {
     }
 
     /// Draw the group for the chosen model.
-    pub(super) fn show(&mut self, ui: &mut egui::Ui, model: Option<&OcrModel>) {
+    pub(super) fn show(&mut self, ui: &mut egui::Ui, model: Option<&OcrModel>, host: Host) {
         let Some(model) = model else { return };
         let offer = self.refresh_offer(model);
         let (drop, files) = (offer.drop_lists, offer.word_files);
@@ -135,7 +133,7 @@ impl Reading {
                     crate::diag::ui_rect(REGION_NO_LISTS, none.rect);
                 }
                 if files {
-                    self.word_files(ui);
+                    self.word_files(ui, host);
                 }
             });
             crate::diag::ui_rect(REGION_WORDS, group.response.rect);
@@ -172,7 +170,7 @@ impl Reading {
     }
 
     /// The added word files, each removable, and the control that adds one.
-    fn word_files(&mut self, ui: &mut egui::Ui) {
+    fn word_files(&mut self, ui: &mut egui::Ui, host: Host) {
         let mut remove = None;
         for (i, path) in self.user_words.iter().enumerate() {
             ui.horizontal(|ui| {
@@ -189,33 +187,12 @@ impl Reading {
             .button(t::add_word_file())
             .on_hover_text(t::add_word_file_tooltip());
         crate::diag::ui_rect(REGION_ADD_WORDS, add.rect);
-        if (add.clicked() || crate::app::files::answered(DIAG_WORDS_PATH))
-            && let Picked::Path(path) = pick_word_list()
+        if (add.clicked() || (host.words_answered)())
+            && let Some(path) = (host.pick_words)()
         {
             self.user_words.push(path);
         }
     }
-}
-
-/// Ask for a word file: the diagnostic seam when set, else the native dialog.
-fn pick_word_list() -> Picked {
-    let (answer, source) = match crate::app::files::seeded(DIAG_WORDS_PATH) {
-        Some(answer) => (answer, "env"), // ui-text-exempt: trace token
-        None => (
-            crate::filedialog::FileDialog::new()
-                .set_title(t::add_word_file())
-                .add_filter(crate::text::files::filter_text(), &["txt"])
-                .add_filter(crate::text::files::filter_all(), &["*"])
-                .pick_file()
-                .map_or(Picked::Cancelled, Picked::Path),
-            "native", // ui-text-exempt: trace token
-        ),
-    };
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        format!("ocr-words-picked source={source} answer={answer:?}")
-    });
-    answer
 }
 
 #[cfg(test)]

@@ -80,11 +80,10 @@ pub mod insert_model;
 pub mod launch;
 pub mod link;
 pub mod new_document;
-pub mod ocr;
-/// Recognise text's model list.
-mod ocr_model;
-/// Recognise text's word lists and read-by-layout choice.
-mod ocr_reading;
+/// File ▸ Recognise text: which pages, which model, and the run's outcome.
+pub use pdfcer_gui_ocrdialog::dialogs::ocr;
+/// Recognise text's word-list picker, handed to its window.
+mod ocrhost;
 /// How a window offers to step aside so the operator can point at the page —
 /// `OPERATOR_REQUESTS.md` O66. The dialog half of `canvas::placing`.
 /// The box that lets an encrypted document be opened. Its header records the
@@ -106,7 +105,7 @@ pub mod prepress;
 /// Security ▸ Remove metadata: the description entries, ticked to remove.
 pub mod remove_metadata;
 /// File ▸ Remove OCR text: which pages, and which recogniser's text.
-pub mod remove_ocr;
+pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 pub mod trust_sites;
 pub mod weblink;
 /// **The question that comes before pdfcer lets go of the file** —
@@ -134,7 +133,7 @@ pub mod netprint;
 /// The census of everything drawn OUTSIDE a page boundary — the half of
 /// "view and edit objects that are off the page" that no amount of looking at a
 /// document could answer, because off-page content does not render.
-pub mod offpage;
+pub use pdfcer_gui_redact::dialogs::offpage;
 pub mod password;
 pub mod placing;
 pub use pdfcer_gui_printdialog::print;
@@ -148,9 +147,11 @@ pub mod protect;
 /// reversible twin is `crate::panels::redact`. See its header for why the
 /// removal runs on open, why confirmation is three gates rather than one click,
 /// and why the destination is asked for every time.
-pub mod redact;
+pub use pdfcer_gui_redact::dialogs::redact;
 /// Redact outside the region: which pages, and the outside hatched meanwhile.
 pub mod redact_outside;
+/// The save picker Apply redactions is handed.
+mod redacthost;
 /// The window that puts the operator's own digital signature on a document
 /// (`sign`), and Security ▸ Add validation evidence… (`evidence`).
 #[cfg(feature = "signing")]
@@ -877,7 +878,12 @@ impl DialogsState {
         }
         // `actions`: the apply dialog's default destination edits the OPEN
         // document, so it pushes through the funnel — §5.
-        if self.redact.as_mut().map(|d| d.show(ctx, doc, actions)) == Some(false) {
+        if self
+            .redact
+            .as_mut()
+            .map(|d| d.show(ctx, doc, actions, redacthost::HOST))
+            == Some(false)
+        {
             self.redact = None;
         }
         if self.protect.as_mut().map(|d| d.show(ctx, doc)) == Some(false) {

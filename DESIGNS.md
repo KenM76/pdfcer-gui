@@ -1922,12 +1922,26 @@ wording, when the engine splits the matching capability into its own crate
   `dialogs::optimizehost::HOST`; the native file dialog is called in place.
   Design: `docs/modules/pdfcer-gui-optimize/dialogs/compact.md`.
 - **Built: `pdfcer-gui-ocrdialog`**, Straighten scans and Enlarge scans
-  (`deskew`) and the page-scope radios Recognise text shares (`page_scope`),
-  beside `pdfcer-gui-ocr` because base depends on that crate. `pdfcer-gui`
-  re-exports both at `dialogs::`. The interpreter that turns each page stays
-  in `app::actions::deskew`; it reports each turn and the run's fold through
-  `pdfcer_gui_ocrdialog::runlog`, which the window reads. Design:
-  `docs/modules/pdfcer-gui-ocrdialog/dialogs/page_scope.md`.
+  (`deskew`), Recognise text (`ocr`, with `ocr_model`, `ocr_reading` and
+  `ocr_phase`), Remove OCR text (`remove_ocr`) and the page-scope radios they
+  share (`page_scope`), beside `pdfcer-gui-ocr` because base depends on that
+  crate. `pdfcer-gui` re-exports each window at `dialogs::`. The interpreter
+  that turns each page stays in `app::actions::deskew`; it reports each turn
+  and the run's fold through `pdfcer_gui_ocrdialog::runlog`, which the window
+  reads. Recognise text's word-list picker (the scripted answer and the native
+  dialog) reaches the window through `host::Host`, supplied once by
+  `dialogs::ocrhost::HOST`. Design:
+  `docs/modules/pdfcer-gui-ocrdialog/dialogs/ocr.md`.
+- **Built: `pdfcer-gui-redact`**, Apply redactions (`redact`, with
+  `commit`, `gates`, `report` and `staged`) and the off-page census
+  (`offpage`). Redaction's model is base's `redact`, so the crate sits beside
+  base rather than beside a feature crate. `pdfcer-gui` re-exports both at
+  `dialogs::`; the edits they queue (`Action::Redact`) stay in the app's
+  funnel. The save picker reaches Apply through `host::Host`, supplied once by
+  `dialogs::redacthost::HOST`. Redact outside the region stays in the app: it
+  shares `page_scope` with the OCR windows, and a redaction crate depending on
+  the OCR dialog crate would be a wrong edge. Design:
+  `docs/modules/pdfcer-gui-redact/dialogs/redact.md`.
 - **Built: `pdfcer-gui-forms`**, PDF form fields: the field model the canvas
   fills (`canvas`: widget boxes, the typing focus, the text and choice
   editors, the Tab ring) and the Forms panel (`panel`). `pdfcer-gui`

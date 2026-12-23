@@ -15,7 +15,7 @@
 //! ([`super::RedactDialog::staging_disclosure`]); the geometry is
 //! `tools/ui-verify`'s, which publishes both rects and can compare them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/redact/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-redact/dialogs/redact/tests.md`.
 
 // The INNER `#![cfg(test)]` is redundant — the module is declared
 // `#[cfg(test)] mod tests;` — and it is here anyway, because
@@ -26,6 +26,11 @@
 #![cfg(test)]
 
 use super::*;
+
+/// A build with no save picker: Apply to a new file declines.
+const NO_PICKER: Host = Host {
+    pick_save_path: |_, _| None,
+};
 
 /// **The suggested name is never the file that was opened.**
 #[test]
@@ -61,7 +66,13 @@ fn the_suggestion_is_always_a_usable_pdf_name() {
 /// A dialog opened with nothing loaded is not built at all.
 #[test]
 fn no_document_means_no_dialog() {
-    assert!(open_for(&Status::Empty, crate::app::prefs::RedactionReach::default()).is_none());
+    assert!(
+        open_for(
+            &Status::Empty,
+            pdfcer_gui_base::prefs::RedactionReach::default()
+        )
+        .is_none()
+    );
 }
 
 /// **The confirm control is not enabled until both gates are answered.**
@@ -410,8 +421,8 @@ fn a_staged_document_offers_the_control_that_calls_the_removal_off() {
     assert!(
         matches!(
             actions.as_slice(),
-            [crate::app::actions::Action::Redact(
-                crate::app::actions::RedactAction::Pending(crate::redact::Staging::Cancel)
+            [pdfcer_gui_base::appaction::Action::Redact(
+                pdfcer_gui_base::editactions::RedactAction::Pending(crate::redact::Staging::Cancel)
             )]
         ),
         "exactly the cancel, and nothing else: {actions:?}"
@@ -439,15 +450,15 @@ fn confirming_the_default_destination_pushes_an_action_and_writes_no_file() {
     };
 
     let mut actions = Vec::new();
-    dialog.commit(&mut actions);
+    dialog.commit(&mut actions, NO_PICKER);
 
     assert_eq!(actions.len(), 1, "exactly one action: {actions:?}");
     assert!(
         matches!(
             actions[0],
-            crate::app::actions::Action::Redact(crate::app::actions::RedactAction::Pending(
-                crate::redact::Staging::Stage
-            ))
+            pdfcer_gui_base::appaction::Action::Redact(
+                pdfcer_gui_base::editactions::RedactAction::Pending(crate::redact::Staging::Stage)
+            )
         ),
         "the deferred route must raise the STAGE half of the pending-redaction \
          verb — a build that raised the cancel half here would close the dialog \

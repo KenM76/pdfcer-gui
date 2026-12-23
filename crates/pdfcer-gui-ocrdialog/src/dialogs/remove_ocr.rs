@@ -10,11 +10,11 @@
 //! Pressing Remove pushes [`Action::RemoveOcrLayers`] carrying the pages and
 //! engines; the removal itself is `app::actions::ocrlayers`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/remove_ocr.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-ocrdialog/dialogs/remove_ocr.md`.
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, Status};
 use crate::text::ocr as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 use super::page_scope::PageScope;
 
@@ -117,7 +117,7 @@ impl RemoveOcrDialog {
 
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "remove-ocr", // ui-text-exempt: a viewport key, never displayed.
             t::remove_title(),
             egui::vec2(460.0, 420.0),

@@ -87,6 +87,10 @@ the document closes it. A finished-but-unsaved recognition is discarded
 with it, which is the right answer: writing it afterwards would produce a
 file derived from a document the operator has already put away.
 
+## Where the parts live
+
+`ocr_phase` holds the running and answered states' drawing (`working`, `applied`, `answered`, `LIST_FLOOR`, `REGION_PROGRESS`) and `Applied`, the recognised run held for the answer. The word-list picker is the app's: the window asks through `host::Host` (`words_answered`, `pick_words`), which `pdfcer-gui`'s `dialogs::ocrhost::HOST` supplies, because the scripted answer and the native file dialog belong to the app.
+
 ## Item notes
 
 ### `const REGION_RUN`

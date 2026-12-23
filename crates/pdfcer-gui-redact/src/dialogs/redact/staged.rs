@@ -1,7 +1,7 @@
 //! # `dialogs::redact::staged` — the phase for a document whose removal is
 //! already armed
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/redact/staged.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-redact/dialogs/redact/staged.md`.
 
 use egui_shell::theme::Theme;
 
