@@ -6,6 +6,8 @@
 //! dialog or a drag: the sticky note, text box and stamp, the operator's own
 //! stamp, the caret and Replace Text, the file, sound and media markers, and
 //! a Review mark as an annotation or as page content.
+//! The placing window (`dialogs::textannot`) takes the words, icon or stamp;
+//! `pdfcer-gui` owns its slot and re-exports it at `dialogs::textannot`.
 //!
 //! Each verb takes an [`AnnotDoc`]; `pdfcer-gui` builds one in
 //! `app::actions::annots` with its funnel and decline slot as the [`Host`].
@@ -27,6 +29,7 @@ pub mod caretannot;
 pub mod customstamp;
 /// Delete several annotations as one undo step.
 mod deletemany;
+pub mod dialogs;
 /// Delete, move and resize one annotation.
 mod edit;
 /// One annotation-flag switch.

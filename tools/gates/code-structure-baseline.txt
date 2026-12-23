@@ -64,7 +64,6 @@ file crates/pdfcer-gui/src/dialogs/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/preview/mod.rs
 file crates/pdfcer-gui/src/dialogs/protect.rs
-file crates/pdfcer-gui/src/dialogs/textannot.rs
 file crates/pdfcer-gui-properties/src/fieldedit.rs
 file crates/pdfcer-gui/src/shell/menus.rs
 file tools/ui-verify/src/checks/dock_drop.rs
@@ -274,7 +273,6 @@ fn crates/pdfcer-gui/src/canvas/viewpos.rs::position
 fn crates/pdfcer-gui/src/dialogs/diagnostics.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::open
-fn crates/pdfcer-gui/src/dialogs/formfield.rs::show
 fn crates/pdfcer-gui/src/dialogs/import_text.rs::body
 fn crates/pdfcer-gui/src/dialogs/insert_image.rs::body
 fn crates/pdfcer-gui/src/dialogs/mod.rs::close_document_scoped
@@ -297,11 +295,6 @@ fn crates/pdfcer-gui/src/dialogs/settings/fonts.rs::folders
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::page_body
 fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::show
 fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
-fn crates/pdfcer-gui/src/dialogs/textannot.rs::custom_stamps
-fn crates/pdfcer-gui/src/dialogs/textannot.rs::field
-fn crates/pdfcer-gui/src/dialogs/textannot.rs::open
-fn crates/pdfcer-gui/src/dialogs/textannot.rs::show
-fn crates/pdfcer-gui/src/dialogs/textannot.rs::sizes
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row

@@ -24,14 +24,14 @@ use pdfcer_core::xfa::{MergeWarningKind, PaintNoteKind, Template};
 
 use pdfcer_gui_base::formpreview::FormPreviewAction;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::text::xfapreview as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 mod choices;
 mod fields;
 
-pub(crate) use choices::Choices;
+pub use choices::Choices;
 
 /// Named region: the whole dialog body.
 const REGION_BODY: &str = "dialog:form-preview"; // ui-text-exempt: trace region name, never displayed
@@ -113,11 +113,7 @@ impl std::fmt::Debug for XfaPreviewDialog {
 
 impl XfaPreviewDialog {
     /// Start drawing `session`'s form on a worker thread.
-    pub(super) fn open(
-        ctx: &egui::Context,
-        doc: &OpenDoc,
-        options: pdfcer_render::RenderOptions,
-    ) -> Self {
+    pub fn open(ctx: &egui::Context, doc: &OpenDoc, options: pdfcer_render::RenderOptions) -> Self {
         let mut dialog = Self {
             epoch: doc.edit_epoch,
             editing: None,
@@ -159,18 +155,13 @@ impl XfaPreviewDialog {
     }
 
     /// Draw one frame. Returns `false` when it should close.
-    pub(super) fn show(
-        &mut self,
-        ctx: &egui::Context,
-        doc: &OpenDoc,
-        actions: &mut Vec<Action>,
-    ) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
         if doc.edit_epoch != self.epoch {
             self.epoch = doc.edit_epoch;
             self.spawn(ctx, &doc.session);
         }
         self.collect(ctx);
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "form-preview", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(720.0, 820.0),
@@ -197,9 +188,9 @@ impl XfaPreviewDialog {
                     .enumerate()
                     .map(|(i, p)| {
                         let image = egui::ColorImage::from_rgba_premultiplied(p.size, &p.rgba);
-                        crate::render::pressure::record_other(
+                        pdfcer_gui_base::pressure::record_other(
                             ctx,
-                            crate::render::pressure::Surface::FormPreview,
+                            pdfcer_gui_base::pressure::Surface::FormPreview,
                             p.size[0] as u32,
                             p.size[1] as u32,
                         );
@@ -414,7 +405,7 @@ fn dotted_name(template: &Template, path: &[usize]) -> String {
 /// Merge the form's data and lay out its pages, measuring text in `fonts` —
 /// the faces painting uses, so the pages are drawn as they were laid. Shared
 /// by the preview and by Use these pages, so what is written is what was shown.
-pub(crate) fn lay_out(
+pub fn lay_out(
     view: &pdfcer_core::view::DocumentView<'_>,
     fonts: &pdfcer_core::xfa::XfaFonts,
     choices: Choices,

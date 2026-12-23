@@ -1,4 +1,4 @@
-# `pdfcer-gui/dialogs/textannot_tests`
+# `pdfcer-gui-annots/dialogs/textannot_tests`
 
 ## Item notes
 

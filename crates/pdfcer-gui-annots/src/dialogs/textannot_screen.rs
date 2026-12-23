@@ -11,9 +11,9 @@ use egui::Ui;
 use pdfcer_core::annot_author::{MediaTempAccess, ScreenTrigger};
 use pdfcer_core::page_tree::Rect;
 
-use crate::app::actions::Action;
-use crate::canvas::textannot::painted_text;
 use crate::text::screenannot as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::wordmarkup::painted_text;
 use pdfcer_gui_base::wordmarkup::{SCREEN_TRIGGERS, TEMP_ACCESS};
 
 /// The MIME-type field's region.
@@ -26,7 +26,7 @@ pub const REGION_SCREEN_TRIGGER: &str = "text-annot.screen-trigger"; // ui-text-
 pub const REGION_SCREEN_TEMP: &str = "text-annot.screen-temp"; // ui-text-exempt: trace region name, never displayed
 
 /// A trigger's stable token, for region names and the trace.
-pub(crate) use pdfcer_gui_annots::screenannot::trigger_token;
+pub(crate) use crate::screenannot::trigger_token;
 
 /// The clip chosen for a media region, and how it will play.
 pub(super) struct Chosen {

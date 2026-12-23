@@ -3260,6 +3260,7 @@ dependencies = [
 name = "pdfcer-gui-annots"
 version = "0.1.0"
 dependencies = [
+ "egui",
  "pdfcer-core",
  "pdfcer-gui-base",
 ]
@@ -3319,6 +3320,7 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
  "pdfcer-gui-properties",
+ "pdfcer-render",
 ]
 
 [[package]]

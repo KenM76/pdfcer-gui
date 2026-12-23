@@ -48,6 +48,12 @@ Nothing, here. The dialog opens with a draft that
 records the accepted one — **at the point it was accepted**, so a draft the
 operator cancelled is not remembered. See `app::actions::apply`'s arm.
 
+## The one thing it reaches back for
+
+Committing a placement arms the select tool. The canvas tool switch is the
+app's, so the dialog calls it through `actions::Host::put_tool_down`, which
+the app supplies in its forms `HOST`; the dialog never names the app crate.
+
 ## Item notes
 
 ### `const REGION_BODY`

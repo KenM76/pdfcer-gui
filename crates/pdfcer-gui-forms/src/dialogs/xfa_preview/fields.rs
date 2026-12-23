@@ -22,8 +22,8 @@ use pdfcer_core::xfa::{
 };
 use pdfcer_gui_base::formpreview::FormPreviewAction;
 
-use crate::app::actions::Action;
 use crate::text::xfapreview::{self as t, FieldClick};
+use pdfcer_gui_base::appaction::Action;
 
 /// What a click on a field opens.
 enum Entry {

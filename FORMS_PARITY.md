@@ -67,7 +67,7 @@ equivalent and it is a real convenience gap, recorded in §8.
 | **CB** | Check Box | `/Btn`, no bit 16/17 | ✅ |
 | **RB** | Radio Button | `/Btn` + bit 16 | ✅ |
 | **CO** | Dropdown (combo box) | `/Ch` + bit 18 | ✅ |
-| **LB** | List Box | `/Ch`, bit 18 clear | ✅ — a radio sub-option of the Choice command, not a command of its own (`dialogs/formfield.rs:661-662`) |
+| **LB** | List Box | `/Ch`, bit 18 clear | ✅ — a radio sub-option of the Choice command, not a command of its own (`pdfcer-gui-forms/src/dialogs/formfield.rs` `FormFieldDialog::choice_rows`) |
 | **PB** | Button (push button) | `/Btn` + bit 17 | ✅ |
 | **SG** | Digital Signature | `/Sig` | ❌ — only as a side effect of signing. `FormFieldKind::ALL` is `[Self; 5]` (`canvas/formfield.rs:89-95`) |
 | **BC** | Barcode Field | `/Btn` + `/AA` + barcode params | ❌ **permanent non-goal**, engine side too — the engine's `03-capabilities.md` lists barcode fields under *Cannot today*, marked *(never)* |
@@ -265,13 +265,13 @@ make it the default choice."*
 
 | Acrobat control | Key | Engine | Shell | Verdict |
 |---|---|---|---|---|
-| **Item List — add** | `/Opt` | ✅ `FieldEdit::with_options` ENGINE:`FieldEdit::with_options`, written by `EditSession::edit_field`; whole-list replace by design | ✅ both — placement dialog `dialogs/formfield.rs:648-655`, and after placement in `pdfcer-gui-properties/src/choiceopts.rs` (`add` + `add_button` regions) | ✅ O205's second named defect, closed |
+| **Item List — add** | `/Opt` | ✅ `FieldEdit::with_options` ENGINE:`FieldEdit::with_options`, written by `EditSession::edit_field`; whole-list replace by design | ✅ both — placement dialog `pdfcer-gui-forms/src/dialogs/formfield.rs` `FormFieldDialog::choice_rows`, and after placement in `pdfcer-gui-properties/src/choiceopts.rs` (`add` + `add_button` regions) | ✅ O205's second named defect, closed |
 | Item List — delete | `/Opt` | ✅ — whole list with one fewer; stale selection **disclosed** via `value_no_longer_fits`, never silently repaired | ✅ `pdfcer-gui-properties/src/choiceopts.rs`, `row{n}.remove` | ✅ |
 | Item List — reorder (Up/Down) | `/Opt` | ✅ — `/Opt` order is display order (Table 230) | ✅ `pdfcer-gui-properties/src/choiceopts.rs`, `row{n}.up`/`.down`, each greyed at its own end of the list rather than swallowing the press | ✅ driven `the_option_arrows_are_greyed_only_at_the_ends_of_the_list` |
 | Item List — rename display text | `/Opt` | ✅ | ✅ `pdfcer-gui-properties/src/choiceopts.rs`, `row{n}.shown` | ✅ |
 | Export Value ≠ display | `/Opt` pair | ✅ two-string option writes `[export display]` ENGINE:`forms.rs` | ✅ `pdfcer-gui-properties/src/choiceopts.rs` draws both columns — `row{n}.shown` and `row{n}.sent` | ✅ |
 | Duplicate item | — | ✅ **refused** `ChoiceOptionDuplicate` ENGINE:`edit.rs` | ➖ | ✅ the refusal is the right behaviour; surface it |
-| Sort items | `/Ff` 20 | ✅ flag written, and **`sort_choice_options` is exported** (Pass 308.8) so one comparator serves both sides; bit 20 set *alone* still reorders nothing and is still disclosed as `sort_claim_unmet` ENGINE:`edit.rs` | ✅ author-only `dialogs/formfield.rs:673`, and afterwards in `pdfcer-gui-properties/src/choiceopts.rs` (`sort` region), which calls the engine's sorter rather than a copy of it | ✅ E9 delivered; the 058 report closed by the export, and `FieldEditOutcome::options_sorted` is consumed as the drift tripwire |
+| Sort items | `/Ff` 20 | ✅ flag written, and **`sort_choice_options` is exported** (Pass 308.8) so one comparator serves both sides; bit 20 set *alone* still reorders nothing and is still disclosed as `sort_claim_unmet` ENGINE:`edit.rs` | ✅ author-only `pdfcer-gui-forms/src/dialogs/formfield.rs` `FormFieldDialog::choice_rows`, and afterwards in `pdfcer-gui-properties/src/choiceopts.rs` (`sort` region), which calls the engine's sorter rather than a copy of it | ✅ E9 delivered; the 058 report closed by the export, and `FieldEditOutcome::options_sorted` is consumed as the drift tripwire |
 | Allow custom text (CO) | `/Ff` 19 Edit | ✅ `editable`; `Edit` without `Combo` refused; `set_choice_value` already accepts a value absent from `/Opt` for this case ENGINE:`edit.rs` | ✅ **canvas** — `pdfcer-gui-forms/src/canvas/choosing/typing.rs`. The census now carries the bit as a conjunction (`boxes/mod.rs::classify`, `COMBO && EDIT`, asserted both ways by `the_edit_flag_is_a_capability_only_alongside_the_combo_flag`), and an editable combo draws a live text box with a chevron drop button instead of a ring: a click in the text area seats a select-all caret, a click on the button opens the same popup a plain combo drops, Alt+Down or F4 opens it from the keyboard, and Enter or focus loss commits the typed string. The **panel** row is still pick-only, which is the canvas-primacy rule working as intended rather than a second gap: the canvas is the route, the panel is the second door | ✅ O209; 8.1 row 15 closed |
 | Commit immediately (CO) | `/Ff` 27 | ✅ `with_commit_on_sel_change` | ❌ | ❌ `GUI` |
 | Multiple selection (LB) | `/Ff` 22 | ✅ | ✅ `fieldedit.rs:261-274` | ✅ |
@@ -290,7 +290,7 @@ Acrobat: `La&yout:` (`Icon top, label bottom` `Label top, icon bottom`
 
 | Acrobat control | Key | Engine | Shell | Verdict |
 |---|---|---|---|---|
-| Label | `/MK /CA` | ✅ `with_caption`; `Some("")` removes; **redraws** ENGINE:`WidgetEdit::with_caption`, redrawn by `EditSession::edit_widget` | ✅ `dialogs/formfield.rs:680`, `widgetedit.rs:604-629` | ✅ |
+| Label | `/MK /CA` | ✅ `with_caption`; `Some("")` removes; **redraws** ENGINE:`WidgetEdit::with_caption`, redrawn by `EditSession::edit_widget` | ✅ `pdfcer-gui-forms/src/dialogs/formfield.rs` `FormFieldDialog::button_rows`, `widgetedit.rs:604-629` | ✅ |
 | Label for Down state | `/MK /AC` | ❌ `grep 'b"AC"'` → **0 hits** | ❌ | ❌ `ENGINE` |
 | Label for Rollover state | `/MK /RC` | ❌ 1 hit, a FreeText `drop_keys` entry ENGINE:`edit.rs` | ❌ | ❌ `ENGINE` |
 | Icon (normal / rollover / down) | `/MK /I` `/RI` `/IX` | ❌ zero hits each | ❌ | ❌ `ENGINE` |

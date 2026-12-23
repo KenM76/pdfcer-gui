@@ -54,17 +54,17 @@ pub use pdfcer_gui_pages::dialogs::{
 };
 /// File ▸ Recognise ▸ Manage OCR models….
 pub mod ocr_models;
-/// A dynamic XFA form's computed pages, `view.form_preview`.
-pub mod xfa_preview;
-/// A path's file name, for any dialog that names a file.
-pub use pdfcer_gui_foundation::filename;
-pub mod formfield;
 /// **A dialog is an OS window** — the operator's report, and
 /// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
 /// and the right answer are the same call; its header carries what an OS
 /// window actually buys, how it degrades on the web target, and the two rows
 /// (G3 ownership, G5 focus trapping) that eframe 0.35 cannot express.
 pub use pdfcer_gui_base::dialoghost as host;
+pub use pdfcer_gui_forms::dialogs::formfield;
+/// A dynamic XFA form's computed pages, `view.form_preview`.
+pub use pdfcer_gui_forms::dialogs::xfa_preview;
+/// A path's file name, for any dialog that names a file.
+pub use pdfcer_gui_foundation::filename;
 /// File ▸ Straighten scans and Enlarge scans: which pages, and the run's report.
 pub use pdfcer_gui_ocrdialog::dialogs::deskew;
 /// A PDF dropped alone on an open document: open, insert or place it.
@@ -176,11 +176,11 @@ pub mod unsaved;
 /// costs.
 mod unsaved_host;
 
-/// The Set-scale dialog — what a ce dimension's number *means*.
-pub use pdfcer_gui_measure::scale_dialog as scale;
 /// The words half of a text-bearing annotation — the second half of the
 /// place-then-type gesture. Its header argues why it is a dialog.
-pub mod textannot;
+pub use pdfcer_gui_annots::dialogs::textannot;
+/// The Set-scale dialog — what a ce dimension's number *means*.
+pub use pdfcer_gui_measure::scale_dialog as scale;
 
 /// The Settings window — the thirteen questions the PDF standard declines to
 /// answer, and the operator's answers to them.
@@ -1113,7 +1113,12 @@ impl DialogsState {
         if self.model_trust.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
             self.model_trust = None;
         }
-        if self.form_field.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
+        if self
+            .form_field
+            .as_mut()
+            .map(|d| d.show(ctx, actions, crate::app::actions::forms::HOST))
+            == Some(false)
+        {
             self.form_field = None;
         }
         if self.text_annot.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {

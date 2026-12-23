@@ -78,7 +78,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 13 | Import-text margin and size | `dialogs/import_text.rs` — `body`; `text/import_text.rs` — `points_suffix` | fixed `" pt"` |
 | 20 | Page-size off-sheet warning | `text/page_size.rs` — `overhang` | `"{right:.0} pt past the right edge"` and three siblings |
 | 38 | Tolerance ± magnitude | `pdfcer-gui-properties/src/tolerance.rs` — `show` | no suffix, deliberately; `tolerance_unit_note` names the unit once below the fields |
-| 39 | Stamp size chooser | `text/textannot.rs` — `stamp_size_label`; `dialogs/textannot.rs` | `StampSize::Points(pt)` renders `"{pt} pt"` |
+| 39 | Stamp size chooser | `text/textannot.rs` — `stamp_size_label`; `pdfcer-gui-annots/src/dialogs/textannot_stamps.rs` | `StampSize::Points(pt)` renders `"{pt} pt"` |
 | 45 | Widget border-width spinner | `pdfcer-gui-properties/src/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
 | 40 | Stamp text size | `pdfcer-gui-properties/src/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 41 | Font size on the ribbon | `app/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |

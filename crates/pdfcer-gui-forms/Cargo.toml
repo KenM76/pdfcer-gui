@@ -2,7 +2,8 @@
 # (`canvas`: widget boxes, the typing focus, the text and choice editors, the
 # Tab ring) and the Forms panel (`panel`). `pdfcer-gui` re-exports both at
 # their old paths (`canvas::forms`, `panels::forms`) and keeps the per-frame
-# canvas layer and the action dispatch. The field verbs (`actions`) take a
+# canvas layer and the action dispatch. The placement and XFA preview windows
+# (`dialogs`) are re-exported at `dialogs::`. The field verbs (`actions`) take a
 # narrow handle and reach the app's edit funnel through `actions::Host`.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
@@ -28,6 +29,8 @@ egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+# render: the XFA preview lays out and paints a dynamic form's pages.
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

@@ -1,7 +1,8 @@
 # pdfcer-gui-annots: the verbs that place an annotation, and those that change
 # one that already exists: move, resize, rotate, delete, flatten, restyle,
-# reshape, note and review status. `pdfcer-gui` reaches them through `app::actions::annots`, which
-# supplies the edit funnel and the decline slot.
+# reshape, note and review status, and the window that places a text-bearing
+# one (`dialogs::textannot`). `pdfcer-gui` reaches the verbs through
+# `app::actions::annots`, which supplies the edit funnel and the decline slot.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
 [package]
@@ -14,6 +15,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 

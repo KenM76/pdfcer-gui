@@ -4,16 +4,18 @@
 //! click on the canvas to place the position or drag a box for size then a pop
 //! up lets me set the details for the feature."* This is the pop-up.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/formfield.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/dialogs/formfield.md`.
 
-use crate::app::actions::forms::FieldAction;
+use crate::actions::Host;
 use egui::Ui;
 use pdfcer_gui_base::entry;
+use pdfcer_gui_base::fieldaction::FieldAction;
 
-use crate::app::actions::Action;
-use crate::canvas::formfield::draft::NAME_MAX;
-use crate::canvas::formfield::{Draft, FormFieldKind};
 use crate::text::formfield as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::formdraft::Draft;
+use pdfcer_gui_base::formdraft::NAME_MAX;
+use pdfcer_gui_base::formfieldkind::FormFieldKind;
 
 /// The dialog body's rect, for `ui-verify`.
 const REGION_BODY: &str = "dialog.form_field.body";
@@ -243,7 +245,7 @@ impl FormFieldDialog {
     }
 
     /// Draw one frame. Returns `false` when it should close.
-    pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>, host: Host) -> bool {
         // **The harness's way past a second OS window.**
         //
         // R1 says a feature is not done until it is asserted by driving the
@@ -274,7 +276,7 @@ impl FormFieldDialog {
             self.accept_requested = true;
         }
         let size = window_size(self.draft.kind, ctx.input(egui::InputState::content_rect));
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "form-field", // ui-text-exempt: a viewport key, never displayed.
             t::title(self.draft.kind),
             size,
@@ -287,44 +289,30 @@ impl FormFieldDialog {
         let open = !frame.closed;
 
         if self.accept_requested {
-            self.accept_requested = false;
-            actions.push(
-                FieldAction::Commit {
-                    page: self.page,
-                    rect: self.rect,
-                    draft: Box::new(self.draft.clone()),
-                }
-                .into(),
-            );
-            // PUT THE TOOL DOWN. `OPERATOR_REQUESTS.md` **O53**.
-            //
-            // The tool stayed armed after a placement, so the operator's very
-            // next click -- the one aimed at the checkbox they had just made,
-            // to select it -- placed a SECOND checkbox instead. His report was
-            // *"I can't select it on the canvas"*, and he was right: nothing he
-            // could do reached the selection, because the click never got there.
-            //
-            // **This project's own harness had been working around it for a
-            // day.** `dragging_a_form_field_moves_it` presses Escape before it
-            // selects, with a comment calling the arming normal *"exactly as a
-            // markup pen does"*. => When a driven check needs a step the
-            // operator would never know to take, that step is a bug report. It
-            // was written down as scenery.
-            //
-            // Acrobat is the parity reference for forms and returns to the
-            // selection tool after placing a field unless *Keep tool selected*
-            // is ticked; Word, PowerPoint and Visio do the same for a drawn
-            // shape. Illustrator and a drawing program keep the tool -- they are drawing
-            // programs where placing twenty is the common case -- but **every
-            // one of them leaves the new object selected**, which is the half
-            // that is not a matter of taste.
-            crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Select);
+            self.commit(ctx, actions, host);
             return false;
         }
         // The window's own close button counts as Cancel and authors nothing:
         // the operator dismissed a question, and a dismissed question is not an
         // answer. The same reading the text-annotation dialog records.
         !(self.close_requested || !open)
+    }
+
+    /// Raise the commit and put the tool down: the operator's next click
+    /// selects the field just placed rather than placing a second one, as
+    /// Acrobat does unless *Keep tool selected* is ticked (`OPERATOR_REQUESTS.md`
+    /// O53).
+    fn commit(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>, host: Host) {
+        self.accept_requested = false;
+        actions.push(
+            FieldAction::Commit {
+                page: self.page,
+                rect: self.rect,
+                draft: Box::new(self.draft.clone()),
+            }
+            .into(),
+        );
+        (host.put_tool_down)(ctx);
     }
 
     /// The whole body: common rows, the kind-specific ones, then the buttons.
@@ -591,7 +579,7 @@ impl FormFieldDialog {
         // every field in this window: the first press leaves the box, the second
         // cancels.
         ui.add(egui::TextEdit::singleline(&mut self.draft.caption).desired_width(f32::INFINITY));
-        crate::dialogs::buttonaction::rows(ui, &mut self.draft.action);
+        pdfcer_gui_base::buttonactionpicker::rows(ui, &mut self.draft.action);
         // THE INERT NOTE IS GONE, and its deletion is the feature.
         //
         // Until 2026-09-01 this row ended with a sentence saying pdfcer *"can
@@ -737,6 +725,16 @@ fn mark_row(ui: &mut Ui, style: &mut pdfcer_core::annot_author::CheckStyle) {
 mod tests {
     use super::*;
 
+    /// A host whose answers do nothing: these tests read the raised actions.
+    fn test_host() -> Host {
+        Host {
+            edit: |_, _, _, _, _| {},
+            decline: |_| {},
+            within_undo_depth: |_| Ok(()),
+            put_tool_down: |_| {},
+        }
+    }
+
     fn rect() -> pdfcer_core::page_tree::Rect {
         pdfcer_core::page_tree::Rect {
             llx: 10.0,
@@ -850,12 +848,12 @@ mod tests {
         let ctx = egui::Context::default();
         let mut actions = Vec::new();
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
-            dialog.show(ui.ctx(), &mut actions);
+            dialog.show(ui.ctx(), &mut actions, test_host());
         });
 
         assert_eq!(actions.len(), 1, "one commit, not two and not none");
         match &actions[0] {
-            crate::app::actions::Action::Field(FieldAction::Commit {
+            pdfcer_gui_base::appaction::Action::Field(FieldAction::Commit {
                 page,
                 rect: r,
                 draft: got,
@@ -880,7 +878,7 @@ mod tests {
         let mut actions = Vec::new();
         let mut still_open = true;
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
-            still_open = dialog.show(ui.ctx(), &mut actions);
+            still_open = dialog.show(ui.ctx(), &mut actions, test_host());
         });
 
         assert!(actions.is_empty(), "a dismissed question is not an answer");
@@ -900,7 +898,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut actions = Vec::new();
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
-            dialog.show(ui.ctx(), &mut actions);
+            dialog.show(ui.ctx(), &mut actions, test_host());
         });
 
         assert!(

@@ -19,6 +19,7 @@ pub(crate) const HOST: Host = Host {
     edit: super::funnel::host_edit,
     decline: crate::app::status::decline::record_declined,
     within_undo_depth: super::foldeach::within_undo_depth,
+    put_tool_down: |ctx| crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Select),
 };
 
 /// The open document as a field verb sees it.

@@ -1,4 +1,4 @@
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/textannot_tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/dialogs/textannot_tests.md`.
 #![cfg(test)]
 //! # `dialogs::textannot_tests` — the sticky-note/text-box/stamp window, proved headlessly
 //!
@@ -40,9 +40,10 @@
 //! `#![cfg(test)]` is the FIRST line of the file, so nothing here reaches a
 //! release build and the module costs the shipped binary nothing.
 
+use super::size::*;
 use super::*;
-use crate::stamps::lastused::LastStamp;
-use crate::stamps::library::Category;
+use pdfcer_gui_base::stamps::lastused::LastStamp;
+use pdfcer_gui_base::stamps::library::Category;
 
 fn rect() -> Rect {
     Rect {
@@ -589,7 +590,7 @@ fn a_library_of(n: usize) -> Library {
 // ---------------------------------------------------------------------------
 //
 // These test the dialog's two halves of the memory -- what it EARNS on commit,
-// and what it RESTORES on open. `crate::stamps::lastused` tests the memory type
+// and what it RESTORES on open. `pdfcer_gui_base::stamps::lastused` tests the memory type
 // itself, including the case this window cannot see: a collection the operator
 // edited in Acrobat between two openings.
 //
@@ -642,7 +643,7 @@ fn a_committed_stamp_is_what_gets_remembered() {
 
     assert_eq!(
         d.remembered(),
-        Some(crate::stamps::lastused::LastStamp::Custom {
+        Some(pdfcer_gui_base::stamps::lastused::LastStamp::Custom {
             category: "Signatures".to_owned(),
             label: "Ken".to_owned(),
         })
@@ -667,7 +668,7 @@ fn a_standard_stamp_is_remembered_as_well_as_one_of_his_own() {
 
     assert_eq!(
         d.remembered(),
-        Some(crate::stamps::lastused::LastStamp::Standard(
+        Some(pdfcer_gui_base::stamps::lastused::LastStamp::Standard(
             StampName::Draft
         ))
     );
@@ -698,7 +699,7 @@ fn a_sticky_note_and_a_text_box_earn_no_stamp_memory() {
 /// stamp instead of the default.
 #[test]
 fn a_remembered_standard_stamp_is_selected_when_the_window_reopens() {
-    let last = crate::stamps::lastused::LastStamp::Standard(StampName::Expired);
+    let last = pdfcer_gui_base::stamps::lastused::LastStamp::Standard(StampName::Expired);
     let d = TextAnnotDialog::open(0, TextAnnotKind::Stamp, rect(), Some(&last));
     assert_eq!(d.stamp, StampName::Expired);
     assert!(d.custom.is_none());
@@ -715,7 +716,7 @@ fn a_remembered_standard_stamp_is_selected_when_the_window_reopens() {
 /// him the two situations are the same situation.
 #[test]
 fn a_remembered_stamp_that_has_gone_falls_back_without_a_sentence() {
-    let last = crate::stamps::lastused::LastStamp::Custom {
+    let last = pdfcer_gui_base::stamps::lastused::LastStamp::Custom {
         category: "A collection he deleted".to_owned(),
         label: "Gone".to_owned(),
     };

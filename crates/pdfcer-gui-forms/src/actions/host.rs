@@ -3,10 +3,11 @@
 //! [`FieldDoc`] is the narrow handle every verb in [`super`] takes instead of
 //! the whole open document: the session to read, the edit epoch, the field
 //! selection and the page in view. [`Host`] is the application's half, named
-//! once by `pdfcer-gui`: its edit funnel, its decline slot and its undo-depth
-//! check. The handle holds the document only to hand it to the funnel, which
-//! owns the protocol around an edit (cancel the render, bump the epochs,
-//! resync the pages, carry the disclosures).
+//! once by `pdfcer-gui`: its edit funnel, its decline slot, its undo-depth
+//! check and the canvas tool switch the placement dialog uses. The handle
+//! holds the document only to hand it to the funnel, which owns the protocol
+//! around an edit (cancel the render, bump the epochs, resync the pages, carry
+//! the disclosures).
 
 use std::sync::Arc;
 
@@ -37,6 +38,8 @@ pub struct Host {
     /// Refuse a gesture of this many commands that one undo step cannot hold,
     /// recording the decline.
     pub within_undo_depth: DepthFn,
+    /// Arm the select tool, as placing a field does once it commits.
+    pub put_tool_down: fn(&egui::Context),
 }
 
 /// The part of the open document a field verb uses.

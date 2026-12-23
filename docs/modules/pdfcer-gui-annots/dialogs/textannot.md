@@ -139,6 +139,10 @@ of seven radios.
 ⇒ There is no loop, because nothing about the laid-out window can change
 the count of files in his stamps folder.
 
+The sizing items below live in `textannot_size.rs`, and the stamp gallery
+(`gallery`, `sizes`, the custom-stamp rows) in `textannot_stamps.rs`; both
+are private submodules of `textannot`.
+
 ### `const MIN_WINDOW_PTS`
 
 The same floor handed to `Host` as its `min_size`, read from one constant so

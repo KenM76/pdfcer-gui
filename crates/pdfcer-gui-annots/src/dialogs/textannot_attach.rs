@@ -10,9 +10,9 @@ use egui::Ui;
 use pdfcer_core::annot_author::AttachmentIcon;
 use pdfcer_core::page_tree::Rect;
 
-use crate::app::actions::Action;
-use crate::canvas::textannot::{ATTACHMENT_ICONS, DEFAULT_ATTACHMENT_ICON, painted_text};
 use crate::text::attachannot as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::wordmarkup::{ATTACHMENT_ICONS, DEFAULT_ATTACHMENT_ICON, painted_text};
 
 /// The region the marker-icon chooser publishes; each icon publishes
 /// `<this>.<PDF icon name>`, e.g. `text-annot.attach-icon.Paperclip`.

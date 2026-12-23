@@ -81,7 +81,7 @@ const fn slug(key: ChoiceKey) -> &'static str {
 
 /// The operator's answers, indexed as [`CHOICES`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct Choices(pub(crate) ReadingChoices);
+pub struct Choices(pub ReadingChoices);
 
 impl Choices {
     fn get(self, key: ChoiceKey) -> u8 {
@@ -96,7 +96,7 @@ impl Choices {
     }
 
     /// The views the form is read for: its own, and print when chosen.
-    pub(crate) fn views(self, own: Views) -> Views {
+    pub fn views(self, own: Views) -> Views {
         let views = if self.on(ChoiceKey::View) {
             own.with_view("print") // ui-text-exempt: the XFA system view's name
         } else {
@@ -109,7 +109,7 @@ impl Choices {
         })
     }
 
-    pub(crate) fn merge(self) -> MergeOptions {
+    pub fn merge(self) -> MergeOptions {
         let pick = |key, a, b| if self.on(key) { b } else { a };
         MergeOptions::new()
             .with_page_background(if self.on(ChoiceKey::PageBackground) {
@@ -159,7 +159,7 @@ impl Choices {
             })
     }
 
-    pub(crate) fn layout(self) -> LayoutOptions {
+    pub fn layout(self) -> LayoutOptions {
         LayoutOptions::new()
             .with_tiled_split(if self.on(ChoiceKey::TiledSplit) {
                 TiledSplit::TbOnly
@@ -173,7 +173,7 @@ impl Choices {
             })
     }
 
-    pub(crate) fn paint(self) -> PaintOptions {
+    pub fn paint(self) -> PaintOptions {
         self.paint_boxes()
             .with_missing_fill(if self.on(ChoiceKey::MissingFill) {
                 MissingFill::White

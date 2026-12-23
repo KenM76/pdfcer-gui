@@ -11,10 +11,10 @@ use pdfcer_core::annot_author::Quad;
 use pdfcer_core::page_tree::Rect;
 
 use super::{TextAnnotDialog, TextAnnotKind};
-use crate::app::actions::Action;
-use crate::canvas::textannot::painted_text;
 use crate::text::textannot as t;
+use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::newcomment::NewComment;
+use pdfcer_gui_base::wordmarkup::painted_text;
 
 /// The region the new-paragraph checkbox publishes.
 pub const REGION_CARET_PARAGRAPH: &str = "text-annot.caret-paragraph"; // ui-text-exempt: trace region name, never displayed

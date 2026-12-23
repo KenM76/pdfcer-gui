@@ -12,9 +12,9 @@ use pdfcer_core::annot_author::SoundIcon;
 use pdfcer_core::page_tree::Rect;
 use pdfcer_core::sound::{SoundRatePolicy, WavImportOptions};
 
-use crate::app::actions::Action;
-use crate::canvas::textannot::painted_text;
 use crate::text::soundannot as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::wordmarkup::painted_text;
 use pdfcer_gui_base::wordmarkup::{DEFAULT_SOUND_ICON, SOUND_ICONS};
 
 /// The region the icon chooser publishes; each icon publishes
