@@ -1,19 +1,6 @@
 # `dialogs::export_dxf` — the page's geometry, at a scale somebody can
 defend
 
-## The gap this closes
-
-`file.export_dxf` was registered, drawn on File ▸ Export, marked `P3` in
-`shell::commands::reach`'s `SCAFFOLDED` list, and its recorded reason was
-**"No recorded reason anywhere. Scaffolded by omission, not by decision."**
-It was the *first* entry in that list and one of only three with no reason
-at all — the second of which, `edit.insert_image`, turned out the same way
-yesterday: no blocker, only an entry nobody had looked at.
-
-`pdfcer-core`'s `export::dxf` has shipped the whole time, and the old shell
-has the feature (`FEATURES.md`'s `gui` column, which is this project's
-acceptance criteria).
-
 ## The sentence the whole window is arranged around
 
 `DxfOptions::scale`'s own doc:

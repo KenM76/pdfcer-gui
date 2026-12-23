@@ -140,7 +140,7 @@ and rule 4's whole value is in being read.
 
 `suggested_path` and `suggested_form_path` take an `OpenDoc`, which
 carries a session and cannot be built in a unit test. Their arithmetic
-is one line each and it is that line that was wrong, so it is
+is one line each, so it is
 reproduced here **from the same expression** rather than re-derived —
 if either site changes shape, this stops describing it and the comment
 below is the instruction to whoever notices.
@@ -257,7 +257,7 @@ anything else happens, and the reason is the engine's own instruction:
 
 The window already prevents the combination — its checkbox goes dead when
 JPEG is selected and says why — so reaching this branch means the window was
-bypassed. That it is *unreachable today* is exactly why it is here: the
+bypassed, which is why the guard is here: the
 property that must hold is **pdfcer never puts a page on a white background
 without saying so**, and a guard that lives only in a window makes that a
 property of the window rather than of the program. A keymap, a restored

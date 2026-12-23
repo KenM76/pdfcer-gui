@@ -4314,7 +4314,7 @@ window constructed across the whole calibration — because *"the window is back
 afterwards"* is satisfied by the broken build as well as the fixed one and would
 have passed quietly for the defect's entire life.
 
-Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `dialogs/page_size.rs:251-288`, `dialogs/export_dxf.rs:110`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
+Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `dialogs/page_size.rs:251-288`, `pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
 
 ## O193 — ◑ **FILED; BUILT AND DRIVEN (, shipped in `v0.5.0-dev.20260913.4`) — NOT CLOSED, that is yours** — the Set Scale window has no way to choose which dimension group you are scaling
 
@@ -4496,7 +4496,7 @@ design problem.
 | what | where |
 |---|---|
 | twelve export preferences, read and written | `pdfcer-gui-base/src/prefs/exporting.rs`, `ExportImagePrefs` / `ExportTextPrefs` / `ExportDxfPrefs` |
-| each window seeded from them | `dialogs/export_image.rs`, `dialogs/export_text.rs`, `dialogs/export_dxf.rs`, each `open(doc, remembered)` |
+| each window seeded from them | `ExportImageDialog`, `ExportTextDialog`, `ExportDxfDialog` (`pdfcer_gui_export::dialogs`), each `open(doc, remembered)` |
 | each window traces the values it **built with** | `export-image-open`, `export-text-open`, `export-dxf-open` |
 | the driven check | `tools/ui-verify/src/checks/export_remembered.rs` |
 
