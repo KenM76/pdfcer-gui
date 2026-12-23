@@ -110,7 +110,7 @@ draw, unless `allow_appearance_distortion` is set. That condition cannot be
 evaluated without rebuilding the appearance and comparing bytes, so there is
 nothing honest to grey. It is surfaced **after** the press, by name, because
 the action raised here is the same [`AnnotAction::Resize`] the eight grips
-raise and `app::actions::annots::resize` already catches that error and
+raise and `pdfcer_gui_annots::resize` already catches that error and
 records `decline::record_resize_not_rebuildable`. A typed Width that the
 engine declines therefore says exactly what a dragged one says.
 `crate::text::panels::annotgeometry`'s header carries the whole argument.

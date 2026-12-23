@@ -15,7 +15,7 @@ const TRACE: &str = "set-markup-style-applied"; // ui-text-exempt: diagnostic tr
 ///
 /// `interior=` is `none` or the colour's channels; `endings=` is
 /// `start/end` for a `/Line` and `-` for everything else.
-pub(in crate::app::actions) fn trace_applied(session: &EditSession, id: ObjId) {
+pub fn trace_applied(session: &EditSession, id: ObjId) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         let graph = session.graph();

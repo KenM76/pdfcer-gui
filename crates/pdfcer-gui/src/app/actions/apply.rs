@@ -549,7 +549,11 @@ impl PdfcerApp {
             }
             Action::File(action) => super::importtext::apply_action(doc, action),
             Action::RecordReviewState(r) => {
-                super::reviewstate::record(r, doc, self.prefs.author_name.trim());
+                super::reviewstate::record(
+                    r,
+                    &mut super::annots::annot_doc(doc),
+                    self.prefs.author_name.trim(),
+                );
             }
             Action::CommitMarkup {
                 page,

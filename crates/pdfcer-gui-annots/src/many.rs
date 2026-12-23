@@ -8,18 +8,22 @@
 //! says how many changed. When none changed, the first refusal is worded as
 //! the one-markup gesture words it.
 //!
-//! [`AnnotAction::ResizeMany`]: crate::app::actions::annot::AnnotAction::ResizeMany
-//! [`AnnotAction::RotateMany`]: crate::app::actions::annot::AnnotAction::RotateMany
+//! [`AnnotAction::ResizeMany`]: pdfcer_gui_base::annotaction::AnnotAction::ResizeMany
+//! [`AnnotAction::RotateMany`]: pdfcer_gui_base::annotaction::AnnotAction::RotateMany
 
 use pdfcer_core::edit::{AnnotationBatchOutcome, EditError};
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotmany::{ResizeMany, RotateMany};
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::host::{AnnotDoc, vector_edit};
 use crate::text::markup as t;
 
 /// Resize every markup in `many` about the shared anchor.
-pub(in crate::app::actions) fn resize_many(doc: &mut OpenDoc, many: &ResizeMany) {
+pub(crate) fn resize_many(doc: &mut AnnotDoc<'_>, many: &ResizeMany) {
+    let decline = doc.decline();
     let stamps = stamps_on(doc, many.page);
     let targets: Vec<_> = many
         .ids
@@ -27,7 +31,7 @@ pub(in crate::app::actions) fn resize_many(doc: &mut OpenDoc, many: &ResizeMany)
         .map(|&id| (id, options(many.modifiers, stamps.contains(&id))))
         .collect();
     let mut done = 0;
-    super::super::apply::vector_edit(
+    vector_edit(
         doc,
         "resize-annotations",
         many.page,
@@ -39,28 +43,25 @@ pub(in crate::app::actions) fn resize_many(doc: &mut OpenDoc, many: &ResizeMany)
                 many.sx,
                 many.sy,
             );
-            let batch = batch.inspect_err(super::record_resize_refusal)?;
+            let batch = batch.inspect_err(|e| crate::edit::record_resize_refusal(decline, e))?;
             done = batch.applied();
             let told = ok_results(&batch)
-                .flat_map(super::resize_notes)
+                .flat_map(crate::edit::resize_notes)
                 .collect::<Vec<_>>();
-            outcome(
-                &batch,
-                told,
-                false,
-                many.left_out,
-                super::record_resize_refusal,
-            )
+            outcome(&batch, told, false, many.left_out, |e| {
+                crate::edit::record_resize_refusal(decline, e)
+            })
         },
     );
     trace("resize", many.page, many.ids.len(), many.left_out, done);
 }
 
 /// Turn every markup in `many` about the shared pivot.
-pub(in crate::app::actions) fn rotate_many(doc: &mut OpenDoc, many: &RotateMany) {
+pub(crate) fn rotate_many(doc: &mut AnnotDoc<'_>, many: &RotateMany) {
     let mut done = 0;
-    let word = |e: &EditError| crate::app::status::decline::record_rotate(super::refusal_for(e));
-    super::super::apply::vector_edit(
+    let decline = doc.decline();
+    let word = |e: &EditError| decline(Declined::Rotate(crate::rotate::refusal_for(e)));
+    vector_edit(
         doc,
         "rotate-annotations",
         many.page,
@@ -120,7 +121,7 @@ fn stamps_on(doc: &OpenDoc, page: usize) -> Vec<ObjId> {
 }
 
 fn options(
-    modifiers: crate::canvas::scaling::Modifiers,
+    modifiers: pdfcer_gui_base::scaling::Modifiers,
     stamp: bool,
 ) -> pdfcer_core::edit::ResizeOptions {
     let opts = modifiers.to_options();

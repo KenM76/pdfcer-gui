@@ -38,7 +38,7 @@ that repeats itself is a shell whose sentences stop being read, and those
 sentences are the only channel a rule 4 disclosure has.
 
 **The restyle route rules the opposite way on the same variant, and both
-are right.** [`crate::app::actions::annots::set_text_annot_style`] does
+are right.** [`pdfcer_gui_annots::set_text_annot_style`] does
 disclose `BoxGrown`, because there the rectangle is **existing content
 pdfcer changed** rather than a request in progress — a stamp that has sat
 on the page for months, at a size the operator chose, whose right edge

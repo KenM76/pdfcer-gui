@@ -59,23 +59,6 @@ pub(crate) fn record_bookmark_move_refused(own_subtree: bool) {
     });
 }
 
-/// Record that a resize was refused because the artwork cannot be rebuilt.
-pub(crate) fn record_resize_not_rebuildable(uniform: bool) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::ResizeNotRebuildable { uniform }));
-}
-
-/// Record that a resize was refused because the annotation is a fixed-size
-/// marker — a `/Text` sticky note (`by_flag == false`) or a `NoZoom`
-/// annotation (`by_flag == true`).
-pub(crate) fn record_resize_fixed_size_marker(by_flag: bool) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::ResizeFixedSizeMarker { by_flag }));
-}
-
-/// Record that a **rotation** did not happen, and why.
-pub(crate) fn record_rotate(why: crate::text::rotating::RotateRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::Rotate(why)));
-}
-
 /// Record that *"give this page its own copy"* did not happen.
 pub(crate) fn record_unshare(why: crate::text::unshare::UnshareRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::Unshare(why)));
@@ -166,12 +149,6 @@ pub(crate) fn record_history_empty(declined: Declined) {
     LAST.with_borrow_mut(|slot| *slot = Some(declined));
 }
 
-/// Record that a **node of a markup shape** could not be moved, added or taken
-/// away — [`super::Declined::MarkupNodeRefused`].
-pub(crate) fn record_markup_node_refused(why: crate::text::markup::NodeEditRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::MarkupNodeRefused(why)));
-}
-
 /// Record that an OCR-layer write or removal did nothing, and why.
 ///
 /// Called from inside the edit closure in `crate::app::actions`, so the
@@ -203,9 +180,4 @@ pub(crate) fn record_form_fonts_nothing_to_repair() {
 /// Record that a document information entry was refused for its name.
 pub(crate) fn record_info_key(why: crate::text::panels::docprops::InfoKeyRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::InfoKey(why)));
-}
-
-/// Record that making a markup part of the page was refused, and why.
-pub(crate) fn record_markup_flatten(why: pdfcer_core::edit::AnnotFlattenRefusalReason) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::MarkupFlatten(why)));
 }

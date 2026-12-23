@@ -808,7 +808,7 @@ machine-read field that inverted its meaning when an upstream `Debug` impl
 changed shape, with the check quoting the truth in its own failure message while
 reporting the opposite of it. So every trace field a check keys on is a **stable
 token this repository owns**, emitted by an exhaustive match with no wildcard.
-`app::actions::annots::rect_rule_token` and `app::state::policy_token` are the
+`pdfcer_gui_annots::rotate::rect_rule_token` and `app::state::policy_token` are the
 worked examples, and both spell their tokens to match what the engine's own CLI
 prints so a trace and a `pdfcer` command line compare without a lookup table.
 Where the engine's enum is `#[non_exhaustive]` the final arm is the only

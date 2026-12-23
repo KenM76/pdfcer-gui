@@ -1,18 +1,20 @@
 //! **Re-span a text markup** — `EditSession::respan_text_markup`, raised by
 //! `canvas::respan` on the release of an end-grip drag.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/annots/respan.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/respan.md`.
 
-use super::*;
+use pdfcer_core::object::ObjId;
+
+use crate::host::{AnnotDoc, vector_edit};
 
 /// The funnel label, and the first token of the funnel's own trace line.
 const LABEL: &str = "respan-text-markup"; // ui-text-exempt: diagnostic trace name
 
 /// Replace `id`'s `/QuadPoints` with `quads` and re-bake its appearance, as
 /// one undo entry. Stamps `/M`; discloses every property the re-bake dropped.
-pub(super) fn respan(doc: &mut OpenDoc, id: ObjId, quads: &[pdfcer_core::annot_author::Quad]) {
-    let modified = crate::app::clock::pdf_date_utc();
-    super::super::apply::vector_edit(doc, LABEL, 0, 1, |session| {
+pub(crate) fn respan(doc: &mut AnnotDoc<'_>, id: ObjId, quads: &[pdfcer_core::annot_author::Quad]) {
+    let modified = crate::clock::pdf_date_utc();
+    vector_edit(doc, LABEL, 0, 1, |session| {
         session
             .annotations_mut()
             .respan_text_markup(id, quads, modified.as_deref())

@@ -8,7 +8,7 @@
 //! # Why this is measured rather than read
 //!
 //! `canvas::pressing` offers **all nine handles** on every unlocked markup, so
-//! the shell believes every kind is resizable. `app::actions::annots::resize`
+//! the shell believes every kind is resizable. `pdfcer_gui_annots::resize`
 //! catches one refusal and words it, and its comment names the case:
 //! *"`resize_annotation` has to refuse artwork pdfcer did not draw"*.
 //!

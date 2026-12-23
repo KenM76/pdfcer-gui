@@ -14,7 +14,7 @@ build that leaves all three live sends every press into
 `delete_annotation`, which refuses; the refusal lands in
 `app::actions::apply::vector_edit`'s `Err` arm, which writes one line to the
 trace and *says nothing to the operator*. Worse,
-`actions::annots::delete` clears the selection **anyway**, because it clears
+`pdfcer_gui_annots::delete` clears the selection **anyway**, because it clears
 after the funnel rather than on success — so the press also removes the
 panel sentence that would have explained the refusal, had there been one.
 

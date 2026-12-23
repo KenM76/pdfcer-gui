@@ -83,7 +83,7 @@ pub(super) struct Keys<'a> {
     /// `/Encrypt` or a certification signature, so on a certified drawing the
     /// key raises the action, `delete_annotation` refuses into
     /// `actions::apply::vector_edit`'s `Err` arm — a trace line and nothing to
-    /// the operator — **and `actions::annots::delete` clears the selection
+    /// the operator — **and `pdfcer_gui_annots::delete` clears the selection
     /// anyway**, unconditionally, because it clears after the funnel rather than
     /// on success.
     ///

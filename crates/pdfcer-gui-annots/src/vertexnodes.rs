@@ -2,14 +2,16 @@
 //! `remove_node`, one body (`reshape`) behind all three, over
 //! `EditSession::reshape_annotation`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/annots/vertexnodes.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/vertexnodes.md`.
 
-use super::*;
+use pdfcer_core::object::ObjId;
+
+use crate::host::{AnnotDoc, vector_edit};
 
 /// The one body behind [`move_node`], [`insert_node`] and [`remove_node`].
-fn reshape(doc: &mut OpenDoc, id: ObjId, edit: pdfcer_core::edit::VertexEdit, label: &str) {
-    let modified = crate::app::clock::pdf_date_utc();
-    super::super::apply::vector_edit(doc, label, 0, 1, |session| {
+fn reshape(doc: &mut AnnotDoc<'_>, id: ObjId, edit: pdfcer_core::edit::VertexEdit, label: &str) {
+    let modified = crate::clock::pdf_date_utc();
+    vector_edit(doc, label, 0, 1, |session| {
         session
             .annotation_shapes_mut()
             .reshape_annotation(id, edit, modified.as_deref())
@@ -85,7 +87,7 @@ fn reshape(doc: &mut OpenDoc, id: ObjId, edit: pdfcer_core::edit::VertexEdit, la
 /// **Move one node of a markup shape.** `EditSession::move_annotation_vertex`,
 /// reached through [`reshape`] so the `/M` stamp and the disclosures are one
 /// rule rather than three copies of one.
-pub(super) fn move_node(doc: &mut OpenDoc, id: ObjId, index: usize, dx: f64, dy: f64) {
+pub(crate) fn move_node(doc: &mut AnnotDoc<'_>, id: ObjId, index: usize, dx: f64, dy: f64) {
     reshape(
         doc,
         id,
@@ -96,8 +98,8 @@ pub(super) fn move_node(doc: &mut OpenDoc, id: ObjId, index: usize, dx: f64, dy:
 
 /// **Add a node immediately after `after`**, at `at`.
 /// `EditSession::insert_annotation_vertex`.
-pub(super) fn insert_node(
-    doc: &mut OpenDoc,
+pub(crate) fn insert_node(
+    doc: &mut AnnotDoc<'_>,
     id: ObjId,
     after: usize,
     at: pdfcer_core::vector::Point,
@@ -111,7 +113,7 @@ pub(super) fn insert_node(
 }
 
 /// **Take a node away.** `EditSession::remove_annotation_vertex`.
-pub(super) fn remove_node(doc: &mut OpenDoc, id: ObjId, index: usize) {
+pub(crate) fn remove_node(doc: &mut AnnotDoc<'_>, id: ObjId, index: usize) {
     reshape(
         doc,
         id,

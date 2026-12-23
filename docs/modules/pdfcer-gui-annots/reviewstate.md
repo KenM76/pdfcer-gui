@@ -1,4 +1,4 @@
-# `app::actions::reviewstate` — recording a comment's review status
+# `pdfcer_gui_annots::reviewstate` — recording a comment's review status
 
 One verb: [`RecordStatus::record`], which is
 [`pdfcer_core::edit::EditSession::add_review_state`] behind the edit funnel.

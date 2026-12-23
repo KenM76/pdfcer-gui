@@ -157,11 +157,9 @@ pub enum Declined {
     /// `canvas::rotating` records `RotateRefusal::NoDimensionRecord` before
     /// any verb is called, because that condition is a **query** the shell can
     /// answer itself — the same placement `record_flatten_certified` uses.
-    /// `app::actions::annots::{rotate, rotate_dimension}` record the other
-    /// three from **inside** the `vector_edit` closure, because whether the
-    /// engine will refuse is not knowable before the call — the same placement
-    /// `record_resize_not_rebuildable` uses, and for the reason its own docs
-    /// give.
+    /// `pdfcer_gui_annots`'s rotate verbs record the other three from
+    /// **inside** the `vector_edit` closure, because whether the engine will
+    /// refuse is not knowable before the call.
     ///
     /// # Retired by the operator's next act
     ///
@@ -728,9 +726,8 @@ pub enum Declined {
     /// [`crate::text::status::field_delete_declined_structural`]'s argument for
     /// its own verb.
     ///
-    /// Recorded from **inside** the `vector_edit` closure —
-    /// `record_resize_not_rebuildable`'s placement, and its stated reason:
-    /// whether the engine will refuse is not knowable before the call.
+    /// Recorded from **inside** the `vector_edit` closure: whether the engine
+    /// will refuse is not knowable before the call.
     BookmarkMoveRefused,
     NothingToUndo,
     /// **`edit.redo` was invoked with an empty redo stack.**

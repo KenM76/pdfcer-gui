@@ -375,7 +375,7 @@ fn finish(
     // edit to the note the operator may be halfway through typing.
     if let Some((id, state)) = out.status_verb {
         actions.push(Action::RecordReviewState(
-            crate::app::actions::reviewstate::RecordStatus { id, state },
+            pdfcer_gui_annots::reviewstate::RecordStatus { id, state },
         ));
     }
     if let Some(verb) = out.verb {

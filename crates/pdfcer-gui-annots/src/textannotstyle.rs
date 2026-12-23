@@ -1,4 +1,4 @@
-//! # `app::actions::annots::textannotstyle` — restyling a text-bearing
+//! # `pdfcer_gui_annots::textannotstyle` — restyling a text-bearing
 //! annotation, and recolouring or fading any annotation
 //!
 //! `set_text_annot_style` (a sticky note, a stamp, a text box),
@@ -7,24 +7,20 @@
 //! that a redraw answers is kept on [`OpenDoc::redraw_offer`] for the
 //! Properties panel to offer.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/annots/textannotstyle.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/textannotstyle.md`.
 
 use pdfcer_core::annot_author::{Color, StampLabelFit};
 use pdfcer_core::edit::{EditError, MarkerStyle, StyleEdit, TextAnnotStyle};
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::redrawoffer::{RedrawOffer, Refused};
 
-use crate::app::state::OpenDoc;
+use crate::host::{AnnotDoc, vector_edit};
 use crate::text::panels::textannotstyle as ts;
 
 /// **Restyle a text-bearing annotation.** `EditSession::set_text_annot_style`.
-pub(in crate::app::actions) fn set_text_annot_style(
-    doc: &mut OpenDoc,
-    id: ObjId,
-    style: &TextAnnotStyle,
-) {
+pub fn set_text_annot_style(doc: &mut AnnotDoc<'_>, id: ObjId, style: &TextAnnotStyle) {
     let mut refused: Option<EditError> = None;
-    crate::app::actions::apply::vector_edit(doc, "set-text-annot-style", 0, 1, |session| {
+    vector_edit(doc, "set-text-annot-style", 0, 1, |session| {
         session
             .annotations_mut()
             .set_text_annot_style(id, style)
@@ -99,12 +95,8 @@ fn disclosures(change: &pdfcer_core::edit::TextAnnotStyleChange) -> Vec<String> 
 
 /// **Set or remove an annotation's opacity.** `EditSession::set_annot_opacity`,
 /// which takes any subtype and leaves the appearance bytes alone.
-pub(in crate::app::actions) fn set_annot_opacity(
-    doc: &mut OpenDoc,
-    id: ObjId,
-    opacity: StyleEdit<f64>,
-) {
-    crate::app::actions::apply::vector_edit(doc, "set-annot-opacity", 0, 1, |session| {
+pub fn set_annot_opacity(doc: &mut AnnotDoc<'_>, id: ObjId, opacity: StyleEdit<f64>) {
+    vector_edit(doc, "set-annot-opacity", 0, 1, |session| {
         session
             .annotations_mut()
             .set_annot_opacity(id, opacity)
@@ -129,16 +121,11 @@ pub(in crate::app::actions) fn set_annot_opacity(
 }
 
 /// **Recolour a marker's icon.** `EditSession::set_marker_style`.
-pub(in crate::app::actions) fn set_marker_colour(
-    doc: &mut OpenDoc,
-    id: ObjId,
-    color: Color,
-    redraw_as_plain: bool,
-) {
+pub fn set_marker_colour(doc: &mut AnnotDoc<'_>, id: ObjId, color: Color, redraw_as_plain: bool) {
     let mut refused: Option<EditError> = None;
     let mut style = MarkerStyle::new(color);
     style.redraw_as_plain = redraw_as_plain;
-    crate::app::actions::apply::vector_edit(doc, "set-marker-colour", 0, 1, |session| {
+    vector_edit(doc, "set-marker-colour", 0, 1, |session| {
         session
             .annotations_mut()
             .set_marker_style(id, &style)
@@ -167,7 +154,7 @@ pub(in crate::app::actions) fn set_marker_colour(
 /// Keep a refusal a redraw answers as the annotation's offer; drop the
 /// annotation's offer once a restyle of it succeeds.
 fn settle_offer(
-    doc: &mut OpenDoc,
+    doc: &mut AnnotDoc<'_>,
     id: ObjId,
     refused: Option<EditError>,
     asked: impl FnOnce() -> Refused,

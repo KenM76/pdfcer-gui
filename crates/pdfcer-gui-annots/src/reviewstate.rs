@@ -1,28 +1,27 @@
-//! # `app::actions::reviewstate` — recording a comment's review status
+//! # `reviewstate` — recording a comment's review status
 //!
 //! One verb: [`record`], which is
-//! [`pdfcer_core::edit::EditSession::add_review_state`] behind the edit funnel.
-//! Raised by [`crate::app::actions::Action::RecordReviewState`], which is
-//! raised by [`crate::panels::comments::reviewstate`]'s *Record status*
-//! chooser, and by nothing else. [`RecordStatus`] is that action's payload, and
-//! its doc carries why the verb is not an `AnnotAction`.
+//! [`pdfcer_core::edit::EditSession::add_review_state`] behind the edit funnel,
+//! raised by the Comments panel's *Record status* chooser and by nothing else.
+//! [`RecordStatus`] is that action's payload, and its doc carries why the verb
+//! is not an `AnnotAction`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/reviewstate.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/reviewstate.md`.
 
-use crate::app::state::OpenDoc;
+use crate::host::{AnnotDoc, vector_edit};
 use crate::text::reviewstate as t;
 
 pub use pdfcer_gui_base::commentreviewstate::RecordStatus;
 
 /// **Append this review status**, as one undoable command.
-pub(super) fn record(status: RecordStatus, doc: &mut OpenDoc, author: &str) {
+pub fn record(status: RecordStatus, doc: &mut AnnotDoc<'_>, author: &str) {
     // Taken before the closure, because `pdf_date_utc` can fail (a clock
     // before the epoch) and `add_review_state` takes an `Option<&str>` for
     // exactly that: `/M` is optional on a markup annotation, and writing a
     // fabricated date would be worse than writing none.
-    let modified = crate::app::clock::pdf_date_utc();
+    let modified = crate::clock::pdf_date_utc();
     let signed = !author.is_empty();
-    super::apply::vector_edit(doc, "record-review-state", 0, 1, |session| {
+    vector_edit(doc, "record-review-state", 0, 1, |session| {
         session
             .annotations_mut()
             .add_review_state(status.id, status.state, author, modified.as_deref())

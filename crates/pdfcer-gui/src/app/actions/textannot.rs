@@ -302,7 +302,7 @@ mod tests {
     //! comes out vertical"* on a `/Rotate 90` page, and *"still can't adjust
     //! the size of a stamp on the canvas, or by entering a different size in
     //! the properties box"*. Both routes end in
-    //! [`super::super::annots::resize`] / [`super::commit`], so both are unit
+    //! [`pdfcer_gui_annots::resize`] / [`super::commit`], so both are unit
     //! tests over those functions with a real document — no window, no
     //! pointer; the driven check is owed separately.
 
@@ -412,8 +412,8 @@ mod tests {
         );
         select(&mut doc, id);
         // Proportional, from the lower-left anchor.
-        super::super::annots::resize(
-            &mut doc,
+        pdfcer_gui_annots::resize(
+            &mut super::super::annots::annot_doc(&mut doc),
             id,
             (before.llx, before.lly),
             (1.5, 1.5),
@@ -431,8 +431,8 @@ mod tests {
         );
         // Non-proportional — the case that needs `allow_appearance_distortion`,
         // and for a picture of text that IS the resize the operator asked for.
-        super::super::annots::resize(
-            &mut doc,
+        pdfcer_gui_annots::resize(
+            &mut super::super::annots::annot_doc(&mut doc),
             id,
             (after.llx, after.lly),
             (2.0, 1.0),
@@ -491,8 +491,8 @@ mod tests {
         // `doc.session` is an `Arc` and cannot be borrowed mutably here at
         // all, which is the type system enforcing the same thing: every write
         // goes through the funnel.
-        super::super::annots::set_text_annot_style(
-            &mut doc,
+        pdfcer_gui_annots::set_text_annot_style(
+            &mut super::super::annots::annot_doc(&mut doc),
             id,
             &pdfcer_core::edit::TextAnnotStyle {
                 font_size: Some(30.0),

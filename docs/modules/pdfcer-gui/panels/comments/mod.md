@@ -102,7 +102,7 @@ reach a **hidden** one at all.
 
 `crate::app::actions::annot::AnnotAction::Delete { page, id }` is the
 variant, `crate::app::actions::apply` is the dispatch arm, and
-`crate::app::actions::annots::delete` is the body, which reports the
+`pdfcer_gui_annots::delete` is the body, which reports the
 engine's collateral through `crate::text::markup::deleted_collateral`. The
 canvas Delete key and the Format tab reach the same verb, so the three
 surfaces cannot disagree about what a deletion does.
@@ -244,7 +244,7 @@ it, because `docs/core-api/03-capabilities.md` §3.4 says a prediction *"is
 not a perfect oracle"* and the real call can still refuse.
 `delete_annotation`'s report names the pop-up it removed, the replies it
 orphaned and the group members it promoted, and
-`crate::app::actions::annots::delete` surfaces it. One statement of record
+`pdfcer_gui_annots::delete` surfaces it. One statement of record
 beats a guess before and a fact after that can disagree with it.
 
 Undo is the safety net, and it is one press: the deletion is a single

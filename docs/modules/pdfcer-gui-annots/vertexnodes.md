@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/annots/vertexnodes`
+# `pdfcer-gui-annots/vertexnodes`
 
 **A markup shape's vertex verbs** — `move_node`, `insert_node` and
 `remove_node`, one body (`reshape`) behind all three, over

@@ -212,7 +212,7 @@ what this gesture changes.
 ### `fn refusal_for`
 
 The mapping lives here rather than in `crate::text::measure` for
-`app::actions::annots::refusal_for`'s reason, which is this project's
+`pdfcer_gui_annots::rotate::refusal_for`'s reason, which is this project's
 standing division: the engine's error enum is a *shell* concern, and the
 catalog holds operator prose only. A `crate::text::` module that matched on
 `EditError` would put the engine's vocabulary into the string catalog and

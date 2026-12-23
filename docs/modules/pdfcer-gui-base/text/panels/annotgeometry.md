@@ -53,7 +53,7 @@ every mark pdfcer drew itself, which is most of the marks on this operator's
 sheets.
 
 ⇒ So the refusal is surfaced **after** the press and **by name**, through
-`app::actions::annots::resize`'s existing `inspect_err` arm and
+`pdfcer_gui_annots::resize`'s existing `inspect_err` arm and
 `app::status::decline::record_resize_not_rebuildable` — the identical
 sentence the eight resize grips already produce for the identical engine
 error. One refusal, one wording, one place. A typed Width that the engine

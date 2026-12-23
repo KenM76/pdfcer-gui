@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/annots/textannotstyle`
+# `pdfcer-gui-annots/textannotstyle`
 
 ## Item notes
 

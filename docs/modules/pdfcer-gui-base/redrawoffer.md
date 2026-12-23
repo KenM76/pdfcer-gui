@@ -16,6 +16,6 @@ program's drawing alone".
   field unchanged.
 - `Why::token()` is the stable trace token.
 
-The action handler (`app::actions::annots::textannotstyle::settle_offer`)
+The action handler (`pdfcer_gui_annots::textannotstyle::settle_offer`)
 stores the offer on `OpenDoc::redraw_offer` and clears it after the next
 successful restyle of the same annotation.

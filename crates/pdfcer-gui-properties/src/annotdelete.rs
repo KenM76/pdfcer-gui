@@ -75,7 +75,7 @@ pub fn gate(
 /// the operator pressed Delete, `AnnotAction::Delete` was raised anyway,
 /// `EditSession::delete_annotation` refused it, `actions::apply::vector_edit`'s
 /// `Err` arm wrote `delete-annotation-refused` to the trace **and said nothing
-/// to the operator**, and `actions::annots::delete` cleared the selection
+/// to the operator**, and `pdfcer_gui_annots::delete` cleared the selection
 /// regardless — taking the panel sentence that explained the refusal away with
 /// it. Three visible controls' worth of gate, and the keyboard walked straight
 /// past it.

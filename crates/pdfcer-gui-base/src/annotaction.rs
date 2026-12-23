@@ -234,7 +234,7 @@ pub enum AnnotAction {
     /// A `Linear` dimension locked to horizontal or vertical **cannot stay
     /// locked through a rotation**, and the engine relaxes it to *aligned*
     /// rather than refusing the rotation or keeping a constraint that
-    /// contradicts the drawn line. `crate::app::actions::annots::rotate_dimension`
+    /// contradicts the drawn line. `pdfcer_gui_annots::rotate::rotate_dimension`
     /// words that on the status row, because — the engine's argument, adopted —
     /// *"an operator whose dimension silently stopped being axis-locked will
     /// find out later and blame something else."*

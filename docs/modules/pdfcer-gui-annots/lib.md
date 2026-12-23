@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/annots`
+# `pdfcer-gui-annots`
 
 ## Item notes
 
@@ -122,6 +122,33 @@ PDF nor SVG has a per-axis stroke width, so a non-uniform scale of an
 appearance pdfcer did not author produces an anisotropic border by
 arithmetic. The engine refuses that case unless it is allowed; where it
 proceeds, the operator is told.
+
+# The operator's switches, and the flag is never derived from the geometry
+
+Deriving `scale_stroke_width` from whether the drag was proportional is a
+workaround for a refusal: with a foreign appearance and a uniform scale the
+engine refuses unless either the stroke scales or distortion is allowed, and
+forcing the first makes the common case work with no control. It also makes
+the operator's answer unreachable on exactly the resizes where he is most
+likely to have one (`OPERATOR_REQUESTS.md` O51). What stands in its place is
+the worded decline, not a different guess. The discriminator behind the
+defaults is the engine's: *is the property a length in the space being
+transformed?* An inset is; a line weight is a drafting convention.
+`canvas::scaling` carries the whole account.
+
+# A stamp is artwork, and scaling artwork is the resize
+
+`resize_annotation` re-bakes the appearances it authors (shapes, `/FreeText`)
+and, for any other `/AP`, carries it through §12.5.5's placement matrix or
+refuses. It carries exactly when the options agree with the ask:
+`scale_stroke_width` for a uniform scale, or `allow_appearance_distortion` for
+anything. Those switches are about borders. A stamp has none: it is a picture
+of text in a frame, and "make it bigger" means the picture scales. So
+`resize_options` sets both for a stamp, from the canvas grips and the
+Properties width/height alike; the Tool-panel switches keep their meaning for
+every other kind. The subtype is read through the same `page_annotations`
+lookup `canvas::annotnodes::geometry` uses, so the two agree about which
+annotation is meant.
 
 ### `fn rotate`
 
@@ -295,7 +322,7 @@ get this wrong"*:
 So `author` is `None` on two quite different occasions and both must send
 nothing: the annotation already has a byline that is not ours to move, or
 the operator has left their name blank in Settings ▸ Comments, which is a
-supported choice and means *comment anonymously*. `crate::app::actions::apply`
+supported choice and means *comment anonymously*. `app::actions::apply`
 resolves which; this function only has to not invent one.
 
 # `/M` is always written, and it is a modification date
@@ -320,6 +347,25 @@ on exactly one shape of outcome — a `/FreeText` whose appearance pdfcer did
 not author, which is preserved rather than replaced. See the call site below
 and `crate::text::textannot`'s edit-time banner, which carries the four-row
 table.
+
+
+# The status sentences, and their order
+
+`note_notes` puts the text box's disclosure first: of "the words you
+replaced" and "the page kept an appearance this edit did not move", only the
+second is something the operator cannot find out any other way. Both gates are
+the engine's own answer: `MarkupNoteChange::subtype` and
+`MarkupNoteChange::appearance_rebaked` (`set_markup_note` re-bakes a
+`/FreeText` itself). `false` is correct and final on a sticky and a stamp, and
+the sentence must not fire for them; the four-row table is at
+`text::textannot`'s edit-time banner. The rich-text drop goes last, because it
+is good news, and it is disclosed rather than swallowed because pdfcer removed
+a key the operator did not ask it to remove (R8b rule 4).
+
+`trace_note`'s `-applied` suffix keeps it apart from the funnel's bare-named
+line for the same edit. `keys` is the engine's answer to what moved, invisible
+in a screenshot and in the saved page; `rebaked` is the only oracle that tells
+a re-baked text box from a sticky note.
 
 ### `fn clear_note`
 

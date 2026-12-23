@@ -287,7 +287,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              frame (`std::mem::take(&mut doc.selection)`), so a gate reading `doc.selection` \
              there sees an empty one and answers *permitted* for every document. The refusal \
              then lands in `actions::apply::vector_edit`'s `Err` arm, which says nothing to \
-             the operator, and `actions::annots::delete` clears the selection regardless — \
+             the operator, and `pdfcer_gui_annots::delete` clears the selection regardless — \
              taking the panel sentence that explained it away with it.",
             refused.raw
         )));
@@ -297,7 +297,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "Delete reached the engine on a certified document: `{FUNNEL_EVENT} {}`. The \
              ladder in `canvas::keys` must decline before raising the action — the engine \
              refuses it either way, but the refusal lands in `vector_edit`'s `Err` arm, \
-             which says nothing to the operator, and `actions::annots::delete` then clears \
+             which says nothing to the operator, and `pdfcer_gui_annots::delete` then clears \
              the selection regardless, removing the panel sentence that explained it.",
             funnel.raw
         )));

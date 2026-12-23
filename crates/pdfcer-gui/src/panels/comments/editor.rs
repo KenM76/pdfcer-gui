@@ -212,7 +212,7 @@ fn editor(
     // Nothing drawn before the call can know it, so the surviving disclosure is
     // necessarily an after-the-fact one, on the status line, gated on
     // `MarkupNoteChange::appearance_rebaked`
-    // (`crate::app::actions::annots::set_note`). The whole table is at
+    // (`pdfcer_gui_annots::note::set_note`). The whole table is at
     // `crate::text::textannot`'s edit-time banner.
     //
     // R8b is unchanged and still met: the report is off-canvas, and the box

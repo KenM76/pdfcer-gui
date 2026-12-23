@@ -102,6 +102,8 @@ members = [
     "crates/pdfcer-gui-objects",
     # pdfcer-gui-export — what leaves the document: the export actions.
     "crates/pdfcer-gui-export",
+    # pdfcer-gui-annots — the verbs that change an existing annotation.
+    "crates/pdfcer-gui-annots",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

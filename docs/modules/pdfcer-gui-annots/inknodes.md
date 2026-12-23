@@ -1,4 +1,4 @@
-# `app::actions::annots::inknodes` — **the three point verbs of a freehand
+# `pdfcer_gui_annots::inknodes` — **the three point verbs of a freehand
 mark**, and the one body behind them
 
 Held here rather than in [`super`] so that the annotation-action router

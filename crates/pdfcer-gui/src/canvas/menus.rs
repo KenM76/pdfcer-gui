@@ -519,7 +519,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
             (menus::STROKE_REMOVE_OFFERED, rows.stroke.shown()),
         ]);
         let flatten = selection.annot().is_some_and(|a| {
-            crate::app::actions::annots::flatten_refusal(doc, a.target.page, a.target.id).is_none()
+            pdfcer_gui_annots::flatten_refusal(doc, a.target.page, a.target.id).is_none()
         });
         overrides.push((menus::FLATTEN_OFFERED, flatten));
     }

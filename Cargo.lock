@@ -3207,6 +3207,7 @@ dependencies = [
  "pdfcer-emf",
  "pdfcer-gui-3d",
  "pdfcer-gui-align",
+ "pdfcer-gui-annots",
  "pdfcer-gui-base",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
@@ -3249,6 +3250,14 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "pdfcer-align",
+]
+
+[[package]]
+name = "pdfcer-gui-annots"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
+ "pdfcer-gui-base",
 ]
 
 [[package]]

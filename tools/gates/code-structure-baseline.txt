@@ -49,7 +49,6 @@ file crates/pdfcer-gui-base/src/text/panels/formfield.rs
 file crates/pdfcer-gui-base/src/text/redact/mod.rs
 file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
-file crates/pdfcer-gui/src/app/actions/annots.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
 file crates/pdfcer-gui/src/app/files.rs
@@ -168,9 +167,6 @@ fn crates/pdfcer-gui-base/src/wordmarkup.rs::spec
 fn crates/pdfcer-gui-sign/src/lib.rs::prepare
 fn crates/pdfcer-gui/build.rs::provenance
 fn crates/pdfcer-gui/src/app/actions/acrobat.rs::resume_after_open_in_acrobat
-fn crates/pdfcer-gui/src/app/actions/annots.rs::apply_action
-fn crates/pdfcer-gui/src/app/actions/annots.rs::resize
-fn crates/pdfcer-gui/src/app/actions/annots.rs::set_note
 fn crates/pdfcer-gui/src/app/actions/apply.rs::apply
 fn crates/pdfcer-gui/src/app/actions/crossdoc.rs::apply_insert_from_open_document
 fn crates/pdfcer-gui/src/app/actions/crossdoc.rs::take_pages_from

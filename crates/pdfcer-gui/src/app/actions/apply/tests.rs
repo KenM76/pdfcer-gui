@@ -304,7 +304,9 @@ fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
     // 3 — the verb spoke for itself, so the floor yields.
     decline::retire();
     vector_edit(&mut doc, "resize-annotation", 0, 1, |_session| {
-        decline::record_resize_not_rebuildable(true);
+        decline::record_declined(pdfcer_gui_base::declined::Declined::ResizeNotRebuildable {
+            uniform: true,
+        });
         Err::<Vec<String>, _>(SymbolicFontRefusal)
     });
     assert_eq!(

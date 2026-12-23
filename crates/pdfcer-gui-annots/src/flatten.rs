@@ -1,4 +1,4 @@
-//! # `app::actions::annots::flatten` — make one markup part of the page
+//! # `pdfcer_gui_annots::flatten` — make one markup part of the page
 //!
 //! Contract: [`flatten`] is one `EditSession::flatten_annotations` call for one
 //! annotation, one undo entry, its sentences on the status bar. [`refusal`] is
@@ -8,17 +8,21 @@
 use pdfcer_core::edit::{AnnotFlattenRefusal, AnnotFlattenRefusalReason, EditError};
 use pdfcer_core::object::ObjId;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::host::{AnnotDoc, vector_edit};
 
 /// Burn annotation `id` on `page` into the page and remove it.
-pub(in crate::app::actions) fn flatten(doc: &mut OpenDoc, page: usize, id: ObjId) {
-    super::super::apply::vector_edit(doc, "flatten-annotation", page, 1, |session| {
+pub(crate) fn flatten(doc: &mut AnnotDoc<'_>, page: usize, id: ObjId) {
+    let decline = doc.decline();
+    vector_edit(doc, "flatten-annotation", page, 1, |session| {
         let out = session
             .annotations_mut()
             .flatten_annotations(page, Some(&[id]))
             .inspect_err(|e| {
                 if let EditError::AnnotationNotFlattenable { reason, .. } = e {
-                    crate::app::status::decline::record_markup_flatten(*reason);
+                    decline(Declined::MarkupFlatten(*reason));
                 }
             })?;
         crate::diag::trace(|| {
@@ -46,8 +50,8 @@ pub(in crate::app::actions) fn flatten(doc: &mut OpenDoc, page: usize, id: ObjId
 }
 
 /// Burn every markup on `page` the engine will burn; what it leaves is named.
-pub(in crate::app::actions) fn flatten_page(doc: &mut OpenDoc, page: usize) {
-    super::super::apply::vector_edit(doc, "flatten-page-annotations", page, 1, |session| {
+pub(crate) fn flatten_page(doc: &mut AnnotDoc<'_>, page: usize) {
+    vector_edit(doc, "flatten-page-annotations", page, 1, |session| {
         let out = session.annotations_mut().flatten_annotations(page, None)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -80,9 +84,9 @@ pub(in crate::app::actions) fn flatten_page(doc: &mut OpenDoc, page: usize) {
 /// Store the picture pdfcer draws for each appearance-less markup as its
 /// `/AP`. A FreeText `/C` is read per `Settings::free_text_c`, as the
 /// renderer reads it, so the page draws the same before and after.
-pub(in crate::app::actions) fn store_appearances(doc: &mut OpenDoc, page: usize) {
+pub(crate) fn store_appearances(doc: &mut AnnotDoc<'_>, page: usize) {
     let free_text_c = doc.settings.free_text_c;
-    super::super::apply::vector_edit(doc, "store-appearances", page, 1, |session| {
+    vector_edit(doc, "store-appearances", page, 1, |session| {
         let out = session.bake_missing_appearances(free_text_c)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -100,11 +104,7 @@ pub(in crate::app::actions) fn store_appearances(doc: &mut OpenDoc, page: usize)
 /// Why the engine would refuse to flatten `id` on `page`, or `None` when it
 /// would accept. A document-level refusal (encrypted, certified) counts as a
 /// refusal with no per-annotation reason.
-pub(crate) fn refusal(
-    doc: &OpenDoc,
-    page: usize,
-    id: ObjId,
-) -> Option<Option<AnnotFlattenRefusalReason>> {
+pub fn refusal(doc: &OpenDoc, page: usize, id: ObjId) -> Option<Option<AnnotFlattenRefusalReason>> {
     if doc.session.flatten_refusal().is_some() {
         return Some(None);
     }

@@ -1,4 +1,4 @@
-# `app/actions/annots/respan`
+# `pdfcer-gui-annots/respan`
 
 The apply arm for `AnnotAction::RespanTextMarkup`.
 

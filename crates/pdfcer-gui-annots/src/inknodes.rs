@@ -1,15 +1,15 @@
-//! # `app::actions::annots::inknodes` — **the three point verbs of a freehand
+//! # `pdfcer_gui_annots::inknodes` — **the three point verbs of a freehand
 //! mark**, and the one body behind them
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/annots/inknodes.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/inknodes.md`.
 
 use pdfcer_core::object::ObjId;
 
-use crate::app::actions::annot::AnnotAction;
-use crate::app::state::OpenDoc;
+use crate::host::{AnnotDoc, vector_edit};
+use pdfcer_gui_base::annotaction::AnnotAction;
 
 /// **Route one of the three ink point actions to its body.**
-pub(super) fn apply(doc: &mut OpenDoc, action: AnnotAction) {
+pub(crate) fn apply(doc: &mut AnnotDoc<'_>, action: AnnotAction) {
     match action {
         AnnotAction::MoveInkPoint {
             id,
@@ -106,9 +106,9 @@ pub(super) fn apply(doc: &mut OpenDoc, action: AnnotAction) {
 /// one number a driven check can compare against pixels — an ink `/Rect` is
 /// **derived** by the engine from the new geometry, so a run where the points
 /// changed and this pair did not is the shape of a half-written edit.
-fn reshape_ink(doc: &mut OpenDoc, id: ObjId, edit: &pdfcer_core::edit::InkEdit, label: &str) {
-    let modified = crate::app::clock::pdf_date_utc();
-    crate::app::actions::apply::vector_edit(doc, label, 0, 1, |session| {
+fn reshape_ink(doc: &mut AnnotDoc<'_>, id: ObjId, edit: &pdfcer_core::edit::InkEdit, label: &str) {
+    let modified = crate::clock::pdf_date_utc();
+    vector_edit(doc, label, 0, 1, |session| {
         session
             .annotation_shapes_mut()
             .reshape_ink(id, edit, modified.as_deref())
@@ -169,8 +169,8 @@ fn reshape_ink(doc: &mut OpenDoc, id: ObjId, edit: &pdfcer_core::edit::InkEdit, 
 /// **Move one point of one stroke of a freehand mark.**
 /// `EditSession::move_ink_point`, reached through [`reshape_ink`] so the `/M`
 /// stamp and the disclosures are one rule rather than three copies of one.
-pub(super) fn move_ink_point(
-    doc: &mut OpenDoc,
+pub(crate) fn move_ink_point(
+    doc: &mut AnnotDoc<'_>,
     id: ObjId,
     stroke: usize,
     point: usize,
@@ -193,8 +193,8 @@ pub(super) fn move_ink_point(
 /// **Add a point to one stroke immediately after `after`**, at `at`.
 /// `EditSession::insert_ink_point`. After a stroke's last point this extends
 /// the stroke — the engine's rule, and the canvas offers no other reading.
-pub(super) fn insert_ink_point(
-    doc: &mut OpenDoc,
+pub(crate) fn insert_ink_point(
+    doc: &mut AnnotDoc<'_>,
     id: ObjId,
     stroke: usize,
     after: usize,
@@ -210,7 +210,7 @@ pub(super) fn insert_ink_point(
 
 /// **Take one point out of one stroke.** `EditSession::remove_ink_point`;
 /// the engine keeps two per stroke.
-pub(super) fn remove_ink_point(doc: &mut OpenDoc, id: ObjId, stroke: usize, point: usize) {
+pub(crate) fn remove_ink_point(doc: &mut AnnotDoc<'_>, id: ObjId, stroke: usize, point: usize) {
     reshape_ink(
         doc,
         id,

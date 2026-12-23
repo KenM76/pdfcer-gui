@@ -1,5 +1,5 @@
 //! Several annotations deleted as one undo step: what
-//! [`AnnotAction::DeleteMany`](super::super::annot::AnnotAction::DeleteMany)
+//! [`AnnotAction::DeleteMany`](pdfcer_gui_base::annotaction::AnnotAction::DeleteMany)
 //! runs.
 //!
 //! One `EditSession::delete_annotations` call. The engine pre-flights every
@@ -9,21 +9,16 @@
 use pdfcer_core::edit::{EditError, EditSession};
 use pdfcer_core::object::ObjId;
 
-use crate::app::actions::foldeach::within_undo_depth;
-use crate::app::state::OpenDoc;
+use crate::host::{AnnotDoc, DepthFn, vector_edit};
 use crate::text::markup as t;
 
 /// Delete `ids`, all on `page`, as one undo step. `kept_locked` counts the
 /// selected annotations left out for being locked, for the status line.
-pub(in crate::app::actions) fn delete_many(
-    doc: &mut OpenDoc,
-    page: usize,
-    ids: &[ObjId],
-    kept_locked: usize,
-) {
+pub(crate) fn delete_many(doc: &mut AnnotDoc<'_>, page: usize, ids: &[ObjId], kept_locked: usize) {
     let mut deleted = 0_usize;
-    super::super::apply::vector_edit(doc, "delete-annotations", page, ids.len(), |session| {
-        commit(session, ids, kept_locked, &mut deleted)
+    let within_undo_depth = doc.host().within_undo_depth;
+    vector_edit(doc, "delete-annotations", page, ids.len(), |session| {
+        commit(session, within_undo_depth, ids, kept_locked, &mut deleted)
     });
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -43,6 +38,7 @@ pub(in crate::app::actions) fn delete_many(
 /// name. `Err` with nothing deleted.
 fn commit(
     session: &mut EditSession,
+    within_undo_depth: DepthFn,
     ids: &[ObjId],
     kept_locked: usize,
     deleted: &mut usize,

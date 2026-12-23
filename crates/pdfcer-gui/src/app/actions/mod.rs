@@ -179,10 +179,8 @@ mod replace;
 /// Page objects moved in paint order.
 mod restack;
 /// **Record a comment's review status** — `/State` and `/StateModel`,
-/// §12.5.6.3. Its own file rather than a place in [`annots`], because that
-/// module is *"what happens to a thing that already exists"* and this one adds
-/// a separate annotation and changes nothing about the comment it names.
-pub mod reviewstate;
+/// §12.5.6.3; the verb lives in `pdfcer-gui-annots`.
+pub use pdfcer_gui_annots::reviewstate;
 /// One text object cut into one per line.
 mod runsplit;
 /// The one arm that signs a document — `Action::SignDocument`'s body, split

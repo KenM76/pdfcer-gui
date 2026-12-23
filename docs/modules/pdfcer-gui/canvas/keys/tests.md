@@ -174,7 +174,7 @@ pass vacuously.
 # What this pins, and why the shape of the failure matters more than the rung
 
 
-The consequence was not a harmless no-op. `actions::annots::delete` clears
+The consequence was not a harmless no-op. `pdfcer_gui_annots::delete` clears
 the annotation selection **after** the funnel rather than on success, so on a
 certified drawing the press produced:
 

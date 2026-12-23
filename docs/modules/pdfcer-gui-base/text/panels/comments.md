@@ -63,7 +63,7 @@ This panel once carried, as a reasoned decision, *"this build's panel has
 no Delete, because `Action` carries no variant that could delete an
 annotation."* ⚠ **The reason was correct, was written down, and stopped
 being true without anything in this file changing.**
-`AnnotAction::Delete { page, id }` exists, `crate::app::actions::annots::delete`
+`AnnotAction::Delete { page, id }` exists, `pdfcer_gui_annots::delete`
 reaches `EditSession::delete_annotation` through it, and the canvas Delete
 key and the Format tab both use it — leaving this panel, the reviewer's own
 work list, as the one surface that could not do the plainest thing on it.

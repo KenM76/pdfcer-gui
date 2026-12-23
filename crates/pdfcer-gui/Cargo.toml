@@ -294,6 +294,8 @@ pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
+# pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.

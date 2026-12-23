@@ -410,7 +410,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★ the shell asked to move the node and the DOCUMENT did not change: `{SHELL_MOVE}` \
              is present and `{ENGINE_MOVE}` is not. So `AnnotAction::MoveNode` was raised and \
              `EditSession::reshape_annotation` refused it or was never reached — \
-             `app/actions/annots.rs`'s router and `reshape` are the two places to look. Trace: \
+             `pdfcer_gui_annots::apply` and `vertexnodes::reshape` are the two places to look. Trace: \
              {}.",
             session.trace_path().display()
         )));

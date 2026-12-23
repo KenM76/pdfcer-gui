@@ -260,7 +260,7 @@ pub mod region;
 /// Every word the **review-status** control says — `/State` and
 /// `/StateModel` (§12.5.6.3, Table 171), consumed by
 /// `crate::commentreviewstate` and by
-/// `pdfcer_gui::app::actions::reviewstate`.
+/// `pdfcer_gui_annots::reviewstate`.
 pub mod reviewstate;
 /// The ribbon's structural strings: tab labels and questions, group
 /// captions, mode labels. Consumed by `pdfcer_gui::shell::manifest`.
