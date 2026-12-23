@@ -1,4 +1,26 @@
-# `pdfcer-gui-annots`
+# `pdfcer-gui-annots` — the verbs that change an annotation
+
+This document is the design argument for the crate's verbs; the module headers
+point here. Each verb acts on an annotation that already exists and takes an
+`AnnotDoc`: the open document plus a `Host` of function pointers.
+
+## The seam
+
+| `Host` field | The application's answer |
+|---|---|
+| `edit` | the edit funnel (`app::actions::funnel::host_edit`): cancels the render, bumps the epochs, resyncs the pages, carries the disclosures |
+| `decline` | the status-line decline slot (`app::status::decline::record_declined`) |
+| `within_undo_depth` | the undo-depth check for a fold of several steps (`app::actions::foldeach::within_undo_depth`) |
+
+`pdfcer-gui` names the three once as `app::actions::annots::HOST`, with
+`annot_doc` building the handle. A refusal is the engine's `EditError`, which a
+verb maps to a worded decline; none is a string built here.
+
+Modules: `edit` (delete, move, resize), `rotate` (rotate, set rotation, rotate a
+ce dimension), `many` (grip drags over several markups), `deletemany`,
+`flatten`, `flags`, `note` (note, replies, `/Open`), `vertexnodes` and
+`inknodes`, `respan`, `textannotstyle`, `styleread`, `reviewstate`.
+Creation commands stay in `pdfcer-gui`, as does `strokestyle` (page objects).
 
 ## Item notes
 
@@ -36,7 +58,7 @@ is dragged, released, and does nothing with no explanation.
 
 `tools/gates/check-ui-strings.sh`' exclusion 3 names the failure in as many
 words: a `format!` of an `EditError` routes **diagnostic prose into the UI**.
-[`crate::text::rotating::RotateRefusal::Other`] is a hand-written sentence
+[`pdfcer_gui_base::text::rotating::RotateRefusal::Other`] is a hand-written sentence
 that says the one thing an operator needs about an unrecognised refusal —
 *the page is exactly as it was* — and names no cause it does not know.
 
@@ -65,7 +87,7 @@ so a page-scoped delete would miss it.
 It removes an entry from `/Annots`. It does not touch page content, and an
 incremental save leaves the previous revision in the file.
 `docs/core-api/03-capabilities.md` §3.4 states that rule, and
-[`crate::text::markup::deleted_collateral`] observes it in the wording it
+[`pdfcer_gui_base::text::markup::deleted_collateral`] observes it in the wording it
 chooses — never "removed".
 
 ### `fn move_annot`
@@ -157,7 +179,7 @@ from nothing else.
 
 # There is no options type, and its absence is the feature
 
-[`resize`] one screen up takes `crate::canvas::scaling::Modifiers` — the
+[`resize`] one screen up takes `pdfcer_gui_base::scaling::Modifiers` — the
 operator's Tool-row switches — because a resize has a genuine question to
 ask: *does a line weight scale with the shape?* A rotation has no such
 question, because **a rotation is an isometry**. Every length is preserved,
@@ -189,13 +211,12 @@ bounding a rotated rectangle is larger at any angle that is not a quarter
 turn. That is correct and normative.
 
 It owes the operator nothing because **it is invisible**:
-`canvas::annotquad` draws the selection outline at the mark's own angle
+`canvas::annotquad` (in `pdfcer-gui`) draws the selection outline at the mark's own angle
 (`OPERATOR_REQUESTS.md` O147), so the box hugs the artwork rather than
 swelling around it. R8b rule 4 asks for an off-canvas report of a
 consequence the operator cannot see; here there is no consequence to see.
 An outline drawn **from `/Rect`** instead would put one back, and
-`text::rotating`'s own header carries why the deleted `rect_grew` sentence
-must not be restored for the O145 growth defect.
+`pdfcer_gui_base::text::rotating` states the sentence the outline makes unnecessary.
 
 # What is deliberately NOT disclosed
 
@@ -237,7 +258,7 @@ is that case, it **still grows on every turn**, and the engine's reply is
 explicit that ignoring it *"re-introduces the operator's bug one level up,
 on exactly the annotations that cannot be fixed."*
 
-[`crate::text::rotating::rect_still_grows`] is the sentence, and it fires
+[`pdfcer_gui_base::text::rotating::rect_still_grows`] is the sentence, and it fires
 **only** on that rule. A disclosure that fired on every non-quarter turn of
 everything would train the operator to ignore it.
 
@@ -257,7 +278,7 @@ A ce dimension is a `/Line` with `/IT /LineDimension` and a record in the
 document's `/PieceInfo` sidecar. It passes every *"is this markup pdfcer can
 author?"* test. Turning it as an annotation would rotate the `/Rect` and the
 baked `/AP` and leave the **sidecar geometry** — the thing the displayed
-number is derived from — exactly where it was, so the dimension would draw
+number is derived from — exactly where it was, so the ce dimension would draw
 at one angle and measure along another.
 
 This is the same routing obligation this module's header records for
@@ -279,7 +300,7 @@ there must not be. A live readout that does not move during the drag is
 
 # The one disclosure, commissioned by the engine by name
 
-A `Linear` dimension may be constrained to `Horizontal` or `Vertical`. Turn
+A `Linear` ce dimension may be constrained to `Horizontal` or `Vertical`. Turn
 it 30° and that constraint can no longer describe what is drawn. Three
 options existed and two are wrong — refusing makes rotation impossible for
 most of a CAD drawing; keeping the constraint leaves the line and its own
@@ -287,21 +308,20 @@ stated constraint disagreeing, invisibly, until something regenerates from
 it. The engine relaxes to `Aligned` and reports `constraint_relaxed`, with
 this instruction attached:
 
-> **Say so**: an operator whose dimension silently stopped being axis-locked
+> **Say so**: an operator whose ce dimension silently stopped being axis-locked
 > will find out later and blame something else.
 
-[`crate::text::rotating::axis_lock_relaxed`] is that sentence. It fires only
+[`pdfcer_gui_base::text::rotating::axis_lock_relaxed`] is that sentence. It fires only
 when the flag is set — a rotation by a whole number of turns leaves the
 constraint alone, because nothing moved.
 
-# Scaling a dimension is not here, and will not be
+# Scaling a ce dimension is not here
 
-Not unbuilt — **declined**, by the engine and by the operator, on the ground
-that it has no honest reading: either the displayed value stays fixed while
-the geometry grows, so the dimension lies about the drawing, or both change,
+Declined by the engine and by the operator: it has no honest reading: either the displayed value stays fixed while
+the geometry grows, so the ce dimension lies about the drawing, or both change,
 so nothing was measured. The operation actually wanted is `set_group_scale`
 — points per unit — which already ships on the Measure surface. That is why
-`pressing::grabbable` hands a selected dimension `GripSet::rotate_only()`
+`pressing::grabbable` hands a selected ce dimension `GripSet::rotate_only()`
 rather than the full nine.
 
 ### `fn set_note`
@@ -335,7 +355,7 @@ leaves no trace on the canvas: the shape is unchanged, and a sticky's words
 live in a pop-up window this shell does not draw.
 `MarkupNoteChange::replaced` carries the previous text — the text, not a
 count — precisely so the operator can be offered it back, which is what
-`crate::text::markup::note_replaced` does.
+`pdfcer_gui_base::text::markup::note_replaced` does.
 
 *"usually"* is doing work there, and it is the one subtype that breaks the
 family: a `/FreeText`'s `/Contents` **is** its painted words, so on one the
@@ -345,7 +365,7 @@ this same command so the page follows the edit.
 **The half that did not move.** Which is the second disclosure, and it fires
 on exactly one shape of outcome — a `/FreeText` whose appearance pdfcer did
 not author, which is preserved rather than replaced. See the call site below
-and `crate::text::textannot`'s edit-time banner, which carries the four-row
+and `pdfcer_gui_base::text::textannot`'s edit-time banner, which carries the four-row
 table.
 
 
@@ -377,7 +397,7 @@ else.
 The markup stays on the page with its geometry untouched. A shape with a
 note and the same shape without one are **the same picture**, so an operator
 who pressed the wrong button has no way to see either what they did or what
-it cost them. `crate::text::markup::note_removed` states both — the words
+it cost them. `pdfcer_gui_base::text::markup::note_removed` states both — the words
 that went, and the fact that the shape did not.
 
 # Why a separate verb from writing an empty note
@@ -398,14 +418,14 @@ otherwise only read a thread.
 `pdfcer-core` reads no clock, by policy — determinism, and R8b rule 4's
 refusal
 to let a library invent a claim about when something happened
-(`crate::app::clock`'s header carries the whole argument). So the stamp is
+(`pdfcer_gui_base::clock`'s header carries the whole argument). So the stamp is
 supplied here, from the crate's **one** wall-clock reader, exactly as
 [`set_note`] supplies it. A reply that reached the file with no `/M` would
 render in every reviewer UI in the class as a comment with a blank date
 beside a parent that has one — which reads as a corrupted thread rather than
 as a missing key.
 
-[`crate::app::clock::pdf_date_utc`] returns `None` before the Unix epoch,
+[`pdfcer_gui_base::clock::pdf_date_utc`] returns `None` before the Unix epoch,
 and in that case no `/M` is sent rather than a plausible one being invented.
 Absent is honest; wrong is not.
 
@@ -444,13 +464,13 @@ answered it.
 The window still **exists in the file**, and another reader will draw it.
 That is a fact about the document that no surface in this program can show,
 which is precisely the test for what belongs in a disclosure —
-[`crate::text::panels::comments::reply_posted`].
+[`pdfcer_gui_base::text::panels::comments::reply_posted`].
 
 ### `fn set_open`
 
 Reached from the canvas pop-up's *Open by default* control and from nothing
 else. **Not** from opening or closing a bubble on screen: that stays with
-`crate::canvas::notepopup::open`, which owns per-document interface state
+`canvas::notepopup::open` in `pdfcer-gui`, which owns per-document interface state
 and raises no action at all. `AnnotAction::SetOpen`'s docs carry the whole
 argument for the split, and the short form is that a reviewer reading six
 comments must not end the session with six undo entries and a dirty file.
@@ -471,29 +491,29 @@ When the annotation takes no `/Open` of its own **and** has no `/Popup`,
 `set_annotation_open` succeeds, writes nothing and pushes **no undo entry**
 — reported as a no-op rather than refused, so that a caller acting over a
 mixed selection need not filter by subtype. The affordance is gated on
-[`crate::canvas::notepopup::model::can_record_open_state`] under R83, so
+[`pdfcer_gui_base::notepopupmodel::can_record_open_state`] under R83, so
 this should not be reachable from the control; it is disclosed anyway,
 because *"the
 button did nothing and said nothing"* is the one outcome an operator cannot
 tell from a bug.
 
-### `fn apply_action`
+### `fn apply`
 
-Called from `apply`'s single `Action::Annot(_)` arm. The seam is `apply`'s
-own, stated in its header: **that file routes by family, and the family
-module decides** — one arm there instead of one per variant here.
+Called from `app::actions::annots::apply_action` in `pdfcer-gui`, which
+builds the [`AnnotDoc`] and runs the verb. It routes by family (geometry,
+lifecycle, notes, nodes, style) and returns the verb when its body is not
+here: `Arrange` permutes `/Annots`, which the tab-order panel also needs, so
+`app::actions::reorder` owns it.
 
 # Why the author name is a parameter and not a read
 
-[`crate::app::actions::annot::AnnotAction::SetNote`] carries `keep_author`
-— a fact about the **document** the raising surface had in front of it —
-and the name is a fact about the **operator** that only the apply scope can
-see. A panel that carried a name would be reading preferences it is not
-handed; a body that re-derived `keep_author` would be walking the annotation
-a second time for something already known. So one travels on the action and
-one travels as an argument, which is the split the field's own doc argues
-for.
+`AnnotAction::SetNote` carries `keep_author`, a fact about the **document**
+the raising surface had in front of it, and the name is a fact about the
+**operator** that only the apply scope can see. A panel that carried a name
+would be reading preferences it is not handed; a body that re-derived
+`keep_author` would be walking the annotation a second time for something
+already known. So one travels on the action and one travels as an argument.
 
-The empty string means *no name is set*, and it is filtered here rather than
-at the call site so that every future caller of this router gets the same
-answer to *"what does a blank author preference mean?"*.
+The empty string means *no name is set*, and it is filtered in `apply` so that
+every caller gets the same answer to *what does a blank author preference
+mean?*

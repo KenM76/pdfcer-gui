@@ -29,7 +29,7 @@ puts this variant in `AnnotAction` at all — so there is no page to pass.
 [`clear_note`] and the node verbs pass `0` for the identical reason, and the
 funnel uses the argument for its undo label and its raster invalidation
 rather than to find anything. `EditScope::Document` (the plain
-[`crate::app::actions::apply::vector_edit`], not the `_on_page` twin) is right for the
+`vector_edit` over the host funnel, not the `_on_page` twin) is right for the
 same reason it is right for a note: the annotation may not be on the page
 the view is showing, and a `/Popup` companion may not be on its own.
 

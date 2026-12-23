@@ -39,7 +39,7 @@ admits any string for `/M`. So this shell supplies one, in the ASN.1 form
 §7.9.4 defines, and `AnnotationReshape::mod_date_written` reports whether
 it landed.
 
-**The date comes from [`crate::app::clock::pdf_date_utc`]**, and nothing
+**The date comes from [`pdfcer_gui_base::clock::pdf_date_utc`]**, and nothing
 here writes a second civil-from-days conversion of its own. **Two copies
 of a calendar are two calendars**, and the one nobody looks at is the one
 that claims 30 February.
@@ -61,8 +61,8 @@ because nothing in the language binds it to anything.
 
 | condition | sentence | why a canvas cannot say it |
 |---|---|---|
-| `measure_not_recomputed` | [`crate::text::markup::measure_stale`] | the number is baked into an appearance the shape still draws |
-| `dropped` is non-empty | [`crate::text::dropped::only_the_first`]-style listing, through `markup::dropped_properties` | the re-baked appearance *looks* right; what went is what pdfcer could not reproduce |
+| `measure_not_recomputed` | [`pdfcer_gui_base::text::markup::measure_stale`] | the number is baked into an appearance the shape still draws |
+| `dropped` is non-empty | [`pdfcer_gui_base::text::dropped::only_the_first`]-style listing, through `markup::dropped_properties` | the re-baked appearance *looks* right; what went is what pdfcer could not reproduce |
 
 The first is the one the engine went out of its way to give us, and
 `ReshapeForecast::measure_not_recomputed` carries the reason: pdfcer's

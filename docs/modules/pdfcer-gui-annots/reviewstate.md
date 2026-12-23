@@ -1,17 +1,15 @@
 # `pdfcer_gui_annots::reviewstate` — recording a comment's review status
 
-One verb: [`RecordStatus::record`], which is
+One verb: [`record`], which is
 [`pdfcer_core::edit::EditSession::add_review_state`] behind the edit funnel.
-Raised by [`crate::app::actions::Action::RecordReviewState`], which is
-raised by [`crate::panels::comments::reviewstate`]'s *Record status*
-chooser, and by nothing else. [`RecordStatus`] is that action's payload, and
+Raised by `Action::RecordReviewState`, which the Comments panel's *Record
+status* chooser raises, and by nothing else. [`RecordStatus`] is that action's payload, and
 its doc carries why the verb is not an `AnnotAction`.
 
-## Why it is not in [`super::annots`]
+## Why it is not an `AnnotAction`
 
-That module's own header draws the line it lives on: *"this file is what
-happens to a thing that already exists"* — the verbs whose subject is an
-annotation the operator can see, and which **change** it. Recording a status
+The annotation verbs are those whose subject is an annotation the operator
+can see, and which **change** it. Recording a status
 changes nothing about the annotation it names.
 [`pdfcer_core::edit::EditSession::add_review_state`] says so in the
 strongest terms available to it:
@@ -51,7 +49,7 @@ the whole status"*, and the stack entry is
 [`pdfcer_core::edit::CommandKind::AddReviewState`]. So this module needs no
 grouping of its own, and the safety net under the *Record status* chooser is
 the ordinary one press of Undo — which is why the control asks no
-confirmation, exactly as `super::annots`' Delete does not.
+confirmation, exactly as Delete's undo is the net there.
 
 ## Item notes
 
@@ -117,14 +115,14 @@ changes. So without a sentence on the status row the operator's evidence
 that anything happened at all is a blank row appearing in a list they may
 not be looking at.
 
-1. [`crate::text::reviewstate::status_recorded`] names the state, and — from
+1. [`pdfcer_gui_base::text::reviewstate::status_recorded`] names the state, and — from
    the engine's own [`pdfcer_core::edit::ReviewStateAdded::chain_depth`] —
    says how many statuses this author now holds on this comment. On the
    **second** press it reads *"This is your 2 status on this comment — the
    earlier ones are kept"*, which is the panel telling the truth about a log
    at the exact moment the operator would otherwise assume they had
    overwritten something.
-2. [`crate::text::reviewstate::status_recorded_unsigned`] fires when the
+2. [`pdfcer_gui_base::text::reviewstate::status_recorded_unsigned`] fires when the
    operator has no name set. `add_review_state` uses the author as the
    **chain key** (`deepest_state_for_author` matches `/T` equality), so an
    empty one writes an empty `/T` that a later, named status **cannot
