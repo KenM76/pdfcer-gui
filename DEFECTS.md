@@ -770,7 +770,7 @@ overflow behaviour depends on.
 ### D26 — OPEN: `canvas.selection-outline` is published twice per frame with two rectangles
 
 `crates/pdfcer-gui/src/canvas/overlay.rs:374` publishes the turned-grip frame at
-loop entry; `overlay.rs:439` publishes `grip_box`; `canvas/forms/selecting.rs:269`
+loop entry; `overlay.rs:439` publishes `grip_box`; `pdfcer-gui-forms/src/canvas/layer/selecting.rs` `selection_overlay`
 is a third site. Each carries a documented argument for using the shared region
 name and each argument is individually sound, which is why nothing has caught it:
 a harness reading the trace gets whichever was published last.
