@@ -26,7 +26,7 @@ moved the view while the window was open.
 
 ## How the sheets are made
 
-The engine has no blank-page verb. `app::actions::insertblank::insert_blank`
+The engine has no blank-page verb. `pdfcer_gui_pages::actions::insertblank::insert_blank`
 builds a one-page blank document of the chosen size
 (`pdfcer_gui_base::blank::document_sized`) and inserts its page `count`
 times through the same `insert_from_view` funnel every page insert uses, so

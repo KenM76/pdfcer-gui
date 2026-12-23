@@ -3,7 +3,7 @@
 `pages.extract`, Pages ▸ Organise ▸ Extract… and the page tile's menu.
 Opened by `app::dispatch::pages` with the page operands (the rail pick, else
 the page on screen). Raises `PageAction::ExtractPages`, applied in
-`app::actions::pages` through `app::actions::extract::extract`.
+`app::actions::pages` through the page `Host`'s `extract`.
 
 ## Contract
 

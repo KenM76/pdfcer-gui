@@ -10,7 +10,9 @@ The thumbnail grid — `FEATURES.md`'s Phase 3 row, and one of the surfaces
 | Owns | [`select::PageSelection`] — the operand list the ribbon's Pages tab already promises |
 
 The page verbs are `actions` (see `actions.md`) and the windows that gather
-their choices are `dialogs` (designs in `dialogs/`).
+their choices are `dialogs` (page size, crop, insert blank, insert pages,
+labels, split, extract, Bates, Bates batch; designs in `dialogs/`). The dialog
+slots, open guards and dispatch stay in the app.
 
 ## Why a page panel sits in **Review**, and not only in Edit
 

@@ -2,7 +2,7 @@
 
 `pages.bates`, Pages ▸ Stamp ▸ Bates numbering…. Opened by
 `app::dispatch::pages` with the page rail's pick and the page count. Commits
-`PageAction::StampBates`, whose body is `app::actions::pagesize::bates`
+`PageAction::StampBates`, whose body is `pdfcer_gui_pages::actions::pagesize::bates`
 (`EditSession::stamp_bates`, one `CommandKind::StampBates` undo entry).
 
 ## Contract

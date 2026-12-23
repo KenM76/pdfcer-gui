@@ -4314,7 +4314,7 @@ window constructed across the whole calibration — because *"the window is back
 afterwards"* is satisfied by the broken build as well as the fixed one and would
 have passed quietly for the defect's entire life.
 
-Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `dialogs/page_size.rs:251-288`, `pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
+Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `pdfcer_gui_pages::dialogs::page_size::PageSizeDialog`, `pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
 
 ## O193 — ◑ **FILED; BUILT AND DRIVEN (, shipped in `v0.5.0-dev.20260913.4`) — NOT CLOSED, that is yours** — the Set Scale window has no way to choose which dimension group you are scaling
 

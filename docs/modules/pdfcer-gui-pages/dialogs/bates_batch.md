@@ -6,6 +6,8 @@ seam `PDFCER_DIAG_BATES_SOURCES`) returns at least one file. Application-scoped:
 it is drawn above the no-document guard in `DialogsState::show`, works with
 nothing open, and closing a document leaves it open.
 
+Add files… and the folder Browse… ask the page `Host` (`Pick::BatesSources`, `Pick::BatesFolder`); a scripted answer is read through `Host::answered`.
+
 Three files: `bates_batch.rs` (the window), `naming.rs` (where each copy goes, pure),
 `run.rs` (the two workers).
 

@@ -4,7 +4,7 @@
 `page_operands` (picked sheets, else the current one); and
 `pages.crop_to_region`, opened by `PageCropDialog::open_at` with the margins
 seeded from the marquee region. Commits `PageAction::SetPageBoxes`, whose body
-is `app::actions::pagesize::crop` (`EditSession::set_page_boxes`, one undo
+is `pdfcer_gui_pages::actions::pagesize::crop` (`EditSession::set_page_boxes`, one undo
 entry, one `PageBoxEdit` per page for the chosen `PageBox`).
 
 ## Contract

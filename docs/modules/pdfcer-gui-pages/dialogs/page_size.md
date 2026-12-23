@@ -6,14 +6,9 @@ operator which of two very different things he is about to get.
 
 ## Why this window exists, and why it is mostly a sentence
 
-
-[`crate::app::blank`]'s §3a has known this the whole time; its comments
-say in as many words that *"pdfcer-core answered it on 2026-08-18 —
-`EditSession::set_media_box`, `set_media_boxes` and a `pdfcer_core::paper`
-table"*. **Writing it down was mistaken for acting on it.** That is the
-fourth instance of the pattern found this week and it is recorded here
-rather than in a session log because this file is where a reader will next
-be standing when it matters.
+The engine resizes a page box (`EditSession::set_media_box`,
+`set_media_boxes`, and the `pdfcer_core::paper` table), so the window is the
+operator's route to it; what it adds is the measurement below.
 
 ## THE DESIGN DECISION: this window's real product is a MEASUREMENT
 
@@ -25,7 +20,7 @@ reflow one byte of what is drawn on the page. So:
 Every other page-size control the operator has ever used — Word,
 LibreOffice, a print dialog's Fit-to-page — reflows or scales. He will
 arrive here expecting *"print it smaller"* and, on his own title-block
-sheet, the thing he would lose is the title block: measured 2026-09-06, it
+sheet, the thing he would lose is the title block: for the benchmark drawing it
 sits at x 1831–2207 pt and an A4 sheet stops at 595.28.
 
 A window that let him find that out from the result would be *"fuzzy, never
@@ -50,7 +45,7 @@ words: it reports that the *sheet* shrank, **not** that any *content* was in
 the region it lost, because *"pdfcer has no page-content bounding-box
 facility yet"*. That is true of `EditSession` and false of `pdfcer-core` —
 `PageObjects::page_bbox` is exactly that facility, and this shell already
-holds a decomposition per page. [`crate::app::actions::pagesize::survey`] is
+holds a decomposition per page. [`crate::actions::pagesize::survey`] is
 where the two are put together, with its cost bounded and its boundary
 stated.
 
@@ -96,8 +91,7 @@ decides it: *"every command here operates on the current document's page
 set, and every one respects the thumbnail rail's current selection"* —
 which is precisely the drawing-set operation `set_media_boxes` was written
 for, and the rail is how the operator says *these* sheets. Document
-Properties has no operand and no selection. The reserved id, `pages.resize`,
-was on the Pages tab all along.
+Properties has no operand and no selection. The id is `pages.resize`, on the Pages tab.
 
 ## Item notes
 
@@ -177,8 +171,7 @@ notice instead.
 
 ⚠ **Not the `Debug` spelling.** `choice={:?}` is emitted beside this for
 a human reading a trace, and nothing parses it: Debug-formatting a
-domain type and then parsing it produced two false failure reports in
-this project in one week. `PaperSize::id` is the opposite of a Debug
+domain type and then parsing it produces false failure reports. `PaperSize::id` is the opposite of a Debug
 spelling — the engine documents it as *"ASCII, lowercase, hyphenated,
 and must not change once shipped"*, which is precisely the contract a
 harness needs.
@@ -211,7 +204,7 @@ Three states, and keeping them three is the whole point:
 
 ⚠ Collapsing the third into the first is the single most dangerous edit
 available in this file, which is why
-[`crate::app::actions::pagesize::SheetSurvey::overhang`] returns
+[`crate::actions::pagesize::SheetSurvey::overhang`] returns
 `Option` and its test asserts an unmeasured extent is not a zero one.
 
 ### `fn diagram`
