@@ -98,9 +98,9 @@ complaint this module exists to answer.
 
 # ⚠ The DXF row points somewhere else, and that is the design
 
-[`crate::dialogs::export_dxf::ExportDxfDialog::open`] does not mention
+[`pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog::open`] does not mention
 `remembered.units` at all. It calls
-[`crate::dialogs::export_dxf::seeded_options`], which is where the ordering
+[`pdfcer_gui_export::dialogs::export_dxf::seeded_options`], which is where the ordering
 rule lives — the operator's habit first, the page's own calibration second —
 lifted out precisely so that rule could have a unit test.
 

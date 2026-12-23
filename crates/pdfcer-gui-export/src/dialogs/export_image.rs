@@ -1,19 +1,19 @@
 //! # `dialogs::export_image` — a picture of the page, in a format that can
 //! actually hold what is on it
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/export_image.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-export/dialogs/export_image.md`.
 //!
 //! ## conventions: dialogs
 //!
 //! Corpus: `ui-conventions/dialogs.md`.
 //!
-//! - G1 is-an-os-window: **SATISFIED** — [`crate::dialogs::host::Host`], which
+//! - G1 is-an-os-window: **SATISFIED** — [`pdfcer_gui_base::dialoghost::Host`], which
 //!   is `show_viewport_immediate`. The operator's 2026-08-20 report (*"locked
 //!   within the boundaries of the program's window"*) is answered by the host
 //!   rather than by anything here; this window simply uses it, as `export_dxf`
 //!   and `compact` do.
 //! - G2 use-the-os-dialog: **SATISFIED where one exists** — the save picker is
-//!   the system's, through `crate::app::files::pick_save_path`. This window is
+//!   the system's, through `pdfcer-gui`'s `app::files::pick_save_path`. This window is
 //!   pdfcer's own because the choices in it (which format, which pages, what
 //!   resolution, whether transparency survives) are choices only pdfcer has.
 //! - G3 owned-by-the-app: **SATISFIED** by the host, which parents the viewport
@@ -23,7 +23,7 @@
 //!   as the default. That is the whole directory's gap rather than this
 //!   window's (`insert_image` records it identically) and fixing it in one
 //!   dialog would make the other nine inconsistent; it belongs in
-//!   [`crate::dialogs::host`].
+//!   [`pdfcer_gui_base::dialoghost`].
 //! - G5 keyboard-reachable: **PARTIAL** — every control is a standard egui
 //!   widget and therefore tab-reachable, but egui's tab order is positional and
 //!   nothing here asserts that focus starts in the format group or that the
@@ -38,7 +38,7 @@
 //!   belongs.
 //! - G8 cancel-is-silent: **SATISFIED** — Cancel closes and records nothing,
 //!   and a cancelled save picker likewise returns without a sentence
-//!   (`crate::app::files::Picked::Cancelled`'s own doc: *"a complete, correct,
+//!   (`pdfcer-gui`'s `app::files::Picked::Cancelled`'s own doc: *"a complete, correct,
 //!   uninteresting outcome"*).
 //! - G9 nothing-blocks-silently: **PARTIAL, and the honest reading is that this
 //!   window makes it worse than most.** The export runs on the UI thread in the
@@ -54,12 +54,12 @@ mod plates;
 use egui::Ui;
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::imageexport::{ImageFormat, ImagePlan, PageScope, resolve_pages};
-use crate::app::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
-use crate::app::state::{OpenDoc, Status};
-use crate::text::export_image as t;
 use pdfcer_core::settings::presets::RenderStandard;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::imageexport::{ImageFormat, ImagePlan, PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_base::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
+use pdfcer_gui_base::text::export_image as t;
 use pdfcer_render::export::Rgb;
 
 /// A resolution: arithmetic, and `dpi` typed after it is the box's own unit.
@@ -77,7 +77,7 @@ pub const fn region_for_format(format: ImageFormat) -> &'static str {
     match format {
         // ui-text-exempt: trace region names, matched by tools/ui-verify and
         // never displayed. The DISPLAY name of a format is
-        // `crate::text::export_image::format_name`.
+        // `pdfcer_gui_base::text::export_image::format_name`.
         ImageFormat::Png => "export-image.format.png",
         ImageFormat::Jpeg => "export-image.format.jpeg",
         ImageFormat::Svg => "export-image.format.svg",
@@ -179,7 +179,7 @@ impl ExportImageDialog {
     /// Open the window for the document on screen, seeded from what the last
     /// export asked for.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &crate::app::prefs::ExportImagePrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportImagePrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         // The same measurement the canvas and the print preview take, so the
@@ -188,7 +188,7 @@ impl ExportImageDialog {
         let largest_pt = doc
             .pages
             .iter()
-            .map(crate::viewer::page_extent_pts)
+            .map(pdfcer_gui_base::viewer::page_extent_pts)
             .fold((0.0_f32, 0.0_f32), |acc, (w, h)| {
                 (acc.0.max(w), acc.1.max(h))
             });
@@ -218,7 +218,7 @@ impl ExportImageDialog {
         // Reading `dialog.*` closes that: if a future edit drops a
         // `remembered` from one of the five assignments, this line changes and
         // the driven check goes red, which it could not do before.
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-image-open page={} pages={} format={} scope={} \
@@ -229,10 +229,10 @@ impl ExportImageDialog {
                 // standing lesson, and the preferences file's own `*_key`
                 // functions are what produce them, so the token a check reads
                 // here and the token on disk cannot drift.
-                crate::app::prefs::exporting::image_format_key(dialog.format),
-                crate::app::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_base::prefs::exporting::image_format_key(dialog.format),
+                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    crate::app::prefs::ExportImagePrefs::default().scope,
+                    pdfcer_gui_base::prefs::ExportImagePrefs::default().scope,
                 ),
                 dialog.dpi,
                 u8::from(dialog.transparent),
@@ -246,8 +246,8 @@ impl ExportImageDialog {
 
     /// **This window's state, reduced to what a different document would
     /// still want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> crate::app::prefs::ExportImagePrefs {
-        crate::app::prefs::ExportImagePrefs {
+    fn habits(&self) -> pdfcer_gui_base::prefs::ExportImagePrefs {
+        pdfcer_gui_base::prefs::ExportImagePrefs {
             format: self.format,
             scope: self.scope,
             dpi: self.dpi,
@@ -274,16 +274,16 @@ impl ExportImageDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-image", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 780.0),
             egui::vec2(360.0, 340.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
             // The body scrolls above the button row, so Export stays on screen
             // when a standard's disclosures make the body taller than the window.
             let ready = egui::ScrollArea::vertical()
@@ -302,10 +302,10 @@ impl ExportImageDialog {
             // written when the operator presses Export, never when the window
             // closes. Closing without exporting is how a person says *"not
             // this"*. The argument is in
-            // [`crate::dialogs::export_remembered`], stated once for all three
+            // [`pdfcer_gui_base::exportremembered`], stated once for all three
             // export windows.
-            crate::dialogs::export_remembered::remember_image(self.habits(), prefs);
-            crate::diag::trace(|| {
+            pdfcer_gui_base::exportremembered::remember_image(self.habits(), prefs);
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
                     "export-image-requested format={} pages={} dpi={} \
@@ -313,7 +313,7 @@ impl ExportImageDialog {
                     // A token, never `{:?}`: the same reduction the
                     // preferences file performs, so a check reading this line
                     // and a check reading the file cannot disagree.
-                    crate::app::prefs::exporting::image_format_key(plan.format),
+                    pdfcer_gui_base::prefs::exporting::image_format_key(plan.format),
                     plan.pages.len(),
                     plan.dpi,
                     u8::from(plan.transparent),
@@ -325,7 +325,7 @@ impl ExportImageDialog {
                 )
             });
             actions.push(Action::Write(
-                crate::app::actions::write::WriteAction::Image { plan },
+                pdfcer_gui_base::writeaction::WriteAction::Image { plan },
             ));
             return false;
         }
@@ -394,7 +394,7 @@ impl ExportImageDialog {
         if let Some(pages) = &pages
             && pages.len() > 1
         {
-            let example = crate::app::actions::imageexport::output_path(
+            let example = pdfcer_gui_base::imageexport::output_path(
                 std::path::Path::new("drawing"), // ui-text-exempt: an example STEM, joined into a catalog sentence
                 self.format,
                 pages[0],
@@ -418,7 +418,7 @@ impl ExportImageDialog {
             // sentence saying why, teaches what to change; a control that
             // vanishes teaches that the window is unpredictable.
             let response = ui.add_enabled(ready, egui::Button::new(t::export_button()));
-            crate::diag::ui_rect(REGION_EXPORT, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
             if response.clicked() {
                 self.export_requested = true;
             }
@@ -439,13 +439,13 @@ impl ExportImageDialog {
             // named format instead of dividing the group's height by four. See
             // [`region_for_format`] for why a computed offset inside a
             // container is a check that eventually presses the wrong control.
-            crate::diag::ui_rect(region_for_format(format), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_format(format), response.rect);
             // The hint under each radio rather than only under the selected
             // one: the operator is CHOOSING, and a hint that appears only after
             // the choice is a hint about a decision already made.
             ui.weak(t::format_hint(format));
         }
-        crate::diag::ui_rect(REGION_FORMAT, start.union(ui.cursor()));
+        pdfcer_gui_base::diag::ui_rect(REGION_FORMAT, start.union(ui.cursor()));
     }
 
     /// Which pages, and — live — whether the typed range names any.
@@ -470,16 +470,16 @@ impl ExportImageDialog {
             PageScope::CurrentPage,
             t::pages_current(self.page_index.saturating_add(1)),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::AllPages,
             t::pages_all(self.page_count),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
         ui.horizontal(|ui| {
             let response = ui.radio_value(&mut self.scope, PageScope::Typed, t::pages_range());
-            crate::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
             // Typing in the box selects the radio. Without it an operator types
             // a range, presses Export and gets the current page — the classic
             // shape of this control getting it wrong, and one the print dialog
@@ -493,7 +493,7 @@ impl ExportImageDialog {
         // the range box. The hint below is a sentence *about* them, not one of
         // them, and a region that quietly includes explanatory prose is a
         // region a driven check can press and hit nothing.
-        crate::diag::ui_rect(REGION_PAGES, start.union(ui.cursor()));
+        pdfcer_gui_base::diag::ui_rect(REGION_PAGES, start.union(ui.cursor()));
         ui.weak(t::pages_range_hint());
 
         let pages = self.pages();
@@ -535,7 +535,7 @@ impl ExportImageDialog {
                         .range(MIN_EXPORT_DPI..=MAX_EXPORT_DPI),
                 ),
             );
-            crate::diag::ui_rect(REGION_DPI, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_DPI, response.rect);
         });
         ui.weak(t::dpi_hint(self.format));
 
@@ -543,7 +543,7 @@ impl ExportImageDialog {
         // count is the file. Shown for the vector case too — an SVG's embedded
         // rasters are sampled at exactly this size, so the number is a real
         // statement about the file's weight there as well.
-        let (w, h) = crate::app::actions::imageexport::pixel_size(
+        let (w, h) = pdfcer_gui_base::imageexport::pixel_size(
             self.largest_pt.0,
             self.largest_pt.1,
             self.dpi,
@@ -567,7 +567,7 @@ impl ExportImageDialog {
             can,
             egui::Checkbox::new(&mut self.transparent, t::keep_transparency()),
         );
-        crate::diag::ui_rect(REGION_TRANSPARENT, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_TRANSPARENT, response.rect);
 
         if can {
             ui.weak(if self.transparent {
@@ -601,7 +601,7 @@ impl ExportImageDialog {
             // escape-disposition: dialog-cancels
             let response =
                 ui.add(egui::TextEdit::singleline(&mut self.background_text).desired_width(80.0));
-            crate::diag::ui_rect(REGION_BACKGROUND, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_BACKGROUND, response.rect);
             let mut picked = self.background().unwrap_or(Rgb::WHITE);
             let mut srgb = [picked.r, picked.g, picked.b];
             if egui::widgets::color_picker::color_edit_button_srgb(ui, &mut srgb).changed() {
@@ -631,19 +631,21 @@ impl ExportImageDialog {
             .width(360.0)
             .show_ui(ui, |ui| {
                 let own = ui.selectable_value(&mut self.standard, None, t::standard_own_settings());
-                crate::diag::ui_rect(&format!("{STANDARD_ITEM_PREFIX}none"), own.rect); // ui-text-exempt: a trace region name
+                pdfcer_gui_base::diag::ui_rect(&format!("{STANDARD_ITEM_PREFIX}none"), own.rect); // ui-text-exempt: a trace region name
                 for s in RenderStandard::all() {
                     let item = ui.selectable_value(&mut self.standard, Some(*s), s.title());
-                    crate::diag::ui_rect(
+                    pdfcer_gui_base::diag::ui_rect(
                         &format!("{STANDARD_ITEM_PREFIX}{}", s.as_str()),
                         item.rect,
                     );
                 }
             });
-        crate::diag::ui_rect(REGION_STANDARD, combo.response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_STANDARD, combo.response.rect);
         if self.standard != before {
             let token = self.standard.map_or("none", |s| s.as_str());
-            crate::diag::trace(|| format!("export-image-standard-chosen standard={token}")); // ui-text-exempt: diagnostic trace
+            pdfcer_gui_base::diag::trace(|| {
+                format!("export-image-standard-chosen standard={token}") // ui-text-exempt: diagnostic trace
+            });
         }
         ui.weak(t::standard_hint());
         if let Some(s) = self.standard {
@@ -653,13 +655,13 @@ impl ExportImageDialog {
 
     /// The SVG/EMF text choice: outlines (default) or text kept as text.
     fn text_group(&mut self, ui: &mut Ui) {
-        ui.label(crate::text::export_keeptext::heading());
+        ui.label(pdfcer_gui_base::text::export_keeptext::heading());
         let response = ui.checkbox(
             &mut self.keep_text,
-            crate::text::export_keeptext::checkbox(),
+            pdfcer_gui_base::text::export_keeptext::checkbox(),
         );
-        crate::diag::ui_rect_visible(REGION_KEEP_TEXT, response.rect, ui.clip_rect());
-        ui.weak(crate::text::export_keeptext::hint(
+        pdfcer_gui_base::diag::ui_rect_visible(REGION_KEEP_TEXT, response.rect, ui.clip_rect());
+        ui.weak(pdfcer_gui_base::text::export_keeptext::hint(
             self.format,
             self.keep_text,
         ));
@@ -681,7 +683,7 @@ impl ExportImageDialog {
             // [`Self::resolution_group`] states in full.
             let (widget, refusal) = entry::drag_value(ui, &mut self.quality, entry::Kind::Count);
             let response = refusal.show(ui.add(widget.range(MIN_JPEG_QUALITY..=MAX_JPEG_QUALITY)));
-            crate::diag::ui_rect(REGION_QUALITY, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_QUALITY, response.rect);
         });
         ui.weak(t::quality_hint(self.format));
     }
@@ -691,7 +693,7 @@ impl ExportImageDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &crate::app::prefs::ExportImagePrefs,
+    remembered: &pdfcer_gui_base::prefs::ExportImagePrefs,
 ) -> Option<ExportImageDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => {

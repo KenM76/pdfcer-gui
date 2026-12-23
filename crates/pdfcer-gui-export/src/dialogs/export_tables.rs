@@ -7,14 +7,12 @@
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::actions::imageexport::{PageScope, resolve_pages};
-use crate::app::actions::tableexport::{
-    NumberReading, SheetGrouping, TableExportPlan, TableFormat,
-};
-use crate::app::state::{OpenDoc, Status};
-use crate::text::export_tables as t;
-use crate::text::export_text as tt;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_base::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
+use pdfcer_gui_base::text::export_tables as t;
+use pdfcer_gui_base::text::export_text as tt;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-tables"; // ui-text-exempt: trace region name, never displayed
@@ -93,7 +91,7 @@ pub struct ExportTablesDialog {
 impl ExportTablesDialog {
     /// Open for the document on screen, seeded from the last table export.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &crate::app::prefs::ExportTablePrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportTablePrefs) -> Self {
         let dialog = Self {
             page_index: doc.view.page_index,
             page_count: doc.pages.len(),
@@ -105,15 +103,15 @@ impl ExportTablesDialog {
             export_requested: false,
             close_requested: false,
         };
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-tables-open page={} pages={} scope={} format={} sheets={} numbers={}",
                 dialog.page_index,
                 dialog.page_count,
-                crate::app::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    crate::app::prefs::ExportTablePrefs::default().scope,
+                    pdfcer_gui_base::prefs::ExportTablePrefs::default().scope,
                 ),
                 dialog.format.extension(),
                 dialog.sheets.key(),
@@ -128,16 +126,16 @@ impl ExportTablesDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-tables", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 720.0),
             egui::vec2(340.0, 260.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
             // The body scrolls above the button row, so Export stays on screen
             // when the workbook choices make the body taller than the window.
             let pages = egui::ScrollArea::vertical()
@@ -163,10 +161,10 @@ impl ExportTablesDialog {
         &self,
         pages: Vec<usize>,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) {
-        crate::dialogs::export_remembered::remember_tables(
-            crate::app::prefs::ExportTablePrefs {
+        pdfcer_gui_base::exportremembered::remember_tables(
+            pdfcer_gui_base::prefs::ExportTablePrefs {
                 scope: self.scope,
                 format: self.format,
                 sheets: self.sheets,
@@ -177,7 +175,7 @@ impl ExportTablesDialog {
         let mut plan = TableExportPlan::new(pages, self.format);
         plan.sheets = self.sheets;
         plan.numbers = self.numbers;
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-tables-requested pages={} format={} sheets={} numbers={}",
@@ -188,7 +186,7 @@ impl ExportTablesDialog {
             )
         });
         actions.push(Action::Write(
-            crate::app::actions::write::WriteAction::Tables { plan },
+            pdfcer_gui_base::writeaction::WriteAction::Tables { plan },
         ));
     }
 
@@ -212,7 +210,7 @@ impl ExportTablesDialog {
         ui.label(t::format_heading());
         for format in TableFormat::ALL {
             let response = ui.radio_value(&mut self.format, format, t::format_name(format));
-            crate::diag::ui_rect(region_for_format(format), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_format(format), response.rect);
         }
         ui.weak(t::format_hint(self.format));
         ui.add_space(8.0);
@@ -228,7 +226,7 @@ impl ExportTablesDialog {
         ui.separator();
         ui.horizontal(|ui| {
             let response = ui.add_enabled(has_pages, egui::Button::new(t::export_button()));
-            crate::diag::ui_rect(REGION_EXPORT, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
             if response.clicked() {
                 self.export_requested = true;
             }
@@ -246,19 +244,19 @@ impl ExportTablesDialog {
             PageScope::AllPages,
             tt::pages_all(self.page_count),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::CurrentPage,
             tt::pages_current(self.page_index.saturating_add(1)),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
         ui.horizontal(|ui| {
             let response = ui.radio_value(&mut self.scope, PageScope::Typed, tt::pages_range());
-            crate::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
             // Typing selects the radio, so a typed range is never ignored.
             let field = ui.text_edit_singleline(&mut self.range_text);
-            crate::diag::ui_rect(REGION_RANGE, field.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_RANGE, field.rect);
             if field.changed() {
                 self.scope = PageScope::Typed;
             }
@@ -276,13 +274,13 @@ impl ExportTablesDialog {
         ui.label(t::sheets_heading());
         for sheets in SheetGrouping::ALL {
             let response = ui.radio_value(&mut self.sheets, sheets, t::sheets_name(sheets));
-            crate::diag::ui_rect(region_for_sheets(sheets), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_sheets(sheets), response.rect);
         }
         ui.add_space(8.0);
         ui.label(t::numbers_heading());
         for numbers in NumberReading::ALL {
             let response = ui.radio_value(&mut self.numbers, numbers, t::numbers_name(numbers));
-            crate::diag::ui_rect(region_for_numbers(numbers), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_numbers(numbers), response.rect);
         }
         ui.weak(t::numbers_hint(self.numbers));
         ui.add_space(8.0);
@@ -293,7 +291,7 @@ impl ExportTablesDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &crate::app::prefs::ExportTablePrefs,
+    remembered: &pdfcer_gui_base::prefs::ExportTablePrefs,
 ) -> Option<ExportTablesDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => {

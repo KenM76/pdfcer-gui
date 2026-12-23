@@ -78,7 +78,7 @@ page**.
 ⇒ **The habit seeds first and the measurement overrules it.** Apply them the
 other way round and the window shows millimetres beside a scale derived from
 an inch group, and the DXF comes out wrong by a factor of 25.4 with nothing
-on screen to say so. Asserted in [`crate::dialogs::export_dxf`]'s own tests;
+on screen to say so. Asserted in [`pdfcer_gui_export::dialogs::export_dxf`]'s own tests;
 stated here because this module is where the temptation to "just apply the
 preferences last" lives.
 
@@ -106,7 +106,7 @@ with it, in this file, in one edit.
 ### Why the two page scopes are separate keys and not one
 
 Export image defaults to **this page** and Export text defaults to **all
-pages**, and `dialogs/export_text.rs` argues that divergence at length: a
+pages**, and `pdfcer-gui-export`'s `dialogs/export_text.rs` argues that divergence at length: a
 picture of one sheet is the common want, and a text file of one page of a
 forty-page document almost never is. One shared `export_pages` key would
 force those two windows to agree, which would make the divergence
@@ -186,7 +186,7 @@ while the two agree.
 Five fields, every one of them an answer to *"how does this operator export
 pictures"* rather than to *"what is in this document"*. `PartialEq` and not
 `Eq` because [`Self::dpi`] is an `f32`; the derive is load-bearing rather
-than decorative — [`crate::dialogs::export_remembered::remember_image`]
+than decorative — [`crate::exportremembered::remember_image`]
 compares with `!=` and skips the file write when nothing moved.
 
 ### `struct ExportTextPrefs`

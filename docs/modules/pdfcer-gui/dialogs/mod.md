@@ -125,17 +125,17 @@ The window before a full rewrite. Its header carries the reason it writes
 the file BEFORE it opens: when a window asks somebody to trade something
 irreversible for a benefit, the benefit must be measured, not predicted.
 
-### `mod export_dxf`
+### `mod insert_image`
 
 Its header carries the decision a reader will question first: why placement
 is numeric rather than a drag, and why a drag is a second **route** to the
 same action rather than the one that should have shipped.
-The Export-DXF window — the page's vector geometry, at a scale somebody
-can defend.
 
-Its header carries the sentence the whole feature turns on, quoted from
-`pdfcer-core`: every generic PDF-to-DXF converter exports at paper scale and
-says nothing, so a 1:2 detail arrives at half size **looking plausible**.
+### The export windows
+
+`export_dxf`, `export_image`, `export_tables`, `export_text`, `export_word`
+and `recognised` are `pdfcer_gui_export::dialogs`, re-exported here; their
+designs are in `docs/modules/pdfcer-gui-export/dialogs/`.
 
 ### `mod stamp_collection`
 

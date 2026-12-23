@@ -1,17 +1,17 @@
 //! # `dialogs::export_text` — the words on the page, in a file anything can
 //! read
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/export_text.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-export/dialogs/export_text.md`.
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::actions::exporttext::{
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::exporttext::{
     LineEndings, OcrLayerFilter, PageSeparator, TextExportPlan, TextOrder, ocr_layer_key,
 };
-use crate::app::actions::imageexport::{PageScope, resolve_pages};
-use crate::app::state::{OpenDoc, Status};
-use crate::text::export_text as t;
+use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_base::text::export_text as t;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-text"; // ui-text-exempt: trace region name, never displayed
@@ -85,7 +85,7 @@ pub struct ExportTextDialog {
     /// # Why this window opens on **every page** where the image window
     /// opens on *this page only*
     ///
-    /// The shipped value lives in [`crate::app::prefs::ExportTextPrefs`] as of
+    /// The shipped value lives in [`pdfcer_gui_base::prefs::ExportTextPrefs`] as of
     /// **O196** and the operator can now change it by exporting; the *argument*
     /// stays here, because it is an argument about this window's verb and the
     /// preferences file cites this file for it by name.
@@ -111,7 +111,7 @@ pub struct ExportTextDialog {
     /// `PageSeparator::FormFeed`. Defaulting to the marker would make the
     /// departure from the clipboard's bytes the thing an operator has to notice
     /// and undo, and the argument for that is now on
-    /// [`crate::app::prefs::ExportTextPrefs`] with the value it argues for.
+    /// [`pdfcer_gui_base::prefs::ExportTextPrefs`] with the value it argues for.
     separator: PageSeparator,
     /// As drawn, or in inferred reading order.
     order: TextOrder,
@@ -135,7 +135,7 @@ impl ExportTextDialog {
     /// Open the window for the document on screen, seeded from what the last
     /// text export asked for.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &crate::app::prefs::ExportTextPrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportTextPrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         let dialog = Self {
@@ -157,7 +157,7 @@ impl ExportTextDialog {
         // **Traced from the BUILT dialog, and the position of these lines
         // is the whole point of them.**
         //
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-text-open page={} pages={} scope={} separator={} order={} endings={} bom={} \
@@ -168,13 +168,13 @@ impl ExportTextDialog {
                 // standing lesson, and the preferences file's own `*_key`
                 // functions are what produce them, so the token a check reads
                 // here and the token on disk cannot drift.
-                crate::app::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    crate::app::prefs::ExportTextPrefs::default().scope,
+                    pdfcer_gui_base::prefs::ExportTextPrefs::default().scope,
                 ),
-                crate::app::prefs::exporting::separator_key(dialog.separator),
-                crate::app::prefs::exporting::text_order_key(dialog.order),
-                crate::app::prefs::exporting::line_endings_key(dialog.line_endings),
+                pdfcer_gui_base::prefs::exporting::separator_key(dialog.separator),
+                pdfcer_gui_base::prefs::exporting::text_order_key(dialog.order),
+                pdfcer_gui_base::prefs::exporting::line_endings_key(dialog.line_endings),
                 u8::from(dialog.byte_order_mark),
                 dialog.layer_pages,
             )
@@ -184,8 +184,8 @@ impl ExportTextDialog {
 
     /// **This window's state, reduced to what a different document would still
     /// want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> crate::app::prefs::ExportTextPrefs {
-        crate::app::prefs::ExportTextPrefs {
+    fn habits(&self) -> pdfcer_gui_base::prefs::ExportTextPrefs {
+        pdfcer_gui_base::prefs::ExportTextPrefs {
             scope: self.scope,
             separator: self.separator,
             order: self.order,
@@ -199,17 +199,17 @@ impl ExportTextDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-text", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 600.0),
             egui::vec2(360.0, 320.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-            crate::dialogs::host::Host::scrolled(
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, me| me.body(ui),
@@ -227,10 +227,10 @@ impl ExportTextDialog {
             // written when the operator presses Export, never when the window
             // closes. Closing without exporting is how a person says *"not
             // this"*. The argument is in
-            // [`crate::dialogs::export_remembered`], stated once for all three
+            // [`pdfcer_gui_base::exportremembered`], stated once for all three
             // export windows.
-            crate::dialogs::export_remembered::remember_text(self.habits(), prefs);
-            crate::diag::trace(|| {
+            pdfcer_gui_base::exportremembered::remember_text(self.habits(), prefs);
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
                     "export-text-requested pages={} separator={} endings={} bom={} recognised={}",
@@ -241,14 +241,14 @@ impl ExportTextDialog {
                     // payload-carrying variant prints the payload too, and the
                     // failure message then quotes the truth while the assertion
                     // reports the opposite.
-                    crate::app::prefs::exporting::separator_key(plan.separator),
-                    crate::app::prefs::exporting::line_endings_key(plan.line_endings),
+                    pdfcer_gui_base::prefs::exporting::separator_key(plan.separator),
+                    pdfcer_gui_base::prefs::exporting::line_endings_key(plan.line_endings),
                     u8::from(plan.byte_order_mark),
                     ocr_layer_key(plan.ocr_layer),
                 )
             });
             actions.push(Action::Write(
-                crate::app::actions::write::WriteAction::Text { plan },
+                pdfcer_gui_base::writeaction::WriteAction::Text { plan },
             ));
             return false;
         }
@@ -313,7 +313,7 @@ impl ExportTextDialog {
             // what to change; a control that vanishes teaches that the window is
             // unpredictable.
             let response = ui.add_enabled(pages.is_some(), egui::Button::new(t::export_button()));
-            crate::diag::ui_rect(REGION_EXPORT, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
             if response.clicked() {
                 self.export_requested = true;
             }
@@ -334,16 +334,16 @@ impl ExportTextDialog {
             PageScope::AllPages,
             t::pages_all(self.page_count),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::CurrentPage,
             t::pages_current(self.page_index.saturating_add(1)),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
         ui.horizontal(|ui| {
             let response = ui.radio_value(&mut self.scope, PageScope::Typed, t::pages_range());
-            crate::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
             // Typing in the box selects the radio. Without it an operator types
             // a range, presses Export and gets every page — the classic shape of
             // this control getting it wrong, and one the print dialog already
@@ -362,7 +362,7 @@ impl ExportTextDialog {
         if pages.is_none() && self.scope == PageScope::Typed {
             ui.label(t::pages_range_invalid(self.page_count));
         }
-        crate::diag::ui_rect(REGION_PAGES, start.union(ui.cursor()));
+        pdfcer_gui_base::diag::ui_rect(REGION_PAGES, start.union(ui.cursor()));
         pages
     }
 
@@ -382,7 +382,7 @@ impl ExportTextDialog {
             ),
         ] {
             let response = ui.radio_value(&mut self.order, order, label);
-            crate::diag::ui_rect(region_for_order(order), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_order(order), response.rect);
             ui.weak(hint);
         }
     }
@@ -397,14 +397,17 @@ impl ExportTextDialog {
             PageSeparator::FormFeed,
             t::separator_form_feed(),
         );
-        crate::diag::ui_rect(region_for_separator(PageSeparator::FormFeed), response.rect);
+        pdfcer_gui_base::diag::ui_rect(
+            region_for_separator(PageSeparator::FormFeed),
+            response.rect,
+        );
         ui.weak(t::separator_form_feed_hint());
         let response = ui.radio_value(
             &mut self.separator,
             PageSeparator::Marker,
             t::separator_marker(),
         );
-        crate::diag::ui_rect(region_for_separator(PageSeparator::Marker), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_separator(PageSeparator::Marker), response.rect);
         // Not `weak`. This is the one hint in the window that says pdfcer will
         // put words of its own into the operator's file, and a quiet grey line
         // is the thing an operator skips.
@@ -420,7 +423,7 @@ impl ExportTextDialog {
         // them is offering a way to lose them silently.
         ui.weak(t::encoding_line());
         let response = ui.checkbox(&mut self.byte_order_mark, t::bom());
-        crate::diag::ui_rect(REGION_BOM, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_BOM, response.rect);
         ui.weak(t::bom_hint());
 
         // Read and written through the enum rather than mirrored into a local
@@ -428,7 +431,7 @@ impl ExportTextDialog {
         // how a window comes to show one thing and write another.
         let mut windows = matches!(self.line_endings, LineEndings::Windows);
         let response = ui.checkbox(&mut windows, t::line_endings_windows());
-        crate::diag::ui_rect(REGION_LINE_ENDINGS, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_LINE_ENDINGS, response.rect);
         if response.changed() {
             self.line_endings = if windows {
                 LineEndings::Windows
@@ -453,7 +456,7 @@ impl ExportTextDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &crate::app::prefs::ExportTextPrefs,
+    remembered: &pdfcer_gui_base::prefs::ExportTextPrefs,
 ) -> Option<ExportTextDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => Some(ExportTextDialog::open(doc, remembered)),

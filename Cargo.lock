@@ -3290,6 +3290,7 @@ dependencies = [
 name = "pdfcer-gui-export"
 version = "0.1.0"
 dependencies = [
+ "egui",
  "pdfcer-core",
  "pdfcer-emf",
  "pdfcer-gui-base",

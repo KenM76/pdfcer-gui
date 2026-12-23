@@ -126,7 +126,7 @@ and it asserts the duplication rather than merely tolerating it.
 
 # The DXF calibration trap, which is a feature and not a defect
 
-`dialogs::export_dxf::seeded_options` does two things in order: ① it takes
+`pdfcer_gui_export::dialogs::export_dxf::seeded_options` does two things in order: ① it takes
 the operator's habit from the file, then ② **a calibrated ce dimension
 group on the page overrules the remembered units**, because a metric page
 exported in inches is a DXF that opens cleanly, measures consistently, and

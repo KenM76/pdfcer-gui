@@ -149,8 +149,9 @@ impl Default for ExportTextPrefs {
     fn default() -> Self {
         Self {
             // `AllPages`, where the image window defaults to `CurrentPage`.
-            // The divergence is argued in `dialogs/export_text.rs` and is the
-            // reason these are two keys and not one.
+            // The divergence is argued in `pdfcer-gui-export`'s
+            // `dialogs/export_text.rs` and is the reason these are two keys
+            // and not one.
             scope: PageScope::AllPages,
             separator: PageSeparator::FormFeed,
             order: TextOrder::AsDrawn,

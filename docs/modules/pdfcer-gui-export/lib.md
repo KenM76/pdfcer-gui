@@ -20,7 +20,6 @@ pointers that `pdfcer-gui` names once in `app::actions::export::HOST`, with
 |---|---|
 | `save_path` | the native save dialog (`app::files::pick_save_path`); `None` when dismissed or unavailable |
 
-`page_list` is re-exported at `app::actions::export` for the DXF dialog.
 The plans (`imageexport`, `exporttext`, `tableexport`, `wordexport`), the
 tagged-structure reader (`taggedexport`), the settings funnel and the
 sentences are `pdfcer-gui-base`'s.
@@ -28,6 +27,11 @@ sentences are `pdfcer-gui-base`'s.
 Modules: `host.rs` (seam types), `dxf.rs`, `form.rs`, `image.rs` with
 `image/writers.rs` (the per-format byte writers) and `image/plates.rs`,
 `text.rs` (also `honesty_notes`, shared with Word), `tables.rs`, `word.rs`.
+`dialogs.rs` holds the export windows (`export_dxf`, `export_image`,
+`export_tables`, `export_text`, `export_word`, and `recognised`, the
+recognised-text choice Text and Word share); `pdfcer-gui` re-exports them at
+`dialogs::*`, keeps their slots in `DialogsState` and opens them from
+dispatch. Each dialog's design is in `dialogs/<name>.md` here.
 `pages::extract` writes a file too and stays in `pdfcer-gui-pages`: its
 subject is a page set.
 

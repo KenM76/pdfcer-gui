@@ -85,6 +85,6 @@ crates/pdfcer-gui-base/src/editmodel/caret.rs       text-caret
 crates/pdfcer-gui-printdialog/src/print/mod.rs           dialogs
 crates/pdfcer-gui/src/dialogs/insert_image.rs        dialogs
 crates/pdfcer-gui-measure/src/scale_dialog.rs      dialogs
-crates/pdfcer-gui/src/dialogs/export_image.rs        dialogs
+crates/pdfcer-gui-export/src/dialogs/export_image.rs dialogs
 crates/pdfcer-gui-base/src/acrobatprompt.rs         dialogs
 crates/pdfcer-gui/src/canvas/moving/nudge.rs         drag-moves

@@ -278,7 +278,6 @@ fn crates/pdfcer-gui/src/dialogs/bates_batch/run.rs::run
 fn crates/pdfcer-gui/src/dialogs/diagnostics.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::body
 fn crates/pdfcer-gui/src/dialogs/embed.rs::open
-fn crates/pdfcer-gui/src/dialogs/export_dxf.rs::body
 fn crates/pdfcer-gui/src/dialogs/formfield.rs::show
 fn crates/pdfcer-gui/src/dialogs/import_text.rs::body
 fn crates/pdfcer-gui/src/dialogs/insert_image.rs::body

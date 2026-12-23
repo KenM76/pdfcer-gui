@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-pub use pdfcer_gui_export::{ExportDoc, Host, page_list};
+pub use pdfcer_gui_export::{ExportDoc, Host};
 
 use crate::app::state::OpenDoc;
 

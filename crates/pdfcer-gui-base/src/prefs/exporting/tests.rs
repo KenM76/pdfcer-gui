@@ -370,8 +370,9 @@ fn every_remembered_field_is_read_back_by_its_dialog() {
             fields.len()
         );
 
-        let dialog = std::fs::read_to_string(src.join("../../pdfcer-gui/src").join(dialog_path))
-            .unwrap_or_else(|_| panic!("the source of {dialog_path}")); // ui-text-exempt: test panic, never displayed
+        let dialog =
+            std::fs::read_to_string(src.join("../../pdfcer-gui-export/src").join(dialog_path))
+                .unwrap_or_else(|_| panic!("the source of {dialog_path}")); // ui-text-exempt: test panic, never displayed
         let (_, after) = dialog
             .split_once(reader)
             .unwrap_or_else(|| panic!("`{reader}` in {dialog_path}, verbatim")); // ui-text-exempt: test panic, never displayed
@@ -396,7 +397,7 @@ fn every_remembered_field_is_read_back_by_its_dialog() {
 fn the_dragvalue_ranges_are_the_constants_the_file_clamps_to() {
     let dialog = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../pdfcer-gui/src/dialogs/export_image.rs"),
+            .join("../pdfcer-gui-export/src/dialogs/export_image.rs"),
     )
     .expect("the Export-image window's source");
 

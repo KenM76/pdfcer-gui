@@ -1,7 +1,7 @@
 //! # `dialogs::export_dxf` — the page's geometry, at a scale somebody can
 //! defend
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/export_dxf.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-export/dialogs/export_dxf.md`.
 
 use egui::Ui;
 use pdfcer_core::dimension::{DimensionModel, GroupId, Unit};
@@ -10,10 +10,10 @@ use pdfcer_core::export::dxf::{
 };
 use pdfcer_gui_base::entry;
 
-use crate::app::actions::Action;
-use crate::app::actions::imageexport::{PageScope, resolve_pages};
-use crate::app::state::{OpenDoc, Status};
-use crate::text::export_dxf as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_base::text::export_dxf as t;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-dxf"; // ui-text-exempt: trace region name, never displayed
@@ -126,7 +126,7 @@ pub struct ExportDxfDialog {
 impl ExportDxfDialog {
     /// Open the window for the page on screen.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &crate::app::prefs::ExportDxfPrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         let model = doc.session.dimensions().dimension_model();
@@ -162,7 +162,7 @@ impl ExportDxfDialog {
             close_requested: false,
         };
 
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-dxf-open page={} groups={} suggestion={} scale={} units={} arcs={} text={} version={}",
@@ -173,9 +173,9 @@ impl ExportDxfDialog {
                 // `{suggestion:?}` could not be asserted on.
                 suggestion_key(&dialog.suggestion),
                 dialog.options.scale,
-                crate::app::prefs::exporting::dxf_units_key(dialog.options.units),
+                pdfcer_gui_base::prefs::exporting::dxf_units_key(dialog.options.units),
                 u8::from(dialog.options.fit_arcs),
-                crate::app::prefs::exporting::dxf_text_key(dialog.options.text),
+                pdfcer_gui_base::prefs::exporting::dxf_text_key(dialog.options.text),
                 dialog.options.version.acadver(),
             )
         });
@@ -184,8 +184,8 @@ impl ExportDxfDialog {
 
     /// **This window's state, reduced to what a different document would still
     /// want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> crate::app::prefs::ExportDxfPrefs {
-        crate::app::prefs::ExportDxfPrefs {
+    fn habits(&self) -> pdfcer_gui_base::prefs::ExportDxfPrefs {
+        pdfcer_gui_base::prefs::ExportDxfPrefs {
             units: self.options.units,
             fit_arcs: self.options.fit_arcs,
             text: self.options.text,
@@ -198,16 +198,16 @@ impl ExportDxfDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut crate::app::prefs::Prefs,
+        prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-dxf", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(420.0, 560.0),
             egui::vec2(340.0, 300.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
             self.body(ui);
         });
         let open = !frame.closed;
@@ -217,29 +217,29 @@ impl ExportDxfDialog {
             // written when the operator presses Export, never when the window
             // closes. Closing without exporting is how a person says *"not
             // this"*. The argument is in
-            // [`crate::dialogs::export_remembered`], stated once for all three
+            // [`pdfcer_gui_base::exportremembered`], stated once for all three
             // export windows.
-            crate::dialogs::export_remembered::remember_dxf(self.habits(), prefs);
+            pdfcer_gui_base::exportremembered::remember_dxf(self.habits(), prefs);
             let pages = self.pages().unwrap_or_default();
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
                     "export-dxf-requested page={} pages={} scale={} units={} arcs={} text={} \
                      version={}",
                     self.page_index,
-                    crate::app::actions::export::page_list(&pages),
+                    crate::page_list(&pages),
                     self.options.scale,
                     // Tokens, never `{:?}`: the same reduction the preferences
                     // file performs, so a check reading this line and a check
                     // reading the file cannot disagree.
-                    crate::app::prefs::exporting::dxf_units_key(self.options.units),
+                    pdfcer_gui_base::prefs::exporting::dxf_units_key(self.options.units),
                     u8::from(self.options.fit_arcs),
-                    crate::app::prefs::exporting::dxf_text_key(self.options.text),
+                    pdfcer_gui_base::prefs::exporting::dxf_text_key(self.options.text),
                     self.options.version.acadver(),
                 )
             });
             actions.push(Action::Write(
-                crate::app::actions::write::WriteAction::Dxf {
+                pdfcer_gui_base::writeaction::WriteAction::Dxf {
                     pages,
                     options: self.options,
                 },
@@ -270,8 +270,29 @@ impl ExportDxfDialog {
         self.group_row(ui);
         self.ratio_row(ui);
         ui.add_space(8.0);
+        self.format_rows(ui);
+        self.geometry_rows(ui);
 
-        // --- units --------------------------------------------------------
+        // --- commit --------------------------------------------------------
+        ui.separator();
+        ui.horizontal(|ui| {
+            let response = ui
+                .add_enabled(pages.is_some(), egui::Button::new(t::export_button()))
+                .on_disabled_hover_text(pdfcer_gui_base::text::export_image::pages_range_invalid(
+                    self.page_count,
+                ));
+            pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
+            if response.clicked() {
+                self.export_requested = true;
+            }
+            if ui.button(t::cancel_button()).clicked() {
+                self.close_requested = true;
+            }
+        });
+    }
+
+    /// The units radios and the DXF version.
+    fn format_rows(&mut self, ui: &mut Ui) {
         ui.label(t::units_heading());
         let start = ui.cursor();
         ui.horizontal(|ui| {
@@ -280,10 +301,10 @@ impl ExportDxfDialog {
                     ui.radio_value(&mut self.options.units, option, t::units_name(option));
                 // Each radio's OWN rectangle, for O196 — see
                 // [`region_for_units`].
-                crate::diag::ui_rect(region_for_units(option), response.rect);
+                pdfcer_gui_base::diag::ui_rect(region_for_units(option), response.rect);
             }
         });
-        crate::diag::ui_rect(REGION_UNITS, start.union(ui.cursor()));
+        pdfcer_gui_base::diag::ui_rect(REGION_UNITS, start.union(ui.cursor()));
         ui.add_space(8.0);
 
         // --- version ------------------------------------------------------
@@ -298,21 +319,23 @@ impl ExportDxfDialog {
                             version,
                             t::version_name(version),
                         );
-                        crate::diag::ui_rect(
+                        pdfcer_gui_base::diag::ui_rect(
                             &format!("{REGION_VERSION_ITEM_PREFIX}{index}"),
                             entry.rect,
                         );
                     }
                 });
-            crate::diag::ui_rect(REGION_VERSION, combo.response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_VERSION, combo.response.rect);
         });
         ui.weak(t::version_hint(self.options.version));
         ui.add_space(8.0);
+    }
 
-        // --- geometry -----------------------------------------------------
+    /// Arc fitting and whether text is written.
+    fn geometry_rows(&mut self, ui: &mut Ui) {
         ui.label(t::geometry_heading());
         let response = ui.checkbox(&mut self.options.fit_arcs, t::fit_arcs());
-        crate::diag::ui_rect(REGION_ARCS, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_ARCS, response.rect);
         ui.weak(t::fit_arcs_hint());
 
         // `DxfText` is a two-state enum and is presented as a checkbox,
@@ -322,7 +345,7 @@ impl ExportDxfDialog {
         // how a window comes to show one thing and write another.
         let mut write_text = matches!(self.options.text, DxfText::Entities);
         let response = ui.checkbox(&mut write_text, t::write_text());
-        crate::diag::ui_rect(REGION_TEXT, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_TEXT, response.rect);
         if response.changed() {
             self.options.text = if write_text {
                 DxfText::Entities
@@ -332,23 +355,6 @@ impl ExportDxfDialog {
         }
         ui.weak(t::write_text_hint());
         ui.add_space(8.0);
-
-        // --- commit --------------------------------------------------------
-        ui.separator();
-        ui.horizontal(|ui| {
-            let response = ui
-                .add_enabled(pages.is_some(), egui::Button::new(t::export_button()))
-                .on_disabled_hover_text(crate::text::export_image::pages_range_invalid(
-                    self.page_count,
-                ));
-            crate::diag::ui_rect(REGION_EXPORT, response.rect);
-            if response.clicked() {
-                self.export_requested = true;
-            }
-            if ui.button(t::cancel_button()).clicked() {
-                self.close_requested = true;
-            }
-        });
     }
 
     /// The pages the radios name, or `None` when the typed range names none.
@@ -364,26 +370,26 @@ impl ExportDxfDialog {
     /// Which pages: this one, every one, or a typed range. The words are the
     /// image export's, so the two windows ask the question the same way.
     fn pages_group(&mut self, ui: &mut Ui) -> Option<Vec<usize>> {
-        use crate::text::export_image as words;
+        use pdfcer_gui_base::text::export_image as words;
         ui.label(words::pages_heading());
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::CurrentPage,
             words::pages_current(self.page_index.saturating_add(1)),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::AllPages,
             words::pages_all(self.page_count),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
         ui.horizontal(|ui| {
             let response = ui.radio_value(&mut self.scope, PageScope::Typed, words::pages_range());
-            crate::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
             // Typing selects the radio, so a typed range is never ignored.
             let typed = ui.text_edit_singleline(&mut self.range_text);
-            crate::diag::ui_rect(REGION_RANGE, typed.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_RANGE, typed.rect);
             if typed.changed() {
                 self.scope = PageScope::Typed;
             }
@@ -413,11 +419,11 @@ impl ExportDxfDialog {
         self.options = seeded_options(&self.habits(), &self.suggestion);
         self.ratio = Ratio::of_scale(self.options.scale, self.options.units, None);
         self.suggested_for = pages.to_vec();
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-dxf-pages pages={} groups={} suggestion={} scale={}",
-                crate::app::actions::export::page_list(pages),
+                crate::page_list(pages),
                 groups.len(),
                 suggestion_key(&self.suggestion),
                 self.options.scale
@@ -453,14 +459,14 @@ impl ExportDxfDialog {
                     }
                 });
             let response = combo.response.on_hover_text(t::group_hover());
-            crate::diag::ui_rect(REGION_GROUP, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_GROUP, response.rect);
         });
         if let Some(i) = picked {
             let group = &self.groups[i];
             self.options.scale = group.scale;
             self.options.units = DxfUnits::for_unit(group.unit);
             self.ratio = Ratio::of_scale(group.scale, self.options.units, Some(group.unit));
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
                     "export-dxf-group-picked group={} scale={}",
@@ -484,7 +490,7 @@ impl ExportDxfDialog {
             );
             let _ = refusal.show(ui.add(paper.speed(0.01).range(0.0001..=10_000.0)));
             let _ = unit_combo(ui, BASIS_ID, &mut self.ratio.basis);
-            ui.label(crate::text::scale::ratio_separator());
+            ui.label(pdfcer_gui_base::text::scale::ratio_separator());
             let (real, refusal) = entry::drag_value_unlabelled(
                 ui,
                 &mut self.ratio.real,
@@ -493,9 +499,9 @@ impl ExportDxfDialog {
             // Positive and finite: a zero or negative scale collapses or
             // mirrors the geometry, and no reading of one is meant.
             let real = refusal.show(ui.add(real.speed(0.01).range(0.0001..=1_000_000.0)));
-            crate::diag::ui_rect(REGION_SCALE, real.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_SCALE, real.rect);
             let _ = unit_combo(ui, REAL_UNIT_ID, &mut self.ratio.real_unit);
-            ui.label(crate::text::scale::ratio_real_suffix());
+            ui.label(pdfcer_gui_base::text::scale::ratio_real_suffix());
         });
         ui.label(egui::RichText::new(t::ratio_hint()).small().weak());
         if self.ratio != before {
@@ -568,10 +574,14 @@ const REAL_UNIT_ID: &str = "export-dxf.real-unit"; // ui-text-exempt: widget id,
 /// A unit picker over every unit a scale group can measure in.
 fn unit_combo(ui: &mut Ui, id: &str, unit: &mut Unit) -> egui::Rect {
     egui::ComboBox::from_id_salt(id)
-        .selected_text(crate::text::scale::unit_name(*unit))
+        .selected_text(pdfcer_gui_base::text::scale::unit_name(*unit))
         .show_ui(ui, |ui| {
             for option in Unit::all().iter().copied() {
-                ui.selectable_value(unit, option, crate::text::scale::unit_name(option));
+                ui.selectable_value(
+                    unit,
+                    option,
+                    pdfcer_gui_base::text::scale::unit_name(option),
+                );
             }
         })
         .response
@@ -593,9 +603,9 @@ impl GroupScale {
         let ratio = Ratio::of_scale(self.scale, DxfUnits::for_unit(self.unit), Some(self.unit));
         t::group_choice(
             &self.name,
-            crate::text::scale::unit_name(ratio.basis),
+            pdfcer_gui_base::text::scale::unit_name(ratio.basis),
             ratio.real,
-            crate::text::scale::unit_name(ratio.real_unit),
+            pdfcer_gui_base::text::scale::unit_name(ratio.real_unit),
         )
     }
 }
@@ -672,7 +682,7 @@ impl Ratio {
 /// first, the page's own calibration second**.
 #[must_use]
 pub fn seeded_options(
-    remembered: &crate::app::prefs::ExportDxfPrefs,
+    remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs,
     suggestion: &DxfScaleSuggestion,
 ) -> DxfOptions {
     // ① The operator's habit. Every field `ExportDxfPrefs` carries, and no
@@ -710,7 +720,7 @@ pub fn seeded_options(
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &crate::app::prefs::ExportDxfPrefs,
+    remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs,
 ) -> Option<ExportDxfDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => Some(ExportDxfDialog::open(doc, remembered)),
@@ -725,7 +735,7 @@ pub fn open_for(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::prefs::ExportDxfPrefs;
+    use pdfcer_gui_base::prefs::ExportDxfPrefs;
 
     /// **A title-block ratio becomes the engine's dimensionless scale**, and
     /// back. 1 in = 20 ft is 240 inches per inch; 1 mm = 100 mm is 100.

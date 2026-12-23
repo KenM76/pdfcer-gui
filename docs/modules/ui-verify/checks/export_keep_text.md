@@ -5,7 +5,7 @@ whether an SVG carries `<text>` elements or outlines, in both directions.**
 
 ## What it guards
 
-`dialogs::export_image` carries `keep_text` into the plan, and
+`pdfcer_gui_export::dialogs::export_image` carries `keep_text` into the plan, and
 `pdfcer_gui_export` maps it to `SvgText::KeepText` or `SvgText::Outlines`.
 A box that draws and does not bind, or a mapping that ignores the plan, writes
 outlines every time. The file looks identical, so only its elements show the

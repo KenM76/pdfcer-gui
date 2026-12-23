@@ -6,11 +6,14 @@
 //! bumps an epoch; each declines before the save dialog when it would write
 //! nothing, and reports what it wrote, inferred or left out off-canvas (R8b).
 //!
+//! The windows that gather an export's choices are in [`dialogs`].
+//!
 //! Each takes an [`ExportDoc`]; `pdfcer-gui` builds one in
 //! `app::actions::export` with the save dialog as its [`Host`].
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-export/lib.md`.
 
+pub mod dialogs;
 mod dxf;
 mod form;
 mod host;

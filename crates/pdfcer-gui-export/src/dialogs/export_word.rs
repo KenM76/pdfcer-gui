@@ -7,13 +7,13 @@
 
 use egui::Ui;
 
-use crate::app::actions::Action;
-use crate::app::actions::exporttext::{OcrLayerFilter, ocr_layer_key};
-use crate::app::actions::imageexport::{PageScope, resolve_pages};
-use crate::app::actions::wordexport::{StructureSource, WordExportPlan};
-use crate::app::state::{OpenDoc, Status};
-use crate::text::export_text as tt;
-use crate::text::export_word as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::exporttext::{OcrLayerFilter, ocr_layer_key};
+use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_base::text::export_text as tt;
+use pdfcer_gui_base::text::export_word as t;
+use pdfcer_gui_base::wordexport::{StructureSource, WordExportPlan};
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-word"; // ui-text-exempt: trace region name, never displayed
@@ -97,7 +97,7 @@ impl ExportWordDialog {
             export_requested: false,
             close_requested: false,
         };
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
                 "export-word-open page={} pages={} ocr_layer_pages={}",
@@ -109,14 +109,14 @@ impl ExportWordDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-word", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 500.0),
             egui::vec2(360.0, 320.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
             self.body(ui);
         });
         let open = !frame.closed;
@@ -124,7 +124,7 @@ impl ExportWordDialog {
         if std::mem::take(&mut self.export_requested)
             && let Some(plan) = self.plan()
         {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
                     "export-word-requested pages={} page_breaks={} table_option={} structure={} \
@@ -137,7 +137,7 @@ impl ExportWordDialog {
                 )
             });
             actions.push(Action::Write(
-                crate::app::actions::write::WriteAction::Word { plan },
+                pdfcer_gui_base::writeaction::WriteAction::Word { plan },
             ));
             return false;
         }
@@ -168,18 +168,18 @@ impl ExportWordDialog {
         ui.add_space(8.0);
 
         let response = ui.checkbox(&mut self.page_breaks, t::page_breaks_label());
-        crate::diag::ui_rect(REGION_PAGE_BREAKS, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_PAGE_BREAKS, response.rect);
         let response = ui
             .checkbox(&mut self.tables, t::tables_label())
             .on_hover_text(t::tables_tooltip());
-        crate::diag::ui_rect(REGION_TABLES, response.rect);
+        pdfcer_gui_base::diag::ui_rect(REGION_TABLES, response.rect);
         ui.add_space(8.0);
 
         ui.label(t::structure_heading());
         for structure in StructureSource::ALL {
             let response =
                 ui.radio_value(&mut self.structure, structure, t::structure_name(structure));
-            crate::diag::ui_rect(region_for_structure(structure), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_structure(structure), response.rect);
         }
         ui.weak(t::structure_hint(self.structure));
         ui.add_space(8.0);
@@ -197,7 +197,7 @@ impl ExportWordDialog {
         let ready = self.plan().is_some();
         ui.horizontal(|ui| {
             let response = ui.add_enabled(ready, egui::Button::new(t::export_button()));
-            crate::diag::ui_rect(REGION_EXPORT, response.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
             if response.clicked() {
                 self.export_requested = true;
             }
@@ -214,19 +214,19 @@ impl ExportWordDialog {
             PageScope::AllPages,
             tt::pages_all(self.page_count),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::AllPages), response.rect);
         let response = ui.radio_value(
             &mut self.scope,
             PageScope::CurrentPage,
             tt::pages_current(self.page_index.saturating_add(1)),
         );
-        crate::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::CurrentPage), response.rect);
         ui.horizontal(|ui| {
             let response = ui.radio_value(&mut self.scope, PageScope::Typed, tt::pages_range());
-            crate::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
+            pdfcer_gui_base::diag::ui_rect(region_for_scope(PageScope::Typed), response.rect);
             // Typing selects the radio, so a typed range is never ignored.
             let field = ui.text_edit_singleline(&mut self.range_text);
-            crate::diag::ui_rect(REGION_RANGE, field.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_RANGE, field.rect);
             if field.changed() {
                 self.scope = PageScope::Typed;
             }

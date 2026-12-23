@@ -16,7 +16,7 @@ use crate::report::CheckReport;
 const MODE: &str = "read";
 /// The window's own region.
 const WINDOW: &str = "dialog:export-image";
-/// The EMF radio's region — `dialogs::export_image::region_for_format`.
+/// The EMF radio's region — `pdfcer_gui_export::dialogs::export_image::region_for_format`.
 const EMF_RADIO: &str = "export-image.format.emf";
 /// The Export button.
 const EXPORT: &str = "export-image.export";
@@ -239,7 +239,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if chosen == Some(EMF_KEY_DEBUG_SPELLING) {
         return Ok(Some(format!(
             "the plan says format={EMF_KEY_DEBUG_SPELLING} — the enum's `Debug` spelling, \
-             which means the emitter in `dialogs::export_image` has gone back to \
+             which means the emitter in `pdfcer_gui_export::dialogs::export_image` has gone back to \
              `format={{:?}}` instead of `prefs::exporting::image_format_key`. The RADIO IS \
              FINE and the export will be a metafile; what is broken is that the trace and \
              `preferences.txt` now name the same format two different ways, so a reader of \

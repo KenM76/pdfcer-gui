@@ -230,7 +230,7 @@ measurement is worth*). Paths are under `crates/pdfcer-gui/src`; `base:` means
 
 | Verbs | Reached from |
 |---|---|
-| `document`, `view`, `graph`, `value`, `page_objects`, `dimension_model`, `dimension_groups_on_page`, `page_slots`, `widget_rects`, `page_content_generation`, `is_modified` | Session reads, used across the canvas, panels and actions; no single route. `dimension_groups_on_page` is read by `dialogs/export_dxf`. |
+| `document`, `view`, `graph`, `value`, `page_objects`, `dimension_model`, `dimension_groups_on_page`, `page_slots`, `widget_rects`, `page_content_generation`, `is_modified` | Session reads, used across the canvas, panels and actions; no single route. `dimension_groups_on_page` is read by `pdfcer-gui-export/dialogs/export_dxf`. |
 | `undo`, `redo`, `can_undo`, `can_redo`, `undo_depth`, `undo_kinds`, `redo_depth`, `redo_kind`, `redo_kinds`, `coalesce_last` | Edit ▸ Undo/Redo (`app/actions/history`), enablement (`app/conditions`), the remote verbs (`app/remote/verbs`). `coalesce_last` folds a multi-step action into one undo entry (`app/actions/onestep`, `textedit/textstyle/batch`, `deskew`, `forms/author` and others). |
 | `to_incremental_bytes`, `to_full_bytes`, `to_full_bytes_decomposing_containers` | Save (`app/save`), Compact (`dialogs/compact`), Purge passwords and Remove metadata (`app/actions/purge_passwords`, `remove_metadata`). |
 | `rotate_pages`, `merge_document`, `insert_pages_with_options`, `delete_pages` | Pages: rotate and merge (`app/actions/pages`), insert (`app/actions/pageinsert`); `delete_pages` only by `base:blank`. |
@@ -242,7 +242,7 @@ measurement is worth*). Paths are under `crates/pdfcer-gui/src`; `base:` means
 | `fill_text_field`, `fill_text_field_downgrading_rich_text`, `fill_text_field_storing_password`, `set_button_state`, `set_choice_value`, `reset_form`, `flatten_fields`, `regenerate_appearances`, `fill_refusal`, `reset_preview` | Form filling (`pdfcer-gui-forms/src/panel/edit`, `panels/forms`, `canvas/forms`). |
 | `add_outline_item`, `move_outline_item`, `paste_outline_item`, `set_outline_open` | Bookmarks (`app/actions/bookmarks`). |
 | `add_redaction`, `delete_redaction_mark`, `search_and_mark_redactions_styled`, `residual_scope`, `set_residual_scope` | Redaction (`app/actions/redact`, `redactsel`, `region`, `base:redact`). |
-| `add_ocr_layer`, `remove_ocr_layer`, `find_ocr_layers` | OCR layers (`app/actions/ocrlayers`, `dialogs/recognised`, `dialogs/remove_ocr`). |
+| `add_ocr_layer`, `remove_ocr_layer`, `find_ocr_layers` | OCR layers (`app/actions/ocrlayers`, `pdfcer-gui-export/dialogs/recognised`, `dialogs/remove_ocr`). |
 | `sign_with_timestamp`, `add_document_timestamp`, `add_validation_material`, `purge_password_values`, `attach_file_with`, `set_rich_style_precedence` | Signing (`base:sign`), archive timestamp (`app/actions/archive`), evidence (`app/actions/evidence`), Purge passwords, attachments (`app/actions/attachments`), settings (`base:settings`). |
 | `add_dimension_group`, `reorder_pages`, `set_page_rotation`, `mark_redactions_by_search`, `quad_point_order`, `rich_style_precedence` | **Not reached.** Named only in tests. The operator routes use `add_dimension_group_with_scale` / `_with_format` / `_like`, `reorder_pages_with_labels`, `rotate_pages` and `search_and_mark_redactions_styled`; the two queries are written through their setters and never read back. |
 | `new` | `EditSession::new`, the constructor; called by the document-open path in `base:` (`blank`, `protect`, `settings` and others). |

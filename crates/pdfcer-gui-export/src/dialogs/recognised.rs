@@ -1,13 +1,13 @@
 //! # `dialogs::recognised` — the recognised-text choice the Text and Word
 //! export windows share
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/recognised.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-export/dialogs/recognised.md`.
 
 use egui::Ui;
 
-use crate::app::actions::exporttext::{OcrLayerFilter, RECOGNISED_CHOICES};
-use crate::app::state::OpenDoc;
-use crate::text::export_text as t;
+use pdfcer_gui_base::exporttext::{OcrLayerFilter, RECOGNISED_CHOICES};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::export_text as t;
 
 /// How many pages of `doc` carry an OCR layer pdfcer wrote — the same
 /// layers File ▸ Recognise ▸ Remove OCR text finds. Zero when the page tree
@@ -37,7 +37,7 @@ pub fn section(
     ui.label(t::recognised_heading());
     for choice in RECOGNISED_CHOICES {
         let response = ui.radio_value(filter, choice, t::recognised_name(choice));
-        crate::diag::ui_rect(region(choice), response.rect);
+        pdfcer_gui_base::diag::ui_rect(region(choice), response.rect);
     }
     ui.weak(t::recognised_hint(pages));
 }

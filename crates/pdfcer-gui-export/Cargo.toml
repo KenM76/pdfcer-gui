@@ -1,5 +1,6 @@
 # pdfcer-gui-export: what leaves the document. The DXF, image, text, form-data,
-# table and Word exports; each reads the open document and writes another file.
+# table and Word exports; each reads the open document and writes another file,
+# and the windows that gather their choices.
 # `pdfcer-gui` reaches them through `app::actions::export`, which supplies the
 # save dialog.
 #
@@ -18,6 +19,7 @@ jxl-write = ["pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write"]
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }

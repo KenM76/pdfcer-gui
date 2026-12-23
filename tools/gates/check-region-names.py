@@ -385,7 +385,7 @@ def main() -> int:
         print("")
         print("To repair: find the widget this name was written for, capture its")
         print("`Response`, and publish `response.rect` under this name — the shape")
-        print("`dialogs/export_image.rs`'s `format_group` uses. If the control was")
+        print("`pdfcer-gui-export/src/dialogs/export_image.rs`'s `format_group` uses. If the control was")
         print("removed, delete the constant with it.")
         for path, name in unused:
             print("  " + path + "  ->  " + name)

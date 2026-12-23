@@ -49,41 +49,23 @@ pub mod embed;
 /// Security ▸ Add validation evidence….
 #[cfg(feature = "signing")]
 pub mod evidence;
-/// The Insert-image window — a picture placed on the page as content, by a
-/// rectangle in millimetres.
-pub mod export_dxf;
-/// The Export-image window — a picture of the page in a format that can
-/// actually hold what is on it. `OPERATOR_REQUESTS.md` O120.
-pub mod export_image;
+/// The export windows: DXF, image, tables, text and Word, and the
+/// recognised-text choice the Text and Word windows share.
+pub use pdfcer_gui_export::dialogs::{
+    export_dxf, export_image, export_tables, export_text, export_word, recognised,
+};
+/// Pages ▸ Extract…: which pages, their labels, and whether they leave.
+pub mod extract_pages;
 /// File ▸ Recognise ▸ Manage OCR models….
 pub mod ocr_models;
 pub mod recompress;
 /// A dynamic XFA form's computed pages, `view.form_preview`.
 pub mod xfa_preview;
-/// The WRITING half of what the three export windows remember --
-/// `OPERATOR_REQUESTS.md` O196. Shared by all three because the argument
-/// (the no-op guard, the swallowed failure, the position of the call, the
-/// token-not-`{:?}` rule for the trace) is one decision made once; only the
-/// projection differs, and that stays in each window beside the fields it
-/// reads.
-use pdfcer_gui_base::exportremembered as export_remembered;
-/// File ▸ Export ▸ Tables…
-pub mod export_tables;
-/// The Export-text window. Its header carries the record of what the
-/// return journey — a text file back into a PDF — demanded of the engine,
-/// which is what that engine request was argued from. [`import_text`] is the
-/// other half.
-pub mod export_text;
-pub mod export_word;
-/// Pages ▸ Extract…: which pages, their labels, and whether they leave.
-pub mod extract_pages;
 /// A path's file name, for any dialog that names a file.
 pub use pdfcer_gui_foundation::filename;
 pub mod formfield;
 /// The *Sign here* window: a signature drawn by hand, placed in a box.
 pub mod handsign;
-/// The recognised-text choice the Text and Word export windows share.
-pub mod recognised;
 /// Pages ▸ Split…: the rule, the file names, the folder and the preview.
 pub mod split_pages;
 /// **A dialog is an OS window** — the operator's report, and

@@ -9,7 +9,7 @@
 pub enum WriteAction {
     /// **Write one page's vector geometry out as a DXF.**
     ///
-    /// Raised by `pdfcer_gui::dialogs::export_dxf` and by nothing else.
+    /// Raised by `pdfcer_gui_export::dialogs::export_dxf` and by nothing else.
     ///
     /// # Why an export is an `Action` when it changes no document
     ///
@@ -42,7 +42,7 @@ pub enum WriteAction {
     /// **Write one or more pages out as a picture** — PNG, JPEG or SVG.
     /// `OPERATOR_REQUESTS.md` **O120**.
     ///
-    /// Raised by `pdfcer_gui::dialogs::export_image` and by nothing else.
+    /// Raised by `pdfcer_gui_export::dialogs::export_image` and by nothing else.
     ///
     /// # Why it carries a whole plan, like [`Self::Dxf`] and unlike
     /// [`Self::FormData`]
@@ -75,7 +75,7 @@ pub enum WriteAction {
     },
     /// **Write the words on one or more pages out as a plain text file.**
     ///
-    /// Raised by `pdfcer_gui::dialogs::export_text` and by nothing else. The
+    /// Raised by `pdfcer_gui_export::dialogs::export_text` and by nothing else. The
     /// operator, 2026-09-04: *"also the engine can export PDFs as text. we
     /// should have export/import for that."*
     ///
@@ -129,7 +129,7 @@ pub enum WriteAction {
     /// changes.
     FormData,
     /// **Write pages as a Word file.** Raised by
-    /// `pdfcer_gui::dialogs::export_word`; carries its plan for
+    /// `pdfcer_gui_export::dialogs::export_word`; carries its plan for
     /// [`Self::Tables`]'s reason.
     Word {
         /// The pages and the engine's choices, frozen when Export was pressed.
