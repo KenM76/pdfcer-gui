@@ -22,11 +22,10 @@ one 60 Hz tick per frame, so the sequence is the same every time.
 
 ### `fn the_note_window_does_not_open_in_the_corner`
 
-The whole of the defect in one assertion. `dialogs/textannot.rs`
-computed this position and then wrote `let _ = pos;`, so the dialog was
-placed by `Host`'s corner inset instead — on every open, dozens of times
-in a markup session, because a dialog dismissed that often almost never
-has a remembered position to restore.
+The dialog must open at the position `opening_position` computes, not at
+`Host`'s corner inset. A dialog dismissed as often as this one almost never
+has a remembered position to restore, so the computed one is what the
+operator sees.
 
 The position is asserted as a **relationship** rather than as two
 numbers: centred across the window and between a fifth and half of the
@@ -42,23 +41,10 @@ taller"* passes on a `window_size` that had gone taller for **every**
 kind — the change would be invisible, the text box would grow a strip of
 empty window, and nothing here would say so.
 
-⚠ **This test was renamed on 2026-09-10, and the old name is the
-lesson.** It was `only_the_sticky_notes_window_grew_for_its_chooser`,
-and it asserted `stamp.y == WINDOW_PTS.y` with the message *"the stamp
-has no chooser and must not have grown"*. That sentence was true when it
-was written and became false the moment the stamp got one. A test whose
-**name and message state a property the program no longer has** is worse
-than no test: it reads as a measurement, and the next person to grep for
-*"which kinds have choosers?"* finds an answer rather than a question.
-
-
-Until that day this test asserted `sticky.y > stamp.y`, with the reason
-*"seven radio rows and a disclosure is a taller addition than a heading,
-one combo row and a disclosure"* and the standing instruction that an
-inversion means somebody changed one constant without reading the
-other's argument. **The argument was read, and the premise was wrong** —
-it compared the two ADDITIONS while ignoring that the additions sit on
-different bodies.
+The comparison is between whole bodies, not between the two additions,
+because the additions sit on different bodies. A test whose name and message
+state a property the program does not have reads as a measurement, so the
+name says only what is asserted.
 
 
 | body | what it holds | measured |
@@ -202,17 +188,11 @@ never draws, and the empty case fails if it always does.
 
 ### `fn the_stamp_window_grows_for_the_operators_own_stamps`
 
-`custom_stamp_reaches_the_page` armed Markup ▸ Stamp, dragged a box, and
-captured a dialog that showed the seven standard stamps and the Add/Cancel
-row with **none** of his three stamps on it. They were laid out below the
-scrolled body's fold, at content y 298, 326 and 354, inside a body that
-ended at 270 — published as rectangles, invisible as controls, and the
-harness clicked the first of them into the dialog's own drop shadow.
-
-Nothing was clipped wrongly and nothing was laid out wrongly.
-[`window_size`] added a per-kind constant written for a body that did not
-yet contain this section, and **a guessed size is a claim about the content
-that the content can outgrow**.
+The window must grow for the operator's own stamps. Stamps laid out below the
+scrolled body's fold are published as rectangles and invisible as controls,
+so `custom_stamp_reaches_the_page` could not click them. [`window_size`]
+adds a per-kind constant written for a body without this section, and **a
+guessed size is a claim about the content that the content can outgrow**.
 
 The two negative controls are what make this a test rather than an
 observation. Asserting only *"the stamp window got taller"* passes on a

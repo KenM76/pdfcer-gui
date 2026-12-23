@@ -12,14 +12,14 @@ page, opens this dialog.
 
 ## Why a dialog, when markup authors on release
 
-`crate::dialogs`' header draws the line: *"a dialog is a single transaction
+`pdfcer-gui`'s `dialogs` module header draws the line: *"a dialog is a single transaction
 with a start and an end… a panel is somewhere an operator dips in and out
 of while working."* Typing a callout is unmistakably the first — it begins
 when the box is drawn, it ends when the words are accepted or abandoned,
 and there is nothing to dip back into afterwards.
 
 For the kinds that reach it, the alternative — an in-place editor drawn over
-the page, the way a word processor would — was rejected on the standing rule that **nothing floats
+the page, the way a word processor would — is excluded by the standing rule that **nothing floats
 over the canvas** except the Find bar, which is a documented exception the
 operator granted for one surface. It would also have needed a caret, a
 selection and a hit test over text this shell does not own, which is a text
@@ -111,18 +111,12 @@ losing sight of the sheet for all forty.
 
 ### `fn custom_extra_pts`
 
-`Pass O172` added the custom half to the stamp gallery and did not change
-the window's height. The first driven run of
-`custom_stamp_reaches_the_page` captured the result: a dialog showing the
-seven standard stamps and the Add/Cancel row, with **none** of the
-operator's three stamps on the screen. They were laid out below the
-scrolled body's fold, published as rectangles in the scrolled content, and
-invisible.
-
-It was not a clipping bug and it was not a layout bug. [`window_size`] adds
-a per-kind constant to [`WINDOW_PTS`] and the stamp's constant was written
-for a body that did not yet have this section in it. **A guessed size is a
-claim about the content, and the content changed under the claim.**
+The custom half of the stamp gallery adds a row per stamp the operator owns.
+Without this term the dialog shows the seven standard stamps and the
+Add/Cancel row, and the operator's own stamps sit below the scrolled body's
+fold, published as rectangles and invisible. [`window_size`] adds a per-kind
+constant to [`WINDOW_PTS`]; **a guessed size is a claim about the content**,
+so the custom half is counted rather than assumed.
 
 # Why counting the library is NOT the R128 feedback loop
 
@@ -165,14 +159,12 @@ drawing sheet is where the content is.
 
 # This is not, and must not become, a click-relative position
 
-The review that found A16c described the discarded computation as
-*"click-relative"*. It never was, and making it so would contradict this
+The position is not click-relative, and making it so would contradict this
 module's own header: *"an operator writing a callout is usually looking at
 the thing they are calling out, and a window pinned over it would make them
 close the window to read what they were annotating."* A dialog that opened
 on top of the note would be a worse answer than the corner, not a better
-one. What A16c is about is the dialog reaching **the position it computed**
-instead of the corner.
+one. The dialog opens at **the position it computes**, not in the corner.
 
 The clamp onto the application window lives in
 `dialogs::host::placement`, not here. This function's job is to say where
@@ -324,14 +316,14 @@ observations here.
 `last` is the stamp the operator most recently committed **this
 session**, or `None` when he has not placed one yet -- O172's *"and it
 remembers the last one used"* clause. See
-[`crate::stamps::lastused`] for why the memory is a name that is
+[`pdfcer_gui_base::stamps::lastused`] for why the memory is a name that is
 re-resolved here rather than a stored stamp.
 
 It is a REQUIRED argument rather than one with a
 keep-the-old-behaviour default. A defaulted parameter silently declines
 the feature at every call site written before it existed, the compiler
 goes quiet about it, and the tests stay green -- this project has been
-bitten by exactly that. Every caller now has to say what it means.
+bitten by exactly that. Every caller has to say what it means.
 
 ### `fn remembered`
 

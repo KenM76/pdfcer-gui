@@ -4,7 +4,7 @@
 click on the canvas to place the position or drag a box for size then a pop
 up lets me set the details for the feature."* This is the pop-up.
 
-It opens on `Action::BeginFormField`, which the canvas raises on the click or
+It opens on `FieldAction::Begin`, which the canvas raises on the click or
 release that finishes placing, and it **authors nothing until Accept**. That
 is the whole reason a dialog is in this path rather than a properties pane
 after the fact: a form field is invisible on a printed page and swallows
@@ -15,15 +15,12 @@ both hard to notice and annoying to find.
 
 Every one of `pdfcer-core`'s five authoring verbs refuses a spec whose
 tooltip is `TooltipChoice::Undecided`, because an interactive control owes a
-screen reader a name and the engine will not invent one silently. That
-refusal was recorded in this project's backlog as *"core's STRUCTURAL
-certification gate"* and parked form authoring for nine days.
+screen reader a name and the engine will not invent one silently.
 
-There is no gate. The blocker is **this text box**. An empty one becomes
+The refusal is not a gate in the engine; it is **this text box**. An empty one becomes
 `Declined` — the operator saying *"this control needs no name"*, which is a
 decision the engine accepts and is sometimes right — and a filled one becomes
-`Text`. What the engine will not accept is nobody having been asked, and now
-somebody has.
+`Text`. What the engine will not accept is nobody having been asked.
 
 ## Why one dialog for five kinds, and how it stays legible
 
@@ -44,9 +41,9 @@ different about a check box" has exactly one place to look.
 ## What is remembered, and where
 
 Nothing, here. The dialog opens with a draft that
-`Remembered::next` already prepared, and `Action::CommitFormField` is what
+`Remembered::next` already prepared, and `FieldAction::Commit` is what
 records the accepted one — **at the point it was accepted**, so a draft the
-operator cancelled is not remembered. See `app::actions::apply`'s arm.
+operator cancelled is not remembered. See the app's `FieldAction::Commit` arm in `app::actions::apply`.
 
 ## The one thing it reaches back for
 
@@ -76,9 +73,7 @@ fight the operator's own click on Cancel.
 
 ### `const CONTROL_PTS`
 
-This shell's theme presets draw controls at 28 pt (see `FEATURES.md` on the
-status bar's height constant, which was written for 24 and was wrong for
-exactly this reason), and the inventory prices the row rather than the
+This shell's theme presets draw controls at 28 pt, and the inventory prices the row rather than the
 control, so the item spacing is in the number.
 
 ### `const NOTE_PTS`
@@ -98,8 +93,7 @@ wraps to two at this width.
 
 ### `const FOOTER_PTS`
 
-# It is one constant used twice, and it was a literal `40.0` in one of the
-# two places
+# One constant, used twice
 
 The body reserves this out of the scroll area's `max_height` because the
 buttons are drawn *after* it, and the window's opening height adds it back
@@ -115,8 +109,7 @@ thing for the same reason.
 The width is the whole of the horizontal story: the body is a stack of
 full-width controls, so nothing here competes for width and the number only
 has to be wide enough that the explanatory sentences wrap to two lines
-rather than four. 480 rather than the previous 440 buys about ten characters
-a line, which is one line off each of the four notes.
+rather than four; 480 keeps each of the four notes to two lines.
 
 ### `fn content_height`
 
@@ -134,7 +127,7 @@ for *Do nothing* to a radio pair, a label, a three-row box and a note for
 window has been created. Sizing the opening window for the tallest of them
 would open every push-button dialog 160 pt taller than the rows it is
 showing, to pre-pay for a branch most operators never take. Those rows are
-what the scroll area is for, and they are why the bar is now visible.
+what the scroll area is for, and they are why the bar is visible.
 
 ### `fn window_size`
 
@@ -179,7 +172,7 @@ both colours across placements, so the question is asked once.
 
 The reading of the two keys — which states a swatch can draw, what each
 undrawable one shows instead — belongs to
-[`crate::panels::properties::mkcolour`] and is not restated here. Only
+[`pdfcer_gui_base::mkcolour`] and is not restated here. Only
 the destination differs: this writes a [`Draft`] field, the properties
 pane writes a `WidgetEdit` and an undo entry.
 
@@ -203,23 +196,22 @@ operator who is not running a harness.
 
 ### `fn every_kind_opens_tall_enough_for_its_own_rows`
 
-The defect in one assertion. The window was a flat `440 x 420` for all
-five kinds and every one of them needs more than 420, so the dialog
-always opened with content below the fold — behind a two-point floating
-scrollbar nobody could see, which is why it was reported as clipping
-rather than as scrolling.
+A flat window size for all five kinds would open every dialog with content
+below the fold, behind a floating scrollbar nobody sees, which reads as
+clipping rather than scrolling. This asserts each kind opens at least as tall
+as its own inventory.
 
 Both sides of this comparison come from this file's own constants, so
 it does not prove the constants are *right* — no unit test can, because
 the true row heights exist only in a laid-out frame under a theme. What
 it proves is that the window and the inventory cannot drift apart, which
-is the failure that shipped: a size chosen once, by hand, against
-content that then grew. The same shape as
+is the failure to prevent: a size chosen once, by hand, against
+content that then grows. The same shape as
 `print::layout`'s `the_content_floor_is_the_sum_of_the_column_floors`.
 
 ### `fn the_inventory_prices_every_kind`
 
-The failure this guards is the one that shipped: a single hand-chosen
+This guards a single hand-chosen
 size standing in for five different bodies. A drop-down has a four-row
 options box and three flags; a check box has one tick and one value.
 If those two ever price the same, the inventory has stopped being an
@@ -229,8 +221,7 @@ inventory and is a constant wearing a `match`.
 
 The cap is what keeps the inventory from becoming a licence to open a
 window taller than the desktop. When it bites the body scrolls, which is
-what the scroll area is for and why the bar was made visible in the same
-change.
+what the scroll area is for, and why its bar is visible.
 
 ### `fn the_opening_size_is_never_under_the_floor_it_declares`
 

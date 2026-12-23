@@ -16,7 +16,7 @@ verbs author one.
 | `draw_layer` | the layer a new mark is drawn onto (`app::actions::drawlayer::onto`, shared by add text, hand signature, picture, vector and model insert, so it stays in the app) |
 | `text_box_clips` | whether a text box's words overflow its box (`canvas::textedit::freetext::clips`; it keeps this crate off egui) |
 
-`pdfcer-gui` names the five once as `app::actions::annots::HOST`, with
+`pdfcer-gui` names the six once as `app::actions::annots::HOST`, with
 `annot_doc` building the handle. A refusal is the engine's `EditError`, which a
 verb maps to a worded decline; none is a string built here.
 
@@ -27,7 +27,11 @@ ce dimension), `many` (grip drags over several markups), `deletemany`,
 verbs are `textannot` (sticky note, text box, stamp), `customstamp`, `caretannot`
 (caret and Replace Text), `newcomment`, `soundannot`, `screenannot`,
 `attachannot` and `markupdest` (a Review mark as an annotation or as page
-content). `stamps` (it writes a collection file, and its picker tells a cancel
+content). The window that takes the words, icon, stamp or
+attachment is `dialogs::textannot` (private parts: sizing, stamp
+gallery, and the attachment, sound, screen and caret panels); `pdfcer-gui`
+owns its slot, open guards and dispatch, and re-exports the window at
+`dialogs::textannot`. `stamps` (it writes a collection file, and its picker tells a cancel
 from an unavailable source), `commentpick` (the three pre-dialog pickers), the
 `newcomment` router (comparemark needs `unlock::Refusal`) and `strokestyle`
 (page objects) stay in `pdfcer-gui`.
