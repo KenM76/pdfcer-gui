@@ -9,7 +9,7 @@
   (`dialogs::drop_pdf`).
 
 Where the mode only authors markup, the same two routes place a stamp through
-`customstamp::place`. Markup ▸ Paste picture as stamp always places a stamp.
+`pdfcer_gui_annots::customstamp::place`. Markup ▸ Paste picture as stamp always places a stamp.
 
 ## What it does
 

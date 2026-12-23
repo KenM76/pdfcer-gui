@@ -1,10 +1,10 @@
-# `app::actions::customstamp` — placing one of the operator's OWN stamps
+# `pdfcer_gui_annots::customstamp` — placing one of the operator's OWN stamps
 
 `OPERATOR_REQUESTS.md` **O172**: *"add our own custom stamps and use them,
 preferrably exactly the same way acrobat does."* This module is the second
 half of that sentence. The first half — reading his stamps folder and
-finding what is in it — is [`crate::stamps::library`]; the half that writes
-a NEW collection for Acrobat to load is [`super::stamps`].
+finding what is in it — is [`pdfcer_gui_base::stamps::library`]; the half that writes
+a NEW collection for Acrobat to load is `app::actions::stamps` in `pdfcer-gui`.
 
 ## Why this is a module and not an arm of `super::textannot`
 
@@ -62,7 +62,7 @@ pointer to this section.
 ## The order of operations, and why the load is outside the funnel
 
 1. **Load the collection**, from the path the library recorded. Outside
-   `vector_edit`, for the reason [`super::pages::insert_from_file`] gives:
+   `vector_edit`, for the reason `pdfcer_gui_pages::actions::pageinsert::insert_from_file` gives:
    `place_page_artwork` borrows a `DocumentView` over it, so it must
    outlive the call — and a *load* failure reported from inside an *edit*
    closure would arrive wearing the edit's refusal sentence.

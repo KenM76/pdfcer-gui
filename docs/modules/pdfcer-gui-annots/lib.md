@@ -1,26 +1,36 @@
-# `pdfcer-gui-annots` — the verbs that change an annotation
+# `pdfcer-gui-annots` — the verbs that place and change an annotation
 
 This document is the design argument for the crate's verbs; the module headers
-point here. Each verb acts on an annotation that already exists and takes an
-`AnnotDoc`: the open document plus a `Host` of function pointers.
+point here. Each verb takes an `AnnotDoc`: the open document plus a `Host` of
+function pointers. Edit verbs act on an annotation that already exists; placing
+verbs author one.
 
 ## The seam
 
 | `Host` field | The application's answer |
 |---|---|
 | `edit` | the edit funnel (`app::actions::funnel::host_edit`): cancels the render, bumps the epochs, resyncs the pages, carries the disclosures |
+| `edit_on_page` | the same funnel for an edit that touches one page (`funnel::host_edit_on_page`) |
 | `decline` | the status-line decline slot (`app::status::decline::record_declined`) |
 | `within_undo_depth` | the undo-depth check for a fold of several steps (`app::actions::foldeach::within_undo_depth`) |
+| `draw_layer` | the layer a new mark is drawn onto (`app::actions::drawlayer::onto`, shared by add text, hand signature, picture, vector and model insert, so it stays in the app) |
+| `text_box_clips` | whether a text box's words overflow its box (`canvas::textedit::freetext::clips`; it keeps this crate off egui) |
 
-`pdfcer-gui` names the three once as `app::actions::annots::HOST`, with
+`pdfcer-gui` names the five once as `app::actions::annots::HOST`, with
 `annot_doc` building the handle. A refusal is the engine's `EditError`, which a
 verb maps to a worded decline; none is a string built here.
 
 Modules: `edit` (delete, move, resize), `rotate` (rotate, set rotation, rotate a
 ce dimension), `many` (grip drags over several markups), `deletemany`,
 `flatten`, `flags`, `note` (note, replies, `/Open`), `vertexnodes` and
-`inknodes`, `respan`, `textannotstyle`, `styleread`, `reviewstate`.
-Creation commands stay in `pdfcer-gui`, as does `strokestyle` (page objects).
+`inknodes`, `respan`, `textannotstyle`, `styleread`, `reviewstate`. The placing
+verbs are `textannot` (sticky note, text box, stamp), `customstamp`, `caretannot`
+(caret and Replace Text), `newcomment`, `soundannot`, `screenannot`,
+`attachannot` and `markupdest` (a Review mark as an annotation or as page
+content). `stamps` (it writes a collection file, and its picker tells a cancel
+from an unavailable source), `commentpick` (the three pre-dialog pickers), the
+`newcomment` router (comparemark needs `unlock::Refusal`) and `strokestyle`
+(page objects) stay in `pdfcer-gui`.
 
 ## Item notes
 

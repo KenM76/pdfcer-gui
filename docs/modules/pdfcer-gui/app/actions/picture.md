@@ -38,7 +38,7 @@ a paste in Review, Markup ▸ Paste picture as stamp, and a drop in Review. One
 
 On a page with `/Rotate` the stamp is turned by the same angle about the
 rectangle's centre (`set_annotation_rotation`) inside the same edit, so it
-reads upright the way the operator sees the page; `customstamp.md` carries the
+reads upright the way the operator sees the page; `docs/modules/pdfcer-gui-annots/customstamp.md` carries the
 argument. The trace line is `picture-stamp-placed kind= id= page= rotate=
 turned= signed=`.
 

@@ -25,14 +25,6 @@ Its own file because it is not an action: it is the one *operand* in this
 vocabulary with a type of its own. Re-exported below, so no call site has
 to name this module.
 
-### `mod customstamp`
-
-Beside [`textannot`] because both end in a `/Stamp` annotation, and NOT
-inside it because a standard stamp is a *name* and a custom stamp is a
-*document*: this one opens a second PDF off his disk, imports an object
-graph, and comes back with four disclosures about what did and did not
-travel. Its header carries the argument in full.
-
 ### `mod stamps`
 
 Beside [`extract`] and [`merge`] for the property all three share: they

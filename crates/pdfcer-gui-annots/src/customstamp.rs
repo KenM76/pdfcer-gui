@@ -6,7 +6,7 @@
 //! finding what is in it — is `pdfcer_gui_base::stamps::library`; the half that
 //! writes a NEW collection for Acrobat to load is `app::actions::stamps`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/customstamp.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/customstamp.md`.
 
 use pdfcer_core::document::Document;
 use pdfcer_core::edit::{EditError, EditSession, PlacedArtwork};

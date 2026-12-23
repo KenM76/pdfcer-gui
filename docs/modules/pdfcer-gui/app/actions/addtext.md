@@ -173,7 +173,7 @@ all of them rather than argued for in a comment.
 
 ### `struct Placed`
 
-The same argument [`super::textannot::Placement`] makes: `page`, `origin`,
+The same argument `pdfcer_gui_annots::textannot::Placement` makes: `page`, `origin`,
 `text` and `wrap` are **one thing the operator did**, and a signature that
 listed them in a row would let a caller transpose two `f64`s silently.
 

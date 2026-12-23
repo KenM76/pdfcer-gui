@@ -8,7 +8,7 @@
 //!
 //! Editing a note on an annotation that already exists is `note`'s.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/textannot.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/textannot.md`.
 
 use pdfcer_core::annot_author::{Color, StampLabelFit, TextAnnotSpec};
 use pdfcer_core::edit::{EditSession, MarkupOptions};
