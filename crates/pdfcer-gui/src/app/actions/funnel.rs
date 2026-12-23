@@ -67,6 +67,18 @@ pub(super) fn host_edit<E: std::fmt::Display + crate::app::unlock::Refusal>(
     vector_edit(doc, label, page, operands, |session| edit(session));
 }
 
+/// [`vector_edit_on_page`] as a feature crate's host `edit_on_page` pointer
+/// names it.
+pub(super) fn host_edit_on_page<E: std::fmt::Display + crate::app::unlock::Refusal>(
+    doc: &mut OpenDoc,
+    label: &str,
+    page: usize,
+    operands: usize,
+    edit: &mut dyn FnMut(&mut EditSession) -> Result<Vec<String>, E>,
+) {
+    vector_edit_on_page(doc, label, page, operands, |session| edit(session));
+}
+
 /// The same funnel, for a verb whose effect is confined to **one page's
 /// content**.
 pub(super) fn vector_edit_on_page<E: std::fmt::Display + crate::app::unlock::Refusal>(

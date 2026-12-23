@@ -840,7 +840,9 @@ fn a_refused_stamp_is_not_reported_as_an_edit() {
     use crate::text::stamps::CustomStampUnavailable;
 
     retire();
-    record_custom_stamp_unavailable(CustomStampUnavailable::PageGone);
+    record_declined(Declined::CustomStampUnavailable(
+        CustomStampUnavailable::PageGone,
+    ));
     assert_eq!(
         recorded_for_test(),
         Some(Declined::CustomStampUnavailable(

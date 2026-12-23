@@ -1,4 +1,4 @@
-//! # `app::actions::caretannot` — mark where words are to be inserted
+//! # `caretannot` — mark where words are to be inserted
 //!
 //! `/Caret` (§12.5.6.11) through `EditSession::add_caret_annotation`, one
 //! undo entry. The words travel as the caret's note; the page's content is
@@ -9,9 +9,9 @@ use pdfcer_core::annot_author::{CaretSpec, CaretSymbol, Color, Quad};
 use pdfcer_core::edit::MarkupOptions;
 use pdfcer_core::page_tree::Rect;
 
-use crate::app::prefs::Prefs;
-use crate::app::state::OpenDoc;
+use crate::AnnotDoc;
 use crate::text::textannot as t;
+use pdfcer_gui_base::prefs::Prefs;
 
 /// The caret's width, in PDF points.
 const CARET_W_PT: f64 = 8.0;
@@ -21,7 +21,7 @@ const CARET_H_PT: f64 = 10.0;
 /// The caret's rectangle with its apex at `at`. The engine draws the caret
 /// in the lower half of the box when a paragraph mark rides above it.
 #[must_use]
-pub(super) fn caret_rect(at: (f64, f64), paragraph: bool) -> Rect {
+pub fn caret_rect(at: (f64, f64), paragraph: bool) -> Rect {
     let (x, y) = at;
     let height = if paragraph {
         2.0 * CARET_H_PT
@@ -37,7 +37,7 @@ pub(super) fn caret_rect(at: (f64, f64), paragraph: bool) -> Rect {
 }
 
 /// What the dialog accepted.
-pub(super) struct Placed<'a> {
+pub struct Placed<'a> {
     /// The 0-based page.
     pub page: usize,
     /// The point clicked, in PDF user space.
@@ -50,8 +50,8 @@ pub(super) struct Placed<'a> {
 
 /// Author the caret. With no words no note is passed, so no empty
 /// `/Contents` is written.
-pub(super) fn place(
-    doc: &mut OpenDoc,
+pub fn place(
+    doc: &mut AnnotDoc<'_>,
     prefs: &Prefs,
     placed: &Placed<'_>,
     ink: Color,
@@ -65,11 +65,11 @@ pub(super) fn place(
     let options = MarkupOptions {
         note: placed
             .text
-            .map(|w| super::annots::signed_note(w, Some(&prefs.author_name))),
+            .map(|w| crate::signed_note(w, Some(&prefs.author_name))),
         opacity,
         ..Default::default()
     };
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "add-caret-annot", options) else {
+    let Some((options, receipt)) = doc.onto_draw_layer("add-caret-annot", options) else {
         return;
     };
     let page = placed.page;
@@ -83,7 +83,7 @@ pub(super) fn place(
             placed.at.1,
         )
     });
-    super::apply::vector_edit(doc, "add-caret-annot", page, 1, |session| {
+    crate::host::vector_edit(doc, "add-caret-annot", page, 1, |session| {
         let id = session
             .annotations_mut()
             .add_caret_annotation(page, &spec, &options)?;
@@ -100,7 +100,7 @@ pub(super) fn place(
 }
 
 /// What the replace-text dialog accepted.
-pub(super) struct Replaced<'a> {
+pub struct Replaced<'a> {
     /// The 0-based page.
     pub page: usize,
     /// The caret's apex, in PDF user space.
@@ -113,8 +113,8 @@ pub(super) struct Replaced<'a> {
 
 /// Author the strike-out and its caret as one group, one undo entry. Both
 /// take the caret pen's colour; the words are the caret's note.
-pub(super) fn replace(
-    doc: &mut OpenDoc,
+pub fn replace(
+    doc: &mut AnnotDoc<'_>,
     prefs: &Prefs,
     replaced: &Replaced<'_>,
     ink: Color,
@@ -123,14 +123,11 @@ pub(super) fn replace(
     let mut spec = CaretSpec::new(caret_rect(replaced.at, false));
     spec.color = ink;
     let options = MarkupOptions {
-        note: Some(super::annots::signed_note(
-            replaced.text,
-            Some(&prefs.author_name),
-        )),
+        note: Some(crate::signed_note(replaced.text, Some(&prefs.author_name))),
         opacity,
         ..Default::default()
     };
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "add-replace-text", options) else {
+    let Some((options, receipt)) = doc.onto_draw_layer("add-replace-text", options) else {
         return;
     };
     let page = replaced.page;
@@ -144,7 +141,7 @@ pub(super) fn replace(
             replaced.at.1,
         )
     });
-    super::apply::vector_edit(doc, "add-replace-text", page, 1, |session| {
+    crate::host::vector_edit(doc, "add-replace-text", page, 1, |session| {
         let added = session.add_replace_text(page, &spec, replaced.struck, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed

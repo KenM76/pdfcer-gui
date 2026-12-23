@@ -597,7 +597,7 @@ impl PdfcerApp {
                         )
                     });
                     super::markupdest::author(
-                        doc,
+                        &mut super::annots::annot_doc(doc),
                         "add-markup",
                         page,
                         &spec,
@@ -685,19 +685,19 @@ impl PdfcerApp {
             Action::Field(action) => super::forms::apply(doc, action),
             Action::BeginTextAnnot { page, kind, rect } => match kind {
                 crate::canvas::textannot::TextAnnotKind::Attachment => {
-                    if let Some(file) = super::attachannot::pick() {
+                    if let Some(file) = super::commentpick::attachment() {
                         self.dialogs
                             .open_attach_annot(&self.status, page, rect, file);
                     }
                 }
                 crate::canvas::textannot::TextAnnotKind::Sound => {
-                    if let Some(file) = super::soundannot::pick() {
+                    if let Some(file) = super::commentpick::sound() {
                         self.dialogs
                             .open_sound_annot(&self.status, page, rect, file);
                     }
                 }
                 crate::canvas::textannot::TextAnnotKind::Screen => {
-                    if let Some(file) = super::screenannot::pick() {
+                    if let Some(file) = super::commentpick::media() {
                         self.dialogs
                             .open_screen_annot(&self.status, page, rect, file);
                     }
@@ -722,7 +722,7 @@ impl PdfcerApp {
                 rect,
                 custom: Some(custom),
                 ..
-            } => super::customstamp::place(doc, &custom, page, rect),
+            } => super::customstamp::place(&mut super::annots::annot_doc(doc), &custom, page, rect),
             Action::CommitTextAnnot {
                 page,
                 kind,
@@ -734,7 +734,7 @@ impl PdfcerApp {
                 custom: None,
                 callout,
             } => super::textannot::commit(
-                doc,
+                &mut super::annots::annot_doc(doc),
                 &self.prefs,
                 &super::textannot::Placement {
                     page,
@@ -798,7 +798,7 @@ impl PdfcerApp {
                     ..Default::default()
                 };
                 super::markupdest::author(
-                    doc,
+                    &mut super::annots::annot_doc(doc),
                     "add-text-markup",
                     page,
                     &spec,

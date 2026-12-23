@@ -1,6 +1,6 @@
-# pdfcer-gui-annots: the verbs that change an annotation that already exists:
-# move, resize, rotate, delete, flatten, restyle, reshape, note and review
-# status. `pdfcer-gui` reaches them through `app::actions::annots`, which
+# pdfcer-gui-annots: the verbs that place an annotation, and those that change
+# one that already exists: move, resize, rotate, delete, flatten, restyle,
+# reshape, note and review status. `pdfcer-gui` reaches them through `app::actions::annots`, which
 # supplies the edit funnel and the decline slot.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.

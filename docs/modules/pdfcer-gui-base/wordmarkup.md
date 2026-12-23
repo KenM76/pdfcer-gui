@@ -89,7 +89,7 @@ ask for and cannot see the cause of.
 `EditError::FreeTextNoteConflictsWithText` (`pdfcer-core` `95a936e`)
 rejects the whole authoring call when
 `TextAnnotSpec::FreeText { text }` and `MarkupOptions::note` differ.
-`crate::app::actions::textannot::commit` passes both — it must, since
+`pdfcer_gui_annots::textannot::commit` passes both — it must, since
 `/T` and `/M` are reachable only through the note — so this is the
 assertion standing between an operator's stray space bar and a gesture
 that authors nothing.
@@ -332,7 +332,7 @@ Measured against `annot_author.rs` at pin `d4a4e3b`.
 `stamp_label_fit` — a **second** field, which is what the request asked for
 by name in preference to widening `applied_autosize`'s meaning — to both
 the authoring outcome and the restyle change.
-[`crate::app::actions::textannot`] takes the reporting entry point to read
+[`pdfcer_gui_annots::textannot`] takes the reporting entry point to read
 it, and [`pdfcer_gui_properties::markup::textannot`] reads the restyle
 half. **The engine limit is gone.**
 
@@ -471,7 +471,7 @@ than a silent mess:
 > Identical strings are still fine.
 
 [`spec`] normalises the words it bakes into the appearance;
-`crate::app::actions::textannot::commit` passes the same words again as a
+`pdfcer_gui_annots::textannot::commit` passes the same words again as a
 `MarkupOptions::note`, because `/T` and `/M` are reachable only through the
 note. Before this function existed those two read the *same variable* and
 produced *different strings* — the spec trimmed and the note did not — so a

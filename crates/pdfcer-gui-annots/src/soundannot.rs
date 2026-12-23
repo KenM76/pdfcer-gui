@@ -1,12 +1,12 @@
-//! # `app::actions::soundannot` — attach a recording to a page
+//! # `soundannot` — attach a recording to a page
 //!
 //! `/Sound` (§12.5.6.16) through `EditSession::add_sound_annotation`, one
-//! undo entry. The WAV is picked by [`pick`] in `BeginTextAnnot`'s apply arm,
-//! before the dialog opens, and read and converted by [`place`] when the
+//! undo entry. The WAV is picked by the application in `BeginTextAnnot`'s
+//! apply arm, before the dialog opens, and read and converted by [`place`] when the
 //! dialog's Add drains. Every conversion `SoundData::from_wav` reports is
 //! named in the status note; a recording it refuses places nothing.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use pdfcer_core::annot_author::{Color, SoundIcon, SoundSpec};
 use pdfcer_core::edit::MarkupOptions;
@@ -14,26 +14,12 @@ use pdfcer_core::object::ObjId;
 use pdfcer_core::page_tree::Rect;
 use pdfcer_core::sound::{SoundData, WavImportOptions};
 
-use crate::app::prefs::Prefs;
-use crate::app::state::OpenDoc;
+use crate::AnnotDoc;
 use crate::text::soundannot as t;
-
-/// Ask which recording to attach. `None` when the operator cancelled.
-pub(super) fn pick() -> Option<PathBuf> {
-    match crate::app::files::pick_sound_source() {
-        crate::app::files::Picked::Path(path) => Some(path),
-        _ => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                "sound-annot-cancelled".to_owned()
-            });
-            None
-        }
-    }
-}
+use pdfcer_gui_base::prefs::Prefs;
 
 /// What the dialog accepted.
-pub(super) struct Placed<'a> {
+pub struct Placed<'a> {
     /// The 0-based page.
     pub page: usize,
     /// The icon's rectangle, in PDF user space.
@@ -51,12 +37,12 @@ pub(super) struct Placed<'a> {
 /// Trace `line` and record `note` as the refusal; nothing is placed.
 fn refuse(epoch: u64, line: String, note: String) {
     crate::diag::trace(|| line);
-    super::record_note(epoch, note);
+    pdfcer_gui_base::editdisclosure::record_note(epoch, note);
 }
 
 /// Read and convert the recording, then author the icon.
-pub(super) fn place(
-    doc: &mut OpenDoc,
+pub fn place(
+    doc: &mut AnnotDoc<'_>,
     prefs: &Prefs,
     placed: &Placed<'_>,
     ink: Color,
@@ -89,7 +75,7 @@ pub(super) fn place(
     let options = MarkupOptions {
         note: placed
             .description
-            .map(|d| super::annots::signed_note(d, Some(&prefs.author_name))),
+            .map(|d| crate::signed_note(d, Some(&prefs.author_name))),
         opacity,
         ..Default::default()
     };
@@ -107,10 +93,10 @@ pub(super) fn place(
             options.note.is_some(),
         )
     });
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "add-sound-annot", options) else {
+    let Some((options, receipt)) = doc.onto_draw_layer("add-sound-annot", options) else {
         return;
     };
-    super::apply::vector_edit(doc, "add-sound-annot", page, 1, |session| {
+    crate::host::vector_edit(doc, "add-sound-annot", page, 1, |session| {
         let id: ObjId = session
             .annotations_mut()
             .add_sound_annotation(page, &spec, &options)?;

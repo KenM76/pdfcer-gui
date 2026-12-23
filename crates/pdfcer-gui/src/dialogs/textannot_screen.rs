@@ -26,12 +26,7 @@ pub const REGION_SCREEN_TRIGGER: &str = "text-annot.screen-trigger"; // ui-text-
 pub const REGION_SCREEN_TEMP: &str = "text-annot.screen-temp"; // ui-text-exempt: trace region name, never displayed
 
 /// A trigger's stable token, for region names and the trace.
-pub(crate) const fn trigger_token(trigger: ScreenTrigger) -> &'static str {
-    match trigger {
-        ScreenTrigger::Click => "Click",
-        ScreenTrigger::PageOpen => "PageOpen",
-    }
-}
+pub(crate) use pdfcer_gui_annots::screenannot::trigger_token;
 
 /// The clip chosen for a media region, and how it will play.
 pub(super) struct Chosen {

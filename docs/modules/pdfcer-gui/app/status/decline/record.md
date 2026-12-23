@@ -74,20 +74,6 @@ Called from the dispatch arm rather than from the apply phase, unlike
 action is raised — `flatten_refusal` is a query — and raising an action the
 apply arm would then have to refuse would put the same rule in two places.
 
-### `fn record_custom_stamp_unavailable`
-
-Called from two places in `crate::app::actions::customstamp`, one on
-each side of the funnel: the collection is opened *before* `vector_edit`
-(a `DocumentView` must outlive the borrow), and the page is asked for
-*inside* it. That is why this recorder takes a reason rather than being
-split in two — the two call sites are an artefact of where a borrow ends,
-not two different things to say.
-
-It is the *verb speaking first*, in `vector_edit`'s sense: the inner call
-records this and then returns the engine's error, so the funnel's floor
-yields to it and the operator gets the sentence that names a remedy instead
-of `Declined::EditRefused`'s floor, which names none.
-
 ### `fn record_node_tool_needs_edit_mode`
 
 Called from `PdfcerApp::dispatch_command`'s `view.tool_node` arm, beside the

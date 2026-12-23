@@ -1,9 +1,11 @@
-//! # `pdfcer-gui-annots` — the verbs that change an annotation
+//! # `pdfcer-gui-annots` — the verbs that place and change an annotation
 //!
-//! Every verb here acts on an annotation that already exists: move, resize,
+//! The edit verbs act on an annotation that already exists: move, resize,
 //! rotate, delete, flatten, restyle, reshape its nodes, write its note, answer
-//! it and record its review status. Placing one is not here; its subject is
-//! the gesture that authored it.
+//! it and record its review status. The placing verbs author one from a
+//! dialog or a drag: the sticky note, text box and stamp, the operator's own
+//! stamp, the caret and Replace Text, the file, sound and media markers, and
+//! a Review mark as an annotation or as page content.
 //!
 //! Each verb takes an [`AnnotDoc`]; `pdfcer-gui` builds one in
 //! `app::actions::annots` with its funnel and decline slot as the [`Host`].
@@ -17,6 +19,12 @@
 
 pub(crate) use pdfcer_gui_base::{clock, diag, text};
 
+/// Attach a file to a page as a marker.
+pub mod attachannot;
+/// Mark where words are to be inserted, and Replace Text.
+pub mod caretannot;
+/// Place one of the operator's own stamps.
+pub mod customstamp;
 /// Delete several annotations as one undo step.
 mod deletemany;
 /// Delete, move and resize one annotation.
@@ -30,6 +38,10 @@ mod host;
 mod inknodes;
 /// Several markups resized or turned by one grip drag, as one undo step.
 mod many;
+/// Where a Review mark lands: an annotation or the page's content.
+pub mod markupdest;
+/// Route a `NewComment` to its placing verb.
+pub mod newcomment;
 /// The note, its replies and its window's `/Open`.
 mod note;
 /// Re-span a text markup over other words.
@@ -38,8 +50,14 @@ mod respan;
 pub mod reviewstate;
 /// Turn one annotation, or one ce dimension, about a pivot.
 mod rotate;
+/// Place a media clip in a page region.
+pub mod screenannot;
+/// Attach a recording to a page.
+pub mod soundannot;
 /// The `set-markup-style-applied` read-back, for the app's style arm.
 pub mod styleread;
+/// Author the sticky note, the text box and the stamp.
+pub mod textannot;
 /// The text-annotation restyle verb and the opacity and marker-colour verbs.
 mod textannotstyle;
 /// The polygon/polyline node verbs over `reshape_annotation`.
@@ -50,7 +68,7 @@ use pdfcer_gui_base::declined::Declined;
 
 pub use edit::{delete, resize};
 pub use flatten::refusal as flatten_refusal;
-pub use host::{AnnotDoc, DeclineFn, DepthFn, EditFn, EditResult, Host};
+pub use host::{AnnotDoc, ClipsFn, DeclineFn, DepthFn, DrawLayerFn, EditFn, EditResult, Host};
 pub use note::signed_note;
 pub use textannotstyle::{set_annot_opacity, set_marker_colour, set_text_annot_style};
 

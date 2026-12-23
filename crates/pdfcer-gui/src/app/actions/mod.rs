@@ -41,7 +41,6 @@ mod addtext;
 pub(crate) mod annots;
 /// What applying an [`Action`] does — the interpreter half of this module.
 mod apply;
-mod attachannot;
 /// The three verbs whose subject is a whole **file living inside the
 /// document** — attach, remove, and save one out (ISO 32000-1 §7.11.4.1).
 pub mod attachments;
@@ -50,7 +49,6 @@ pub mod attachments;
 pub mod bookmarks;
 /// A push button's picture: the picker, then `edit_widget`.
 mod buttonicon;
-mod caretannot;
 /// A comparison's changes, written as comments.
 mod comparemark;
 /// glTF models converted to PRC for Insert 3D model.
@@ -58,10 +56,13 @@ mod comparemark;
 mod gltf;
 mod links;
 /// Where a Review mark lands: an annotation, or the page's own content.
-mod markupdest;
+use pdfcer_gui_annots::markupdest;
+/// The file pickers a placed comment opens on.
+mod commentpick;
 mod model_insert;
 /// Saving an embedded 3D model out to a file.
 pub(crate) mod models;
+/// Route a new comment to `pdfcer_gui_annots` or the compare panel's verb.
 mod newcomment;
 /// Placing a picture or drawing, and selecting what was placed.
 mod pagecontent;
@@ -70,14 +71,12 @@ mod picture;
 mod preflightfix;
 /// File ▸ Print's prepress windows and Convert to PDF/X, each one undo step.
 mod prepress;
-mod screenannot;
-mod soundannot;
 /// `ViewChrome` — which piece of View ▸ Display an action is about.
 use pdfcer_gui_base::displaypiece as chrome;
 /// Committing a paragraph's whole text, from a draft Enter opened on it.
 mod blocktext;
 /// **Placing one of the operator's OWN stamps** — O172's second half.
-mod customstamp;
+use pdfcer_gui_annots::customstamp;
 /// Extracting pages into a new file — the one page verb that writes a file
 /// rather than changing the open document. Its header carries the seam
 /// against [`pages`].
@@ -95,9 +94,10 @@ pub(crate) use pdfcer_gui_pages::actions::split;
 /// `OPERATOR_REQUESTS.md` O169.
 mod stamps;
 /// Authoring the annotations that carry WORDS — the sticky note, the text box
-/// and the stamp. Its header carries the seam, which is *composes rather
-/// than routes*.
-mod textannot;
+/// and the stamp.
+use pdfcer_gui_annots::textannot;
+#[cfg(test)]
+mod textannot_tests;
 mod textcommit;
 
 /// **Pages dragged out of one open document and into another.**

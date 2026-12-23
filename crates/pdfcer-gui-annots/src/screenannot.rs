@@ -1,37 +1,31 @@
-//! # `app::actions::screenannot` — place a media clip in a page region
+//! # `screenannot` — place a media clip in a page region
 //!
 //! `/Screen` (§12.5.6.18) through `EditSession::add_screen_annotation`, one
-//! undo entry. The clip is picked by [`pick`] in `BeginTextAnnot`'s apply
-//! arm, before the dialog opens, and read by [`place`] when the dialog's Add
+//! undo entry. The clip is picked by the application in `BeginTextAnnot`'s
+//! apply arm, before the dialog opens, and read by [`place`] when the dialog's Add
 //! drains. The MIME type, trigger and temporary-file permission are named in
 //! the status note, because what plays is the reader's decision.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use pdfcer_core::annot_author::{Color, MediaTempAccess, ScreenSpec, ScreenTrigger};
 use pdfcer_core::edit::MarkupOptions;
 use pdfcer_core::object::ObjId;
 use pdfcer_core::page_tree::Rect;
 
-use crate::app::state::OpenDoc;
+use crate::AnnotDoc;
 use crate::text::screenannot as t;
 
-/// Ask which clip to place. `None` when the operator cancelled.
-pub(super) fn pick() -> Option<PathBuf> {
-    match crate::app::files::pick_media_source() {
-        crate::app::files::Picked::Path(path) => Some(path),
-        _ => {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed
-                "screen-annot-cancelled".to_owned()
-            });
-            None
-        }
+/// A trigger's stable token, for region names and the trace.
+pub const fn trigger_token(trigger: ScreenTrigger) -> &'static str {
+    match trigger {
+        ScreenTrigger::Click => "Click",
+        ScreenTrigger::PageOpen => "PageOpen",
     }
 }
 
 /// What the dialog accepted.
-pub(super) struct Placed<'a> {
+pub struct Placed<'a> {
     /// The 0-based page.
     pub page: usize,
     /// The play region, in PDF user space.
@@ -49,7 +43,7 @@ pub(super) struct Placed<'a> {
 }
 
 /// Read the clip, then author the region.
-pub(super) fn place(doc: &mut OpenDoc, placed: &Placed<'_>, ink: Color, opacity: Option<f64>) {
+pub fn place(doc: &mut AnnotDoc<'_>, placed: &Placed<'_>, ink: Color, opacity: Option<f64>) {
     let bytes = match std::fs::read(placed.file) {
         Ok(bytes) => bytes,
         Err(error) => {
@@ -57,7 +51,10 @@ pub(super) fn place(doc: &mut OpenDoc, placed: &Placed<'_>, ink: Color, opacity:
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("screen-annot-unreadable detail={error}")
             });
-            return super::record_note(doc.edit_epoch, t::unreadable(&error.to_string()));
+            return pdfcer_gui_base::editdisclosure::record_note(
+                doc.edit_epoch,
+                t::unreadable(&error.to_string()),
+            );
         }
     };
     let name = placed
@@ -78,9 +75,7 @@ pub(super) fn place(doc: &mut OpenDoc, placed: &Placed<'_>, ink: Color, opacity:
     spec.temp_access = placed.temp_access;
     // The engine writes no author for a screen: its `/T` is the title.
     let options = MarkupOptions {
-        note: placed
-            .description
-            .map(|d| super::annots::signed_note(d, None)),
+        note: placed.description.map(|d| crate::signed_note(d, None)),
         opacity,
         ..Default::default()
     };
@@ -90,15 +85,15 @@ pub(super) fn place(doc: &mut OpenDoc, placed: &Placed<'_>, ink: Color, opacity:
             "screen-annot-read page={page} bytes={} type={} trigger={} temp={} described={}",
             spec.bytes.len(),
             spec.content_type,
-            crate::dialogs::textannot::trigger_token(spec.trigger),
+            trigger_token(spec.trigger),
             String::from_utf8_lossy(spec.temp_access.as_bytes()),
             options.note.is_some(),
         )
     });
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "add-screen-annot", options) else {
+    let Some((options, receipt)) = doc.onto_draw_layer("add-screen-annot", options) else {
         return;
     };
-    super::apply::vector_edit(doc, "add-screen-annot", page, 1, |session| {
+    crate::host::vector_edit(doc, "add-screen-annot", page, 1, |session| {
         let id: ObjId = session
             .annotations_mut()
             .add_screen_annotation(page, &spec, &options)?;

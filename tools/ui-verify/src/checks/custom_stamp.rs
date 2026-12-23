@@ -545,7 +545,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "the placement recorded {said} disclosures and owes {OWED_DISCLOSURES}: the stretch \
              (distorted=true, asserted above) and the dynamic promise (dynamic=true, asserted \
-             above). `app::actions::customstamp::disclosures` is the only thing between those \
+             above). `pdfcer_gui_annots::customstamp::disclosures` is the only thing between those \
              two facts and the status bar. Funnel line: `{}`.",
             trace
                 .last(FUNNEL_EVENT)

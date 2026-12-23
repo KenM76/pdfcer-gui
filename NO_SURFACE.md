@@ -95,7 +95,7 @@ filed.
 `app::actions::apply` builds its `MarkupOptions` with `opacity`, `dash` and
 `..Default::default()`, so a mark authored from geometry carries no `/T` and no
 `/M`. The name is already a preference and already reaches text-bearing
-annotations — `app::actions::textannot` reads `prefs.author_name` and applies it
+annotations — `pdfcer_gui_annots::textannot` reads `prefs.author_name` and applies it
 with `MarkupNote::by`, and `/T` and `/M` are reachable only through the note.
 The gap is one field on a struct this call site already builds.
 

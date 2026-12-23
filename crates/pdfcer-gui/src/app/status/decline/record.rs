@@ -29,12 +29,6 @@ pub(crate) fn record_flatten_certified() {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::FlattenCertified));
 }
 
-/// Record that **one of the operator's own stamps could not be placed** —
-/// [`Declined::CustomStampUnavailable`], `OPERATOR_REQUESTS.md` O172.
-pub(crate) fn record_custom_stamp_unavailable(why: crate::text::stamps::CustomStampUnavailable) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::CustomStampUnavailable(why)));
-}
-
 /// Record that the **Points tool** was asked for in a mode that cannot change
 /// page content — [`Declined::NodeToolNeedsEditMode`].
 pub(crate) fn record_node_tool_needs_edit_mode() {

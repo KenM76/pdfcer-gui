@@ -7,8 +7,8 @@
 //! whose permissions allow comments but not content changes; that refusal
 //! reaches the status line through the funnel too.
 
-use super::funnel::{vector_edit, vector_edit_on_page};
-use crate::app::state::OpenDoc;
+use crate::AnnotDoc;
+use crate::host::{vector_edit, vector_edit_on_page};
 use pdfcer_core::annot_author::MarkupSpec;
 use pdfcer_core::edit::{MarkupContentOutcome, MarkupOptions};
 
@@ -17,15 +17,15 @@ use pdfcer_core::edit::{MarkupContentOutcome, MarkupOptions};
 /// `label` names the annotation route's funnel line; the content route's is
 /// `add-markup-as-content`, followed by a `markup-as-content-applied` line
 /// carrying the object range the page gained.
-pub(super) fn author(
-    doc: &mut OpenDoc,
+pub fn author(
+    doc: &mut AnnotDoc<'_>,
     label: &str,
     page: usize,
     spec: &MarkupSpec,
     options: &MarkupOptions,
     on_page: bool,
 ) {
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, label, options.clone()) else {
+    let Some((options, receipt)) = doc.onto_draw_layer(label, options.clone()) else {
         return;
     };
     let options = &options;

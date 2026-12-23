@@ -1029,7 +1029,6 @@ pub use sound::{REGION_SOUND_DOWNMIX, REGION_SOUND_ICON, REGION_SOUND_RESAMPLE};
 
 #[path = "textannot_screen.rs"]
 mod screen;
-pub(crate) use screen::trigger_token;
 pub use screen::{REGION_SCREEN_TEMP, REGION_SCREEN_TRIGGER, REGION_SCREEN_TYPE};
 
 #[path = "textannot_caret.rs"]
