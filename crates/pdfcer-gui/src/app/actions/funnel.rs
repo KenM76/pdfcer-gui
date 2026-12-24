@@ -91,6 +91,18 @@ pub(super) const fn funnel<E: std::fmt::Display + crate::app::unlock::Refusal>()
     }
 }
 
+/// This funnel as the OCR-layer and prepress verbs call it
+/// (`pdfcer_gui_ocrdialog::funnel`), for verbs whose refusals are `E`.
+pub(super) const fn scan_funnel<E: std::fmt::Display + crate::app::unlock::Refusal>()
+-> pdfcer_gui_ocrdialog::funnel::Funnel<E> {
+    pdfcer_gui_ocrdialog::funnel::Funnel {
+        edit: host_edit::<E>,
+        decline: crate::app::status::decline::record_declined,
+        within_undo_depth: super::foldeach::within_undo_depth,
+        fold_or_say: super::foldeach::fold_or_say,
+    }
+}
+
 /// The same funnel, for a verb whose effect is confined to **one page's
 /// content**.
 pub(super) fn vector_edit_on_page<E: std::fmt::Display + crate::app::unlock::Refusal>(

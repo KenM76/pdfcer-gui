@@ -27,7 +27,7 @@ line.
 ## The removal
 
 Remove pushes `Action::RemoveOcrLayers` carrying the pages and engines;
-`app::actions::ocrlayers::remove` filters the layers it finds by both and
+`ocrlayers::remove` filters the layers it finds by both and
 removes the rest exactly as before: one undo entry, and any layer (group) left
 empty is deleted in the same step. Layers other software wrote are never
 found, so never offered.

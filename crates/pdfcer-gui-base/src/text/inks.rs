@@ -1,7 +1,7 @@
 //! # `text::inks` — every word File ▸ Print ▸ Ink Manager says
 //!
 //! Consumed by `pdfcer_gui::dialogs::prepress::inks` and the report written
-//! by `pdfcer_gui::app::actions::prepress`.
+//! by `pdfcer_gui_printdialog::prepress::apply`.
 
 /// The window's title.
 #[must_use]

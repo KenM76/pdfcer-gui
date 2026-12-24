@@ -22,11 +22,11 @@ the desktop under `--no-input` with a `ScriptedPointer`:
 
 Reusing the layer on a later run. A page with text is refused by Recognise
 text (`AlreadyHasText`), so a one-page fixture reaches the made branch only;
-the reuse is a name lookup in `app::actions::ocrlayers::find_group`.
+the reuse is a name lookup in `pdfcer_gui_ocrdialog::ocrlayers::find_group`.
 
 # Falsified
 
-Two plants in `app::actions::ocrlayers`, each red:
+Two plants in `pdfcer_gui_ocrdialog::ocrlayers`, each red:
 
 - The write without `.on_layer(group)`: the words land on no layer, the
   removal empties none, and step 3 fails on `groups-deleted=0`.

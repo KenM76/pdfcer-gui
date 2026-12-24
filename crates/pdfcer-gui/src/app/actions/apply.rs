@@ -421,7 +421,7 @@ impl PdfcerApp {
             // them together would put a document-wide raster clear one careless
             // edit away from every markup placed on the canvas.
             Action::Dimension(action) => super::dimensions::apply(doc, action),
-            Action::PreflightFix(fix) => super::preflightfix::apply(doc, &fix),
+            Action::PreflightFix(fix) => super::prepress::fix(doc, &fix),
             Action::Prepress(run) => super::prepress::apply(doc, &run),
             // One image, one undo entry, and every disclosure it owes.
             //

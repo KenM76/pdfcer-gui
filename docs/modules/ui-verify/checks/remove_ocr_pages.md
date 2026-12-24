@@ -17,7 +17,7 @@ page 1 in Edit mode, off the desktop, through the scripted pointer.
    still there.
 
 **Falsified** by deleting the page filter from
-`app::actions::ocrlayers::remove_in`: step 2 reports `removed=2 pages=2`.
+`pdfcer_gui_ocrdialog::ocrlayers::remove_in`: step 2 reports `removed=2 pages=2`.
 
 **What it does not prove.** The recogniser checkboxes: the fixture's layers
 all record `ocrs`, so the window does not draw them.

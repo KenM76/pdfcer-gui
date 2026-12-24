@@ -22,7 +22,7 @@ comes back by itself (R9).
 ## Applied in the document, then disclosed
 
 `poll_worker` pushes `Action::ApplyOcr { pages, engine, output }` when the job
-finishes; the app's funnel applies it (`app::actions::ocrlayers::apply`) through
+finishes; the app's funnel applies it (`ocrlayers::apply`) through
 `EditSession::add_ocr_layer`, which plans against the session graph, so
 unsaved edits are kept and the run is one undo step. The edit is raised in the
 poll rather than the body so a window behind another still lands the result,

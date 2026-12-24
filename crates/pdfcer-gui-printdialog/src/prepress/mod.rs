@@ -7,7 +7,7 @@
 //! the whole file), the
 //! same [`PageScope`] Recognise text uses. Apply pushes
 //! [`Action::Prepress`] with a fresh run number and the window stays open;
-//! when the handler (`app::actions::prepress`) has run the verb as one undo
+//! when [`apply`] has run the verb as one undo
 //! step it parks a [`PrepressNote`] carrying that number on the document, and
 //! this window shows it under its options: what changed, what could not, and
 //! every disclosure. Nothing is drawn on the canvas (R8b).
@@ -15,6 +15,7 @@
 //! Traces `prepress-asked verb= run= pages=` on Apply and
 //! `prepress-shown run= refused=` when the note arrives.
 
+pub mod apply;
 mod colour;
 mod inks;
 

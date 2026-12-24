@@ -1,6 +1,6 @@
-//! # `app::actions::preflightfix` — a Preflight fix through the edit funnel
+//! # `preflightfix` — a Preflight fix through the application's edit funnel
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/preflightfix.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-printdialog/preflightfix.md`.
 
 use pdfcer_core::edit::{EditError, EditSession};
 use pdfcer_core::preflight::{FixupReport, FixupScope, FixupTools, Profile};
@@ -8,7 +8,8 @@ use pdfcer_emf::RecordingFlattener;
 use pdfcer_gui_base::preflightfix::{FixNote, PreflightFix};
 use pdfcer_render::convert_colours::IcccerConverter;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_ocrdialog::funnel::Funnel;
 
 /// Run one Fix or Fix all click as one undo step, then park the engine's
 /// report where the panel reads it.
@@ -16,11 +17,11 @@ use crate::app::state::OpenDoc;
 /// The engine's fixup verbs never fail, so the closure is always `Ok`; a
 /// session another thread still holds is the funnel's refusal, and leaves no
 /// note because nothing ran.
-pub(super) fn apply(doc: &mut OpenDoc, fix: &PreflightFix) {
+pub fn apply(doc: &mut OpenDoc, funnel: Funnel<EditError>, fix: &PreflightFix) {
     let page = doc.view.page_index;
     let operands = fix.report.findings.len();
     let mut done: Option<FixupReport> = None;
-    super::funnel::vector_edit(doc, "preflight-fix", page, operands, |session| {
+    funnel.run(doc, "preflight-fix", page, operands, |session| {
         let report = run(session, fix);
         let disclosures = report
             .steps

@@ -162,7 +162,7 @@ pub enum Action {
         output: pdfcer_core::ocr::editable::OcrOutput,
     },
     /// File ▸ Remove OCR text: the OCR layers pdfcer wrote come off, as one
-    /// undo entry. See `super::ocrlayers`.
+    /// undo entry. See `pdfcer_gui_ocrdialog::ocrlayers`.
     RemoveOcrLayers {
         /// Only layers on these zero-based pages; `None` is every page.
         pages: Option<Vec<usize>>,

@@ -1,7 +1,7 @@
 //! # `text::prepress` — every word the prepress windows say
 //!
 //! Consumed by `pdfcer_gui::dialogs::prepress` and the report it shows,
-//! written by `pdfcer_gui::app::actions::prepress`.
+//! written by `pdfcer_gui_printdialog::prepress::apply`.
 
 /// Fix hairlines' title.
 #[must_use]

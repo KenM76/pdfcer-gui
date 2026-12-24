@@ -67,9 +67,8 @@ mod newcomment;
 /// Placing a picture or drawing, and selecting what was placed.
 mod pagecontent;
 mod picture;
-/// Preflight's Fix and Fix all, each one undo step.
-mod preflightfix;
-/// File ▸ Print's prepress windows and Convert to PDF/X, each one undo step.
+/// File ▸ Print's prepress windows, Convert to PDF/X and Preflight fixes,
+/// each one undo step.
 mod prepress;
 /// `ViewChrome` — which piece of View ▸ Display an action is about.
 use pdfcer_gui_base::displaypiece as chrome;

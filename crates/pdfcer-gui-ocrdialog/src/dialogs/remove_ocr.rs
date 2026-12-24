@@ -8,7 +8,7 @@
 //! which recognisers' text comes off. The window says how many layers on how
 //! many pages that answer names; Remove is greyed while it names none.
 //! Pressing Remove pushes [`Action::RemoveOcrLayers`] carrying the pages and
-//! engines; the removal itself is `app::actions::ocrlayers`.
+//! engines; the removal itself is `crate::ocrlayers`.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-ocrdialog/dialogs/remove_ocr.md`.
 

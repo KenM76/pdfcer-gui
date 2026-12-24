@@ -50,7 +50,7 @@ Properties is one tab over.
 **Fixes.** A rule's Fix appears when the rule names fixups, or
 `Fix::suggested` offers one for its check (`preflightfix::rule_fixups`); Fix
 all appears when any group is fixable (R9: no stub otherwise). Both raise
-`Action::PreflightFix`, run by `app::actions::preflightfix`. Both are greyed
+`Action::PreflightFix`, run by `pdfcer_gui_printdialog::preflightfix`. Both are greyed
 with a hover reason outside Edit mode (`capabilities().edit_content`, so
 Read and Review: a fix rewrites content) and on a stale result. The
 engine's `FixupReport::to_text` is shown under the results until a run

@@ -137,14 +137,6 @@ pub(crate) fn record_history_empty(declined: Declined) {
     LAST.with_borrow_mut(|slot| *slot = Some(declined));
 }
 
-/// Record that an OCR-layer write or removal did nothing, and why.
-///
-/// Called from inside the edit closure in `crate::app::actions`, so the
-/// funnel's floor yields to this sentence rather than the generic one.
-pub(crate) fn record_ocr_layer(why: crate::text::ocr::OcrLayerRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::OcrLayer(why)));
-}
-
 /// Record that a layer create, change or delete wrote nothing, and why.
 pub(crate) fn record_layer(why: crate::text::panels::layeredit::LayerRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::Layer(why)));
