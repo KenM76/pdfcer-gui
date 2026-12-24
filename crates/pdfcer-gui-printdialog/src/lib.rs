@@ -18,3 +18,4 @@ pub mod preflightfix;
 pub mod prepress;
 pub mod print;
 pub mod printmarks;
+pub mod proof;

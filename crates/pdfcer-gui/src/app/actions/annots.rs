@@ -21,6 +21,19 @@ pub(crate) const HOST: Host = Host {
     text_box_clips: crate::canvas::textedit::freetext::clips,
 };
 
+/// What `Action::Link` runs through.
+pub(super) const LINKS: pdfcer_gui_funnel::Funnel<pdfcer_gui_annots::links::Worded> =
+    super::funnel::funnel();
+
+/// Write a comparison's changes to `doc` as comments signed `author`.
+pub(super) fn compare_marks(
+    doc: &mut OpenDoc,
+    author: &str,
+    marks: &pdfcer_gui_base::newcomment::ComparisonMarks,
+) {
+    pdfcer_gui_annots::comparemark::apply(super::funnel::funnel(), doc, author, marks);
+}
+
 /// The open document as an annotation verb sees it.
 pub(crate) fn annot_doc(doc: &mut OpenDoc) -> AnnotDoc<'_> {
     AnnotDoc::new(doc, HOST)

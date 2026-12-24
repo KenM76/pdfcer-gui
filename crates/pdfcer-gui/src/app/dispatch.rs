@@ -587,7 +587,7 @@ impl PdfcerApp {
             // `crate::panels::redact` unreachable from Read, and the reason
             // neither surface carries a gate of its own.
             // The third marking route — O60. One arm, because the geometry
-            // is the selection's and `actions::redactsel` owns turning it into
+            // is the selection's and `pdfcer_gui_redact::actions::redactsel` owns turning it into
             // quads. The appearance comes from the panel's own default, the
             // same one the search and whole-page routes use, so three routes
             // cannot produce three differently-coloured marks.

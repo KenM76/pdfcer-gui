@@ -146,3 +146,89 @@ fn the_switches_reach_the_file_and_the_canvas() {
     set_flag(&mut doc, id, FlagSwitch::Locked, true);
     assert_ne!(word(&doc, id) & AnnotFlags::LOCKED, 0);
 }
+
+/// `Action::Link` through the application's own funnel.
+mod links {
+    use super::super::LINKS;
+    use crate::app::state::{OpenDoc, open_local_fixture};
+    use pdfcer_core::annot::page_annotations;
+    use pdfcer_core::annot_author::Color;
+    use pdfcer_core::edit::{LinkBorder, LinkTarget};
+    use pdfcer_core::object::ObjId;
+    use pdfcer_core::outline::DestView;
+    use pdfcer_core::page_tree::Rect;
+    use pdfcer_gui_annots::links::apply;
+    use pdfcer_gui_base::linkaction::LinkAction;
+
+    fn links_on_page_0(doc: &OpenDoc) -> Vec<ObjId> {
+        page_annotations(&doc.session.graph(), doc.pages[0].id)
+            .into_iter()
+            .filter(|a| a.subtype.as_slice() == b"Link")
+            .filter_map(|a| a.id)
+            .collect()
+    }
+
+    /// The whole round: add, read back, re-point, re-border, all through
+    /// the funnel and the reader the Properties section uses.
+    #[test]
+    fn a_link_is_added_read_back_retargeted_and_reframed() {
+        let mut doc = open_local_fixture("four-pages.pdf");
+        let rect = Rect {
+            llx: 100.0,
+            lly: 100.0,
+            urx: 200.0,
+            ury: 120.0,
+        };
+        apply(
+            LINKS,
+            &mut doc,
+            LinkAction::Add {
+                page: 0,
+                rect,
+                target: LinkTarget::Page {
+                    page_index: 2,
+                    view: DestView::Fit,
+                },
+                border: None,
+            },
+        );
+        let links = links_on_page_0(&doc);
+        assert_eq!(links.len(), 1, "one link added");
+        let id = links[0];
+        let read = doc.session.links().link(id).expect("a link");
+        assert_eq!(
+            read.target,
+            Some(LinkTarget::Page {
+                page_index: 2,
+                view: DestView::Fit
+            })
+        );
+        assert_eq!(read.border, None, "no border is /Border [0 0 0]");
+
+        apply(
+            LINKS,
+            &mut doc,
+            LinkAction::SetTarget {
+                id,
+                target: LinkTarget::Uri("https://example.com".to_owned()),
+            },
+        );
+        apply(
+            LINKS,
+            &mut doc,
+            LinkAction::SetBorder {
+                id,
+                border: Some(LinkBorder::new(2.0, Color::Rgb(1.0, 0.0, 0.0))),
+            },
+        );
+        let read = doc.session.links().link(id).expect("a link");
+        assert_eq!(
+            read.target,
+            Some(LinkTarget::Uri("https://example.com".to_owned()))
+        );
+        let border = read.border.expect("a visible border");
+        assert!((border.width - 2.0).abs() < 1e-9);
+        assert_eq!(border.color, Color::Rgb(1.0, 0.0, 0.0));
+        assert!(border.dash.is_none());
+    }
+}

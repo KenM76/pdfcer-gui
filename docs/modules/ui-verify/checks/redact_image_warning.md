@@ -58,7 +58,7 @@ section's openness: a signal that cannot be absent is not a signal.
 That the count is right. The warning says how many images the region covers,
 and this asserts only that it is non-zero on a document that has one and
 absent on a document that has none — the arithmetic is
-`app::actions::redactimg`'s and is a straight filter over the object model.
+`pdfcer_gui_redact::actions::redactimg`'s and is a straight filter over the object model.
 It also does not press Apply: what happens there is the engine's, was
 reproduced with the CLI in O103, and is not this shell's to verify.
 

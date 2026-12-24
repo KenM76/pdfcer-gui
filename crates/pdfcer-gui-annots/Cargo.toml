@@ -20,6 +20,8 @@ test-hooks = []
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+# files: the save picker a stamp collection is written through.
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 # properties: the cloud intensity the Properties row edits, authored by the markup gesture.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 egui.workspace = true

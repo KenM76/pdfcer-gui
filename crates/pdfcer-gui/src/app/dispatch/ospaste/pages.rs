@@ -12,7 +12,6 @@
 use super::{decline, read_pages};
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
-use crate::app::actions::importtext;
 use crate::app::actions::pages::PageAction;
 use crate::app::state::Status;
 use crate::dialogs::import_text::ImportTextDialog;
@@ -20,6 +19,7 @@ use crate::text::ospaste::OsPasteRefusal;
 use pdfcer_core::pageops::InsertPosition;
 use pdfcer_gui_base::blank;
 use pdfcer_gui_base::clippaste::{self, Incoming, page};
+use pdfcer_gui_pages::actions::importtext;
 
 /// Whether this module owns `id`.
 #[must_use]

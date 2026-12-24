@@ -448,7 +448,7 @@ pub mod radiogroup;
 pub mod reachout;
 /// Every word the redaction surface says — the marking panel, the apply
 /// report, the two acknowledgements, and the residual lines. Consumed by
-/// `pdfcer_gui::panels::redact` and `pdfcer_gui::dialogs::redact`.
+/// `pdfcer_gui_redact::panel` and `pdfcer_gui::dialogs::redact`.
 pub mod redact;
 pub mod resizing;
 pub mod textannot;

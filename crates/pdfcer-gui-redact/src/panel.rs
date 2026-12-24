@@ -1,0 +1,443 @@
+//! # `panel` — marking content for removal, and reviewing what is
+//! marked
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-redact/panel.md`.
+
+/// The operator's choice of fill colour and overlay caption — one choice for
+/// the panel, applied to every mark it authors. Split out because it carries
+/// its own reasoning about an engine default that changed meaning underneath
+/// this shell.
+pub mod appearance;
+
+use pdfcer_core::object::ObjId;
+
+use crate::text::redact as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::editactions::RedactAction;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+/// Named region: the whole panel body.
+const REGION_PANEL: &str = "redact-panel"; // ui-text-exempt: trace region name, never displayed
+
+/// Named region: the search field.
+const REGION_QUERY: &str = "redact-query"; // ui-text-exempt: trace region name, never displayed
+
+/// Named region: the control that searches and marks.
+const REGION_SEARCH: &str = "redact-search"; // ui-text-exempt: trace region name, never displayed
+
+/// Named region: the control that marks the whole page.
+const REGION_WHOLE_PAGE: &str = "redact-whole-page"; // ui-text-exempt: trace region name, never displayed
+
+/// Named region: the control that opens the apply report.
+const REGION_APPLY: &str = "redact-apply"; // ui-text-exempt: trace region name, never displayed
+
+/// The command the apply control invokes.
+const APPLY_COMMAND: &str = "edit.redact_apply"; // ui-text-exempt: a command id, never displayed
+
+/// The operator's own state in this panel.
+#[derive(Default)]
+pub struct RedactUi {
+    /// How a redaction authored from this panel will look once applied.
+    ///
+    /// Panel state rather than document state, exactly like
+    /// `canvas::markup::Pen`: it describes what the operator is about to
+    /// author, is read at the moment a mark is created, and is never consulted
+    /// afterwards. The marks themselves live in the document as `/Redact`
+    /// annotations and carry their own appearance from the moment they are
+    /// made.
+    /// `pub(crate)` because a third marking route reads it.
+    ///
+    /// The panel and the dialog are two readers; `edit.redact_selection` is a
+    /// ribbon command dispatched from `app::dispatch` and is the third. Each
+    /// must use the operator's CHOSEN look rather than a fresh default — three
+    /// routes producing three differently-coloured marks on one page is the
+    /// divergence this field being one place prevents.
+    pub appearance: appearance::Appearance,
+    /// What the operator has typed into the search field.
+    pub query: String,
+    /// Whether the search field is read as a pattern rather than as literal
+    /// text.
+    ///
+    /// One field and one box, rather than two search fields: the two modes
+    /// answer the same question — *what should be marked?* — and offering two
+    /// boxes would invite an operator to fill both and wonder which won.
+    pub pattern: bool,
+}
+
+/// Draw the panel.
+pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut RedactUi, actions: &mut Vec<Action>) {
+    crate::diag::ui_rect(REGION_PANEL, ui.max_rect());
+
+    // The one walk both this panel and `crate::redact::prepare_redaction_apply`
+    // read — see the module header on why it must be the session graph.
+    let marks = pdfcer_core::redact::redaction_marks(&doc.session.graph());
+    let page_count = doc.pages.len();
+
+    // **Everything below scrolls, and it has to.**
+    //
+    // This body is taller than the slot a side dock gives it. At a 1,100x800
+    // window the pane runs out at the appearance group, and everything after
+    // it — the search field, Find & mark, the match-mode pair, the hint — is
+    // laid out at coordinates past the bottom of the WINDOW. Without a scroll
+    // area those are not merely awkward, they are unreachable: the only way to
+    // make a mark is Mark whole page, which is the widest redaction there is,
+    // on the panel whose whole purpose is choosing a narrow one.
+    //
+    // The host does NOT supply this. `panels::show` calls `scroll_style`, which
+    // sets how a bar is PAINTED, and the dock says so itself: *"any
+    // `ScrollArea` a panel body creates inherits this"*. Every sibling panel
+    // that can overflow makes its own, and this one makes its own.
+    egui::ScrollArea::vertical()
+        .id_salt(REGION_PANEL)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            ui.label(t::panel_intro());
+            ui.add_space(6.0);
+            ui.separator();
+
+            // **State, then action, then detail** — and the order is measured rather
+            // than preferred. See the module header's layout section.
+            census_and_apply(ui, &marks, actions);
+            ui.add_space(8.0);
+            ui.separator();
+            marking_controls(ui, doc, state, actions, page_count);
+            ui.add_space(8.0);
+            ui.separator();
+            mark_rows(ui, &marks, actions);
+        });
+
+    crate::diag::trace_changed("redact-panel", || {
+        format!(
+            // ui-text-exempt: diagnostic trace, never displayed.
+            //
+            // The field a harness reads to know how many marks exist without
+            // counting pixels. `pages=` beside `marks=` because two marks on
+            // one page and two marks on two pages are different situations and
+            // the list alone cannot be parsed for the difference.
+            "redact-panel marks={} pages={} epoch={}",
+            marks.len(),
+            {
+                let mut pages: Vec<usize> = marks.iter().map(|m| m.page_index).collect();
+                pages.sort_unstable();
+                pages.dedup();
+                pages.len()
+            },
+            doc.edit_epoch,
+        )
+    });
+}
+
+/// The three ways to make a mark.
+fn marking_controls(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    state: &mut RedactUi,
+    actions: &mut Vec<Action>,
+    page_count: usize,
+) {
+    ui.add_space(6.0);
+    ui.label(t::mark_heading());
+    ui.add_space(4.0);
+
+    // ---- whole page ---------------------------------------------------
+    //
+    // Enabled on there being a page at all. The command that opens this panel
+    // is gated on `doc.pages`, so a document with none cannot normally get
+    // here — and the guard is applied anyway, because a saved dock layout can
+    // put this panel on screen with anything open.
+    // Read ONCE, here, and used by both marking controls below.
+    //
+    // The appearance is carried on the action rather than read in the
+    // dispatcher, for the reason the action's own field documents: the
+    // operator's choice is the one they had when they pressed the control.
+    // Cloned because both controls need it and the panel keeps editing it.
+    let chosen = state.appearance.to_core();
+
+    // BOTH, chained — O77. `Tooltip::for_enabled` and `for_disabled` gate
+    // on exact complements, so exactly one ever opens and chaining is safe.
+    // Until today only the enabled one was attached, so the operator got an
+    // explanation whenever he did not need one and silence whenever he did.
+    let whole = ui
+        .add_enabled(page_count > 0, egui::Button::new(t::mark_whole_page()))
+        .on_hover_text(t::mark_whole_page_tooltip())
+        .on_disabled_hover_text(t::mark_whole_page_disabled());
+    crate::diag::ui_rect_visible(REGION_WHOLE_PAGE, whole.rect, ui.clip_rect());
+    if whole.clicked() {
+        actions.push(Action::Redact(RedactAction::WholePage {
+            page: doc.view.page_index,
+            appearance: chosen.clone(),
+        }));
+    }
+
+    ui.add_space(6.0);
+
+    // ---- how it will look ------------------------------------------------
+    //
+    // BELOW the two marking controls, deliberately, and this is the same
+    // layout rule the panel's header already argues for the apply control:
+    // *state, then action, then detail.* An operator opens this panel to mark
+    // something; the appearance is a refinement they reach for second, and
+    // putting it first would push Find & mark down the pane behind a swatch,
+    // a text field and two notes.
+    //
+    // It is a collapsing group for the same reason: the default — a plain
+    // black box — is what almost every redaction wants, so the controls that
+    // change it should not cost vertical space until somebody asks. This
+    // panel's primary verb can be pushed off the bottom of its own pane by
+    // what sits above it, so everything added below the fold is measured
+    // against that.
+    appearance::show(ui, state);
+
+    find_and_mark(ui, state, actions, page_count, chosen);
+    match_mode(ui, doc, state);
+}
+
+/// The search field and the Find & mark control.
+fn find_and_mark(
+    ui: &mut egui::Ui,
+    state: &mut RedactUi,
+    actions: &mut Vec<Action>,
+    page_count: usize,
+    chosen: pdfcer_core::annot_author::RedactAppearance,
+) {
+    // ---- find and mark --------------------------------------------------
+    let redact_ui = &mut *state;
+    ui.horizontal(|ui| {
+        ui.label(t::search_label());
+        let field = ui.text_edit_singleline(&mut redact_ui.query);
+        crate::diag::ui_rect_visible(REGION_QUERY, field.rect, ui.clip_rect());
+    });
+    let query = redact_ui.query.trim().to_owned();
+    let pattern = redact_ui.pattern;
+
+    ui.horizontal(|ui| {
+        let search = ui
+            .add_enabled(
+                !query.is_empty() && page_count > 0,
+                egui::Button::new(t::search_button()),
+            )
+            // …and the disabled half, which had been WRITTEN AND
+            // UNREACHABLE — O77. `search_button_tooltip(false)` exists, is
+            // documented, is unit-tested, and could never open, because it was
+            // attached with the enabled-only method. The boolean whose sole
+            // purpose is to select it was therefore a parameter with no live
+            // consumer.
+            .on_hover_text(t::search_button_tooltip(true))
+            .on_disabled_hover_text(t::search_button_tooltip(!query.is_empty()));
+        crate::diag::ui_rect_visible(REGION_SEARCH, search.rect, ui.clip_rect());
+        if search.clicked() {
+            actions.push(Action::Redact(RedactAction::BySearch {
+                query,
+                pattern,
+                appearance: chosen,
+            }));
+        }
+    });
+}
+
+/// The literal/pattern switch and the unreadable-font warning.
+fn match_mode(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut RedactUi) {
+    // ---- the mode switch -------------------------------------------------
+    //
+    // Read after the button so that a click and a mode change in the same
+    // frame use the mode that was on screen when the operator clicked. The
+    // other order would mark by pattern a query the operator typed as literal
+    // text, on the frame they changed their mind — a marking difference, on the
+    // one feature where over-marking is the safe direction and under-marking is
+    // not.
+    let redact_ui = &mut *state;
+    ui.horizontal(|ui| {
+        ui.label(t::match_mode_label());
+        ui.selectable_value(&mut redact_ui.pattern, false, t::match_literal())
+            .on_hover_text(t::match_literal_tooltip());
+        ui.selectable_value(&mut redact_ui.pattern, true, t::match_pattern())
+            .on_hover_text(t::match_pattern_tooltip());
+    });
+    ui.label(
+        egui::RichText::new(t::search_hint(redact_ui.pattern))
+            .small()
+            .weak(),
+    );
+    // Off-canvas, in the panel that authored the marks — never a badge on the
+    // page. The content this warns about renders correctly and is not in doubt;
+    // marking it would be a second rendering path for text that is fine, which
+    // is the class of bug decision 059 narrows rule 4 to prevent.
+    // Read from the DOCUMENT, not from panel state. It is a fact about this
+    // file's fonts, so it follows the file — parked with it, and, the case that
+    // decides the placement, never shown against a different document when the
+    // operator switches tabs.
+    if doc.last_redaction_unreadable_fonts > 0 {
+        ui.label(
+            egui::RichText::new(t::unreadable_warning(doc.last_redaction_unreadable_fonts))
+                .small()
+                .color(ui.visuals().error_fg_color),
+        )
+        .on_hover_text(t::unreadable_tooltip());
+    }
+}
+
+/// The census line and the control that opens the apply report.
+///
+/// Above the list, deliberately — see the module header's layout note.
+fn census_and_apply(
+    ui: &mut egui::Ui,
+    marks: &[pdfcer_core::redact::RedactionMark],
+    actions: &mut Vec<Action>,
+) {
+    ui.add_space(6.0);
+    let theme = egui_shell::theme::Theme::of(ui.ctx());
+    // Coloured only when there is something to warn about. A census that is
+    // permanently in the warning role is one an operator stops seeing, and
+    // "nothing is marked" is a reassuring answer rather than a warning.
+    //
+    // The role is the theme's, never a literal — `check-theme-colors.sh`
+    // enforces that from the other side, and `DEFECTS.md` D11 records that
+    // `.strong()` is unusable in this theme, which is why the emphasis is a
+    // colour role rather than a weight.
+    if marks.is_empty() {
+        ui.label(t::marks_count(0));
+    } else {
+        ui.label(egui::RichText::new(t::marks_count(marks.len())).color(theme.palette.danger));
+    }
+    ui.add_space(6.0);
+
+    let apply = ui
+        .add_enabled(!marks.is_empty(), egui::Button::new(t::review_and_apply()))
+        // The same shape, and the same orphaned string — O77.
+        // `review_and_apply_tooltip(false)` was written for a tooltip that
+        // could not open.
+        .on_hover_text(t::review_and_apply_tooltip(true))
+        .on_disabled_hover_text(t::review_and_apply_tooltip(false));
+    if !marks.is_empty() {
+        crate::diag::ui_rect_visible(REGION_APPLY, apply.rect, ui.clip_rect());
+    }
+    if apply.clicked() {
+        actions.push(Action::Command(APPLY_COMMAND.to_owned()));
+    }
+}
+
+/// One row per mark: where it is, and a way to take it off.
+fn mark_rows(
+    ui: &mut egui::Ui,
+    marks: &[pdfcer_core::redact::RedactionMark],
+    actions: &mut Vec<Action>,
+) {
+    // No nested scroll area: [`body`] puts one around the whole panel, and a
+    // second here would give the operator two bars to choose between and a list
+    // that scrolls the wrong one.
+    for mark in marks {
+        ui.horizontal(|ui| {
+            let size = mark.rect.map(|[llx, lly, urx, ury]| (urx - llx, ury - lly));
+            if ui
+                .button(t::mark_row(mark.page_index + 1, size))
+                .on_hover_text(t::mark_row_tooltip())
+                .clicked()
+            {
+                actions.push(Action::GoToPage(mark.page_index));
+            }
+            if ui
+                .button(t::mark_remove())
+                .on_hover_text(t::mark_remove_tooltip())
+                .clicked()
+            {
+                actions.push(Action::Redact(RedactAction::RemoveMark {
+                    annot_id: mark.annot_id,
+                }));
+            }
+        });
+    }
+}
+
+/// **Build the specification for a whole-page mark.**
+#[must_use]
+pub fn whole_page_spec(
+    page: &pdfcer_core::page_tree::Page,
+    appearance: &pdfcer_core::annot_author::RedactAppearance,
+) -> pdfcer_core::annot_author::RedactSpec {
+    // `to_spec` rather than a struct literal, because it is the engine's own
+    // one place for joining an appearance to a geometry — its docs say why:
+    // *"a caller that acquires geometry some new way cannot accidentally
+    // reintroduce a hard-coded appearance."* A struct literal here is exactly
+    // that accident.
+    appearance.to_spec(vec![pdfcer_core::annot_author::Quad::from_rect(
+        page.crop_box,
+    )])
+}
+
+/// The ids of marks currently in `session`, for a caller that needs to know
+/// what a marking verb added.
+#[must_use]
+pub fn mark_ids(session: &pdfcer_core::edit::EditSession) -> Vec<ObjId> {
+    pdfcer_core::redact::redaction_marks(&session.graph())
+        .into_iter()
+        .map(|m| m.annot_id)
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+
+    /// **A whole-page mark covers what the page displays.**
+    #[test]
+    fn a_whole_page_mark_covers_the_displayed_page() {
+        let doc = open_fixture(FOUR_PAGES);
+        let page = &doc.pages[0];
+        let spec = whole_page_spec(page, &appearance::Appearance::default().to_core());
+        assert_eq!(spec.quads.len(), 1, "one region, not one per corner");
+        let quad = &spec.quads[0];
+        assert!(
+            (quad.ll.0 - page.crop_box.llx).abs() < f64::EPSILON
+                && (quad.ur.0 - page.crop_box.urx).abs() < f64::EPSILON
+                && (quad.ll.1 - page.crop_box.lly).abs() < f64::EPSILON
+                && (quad.ur.1 - page.crop_box.ury).abs() < f64::EPSILON,
+            "the mark must be the crop box exactly: {quad:?} vs {:?}",
+            page.crop_box
+        );
+        assert!(
+            spec.overlay_text.is_none(),
+            "the shipped appearance writes no caption — inventing one would put words \
+             on the operator's page that they did not write"
+        );
+        // EXPLICIT black, not `None`. `a705d14` changed `None` from "black
+        // box" to "transparent" per Table 192, so a whole-page mark that
+        // passed `None` would remove the page's content and draw nothing over
+        // it. Asserted here as well as in `appearance` because this is the
+        // path an operator reaches with one click and no configuration.
+        assert_eq!(
+            spec.fill,
+            Some(pdfcer_core::annot_author::Color::Rgb(0.0, 0.0, 0.0)),
+            "a default whole-page mark must apply as a BLACK box; `None` is now \
+             transparent and would remove the content leaving no sign of it"
+        );
+    }
+
+    /// **Marking really does add a mark the census can see.**
+    #[test]
+    fn a_mark_authored_into_the_session_is_visible_to_the_census() {
+        let mut doc = open_fixture(FOUR_PAGES);
+        assert!(mark_ids(&doc.session).is_empty());
+        let spec = whole_page_spec(&doc.pages[0], &appearance::Appearance::default().to_core());
+        let session = std::sync::Arc::get_mut(&mut doc.session)
+            .expect("nothing else holds the session in a test");
+        session
+            .redaction_mut()
+            .add_redaction(0, &spec)
+            .expect("marking a page of the fixture must be expressible");
+
+        let ids = mark_ids(&doc.session);
+        assert_eq!(
+            ids.len(),
+            1,
+            "the census read the BASE revision rather than the session graph, \
+             so every unsaved mark is invisible to it — which is the defect the \
+             module header records from the shell this one replaces"
+        );
+        assert_eq!(
+            pdfcer_core::redact::count_redaction_marks(&doc.session.graph()),
+            1,
+            "the list and the count must be the same walk"
+        );
+    }
+}

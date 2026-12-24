@@ -9,6 +9,7 @@
 
 mod extract;
 pub mod host;
+pub mod importtext;
 mod insertblank;
 pub mod merge;
 mod pageinsert;

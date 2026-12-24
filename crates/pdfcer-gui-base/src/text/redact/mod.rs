@@ -1,6 +1,6 @@
 //! # `text::redact` — every word the redaction surface says
 //!
-//! Consumed by [`crate::panels::redact`] (mark and review) and
+//! Consumed by `pdfcer_gui_redact::panel` (mark and review) and
 //! [`crate::dialogs::redact`] (the apply transaction and its report).
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/redact/mod.md`.

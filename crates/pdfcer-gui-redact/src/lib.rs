@@ -3,10 +3,14 @@
 //! `pdfcer-gui` owns the slots, opens each window and applies the edits it
 //! queues; it re-exports each at `dialogs::`. The one thing the windows cannot
 //! reach themselves, the save picker, comes in through [`host::Host`].
+//! The Redact panel (`panel`) and the redaction verbs (`actions`) live here
+//! too; the verbs reach the edit funnel through [`actions::Host`].
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, redact, text};
+pub(crate) use pdfcer_gui_base::{diag, redact, text, viewer};
 
+pub mod actions;
 pub mod dialogs;
 pub mod host;
+pub mod panel;

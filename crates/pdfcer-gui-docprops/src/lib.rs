@@ -46,6 +46,7 @@ mod box_sizes;
 mod boxes;
 /// The other `/Info` entries: list, add, edit, remove.
 pub mod custom;
+pub mod dialogs;
 pub mod fonts;
 /// Embedding and removing font programs, through the application's funnel.
 pub mod fontverbs;

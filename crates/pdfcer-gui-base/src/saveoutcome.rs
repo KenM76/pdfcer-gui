@@ -137,7 +137,7 @@ impl std::fmt::Display for SaveError {
             // purpose, because it is rendered to the operator by
             // `crate::text::redact::refusal_message` and a second,
             // uncatalogued rendering is how the two drift. See
-            // `pdfcer_gui::app::actions::redact`, which makes the same choice at the
+            // `pdfcer_gui_redact::actions::redact`, which makes the same choice at the
             // other call site for the same reason.
             Self::RedactionRefused { refusal } => write!(
                 f,

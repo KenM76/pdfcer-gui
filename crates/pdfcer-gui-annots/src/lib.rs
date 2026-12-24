@@ -28,6 +28,7 @@ pub mod attachannot;
 pub mod caretannot;
 /// The Comments panel: the document's markup as a review work list.
 pub mod comments;
+pub mod comparemark;
 /// Place one of the operator's own stamps.
 pub mod customstamp;
 /// Delete several annotations as one undo step.
@@ -42,6 +43,7 @@ mod flatten;
 mod host;
 /// The ink point and stroke verbs.
 mod inknodes;
+pub mod links;
 /// Several markups resized or turned by one grip drag, as one undo step.
 mod many;
 /// What a markup annotation is, the gestures that draw one, and its pen.
@@ -64,6 +66,7 @@ mod rotate;
 pub mod screenannot;
 /// Attach a recording to a page.
 pub mod soundannot;
+pub mod stamps;
 /// The `set-markup-style-applied` read-back, for the app's style arm.
 pub mod styleread;
 /// Author the sticky note, the text box and the stamp.

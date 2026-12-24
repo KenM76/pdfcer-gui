@@ -308,7 +308,7 @@ pub enum FileAction {
     /// in the window.
     ImportText {
         /// The text file to read. UTF-8 is assumed and a failure to decode is
-        /// reported by `pdfcer_gui::app::actions::importtext::import`, not guessed at in the dialog.
+        /// reported by `pdfcer_gui_pages::actions::importtext::import`, not guessed at in the dialog.
         path: std::path::PathBuf,
         /// The sheet, margins, face and size the operator chose.
         ///

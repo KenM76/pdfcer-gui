@@ -418,3 +418,18 @@ fn the_forms_command_is_reachable_from_the_ribbon() {
         forms::COMMAND_ID
     );
 }
+
+/// The Redact panel's own state is forgotten with the document.
+#[test]
+fn the_search_query_does_not_survive_a_new_document() {
+    let mut state = PanelsState::default();
+    state.redact_mut().query = "MARGARETHALE".to_owned();
+    state.redact_mut().pattern = true;
+    state.forget_document();
+    assert!(state.redact_mut().query.is_empty());
+    assert!(
+        !state.redact_mut().pattern,
+        "the mode goes with the query: a pattern left armed would read the \
+         next document's search term as a wildcard"
+    );
+}

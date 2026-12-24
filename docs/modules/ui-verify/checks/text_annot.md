@@ -66,7 +66,7 @@ from any `--doc-point` that is itself on it.
 Counted from the application's own `add-text-annot` trace lines — the label
 `vector_edit` stamps on the commit — rather than from the file, because the
 annotation has not been saved and only the session knows about it. That is
-the same reason `panels::redact`'s census reads the session graph.
+the same reason `pdfcer_gui_redact::panel`'s census reads the session graph.
 
 It counts COMMITS, which is exactly the question this check asks: "did
 the release author?" and "did Accept author?" are both about whether the

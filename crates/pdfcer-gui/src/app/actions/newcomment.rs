@@ -1,7 +1,7 @@
 //! # `app::actions::newcomment` — route a [`NewComment`] to its verb
 //!
 //! Every kind is placed by `pdfcer_gui_annots::newcomment`, except comparison
-//! marks, whose verb is the compare panel's (`super::comparemark`).
+//! marks, whose verb is the compare panel's (`pdfcer_gui_annots::comparemark`).
 
 use pdfcer_gui_base::newcomment::NewComment;
 
@@ -19,7 +19,9 @@ pub(super) fn apply(doc: &mut OpenDoc, prefs: &Prefs, pen: Pen, comment: NewComm
     );
     match unplaced {
         None => {}
-        Some(NewComment::ComparisonMarks(marks)) => super::comparemark::apply(doc, prefs, &marks),
+        Some(NewComment::ComparisonMarks(marks)) => {
+            super::annots::compare_marks(doc, &prefs.author_name, &marks)
+        }
         Some(other) => debug_assert!(
             false,
             // ui-text-exempt: a debug_assert message for a developer; never rendered.

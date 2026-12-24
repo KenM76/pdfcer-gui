@@ -26,7 +26,7 @@ options, the list of changes and the marking button.
   page differs, and `Action::RevealRect { why: "compare-row" }` for its
   rectangle. The canvas is never marked: the selection of a row is the list.
 - **Marking** pushes `Action::NewComment(NewComment::ComparisonMarks)`;
-  `app::actions::comparemark` writes it. The labels name both files by name.
+  `pdfcer_gui_annots::comparemark` writes it. The labels name both files by name.
 - **Options persist** across documents; the result and the older path reset
   with `PanelsState::forget_document`.
 

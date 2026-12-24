@@ -30,7 +30,7 @@ to understand in order to make it safely. So the three routes differ in
 | route | what it produces | what it touches | who calls it |
 |---|---|---|---|
 | [`prepare_redaction_apply`] | the finished redacted **bytes**, in memory, proven | nothing | the dialog on open — the MEASUREMENT — and the two write-now destinations |
-| [`stage_into_session`] | a **staged** removal: a flag, and nothing else | the session's pending-redaction flag; **not** its base, overlay, or undo/redo stack | the deferred destination, through `crate::app::actions::redact` |
+| [`stage_into_session`] | a **staged** removal: a flag, and nothing else | the session's pending-redaction flag; **not** its base, overlay, or undo/redo stack | the deferred destination, through `pdfcer_gui_redact::actions::redact` |
 | [`save_applying_pending`] | the finished redacted **bytes**, proven, at save time | nothing — it takes `&self` | `crate::app::save::write_copy`, on every save verb, while a redaction is staged |
 
 The measurement still has to exist *before* the confirmation on every path
@@ -623,7 +623,7 @@ frame.
 that *every file it writes for this document has this text removed from it*,
 and after a cancel that statement is false — leaving them set would make the
 next ordinary save refuse itself, correctly, over a removal the operator
-deliberately called off. `crate::app::actions::redact` does it in the same
+deliberately called off. `pdfcer_gui_redact::actions::redact` does it in the same
 arm, one line below, and its comment says so.
 
 ### `fn save_applying_pending`

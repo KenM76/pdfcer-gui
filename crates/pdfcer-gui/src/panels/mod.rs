@@ -32,7 +32,7 @@ pub mod output_preview;
 pub mod pages;
 pub use pdfcer_gui_printdialog::preflight;
 pub mod properties;
-pub mod redact;
+pub use pdfcer_gui_redact::panel as redact;
 pub use pdfcer_gui_signdialog::signatures;
 pub use pdfcer_gui_tags as tags;
 
@@ -87,7 +87,7 @@ pub fn show(
             return pages::body(ui, doc, state.pages_mut(), menu.as_deref(), actions);
         }
         Panel::Comments => comments::body(ui, doc, state, actions),
-        Panel::Redact => redact::body(ui, doc, state, actions),
+        Panel::Redact => redact::body(ui, doc, state.redact_mut(), actions),
         Panel::DimensionGroups => state.dimension_groups.show(ui, doc, actions),
         Panel::AlignDistribute => align::body(ui, doc, &mut state.align, actions),
         Panel::OutputPreview => output_preview::body(ui, doc, state, actions),

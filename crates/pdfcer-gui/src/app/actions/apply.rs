@@ -565,7 +565,13 @@ impl PdfcerApp {
             Action::Annot(action) => {
                 super::annots::apply_action(doc, action, self.prefs.author_name.trim());
             }
-            Action::File(action) => super::importtext::apply_action(doc, action),
+            Action::File(action) => {
+                pdfcer_gui_pages::actions::importtext::apply_action(
+                    super::funnel::funnel(),
+                    doc,
+                    action,
+                );
+            }
             Action::RecordReviewState(r) => {
                 super::reviewstate::record(
                     r,
@@ -1072,12 +1078,22 @@ impl PdfcerApp {
                 | RedactAction::ApplyNow { .. }
                 | RedactAction::OffPage { .. }),
             ) => {
-                super::redact::apply(doc, redaction, &self.settings, self.prefs.redaction_reach);
+                pdfcer_gui_redact::actions::redact::apply(
+                    super::redaction::HOST,
+                    doc,
+                    redaction,
+                    &self.settings,
+                    self.prefs.redaction_reach,
+                );
             }
             // Its own module, not a fourth arm in `redact`: it is the only
             // marking route whose geometry comes from the CANVAS.
             Action::Redact(RedactAction::Selection { appearance }) => {
-                super::redactsel::mark_selection(doc, &appearance);
+                pdfcer_gui_redact::actions::redactsel::mark_selection(
+                    super::redaction::HOST,
+                    doc,
+                    &appearance,
+                );
             }
             //
             // The cut is along the seam that module's header already draws —
@@ -1096,7 +1112,9 @@ impl PdfcerApp {
                 };
                 super::pages::apply(doc, &mut self.panels, action, policy);
             }
-            Action::Region(action) => super::region::apply(doc, action),
+            Action::Region(action) => {
+                pdfcer_gui_redact::actions::region::apply(super::redaction::HOST, doc, action);
+            }
             // One line, like its neighbours: the whole of this verb — its two
             // correctable refusals, its three unreachable ones and the three
             // conditional clauses of its disclosure — is `super::forms`, whose
@@ -1220,7 +1238,7 @@ impl PdfcerApp {
                 // the names are written to THAT, which is what makes
                 // `Save as stamp collection…` legal in Read mode.
                 super::write::WriteAction::StampCollection { plan } => {
-                    super::stamps::collection(doc, &plan);
+                    pdfcer_gui_annots::stamps::collection(doc, &plan);
                 }
                 super::write::WriteAction::Compacted { bytes, before } => {
                     crate::app::save::compacted(doc, &bytes, before);
@@ -1241,7 +1259,9 @@ impl PdfcerApp {
             // The bookmark family — add, rename, delete-with-its-subtree.
             //
             Action::Bookmark(action) => super::bookmarking::apply(doc, action),
-            Action::Link(action) => super::links::apply(doc, action),
+            Action::Link(action) => {
+                pdfcer_gui_annots::links::apply(super::annots::LINKS, doc, action)
+            }
             Action::Group(action) => super::group::apply(doc, action),
             // The attachment family — attach, remove, save one out.
             //

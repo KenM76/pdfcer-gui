@@ -49,9 +49,6 @@ mod attaching;
 pub use pdfcer_gui_bookmarks::actions as bookmarks;
 /// The host `Action::Bookmark` runs through: the edit funnel.
 mod bookmarking;
-/// A comparison's changes, written as comments.
-mod comparemark;
-mod links;
 /// Where a Review mark lands: an annotation, or the page's own content.
 use pdfcer_gui_annots::markupdest;
 /// The file pickers a placed comment opens on.
@@ -68,16 +65,13 @@ mod picture;
 mod prepress;
 /// **Placing one of the operator's OWN stamps** — O172's second half.
 use pdfcer_gui_annots::customstamp;
+/// Authoring the annotations that carry WORDS — the sticky note, the text box
+/// and the stamp.
+use pdfcer_gui_annots::textannot;
 /// `ViewChrome` — which piece of View ▸ Display an action is about.
 use pdfcer_gui_base::displaypiece as chrome;
 /// Combine several PDFs into a new file — `OPERATOR_REQUESTS.md` O68.
 pub(crate) use pdfcer_gui_pages::actions::merge;
-/// Author an Acrobat **stamp collection** from this document's pages —
-/// `OPERATOR_REQUESTS.md` O169.
-mod stamps;
-/// Authoring the annotations that carry WORDS — the sticky note, the text box
-/// and the stamp.
-use pdfcer_gui_annots::textannot;
 #[cfg(test)]
 mod textannot_tests;
 
@@ -118,7 +112,6 @@ pub mod pages;
 pub use pdfcer_gui_pages::actions::pagesize;
 /// Header & footer and printer's marks.
 pub use pdfcer_gui_pages::actions::pagestamp;
-mod region;
 
 pub use disclosure::{EditDisclosure, last_edit_disclosure};
 // Crate-visible rather than `pub`, and re-exported here rather than reached
@@ -140,14 +133,8 @@ mod geometry;
 pub mod group;
 use pdfcer_gui_moves as movemixed;
 mod onestep;
-/// The three arms that mark content for removal. Its header carries the seam
-/// argument and names the one thing deliberately absent from it.
-mod redact;
-pub mod redactimg;
-/// **Redact what is selected on the page** — the third marking route, and the
-/// first that does not go through text. Its header carries why the search box
-/// could not reach a vector title block, a stamp or a logo.
-mod redactsel;
+/// The host the redaction verbs in `pdfcer-gui-redact` run through.
+mod redaction;
 /// **Record a comment's review status** — `/State` and `/StateModel`,
 /// §12.5.6.3; the verb lives in `pdfcer-gui-annots`.
 pub use pdfcer_gui_annots::reviewstate;
@@ -212,7 +199,7 @@ pub use pdfcer_gui_base::appaction::Action;
 // reaching through the module that happens to hold the bodies. See its own
 // header for why this family became a sub-enum before markup did.
 pub(crate) use movemixed::move_items;
-pub use redact::RedactAction;
+pub use pdfcer_gui_redact::actions::RedactAction;
 pub use vector::VectorAction;
 // The third payload type, and the only one whose bodies live outside
 // this module — `Action::DeclineOnCanvas`'s two-armed vocabulary, which is
@@ -255,11 +242,8 @@ pub use pdfcer_gui_base::exporttext;
 /// and CSV encoding.
 pub use pdfcer_gui_base::tableexport;
 pub use pdfcer_gui_base::wordexport;
-/// **A text file becomes pages** — `Action::ImportText`'s body, on
-/// `EditSession::place_text`. Mostly a disclosure: its header lists the
-/// judgements `PlaceTextReport` carries about the operator's own file, and why
-/// the engine's ready-made sentences are not the ones printed.
-pub mod importtext;
+/// **A text file becomes pages**, in `pdfcer-gui-pages`.
+pub use pdfcer_gui_pages::actions::importtext;
 /// **The two actions that change what is SELECTED and nothing else.** Its
 /// header records why that is a real boundary rather than a size cut — every
 /// other `Action` variant asks the document to

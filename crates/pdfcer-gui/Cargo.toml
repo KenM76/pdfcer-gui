@@ -128,7 +128,7 @@ timestamp = ["signing", "pdfcer-gui-base/timestamp", "pdfcer-gui-signdialog/time
 # models…, which fetch the engine's pinned model files into `models/` beside
 # the program. Off, the manager still lists, installs and removes; it offers
 # no Download. Network code, like `timestamp`.
-model-download = ["pdfcer-gui-base/model-download"]
+model-download = ["pdfcer-gui-base/model-download", "pdfcer-gui-ocrdialog/model-download"]
 
 # `ipps` — Send to network printer may reach an `ipps://` address (IPP over
 # TLS). Off, `ipp://` addresses still print; an `ipps://` one is refused by

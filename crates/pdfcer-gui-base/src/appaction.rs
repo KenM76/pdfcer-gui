@@ -201,7 +201,7 @@ pub enum Action {
     Annot(crate::annotaction::AnnotAction),
     /// **The File tab's edit verbs** — `file.import_text` today, and the
     /// fifth family in this enum after `Annot`, `Vector`, `Field` and the write
-    /// group. [`crate::app::actions::importtext::FileAction`]'s own header
+    /// group. [`crate::subactions::FileAction`]'s own header
     /// records why it was carved out on the day it was added rather than later:
     /// its first draft put one feature's argument in this file, in `apply` and
     /// in `dispatch`, and pushed all three past R2's ceiling in one commit.

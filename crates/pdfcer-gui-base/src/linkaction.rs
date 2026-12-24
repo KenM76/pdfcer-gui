@@ -1,7 +1,7 @@
 //! # `linkaction` — the verbs that author and edit a `/Link`
 //!
 //! Raised by the Add-link window and the Properties link section; applied by
-//! `pdfcer_gui::app::actions::links`. Each is one `EditSession` call and one
+//! `pdfcer_gui_annots::links`. Each is one `EditSession` call and one
 //! undo entry.
 
 use pdfcer_core::edit::{LinkBorder, LinkTarget};

@@ -70,7 +70,7 @@ half the oracle unfalsified.
 1. **Copy the file aside first.** **Never revert it with git** — this
    project runs parallel tracks and a chained revert discards another
    track's uncommitted work; restore from the byte copy.
-2. **Plant the union**: in `app::actions::redactsel::mark_selection`, fold
+2. **Plant the union**: in `pdfcer_gui_redact::actions::redactsel::mark_selection`, fold
    the outlines into a single enclosing rectangle before building quads.
    `quads` reads 1, `marks` still reads +1, and step G goes red — which is
    the field the count alone cannot see.

@@ -8,4 +8,4 @@ verb, carrying that verb's arguments as engine types.
 - `SetTarget{id, target}` → `set_link_target`.
 - `SetBorder{id, border}` → `set_link_border`; `None` removes the border.
 
-Applied by `pdfcer-gui`'s `app::actions::links`.
+Applied by `pdfcer_gui_annots::links`.

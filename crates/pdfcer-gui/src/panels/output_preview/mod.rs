@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/panels/output_preview.md`.
 
-pub mod proof;
+pub use pdfcer_gui_printdialog::proof;
 pub mod warnings;
 
 use pdfcer_render::SeparationPreview;

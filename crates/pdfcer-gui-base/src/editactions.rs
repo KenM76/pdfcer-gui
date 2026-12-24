@@ -933,7 +933,7 @@ impl DimensionAction {
 pub enum RedactAction {
     /// **Mark every occurrence of some text for redaction.**
     ///
-    /// Raised by `pdfcer_gui::panels::redact`'s Find & mark control. Applied
+    /// Raised by `pdfcer_gui_redact::panel`'s Find & mark control. Applied
     /// through `vector_edit`, so it is one undoable command however many marks
     /// it creates — which is the right granularity: the operator asked one
     /// question, and taking back "mark every occurrence of this name" one
@@ -977,14 +977,14 @@ pub enum RedactAction {
     },
     /// **Mark the whole of one page for redaction.**
     ///
-    /// Raised by `pdfcer_gui::panels::redact`'s Mark whole page control. The page
+    /// Raised by `pdfcer_gui_redact::panel`'s Mark whole page control. The page
     /// is carried rather than read from `doc.view` at apply time, on
     /// `pdfcer_gui::app::actions::Action::CommitTextMarkup`'s rule: the operator marked the sheet they
     /// were looking at, and an action applied after a frame in which they also
     /// paged away must mark the sheet they meant.
     ///
     /// The rectangle is not carried, because it is not the operator's choice —
-    /// it is the page's crop box, and `crate::panels::redact::whole_page_spec`
+    /// it is the page's crop box, and `pdfcer_gui_redact::panel::whole_page_spec`
     /// is the one place that decision is made and tested.
     WholePage {
         /// The 0-based page to cover.
@@ -1095,7 +1095,7 @@ pub enum RedactAction {
     },
     /// **Arm the removal of every redaction mark at the next save, or
     /// disarm it** — O125. **The whole argument — undo-preserving, why Cancel
-    /// exists — is on the apply arm** in `app::actions::redact`, on this
+    /// exists — is on the apply arm** in `pdfcer_gui_redact::actions::redact`, on this
     /// file's own R2 rule.
     Pending(crate::redact::Staging),
     /// **Apply the removal into the open document, now.**

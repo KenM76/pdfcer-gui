@@ -327,7 +327,7 @@ What it carries, and why each is owed:
 Both halves of that sentence ship. `super::exporttext`'s header carries the
 finding on which of the three senses of *"import text"* the other half is:
 `EditSession::place_text` and `blank_document` are wired as
-`file.import_text`, and `crate::app::actions::importtext` is the other end
+`file.import_text`, and `pdfcer_gui_pages::actions::importtext` is the other end
 of the round trip.
 
 # It writes the CLIPBOARD's own string

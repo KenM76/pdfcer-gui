@@ -409,7 +409,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  mark destroys text the operator did not choose. That is the failure O217 warns \
                  about, and it is silent, because the panel's count and the review list look \
                  exactly the same either way.\n\
-                 `app::actions::redactsel::mark_selection` builds its quads from \
+                 `pdfcer_gui_redact::actions::redactsel::mark_selection` builds its quads from \
                  `SelectionState::outlines()`; a build that folded them into an enclosing \
                  rectangle before writing the annotation produces exactly this.",
                 plural.quads, plural.bbox

@@ -41,25 +41,17 @@ pub mod diagnostics;
 /// happens.
 pub use pdfcer_gui_optimize::dialogs::embed;
 mod optimizehost;
-/// The export windows: DXF, image, tables, text and Word, and the
-/// recognised-text choice the Text and Word windows share.
-pub use pdfcer_gui_export::dialogs::{
-    export_dxf, export_image, export_tables, export_text, export_word, recognised,
-};
-/// The page-structure windows: page size, crop, insert blank pages, insert
-/// pages and where they land, labels, split, extract, Bates and its batch.
-pub use pdfcer_gui_pages::dialogs::{
-    bates, bates_batch, extract_pages, insert_blank, insert_pages, insert_where, labels, page_crop,
-    page_size, split_pages,
-};
-/// File ▸ Recognise ▸ Manage OCR models….
-pub mod ocr_models;
 /// **A dialog is an OS window** — the operator's report, and
 /// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
 /// and the right answer are the same call; its header carries what an OS
 /// window actually buys, how it degrades on the web target, and the two rows
 /// (G3 ownership, G5 focus trapping) that eframe 0.35 cannot express.
 pub use pdfcer_gui_base::dialoghost as host;
+/// The export windows: DXF, image, tables, text and Word, and the
+/// recognised-text choice the Text and Word windows share.
+pub use pdfcer_gui_export::dialogs::{
+    export_dxf, export_image, export_tables, export_text, export_word, recognised,
+};
 pub use pdfcer_gui_forms::dialogs::formfield;
 /// A dynamic XFA form's computed pages, `view.form_preview`.
 pub use pdfcer_gui_forms::dialogs::xfa_preview;
@@ -67,14 +59,22 @@ pub use pdfcer_gui_forms::dialogs::xfa_preview;
 pub use pdfcer_gui_foundation::filename;
 /// File ▸ Straighten scans and Enlarge scans: which pages, and the run's report.
 pub use pdfcer_gui_ocrdialog::dialogs::deskew;
+/// File ▸ Recognise ▸ Manage OCR models….
+pub use pdfcer_gui_ocrdialog::dialogs::ocr_models;
+/// The page-structure windows: page size, crop, insert blank pages, insert
+/// pages and where they land, labels, split, extract, Bates and its batch.
+pub use pdfcer_gui_pages::dialogs::{
+    bates, bates_batch, extract_pages, insert_blank, insert_pages, insert_where, labels, page_crop,
+    page_size, split_pages,
+};
 /// A PDF dropped alone on an open document: open, insert or place it.
 pub mod drop_pdf;
+pub use pdfcer_gui_objects::insert_image;
 /// **A text file becomes pages** — the return journey. Its header records
 /// what it needs from `pdfcer-core` that reading a PDF does not (the ability to
 /// CREATE a page, not only to copy one) and why it is a CHOOSER where its
 /// export sibling is a warning.
-pub mod import_text;
-pub use pdfcer_gui_objects::insert_image;
+pub use pdfcer_gui_pages::dialogs::import_text;
 /// Insert ▸ 3D model….
 pub mod insert_model;
 pub mod launch;
@@ -99,15 +99,15 @@ mod ocrhost;
 pub mod open;
 mod open_pages;
 mod open_region;
+/// Security ▸ Remove metadata: the description entries, ticked to remove.
+pub use pdfcer_gui_docprops::dialogs::remove_metadata;
 /// The "which pages" group Recognise text and Remove OCR text share.
 use pdfcer_gui_ocrdialog::dialogs::page_scope;
+/// File ▸ Remove OCR text: which pages, and which recogniser's text.
+pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 /// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
 /// Convert to PDF/X.
 pub use pdfcer_gui_printdialog::prepress;
-/// Security ▸ Remove metadata: the description entries, ticked to remove.
-pub mod remove_metadata;
-/// File ▸ Remove OCR text: which pages, and which recogniser's text.
-pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 pub mod trust_sites;
 pub mod weblink;
 /// **The question that comes before pdfcer lets go of the file** —
@@ -129,7 +129,7 @@ pub mod running;
 /// The Save-as-stamp-collection window — this document's pages, named, in
 /// the file Acrobat reads its custom stamps out of. `OPERATOR_REQUESTS.md`
 /// O169.
-pub mod stamp_collection;
+pub use pdfcer_gui_annots::dialogs::stamp_collection;
 
 pub use pdfcer_gui_printdialog::netprint;
 /// The census of everything drawn OUTSIDE a page boundary — the half of

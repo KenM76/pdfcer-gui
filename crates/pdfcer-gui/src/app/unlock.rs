@@ -53,6 +53,22 @@ impl Refusal for pdfcer_core::edit::EditError {
     }
 }
 
+impl Refusal for pdfcer_core::compare::ResultError {
+    fn encrypted(&self) -> bool {
+        match self {
+            Self::Pages(e) => e.encrypted(),
+            Self::Summary(e) => e.encrypted(),
+            _ => false,
+        }
+    }
+}
+
+impl Refusal for pdfcer_gui_annots::links::Worded {
+    fn encrypted(&self) -> bool {
+        self.0.encrypted()
+    }
+}
+
 impl Refusal for pdfcer_core::optimize::OptimizeError {
     fn encrypted(&self) -> bool {
         matches!(self, Self::Refused(why) if why.iter().any(|r| matches!(r, pdfcer_core::optimize::Refusal::Encrypted)))

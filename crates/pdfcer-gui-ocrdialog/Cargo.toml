@@ -1,6 +1,6 @@
 # pdfcer-gui-ocrdialog: the scan windows. File > Straighten scans, Enlarge
-# scans, Recognise text and Remove OCR text, the run's outcome log, and the
-# page-scope radios they share. `pdfcer-gui` re-exports each at its old
+# scans, Recognise text, Remove OCR text and Manage OCR models, the run's
+# outcome log, and the page-scope radios they share. `pdfcer-gui` re-exports each at its old
 # `dialogs::` path and keeps the slots, wiring and the edits the runs queue.
 #
 # Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-ocr`
@@ -8,15 +8,21 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-ocrdialog"
-description = "The pdfcer-gui scan windows: Straighten scans, Enlarge scans, Recognise text, Remove OCR text and the page-scope radios."
+description = "The pdfcer-gui scan windows: Straighten scans, Enlarge scans, Recognise text, Remove OCR text, Manage OCR models and the page-scope radios."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The OCR models window's Download buttons; the app's `model-download`.
+model-download = ["pdfcer-gui-base/model-download"]
+
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+# files: the add-on pickers the OCR models window installs from.
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

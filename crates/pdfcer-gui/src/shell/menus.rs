@@ -389,7 +389,7 @@ pub fn built_in() -> Menus {
             //
             // ## The unit is already right; the route is what this row supplies
             //
-            // `app::actions::redactsel::mark_selection` builds its quads from
+            // `pdfcer_gui_redact::actions::redactsel::mark_selection` builds its quads from
             // `SelectionState::outlines()`, and `SelectionState::outline_rect`
             // answers `part_bounds` whenever the entry carries a subpath. So a
             // selection standing at the **Part** rung on one chunk of a text

@@ -5,7 +5,7 @@ section, and the link verbs' status lines and refusals.
 
 - Refusals the form decides (`needs_web`, `web_not_ascii`, `needs_name`) are
   shown beside the absent commit button.
-- Engine refusals are worded by `app::actions::links`: `name_not_found`,
+- Engine refusals are worded by `pdfcer_gui_annots::links`: `name_not_found`,
   `uri_invalid(reason)` (the engine's reason appended), `width_invalid`,
   `no_area`.
 - Disclosures: `replaced_action(kind)` when re-pointing removed an action, and

@@ -6,6 +6,7 @@
 pub mod deskew;
 pub mod ocr;
 mod ocr_model;
+pub mod ocr_models;
 mod ocr_phase;
 mod ocr_reading;
 pub mod page_scope;

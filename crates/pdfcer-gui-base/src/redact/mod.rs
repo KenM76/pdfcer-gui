@@ -398,7 +398,7 @@ pub fn prepare_redaction_apply(
     // Read the mark census from the SESSION graph, never the base document:
     // the marks the operator is most likely to be applying are the ones they
     // just made, which the base revision by construction does not have. This is
-    // the same walk `crate::panels::redact` lists from, for the same reason.
+    // the same walk `pdfcer_gui_redact::panel` lists from, for the same reason.
     if redact::count_redaction_marks(&session.graph()) == 0 {
         return Err(RedactApplyRefusal::NothingToApply);
     }

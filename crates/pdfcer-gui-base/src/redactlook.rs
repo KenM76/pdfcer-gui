@@ -3,7 +3,7 @@
 //! The operator's **one** choice of fill colour and overlay caption, held for
 //! the whole redaction panel and applied to every mark authored from it.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/redact/appearance.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-redact/panel/appearance.md`.
 
 use pdfcer_core::annot_author::{Color, RedactAppearance};
 use pdfcer_core::vartext::Quadding;
