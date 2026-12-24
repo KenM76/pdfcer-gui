@@ -332,7 +332,7 @@ and each option `dimension-groups.unit.option.<token>`, which is how
 
 The *Add* fold offers *Scale: Its own (set later)* or *Same as <group>*.
 Choosing a source sends `AddGroup { scale_from: Some(id) }`;
-`actions::dimensions::add_group` converts that group's scale into the new
+`crate::actions::add_group` converts that group's scale into the new
 group's unit and folds the add and the scale into one undo entry. The unit
 combo declares `dimension-groups.new_unit.combo` and
 `dimension-groups.new_unit.option.<token>`; the scale combo

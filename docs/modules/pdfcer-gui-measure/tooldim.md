@@ -21,7 +21,7 @@ store, so neither can disagree with the other.
   from under the tool resets the store to `DEFAULT_GROUP_ID`, the one group
   that always exists.
 - **A group made here starts from the current group** — its unit, and its
-  scale converted into that unit (`actions::dimensions::add_group`). An
+  scale converted into that unit (`crate::actions::add_group`). An
   empty group with no scale would make the next ce dimension read raw page
   units, which is not what an operator making a group *for this drawing*
   means.

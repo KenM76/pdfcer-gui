@@ -35,12 +35,6 @@ pub(crate) fn record_node_tool_needs_edit_mode() {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::NodeToolNeedsEditMode));
 }
 
-/// Record that a **corner of a ce dimension** could not be added or taken
-/// away — [`Declined::VertexEditRefused`].
-pub(crate) fn record_vertex_edit_refused(why: crate::text::measure::VertexEditRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::VertexEditRefused(why)));
-}
-
 /// Record that a **bookmark move** did not happen, and which of the two
 /// sentences it owes.
 pub(crate) fn record_bookmark_move_refused(own_subtree: bool) {

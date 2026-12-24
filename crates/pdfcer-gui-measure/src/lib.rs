@@ -15,6 +15,8 @@
 pub(crate) use pdfcer_gui_base::{diag, text};
 
 /// The placement and corner drags on a selected ce dimension.
+/// The ce-dimension verbs, run through the application's edit funnel.
+pub mod actions;
 pub mod dimdrag;
 /// The Dimension groups panel.
 pub mod dimension_groups;
@@ -24,6 +26,8 @@ pub mod dimext;
 pub mod dimlabel;
 /// The engine's bake of a ce dimension mid-drag, and the patch it paints.
 pub mod dimpreview;
+/// The application's edit funnel, as the pointers this crate's verbs call.
+pub mod funnel;
 /// The measure tools: the picks, their state between frames and what they draw.
 pub mod measure;
 /// The Set-scale window: what a ce dimension's number means.

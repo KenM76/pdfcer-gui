@@ -602,7 +602,8 @@ pub enum DimensionAction {
     /// So an arm here that mapped `EditError` to a sentence would be dead code
     /// describing a state the caller guarantees cannot arrive. The refusal's
     /// sentence lives where the refusal is detected —
-    /// `app::status::decline::record_vertex_edit_refused`.
+    /// `Declined::VertexEditRefused`, recorded by this arm in
+    /// `pdfcer_gui_measure::actions::apply`.
     ///
     /// # Blast radius
     ///

@@ -42,5 +42,5 @@ feet-and-inches text ends in `"` inside the quoted `text=` field.
 ## Trace lines read
 
 - `dimension-group-added group= unit= numbers=<decimal:N|reduced:D|kept:D> undo_depth=`
-  from `app::actions::dimensions::add_group`.
+  from `pdfcer_gui_measure::actions::add_group`.
 - `dimension-added dim= group=` and `dimension-member-shown group= dim= text=`.

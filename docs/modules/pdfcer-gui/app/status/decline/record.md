@@ -81,18 +81,6 @@ trace it already wrote. The trace stays: it names the id and the reason for
 a reader of a machine they cannot see, and this names the remedy for the
 operator in front of it. Two audiences, two lines, one event.
 
-### `fn record_vertex_edit_refused`
-
-Called from `canvas::dimdrag::count_edit` on the release frame of a
-count-editing drag whose preflight refused, beside the trace it writes on
-the same frame. Two audiences, two lines, one event — the split
-[`record_node_tool_needs_edit_mode`] states.
-
-This is the **only** report of that refusal. The gesture preflights, so
-no action is raised, no funnel is entered and no `EditRefused` is recorded;
-if this call is removed the operator gets a drag that does nothing and says
-nothing, which is the exact defect the variant exists for.
-
 ### `fn record_bookmark_move_refused`
 
 The whole point of the function, stated for whoever adds the next

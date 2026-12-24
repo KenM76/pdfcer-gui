@@ -4,15 +4,14 @@ use pdfcer_core::dimension::{
     Anchor, CentreMarkSpec, DimensionEnd, DimensionId, DimensionKind, GroupId, StyleOverrides,
 };
 
+use super::{DimDoc, vector_edit};
 use super::{anchor_tokens, colour_key, constraint_token, shape_token, trace_members_shown};
-use crate::app::actions::apply::vector_edit;
-use crate::app::state::OpenDoc;
 
 // One `add_dimension`, one undo entry — the same contract
 // `CommitMarkup` holds, through the same funnel, so the protocol is
 // not written a second time.
 pub(super) fn commit(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     page: usize,
     group: GroupId,
     kind: DimensionKind,
@@ -48,7 +47,7 @@ pub(super) fn commit(
 // sidecar record, not a page), so page `0` is passed with the note every
 // document-scoped verb in this file passes it with, and the strip is
 // deliberately NOT cleared: exactly one annotation moved.
-pub(super) fn set_dimension_group(doc: &mut OpenDoc, dimension: DimensionId, group: GroupId) {
+pub(super) fn set_dimension_group(doc: &mut DimDoc<'_>, dimension: DimensionId, group: GroupId) {
     vector_edit(doc, "set-dimension-group", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -63,7 +62,7 @@ pub(super) fn set_dimension_group(doc: &mut OpenDoc, dimension: DimensionId, gro
 // "12.40 m -> 13.85 m" is a disclosure where "13.85 m" is just the
 // number already on the page.
 pub(super) fn move_vertex(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     index: usize,
     dx: f64,
@@ -111,7 +110,7 @@ pub(super) fn move_vertex(
 // it with (a `DimensionId` names a sidecar record, not a page), and the
 // strip is deliberately NOT cleared: exactly one annotation moved.
 pub(super) fn insert_vertex(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     after: usize,
     at: pdfcer_core::vector::Point,
@@ -130,7 +129,7 @@ pub(super) fn insert_vertex(
     });
 }
 
-pub(super) fn remove_vertex(doc: &mut OpenDoc, dimension: DimensionId, index: usize) {
+pub(super) fn remove_vertex(doc: &mut DimDoc<'_>, dimension: DimensionId, index: usize) {
     vector_edit(doc, "remove-dimension-vertex", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -151,7 +150,7 @@ pub(super) fn remove_vertex(doc: &mut OpenDoc, dimension: DimensionId, index: us
 // disclose. The page is not known here (a `DimensionId` names a sidecar
 // record, not a page), so page `0` is passed with the note every
 // document-scoped verb in this file passes it with.
-pub(super) fn place(doc: &mut OpenDoc, dimension: DimensionId, offset: f64, text_along: f64) {
+pub(super) fn place(doc: &mut DimDoc<'_>, dimension: DimensionId, offset: f64, text_along: f64) {
     vector_edit(doc, "place-dimension", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -160,7 +159,7 @@ pub(super) fn place(doc: &mut OpenDoc, dimension: DimensionId, offset: f64, text
     });
 }
 
-pub(super) fn set_style(doc: &mut OpenDoc, dimension: DimensionId, style: StyleOverrides) {
+pub(super) fn set_style(doc: &mut DimDoc<'_>, dimension: DimensionId, style: StyleOverrides) {
     if let Some(colour) = style.color {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
@@ -179,7 +178,7 @@ pub(super) fn set_style(doc: &mut OpenDoc, dimension: DimensionId, style: StyleO
     });
 }
 
-pub(super) fn set_display(doc: &mut OpenDoc, dimension: DimensionId, show_diameter: bool) {
+pub(super) fn set_display(doc: &mut DimDoc<'_>, dimension: DimensionId, show_diameter: bool) {
     vector_edit(doc, "set-dimension-display", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -188,7 +187,7 @@ pub(super) fn set_display(doc: &mut OpenDoc, dimension: DimensionId, show_diamet
     });
 }
 
-pub(super) fn set_circle_shown(doc: &mut OpenDoc, dimension: DimensionId, shown: bool) {
+pub(super) fn set_circle_shown(doc: &mut DimDoc<'_>, dimension: DimensionId, shown: bool) {
     vector_edit(doc, "set-circle-shown", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -198,7 +197,7 @@ pub(super) fn set_circle_shown(doc: &mut OpenDoc, dimension: DimensionId, shown:
 }
 
 pub(super) fn set_centre_mark(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     mark: Option<CentreMarkSpec>,
 ) {
@@ -220,7 +219,7 @@ pub(super) fn set_centre_mark(
 }
 
 pub(super) fn set_anchor(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     point: usize,
     anchor: Option<Anchor>,
@@ -240,7 +239,7 @@ pub(super) fn set_anchor(
     });
 }
 
-pub(super) fn set_area(doc: &mut OpenDoc, dimension: DimensionId, area: bool) {
+pub(super) fn set_area(doc: &mut DimDoc<'_>, dimension: DimensionId, area: bool) {
     vector_edit(doc, "set-dimension-area", 0, 1, |session| {
         session
             .dimensions_mut()
@@ -266,7 +265,7 @@ pub(super) fn set_area(doc: &mut OpenDoc, dimension: DimensionId, area: bool) {
 }
 
 pub(super) fn set_extension_gap(
-    doc: &mut OpenDoc,
+    doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     end: DimensionEnd,
     gap: Option<f64>,

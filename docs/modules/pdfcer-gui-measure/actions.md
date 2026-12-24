@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/dimensions`
+# `pdfcer-gui-measure/actions`
 
 Everything the ce-dimension feature asks the document to do.
 
@@ -14,10 +14,10 @@ second kind. Every verb here names the first, and the bare word
 
 # Why this is its own file
 
-**R2**, and the seam the sibling modules already draw: [`super::pages`] is
-*what happens to a page*, [`super::annots`] is *what happens to an
-annotation that already exists*, [`super::apply`] is *what happens to page
-content*. This is **what happens to the dimensioning model** — the groups,
+**R2**, and the seam the application's action modules draw: `pdfcer-gui`'s
+`app::actions::pages` is *what happens to a page*, `app::actions::annots` is
+*what happens to an annotation that already exists*, `app::actions::apply`
+is *what happens to page content*. This is **what happens to the dimensioning model** — the groups,
 their scales and standards, the style cascade, and the per-ce-dimension
 overrides.
 
@@ -39,7 +39,8 @@ is the failure this module is arranged to prevent:
 | **one ce dimension** | `set_dimension_style`, `set_dimension_display`, `place_dimension`, `set_dimension_label`, the vertex verbs | exactly one annotation |
 
 The group verbs therefore clear **every** cached raster rather than the
-current page's, and they pass page `0` to [`super::apply::vector_edit`]
+current page's, and they pass page `0` to the funnel (`vector_edit` here, which runs
+`pdfcer_gui_measure::funnel::Funnel::run`)
 with a note, because a group is document-scoped and has no page. The
 per-ce-dimension verbs pass the real page and invalidate normally.
 
@@ -130,7 +131,7 @@ reason, which is why they are worth stating rather than leaving to the
    showing the old number with nothing to say so. This is the same
    wholesale-invalidation argument `app::pages` makes for a page
    permutation, arriving from a different direction.
-2. **Mutate through [`super::apply::vector_edit`]**, so the
+2. **Mutate through the application's funnel** (`Funnel::run`), so the
    cancel-mutate-bump-invalidate protocol, the undo entry, the trace line
    and the disclosure store are the ones every other edit in this
    application uses, rather than a second implementation of them here.

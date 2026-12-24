@@ -395,7 +395,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★ the shell asked for the corner and the DOCUMENT did not change: `{SHELL_INSERT}` \
              is present and `{ENGINE_INSERT}` is not. So `DimensionAction::InsertVertex` was \
              raised and `EditSession::insert_dimension_vertex` refused it or was never reached — \
-             `app/actions/dimensions.rs`' arm and `apply::vector_edit`'s funnel are the two \
+             `pdfcer-gui-measure/src/actions.rs`' arm and `apply::vector_edit`'s funnel are the two \
              places to look. Trace: {}.",
             session.trace_path().display()
         )));
@@ -499,7 +499,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              shape changed and so did the number it prints, and the operator cannot recover the \
              old value — the geometry it was measured from is gone. \
              `crate::text::measure::vertex_removed` is the sentence and \
-             `app/actions/dimensions.rs`' arm is what returns it.",
+             `pdfcer-gui-measure/src/actions/verbs.rs`' arm is what returns it.",
             funnel.raw
         )));
     }

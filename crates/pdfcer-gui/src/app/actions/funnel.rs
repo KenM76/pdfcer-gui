@@ -79,6 +79,18 @@ pub(super) fn host_edit_on_page<E: std::fmt::Display + crate::app::unlock::Refus
     vector_edit_on_page(doc, label, page, operands, |session| edit(session));
 }
 
+/// This funnel as the pointers a feature crate's verbs call
+/// (`pdfcer_gui_measure::funnel`), for a crate whose refusals are `E`.
+pub(super) const fn funnel<E: std::fmt::Display + crate::app::unlock::Refusal>()
+-> pdfcer_gui_measure::funnel::Funnel<E> {
+    pdfcer_gui_measure::funnel::Funnel {
+        edit: host_edit::<E>,
+        edit_on_page: host_edit_on_page::<E>,
+        decline: crate::app::status::decline::record_declined,
+        within_undo_depth: super::foldeach::within_undo_depth,
+    }
+}
+
 /// The same funnel, for a verb whose effect is confined to **one page's
 /// content**.
 pub(super) fn vector_edit_on_page<E: std::fmt::Display + crate::app::unlock::Refusal>(
