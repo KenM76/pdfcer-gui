@@ -34,7 +34,7 @@ operator typed*; the numbers come from the already-shipped
   is a **mapping onto exactly one shipped `EditSession` command**, which is
   what keeps "I made a group" and "I hid a layer" one `Ctrl+Z` each
   (ui-spec §5.4). They travel as
-  `crate::app::actions::dimensions::DimensionAction` — this module builds
+  `pdfcer_gui_measure::actions::DimensionAction` — this module builds
   the *values* they carry and never raises one itself.
 
 The pick half of that list — `constrained_second_point`, `measured_length`,

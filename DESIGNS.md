@@ -1138,7 +1138,7 @@ leader style and centre mark are absent from the engine and need a hand-off.
 The group's scale is carried through unchanged — `set_group_scale` takes both,
 and passing anything but the group's own scale would recalibrate the drawing
 while the operator was only changing a unit. The action reaches
-`session.set_group_scale(group, scale, format)` in `app/actions/dimensions.rs`.
+`session.set_group_scale(group, scale, format)` in `pdfcer_gui_measure::actions` (the module `groupverbs`).
 
 **The real defect is the fraction mode.** The unit combo passes
 `format: unit.default_format()`. The argument for that is sound — a
@@ -1194,7 +1194,7 @@ checked against the engine's
 
 The action path is whole: `pdfcer-gui-properties/src/dimension/mod.rs` reads
 `record.style`, calls `overrides::show`, and on a validated change raises
-`DimensionAction::SetStyle { dimension, style }`; `app/actions/dimensions.rs`
+`DimensionAction::SetStyle { dimension, style }`; `pdfcer_gui_measure::actions`
 routes it to `session.set_dimension_style`, wrapped in
 `super::apply::vector_edit(doc, "set-dimension-style", 0, 1, ..)`. The panel is
 drawn, not dead code — `panels/properties/mod.rs` calls `pdfcer_gui_properties::dimension::section` and
@@ -1487,7 +1487,7 @@ draws `display_toggle`, a radio pair raising
 `DimensionAction::SetDisplay { dimension, show_diameter }` under the region
 constant `REGION_DISPLAY = "properties.dimension.display"`; the measured readout
 comes from `model.display(record.id)`, the one producer, and
-`NO_SCALE_DISCLOSURE` is carried verbatim. `app/actions/dimensions.rs` routes it
+`NO_SCALE_DISCLOSURE` is carried verbatim. `pdfcer_gui_measure::actions` routes it
 to `session.set_dimension_display(dimension, show_diameter)`, and the engine's
 feature table marks switching a placed circular dimension between radius and
 diameter as `core [x] cli [x] gui [x]`. **Class: undiscoverable**, the same mask
@@ -2897,3 +2897,44 @@ unfold-all.
 - A row click marks the next three frames as the tree's own, since its
   action lands a frame or two later.
 - `panels::objects::follow`; traced as `objects-follow`.
+
+## The app's `actions` module: where each group goes
+
+`crates/pdfcer-gui/src/app/actions/` holds 10,995 production lines in 89
+files (the crate-size gate's counter, `tools/gates/rustlines.code_line_count`;
+tests excluded) before the ce-dimension slice moved. About 1,250 lines stay as
+wiring: the `Action` router, the edit funnel, undo and redo, document
+lifecycle and view state.
+
+A verb moves behind a small `Funnel` struct of function pointers its crate
+defines and the app supplies once; every `decline::record_*` is one
+assignment of a `Declined` value, so a moved verb records through a
+`fn(Declined)` pointer. The couplings that are not obstacles all live in
+`pdfcer-gui-base` (`OpenDoc`, `text::*`, `diag`, `canvas::target`, prefs,
+`Declined`). The ones that are: the app's funnel (`vector_edit`,
+`vector_edit_on_page`, `session_to_ask`), `app::unlock::Refusal`, the file
+pickers, settings, `rc4`/`save`/`blank`/`clock`, and the non-target canvas and
+panel modules.
+
+| Group | Destination crate | Production lines | Status |
+|---|---|---|---|
+| ce dimensions (`DimensionAction`, 24 variants) | `pdfcer-gui-measure` | 575 | moved |
+| OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | next, clean |
+| Prepress and preflight fix | `pdfcer-gui-optimize` | 401 | second slice; funnel and fold-each only |
+| Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | after prepress |
+| Page-set verbs (reorder, cross-document, extract, merge, deskew) | `pdfcer-gui-pages` | ~830 | pointers for pickers and settings exist or are small |
+| Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it) | 715 | needs `rc4::after_save`, settings, secrets |
+| 3D models and attachments | a 3D crate; attachments to objects or their own | 844 | many file pickers |
+| Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
+| Comments, bookmarks, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | touches the bookmarks panel and pickers |
+| Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
+| Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
+| Vector and object verbs (vector, group, move mixed, delete parts, picture, region, xobject) | `pdfcer-gui-objects` | ~2,700 | tangled: the Objects panel provider, align and shape modules, compact-images dialog; two cuts |
+| Layers (OCG) | none yet | 452 | no home crate; objects is the candidate |
+| Wiring | stays | ~1,250 | stays |
+
+Open follow-up: forms, annots, pages and textedit each carry a near-copy of the
+same funnel callbacks. One shared type needs a crate all four depend on, and
+`pdfcer-gui-base` is at its ratchet (71,750 code lines) with no room until an
+equal amount moves out of it. A first attempt placed the measure funnel in base
+and failed `check-crate-size.py`, so it lives in `pdfcer-gui-measure`.
