@@ -1903,7 +1903,7 @@ wording, when the engine splits the matching capability into its own crate
   because it depends on base and that crate cannot. `pdfcer-gui` re-exports
   both at `dialogs::`. One seam: Save as PDF asks through
   `print::set_save_picker`, which `PdfcerApp::new` points at
-  `app::files::pick_save_path`. `dialogs::filename` moved to
+  `pdfcer_gui_files::pick_save_path`. `dialogs::filename` moved to
   `pdfcer-gui-foundation`. Design: `docs/modules/pdfcer-gui-printdialog/print/mod.md`.
 - **Built: `pdfcer-gui-signdialog`**, the Sign window, *Sign here*, the
   signature warning on save, Add validation evidence and Add archive
@@ -2921,6 +2921,8 @@ panel modules.
 | ce dimensions (`DimensionAction`, 24 variants) | `pdfcer-gui-measure` | 575 | moved |
 | OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
 | Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`) |
+| Document properties panel (Info, Custom, boxes, PDF/X, stamps, Security notes) | `pdfcer-gui-docprops` (new, above base) | 982 | moved (`pdfcer_gui_docprops::{custom, ...}`; `body` pushes `Action`s the app applies) |
+| File pickers (open, save, image, form data, text, attachment, sound, media, model, font) | `pdfcer-gui-files` (new) | 827 | moved (`pdfcer_gui_files::{pick_documents, pick_save_path, ...}`) |
 | Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | next |
 | Page-set verbs: extract, merge | `pdfcer-gui-pages` | ~240 | moved (`actions::extract`, `actions::merge`) |
 | Deskew | `pdfcer-gui-ocrdialog` (it writes that crate's run log) | ~195 | moved (`deskew`) |
