@@ -1,11 +1,11 @@
-//! Tests for `crate::canvas::markup::palette`, kept in the gui because they reach gui modules.
+//! Tests for `crate::markup::palette`, kept in the gui because they reach gui modules.
 
-use crate::canvas::markup::palette::*;
+use crate::markup::palette::*;
 
 /// **Every colour a markup kind defaults to is IN the grid.**
 #[test]
 fn every_shipped_default_is_one_click_away_in_the_grid() {
-    use crate::canvas::markup::pen::{Pen, PenSlot};
+    use crate::markup::pen::{Pen, PenSlot};
     let pen = Pen::default();
     for slot in PenSlot::ALL {
         let wanted = pen.colour_of(*slot);

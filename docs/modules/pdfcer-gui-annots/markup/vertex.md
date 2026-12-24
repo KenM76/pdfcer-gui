@@ -1,4 +1,4 @@
-# `canvas::markup::vertex` — polyline and polygon, and the gesture the
+# `pdfcer-gui-annots` `markup::vertex` — polyline and polygon, and the gesture the
 operator has to end
 
 The two **click-shaped** markup kinds: what one click does to the run, what

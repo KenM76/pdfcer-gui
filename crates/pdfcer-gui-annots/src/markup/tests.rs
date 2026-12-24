@@ -9,7 +9,7 @@
 //! the rules — the same split `gesture::meaning` and `canvas::keys` took in the
 //! same week.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/tests.md`.
 
 // The INNER attribute, not just the `mod tests;` declaration in the parent.
 // `check-ui-strings.sh`'s exclusion 2b recognises a whole test file from the

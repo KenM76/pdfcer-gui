@@ -1,4 +1,4 @@
-# `canvas::markup::band` — the two-point rubber band
+# `pdfcer-gui-annots` `markup::band` — the two-point rubber band
 
 Rectangle, Ellipse, Arrow and Highlight: **press, drag out a shape,
 release.** One of the four gesture families [`super`]'s header tabulates;

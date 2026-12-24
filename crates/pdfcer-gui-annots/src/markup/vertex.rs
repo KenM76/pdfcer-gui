@@ -1,16 +1,15 @@
-//! # `canvas::markup::vertex` — polyline and polygon, and the gesture the
+//! # `markup::vertex` — polyline and polygon, and the gesture the
 //! operator has to end
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/vertex.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/vertex.md`.
 
 use egui::{Pos2, Ui};
 use pdfcer_core::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
-use crate::app::actions::Action;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::tool;
-use crate::viewer;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::viewer;
 
 /// Where the in-progress vertex run lives between frames.
 ///
@@ -92,7 +91,7 @@ pub fn page_point(at: Pos2, page: &Page) -> Option<(f64, f64)> {
 ///
 /// The one reading of Shift for this gesture: the click and the preview both
 /// call it, so the vertex placed is the one the rubber segment showed.
-pub(in crate::canvas) fn aim(
+pub fn aim(
     ctx: &egui::Context,
     page_index: usize,
     kind: MarkupKind,
@@ -111,13 +110,13 @@ pub(in crate::canvas) fn aim(
         viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
     });
     match from {
-        Some(from) => crate::canvas::constrain::direction(ctx, true, from, at),
+        Some(from) => pdfcer_gui_base::constrain::direction(ctx, true, from, at),
         None => at,
     }
 }
 
 /// **The one commit path**, reached by both endings.
-pub(crate) fn commit(run: &mut VertexRun, actions: &mut Vec<Action>, pen: super::pen::Pen) -> bool {
+pub fn commit(run: &mut VertexRun, actions: &mut Vec<Action>, pen: super::pen::Pen) -> bool {
     let geometry = Geometry::Vertices(run.vertices.clone());
     match super::action(run.kind, run.page_index, geometry, pen) {
         Ok(raised) => {
@@ -157,7 +156,7 @@ pub(crate) fn commit(run: &mut VertexRun, actions: &mut Vec<Action>, pen: super:
     clippy::too_many_arguments,
     reason = "a gesture entry point's inputs are eight independent facts about one frame — the pen, the armed kind, two pointer positions, the page, its geometry, the phase and the action queue. Grouping any subset into a struct would be grouping by arity rather than by meaning, and the resulting type would have no name that was true." // ui-text-exempt: lint justification, never displayed
 )]
-pub(crate) fn click(
+pub fn click(
     pen: super::pen::Pen,
     ctx: &egui::Context,
     kind: MarkupKind,
@@ -209,18 +208,16 @@ pub(crate) fn click(
 /// **Is there a vertex run waiting to be committed?** — the application state
 /// behind the `markup.finishable` condition.
 #[must_use]
-pub fn finishable(ctx: &egui::Context) -> bool {
-    pending(ctx).is_some()
+pub fn finishable(host: super::Host, ctx: &egui::Context) -> bool {
+    pending(host, ctx).is_some()
 }
 
 /// The run that both halves of the Finish control are about, or `None`.
 ///
 /// One derivation behind [`finishable`] and [`finish`], for the reason
 /// `measure::circular::pending` gives.
-fn pending(ctx: &egui::Context) -> Option<VertexRun> {
-    let armed = super::highlight::drawn_as(ctx, tool::selected(ctx))
-        .markup_kind()
-        .filter(|k| k.is_vertex())?;
+fn pending(host: super::Host, ctx: &egui::Context) -> Option<VertexRun> {
+    let armed = super::highlight::drawn_kind(ctx, (host.armed)(ctx)).filter(|k| k.is_vertex())?;
     let run = read(ctx)?;
     if run.kind != armed {
         return None;
@@ -244,18 +241,24 @@ fn pending(ctx: &egui::Context) -> Option<VertexRun> {
 
 /// **The `markup.finish` command's whole effect**, reporting whether it did
 /// anything.
-pub fn finish(ctx: &egui::Context, actions: &mut Vec<Action>, pen: super::pen::Pen) -> bool {
-    finish_via(ctx, actions, pen, "command") // ui-text-exempt: a trace value, never displayed
+pub fn finish(
+    host: super::Host,
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+    pen: super::pen::Pen,
+) -> bool {
+    finish_via(host, ctx, actions, pen, "command") // ui-text-exempt: a trace value, never displayed
 }
 
 /// [`finish`], naming the ending that asked on the `markup-finish` line.
 fn finish_via(
+    host: super::Host,
     ctx: &egui::Context,
     actions: &mut Vec<Action>,
     pen: super::pen::Pen,
     via: &'static str,
 ) -> bool {
-    let Some(mut run) = pending(ctx) else {
+    let Some(mut run) = pending(host, ctx) else {
         return false;
     };
     let (kind, page_index) = (run.kind, run.page_index);
@@ -278,13 +281,18 @@ fn finish_via(
 /// a double-click do, and Backspace takes back its last vertex. Each key is
 /// consumed only when it acted, so with no run in progress Backspace still
 /// reaches the canvas's Delete. Nothing happens while a text field has focus.
-pub fn keys(ctx: &egui::Context, actions: &mut Vec<Action>, pen: super::pen::Pen) {
-    if crate::canvas::textedit::composing(ctx) || !pending(ctx).is_some_and(|r| r.in_progress()) {
+pub fn keys(
+    host: super::Host,
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+    pen: super::pen::Pen,
+) {
+    if (host.composing)(ctx) || !pending(host, ctx).is_some_and(|r| r.in_progress()) {
         return;
     }
     let consume = |key| ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key));
     if consume(egui::Key::Enter) {
-        let finished = finish(ctx, actions, pen);
+        let finished = finish(host, ctx, actions, pen);
         crate::diag::trace(|| format!("markup-vertex-key key=enter finished={finished}"));
     } else if consume(egui::Key::Backspace) {
         let Some(mut run) = read(ctx) else {
@@ -305,12 +313,17 @@ pub fn keys(ctx: &egui::Context, actions: &mut Vec<Action>, pen: super::pen::Pen
 /// whenever there is enough of it — the rule a text draft follows. The finish
 /// is the `markup.finish` command's own path, so the three endings author the
 /// same annotation.
-pub fn escape(ctx: &egui::Context, actions: &mut Vec<Action>, pen: super::pen::Pen) -> bool {
+pub fn escape(
+    host: super::Host,
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+    pen: super::pen::Pen,
+) -> bool {
     if read(ctx).is_none_or(|r| !r.in_progress()) {
         return false;
     }
     // ui-text-exempt: a trace value, never displayed
-    if finish_via(ctx, actions, pen, "escape") {
+    if finish_via(host, ctx, actions, pen, "escape") {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=FinishedMarkupVertexRun".to_owned()
@@ -337,7 +350,7 @@ pub fn abandon(ctx: &egui::Context) -> bool {
 }
 
 /// **Draw what the next click would add, and what Finish would commit.**
-pub(in crate::canvas) fn preview(
+pub fn preview(
     ui: &Ui,
     page: Option<&Page>,
     page_index: usize,
@@ -395,15 +408,15 @@ pub(in crate::canvas) fn preview(
 }
 
 /// PDF user space → screen, both hops.
-pub(in crate::canvas) fn to_screen(x: f64, y: f64, page: &Page, map: &PageMapping) -> Option<Pos2> {
+pub fn to_screen(x: f64, y: f64, page: &Page, map: &PageMapping) -> Option<Pos2> {
     #[allow(clippy::cast_possible_truncation)]
     let canvas = viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)?;
     Some(map.to_screen(canvas))
 }
 
 /// Plant a run in memory, for tests in sibling modules.
-#[cfg(test)]
-pub(crate) fn plant_run_for_test(ctx: &egui::Context, page_index: usize, kind: MarkupKind) {
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn plant_run_for_test(ctx: &egui::Context, page_index: usize, kind: MarkupKind) {
     store(
         ctx,
         VertexRun {
@@ -415,8 +428,8 @@ pub(crate) fn plant_run_for_test(ctx: &egui::Context, page_index: usize, kind: M
 }
 
 /// Plant a **two-vertex** run, which is a polyline and is not a polygon.
-#[cfg(test)]
-pub(crate) fn plant_short_run_for_test(ctx: &egui::Context, page_index: usize, kind: MarkupKind) {
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn plant_short_run_for_test(ctx: &egui::Context, page_index: usize, kind: MarkupKind) {
     store(
         ctx,
         VertexRun {
@@ -430,7 +443,7 @@ pub(crate) fn plant_short_run_for_test(ctx: &egui::Context, page_index: usize, k
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::tool::CanvasTool;
+    use crate::markup::testhost::{HOST, arm};
     use pdfcer_core::object::ObjId;
     use pdfcer_core::page_tree::Rect as PageRect;
 
@@ -450,7 +463,7 @@ mod tests {
         let mut actions = Vec::new();
         for &(x, y) in points {
             click(
-                crate::canvas::markup::pen::Pen::default(),
+                crate::markup::pen::Pen::default(),
                 ctx,
                 kind,
                 0,
@@ -499,7 +512,7 @@ mod tests {
             &[(10.0, 10.0), (40.0, 20.0), (60.0, 50.0)],
         );
         click(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             &ctx,
             MarkupKind::PolyLine,
             0,
@@ -535,7 +548,7 @@ mod tests {
             &[(10.0, 10.0), (90.0, 20.0), (50.0, 80.0)],
         );
         click(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             &by_click,
             MarkupKind::Polygon,
             0,
@@ -547,7 +560,7 @@ mod tests {
 
         // Ending 2: the ribbon command, through `egui::Memory`.
         let by_command = egui::Context::default();
-        tool::select(&by_command, CanvasTool::Markup(MarkupKind::Polygon));
+        arm(&by_command, Some(MarkupKind::Polygon));
         let _ = run_clicks(
             &by_command,
             MarkupKind::Polygon,
@@ -556,9 +569,10 @@ mod tests {
         let mut command_actions = Vec::new();
         assert!(
             finish(
+                HOST,
                 &by_command,
                 &mut command_actions,
-                crate::canvas::markup::pen::Pen::default()
+                crate::markup::pen::Pen::default()
             ),
             "the command finishes"
         );
@@ -576,13 +590,13 @@ mod tests {
     fn finish_lights_after_two_clicks_for_a_polyline_and_three_for_a_polygon() {
         for (kind, needed) in [(MarkupKind::PolyLine, 2_usize), (MarkupKind::Polygon, 3)] {
             let ctx = egui::Context::default();
-            tool::select(&ctx, CanvasTool::Markup(kind));
-            assert!(!finishable(&ctx), "{kind:?}: nothing clicked yet");
+            arm(&ctx, Some(kind));
+            assert!(!finishable(HOST, &ctx), "{kind:?}: nothing clicked yet");
             let points = [(10.0_f32, 10.0_f32), (90.0, 20.0), (50.0, 80.0)];
             for (n, &p) in points.iter().enumerate() {
                 let _ = run_clicks(&ctx, kind, &[p]);
                 assert_eq!(
-                    finishable(&ctx),
+                    finishable(HOST, &ctx),
                     n + 1 >= needed,
                     "{kind:?} after {} click(s)",
                     n + 1
@@ -596,32 +610,28 @@ mod tests {
     #[test]
     fn finish_needs_the_tool_armed_and_asking_creates_nothing() {
         let ctx = egui::Context::default();
-        tool::select(&ctx, CanvasTool::Markup(MarkupKind::Polygon));
-        assert!(!finishable(&ctx));
+        arm(&ctx, Some(MarkupKind::Polygon));
+        assert!(!finishable(HOST, &ctx));
         assert!(read(&ctx).is_none(), "the question must not answer itself");
 
         plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
-        assert!(finishable(&ctx));
+        assert!(finishable(HOST, &ctx));
 
-        tool::select(&ctx, CanvasTool::Select);
+        arm(&ctx, None);
         assert!(
-            !finishable(&ctx),
+            !finishable(HOST, &ctx),
             "a run nothing is drawing must not keep offering Finish"
         );
         let mut actions = Vec::new();
         assert!(
-            !finish(
-                &ctx,
-                &mut actions,
-                crate::canvas::markup::pen::Pen::default()
-            ),
+            !finish(HOST, &ctx, &mut actions, crate::markup::pen::Pen::default()),
             "…and the command refuses it too, by the same predicate"
         );
         assert!(actions.is_empty());
 
         // A different vertex kind armed is not this run's ending either.
-        tool::select(&ctx, CanvasTool::Markup(MarkupKind::PolyLine));
-        assert!(!finishable(&ctx));
+        arm(&ctx, Some(MarkupKind::PolyLine));
+        assert!(!finishable(HOST, &ctx));
     }
 
     /// **A change of kind or of page discards the run** — §2's two
@@ -663,17 +673,17 @@ mod tests {
     #[test]
     fn escape_finishes_a_long_run_and_abandons_a_short_one() {
         let ctx = egui::Context::default();
-        let pen = crate::canvas::markup::pen::Pen::default();
+        let pen = crate::markup::pen::Pen::default();
         let mut actions = Vec::new();
         assert!(
-            !escape(&ctx, &mut actions, pen),
+            !escape(HOST, &ctx, &mut actions, pen),
             "no run: the key is not ours"
         );
 
-        tool::arm_markup(&ctx, MarkupKind::Polygon);
+        arm(&ctx, Some(MarkupKind::Polygon));
         let three = [(10.0, 10.0), (40.0, 20.0), (25.0, 45.0)];
         let _ = run_clicks(&ctx, MarkupKind::Polygon, &three);
-        assert!(escape(&ctx, &mut actions, pen));
+        assert!(escape(HOST, &ctx, &mut actions, pen));
         assert!(
             matches!(
                 actions.as_slice(),
@@ -691,7 +701,10 @@ mod tests {
 
         actions.clear();
         let _ = run_clicks(&ctx, MarkupKind::Polygon, &three[..2]);
-        assert!(escape(&ctx, &mut actions, pen), "the press is still taken");
+        assert!(
+            escape(HOST, &ctx, &mut actions, pen),
+            "the press is still taken"
+        );
         assert!(actions.is_empty(), "two corners are not a polygon");
         assert!(read(&ctx).is_none(), "and the short run is gone");
     }
@@ -704,7 +717,7 @@ mod tests {
         let page = test_page();
         let mut actions = run_clicks(&ctx, MarkupKind::Polygon, &[(10.0, 10.0), (40.0, 20.0)]);
         click(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             &ctx,
             MarkupKind::Polygon,
             0,
@@ -728,7 +741,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut actions = Vec::new();
         click(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             &ctx,
             MarkupKind::PolyLine,
             0,

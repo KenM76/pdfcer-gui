@@ -5,7 +5,8 @@
 //! it and record its review status. The placing verbs author one from a
 //! dialog or a drag: the sticky note, text box and stamp, the operator's own
 //! stamp, the caret and Replace Text, the file, sound and media markers, and
-//! a Review mark as an annotation or as page content.
+//! a Review mark as an annotation or as page content. The markup gestures
+//! (`markup`) turn a drag, a trail, clicks or a text sweep into an action.
 //! The placing window (`dialogs::textannot`) takes the words, icon or stamp;
 //! `pdfcer-gui` owns its slot and re-exports it at `dialogs::textannot`.
 //!
@@ -41,6 +42,8 @@ mod host;
 mod inknodes;
 /// Several markups resized or turned by one grip drag, as one undo step.
 mod many;
+/// What a markup annotation is, the gestures that draw one, and its pen.
+pub mod markup;
 /// Where a Review mark lands: an annotation or the page's content.
 pub mod markupdest;
 /// Route a `NewComment` to its placing verb.

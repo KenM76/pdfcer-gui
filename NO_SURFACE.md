@@ -57,10 +57,10 @@ job.
 
 | Tunable | Value | Defined | Surface / verdict |
 |---|---|---|---|
-| Preview arrow head length | 14.0 px, screen space | `canvas/markup/band.rs:198` | none, and must not have one |
-| Preview arrow head angle | 0.42 rad | `canvas/markup/band.rs:200` | same |
-| Highlight preview wash alpha | 90 of 255 | `canvas/markup/band.rs:325` | same |
-| Ellipse preview tessellation | 48 segments | `canvas/markup/band.rs:188` | same |
+| Preview arrow head length | 14.0 px, screen space | `pdfcer-gui-annots` `markup::band::HEAD_LEN_PX` | none, and must not have one |
+| Preview arrow head angle | 0.42 rad | `markup::band::HEAD_ANGLE` | same |
+| Highlight preview wash alpha | 90 of 255 | `markup::band::highlight_wash` | same |
+| Ellipse preview tessellation | 48 segments | `markup::band::ELLIPSE_SEGMENTS` | same |
 | Pen width range | 0.25 to 12.0 pt | `markuppen::MIN_WIDTH_PTS`, `MAX_WIDTH_PTS` (base) | none — the bounds of a live control |
 | Pen opacity floor | 0.1 | `markuppen::MIN_OPACITY` (base) | none, deliberate |
 | Author `/T` and modification date `/M` on markups authored from geometry | never written | `app/actions/apply.rs:672,843` | none — nothing is blocked |

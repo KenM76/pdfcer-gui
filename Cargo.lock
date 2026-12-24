@@ -3263,6 +3263,7 @@ dependencies = [
  "egui",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-properties",
 ]
 
 [[package]]

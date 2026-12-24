@@ -1,12 +1,12 @@
-//! # `canvas::markup::text` — underline, strikeout and squiggly: markup whose
+//! # `markup::text` — underline, strikeout and squiggly: markup whose
 //! operand is a **selection**, not a drag
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/text.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/text.md`.
 
 use pdfcer_core::annot_author::{MarkupSpec, Quad};
 
-use crate::app::actions::Action;
-use crate::canvas::textsel::TextSelection;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::textselection::TextSelection;
 
 pub use pdfcer_gui_base::markupkind::TextMarkKind;
 
@@ -103,7 +103,7 @@ pub struct Swept<'a> {
     /// The pen, for the wash.
     pub pen: super::pen::Pen,
     /// The open document, for its text and its page.
-    pub doc: &'a crate::app::state::OpenDoc,
+    pub doc: &'a pdfcer_gui_base::opendoc::OpenDoc,
     /// The page on screen.
     pub page_index: usize,
     /// The drag's two endpoints, in canvas space.
@@ -111,10 +111,14 @@ pub struct Swept<'a> {
     /// See [`Self::from`].
     pub to: egui::Pos2,
     /// Where the gesture is.
-    pub phase: crate::canvas::gesture::Phase,
+    pub phase: crate::markup::Phase,
 }
 
-pub fn swept(frame: Swept<'_>, actions: &mut Vec<Action>) -> Option<Vec<egui::Rect>> {
+pub fn swept(
+    host: super::Host,
+    frame: Swept<'_>,
+    actions: &mut Vec<Action>,
+) -> Option<Vec<egui::Rect>> {
     let Swept {
         kind,
         pen,
@@ -127,14 +131,7 @@ pub fn swept(frame: Swept<'_>, actions: &mut Vec<Action>) -> Option<Vec<egui::Re
     if kind != super::MarkupKind::Highlight {
         return None;
     }
-    let page_text = doc.page_text()?;
-    let page = doc.pages.get(page_index)?;
-    // The SAME options the extraction ran with — `textsel::PageContext::opts`
-    // — so the runs this drag sweeps are segmented exactly as the runs the
-    // canvas paints and the find bar searches.
-    let ctx =
-        crate::canvas::textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
-    let mut selection = crate::canvas::textsel::drag(&ctx, from, to)?;
+    let mut selection = (host.text_drag)(doc, page_index, from, to)?;
     let dropped = clamp(&mut selection, from, to);
     let marks = selection.highlights(page_index, doc.edit_epoch);
     if marks.is_empty() {
@@ -146,7 +143,7 @@ pub fn swept(frame: Swept<'_>, actions: &mut Vec<Action>) -> Option<Vec<egui::Re
         return None;
     }
     let marks = marks.to_vec();
-    if phase == crate::canvas::gesture::Phase::Complete {
+    if phase == crate::markup::Phase::Complete {
         match mark(
             TextMarkKind::Highlight,
             Some(&selection),
@@ -157,7 +154,7 @@ pub fn swept(frame: Swept<'_>, actions: &mut Vec<Action>) -> Option<Vec<egui::Re
                 trace_commit(TextMarkKind::Highlight, page_index, marks.len());
                 if dropped > 0 {
                     crate::diag::trace(|| format!("highlight-clamped dropped={dropped}"));
-                    crate::app::actions::record_note(
+                    pdfcer_gui_base::editdisclosure::record_note(
                         doc.edit_epoch,
                         crate::text::highlight::clamped(dropped),
                     );
@@ -194,6 +191,33 @@ fn clamp(selection: &mut TextSelection, from: egui::Pos2, to: egui::Pos2) -> usi
     selection.retain_lines(|q| q.intersects(reach)).unwrap_or(0)
 }
 
+/// A selection built from nothing but a page, a revision and a list of
+/// page-space boxes — for the tests of the modules that **consume** one.
+#[cfg(any(test, feature = "test-hooks"))]
+#[must_use]
+pub fn selection_for_test(page: usize, epoch: u64, page_quads: Vec<Quad>) -> TextSelection {
+    let quads = page_quads
+        .iter()
+        .map(|q| {
+            egui::Rect::from_min_max(
+                egui::Pos2::new(q.ll.0 as f32, q.ll.1 as f32),
+                egui::Pos2::new(q.ur.0 as f32, q.ur.1 as f32),
+            )
+        })
+        .collect();
+    // The text is empty: a copy is what `resolve` produces from real runs,
+    // and these tests are about the geometry.
+    TextSelection::new(
+        page,
+        pdfcer_core::text_edit::TextPosition::new(0, 0),
+        pdfcer_core::text_edit::TextPosition::new(0, 0),
+        epoch,
+        quads,
+        page_quads,
+        String::new(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -208,7 +232,7 @@ mod tests {
 
     /// A selection over `lines` lines of the given page, stamped with `epoch`.
     fn selection(page: usize, epoch: u64, lines: usize) -> TextSelection {
-        crate::canvas::textsel::selection_for_test(
+        selection_for_test(
             page,
             epoch,
             (0..lines).map(|i| quad(700.0 - 12.0 * i as f64)).collect(),
@@ -216,8 +240,8 @@ mod tests {
     }
 
     /// The default pen, for the tests whose subject is not the colour.
-    fn pen() -> crate::canvas::markup::pen::Pen {
-        crate::canvas::markup::pen::Pen::default()
+    fn pen() -> crate::markup::pen::Pen {
+        crate::markup::pen::Pen::default()
     }
 
     // -----------------------------------------------------------------
@@ -285,7 +309,7 @@ mod tests {
     /// **Each text kind takes its OWN pen, and no two share one.**
     #[test]
     fn each_text_kind_takes_its_own_pen() {
-        use crate::canvas::markup::pen::PenSlot;
+        use crate::markup::pen::PenSlot;
         // Every variant, including Highlight — which is deliberately NOT in
         // `TextMarkKind::ALL` (it is reached by a band gesture) and is exactly
         // the one a careless edit would route somewhere else.
@@ -328,17 +352,17 @@ mod tests {
         // swatch or the feature changes colour depending on how it was drawn.
         assert_eq!(
             TextMarkKind::Highlight.slot(),
-            crate::canvas::markup::pen::PenSlot::Highlighter
+            crate::markup::pen::PenSlot::Highlighter
         );
         assert_eq!(
-            crate::canvas::markup::pen::PenSlot::of(crate::canvas::markup::MarkupKind::Highlight),
-            crate::canvas::markup::pen::PenSlot::Highlighter
+            crate::markup::pen::PenSlot::of(crate::markup::MarkupKind::Highlight),
+            crate::markup::pen::PenSlot::Highlighter
         );
     }
 
     /// A pen whose eight slots hold eight distinguishable values.
-    fn planted_pen() -> crate::canvas::markup::pen::Pen {
-        use crate::canvas::markup::pen::{Pen, PenSlot};
+    fn planted_pen() -> crate::markup::pen::Pen {
+        use crate::markup::pen::{Pen, PenSlot};
         let mut pen = Pen::default();
         for (i, slot) in PenSlot::ALL.iter().enumerate() {
             #[allow(clippy::cast_possible_truncation)]
@@ -393,7 +417,7 @@ mod tests {
     /// engine geometry that draws nothing.
     #[test]
     fn a_selection_with_no_boxes_authors_nothing() {
-        let empty = crate::canvas::textsel::selection_for_test(0, 1, Vec::new());
+        let empty = selection_for_test(0, 1, Vec::new());
         assert_eq!(
             mark(TextMarkKind::Underline, Some(&empty), 1, pen()),
             Err(Refusal::NoQuads)

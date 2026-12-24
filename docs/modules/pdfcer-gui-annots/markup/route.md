@@ -1,4 +1,4 @@
-# `pdfcer-gui/canvas/markup/route`
+# `pdfcer-gui-annots/markup/route`
 
 ## Item notes
 

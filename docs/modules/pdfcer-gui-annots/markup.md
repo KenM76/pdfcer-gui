@@ -1,4 +1,23 @@
-# `canvas::markup` — what a markup annotation IS, and the pen it is drawn with
+# `pdfcer-gui-annots` `markup` — what a markup annotation IS, and the pen it is drawn with
+
+## Where it lives, and what it asks the application
+
+The gestures live in `pdfcer-gui-annots` and queue `Action`s; the
+application's funnel applies them. `pdfcer-gui`'s `canvas::markup` is the
+wiring: it re-exports this module at that path, supplies `HOST`, and keeps the
+old-signature entry points (`vertex::{finishable, finish, keys, escape}`,
+`highlight::{pen_for, drawn_as}`, `ink::sync`, `route::drag`). `Host` carries
+three answers only the application has:
+
+| Field | Answer |
+|---|---|
+| `armed` | the armed canvas tool's markup kind, before the highlighter's shape resolves |
+| `composing` | whether a text edit is composing, so Enter and Backspace are its |
+| `text_drag` | the `TextSelection` a drag sweeps, built with `textsel::PageContext`'s options |
+
+`Phase` is declared here and re-exported at `canvas::gesture::Phase`.
+`ink::sync` takes whether the active drag is freehand; the wiring derives it
+from the gesture machine's `DragKind`.
 
 ## The defect this module exists so that we never ship again
 

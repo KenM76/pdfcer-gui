@@ -1,15 +1,15 @@
-//! # `canvas::markup::ink` — freehand, and the hundreds of points nobody asked
+//! # `markup::ink` — freehand, and the hundreds of points nobody asked
 //! for
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/ink.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/ink.md`.
 
 use egui::Pos2;
 use pdfcer_core::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
-use crate::app::actions::Action;
-use crate::canvas::gesture::{DragKind, Phase};
-use crate::canvas::mapping::PageMapping;
+use crate::markup::Phase;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
 
 /// Where the trail lives between the frames of one drag.
 // ui-text-exempt: an `egui::Id` source string, never displayed.
@@ -44,16 +44,16 @@ fn clear(ctx: &egui::Context) {
 }
 
 /// **Keep the trail alive exactly while a freehand drag is** — §2's derived
-/// lifetime, in one line.
-pub(in crate::canvas) fn sync(ctx: &egui::Context, active: Option<DragKind>) {
-    let freehand = matches!(active, Some(DragKind::Markup(kind)) if kind.is_freehand());
+/// lifetime, in one line. `freehand` is whether the active drag draws a
+/// freehand kind.
+pub fn sync(ctx: &egui::Context, freehand: bool) {
     if !freehand && read(ctx).is_some() {
         clear(ctx);
     }
 }
 
 /// **Everything one frame of a freehand drag is resolved against.**
-pub(in crate::canvas) struct Stroke<'a> {
+pub struct Stroke<'a> {
     /// Where the trail is stored between the frames of this drag.
     pub ctx: &'a egui::Context,
     /// Which markup kind is armed. Checked rather than assumed — see [`drag`]'s
@@ -75,7 +75,7 @@ pub(in crate::canvas) struct Stroke<'a> {
 }
 
 /// Apply one frame of a freehand drag: extend the trail, or commit the stroke.
-pub(in crate::canvas) fn drag(
+pub fn drag(
     pen: super::pen::Pen,
     stroke: Stroke<'_>,
     actions: &mut Vec<Action>,
@@ -176,7 +176,7 @@ fn commit(
 }
 
 /// Paint the freehand trail.
-pub(in crate::canvas) fn draw_preview(
+pub fn draw_preview(
     painter: &egui::Painter,
     map: &PageMapping,
     trail: &[Pos2],
@@ -404,7 +404,7 @@ mod tests {
         let at = Pos2::new(40.0, 40.0);
         for _ in 0..50 {
             let _ = drag(
-                crate::canvas::markup::pen::Pen::default(),
+                crate::markup::pen::Pen::default(),
                 Stroke {
                     ctx: &ctx,
                     kind: MarkupKind::Ink,
@@ -434,7 +434,7 @@ mod tests {
         let mut actions = Vec::new();
         for step in 0..5 {
             let _ = drag(
-                crate::canvas::markup::pen::Pen::default(),
+                crate::markup::pen::Pen::default(),
                 Stroke {
                     ctx: &ctx,
                     kind: MarkupKind::Ink,
@@ -450,17 +450,17 @@ mod tests {
         assert!(read(&ctx).is_some(), "a trail is in flight");
 
         // Still in flight: nothing is discarded.
-        sync(&ctx, Some(DragKind::Markup(MarkupKind::Ink)));
+        sync(&ctx, MarkupKind::Ink.is_freehand());
         assert!(read(&ctx).is_some());
 
         // Escaped, interrupted, or simply over — all three are `None`.
-        sync(&ctx, None);
+        sync(&ctx, false);
         assert!(read(&ctx).is_none(), "the trail must not outlive its drag");
 
         // …and another kind of drag is not this one, so a band started after an
         // interrupted stroke does not inherit its points.
         let _ = drag(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             Stroke {
                 ctx: &ctx,
                 kind: MarkupKind::Ink,
@@ -472,7 +472,7 @@ mod tests {
             },
             &mut actions,
         );
-        sync(&ctx, Some(DragKind::Markup(MarkupKind::Rectangle)));
+        sync(&ctx, MarkupKind::Rectangle.is_freehand());
         assert!(read(&ctx).is_none());
     }
 
@@ -491,7 +491,7 @@ mod tests {
         ] {
             assert_eq!(
                 drag(
-                    crate::canvas::markup::pen::Pen::default(),
+                    crate::markup::pen::Pen::default(),
                     Stroke {
                         ctx: &ctx,
                         kind,
@@ -521,7 +521,7 @@ mod tests {
         let mut last = None;
         for (i, p) in trail.iter().enumerate() {
             last = drag(
-                crate::canvas::markup::pen::Pen::default(),
+                crate::markup::pen::Pen::default(),
                 Stroke {
                     ctx: &ctx,
                     kind: MarkupKind::Ink,

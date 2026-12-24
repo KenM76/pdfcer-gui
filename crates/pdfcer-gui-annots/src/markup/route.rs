@@ -1,4 +1,4 @@
-//! # `canvas::markup::route` — which markup gesture one drag reaches
+//! # `markup::route` — which markup gesture one drag reaches
 //!
 //!
 //! ## The seam, and it is the same one `canvas::dragroute` draws
@@ -28,12 +28,12 @@
 //! there is what a drawing office wants and is more than the reference
 //! application offers.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/route.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/route.md`.
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::canvas::gesture::Phase;
-use crate::canvas::markup::{self, MarkupKind};
+use crate::markup::Phase;
+use crate::markup::{self, MarkupKind};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What one frame of a markup drag produced — at most one is `Some`.
 #[derive(Default)]
@@ -67,7 +67,7 @@ pub struct Drag<'a> {
 }
 
 /// Route one frame of a markup drag to the gesture the kind and the page name.
-pub fn drag(frame: Drag<'_>, actions: &mut Vec<Action>) -> Previews {
+pub fn drag(host: markup::Host, frame: Drag<'_>, actions: &mut Vec<Action>) -> Previews {
     let Drag {
         ctx,
         kind,
@@ -96,6 +96,7 @@ pub fn drag(frame: Drag<'_>, actions: &mut Vec<Action>) -> Previews {
     } else if let Some(marks) = (pen.wash != markup::pen::Wash::Area)
         .then(|| {
             markup::text::swept(
+                host,
                 markup::text::Swept {
                     kind,
                     pen,

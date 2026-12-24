@@ -1,4 +1,4 @@
-# `pdfcer-gui/canvas/markup/tests`
+# `pdfcer-gui-annots/markup/tests`
 
 ## Item notes
 

@@ -1,19 +1,19 @@
-//! # `canvas::markup::band` — the two-point rubber band
+//! # `markup::band` — the two-point rubber band
 //!
 //! Rectangle, Ellipse, Arrow and Highlight: **press, drag out a shape,
 //! release.** One of the four gesture families [`super`]'s header tabulates;
 //! [`super::vertex`] and [`super::ink`] own the other shapes.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/markup/band.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/band.md`.
 
 use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind};
 use pdfcer_core::page_tree::Page;
 
 use super::{Geometry, MarkupKind, Refusal};
-use crate::app::actions::Action;
-use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
-use crate::viewer;
+use crate::markup::Phase;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::viewer;
 
 /// A markup drag in flight, in **canvas space**, ready to be drawn.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -203,7 +203,7 @@ fn highlight_wash(kind: MarkupKind, pen: super::pen::Pen) -> egui::Color32 {
 /// **Paint a text-following highlight's preview: one wash per line.**
 pub fn draw_text_marks(
     painter: &egui::Painter,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
     marks: &[egui::Rect],
     pen: super::pen::Pen,
 ) {
@@ -270,7 +270,7 @@ mod tests {
     /// a stray zoom would enter exactly there.
     #[test]
     fn the_same_drag_authors_the_same_page_coordinates_at_every_zoom() {
-        use crate::viewer::page_extent_pts;
+        use pdfcer_gui_base::viewer::page_extent_pts;
 
         let page = test_page(612.0, 792.0, 0);
         let extent = page_extent_pts(&page);
@@ -322,33 +322,16 @@ mod tests {
     // The gesture
     // -----------------------------------------------------------------
 
-    /// **A click with no drag never reaches this module at all**, and the
-    /// degenerate drag it would look like is refused.
+    /// **A click with no drag never reaches this module at all** (the app's
+    /// `canvas::markup` wiring tests hold that half), and the degenerate drag
+    /// it would look like is refused.
     #[test]
-    fn a_click_places_nothing_and_the_degenerate_drag_it_resembles_is_refused() {
-        use crate::canvas::gesture::{
-            DragKind, GestureOutcome, GestureState, PointerFrame, PressMeaning,
-        };
-
-        let mut gestures = GestureState::default();
-        let out = gestures.update(
-            PointerFrame {
-                clicked: true,
-                pos: Some(Pos2::new(150.0, 150.0)),
-                ..PointerFrame::default()
-            },
-            PressMeaning::dragging(DragKind::Markup(MarkupKind::Rectangle)),
-        );
-        assert!(
-            matches!(out, GestureOutcome::Click { .. }),
-            "a click must stay a click: {out:?}"
-        );
-
+    fn the_degenerate_drag_a_click_resembles_is_refused() {
         let page = test_page(612.0, 792.0, 0);
         let mut actions = Vec::new();
         let at = Pos2::new(150.0, 150.0);
         let preview = drag(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             MarkupKind::Rectangle,
             at,
             at,
@@ -373,7 +356,7 @@ mod tests {
 
         let mut actions = Vec::new();
         let preview = drag(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             MarkupKind::Ellipse,
             from,
             to,
@@ -393,7 +376,7 @@ mod tests {
         assert!(actions.is_empty(), "an in-flight drag must not commit");
 
         let preview = drag(
-            crate::canvas::markup::pen::Pen::default(),
+            crate::markup::pen::Pen::default(),
             MarkupKind::Ellipse,
             from,
             to,
@@ -423,7 +406,7 @@ mod tests {
             for phase in [Phase::InFlight, Phase::Complete] {
                 assert_eq!(
                     drag(
-                        crate::canvas::markup::pen::Pen::default(),
+                        crate::markup::pen::Pen::default(),
                         kind,
                         Pos2::new(10.0, 10.0),
                         Pos2::new(200.0, 160.0),
@@ -449,7 +432,7 @@ mod tests {
         for phase in [Phase::InFlight, Phase::Complete] {
             assert_eq!(
                 drag(
-                    crate::canvas::markup::pen::Pen::default(),
+                    crate::markup::pen::Pen::default(),
                     MarkupKind::Arrow,
                     Pos2::ZERO,
                     Pos2::new(10.0, 10.0),
@@ -499,14 +482,9 @@ mod tests {
     /// cannot disagree with the `/C` that lands in the file.
     #[test]
     fn the_highlight_wash_is_the_pen_colour_with_an_alpha() {
-        let pen = super::super::pen_color(
-            MarkupKind::Highlight,
-            crate::canvas::markup::pen::Pen::default(),
-        );
-        let wash = highlight_wash(
-            MarkupKind::Highlight,
-            crate::canvas::markup::pen::Pen::default(),
-        );
+        let pen =
+            super::super::pen_color(MarkupKind::Highlight, crate::markup::pen::Pen::default());
+        let wash = highlight_wash(MarkupKind::Highlight, crate::markup::pen::Pen::default());
         assert_eq!(
             wash,
             // NOT A THEME COLOUR: a test fixture rebuilding the value under test

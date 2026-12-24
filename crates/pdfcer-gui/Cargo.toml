@@ -498,6 +498,8 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, featu
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 # The measure tools' test hooks (`plant_*_for_test`), for the app's Escape-ladder tests.
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
+# The markup test hooks (`plant_*_for_test`, `selection_for_test`).
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
 # flate2 — used by ONE ignored test, `ocr::fixture::write_synthetic_image_only`,
 # which generates `fixtures/synthetic-image-only.pdf`: a genuinely image-only
 # PDF with no text layer, for verifying OCR end to end.

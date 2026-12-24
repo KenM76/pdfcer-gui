@@ -1,4 +1,4 @@
-# `canvas::markup::text` — underline, strikeout and squiggly: markup whose
+# `pdfcer-gui-annots` `markup::text` — underline, strikeout and squiggly: markup whose
 operand is a **selection**, not a drag
 
 Three kinds whose one blocker the operator stated in his own terms — *"they

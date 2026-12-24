@@ -591,29 +591,6 @@ pub fn keys(
 #[cfg(test)]
 mod tests;
 
-/// A selection built from nothing but a page, a revision and a list of
-/// page-space boxes — for the tests of the modules that **consume** one.
+/// A selection built from page-space boxes, for the tests of its consumers.
 #[cfg(test)]
-#[must_use]
-pub fn selection_for_test(page: usize, epoch: u64, page_quads: Vec<Quad>) -> TextSelection {
-    let quads = page_quads
-        .iter()
-        .map(|q| {
-            Rect::from_min_max(
-                Pos2::new(q.ll.0 as f32, q.ll.1 as f32),
-                Pos2::new(q.ur.0 as f32, q.ur.1 as f32),
-            )
-        })
-        .collect();
-    // The text is empty: a copy is what `resolve` produces from real runs,
-    // and these tests are about the geometry.
-    TextSelection::new(
-        page,
-        TextPosition::new(0, 0),
-        TextPosition::new(0, 0),
-        epoch,
-        quads,
-        page_quads,
-        String::new(),
-    )
-}
+pub use pdfcer_gui_annots::markup::text::selection_for_test;

@@ -21,14 +21,7 @@ use super::{DragKind, Grip, MarqueeIntent};
 use crate::canvas::markup::MarkupKind;
 use egui::{Pos2, Rect, Vec2};
 
-/// Whether a drag is still happening or has just finished.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Phase {
-    /// The pointer is still down. Draw, do not commit.
-    InFlight,
-    /// The pointer has been released. Commit.
-    Complete,
-}
+pub use pdfcer_gui_annots::markup::Phase;
 
 /// What the canvas should do about the pointer this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]

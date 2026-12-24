@@ -251,7 +251,7 @@ nothing are the same line.
 The defect it caught, which is why the pairing exists: a gesture machine drops its
 own drag on the frame it reports `Complete`, so anything reading the in-flight
 trail *after* `update` reads nothing. Read the trail **before** the machine
-advances (`canvas/markup/ink.rs` §2).
+advances (`pdfcer-gui-annots` `markup/ink.rs` §2).
 
 No unit test can see the order in which a frame calls two functions — that is a
 property of a call site, and a call site's effect is only observable in a running

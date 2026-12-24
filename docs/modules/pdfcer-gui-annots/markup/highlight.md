@@ -1,4 +1,4 @@
-# `canvas::markup::highlight` — what the highlighter draws
+# `pdfcer-gui-annots` `markup::highlight` — what the highlighter draws
 
 The Highlight tool has five shapes, chosen in Tool Options' Highlight block:
 
@@ -21,9 +21,10 @@ same blend a `/Highlight` has.
 
 The shape is a property of the highlighter, not a separate tool, so the
 ribbon keeps the highlighter pressed and Tool Options keeps its block.
-`drawn_as` is applied where the canvas decides behaviour — `tool::active`
-and the vertex run's `pending` — and `pen_for` where the pen is sampled
-(`canvas::present`, and the Finish command). Nothing else reads the shape.
+`drawn_kind` is applied where the canvas decides behaviour — the app's
+`canvas::markup::highlight::drawn_as` (read by `tool::active`) and the vertex
+run's `pending` — and `pen_for` where the pen is sampled (`canvas::present`,
+and the Finish command). Both read the armed tool through `Host::armed`. Nothing else reads the shape.
 
 ## Alt, and the text sweep's clamp
 

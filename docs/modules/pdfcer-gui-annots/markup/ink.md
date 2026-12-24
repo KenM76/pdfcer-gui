@@ -1,4 +1,4 @@
-# `canvas::markup::ink` — freehand, and the hundreds of points nobody asked
+# `pdfcer-gui-annots` `markup::ink` — freehand, and the hundreds of points nobody asked
 for
 
 `/Ink` (§12.5.6.12): **press, follow the pointer, release.** Drag-shaped, so
