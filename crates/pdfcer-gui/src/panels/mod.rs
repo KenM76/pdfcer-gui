@@ -62,7 +62,11 @@ pub fn show(
     state.sync(doc);
     match panel {
         Panel::Attachments => attachments::body(ui, doc, state, actions),
-        Panel::Bookmarks => bookmarks::body(ui, doc, state, actions),
+        Panel::Bookmarks => {
+            let authoring = crate::canvas::tool::capabilities(ui.ctx()).authors_anything();
+            let panel = state.bookmarks_mut();
+            bookmarks::body(ui, doc, panel, authoring, bookmarks::CLIPBOARD, actions);
+        }
         Panel::Layers => {
             let authoring = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
             layers::body(ui, doc, state.layers_search_mut(), authoring, actions);

@@ -81,30 +81,6 @@ trace it already wrote. The trace stays: it names the id and the reason for
 a reader of a machine they cannot see, and this names the remedy for the
 operator in front of it. Two audiences, two lines, one event.
 
-### `fn record_bookmark_move_refused`
-
-The whole point of the function, stated for whoever adds the next
-refusal to this gesture: **a refusal must be a sentence, never a silence.**
-A drag that is released and does nothing is this project's founding defect
-shape, and a bookmark drag is the worst instance of it — the row leaves the
-operator's pointer during the gesture, so a silence reads as *"it moved and
-I cannot find it"*, which is a state this very feature can genuinely
-produce.
-
-Called from **inside** the `vector_edit` closure, one position rather
-than [`record_rotate`]'s two, and the difference is worth stating: the
-shell-side condition that gesture words from the canvas — *"this landing is
-inside the thing you are dragging"* — is one the **engine** also refuses by
-name, so there is nothing left for the panel to say and nothing gained by a
-second door. The panel's forecast of it drives the caret and stops there.
-See [`Declined::BookmarkMoveIntoOwnSubtree`].
-
-`own_subtree` chooses between the two variants. A `bool` rather than the
-`EditError` itself, so this module stays free of the engine's error type —
-the same shape [`record_resize_not_rebuildable`] takes, and for the same
-reason: what reaches the bar is a sentence, and which sentence is the only
-fact that has to cross the boundary.
-
 ### `fn record_resize_not_rebuildable`
 
 Called from **inside** the `vector_edit` closure, which is unusual and is

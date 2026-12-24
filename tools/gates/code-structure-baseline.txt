@@ -284,10 +284,6 @@ fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row
-fn crates/pdfcer-gui/src/panels/bookmarks/add.rs::show
-fn crates/pdfcer-gui/src/panels/bookmarks/mod.rs::body
-fn crates/pdfcer-gui/src/panels/bookmarks/mod.rs::rows
-fn crates/pdfcer-gui/src/panels/comments/editor.rs::editor
 fn crates/pdfcer-gui/src/panels/docprops/stamps.rs::section
 fn crates/pdfcer-gui/src/panels/fonts.rs::body
 fn crates/pdfcer-gui/src/panels/fonts.rs::row_body

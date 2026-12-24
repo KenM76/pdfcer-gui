@@ -120,6 +120,12 @@ members = [
     # pdfcer-gui-layers — the Layers panel and its verbs; above base, the
     # funnel and the objects crate.
     "crates/pdfcer-gui-layers",
+    # pdfcer-gui-treedrop — the tree-drop geometry the Layers and Bookmarks
+    # panels share; egui and egui-shell only.
+    "crates/pdfcer-gui-treedrop",
+    # pdfcer-gui-bookmarks — the Bookmarks panel and its verbs; above base,
+    # the funnel and treedrop.
+    "crates/pdfcer-gui-bookmarks",
     # pdfcer-gui-export — what leaves the document: the export actions.
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.

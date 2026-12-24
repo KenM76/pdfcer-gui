@@ -60,7 +60,7 @@ mod row;
 mod tree;
 
 /// Where a drag over a drawn tree would land, and its caret.
-pub mod treedrop;
+pub use pdfcer_gui_treedrop as treedrop;
 
 /// The layer verbs every control here raises.
 pub mod actions;

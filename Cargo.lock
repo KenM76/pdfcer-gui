@@ -3210,6 +3210,7 @@ dependencies = [
  "pdfcer-gui-annots",
  "pdfcer-gui-attachments",
  "pdfcer-gui-base",
+ "pdfcer-gui-bookmarks",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-forms",
@@ -3308,6 +3309,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-bookmarks"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-treedrop",
+]
+
+[[package]]
 name = "pdfcer-gui-export"
 version = "0.1.0"
 dependencies = [
@@ -3366,6 +3378,7 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-funnel",
  "pdfcer-gui-objects",
+ "pdfcer-gui-treedrop",
 ]
 
 [[package]]
@@ -3541,6 +3554,14 @@ name = "pdfcer-gui-touch"
 version = "0.1.0"
 dependencies = [
  "egui",
+]
+
+[[package]]
+name = "pdfcer-gui-treedrop"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
 ]
 
 [[package]]

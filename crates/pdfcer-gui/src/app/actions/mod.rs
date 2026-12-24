@@ -18,7 +18,7 @@
 #![doc = include_str!("OVERVIEW.md")]
 
 /// Turning a bookmark's destination into the moves that arrive at it.
-pub mod destination;
+pub use pdfcer_gui_bookmarks::destination;
 /// **The verbs whose subject is a PREFERENCE rather than a document.**
 pub mod prefs;
 /// **Reordering a page's annotations** — O99. Its header carries why the
@@ -46,9 +46,10 @@ mod apply;
 pub use pdfcer_gui_attachments::attachments;
 /// The attachment and 3D-model verbs' host.
 mod attaching;
-/// The three verbs whose subject is one entry in the document's outline —
-/// add, rename, and delete-with-its-subtree.
-pub mod bookmarks;
+/// The verbs whose subject is one entry in the document's outline.
+pub use pdfcer_gui_bookmarks::actions as bookmarks;
+/// The host `Action::Bookmark` runs through: the edit funnel.
+mod bookmarking;
 /// A push button's picture: the picker, then `edit_widget`.
 mod buttonicon;
 /// A comparison's changes, written as comments.

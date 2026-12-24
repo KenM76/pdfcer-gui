@@ -35,18 +35,6 @@ pub(crate) fn record_node_tool_needs_edit_mode() {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::NodeToolNeedsEditMode));
 }
 
-/// Record that a **bookmark move** did not happen, and which of the two
-/// sentences it owes.
-pub(crate) fn record_bookmark_move_refused(own_subtree: bool) {
-    LAST.with_borrow_mut(|slot| {
-        *slot = Some(if own_subtree {
-            Declined::BookmarkMoveIntoOwnSubtree
-        } else {
-            Declined::BookmarkMoveRefused
-        });
-    });
-}
-
 /// Record that *"give this page its own copy"* did not happen.
 pub(crate) fn record_unshare(why: crate::text::unshare::UnshareRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::Unshare(why)));

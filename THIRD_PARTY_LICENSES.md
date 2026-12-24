@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 55 crate(s)
+- **MIT License** — used by 57 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7081,6 +7081,7 @@ Used by:
 - [pdfcer-gui-annots 0.1.0](https://crates.io/crates/pdfcer-gui-annots)
 - [pdfcer-gui-attachments 0.1.0](https://crates.io/crates/pdfcer-gui-attachments)
 - [pdfcer-gui-base 0.1.0](https://crates.io/crates/pdfcer-gui-base)
+- [pdfcer-gui-bookmarks 0.1.0](https://crates.io/crates/pdfcer-gui-bookmarks)
 - [pdfcer-gui-export 0.1.0](https://crates.io/crates/pdfcer-gui-export)
 - [pdfcer-gui-filedialog 0.1.0](https://crates.io/crates/pdfcer-gui-filedialog)
 - [pdfcer-gui-forms 0.1.0](https://crates.io/crates/pdfcer-gui-forms)
@@ -7102,6 +7103,7 @@ Used by:
 - [pdfcer-gui-signdialog 0.1.0](https://crates.io/crates/pdfcer-gui-signdialog)
 - [pdfcer-gui-textedit 0.1.0](https://crates.io/crates/pdfcer-gui-textedit)
 - [pdfcer-gui-touch 0.1.0](https://crates.io/crates/pdfcer-gui-touch)
+- [pdfcer-gui-treedrop 0.1.0](https://crates.io/crates/pdfcer-gui-treedrop)
 - [dpi 0.1.2](https://github.com/rust-windowing/winit)
 - [harfrust 0.7.0](https://github.com/harfbuzz/harfrust)
 - [i_key_sort 0.12.0](https://github.com/iShape-Rust/iKeySort)

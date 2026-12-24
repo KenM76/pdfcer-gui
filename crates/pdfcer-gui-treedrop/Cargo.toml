@@ -1,0 +1,17 @@
+# pdfcer-gui-treedrop: where a drag over a drawn tree would land, and its
+# caret. The band split, subtree bottom, `Landing` and insertion line the
+# Layers and Bookmarks panels share. Geometry and paint only.
+# `pdfcer-gui-layers` re-exports it at `treedrop`.
+#
+# Depends on egui and egui-shell only. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-treedrop"
+description = "The pdfcer-gui tree-drop geometry shared by its tree panels."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+egui-shell.workspace = true

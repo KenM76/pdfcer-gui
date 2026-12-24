@@ -10,7 +10,7 @@ recorders has: **it runs after the verb, over every verb.** A plain
 `record_edit_refused()` in the error arm would be correct for
 `edit_text` and destructive for six others — `record_rotate`,
 `record_unshare`, `record_resize_not_rebuildable`,
-`record_bookmark_move_refused`, `record_text_style` and
+`record_text_style` and
 `record_declined` are all called from **inside** the closure, so their
 sentence is already in the slot by the time the arm runs, and an
 unconditional write would replace *"turn on Scale line weight and this will

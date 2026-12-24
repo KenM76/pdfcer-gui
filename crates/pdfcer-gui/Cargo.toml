@@ -308,6 +308,9 @@ pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
 # pdfcer-gui-layers: the Layers panel and its verbs, re-exported at
 # `panels::layers` and `app::actions::layerassign`.
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
+# pdfcer-gui-bookmarks: the Bookmarks panel and its verbs, re-exported at
+# `panels::bookmarks`, `app::actions::bookmarks` and `app::actions::destination`.
+pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.

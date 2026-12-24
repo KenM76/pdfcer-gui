@@ -1,0 +1,155 @@
+//! # `pdfcer_gui_bookmarks::add` — writing a bookmark, and the `/Count` trap that
+//! comes with it
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/add.md`.
+
+use egui::Ui;
+
+use crate::text::panels as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::subactions::BookmarkAction;
+
+use super::BookmarksUi;
+use super::tree::{display_title, find};
+
+/// The region the title field publishes.
+pub const REGION_TITLE: &str = "bookmarks.new_title"; // ui-text-exempt: trace region name, never displayed
+/// The region the Add button publishes.
+pub const REGION_ADD: &str = "bookmarks.add"; // ui-text-exempt: trace region name, never displayed
+
+/// Draw the add-a-bookmark row.
+pub fn show(ui: &mut Ui, doc: &OpenDoc, ui_state: &mut BookmarksUi, actions: &mut Vec<Action>) {
+    let page = doc.view.page_index;
+    let outline = pdfcer_core::outline::read_outline(&doc.session.view());
+    // A parent that has gone — the document was edited, or reloaded — falls
+    // back to the top level rather than naming an object that is not there.
+    // Reachable through undo, which is the ordinary way an id stops resolving.
+    let parent = ui_state.selected.and_then(|id| find(&outline.items, id));
+    if ui_state.selected.is_some() && parent.is_none() {
+        ui_state.clear_selection();
+    }
+
+    ui.separator();
+    ui.label(t::bookmark_add_heading());
+
+    // --- where it goes -----------------------------------------------------
+    ui.horizontal(|ui| {
+        ui.label(match parent {
+            Some(item) => t::bookmark_add_under(&display_title(&item.title)),
+            None => t::bookmark_add_at_top().to_owned(),
+        });
+        // Offered only when there is something to clear, for the reason the
+        // Rename button in the groups window is: a control whose only possible
+        // effect is the state you are already in reads as broken.
+        if parent.is_some() && ui.button(t::bookmark_add_to_top_button()).clicked() {
+            // Through the state's own verb rather than by poking the field,
+            // because clearing the selection must also drop the rename draft
+            // held against it - the two are one act, and `clear_selection` is
+            // where that is written down once. See `super::BookmarksUi`.
+            ui_state.clear_selection();
+        }
+    });
+    ui.weak(t::bookmark_add_parent_hint());
+    ui.weak(t::bookmark_add_destination(page.saturating_add(1)));
+
+    // The `/Count` disclosure, said BEFORE the press. See the module header:
+    // a bookmark added under a collapsed parent is genuinely not visible, the
+    // panel is correct to show it that way, and an operator who was not told
+    // goes looking for a bookmark that is there.
+    if parent.is_some_and(|item| !item.open) {
+        ui.weak(t::bookmark_add_under_collapsed());
+    }
+
+    // --- the title and the button -----------------------------------------
+    title_row(ui, page, ui_state, actions);
+}
+
+/// The title field and the Add button.
+fn title_row(ui: &mut Ui, page: usize, ui_state: &mut BookmarksUi, actions: &mut Vec<Action>) {
+    ui.horizontal(|ui| {
+        let response = ui.add(
+            // escape-disposition: keeps-draft — the title lives in panel state and
+            // is committed by the Add button. Nothing clears it on focus loss.
+            egui::TextEdit::singleline(&mut ui_state.title)
+                .desired_width(160.0)
+                .hint_text(t::bookmark_add_title_hint()),
+        );
+        crate::diag::ui_rect(REGION_TITLE, response.rect);
+
+        let title = ui_state.title.trim().to_owned();
+        if title.is_empty() {
+            // Greyed WITH an explanation rather than absent: unlike the Rename
+            // button next door, this control is the *whole* of the feature, and
+            // a row that vanished until you typed would leave an operator
+            // looking for where bookmarks are added.
+            let disabled = ui.add_enabled(false, egui::Button::new(t::bookmark_add_button()));
+            crate::diag::ui_rect(REGION_ADD, disabled.rect);
+            //
+            // This read `on_hover_text`, and in egui 0.35 that builds
+            // `Tooltip::for_enabled`, which opens only when
+            // `response.enabled()` — so on a response that is already disabled
+            // it runs no content and paints nothing. The comment above
+            // promised *"greyed WITH an explanation"* and there was no
+            // explanation: the control was greyed, silent, and unexplainable
+            // by hovering, which is R9 breached by a one-word method name.
+            disabled.on_disabled_hover_text(t::bookmark_add_needs_a_title());
+        } else {
+            let button = ui.button(t::bookmark_add_button());
+            crate::diag::ui_rect(REGION_ADD, button.rect);
+            if button.clicked() {
+                crate::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed. The
+                    // LENGTH, not the text — a bookmark's name is the
+                    // operator's own words about their drawing.
+                    format!(
+                        "bookmark-add page={} under={:?} chars={}",
+                        page + 1,
+                        ui_state.selected.map(|id| id.num),
+                        title.chars().count()
+                    )
+                });
+                actions.push(Action::Bookmark(BookmarkAction::Add {
+                    parent: ui_state.selected,
+                    title,
+                    page,
+                }));
+                // Cleared so a second press cannot silently make a second
+                // bookmark with the same name under the same parent — which
+                // the engine would accept, and which would leave two
+                // indistinguishable rows.
+                ui_state.title.clear();
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The add row's own two strings still say what the module header promises.
+    ///
+    #[test]
+    fn the_collapsed_disclosure_names_the_consequence_rather_than_the_cause() {
+        let said = t::bookmark_add_under_collapsed();
+        // The operator's problem is that they will not SEE the bookmark. A
+        // sentence about `/Count` would be true and useless.
+        assert!(said.contains("expand"), "{said}");
+        assert!(
+            said.contains("still be in the file"),
+            "the add WORKED, and the sentence must not read as a failure: {said}"
+        );
+    }
+
+    /// An untitled parent is named by the stand-in, not by a gap in a sentence.
+    #[test]
+    fn an_untitled_parent_is_still_nameable() {
+        let sentence = t::bookmark_add_under(&display_title("   "));
+        assert!(sentence.contains(t::bookmark_untitled()), "{sentence}");
+        assert!(
+            !sentence.ends_with("Under "),
+            "a gap where the name should be: {sentence}"
+        );
+    }
+}

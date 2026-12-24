@@ -26,6 +26,8 @@ pub(crate) use pdfcer_gui_base::{clock, diag, text};
 pub mod attachannot;
 /// Mark where words are to be inserted, and Replace Text.
 pub mod caretannot;
+/// The Comments panel: the document's markup as a review work list.
+pub mod comments;
 /// Place one of the operator's own stamps.
 pub mod customstamp;
 /// Delete several annotations as one undo step.

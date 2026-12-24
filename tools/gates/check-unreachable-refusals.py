@@ -234,6 +234,8 @@ MARKER_ROOTS = (
     ROOT / "crates" / "pdfcer-gui-pages" / "src",
     ROOT / "crates" / "pdfcer-gui-attachments" / "src",
     ROOT / "crates" / "pdfcer-gui-layers" / "src",
+    ROOT / "crates" / "pdfcer-gui-treedrop" / "src",
+    ROOT / "crates" / "pdfcer-gui-bookmarks" / "src",
     ROOT / "crates" / "pdfcer-gui-objects" / "src",
     ROOT / "crates" / "pdfcer-gui-export" / "src",
     ROOT / "crates" / "pdfcer-gui-annots" / "src",

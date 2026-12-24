@@ -1209,7 +1209,7 @@ impl PdfcerApp {
             Action::UnembedFonts { request } => super::fonts::unembed(doc, &request),
             // The bookmark family — add, rename, delete-with-its-subtree.
             //
-            Action::Bookmark(action) => super::bookmarks::apply(doc, action),
+            Action::Bookmark(action) => super::bookmarking::apply(doc, action),
             Action::Link(action) => super::links::apply(doc, action),
             Action::Group(action) => super::group::apply(doc, action),
             // The attachment family — attach, remove, save one out.
