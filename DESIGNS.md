@@ -1926,9 +1926,9 @@ wording, when the engine splits the matching capability into its own crate
   `ocr_phase`), Remove OCR text (`remove_ocr`) and the page-scope radios they
   share (`page_scope`), beside `pdfcer-gui-ocr` because base depends on that
   crate. `pdfcer-gui` re-exports each window at `dialogs::`. The interpreter
-  that turns each page stays in `app::actions::deskew`; it reports each turn
+  that turns each page is `pdfcer_gui_ocrdialog::deskew`; it reports each turn
   and the run's fold through `pdfcer_gui_ocrdialog::runlog`, which the window
-  reads. Recognise text's word-list picker (the scripted answer and the native
+  reads, and that shared log is why it lives beside its dialog. Recognise text's word-list picker (the scripted answer and the native
   dialog) reaches the window through `host::Host`, supplied once by
   `dialogs::ocrhost::HOST`. Design:
   `docs/modules/pdfcer-gui-ocrdialog/dialogs/ocr.md`.
@@ -2902,12 +2902,12 @@ unfold-all.
 
 `crates/pdfcer-gui/src/app/actions/` holds 10,995 production lines in 89
 files (the crate-size gate's counter, `tools/gates/rustlines.code_line_count`;
-tests excluded) before the ce-dimension, OCR-layer and prepress slices moved. About 1,250 lines stay as
+tests excluded) before the ce-dimension, OCR-layer, prepress, merge, extract and deskew slices moved. About 1,250 lines stay as
 wiring: the `Action` router, the edit funnel, undo and redo, document
 lifecycle and view state.
 
-A verb moves behind a small `Funnel` struct of function pointers its crate
-defines and the app supplies once; every `decline::record_*` is one
+A verb moves behind `pdfcer_gui_funnel::Funnel`, a `Copy` struct of five
+required function pointers the app fills once; every `decline::record_*` is one
 assignment of a `Declined` value, so a moved verb records through a
 `fn(Declined)` pointer. The couplings that are not obstacles all live in
 `pdfcer-gui-base` (`OpenDoc`, `text::*`, `diag`, `canvas::target`, prefs,
@@ -2922,7 +2922,11 @@ panel modules.
 | OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
 | Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`) |
 | Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | next |
-| Page-set verbs (reorder, cross-document, extract, merge, deskew) | `pdfcer-gui-pages` | ~830 | pointers for pickers and settings exist or are small |
+| Page-set verbs: extract, merge | `pdfcer-gui-pages` | ~240 | moved (`actions::extract`, `actions::merge`) |
+| Deskew | `pdfcer-gui-ocrdialog` (it writes that crate's run log) | ~195 | moved (`deskew`) |
+| Page-set verbs: cross-document | stays | | needs the parked documents |
+| Page-set verbs: reorder | `pdfcer-gui-pages` | 168 | tangled: its wording lives in the app's text modules, and annots arrange and restack share it |
+| Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it) | 715 | needs `rc4::after_save`, settings, secrets |
 | 3D models and attachments | a 3D crate; attachments to objects or their own | 844 | many file pickers |
 | Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
@@ -2933,10 +2937,10 @@ panel modules.
 | Layers (OCG) | none yet | 452 | no home crate; objects is the candidate |
 | Wiring | stays | ~1,250 | stays |
 
-Open follow-up: there are two funnel types, `pdfcer_gui_measure::actions`'s and
-`pdfcer_gui_ocrdialog::funnel::Funnel<E>` (printdialog reuses the latter), and
-forms, annots, pages and textedit each carry a near-copy of the same funnel
-callbacks. The next step is one shared funnel crate below the feature crates. One shared type needs a crate all four depend on, and
-`pdfcer-gui-base` is at its ratchet (71,750 code lines) with no room until an
-equal amount moves out of it. A first attempt placed the measure funnel in base
-and failed `check-crate-size.py`, so it lives in `pdfcer-gui-measure`.
+The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
+`pdfcer-gui-base`). It sits below every feature crate because a type they all
+share needs a crate they all depend on, and `pdfcer-gui-base` is at its ratchet
+(71,750 code lines), so the type has a crate of its own. The five pointers are required, not `Option`, because the
+app fills all of them from one generic constructor. Measure, ocrdialog,
+printdialog, pages, forms, annots and textedit use it; the old measure and
+ocrdialog funnel paths re-export it. Design: `docs/modules/pdfcer-gui-funnel/lib.md`.
