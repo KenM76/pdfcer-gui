@@ -32,6 +32,9 @@ pub mod commandtext;
 /// One engine verb per item, folded into one undo step.
 pub mod foldeach;
 
+/// A canvas rectangle as fractions of its page; the application fills it.
+pub mod pagefracs;
+
 /// **The one length-conversion table for this program.**
 ///
 /// Points to millimetres, inches, metres or any other engine [`Unit`], and

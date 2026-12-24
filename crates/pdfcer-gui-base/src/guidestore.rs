@@ -5,7 +5,7 @@
 //! write goes first and the file keeps [`CAP`] documents. A missing or
 //! unreadable store answers "no guides", so a first run needs no special case.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/guides.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/guides.md`.
 
 use crate::viewer::remembered::absolute;
 use std::path::{Path, PathBuf};

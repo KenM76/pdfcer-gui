@@ -1,4 +1,4 @@
-# `canvas::guides` — draggable alignment lines, whose home is a page and whose life is a file
+# `guides` — draggable alignment lines, whose home is a page and whose life is a file
 
 The third of `RIBBON_IA.md` §5.2's *"Rulers · Grid · Guides"*, and the one
 with a condition on it: a guide must be **draggable**, and it must
@@ -10,7 +10,7 @@ both, plus the two questions they imply: *what does a guide belong to*, and
 
 ## 1. A guide belongs to a PAGE, and that follows from the grid
 
-[`super::rulers`]' header §2 settles the space the grid is drawn in: page
+[`pdfcer_gui_measure::rulers`]' header §2 settles the space the grid is drawn in: page
 space, per page, anchored to the sheet's own corner, because a reference
 that is not attached to the sheet cannot make a statement about the
 drawing. A guide is the same kind of object for the same reason, only
@@ -121,7 +121,7 @@ Two gestures create and move guides, and both are the ones every peer uses:
 
 The canvas's primary button is spoken for: it selects, it marquees, and
 under the hand tool it pans. A guide drag that reached
-[`super::gesture::GestureState`] would be a drag that moved a guide **and**
+[`pdfcer_gui::canvas::gesture::GestureState`] would be a drag that moved a guide **and**
 rubber-banded a selection.
 
 It cannot, and the mechanism is egui's own rather than a check anybody has
@@ -129,9 +129,9 @@ to remember: [`canvas_drag`] registers each guide's catch band **after**
 every page widget in the same layer, so the band is the topmost widget
 under the pointer and wins the interaction outright. The page's own
 `Response` then reports no press at all, `interact`'s step 1 builds an
-empty [`super::gesture::PointerFrame`], and the gesture machine sees an
+empty [`pdfcer_gui::canvas::gesture::PointerFrame`], and the gesture machine sees an
 idle frame. Nothing is suppressed, because nothing was offered — the same
-shape as the hand tool's fix in [`super::interact`], where the gesture is
+shape as the hand tool's fix in [`pdfcer_gui::canvas::interact`], where the gesture is
 not offered at all rather than checked for and undone, because that is the
 only version that cannot leave a half-applied selection behind.
 
@@ -175,7 +175,7 @@ no such code path and there must not be.
 
 ### `const CATCH_PTS`
 
-A **screen**-space radius, like [`super::mapping::SELECT_SCREEN_TOLERANCE_PX`]
+A **screen**-space radius, like [`pdfcer_gui::canvas::mapping::SELECT_SCREEN_TOLERANCE_PX`]
 and for the identical reason recorded there: a page-space catch radius is
 `radius × zoom` pixels on screen, so a guide that is easy to grab at 100 %
 is un-grabbable at 25 % — exactly the zoom an operator uses to see a whole
@@ -475,7 +475,7 @@ double-clicking it, which is a different verb with a different undo story.
 
 ### `fn ruler_drag`
 
-Called from [`super::show`] after the canvas has been drawn, so a press in
+Called from [`pdfcer_gui::canvas::show`] after the canvas has been drawn, so a press in
 a gutter is registered in the same layer as — and later than — the page
 widgets, exactly as [`canvas_drag`]'s bands are.
 
@@ -492,7 +492,7 @@ each other in View ▸ Display.
 
 ### `fn settle`
 
-**Called unconditionally** from [`super::show`], whatever the toggles say
+**Called unconditionally** from [`pdfcer_gui::canvas::show`], whatever the toggles say
 and whether or not there are rulers — because a drag that has started has
 to be able to end. The two things it does are both no-ops when nothing is
 in flight, so the cost on an ordinary frame is one `Memory` lookup.

@@ -8,7 +8,7 @@ the command that asks what kind — and a drawing program's split is the shape b
 followed: `Ctrl+N` makes a document, `Ctrl+Alt+N` chooses what kind.
 
 
-`crate::app::blank`'s §3a is the record and is worth reading before
+`pdfcer_gui::app::blank`'s §3a is the record and is worth reading before
 touching this file. In short: nothing in `pdfcer-core` wrote a `/MediaBox`,
 so the only implementation available to a shell was **one checked-in
 template asset per size** — ten with landscape, more with ANSI, *and a
@@ -36,7 +36,7 @@ sheet in pdfcer, so the *second* use of this dialog is rare enough that a
 remembered value would more often be stale than helpful — and a New command
 that silently produced A1 because of something the operator did last
 Tuesday is worse than one that always starts where its sibling does. If the
-operator reports otherwise, `crate::app::prefs` is where it would go, beside
+operator reports otherwise, `pdfcer_gui::app::prefs` is where it would go, beside
 the opening-view preferences, and this paragraph is the argument to
 overturn.
 
@@ -44,7 +44,7 @@ overturn.
 parenthetical for this row is `(page size)`, which is the IA's own
 annotation of scope — the same shape as `Export image… (PNG/JPEG/TIFF, DPI
 picker)`. So the label follows the IA, and
-[`crate::text::new_document::intro`] states in the window's first line what
+[`pdfcer_gui_base::text::new_document::intro`] states in the window's first line what
 it actually offers, because that is the cheapest correction available to a
 session that may propose IA amendments and may not make them.
 
@@ -53,7 +53,7 @@ session that may propose IA amendments and may not make them.
 It draws with nothing open and must: an operator with an empty shell is the
 one most likely to want it, which is the same argument `file.new` and
 `file.open` are registered with no `enabled_when` for. So it is drawn
-**before** `crate::dialogs::DialogsState::show`'s document guard, beside
+**before** `pdfcer_gui::dialogs::DialogsState::show`'s document guard, beside
 About, and closing a document does not close it.
 
 ## Rule 4: nothing here is drawn on a page
@@ -101,7 +101,7 @@ more than a bound derived to two decimal places.
 
 **5,080 mm = 200 inches = 14,400 default user space units**, which is
 ISO 32000-1 Annex C.2's advised maximum. See
-[`crate::text::new_document::custom_refused`] for the full sourcing,
+[`pdfcer_gui_base::text::new_document::custom_refused`] for the full sourcing,
 including the fact that ISO 32000-2 drops the number entirely and this is
 therefore 1.7-era portability advice pdfcer is choosing to honour.
 
@@ -174,6 +174,6 @@ group: an operator who opens this window to check what it offers should
 see the state the plain command would have produced, so the difference
 between the two controls is *"one asks"* and nothing else.
 
-`crate::app::blank`'s §3 is where A4 is argued — two of the three
+`pdfcer_gui::app::blank`'s §3 is where A4 is argued — two of the three
 reference applications ship it, and the operator's own corpus is
 A-series.

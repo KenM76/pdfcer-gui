@@ -3332,6 +3332,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
  "pdfcer-render",
 ]
 
@@ -3588,6 +3589,7 @@ dependencies = [
  "egui",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
 ]
 
 [[package]]

@@ -263,7 +263,6 @@ fn crates/pdfcer-gui/src/dialogs/diagnostics.rs::body
 fn crates/pdfcer-gui/src/dialogs/import_text.rs::body
 fn crates/pdfcer-gui/src/dialogs/mod.rs::close_document_scoped
 fn crates/pdfcer-gui/src/dialogs/mod.rs::show
-fn crates/pdfcer-gui/src/dialogs/new_document.rs::body
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::body
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::footer
 fn crates/pdfcer-gui-printdialog/src/print/mod.rs::open
@@ -283,8 +282,6 @@ fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row
-fn crates/pdfcer-gui/src/panels/fonts.rs::body
-fn crates/pdfcer-gui/src/panels/fonts.rs::row_body
 fn crates/pdfcer-gui-forms/src/panel/button.rs::row
 fn crates/pdfcer-gui-forms/src/panel/mod.rs::body
 fn crates/pdfcer-gui-forms/src/panel/mod.rs::calculated_fields

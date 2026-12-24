@@ -24,6 +24,7 @@ use self::results::Group;
 use crate::text::panels::preflight as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 /// The profile picked when the panel first opens.
 const DEFAULT_PROFILE: &str = "digital-printing"; // ui-text-exempt: an engine profile name
@@ -35,9 +36,6 @@ const REGION_FIX_ALL: &str = "preflight.fix_all"; // ui-text-exempt: diagnostic 
 const REGION_COPY: &str = "preflight.copy"; // ui-text-exempt: diagnostic region name
 /// The profile picker; each entry is `preflight.profile:<engine name>`.
 const REGION_PROFILE: &str = "preflight.profile"; // ui-text-exempt: diagnostic region name
-
-/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
-pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
 
 /// What the app hands the panel each frame.
 #[derive(Clone, Copy)]

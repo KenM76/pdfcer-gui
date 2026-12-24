@@ -78,8 +78,8 @@ pub use pdfcer_gui_objects::insert_image;
 /// Insert ▸ 3D model….
 pub mod insert_model;
 pub mod launch;
-pub mod link;
-pub mod new_document;
+pub use pdfcer_gui_annots::dialogs::link;
+pub use pdfcer_gui_pages::dialogs::new_document;
 /// The canvas's answer to the Insert-image window.
 mod objectshost;
 /// File ▸ Recognise text: which pages, which model, and the run's outcome.

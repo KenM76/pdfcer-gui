@@ -46,6 +46,7 @@ mod box_sizes;
 mod boxes;
 /// The other `/Info` entries: list, add, edit, remove.
 pub mod custom;
+pub mod fonts;
 /// The PDF/X level the file claims.
 mod pdfx;
 /// Security notes: the wrapper warning and the action census.

@@ -1,25 +1,19 @@
-//! # `panels::fonts` — what fonts the document declares, and what they cost
+//! # `fonts` — what fonts the document declares, and what they cost
 //!
 //! Salvaged from the old shell's `panels_structure.rs`. **The report came
 //! across; the two controls did not.**
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/fonts.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-docprops/fonts.md`.
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::panels::PanelsState;
-use crate::text::panels::byte_size;
-use crate::text::panels::fonts as t;
+use pdfcer_core::fontinfo::{
+    FontInventory, FontRecord, Program, Removability, RemovabilityUnknown, Surface,
+};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::byte_size;
+use pdfcer_gui_base::text::panels::fonts as t;
 
 /// Draw the Fonts panel.
-pub fn body(
-    ui: &mut egui::Ui,
-    doc: &OpenDoc,
-    _state: &mut PanelsState,
-    _actions: &mut Vec<Action>,
-) {
-    use pdfcer_core::fontinfo::{Program, Removability};
-
+pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
     // The document's own inventory. It moved from `PanelsState` to `OpenDoc`
     // at S4 so the Properties panel's `/BaseFont` join reads the same sweep
     // this list is drawn from, rather than a second one that could disagree
@@ -42,7 +36,18 @@ pub fn body(
         ui.label(egui::RichText::new(t::fonts_coverage_note()).small().weak());
         return;
     }
+    summary(ui, &inv);
+    rows(ui, &inv);
 
+    let (count, embedded, bytes) = (inv.fonts.len(), inv.embedded_count(), inv.embedded_bytes());
+    let verdicts = inv.verdict_counts();
+    pdfcer_gui_base::diag::trace(|| {
+        format!("fonts-panel rows={count} embedded={embedded} bytes={bytes} verdicts={verdicts:?}")
+    });
+}
+
+/// The counts above the rows: fonts, their total size, what is missing.
+fn summary(ui: &mut egui::Ui, inv: &FontInventory) {
     ui.label(t::fonts_count(inv.fonts.len()));
     // The document total, from the same per-font numbers the rows below
     // show, so the two cannot disagree.
@@ -65,9 +70,22 @@ pub fn body(
 
     ui.label(egui::RichText::new(t::fonts_coverage_note()).small().weak());
     ui.separator();
+}
 
-    // Largest first — see the module docs.
-    let mut rows: Vec<&pdfcer_core::fontinfo::FontRecord> = inv.fonts.iter().collect();
+/// The collapsed verdict word for one font.
+fn verdict_word(removability: &Removability) -> &'static str {
+    match removability {
+        Removability::Removable => t::font_verdict_removable(),
+        Removability::BlockedIdentityEncoded { .. } => t::font_verdict_blocked_identity(),
+        Removability::BlockedType3 => t::font_verdict_blocked_type3(),
+        Removability::NotEmbedded => t::font_verdict_not_embedded(),
+        _ => t::font_verdict_unknown(),
+    }
+}
+
+/// One collapsing row per font, largest first (see the module docs).
+fn rows(ui: &mut egui::Ui, inv: &FontInventory) {
+    let mut rows: Vec<&FontRecord> = inv.fonts.iter().collect();
     rows.sort_by_key(|f| std::cmp::Reverse(f.stored_bytes()));
 
     egui::ScrollArea::vertical()
@@ -80,15 +98,7 @@ pub fn body(
                 // the operator when the sort order moved.
                 let key =
                     f.id.map_or_else(|| format!("direct-{row_index}"), |id| format!("{}", id.num));
-                let verdict = match &f.removability {
-                    Removability::Removable => t::font_verdict_removable(),
-                    Removability::BlockedIdentityEncoded { .. } => {
-                        t::font_verdict_blocked_identity()
-                    }
-                    Removability::BlockedType3 => t::font_verdict_blocked_type3(),
-                    Removability::NotEmbedded => t::font_verdict_not_embedded(),
-                    _ => t::font_verdict_unknown(),
-                };
+                let verdict = verdict_word(&f.removability);
                 let display = f.family_name().unwrap_or_else(|| t::font_unnamed());
                 let size = byte_size(f.stored_bytes());
                 let header = t::font_row_header(display, &size, verdict);
@@ -111,22 +121,34 @@ pub fn body(
                 }
             }
         });
-
-    // Bound before the closure so the borrow of `inv` ends with the loop.
-    let (count, embedded, bytes) = (inv.fonts.len(), inv.embedded_count(), inv.embedded_bytes());
-    let verdicts = inv.verdict_counts();
-    crate::diag::trace(|| {
-        format!("fonts-panel rows={count} embedded={embedded} bytes={bytes} verdicts={verdicts:?}")
-    });
 }
 
 /// One font's expanded body — the verdict's reason first, then the facts.
-fn row_body(ui: &mut egui::Ui, f: &pdfcer_core::fontinfo::FontRecord) {
-    use pdfcer_core::fontinfo::{Program, Removability, RemovabilityUnknown, Surface};
-
+fn row_body(ui: &mut egui::Ui, f: &FontRecord) {
     // The verdict's REASON first, because it is the reason the row was
     // opened.
-    let reason = match &f.removability {
+    ui.label(reason_text(&f.removability));
+    ui.separator();
+
+    let kind = match &f.descendant_subtype {
+        Some(d) => t::font_composite_type(f.subtype.label(), d.label()),
+        None => f.subtype.label().to_owned(),
+    };
+    ui.label(t::font_type_line(&kind));
+    ui.label(t::font_encoding_line(&f.encoding.label()));
+    program_lines(ui, &f.program);
+    ui.label(if f.has_to_unicode {
+        t::font_to_unicode_present()
+    } else {
+        t::font_to_unicode_absent()
+    });
+    ui.separator();
+    usage_lines(ui, f);
+}
+
+/// The sentence that explains a font's removability verdict.
+fn reason_text(removability: &Removability) -> String {
+    match removability {
         Removability::Removable => t::font_reason_removable().to_owned(),
         Removability::BlockedIdentityEncoded { to_unicode, .. } => {
             t::font_reason_blocked_identity(*to_unicode)
@@ -154,18 +176,12 @@ fn row_body(ui: &mut egui::Ui, f: &pdfcer_core::fontinfo::FontRecord) {
         // `Removability` is `#[non_exhaustive]` too, and the same rule
         // applies one level up.
         _ => t::font_reason_unknown_subtype().to_owned(),
-    };
-    ui.label(reason);
-    ui.separator();
+    }
+}
 
-    let kind = match &f.descendant_subtype {
-        Some(d) => t::font_composite_type(f.subtype.label(), d.label()),
-        None => f.subtype.label().to_owned(),
-    };
-    ui.label(t::font_type_line(&kind));
-    ui.label(t::font_encoding_line(&f.encoding.label()));
-
-    match &f.program {
+/// Where the font program is and what it costs.
+fn program_lines(ui: &mut egui::Ui, program: &Program) {
+    match program {
         Program::Embedded(p) => {
             let key_label = match &p.subtype {
                 Some(s) => t::font_program_key_with_subtype(p.key.label(), s),
@@ -194,14 +210,10 @@ fn row_body(ui: &mut egui::Ui, f: &pdfcer_core::fontinfo::FontRecord) {
         }
         _ => {}
     }
+}
 
-    ui.label(if f.has_to_unicode {
-        t::font_to_unicode_present()
-    } else {
-        t::font_to_unicode_absent()
-    });
-
-    ui.separator();
+/// The pages and the other surfaces that use the font.
+fn usage_lines(ui: &mut egui::Ui, f: &FontRecord) {
     // An empty page list is NOT "unused" (core API trap T-9.4): a font
     // reached only through the AcroForm `/DR` has no page list and is a live
     // form-default font. Stated rather than left as an absence to infer.
@@ -268,8 +280,8 @@ fn fs_type_lines(ui: &mut egui::Ui, fs: &pdfcer_core::fontinfo::FsType) {
 
 #[cfg(test)]
 mod tests {
-    use crate::panels::objects::test_support::engine_fixture;
     use pdfcer_core::fontinfo::{Program, Removability};
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// Build the inventory a panel body would read, from a fixture.
     fn inventory(rel: &str) -> pdfcer_core::fontinfo::FontInventory {
@@ -368,7 +380,7 @@ mod tests {
     /// go", without opening anything.**
     #[test]
     fn every_font_gets_a_verdict_word_in_its_collapsed_header() {
-        use crate::text::panels::fonts as t;
+        use pdfcer_gui_base::text::panels::fonts as t;
         let inv = inventory("vector/mixed.pdf");
         for f in &inv.fonts {
             let verdict = match &f.removability {
@@ -381,7 +393,7 @@ mod tests {
             assert!(!verdict.is_empty());
             let header = t::font_row_header(
                 f.family_name().unwrap_or_else(|| t::font_unnamed()),
-                &crate::text::panels::byte_size(f.stored_bytes()),
+                &pdfcer_gui_base::text::panels::byte_size(f.stored_bytes()),
                 verdict,
             );
             assert!(header.starts_with(verdict), "{header}");

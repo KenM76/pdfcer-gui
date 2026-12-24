@@ -1,4 +1,4 @@
-# `panels::fonts` — what fonts the document declares, and what they cost
+# `fonts` — what fonts the document declares, and what they cost
 
 Salvaged from the old shell's `panels_structure.rs`. **The report came
 across; the two controls did not.**
@@ -56,9 +56,9 @@ per-row form at the foot of an expanded row, with a confirmation window
 for the destructive half. Neither is here.
 
 Both push a mutation through `pdfcer_core::edit::EditSession`, and at S3
-[`crate::app::actions::Action`] carries zoom and page navigation and
+[`pdfcer_gui::app::actions::Action`] carries zoom and page navigation and
 nothing else. There is no command log, no undo, and
-`crate::app::state::OpenDoc::edit_epoch` names itself as *the documented
+`pdfcer_gui::app::state::OpenDoc::edit_epoch` names itself as *the documented
 seam* the first mutating arm must bump. A control that cannot commit is
 an affordance for something that cannot work (`RIBBON_IA.md` P3, R83) —
 and the destructive one would be worse than that: the old shell's
@@ -72,7 +72,7 @@ recoveries the report itself has to make:
 
 1. The old panel's **batch embed block** was the only place a document's
    "how many fonts are missing a program" count appeared. It is now a
-   plain sentence — [`crate::text::panels::fonts::fonts_missing_programs`]
+   plain sentence — [`pdfcer_gui_base::text::panels::fonts::fonts_missing_programs`]
    — because that count is a fact about the file, not about a plan.
 2. The old panel's per-row **"you did this in this session"** lines are
    gone with the actions that produced them, and correctly: after an
@@ -126,7 +126,7 @@ Acrobat refuses the same font and shows no reason at all; a shorter
 list is not actionable and this is the difference.
 
 Asserted on the verdict and on `to_unicode`, not on the wording:
-`crate::text::panels::fonts` already tests that the two tiers of the
+`pdfcer_gui_base::text::panels::fonts` already tests that the two tiers of the
 sentence differ, and a copy edit should not break a panel test.
 
 ### `fn the_missing_program_count_matches_the_row_verdicts`

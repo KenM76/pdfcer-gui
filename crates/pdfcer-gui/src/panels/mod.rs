@@ -15,16 +15,16 @@ pub mod align;
 pub mod attachments;
 pub mod bookmarks;
 pub mod comments;
+pub use pdfcer_gui_base::panelfooter as footer;
 pub use pdfcer_gui_compare as compare;
 /// **The document's own properties**, a panel of its own rather than a
 /// permanently-drawn section of [`properties`]. Its header carries the
 /// argument.
 pub use pdfcer_gui_docprops as docprops;
-pub use pdfcer_gui_measure::dimension_groups;
-pub mod fonts;
-pub use pdfcer_gui_base::panelfooter as footer;
+pub use pdfcer_gui_docprops::fonts;
 pub use pdfcer_gui_forms::panel as forms;
 pub use pdfcer_gui_layers as layers;
+pub use pdfcer_gui_measure::dimension_groups;
 pub mod objects;
 pub use pdfcer_gui_objects::ObjectTreeUi;
 pub use pdfcer_gui_objects::elide::{ELLIPSIS, content_width, elide_to_width, text_width};
@@ -72,7 +72,7 @@ pub fn show(
             layers::body(ui, doc, state.layers_search_mut(), authoring, actions);
         }
         Panel::Signatures => signatures::body(ui, doc),
-        Panel::Fonts => fonts::body(ui, doc, state, actions),
+        Panel::Fonts => fonts::body(ui, doc),
         Panel::Objects => {
             let menu = host.map(|h| row_menu(h, crate::shell::menus::OBJECTS_ROW));
             return objects::body(ui, doc, state.tree_mut(), menu.as_deref(), actions);

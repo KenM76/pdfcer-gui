@@ -14,10 +14,7 @@ use crate::canvas::boxes::{BoxKind, WidgetBox};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::tabnav;
-
-/// A canvas-space rectangle on a page, as fractions of the page's extent:
-/// `(min, max)` corners, as `Action::RevealRect` takes them.
-pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 /// How the canvas scrolls a rectangle into view: the page fractions of a
 /// canvas-space rectangle on a page, and how many frames a focus that a Tab

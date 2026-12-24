@@ -14,6 +14,7 @@ pub mod insert_pages;
 /// The four "where do the pages land" radios the insert dialogs share.
 pub mod insert_where;
 pub mod labels;
+pub mod new_document;
 pub mod page_crop;
 pub mod page_size;
 pub mod split_pages;

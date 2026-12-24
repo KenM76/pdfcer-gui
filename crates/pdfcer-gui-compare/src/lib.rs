@@ -23,13 +23,11 @@ use pdfcer_gui_base::newcomment::{ComparisonMarks, NewComment};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 use crate::text::panels::compare as t;
 use job::{Found, Newer, Request};
 use rows::{Row, RowKind};
-
-/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
-pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
 
 /// What the app answers for the panel.
 #[derive(Clone, Copy)]

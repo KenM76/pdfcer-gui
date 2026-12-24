@@ -7,13 +7,13 @@
 //! the command that asks what kind — and a drawing program's split is the shape being
 //! followed: `Ctrl+N` makes a document, `Ctrl+Alt+N` chooses what kind.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/new_document.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/new_document.md`.
 
+use crate::dialogs::page_size::mm_box;
 use egui::Ui;
-use pdfcer_gui_pages::dialogs::page_size::mm_box;
 
-use crate::app::actions::Action;
 use crate::text::new_document as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "new-document.body";
@@ -95,7 +95,7 @@ impl NewDocumentDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "new-document", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 520.0),
@@ -174,7 +174,18 @@ impl NewDocumentDialog {
     fn body(&mut self, ui: &mut Ui) {
         ui.label(t::intro());
         ui.add_space(8.0);
+        self.size_combo(ui);
+        ui.add_space(8.0);
+        self.orientation(ui);
+        self.custom_fields(ui);
+        ui.add_space(8.0);
+        self.summary(ui);
+        ui.separator();
+        self.buttons(ui);
+    }
 
+    /// The paper-size picker, in the engine's order, then Custom.
+    fn size_combo(&mut self, ui: &mut Ui) {
         ui.label(t::size_heading());
         let selected_text = match self.choice {
             Choice::Standard(size) => t::size_entry(&t::size_name(size), size.size_pt()),
@@ -209,8 +220,10 @@ impl NewDocumentDialog {
                 );
             });
         crate::diag::ui_rect(REGION_SIZE, combo.response.rect);
+    }
 
-        ui.add_space(8.0);
+    /// Portrait or landscape.
+    fn orientation(&mut self, ui: &mut Ui) {
         ui.label(t::orientation_heading());
         // A pair of radios rather than a doubled 32-entry list, which is
         // `pdfcer_core::paper`'s own argument for keeping `Orientation` a
@@ -227,7 +240,10 @@ impl NewDocumentDialog {
         if landscape.clicked() {
             self.landscape = true;
         }
+    }
 
+    /// The two millimetre fields.
+    fn custom_fields(&mut self, ui: &mut Ui) {
         // The two millimetre fields, present ONLY on Custom.
         //
         // Absent rather than greyed: R9's own distinction. Greying is for
@@ -247,8 +263,10 @@ impl NewDocumentDialog {
                 refusal.show(ui.add(widget.range(0..=MAX_CUSTOM_MM)));
             });
         }
+    }
 
-        ui.add_space(8.0);
+    /// The sheet that will land, or why none will.
+    fn summary(&self, ui: &mut Ui) {
         // The summary reports the sheet that will land, or says why none
         // will. One line, two states, never both — an operator whose numbers
         // are out of range does not also need to be told what 0 × 0 mm would
@@ -263,8 +281,10 @@ impl NewDocumentDialog {
                     .color(ui.visuals().error_fg_color),
             );
         }
+    }
 
-        ui.separator();
+    /// Cancel, and Create while the size is in range.
+    fn buttons(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             if ui.button(t::cancel()).clicked() {
                 self.close_requested = true;
@@ -373,7 +393,7 @@ mod tests {
     fn it_opens_on_the_size_the_plain_new_command_makes() {
         let dialog = NewDocumentDialog::open();
         let (w, h) = dialog.sheet_pt();
-        let (doc, pages) = crate::app::blank::document().expect("the template parses");
+        let (doc, pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         drop(doc);
         let media = pages[0].media_box;
         assert!(

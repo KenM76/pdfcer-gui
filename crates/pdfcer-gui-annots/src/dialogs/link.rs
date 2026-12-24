@@ -5,15 +5,15 @@
 //! tool and Bluebeam's Hyperlink tool use. Says where the link goes and how
 //! it looks, and raises `LinkAction::Add`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/dialogs/link.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/dialogs/link.md`.
 
 use egui::Ui;
 use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::linkaction::LinkAction;
 use pdfcer_gui_base::linkform::{LinkForm, NamedDest, Regions};
 
-use crate::app::actions::Action;
 use crate::text::linkedit as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:add-link"; // ui-text-exempt: trace region name, never displayed
@@ -76,7 +76,7 @@ impl LinkDialog {
 
     /// Draw the window. Returns `false` once it is done.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "add-link", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(420.0, 380.0),

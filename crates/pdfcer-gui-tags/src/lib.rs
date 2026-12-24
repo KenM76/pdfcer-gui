@@ -24,6 +24,7 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::diag;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::tags as t;
+use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 /// Rows at a depth below this start open, which shows a table's cells.
 const OPEN_BELOW: usize = 3;
@@ -70,9 +71,6 @@ struct Row {
     parent_of: bool,
     open: bool,
 }
-
-/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
-pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
 
 /// What the panel needs from the app.
 #[derive(Clone, Copy)]
