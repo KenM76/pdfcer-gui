@@ -171,7 +171,7 @@ fn left_half(ui: &mut egui::Ui, doc: &OpenDoc, owners: &mut Owners<'_>) {
 /// The narrator and the edit-epoch disclosures beside it.
 fn narration(ui: &mut egui::Ui, doc: &OpenDoc) {
     // Left: the narrator, demoted behind a disclosure.
-    notes::show(ui, doc);
+    notes::show(ui, doc, super::NOTES_WIDTH_FRACTION, ROW_HEIGHT_PTS);
 
     // …and beside it, what the last fill INFERRED — which is not
     // demoted, because it is not narration.

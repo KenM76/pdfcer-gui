@@ -518,6 +518,9 @@ mod tests {
             "nav",
             "keyscatalog",
             "textsize",
+            // Windows of their own that this crate hosts, not Settings pages.
+            "cardswitches",
+            "defaultappask",
         ];
         // The pages without document state are declared in base's `settingspages`.
         let sources = [

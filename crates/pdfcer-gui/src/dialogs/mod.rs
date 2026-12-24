@@ -13,34 +13,37 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/dialogs/mod.md`.
 
 pub mod about;
-/// Every graphics-card switch beside its status on this machine.
-pub mod cardswitches;
 /// The *What pressing it does* chooser, drawn into the form-field placement
 /// dialog for a push button. Its own module because it is the only row group
 /// there that carries a disclosure obligation.
 pub use pdfcer_gui_base::buttonactionpicker as buttonaction;
+/// The Embed-fonts confirmation - everything `embed_fonts` would do to the
+/// document, computed by the verb's own planner and shown before any of it
+/// happens.
+pub use pdfcer_gui_optimize::dialogs::embed;
 /// Save a compacted copy and the rows it is built from, and Format ▸ Make
 /// pictures smaller.
 pub use pdfcer_gui_optimize::dialogs::{
     compact, compact_classes, compact_compare, compact_images, compact_profile, compact_streams,
     compact_target, compact_version, recompress, shrink_images,
 };
-/// Security ▸ Add archive time-stamp….
-#[cfg(feature = "timestamp")]
-pub use pdfcer_gui_signdialog::archive;
+/// Every graphics-card switch beside its status on this machine.
+pub use pdfcer_gui_settings::cardswitches;
 /// The startup offer O173 asks for - *"Ask once with a don't show me again
 /// check box option"*. Its header carries the three ways the question can be
 /// answered and which two of them stop it coming back.
-pub mod defaultapp;
+pub use pdfcer_gui_settings::defaultappask as defaultapp;
 /// The render report `tools.render_diagnostics` opens — what the renderer did
 /// with the page currently on the canvas, with the room the status bar's one
 /// elided line does not have.
-pub mod diagnostics;
-/// The Embed-fonts confirmation - everything `embed_fonts` would do to the
-/// document, computed by the verb's own planner and shown before any of it
-/// happens.
-pub use pdfcer_gui_optimize::dialogs::embed;
+pub use pdfcer_gui_shelldialogs::diagnostics;
+/// Security ▸ Add archive time-stamp….
+#[cfg(feature = "timestamp")]
+pub use pdfcer_gui_signdialog::archive;
 mod optimizehost;
+pub use pdfcer_gui_annots::dialogs::link;
+/// Insert ▸ 3D model….
+pub use pdfcer_gui_attachments::dialogs::insert_model;
 /// **A dialog is an OS window** — the operator's report, and
 /// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
 /// and the right answer are the same call; its header carries what an OS
@@ -57,29 +60,26 @@ pub use pdfcer_gui_forms::dialogs::formfield;
 pub use pdfcer_gui_forms::dialogs::xfa_preview;
 /// A path's file name, for any dialog that names a file.
 pub use pdfcer_gui_foundation::filename;
+pub use pdfcer_gui_objects::insert_image;
 /// File ▸ Straighten scans and Enlarge scans: which pages, and the run's report.
 pub use pdfcer_gui_ocrdialog::dialogs::deskew;
 /// File ▸ Recognise ▸ Manage OCR models….
 pub use pdfcer_gui_ocrdialog::dialogs::ocr_models;
+pub use pdfcer_gui_outward::launch;
+/// A PDF dropped alone on an open document: open, insert or place it.
+pub use pdfcer_gui_pages::dialogs::drop_pdf;
+/// **A text file becomes pages** — the return journey. Its header records
+/// what it needs from `pdfcer-core` that reading a PDF does not (the ability to
+/// CREATE a page, not only to copy one) and why it is a CHOOSER where its
+/// export sibling is a warning.
+pub use pdfcer_gui_pages::dialogs::import_text;
+pub use pdfcer_gui_pages::dialogs::new_document;
 /// The page-structure windows: page size, crop, insert blank pages, insert
 /// pages and where they land, labels, split, extract, Bates and its batch.
 pub use pdfcer_gui_pages::dialogs::{
     bates, bates_batch, extract_pages, insert_blank, insert_pages, insert_where, labels, page_crop,
     page_size, split_pages,
 };
-/// A PDF dropped alone on an open document: open, insert or place it.
-pub mod drop_pdf;
-pub use pdfcer_gui_objects::insert_image;
-/// **A text file becomes pages** — the return journey. Its header records
-/// what it needs from `pdfcer-core` that reading a PDF does not (the ability to
-/// CREATE a page, not only to copy one) and why it is a CHOOSER where its
-/// export sibling is a warning.
-pub use pdfcer_gui_pages::dialogs::import_text;
-/// Insert ▸ 3D model….
-pub mod insert_model;
-pub mod launch;
-pub use pdfcer_gui_annots::dialogs::link;
-pub use pdfcer_gui_pages::dialogs::new_document;
 /// The canvas's answer to the Insert-image window.
 mod objectshost;
 /// File ▸ Recognise text: which pages, which model, and the run's outcome.
@@ -99,17 +99,6 @@ mod ocrhost;
 pub mod open;
 mod open_pages;
 mod open_region;
-/// Security ▸ Remove metadata: the description entries, ticked to remove.
-pub use pdfcer_gui_docprops::dialogs::remove_metadata;
-/// The "which pages" group Recognise text and Remove OCR text share.
-use pdfcer_gui_ocrdialog::dialogs::page_scope;
-/// File ▸ Remove OCR text: which pages, and which recogniser's text.
-pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
-/// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
-/// Convert to PDF/X.
-pub use pdfcer_gui_printdialog::prepress;
-pub mod trust_sites;
-pub mod weblink;
 /// **The question that comes before pdfcer lets go of the file** —
 /// `OPERATOR_REQUESTS.md` O122. Three shapes of one window: save-then-hand-over,
 /// confirm-and-hand-over, and the refusal for a document that has never been
@@ -118,40 +107,49 @@ pub mod weblink;
 /// Its header carries why there is no third *"open without saving"* button,
 /// which is the one place it deliberately departs from [`unsaved`]'s shape.
 pub use pdfcer_gui_base::acrobatprompt as open_in_acrobat;
+/// Security ▸ Remove metadata: the description entries, ticked to remove.
+pub use pdfcer_gui_docprops::dialogs::remove_metadata;
+/// File ▸ Remove OCR text: which pages, and which recogniser's text.
+pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
+pub use pdfcer_gui_outward::trust_sites;
+pub use pdfcer_gui_outward::weblink;
+/// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
+/// Convert to PDF/X.
+pub use pdfcer_gui_printdialog::prepress;
 /// The question asked before a document with an open 3D viewer closes.
 pub mod close_model;
 #[cfg(feature = "3d")]
 pub use pdfcer_gui_3d::model3d;
-#[cfg(feature = "3d")]
-pub mod model_trust;
-pub use pdfcer_gui_printdialog::printmarks;
-pub mod running;
 /// The Save-as-stamp-collection window — this document's pages, named, in
 /// the file Acrobat reads its custom stamps out of. `OPERATOR_REQUESTS.md`
 /// O169.
 pub use pdfcer_gui_annots::dialogs::stamp_collection;
+#[cfg(feature = "3d")]
+pub use pdfcer_gui_attachments::dialogs::model_trust;
+pub use pdfcer_gui_pages::dialogs::running;
+pub use pdfcer_gui_printdialog::printmarks;
 
+pub use pdfcer_gui_objects::placing;
 pub use pdfcer_gui_printdialog::netprint;
+pub use pdfcer_gui_printdialog::print;
 /// The census of everything drawn OUTSIDE a page boundary — the half of
 /// "view and edit objects that are off the page" that no amount of looking at a
 /// document could answer, because off-page content does not render.
 pub use pdfcer_gui_redact::dialogs::offpage;
-pub mod password;
-pub use pdfcer_gui_objects::placing;
-pub use pdfcer_gui_printdialog::print;
 /// The Apply-redactions transaction — the report, the two acknowledgements, and
 /// the write. The **irreversible** half of the redaction feature; its
 /// reversible twin is `crate::panels::redact`. See its header for why the
 /// removal runs on open, why confirmation is three gates rather than one click,
 /// and why the destination is asked for every time.
 pub use pdfcer_gui_redact::dialogs::redact;
+/// Redact outside the region: which pages, and the outside hatched meanwhile.
+pub use pdfcer_gui_redact::dialogs::redact_outside;
+pub use pdfcer_gui_shelldialogs::password;
 /// **Encrypt… and Permissions…** — `OPERATOR_REQUESTS.md` O119. Its header
 /// carries the three disclosures O119 named and where each is drawn, why the
 /// form is two sections in a fixed order, and why the saving mechanism is
 /// [`redact`]'s part for part rather than a second answer to a settled question.
 pub use pdfcer_gui_signdialog::protect;
-/// Redact outside the region: which pages, and the outside hatched meanwhile.
-pub mod redact_outside;
 /// The save picker Apply redactions is handed.
 mod redacthost;
 /// The window that puts the operator's own digital signature on a document
@@ -172,7 +170,7 @@ pub use pdfcer_gui_optimize::dialogs::unembed;
 /// The question `file.close` promised in its own tooltip and never asked —
 /// the confirmation that stands between an operator's afternoon of markup and
 /// `Status::Empty`.
-pub mod unsaved;
+pub use pdfcer_gui_shelldialogs::unsaved;
 /// Raising and draining the unsaved question. Its header carries the
 /// three-answer shape that makes it a real seam, and what the middle answer
 /// costs.

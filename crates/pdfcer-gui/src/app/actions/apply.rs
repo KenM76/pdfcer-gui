@@ -142,7 +142,7 @@ impl PdfcerApp {
                 position,
                 take,
             } => {
-                self.apply_insert_from_open_document(source_slot, &pages, position, take);
+                super::pages::from_open_document(self, source_slot, &pages, position, take);
                 return;
             }
             // Save a copy — matched here for the guard's own reason rather

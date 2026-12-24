@@ -5,7 +5,7 @@
 //! goes through the app's funnel ([`Host::edit`]); the pickers and the draw
 //! layer are the app's too. `pdfcer-gui` re-exports [`attachments`] and
 //! [`models`] at `app::actions` and fills [`Host`] once, in
-//! `app::actions::attaching`.
+//! `app::actions::attaching`. [`dialogs`] holds the 3D model windows.
 //!
 //! Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
 
@@ -23,6 +23,7 @@ pub(crate) use pdfcer_gui_base::editdisclosure::{
 pub(crate) use pdfcer_gui_base::{diag, text};
 
 pub mod attachments;
+pub mod dialogs;
 mod model_insert;
 pub mod models;
 

@@ -75,8 +75,6 @@ pub(crate) use pdfcer_gui_pages::actions::merge;
 #[cfg(test)]
 mod textannot_tests;
 
-/// **Pages dragged out of one open document and into another.**
-mod crossdoc;
 /// Everything the **ce-dimension** feature asks the document to do — the
 /// groups, their scales, standards and style defaults, and the per-ce-dimension
 /// overrides.

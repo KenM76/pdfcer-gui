@@ -35,7 +35,7 @@ whether that decision actually holds.
 
 `copied=1` on the release line, and the source document's page count
 **unchanged**. A cross-document drag does not remove the page from where it
-came: `crate::app::actions::crossdoc` §2 carries the reason, which is that
+came: `pdfcer_gui_pages::actions::crossdoc` §2 carries the reason, which is that
 a move would be two commands on two undo stacks with no single Ctrl+Z able
 to reverse it.
 

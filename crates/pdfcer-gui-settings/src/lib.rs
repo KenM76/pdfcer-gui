@@ -17,6 +17,10 @@ mod acrobat;
 /// says what Windows actually opens PDFs with. Its header argues why it is
 /// above even the presets row and why it is not a collapsible group.
 pub use pdfcer_gui_base::defaultappsetting as defaultapp;
+/// Every graphics-card switch beside its status on this machine.
+pub mod cardswitches;
+/// The first-run question offering to make pdfcer the default PDF viewer.
+pub mod defaultappask;
 pub use pdfcer_gui_base::settingspages::appearance;
 pub use pdfcer_gui_base::settingspages::colour;
 use pdfcer_gui_base::settingspages::comments;
@@ -429,6 +433,10 @@ mod tests {
             "defaultapp",
             include_str!("../../pdfcer-gui-base/src/defaultappsetting.rs"),
         ),
+        // Two windows of their own, not pages of this one: listed so a
+        // control either binds is still seen.
+        ("cardswitches", include_str!("cardswitches.rs")),
+        ("defaultappask", include_str!("defaultappask.rs")),
         ("display", include_str!("display.rs")),
         ("fonts", include_str!("fonts.rs")),
         (

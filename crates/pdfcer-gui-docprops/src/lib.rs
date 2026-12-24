@@ -56,6 +56,9 @@ pub mod infoentry;
 mod pdfx;
 /// **File ▸ Purge stored passwords** — written as a copy.
 pub mod purge_passwords;
+/// Edits to a document kept under RC4, on request only: the File command,
+/// its condition and the notes on open and after a save.
+pub mod rc4;
 /// **Remove metadata** — the chosen items stripped, written as a copy.
 pub mod remove_metadata;
 /// Security notes: the wrapper warning and the action census.

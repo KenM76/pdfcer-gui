@@ -21,6 +21,9 @@ license.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
+# foundation: the file-name shortening the Insert 3D model window shows.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main", optional = true }

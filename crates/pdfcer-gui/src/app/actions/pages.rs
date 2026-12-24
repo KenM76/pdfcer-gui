@@ -76,3 +76,32 @@ impl crate::app::unlock::Refusal for Refused {
         }
     }
 }
+
+/// `Action::InsertPagesFromOpenDocument`, run against the application's open
+/// documents.
+pub(super) fn from_open_document(
+    app: &mut crate::app::PdfcerApp,
+    source_slot: usize,
+    pages: &[usize],
+    position: pdfcer_core::pageops::InsertPosition,
+    take: bool,
+) {
+    let policy = PagePolicy {
+        separations: app.settings.separations,
+        labels: app.prefs.page_labels,
+    };
+    let docs = pdfcer_gui_pages::actions::crossdoc::OpenDocs {
+        active_slot: app.active_slot,
+        parked: &mut app.parked,
+        status: &mut app.status,
+    };
+    pdfcer_gui_pages::actions::crossdoc::insert_from_open_document(
+        docs,
+        HOST,
+        policy,
+        source_slot,
+        pages,
+        position,
+        take,
+    );
+}

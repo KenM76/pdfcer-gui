@@ -38,7 +38,7 @@ mod selected;
 pub(super) mod decline;
 
 /// The narrator — the render-diagnostics disclosure and its one line.
-pub(crate) mod notes;
+pub(crate) use pdfcer_gui_shelldialogs::notes;
 
 use egui::{Align, Layout, Vec2};
 

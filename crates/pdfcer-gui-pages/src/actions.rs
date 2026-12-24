@@ -7,6 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`.
 
+pub mod crossdoc;
 mod extract;
 pub mod host;
 pub mod importtext;

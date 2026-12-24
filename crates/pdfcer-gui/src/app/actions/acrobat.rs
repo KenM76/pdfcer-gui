@@ -1,141 +1,46 @@
-//! # `app::actions::acrobat` — the two halves of handing the document over
-//!
-//! `OPERATOR_REQUESTS.md` **O122**. Two functions and one ordering.
-//!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/acrobat.md`.
+//! The app's side of handing the document to Acrobat (O122): [`HandoverHost`]
+//! over the resolved viewer, the question's slot, the save verb and close.
 
-use crate::acrobat;
+use pdfcer_gui_outward::handover::{self, HandoverHost};
+
+use crate::acrobat::{Prompt, Viewer};
 use crate::app::PdfcerApp;
-use crate::app::state::Status;
+use crate::app::state::{OpenDoc, Status};
 use crate::dialogs::open_in_acrobat::Outcome;
-use crate::text::acrobat as t;
 
 impl PdfcerApp {
     /// `Action::OpenInAcrobat` — ask, and do nothing else.
     pub(super) fn apply_open_in_acrobat(&mut self) {
-        let Some(viewer) = self.acrobat.clone() else {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                "acrobat-declined reason=no-viewer".to_owned()
-            });
-            return;
-        };
-        let Status::Open(doc) = &self.status else {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                "acrobat-declined reason=no-document".to_owned()
-            });
-            return;
-        };
-
-        // `save::has_a_file` and `save::has_unsaved_edits` — the two
-        // predicates this crate already has, asked here rather than answered
-        // again. `OPERATOR_REQUESTS.md` O65 is the rule: *"does this document
-        // have unsaved edits?"* has exactly one answer in this crate, and a
-        // second written here would be one more thing to keep in step with the
-        // tab strip's unsaved marker.
-        let prompt = acrobat::prompt_for(
-            crate::app::save::has_a_file(doc),
-            crate::app::save::has_unsaved_edits(doc),
-        );
-        // Measured from the last SAVE rather than from zero, for
-        // `dialogs::unsaved::ask_for`'s reason: *"you have 12 unsaved changes"*
-        // after saving eleven of them is a true count of the wrong thing.
-        let edits = crate::app::save::unsaved_edit_count(doc);
-        // The file NAME, not the path — see the dialog's `file` field.
-        let file = doc.path.file_name().map_or_else(
-            || doc.path.display().to_string(),
-            |n| n.to_string_lossy().into_owned(),
-        );
-
-        self.dialogs
-            .ask_open_in_acrobat(prompt, viewer, edits, file);
+        handover::ask(self);
     }
 
     /// Drain the Open-in-Acrobat answer and carry it out.
     pub(crate) fn resume_after_open_in_acrobat(&mut self) {
-        if self.dialogs.take_open_in_acrobat_cancelled() {
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                //
-                // Traced, because a cancel and a question nobody answered
-                // leave the screen in exactly the same state — the document
-                // where it was — and a driven check cannot tell them apart by
-                // looking.
-                "acrobat-cancelled".to_owned()
-            });
-            return;
-        }
-        let Some((Outcome::Proceed, viewer)) = self.dialogs.take_open_in_acrobat_answer() else {
-            return;
-        };
-        let Status::Open(doc) = &self.status else {
-            // The document went away between the question and the answer —
-            // reachable only by a second window acting in the same frame, and
-            // handled rather than assumed away.
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                "acrobat-abandoned reason=no-document".to_owned()
-            });
-            return;
-        };
+        handover::resume(self);
+    }
+}
 
-        // 1 — SAVE, if there is anything to save. A failure stops everything;
-        // see this module's header.
-        let epoch = doc.edit_epoch;
-        if crate::app::save::has_unsaved_edits(doc) && !crate::app::save::save_in_place(doc) {
-            // `save_in_place` has already recorded its own failure sentence
-            // on the DECLINE row. This one goes on the disclosure row and says
-            // what did **not** follow from it — which is the part the operator
-            // is waiting to find out, and which the save verb has no way to
-            // know because it does not know why it was called.
-            //
-            // The epoch is the CURRENT one, per `record_note`'s contract: the
-            // sentence stands until the next real edit moves past it, which is
-            // what retires it without anything having to remember to.
-            crate::app::actions::disclosure::record_note(epoch, t::save_failed());
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                "acrobat-abandoned reason=save-failed".to_owned()
-            });
-            return;
-        }
-        // Re-read after the save. `save_in_place` takes `&self` and the
-        // engine's write verb changes nothing about the session, so the path
-        // cannot have moved — but reading it once, here, is what makes the
-        // launch and the save provably about the same file.
-        let path = doc.path.clone();
-
-        // 2 — LAUNCH, before the close. See this module's header.
-        if let Err(error) = acrobat::launch(&acrobat::windows::Windows, &viewer, &path) {
-            crate::app::actions::disclosure::record_note(
-                epoch,
-                t::launch_failed(&error.to_string()),
-            );
-            crate::diag::trace(|| {
-                // ui-text-exempt: diagnostic trace, never displayed.
-                format!("acrobat-launch-failed detail={error:?}")
-            });
-            return;
-        }
-        crate::diag::trace(|| {
-            // ui-text-exempt: diagnostic trace, never displayed.
-            format!(
-                "acrobat-launched edition={:?} source={:?} file={path:?}",
-                viewer.edition, viewer.source
-            )
-        });
-
-        // The receipt is stamped BEFORE the close, with the epoch that is
-        // still current, because after the close there is no document and no
-        // epoch to stamp it with. It is the one sentence in this sequence that
-        // reports a success, and it is worth having: the document disappearing
-        // is unambiguous once you know it was going to, and this is the line
-        // that says it did what it said it would.
-        crate::app::actions::disclosure::record_note(epoch, t::handed_over(&viewer));
-
-        // 3 — CLOSE. pdfcer gives the file up, which is the operator's own
-        // instruction and the reason the window existed.
-        self.close_document();
+impl HandoverHost for PdfcerApp {
+    fn viewer(&self) -> Option<Viewer> {
+        self.acrobat.clone()
+    }
+    fn status(&self) -> &Status {
+        &self.status
+    }
+    fn ask(&mut self, prompt: Prompt, viewer: Viewer, edits: u64, file: String) {
+        self.dialogs
+            .ask_open_in_acrobat(prompt, viewer, edits, file);
+    }
+    fn take_cancelled(&mut self) -> bool {
+        self.dialogs.take_open_in_acrobat_cancelled()
+    }
+    fn take_answer(&mut self) -> Option<(Outcome, Viewer)> {
+        self.dialogs.take_open_in_acrobat_answer()
+    }
+    fn save_in_place(&self, doc: &OpenDoc) -> bool {
+        crate::app::save::save_in_place(doc)
+    }
+    fn close_document(&mut self) {
+        Self::close_document(self);
     }
 }

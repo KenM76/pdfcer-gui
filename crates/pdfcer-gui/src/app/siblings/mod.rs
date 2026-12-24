@@ -18,7 +18,7 @@
 mod drag;
 mod objdrop;
 mod parcel;
-mod wire;
+use pdfcer_gui_siblings::wire;
 
 pub(crate) use objdrop::selection_released;
 

@@ -92,7 +92,7 @@ pub mod pace;
 pub mod panels;
 pub mod paneltoggles;
 /// Edits to a document kept under RC4, on request only.
-pub mod rc4;
+pub use pdfcer_gui_docprops::rc4;
 /// Edits an encrypted document refuses, and reopening it for its owner password.
 pub mod unlock;
 /// The Edit ▸ Content word-gap slider; reports a ratio on release.

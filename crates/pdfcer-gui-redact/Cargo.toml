@@ -18,6 +18,8 @@ license.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+# ocrdialog: the page-scope chooser Redact outside the region shares.
+pdfcer-gui-ocrdialog = { path = "../pdfcer-gui-ocrdialog" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

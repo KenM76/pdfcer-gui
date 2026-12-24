@@ -3225,6 +3225,7 @@ dependencies = [
  "pdfcer-gui-objects",
  "pdfcer-gui-ocrdialog",
  "pdfcer-gui-optimize",
+ "pdfcer-gui-outward",
  "pdfcer-gui-pages",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
@@ -3232,6 +3233,8 @@ dependencies = [
  "pdfcer-gui-readmode",
  "pdfcer-gui-redact",
  "pdfcer-gui-settings",
+ "pdfcer-gui-shelldialogs",
+ "pdfcer-gui-siblings",
  "pdfcer-gui-signdialog",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
@@ -3282,10 +3285,12 @@ dependencies = [
 name = "pdfcer-gui-attachments"
 version = "0.1.0"
 dependencies = [
+ "egui",
  "pdfcer-3d",
  "pdfcer-core",
  "pdfcer-gui-3d",
  "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
 ]
 
@@ -3343,6 +3348,7 @@ name = "pdfcer-gui-docprops"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-files",
@@ -3498,6 +3504,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-outward"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-bookmarks",
+ "pdfcer-gui-shelldialogs",
+]
+
+[[package]]
 name = "pdfcer-gui-pages"
 version = "0.1.0"
 dependencies = [
@@ -3569,6 +3586,7 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-ocrdialog",
 ]
 
 [[package]]
@@ -3582,6 +3600,26 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-files",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "pdfcer-gui-shelldialogs"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-siblings"
+version = "0.1.0"
+dependencies = [
+ "native-pipe",
+ "pdfcer-core",
+ "pdfcer-gui-base",
 ]
 
 [[package]]

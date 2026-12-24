@@ -1,0 +1,23 @@
+# pdfcer-gui-outward: what leaves the document. A web link, a launched file
+# or a link to another PDF, the three trust prompts, and handing the
+# document to Acrobat. The app implements the two host traits over its own
+# state and re-exports the prompts at `dialogs::`.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-outward"
+description = "The pdfcer-gui outward links, their trust prompts and the Acrobat hand-over."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# bookmarks: the moves that arrive at a named destination in the opened PDF.
+pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
+# shelldialogs: the one answer to whether a document has unsaved edits.
+pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
+egui.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }

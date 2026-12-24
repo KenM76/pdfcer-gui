@@ -321,6 +321,12 @@ pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
 pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
 # pdfcer-gui-settings: the Settings window, re-exported at `dialogs::settings`.
 pdfcer-gui-settings = { path = "../pdfcer-gui-settings" }
+# pdfcer-gui-outward: links leaving the document, their prompts and the Acrobat hand-over.
+pdfcer-gui-outward = { path = "../pdfcer-gui-outward" }
+# pdfcer-gui-shelldialogs: password, unsaved changes, diagnostics, render notes.
+pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
+# pdfcer-gui-siblings: the window-to-window transport behind `app::siblings`.
+pdfcer-gui-siblings = { path = "../pdfcer-gui-siblings" }
 # pdfcer-gui-moves: the mixed move, re-exported at `app::actions::movemixed`.
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
