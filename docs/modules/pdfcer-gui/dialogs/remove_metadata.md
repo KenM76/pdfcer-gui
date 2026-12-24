@@ -20,8 +20,8 @@ A document carrying nothing says so in a sentence.
 ## The removal writes a copy
 
 *Remove and save a copy…* pushes one `WriteAction::RemoveMetadata` with the
-ticked ids, handled by `app::actions::remove_metadata`, which follows
-`app::actions::purge_passwords`:
+ticked ids, handled by `pdfcer_gui_docprops::remove_metadata`, which follows
+`pdfcer_gui_docprops::purge_passwords`:
 
 1. Serialize the session as Save would, so unsaved edits are included, and
    open a fresh session on those bytes.

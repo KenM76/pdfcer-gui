@@ -168,11 +168,8 @@ fn crates/pdfcer-gui-forms/src/actions.rs::import_data
 fn crates/pdfcer-gui-forms/src/actions/paste.rs::paste
 fn crates/pdfcer-gui/src/app/actions/funnel.rs::vector_edit_scoped
 fn crates/pdfcer-gui/src/app/actions/importtext.rs::import
-fn crates/pdfcer-gui/src/app/actions/purge_passwords.rs::purge
 fn crates/pdfcer-gui/src/app/actions/redact.rs::apply
 fn crates/pdfcer-gui/src/app/actions/redactsel.rs::mark_selection
-fn crates/pdfcer-gui/src/app/actions/textcommit.rs::commit_text_edit
-fn crates/pdfcer-gui/src/app/actions/vector.rs::apply
 fn crates/pdfcer-gui/src/app/conditions/armed.rs::armed_conditions
 fn crates/pdfcer-gui/src/app/conditions/mod.rs::conditions
 fn crates/pdfcer-gui/src/app/dispatch.rs::dispatch_command

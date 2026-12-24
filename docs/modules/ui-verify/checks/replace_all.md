@@ -18,6 +18,6 @@ through the scripted pointer.
 
 ## What makes it fail
 
-Deleting the `coalesce_last` call in `app::actions::replace::run`: the three
+Deleting the `coalesce_last` call in `pdfcer_gui_textedit::actions::replace::run`: the three
 rewrites become three undo entries, one Ctrl+Z restores one hit, and step 5
 reports `hits=1`.

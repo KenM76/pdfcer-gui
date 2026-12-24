@@ -135,7 +135,7 @@ carries no information about the case it is unconditional over.
 The tooltip's job is to say what the command *does* and under what condition
 it helps; the measurement is a whole-document page walk, it belongs on the
 press, and what it found is disclosed afterwards. See
-`crate::app::actions::xobject::fanout` for the walk and R9 for why it is not
+`pdfcer_gui_objects::actions::xobject::fanout` for the walk and R9 for why it is not
 in a per-frame condition.
 
 **"changes here will not affect them"** is the reason to press it — the

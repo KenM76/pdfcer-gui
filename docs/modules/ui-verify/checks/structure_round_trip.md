@@ -36,7 +36,7 @@ unrecorded copy.
 
 ## Falsification
 
-- The `recorded_base` comparison in `app::actions::structure::compile`
+- The `recorded_base` comparison in `pdfcer_gui_docprops::structure::compile`
   made never true: step 5 fails, the stale copy is applied.
 - The receipt's `unrecorded_base` sentence dropped: step 6 fails, the
   receipt does not say the copy could not be checked.

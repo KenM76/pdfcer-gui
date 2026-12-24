@@ -1,8 +1,8 @@
 //! # `text::reface` — what a text edit says when some of its characters were
 //! set in another face because the line's own font cannot write them
 //!
-//! Worded here; raised by `pdfcer_gui::app::actions::reface` and, for
-//! [`undo_split`], `pdfcer_gui::app::actions::replace`.
+//! Worded here; raised by `pdfcer_gui_textedit::actions::reface` and, for
+//! [`undo_split`], `pdfcer_gui_textedit::actions::replace`.
 
 use super::refusedkeys::list;
 

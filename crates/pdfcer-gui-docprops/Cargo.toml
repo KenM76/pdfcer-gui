@@ -16,6 +16,9 @@ license.workspace = true
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+# files: the save-as picker the copy-writing verbs ask for a target with.
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }

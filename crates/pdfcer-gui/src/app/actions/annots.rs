@@ -4,12 +4,12 @@
 //! [`AnnotDoc`] over the open document. This module supplies the [`HOST`]
 //! that handle carries (the edit funnels, the decline slot, the undo-depth
 //! check, the draw layer and the text-box overflow test) and applies `Arrange`, whose `/Annots` permutation
-//! `app::actions::reorder` owns because the tab-order panel needs it too.
+//! `pdfcer_gui_forms::actions::reorder` owns because the tab-order panel needs it too.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/lib.md`.
 
+pub(crate) use pdfcer_gui_annots::styleread;
 use pdfcer_gui_annots::{AnnotDoc, Host};
-pub(crate) use pdfcer_gui_annots::{signed_note, styleread};
 
 use crate::app::actions::annot::AnnotAction;
 use crate::app::state::OpenDoc;

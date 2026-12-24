@@ -29,7 +29,7 @@ window closes itself when another document comes on screen.
 
 ## The edit
 
-`app::actions::vector::shrinkimages` builds `OptimizeSettings::new()` (which
+`pdfcer_gui_objects::actions::vector::shrinkimages` builds `OptimizeSettings::new()` (which
 leaves every stream) plus one `Rule` selecting the chosen ids with
 `StreamAction::Image(patch)`, plans it, and applies it as one undoable
 optimize. The status line reports what changed, whether detail was lost, and

@@ -7,4 +7,4 @@
   not embed, so another reader may substitute it.
 - `undo_split(steps)` — said when the engine would not fold a gesture of
   several steps into one undo entry, so Undo takes `steps` presses (raised by
-  `app::actions::replace`).
+  `pdfcer_gui_textedit::actions::replace`).

@@ -31,6 +31,13 @@ impl crate::app::unlock::Refusal for Refused {
     }
 }
 
+impl crate::app::unlock::Refusal for pdfcer_gui_forms::actions::formfonts::RepairError {
+    fn encrypted(&self) -> bool {
+        self.engine()
+            .is_some_and(crate::app::unlock::Refusal::encrypted)
+    }
+}
+
 /// Apply every form-field verb that needs the open document and nothing else.
 pub fn apply(doc: &mut OpenDoc, action: FieldAction) {
     let Some(action) = pdfcer_gui_forms::actions::apply(&mut field_doc(doc), action) else {
@@ -38,7 +45,7 @@ pub fn apply(doc: &mut OpenDoc, action: FieldAction) {
     };
     match action {
         FieldAction::PickButtonIcon { field, widget } => {
-            super::buttonicon::pick(doc, &field, widget);
+            pdfcer_gui_forms::actions::buttonicon::pick(&mut field_doc(doc), &field, widget);
         }
         FieldAction::ReorderAnnotations { page, order } => {
             super::reorder::reorder_annotations(doc, page, &order);

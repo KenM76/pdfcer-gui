@@ -55,7 +55,7 @@ enum Rung {
 }
 
 impl Rung {
-    /// The trace label `app::actions::vector` writes the census under.
+    /// The trace label `pdfcer_gui_objects::actions::vector` writes the census under.
     const fn applied(self) -> &'static str {
         match self {
             Self::Label | Self::Chunk => "delete-text-line-applied",

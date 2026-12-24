@@ -11,7 +11,7 @@ job behind it (`recompress`) and Format ▸ Make pictures smaller
 ## What stays in the application
 
 `pdfcer-gui` owns the dialog slots, the open guards and the dispatch, applies
-the in-place edit of Make pictures smaller (`app::actions::vector::shrinkimages`),
+the in-place edit of Make pictures smaller (`pdfcer_gui_objects::actions::vector::shrinkimages`),
 and re-exports each window at its `dialogs::` path.
 
 ## `Host`

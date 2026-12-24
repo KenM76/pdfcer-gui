@@ -248,7 +248,7 @@ signature forbids the delete when in fact the file is encrypted sends them
 hunting for a signature that is not there. The mapping is
 [`pdfcer_gui_properties::annotdelete::refusal_for`], a total match
 written in the engine's own guard order — exactly the shape
-`crate::app::actions::xobject::refusal_for` has for `unshare_form`, and for
+`pdfcer_gui_objects::actions::xobject::refusal_for` has for `unshare_form`, and for
 the same reason: a `_ =>` that silently swallows a mistyped variant name
 turns an instruction back into a dead end and the compiler stays happy.
 

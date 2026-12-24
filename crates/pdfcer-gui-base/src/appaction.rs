@@ -1420,7 +1420,7 @@ pub enum Action {
     },
     /// **Line width, dash and opacity of selected page objects** (G143, G155).
     /// `style`'s width and dash are in **points**; the apply arm converts each
-    /// object's to its own user space. Argued in `app::actions::strokestyle`.
+    /// object's to its own user space. Argued in `pdfcer_gui_objects::actions::strokestyle`.
     SetObjectStrokeStyle {
         page: usize,
         objects: Vec<usize>,

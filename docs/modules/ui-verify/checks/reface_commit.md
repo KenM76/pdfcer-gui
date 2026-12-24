@@ -38,5 +38,5 @@ place. Off-desktop window, `ScriptedPointer` only,
 
 ## Falsification
 
-Dropping `with_fallback` from `app::actions::reface::try_commit` fails both
+Dropping `with_fallback` from `pdfcer_gui_textedit::actions::reface::try_commit` fails both
 checks on the missing `text-edit-fallback` line.

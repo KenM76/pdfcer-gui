@@ -42,7 +42,7 @@ lives. `/AcroForm` is in the document catalog (§12.7.2), a field is reached
 through it, and a widget is reached through the field that claims it — never
 through the page that happens to draw it.
 
-It is the same test the neighbouring seams pass: `app::actions::vector` is the
+It is the same test the neighbouring seams pass: `pdfcer_gui_objects::actions::vector` is the
 verbs that address paint-order indices, `app::actions::pages` the verbs that
 address page positions. A size-driven cut would not produce this grouping
 and would not survive the next variant; this one tells you where the next
@@ -114,7 +114,7 @@ page invalidated. Nothing here is special except the wording.
 
 ### `fn from`
 
-The same reasoning `app::actions::vector`'s `From` carries: which sub-enum a
+The same reasoning `pdfcer_gui_objects::actions::vector`'s `From` carries: which sub-enum a
 verb is filed under is this module's business, and a panel button that
 renames a field has none of it. `.into()` at the push, `From` here.
 

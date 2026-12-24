@@ -15,11 +15,21 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# The edit funnel the verbs run through, the fold, the mixed move and the
+# picture tally: none of them depends on this crate.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
+pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+
+[features]
+# `svg-import`: placing an SVG as vector content (`Picture::Svg`).
+svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import"]
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

@@ -40,7 +40,7 @@ this file is against.
 ## The oracle, and why it is a COUNT
 
 `add-text page=… n=…` — the funnel's operand count, which
-`app::actions::addtext` sets to the number of **hard newlines** in what was
+`pdfcer_gui_textedit::actions::addtext` sets to the number of **hard newlines** in what was
 committed. So:
 
 * a build where Enter did nothing commits `n=1`;

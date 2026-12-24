@@ -87,7 +87,7 @@ makes the *last* one the current state.
 
 ### `const PLAN_EVENT`
 
-Raised by `app::actions::textcommit::commit_text_edit` before the engine is
+Raised by `pdfcer_gui_textedit::actions::textcommit::commit_text_edit` before the engine is
 called, so its presence says an action was raised and a plan was built, and
 says nothing about whether the engine agreed. Those are separate questions
 and this check asks them in that order: a build that reinstates the guard

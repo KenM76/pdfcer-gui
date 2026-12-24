@@ -13,8 +13,9 @@
 
 pub(crate) use pdfcer_gui_base::{diag, text};
 
-mod disagree;
 /// Row widths: shortening a label to fit, and a scrolling list's width.
+pub mod actions;
+mod disagree;
 pub mod elide;
 pub(crate) mod follow;
 pub mod host;

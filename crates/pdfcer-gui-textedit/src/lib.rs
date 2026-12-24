@@ -54,6 +54,9 @@
 
 #![forbid(unsafe_code)]
 
+/// The verbs that commit text to the page, through the application's funnel.
+pub mod actions;
+
 /// **The page's lines, reassembled into paragraphs** — and the arrow keys
 /// that walk between them. Its header carries the four lines the behaviour is
 /// modelled on and why the reassembly is `pdfcer-core`'s rather than this

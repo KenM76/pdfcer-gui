@@ -5,7 +5,7 @@
 //! and its size, none ticked at open. A kind's checkbox ticks or clears its
 //! items; *Select all* ticks every one. *Remove and save a copy…* pushes one
 //! [`WriteAction::RemoveMetadata`] naming the ticked ids, which
-//! `app::actions::remove_metadata` writes as a one-version copy. The open
+//! `pdfcer_gui_docprops::remove_metadata` writes as a one-version copy. The open
 //! document is not changed: this shell's Save appends a revision, which would
 //! keep every removed value in the one before it.
 //!

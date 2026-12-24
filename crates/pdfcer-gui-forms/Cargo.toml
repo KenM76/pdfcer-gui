@@ -28,6 +28,8 @@ pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # properties: the document's delete refusal, asked the same way the panel asks.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+# files: the image picker a button icon is chosen with.
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

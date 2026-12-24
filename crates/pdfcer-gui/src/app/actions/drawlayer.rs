@@ -16,13 +16,7 @@ use crate::app::status::decline;
 use crate::text::panels::drawlayer as t;
 use crate::text::panels::layeredit::LayerRefusal;
 
-/// The current layer, as one add uses it.
-pub(super) struct DrawLayer {
-    /// The optional-content group the engine is handed.
-    pub id: ObjId,
-    /// The note naming the layer, for the add's notes.
-    pub receipt: String,
-}
+pub(super) use pdfcer_gui_objects::actions::DrawLayer;
 
 /// See the module documentation.
 pub(super) fn for_add(doc: &OpenDoc, label: &str) -> Result<Option<DrawLayer>, ()> {

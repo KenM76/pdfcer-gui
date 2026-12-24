@@ -72,7 +72,7 @@ Each decline traces `text-edit-enter-declined page= run= reason=` with one of
 A paragraph of several looks opens like any other. `edit_block_text` keeps
 each surviving character's look, gives an inserted one its neighbour's, and
 discloses when it fell back to the first run's; that disclosure reaches the
-status row through `app::actions::blocktext`. `looks=` counts (font resource,
+status row through `pdfcer_gui_textedit::actions::blocktext`. `looks=` counts (font resource,
 `Tf` size, fill colour) from provenance, an unset fill read as the black
 `DeviceGray 0` it renders as (the rewrite writes a colour only where the
 inherited one differs), a subset of the engine's

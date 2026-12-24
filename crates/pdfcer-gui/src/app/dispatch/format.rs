@@ -350,7 +350,7 @@ pub(crate) fn dispatch(
         // ⇒ And it is honest here in a way it would not be for a bulk verb: the
         // granularity of `unshare_form` is **one page, one form**, so "unshare
         // everything selected" is not a call the engine offers. See
-        // `app::actions::xobject`'s header.
+        // `pdfcer_gui_objects::actions::xobject`'s header.
         //
         // # Why the arm re-asks what `enabled_when` already asked
         //

@@ -208,7 +208,12 @@ impl PdfcerApp {
                 let editable = self.capabilities().edit_content;
                 match (&mut self.status, request) {
                     (Status::Open(doc), crate::find::FindRequest::Replace { all }) if editable => {
-                        super::replace::apply(&mut self.find, doc, all);
+                        pdfcer_gui_textedit::actions::replace(
+                            super::textedits::HOST,
+                            &mut self.find,
+                            doc,
+                            all,
+                        );
                     }
                     (Status::Open(doc), _) => crate::find::apply(&mut self.find, doc, request),
                     _ => crate::diag::trace(|| {
@@ -473,7 +478,9 @@ impl PdfcerApp {
                 super::ocrlayers::remove(doc, pages.as_deref(), engines.as_deref());
             }
             Action::Deskew(step) => super::deskew::apply(doc, super::funnel::funnel(), &step),
-            Action::RepairFormFonts => super::formfonts::repair(doc),
+            Action::RepairFormFonts => {
+                pdfcer_gui_forms::actions::formfonts::repair(doc, super::funnel::funnel())
+            }
             Action::FormPreview(FormPreviewAction::UsePages { choices, fillable }) => {
                 super::formpages::apply(doc, choices, fillable);
             }
@@ -530,7 +537,13 @@ impl PdfcerApp {
                 });
             }
             Action::SetInfoEntry { key, value, adding } => {
-                super::infoentry::apply(doc, &key, value.as_deref(), adding);
+                pdfcer_gui_docprops::infoentry::apply(
+                    doc,
+                    super::funnel::funnel(),
+                    &key,
+                    value.as_deref(),
+                    adding,
+                );
             }
             // The `Option` is `markup::Refusal::Mismatched` arriving at the
             // only place it can: a kind holding another family's geometry.
@@ -848,9 +861,10 @@ impl PdfcerApp {
                 replacement,
                 reface,
                 workarounds,
-            } => super::textcommit::commit_text_edit(
+            } => pdfcer_gui_textedit::actions::commit_text_edit(
+                super::textedits::HOST,
                 doc,
-                &super::textcommit::Typed {
+                &pdfcer_gui_textedit::actions::Typed {
                     page,
                     run,
                     original: &original,
@@ -915,9 +929,10 @@ impl PdfcerApp {
                 text,
                 pen,
                 wrap,
-            } => super::addtext::commit(
+            } => pdfcer_gui_textedit::actions::add_text(
+                super::textedits::HOST,
                 doc,
-                super::addtext::Placed {
+                pdfcer_gui_textedit::actions::Placed {
                     page,
                     origin,
                     text,
@@ -1134,9 +1149,21 @@ impl PdfcerApp {
                 run,
                 block,
                 text,
-            }) => super::blocktext::commit(doc, page, (run, block), &text),
+            }) => pdfcer_gui_textedit::actions::block_text(
+                super::textedits::HOST,
+                doc,
+                page,
+                (run, block),
+                &text,
+            ),
             Action::Text(super::text::TextAction::CommitRecognised { page, block, text }) => {
-                super::blocktext::commit_recognised(doc, page, block, &text);
+                pdfcer_gui_textedit::actions::recognised_text(
+                    super::textedits::HOST,
+                    doc,
+                    page,
+                    block,
+                    &text,
+                );
             }
             // The second arm here that changes no document, and for the same
             // reason: a keystroke handler in `canvas::` cannot reach the
@@ -1178,14 +1205,14 @@ impl PdfcerApp {
                     pdfcer_gui_export::word(&mut super::export::export_doc(doc), &plan)
                 }
                 super::write::WriteAction::PurgePasswords => {
-                    super::purge_passwords::purge(doc);
+                    pdfcer_gui_docprops::purge_passwords::purge(doc);
                 }
                 super::write::WriteAction::RemoveMetadata { ids } => {
-                    super::remove_metadata::remove(doc, &ids);
+                    pdfcer_gui_docprops::remove_metadata::remove(doc, &ids);
                 }
-                super::write::WriteAction::Structure => super::structure::export(doc),
+                super::write::WriteAction::Structure => pdfcer_gui_docprops::structure::export(doc),
                 super::write::WriteAction::CompileStructure { edited } => {
-                    super::structure::compile(doc, &edited);
+                    pdfcer_gui_docprops::structure::compile(doc, super::funnel::funnel(), &edited);
                 }
                 // O169. The picker, the folder Acrobat scans, and the
                 // whole disclosure live in `super::stamps`. It changes no
@@ -1205,8 +1232,12 @@ impl PdfcerApp {
             // reason alone. One undo entry, one epoch bump, and every page
             // re-rasterized, because a font gaining a program changes how it
             // draws everywhere it is used.
-            Action::EmbedFonts { request } => super::fonts::embed(doc, &request),
-            Action::UnembedFonts { request } => super::fonts::unembed(doc, &request),
+            Action::EmbedFonts { request } => {
+                pdfcer_gui_docprops::fontverbs::embed(super::funnel::funnel(), doc, &request)
+            }
+            Action::UnembedFonts { request } => {
+                pdfcer_gui_docprops::fontverbs::unembed(super::funnel::funnel(), doc, &request)
+            }
             // The bookmark family — add, rename, delete-with-its-subtree.
             //
             Action::Bookmark(action) => super::bookmarking::apply(doc, action),
@@ -1360,7 +1391,14 @@ impl PdfcerApp {
                 objects,
                 leaves,
                 style,
-            } => super::strokestyle::apply(doc, page, &objects, leaves, &style),
+            } => pdfcer_gui_objects::actions::strokestyle::apply(
+                super::geometry::HOST,
+                doc,
+                page,
+                &objects,
+                leaves,
+                &style,
+            ),
             Action::Undo => super::history::history_step(doc, super::history::Direction::Undo),
             Action::Redo => super::history::history_step(doc, super::history::Direction::Redo),
             // Reaching here means the frame's drain was removed or moved.
@@ -1378,7 +1416,7 @@ impl PdfcerApp {
 
 /// One undoable vector edit; the protocol and its reasons are in
 /// `docs/modules/pdfcer-gui/app/actions/funnel.md`, "The `vector_edit` contract".
-pub(super) use super::funnel::{vector_edit, vector_edit_on_page};
+pub(super) use super::funnel::vector_edit;
 
 #[cfg(test)]
 mod tests;

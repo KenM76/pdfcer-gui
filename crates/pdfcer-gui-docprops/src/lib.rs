@@ -47,12 +47,22 @@ mod boxes;
 /// The other `/Info` entries: list, add, edit, remove.
 pub mod custom;
 pub mod fonts;
+/// Embedding and removing font programs, through the application's funnel.
+pub mod fontverbs;
+/// One `/Info` entry written through the funnel, its key refusals worded.
+pub mod infoentry;
 /// The PDF/X level the file claims.
 mod pdfx;
+/// **File ▸ Purge stored passwords** — written as a copy.
+pub mod purge_passwords;
+/// **Remove metadata** — the chosen items stripped, written as a copy.
+pub mod remove_metadata;
 /// Security notes: the wrapper warning and the action census.
 mod security;
 /// The stamp-collection disclosure section — `OPERATOR_REQUESTS.md` **O169**.
 mod stamps;
+/// **Export structure** and **compile hand edits** — the editable dump.
+pub mod structure;
 
 /// The region this panel publishes.
 pub const REGION: &str = "properties.info"; // ui-text-exempt: trace region name, never displayed

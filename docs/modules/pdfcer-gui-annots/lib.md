@@ -514,7 +514,7 @@ Called from `app::actions::annots::apply_action` in `pdfcer-gui`, which
 builds the [`AnnotDoc`] and runs the verb. It routes by family (geometry,
 lifecycle, notes, nodes, style) and returns the verb when its body is not
 here: `Arrange` permutes `/Annots`, which the tab-order panel also needs, so
-`app::actions::reorder` owns it.
+`pdfcer_gui_forms::actions::reorder` owns it.
 
 # Why the author name is a parameter and not a read
 

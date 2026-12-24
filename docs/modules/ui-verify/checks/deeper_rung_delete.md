@@ -38,7 +38,7 @@ count answers about whatever moved into the slot.
 
 # The oracle
 
-One line, written by `app::actions::vector` after each of the three verbs:
+One line, written by `pdfcer_gui_objects::actions::vector` after each of the three verbs:
 
 ```text
 delete-text-line-applied page=0 object=12 part=3 \

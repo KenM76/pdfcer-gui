@@ -2,7 +2,7 @@
 or a page object's DEPTH
 
 Page objects selected at the Object rung, in a mode that edits content, go to
-[`crate::app::actions::restack`]; otherwise a selected markup is moved in
+[`pdfcer_gui_objects::actions::restack`]; otherwise a selected markup is moved in
 `/Annots`. The chords are bound to the `markup.*` ids and reach both, so one
 key means *move what I selected*. An `edit.*` id with no page objects
 selected traces `command-declined reason=no-page-objects-selected`; the
@@ -47,7 +47,7 @@ Two reasons, and the second is the load-bearing one.
 
 **The permutation.** This module resolves *which mark* and *which end* and
 raises an action; the array itself is read at apply time by
-[`crate::app::actions::reorder::arrange`], whose header carries the whole
+[`pdfcer_gui_forms::actions::reorder::arrange`], whose header carries the whole
 argument. An order computed here would describe the `/Annots` the page had
 before every action queued ahead of it was applied, and the engine refuses a
 stale permutation by name rather than applying it approximately.

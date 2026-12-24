@@ -105,11 +105,6 @@ pub(crate) fn record_path_edit(why: crate::text::pathedit::PathEditRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::PathEdit(why)));
 }
 
-/// Record why a Find bar Replace rewrote nothing.
-pub(crate) fn record_replace(why: crate::text::replace::ReplaceRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::Replace(why)));
-}
-
 /// Record that `file.save_copy` was given a destination and produced no file.
 pub(crate) fn record_save_failure() {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::SaveFailed));
@@ -128,24 +123,4 @@ pub(crate) fn record_history_empty(declined: Declined) {
 /// Record that a layer create, change or delete wrote nothing, and why.
 pub(crate) fn record_layer(why: crate::text::panels::layeredit::LayerRefusal) {
     LAST.with_borrow_mut(|slot| *slot = Some(Declined::Layer(why)));
-}
-
-/// Record that Use these pages wrote nothing.
-pub(crate) fn record_form_pages(why: crate::text::xfapreview::FormPagesRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FormPages(why)));
-}
-
-/// Record that a value given in Form preview was not written.
-pub(crate) fn record_form_fill(why: crate::text::xfapreview::FormFillRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FormFill(why)));
-}
-
-/// Record that Repair fonts found nothing to move.
-pub(crate) fn record_form_fonts_nothing_to_repair() {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::FormFontsNothingToRepair));
-}
-
-/// Record that a document information entry was refused for its name.
-pub(crate) fn record_info_key(why: crate::text::panels::docprops::InfoKeyRefusal) {
-    LAST.with_borrow_mut(|slot| *slot = Some(Declined::InfoKey(why)));
 }

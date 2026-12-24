@@ -376,7 +376,7 @@ fn no_measurement(trace_path: &std::path::Path) -> String {
         "★★★ THE COMMAND DID NOT MEASURE THE DOCUMENT: no `{MEASURED}` line after the row was \
          pressed.\n\
          ★★★ ASK FIRST WHETHER THE PRESS DISPATCHED AT ALL, before reading any of the \
-         chain below. `app::actions::xobject::fanout` emits `{MEASURED}` UNCONDITIONALLY, \
+         chain below. `pdfcer_gui_objects::actions::xobject::fanout` emits `{MEASURED}` UNCONDITIONALLY, \
          before it decides anything, so its absence usually means the verb was never \
          entered rather than that it measured wrongly. Grep the trace for the row's \
          `ui-rect-gone` lines: if the whole menu disappeared in the same frame as the \
@@ -446,7 +446,7 @@ fn drive_shared(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<S
              screen distinguishes them.\n\
              The measurement above ran and found {OTHER_FIELD}={other}, so the walk is not the \
              problem. Candidate causes, in the order they are worth checking: \
-             `app::actions::xobject::fanout` declined on a document it should have proceeded on \
+             `pdfcer_gui_objects::actions::xobject::fanout` declined on a document it should have proceeded on \
              (look for a `{DECLINED}` line — on this fixture that is itself the defect); \
              `containing_form_object` returned the INNERMOST enclosing form, which \
              `EditError::FormNestedInAnotherForm` refuses by name; or the engine declined for a \
@@ -541,7 +541,7 @@ fn drive_unshared(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option
              to step back over, a DIRTY DOCUMENT where a clean one was open — and a status line \
              asserting that every other page still shares the original, about a file with one \
              page.\n\
-             `app::actions::xobject::fanout` must return `None` on this measurement, having \
+             `pdfcer_gui_objects::actions::xobject::fanout` must return `None` on this measurement, having \
              recorded `UnshareRefusal::NotShared`, and `unshare` must return before \
              `vector_edit` is called. Trace: {}",
             session.trace_path().display()

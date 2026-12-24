@@ -6,7 +6,7 @@ of two things happens:
 - **A face nearby has it** (`canvas::textedit::reface::plan`): the key goes
   into the draft and the notice reads `Planned` — the keys will be set in that
   face at the commit, with the rest of the line untouched
-  (`app::actions::reface`). The button then offers the whole line in that
+  (`pdfcer_gui_textedit::actions::reface`). The button then offers the whole line in that
   face instead (`Whole`).
 - **No planned face**: the sieve in `keys` leaves the key out of the draft,
   and the rest of this page applies.

@@ -254,7 +254,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              * `caret::newline` vs `caret::insert` — `insert` FILTERS control characters, \
                correctly, and ate this exact keystroke for a whole driven run in August;\n\
              * `commit_into`, which must carry `draft.text` verbatim;\n\
-             * `app::actions::addtext::request`, which must promote a multi-line point draft to \
+             * `pdfcer_gui_textedit::actions::addtext::request`, which must promote a multi-line point draft to \
                a boxed request — a point `AddTextRequest` REFUSES a newline by name, so a build \
                that skipped the promotion would more likely refuse than report n=1, but a build \
                that joined the lines with a space would land exactly here.\n\
@@ -265,7 +265,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         ))),
         other => Ok(Some(format!(
             "THE COMMIT REPORTED n={other:?}, which this check cannot interpret: `{}`. It \
-             expects the hard-newline count that `app::actions::addtext` computes. If the \
+             expects the hard-newline count that `pdfcer_gui_textedit::actions::addtext` computes. If the \
              funnel's operand count has changed meaning, this oracle has to change with it. \
              Trace: {}.",
             added.raw,

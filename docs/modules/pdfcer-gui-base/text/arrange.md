@@ -7,7 +7,7 @@ that is already on the page, moved without being redrawn**:
 | gesture | module | what it changes |
 |---|---|---|
 | the **arrow-key nudge** | [`crate::canvas::moving::nudge`] | where the mark sits, by a whole point at a time |
-| **Bring to front / Send to back** and their one-step twins | [`crate::app::dispatch::markup`] → [`crate::app::actions::reorder`] | which mark is drawn on top where two overlap |
+| **Bring to front / Send to back** and their one-step twins | [`crate::app::dispatch::markup`] → [`pdfcer_gui_forms::actions::reorder`] | which mark is drawn on top where two overlap |
 | the **pointer drag** | [`crate::canvas::moving`] | where page content sits, continuously |
 
 
@@ -291,7 +291,7 @@ Undo is broken.
 
 ### `fn already_there`
 
-The sentence [`crate::app::actions::reorder::reorder_annotations`]
+The sentence [`pdfcer_gui_forms::actions::reorder::reorder_annotations`]
 deliberately does **not** have, and the difference between the two callers is
 the whole argument for it.
 

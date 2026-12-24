@@ -11,9 +11,16 @@
 /// Its sibling [`paste`] is authoring from a SOURCE; the two are not
 /// duplicates, and each header says which input it starts from.
 pub mod author;
+/// **A push button's icon from an image file** — Forms ▸ button ▸ Icon.
+pub mod buttonicon;
 /// Deleting a **grouping node** — the two-press verb, its preview store and
 /// both apply paths.
 pub mod delete;
+/// **Forms ▸ Manage ▸ Repair fonts** — inline `/DR` fonts made indirect.
+pub mod formfonts;
+/// **An XFA form's laid-out pages written as AcroForm**, and one XFA field
+/// filled at a page instance.
+pub mod formpages;
 pub mod groups;
 /// The handle a verb takes and the application's answers.
 pub mod host;
@@ -21,6 +28,8 @@ pub mod host;
 /// header carries why the shell does almost nothing in it any more.
 pub mod paste;
 pub mod radiogroup;
+/// **A page's `/Annots` order** — Tab order, `/Tabs`, and Arrange.
+pub mod reorder;
 /// **A field's format, validate and calculate scripts.**
 pub mod scripts;
 /// **Verbs about the BOX rather than the field** — rotation today, and the

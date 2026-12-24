@@ -30,5 +30,5 @@ visible case produces a readable `0`, not an absence.
 # Falsified
 
 Dropping `.with_render_mode(placed.pen.render_mode())` from
-`app::actions::addtext::request` fails step 5 with modes `["0"]`.
+`pdfcer_gui_textedit::actions::addtext::request` fails step 5 with modes `["0"]`.
 Dropping its `into_ocr_layer()` fails step 6 with no section found.

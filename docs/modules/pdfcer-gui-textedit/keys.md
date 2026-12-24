@@ -217,7 +217,7 @@ reader to re-run the rule in their head against a build they were debugging.
 That argument is now retired rather than ignored. Enter means **one** thing:
 a new line. The anchors therefore no longer differ on this key at all, and
 what still separates them — the WIDTH, which a drag chooses and a click does
-not — is settled at the commit in `app::actions::addtext`, where the page's
+not — is settled at the commit in `pdfcer_gui_textedit::actions::addtext`, where the page's
 geometry is in scope.
 
 ⇒ The variant stays, for the reason that outlived the one it was introduced

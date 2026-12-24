@@ -4,4 +4,4 @@
 another face: the face's selector (handed to the engine as
 `FallbackFace::Named`), its label as the operator reads it, and the
 characters. Planned at the keystroke by `pdfcer-gui::canvas::textedit::reface`
-and committed by `pdfcer-gui::app::actions::reface`.
+and committed by `pdfcer_gui_textedit::actions::reface`.

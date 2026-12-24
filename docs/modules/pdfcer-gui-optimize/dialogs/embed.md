@@ -3,7 +3,7 @@
 The window behind **Embed fonts…**. It is a report plus one control, and it
 marks nothing on the canvas (rule 4): the pre-commit report is this window,
 and what the embed did lands in the disclosure line through
-`app::actions::fonts`. The source is three files: `embed.rs` (the window),
+`pdfcer_gui_docprops::fontverbs`. The source is three files: `embed.rs` (the window),
 `embed_plan.rs` (`Planned`, `Donors`, the rung mapping) and `embed_report.rs`
 (the rows).
 

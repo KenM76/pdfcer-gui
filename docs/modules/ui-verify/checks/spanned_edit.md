@@ -8,7 +8,7 @@ so off-canvas and undoes in one step.
 and reports how many it ran across in `EditReport::operators_spanned`.
 `canvas::textedit::report::trace_target` puts that count on the
 `edit-text-target` line. The operator reads it as the engine's `span:`
-disclosure, which `app::actions::textcommit` passes through with the
+disclosure, which `pdfcer_gui_textedit::actions::textcommit` passes through with the
 report's other disclosures to the status line.
 
 # What it drives

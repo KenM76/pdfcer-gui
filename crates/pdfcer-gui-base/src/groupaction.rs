@@ -1,7 +1,7 @@
 //! # `groupaction` — Group and Ungroup, for page objects and for markups
 //!
 //! Raised by `pdfcer_gui::app::dispatch::group`; applied by
-//! `pdfcer_gui::app::actions::group`. Each is one `EditSession` call and one
+//! `pdfcer_gui_objects::actions::group`. Each is one `EditSession` call and one
 //! undo entry.
 
 use pdfcer_core::object::ObjId;

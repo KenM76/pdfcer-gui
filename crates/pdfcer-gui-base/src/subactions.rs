@@ -889,7 +889,7 @@ pub enum ArrangeTo {
     /// suggests to anyone thinking of a list. Getting this backwards is a defect
     /// that looks correct in every review and is obvious the first time a mark
     /// is arranged, which is why
-    /// `pdfcer_gui::app::actions::reorder::tests::front_is_the_end_of_the_array` exists.
+    /// `pdfcer_gui_forms::actions::reorder::tests::front_is_the_end_of_the_array` exists.
     Front,
     /// One place later — over the next thing it currently sits under.
     Forward,

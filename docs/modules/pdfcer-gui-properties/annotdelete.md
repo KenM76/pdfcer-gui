@@ -153,7 +153,7 @@ project and it presents as a confident false negative.
 Every variant the query's own documentation names has an arm, **in the order
 the engine checks them**, so this function and
 `EditSession::annotation_deletion_refusal`'s two-line body can be read side
-by side. That is the shape `crate::app::actions::xobject::refusal_for` uses
+by side. That is the shape `pdfcer_gui_objects::actions::xobject::refusal_for` uses
 for `unshare_form`, and the failure it prevents is the one that is invisible
 in a diff: somebody adds an arm, mistypes a variant name, the compiler is
 happy because `_ =>` catches it, and the operator meets *"pdfcer cannot delete
@@ -182,7 +182,7 @@ cannot delete comments or markup from this document"* where they should
 have met the sentence naming the certification signature — which is the
 difference between a dead end and an explanation.
 
-The same test guards `crate::app::actions::xobject::refusal_for` for
+The same test guards `pdfcer_gui_objects::actions::xobject::refusal_for` for
 `unshare_form`, and it is the same test because it is the same hazard.
 
 ### `fn the_refusals_are_told_apart_by_their_words`

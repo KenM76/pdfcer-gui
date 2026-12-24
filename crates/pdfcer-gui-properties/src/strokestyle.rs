@@ -4,7 +4,7 @@
 //! Paths get Width, Style, Line opacity and Fill opacity; pictures and placed
 //! drawings get one Picture opacity. Width and dash are shown and sent in
 //! **points**: read through `PathObject::line_width_pt` and `dash_pt`, and sent
-//! as `StrokeUnits::Page` (`app::actions::strokestyle`).
+//! as `StrokeUnits::Page` (`pdfcer_gui_objects::actions::strokestyle`).
 //! A row whose members disagree shows the first member's value and says so; a
 //! new value sets them all. An opacity the file does not state readably gets
 //! no field (`super::opacityrow`).

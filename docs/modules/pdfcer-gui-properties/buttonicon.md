@@ -8,14 +8,14 @@ field kind renders nothing: the engine refuses an icon there
 | Row | Shown | Raises |
 |---|---|---|
 | Picture: has a picture / none | always | — |
-| *Choose picture…* / *Replace picture…* | always | `FieldAction::PickButtonIcon`, whose picker runs in the apply phase (`actions/buttonicon.md`) |
+| *Choose picture…* / *Replace picture…* | always | `FieldAction::PickButtonIcon`, whose picker runs in the apply phase (`docs/modules/pdfcer-gui-forms/actions/buttonicon.md`) |
 | *Remove picture* | with a picture | `EditWidget` with `without_button_icon()` |
 | Caption combo, `/TP` 0–6 in Table 189's order | with a picture | `EditWidget` with `with_caption_position(choice)` |
 
 The caption combo is hidden without a picture because with none the button
 draws its caption alone whatever `/TP` says. Every edit goes through
 `push_edit`, on the engine's default that redraws foreign artwork on an icon
-edit (see `actions/buttonicon.md`).
+edit (see `docs/modules/pdfcer-gui-forms/actions/buttonicon.md`).
 
 Trace regions: `properties.widget_edit.button_icon` (the rows), `.choose`,
 `.remove`, `.position`, and each open combo entry `.position.<tp>`.

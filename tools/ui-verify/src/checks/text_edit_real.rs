@@ -648,7 +648,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "the edit committed and no `{LEFT_EDGE_EVENT}` line followed, so this build cannot \
              say whether the corrected line stayed put. That line is raised unconditionally by \
-             `app::actions::textcommit` after the funnel returns, so its absence means the \
+             `pdfcer_gui_textedit::actions::textcommit` after the funnel returns, so its absence means the \
              reading was removed — not that the line held still. Trace: {}.",
             session.trace_path().display()
         )));

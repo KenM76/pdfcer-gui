@@ -32,15 +32,14 @@ mod saving;
 /// The verbs that move the operator rather than the document.
 mod view;
 
-/// **Placing NEW page text, and the width question** —
-/// `OPERATOR_REQUESTS.md` **O127**, defect 2.
-mod addtext;
 /// The verbs that change an annotation — delete today, the Format tab's
 /// restyles next. Its header carries the seam and the ce-dimension routing
 /// obligation every future verb here inherits.
 pub(crate) mod annots;
 /// What applying an [`Action`] does — the interpreter half of this module.
 mod apply;
+/// The text-commit verbs' `Host` — their bodies are `pdfcer_gui_textedit::actions`.
+mod textedits;
 /// The verbs whose subject is a whole **file living inside the document**
 /// (ISO 32000-1 §7.11.4.1), in `pdfcer-gui-attachments`.
 pub use pdfcer_gui_attachments::attachments;
@@ -50,8 +49,6 @@ mod attaching;
 pub use pdfcer_gui_bookmarks::actions as bookmarks;
 /// The host `Action::Bookmark` runs through: the edit funnel.
 mod bookmarking;
-/// A push button's picture: the picker, then `edit_widget`.
-mod buttonicon;
 /// A comparison's changes, written as comments.
 mod comparemark;
 mod links;
@@ -64,24 +61,17 @@ mod commentpick;
 pub(crate) use pdfcer_gui_attachments::models;
 /// Route a new comment to `pdfcer_gui_annots` or the compare panel's verb.
 mod newcomment;
-/// Placing a picture or drawing, and selecting what was placed.
-mod pagecontent;
+/// Insert Image and Stamp, in `pdfcer-gui-objects`.
 mod picture;
 /// File ▸ Print's prepress windows, Convert to PDF/X and Preflight fixes,
 /// each one undo step.
 mod prepress;
-/// `ViewChrome` — which piece of View ▸ Display an action is about.
-use pdfcer_gui_base::displaypiece as chrome;
-/// Committing a paragraph's whole text, from a draft Enter opened on it.
-mod blocktext;
 /// **Placing one of the operator's OWN stamps** — O172's second half.
 use pdfcer_gui_annots::customstamp;
+/// `ViewChrome` — which piece of View ▸ Display an action is about.
+use pdfcer_gui_base::displaypiece as chrome;
 /// Combine several PDFs into a new file — `OPERATOR_REQUESTS.md` O68.
 pub(crate) use pdfcer_gui_pages::actions::merge;
-/// **Committing an edit to text that is already on the page** — the body of
-/// `Action::CommitTextEdit`. Its header carries why that body computes rather
-/// than routes, and why the two neighbouring commit verbs are not here.
-mod reface;
 /// Author an Acrobat **stamp collection** from this document's pages —
 /// `OPERATOR_REQUESTS.md` O169.
 mod stamps;
@@ -90,7 +80,6 @@ mod stamps;
 use pdfcer_gui_annots::textannot;
 #[cfg(test)]
 mod textannot_tests;
-mod textcommit;
 
 /// **Pages dragged out of one open document and into another.**
 mod crossdoc;
@@ -106,11 +95,6 @@ pub use pdfcer_gui_base::editdisclosure as disclosure;
 mod document;
 /// What leaves the document: the wiring for `pdfcer_gui_export`.
 pub mod export;
-/// The document-level font verbs — embedding the programs a document names but
-/// does not carry. Its header carries the one thing a reader must not move:
-/// the shell owns the honesty of the donor match, and the engine will not
-/// check it.
-mod fonts;
 /// **Everything done to a form FIELD** — fill, place, author, rename, delete,
 /// and registering a control the document draws that no field claims. Its
 /// header carries the property that makes the family a family: every verb
@@ -144,18 +128,16 @@ pub use disclosure::{EditDisclosure, last_edit_disclosure};
 // path part of the crate's surface as a side effect of a file split.
 pub(crate) use disclosure::{record_edit_disclosure, record_note, record_notes};
 
-/// Content and form-field widgets moved as one undo step.
-mod deleteparts;
 /// One engine verb per item, folded into one undo step.
 mod foldeach;
 /// **The edit funnel** — `vector_edit`, the four-step protocol every verb that
 /// changes a document passes through. Its header carries why a router and a
 /// protocol are two subjects.
 pub(crate) mod funnel;
+/// The host the page-geometry verbs in `pdfcer-gui-objects` run through.
+mod geometry;
 /// Commit Group and Ungroup.
 pub mod group;
-/// Group and Ungroup inside a placed drawing.
-mod groupform;
 use pdfcer_gui_moves as movemixed;
 mod onestep;
 /// The three arms that mark content for removal. Its header carries the seam
@@ -166,23 +148,15 @@ pub mod redactimg;
 /// first that does not go through text. Its header carries why the search box
 /// could not reach a vector title block, a stamp or a logo.
 mod redactsel;
-/// The Find bar's Replace and Replace all.
-mod replace;
-/// Page objects moved in paint order.
-mod restack;
 /// **Record a comment's review status** — `/State` and `/StateModel`,
 /// §12.5.6.3; the verb lives in `pdfcer-gui-annots`.
 pub use pdfcer_gui_annots::reviewstate;
-/// One text object cut into one per line.
-mod runsplit;
 /// The one arm that signs a document — `Action::SignDocument`'s body, split
 /// on the seam `saving`, `redact` and `destination` already occupy.
 /// `#[cfg]` for `crate::sign`'s reason: without the capability there is
 /// no verb for it to call.
 #[cfg(feature = "signing")]
 pub mod sign;
-/// Line width, dash and opacity of page objects, in points.
-mod strokestyle;
 
 // ---------------------------------------------------------------------------
 // The edit disclosure — what [`vector_edit`] carries out to `app::status`
@@ -194,18 +168,12 @@ mod strokestyle;
 /// Properties panel constructs one.
 pub mod textstyle;
 
-/// **Everything that changes page geometry** — delete, the four move verbs,
-/// the Bézier handle and the transform. Its header carries the one property
-/// every variant shares (they all address paint-order indices into one content
-/// stream) and the argument for why there are two verbs that both "move
-/// things".
+/// Everything that changes page geometry, in `pdfcer-gui-objects`.
 pub mod vector;
 
 /// File ▸ Straighten scans, one page per turn: `Action::Deskew`.
 pub(crate) use pdfcer_gui_ocrdialog::deskew;
 mod drawlayer;
-/// Forms ▸ Manage ▸ Repair fonts.
-mod formfonts;
 /// Form preview ▸ Use these pages.
 mod formpages;
 /// Put the selection on a layer: `LayerAction::Assign`.
@@ -292,16 +260,11 @@ pub use pdfcer_gui_base::wordexport;
 /// judgements `PlaceTextReport` carries about the operator's own file, and why
 /// the engine's ready-made sentences are not the ones printed.
 pub mod importtext;
-mod infoentry;
-mod purge_passwords;
-mod remove_metadata;
 /// **The two actions that change what is SELECTED and nothing else.** Its
 /// header records why that is a real boundary rather than a size cut — every
 /// other `Action` variant asks the document to
 /// change, and these two touch only shell state.
 pub mod selecting;
-/// File ▸ Export ▸ the QDF round trip: export for hand editing, compile back.
-mod structure;
 
 #[cfg(test)]
 mod tests;

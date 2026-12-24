@@ -6,7 +6,7 @@
 //! rows (`dialogs::compact_images`), says that a picture drawn in more than
 //! one place changes everywhere it is drawn, and on Apply pushes
 //! [`VectorAction::ShrinkImages`] for the document it was opened on; the
-//! edit and its report are `app::actions::vector::shrinkimages`. A refused
+//! edit and its report are `pdfcer_gui_objects::actions::vector::shrinkimages`. A refused
 //! pairing is greyed by the shared rows, so Apply never carries one.
 
 use pdfcer_core::object::ObjId;

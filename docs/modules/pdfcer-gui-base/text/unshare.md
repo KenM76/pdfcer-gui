@@ -270,7 +270,7 @@ the status row. That is the split `canvas::textedit::report` states as a
 rule and this file follows: *a number about a content stream is evidence, not
 a disclosure.* An operator cannot act on "object 47"; a driven check can, and
 a regression then names itself. Both numbers go to the trace from
-`app::actions::xobject`, where the object-clipboard and text-edit arms
+`pdfcer_gui_objects::actions::xobject`, where the object-clipboard and text-edit arms
 already send theirs.
 
 # The plural, and why it is a branch rather than a format string
@@ -323,7 +323,7 @@ right order would eventually pass them in the wrong one."*
 
 # Where the numbers come from, and what they are NOT
 
-`crate::app::actions::xobject::fanout` walks the document once, on the
+`pdfcer_gui_objects::actions::xobject::fanout` walks the document once, on the
 press, through `pdfcer_core::text_edit::invocation_set`. Both fields are read
 off the returned `InvocationSet`:
 

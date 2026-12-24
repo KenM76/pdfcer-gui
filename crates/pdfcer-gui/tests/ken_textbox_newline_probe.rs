@@ -78,7 +78,7 @@ fn what_does_a_newline_become_in_a_boxed_add_text() {
     let mut session = session();
     let before = page_text(&session).len();
 
-    // The same shape `app::actions::addtext` builds for a box: an origin, a
+    // The same shape `pdfcer_gui_textedit::actions::addtext` builds for a box: an origin, a
     // size, and `with_box` for the rectangle the operator swept.
     let req = AddTextRequest::new(0, (100.0, 700.0), TWO_LINES)
         .with_size(12.0)

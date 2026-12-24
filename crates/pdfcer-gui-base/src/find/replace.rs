@@ -1,7 +1,7 @@
 //! # `find::replace` — what the Replace row holds and what a press asks for
 //!
 //! The row's own state lives on [`FindState`]; the rewriting is the app's
-//! (`pdfcer_gui::app::actions::replace`), because it edits the document.
+//! (`pdfcer_gui_textedit::actions::replace`), because it edits the document.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/find/replace.md`.
 

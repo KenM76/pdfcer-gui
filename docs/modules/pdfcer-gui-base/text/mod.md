@@ -304,7 +304,7 @@ been unshared renders pixel-for-pixel as it did before, and without a
 sentence the operator's evidence that it worked is indistinguishable from
 their evidence that nothing happened.
 
-Consumed by `crate::app::actions::xobject`,
+Consumed by `pdfcer_gui_objects::actions::xobject`,
 `crate::app::dispatch::format` and the `CommitTextEdit` apply arm.
 
 ### `mod window`

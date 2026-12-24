@@ -1,0 +1,306 @@
+//! # `actions::addtext` — placing NEW page text, and the width question
+//!
+//! One verb, `Action::CommitAddText`, and the one decision it has to make that
+//! nothing upstream can: **how wide is the text the operator just typed?**
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/actions/addtext.md`.
+
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::Host;
+use crate::pen::TextPen;
+
+/// **What the operator placed**, gathered off the action so the two functions
+/// below take one argument rather than five.
+pub struct Placed {
+    /// The 0-based page.
+    pub page: usize,
+    /// Where, in PDF user space. For a dragged box this is its lower-left
+    /// corner; for a click it is the click.
+    pub origin: (f64, f64),
+    /// What they typed, newlines and all.
+    pub text: String,
+    /// The face, size and colour, sampled from the pen at the commit.
+    pub pen: TextPen,
+    /// The dragged rectangle as `(llx, lly, urx, ury)`, or `None` for a click.
+    pub wrap: Option<(f64, f64, f64, f64)>,
+}
+
+/// **Author the text**, wrapped or not, and disclose it if this arm chose the
+/// rectangle.
+pub fn commit(host: Host, doc: &mut OpenDoc, placed: Placed) {
+    // The page's own rectangle, and `None` when there is no such page — which
+    // the engine will then refuse by index, in its own words. Guessing a
+    // cropbox here would turn a refusal ABOUT a missing page into a refusal
+    // about a rectangle this shell invented, which is `textstyle::reflow`'s
+    // recorded reasoning for the same choice.
+    let crop = doc.pages.get(placed.page).map(|p| p.crop_box);
+    let page = placed.page;
+    let Ok(layer) = (host.draw_layer)(doc, "add-text") else {
+        return;
+    };
+    let (req, promoted) = request(&placed, crop);
+    let req = match &layer {
+        Some(l) => req.on_layer(l.id),
+        None => req,
+    };
+    let lines = req.text.split('\n').count();
+    // The epoch is read BEFORE the verb, because it is how this arm learns
+    // whether the verb SUCCEEDED.
+    //
+    // `vector_edit` returns `()`. It bumps `doc.edit_epoch` on `Ok` and does
+    // not on a refusal, so the pair of readings either side of it is the one
+    // honest success signal available here without changing the funnel's
+    // signature for one caller. Selecting after a refusal would put handles
+    // round whatever object happens to be last on the page — an object the
+    // operator did not create and did not ask for.
+    let before = doc.edit_epoch;
+    host.add.run(doc, "add-text", page, lines, |session| {
+        session.text_mut().add_text(&req).map(|report| {
+            let mut notes = report.disclosures;
+            if promoted {
+                notes.push(crate::text::textedit::point_text_became_a_block().to_owned());
+            }
+            notes.extend(layer.map(|l| l.receipt));
+            notes
+        })
+    });
+    if doc.edit_epoch != before {
+        select_what_was_authored(doc, page);
+    }
+}
+
+/// **The text arrives SELECTED** — `OPERATOR_REQUESTS.md` **O198**, and the
+/// half of it that is about text the operator typed himself.
+fn select_what_was_authored(doc: &mut OpenDoc, page: usize) {
+    if page != doc.view.page_index {
+        crate::diag::trace(move || {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            format!("add-text-unselected page={page} reason=not-the-viewed-page")
+        });
+        return;
+    }
+    let count = doc
+        .page_objects()
+        .map(|provider| provider.page_objects().objects.len());
+    let Some(last) = count.and_then(|n| n.checked_sub(1)) else {
+        crate::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed in the UI
+            "add-text-unselected reason=no-object-model".to_owned()
+        });
+        return;
+    };
+    doc.selection.select_placed(
+        page,
+        pdfcer_gui_base::canvastarget::TargetId::Object(last as u64),
+    );
+    crate::diag::trace(move || {
+        // ui-text-exempt: diagnostic trace, never displayed in the UI
+        format!("add-text-selected page={page} object={last}")
+    });
+}
+
+/// **Build the engine request, and say whether this arm chose the rectangle.**
+pub(super) fn request(
+    placed: &Placed,
+    crop: Option<pdfcer_core::page_tree::Rect>,
+) -> (pdfcer_core::text_edit::AddTextRequest, bool) {
+    // The fields `AddTextRequest` carries beyond the text itself. The pen
+    // is `canvas::textedit::pen`, edited from the Tool panel and sampled at the
+    // commit, so this computes nothing — it routes the values it was handed.
+    // Dropping any one of them authors text in the engine's default face, size,
+    // colour or opacity, which is a plausible-looking wrong answer.
+    let req = pdfcer_core::text_edit::AddTextRequest::new(
+        placed.page,
+        placed.origin,
+        placed.text.clone(),
+    )
+    .with_font(placed.pen.face)
+    .with_size(placed.pen.size())
+    .with_color(placed.pen.engine_colour())
+    .with_render_mode(placed.pen.render_mode());
+    let req = match placed.pen.fill_alpha() {
+        Some(alpha) => req.with_fill_alpha(alpha),
+        None => req,
+    };
+    // Invisible text joins the page's OCR layer as its own marked section
+    // (`/Engine (manual)`), so Remove OCR text takes it and Find reads it as
+    // recognised text.
+    let req = if placed.pen.invisible {
+        req.into_ocr_layer()
+    } else {
+        req
+    };
+
+    if let Some((llx, lly, urx, ury)) = placed.wrap {
+        // The operator drew this rectangle. Nothing to decide and nothing to
+        // disclose: they can see the box they dragged.
+        return (req.with_box(llx, lly, urx - llx, ury - lly), false);
+    }
+    if !placed.text.contains('\n') {
+        // One line from a click — the common case, unchanged.
+        return (req, false);
+    }
+    let (x, y) = placed.origin;
+    let Some(crop) = crop else {
+        return (req, false);
+    };
+    let (width, height) = (crop.urx - x, y - crop.lly);
+    if !(width > 0.0 && height > 0.0) {
+        // See the header note on a degenerate sheet.
+        return (req, false);
+    }
+    // `y - height` is the crop box's bottom, spelled as a subtraction from
+    // the click so that the box's TOP is exactly the click: `with_box` anchors
+    // the first line from `y + h`, so the operator's first line begins where
+    // they pressed, which is the one property they can check by looking.
+    (req.with_box(x, y - height, width, height), true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn crop() -> pdfcer_core::page_tree::Rect {
+        pdfcer_core::page_tree::Rect {
+            llx: 0.0,
+            lly: 0.0,
+            urx: 612.0,
+            ury: 792.0,
+        }
+    }
+
+    fn placed(text: &str, wrap: Option<(f64, f64, f64, f64)>) -> Placed {
+        Placed {
+            page: 0,
+            origin: (100.0, 700.0),
+            text: text.to_owned(),
+            pen: TextPen::default(),
+            wrap,
+        }
+    }
+
+    /// **A one-line click is still a POINT add**, and this is the regression
+    /// guard for the whole rule.
+    #[test]
+    fn a_single_line_click_is_not_promoted() {
+        let (req, promoted) = request(&placed("SHEET 1 OF 4", None), Some(crop()));
+        assert!(
+            req.wrap_box.is_none(),
+            "a one-line click must reach the engine as a point add, with no rectangle"
+        );
+        assert!(!promoted, "and it has nothing to disclose");
+    }
+
+    /// **A multi-line click IS promoted, and the box runs to the sheet's own
+    /// edges.**
+    #[test]
+    fn a_multi_line_click_is_boxed_from_the_click_to_the_sheet_edges() {
+        let (req, promoted) = request(&placed("first\nsecond", None), Some(crop()));
+        let laid = req.wrap_box.expect("a multi-line click must be boxed");
+        assert!(promoted, "and the operator is owed the sentence saying so");
+        assert!(
+            (laid.llx - 100.0).abs() < 1e-9,
+            "the box starts where they clicked, not at the margin: {laid:?}"
+        );
+        assert!(
+            (laid.urx - crop().urx).abs() < 1e-9,
+            "and runs to the sheet's own right edge — a width read, not invented: {laid:?}"
+        );
+        assert!(
+            (laid.ury - 700.0).abs() < 1e-9,
+            "its TOP is the click, because `with_box` anchors the first line from the top \
+             edge — so the first line begins where they pressed: {laid:?}"
+        );
+        assert!(
+            (laid.lly - crop().lly).abs() < 1e-9,
+            "and it reaches the bottom of the sheet: {laid:?}"
+        );
+    }
+
+    /// **The newline survives to the engine.**
+    #[test]
+    fn the_hard_newline_reaches_the_engine_intact() {
+        let (req, _) = request(&placed("first\nsecond", None), Some(crop()));
+        assert!(
+            req.text.contains('\n'),
+            "the break must survive: it is what splits the paragraphs"
+        );
+    }
+
+    /// **A dragged box reaches the engine as origin AND EXTENT.**
+    #[test]
+    fn a_dragged_box_reaches_the_engine_as_origin_and_extent() {
+        let (req, promoted) = request(
+            &placed("note", Some((100.0, 200.0, 340.0, 290.0))),
+            Some(crop()),
+        );
+        let laid = req.wrap_box.expect("a dragged box is boxed");
+        assert!((laid.llx - 100.0).abs() < 1e-9, "{laid:?}");
+        assert!((laid.lly - 200.0).abs() < 1e-9, "{laid:?}");
+        assert!(
+            (laid.urx - 340.0).abs() < 1e-9,
+            "240 of width, not 340 — the subtraction happens once, here: {laid:?}"
+        );
+        assert!((laid.ury - 290.0).abs() < 1e-9, "{laid:?}");
+        assert!(
+            !promoted,
+            "the operator drew this rectangle, so there is nothing to disclose"
+        );
+    }
+
+    /// **A page whose rectangle cannot be read declines to invent one.**
+    #[test]
+    fn no_cropbox_means_no_invented_box() {
+        let (req, promoted) = request(&placed("first\nsecond", None), None);
+        assert!(req.wrap_box.is_none());
+        assert!(!promoted);
+    }
+
+    /// **A click past the sheet's edge falls back rather than authoring a
+    /// degenerate box.**
+    #[test]
+    fn a_click_outside_the_sheet_falls_back_to_a_point() {
+        let mut p = placed("first\nsecond", None);
+        p.origin = (700.0, 700.0);
+        let (req, promoted) = request(&p, Some(crop()));
+        assert!(req.wrap_box.is_none(), "no box, rather than an empty one");
+        assert!(!promoted);
+    }
+
+    /// **The pen reaches the engine in every one of the three cases.**
+    #[test]
+    fn every_route_carries_the_pen() {
+        let pen = TextPen::default();
+        for wrap in [None, Some((10.0, 10.0, 200.0, 60.0))] {
+            for text in ["one line", "two\nlines"] {
+                let (req, _) = request(&placed(text, wrap), Some(crop()));
+                assert!(
+                    (req.size - pen.size()).abs() < 1e-9,
+                    "the pen's size was dropped for wrap={wrap:?} text={text:?}"
+                );
+            }
+        }
+    }
+
+    /// The pen's opacity reaches the request; an opaque pen writes none.
+    #[test]
+    fn the_pens_opacity_reaches_the_request() {
+        let mut p = placed("QZXW", None);
+        assert_eq!(request(&p, Some(crop())).0.fill_alpha, None);
+        p.pen.opacity = 0.25;
+        assert_eq!(request(&p, Some(crop())).0.fill_alpha, Some(0.25));
+    }
+
+    /// **Invisible text is written into the OCR layer; visible text is not.**
+    #[test]
+    fn only_the_invisible_pen_writes_into_the_ocr_layer() {
+        let mut p = placed("QZXW", None);
+        let (req, _) = request(&p, Some(crop()));
+        assert_eq!(req.ocr_layer, None, "visible text is ordinary page text");
+        p.pen.invisible = true;
+        let (req, _) = request(&p, Some(crop()));
+        assert_eq!(req.ocr_layer.as_deref(), Some("manual"));
+        assert_eq!(req.render_mode, 3);
+    }
+}

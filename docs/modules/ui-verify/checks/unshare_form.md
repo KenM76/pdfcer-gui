@@ -103,7 +103,7 @@ no layout a harness could re-derive.
 
 ## The oracle: `unshare-form-applied`, and what a wrong build gets wrong
 
-`app::actions::xobject` traces
+`pdfcer_gui_objects::actions::xobject` traces
 `unshare-form-applied page=… original=… copy=… moved=…` on the success path.
 Three of those four fields are load-bearing here:
 
@@ -195,7 +195,7 @@ a click that missed the square, a build with the feature deleted — all of
 them are "no applied line", and all of them would pass a check written that
 way. It would be a check that could only ever succeed.
 
-⇒ `app::actions::xobject::fanout` therefore writes **two** lines the moment
+⇒ `pdfcer_gui_objects::actions::xobject::fanout` therefore writes **two** lines the moment
 the walk runs: `unshare-form-measured` on both paths, carrying the numbers
 the decision was made from, and `unshare-form-declined … reason=not-shared`
 on the declining path only. The unshared check asserts both are present,

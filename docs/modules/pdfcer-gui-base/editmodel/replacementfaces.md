@@ -34,7 +34,7 @@ for any character the run's font cannot encode. The keystroke query, the
 preview and the commit must agree on what a key does, and only the commit can
 afford to read the folders, so the keystroke still declines such a letter and
 the ladder is added only to a commit made by an explicit press
-(`app::actions::textcommit`, `workarounds: true`):
+(`pdfcer_gui_textedit::actions::textcommit`, `workarounds: true`):
 
 - *Type "Ω" in an installed font* under a letter refused at the keystroke
   (`pdfcer_gui_textedit::props::installedletter`), which commits the open draft with

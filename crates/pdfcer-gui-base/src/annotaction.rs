@@ -47,7 +47,7 @@ pub enum AnnotAction {
     /// it approximately.
     ///
     /// So the array is read at apply time, in
-    /// `pdfcer_gui::app::actions::reorder::arrange`. This is the same rule
+    /// `pdfcer_gui_forms::actions::reorder::arrange`. This is the same rule
     /// [`Self::Move`] follows by carrying a **delta** rather than a rectangle,
     /// and its reason restated: a value resolved at the press is a value that may
     /// have moved under you.

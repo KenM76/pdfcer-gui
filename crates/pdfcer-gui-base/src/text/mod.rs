@@ -37,7 +37,7 @@ pub mod anomalies;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
 /// Consumed by `pdfcer_gui::canvas::moving::nudge` and
-/// `pdfcer_gui::app::actions::reorder`. One catalog for two gestures because they
+/// `pdfcer_gui_forms::actions::reorder`. One catalog for two gestures because they
 /// refuse for the same three reasons in the same words; its header argues why
 /// the lock sentence is deliberately NOT the Properties panel's.
 pub mod arrange;

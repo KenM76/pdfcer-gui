@@ -331,7 +331,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let Some(applied) = trace.events(APPLIED_EVENT).last() else {
         return Ok(Some(format!(
             "the paste was raised and NEVER REACHED THE ENGINE: no `{APPLIED_EVENT}` line. The \
-             action goes through `app::actions::vector`'s `vector_edit_on_page`, which refuses \
+             action goes through `pdfcer_gui_objects::actions::vector`'s page-scope edit funnel, which refuses \
              on an encrypted or certified document and traces the refusal — look for that \
              before suspecting the clipboard. Trace: {}.",
             session.trace_path().display()

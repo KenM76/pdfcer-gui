@@ -121,7 +121,7 @@ guess about a call that has not happened yet.
 
 Called from **three positions**, extending [`record_rotate`]'s split:
 `app::dispatch::format` records `NothingInAForm` from the **selection**
-([`record_inside_form`]'s placement); `app::actions::xobject::fanout`
+([`record_inside_form`]'s placement); `pdfcer_gui_objects::actions::xobject::fanout`
 records `NotShared` from the **document**, after one page walk on the press
 and before `vector_edit`; and `xobject::unshare` records what the **engine**
 returns from inside the closure ([`record_resize_not_rebuildable`]'s).

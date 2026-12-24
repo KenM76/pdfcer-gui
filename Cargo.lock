@@ -3344,7 +3344,9 @@ dependencies = [
  "egui",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-files",
  "pdfcer-gui-forms",
+ "pdfcer-gui-funnel",
 ]
 
 [[package]]
@@ -3382,6 +3384,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-files",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
@@ -3448,6 +3451,10 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-moves",
+ "pdfcer-gui-optimize",
  "pdfcer-render",
 ]
 
