@@ -7090,7 +7090,7 @@ selecting a page-sized object. It just was not the one I guessed.
 
 Cited, engine: `pdfcer_core::vector::FormLeaf::is_editable`,
 `vector::linepick::pick_line_in_page`, `vector::hit_test_point_deep`, and
-`pdfcer object-list --hit` in the CLI. Shell: `app::actions::vector`,
+`pdfcer object-list --hit` in the CLI. Shell: `pdfcer_gui_objects::actions::vector`,
 `canvas::clicking`, `canvas::smart`, `canvas::measure`, `canvas::target`,
 `canvas::moving::refusal`.
 
@@ -7583,7 +7583,7 @@ had re-published it an hour earlier — see `O20`.
 
 Cited, engine: `pdfcer_core::vector::edit::plan_transform_many`, whose doc
 carries the kind-agnostic `q…cm…Q` argument this row turns on. Shell:
-`canvas::moving`, `app::actions::vector`, `canvas::resizing`.
+`canvas::moving`, `pdfcer_gui_objects::actions::vector`, `canvas::resizing`.
 
 ## O20 — Dragging and rotating TEXT on the canvas
 

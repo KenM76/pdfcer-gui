@@ -2711,10 +2711,10 @@ takes a layer on every add path at the pin; the shell passes none.
 
 | Add path in the shell | Engine call that takes the layer |
 |---|---|
-| Add text (`app::actions::addtext`) | `AddTextRequest::on_layer(ObjId)`, honoured by `EditSession::add_text`; refusals `AddTextError::Layer`, `AddTextError::LayerNeedsSession` |
-| Picture insert, raster (`app::actions::picture::raster`) | `NewImage::on_layer(ObjId)` |
-| Picture insert, SVG/EMF (`app::actions::picture::insert`) | `EditSession::add_svg_on_layer` / `add_emf_on_layer`, `Option<ObjId>` |
-| Paste objects (`app::actions::vector`) | `EditSession::paste_objects_on_layer(page, &clip, at, Option<ObjId>)` in place of `paste_objects` |
+| Add text (`pdfcer_gui_textedit::actions::addtext`) | `AddTextRequest::on_layer(ObjId)`, honoured by `EditSession::add_text`; refusals `AddTextError::Layer`, `AddTextError::LayerNeedsSession` |
+| Picture insert, raster (`pdfcer_gui_objects::actions::picture::raster`) | `NewImage::on_layer(ObjId)` |
+| Picture insert, SVG/EMF (`pdfcer_gui_objects::actions::picture::insert`) | `EditSession::add_svg_on_layer` / `add_emf_on_layer`, `Option<ObjId>` |
+| Paste objects (`pdfcer_gui_objects::actions::vector`) | `EditSession::paste_objects_on_layer(page, &clip, at, Option<ObjId>)` in place of `paste_objects` |
 | Markup and every annotation adder (`markupdest`, `picture` stamp, `textannot`, `handsign`, `soundannot`, `screenannot`, `caretannot`, `attachannot`, `models`) | `MarkupOptions::layer: Option<ObjId>`, read by the adders through `on_layer_if` |
 | Markup as page content (`markupdest`) | Unverified whether `add_markup_as_content` reads `MarkupOptions::layer` — read the engine at the pin before claiming it |
 
@@ -2939,21 +2939,23 @@ panel modules.
 | Compare panel (job, rows, region marks) | `pdfcer-gui-compare` (new) | 739 | moved (`pdfcer_gui_compare::{job, rows}`) |
 | Document properties panel (Info, Custom, boxes, PDF/X, stamps, Security notes) | `pdfcer-gui-docprops` (new, above base) | 982 | moved (`pdfcer_gui_docprops::{custom, ...}`; `body` pushes `Action`s the app applies) |
 | File pickers (open, save, image, form data, text, attachment, sound, media, model, font) | `pdfcer-gui-files` (new) | 827 | moved (`pdfcer_gui_files::{pick_documents, pick_save_path, ...}`) |
-| Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | next |
+| Document hygiene (purge passwords, metadata, structure, font embed and unembed, info entry) | `pdfcer-gui-docprops` | ~500 | moved (`pdfcer_gui_docprops::{purge_passwords, remove_metadata, structure, fontverbs, infoentry}`; each takes the shared funnel or a `Funnel<E>` argument) |
 | Page-set verbs: extract, merge | `pdfcer-gui-pages` | ~240 | moved (`actions::extract`, `actions::merge`) |
 | Deskew | `pdfcer-gui-ocrdialog` (it writes that crate's run log) | ~195 | moved (`deskew`) |
-| Page-set verbs: cross-document | stays | | needs the parked documents |
-| Page-set verbs: reorder | `pdfcer-gui-pages` | 168 | tangled: its wording lives in the app's text modules, and annots arrange and restack share it |
+| Page-set verbs: cross-document (`crossdoc`), text import (`importtext`) | `pdfcer-gui-pages` | ~230 | next; `crossdoc` needs the parked documents |
+| History, region, acrobat | per group | | after the slices above |
+| Page-set verbs: reorder (`/Annots` order, Tab order, `/Tabs`) | `pdfcer-gui-forms` | 168 | moved (`pdfcer_gui_forms::actions::reorder`; the app keeps `app::actions::reorder`, which binds it to the funnel) |
 | Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the Signatures panel is `pdfcer_gui_signdialog::signatures`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
 | 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
-| Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
-| Comments, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | moved (the Comments panel and the Add-link window are in `pdfcer-gui-annots`); stamps and outward comparison still touch pickers |
+| Redaction (`redact`, `redactsel`, `redactimg`) | `pdfcer-gui-redact` | ~330 | next; touches settings, panel and viewer geometry |
+| Comments, links, stamps, outward comparison (`annots`, `stamps`, `links`, `comparemark`) | `pdfcer-gui-annots` | ~410 | next (the Comments panel and the Add-link window are already in `pdfcer-gui-annots`; stamps and outward comparison still touch pickers) |
 | Bookmarks (panel, add, edit, reorder, clipboard, destination, actions) | `pdfcer-gui-bookmarks` (new) | 1,052 | moved (`pdfcer_gui_bookmarks::{actions, clip, add, edit, reorder, destination}`) |
-| Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
-| Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
-| Vector and object verbs (vector, group, move mixed, delete parts, picture, region, xobject) | `pdfcer-gui-objects` | ~2,700 | tangled: the Objects panel provider, align and shape modules, compact-images dialog; two cuts |
+| Forms (form pages, reorder, button icon, form fonts) | `pdfcer-gui-forms` | ~360 | moved (`pdfcer_gui_forms::actions::{formpages, reorder, buttonicon, formfonts}`; the app keeps `app::actions::forms`, which reaches `PdfcerApp`) |
+| Text edit (commit, reface, replace, add text, block text) | `pdfcer-gui-textedit` | ~860 | moved (`pdfcer_gui_textedit::actions::{replace, textcommit, reface, addtext, blocktext}`; wiring in `app::actions::textedits`); `textstyle` stays because its tests need app fixtures |
+| Vector and object verbs (vector and its submodules, group, groupform, delete parts, restack, run split, page content, picture, xobject, stroke style) | `pdfcer-gui-objects` | ~2,700 | moved (`pdfcer_gui_objects::actions`, behind `actions::Host`: three funnels, the erased-footprint preview, the align part filter, the draw layer and the stamp note; wiring in `app::actions::geometry`; the `svg-import` feature is forwarded by the app) |
 | Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_treedrop` (64 lines, below both), which layers re-exports as `pdfcer_gui_layers::treedrop`; the app's wiring is `app::actions::layering`) |
+| Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on

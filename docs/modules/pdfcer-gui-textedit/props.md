@@ -20,3 +20,8 @@ The crate sits above `pdfcer-gui-properties` (the face chooser, the opacity
 and spacing rows) and `pdfcer-gui-objects` (the object kind `operand` reads),
 which is why these sections live here and not there: `pdfcer-gui-properties`
 is beneath this crate.
+
+`text`, `textobject` and `refusedchar` are `pub` because
+`pdfcer-gui`'s `crate::panels::PanelsState` holds their drafts and state: each
+read-back costs a provenance extraction, so it is stamped and kept rather than
+re-taken every frame.

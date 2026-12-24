@@ -952,7 +952,7 @@ that needs an ordering the filter does not have.
 `crates/pdfcer-gui/src/app/actions/apply.rs` calls
 `doc.selection.select_placed(..)` after a place, so the operator can move or
 style what they just put down. `VectorAction::PasteObjects`
-(`crates/pdfcer-gui/src/app/actions/vector.rs`) never touches `doc.selection`,
+(`crates/pdfcer-gui-objects/src/actions/vector.rs`) never touches `doc.selection`,
 so a paste lands unselected and the next gesture starts from nothing.
 
 Every application in the class selects what it just pasted. The engine returns

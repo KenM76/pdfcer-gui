@@ -277,39 +277,6 @@ One `/MK` colour key as a labelled swatch, shared by the properties pane
 and the placement dialog. `O202` asks for colour before AND after
 placement, and its header carries why one module answers both.
 
-### `mod refusedchar`
-
-> *"if the character isn't available in a pdf are we able to change to a
-> different font?"*
-
-Yes, and each piece is separately ordinary: the engine refuses by name and
-hands back `Refusal::character`, [`face`] offers the fourteen standard
-faces, and `set_font` authors a resource the page does not carry. **What
-connects the refusal to the chooser is this section**, and nothing else
-does.
-
-`pub` for [`text`]'s reason: `crate::panels::PanelsState` holds its state,
-because the face list costs a provenance extraction and a pre-flight.
-
-### `mod text`
-
-`pub` rather than private, like [`geometry`] and unlike [`markup`], because
-`crate::panels::PanelsState` holds its draft: the read-back costs a
-provenance extraction, so it is stamped and kept rather than re-taken every
-frame.
-
-### `mod textobject`
-
-Every text colour control in the program was gated on a swept range, and
-clicking text selects the *object*, so the swatch he went looking for was
-greyed with no guessable way to un-grey it. This section acts on the object,
-through the same `Action::TextStyle` a sweep raises, with the operand
-derived by **byte-span containment** rather than by any geometric inference
-— see its header, and `crate::canvas::textedit::pin::object_text`.
-
-`pub` for [`text`]'s reason: `crate::panels::PanelsState` holds its draft,
-because the read-back costs a provenance extraction.
-
 ### `mod tool`
 
 `OPERATOR_REQUESTS.md` O123: *"I never understood why there is a tool dock
