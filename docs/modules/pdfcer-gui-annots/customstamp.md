@@ -4,7 +4,7 @@
 preferrably exactly the same way acrobat does."* This module is the second
 half of that sentence. The first half — reading his stamps folder and
 finding what is in it — is [`pdfcer_gui_base::stamps::library`]; the half that writes
-a NEW collection for Acrobat to load is `app::actions::stamps` in `pdfcer-gui`.
+a NEW collection for Acrobat to load is `pdfcer_gui_annots::stamps`.
 
 ## Why this is a module and not an arm of `super::textannot`
 

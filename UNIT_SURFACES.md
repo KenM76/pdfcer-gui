@@ -75,7 +75,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 10 | Markup line-weight spinner (properties) | `pdfcer-gui-properties/src/markup/rows.rs` — `width_row` | fixed `" pt"` |
 | 11 | Pen width on the markup swatch | `markupswatch.rs` (base) — `show`; `text/markup.rs` — `width_suffix` | fixed `" pt"` |
 | 12 | Dimension group text height / arrow size / gap | `pdfcer-gui-measure/src/dimension_groups/style.rs` — `show`; `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"`, inside the dimensioning feature itself. See §4 — provisionally excluded, and the one exclusion worth raising with the operator |
-| 13 | Import-text margin and size | `dialogs/import_text.rs` — `body`; `text/import_text.rs` — `points_suffix` | fixed `" pt"` |
+| 13 | Import-text margin and size | `pdfcer-gui-pages` `dialogs/import_text.rs` — `body`; `pdfcer-gui-base` `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"` |
 | 20 | Page-size off-sheet warning | `text/page_size.rs` — `overhang` | `"{right:.0} pt past the right edge"` and three siblings |
 | 38 | Tolerance ± magnitude | `pdfcer-gui-properties/src/tolerance.rs` — `show` | no suffix, deliberately; `tolerance_unit_note` names the unit once below the fields |
 | 39 | Stamp size chooser | `text/textannot.rs` — `stamp_size_label`; `pdfcer-gui-annots/src/dialogs/textannot_stamps.rs` | `StampSize::Points(pt)` renders `"{pt} pt"` |

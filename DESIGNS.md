@@ -1938,7 +1938,7 @@ wording, when the engine splits the matching capability into its own crate
   base rather than beside a feature crate. `pdfcer-gui` re-exports both at
   `dialogs::`; the edits they queue (`Action::Redact`) stay in the app's
   funnel. The save picker reaches Apply through `host::Host`, supplied once by
-  `dialogs::redacthost::HOST`. Redact outside the region stays in the app: it
+  `dialogs::redacthost::HOST`. Redact outside the region window stays in the app: it
   shares `page_scope` with the OCR windows, and a redaction crate depending on
   the OCR dialog crate would be a wrong edge. Design:
   `docs/modules/pdfcer-gui-redact/dialogs/redact.md`.
@@ -2942,14 +2942,18 @@ panel modules.
 | Document hygiene (purge passwords, metadata, structure, font embed and unembed, info entry) | `pdfcer-gui-docprops` | ~500 | moved (`pdfcer_gui_docprops::{purge_passwords, remove_metadata, structure, fontverbs, infoentry}`; each takes the shared funnel or a `Funnel<E>` argument) |
 | Page-set verbs: extract, merge | `pdfcer-gui-pages` | ~240 | moved (`actions::extract`, `actions::merge`) |
 | Deskew | `pdfcer-gui-ocrdialog` (it writes that crate's run log) | ~195 | moved (`deskew`) |
-| Page-set verbs: cross-document (`crossdoc`), text import (`importtext`) | `pdfcer-gui-pages` | ~230 | next; `crossdoc` needs the parked documents |
-| History, region, acrobat | per group | | after the slices above |
+| Page-set verb: text import (`importtext`) | `pdfcer-gui-pages` | ~120 | moved (`pdfcer_gui_pages::actions::importtext`, `apply_action` takes a `Funnel<PlaceTextError>`; the Import text window is `pdfcer_gui_pages::dialogs::import_text`) |
+| Page-set verb: cross-document (`crossdoc`) | `pdfcer-gui-pages` | | stays for now; it is methods on `PdfcerApp` and needs the parked documents, so it becomes a host-pointer slice |
+| Acrobat (`acrobat`) | per group | | stays for now; methods on `PdfcerApp` that use the save dialogs; a host-pointer slice |
+| History (`history`, `historymove`) | stays | | the app's undo step |
 | Page-set verbs: reorder (`/Annots` order, Tab order, `/Tabs`) | `pdfcer-gui-forms` | 168 | moved (`pdfcer_gui_forms::actions::reorder`; the app keeps `app::actions::reorder`, which binds it to the funnel) |
 | Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the Signatures panel is `pdfcer_gui_signdialog::signatures`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
 | 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
-| Redaction (`redact`, `redactsel`, `redactimg`) | `pdfcer-gui-redact` | ~330 | next; touches settings, panel and viewer geometry |
-| Comments, links, stamps, outward comparison (`annots`, `stamps`, `links`, `comparemark`) | `pdfcer-gui-annots` | ~410 | next (the Comments panel and the Add-link window are already in `pdfcer-gui-annots`; stamps and outward comparison still touch pickers) |
+| Redaction (`redact`, `redactsel`, `redactimg`, the region verb) and the rest of the redaction panel with its appearance section | `pdfcer-gui-redact` | ~330 | moved (`pdfcer_gui_redact::{actions, panel}`; `actions::Host` has three fields the app fills in `app/actions/redaction.rs`, so edits stay behind the funnel and undo) |
+| Comments, links, stamps, outward comparison (`annots`, `stamps`, `links`, `comparemark`) | `pdfcer-gui-annots` | ~410 | moved (`pdfcer_gui_annots::{stamps, links, comparemark}` and the stamp-collection window; links and comparemark take a funnel argument; their refusal wording and the links unit tests stay in the app) |
+| Remove-metadata window, OCR-models window, output-preview proof section, Import text window | `pdfcer-gui-docprops`, `-ocrdialog` (its model-download feature forwarded by the app), `-printdialog`, `-pages` | | moved |
+| Text selection, overlay, shapes | stays | | tied into the canvas; needs a seam before it can move |
 | Bookmarks (panel, add, edit, reorder, clipboard, destination, actions) | `pdfcer-gui-bookmarks` (new) | 1,052 | moved (`pdfcer_gui_bookmarks::{actions, clip, add, edit, reorder, destination}`) |
 | Forms (form pages, reorder, button icon, form fonts) | `pdfcer-gui-forms` | ~360 | moved (`pdfcer_gui_forms::actions::{formpages, reorder, buttonicon, formfonts}`; the app keeps `app::actions::forms`, which reaches `PdfcerApp`) |
 | Text edit (commit, reface, replace, add text, block text) | `pdfcer-gui-textedit` | ~860 | moved (`pdfcer_gui_textedit::actions::{replace, textcommit, reface, addtext, blocktext}`; wiring in `app::actions::textedits`); `textstyle` stays because its tests need app fixtures |
