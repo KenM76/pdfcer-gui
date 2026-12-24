@@ -2921,6 +2921,9 @@ panel modules.
 | ce dimensions (`DimensionAction`, 24 variants) | `pdfcer-gui-measure` | 575 | moved |
 | OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
 | Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`); the Preflight panel (`pdfcer_gui_printdialog::preflight`) and netprint moved after it |
+| Rulers (`canvas/rulers`) | `pdfcer-gui-measure` | 372 | moved (`pdfcer_gui_measure::rulers`) |
+| Tags panel (`panels/tags`) | `pdfcer-gui-tags` (new) | 344 | moved (`pdfcer_gui_tags`) |
+| Move mixed-kind selection | `pdfcer-gui-moves` (new) | 288 | moved (`pdfcer_gui_moves`) |
 | Compare panel (job, rows, region marks) | `pdfcer-gui-compare` (new) | 739 | moved (`pdfcer_gui_compare::{job, rows}`) |
 | Document properties panel (Info, Custom, boxes, PDF/X, stamps, Security notes) | `pdfcer-gui-docprops` (new, above base) | 982 | moved (`pdfcer_gui_docprops::{custom, ...}`; `body` pushes `Action`s the app applies) |
 | File pickers (open, save, image, form data, text, attachment, sound, media, model, font) | `pdfcer-gui-files` (new) | 827 | moved (`pdfcer_gui_files::{pick_documents, pick_save_path, ...}`) |

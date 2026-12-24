@@ -141,11 +141,11 @@ is published, delete the copy and call it.
 | Guide catch radius | 4.0 pt, screen space | `canvas/guides.rs:240` | none |
 | Guide and discard alpha | 170 and 60 of 255 | `canvas/guides.rs:249,259` | none |
 | Guides per document, and the store's cap | 256, store 200 | `canvas/guides.rs:225,211` | none |
-| Ruler thickness | 22.0 pt | `canvas/rulers.rs:237` | none |
-| Ruler minimum major pitch | 76.0 pt | `canvas/rulers.rs:252` | none |
-| Ruler major and minor tick | 6.0 and 2.5 pt | `canvas/rulers.rs:265,273` | none |
-| Ruler page-span alpha | 40 of 255 | `canvas/rulers.rs:282` | none |
-| Ruler fallback number format | millimetres at precision 2 | `canvas/rulers.rs:505` | none — the scale dialog can set a format, the fallback's precision cannot be reached |
+| Ruler thickness | 22.0 pt | `pdfcer_gui_measure::rulers` `THICKNESS_PTS` | none |
+| Ruler minimum major pitch | 76.0 pt | `pdfcer_gui_measure::rulers` `MIN_MAJOR_PITCH_PTS` | none |
+| Ruler major and minor tick | 6.0 and 2.5 pt | `pdfcer_gui_measure::rulers` `MAJOR_TICK_PTS`, `MINOR_TICK_PTS` | none |
+| Ruler page-span alpha | 40 of 255 | `pdfcer_gui_measure::rulers` `PAGE_SPAN_ALPHA` | none |
+| Ruler fallback number format | millimetres at precision 2 | `pdfcer_gui_measure::rulers` `Scale::default` | none — the scale dialog can set a format, the fallback's precision cannot be reached |
 | Zoom minimum and maximum | 0.10 and 8.0 | `viewer/mod.rs:164,169` | none |
 | Zoom-region minimum extent | 8.0 px | `canvas/zoom.rs:121` | none |
 | Canvas fit margin | 16.0 | `canvas/present.rs:82` | none |
