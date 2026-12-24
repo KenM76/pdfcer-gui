@@ -26,7 +26,7 @@ innermost layer, so Bolts' square heads under Bolts.
 
 | Break | Result |
 |---|---|
-| `panels::layers::toggle_actions` skips the nested layers | switch check FAIL: Steel `true` |
+| `pdfcer_gui_layers::toggle_actions` skips the nested layers | switch check FAIL: Steel `true` |
 | `objectprovider::unseen` reads only the innermost `/OC` | band check FAIL: `sel=1` with Steel hidden |
 | `panels::objects::layered::groups` puts the unlayered group first | headings check FAIL: `-\|Survey\|…` |
 

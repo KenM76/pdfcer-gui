@@ -164,6 +164,7 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-measure/src"),
     pathlib.Path("crates/pdfcer-gui-pages/src"),
     pathlib.Path("crates/pdfcer-gui-attachments/src"),
+    pathlib.Path("crates/pdfcer-gui-layers/src"),
     pathlib.Path("crates/pdfcer-gui-objects/src"),
     pathlib.Path("crates/pdfcer-gui-export/src"),
     pathlib.Path("crates/pdfcer-gui-annots/src"),

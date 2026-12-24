@@ -2,7 +2,7 @@
 //!
 //! The verdict and its pure rules, kept apart from the code that reads a
 //! document so the Layers panel copy can name them.
-//! `pdfcer_gui::panels::layers::highlight` resolves a selection to one.
+//! `pdfcer_gui_layers::highlight` resolves a selection to one.
 
 use pdfcer_core::object::ObjId;
 

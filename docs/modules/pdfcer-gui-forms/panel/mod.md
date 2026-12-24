@@ -17,7 +17,7 @@ Properties pane can never be pointed at one. See that module's header.
 
 ## This panel writes `/V`, and that changes nothing about the discipline
 
-Most of [`crate::panels`] is a report, and [`crate::panels::layers`] changes
+Most of [`crate::panels`] is a report, and `pdfcer_gui_layers` changes
 what is *drawn* without changing what would be *saved*. This one writes to
 the document.
 

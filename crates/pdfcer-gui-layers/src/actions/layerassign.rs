@@ -1,4 +1,4 @@
-//! # `app::actions::layerassign` — `LayerAction::Assign`: put the selection on a layer
+//! # `pdfcer_gui_layers::actions::layerassign` — `LayerAction::Assign`: put the selection on a layer
 //!
 //! Contract: the operand is read from the selection when the act is applied
 //! ([`operand`]), and a selection that cannot be moved is refused in words
@@ -12,9 +12,10 @@ use pdfcer_core::edit::{EditError, EditSession};
 use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::VectorEditError;
 
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
-use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::selectionstate::SelectionState;
+
+use super::Host;
 use crate::text::panels::layerassign as t;
 use crate::text::panels::layeredit::LayerRefusal;
 
@@ -113,7 +114,7 @@ fn widget_id(doc: &OpenDoc, field: &str, widget: usize) -> Option<ObjId> {
 }
 
 /// Move the selection onto `layer`, or off every layer.
-pub(super) fn apply(doc: &mut OpenDoc, layer: Option<ObjId>) {
+pub(super) fn apply(host: Host, doc: &mut OpenDoc, layer: Option<ObjId>) {
     let target = match operand(doc) {
         Ok(target) => target,
         Err(why) => {
@@ -121,7 +122,7 @@ pub(super) fn apply(doc: &mut OpenDoc, layer: Option<ObjId>) {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("layer-assign-refused reason={why:?}")
             });
-            decline::record_layer(why);
+            super::refuse(host, why);
             return;
         }
     };
@@ -130,12 +131,12 @@ pub(super) fn apply(doc: &mut OpenDoc, layer: Option<ObjId>) {
         Operand::Annotation { page, .. } => (*page, 1),
     };
     let label = pdfcer_gui_base::layeraction::LayerAction::Assign { layer }.label();
-    let edit = |session: &mut EditSession| run(session, &target, layer).inspect_err(word_refusal);
+    let edit = |session: &mut EditSession| {
+        run(session, &target, layer).inspect_err(|e| word_refusal(host, e))
+    };
     match target {
-        Operand::Objects { .. } => {
-            super::funnel::vector_edit_on_page(doc, label, page, count, edit)
-        }
-        Operand::Annotation { .. } => super::apply::vector_edit(doc, label, page, count, edit),
+        Operand::Objects { .. } => host.edit.run_on_page(doc, label, page, count, edit),
+        Operand::Annotation { .. } => host.edit.run(doc, label, page, count, edit),
     }
 }
 
@@ -144,7 +145,7 @@ fn run(
     target: &Operand,
     layer: Option<ObjId>,
 ) -> Result<Vec<String>, EditError> {
-    let name = layer.map(|l| super::layers::name_of(session, l));
+    let name = layer.map(|l| super::name_of(session, l));
     match target {
         Operand::Objects { page, indices } => {
             // Annotated so an engine rename fails the build, not the trace.
@@ -209,7 +210,7 @@ fn id_text(layer: Option<ObjId>) -> String {
 
 /// Word the refusals the operator can act on; the rest keep the funnel's
 /// generic sentence and the engine's words on the trace.
-fn word_refusal(error: &EditError) {
+fn word_refusal(host: Host, error: &EditError) {
     let why = match error {
         EditError::LayerNotFound { .. } => LayerRefusal::NotFound,
         EditError::LayerContentNotRewritable { .. } => LayerRefusal::AssignOwnRule,
@@ -224,5 +225,5 @@ fn word_refusal(error: &EditError) {
         ) => LayerRefusal::AssignTangled,
         _ => return,
     };
-    decline::record_layer(why);
+    super::refuse(host, why);
 }

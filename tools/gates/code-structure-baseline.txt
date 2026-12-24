@@ -1,7 +1,6 @@
 dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates/pdfcer-gui-base/src/smartselect.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
 dup crates/pdfcer-gui-textedit::id in crates/pdfcer-gui-textedit/src/history.rs, crates/pdfcer-gui-textedit/src/note.rs
-dup crates/pdfcer-gui::shown in crates/pdfcer-gui/src/panels/layers/combine.rs, crates/pdfcer-gui/src/panels/properties/layer.rs
 dup tools/ui-verify::about_centre in tools/ui-verify/src/checks/dimension_circular_label_drag.rs, tools/ui-verify/src/checks/dimension_display_menu.rs
 dup tools/ui-verify::after in tools/ui-verify/src/checks/markup_place.rs, tools/ui-verify/src/checks/radio_group.rs
 dup tools/ui-verify::aim in tools/ui-verify/src/checks/form_selection.rs, tools/ui-verify/src/checks/layers_membership.rs

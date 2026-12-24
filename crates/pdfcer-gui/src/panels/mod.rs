@@ -24,7 +24,7 @@ pub mod docprops;
 pub mod fonts;
 pub use pdfcer_gui_base::panelfooter as footer;
 pub use pdfcer_gui_forms::panel as forms;
-pub mod layers;
+pub use pdfcer_gui_layers as layers;
 pub mod objects;
 pub use pdfcer_gui_objects::ObjectTreeUi;
 pub use pdfcer_gui_objects::elide::{ELLIPSIS, content_width, elide_to_width, text_width};
@@ -63,7 +63,10 @@ pub fn show(
     match panel {
         Panel::Attachments => attachments::body(ui, doc, state, actions),
         Panel::Bookmarks => bookmarks::body(ui, doc, state, actions),
-        Panel::Layers => layers::body(ui, doc, state, actions),
+        Panel::Layers => {
+            let authoring = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
+            layers::body(ui, doc, state.layers_search_mut(), authoring, actions);
+        }
         Panel::Signatures => signatures::body(ui, doc, state, actions),
         Panel::Fonts => fonts::body(ui, doc, state, actions),
         Panel::Objects => {

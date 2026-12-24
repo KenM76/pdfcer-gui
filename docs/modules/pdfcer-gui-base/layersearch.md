@@ -1,6 +1,6 @@
 # `pdfcer-gui-base/layersearch`
 
-`panels::layers::search` — narrowing the Layers list as you type.
+`pdfcer_gui_base::layersearch` — narrowing the Layers list as you type.
 
 # Why this is its own file
 

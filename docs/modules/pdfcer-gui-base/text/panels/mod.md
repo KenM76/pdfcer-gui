@@ -349,7 +349,7 @@ it does.
 ## What changed at S4, and when
 
 S4 completed the third and last of the preconditions
-`crate::panels::layers`' header tracks. `crate::app::actions::Action`
+`pdfcer_gui_layers`' header tracks. `crate::app::actions::Action`
 gained `SetLayerVisible`, `ResetLayers` and `ToggleAnnotations`, each
 implemented in `PdfcerApp::apply`; the render worker's `RenderKey` had
 already gained `layers_generation`, and `crate::app::state::OpenDoc` had
@@ -472,7 +472,7 @@ JavaScript and `/AS` bypass, so calling it "cannot be changed" would
 overstate it.
 
 At S4 this became the tooltip on a **disabled** control rather than on a
-bare row, which is why `crate::panels::layers` attaches it with
+bare row, which is why `pdfcer_gui_layers` attaches it with
 `on_disabled_hover_text` as well as `on_hover_text` — egui does not show
 the ordinary hover text of a disabled widget, and this is the one row
 whose explanation is the whole reason it looks broken.

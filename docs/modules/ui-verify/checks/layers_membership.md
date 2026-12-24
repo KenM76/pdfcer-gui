@@ -126,7 +126,7 @@ step once reported the mode gate as a selection defect.
 
 # Why the LAST line per name rather than a count
 
-`panels::layers` traces one `layer-row` per drawn row **per frame**, so a
+`pdfcer_gui_layers` traces one `layer-row` per drawn row **per frame**, so a
 run of a few seconds leaves hundreds of lines and any count is a count of
 repaints. What this check asks is *"what is the state now?"*, and the
 answer is the most recent line for each row — the same reasoning

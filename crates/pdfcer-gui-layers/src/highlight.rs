@@ -1,11 +1,11 @@
-//! `panels::layers::highlight` — which layer the current selection is on.
+//! `pdfcer_gui_layers::highlight` — which layer the current selection is on.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/layers/highlight.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-layers/highlight.md`.
 
 use pdfcer_core::vector::PageObjects;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::target::TargetId;
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 pub use pdfcer_gui_base::layermembership::{Membership, Unresolved, for_leaf, for_object};
 
@@ -136,9 +136,9 @@ pub fn parts_in_selected_object(doc: &OpenDoc) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::state::OpenDoc;
-    use crate::panels::objects::test_support::engine_fixture;
     use pdfcer_core::object::ObjId;
+    use pdfcer_gui_base::opendoc::OpenDoc;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     fn oc(n: u32) -> ObjId {
         ObjId::new(n, 0)
@@ -200,7 +200,7 @@ mod tests {
         let read = pdfcer_core::layers::read_layers(&doc.session.view());
         resolve(doc)
             .highlighted()
-            .and_then(|id| crate::panels::layers::layer_name_for(&read, id))
+            .and_then(|id| crate::layer_name_for(&read, id))
     }
 
     /// **Selecting a page object names the layer it is painted on.**
@@ -276,7 +276,7 @@ mod tests {
             };
             model.objects[i]
                 .oc()
-                .and_then(|id| crate::panels::layers::layer_name_for(&read, id))
+                .and_then(|id| crate::layer_name_for(&read, id))
         };
 
         assert_eq!(

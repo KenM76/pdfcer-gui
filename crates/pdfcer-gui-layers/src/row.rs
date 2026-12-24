@@ -1,4 +1,4 @@
-//! # `panels::layers::row` — one layer's row
+//! # `pdfcer_gui_layers::row` — one layer's row
 //!
 //! Contract: [`draw`] lays out a padlock (only when `/Locked`), the visibility
 //! check box, the state word and the name, on a selection plate when the

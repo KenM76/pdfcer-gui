@@ -20,7 +20,7 @@ a panel reading *"pdfcer could not tell"* is a contradiction the operator
 can only resolve by deciding the program is broken.
 
 ⇒ So both forms are generated **here**, from the same
-[`Membership`](crate::panels::layers::highlight::Membership), by two
+[`Membership`](crate::layermembership::Membership), by two
 functions whose matches are exhaustive. A new state cannot be added to that
 enum without both of these failing to compile, which is the mechanism this
 project keeps re-learning it needs: **a hand-written list inside a

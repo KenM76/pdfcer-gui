@@ -16,6 +16,7 @@ use crate::app::actions::layerassign::{self, Operand};
 use crate::app::state::OpenDoc;
 use crate::panels::layers::authoring::publish_keyed;
 use crate::panels::layers::highlight::{self, Membership};
+use crate::panels::layers::shown;
 use crate::text::panels::layerassign as t;
 use crate::text::panels::layeredit::LayerRefusal;
 
@@ -31,15 +32,6 @@ const REGION_WINDOW_OPTION: &str = "layer-assign.window.option";
 const REGION_WINDOW_GO: &str = "layer-assign.window.go";
 // ui-text-exempt: a memory key, never displayed.
 const WINDOW_KEY: &str = "layer-assign-window";
-
-/// A layer's display name; an unnamed group shows its object id.
-fn shown(l: &Layer) -> String {
-    if l.name.is_empty() {
-        l.id.to_string()
-    } else {
-        l.name.clone()
-    }
-}
 
 /// The document's layers, or `None` when it has none.
 fn layers(doc: &OpenDoc) -> Option<Vec<Layer>> {

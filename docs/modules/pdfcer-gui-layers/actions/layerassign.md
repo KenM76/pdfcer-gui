@@ -1,4 +1,4 @@
-# `app::actions::layerassign` — put the selection on a layer
+# `pdfcer_gui_layers::actions::layerassign` — put the selection on a layer
 
 `LayerAction::Assign { layer }` moves the selection onto `layer`, or off every
 layer when it is `None`. The operand is read from the selection when the act

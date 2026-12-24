@@ -1,4 +1,4 @@
-//! # `panels::layers::tree` — the Layers list as the document arranges it
+//! # `pdfcer_gui_layers::tree` — the Layers list as the document arranges it
 //!
 //! Contract: walks [`layerorder::tree`] of the document's `/D /Order`. A
 //! folder is a fold with a folder icon and its label and no check box (it has
@@ -22,8 +22,8 @@ use pdfcer_gui_base::layerorder::{self as order, Kind, Node, Offer, OutOf};
 use super::authoring::publish_keyed;
 use super::drag::{self, Drawn};
 use super::row::{self, RowCtx};
-use crate::app::actions::Action;
 use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::appaction::Action;
 
 // ui-text-exempt: trace region names and memory keys, never displayed.
 const REGION_FOLDER: &str = "panel.layers.folder";

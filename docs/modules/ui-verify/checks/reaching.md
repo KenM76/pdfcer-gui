@@ -133,7 +133,7 @@ scrolling panel should get the right behaviour from a function call.
 
 It is **not** a substitute for the application publishing the gated form.
 That remains the better fix and it is product code: `panels::bookmarks::clip`
-calls `crate::diag::ui_rect`, where `panels::layers` and the rotation row
+calls `crate::diag::ui_rect`, where `pdfcer_gui_layers` and the rotation row
 call `ui_rect_visible`. Reported, not changed, from here.
 
 # What it does

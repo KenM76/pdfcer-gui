@@ -1,4 +1,4 @@
-# `panels::layers` — the document's optional-content groups
+# `pdfcer_gui_layers` — the document's optional-content groups
 
 One row per layer with its visibility switch, arranged as the document's
 `/D /Order` arranges it — folders, sublayers, unlabelled groupings — while the
@@ -60,7 +60,7 @@ true for the tick to change a pixel:
    content-stream `/OC`.
 2. **The render worker's cache key must vary with it.** **True as of
    S4.** `crate::render::worker`'s `RenderKey` carries
-   `layers_generation`; `crate::app::state::OpenDoc` carries the override
+   `layers_generation`; `pdfcer_gui_base::opendoc::OpenDoc` carries the override
    the renderer takes, the counter that keys it, and the mutators a
    control calls — `hidden_layers`, `set_hidden_layers`,
    `set_layer_visible`, `reset_layers`. `OpenDoc::render_key` is compared
@@ -69,7 +69,7 @@ true for the tick to change a pixel:
    debounce. [`tests::the_render_key_no_longer_blocks_a_layer_toggle`]
    pins exactly that, against this panel's own data path.
 3. **An action must carry the toggle.** **True as of S4**, and the last
-   to land. [`crate::app::actions::Action`] gained `SetLayerVisible`,
+   to land. [`pdfcer_gui_base::appaction::Action`] gained `SetLayerVisible`,
    `ResetLayers` and `ToggleAnnotations`, each implemented in
    `PdfcerApp::apply`. Before that a panel body — handed `&OpenDoc`, a
    *shared* reference, precisely so that it cannot mutate — had nowhere
@@ -87,7 +87,7 @@ That would be wrong, and the difference is not stylistic. The `RefCell`s
 hold **derived caches** — filling one changes nothing an observer could
 see, which is why a shared reference may do it. Layer visibility decides
 **what appears on the page**. Routing it around the action funnel would
-forfeit the fourth property `crate::app::actions`' header claims for that
+forfeit the fourth property `pdfcer_gui::app::actions`' header claims for that
 funnel — *"every state change is greppable: what can change the zoom? has
 a complete answer"* — and it would do so for the one class of state where
 an operator can see the result and not find the cause. It would also put
@@ -117,7 +117,7 @@ them *before the first click*: [`pdfcer_core::layers::Layer::radio_group`]
 is an index into [`pdfcer_core::layers::Layers::radio_groups`], which
 carries the full membership.
 
-The interesting part is that [`crate::app::state::OpenDoc::set_layer_visible`]
+The interesting part is that [`pdfcer_gui_base::opendoc::OpenDoc::set_layer_visible`]
 deliberately does **not** implement radio semantics, and says so: the
 sibling list is *"the control's reading, not this type's"*, and a
 half-implementation there would be a second visibility algebra beside the
@@ -162,7 +162,7 @@ page where the operator already is.
 
 # Reset means "the document's own default", not "show everything"
 
-[`crate::app::actions::Action::ResetLayers`] drops the override, which
+[`pdfcer_gui_base::appaction::Action::ResetLayers`] drops the override, which
 restores `/D` (§8.11.4.3). It is emphatically **not**
 `set_hidden_layers(BTreeSet::new())`, which would reveal every layer the
 document turns off — on a drawing with a "Confidential" watermark that is
@@ -175,7 +175,7 @@ shell's decision kept: a Reset sitting there permanently implies a change
 that has not happened (`RIBBON_IA.md` P3 — an unavailable capability
 renders nothing).
 
-"Differs" is computed by comparing [`crate::app::state::OpenDoc::hidden_layers`]
+"Differs" is computed by comparing [`pdfcer_gui_base::opendoc::OpenDoc::hidden_layers`]
 against `pdfcer_core::annot::optional_content_default_off`, **not** by
 counting clicks the way the old shell did. That is a deliberate
 improvement: a layer switched off and back on again agrees with the
@@ -196,7 +196,7 @@ One defect from the salvage source is fixed here: it attached the
 explanation with `on_hover_text` alone, and **egui does not show the
 ordinary hover text of a disabled widget**. So the one row whose whole
 problem is that it looks broken was silent about why. Both are attached
-now, the same fix [`crate::panels::bookmarks`] made for its disabled rows.
+now, the same fix `pdfcer_gui::panels::bookmarks` made for its disabled rows.
 
 # The footer
 
@@ -310,7 +310,7 @@ to show — which is the thing being modelled.
 
 The end-to-end statement the other tests only approach: compose the
 click the way [`super::body`] does, hand the result to the real
-[`crate::app::actions::Action`] machinery via the mutator `apply`
+[`pdfcer_gui_base::appaction::Action`] machinery via the mutator `apply`
 calls, and assert the effective hidden set moved AND the render key
 with it.
 

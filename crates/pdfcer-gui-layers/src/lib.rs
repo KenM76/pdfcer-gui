@@ -1,13 +1,20 @@
-//! # `panels::layers` — the document's optional-content groups
+//! # `pdfcer-gui-layers` — the document's optional-content groups
 //!
 //! Contract: one row per layer with its visibility switch, arranged as the
 //! document's `/D /Order` arranges it (folders, sublayers, groupings) while
 //! the search field is empty and as a flat filtered list while it is not.
 //! Every disclosure about the document sits above the list; everything that
-//! appears in answer to a click sits in the footer. Nothing here writes the
-//! document: every control raises an [`Action`].
+//! appears in answer to a click sits in the footer. Nothing in the panel
+//! writes the document: every control raises an [`Action`], which the app
+//! hands to [`actions::apply`] with its funnel in an [`actions::Host`].
+//! `pdfcer-gui` re-exports this crate at `panels::layers`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/layers.md`.
+//! Depends on base, never on `pdfcer-gui`. Design and rationale:
+//! `docs/modules/pdfcer-gui-layers/lib.md`.
+
+#![forbid(unsafe_code)]
+
+pub(crate) use pdfcer_gui_base::{diag, icons, text};
 
 /// Only [`settle`] and the tests below need a set type of their own.
 #[cfg(test)]
@@ -16,11 +23,10 @@ use std::collections::BTreeSet;
 use pdfcer_core::layers::Layers;
 use pdfcer_core::object::ObjId;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::panels::PanelsState;
-use crate::panels::footer;
 use crate::text::panels as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::panelfooter as footer;
 
 /// The footer's collapsible header, published so a driven check can open it.
 pub const REGION_TOOLS: &str = "layers.tools"; // ui-text-exempt: trace region name, never displayed
@@ -29,16 +35,17 @@ use crate::text::panels::layersearch as ts;
 
 /// Narrowing the list as you type: the predicate and the counts.
 use pdfcer_gui_base::layersearch as search;
-pub(crate) use pdfcer_gui_objects::layername::{layer_name_for, row_name};
+pub use pdfcer_gui_objects::layername::{layer_name_for, row_name};
 
 /// Which layer the current selection is on.
-pub(crate) mod highlight;
+pub mod highlight;
 
 /// New layer, and each row's Properties and Delete.
-pub(crate) mod authoring;
+pub mod authoring;
 
 /// Merge a layer into another; Flatten all.
 mod combine;
+pub use combine::shown;
 
 /// Dragging a layer or folder to a new place.
 mod drag;
@@ -52,6 +59,12 @@ mod row;
 /// The list as the document's `/Order` arranges it.
 mod tree;
 
+/// Where a drag over a drawn tree would land, and its caret.
+pub mod treedrop;
+
+/// The layer verbs every control here raises.
+pub mod actions;
+
 /// The trace name of the search field's rectangle.
 // ui-text-exempt: trace region name, never displayed.
 const REGION_SEARCH: &str = "panel.layers.search";
@@ -59,12 +72,18 @@ const REGION_SEARCH: &str = "panel.layers.search";
 // ui-text-exempt: trace region name, never displayed.
 const REGION_SEARCH_CLEAR: &str = "panel.layers.search.clear";
 
-/// Draw the Layers panel.
-pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
+/// Draw the Layers panel. `search` is the field's text, kept by the app
+/// between frames; `authoring` is whether this mode may edit content.
+pub fn body(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    search: &mut String,
+    authoring: bool,
+    actions: &mut Vec<Action>,
+) {
     let view = doc.session.view();
     let read = pdfcer_core::layers::read_layers(&view);
 
-    let authoring = authoring::enabled(ui.ctx());
     let panel_height = ui.available_height();
     if authoring {
         authoring::windows(ui.ctx(), actions);
@@ -83,7 +102,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         .symmetric_difference(&pdfcer_core::annot::optional_content_default_off(&view))
         .count();
     document_lines(ui, &read);
-    let Some(query) = search_field(ui, &read, state) else {
+    let Some(query) = search_field(ui, &read, search) else {
         return;
     };
     let membership = highlight::resolve(doc);
@@ -232,18 +251,18 @@ fn document_lines(ui: &mut egui::Ui, read: &Layers) {
 /// The search field and the lines about what it narrowed. `None` when the
 /// query matched nothing: the sentence and its Clear button are drawn, and no
 /// list is (an empty scroll area paints a blank slab).
-fn search_field(ui: &mut egui::Ui, read: &Layers, state: &mut PanelsState) -> Option<String> {
+fn search_field(ui: &mut egui::Ui, read: &Layers, text: &mut String) -> Option<String> {
     let total = read.layers.len();
     if total < search::MIN_LAYERS_FOR_SEARCH {
         // The stored query is emptied too, or a query typed on another
         // document would filter this one through a box that is not drawn.
-        state.layers_search_mut().clear();
+        text.clear();
         return Some(String::new());
     }
     ui.horizontal(|ui| {
         let field = ui.add(
             // escape-disposition: not-content — a filter over the layer list.
-            egui::TextEdit::singleline(state.layers_search_mut())
+            egui::TextEdit::singleline(text)
                 .hint_text(ts::field_hint())
                 .desired_width(f32::INFINITY),
         );
@@ -252,7 +271,7 @@ fn search_field(ui: &mut egui::Ui, read: &Layers, state: &mut PanelsState) -> Op
     });
     // Read back after the field is drawn, so this frame filters on what was
     // just typed.
-    let query = state.layers_search_mut().trim().to_owned();
+    let query = text.trim().to_owned();
     let shown = read
         .layers
         .iter()
@@ -276,7 +295,7 @@ fn search_field(ui: &mut egui::Ui, read: &Layers, state: &mut PanelsState) -> Op
             .on_hover_text(ts::clear_tooltip());
         crate::diag::ui_rect(REGION_SEARCH_CLEAR, clear.rect);
         if clear.clicked() {
-            state.layers_search_mut().clear();
+            text.clear();
         }
         return None;
     }
@@ -449,8 +468,8 @@ fn settle(start: &BTreeSet<ObjId>, actions: &[Action]) -> BTreeSet<ObjId> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::panels::objects::test_support::engine_fixture;
     use crate::text::panels as t;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// Load a fixture's layer report and its document-default hidden set.
     fn read_fixture(rel: &str) -> (Layers, BTreeSet<ObjId>) {
@@ -491,8 +510,11 @@ mod tests {
         let path = engine_fixture("layers/painted-layers.pdf");
         let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
-        let mut open =
-            crate::app::state::OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages);
+        let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
+            path,
+            pdfcer_core::edit::EditSession::new(doc),
+            pages,
+        );
 
         // Exactly what the panel body reads.
         let read = pdfcer_core::layers::read_layers(&open.session.view());
@@ -532,8 +554,11 @@ mod tests {
         let path = engine_fixture("layers/painted-layers.pdf");
         let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
-        let mut open =
-            crate::app::state::OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages);
+        let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
+            path,
+            pdfcer_core::edit::EditSession::new(doc),
+            pages,
+        );
 
         let read = pdfcer_core::layers::read_layers(&open.session.view());
         let target = read
@@ -576,8 +601,11 @@ mod tests {
         let path = engine_fixture("layers/painted-layers.pdf");
         let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
-        let mut open =
-            crate::app::state::OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages);
+        let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
+            path,
+            pdfcer_core::edit::EditSession::new(doc),
+            pages,
+        );
 
         let document_hidden = open.hidden_layers();
         assert!(
@@ -610,12 +638,15 @@ mod tests {
         let path = engine_fixture("layers/painted-layers.pdf");
         let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
-        let mut open =
-            crate::app::state::OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages);
+        let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
+            path,
+            pdfcer_core::edit::EditSession::new(doc),
+            pages,
+        );
 
         let document_hidden =
             pdfcer_core::annot::optional_content_default_off(&open.session.view());
-        let differing = |open: &crate::app::state::OpenDoc| {
+        let differing = |open: &pdfcer_gui_base::opendoc::OpenDoc| {
             open.hidden_layers()
                 .symmetric_difference(&document_hidden)
                 .count()

@@ -1,4 +1,4 @@
-//! # `panels::layers::combine` — Merge a layer into another, and Flatten all
+//! # `pdfcer_gui_layers::combine` — Merge a layer into another, and Flatten all
 //!
 //! Drawn only when the mode edits content, like `authoring`. Each window
 //! raises one [`LayerAction`] and holds its draft in egui temp memory.
@@ -8,8 +8,8 @@ use pdfcer_core::layers::{Layer, Layers};
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::LayerAction;
 
-use crate::app::actions::Action;
 use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::appaction::Action;
 
 // ui-text-exempt: trace region name, never displayed.
 const REGION_MENU_MERGE: &str = "panel.layers.menu.merge";
@@ -81,7 +81,7 @@ pub(super) fn windows(ctx: &egui::Context, read: &Layers, actions: &mut Vec<Acti
 }
 
 /// A layer's display name; an unnamed group shows its object id.
-fn shown(l: &Layer) -> String {
+pub fn shown(l: &Layer) -> String {
     if l.name.is_empty() {
         l.id.to_string()
     } else {

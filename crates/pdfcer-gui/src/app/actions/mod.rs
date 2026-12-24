@@ -208,11 +208,9 @@ mod formfonts;
 /// Form preview ▸ Use these pages.
 mod formpages;
 /// Put the selection on a layer: `LayerAction::Assign`.
-pub mod layerassign;
-/// Folders and moves in the Layers panel: `LayerAction::Order`.
-mod layerorder;
-/// Create, change and delete a layer: `Action::Layer`.
-mod layers;
+pub use pdfcer_gui_layers::actions::layerassign;
+/// The host `Action::Layer` runs through: the edit funnel.
+mod layering;
 /// OCR text layers pdfcer wrote: the re-run policy and Remove OCR text.
 mod ocrlayers;
 // O122 — the two halves of handing the document to Acrobat: the arm that

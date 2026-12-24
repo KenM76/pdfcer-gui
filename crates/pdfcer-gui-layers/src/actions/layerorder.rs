@@ -1,4 +1,4 @@
-//! # `app::actions::layerorder` — folders and moves in the Layers panel
+//! # `pdfcer_gui_layers::actions::layerorder` — folders and moves in the Layers panel
 //!
 //! Contract: each [`OrderAction`] is one `EditSession` arrangement verb
 //! (`add_layer_folder`, `rename_layer_folder`, `delete_layer_folder`,
@@ -13,13 +13,14 @@ use pdfcer_core::edit::{EditError, EditSession, LayerOrderOutcome};
 use pdfcer_gui_base::layeraction::OrderAction;
 use pdfcer_gui_base::layerorder::{self as order, Kind, Move, Resolved};
 
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::Host;
 use crate::text::panels::layeredit::{self as t, LayerRefusal};
 
 /// Whether a move is worth raising: `false` after tracing a no-op, or after
 /// recording the refusal for a move into itself or to a vanished entry.
-pub(super) fn worth_moving(doc: &OpenDoc, m: &Move) -> bool {
+pub(super) fn worth_moving(host: Host, doc: &OpenDoc, m: &Move) -> bool {
     let tree = current_tree(&doc.session);
     let resolved = order::engine_move(&tree, m);
     let refusal = match resolved {
@@ -36,7 +37,7 @@ pub(super) fn worth_moving(doc: &OpenDoc, m: &Move) -> bool {
         )
     });
     if let Some(why) = refusal {
-        decline::record_layer(why);
+        super::refuse(host, why);
     }
     false
 }

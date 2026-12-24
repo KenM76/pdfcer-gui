@@ -43,7 +43,7 @@ The second check in the module, sharing its launch and `Drive`.
    top of the box.
 3. Click the box again, which picks the pasted copy. The next `layer-row` line
    for Walls must carry `highlighted=true`. The highlight is resolved from the
-   selected object's content (`panels::layers::highlight`), so it reads where
+   selected object's content (`pdfcer_gui_layers::highlight`), so it reads where
    the engine put the copy, not what the shell asked for. The original box is
    on no layer, so only a copy on Walls can light the row.
 
@@ -61,7 +61,7 @@ The third check in the module, sharing its launch and `Drive`, and
    `add-caret-annot-on-layer` and `caret-annot-placed`.
 3. Escape, then a click 5 pt below the apex, inside the caret's body:
    `annot-select`, and the next `layer-row` for Walls carries
-   `highlighted=true`. `panels::layers::highlight::on_annotation` reads the
+   `highlighted=true`. `pdfcer_gui_layers::highlight::on_annotation` reads the
    annotation's `/OC` from the document, so this is the engine's answer.
 
 The caret stands for every adder `drawlayer::onto` serves; the others are not

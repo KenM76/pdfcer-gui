@@ -117,6 +117,9 @@ members = [
     "crates/pdfcer-gui-pages",
     # pdfcer-gui-objects — the Objects panel: the page's object tree.
     "crates/pdfcer-gui-objects",
+    # pdfcer-gui-layers — the Layers panel and its verbs; above base, the
+    # funnel and the objects crate.
+    "crates/pdfcer-gui-layers",
     # pdfcer-gui-export — what leaves the document: the export actions.
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.

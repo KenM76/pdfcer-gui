@@ -1,4 +1,4 @@
-//! # `panels::layers::folders` — New folder, and the Rename folder window
+//! # `pdfcer_gui_layers::folders` — New folder, and the Rename folder window
 //!
 //! Contract: New folder adds a folder at the end of the top level, named by
 //! the box or, when the box is empty, by the first "New folder N" no folder
@@ -10,8 +10,8 @@ use pdfcer_core::layers::Layers;
 use pdfcer_gui_base::layeraction::{LayerAction, OrderAction};
 use pdfcer_gui_base::layerorder as order;
 
-use crate::app::actions::Action;
 use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::appaction::Action;
 
 // ui-text-exempt: trace region names and memory keys, never displayed.
 const REGION_NEW_NAME: &str = "panel.layers.new_folder.name";

@@ -25,7 +25,7 @@ colour anybody notices.
 
 ## The two thresholds it has to clear, and why six layers rather than two
 
-`crates/pdfcer-gui/src/panels/layers/search.rs:120` sets
+`pdfcer_gui_base::layersearch` sets
 `MIN_LAYERS_FOR_SEARCH = 2`: the panel **deliberately does not draw the search
 field** for a document with one layer, because a search over one row can only
 remove the row. The check knows that and treats a one-layer fixture as an

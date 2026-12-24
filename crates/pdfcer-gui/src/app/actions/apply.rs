@@ -509,7 +509,7 @@ impl PdfcerApp {
                 #[cfg(not(feature = "timestamp"))]
                 let _ = server;
             }
-            Action::Layer(action) => super::layers::apply(doc, action),
+            Action::Layer(action) => super::layering::apply(doc, action),
             // Nothing is invalidated beyond the epoch, deliberately. Document
             // metadata is not drawn on any page, so clearing rasters would
             // throw away every cached page to no purpose — the one arm in this

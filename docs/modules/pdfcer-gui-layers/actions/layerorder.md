@@ -1,4 +1,4 @@
-# `app::actions::layerorder` — folders and moves in the Layers panel
+# `pdfcer_gui_layers::actions::layerorder` — folders and moves in the Layers panel
 
 Each `OrderAction` is one `EditSession` arrangement verb, so one undo entry
 that rewrites `/D /Order` and nothing else:

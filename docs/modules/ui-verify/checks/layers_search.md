@@ -8,12 +8,12 @@ is reachable, and narrowing the list is not the same as emptying it.**
 `OPERATOR_REQUESTS.md` O126: *"there is a search to implement on the
 layers"*.
 
-`panels::layers::search`'s unit tests own the **predicate** — case
+`pdfcer_gui_base::layersearch`'s unit tests own the **predicate** — case
 folding, substrings, trimming, the multi-byte walk — and they are swept
 with no window open. This check answers the two things they cannot:
 
 1. **Is the field on screen at all?** A predicate with no control in
-   front of it is a function nobody can call. `panels::layers` draws the
+   front of it is a function nobody can call. `pdfcer_gui_layers` draws the
    field only when the document has at least
    `search::MIN_LAYERS_FOR_SEARCH` layers, so a fixture with too few
    layers would produce a green run about a control that is not there —
@@ -40,7 +40,7 @@ three causes that look identical from here:
 is the rule: a check whose "nothing happened" branch is a pass is a check
 that has stopped running and will not say so. So this one **establishes
 its own precondition first** — it asserts the panel drew at all by looking
-for `layer-row`, which `panels::layers` traces once per drawn row — and
+for `layer-row`, which `pdfcer_gui_layers` traces once per drawn row — and
 only then requires the field. A fixture with too few layers makes the
 check ERROR with a message naming the fixture, not pass.
 
@@ -60,7 +60,7 @@ and they are held tightly:
 
 | state | where it is proved |
 |---|---|
-| the list narrows, case-insensitively, on substrings | `panels::layers::search::tests` — nine tests, swept |
+| the list narrows, case-insensitively, on substrings | `pdfcer_gui_base::layersearch::tests` — nine tests, swept |
 | clearing restores the list | `an_empty_query_matches_every_layer` |
 | an empty result is distinguishable from an empty document | `an_empty_result_knows_it_was_the_query_that_emptied_it` |
 | the empty result quotes the query back | `text::panels::layersearch::tests::the_empty_case_repeats_what_was_typed` |

@@ -1,4 +1,4 @@
-//! # `panels::layers::authoring` — New layer, and each row's Properties and Delete
+//! # `pdfcer_gui_layers::authoring` — New layer, and each row's Properties and Delete
 //!
 //! Drawn only when the mode edits content. Every control raises one
 //! [`LayerAction`]; nothing here writes the document. The Properties window
@@ -14,8 +14,8 @@ use pdfcer_core::layers::{Layer, Layers};
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::LayerAction;
 
-use crate::app::actions::Action;
 use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::appaction::Action;
 
 // ui-text-exempt: trace region names and memory keys, never displayed.
 const REGION_NEW_NAME: &str = "panel.layers.new.name";
@@ -39,11 +39,6 @@ const NEW_NAME_KEY: &str = "panel-layers-new-name";
 const PROPS_KEY: &str = "panel-layers-props";
 // ui-text-exempt: a memory key, never displayed.
 const DELETE_KEY: &str = "panel-layers-delete";
-
-/// Whether this mode may author layers.
-pub(super) fn enabled(ctx: &egui::Context) -> bool {
-    crate::canvas::tool::capabilities(ctx).edit_content
-}
 
 /// The words and regions of one name-box-and-button row.
 pub(super) struct NameRow {
@@ -132,7 +127,7 @@ pub(super) fn publish_row(name: &str, rect: egui::Rect) {
 
 /// Publish `rect` as `<prefix>.<name>`, every character of `name` outside
 /// `[A-Za-z0-9]` written `_`.
-pub(crate) fn publish_keyed(prefix: &str, name: &str, rect: egui::Rect) {
+pub fn publish_keyed(prefix: &str, name: &str, rect: egui::Rect) {
     let key: String = name
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })

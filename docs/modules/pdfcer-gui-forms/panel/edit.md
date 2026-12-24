@@ -79,7 +79,7 @@ document the panel re-reads on the next frame**:
 | "Recomputed N fields" | The plan recomputes and reports every calculation already correct. |
 | "Flattened N fields" | There is no longer an `/AcroForm`, and the panel says so. |
 
-This is `crate::panels::layers`' lesson one surface over: that panel
+This is `pdfcer_gui_layers`' lesson one surface over: that panel
 computes "how far has the operator diverged?" by **comparing sets** rather
 than by counting clicks, and its own docs record that counting clicks was
 subtly wrong. Deriving from the document is both simpler and more correct

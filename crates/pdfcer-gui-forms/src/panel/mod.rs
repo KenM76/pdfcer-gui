@@ -163,7 +163,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // after it — the same placement rule the document-wide disclosures follow.
     // Collected while `form` is borrowed, converted to actions at the end —
     // the actions-not-mutations discipline, and the same shape
-    // `pdfcer_gui::panels::layers` uses for its checkbox.
+    // `pdfcer_gui_layers` uses for its checkbox.
     let mut edits: Vec<FormEdit> = Vec::new();
 
     fill_disclosure(ui, doc, &mut edits);

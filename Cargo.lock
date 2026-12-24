@@ -3215,6 +3215,7 @@ dependencies = [
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-layers",
  "pdfcer-gui-measure",
  "pdfcer-gui-objects",
  "pdfcer-gui-ocrdialog",
@@ -3353,6 +3354,18 @@ version = "0.1.0"
 dependencies = [
  "pdfcer-core",
  "pdfcer-gui-base",
+]
+
+[[package]]
+name = "pdfcer-gui-layers"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-objects",
 ]
 
 [[package]]

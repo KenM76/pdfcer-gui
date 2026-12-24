@@ -13,7 +13,7 @@ use crate::report::CheckReport;
 const SHOW_LAYERS: &str = "view.panel_layers";
 
 /// The region the search field publishes. Must match
-/// `panels::layers::REGION_SEARCH`.
+/// `pdfcer_gui_layers::REGION_SEARCH`.
 const REGION_SEARCH: &str = "panel.layers.search";
 
 /// The per-row trace the panel emits, used as this check's precondition.

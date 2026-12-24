@@ -1,4 +1,4 @@
-# `panels::layers::tree`, `row`, `drag`, `folders`
+# `pdfcer_gui_layers::tree`, `row`, `drag`, `folders`
 
 The Layers list as the document's `/D /Order` arranges it. Drawn while the
 search field is empty; a query draws the flat filtered list instead, with no
@@ -24,9 +24,9 @@ of *holder*, and a Move into folder ▸ submenu.
 ## `drag`
 
 A drag starts on a row's name. The pointer's row is split into the bands
-every tree control uses (`bookmarks::reorder::band_at`): top quarter lands
+every tree control uses (`treedrop::band_at`): top quarter lands
 before it, the middle half at the end inside it, the bottom quarter after it
-and its open subtree. The caret is `bookmarks::reorder::paint_line`, dimmed
+and its open subtree. The caret is `treedrop::paint_line`, dimmed
 for a drop that changes nothing, fainter for a drop into itself. Release
 raises one `OrderAction::Move`.
 

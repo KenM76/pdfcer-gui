@@ -11,7 +11,7 @@
 //! affects the picture has to enter the **key** — or a stale texture survives an
 //! edit — *and* the **request** — or the new picture is drawn without it.
 //! Splitting the two across files is how a toggle ships that visibly does
-//! nothing; `crate::panels::layers`' own test names which of its preconditions
+//! nothing; `pdfcer_gui_layers`' own test names which of its preconditions
 //! remains open.
 //!
 //! [`OpenDoc::strip`] deliberately stays in `state.rs`: a strip is where the

@@ -1,7 +1,7 @@
 //! # `layeraction` — the verbs that author a layer rather than show or hide it
 //!
 //! Carried by `Action::Layer` from the Layers panel to
-//! `pdfcer_gui::app::actions::layers`, which calls the matching
+//! `pdfcer_gui_layers::actions`, which calls the matching
 //! `EditSession` verb through the edit funnel. Each is one undo entry.
 //! [`OrderAction`] arranges the panel's list (`/D /Order`) and nothing else.
 

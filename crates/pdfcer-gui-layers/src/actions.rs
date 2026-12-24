@@ -1,10 +1,11 @@
-//! # `app::actions::layers` — `Action::Layer`: create, change, delete, merge and flatten layers, and arrange the list
+//! # `pdfcer_gui_layers::actions` — `Action::Layer`: create, change, delete, merge and flatten layers, and arrange the list
 //!
 //! Contract: each [`LayerAction`] is one `EditSession` verb through the edit
 //! funnel, so it is one undo entry and its sentence reaches the status bar.
 //! A verb that reports `changed: false` wrote nothing and is still `Ok`; the
 //! refusals the operator can act on are worded by
-//! [`crate::text::panels::layeredit::LayerRefusal`].
+//! [`crate::text::panels::layeredit::LayerRefusal`]. Every edit and refusal
+//! goes through the app's funnel, handed in as a [`Host`].
 
 use pdfcer_core::edit::{
     EditError, EditSession, HiddenLayerPolicy, LayerContentPolicy, LayerEdit, LayerEditOutcome,
@@ -13,29 +14,41 @@ use pdfcer_core::edit::{
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::{LayerAction, OrderAction};
 
-use crate::app::state::OpenDoc;
-use crate::app::status::decline;
+use pdfcer_gui_base::declined::Declined;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_funnel::Funnel;
+
 use crate::text::panels::layeredit::{self as t, LayerRefusal};
 
+pub mod layerassign;
+mod layerorder;
+
+/// What the layer verbs need from the app.
+#[derive(Clone, Copy)]
+pub struct Host {
+    /// The edit funnel every verb runs through, and where a refusal is told.
+    pub edit: Funnel<EditError>,
+}
+
 /// Apply one layer act.
-pub(super) fn apply(doc: &mut OpenDoc, action: LayerAction) {
+pub fn apply(host: Host, doc: &mut OpenDoc, action: LayerAction) {
     if let LayerAction::DrawOn { layer } = action {
         doc.draw_layer = layer;
         crate::diag::trace(|| format!("layer-draw-on layer={layer:?}")); // ui-text-exempt: diagnostic trace, never displayed
         return;
     }
     if let LayerAction::Assign { layer } = action {
-        super::layerassign::apply(doc, layer);
+        layerassign::apply(host, doc, layer);
         return;
     }
     if let LayerAction::Order(OrderAction::Move(m)) = &action
-        && !super::layerorder::worth_moving(doc, m)
+        && !layerorder::worth_moving(host, doc, m)
     {
         return;
     }
     let label = action.label();
-    super::apply::vector_edit(doc, label, 0, 1, |session| {
-        run(session, action).inspect_err(word_refusal)
+    host.edit.run(doc, label, 0, 1, |session| {
+        run(session, action).inspect_err(|e| word_refusal(host, e))
     });
 }
 
@@ -105,14 +118,14 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
             });
             Ok(vec![t::flattened(&out)])
         }
-        LayerAction::Order(op) => super::layerorder::run(session, op),
+        LayerAction::Order(op) => layerorder::run(session, op),
         // Applied by `layerassign`, which reads its operand from the document.
         LayerAction::Assign { .. } | LayerAction::DrawOn { .. } => Ok(Vec::new()),
     }
 }
 
 /// The layer's display name, read before the delete takes it away.
-pub(super) fn name_of(session: &EditSession, layer: ObjId) -> String {
+fn name_of(session: &EditSession, layer: ObjId) -> String {
     pdfcer_core::layers::read_layers(&session.view())
         .layers
         .into_iter()
@@ -123,7 +136,7 @@ pub(super) fn name_of(session: &EditSession, layer: ObjId) -> String {
 
 /// Word the refusals the operator can act on; the rest keep the funnel's
 /// generic sentence and the engine's words on the trace.
-fn word_refusal(error: &EditError) {
+fn word_refusal(host: Host, error: &EditError) {
     let why = match error {
         EditError::EmptyLayerName => LayerRefusal::EmptyName,
         EditError::LayerNotFound { .. } => LayerRefusal::NotFound,
@@ -137,5 +150,10 @@ fn word_refusal(error: &EditError) {
         EditError::LayerOrderNotEditable { .. } => LayerRefusal::OrderNotEditable,
         _ => return,
     };
-    decline::record_layer(why);
+    refuse(host, why);
+}
+
+/// Tell the status bar a layer verb wrote nothing, and why.
+fn refuse(host: Host, why: LayerRefusal) {
+    (host.edit.decline)(Declined::Layer(why));
 }

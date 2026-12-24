@@ -1,6 +1,6 @@
-# `pdfcer-gui/panels/layers/highlight`
+# `pdfcer_gui_layers::highlight`
 
-`panels::layers::highlight` — which layer the current selection is on.
+`pdfcer_gui_layers::highlight` — which layer the current selection is on.
 
 The operator's ask, verbatim: *"selecting an object highlights that
 layer"*.

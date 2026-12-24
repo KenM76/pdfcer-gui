@@ -1,0 +1,26 @@
+# pdfcer-gui-layers: the Layers panel and its verbs. The layer tree with its
+# switches, search, folders, drag reorder and authoring windows; the add, edit,
+# delete, merge, flatten, order and assign verbs.
+# `pdfcer-gui` re-exports it at `panels::layers` and
+# `app::actions::layerassign`, and fills `actions::Host` with its funnel.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-layers"
+description = "The pdfcer-gui Layers panel."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

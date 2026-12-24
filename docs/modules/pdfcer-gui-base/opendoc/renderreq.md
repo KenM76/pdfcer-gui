@@ -12,7 +12,7 @@ spelled.
 
 `pub(crate)` for one reason: a panel whose control is blocked on
 something else needs to be able to assert that *its* input reaches the
-key. `crate::panels::layers` does exactly that — see
+key. `pdfcer_gui_layers` does exactly that — see
 `the_render_key_no_longer_blocks_a_layer_toggle` — which is how the
 next person to restore that checkbox learns which of its three
 preconditions is still open without re-deriving the answer.

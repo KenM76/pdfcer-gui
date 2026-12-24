@@ -2,7 +2,7 @@
 //!
 //! **Surface:** the search field at the top of the Layers panel, and the
 //! two lines that describe what it did.
-//! **Consumer:** `pdfcer_gui::panels::layers`, and nothing else.
+//! **Consumer:** `pdfcer_gui_layers`, and nothing else.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/layersearch.md`.
 
