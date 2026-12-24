@@ -3221,6 +3221,7 @@ dependencies = [
  "pdfcer-gui-funnel",
  "pdfcer-gui-layers",
  "pdfcer-gui-measure",
+ "pdfcer-gui-moves",
  "pdfcer-gui-objects",
  "pdfcer-gui-ocrdialog",
  "pdfcer-gui-optimize",
@@ -3231,6 +3232,7 @@ dependencies = [
  "pdfcer-gui-readmode",
  "pdfcer-gui-redact",
  "pdfcer-gui-signdialog",
+ "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
  "pdfcer-gui-touch",
  "pdfcer-print",
@@ -3427,6 +3429,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-moves"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
+]
+
+[[package]]
 name = "pdfcer-gui-objects"
 version = "0.1.0"
 dependencies = [
@@ -3567,6 +3579,15 @@ dependencies = [
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
  "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-tags"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-gui-base",
 ]
 
 [[package]]

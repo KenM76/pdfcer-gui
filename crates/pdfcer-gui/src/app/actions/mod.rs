@@ -156,7 +156,7 @@ pub(crate) mod funnel;
 pub mod group;
 /// Group and Ungroup inside a placed drawing.
 mod groupform;
-mod movemixed;
+use pdfcer_gui_moves as movemixed;
 mod onestep;
 /// The three arms that mark content for removal. Its header carries the seam
 /// argument and names the one thing deliberately absent from it.

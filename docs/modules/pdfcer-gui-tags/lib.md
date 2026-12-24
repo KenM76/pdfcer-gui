@@ -1,4 +1,4 @@
-# `panels::tags` — the structure tree, read-only
+# `pdfcer-gui-tags` — the structure tree, read-only
 
 **Purpose.** Show the document's tags — what a screen reader follows — and
 let the operator see which content each one owns (O410, X077).

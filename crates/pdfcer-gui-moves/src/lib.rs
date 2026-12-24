@@ -1,6 +1,6 @@
-//! # `app::actions::movemixed` — content, form fields and annotations moved as one step
+//! # `pdfcer-gui-moves` — content, form fields and annotations moved as one step
 //!
-//! Commits [`VectorAction::MoveMixed`](super::VectorAction::MoveMixed): what
+//! Commits [`VectorAction::MoveMixed`]: what
 //! Align and Distribute raise when the selection holds form fields or
 //! annotations, parts of several placed drawings, or parts beside page
 //! objects, or leaves something selected out. The engine moves several objects
@@ -20,18 +20,28 @@
 //! into one undo step, and the status line says which kind did not move and
 //! why. A move of more commands than one undo step folds is refused before
 //! anything moves.
+//!
+//! `pdfcer-gui` re-exports it at `app::actions::movemixed` and hands [`apply`]
+//! its edit funnel; every edit here runs through that funnel.
+
+#![forbid(unsafe_code)]
 
 use pdfcer_core::edit::{AnnotationBatchMove, CommandKind, EditError, EditSession};
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::docidentity::SelectedField;
 
-use super::foldeach::{OnRefusal, Run, each, within_undo_depth};
-use crate::app::state::OpenDoc;
-use crate::text::panels::align as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::diag;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::subactions::VectorAction;
+use pdfcer_gui_base::text;
+use pdfcer_gui_base::text::panels::align as t;
+use pdfcer_gui_foundation::foldeach::{OnRefusal, Run, each};
+use pdfcer_gui_funnel::Funnel;
 
 /// What one Align or Distribute moves, each with its page-space delta.
-pub(super) struct Moves<'a> {
+pub struct Moves<'a> {
     pub objects: &'a [(usize, f64, f64)],
     /// One list per placed drawing.
     pub leaves: &'a [Vec<(usize, f64, f64)>],
@@ -41,16 +51,16 @@ pub(super) struct Moves<'a> {
     pub annots: &'a [(AnnotTarget, f64, f64)],
 }
 
-/// A [`VectorAction::MoveMixed`](super::VectorAction::MoveMixed) of form fields
+/// A [`VectorAction::MoveMixed`] of form fields
 /// and annotations alone, each moved by `(dx, dy)` in page space.
-pub(crate) fn move_items(
+pub fn move_items(
     page: usize,
     widgets: impl IntoIterator<Item = SelectedField>,
     annots: impl IntoIterator<Item = AnnotTarget>,
     (dx, dy): (f64, f64),
     gesture: &'static str,
-) -> super::Action {
-    super::VectorAction::MoveMixed {
+) -> Action {
+    VectorAction::MoveMixed {
         page,
         objects: Vec::new(),
         leaves: Vec::new(),
@@ -62,17 +72,23 @@ pub(crate) fn move_items(
     .into()
 }
 
-/// Apply one [`VectorAction::MoveMixed`](super::VectorAction::MoveMixed).
-pub(super) fn apply(doc: &mut OpenDoc, page: usize, moves: &Moves<'_>, gesture: &'static str) {
+/// Apply one [`VectorAction::MoveMixed`] through `funnel`.
+pub fn apply(
+    doc: &mut OpenDoc,
+    funnel: Funnel<EditError>,
+    page: usize,
+    moves: &Moves<'_>,
+    gesture: &'static str,
+) {
     let parts: usize = moves.leaves.iter().map(Vec::len).sum();
     let n = moves.objects.len() + parts + moves.widgets.len() + moves.annots.len();
     let mut report = Report::default();
-    super::apply::vector_edit_on_page(doc, "move-mixed", page, n, |session| {
-        let (said, done) = commit(session, page, moves)?;
+    funnel.run_on_page(doc, "move-mixed", page, n, |session| {
+        let (said, done) = commit(session, funnel, page, moves)?;
         report = done;
         Ok::<_, EditError>(said)
     });
-    crate::diag::trace(|| {
+    diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         let asked: Vec<String> = moves
             .widgets
@@ -151,6 +167,7 @@ struct Runs {
 /// Run the verbs and fold them. `Err` only when nothing at all was applied.
 fn commit(
     session: &mut EditSession,
+    funnel: Funnel<EditError>,
     page: usize,
     moves: &Moves<'_>,
 ) -> Result<(Vec<String>, Report), EditError> {
@@ -158,7 +175,7 @@ fn commit(
         + moves.leaves.len()
         + usize::from(!moves.widgets.is_empty())
         + usize::from(!moves.annots.is_empty());
-    within_undo_depth(commands.max(moves.widgets.len()).max(moves.annots.len()))?;
+    (funnel.within_undo_depth)(commands.max(moves.widgets.len()).max(moves.annots.len()))?;
     let mut said = moves.notes.to_vec();
     if !moves.objects.is_empty() {
         said.extend(
@@ -238,7 +255,7 @@ fn move_widgets(session: &mut EditSession, widgets: &[(SelectedField, f64, f64)]
             Batch {
                 moved: done.len(),
                 told: (left > 0)
-                    .then(|| crate::text::forms::widget_siblings_unmoved(left))
+                    .then(|| text::forms::widget_siblings_unmoved(left))
                     .into_iter()
                     .collect(),
                 failure: None,
@@ -289,7 +306,7 @@ fn move_unlocked(session: &mut EditSession, list: &[(ObjId, f64, f64)]) -> (Batc
                 .iter()
                 .any(|m| matches!(m, AnnotationBatchMove::Dimension { .. }));
             let told = popup_left
-                .then(crate::text::markup::popup_left_behind)
+                .then(text::markup::popup_left_behind)
                 .into_iter()
                 .collect();
             let batch = Batch {

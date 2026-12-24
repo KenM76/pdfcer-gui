@@ -1,9 +1,9 @@
 //! # `pdfcer-gui-measure` — the measure tools and ce dimensions
 //!
 //! The picks each measure tool takes and the preview it draws, the drags on a
-//! placed ce dimension, the Dimension groups panel, the measure tools' options
-//! and the Set-scale window. `pdfcer-gui` re-exports every module at its old
-//! path and keeps what names the armed tool, the panel host or the dispatch:
+//! placed ce dimension, the Dimension groups panel, the measure tools'
+//! options, the Set-scale window and the rulers. `pdfcer-gui` re-exports every
+//! module at its old path and keeps what names the armed tool, the panel host or the dispatch:
 //! the armed measure kind reaches this crate as a value
 //! (`Option<MeasureKind>`), a corner drag's meaning as a `VertexIntent` and a
 //! drag's release as `complete: bool`.
@@ -30,6 +30,8 @@ pub mod dimpreview;
 pub use pdfcer_gui_funnel as funnel;
 /// The measure tools: the picks, their state between frames and what they draw.
 pub mod measure;
+/// The ruler gutters and the tick ladder the drawing grid shares.
+pub mod rulers;
 /// The Set-scale window: what a ce dimension's number means.
 pub mod scale_dialog;
 /// The measure tools' group and direction rows in Properties ▸ Tool options.

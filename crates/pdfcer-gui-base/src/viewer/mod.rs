@@ -124,7 +124,7 @@ pub struct ViewState {
     /// these with no second mechanism.
     ///
     /// **This is what the ruler costs, and it is a constant.** Switching it on
-    /// takes `pdfcer_gui::canvas::rulers::THICKNESS_PTS` off each of two edges of
+    /// takes `pdfcer_gui_measure::rulers::THICKNESS_PTS` off each of two edges of
     /// the viewport that [`Self::apply_fit`] divides by. A *variable*
     /// reservation there would be rule R128's fit-to-viewport feedback loop;
     /// see that module's header §3.

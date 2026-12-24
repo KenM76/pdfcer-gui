@@ -13,7 +13,7 @@ use egui::{Rect, Stroke, Ui};
 
 use crate::app::state::OpenDoc;
 use crate::canvas::mapping::PageMapping;
-use crate::canvas::rulers::{Axis, Ladder, Scale};
+use crate::canvas::rulers::{self, Axis, Ladder};
 use crate::canvas::strip::PageView;
 
 /// The shortest on-screen distance, in logical points, between two **grid**
@@ -46,7 +46,7 @@ pub(super) fn draw(ui: &Ui, doc: &OpenDoc, pages: &[PageView], clip: Rect) {
         }
         // Per page: the ladder is round in what the ruler reads, and that
         // depends on the page's `/UserUnit`.
-        let scale = Scale::of(doc, doc.pages.get(view.page));
+        let scale = rulers::doc_scale(doc, doc.pages.get(view.page));
         let ladder = Ladder::for_lines(scale, doc.view.zoom, MIN_GRID_PITCH_PTS);
         let painter = ui.painter().with_clip_rect(visible);
         lines(&painter, Axis::X, view.map, visible, ladder, minor, major);
@@ -87,7 +87,7 @@ fn lines(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::rulers::MIN_MAJOR_PITCH_PTS;
+    use pdfcer_gui_measure::rulers::{MIN_MAJOR_PITCH_PTS, Scale};
 
     /// **Every grid line is at least [`MIN_GRID_PITCH_PTS`] apart on
     /// screen**, at every zoom on the ladder — the defect a measurement found

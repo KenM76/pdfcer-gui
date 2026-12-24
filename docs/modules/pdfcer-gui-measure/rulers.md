@@ -1,4 +1,4 @@
-# `canvas::rulers` — the ruler gutters, the tick ladder, and the drawing grid
+# `rulers` — the ruler gutters, the tick ladder, and the drawing grid
 
 `RIBBON_IA.md` §5.2's View ▸ Display row *"Rulers · Grid · Guides"*, and
 `FEATURES.md`'s last unbuilt Phase 3 line. This module owns two of the
@@ -64,7 +64,7 @@ tick is a measurement rendered by core, for the same reason.
 
 ### Where the scale is read from, and the honest limit of that today
 
-[`Scale::of`] reads [`pdfcer_core::edit::EditSession::dimension_model`] and
+[`Scale::of`] reads the model [`pdfcer_core::edit::EditSession::dimension_model`] returns and
 takes the **default group** (`DEFAULT_GROUP_ID`), which `pdfcer-core`
 guarantees always exists. That is the document's own
 `/PieceInfo /pdfcer /Private` sidecar, so a sheet calibrated in a previous
@@ -208,8 +208,10 @@ inference owes an off-canvas report.
 
 - [`THICKNESS_PTS`], [`reserve`], [`Gutters`] — the constant bite out of
   the viewport, and the child `Ui` the canvas is drawn into.
-- [`CanvasGeometry`] — what the frame learned about where its pages are,
-  handed back so the gutters can be drawn against it.
+- [`Anchor`], [`draw`] — the page the zero is pinned to, its scale, the
+  zoom, the viewport and the page-span tint; the gutters drawn against it.
+  `pdfcer-gui`'s `canvas::rulers` builds it from `CanvasGeometry` (what the
+  frame learned about where its pages are) and the open document.
 - [`Scale`] — what unit the ruler reads in, read from the document.
 - [`Ladder`], [`nice_step`] — the 1-2-5 tick ladder, chosen in display
   units and returned in points.
@@ -453,7 +455,7 @@ room to draw this"*, it recovers by itself on the next frame that has room,
 and — because the toggle is untouched — it does not silently countermand
 the operator's choice.
 
-### `struct CanvasGeometry`
+### `struct CanvasGeometry` (in `pdfcer-gui`'s `canvas::rulers`)
 
 # Why this is handed back rather than read again
 

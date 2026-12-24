@@ -34,7 +34,7 @@ pub use pdfcer_gui_printdialog::preflight;
 pub mod properties;
 pub mod redact;
 pub use pdfcer_gui_signdialog::signatures;
-pub mod tags;
+pub use pdfcer_gui_tags as tags;
 
 pub use pdfcer_gui_base::panelid::Panel;
 
@@ -92,7 +92,7 @@ pub fn show(
         Panel::AlignDistribute => align::body(ui, doc, &mut state.align, actions),
         Panel::OutputPreview => output_preview::body(ui, doc, state, actions),
         Panel::Compare => compare::body(ui, doc, state.compare_mut(), COMPARE_HOST, actions),
-        Panel::Tags => tags::body(ui, doc, state, actions),
+        Panel::Tags => tags::body(ui, doc, state.tags_mut(), TAGS_HOST, actions),
         Panel::Preflight => {
             let host = preflight_host(ui.ctx());
             preflight::body(ui, doc, state.preflight_mut(), host, actions);
@@ -104,8 +104,6 @@ pub fn show(
 /// A row menu bound to its host, owned for the length of one panel draw.
 type BoundMenu<'h> = Box<dyn Fn(&egui::Response) -> Vec<HandlerToken> + 'h>;
 
-/// A panel row's context menu: `host`'s menu for `context`, bound for a
-/// feature crate that cannot name the menu document.
 /// The save questions and the canvas's reveal, for the Compare panel.
 pub(crate) const COMPARE_HOST: compare::Host = compare::Host {
     has_unsaved_edits: crate::app::save::has_unsaved_edits,
@@ -121,6 +119,13 @@ fn preflight_host(ctx: &egui::Context) -> preflight::Host {
     }
 }
 
+/// The canvas's reveal, for the Tags panel.
+const TAGS_HOST: tags::Host = tags::Host {
+    fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+};
+
+/// A panel row's context menu: `host`'s menu for `context`, bound for a
+/// feature crate that cannot name the menu document.
 fn row_menu<'h>(host: &'h MenuHost<'_>, context: &'static str) -> BoundMenu<'h> {
     Box::new(move |response| host.attach(response, context))
 }

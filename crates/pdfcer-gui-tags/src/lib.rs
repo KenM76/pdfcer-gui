@@ -1,4 +1,4 @@
-//! # `panels::tags` — the document's structure tree, read-only, with the
+//! # `pdfcer-gui-tags` — the document's structure tree, read-only, with the
 //! picked element outlined on the page
 //!
 //! The tree is flattened each frame into the rows its open set shows and
@@ -6,9 +6,12 @@
 //! paragraphs costs the rows on screen. Picking a row raises
 //! [`Action::PickTag`] with the element's painted boxes (text, paths, images
 //! and placed objects alike) and turns to the first; the canvas draws them as
-//! a selection outline.
+//! a selection outline. `pdfcer-gui` re-exports it at `panels::tags` and
+//! fills [`Host`] with the canvas's reveal.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/tags.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-tags/lib.md`.
+
+#![forbid(unsafe_code)]
 
 use std::collections::HashSet;
 
@@ -17,10 +20,10 @@ use pdfcer_core::structure_bounds::read_painted_bounds;
 use pdfcer_core::structure_tree::{StructElement, StructKid, StructureTree};
 use pdfcer_gui_base::tagtree::{TagPick, TagRead, element_at, no_box_reason};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::panels::PanelsState;
-use crate::text::panels::tags as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::diag;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::tags as t;
 
 /// Rows at a depth below this start open, which shows a table's cells.
 const OPEN_BELOW: usize = 3;
@@ -68,8 +71,24 @@ struct Row {
     open: bool,
 }
 
+/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
+pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+
+/// What the panel needs from the app.
+#[derive(Clone, Copy)]
+pub struct Host {
+    /// The canvas's reveal fractions, for a row's jump.
+    pub fracs: PageFracs,
+}
+
 /// Draw the Tags panel.
-pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
+pub fn body(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    tags: &mut TagsUi,
+    host: Host,
+    actions: &mut Vec<Action>,
+) {
     // Read the pass before taking the data lock: egui's context lock is not
     // re-entrant, and reading it inside `data_mut` hangs the frame.
     let pass = ui.ctx().cumulative_pass_nr();
@@ -100,7 +119,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         .as_ref()
         .filter(|p| p.epoch == doc.edit_epoch)
         .map(|p| p.element);
-    let tags = state.tags_mut().for_doc(doc.serial);
+    let tags = tags.for_doc(doc.serial);
     let rows = flatten(tree, tags);
     let clicked = draw_rows(ui, tree, &rows, picked, tags);
     ui.separator();
@@ -111,7 +130,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         }
     }
     if let Some(i) = clicked {
-        pick(doc, tree, i, true, actions);
+        pick(doc, tree, i, Some(host.fracs), actions);
     }
 }
 
@@ -132,7 +151,7 @@ pub fn follow_click(
     let Some(at) = doc
         .pages
         .get(page)
-        .and_then(|info| crate::viewer::canvas_to_pdf_space(point, info))
+        .and_then(|info| pdfcer_gui_base::viewer::canvas_to_pdf_space(point, info))
     else {
         return;
     };
@@ -152,14 +171,14 @@ pub fn follow_click(
         (f64::from(at.x), f64::from(at.y)),
     );
     match hit {
-        Some(i) => pick(doc, tree, i, false, actions),
+        Some(i) => pick(doc, tree, i, None, actions),
         // ui-text-exempt: diagnostic trace, never displayed in the UI
-        None => crate::diag::trace(|| format!("tags-pick none page={}", page + 1)),
+        None => diag::trace(|| format!("tags-pick none page={}", page + 1)),
     }
 }
 
 fn trace_state(state: &str, elements: usize) {
-    crate::diag::trace_changed("tags-panel", || {
+    diag::trace_changed("tags-panel", || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("tags-panel state={state} elements={elements}")
     });
@@ -247,7 +266,7 @@ fn draw_rows(
                     }
                     let label = t::row(&e.resolved_type, e.title.as_deref());
                     let resp = ui.selectable_label(picked == Some(row.index), label);
-                    crate::diag::ui_rect(&region(row.index, &e.resolved_type), resp.rect);
+                    diag::ui_rect(&region(row.index, &e.resolved_type), resp.rect);
                     if resp.clicked() {
                         clicked = Some(row.index);
                     }
@@ -326,15 +345,21 @@ fn painted(doc: &OpenDoc, tree: &StructureTree, i: usize) -> Vec<(usize, Rect)> 
     }
 }
 
-/// Pick element `i`: record its boxes and, from a row, turn to the first
-/// page and reveal it.
-fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, reveal: bool, actions: &mut Vec<Action>) {
+/// Pick element `i`: record its boxes and, from a row (`reveal` carries the
+/// canvas's fractions), turn to the first page and reveal it.
+fn pick(
+    doc: &OpenDoc,
+    tree: &StructureTree,
+    i: usize,
+    reveal: Option<PageFracs>,
+    actions: &mut Vec<Action>,
+) {
     let boxes = painted(doc, tree, i);
     let kind = tree
         .elements
         .get(i)
         .map_or("", |e| e.resolved_type.as_str());
-    crate::diag::trace(|| {
+    diag::trace(|| {
         let at: Vec<String> = boxes
             .iter()
             .map(|(p, r)| {
@@ -353,16 +378,16 @@ fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, reveal: bool, actions: &m
             "tags-pick element={i} type={kind} boxes={} at={} via={}",
             boxes.len(),
             at.join(";"),
-            if reveal { "row" } else { "page" }
+            if reveal.is_some() { "row" } else { "page" }
         )
     });
-    let first = boxes.first().copied().filter(|_| reveal);
+    let first = boxes.first().copied().zip(reveal);
     actions.push(Action::PickTag(Some(TagPick {
         element: i,
         epoch: doc.edit_epoch,
         boxes,
     })));
-    let Some((page, r)) = first else {
+    let Some(((page, r), fracs)) = first else {
         return;
     };
     if doc.view.page_index != page {
@@ -372,9 +397,9 @@ fn pick(doc: &OpenDoc, tree: &StructureTree, i: usize, reveal: bool, actions: &m
         return;
     };
     if let Some(canvas) =
-        crate::canvas::geometry::pdf_rect_to_canvas((r.llx, r.lly, r.urx, r.ury), info)
+        pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas((r.llx, r.lly, r.urx, r.ury), info)
     {
-        let (min, max) = crate::canvas::minreveal::fracs_for_canvas_rect(canvas, info);
+        let (min, max) = fracs(canvas, info);
         actions.push(Action::RevealRect {
             page,
             min,

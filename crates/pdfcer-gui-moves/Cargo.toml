@@ -1,0 +1,22 @@
+# pdfcer-gui-moves: the move that spans kinds. Content, parts of placed
+# drawings, form fields and annotations moved by one Align, Distribute, nudge
+# or group drag, folded into one undo step.
+# `pdfcer-gui` re-exports it at `app::actions::movemixed` and hands it the
+# edit funnel.
+#
+# Depends on base, foundation and funnel, never on `pdfcer-gui`. See
+# `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-moves"
+description = "The pdfcer-gui move of content, form fields and annotations as one step."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }

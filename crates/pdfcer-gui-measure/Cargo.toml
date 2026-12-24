@@ -1,7 +1,7 @@
 # pdfcer-gui-measure: the measure tools and ce dimensions. The picks and their
 # preview, the engine-baked drag previews, the placement, corner, extension and
 # label drags on a placed ce dimension, the Dimension groups panel, the tool
-# options for a measure tool and the Set-scale window.
+# options for a measure tool, the Set-scale window and the rulers.
 # `pdfcer-gui` re-exports it at its old paths and keeps the halves that name
 # the armed tool, the panel host or the dispatch.
 #

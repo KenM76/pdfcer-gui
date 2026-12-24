@@ -6,7 +6,7 @@
 
 use pdfcer_core::edit::{CommandKind, EditError, EditSession, MAX_UNDO_DEPTH};
 
-pub(super) use pdfcer_gui_foundation::foldeach::{Folded, OnRefusal, Run, each};
+pub(super) use pdfcer_gui_foundation::foldeach::{Folded, OnRefusal, each};
 
 /// Refuses a gesture of `commands` engine commands that the undo stack
 /// cannot hold, so cannot fold, and puts the reason on the status line.

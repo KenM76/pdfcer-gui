@@ -317,6 +317,10 @@ pdfcer-gui-docprops = { path = "../pdfcer-gui-docprops" }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 # pdfcer-gui-compare: the Compare documents panel, re-exported at `panels::compare`.
 pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
+# pdfcer-gui-tags: the Tags panel, re-exported at `panels::tags`.
+pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
+# pdfcer-gui-moves: the mixed move, re-exported at `app::actions::movemixed`.
+pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.

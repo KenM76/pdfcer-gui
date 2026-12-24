@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 60 crate(s)
+- **MIT License** — used by 62 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7092,6 +7092,7 @@ Used by:
 - [pdfcer-gui-funnel 0.1.0](https://crates.io/crates/pdfcer-gui-funnel)
 - [pdfcer-gui-layers 0.1.0](https://crates.io/crates/pdfcer-gui-layers)
 - [pdfcer-gui-measure 0.1.0](https://crates.io/crates/pdfcer-gui-measure)
+- [pdfcer-gui-moves 0.1.0](https://crates.io/crates/pdfcer-gui-moves)
 - [pdfcer-gui-objects 0.1.0](https://crates.io/crates/pdfcer-gui-objects)
 - [pdfcer-gui-ocr 0.1.0](https://crates.io/crates/pdfcer-gui-ocr)
 - [pdfcer-gui-ocrdialog 0.1.0](https://crates.io/crates/pdfcer-gui-ocrdialog)
@@ -7104,6 +7105,7 @@ Used by:
 - [pdfcer-gui-redact 0.1.0](https://crates.io/crates/pdfcer-gui-redact)
 - [pdfcer-gui-sign 0.1.0](https://crates.io/crates/pdfcer-gui-sign)
 - [pdfcer-gui-signdialog 0.1.0](https://crates.io/crates/pdfcer-gui-signdialog)
+- [pdfcer-gui-tags 0.1.0](https://crates.io/crates/pdfcer-gui-tags)
 - [pdfcer-gui-textedit 0.1.0](https://crates.io/crates/pdfcer-gui-textedit)
 - [pdfcer-gui-touch 0.1.0](https://crates.io/crates/pdfcer-gui-touch)
 - [pdfcer-gui-treedrop 0.1.0](https://crates.io/crates/pdfcer-gui-treedrop)

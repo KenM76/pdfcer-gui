@@ -10,7 +10,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/vector.md`.
 
-use pdfcer_core::edit::CommandKind;
+use pdfcer_core::edit::{CommandKind, EditError};
+use pdfcer_gui_funnel::Funnel;
 
 mod each;
 mod inform_delete;
@@ -20,6 +21,9 @@ mod pathend;
 mod replaceimage;
 mod shrinkimages;
 mod textmerge;
+
+/// The application's funnel, as the mixed move calls it.
+const MOVE_FUNNEL: Funnel<EditError> = super::funnel::funnel();
 
 pub use pdfcer_gui_base::subactions::VectorAction;
 
@@ -150,6 +154,7 @@ pub(super) fn apply(doc: &mut crate::app::state::OpenDoc, action: VectorAction) 
             gesture,
         } => super::movemixed::apply(
             doc,
+            MOVE_FUNNEL,
             page,
             &super::movemixed::Moves {
                 objects: &objects,
