@@ -9,14 +9,14 @@
 use pdfcer_core::edit::{EditError, EditSession};
 use pdfcer_core::object::ObjId;
 
-use crate::host::{AnnotDoc, DepthFn, vector_edit};
+use crate::host::{AnnotDoc, vector_edit};
 use crate::text::markup as t;
 
 /// Delete `ids`, all on `page`, as one undo step. `kept_locked` counts the
 /// selected annotations left out for being locked, for the status line.
 pub(crate) fn delete_many(doc: &mut AnnotDoc<'_>, page: usize, ids: &[ObjId], kept_locked: usize) {
     let mut deleted = 0_usize;
-    let within_undo_depth = doc.host().within_undo_depth;
+    let within_undo_depth = doc.host().funnel.within_undo_depth;
     vector_edit(doc, "delete-annotations", page, ids.len(), |session| {
         commit(session, within_undo_depth, ids, kept_locked, &mut deleted)
     });
@@ -38,7 +38,7 @@ pub(crate) fn delete_many(doc: &mut AnnotDoc<'_>, page: usize, ids: &[ObjId], ke
 /// name. `Err` with nothing deleted.
 fn commit(
     session: &mut EditSession,
-    within_undo_depth: DepthFn,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
     ids: &[ObjId],
     kept_locked: usize,
     deleted: &mut usize,

@@ -82,7 +82,7 @@ pub fn arm(doc: &mut FieldDoc<'_>, group: Option<String>) {
                 format!("form-group-preview-refused epoch={epoch} detail={error}")
             });
             set_armed(None);
-            (host.decline)(Declined::FieldGroupPreviewRefused);
+            (host.funnel.decline)(Declined::FieldGroupPreviewRefused);
         }
     }
 }
@@ -99,7 +99,7 @@ pub fn delete(doc: &mut FieldDoc<'_>, group: &str) {
     vector_edit(doc, "delete-field-group", 0, 1, move |session| {
         let outcome = session.forms_mut().delete_field_group(&name);
         if outcome.is_err() {
-            (host.decline)(Declined::FieldGroupDeleteRefused);
+            (host.funnel.decline)(Declined::FieldGroupDeleteRefused);
         }
         outcome.map(|report| {
             crate::diag::trace(|| {

@@ -1,4 +1,4 @@
-# `app::actions::merge` — **Combine several PDFs into one new file**
+# `pdfcer_gui_pages::actions::merge` — **Combine several PDFs into one new file**
 
 `OPERATOR_REQUESTS.md` row **O68**, in the operator's words:
 
@@ -28,7 +28,7 @@ needs a batch pane.
 ## Why this is not `vector_edit`
 
 Because a merge **produces new file bytes and touches neither the session
-nor the undo log**. That is `app::actions::extract`'s argument, and this is
+nor the undo log**. That is `actions::extract`'s argument, and this is
 the same shape one step further out: extract reads the open document, this
 reads several documents none of which need be open.
 

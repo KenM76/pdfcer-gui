@@ -82,7 +82,7 @@ pub fn author(doc: &mut FieldDoc<'_>, page: usize, rect: Rect, draft: &Draft) {
         if let Err(error) = &outcome
             && let Some(declined) = super::correctable(error)
         {
-            (host.decline)(declined);
+            (host.funnel.decline)(declined);
         }
         outcome.map(|o| super::disclosures(&o, draft.kind))
     });

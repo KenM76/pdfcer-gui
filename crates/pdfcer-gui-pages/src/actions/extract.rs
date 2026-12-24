@@ -1,12 +1,9 @@
-//! # `app::actions::extract` — the one page verb that writes a NEW FILE
+//! # `actions::extract` — the one page verb that writes a NEW FILE
 //!
 //! Extract a set of sheets into a document of their own.
 //!
-//! ## Why this verb is not beside the other page verbs
+//! ## How this verb differs from the other page verbs
 //!
-//! [`super::pages`] keeps its enum *with* its bodies — one family, one place a
-//! sixth verb has to answer the invalidation question. What does not belong
-//! beside the others is **this** verb, and the distinction is behavioural:
 //!
 //! | every other page verb | extract |
 //! |---|---|
@@ -16,23 +13,23 @@
 //! | needs no path | opens a **native save picker** and suggests a name |
 //!
 //! ⇒ It is a **save** wearing a page verb's clothes, and it shares its
-//! machinery with `app::save` rather than with its neighbours: the same
-//! picker, the same `PDFCER_DIAG_SAVE_PATH` seam that lets a driven check answer
+//! machinery with the app's `app::save` rather than with its neighbours: the
+//! same picker (reached through [`Host::pick_save_path`]), the same `PDFCER_DIAG_SAVE_PATH` seam that lets a driven check answer
 //! a native modal no synthetic input can reach, and the same "write, then
 //! report on both channels" shape.
 //!
-//! The routing arm stays in `super::pages::apply`. This module is bodies only,
-//! which is the division `super::annots` and `super::bookmarks` keep too: the
-//! arm routes, the module acts.
+//! The routing arm is [`super::apply`]'s; this module is bodies only.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/extract.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/actions/extract.md`.
 
 use std::path::{Path, PathBuf};
 
 use pdfcer_core::pageops::{AssembleReport, ExtractedPageLabels, SeparationPolicy};
 
-use crate::app::files::{self, Picked};
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::editdisclosure::record_note;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::host::{Host, SavePick};
 use crate::text::extract_pages as t;
 
 /// **Write the operand pages out as a new standalone document.**
@@ -57,7 +54,7 @@ use crate::text::extract_pages as t;
 ///
 /// The operator's standing rule — *Read may produce a new document; it may not
 /// modify this one* — is enforced by **asking**, exactly as
-/// `crate::app::files::pick_save_path`'s own docs describe: a path the operator
+/// the app's `app::files::pick_save_path` docs describe: a path the operator
 /// names cannot silently be the one they opened. [`suggested_path`] guarantees
 /// the *suggestion* is never that file, so accepting the default without
 /// reading it is safe too.
@@ -74,9 +71,10 @@ use crate::text::extract_pages as t;
 /// Returns whether the file was written, which is what licenses the window's
 /// *delete afterwards*.
 ///
-/// [`Action::ExtractPages`]: super::Action::ExtractPages
+/// [`Action::ExtractPages`]: pdfcer_gui_base::appaction::Action
 pub(super) fn extract(
     doc: &OpenDoc,
+    host: Host,
     pages: &[usize],
     labels: ExtractedPageLabels,
     separations: SeparationPolicy,
@@ -90,12 +88,12 @@ pub(super) fn extract(
     }
     let suggested = suggested_path(doc);
     let target =
-        match files::pick_save_path(&suggested, crate::text::files::extract_pages_dialog_title()) {
-            Picked::Path(path) => path,
+        match (host.pick_save_path)(&suggested, crate::text::files::extract_pages_dialog_title()) {
+            SavePick::Path(path) => path,
             // A cancelled extraction is a complete, correct, uninteresting
             // outcome — `save_copy`'s wording, and its reasoning.
-            Picked::Cancelled => return false,
-            Picked::Unavailable => {
+            SavePick::Cancelled => return false,
+            SavePick::NoPicker => {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "extract-unavailable reason=no-picker-in-this-build".to_owned()
@@ -108,7 +106,7 @@ pub(super) fn extract(
         Ok(report) => receipt(doc, report, &target),
         Err(detail) => t::failed(detail),
     };
-    super::record_note(doc.edit_epoch, note);
+    record_note(doc.edit_epoch, note);
     written.is_ok()
 }
 
@@ -229,7 +227,8 @@ fn suggested_path(doc: &OpenDoc) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::state::{FOUR_PAGES, Origin, open_fixture};
+    use pdfcer_gui_base::opendoc::Origin;
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
 
     /// A scratch path under the OS temporary directory.
     fn scratch(name: &str) -> PathBuf {
@@ -333,7 +332,7 @@ mod tests {
         use pdfcer_core::document::Document;
         use pdfcer_core::page_labels::{label_ranges, page_labels};
 
-        let doc = crate::app::state::open_local_fixture("labelled-pages.pdf");
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("labelled-pages.pdf");
         for (labels, want, ranges) in [
             (ExtractedPageLabels::Keep, ["i", "ii"], 1),
             (ExtractedPageLabels::Drop, ["1", "2"], 0),

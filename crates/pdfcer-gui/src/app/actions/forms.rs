@@ -16,9 +16,7 @@ pub use pdfcer_gui_forms::actions::{
 /// What every field verb runs against: the app's funnel, decline line and
 /// undo depth.
 pub(crate) const HOST: Host = Host {
-    edit: super::funnel::host_edit,
-    decline: crate::app::status::decline::record_declined,
-    within_undo_depth: super::foldeach::within_undo_depth,
+    funnel: super::funnel::funnel(),
     put_tool_down: |ctx| crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Select),
 };
 

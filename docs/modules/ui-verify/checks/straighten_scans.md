@@ -17,7 +17,7 @@ text. Opened in Edit mode, off the desktop, through the scripted pointer.
    `has-text`, each measured angle within 0.1° of the drawn one.
 3. The finish must read `corrected=2 folded=one`.
 
-**Falsified** by ignoring `skip_text` in `app::actions::deskew::page_turn`
+**Falsified** by ignoring `skip_text` in `pdfcer_gui_ocrdialog::deskew::page_turn`
 (page 4 is straightened) and by skipping the fold in `finish`
 (`folded=unfolded`).
 

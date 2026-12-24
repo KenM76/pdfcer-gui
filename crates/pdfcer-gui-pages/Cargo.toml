@@ -15,6 +15,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

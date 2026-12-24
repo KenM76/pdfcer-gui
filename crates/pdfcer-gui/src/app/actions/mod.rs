@@ -76,12 +76,8 @@ use pdfcer_gui_base::displaypiece as chrome;
 mod blocktext;
 /// **Placing one of the operator's OWN stamps** — O172's second half.
 use pdfcer_gui_annots::customstamp;
-/// Extracting pages into a new file — the one page verb that writes a file
-/// rather than changing the open document. Its header carries the seam
-/// against [`pages`].
-mod extract;
 /// Combine several PDFs into a new file — `OPERATOR_REQUESTS.md` O68.
-pub(crate) mod merge;
+pub(crate) use pdfcer_gui_pages::actions::merge;
 /// **Committing an edit to text that is already on the page** — the body of
 /// `Action::CommitTextEdit`. Its header carries why that body computes rather
 /// than routes, and why the two neighbouring commit verbs are not here.
@@ -209,7 +205,7 @@ pub mod vector;
 #[cfg(feature = "timestamp")]
 mod archive;
 /// File ▸ Straighten scans, one page per turn: `Action::Deskew`.
-pub(crate) mod deskew;
+pub(crate) use pdfcer_gui_ocrdialog::deskew;
 mod drawlayer;
 /// Security ▸ Add validation evidence….
 #[cfg(feature = "signing")]

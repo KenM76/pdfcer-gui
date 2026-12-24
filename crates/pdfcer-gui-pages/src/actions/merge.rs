@@ -1,32 +1,29 @@
-//! # `app::actions::merge` — **Combine several PDFs into one new file**
+//! # `actions::merge` — **Combine several PDFs into one new file**
 //!
 //! `OPERATOR_REQUESTS.md` row **O68**, in the operator's words:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/merge.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/actions/merge.md`.
 
 use std::path::{Path, PathBuf};
 
+use pdfcer_core::pageops::AssembleReport;
+use pdfcer_gui_base::opendoc::Status;
+
 /// **Combine `sources`, in order, into a new document at `target`.**
-pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf], target: &Path) {
+pub fn write_merge(status: &Status, sources: &[PathBuf], target: &Path) {
     use pdfcer_core::document::Document;
 
-    // The revision the sentence is stamped with, or `None` with nothing
-    // open. Both status-row channels — `app::status::disclosure` and
-    // `app::status::decline` — take an `&OpenDoc`, so **with no document open
-    // there is nowhere on screen for a sentence to go.**
-    //
-    // That is a real gap and it is stated rather than papered over: this
-    // command is deliberately live with nothing open (it produces a document
-    // from files on disk), so a merge run from an empty window reports only to
-    // the trace. Closing it needs a document-free disclosure slot, which is a
-    // change to the status row rather than to this verb, and is owed.
+    // The revision the sentence is stamped with, or `None` with nothing open.
+    // Both status-row channels take an `&OpenDoc`, so a merge run from an empty
+    // window reports only to the trace; closing that needs a document-free
+    // disclosure slot in the status row, not a change here.
     let epoch = match status {
-        crate::app::state::Status::Open(doc) => Some(doc.edit_epoch),
+        Status::Open(doc) => Some(doc.edit_epoch),
         _ => None,
     };
     let say = |note: String| {
         if let Some(epoch) = epoch {
-            crate::app::actions::record_note(epoch, note);
+            pdfcer_gui_base::editdisclosure::record_note(epoch, note);
         }
     };
 
@@ -42,68 +39,14 @@ pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf
     //    `DocumentView` borrows the `Document` it came from, so the documents
     //    have to outlive the views — which is why this is two loops rather
     //    than one `map`.
-    let mut documents: Vec<Document> = Vec::with_capacity(sources.len());
-    for path in sources {
-        match Document::load(path) {
-            Ok(doc) => documents.push(doc),
-            Err(error) => {
-                crate::diag::trace(|| {
-                    format!(
-                        // ui-text-exempt: diagnostic trace, never displayed in the UI
-                        "merge-files-failed path={path:?} detail={error}"
-                    )
-                });
-                // The whole merge stops rather than the unreadable source
-                // being skipped. A combine that silently produced a document
-                // missing one of the files the operator chose is the worst
-                // available outcome: it succeeds, it writes, and the loss is
-                // invisible until somebody counts the pages.
-                say(crate::text::merge::failed_source(path));
-                return;
-            }
-        }
-    }
+    let Some(documents) = load_sources(sources, &say) else {
+        return;
+    };
 
     let views: Vec<_> = documents.iter().map(Document::view).collect();
 
-    // 2. The titles, which are what make per-source bookmarks appear.
-    //
-    // `OutlinePolicy::PerSource` fires only when `titles` is non-empty, so
-    // supplying these is not cosmetic — it is the difference between a combined
-    // document with a top-level bookmark per source and one with no outline at
-    // all. The file **stem** rather than the full name, because the extension
-    // in a bookmark title is noise.
-    let titles: Vec<Vec<u8>> = sources
-        .iter()
-        .map(|p| {
-            p.file_stem()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-                .into_bytes()
-        })
-        .collect();
-
-    // The FILE NAMES, a different list from the titles above: these are what
-    // re-point a cross-file bookmark.
-    //
-    // A bookmark in one source that opens another of the files being merged is
-    // repointed at that file's pages inside the combined document, and
-    // `AssembleReport::outline_items_relinked` counts how many. Passing `&[]`
-    // here compiles and drops every such bookmark silently, so this argument is
-    // load-bearing rather than decorative.
-    //
-    // The full file NAME, not the stem: it is matched against a `/Launch` or
-    // `/GoToR` file specification written by whoever authored the bookmark, and
-    // that specification carries the extension.
-    let files: Vec<Vec<u8>> = sources
-        .iter()
-        .map(|p| {
-            p.file_name()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-                .into_bytes()
-        })
-        .collect();
+    // 2. The titles and the file names.
+    let (titles, files) = titles_and_files(sources);
 
     // 3. The merge itself.
     let (bytes, report) = match pdfcer_core::pageops::merge(&views, &titles, &files) {
@@ -134,6 +77,92 @@ pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf
         return;
     }
 
+    trace_merged(target, sources.len(), bytes.len(), &report);
+
+    // 5. The disclosure, off-canvas. See this module's header on rule 4: the
+    //    page view of the open document is untouched by a merge and must
+    //    remain so, and what the operator is owed is a sentence rather than a
+    //    mark on a page that has nothing to do with the file just written.
+    say(merged_note(sources.len(), &report));
+}
+
+/// Every source opened, in order; `None` (traced and said) at the first that
+/// will not open.
+fn load_sources(
+    sources: &[PathBuf],
+    say: &dyn Fn(String),
+) -> Option<Vec<pdfcer_core::document::Document>> {
+    use pdfcer_core::document::Document;
+
+    let mut documents: Vec<Document> = Vec::with_capacity(sources.len());
+    for path in sources {
+        match Document::load(path) {
+            Ok(doc) => documents.push(doc),
+            Err(error) => {
+                crate::diag::trace(|| {
+                    format!(
+                        // ui-text-exempt: diagnostic trace, never displayed in the UI
+                        "merge-files-failed path={path:?} detail={error}"
+                    )
+                });
+                // The whole merge stops rather than the unreadable source
+                // being skipped. A combine that silently produced a document
+                // missing one of the files the operator chose is the worst
+                // available outcome: it succeeds, it writes, and the loss is
+                // invisible until somebody counts the pages.
+                say(crate::text::merge::failed_source(path));
+                return None;
+            }
+        }
+    }
+
+    Some(documents)
+}
+
+/// Per-source bookmark titles and the file names cross-file bookmarks are
+/// matched against.
+fn titles_and_files(sources: &[PathBuf]) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
+    // The titles, which are what make per-source bookmarks appear.
+    //
+    // `OutlinePolicy::PerSource` fires only when `titles` is non-empty, so
+    // supplying these is not cosmetic — it is the difference between a combined
+    // document with a top-level bookmark per source and one with no outline at
+    // all. The file **stem** rather than the full name, because the extension
+    // in a bookmark title is noise.
+    let titles = names(sources, Path::file_stem);
+
+    // The FILE NAMES, a different list from the titles above: these are what
+    // re-point a cross-file bookmark.
+    //
+    // A bookmark in one source that opens another of the files being merged is
+    // repointed at that file's pages inside the combined document, and
+    // `AssembleReport::outline_items_relinked` counts how many. Passing `&[]`
+    // here compiles and drops every such bookmark silently, so this argument is
+    // load-bearing rather than decorative.
+    //
+    // The full file NAME, not the stem: it is matched against a `/Launch` or
+    // `/GoToR` file specification written by whoever authored the bookmark, and
+    // that specification carries the extension.
+    let files = names(sources, Path::file_name);
+
+    (titles, files)
+}
+
+/// One byte string per source: the part of its path `part` picks.
+fn names(sources: &[PathBuf], part: fn(&Path) -> Option<&std::ffi::OsStr>) -> Vec<Vec<u8>> {
+    sources
+        .iter()
+        .map(|p| {
+            part(p)
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default()
+                .into_bytes()
+        })
+        .collect()
+}
+
+/// The `merge-files` trace line for a written merge.
+fn trace_merged(target: &Path, sources: usize, bytes: usize, report: &AssembleReport) {
     crate::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -145,9 +174,9 @@ pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf
             // differ. `path` is Debug-quoted so a Windows path with a space in
             // it cannot make every field after it unreadable.
             "merge-files path={target:?} sources={} pages={} bytes={} ce_dims_carried={} ce_dims_as_lines={} ce_groups_carried={} ce_groups_matched={} ce_groups_renamed={}",
-            sources.len(),
+            sources,
             report.pages,
-            bytes.len(),
+            bytes,
             report.ce_dimensions_carried,
             report.ce_dimensions_as_lines.iter().sum::<usize>(),
             report.ce_dimension_groups_carried,
@@ -155,13 +184,11 @@ pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf
             report.ce_dimension_groups_renamed,
         )
     });
+}
 
-    // 5. The disclosure, off-canvas. See this module's header on rule 4: the
-    //    page view of the open document is untouched by a merge and must
-    //    remain so, and what the operator is owed is a sentence rather than a
-    //    mark on a page that has nothing to do with the file just written.
-    let mut note =
-        crate::text::merge::merged(sources.len(), report.pages, report.page_label_ranges);
+/// The off-canvas sentence for a written merge.
+fn merged_note(sources: usize, report: &AssembleReport) -> String {
+    let mut note = crate::text::merge::merged(sources, report.pages, report.page_label_ranges);
     if let Some(links) = crate::text::structlinks::repointed(
         report.structure_links_to_pages,
         report.structure_links_to_first_page,
@@ -171,9 +198,9 @@ pub(crate) fn write_merge(status: &crate::app::state::Status, sources: &[PathBuf
         note.push(' ');
         note.push_str(&links);
     }
-    if let Some(ce) = crate::text::cedimcopy::copied(&(&report).into()) {
+    if let Some(ce) = crate::text::cedimcopy::copied(&report.into()) {
         note.push(' ');
         note.push_str(&ce);
     }
-    say(note);
+    note
 }

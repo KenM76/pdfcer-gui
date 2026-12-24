@@ -17,9 +17,7 @@ function pointers the app supplies as `app::actions::forms::HOST`:
 
 | field | the app's answer |
 |---|---|
-| `edit` | the edit funnel, `app::actions::apply::vector_edit` |
-| `decline` | `app::status::decline::record_declined` |
-| `within_undo_depth` | `app::actions::foldeach::within_undo_depth` |
+| `funnel` | the shared edit funnel (`pdfcer_gui_funnel::Funnel`, filled by `app::actions::funnel::funnel()`): its `edit`, its `decline` slot and its `within_undo_depth` check |
 
 Every write goes through `host::vector_edit(doc, "label", …)`, which keeps
 the shape `check-trace-names.py` reads labels from. A refusal travels as

@@ -19,6 +19,7 @@ test-hooks = []
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 egui.workspace = true
 egui-shell.workspace = true

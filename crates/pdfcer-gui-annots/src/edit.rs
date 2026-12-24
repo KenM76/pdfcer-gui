@@ -10,7 +10,7 @@
 use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::declined::Declined;
 
-use crate::host::{AnnotDoc, DeclineFn, vector_edit};
+use crate::host::{AnnotDoc, vector_edit};
 
 /// **Remove one annotation from the document.**
 pub fn delete(doc: &mut AnnotDoc<'_>, page: usize, id: ObjId) {
@@ -133,7 +133,10 @@ pub fn resize(
 }
 
 /// Word a resize refusal that has a remedy; the rest stay trace-only.
-pub(crate) fn record_resize_refusal(decline: DeclineFn, error: &pdfcer_core::edit::EditError) {
+pub(crate) fn record_resize_refusal(
+    decline: fn(pdfcer_gui_base::declined::Declined),
+    error: &pdfcer_core::edit::EditError,
+) {
     // **The refusal is caught here and worded**, rather than
     // being left to `vector_edit`'s generic arm, which traces the
     // engine's reason and, per O116, words only *"That change was

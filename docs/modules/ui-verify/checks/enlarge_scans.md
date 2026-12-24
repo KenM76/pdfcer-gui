@@ -19,7 +19,7 @@ scripted pointer.
 4. The finish must read `corrected=4 folded=one`.
 
 **Falsified** against the v0.82.0 build (no item) and by folding the run as
-`CommandKind::DeskewImage` in `app::actions::deskew::finish`
+`CommandKind::DeskewImage` in `pdfcer_gui_ocrdialog::deskew::finish`
 (`folded=unfolded`).
 
 **What it does not prove.** The rendered pixels: the engine's own tests own

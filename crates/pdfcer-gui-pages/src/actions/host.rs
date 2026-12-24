@@ -5,7 +5,7 @@
 //! edit re-establishes the whole view (see [`super::resync`]), so the handle
 //! does not narrow the document; it dereferences to it and carries the host.
 //! [`Host`] is the application's half, named once by `pdfcer-gui`: its edit
-//! funnel, its Extract body, its same-file test and the pickers the page
+//! funnel, its save picker, its same-file test and the pickers the page
 //! dialogs use. The funnel owns the protocol around an edit (cancel the
 //! render, bump the epochs, resync the pages, carry the disclosures).
 
@@ -13,20 +13,23 @@ use std::ops::{Deref, DerefMut};
 use std::path::Path;
 
 use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::pageops::{ExtractedPageLabels, SeparationPolicy};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_funnel::Funnel;
 
-/// One guarded edit: `(doc, label, page, operands, edit)`. The application
-/// runs `edit` once on the session through its funnel and traces it under
-/// `label`; a refusal leaves the document alone.
-pub type EditFn =
-    fn(&mut OpenDoc, &str, usize, usize, &mut dyn FnMut(&mut EditSession) -> EditResult);
+/// Ask for a path to write a new file to: the suggested path and the
+/// picker's title.
+pub type SavePathFn = fn(&Path, &str) -> SavePick;
 
-/// What one edit returns: its disclosures, or the refusal.
-pub type EditResult = Result<Vec<String>, Refused>;
-
-/// Write `pages` of `doc` to a file the operator picks; `true` when written.
-pub type ExtractFn = fn(&OpenDoc, &[usize], ExtractedPageLabels, SeparationPolicy) -> bool;
+/// What the save picker answered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SavePick {
+    /// The operator (or the diagnostic seam) named this file.
+    Path(std::path::PathBuf),
+    /// The operator dismissed the picker.
+    Cancelled,
+    /// This build has no way to ask.
+    NoPicker,
+}
 
 /// Whether two paths name the same file.
 pub type SameFileFn = fn(&Path, &Path) -> bool;
@@ -35,9 +38,9 @@ pub type SameFileFn = fn(&Path, &Path) -> bool;
 #[derive(Clone, Copy)]
 pub struct Host {
     /// The edit funnel.
-    pub edit: EditFn,
-    /// The body of Pages ▸ Extract, which opens a save dialog.
-    pub extract: ExtractFn,
+    pub funnel: Funnel<Refused>,
+    /// The save picker Pages ▸ Extract asks for its new file's path.
+    pub pick_save_path: SavePathFn,
     /// The test that keeps Split from writing over the open file.
     pub same_file: SameFileFn,
     /// Whether a scripted answer is waiting for a pick, which a Browse button
@@ -81,17 +84,6 @@ impl<'a> PageDoc<'a> {
     pub fn host(&self) -> Host {
         self.host
     }
-
-    /// Run `edit` through the application's funnel.
-    fn funnel(
-        &mut self,
-        label: &str,
-        page: usize,
-        operands: usize,
-        edit: &mut dyn FnMut(&mut EditSession) -> EditResult,
-    ) {
-        (self.host.edit)(self.doc, label, page, operands, edit);
-    }
 }
 
 impl Deref for PageDoc<'_> {
@@ -116,11 +108,7 @@ pub(crate) fn vector_edit<E: Into<Refused>>(
     operands: usize,
     edit: impl FnOnce(&mut EditSession) -> Result<Vec<String>, E>,
 ) {
-    let mut once = Some(edit);
-    doc.funnel(label, page, operands, &mut |session| match once.take() {
-        Some(edit) => edit(session).map_err(Into::into),
-        None => Ok(Vec::new()),
-    });
+    doc.host.funnel.run(doc.doc, label, page, operands, edit);
 }
 
 /// A page verb's refusal: the engine's, or a sentence worded here.

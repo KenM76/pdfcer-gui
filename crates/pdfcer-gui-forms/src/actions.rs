@@ -184,7 +184,7 @@ pub fn adopt(doc: &mut FieldDoc<'_>, page: usize, widget: ObjId, name: Option<St
             )]),
             Err(error) => {
                 if let Some(declined) = correctable(&error) {
-                    (host.decline)(declined);
+                    (host.funnel.decline)(declined);
                 }
                 Err(error)
             }
@@ -517,7 +517,7 @@ pub fn rename(doc: &mut FieldDoc<'_>, from: &str, to: &str) {
             // never a substitution for it.
             .inspect_err(|error| {
                 if let Some(declined) = correctable(error) {
-                    (host.decline)(declined);
+                    (host.funnel.decline)(declined);
                 }
             })
             .map(|outcome| {

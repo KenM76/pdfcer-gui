@@ -728,9 +728,7 @@ mod tests {
     /// A host whose answers do nothing: these tests read the raised actions.
     fn test_host() -> Host {
         Host {
-            edit: |_, _, _, _, _| {},
-            decline: |_| {},
-            within_undo_depth: |_| Ok(()),
+            funnel: pdfcer_gui_funnel::Funnel::inert(),
             put_tool_down: |_| {},
         }
     }

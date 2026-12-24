@@ -172,7 +172,6 @@ fn crates/pdfcer-gui/src/app/actions/funnel.rs::vector_edit_scoped
 fn crates/pdfcer-gui/src/app/actions/handsign.rs::place_picture
 fn crates/pdfcer-gui/src/app/actions/handsign.rs::place_typed
 fn crates/pdfcer-gui/src/app/actions/importtext.rs::import
-fn crates/pdfcer-gui/src/app/actions/merge.rs::write_merge
 fn crates/pdfcer-gui/src/app/actions/models.rs::save_mesh
 fn crates/pdfcer-gui/src/app/actions/purge_passwords.rs::purge
 fn crates/pdfcer-gui/src/app/actions/redact.rs::apply

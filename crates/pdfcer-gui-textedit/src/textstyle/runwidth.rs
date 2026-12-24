@@ -20,7 +20,7 @@ use crate::text::status as t;
 pub(super) fn apply(doc: &mut StyleDoc<'_>, page: usize, target: TargetId, run: usize, width: f64) {
     let mut outcome: Option<String> = None;
     let in_form = target.is_leaf();
-    let decline = doc.host().decline;
+    let decline = doc.host().funnel.decline;
     vector_edit(doc, ("text-run-width", page, 1), Scope::Page, |session| {
         let fitted = match target {
             TargetId::Object(object) => usize::try_from(object)

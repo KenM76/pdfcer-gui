@@ -83,7 +83,7 @@ pub fn reflow(
     // engine's refusal to the host's decline as `Declined::Reflow`, so the operator meets a specific
     // sentence rather than a blanket one, and the sentence stays the engine's.
     let request = reflow_request(doc.doc(), page, alignment, width);
-    let decline = doc.host().decline;
+    let decline = doc.host().funnel.decline;
     vector_edit(doc, ("reflow-block", page, 1), Scope::Document, |session| {
         session
             .text_mut()

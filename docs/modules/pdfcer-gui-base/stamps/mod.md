@@ -167,7 +167,7 @@ Fed straight to `pdfcer_core::pageops::extract`, which is how exclusion
 is implemented: rather than deleting pages out of a session, the writer
 **extracts** the wanted ones into a new document and names those. That
 keeps the operator's open document untouched — the same argument
-`app::actions::extract` makes for the page verb it owns — and it makes
+`pdfcer_gui_pages::actions::extract` makes for the page verb it owns — and it makes
 the density [`Self::for_engine`] requires automatic.
 
 ### `fn adjustments`

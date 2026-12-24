@@ -80,7 +80,7 @@ pub fn widgets(doc: &mut FieldDoc<'_>, widgets: &[pdfcer_gui_base::opendoc::Sele
     order.dedup();
     let before = doc.edit_epoch();
     let mut report = (0_usize, false);
-    let depth = doc.host().within_undo_depth;
+    let depth = doc.host().funnel.within_undo_depth;
     vector_edit(doc, "delete-widgets", first.page, order.len(), |session| {
         commit(session, &order, depth, &mut report)
     });
@@ -101,7 +101,7 @@ pub fn widgets(doc: &mut FieldDoc<'_>, widgets: &[pdfcer_gui_base::opendoc::Sele
 fn commit(
     session: &mut pdfcer_core::edit::EditSession,
     order: &[(&str, usize)],
-    within_undo_depth: super::host::DepthFn,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
     report: &mut (usize, bool),
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
     within_undo_depth(order.len())?;
@@ -131,7 +131,7 @@ pub fn fields(doc: &mut FieldDoc<'_>, fields: &[String], page: usize) {
     }
     let before = doc.edit_epoch();
     let mut report = (0_usize, false);
-    let depth = doc.host().within_undo_depth;
+    let depth = doc.host().funnel.within_undo_depth;
     vector_edit(doc, "delete-fields", page, fields.len(), |session| {
         commit_fields(session, fields, depth, &mut report)
     });
@@ -151,7 +151,7 @@ pub fn fields(doc: &mut FieldDoc<'_>, fields: &[String], page: usize) {
 fn commit_fields(
     session: &mut pdfcer_core::edit::EditSession,
     fields: &[String],
-    within_undo_depth: super::host::DepthFn,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
     report: &mut (usize, bool),
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
     use pdfcer_core::edit::{CommandKind, EditError};
@@ -208,7 +208,7 @@ fn refused(doc: &FieldDoc<'_>, label: &str, field: &str) -> bool {
             "{label}-declined field={field} reason=structural-form-refusal"
         )
     });
-    (doc.host().decline)(pdfcer_gui_base::declined::Declined::FieldDeleteRefused);
+    (doc.host().funnel.decline)(pdfcer_gui_base::declined::Declined::FieldDeleteRefused);
     true
 }
 

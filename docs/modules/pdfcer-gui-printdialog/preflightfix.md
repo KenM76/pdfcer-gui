@@ -11,7 +11,7 @@
   `apply_profile_fixups` over a one-rule copy of the profile, which keeps
   them one step.
 - Both go through the application's funnel (`Funnel::run`,
-  `pdfcer-gui-ocrdialog/funnel`), which cancels the render worker,
+  `pdfcer-gui-funnel`), which cancels the render worker,
   bumps `edit_epoch` and re-syncs the pages. A session another thread still
   holds is the funnel's refusal; nothing runs and no note is left.
 - The engine's step disclosures become the edit's disclosures; the report's

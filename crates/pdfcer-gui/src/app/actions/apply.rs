@@ -472,7 +472,7 @@ impl PdfcerApp {
             Action::RemoveOcrLayers { pages, engines } => {
                 super::ocrlayers::remove(doc, pages.as_deref(), engines.as_deref());
             }
-            Action::Deskew(step) => super::deskew::apply(doc, &step),
+            Action::Deskew(step) => super::deskew::apply(doc, super::funnel::funnel(), &step),
             Action::RepairFormFonts => super::formfonts::repair(doc),
             Action::FormPreview(FormPreviewAction::UsePages { choices, fillable }) => {
                 super::formpages::apply(doc, choices, fillable);

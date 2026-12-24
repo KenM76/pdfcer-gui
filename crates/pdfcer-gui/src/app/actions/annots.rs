@@ -16,10 +16,7 @@ use crate::app::state::OpenDoc;
 
 /// What every annotation verb runs against.
 pub(crate) const HOST: Host = Host {
-    edit: super::funnel::host_edit,
-    edit_on_page: super::funnel::host_edit_on_page,
-    decline: crate::app::status::decline::record_declined,
-    within_undo_depth: super::foldeach::within_undo_depth,
+    funnel: super::funnel::funnel(),
     draw_layer: |doc, label, options| super::drawlayer::onto(doc, label, options).ok(),
     text_box_clips: crate::canvas::textedit::freetext::clips,
 };

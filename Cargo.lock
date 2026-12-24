@@ -3213,6 +3213,7 @@ dependencies = [
  "pdfcer-gui-filedialog",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-measure",
  "pdfcer-gui-objects",
  "pdfcer-gui-ocrdialog",
@@ -3263,6 +3264,7 @@ dependencies = [
  "egui",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
 ]
 
@@ -3320,6 +3322,7 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
  "pdfcer-render",
 ]
@@ -3333,6 +3336,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-funnel"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
+ "pdfcer-gui-base",
+]
+
+[[package]]
 name = "pdfcer-gui-measure"
 version = "0.1.0"
 dependencies = [
@@ -3340,6 +3351,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
  "pdfcer-render",
 ]
@@ -3376,6 +3388,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
 ]
 
 [[package]]
@@ -3399,6 +3412,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
  "pdfcer-render",
 ]
 
@@ -3425,6 +3439,7 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-ocrdialog",
  "pdfcer-gui-print",
  "pdfcer-print",
@@ -3490,6 +3505,7 @@ dependencies = [
  "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
  "pdfcer-render",
 ]

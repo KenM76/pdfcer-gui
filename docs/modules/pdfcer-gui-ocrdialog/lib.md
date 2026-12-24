@@ -18,10 +18,10 @@ its `ocrwidgets`, so putting them in the feature crate would cycle.
 ## What stays in the application
 
 `pdfcer-gui` owns the dialog slots, the open guards and dispatch, and applies
-what the windows queue through the funnel that edits the open document: the
-per-page steps (`app::actions::deskew`), and `Action::ApplyOcr` and
-`Action::RemoveOcrLayers`, whose verbs are this crate's `ocrlayers`, handed
-the funnel as `funnel::Funnel`. The windows are
+what the windows queue: `Action::Deskew` (one per-page step), `Action::ApplyOcr`
+and `Action::RemoveOcrLayers`, whose verbs are this crate's `deskew` and
+`ocrlayers`, handed the app's funnel as `pdfcer_gui_funnel::Funnel`
+(re-exported here as `funnel`). The windows are
 re-exported at their `dialogs::` paths. Redact outside the region stays too,
 because it draws `page_scope`; a redaction crate depending on this one would be
 the wrong boundary.

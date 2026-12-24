@@ -1,11 +1,11 @@
-//! # `app::actions::deskew` — one turn of File ▸ Straighten scans or Enlarge scans
+//! # `deskew` — one turn of File ▸ Straighten scans or Enlarge scans
 //!
 //! Contract: a [`DeskewStep::Page`] does its [`ScanJob`] to one picture (the
 //! page's scan, or a selected image) through the edit funnel, re-rendering
 //! that page only. Straighten measures first and turns only a tilt that is
 //! trusted and large enough; Enlarge resamples at the run's factor. Every
 //! turn records one [`Outcome`] under its run id in
-//! `pdfcer_gui_ocrdialog::runlog`, which `dialogs::deskew` reads.
+//! [`runlog`], which `dialogs::deskew` reads.
 //! [`DeskewStep::Finish`] folds the run's edits into one undo entry.
 //!
 //! The measurement runs outside the funnel because a measured-but-left page
@@ -17,12 +17,14 @@
 use std::sync::Arc;
 
 use pdfcer_core::deskew::SkewEstimate;
-use pdfcer_core::edit::{CommandKind, EditSession};
+use pdfcer_core::edit::{CommandKind, EditError, EditSession};
 use pdfcer_core::ocr::upscale::Upscale;
 
-use crate::app::state::OpenDoc;
 use pdfcer_gui_base::deskewstep::{DeskewStep, ScanJob};
-use pdfcer_gui_ocrdialog::runlog::{self, Folded, Outcome, outcomes};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_funnel::Funnel;
+
+use crate::runlog::{self, Folded, Outcome, outcomes};
 
 /// The detector's finest search step in `pdfcer_core::deskew`; a smaller
 /// angle is inside its resolution.
@@ -31,7 +33,7 @@ pub const MIN_DEGREES: f64 = 0.05;
 /// Route one turn. A turn for a document other than the active one does
 /// nothing: the dialog pauses while its document is off screen, so this is
 /// the guard behind that, not the mechanism.
-pub(super) fn apply(doc: &mut OpenDoc, step: &DeskewStep) {
+pub fn apply(doc: &mut OpenDoc, funnel: Funnel<EditError>, step: &DeskewStep) {
     match *step {
         DeskewStep::Page {
             run,
@@ -41,7 +43,7 @@ pub(super) fn apply(doc: &mut OpenDoc, step: &DeskewStep) {
             job,
         } => {
             let outcome = if serial == doc.serial {
-                turn(doc, page, object, job)
+                turn(doc, funnel, page, object, job)
             } else {
                 Outcome::Elsewhere
             };
@@ -58,7 +60,13 @@ pub(super) fn apply(doc: &mut OpenDoc, step: &DeskewStep) {
 }
 
 /// Do `job` to one picture.
-fn turn(doc: &mut OpenDoc, page: usize, object: Option<usize>, job: ScanJob) -> Outcome {
+fn turn(
+    doc: &mut OpenDoc,
+    funnel: Funnel<EditError>,
+    page: usize,
+    object: Option<usize>,
+    job: ScanJob,
+) -> Outcome {
     match job {
         ScanJob::Straighten {
             skip_text,
@@ -66,13 +74,13 @@ fn turn(doc: &mut OpenDoc, page: usize, object: Option<usize>, job: ScanJob) -> 
             encoding,
         } => {
             let least = f64::from(min_confidence_percent) / 100.0;
-            page_turn(doc, page, object, (skip_text, least), encoding)
+            page_turn(doc, funnel, page, object, (skip_text, least), encoding)
         }
         ScanJob::Enlarge {
             factor_halves,
             filter,
         } => match Upscale::new(f32::from(factor_halves) / 2.0, filter) {
-            Ok(up) => enlarge(doc, page, object, up),
+            Ok(up) => enlarge(doc, funnel, page, object, up),
             Err(e) => Outcome::Refused(e.to_string()),
         },
     }
@@ -81,6 +89,7 @@ fn turn(doc: &mut OpenDoc, page: usize, object: Option<usize>, job: ScanJob) -> 
 /// Measure, then straighten when the measurement says to.
 fn page_turn(
     doc: &mut OpenDoc,
+    funnel: Funnel<EditError>,
     page: usize,
     object: Option<usize>,
     (skip_text, least): (bool, f64),
@@ -107,7 +116,7 @@ fn page_turn(
     }
     let mut done = None;
     let mut refusal = None;
-    super::funnel::vector_edit_on_page(doc, "deskew", page, 1, |session| {
+    funnel.run_on_page(doc, "deskew", page, 1, |session| {
         match session.deskew_image_with(page, index, degrees, encoding) {
             Ok(d) => {
                 let notes = d.notes.clone();
@@ -133,7 +142,13 @@ fn page_turn(
 }
 
 /// Enlarge the picture by `up`.
-fn enlarge(doc: &mut OpenDoc, page: usize, object: Option<usize>, up: Upscale) -> Outcome {
+fn enlarge(
+    doc: &mut OpenDoc,
+    funnel: Funnel<EditError>,
+    page: usize,
+    object: Option<usize>,
+    up: Upscale,
+) -> Outcome {
     doc.render_worker.cancel_and_wait();
     let index = match Arc::get_mut(&mut doc.session) {
         Some(session) => match picture(session, page, object) {
@@ -144,7 +159,7 @@ fn enlarge(doc: &mut OpenDoc, page: usize, object: Option<usize>, up: Upscale) -
     };
     let mut done = None;
     let mut refusal = None;
-    super::funnel::vector_edit_on_page(doc, "upscale", page, 1, |session| {
+    funnel.run_on_page(doc, "upscale", page, 1, |session| {
         match session.upscale_image(page, index, up) {
             Ok(u) => {
                 let notes = u.notes.clone();
@@ -205,7 +220,7 @@ fn measure(
 /// Whether `page` draws any extractable text. An extraction failure is not
 /// text: a page whose content will not parse is a scan's likeliest shape.
 fn page_has_text(doc: &OpenDoc, page: usize) -> bool {
-    use crate::app::settings::SettingsExt as _;
+    use pdfcer_gui_base::settings::SettingsExt as _;
     let Some(tree_page) = doc.pages.get(page) else {
         return false;
     };

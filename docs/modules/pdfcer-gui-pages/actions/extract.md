@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/actions/extract`
+# `pdfcer_gui_pages::actions::extract`
 
 ## Contract
 

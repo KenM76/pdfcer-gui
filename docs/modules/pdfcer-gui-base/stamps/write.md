@@ -23,7 +23,7 @@ and returns bytes; nothing upstream of it can be changed by anything
 downstream of it.
 
 The view is the **session's**, not the loaded file's, which carries his
-unsaved edits into the collection. `app::actions::extract` makes the same
+unsaved edits into the collection. `pdfcer_gui_pages::actions::extract` makes the same
 choice for the same reason (decision 018), and the alternative — silently
 writing the file as it was opened — is the kind of wrong answer that looks
 completely right.
@@ -76,7 +76,7 @@ sentence that will eventually be wrong.
 
 ### `fn build_and_write`
 
-Kept separate from [`build`] on `app::actions::extract`'s rule: the half
+Kept separate from [`build`] on `pdfcer_gui_pages::actions::extract`'s rule: the half
 that touches the filesystem and the half that does the work are separable in
 the reading as well as in the testing, and only one of them needs a
 temporary directory to exercise.

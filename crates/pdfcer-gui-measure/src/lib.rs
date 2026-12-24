@@ -27,7 +27,7 @@ pub mod dimlabel;
 /// The engine's bake of a ce dimension mid-drag, and the patch it paints.
 pub mod dimpreview;
 /// The application's edit funnel, as the pointers this crate's verbs call.
-pub mod funnel;
+pub use pdfcer_gui_funnel as funnel;
 /// The measure tools: the picks, their state between frames and what they draw.
 pub mod measure;
 /// The Set-scale window: what a ce dimension's number means.

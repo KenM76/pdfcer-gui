@@ -189,7 +189,7 @@ pub fn many(doc: &mut FieldDoc<'_>, items: &[pdfcer_gui_base::fieldaction::Field
     };
     let before = doc.edit_epoch();
     let mut report = (0_usize, false);
-    let depth = doc.host().within_undo_depth;
+    let depth = doc.host().funnel.within_undo_depth;
     vector_edit(doc, "paste-fields", page, steps.len(), |session| {
         commit(session, &steps, depth, &mut report)
     });
@@ -324,7 +324,7 @@ fn decode(
 fn commit(
     session: &mut pdfcer_core::edit::EditSession,
     steps: &[Step],
-    within_undo_depth: super::host::DepthFn,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
     report: &mut (usize, bool),
 ) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
     use pdfcer_core::edit::CommandKind;

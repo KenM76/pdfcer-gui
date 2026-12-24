@@ -23,6 +23,7 @@ test-hooks = []
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # foundation: the fold-each recipe a multi-field delete and paste use.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # properties: the document's delete refusal, asked the same way the panel asks.

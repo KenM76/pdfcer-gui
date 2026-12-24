@@ -1,7 +1,7 @@
 //! Wiring for the ce-dimension verbs, which live in `pdfcer_gui_measure::actions`.
 
 use pdfcer_core::edit::EditError;
-use pdfcer_gui_measure::funnel::Funnel;
+use pdfcer_gui_funnel::Funnel;
 
 use crate::app::state::OpenDoc;
 

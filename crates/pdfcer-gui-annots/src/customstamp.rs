@@ -15,7 +15,6 @@ use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::stamps::library::CustomStamp;
 
 use crate::AnnotDoc;
-use crate::DeclineFn;
 use crate::host::{EditResult, vector_edit};
 use crate::text::stamps as t;
 
@@ -68,7 +67,7 @@ pub fn place(doc: &mut AnnotDoc<'_>, stamp: &CustomStamp, page: usize, rect: Rec
 
 /// The collection, loaded outside the funnel; `None` declines with ⊗ rather
 /// than ⚑, because nothing was edited.
-fn load(stamp: &CustomStamp, decline: DeclineFn) -> Option<Document> {
+fn load(stamp: &CustomStamp, decline: fn(pdfcer_gui_base::declined::Declined)) -> Option<Document> {
     match Document::load(&stamp.file) {
         Ok(source) => Some(source),
         Err(error) => {

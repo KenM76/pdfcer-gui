@@ -7,7 +7,6 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/textstyle.md`.
 
-use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::TextPosition;
 pub use pdfcer_gui_textedit::textstyle::host::{Host, Refused, Scope, StyleDoc};
 pub use pdfcer_gui_textedit::textstyle::{
@@ -19,8 +18,7 @@ use crate::canvas::textsel::{self, PageContext, TextSelection};
 
 /// What every restyle runs against.
 pub(crate) const HOST: Host = Host {
-    edit,
-    decline: crate::app::status::decline::record_declined,
+    funnel: super::funnel::funnel(),
     select_span,
     reselect,
     pick_font_file,
@@ -29,20 +27,6 @@ pub(crate) const HOST: Host = Host {
 /// The open document as a restyle sees it.
 pub(crate) fn style_doc(doc: &mut OpenDoc) -> StyleDoc<'_> {
     StyleDoc::new(doc, HOST)
-}
-
-fn edit(
-    doc: &mut OpenDoc,
-    label: &str,
-    page: usize,
-    operands: usize,
-    scope: Scope,
-    edit: &mut dyn FnMut(&mut EditSession) -> Result<Vec<String>, Refused>,
-) {
-    match scope {
-        Scope::Document => super::apply::vector_edit(doc, label, page, operands, edit),
-        Scope::Page => super::apply::vector_edit_on_page(doc, label, page, operands, edit),
-    }
 }
 
 impl crate::app::unlock::Refusal for Refused {

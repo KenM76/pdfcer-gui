@@ -2,24 +2,33 @@
 //!
 //! The verbs live in `pdfcer_gui_pages::actions`, reached through a
 //! [`PageDoc`] over the open document. This module supplies the [`HOST`] that
-//! handle carries: the edit funnel, the Extract body, the same-file test and
-//! the pickers the page dialogs ask through.
+//! handle carries: the edit funnel, the save picker Extract asks through, the
+//! same-file test and the pickers the page dialogs ask through.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`.
 
 use crate::app::state::OpenDoc;
 pub use pdfcer_gui_pages::actions::{
-    Host, PageAction, PageDoc, PagePolicy, Pick, Refused, delete, resync, trace_labels,
+    Host, PageAction, PageDoc, PagePolicy, Pick, Refused, SavePick, delete, resync, trace_labels,
 };
 
 /// What every page verb runs against.
 pub(crate) const HOST: Host = Host {
-    edit: super::funnel::host_edit,
-    extract: super::extract::extract,
+    funnel: super::funnel::funnel(),
+    pick_save_path,
     same_file: crate::app::files::same_file,
     answered,
     pick,
 };
+
+fn pick_save_path(suggested: &std::path::Path, title: &str) -> SavePick {
+    use crate::app::files::{self, Picked};
+    match files::pick_save_path(suggested, title) {
+        Picked::Path(path) => SavePick::Path(path),
+        Picked::Cancelled => SavePick::Cancelled,
+        Picked::Unavailable => SavePick::NoPicker,
+    }
+}
 
 fn answered(pick: Pick) -> bool {
     use crate::app::files::{DIAG_BATES_FOLDER, DIAG_BATES_SOURCES, DIAG_SPLIT_FOLDER_PATH};

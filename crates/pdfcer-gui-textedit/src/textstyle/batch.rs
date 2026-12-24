@@ -58,7 +58,7 @@ pub(crate) fn run(doc: &mut StyleDoc<'_>, gesture: &Gesture, requests: &[FormatR
         planned_once: true,
         ..Outcome::default()
     };
-    let (page, policy, decline) = (gesture.page, gesture.policy, doc.host().decline);
+    let (page, policy, decline) = (gesture.page, gesture.policy, doc.host().funnel.decline);
     let label = ("format-text", page, requests.len());
     vector_edit(doc, label, Scope::Document, |session| {
         apply_all(session, (page, policy, decline), requests, &mut out);

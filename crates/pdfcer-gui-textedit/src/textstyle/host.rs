@@ -16,6 +16,7 @@ use pdfcer_core::text_edit::{FormatError, ReflowApplyError, TextPosition};
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::textselection::TextSelection;
+use pdfcer_gui_funnel::Funnel;
 
 /// How far one edit's effect reaches, for the funnel's invalidation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,14 +27,8 @@ pub enum Scope {
     Page,
 }
 
-/// One guarded edit: `(doc, label, page, operands, scope, edit)`. The
-/// application runs `edit` once on the session through its funnel and traces it
-/// under `label`; a refusal leaves the document alone.
-pub type EditFn =
-    fn(&mut OpenDoc, &str, usize, usize, Scope, &mut dyn FnMut(&mut EditSession) -> EditResult);
-
 /// What one edit returns: its disclosures, or the refusal.
-pub type EditResult = Result<Vec<String>, Refused>;
+pub type EditResult = pdfcer_gui_funnel::EditResult<Refused>;
 
 /// The text selection on `page` covering `from..to`, resolved against the
 /// provenance text cache; `None` when the span no longer resolves.
@@ -46,10 +41,9 @@ pub type ReselectFn = fn(&OpenDoc, usize, &TextSelection) -> Option<TextSelectio
 /// The application's answers to a restyle.
 #[derive(Clone, Copy)]
 pub struct Host {
-    /// The edit funnel.
-    pub edit: EditFn,
-    /// Put a decline on the status line.
-    pub decline: fn(Declined),
+    /// The edit funnel (a [`Scope::Page`] edit takes its `edit_on_page`)
+    /// and its decline line.
+    pub funnel: Funnel<Refused>,
     /// Resolve a character span to a selection.
     pub select_span: SpanFn,
     /// Re-resolve the operator's sweep after an edit.
@@ -92,17 +86,7 @@ impl<'a> StyleDoc<'a> {
 
     /// Put `declined` on the status line.
     pub(crate) fn decline(&self, declined: Declined) {
-        (self.host.decline)(declined);
-    }
-
-    /// Run `edit` through the application's funnel.
-    pub(crate) fn funnel(
-        &mut self,
-        (label, page, operands): (&str, usize, usize),
-        scope: Scope,
-        edit: &mut dyn FnMut(&mut EditSession) -> EditResult,
-    ) {
-        (self.host.edit)(self.doc, label, page, operands, scope, edit);
+        (self.host.funnel.decline)(declined);
     }
 }
 
@@ -113,15 +97,11 @@ pub(crate) fn vector_edit<E: Into<Refused>>(
     scope: Scope,
     edit: impl FnOnce(&mut EditSession) -> Result<Vec<String>, E>,
 ) {
-    let mut once = Some(edit);
-    doc.funnel(
-        (label, page, operands),
-        scope,
-        &mut |session| match once.take() {
-            Some(edit) => edit(session).map_err(Into::into),
-            None => Ok(Vec::new()),
-        },
-    );
+    let funnel = doc.host.funnel;
+    match scope {
+        Scope::Document => funnel.run(doc.doc, label, page, operands, edit),
+        Scope::Page => funnel.run_on_page(doc.doc, label, page, operands, edit),
+    }
 }
 
 /// An engine refusal from a restyle or a reflow.

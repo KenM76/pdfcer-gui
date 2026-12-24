@@ -40,7 +40,7 @@ is the failure this module is arranged to prevent:
 
 The group verbs therefore clear **every** cached raster rather than the
 current page's, and they pass page `0` to the funnel (`vector_edit` here, which runs
-`pdfcer_gui_measure::funnel::Funnel::run`)
+`pdfcer_gui_funnel::Funnel::run`)
 with a note, because a group is document-scoped and has no page. The
 per-ce-dimension verbs pass the real page and invalidate normally.
 

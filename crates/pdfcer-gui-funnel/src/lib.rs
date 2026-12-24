@@ -1,14 +1,16 @@
-//! # `funnel` — the application's edit funnel, as a feature crate reaches it
+//! The application's edit funnel, as a feature crate's verbs reach it.
 //!
 //! The protocol around an edit (cancel the render worker, take the session,
-//! bump the epochs, carry the disclosures, word a refusal) is the
-//! application's `app::actions::funnel`. This is only its shape: four
-//! pointers a feature crate's verbs call, generic over the crate's own
-//! refusal type, and the adapter that hands a one-shot edit body to them.
+//! bump the epochs, carry the disclosures, word a refusal) is `pdfcer-gui`'s
+//! `app::actions::funnel`, which fills one [`Funnel`] per refusal type. This
+//! crate is only its shape: the pointers, and the adapter that hands a
+//! one-shot edit body to them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-measure/funnel.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-funnel/lib.md`.
 
-use pdfcer_core::edit::{EditError, EditSession};
+#![forbid(unsafe_code)]
+
+use pdfcer_core::edit::{CommandKind, EditError, EditSession};
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -22,8 +24,8 @@ pub type EditResult<E> = Result<Vec<String>, E>;
 pub type EditFn<E> =
     fn(&mut OpenDoc, &str, usize, usize, &mut dyn FnMut(&mut EditSession) -> EditResult<E>);
 
-/// The application's edit funnel. `E` is the refusal type the crate's verbs
-/// return; the application bounds it (`Display` and its encryption test).
+/// The application's edit funnel. `E` is the refusal type the verbs return;
+/// the application bounds it (`Display` and its encryption test).
 pub struct Funnel<E> {
     /// An edit that may change anything in the document.
     pub edit: EditFn<E>,
@@ -34,6 +36,10 @@ pub struct Funnel<E> {
     /// Refuse a gesture of this many commands that one undo step cannot hold,
     /// recording the decline.
     pub within_undo_depth: fn(usize) -> Result<(), EditError>,
+    /// Fold the last `pieces` commands into one undo entry of `kind`, or add
+    /// the sentence saying the gesture takes several undo presses to `said`
+    /// (which it also de-duplicates).
+    pub fold_or_say: fn(&mut EditSession, usize, CommandKind, &mut Vec<String>),
 }
 
 impl<E> Clone for Funnel<E> {
@@ -68,6 +74,29 @@ impl<E> Funnel<E> {
     ) {
         once(self.edit_on_page, doc, label, page, operands, edit);
     }
+}
+
+impl<E> Funnel<E> {
+    /// A funnel that runs nothing, records nothing and accepts every depth:
+    /// for a test that reads what a verb or window raises, not what it edits.
+    pub const fn inert() -> Self {
+        Self {
+            edit: inert_edit::<E>,
+            edit_on_page: inert_edit::<E>,
+            decline: |_| {},
+            within_undo_depth: |_| Ok(()),
+            fold_or_say: |_, _, _, _| {},
+        }
+    }
+}
+
+fn inert_edit<E>(
+    _: &mut OpenDoc,
+    _: &str,
+    _: usize,
+    _: usize,
+    _: &mut dyn FnMut(&mut EditSession) -> EditResult<E>,
+) {
 }
 
 /// Hand a one-shot body to a funnel pointer, which takes `FnMut`; a second

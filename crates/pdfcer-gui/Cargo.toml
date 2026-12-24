@@ -294,6 +294,8 @@ pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 # pdfcer-gui-textedit: the on-canvas text editor, re-exported at `canvas::textedit`.
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+# pdfcer-gui-funnel: the edit funnel's pointers, filled once by `app::actions::funnel`.
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # pdfcer-gui-measure: the measure tools and ce dimensions, re-exported at their old paths.
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 # pdfcer-gui-pages: the Pages panel, re-exported at `panels::pages`.

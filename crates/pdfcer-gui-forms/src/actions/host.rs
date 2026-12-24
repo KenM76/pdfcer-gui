@@ -12,32 +12,15 @@
 use std::sync::Arc;
 
 use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::fieldset::FieldSet;
 use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
-
-/// One guarded edit: `(doc, label, page, operands, edit)`. The application
-/// runs `edit` once on the session through its funnel and traces it under
-/// `label`; a refusal leaves the document alone.
-pub type EditFn =
-    fn(&mut OpenDoc, &str, usize, usize, &mut dyn FnMut(&mut EditSession) -> EditResult);
-
-/// What one edit returns: its disclosures, or the refusal.
-/// Refuses a fold of more steps than one undo entry may hold.
-pub type DepthFn = fn(usize) -> Result<(), EditError>;
-
-pub type EditResult = Result<Vec<String>, Refused>;
+use pdfcer_gui_funnel::Funnel;
 
 /// The application's answers to a field verb.
 #[derive(Clone, Copy)]
 pub struct Host {
-    /// The edit funnel.
-    pub edit: EditFn,
-    /// Put a decline on the status line.
-    pub decline: fn(Declined),
-    /// Refuse a gesture of this many commands that one undo step cannot hold,
-    /// recording the decline.
-    pub within_undo_depth: DepthFn,
+    /// The edit funnel, its decline line and its undo-depth test.
+    pub funnel: Funnel<Refused>,
     /// Arm the select tool, as placing a field does once it commits.
     pub put_tool_down: fn(&egui::Context),
 }
@@ -95,17 +78,6 @@ impl<'a> FieldDoc<'a> {
         self.doc.render_worker.cancel_and_wait();
         Arc::get_mut(&mut self.doc.session)
     }
-
-    /// Run `edit` through the application's funnel.
-    pub(crate) fn funnel(
-        &mut self,
-        label: &str,
-        page: usize,
-        operands: usize,
-        edit: &mut dyn FnMut(&mut EditSession) -> EditResult,
-    ) {
-        (self.host.edit)(self.doc, label, page, operands, edit);
-    }
 }
 
 /// Run `edit` once as one guarded edit labelled `label`.
@@ -116,11 +88,7 @@ pub(crate) fn vector_edit<E: Into<Refused>>(
     operands: usize,
     edit: impl FnOnce(&mut EditSession) -> Result<Vec<String>, E>,
 ) {
-    let mut once = Some(edit);
-    doc.funnel(label, page, operands, &mut |session| match once.take() {
-        Some(edit) => edit(session).map_err(Into::into),
-        None => Ok(Vec::new()),
-    });
+    doc.host.funnel.run(doc.doc, label, page, operands, edit);
 }
 
 /// An engine refusal from a field verb, worded for the operator where the

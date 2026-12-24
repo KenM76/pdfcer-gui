@@ -4,11 +4,11 @@
 use pdfcer_core::edit::EditError;
 use pdfcer_gui_base::preflightfix::PreflightFix;
 use pdfcer_gui_base::prepress::PrepressRun;
-use pdfcer_gui_ocrdialog::funnel::Funnel;
+use pdfcer_gui_funnel::Funnel;
 
 use crate::app::state::OpenDoc;
 
-const FUNNEL: Funnel<EditError> = super::funnel::scan_funnel();
+const FUNNEL: Funnel<EditError> = super::funnel::funnel();
 
 /// `Action::Prepress`: a prepress window's Apply, as one undo step.
 pub(super) fn apply(doc: &mut OpenDoc, run: &PrepressRun) {

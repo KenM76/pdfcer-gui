@@ -20,8 +20,7 @@ document to read, the text selection and the style donors to write, and a
 
 | `Host` field | what the application does |
 |---|---|
-| `edit` | runs the edit through its funnel, scoped by `host::Scope` (`Document`, or `Page` for a run-width fit) |
-| `decline` | puts a `Declined::TextStyle` or `Declined::Reflow` on the status line |
+| `funnel` | the shared edit funnel (`pdfcer_gui_funnel::Funnel`, filled by `app::actions::funnel::funnel()`); `host::Scope` picks `edit` (`Document`) or `edit_on_page` (`Page`, for a run-width fit), and its `decline` puts a `Declined::TextStyle` or `Declined::Reflow` on the status line |
 | `select_span` | resolves a character span against the provenance text cache (`canvas::textsel::span`) |
 | `reselect` | re-resolves the operator's sweep after an edit (`canvas::textsel::reresolve`) |
 | `pick_font_file` | the font-file dialog; `None` when cancelled |

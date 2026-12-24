@@ -8,8 +8,8 @@ plus a `Copy` `Host` of function pointers that `pdfcer-gui` names once in
 
 | field | the application's answer |
 |---|---|
-| `edit` | its edit funnel (`funnel::host_edit`, shared with the forms host) |
-| `extract` | Pages ▸ Extract's body, which opens a native save dialog |
+| `funnel` | the shared edit funnel (`pdfcer_gui_funnel::Funnel`, filled by `app::actions::funnel::funnel()`) |
+| `pick_save_path` | the native save dialog Pages ▸ Extract asks for its target (`SavePick::NoPicker` in a build without one) |
 | `same_file` | `app::files::same_file`, which keeps Split off the open file |
 | `answered`, `pick` | `app::files`' scripted-answer test and native pickers, for the `Pick` a page dialog asks (Split's folder, Bates batch's sources and folder) |
 

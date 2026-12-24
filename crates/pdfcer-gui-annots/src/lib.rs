@@ -74,7 +74,7 @@ use pdfcer_gui_base::declined::Declined;
 
 pub use edit::{delete, resize};
 pub use flatten::refusal as flatten_refusal;
-pub use host::{AnnotDoc, ClipsFn, DeclineFn, DepthFn, DrawLayerFn, EditFn, EditResult, Host};
+pub use host::{AnnotDoc, ClipsFn, DrawLayerFn, EditResult, Host};
 pub use note::signed_note;
 pub use textannotstyle::{set_annot_opacity, set_marker_colour, set_text_annot_style};
 

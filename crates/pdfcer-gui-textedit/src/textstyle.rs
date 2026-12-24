@@ -172,7 +172,7 @@ pub(crate) fn format_op(
 ) -> Result<Vec<String>, FormatError> {
     let mut outcome: Option<FormatError> = None;
     let mut notes: Vec<String> = Vec::new();
-    let decline = doc.host().decline;
+    let decline = doc.host().funnel.decline;
     vector_edit(
         doc,
         ("format-text", page, 1),

@@ -95,6 +95,9 @@ members = [
     # pdfcer-gui-ocrdialog — Straighten and Enlarge scans, Recognise text, Remove OCR text;
     # beside pdfcer-gui-ocr because base depends on that one.
     "crates/pdfcer-gui-ocrdialog",
+    # pdfcer-gui-funnel — the edit funnel's pointers, shared by every feature
+    # crate whose verbs edit; above base, below the feature crates.
+    "crates/pdfcer-gui-funnel",
     # pdfcer-gui-redact — Apply redactions and the off-page census; beside base,
     # which owns redaction's model.
     "crates/pdfcer-gui-redact",

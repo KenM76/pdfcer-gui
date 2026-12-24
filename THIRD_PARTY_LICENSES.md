@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 52 crate(s)
+- **MIT License** — used by 53 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7084,6 +7084,7 @@ Used by:
 - [pdfcer-gui-filedialog 0.1.0](https://crates.io/crates/pdfcer-gui-filedialog)
 - [pdfcer-gui-forms 0.1.0](https://crates.io/crates/pdfcer-gui-forms)
 - [pdfcer-gui-foundation 0.1.0](https://crates.io/crates/pdfcer-gui-foundation)
+- [pdfcer-gui-funnel 0.1.0](https://crates.io/crates/pdfcer-gui-funnel)
 - [pdfcer-gui-measure 0.1.0](https://crates.io/crates/pdfcer-gui-measure)
 - [pdfcer-gui-objects 0.1.0](https://crates.io/crates/pdfcer-gui-objects)
 - [pdfcer-gui-ocr 0.1.0](https://crates.io/crates/pdfcer-gui-ocr)

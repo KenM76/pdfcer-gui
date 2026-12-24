@@ -22,7 +22,7 @@ use pdfcer_gui_base::prepress::{PrepressNote, PrepressRun, PrepressVerb};
 use pdfcer_render::convert_colours::IcccerConverter;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_ocrdialog::funnel::Funnel;
+use pdfcer_gui_funnel::Funnel;
 
 use crate::text::inks as ti;
 use crate::text::prepress as t;

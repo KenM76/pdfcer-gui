@@ -9,14 +9,11 @@ verbs author one.
 
 | `Host` field | The application's answer |
 |---|---|
-| `edit` | the edit funnel (`app::actions::funnel::host_edit`): cancels the render, bumps the epochs, resyncs the pages, carries the disclosures |
-| `edit_on_page` | the same funnel for an edit that touches one page (`funnel::host_edit_on_page`) |
-| `decline` | the status-line decline slot (`app::status::decline::record_declined`) |
-| `within_undo_depth` | the undo-depth check for a fold of several steps (`app::actions::foldeach::within_undo_depth`) |
+| `funnel` | the shared edit funnel (`pdfcer_gui_funnel::Funnel`, filled by `app::actions::funnel::funnel()`): `edit` and `edit_on_page` cancel the render, bump the epochs, resync the pages and carry the disclosures; `decline` is the status-line slot; `within_undo_depth` checks a fold of several steps |
 | `draw_layer` | the layer a new mark is drawn onto (`app::actions::drawlayer::onto`, shared by add text, hand signature, picture, vector and model insert, so it stays in the app) |
 | `text_box_clips` | whether a text box's words overflow its box (`canvas::textedit::freetext::clips`; it keeps this crate off egui) |
 
-`pdfcer-gui` names the six once as `app::actions::annots::HOST`, with
+`pdfcer-gui` names the three once as `app::actions::annots::HOST`, with
 `annot_doc` building the handle. A refusal is the engine's `EditError`, which a
 verb maps to a worded decline; none is a string built here.
 

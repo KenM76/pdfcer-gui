@@ -54,7 +54,7 @@ exactly the person this command is for.
 
 The consequence is recorded rather than hidden: with nothing open there is
 no status row to put a sentence on, so a merge from an empty window reports
-only to the trace. See `app::actions::merge`'s note on the gap.
+only to the trace. See `pdfcer_gui_pages::actions::merge`'s note on the gap.
 
 ### `fn handles`
 
@@ -80,4 +80,4 @@ tokens from inside `CentralPanel::show`) cannot reach a Tools-tab command.
 `actions` is taken and unused, deliberately: it keeps this arm's signature
 identical to its six siblings, so a reader comparing them does not have to
 work out whether the difference means anything. A merge raises no `Action`
-because it changes no document — see `app::actions::merge`'s header.
+because it changes no document — see `pdfcer_gui_pages::actions::merge`'s header.

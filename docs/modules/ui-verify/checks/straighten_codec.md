@@ -19,7 +19,7 @@ each launch's saved copy.
    per straightened page (two).
 
 **Falsified** by passing `DeskewEncoding::SameFamily` in
-`app::actions::deskew::page_turn` regardless of the window: the JPEG run's copy
+`pdfcer_gui_ocrdialog::deskew::page_turn` regardless of the window: the JPEG run's copy
 held 0 JPEG streams.
 
 **What it does not prove.** The JPEG quality value's effect on the bytes, the

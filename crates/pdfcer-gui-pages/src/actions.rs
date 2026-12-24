@@ -7,8 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`.
 
+mod extract;
 pub mod host;
 mod insertblank;
+pub mod merge;
 mod pageinsert;
 pub mod pagesize;
 pub mod pagestamp;
@@ -23,7 +25,7 @@ use pdfcer_gui_base::pageselection::PageSelection;
 use pdfcer_gui_base::prefs::PageLabelPolicy;
 
 pub(crate) use host::vector_edit;
-pub use host::{Host, PageDoc, Pick, Refused};
+pub use host::{Host, PageDoc, Pick, Refused, SavePick};
 pub use pageinsert::{insert_from_file, insert_from_view};
 pub use pdfcer_gui_base::subactions::PageAction;
 pub use resync::resync;
@@ -131,8 +133,8 @@ fn structure(
             labels,
             delete_after,
         } => {
-            let extract = doc.host().extract;
-            let written = extract(doc, &pages, labels, policy.separations);
+            let host = doc.host();
+            let written = extract::extract(doc, host, &pages, labels, policy.separations);
             if written && delete_after {
                 delete_arm(doc, selection, &pages, policy);
             }

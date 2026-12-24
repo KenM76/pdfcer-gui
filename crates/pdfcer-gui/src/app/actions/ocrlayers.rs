@@ -2,7 +2,7 @@
 
 use pdfcer_core::ocr::OcrPage;
 use pdfcer_core::ocr::editable::OcrOutput;
-use pdfcer_gui_ocrdialog::funnel::Funnel;
+use pdfcer_gui_funnel::Funnel;
 use pdfcer_gui_ocrdialog::ocrlayers::{RemoveError, WriteError};
 
 use crate::app::state::OpenDoc;
@@ -23,8 +23,8 @@ impl Refusal for RemoveError {
     }
 }
 
-const WRITE: Funnel<WriteError> = super::funnel::scan_funnel();
-const REMOVE: Funnel<RemoveError> = super::funnel::scan_funnel();
+const WRITE: Funnel<WriteError> = super::funnel::funnel();
+const REMOVE: Funnel<RemoveError> = super::funnel::funnel();
 
 /// `Action::ApplyOcr`: write a completed recognition as one undo step.
 pub(super) fn apply(

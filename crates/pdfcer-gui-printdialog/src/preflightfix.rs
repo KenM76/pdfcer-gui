@@ -9,7 +9,7 @@ use pdfcer_gui_base::preflightfix::{FixNote, PreflightFix};
 use pdfcer_render::convert_colours::IcccerConverter;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_ocrdialog::funnel::Funnel;
+use pdfcer_gui_funnel::Funnel;
 
 /// Run one Fix or Fix all click as one undo step, then park the engine's
 /// report where the panel reads it.
