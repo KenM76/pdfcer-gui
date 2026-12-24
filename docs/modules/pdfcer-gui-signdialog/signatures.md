@@ -1,4 +1,4 @@
-# `panels::signatures` — three facts about each digital signature, reported
+# `pdfcer_gui_signdialog::signatures` (`panels::signatures`) — three facts about each digital signature, reported
 separately and never merged
 
 
@@ -65,7 +65,7 @@ a button would leave the panel's resting state showing coverage numbers with
 no integrity beside them — which is precisely the state this work exists to
 end.
 
-What makes that affordable is [`crate::trust::cached_report`], whose key
+What makes that affordable is [`pdfcer_gui_base::trust::cached_report`], whose key
 carries the file's identity, its length, its modification time and **both**
 halves of the trust configuration. A cache that missed any of those would be
 worse than none: the panel would show a verdict about a file, a setting or
@@ -135,7 +135,7 @@ and a check cannot tell the two apart.
 
 Not operator copy and not in the catalog: a driven check matches on it,
 and a check that matched translated prose would break the day the prose
-improved. Same argument as `crate::trust`'s anchor token.
+improved. Same argument as `pdfcer_gui_base::trust`'s anchor token.
 
 ### `fn an_unreadable_file_is_not_reported_as_an_unsigned_one`
 

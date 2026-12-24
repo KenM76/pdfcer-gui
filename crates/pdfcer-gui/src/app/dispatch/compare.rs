@@ -31,5 +31,5 @@ pub(crate) fn dispatch(app: &mut PdfcerApp, ctx: &egui::Context) {
     };
     let state = app.panels.compare_mut();
     state.older = Some(older);
-    state.start(doc, ctx);
+    state.start(doc, crate::panels::COMPARE_HOST, ctx);
 }

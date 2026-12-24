@@ -1,4 +1,4 @@
-# `panels::compare`
+# `pdfcer_gui_compare` (`panels::compare`)
 
 Acrobat's Compare Files. The open document is the newer version; Tools >
 Compare (or *Choose…* in the panel) picks the older one. The panel holds the

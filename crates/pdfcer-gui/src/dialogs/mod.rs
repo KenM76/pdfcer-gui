@@ -131,7 +131,7 @@ pub mod running;
 /// O169.
 pub mod stamp_collection;
 
-pub mod netprint;
+pub use pdfcer_gui_printdialog::netprint;
 /// The census of everything drawn OUTSIDE a page boundary — the half of
 /// "view and edit objects that are off the page" that no amount of looking at a
 /// document could answer, because off-page content does not render.

@@ -1,4 +1,4 @@
-//! # `dialogs::netprint` — **Send to network printer**
+//! # `pdfcer_gui_printdialog::netprint` — **Send to network printer**
 //!
 //! `file.network_print`, File ▸ Print ▸ Send to network printer…. The
 //! operator gives a printer's IPP address and connects; the printer's answer
@@ -111,7 +111,7 @@ impl NetPrintDialog {
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context) -> bool {
         self.receive(ctx);
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "netprint", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(440.0, 460.0),

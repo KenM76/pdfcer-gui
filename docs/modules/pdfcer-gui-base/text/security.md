@@ -130,7 +130,7 @@ separated from the clause about trust, which will not.
 The paragraph above said *"when `signature::verify` lands, the first two
 clauses change"*. It landed: `pdfcer-core` v0.38.0 (`b01964f`) carries
 `signature::verify_all_with_trust`, `crate::trust::examine` calls it, and
-`crate::panels::signatures` draws integrity, coverage and trust as three
+`pdfcer_gui_signdialog::signatures` draws integrity, coverage and trust as three
 separate labelled lines. The clause *"It does not yet check the signature
 itself"* was untrue from that moment.
 
@@ -204,6 +204,6 @@ gives — the tab it belongs to states a boundary, and a boundary that is
 merely absent reads as a half-built feature — but what it now states is the
 **shape** of the boundary rather than a list of missing verbs, because a
 list of missing verbs is a dated citation and this one has now expired three
-times. `crate::panels::signatures` is named because that is the honest limit:
+times. `pdfcer_gui_signdialog::signatures` is named because that is the honest limit:
 pdfcer authors a signature and reports what it can check about one, and
 whether a recipient trusts it is not pdfcer's to say.

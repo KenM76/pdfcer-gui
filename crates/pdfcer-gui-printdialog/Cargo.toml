@@ -1,5 +1,6 @@
-# pdfcer-gui-printdialog: the Print window, the Imposition window and Printer's
-# marks. `pdfcer-gui` re-exports each at its old `dialogs::` path and keeps the
+# pdfcer-gui-printdialog: the Print window, the Imposition window, Printer's
+# marks, Send to network printer, the prepress windows and the Preflight
+# panel. `pdfcer-gui` re-exports each at its old `dialogs::` path and keeps the
 # wiring.
 #
 # Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-print`
@@ -7,7 +8,7 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-printdialog"
-description = "The pdfcer-gui Print window, its preview, layouts and routes, Printer's marks and the prepress windows."
+description = "The pdfcer-gui Print window, its preview, layouts and routes, network printing, Printer's marks, the prepress windows and the Preflight panel."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -19,6 +20,7 @@ pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-ocrdialog = { path = "../pdfcer-gui-ocrdialog" }
 egui.workspace = true
 egui-shell.workspace = true

@@ -1,30 +1,24 @@
-//! # `panels::signatures` — three facts about each digital signature, reported
+//! # `pdfcer_gui_signdialog::signatures` — three facts about each digital signature, reported
 //! separately and never merged
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/signatures.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/signatures.md`.
 
 use pdfcer_core::signature::{ByteRangeCoverage, Integrity, SignatureVerdict, Trust};
 use pdfcer_core::signature_verify::{
     Revocation, RevocationCheck, RevocationKind, RevocationSource,
 };
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::panels::PanelsState;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::trust::Anchors;
+
 use crate::text::panels as t;
 use crate::text::trust as tt;
-use crate::trust::Anchors;
 
 /// The region the panel body publishes, so a driven check can read it.
 pub const REGION_BODY: &str = "panel:signatures"; // ui-text-exempt: trace region name, never displayed
 
 /// Draw the Signatures panel.
-pub fn body(
-    ui: &mut egui::Ui,
-    doc: &OpenDoc,
-    _state: &mut PanelsState,
-    _actions: &mut Vec<Action>,
-) {
+pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
     crate::diag::ui_rect(REGION_BODY, ui.max_rect());
 
     // A stat, not a read. Cheap enough per frame, and the alternative is a
@@ -62,7 +56,7 @@ pub fn body(
     // coverage half above already reports that case honestly through the
     // metadata failure.
     let report = doc.stored_under().map(|path| {
-        crate::trust::cached_report(
+        pdfcer_gui_base::trust::cached_report(
             ui.ctx(),
             &doc.session.view(),
             path,
@@ -82,62 +76,51 @@ pub fn body(
         .id_salt("signatures-rows")
         .show(ui, |ui| {
             for (index, c) in coverage.iter().enumerate() {
-                let name = c
-                    .field_name
-                    .clone()
-                    .unwrap_or_else(|| t::signature_unnamed().to_owned());
-                ui.label(egui::RichText::new(tt::signature_heading(&name)));
-
-                // Matched by INDEX, and the engine guarantees it: `verify_all`'s
-                // own documentation says *"order and count match
-                // `byte_range_coverage`"*. Matching by `field_name` instead
-                // would look safer and be worse — two unnamed signature fields
-                // both key on `None`, and a document with two of those would
-                // pair each row with the wrong verdict silently.
-                let verdict = match report.as_ref() {
-                    Some(Ok(r)) => r.verdicts.get(index),
-                    _ => None,
-                };
-                integrity_line(ui, verdict);
-                coverage_line(ui, c);
-                trust_line(ui, verdict, report.as_ref().and_then(|r| r.as_ref().ok()));
-                revocation_verdict_line(ui, verdict);
-                revocation_lines(ui, verdict);
-
-                crate::diag::trace(|| {
-                    //
-                    // This line read `field={:?}` over an `Option<String>`, so it
-                    // emitted `field=Some("SignHere")` — quotes, brackets and all
-                    // — into a `key=value` trace that checks parse by splitting on
-                    // whitespace and `=`. The signing check's own verdict rests on
-                    // this field.
-                    //
-                    // ⇒ The project's standing rule, met for the third time this
-                    // week: **never Debug-format a value a machine reads.** It has
-                    // already produced two false failure reports, one of which
-                    // announced that a surface did not name a character while
-                    // quoting the surface naming it. A `{:?}` also makes the
-                    // trace's vocabulary a consequence of a Rust derive, so it
-                    // changes silently when the type does.
-                    //
-                    // Fixed at the emitter rather than in the reader, and the
-                    // absent case gets the same `none` spelling every other token
-                    // helper here uses — so a check comparing two surfaces is
-                    // comparing one language.
-                    format!(
-                        "signature-row field={} covered={} tail={} pairs={} well_formed={} integrity={} trust={}",
-                        field_token(c.field_name.as_deref()),
-                        c.covered,
-                        c.uncovered_tail,
-                        c.pair_count,
-                        c.ranges_well_formed,
-                        verdict.map_or("unmeasured", |v| integrity_token(&v.integrity)),
-                        verdict.map_or("unmeasured", |v| trust_token(&v.trust)),
-                    )
-                });
-                ui.separator();
+                signature_row(ui, index, c, report.as_ref());
             }
         });
+}
+
+/// One signature's heading, its three facts and its revocation evidence.
+fn signature_row(
+    ui: &mut egui::Ui,
+    index: usize,
+    c: &ByteRangeCoverage,
+    report: Option<&Result<std::sync::Arc<pdfcer_gui_base::trust::Report>, String>>,
+) {
+    let name = c
+        .field_name
+        .clone()
+        .unwrap_or_else(|| t::signature_unnamed().to_owned());
+    ui.label(egui::RichText::new(tt::signature_heading(&name)));
+
+    // Matched by INDEX: `verify_all` documents *"order and count match
+    // `byte_range_coverage`"*. Matching by `field_name` would pair two
+    // unnamed fields (both `None`) with the wrong verdicts silently.
+    let verdict = match report {
+        Some(Ok(r)) => r.verdicts.get(index),
+        _ => None,
+    };
+    integrity_line(ui, verdict);
+    coverage_line(ui, c);
+    trust_line(ui, verdict, report.and_then(|r| r.as_ref().ok()));
+    revocation_verdict_line(ui, verdict);
+    revocation_lines(ui, verdict);
+
+    crate::diag::trace(|| {
+        // Tokens, never `{:?}`: checks split this line on whitespace and `=`.
+        format!(
+            "signature-row field={} covered={} tail={} pairs={} well_formed={} integrity={} trust={}",
+            field_token(c.field_name.as_deref()),
+            c.covered,
+            c.uncovered_tail,
+            c.pair_count,
+            c.ranges_well_formed,
+            verdict.map_or("unmeasured", |v| integrity_token(&v.integrity)),
+            verdict.map_or("unmeasured", |v| trust_token(&v.trust)),
+        )
+    });
+    ui.separator();
 }
 
 /// Fact 1 — whether the signed bytes are what was signed.
@@ -235,6 +218,43 @@ fn good_evidence(checked: &[RevocationCheck]) -> GoodEvidence<'_> {
     e
 }
 
+/// The Good verdict's trace tokens and sentence, as [`revocation_verdict_line`]
+/// lays them out.
+fn good_line(
+    checked: &[RevocationCheck],
+) -> (
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+    String,
+) {
+    let e = good_evidence(checked);
+    let kind = match (e.crl, e.ocsp) {
+        (true, true) => "mixed",
+        (false, true) => "ocsp",
+        _ => "crl",
+    };
+    let source = if e.in_document {
+        "dss"
+    } else if e.supplied {
+        "supplied"
+    } else {
+        "mixed"
+    };
+    let mut said = tt::revocation_good(
+        checked.len(),
+        e.in_document,
+        tt::revocation_evidence(e.crl, e.ocsp),
+        e.as_of,
+    );
+    if e.open_ended {
+        said.push(' ');
+        said.push_str(tt::revocation_open_ended());
+    }
+    ("good", "none", kind, source, said)
+}
+
 /// What the revocation evidence says about the signer's chain, as its own
 /// line: trust and revocation are separate facts and neither implies the
 /// other.
@@ -244,32 +264,7 @@ fn revocation_verdict_line(ui: &mut egui::Ui, verdict: Option<&SignatureVerdict>
     };
     // (verdict, before signing, kind, source, the sentence) — trace tokens.
     let (token, before, kind, source, said) = match &verdict.revocation {
-        Revocation::Good { checked } => {
-            let e = good_evidence(checked);
-            let kind = match (e.crl, e.ocsp) {
-                (true, true) => "mixed",
-                (false, true) => "ocsp",
-                _ => "crl",
-            };
-            let source = if e.in_document {
-                "dss"
-            } else if e.supplied {
-                "supplied"
-            } else {
-                "mixed"
-            };
-            let mut said = tt::revocation_good(
-                checked.len(),
-                e.in_document,
-                tt::revocation_evidence(e.crl, e.ocsp),
-                e.as_of,
-            );
-            if e.open_ended {
-                said.push(' ');
-                said.push_str(tt::revocation_open_ended());
-            }
-            ("good", "none", kind, source, said)
-        }
+        Revocation::Good { checked } => good_line(checked),
         Revocation::Revoked {
             subject,
             date,
@@ -384,7 +379,7 @@ fn coverage_line(ui: &mut egui::Ui, c: &ByteRangeCoverage) {
 fn trust_line(
     ui: &mut egui::Ui,
     verdict: Option<&SignatureVerdict>,
-    report: Option<&std::sync::Arc<crate::trust::Report>>,
+    report: Option<&std::sync::Arc<pdfcer_gui_base::trust::Report>>,
 ) {
     let said = match verdict.map(|v| &v.trust) {
         Some(Trust::Trusted {
@@ -434,7 +429,7 @@ fn anchor_provenance(ui: &mut egui::Ui, anchors: &Anchors) {
     else {
         return;
     };
-    let date = modified.and_then(crate::trust::modified_date);
+    let date = modified.and_then(pdfcer_gui_base::trust::modified_date);
     let mut said = tt::store_line(&path.display().to_string(), date.as_deref(), counts);
     if *undecodable > 0 {
         said.push(' ');

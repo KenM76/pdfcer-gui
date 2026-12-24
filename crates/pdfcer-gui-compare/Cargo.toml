@@ -1,0 +1,22 @@
+# pdfcer-gui-compare: the Compare documents panel. Picks the older version,
+# compares it with the open document on a worker (text and appearance), lists
+# the changes, jumps to one and asks the app to mark them as comments.
+# `pdfcer-gui` re-exports it at `panels::compare` and fills `Host` with its
+# save questions and the canvas's reveal.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-compare"
+description = "The pdfcer-gui Compare documents panel."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }

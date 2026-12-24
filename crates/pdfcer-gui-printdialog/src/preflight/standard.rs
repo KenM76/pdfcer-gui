@@ -1,4 +1,4 @@
-//! # `panels::preflight::standard` — a standard's verdict, above the findings
+//! # `pdfcer_gui_printdialog::preflight::standard` — a standard's verdict, above the findings
 //!
 //! For the PDF/X, PDF/A and PDF/UA profiles, the engine's answer to "does
 //! this file conform?" — conforms, does not, or cannot tell — with the counts
@@ -6,8 +6,8 @@
 //! through its command, so it is greyed for the same reason the ribbon's is.
 
 use super::job::Standard;
-use crate::app::actions::Action;
 use crate::text::panels::preflight as t;
+use pdfcer_gui_base::appaction::Action;
 
 const REGION_VERDICT: &str = "preflight.verdict"; // ui-text-exempt: diagnostic region name
 const REGION_CONVERT: &str = "preflight.convert_pdfx"; // ui-text-exempt: diagnostic region name

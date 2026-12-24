@@ -272,7 +272,7 @@ CORRECTED FOR MAKING ONE.**
 It read *"pdfcer does not create or verify signatures yet."* Two claims in
 one sentence, and when verification arrived
 (`signature::verify_all_with_trust`, reached from
-`crate::panels::signatures`) the half that stayed true kept the half that
+`pdfcer_gui_signdialog::signatures`) the half that stayed true kept the half that
 had gone false looking true.
 
 ⚠ Splitting the conjoined claims did **not** save the row. The surviving

@@ -15,7 +15,7 @@ covers, and whether the signer chains to a trusted anchor. The design exists
 because a reader that says *"valid ✓"* about a chain it did not validate is
 the one failure worse than saying nothing.
 
-`crate::panels::signatures`' unit tests pin the *sentences* and the
+`pdfcer_gui_signdialog::signatures`' unit tests pin the *sentences* and the
 *mapping* — that four unchecked states produce four explanations, that a
 `Trusted` line discloses what it did not check. What no unit test can reach
 is the six links between a signed file on disk and three lines on screen:

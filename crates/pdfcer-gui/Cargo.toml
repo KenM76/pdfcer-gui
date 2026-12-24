@@ -278,7 +278,7 @@ pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
 # pdfcer-gui-readmode: read mode and full screen.
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
-# pdfcer-gui-printdialog: the Print window and Printer's marks.
+# pdfcer-gui-printdialog: the Print window, Printer's marks, prepress and the Preflight panel.
 pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
 # pdfcer-gui-signdialog: the signature windows, re-exported at their `dialogs::` paths.
 pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
@@ -315,6 +315,8 @@ pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
 pdfcer-gui-docprops = { path = "../pdfcer-gui-docprops" }
 # pdfcer-gui-files: the file pickers, re-exported at `app::files`.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
+# pdfcer-gui-compare: the Compare documents panel, re-exported at `panels::compare`.
+pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.

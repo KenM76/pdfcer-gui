@@ -84,7 +84,7 @@ redaction armed.
 `pdfcer_gui_sign::text::sign`'s first rule, enforced rather than remembered.
 Authoring a signature and a recipient trusting it are different facts
 settled by different parties, and this surface only ever performs the first.
-[`pdfcer_gui::panels::signatures`] is the only place in pdfcer that reports the
+[`pdfcer_gui_signdialog::signatures`] is the only place in pdfcer that reports the
 second; it reports three facts that never collapse into one, and one
 cheerful word here would undo that design before the panel is opened.
 

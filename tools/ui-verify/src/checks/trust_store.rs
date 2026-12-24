@@ -216,7 +216,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         if !KNOWN.contains(&token) {
             return Ok(Some(format!(
                 "★ A TRUST TOKEN THIS CHECK DOES NOT RECOGNISE ({token:?}) in: {}\n\
-                 The tokens are `crate::panels::signatures::trust_token`'s and are deliberately \
+                 The tokens are `pdfcer_gui_signdialog::signatures::trust_token`'s and are deliberately \
                  not operator copy. Either a token was renamed — update this check WITH the \
                  rename — or the trace format moved.",
                 row.raw

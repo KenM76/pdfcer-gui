@@ -15,7 +15,7 @@ pub mod align;
 pub mod attachments;
 pub mod bookmarks;
 pub mod comments;
-pub mod compare;
+pub use pdfcer_gui_compare as compare;
 /// **The document's own properties**, a panel of its own rather than a
 /// permanently-drawn section of [`properties`]. Its header carries the
 /// argument.
@@ -30,10 +30,10 @@ pub use pdfcer_gui_objects::ObjectTreeUi;
 pub use pdfcer_gui_objects::elide::{ELLIPSIS, content_width, elide_to_width, text_width};
 pub mod output_preview;
 pub mod pages;
-pub mod preflight;
+pub use pdfcer_gui_printdialog::preflight;
 pub mod properties;
 pub mod redact;
-pub mod signatures;
+pub use pdfcer_gui_signdialog::signatures;
 pub mod tags;
 
 pub use pdfcer_gui_base::panelid::Panel;
@@ -71,7 +71,7 @@ pub fn show(
             let authoring = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
             layers::body(ui, doc, state.layers_search_mut(), authoring, actions);
         }
-        Panel::Signatures => signatures::body(ui, doc, state, actions),
+        Panel::Signatures => signatures::body(ui, doc),
         Panel::Fonts => fonts::body(ui, doc, state, actions),
         Panel::Objects => {
             let menu = host.map(|h| row_menu(h, crate::shell::menus::OBJECTS_ROW));
@@ -91,9 +91,12 @@ pub fn show(
         Panel::DimensionGroups => state.dimension_groups.show(ui, doc, actions),
         Panel::AlignDistribute => align::body(ui, doc, &mut state.align, actions),
         Panel::OutputPreview => output_preview::body(ui, doc, state, actions),
-        Panel::Compare => compare::body(ui, doc, state, actions),
+        Panel::Compare => compare::body(ui, doc, state.compare_mut(), COMPARE_HOST, actions),
         Panel::Tags => tags::body(ui, doc, state, actions),
-        Panel::Preflight => preflight::body(ui, doc, state, actions),
+        Panel::Preflight => {
+            let host = preflight_host(ui.ctx());
+            preflight::body(ui, doc, state.preflight_mut(), host, actions);
+        }
     }
     Vec::new()
 }
@@ -103,6 +106,21 @@ type BoundMenu<'h> = Box<dyn Fn(&egui::Response) -> Vec<HandlerToken> + 'h>;
 
 /// A panel row's context menu: `host`'s menu for `context`, bound for a
 /// feature crate that cannot name the menu document.
+/// The save questions and the canvas's reveal, for the Compare panel.
+pub(crate) const COMPARE_HOST: compare::Host = compare::Host {
+    has_unsaved_edits: crate::app::save::has_unsaved_edits,
+    has_a_file: crate::app::save::has_a_file,
+    fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+};
+
+/// The mode's edit permission and the canvas's reveal, for the Preflight panel.
+fn preflight_host(ctx: &egui::Context) -> preflight::Host {
+    preflight::Host {
+        fixing: crate::canvas::tool::capabilities(ctx).edit_content,
+        fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+    }
+}
+
 fn row_menu<'h>(host: &'h MenuHost<'_>, context: &'static str) -> BoundMenu<'h> {
     Box::new(move |response| host.attach(response, context))
 }

@@ -1,11 +1,11 @@
-//! # `panels::preflight` — the document checked against a preflight profile
+//! # `pdfcer_gui_printdialog::preflight` — the document checked against a preflight profile
 //!
 //! Pick a built-in profile or load one from a file, run it on a worker over
 //! a fork of the session, read the findings grouped by rule, jump to one,
 //! copy or save the report, and fix a rule or everything as one undo step
 //! each.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/preflight.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-printdialog/preflight.md`.
 
 mod files;
 mod job;
@@ -21,10 +21,9 @@ use pdfcer_gui_base::preflightfix::PreflightFix;
 
 use self::job::{Job, Poll};
 use self::results::Group;
-use super::PanelsState;
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::text::panels::preflight as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The profile picked when the panel first opens.
 const DEFAULT_PROFILE: &str = "digital-printing"; // ui-text-exempt: an engine profile name
@@ -36,6 +35,18 @@ const REGION_FIX_ALL: &str = "preflight.fix_all"; // ui-text-exempt: diagnostic 
 const REGION_COPY: &str = "preflight.copy"; // ui-text-exempt: diagnostic region name
 /// The profile picker; each entry is `preflight.profile:<engine name>`.
 const REGION_PROFILE: &str = "preflight.profile"; // ui-text-exempt: diagnostic region name
+
+/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
+pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+
+/// What the app hands the panel each frame.
+#[derive(Clone, Copy)]
+pub struct Host {
+    /// Whether the mode may edit content; Fix and Fix all are offered only then.
+    pub fixing: bool,
+    /// The canvas's reveal fractions, for a finding's jump.
+    pub fracs: PageFracs,
+}
 
 /// The panel's state between frames. Reset with the document.
 pub struct PreflightUi {
@@ -197,9 +208,14 @@ fn trace_finished(pending: &Pending, report: &PreflightReport) {
 }
 
 /// Draw the Preflight panel.
-pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
+pub fn body(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    pf: &mut PreflightUi,
+    host: Host,
+    actions: &mut Vec<Action>,
+) {
     crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-    let pf = state.preflight_mut();
     pf.sync(doc);
     pf.poll();
     run_row(ui, doc, pf);
@@ -209,10 +225,9 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
     if pf.lost {
         ui.label(egui::RichText::new(t::worker_lost()).weak());
     }
-    let fixing = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
     if let Some(results) = &pf.results {
         ui.separator();
-        results_view(ui, doc, results, fixing, &mut pf.file_note, actions);
+        results_view(ui, doc, results, host, &mut pf.file_note, actions);
     }
     fix_note(ui, doc, pf.results.as_ref());
 }
@@ -288,7 +303,7 @@ fn results_view(
     ui: &mut egui::Ui,
     doc: &OpenDoc,
     results: &Results,
-    fixing: bool,
+    host: Host,
     note: &mut Option<String>,
     actions: &mut Vec<Action>,
 ) {
@@ -297,7 +312,7 @@ fn results_view(
     if stale {
         ui.label(egui::RichText::new(t::stale()));
     }
-    let fix_reason = if !fixing {
+    let fix_reason = if !host.fixing {
         Some(t::fix_needs_edit())
     } else if stale {
         Some(t::fix_needs_fresh())
@@ -305,7 +320,7 @@ fn results_view(
         None
     };
     if let Some(s) = &results.standard {
-        let convert_off = (!fixing).then(t::fix_needs_edit);
+        let convert_off = (!host.fixing).then(t::fix_needs_edit);
         standard::view(ui, s, convert_off, actions);
     }
     headline(ui, report);
@@ -353,7 +368,7 @@ fn results_view(
                         }
                     }
                 });
-                results::draw_rows(ui, doc, report, group, &mut row, actions);
+                results::draw_rows(ui, doc, report, group, &mut row, host.fracs, actions);
             }
         });
 }

@@ -3211,6 +3211,7 @@ dependencies = [
  "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
+ "pdfcer-gui-compare",
  "pdfcer-gui-docprops",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
@@ -3319,6 +3320,17 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-funnel",
  "pdfcer-gui-treedrop",
+]
+
+[[package]]
+name = "pdfcer-gui-compare"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-render",
 ]
 
 [[package]]
@@ -3496,6 +3508,7 @@ dependencies = [
  "pdfcer-emf",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
+ "pdfcer-gui-files",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
  "pdfcer-gui-ocrdialog",

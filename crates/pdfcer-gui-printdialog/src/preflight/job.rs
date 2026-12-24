@@ -1,4 +1,4 @@
-//! # `panels::preflight::job` — one preflight run, off the UI thread
+//! # `pdfcer_gui_printdialog::preflight::job` — one preflight run, off the UI thread
 //!
 //! The worker owns a fork of the session (`EditSession::fork_for_print`: the
 //! same base, a copy of the overlay, no history), so the run sees unsaved
@@ -210,7 +210,7 @@ mod tests {
     /// validator must be picked by the picker's key or no verdict is ever given.
     #[test]
     fn every_standard_key_gives_a_verdict_line() {
-        let bytes = include_bytes!("../../../../../fixtures/prepress-mix.pdf");
+        let bytes = include_bytes!("../../../../fixtures/prepress-mix.pdf");
         let session = EditSession::new(
             pdfcer_core::document::Document::from_bytes(bytes.to_vec()).expect("the fixture opens"),
         );

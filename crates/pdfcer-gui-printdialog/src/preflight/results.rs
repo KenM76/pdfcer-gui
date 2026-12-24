@@ -1,4 +1,4 @@
-//! # `panels::preflight::results` — findings grouped by rule, and the jump
+//! # `pdfcer_gui_printdialog::preflight::results` — findings grouped by rule, and the jump
 //!
 //! Rows are drawn in profile rule order, each rule with its count; a row is
 //! labelled by its kind so a violation, a finding a person must judge and a
@@ -12,8 +12,10 @@ use pdfcer_core::preflight::{
 use pdfcer_gui_base::objectprovider::TargetId;
 use pdfcer_gui_base::subactions::SelectionAction;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use super::PageFracs;
 use crate::text::panels::preflight as t;
 
 /// Rows drawn per rule; the rest are counted, and the copied report has them.
@@ -120,6 +122,7 @@ pub(super) fn draw_rows(
     report: &PreflightReport,
     group: &Group,
     row: &mut usize,
+    fracs: PageFracs,
     actions: &mut Vec<Action>,
 ) {
     for &i in group.findings.iter().take(ROWS_PER_RULE) {
@@ -131,7 +134,7 @@ pub(super) fn draw_rows(
         crate::diag::ui_rect(&format!("preflight.row.{row}"), response.rect);
         *row += 1;
         if response.clicked() {
-            pick(doc, f, actions);
+            pick(doc, f, fracs, actions);
         }
     }
     if group.findings.len() > ROWS_PER_RULE {
@@ -163,7 +166,7 @@ pub(super) fn trace_rows(report: &PreflightReport, groups: &[Group]) {
 
 /// Go to a finding: its page, its object selected when it names one, and its
 /// rect revealed when it has one.
-fn pick(doc: &OpenDoc, f: &Finding, actions: &mut Vec<Action>) {
+fn pick(doc: &OpenDoc, f: &Finding, fracs: PageFracs, actions: &mut Vec<Action>) {
     let page = f
         .page
         .map(|p| p.saturating_sub(1))
@@ -194,18 +197,18 @@ fn pick(doc: &OpenDoc, f: &Finding, actions: &mut Vec<Action>) {
             object: Some(TargetId::Object(i as u64)),
         }));
     }
-    reveal(doc, page, f, actions);
+    reveal(doc, page, f, fracs, actions);
 }
 
 /// Scroll the finding's rect into view, when it has one.
-fn reveal(doc: &OpenDoc, page: usize, f: &Finding, actions: &mut Vec<Action>) {
+fn reveal(doc: &OpenDoc, page: usize, f: &Finding, fracs: PageFracs, actions: &mut Vec<Action>) {
     let (Some(r), Some(info)) = (f.rect, doc.pages.get(page)) else {
         return;
     };
     if let Some(canvas) =
-        crate::canvas::geometry::pdf_rect_to_canvas((r.llx, r.lly, r.urx, r.ury), info)
+        pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas((r.llx, r.lly, r.urx, r.ury), info)
     {
-        let (min, max) = crate::canvas::minreveal::fracs_for_canvas_rect(canvas, info);
+        let (min, max) = fracs(canvas, info);
         actions.push(Action::RevealRect {
             page,
             min,

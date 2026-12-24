@@ -1,4 +1,4 @@
-//! # `panels::compare` — Compare documents
+//! # `pdfcer_gui_compare` — Compare documents
 //!
 //! Acrobat's Compare Files: the open document is the newer version, the
 //! operator picks the older one, chooses text and/or appearance and the
@@ -7,22 +7,40 @@
 //! engine's marking verbs. Nothing is drawn on the canvas but what the engine
 //! writes; what the comparison inferred is listed here.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/compare.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-compare/lib.md`.
+
+#![forbid(unsafe_code)]
 
 pub mod job;
 pub mod rows;
+
+pub(crate) use pdfcer_gui_base::{diag, text};
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use pdfcer_gui_base::newcomment::{ComparisonMarks, NewComment};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::panels::PanelsState;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
 use crate::text::panels::compare as t;
 use job::{Found, Newer, Request};
 use rows::{Row, RowKind};
+
+/// A canvas rectangle on a page as the fractions `Action::RevealRect` carries.
+pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+
+/// What the app answers for the panel.
+#[derive(Clone, Copy)]
+pub struct Host {
+    /// Whether the document has edits not on disk.
+    pub has_unsaved_edits: fn(&OpenDoc) -> bool,
+    /// Whether the document has a file on disk.
+    pub has_a_file: fn(&OpenDoc) -> bool,
+    /// The canvas's reveal fractions, for a row's jump.
+    pub fracs: PageFracs,
+}
 
 /// The ribbon command that opens this panel and picks the older version.
 pub const COMMAND_ID: &str = "tools.compare"; // ui-text-exempt: command id, never displayed
@@ -99,25 +117,24 @@ impl CompareUi {
     /// A document with edits not on disk is compared as it stands: its
     /// incremental save is taken here, on the UI thread, because the worker
     /// must never hold the session.
-    pub fn start(&mut self, doc: &OpenDoc, ctx: &egui::Context) {
+    pub fn start(&mut self, doc: &OpenDoc, host: Host, ctx: &egui::Context) {
         let Some(older) = self.older.clone() else {
             return;
         };
         self.error = None;
-        let newer =
-            if crate::app::save::has_unsaved_edits(doc) || !crate::app::save::has_a_file(doc) {
-                match doc.session.to_incremental_bytes(
-                    &pdfcer_gui_base::settings::SettingsExt::save_options(&doc.settings),
-                ) {
-                    Ok((bytes, _report)) => Newer::Bytes(bytes),
-                    Err(e) => {
-                        self.error = Some(t::newer_unreadable(&e.to_string()));
-                        return;
-                    }
+        let newer = if (host.has_unsaved_edits)(doc) || !(host.has_a_file)(doc) {
+            match doc.session.to_incremental_bytes(
+                &pdfcer_gui_base::settings::SettingsExt::save_options(&doc.settings),
+            ) {
+                Ok((bytes, _report)) => Newer::Bytes(bytes),
+                Err(e) => {
+                    self.error = Some(t::newer_unreadable(&e.to_string()));
+                    return;
                 }
-            } else {
-                Newer::File(doc.path.clone())
-            };
+            }
+        } else {
+            Newer::File(doc.path.clone())
+        };
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
@@ -199,20 +216,25 @@ fn trace_rows(rows: &[Row]) {
 }
 
 /// Draw the Compare panel.
-pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
+pub fn body(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    ui_state: &mut CompareUi,
+    host: Host,
+    actions: &mut Vec<Action>,
+) {
     crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-    let ui_state = state.compare_mut();
     ui_state.poll(doc);
     older_row(ui, ui_state, actions);
     ui.separator();
     options(ui, &mut ui_state.options);
-    run_row(ui, doc, ui_state);
+    run_row(ui, doc, ui_state, host);
     if let Some(why) = &ui_state.error {
         ui.label(egui::RichText::new(why).weak());
     }
     if let Some(results) = &ui_state.results {
         ui.separator();
-        results_view(ui, doc, results, &mut ui_state.options, actions);
+        results_view(ui, doc, results, &mut ui_state.options, host.fracs, actions);
     }
 }
 
@@ -263,7 +285,7 @@ fn options(ui: &mut egui::Ui, o: &mut Options) {
         });
 }
 
-fn run_row(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut CompareUi) {
+fn run_row(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut CompareUi, host: Host) {
     if state.pending.is_some() {
         ui.horizontal(|ui| {
             ui.add(egui::Spinner::new().color(egui_shell::Theme::of(ui.ctx()).palette.text));
@@ -285,7 +307,7 @@ fn run_row(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut CompareUi) {
         None => run.on_hover_text(t::run_hover()),
     };
     if run.clicked() {
-        state.start(doc, ui.ctx());
+        state.start(doc, host, ui.ctx());
     }
 }
 
@@ -294,6 +316,7 @@ fn results_view(
     doc: &OpenDoc,
     results: &Results,
     options: &mut Options,
+    fracs: PageFracs,
     actions: &mut Vec<Action>,
 ) {
     if results.serial != doc.serial {
@@ -325,7 +348,7 @@ fn results_view(
         .auto_shrink([false, true])
         .show(ui, |ui| {
             for (index, row) in results.rows.iter().enumerate() {
-                row_view(ui, doc, index, row, actions);
+                row_view(ui, doc, index, row, fracs, actions);
             }
         });
 }
@@ -372,7 +395,14 @@ fn mark_row(
     }
 }
 
-fn row_view(ui: &mut egui::Ui, doc: &OpenDoc, index: usize, row: &Row, actions: &mut Vec<Action>) {
+fn row_view(
+    ui: &mut egui::Ui,
+    doc: &OpenDoc,
+    index: usize,
+    row: &Row,
+    fracs: PageFracs,
+    actions: &mut Vec<Action>,
+) {
     let response = ui
         .horizontal(|ui| {
             let (swatch, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
@@ -398,12 +428,12 @@ fn row_view(ui: &mut egui::Ui, doc: &OpenDoc, index: usize, row: &Row, actions: 
     };
     let response = response.on_hover_text(hover);
     if response.clicked() {
-        jump(doc, index, row, actions);
+        jump(doc, index, row, fracs, actions);
     }
 }
 
 /// Show `row`'s place: turn to its page and bring its rectangle into view.
-fn jump(doc: &OpenDoc, index: usize, row: &Row, actions: &mut Vec<Action>) {
+fn jump(doc: &OpenDoc, index: usize, row: &Row, fracs: PageFracs, actions: &mut Vec<Action>) {
     let Some((page, rect)) = row.at else {
         return;
     };
@@ -425,10 +455,11 @@ fn jump(doc: &OpenDoc, index: usize, row: &Row, actions: &mut Vec<Action>) {
     if rect.urx <= rect.llx && rect.ury <= rect.lly {
         return;
     }
-    if let Some(canvas) =
-        crate::canvas::geometry::pdf_rect_to_canvas((rect.llx, rect.lly, rect.urx, rect.ury), info)
-    {
-        let (min, max) = crate::canvas::minreveal::fracs_for_canvas_rect(canvas, info);
+    if let Some(canvas) = pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas(
+        (rect.llx, rect.lly, rect.urx, rect.ury),
+        info,
+    ) {
+        let (min, max) = fracs(canvas, info);
         actions.push(Action::RevealRect {
             page,
             min,

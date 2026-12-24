@@ -83,7 +83,7 @@ verdict it is. [`basis_approval`] does both in one sentence.
    true at `pdfcer-core` v0.38.0 (`b01964f`), where
    `signature::verify_all_with_trust` does compute the digest and does walk
    the chain. What survives is a **scope** rule rather than a capability
-   one: the checking is reported by [`crate::panels::signatures`], as three
+   one: the checking is reported by [`pdfcer_gui_signdialog::signatures`], as three
    separate labelled facts, and **nothing in this file may borrow that
    verdict**, because every string here is drawn by a save dialog that has
    looked at byte ranges and nothing else. [`verifies_nothing`] is the
@@ -340,7 +340,7 @@ looked at all.
 The sentence used to read *"pdfcer does not check any signature's
 certificate or its cryptography."* That was a claim about the **build**,
 and it became false the day `signature::verify_all_with_trust` was wired
-(`crate::trust::examine`, consumed by `crate::panels::signatures`, which
+(`crate::trust::examine`, consumed by `pdfcer_gui_signdialog::signatures`, which
 draws integrity, coverage and trust as three separate labelled lines).
 Engine `pdfcer-core` v0.38.0 at `b01964f`; measured against that lock, not
 recalled.

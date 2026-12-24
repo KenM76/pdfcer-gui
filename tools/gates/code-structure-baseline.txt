@@ -316,8 +316,6 @@ fn crates/pdfcer-gui/src/panels/properties/textobject.rs::section
 fn crates/pdfcer-gui-properties/src/widgetedit.rs::border_style_row
 fn crates/pdfcer-gui/src/panels/redact/appearance.rs::controls
 fn crates/pdfcer-gui/src/panels/redact/mod.rs::marking_controls
-fn crates/pdfcer-gui/src/panels/signatures.rs::body
-fn crates/pdfcer-gui/src/panels/signatures.rs::revocation_verdict_line
 fn crates/pdfcer-gui/src/shell/commands/catalog/edit.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/file.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/format.rs::band

@@ -19,7 +19,7 @@ every string below, and both are narrower than "be accurate".
    Not once, not as a summary, not in a tooltip. Authoring a signature and
    the signature being *trusted by a recipient* are different facts settled
    by different parties, and this surface only ever performs the first.
-   [`crate::panels::signatures`] is the only place in pdfcer that reports
+   [`pdfcer_gui_signdialog::signatures`] is the only place in pdfcer that reports
    the second, it reports three facts that never collapse into one, and a
    cheerful word here would undo that whole design before the panel is
    opened. `sign.svg`'s own note carries the same constraint for the glyph.
@@ -87,7 +87,7 @@ this one is the operator's legal artifact.
 ### `fn intro`
 
 It states the **shape** of what is about to happen rather than the
-limits of this build — [`crate::panels::signatures`]' header records why
+limits of this build — [`pdfcer_gui_signdialog::signatures`]' header records why
 that distinction matters: a sentence naming a limit was true when written
 and false within hours, and the prose around it stayed true. A sentence
 describing the mechanism cannot go stale the same way.

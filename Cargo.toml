@@ -130,6 +130,8 @@ members = [
     "crates/pdfcer-gui-docprops",
     # pdfcer-gui-files — the file pickers and their diagnostic seams; above base.
     "crates/pdfcer-gui-files",
+    # pdfcer-gui-compare — the Compare documents panel; above base.
+    "crates/pdfcer-gui-compare",
     # pdfcer-gui-export — what leaves the document: the export actions.
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.

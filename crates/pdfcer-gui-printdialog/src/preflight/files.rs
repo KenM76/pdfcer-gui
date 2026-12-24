@@ -1,4 +1,4 @@
-//! # `panels::preflight::files` — the report and profiles, to and from files
+//! # `pdfcer_gui_printdialog::preflight::files` — the report and profiles, to and from files
 //!
 //! Save report… writes `report_text`, the engine's only report format, as
 //! plain text. Load profile… reads a profile with `Profile::from_json` and
@@ -16,9 +16,9 @@ use std::path::{Path, PathBuf};
 use pdfcer_core::preflight::{Profile, report_text};
 
 use super::{PreflightUi, Results};
-use crate::app::files::Picked;
-use crate::dialogs::filename::file_name_of;
 use crate::text::panels::preflight as t;
+use pdfcer_gui_files::Picked;
+use pdfcer_gui_foundation::filename::file_name_of;
 
 /// The picker key of a loaded profile.
 pub(super) const CUSTOM: &str = "custom"; // ui-text-exempt: a picker key, never displayed
@@ -49,7 +49,7 @@ fn pick(ask: Ask) -> Picked {
         Ask::LoadProfile => DIAG_PROFILE_LOAD,
         Ask::SaveProfile => DIAG_PROFILE_SAVE,
     };
-    if let Some(answer) = crate::app::files::seeded(seam) {
+    if let Some(answer) = pdfcer_gui_files::seeded(seam) {
         return answer;
     }
     let all = crate::text::files::filter_all();
@@ -120,7 +120,7 @@ pub(super) fn profile_buttons(ui: &mut egui::Ui, pf: &mut PreflightUi) {
         .button(t::load_profile())
         .on_hover_text(t::load_profile_hover());
     crate::diag::ui_rect(REGION_LOAD_PROFILE, load.rect);
-    if (load.clicked() || crate::app::files::answered(DIAG_PROFILE_LOAD))
+    if (load.clicked() || pdfcer_gui_files::answered(DIAG_PROFILE_LOAD))
         && let Picked::Path(path) = pick(Ask::LoadProfile)
     {
         pf.file_note = Some(load_from(&path, pf));
