@@ -2902,7 +2902,7 @@ unfold-all.
 
 `crates/pdfcer-gui/src/app/actions/` holds 10,995 production lines in 89
 files (the crate-size gate's counter, `tools/gates/rustlines.code_line_count`;
-tests excluded) before the ce-dimension slice moved. About 1,250 lines stay as
+tests excluded) before the ce-dimension, OCR-layer and prepress slices moved. About 1,250 lines stay as
 wiring: the `Action` router, the edit funnel, undo and redo, document
 lifecycle and view state.
 
@@ -2919,9 +2919,9 @@ panel modules.
 | Group | Destination crate | Production lines | Status |
 |---|---|---|---|
 | ce dimensions (`DimensionAction`, 24 variants) | `pdfcer-gui-measure` | 575 | moved |
-| OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | next, clean |
-| Prepress and preflight fix | `pdfcer-gui-optimize` | 401 | second slice; funnel and fold-each only |
-| Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | after prepress |
+| OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
+| Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`) |
+| Document hygiene (purge passwords, metadata, structure, fonts, info entry) | `pdfcer-gui-optimize` | ~500 | next |
 | Page-set verbs (reorder, cross-document, extract, merge, deskew) | `pdfcer-gui-pages` | ~830 | pointers for pickers and settings exist or are small |
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it) | 715 | needs `rc4::after_save`, settings, secrets |
 | 3D models and attachments | a 3D crate; attachments to objects or their own | 844 | many file pickers |
@@ -2933,8 +2933,10 @@ panel modules.
 | Layers (OCG) | none yet | 452 | no home crate; objects is the candidate |
 | Wiring | stays | ~1,250 | stays |
 
-Open follow-up: forms, annots, pages and textedit each carry a near-copy of the
-same funnel callbacks. One shared type needs a crate all four depend on, and
+Open follow-up: there are two funnel types, `pdfcer_gui_measure::actions`'s and
+`pdfcer_gui_ocrdialog::funnel::Funnel<E>` (printdialog reuses the latter), and
+forms, annots, pages and textedit each carry a near-copy of the same funnel
+callbacks. The next step is one shared funnel crate below the feature crates. One shared type needs a crate all four depend on, and
 `pdfcer-gui-base` is at its ratchet (71,750 code lines) with no room until an
 equal amount moves out of it. A first attempt placed the measure funnel in base
 and failed `check-crate-size.py`, so it lives in `pdfcer-gui-measure`.

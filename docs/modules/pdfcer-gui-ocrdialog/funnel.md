@@ -23,7 +23,7 @@ absorbs it.
 `E` is the verb's refusal type (`ocrlayers::WriteError`, `RemoveError`, or
 `EditError` for prepress). The application bounds it by `Display` and its
 `app::unlock::Refusal`, and implements that trait on the OCR refusals in its
-`app::actions::ocrlayers` wiring; this type needs neither bound.
+app wiring in `app/actions/ocrlayers.rs`; this type needs neither bound.
 
 ## Who uses it
 
