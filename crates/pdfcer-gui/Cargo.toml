@@ -69,7 +69,7 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdf
 # one is placed. Without it the button is not drawn and a placed model gets
 # the engine's placeholder poster; listing, placing and saving a model as
 # stored need no decoding.
-3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d", "pdfcer-gui-attachments/3d"]
+3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d", "pdfcer-gui-attachments/3d", "pdfcer-gui-files/3d"]
 
 # ---------------------------------------------------------------------------
 # `signing` — the PRIVATE-KEY side, and only the private-key side.
@@ -116,7 +116,7 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdf
 # feature, and naming a feature a crate does not declare is a hard Cargo
 # error rather than a silent no-op, which is the safe direction of this
 # mistake.
-signing = ["pdfcer-core/signing", "pdfcer-gui-base/signing", "pdfcer-gui-signdialog/signing"]
+signing = ["pdfcer-core/signing", "pdfcer-gui-base/signing", "pdfcer-gui-signdialog/signing", "pdfcer-gui-files/signing"]
 
 # `timestamp` — PAdES B-T: the Sign window may name an RFC 3161 server. The
 # only network code in the binary. Off, the server field is absent
@@ -311,6 +311,10 @@ pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 # pdfcer-gui-bookmarks: the Bookmarks panel and its verbs, re-exported at
 # `panels::bookmarks`, `app::actions::bookmarks` and `app::actions::destination`.
 pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
+# pdfcer-gui-docprops: the Document properties panel, re-exported at `panels::docprops`.
+pdfcer-gui-docprops = { path = "../pdfcer-gui-docprops" }
+# pdfcer-gui-files: the file pickers, re-exported at `app::files`.
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.

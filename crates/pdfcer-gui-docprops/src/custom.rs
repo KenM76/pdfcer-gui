@@ -13,9 +13,9 @@
 use egui::Ui;
 use pdfcer_core::edit::{InfoField, InfoValue, ReservedInfoKey};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::text::panels::docprops as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::docprops as t;
 
 /// The section's region.
 pub const REGION: &str = "properties.custom"; // ui-text-exempt: trace region name, never displayed
@@ -99,7 +99,7 @@ impl CustomDrafts {
 
 /// The listed keys and value lengths, for a driven check's readback.
 fn trace_entries(entries: &[Entry]) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         let list: Vec<String> = entries
             .iter()
             .map(|e| {
@@ -137,7 +137,7 @@ pub(super) fn section(
     }
     add_row(ui, drafts, actions);
     let rect = egui::Rect::from_min_max(top, ui.min_rect().max);
-    crate::diag::ui_rect_visible(REGION, rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, rect, ui.clip_rect());
 }
 
 /// Room left beside an entry's field for its Remove button, points.
@@ -163,13 +163,14 @@ fn entry_row(ui: &mut Ui, entry: &mut Entry, actions: &mut Vec<Action>) {
         // escape-disposition: commits — on `lost_focus`, which Escape causes.
         let response = ui.add(egui::TextEdit::singleline(&mut entry.draft).desired_width(width));
         // ui-text-exempt: trace region name, never displayed
-        crate::diag::ui_rect_visible(
+        pdfcer_gui_base::diag::ui_rect_visible(
             &format!("{REGION_ROW_PREFIX}{name}"),
             response.rect,
             ui.clip_rect(),
         );
         let stored = entry.stored.as_deref().unwrap_or("");
-        if crate::panels::forms::rows::commit(response.lost_focus(), &entry.draft, stored).is_some()
+        if pdfcer_gui_forms::panel::rows::commit(response.lost_focus(), &entry.draft, stored)
+            .is_some()
         {
             let value = (!entry.draft.trim().is_empty()).then(|| entry.draft.clone());
             actions.push(Action::SetInfoEntry {
@@ -182,7 +183,7 @@ fn entry_row(ui: &mut Ui, entry: &mut Entry, actions: &mut Vec<Action>) {
             .button(t::custom_remove())
             .on_hover_text(t::custom_remove_hover());
         // ui-text-exempt: trace region name, never displayed
-        crate::diag::ui_rect_visible(
+        pdfcer_gui_base::diag::ui_rect_visible(
             &format!("{REGION_REMOVE_PREFIX}{name}"),
             remove.rect,
             ui.clip_rect(),
@@ -208,19 +209,19 @@ fn add_row(ui: &mut Ui, drafts: &mut CustomDrafts, actions: &mut Vec<Action>) {
             .hint_text(t::custom_new_key_hint())
             .desired_width(width),
     );
-    crate::diag::ui_rect_visible(REGION_NEW_KEY, key.rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_NEW_KEY, key.rect, ui.clip_rect());
     // escape-disposition: keeps-draft — the Add row lives in panel state; nothing commits until Add.
     let value = ui.add(
         egui::TextEdit::singleline(&mut drafts.new_value)
             .hint_text(t::custom_new_value_hint())
             .desired_width(width),
     );
-    crate::diag::ui_rect_visible(REGION_NEW_VALUE, value.rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_NEW_VALUE, value.rect, ui.clip_rect());
     let named = !drafts.new_key.trim().is_empty();
     let add = ui
         .add_enabled(named, egui::Button::new(t::custom_add()))
         .on_disabled_hover_text(t::custom_add_needs_name());
-    crate::diag::ui_rect_visible(REGION_ADD, add.rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_ADD, add.rect, ui.clip_rect());
     if add.clicked() {
         // An empty value is written as an empty entry: a title block's
         // blank revision is still a field the operator asked for.

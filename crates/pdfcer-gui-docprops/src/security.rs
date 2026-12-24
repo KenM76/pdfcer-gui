@@ -21,8 +21,8 @@ use pdfcer_core::document::Document;
 use pdfcer_core::forms::FormJavaScript;
 use pdfcer_core::password_history::{PasswordValueScan, scan_stored_password_values};
 
-use crate::app::state::OpenDoc;
-use crate::text::securitynotes as t;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::securitynotes as t;
 
 /// The section's region, for the harness.
 pub const REGION: &str = "docprops.security-notes"; // ui-text-exempt: trace region name, never displayed
@@ -95,7 +95,7 @@ fn passwords(ui: &Ui, doc: &OpenDoc) -> Passwords {
         form: pdfcer_core::forms::parse_acroform(base).is_some(),
     };
     let ms = started.elapsed().as_millis();
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "security-passwords revisions={} unreadable={} earlier={} current={} form={} ms={ms}",
@@ -125,7 +125,8 @@ fn stored_passwords(ui: &mut Ui, p: &Passwords) {
                     .iter()
                     .map(|s| t::stored_password_at(&s.field, s.revision + 1, scan.revisions))
                     .collect();
-                let remedy = crate::text::purge_passwords::file_purge_password_values().label;
+                let remedy =
+                    pdfcer_gui_base::text::purge_passwords::file_purge_password_values().label;
                 ui.colored_label(
                     ui.visuals().warn_fg_color,
                     t::stored_passwords(
@@ -146,7 +147,7 @@ fn stored_passwords(ui: &mut Ui, p: &Passwords) {
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(PASSWORDS_REGION, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(PASSWORDS_REGION, block, ui.clip_rect());
 }
 
 /// The rows' counts, in [`t::row_labels`] order.
@@ -180,7 +181,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(REGION, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, block, ui.clip_rect());
 }
 
 /// The census rows, or the sentence that stands for none.
@@ -226,7 +227,7 @@ fn trace(notes: &Notes) {
         network,
         launch,
     ] = counts(s);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "security-notes wrapper={} scanned={} truncated={} open_script={} doc={doc} \

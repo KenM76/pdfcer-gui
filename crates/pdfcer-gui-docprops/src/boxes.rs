@@ -6,9 +6,9 @@
 //! which per page (`Page::{crop,bleed,trim,art}_box_resolution`) and does not
 //! rewrite the file, so the difference is said here, never drawn on the page.
 
-use crate::app::state::OpenDoc;
-use crate::text::panels::docprops as t;
 use pdfcer_core::page_tree::{BoxResolution, Page};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::docprops as t;
 use std::fmt::Write as _;
 
 /// The block of page-box lines, published only when one is drawn.
@@ -59,7 +59,7 @@ pub(super) fn lines(ui: &mut egui::Ui, doc: &OpenDoc) {
             said.push(say(which, &ranges));
         }
     }
-    crate::diag::trace(|| traced);
+    pdfcer_gui_base::diag::trace(|| traced);
     if said.is_empty() {
         return;
     }
@@ -71,5 +71,5 @@ pub(super) fn lines(ui: &mut egui::Ui, doc: &OpenDoc) {
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(REGION, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, block, ui.clip_rect());
 }

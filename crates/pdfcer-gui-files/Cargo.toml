@@ -1,0 +1,25 @@
+# pdfcer-gui-files: how a path reaches the program. Every file picker the app
+# opens (documents, images, fonts, attachments, models, certificates, save
+# targets), the `PDFCER_DIAG_*` seams a harness answers them through, and the
+# step that turns a picked document into `Action::Open`. `pdfcer-gui`
+# re-exports it at `app::files`.
+#
+# Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
+[package]
+name = "pdfcer-gui-files"
+description = "The pdfcer-gui file pickers and their diagnostic seams."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The certificate and digital-ID pickers; `pdfcer-gui` forwards its own
+# `signing` here.
+signing = ["pdfcer-gui-base/signing"]
+# glTF and GLB in the Insert 3D model filter; `pdfcer-gui` forwards its `3d`.
+3d = []
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }

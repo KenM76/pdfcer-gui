@@ -35,7 +35,9 @@ pub mod dropped;
 pub use pdfcer_gui_base::filedrag;
 /// Title bars in the effective light or dark mode.
 pub(crate) mod caption;
-pub mod files;
+pub use pdfcer_gui_files as files;
+#[cfg(test)]
+mod files_tests;
 /// The three Format ▸ Font controls the ribbon cannot draw itself — a face
 /// chooser, a size field and a colour swatch. See its header for why the
 /// greying and the tooltips are this crate's job for a custom item and the

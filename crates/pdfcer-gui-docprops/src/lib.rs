@@ -1,7 +1,7 @@
 //! # `panels::docprops` — the **Document properties** panel: this file's own
 //! title, author, subject and keywords, and the facts pdfcer read about it
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/docprops/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-docprops/lib.md`.
 
 //! ## Why `Action::SetInfoField` takes `Option<String>` and not `String`
 //!
@@ -31,13 +31,15 @@
 //! and the next focus change would write it back — an undo the panel silently
 //! reverses.
 
+#![forbid(unsafe_code)]
+
 use egui::Ui;
 use pdfcer_core::edit::{InfoField, InfoText};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::text::anomalies as t_anomalies;
-use crate::text::panels::docprops as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::anomalies as t_anomalies;
+use pdfcer_gui_base::text::panels::docprops as t;
 
 /// Page boxes the file wrote and pdfcer did not use as written.
 mod box_sizes;
@@ -62,7 +64,7 @@ pub const REGION_FIELD_PREFIX: &str = "properties.info."; // ui-text-exempt: tra
 pub const REGION_ANOMALIES: &str = "properties.load-anomalies"; // ui-text-exempt: trace region name, never displayed
 
 /// The prefix of the per-anomaly row regions; the row's index in
-/// [`crate::app::status::anomalies::rows`]' output is appended.
+/// [`pdfcer_gui_base::anomalycensus::rows`]' output is appended.
 pub const REGION_ANOMALY_ROW_PREFIX: &str = "properties.load-anomalies."; // ui-text-exempt: trace region name, never displayed
 
 /// **The region the re-read button publishes**, so a driven check can assert
@@ -189,7 +191,7 @@ fn info_body(ui: &mut Ui, doc: &OpenDoc, drafts: &mut InfoDrafts, actions: &mut 
     // scrolled-out control gets CLICKED by the harness at a coordinate the
     // operator can never reach. `geometry::section` paid for that once; its
     // answer is copied rather than re-derived.
-    crate::diag::ui_rect_visible(REGION, ui.min_rect(), ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, ui.min_rect(), ui.clip_rect());
 }
 
 /// The read-only facts about the file itself.
@@ -200,7 +202,7 @@ fn facts(ui: &mut Ui, doc: &OpenDoc) {
     fact(
         ui,
         t::size_label(),
-        &crate::text::panels::byte_size(base.bytes().len()),
+        &pdfcer_gui_base::text::panels::byte_size(base.bytes().len()),
     );
     if doc.session.is_modified() {
         ui.weak(t::size_is_base());
@@ -209,7 +211,7 @@ fn facts(ui: &mut Ui, doc: &OpenDoc) {
     fact(
         ui,
         t::pages_label(),
-        &crate::text::pages::pages_count(doc.pages.len()),
+        &pdfcer_gui_base::text::pages::pages_count(doc.pages.len()),
     );
     if let Some(size) = sheet_size(doc) {
         fact(ui, t::page_size_label(), &size);
@@ -243,7 +245,7 @@ fn fact(ui: &mut Ui, label: &str, value: &str) {
 
 /// The document's file name, or the sentence for one that has none.
 fn file_name(doc: &OpenDoc) -> String {
-    if doc.origin == crate::app::state::Origin::Created {
+    if doc.origin == pdfcer_gui_base::opendoc::Origin::Created {
         return t::file_unsaved().to_owned();
     }
     doc.path.file_name().map_or_else(
@@ -255,20 +257,20 @@ fn file_name(doc: &OpenDoc) -> String {
 /// The sheet size in millimetres, saying so when the sheets differ.
 fn sheet_size(doc: &OpenDoc) -> Option<String> {
     let first = doc.pages.first()?;
-    let (w, h) = crate::viewer::page_extent_pts(first);
+    let (w, h) = pdfcer_gui_base::viewer::page_extent_pts(first);
     let (w_pts, h_pts) = (f64::from(w), f64::from(h));
 
     // Millimetres are wanted here only for the tolerance COMPARISON below; the
     // displayed value is rounded inside `t::page_size`, from points, so that
     // this row and the page tile's tooltip cannot round differently.
     let (w_mm, h_mm) = (
-        crate::units::mm_from_points(w_pts),
-        crate::units::mm_from_points(h_pts),
+        pdfcer_gui_base::units::mm_from_points(w_pts),
+        pdfcer_gui_base::units::mm_from_points(h_pts),
     );
     let mixed = doc.pages.iter().skip(1).any(|page| {
-        let (ow, oh) = crate::viewer::page_extent_pts(page);
-        (crate::units::mm_from_points(f64::from(ow)) - w_mm).abs() >= 1.0
-            || (crate::units::mm_from_points(f64::from(oh)) - h_mm).abs() >= 1.0
+        let (ow, oh) = pdfcer_gui_base::viewer::page_extent_pts(page);
+        (pdfcer_gui_base::units::mm_from_points(f64::from(ow)) - w_mm).abs() >= 1.0
+            || (pdfcer_gui_base::units::mm_from_points(f64::from(oh)) - h_mm).abs() >= 1.0
     });
     Some(if mixed {
         t::page_size_mixed(w_pts, h_pts)
@@ -291,7 +293,7 @@ fn row(
         // escape-disposition: commits — committed on `lost_focus`, and egui
         // surrenders a field's focus on Escape, so the key rides that path.
         let response = ui.add(egui::TextEdit::singleline(draft).desired_width(200.0));
-        crate::diag::ui_rect(
+        pdfcer_gui_base::diag::ui_rect(
             // ui-text-exempt: trace region name, never displayed
             &format!("{REGION_FIELD_PREFIX}{index}"),
             response.rect,
@@ -312,7 +314,7 @@ fn row(
         // somebody has to remember.
         let stored_text = current.map_or("", |info| info.text.as_str());
         let ended = response.lost_focus();
-        if crate::panels::forms::rows::commit(ended, draft.as_str(), stored_text).is_some() {
+        if pdfcer_gui_forms::panel::rows::commit(ended, draft.as_str(), stored_text).is_some() {
             let value = if draft.trim().is_empty() {
                 // Empty CLEARS the key rather than writing an empty string.
                 // See the module header: a document with no title and a
@@ -326,7 +328,7 @@ fn row(
             } else {
                 Some(draft.clone())
             };
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed. LENGTH,
                 // not the text: this is the operator's own document metadata
                 // and the trace is written to a file a harness keeps.
@@ -375,7 +377,7 @@ fn recovery_note(ui: &mut Ui, doc: &OpenDoc) {
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(REGION_RECOVERY, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_RECOVERY, block, ui.clip_rect());
     dropped_objects_note(ui, report);
     ui.add_space(4.0);
 }
@@ -423,7 +425,7 @@ fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_core::recover::RecoveryRepo
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(REGION_RECOVERY_DROPPED, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_RECOVERY_DROPPED, block, ui.clip_rect());
 }
 
 /// **Which places this file contradicted itself, and what pdfcer chose in
@@ -431,7 +433,7 @@ fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_core::recover::RecoveryRepo
 /// `Pass 283.0`, decision 145, wired 2026-09-09.
 fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let anomalies = doc.session.document().load_anomalies();
-    let rows = crate::app::status::anomalies::rows(anomalies);
+    let rows = pdfcer_gui_base::anomalycensus::rows(anomalies);
     if rows.is_empty() {
         return;
     }
@@ -440,7 +442,7 @@ fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // census is the same one both status lines use — one definition of "how
     // many duplicate keys", not a second `iter().filter()` that could disagree
     // with the sentence the operator read in the bar two seconds ago.
-    let census = crate::app::status::anomalies::census(anomalies);
+    let census = pdfcer_gui_base::anomalycensus::census(anomalies);
     // The whole block is scoped so that its union rect is a value rather
     // than something reconstructed from two cursor readings. `ui.cursor()`
     // before and after would give a rect that is right today and wrong the
@@ -463,7 +465,7 @@ fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
                 // only counting these says "in how many places", and a
                 // regression that drew the heading with no rows under it would
                 // be invisible to the block region alone.
-                crate::diag::ui_rect_visible(
+                pdfcer_gui_base::diag::ui_rect_visible(
                     // ui-text-exempt: trace region name, never displayed
                     &format!("{REGION_ANOMALY_ROW_PREFIX}{index}"),
                     response.rect,
@@ -478,7 +480,7 @@ fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // states at its own publication: this draws inside `body`'s `ScrollArea`,
     // and a rect published for a scrolled-out control gets clicked by the
     // harness at a coordinate the operator can never reach.
-    crate::diag::ui_rect_visible(REGION_ANOMALIES, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_ANOMALIES, block, ui.clip_rect());
     ui.add_space(4.0);
 }
 
@@ -513,9 +515,9 @@ fn reread_control(ui: &mut Ui, doc: &OpenDoc, duplicates: usize, actions: &mut V
     let response = ui
         .button(egui::RichText::new(label).small())
         .on_hover_text(t_anomalies::reread_tooltip());
-    crate::diag::ui_rect_visible(REGION_ANOMALY_REREAD, response.rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_ANOMALY_REREAD, response.rect, ui.clip_rect());
     if response.clicked() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             //
             // Names the policy being ASKED FOR and how many places it applies
@@ -523,7 +525,7 @@ fn reread_control(ui: &mut Ui, doc: &OpenDoc, duplicates: usize, actions: &mut V
             // reachable, which a unit test calling the action cannot show.
             format!(
                 "reread-requested policy={} duplicates={duplicates}",
-                crate::app::state::policy_token(
+                pdfcer_gui_base::opendoc::policy_token(
                     pdfcer_core::document::LoadOptions::new().with_duplicate_keys(policy)
                 )
             )
@@ -539,7 +541,9 @@ mod tests {
     /// **The control fixture really is recovered, and really lost nothing.**
     #[test]
     fn the_control_fixture_for_the_dropped_disclosure_really_recovers_and_drops_nothing() {
-        let doc = crate::app::state::open_local_fixture(crate::app::state::RECOVERED_NO_LOSSES);
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(
+            pdfcer_gui_base::opendoc::fixtures::RECOVERED_NO_LOSSES,
+        );
         let report = doc.session.document().recovery().expect(
             "the control has no xref, no trailer and no startxref, so it can only have been opened by rebuild-by-scan; if it was not, the driven check's positive witness `properties.recovery` will not be drawn and the check will blame the panel",
         );
@@ -553,7 +557,9 @@ mod tests {
     /// **The fixture really does produce dropped objects, and it names both.**
     #[test]
     fn the_recovery_fixture_drops_the_two_objects_it_was_built_to_drop() {
-        let doc = crate::app::state::open_local_fixture(crate::app::state::RECOVERED_WITH_LOSSES);
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(
+            pdfcer_gui_base::opendoc::fixtures::RECOVERED_WITH_LOSSES,
+        );
         let report = doc.session.document().recovery().expect(
             "no xref, no trailer, no startxref: this fixture can only have been opened by rebuild-by-scan, and if it was not then the file on disk is no longer the file the generator writes",
         );
@@ -579,7 +585,9 @@ mod tests {
     /// **Both object numbers survive the trip from the report to the screen.**
     #[test]
     fn both_dropped_objects_reach_the_lines_the_operator_reads() {
-        let doc = crate::app::state::open_local_fixture(crate::app::state::RECOVERED_WITH_LOSSES);
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(
+            pdfcer_gui_base::opendoc::fixtures::RECOVERED_WITH_LOSSES,
+        );
         let report = doc.session.document().recovery().expect("recovered");
 
         let unreadable = report
@@ -717,7 +725,7 @@ mod tests {
     /// The commit rule is the Forms panel's, not a second copy.
     #[test]
     fn tabbing_through_a_field_writes_nothing() {
-        use crate::panels::forms::rows::commit;
+        use pdfcer_gui_forms::panel::rows::commit;
         assert_eq!(commit(true, "Site Plan", "Site Plan"), None);
         assert_eq!(commit(false, "Site Plan", ""), None);
         assert_eq!(commit(true, "Site Plan", ""), Some("Site Plan".to_owned()));

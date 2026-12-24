@@ -7,12 +7,13 @@
 //! `/Title`, the names in the catalog's `/Names` → `/Pages` name tree. Handing
 //! somebody the file *is* the export; `file.open` *is* the import.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/panels/docprops/stamps.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-docprops/stamps.md`.
 
 use egui::Ui;
 
-use crate::app::state::OpenDoc;
-use crate::text::stamps as t;
+use pdfcer_core::stamp_file::StampCollection;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::stamps as t;
 
 /// **The section's own region**, published only when the open document really
 /// is a stamp collection.
@@ -25,7 +26,7 @@ pub const REGION_ROW_PREFIX: &str = "properties.stamp-collection."; // ui-text-e
 /// Draw the stamp-collection section, or draw nothing at all.
 pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
     let collection = pdfcer_core::stamp_file::read(doc.session.document());
-    if !crate::stamps::is_collection(&collection) {
+    if !pdfcer_gui_base::stamps::is_collection(&collection) {
         return;
     }
 
@@ -62,7 +63,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
             };
             super::fact(ui, t::properties_category_label(), category);
 
-            let dynamic = crate::stamps::dynamic_count(&collection);
+            let dynamic = pdfcer_gui_base::stamps::dynamic_count(&collection);
             super::fact(
                 ui,
                 t::properties_count_label(),
@@ -78,7 +79,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
 
             // Why no page number is shown, said ONCE and above the list.
             //
-            let unreadable = crate::stamps::page_tree_unreadable(&collection);
+            let unreadable = pdfcer_gui_base::stamps::page_tree_unreadable(&collection);
             if let Some(why) = unreadable {
                 ui.label(
                     egui::RichText::new(t::properties_page_tree_unreadable(why))
@@ -87,37 +88,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
                 );
             }
 
-            ui.add_space(2.0);
-            for (index, stamp) in collection.stamps.iter().enumerate() {
-                let row = ui.horizontal_wrapped(|ui| {
-                    ui.label(t::properties_stamp(&stamp.display, &stamp.internal));
-                    // ⚠ The order of these three cases is the whole point. An
-                    // unreadable page tree is checked FIRST, because in that
-                    // state `page_index` is `None` for every stamp and means
-                    // nothing about any of them — printing *"names no page in
-                    // this document"* there is exactly the sentence that told
-                    // the operator both of his signatures were broken when
-                    // neither was.
-                    let page = match (unreadable, stamp.page_index) {
-                        (Some(_), _) => t::properties_stamp_page_unreadable().to_owned(),
-                        (None, Some(i)) => t::properties_stamp_page(i + 1),
-                        (None, None) => t::properties_stamp_no_page().to_owned(),
-                    };
-                    ui.label(egui::RichText::new(page).small().weak());
-                });
-                // Per-row region. The section region below says *"this file is
-                // a stamp collection"*; only these say *"and here is what is in
-                // it"* — a regression that drew the heading and the count with
-                // no rows under them would be invisible to the section region
-                // alone. That is exactly the shape `REGION_ANOMALY_ROW_PREFIX`
-                // was added to catch, one panel over.
-                crate::diag::ui_rect_visible(
-                    // ui-text-exempt: trace region name, never displayed
-                    &format!("{REGION_ROW_PREFIX}{index}"),
-                    row.response.rect,
-                    ui.clip_rect(),
-                );
-            }
+            rows(ui, &collection, unreadable.is_some());
         })
         .response
         .rect;
@@ -126,7 +97,43 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc) {
     // states at its own publication: this draws inside `body`'s `ScrollArea`,
     // and a rect published for a scrolled-out control gets clicked by the
     // harness at a coordinate the operator can never reach.
-    crate::diag::ui_rect_visible(REGION, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, block, ui.clip_rect());
+}
+
+/// One row per stamp, each with its own region. `unreadable`: the page tree
+/// could not be read, so no stamp's page number means anything.
+fn rows(ui: &mut Ui, collection: &StampCollection, unreadable: bool) {
+    ui.add_space(2.0);
+    for (index, stamp) in collection.stamps.iter().enumerate() {
+        let row = ui.horizontal_wrapped(|ui| {
+            ui.label(t::properties_stamp(&stamp.display, &stamp.internal));
+            // ⚠ The order of these three cases is the whole point. An
+            // unreadable page tree is checked FIRST, because in that
+            // state `page_index` is `None` for every stamp and means
+            // nothing about any of them — printing *"names no page in
+            // this document"* there is exactly the sentence that told
+            // the operator both of his signatures were broken when
+            // neither was.
+            let page = match (unreadable, stamp.page_index) {
+                (true, _) => t::properties_stamp_page_unreadable().to_owned(),
+                (false, Some(i)) => t::properties_stamp_page(i + 1),
+                (false, None) => t::properties_stamp_no_page().to_owned(),
+            };
+            ui.label(egui::RichText::new(page).small().weak());
+        });
+        // Per-row region. The section region below says *"this file is
+        // a stamp collection"*; only these say *"and here is what is in
+        // it"* — a regression that drew the heading and the count with
+        // no rows under them would be invisible to the section region
+        // alone. That is exactly the shape `REGION_ANOMALY_ROW_PREFIX`
+        // was added to catch, one panel over.
+        pdfcer_gui_base::diag::ui_rect_visible(
+            // ui-text-exempt: trace region name, never displayed
+            &format!("{REGION_ROW_PREFIX}{index}"),
+            row.response.rect,
+            ui.clip_rect(),
+        );
+    }
 }
 
 #[cfg(test)]

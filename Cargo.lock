@@ -3211,8 +3211,10 @@ dependencies = [
  "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
+ "pdfcer-gui-docprops",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
+ "pdfcer-gui-files",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
@@ -3320,6 +3322,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-docprops"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-forms",
+]
+
+[[package]]
 name = "pdfcer-gui-export"
 version = "0.1.0"
 dependencies = [
@@ -3336,6 +3348,14 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "rfd",
+]
+
+[[package]]
+name = "pdfcer-gui-files"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-gui-base",
+ "pdfcer-gui-filedialog",
 ]
 
 [[package]]

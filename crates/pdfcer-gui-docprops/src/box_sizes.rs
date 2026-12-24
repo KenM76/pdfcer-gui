@@ -8,11 +8,11 @@
 //! whether a written box is the page's own entry or inherited from a parent
 //! `Pages` node, so both read as written.
 
-use crate::app::state::OpenDoc;
-use crate::text::panels::docprops as t;
 use pdfcer_core::dimension::Unit;
 use pdfcer_core::page_tree::{BoxResolution, Page};
 use pdfcer_gui_base::entry::LengthUnit;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::docprops as t;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -91,9 +91,9 @@ pub(super) fn section(ui: &mut egui::Ui, doc: &OpenDoc) {
         .default_open(false)
         .show(ui, |ui| body(ui, doc, &mut chosen));
     ui.data_mut(|d| d.insert_temp(id, chosen));
-    crate::diag::ui_rect_visible(HEADER, response.header_response.rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(HEADER, response.header_response.rect, ui.clip_rect());
     if let Some(inner) = response.body_response {
-        crate::diag::ui_rect_visible(REGION, inner.rect, ui.clip_rect());
+        pdfcer_gui_base::diag::ui_rect_visible(REGION, inner.rect, ui.clip_rect());
     }
 }
 
@@ -104,7 +104,7 @@ fn body(ui: &mut egui::Ui, doc: &OpenDoc, chosen: &mut usize) {
                 .radio_value(chosen, i, unit.label())
                 .on_hover_text(t::box_sizes_unit_tooltip());
             // ui-text-exempt: trace region name, never displayed
-            crate::diag::ui_rect_visible(
+            pdfcer_gui_base::diag::ui_rect_visible(
                 &format!("{UNIT_PREFIX}{}", unit.label()),
                 r.rect,
                 ui.clip_rect(),
@@ -147,13 +147,13 @@ fn body(ui: &mut egui::Ui, doc: &OpenDoc, chosen: &mut usize) {
         ui.add_space(4.0);
     }
     ui.weak(t::box_sizes_note());
-    crate::diag::trace(|| traced);
+    pdfcer_gui_base::diag::trace(|| traced);
 }
 
 /// `points` in `unit`.
 fn convert(points: f64, unit: LengthUnit) -> f64 {
     match unit {
         LengthUnit::Point => points,
-        LengthUnit::Of(u) => crate::units::from_points(points, u),
+        LengthUnit::Of(u) => pdfcer_gui_base::units::from_points(points, u),
     }
 }

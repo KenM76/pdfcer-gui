@@ -5,9 +5,9 @@
 //! "claims" and never "is". Disagreeing carriers, an unregistered level and a
 //! missing `/GTS_PDFX` output intent are each said off-canvas, here.
 
-use crate::app::state::OpenDoc;
-use crate::text::panels::docprops as t;
 use pdfcer_core::prepress::{PdfxClaim, pdfx_claim};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::docprops as t;
 
 /// The PDF/X lines, published only when the file claims a level.
 pub const REGION: &str = "docprops.pdfx"; // ui-text-exempt: trace region name, never displayed
@@ -26,10 +26,10 @@ fn claim(ui: &egui::Ui, doc: &OpenDoc) -> Option<PdfxClaim> {
 /// Draws the claim and what it lacks, and traces it every frame.
 pub(super) fn lines(ui: &mut egui::Ui, doc: &OpenDoc) {
     let Some(claim) = claim(ui, doc) else {
-        crate::diag::trace(|| "pdfx-claim none".to_owned()); // ui-text-exempt: trace line, never displayed
+        pdfcer_gui_base::diag::trace(|| "pdfx-claim none".to_owned()); // ui-text-exempt: trace line, never displayed
         return;
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: trace line, never displayed
         format!(
             "pdfx-claim level={} recognised={} agree={} intents={}",
@@ -72,5 +72,5 @@ pub(super) fn lines(ui: &mut egui::Ui, doc: &OpenDoc) {
         })
         .response
         .rect;
-    crate::diag::ui_rect_visible(REGION, block, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION, block, ui.clip_rect());
 }

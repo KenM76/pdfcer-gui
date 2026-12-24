@@ -49,7 +49,6 @@ file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
-file crates/pdfcer-gui/src/app/files.rs
 file crates/pdfcer-gui/src/app/frame.rs
 file crates/pdfcer-gui/src/app/lifecycle.rs
 file crates/pdfcer-gui/src/app/markupband.rs
@@ -284,7 +283,6 @@ fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row
-fn crates/pdfcer-gui/src/panels/docprops/stamps.rs::section
 fn crates/pdfcer-gui/src/panels/fonts.rs::body
 fn crates/pdfcer-gui/src/panels/fonts.rs::row_body
 fn crates/pdfcer-gui-forms/src/panel/button.rs::row

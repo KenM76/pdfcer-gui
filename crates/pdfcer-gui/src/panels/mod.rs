@@ -16,11 +16,11 @@ pub mod attachments;
 pub mod bookmarks;
 pub mod comments;
 pub mod compare;
-pub use pdfcer_gui_measure::dimension_groups;
 /// **The document's own properties**, a panel of its own rather than a
 /// permanently-drawn section of [`properties`]. Its header carries the
 /// argument.
-pub mod docprops;
+pub use pdfcer_gui_docprops as docprops;
+pub use pdfcer_gui_measure::dimension_groups;
 pub mod fonts;
 pub use pdfcer_gui_base::panelfooter as footer;
 pub use pdfcer_gui_forms::panel as forms;

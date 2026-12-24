@@ -10,7 +10,7 @@ constant, a `× 25.4 / 72.0` closure, or a `/ 72.0` DPI spelling.
 
 
 * six private constants under two different names — `PTS_PER_MM` in
-  `pdfcer-gui-pages`, `panels/docprops` and `pdfcer-gui-objects`'s `insert_image`, `PT_PER_MM`
+  `pdfcer-gui-pages`, `pdfcer-gui-docprops` and `pdfcer-gui-objects`'s `insert_image`, `PT_PER_MM`
   in `dialogs/new_document`, `pdfcer-gui-pages/dialogs/page_size` and `text/page_size` — two
   of them declared `f32` and the rest `f64`;
 * seven inline closures re-declaring `|pt: f64| pt * 25.4 / 72.0`, five of

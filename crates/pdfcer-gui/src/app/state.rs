@@ -6,6 +6,5 @@ pub use pdfcer_gui_base::opendoc::*;
 
 #[cfg(test)]
 pub(crate) use pdfcer_gui_base::opendoc::fixtures::{
-    CONTRADICTS_ITSELF, FOUR_PAGES, ORPHAN_WIDGET, RECOVERED_NO_LOSSES, RECOVERED_WITH_LOSSES,
-    ROTATED_TEXT, open_fixture, open_local_fixture,
+    CONTRADICTS_ITSELF, FOUR_PAGES, ORPHAN_WIDGET, ROTATED_TEXT, open_fixture, open_local_fixture,
 };

@@ -441,6 +441,8 @@ MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui-attachments" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-layers" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-bookmarks" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-docprops" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-files" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-objects" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-export" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-annots" / "Cargo.toml",

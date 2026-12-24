@@ -126,6 +126,10 @@ members = [
     # pdfcer-gui-bookmarks — the Bookmarks panel and its verbs; above base,
     # the funnel and treedrop.
     "crates/pdfcer-gui-bookmarks",
+    # pdfcer-gui-docprops — the Document properties panel; above base and forms.
+    "crates/pdfcer-gui-docprops",
+    # pdfcer-gui-files — the file pickers and their diagnostic seams; above base.
+    "crates/pdfcer-gui-files",
     # pdfcer-gui-export — what leaves the document: the export actions.
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.
