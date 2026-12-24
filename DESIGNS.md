@@ -644,9 +644,9 @@ target's page *count*. For O189 the pages land at a known offset, so every
 carried `Destination::Page` needs `page_index` rewritten from source space to
 target space before the paste. That rewrite exists nowhere in the engine.
 
-The GUI already drives this trio: `panels/bookmarks/clip.rs` calls
+The GUI already drives this trio: `pdfcer_gui_bookmarks::clip` calls
 `copy_outline_item` and anchors with `OutlinePlacement::LastChild`, and
-`app/actions/bookmarks.rs` calls `paste_outline_item`. Acrobat cannot copy
+`pdfcer_gui_bookmarks::actions` calls `paste_outline_item`. Acrobat cannot copy
 bookmarks between files at all, so this is already an exceed.
 
 *(b) The merge path*, which carries outlines wholesale.
@@ -2930,11 +2930,12 @@ panel modules.
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
 | 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
 | Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
-| Comments, bookmarks, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | touches the bookmarks panel and pickers |
+| Comments, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | moved (the Comments panel is in `pdfcer-gui-annots`); links, stamps and outward comparison still touch pickers |
+| Bookmarks (panel, add, edit, reorder, clipboard, destination, actions) | `pdfcer-gui-bookmarks` (new) | 1,052 | moved (`pdfcer_gui_bookmarks::{actions, clip, add, edit, reorder, destination}`) |
 | Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
 | Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
 | Vector and object verbs (vector, group, move mixed, delete parts, picture, region, xobject) | `pdfcer-gui-objects` | ~2,700 | tangled: the Objects panel provider, align and shape modules, compact-images dialog; two cuts |
-| Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_layers::treedrop`, which bookmarks re-exports; the app's wiring is `app::actions::layering`) |
+| Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_treedrop` (64 lines, below both), which layers re-exports as `pdfcer_gui_layers::treedrop`; the app's wiring is `app::actions::layering`) |
 | Wiring | stays | ~1,250 | stays |
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on

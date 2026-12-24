@@ -650,7 +650,7 @@ authoring a fixture.**
 | **Clipboard** | copy/cut/paste carries `/DA`, `/Q`, `/DV`, `/AA`, `/MK` colours, `/BS`, `/Ff` (incl. DoNotSpellCheck, DoNotScroll, FileSelect, RichText, CommitOnSelChange) and the baked `/AP` for **every kind**; radio groups travel whole and translated; **an unsigned signature field copies and pastes normally — de-facto signature-field authoring the placers do not offer**; a signed one is refused at the copy, by the engine | `pdfcer-gui-forms/src/fieldclip.rs` (`copy`, `paste`, `duplicate`, `policy_for`) |
 | **Settings** | two form knobs, kind-agnostic: widget tab tail (`ArrayOrder`/`RowOrder`) and row tolerance (pt slider) | `dialogs/settings/forms.rs:36-57`, `:70-86` |
 | **Signing** | `AddSignatureField` command kind exists in the sign module (`SigField { name, page, invisible, lock }`) but no engine verb backs it; empty `/Sig` fields are read and signable | `sign/mod.rs:203`, `:400-425`, `:494`, `:505`; `text/fieldclip.rs:69` |
-| **Comments panel** | a `/Widget` is excluded and counted | `panels/comments/model.rs:526` |
+| **Comments panel** | a `/Widget` is excluded and counted | `pdfcer_gui_base::commentmodel::collect` (`Excluded::widgets`) |
 | **Pick-read** | form fields can never reach it | DOC:`DEFECTS.md:993-998` (D49) |
 
 ---
