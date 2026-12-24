@@ -69,22 +69,7 @@ what aiming at the wrong frame cost the first time.
 
 ### `fn field_name_of`
 
-⚠⚠ **`panels::signatures` writes `field={:?}` over an `Option<String>`, so
-the value arrives as the literal text `Some("SignHere")`** — and on a
-document with no field name, as `None`. That is the *"never Debug-format a
-value a check parses"* trap in the trace this check's whole verdict rests
-on, and it was found by reading phase D's own note, which had been printing
-`field=Some("Signature1")` since the day it was written without anybody
-noticing that the quotes and the wrapper were not the field's name.
-
-It is normalised **here** rather than fixed at the emitter, and the reason
-is ownership rather than preference: `crates/pdfcer-gui/src/panels/` belongs
-to no track this session and a concurrent edit would lose one of them. The
-one-line fix — a bare token, `none` for the absent case, spelled by a `const
-fn` the way `pdfcer_gui_signdialog::sign::refusal_token` is — is reported to the operator
-instead. **This function is the workaround, not the remedy**, and it is
-deliberately tolerant of the fixed form so that it keeps working the day the
-emitter is corrected.
+`pdfcer_gui_signdialog::signatures` writes `field=` as a bare token: the field's name, or `none` when the signature has no field name (`field_token`). `field_name_of` strips a `Some("…")` wrapper and quotes, so it also accepts a Debug-formatted value, and returns the bare name for the current form.
 
 ### `fn engine_fixture`
 
