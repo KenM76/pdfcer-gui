@@ -77,7 +77,7 @@ Arming: `app/dispatch.rs:976-983` → `app/dispatch/forms.rs:66-92` (requires
 
 | Kind | Default size (pt) | Name prefix | Ghost preview |
 |---|---|---|---|
-| Text | 160 × 20 `canvas/formfield.rs:159-163` | "Text" `:199-205` | identical 1.5 px rect for every kind `canvas/formfield/ghost.rs:79-127` |
+| Text | 160 × 20 `canvas/formfield.rs:159-163` | "Text" `:199-205` | identical 1.5 px rect for every kind `pdfcer-gui-forms/src/canvas/ghost.rs` `preview` |
 | Check box | 14 × 14 | "Check Box" | same |
 | Radio | 14 × 14 | "Group" | same |
 | Combo / list box | 160 × 20 | "Dropdown" | same |
@@ -611,7 +611,7 @@ family. Locally, `fixtures/form-xobject.pdf` and
 
 Three facts the matrix turns on:
 
-- **The only all-kinds rotation test in the repo is `canvas/formfield/ghost.rs:172`**
+- **The only all-kinds rotation test in the repo is `pdfcer-gui-forms/src/canvas/ghost.rs` `the_ghost_is_the_rect_the_click_places_at_every_rotation`**
   (loops `FormFieldKind::ALL` × every page rotation) — and it tests the *ghost
   rect*, not the rotate verb.
 - **The only driven fill-value check is `autosize_overflow`** (Text), and it
@@ -647,7 +647,7 @@ authoring a fixture.**
 | Surface | Per-kind behaviour | Citation |
 |---|---|---|
 | **Context menu** | two items, **kind-agnostic**: `format.properties` + `format.delete` (the latter `shown_when DELETE_PERMITTED`) | `shell/menus.rs:641-644`; menu id `:215`; chosen at `canvas/menus.rs:477-491`; gates `:373-377` |
-| **Clipboard** | copy/cut/paste carries `/DA`, `/Q`, `/DV`, `/AA`, `/MK` colours, `/BS`, `/Ff` (incl. DoNotSpellCheck, DoNotScroll, FileSelect, RichText, CommitOnSelChange) and the baked `/AP` for **every kind**; radio groups travel whole and translated; **an unsigned signature field copies and pastes normally — de-facto signature-field authoring the placers do not offer**; a signed one is refused at the copy, by the engine | `canvas/fieldclip.rs:40-110`, `:68-72`, `:101-110`, `:238-267`, `:273-300`, `:321+` |
+| **Clipboard** | copy/cut/paste carries `/DA`, `/Q`, `/DV`, `/AA`, `/MK` colours, `/BS`, `/Ff` (incl. DoNotSpellCheck, DoNotScroll, FileSelect, RichText, CommitOnSelChange) and the baked `/AP` for **every kind**; radio groups travel whole and translated; **an unsigned signature field copies and pastes normally — de-facto signature-field authoring the placers do not offer**; a signed one is refused at the copy, by the engine | `pdfcer-gui-forms/src/fieldclip.rs` (`copy`, `paste`, `duplicate`, `policy_for`) |
 | **Settings** | two form knobs, kind-agnostic: widget tab tail (`ArrayOrder`/`RowOrder`) and row tolerance (pt slider) | `dialogs/settings/forms.rs:36-57`, `:70-86` |
 | **Signing** | `AddSignatureField` command kind exists in the sign module (`SigField { name, page, invisible, lock }`) but no engine verb backs it; empty `/Sig` fields are read and signable | `sign/mod.rs:203`, `:400-425`, `:494`, `:505`; `text/fieldclip.rs:69` |
 | **Comments panel** | a `/Widget` is excluded and counted | `panels/comments/model.rs:526` |
@@ -697,7 +697,7 @@ mislabelled.
 | Capability | TX | CB | RB | CO | LB | PB | SG | Primary citation |
 |---|---|---|---|---|---|---|---|---|
 | Placeable by a command | ✅ | ✅ | ✅ | ✅ | ✅ (sub-option) | ✅ | ❌ | `catalog/edit.rs:378-427`; `canvas/formfield.rs:89-95` |
-| Distinct ghost while placing | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ➖ | `canvas/formfield/ghost.rs:79-127` |
+| Distinct ghost while placing | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ➖ | `pdfcer-gui-forms/src/canvas/ghost.rs` `preview` |
 | Initial value at placement | ✅ | ✅ | ✅ | ❌ | ❌ | ➖ | ➖ | `dialogs/formfield.rs:578`, `:620`, `:644` |
 | Option list `/Opt` — at placement | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ | `dialogs/formfield.rs:648-655` |
 | **Option list `/Opt` — afterwards** | ➖ | ➖ | ➖ | **❌** | **❌** | ➖ | ➖ | would go `fieldedit.rs:246-275`; engine ENGINE:`edit.rs:21815` |
@@ -745,7 +745,7 @@ mislabelled.
 | Fill in the Forms panel | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ (action editor) | ❌ blocked | `rows.rs:186-204`, `:279-283` |
 | Keyboard fill (Space/Enter) | ➖ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | `tabbing.rs:307-308`, `:350-367` |
 | Arrow keys within a group | ➖ | ❌ | ✅ (moves and activates) | ❌ | ❌ | ➖ | ➖ | `tabbing.rs:315`, `:320`, `:400-402` |
-| Copy / cut / paste | ✅ | ✅ | ✅ (whole group) | ✅ | ✅ | ✅ | ✅ unsigned only | `canvas/fieldclip.rs:68-72`, `:101-110` |
+| Copy / cut / paste | ✅ | ✅ | ✅ (whole group) | ✅ | ✅ | ✅ | ✅ unsigned only | `pdfcer-gui-forms/src/fieldclip.rs` `copy`, `paste` |
 | Context menu | ✅ 2 items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `shell/menus.rs:641-644` |
 | Flatten / reset / regenerate / recompute | whole-form only, no per-field | | | | | | | `panels/forms/edit.rs:381-405`, `:809`, `:827` |
 | Group create / rename / merge / split | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | `panels/forms/groups.rs` — delete only |

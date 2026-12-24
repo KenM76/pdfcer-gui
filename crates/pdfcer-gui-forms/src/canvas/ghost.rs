@@ -7,7 +7,7 @@
 //! # The contract
 //!
 //! [`click_rect`] is the **one** place a click's rectangle is computed, and
-//! [`clicking`](crate::canvas::clicking) calls it rather than building its own.
+//! the app's `canvas::clicking` calls it rather than building its own.
 //! That is the whole reason this module exists as something other than a
 //! painter: a preview computed beside the placement rather than from it is a
 //! second derivation of the same geometry, and the two would agree on an
@@ -22,21 +22,22 @@
 //! replaces it is the field itself, rendered exactly as a saved-and-reopened
 //! file will render it.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/canvas/formfield/ghost.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/ghost.md`.
 
 use egui::{Pos2, Ui};
 use pdfcer_core::page_tree::{Page, Rect as PdfRect};
 
-use super::FormFieldKind;
-use crate::canvas::mapping::{self, PageMapping};
+use pdfcer_gui_base::canvasmapping::{self as mapping, PageMapping};
+use pdfcer_gui_base::formfieldkind::FormFieldKind;
 
 /// How wide the ghost's outline is drawn, in screen pixels.
 const GHOST_PX: f32 = 1.5;
 
 /// The `/Rect` a single click at `at` would give a field of `kind`.
 #[must_use]
-pub(in crate::canvas) fn click_rect(kind: FormFieldKind, at: Pos2, page: &Page) -> Option<PdfRect> {
-    let (corner, _) = crate::canvas::markup::band::endpoints(at, at, page)?;
+pub fn click_rect(kind: FormFieldKind, at: Pos2, page: &Page) -> Option<PdfRect> {
+    let corner = crate::viewer::canvas_to_pdf_space(at, page)?;
+    let corner = (f64::from(corner.x), f64::from(corner.y));
     let (w, h) = kind.default_size_pt();
     Some(PdfRect {
         llx: corner.0,
@@ -47,7 +48,7 @@ pub(in crate::canvas) fn click_rect(kind: FormFieldKind, at: Pos2, page: &Page) 
 }
 
 /// Draw the outline a click would produce, following the pointer.
-pub(in crate::canvas) fn preview(
+pub fn preview(
     ui: &Ui,
     page: Option<&Page>,
     kind: FormFieldKind,
@@ -100,8 +101,8 @@ pub(in crate::canvas) fn preview(
 #[cfg(test)]
 mod tests {
     use super::{FormFieldKind, click_rect};
-    use crate::canvas::mapping::annot_canvas_rect;
     use egui::Pos2;
+    use pdfcer_gui_base::canvasmapping::annot_canvas_rect;
 
     /// A letter page at a given `/Rotate`.
     fn projection_page(rotate: u16) -> pdfcer_core::page_tree::Page {

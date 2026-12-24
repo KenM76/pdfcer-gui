@@ -487,7 +487,7 @@ fn drive_order(
              `FieldPasteOutcome` with `merged: true`. If \
              nothing arrived, that merge did not happen — which would mean the engine now \
              REFUSES a duplicate name rather than merging, and the central claim in \
-             `canvas::fieldclip`'s header is false. Check the trace for a refusal naming \
+             `pdfcer_gui_forms::fieldclip`'s header is false. Check the trace for a refusal naming \
              FieldNameTaken before assuming this harness is at fault. Trace: {}",
             session.trace_path().display()
         )));

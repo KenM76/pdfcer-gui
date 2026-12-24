@@ -144,8 +144,8 @@ pub use pdfcer_gui_measure::{dimext, dimlabel, dimpreview};
 /// under R2; its header carries the argument that a fork whose branches can
 /// all answer "not mine" eats the gesture.
 pub mod dragroute;
-/// **The FORM-FIELD clipboard** (O58) — separate from [`clipboard`] because a
-/// `/Widget` is not an annotation selection here, so nothing there can see one.
+/// **The FORM-FIELD clipboard** (O58): `pdfcer_gui_forms::fieldclip` wired to
+/// [`clipboard`]'s slot, which a `/Widget` shares with every other clip kind.
 pub mod fieldclip;
 pub mod grid;
 pub mod handledrag;

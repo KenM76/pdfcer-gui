@@ -44,6 +44,9 @@ pub mod layer;
 /// A selected field's box turned by its rotate grip.
 pub mod widgetturn;
 
+/// The outline a single click of an armed form tool would place.
+pub mod ghost;
+
 use pdfcer_gui_base::fieldaction::FieldAction;
 use std::path::PathBuf;
 use std::sync::Arc;

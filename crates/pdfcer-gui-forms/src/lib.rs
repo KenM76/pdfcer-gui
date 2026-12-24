@@ -1,7 +1,7 @@
 //! PDF form fields: the field model the canvas fills (`canvas`: where each
 //! widget is, the typing focus, the text and choice editors and the Tab ring),
-//! the Forms panel (`panel`), and the field placement and XFA preview windows
-//! (`dialogs`). `pdfcer-gui` re-exports them at `canvas::forms`,
+//! the Forms panel (`panel`), the field clipboard verbs (`fieldclip`), and the
+//! field placement and XFA preview windows (`dialogs`). `pdfcer-gui` re-exports them at `canvas::forms`,
 //! `panels::forms` and `dialogs::`, draws the per-frame canvas layer, owns the
 //! window slots and dispatches the actions. See `DESIGNS.md`, Stage 4.
 
@@ -12,4 +12,6 @@ pub(crate) use pdfcer_gui_base::{diag, text, viewer};
 pub mod actions;
 pub mod canvas;
 pub mod dialogs;
+/// Cut, copy and paste of form fields through the app's clipboard slot.
+pub mod fieldclip;
 pub mod panel;

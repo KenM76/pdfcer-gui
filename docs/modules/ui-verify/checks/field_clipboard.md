@@ -18,7 +18,7 @@ around it.
 
 # Why a unit test cannot discharge this, and it is R1's argument again
 
-`canvas::fieldclip::tests` proves the offset rule and the loss list, and
+`pdfcer_gui_forms::fieldclip::tests` proves the offset rule and the loss list, and
 `text::fieldclip::tests` proves the sentences. Neither can see the six
 things standing between those functions and the operator's keyboard, and
 **every one of them has been a real defect on this project**:

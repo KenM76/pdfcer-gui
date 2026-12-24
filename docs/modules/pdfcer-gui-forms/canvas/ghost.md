@@ -1,4 +1,4 @@
-# `pdfcer-gui/canvas/formfield/ghost`
+# `pdfcer-gui-forms/canvas/ghost`
 
 ## Item notes
 
@@ -6,7 +6,7 @@
 
 Flat rather than scaled with zoom: this is a cursor affordance, and a cursor
 that grows with magnification stops reading as one. The same argument
-[`crate::canvas::measure::SNAP_MARKER_PT`] carries for the snap glyph.
+[`pdfcer_gui::canvas::measure::SNAP_MARKER_PT`] carries for the snap glyph.
 
 ### `fn the_ghost_is_the_rect_the_click_places_at_every_rotation`
 
@@ -35,8 +35,8 @@ matches what the drag does — the press is one corner and the control grows
 from it — so the two gestures agree about what the pointer meant.
 
 `None` for a page whose device transform cannot be inverted, which is the
-same refusal [`crate::canvas::markup::band::endpoints`] makes and for the
-same reason.
+same refusal `viewer::canvas_to_pdf_space` makes, and through it the app's
+`canvas::markup::band::endpoints`.
 
 ### `fn preview`
 
