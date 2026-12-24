@@ -7,7 +7,7 @@ use crate::app::files::{self, Picked};
 use pdfcer_gui_signdialog::host::{Host, Pick, Seam};
 
 /// What the Sign and *Sign here* windows are handed when they open.
-pub(super) const HOST: Host = Host {
+pub(crate) const HOST: Host = Host {
     answered,
     pick,
     draw_grips: crate::canvas::overlay::draw_grips,

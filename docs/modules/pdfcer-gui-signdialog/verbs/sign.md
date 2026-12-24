@@ -1,9 +1,9 @@
-# `app::actions::sign` — the one arm that signs a document
+# `pdfcer_gui_signdialog::verbs::sign` — the verb that signs a document
 
-[`Action::SignDocument`]'s body, kept beside its reasoning rather than
-inside [`super::apply`]'s match.
+[`Action::SignDocument`]'s body. `pdfcer-gui`'s `app::actions::sign` arm
+hands it the open document and reports the outcome to the Sign window.
 
-The window is `pdfcer_gui_signdialog::sign` and the model is [`crate::sign`];
+The window is `pdfcer_gui_signdialog::sign` and the model is `pdfcer_gui_base::sign`;
 read the second of those first, because everything about *what a signature
 is and which refusals exist* is argued there. This file is about what has to
 happen, in order, on the far side of the action queue.
@@ -43,8 +43,8 @@ silently declined.
    the caller's ordering rather than in the operator's document. It is
    reported as a failure the window prints, because declining is
    recoverable and signing a document twice is not.
-3. **Sign, and write.** [`crate::sign::prepare`] then
-   [`crate::sign::Prepared::write_to`], which is atomic.
+3. **Sign, and write.** [`pdfcer_gui_base::sign::prepare`] then
+   [`pdfcer_gui_base::sign::Prepared::write_to`], which is atomic.
 4. **Hand the outcome back.** The window is showing
    `Phase::Signing` until it hears, and that is its only way out.
 
@@ -88,7 +88,7 @@ operator between the two is caught rather than assumed away.
 
 # 4. What is traced, and what is deliberately not
 
-`crate::sign`'s §5 binds here: **no line in this file carries the
+`pdfcer_gui_base::sign`'s §5 binds here: **no line in this file carries the
 passphrase, its length, or the certificate's path.** A trace is captured to
 a file `tools/ui-verify` keeps as evidence, and a length is a search-space
 reduction while a path is a durable pointer at where somebody keeps their
@@ -163,7 +163,7 @@ exists on the screen the operator is still looking at.
 
 The engine's message ends *"enlarge --visible, or drop
 --reason/--location"*, and there is no control here that enlarges the
-box — `crate::sign::default_rect` fixes it. So the engine's sentence is
+box — `pdfcer_gui_base::sign::default_rect` fixes it. So the engine's sentence is
 shown and the remedy offered is one the operator can actually perform.
 
 ### `fn claims`

@@ -494,7 +494,7 @@ impl DialogsState {
 
     /// Open the Add validation evidence window on the open document.
     /// `false` when the document carries no signature, which the caller
-    /// leaves to `app::actions::evidence` to refuse in its own words.
+    /// leaves to `pdfcer_gui_signdialog::verbs::evidence` to refuse in its own words.
     #[cfg(feature = "signing")]
     pub fn open_evidence(&mut self, status: &Status) -> bool {
         if self.evidence.is_none() {

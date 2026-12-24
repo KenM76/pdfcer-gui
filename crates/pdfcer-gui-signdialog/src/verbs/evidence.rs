@@ -1,7 +1,7 @@
 //! Security ▸ Add validation evidence…: embed operator-chosen
 //! certificates, CRLs and OCSP responses in the signed document's `/DSS`
 //! (PAdES B-LT), through `EditSession::add_validation_material`. The options
-//! come from `dialogs::evidence`.
+//! come from the Add validation evidence window (`crate::evidence`).
 //!
 //! One undo entry (`CommandKind::AddValidationMaterial`), applied to the open document; the shell's Save appends an
 //! incremental update, which is what keeps the existing signatures valid.
@@ -17,13 +17,14 @@ use pdfcer_core::edit::EditError;
 use pdfcer_core::sign::ltv::{MaterialKind, ValidationMaterial};
 use pdfcer_gui_base::sign::evidence::{self, Unreadable};
 
-use crate::app::state::OpenDoc;
 use crate::text::evidence as t;
+use pdfcer_gui_base::editdisclosure::record_note;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Pick files, read them, and embed what they hold, with the signers' own
 /// certificates when `own_certs`. Under a no-changes certification the write
 /// goes ahead only when `allow_no_changes`: the operator accepted the warning.
-pub(super) fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool) {
+pub fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool, host: &super::Host) {
     let census = doc.session.signing().signature_census();
     if census.signatures == 0 {
         return refuse(doc, "unsigned", t::unsigned().to_owned());
@@ -36,7 +37,7 @@ pub(super) fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool) {
             t::no_changes_certified().to_owned(),
         );
     }
-    let paths = crate::app::files::pick_validation_evidence();
+    let paths = (host.pick_evidence)();
     if paths.is_empty() {
         crate::diag::trace(|| "evidence-cancelled".to_owned()); // ui-text-exempt: diagnostic trace, never displayed
         return;
@@ -49,56 +50,57 @@ pub(super) fn add(doc: &mut OpenDoc, own_certs: bool, allow_no_changes: bool) {
         .include_signature_certificates(own_certs)
         .allow_under_no_changes_certification(allow_no_changes);
     let epoch = doc.edit_epoch;
-    super::funnel::vector_edit(doc, "evidence-added", 0, paths.len(), |session| {
-        match session.signing_mut().add_validation_material(&material) {
-            Ok(report) if report.is_empty() => {
-                crate::app::actions::record_note(epoch, t::nothing_new().to_owned());
-                Err("nothing-new".to_owned())
-            }
-            Ok(report) => {
-                let mut notes = vec![t::added(
-                    report.certs_added,
-                    report.crls_added,
-                    report.ocsps_added,
-                    report.signature_certificates_added,
-                )];
-                if report.duplicates_skipped > 0 {
-                    notes.push(t::duplicates(report.duplicates_skipped));
+    host.evidence
+        .run(doc, "evidence-added", 0, paths.len(), |session| {
+            match session.signing_mut().add_validation_material(&material) {
+                Ok(report) if report.is_empty() => {
+                    record_note(epoch, t::nothing_new().to_owned());
+                    Err("nothing-new".to_owned())
                 }
-                if report.ocsps_wrapped > 0 {
-                    notes.push(t::wrapped(report.ocsps_wrapped));
-                }
-                crate::diag::trace(|| {
-                    // ui-text-exempt: diagnostic trace, never displayed
-                    format!(
-                        "evidence-applied certs={} crls={} ocsps={} own={} dup={} wrapped={} \
-                         carried={}",
+                Ok(report) => {
+                    let mut notes = vec![t::added(
                         report.certs_added,
                         report.crls_added,
                         report.ocsps_added,
                         report.signature_certificates_added,
-                        report.duplicates_skipped,
-                        report.ocsps_wrapped,
-                        report.carried_forward
-                    )
-                });
-                Ok(notes)
+                    )];
+                    if report.duplicates_skipped > 0 {
+                        notes.push(t::duplicates(report.duplicates_skipped));
+                    }
+                    if report.ocsps_wrapped > 0 {
+                        notes.push(t::wrapped(report.ocsps_wrapped));
+                    }
+                    crate::diag::trace(|| {
+                        // ui-text-exempt: diagnostic trace, never displayed
+                        format!(
+                            "evidence-applied certs={} crls={} ocsps={} own={} dup={} wrapped={} \
+                         carried={}",
+                            report.certs_added,
+                            report.crls_added,
+                            report.ocsps_added,
+                            report.signature_certificates_added,
+                            report.duplicates_skipped,
+                            report.ocsps_wrapped,
+                            report.carried_forward
+                        )
+                    });
+                    Ok(notes)
+                }
+                Err(EditError::ValidationMaterialUnreadable {
+                    kind,
+                    index,
+                    reason,
+                }) => {
+                    let file = sources.name(kind, index);
+                    record_note(epoch, t::blob_refused(&file, &reason));
+                    Err(format!("unreadable kind={} index={index}", kind.as_str())) // ui-text-exempt: funnel refusal detail, traced only
+                }
+                Err(other) => {
+                    record_note(epoch, t::refused(&other.to_string()));
+                    Err(other.to_string())
+                }
             }
-            Err(EditError::ValidationMaterialUnreadable {
-                kind,
-                index,
-                reason,
-            }) => {
-                let file = sources.name(kind, index);
-                crate::app::actions::record_note(epoch, t::blob_refused(&file, &reason));
-                Err(format!("unreadable kind={} index={index}", kind.as_str())) // ui-text-exempt: funnel refusal detail, traced only
-            }
-            Err(other) => {
-                crate::app::actions::record_note(epoch, t::refused(&other.to_string()));
-                Err(other.to_string())
-            }
-        }
-    });
+        });
 }
 
 /// Which file each supplied blob came from, per kind, in supply order — the
@@ -161,5 +163,5 @@ fn gather(paths: &[PathBuf]) -> Result<(ValidationMaterial, Sources), String> {
 
 fn refuse(doc: &OpenDoc, reason: &str, note: String) {
     crate::diag::trace(|| format!("evidence-refused reason={reason}")); // ui-text-exempt: diagnostic trace, never displayed
-    crate::app::actions::record_note(doc.edit_epoch, note);
+    record_note(doc.edit_epoch, note);
 }

@@ -1,6 +1,6 @@
 //! Strings for Insert 3D model's options window, the lighting a written view
 //! carries, and the viewer's part visibility. Consumed by
-//! `pdfcer_gui::dialogs::insert_model`, `pdfcer_gui::app::actions::model_insert`
+//! `pdfcer_gui::dialogs::insert_model`, `pdfcer_gui_attachments::model_insert`
 //! and `pdfcer_gui::dialogs::model3d`.
 
 use pdfcer_core::threed::{ThreeDActivation, ThreeDLighting};

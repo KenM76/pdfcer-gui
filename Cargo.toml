@@ -98,6 +98,9 @@ members = [
     # pdfcer-gui-funnel — the edit funnel's pointers, shared by every feature
     # crate whose verbs edit; above base, below the feature crates.
     "crates/pdfcer-gui-funnel",
+    # pdfcer-gui-attachments — the Attachments panel's verbs: embedded files
+    # and 3D models; above base and the funnel.
+    "crates/pdfcer-gui-attachments",
     # pdfcer-gui-redact — Apply redactions and the off-page census; beside base,
     # which owns redaction's model.
     "crates/pdfcer-gui-redact",

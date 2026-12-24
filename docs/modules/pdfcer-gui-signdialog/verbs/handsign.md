@@ -1,4 +1,4 @@
-# `app::actions::handsign` — writing a hand signature into the page
+# `pdfcer_gui_signdialog::verbs::handsign` — writing a hand signature into the page
 
 Every kind lands in the rectangle `handsign::place::ink_rect` gives: the
 operator's chosen placement clamped to the allowed region, or the fit rule.

@@ -41,9 +41,11 @@ mod addtext;
 pub(crate) mod annots;
 /// What applying an [`Action`] does — the interpreter half of this module.
 mod apply;
-/// The three verbs whose subject is a whole **file living inside the
-/// document** — attach, remove, and save one out (ISO 32000-1 §7.11.4.1).
-pub mod attachments;
+/// The verbs whose subject is a whole **file living inside the document**
+/// (ISO 32000-1 §7.11.4.1), in `pdfcer-gui-attachments`.
+pub use pdfcer_gui_attachments::attachments;
+/// The attachment and 3D-model verbs' host.
+mod attaching;
 /// The three verbs whose subject is one entry in the document's outline —
 /// add, rename, and delete-with-its-subtree.
 pub mod bookmarks;
@@ -51,17 +53,14 @@ pub mod bookmarks;
 mod buttonicon;
 /// A comparison's changes, written as comments.
 mod comparemark;
-/// glTF models converted to PRC for Insert 3D model.
-#[cfg(feature = "3d")]
-mod gltf;
 mod links;
 /// Where a Review mark lands: an annotation, or the page's own content.
 use pdfcer_gui_annots::markupdest;
 /// The file pickers a placed comment opens on.
 mod commentpick;
-mod model_insert;
-/// Saving an embedded 3D model out to a file.
-pub(crate) mod models;
+/// Saving an embedded 3D model out to a file, in `pdfcer-gui-attachments`.
+#[cfg(feature = "3d")]
+pub(crate) use pdfcer_gui_attachments::models;
 /// Route a new comment to `pdfcer_gui_annots` or the compare panel's verb.
 mod newcomment;
 /// Placing a picture or drawing, and selecting what was placed.
@@ -117,13 +116,13 @@ mod fonts;
 /// addresses a control by fully qualified name or by widget `ObjId`, never by
 /// a paint-order index.
 pub mod forms;
-/// A hand-drawn signature written into the page inside a signature box.
-mod handsign;
 /// Stepping the command log, in both directions — `Direction`, its four
 /// per-direction answers, and `history_step`.
 mod history;
 /// A moved document's undo history, replayed in the window it reaches.
 mod historymove;
+/// The signing verbs' host: sign, hand signatures, evidence, archive.
+mod signing;
 pub use chrome::ViewChrome;
 pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
@@ -201,15 +200,9 @@ pub mod textstyle;
 /// things".
 pub mod vector;
 
-/// Security ▸ Add archive time-stamp….
-#[cfg(feature = "timestamp")]
-mod archive;
 /// File ▸ Straighten scans, one page per turn: `Action::Deskew`.
 pub(crate) use pdfcer_gui_ocrdialog::deskew;
 mod drawlayer;
-/// Security ▸ Add validation evidence….
-#[cfg(feature = "signing")]
-mod evidence;
 /// Forms ▸ Manage ▸ Repair fonts.
 mod formfonts;
 /// Form preview ▸ Use these pages.

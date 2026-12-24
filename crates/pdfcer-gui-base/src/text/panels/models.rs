@@ -1,7 +1,7 @@
 //! # `text::panels::models` — every string the 3D models section shows
 //!
 //! Covers `pdfcer_gui::panels::attachments::models` and the insert and save verbs in
-//! `pdfcer_gui::app::actions::models`.
+//! `pdfcer_gui_attachments::models`.
 
 use pdfcer_core::threed::{
     MAX_3D_ARTWORKS, ThreeDActivation, ThreeDArtwork, ThreeDEmbedError, ThreeDFormat, ThreeDNotes,

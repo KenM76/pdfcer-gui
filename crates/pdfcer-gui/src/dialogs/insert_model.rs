@@ -1,6 +1,6 @@
 //! The Insert 3D model window: when the placed model starts, the opening
 //! view's lighting, its poster, and for a glTF file how it is converted.
-//! Place hands the choices to `app::actions::model_insert`.
+//! Place hands the choices to `pdfcer_gui_attachments::model_insert`.
 
 use egui::Ui;
 use pdfcer_core::threed::{ThreeDActivation, ThreeDLighting};

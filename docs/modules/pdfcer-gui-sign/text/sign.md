@@ -116,7 +116,7 @@ to quote it.
 
 One pure function rather than a `match` at each of the two call sites —
 the window, which draws it instead of a form, and
-[`crate::app::actions::sign`], which reaches it when the document changed
+`pdfcer_gui_signdialog::verbs::sign`, which reaches it when the document changed
 between the window opening and the press. Two spellings of one mapping is
 two chances for a refusal to be worded differently depending on when it was
 noticed.

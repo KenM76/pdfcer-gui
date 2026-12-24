@@ -90,7 +90,7 @@ This body is handed `&OpenDoc` — **shared**, so it is a compile-time fact —
 and pushes `crate::app::actions::Action::Attachment`. All three verbs open a
 native file dialog, which must not happen inside a layout pass, so the
 picker lives in `PdfcerApp::apply`. See
-[`crate::app::actions::attachments`] for the whole argument.
+[`pdfcer_gui_attachments::attachments`] for the whole argument.
 
 ## Why the listing is read fresh each frame
 
@@ -243,7 +243,7 @@ worth anything: the *listing* reports the raw name, because
 its evidence is not a reader and *"the operator investigating a
 suspicious file would be looking at pdfcer's cleaned-up version"*; the
 *save path* uses the sanitised one, which
-`crate::app::actions::attachments` asserts from the other side.
+`pdfcer_gui_attachments::attachments` asserts from the other side.
 
 ### `fn the_row_regions_are_named_apart`
 

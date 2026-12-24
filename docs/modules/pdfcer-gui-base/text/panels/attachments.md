@@ -2,7 +2,7 @@
 
 One area of the catalog described in [`crate::text`]'s header, covering
 [`crate::panels::attachments`] and the three apply arms in
-[`crate::app::actions::attachments`] that report what those verbs did.
+`pdfcer_gui_attachments::attachments` that report what those verbs did.
 
 ## What this surface is about, in one paragraph
 

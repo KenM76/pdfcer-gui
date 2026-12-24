@@ -19,6 +19,6 @@ seam (`shot vp=` goes unacknowledged for this window), so the check keeps no
 picture.
 
 The grey arm, falsified twice: painting every part red in
-`app::actions::models::assemble` fails it (`uncoloured=0`), and handing red
+`pdfcer_gui_3d::assembly::assemble` fails it (`uncoloured=0`), and handing red
 colours to the viewer's renderer alone fails it on `chromatic` (21208
 coloured pixels).

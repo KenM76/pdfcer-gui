@@ -5,14 +5,16 @@ use pdfcer_core::threed::{
     ThreeDArtwork, ThreeDFormat, ThreeDMeasurement, ThreeDSavedView, extract_3d, list_3d_with_notes,
 };
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::Host;
 use crate::text::panels::models as t;
 
 /// Write `artwork`'s data, as stored, to a file the operator picks.
 ///
 /// The row is re-listed first and acted on only if it is still identical, so
 /// an edit since the click is refused rather than saving a different model.
-pub(super) fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
+pub fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
     let epoch = doc.edit_epoch;
     let found = if list_3d_with_notes(&*doc.session).0.contains(artwork) {
         extract_3d(&doc.session.view(), artwork).map_err(|e| t::extract_failed(&e.to_string()))
@@ -26,7 +28,7 @@ pub(super) fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-save-declined page={}", artwork.page_index)
             });
-            super::record_note(epoch, said);
+            crate::record_note(epoch, said);
             return;
         }
     };
@@ -35,9 +37,7 @@ pub(super) fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
     let extension = format.map_or("bin", ThreeDFormat::extension);
     let suggested = suggested(doc, artwork, extension);
 
-    let crate::app::files::Picked::Path(target) =
-        crate::app::files::pick_attachment_target(&suggested)
-    else {
+    let Some(target) = (host.pick_attachment_target)(&suggested) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "model-save-cancelled".to_owned()
@@ -63,25 +63,25 @@ pub(super) fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
                 (None, _) => notes.push(t::unrecognised().to_owned()),
                 _ => {}
             }
-            super::record_edit_disclosure(Some(super::EditDisclosure { epoch, notes }));
+            crate::record_edit_disclosure(Some(crate::EditDisclosure { epoch, notes }));
         }
         Err(error) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-save-failed kind={:?}", error.kind())
             });
-            super::record_note(epoch, t::save_failed(&error.to_string()));
+            crate::record_note(epoch, t::save_failed(&error.to_string()));
         }
     }
 }
 
 #[cfg(feature = "3d")]
-pub(crate) use pdfcer_gui_3d::assembly::{Assembled, load_view, mesh_bytes};
+pub use pdfcer_gui_3d::assembly::{Assembled, load_view, mesh_bytes};
 
 /// Decode `artwork` and write its triangles as STL or OBJ, chosen by the
 /// picked file's ending.
 #[cfg(feature = "3d")]
-pub(super) fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
+pub fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
     let epoch = doc.edit_epoch;
     let data = if list_3d_with_notes(&*doc.session).0.contains(artwork) {
         extract_3d(&doc.session.view(), artwork)
@@ -98,12 +98,11 @@ pub(super) fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("mesh-save-declined page={}", artwork.page_index)
             });
-            super::record_note(epoch, said);
+            crate::record_note(epoch, said);
             return;
         }
     };
-    let crate::app::files::Picked::Path(target) = crate::app::files::pick_mesh_target(&suggested)
-    else {
+    let Some(target) = (host.pick_mesh_target)(&suggested) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "mesh-save-cancelled".to_owned()
@@ -120,11 +119,22 @@ pub(super) fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
                 // ui-text-exempt: diagnostic trace, never displayed
                 "mesh-save-refused".to_owned()
             });
-            super::record_note(epoch, said);
+            crate::record_note(epoch, said);
             return;
         }
     };
-    match std::fs::write(&target, &meshed.bytes) {
+    write_mesh(epoch, &target, obj, &meshed);
+}
+
+/// Write `meshed` to `target` and disclose what was written, or why not.
+#[cfg(feature = "3d")]
+fn write_mesh(
+    epoch: u64,
+    target: &std::path::Path,
+    obj: bool,
+    meshed: &pdfcer_gui_3d::assembly::Meshed,
+) {
+    match std::fs::write(target, &meshed.bytes) {
         Ok(()) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
@@ -157,14 +167,14 @@ pub(super) fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
             if meshed.best_fit > 0 {
                 notes.push(t::mesh_best_fit(meshed.best_fit));
             }
-            super::record_edit_disclosure(Some(super::EditDisclosure { epoch, notes }));
+            crate::record_edit_disclosure(Some(crate::EditDisclosure { epoch, notes }));
         }
         Err(error) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("mesh-save-failed kind={:?}", error.kind())
             });
-            super::record_note(epoch, t::save_failed(&error.to_string()));
+            crate::record_note(epoch, t::save_failed(&error.to_string()));
         }
     }
 }
@@ -172,7 +182,7 @@ pub(super) fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
 /// Without the `3d` feature the button is not drawn, so this is unreachable
 /// from the panel.
 #[cfg(not(feature = "3d"))]
-pub(super) fn save_mesh(_doc: &mut OpenDoc, _artwork: &ThreeDArtwork) {
+pub fn save_mesh(_doc: &mut OpenDoc, _artwork: &ThreeDArtwork, _host: &Host) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         "mesh-save-declined reason=built-without-3d".to_owned()
@@ -196,12 +206,16 @@ fn suggested(doc: &OpenDoc, artwork: &ThreeDArtwork, extension: &str) -> std::pa
 /// Write `bytes`, a picture the 3D viewer drew of `artwork`, to a file the
 /// operator picks: a JPEG when it is a 360° picture, else a PNG. The document
 /// is not changed.
-pub(super) fn save_picture(doc: &mut OpenDoc, artwork: &ThreeDArtwork, bytes: &[u8], sphere: bool) {
+pub fn save_picture(
+    doc: &mut OpenDoc,
+    artwork: &ThreeDArtwork,
+    bytes: &[u8],
+    sphere: bool,
+    host: &Host,
+) {
     let epoch = doc.edit_epoch;
     let suggested = suggested(doc, artwork, if sphere { "jpg" } else { "png" });
-    let crate::app::files::Picked::Path(target) =
-        crate::app::files::pick_picture_target(&suggested, sphere)
-    else {
+    let Some(target) = (host.pick_picture_target)(&suggested, sphere) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "model-picture-cancelled".to_owned()
@@ -218,23 +232,21 @@ pub(super) fn save_picture(doc: &mut OpenDoc, artwork: &ThreeDArtwork, bytes: &[
                     u8::from(sphere)
                 )
             });
-            super::record_note(epoch, t::picture_saved(&target.display().to_string()));
+            crate::record_note(epoch, t::picture_saved(&target.display().to_string()));
         }
         Err(error) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-picture-failed kind={:?}", error.kind())
             });
-            super::record_note(epoch, t::save_failed(&error.to_string()));
+            crate::record_note(epoch, t::save_failed(&error.to_string()));
         }
     }
 }
 
 /// Pick a picture file and make it the page picture of `artwork`.
-pub(super) fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
-    let crate::app::files::Picked::Path(source) =
-        crate::app::files::pick_image_source(crate::text::images::window_title())
-    else {
+pub fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
+    let Some(source) = (host.pick_image_source)(crate::text::images::window_title()) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "model-poster-cancelled".to_owned()
@@ -244,7 +256,7 @@ pub(super) fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
     match std::fs::read(&source) {
         Ok(picture) => {
             let image = pdfcer_core::image_import::import(&picture).map_err(|e| e.to_string());
-            set_poster(doc, artwork, image);
+            set_poster(doc, artwork, image, host);
         }
         Err(error) => {
             crate::diag::trace(|| {
@@ -254,7 +266,7 @@ pub(super) fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
                     error.kind()
                 )
             });
-            super::record_note(doc.edit_epoch, t::poster_unreadable(&error.to_string()));
+            crate::record_note(doc.edit_epoch, t::poster_unreadable(&error.to_string()));
         }
     }
 }
@@ -262,10 +274,11 @@ pub(super) fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork) {
 /// Replace the page picture of `artwork` with `picture`, fitted inside its
 /// rectangle: one undo entry. Refused, with a sentence, when the model moved
 /// or the picture could not be built (`Err` carries the engine's reason).
-pub(super) fn set_poster(
+pub fn set_poster(
     doc: &mut OpenDoc,
     artwork: &ThreeDArtwork,
     picture: Result<ImportedImage, String>,
+    host: &Host,
 ) {
     let page = artwork.page_index;
     let listed = list_3d_with_notes(&*doc.session).0.contains(artwork);
@@ -282,7 +295,7 @@ pub(super) fn set_poster(
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-poster-declined page={page} reason={reason}")
             });
-            super::record_note(doc.edit_epoch, said);
+            crate::record_note(doc.edit_epoch, said);
             return;
         }
     };
@@ -296,7 +309,7 @@ pub(super) fn set_poster(
             pdfcer_gui_base::picture::samples_route(&image)
         )
     });
-    super::apply::vector_edit(doc, "set-3d-poster", page, 1, |session| {
+    host.edit.run(doc, "set-3d-poster", page, 1, |session| {
         session
             .three_d_mut()
             .set_3d_poster(page, annot, &image)
@@ -307,12 +320,13 @@ pub(super) fn set_poster(
 /// Give saved view `view_index` of `artwork` these measurements: one undo entry
 /// that touches nothing else. Refused, with a sentence, when the model moved
 /// since the viewer opened.
-pub(super) fn set_view_measurements(
+pub fn set_view_measurements(
     doc: &mut OpenDoc,
     artwork: &ThreeDArtwork,
     view_index: usize,
     measurements: &[ThreeDMeasurement],
     said: Vec<String>,
+    host: &Host,
 ) {
     let page = artwork.page_index;
     let Some(annot) = artwork.annot_id.filter(|_| still_listed(doc, artwork)) else {
@@ -320,10 +334,10 @@ pub(super) fn set_view_measurements(
             // ui-text-exempt: diagnostic trace, never displayed
             format!("model-views-declined page={page} reason=moved")
         });
-        super::record_note(doc.edit_epoch, t::views_not_set().to_owned());
+        crate::record_note(doc.edit_epoch, t::views_not_set().to_owned());
         return;
     };
-    super::apply::vector_edit(doc, "set-3d-view-measures", page, 1, |session| {
+    host.edit.run(doc, "set-3d-view-measures", page, 1, |session| {
         session
             .three_d_mut().set_3d_view_measurements(page, annot, view_index, measurements)
             .map(|outcome| {
@@ -347,12 +361,13 @@ pub(super) fn set_view_measurements(
 /// Write `views` into `artwork`'s 3D stream, opening on `default`: one undo
 /// entry, replacing the views it held. Refused, with a sentence, when the
 /// model moved since the viewer opened.
-pub(super) fn set_views(
+pub fn set_views(
     doc: &mut OpenDoc,
     artwork: &ThreeDArtwork,
     views: &[ThreeDSavedView],
     default: usize,
     said: Vec<String>,
+    host: &Host,
 ) {
     let page = artwork.page_index;
     let Some(annot) = artwork.annot_id.filter(|_| still_listed(doc, artwork)) else {
@@ -360,7 +375,7 @@ pub(super) fn set_views(
             // ui-text-exempt: diagnostic trace, never displayed
             format!("model-views-declined page={page} reason=moved")
         });
-        super::record_note(doc.edit_epoch, t::views_not_set().to_owned());
+        crate::record_note(doc.edit_epoch, t::views_not_set().to_owned());
         return;
     };
     crate::diag::trace(|| {
@@ -372,7 +387,7 @@ pub(super) fn set_views(
             artwork.view_count
         )
     });
-    super::apply::vector_edit(doc, "set-3d-views", page, 1, |session| {
+    host.edit.run(doc, "set-3d-views", page, 1, |session| {
         session
             .three_d_mut()
             .set_3d_views(page, annot, views, Some(default))
@@ -425,7 +440,7 @@ mod tests {
     /// pair the section and the save verb rely on.
     #[test]
     fn an_inserted_model_is_listed_and_extracts_unchanged() {
-        let (doc, _pages) = crate::app::blank::document().expect("the template parses");
+        let (doc, _pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         let mut session = EditSession::new(doc);
         let data = b"PRC\x08\x00 not a real model".to_vec();
         let rect = Rect {

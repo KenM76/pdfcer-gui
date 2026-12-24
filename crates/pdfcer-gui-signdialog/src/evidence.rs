@@ -1,7 +1,7 @@
 //! The Add validation evidence window: whether the signers' own certificates
 //! go in, and, on a document certified with no changes permitted, the
 //! operator's acceptance of the risk. The work happens in
-//! `app::actions::evidence`, which opens the file picker.
+//! `verbs::evidence`, which opens the file picker.
 
 use egui::Ui;
 
@@ -108,7 +108,7 @@ impl EvidenceDialog {
 }
 
 /// The window for the current document; `None` when none is open or it
-/// carries no signature, which `app::actions::evidence` refuses with its
+/// carries no signature, which `verbs::evidence` refuses with its
 /// own sentence.
 pub fn open_for(status: &Status) -> Option<EvidenceDialog> {
     match status {

@@ -2,7 +2,7 @@
 //!
 //! One area of the catalog described in [`crate::text`]'s header, covering
 //! `pdfcer_gui::panels::attachments` and the three apply arms in
-//! `pdfcer_gui::app::actions::attachments` that report what those verbs did.
+//! `pdfcer_gui_attachments::attachments` that report what those verbs did.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/attachments.md`.
 

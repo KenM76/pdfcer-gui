@@ -1,4 +1,4 @@
-//! # `app::actions::handsign` — write a hand signature into the page, inside its box
+//! Write a hand signature into the page, inside its box.
 //!
 //! Contract: a drawn signature is one `EditSession::add_markup_as_content`
 //! Ink call, a typed one is one `EditSession::add_text` call in an embedded
@@ -10,7 +10,7 @@
 //! which is how `app::handsigned` later finds the box signed. The `/Sig` field is not touched, so a
 //! certificate signature can still be added to it later.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
 use pdfcer_core::annot_author::{Color, MarkupSpec};
 use pdfcer_core::edit::{MarkupOptions, NewImage};
@@ -20,11 +20,13 @@ use pdfcer_gui_base::handsign::place::{self, Placement};
 use pdfcer_gui_base::handsign::typed::{self, Typed};
 use pdfcer_gui_base::handsign::{self, Mark, Signature};
 
-use super::funnel::vector_edit;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer::canvas_to_pdf_space;
+
+use super::Host;
 
 mod adjust;
-use crate::app::state::OpenDoc;
-pub(in crate::app::actions) use adjust::adjust;
+pub use adjust::adjust;
 
 /// The ink: a dark blue-black, the colour of a ballpoint signature, so it
 /// reads as handwriting beside black form text. A document colour, not a
@@ -33,13 +35,14 @@ const INK: (f64, f64, f64) = (0.05, 0.10, 0.35);
 
 /// Write `signature` as content into the box `rect` (canvas space) on
 /// `page`, where `placement` puts it, or by the fit rule when it is `None`.
-pub(super) fn place(
+pub fn place(
     doc: &mut OpenDoc,
     field: &str,
     page: usize,
     rect: egui::Rect,
     signature: &Signature,
     placement: Option<Placement>,
+    host: &Host,
 ) {
     let at = Target {
         field,
@@ -48,9 +51,9 @@ pub(super) fn place(
         placement,
     };
     match signature {
-        Signature::Drawn(mark) => place_drawn(doc, &at, mark),
-        Signature::Typed(typed) => place_typed(doc, &at, typed),
-        Signature::Picture(picture) => place_picture(doc, &at, picture),
+        Signature::Drawn(mark) => place_drawn(doc, host, &at, mark),
+        Signature::Typed(typed) => place_typed(doc, host, &at, typed),
+        Signature::Picture(picture) => place_picture(doc, host, &at, picture),
     }
 }
 
@@ -67,7 +70,7 @@ fn refuse(page: usize, via: &str, reason: &str) {
     crate::diag::trace(|| format!("hand-sign-refused via={via} page={page} reason={reason}"));
 }
 
-fn place_drawn(doc: &mut OpenDoc, at: &Target, mark: &Mark) {
+fn place_drawn(doc: &mut OpenDoc, host: &Host, at: &Target, mark: &Mark) {
     let (field, page) = (at.field, at.page);
     let fitted = mark
         .has_extent()
@@ -91,10 +94,7 @@ fn place_drawn(doc: &mut OpenDoc, at: &Target, mark: &Mark) {
         .map(|stroke| {
             stroke
                 .iter()
-                .map(|p| {
-                    crate::viewer::canvas_to_pdf_space(*p, sheet)
-                        .map(|q| (f64::from(q.x), f64::from(q.y)))
-                })
+                .map(|p| canvas_to_pdf_space(*p, sheet).map(|q| (f64::from(q.x), f64::from(q.y))))
                 .collect()
         })
         .collect();
@@ -114,22 +114,22 @@ fn place_drawn(doc: &mut OpenDoc, at: &Target, mark: &Mark) {
         hand_signature: Some(field.to_owned()),
         ..MarkupOptions::default()
     };
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "place-hand-signature", options)
-    else {
+    let Some((options, receipt)) = (host.draw_layer)(doc, "place-hand-signature", options) else {
         return;
     };
     let mut applied = None;
-    vector_edit(doc, "place-hand-signature", page, 1, |session| {
-        session
-            .annotations_mut()
-            .add_markup_as_content(page, &spec, &options)
-            .map(|outcome| {
-                applied = Some(outcome.objects.clone());
-                let mut notes = outcome.paste.disclosures;
-                notes.extend(receipt);
-                notes
-            })
-    });
+    host.edit
+        .run(doc, "place-hand-signature", page, 1, |session| {
+            session
+                .annotations_mut()
+                .add_markup_as_content(page, &spec, &options)
+                .map(|outcome| {
+                    applied = Some(outcome.objects.clone());
+                    let mut notes = outcome.paste.disclosures;
+                    notes.extend(receipt);
+                    notes
+                })
+        });
     let Some(objects) = applied else {
         return;
     };
@@ -145,7 +145,7 @@ fn place_drawn(doc: &mut OpenDoc, at: &Target, mark: &Mark) {
     });
 }
 
-fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
+fn place_typed(doc: &mut OpenDoc, host: &Host, at: &Target, typed: &Typed) {
     let (field, page) = (at.field, at.page);
     let Some(face) = typed::faces().iter().find(|f| f.label == typed.face) else {
         refuse(page, "type", "no-face");
@@ -182,7 +182,7 @@ fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
         refuse(page, "type", "turned-page");
         return;
     }
-    let Some(origin) = crate::viewer::canvas_to_pdf_space(fit.origin, sheet) else {
+    let Some(origin) = canvas_to_pdf_space(fit.origin, sheet) else {
         refuse(page, "type", "unmappable");
         return;
     };
@@ -197,7 +197,7 @@ fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
     .with_size(f64::from(size))
     .with_color(NewTextColor::Rgb(INK.0, INK.1, INK.2))
     .with_hand_signature(field);
-    let Ok(layer) = super::drawlayer::for_add(doc, "place-typed-signature") else {
+    let Ok(layer) = (host.layer_for_add)(doc, "place-typed-signature") else {
         return;
     };
     let req = match &layer {
@@ -206,23 +206,19 @@ fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
     };
     let receipt = layer.map(|l| l.receipt);
     let before = doc.edit_epoch;
-    vector_edit(doc, "place-typed-signature", page, 1, |session| {
-        session.text_mut().add_text(&req).map(|report| {
-            let mut notes = report.disclosures;
-            notes.extend(receipt);
-            notes
-        })
-    });
-    if doc.edit_epoch == before {
-        return;
-    }
-    let depth = doc.session.undo_depth();
-    let tagged = u8::from(tagged(doc, field, page));
-    crate::diag::trace(|| {
+    host.add_text
+        .run(doc, "place-typed-signature", page, 1, |session| {
+            session.text_mut().add_text(&req).map(|report| {
+                let mut notes = report.disclosures;
+                notes.extend(receipt);
+                notes
+            })
+        });
+    placed(doc, at, before, |depth, tagged| {
         // ui-text-exempt: diagnostic trace, never displayed. No field name or
         // typed name: both are the operator's own text.
         format!(
-            "hand-sign-placed via=type page={page} face={} chars={} size={size:.1} undo_depth={depth} tagged={tagged}",
+            "hand-sign-placed via=type page={page} face={} chars={} size={size:.1} undo_depth={depth} tagged={tagged}", // ui-text-exempt: diagnostic trace
             face.label.replace(' ', "_"),
             typed.name.chars().count()
         )
@@ -231,7 +227,7 @@ fn place_typed(doc: &mut OpenDoc, at: &Target, typed: &Typed) {
 
 /// A picture signature: one `add_image`, stretched to the ink rectangle,
 /// whose proportions are the picture's own unless the operator chose others.
-fn place_picture(doc: &mut OpenDoc, at: &Target, picture: &SigPicture) {
+fn place_picture(doc: &mut OpenDoc, host: &Host, at: &Target, picture: &SigPicture) {
     let (field, page) = (at.field, at.page);
     let image = match picture.image() {
         Ok(image) => image,
@@ -258,8 +254,7 @@ fn place_picture(doc: &mut OpenDoc, at: &Target, picture: &SigPicture) {
         refuse(page, "picture", "turned-page");
         return;
     }
-    let corners = crate::viewer::canvas_to_pdf_space(ink.min, sheet)
-        .zip(crate::viewer::canvas_to_pdf_space(ink.max, sheet));
+    let corners = canvas_to_pdf_space(ink.min, sheet).zip(canvas_to_pdf_space(ink.max, sheet));
     let Some((a, b)) = corners else {
         refuse(page, "picture", "unmappable");
         return;
@@ -271,46 +266,53 @@ fn place_picture(doc: &mut OpenDoc, at: &Target, picture: &SigPicture) {
         ury: f64::from(a.y.max(b.y)),
     };
     let alpha = u8::from(image.soft_mask.is_some());
-    let Ok(layer) = super::drawlayer::for_add(doc, "place-picture-signature") else {
+    let Ok(layer) = (host.layer_for_add)(doc, "place-picture-signature") else {
         return;
     };
     let before = doc.edit_epoch;
-    vector_edit(doc, "place-picture-signature", page, 1, |session| {
-        let spec = NewImage::new(page, rect, &image)
-            .stretching()
-            .as_hand_signature(field);
-        let spec = match &layer {
-            Some(l) => spec.on_layer(l.id),
-            None => spec,
-        };
-        session.add_image(&spec).map(|outcome| {
-            let d = &outcome.disclosures;
-            let mut notes = crate::text::images::placement_disclosures(
-                d.effective_dpi,
-                d.below_screen_resolution,
-                d.letterboxed,
-                d.aspect_distorted,
-                d.recompressed,
-                d.source_bytes,
-                d.stored_bytes,
-            );
-            notes.extend(crate::text::images::source_decoding_notes(d));
-            notes.extend(layer.map(|l| l.receipt));
-            notes
-        })
+    host.edit
+        .run(doc, "place-picture-signature", page, 1, |session| {
+            let spec = NewImage::new(page, rect, &image)
+                .stretching()
+                .as_hand_signature(field);
+            let spec = match &layer {
+                Some(l) => spec.on_layer(l.id),
+                None => spec,
+            };
+            session.add_image(&spec).map(|outcome| {
+                let d = &outcome.disclosures;
+                let mut notes = crate::text::images::placement_disclosures(
+                    d.effective_dpi,
+                    d.below_screen_resolution,
+                    d.letterboxed,
+                    d.aspect_distorted,
+                    d.recompressed,
+                    d.source_bytes,
+                    d.stored_bytes,
+                );
+                notes.extend(crate::text::images::source_decoding_notes(d));
+                notes.extend(layer.map(|l| l.receipt));
+                notes
+            })
+        });
+    placed(doc, at, before, |depth, tagged| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        format!(
+            "hand-sign-placed via=picture page={page} undo_depth={depth} tagged={tagged} clear_white={} alpha={alpha}", // ui-text-exempt: diagnostic trace
+            u8::from(picture.clear_white)
+        )
     });
+}
+
+/// Trace a placement that landed (the edit epoch moved past `before`), with
+/// the undo depth and whether the mark reads back tagged.
+fn placed(doc: &OpenDoc, at: &Target, before: u64, line: impl FnOnce(usize, u8) -> String) {
     if doc.edit_epoch == before {
         return;
     }
     let depth = doc.session.undo_depth();
-    let tagged = u8::from(tagged(doc, field, page));
-    crate::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        format!(
-            "hand-sign-placed via=picture page={page} undo_depth={depth} tagged={tagged} clear_white={} alpha={alpha}",
-            u8::from(picture.clear_white)
-        )
-    });
+    let tagged = u8::from(tagged(doc, at.field, at.page));
+    crate::diag::trace(|| line(depth, tagged));
 }
 
 /// Whether `page` now reads back a hand-signature tag naming `field`.

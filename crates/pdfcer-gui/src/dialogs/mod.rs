@@ -165,7 +165,7 @@ pub use pdfcer_gui_signdialog::{evidence, sign};
 /// The *Sign here* window (`handsign`): a signature drawn by hand, placed in a box.
 pub use pdfcer_gui_signdialog::{handsign, signature};
 /// The pickers and grip painter the signature windows are handed.
-mod signhost;
+pub(crate) mod signhost;
 /// The Remove-fonts confirmation - the destructive twin of `embed`, and the
 /// disclosure surface its own scaffold entry named as the thing blocking it.
 pub use pdfcer_gui_optimize::dialogs::unembed;

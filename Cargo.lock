@@ -3208,6 +3208,7 @@ dependencies = [
  "pdfcer-gui-3d",
  "pdfcer-gui-align",
  "pdfcer-gui-annots",
+ "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
@@ -3266,6 +3267,17 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-funnel",
  "pdfcer-gui-properties",
+]
+
+[[package]]
+name = "pdfcer-gui-attachments"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-3d",
+ "pdfcer-core",
+ "pdfcer-gui-3d",
+ "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
 ]
 
 [[package]]
@@ -3494,6 +3506,7 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
  "pdfcer-render",
 ]
 

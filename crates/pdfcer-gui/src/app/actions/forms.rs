@@ -50,7 +50,14 @@ pub fn apply(doc: &mut OpenDoc, action: FieldAction) {
             page,
             from,
             to,
-        } => super::handsign::adjust(doc, &field, page, from, to),
+        } => pdfcer_gui_signdialog::verbs::handsign::adjust(
+            doc,
+            &field,
+            page,
+            from,
+            to,
+            &super::signing::HOST,
+        ),
         // Unreachable rather than unhandled: `super::apply` holds the dialog
         // and defaults state these need.
         other => debug_assert!(

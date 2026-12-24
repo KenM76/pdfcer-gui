@@ -1284,7 +1284,7 @@ pub enum AttachmentAction {
     /// `extract_attachment`'s docs warn that *"the view must be the one the
     /// `Attachment` was listed from"* — an `Attachment` carries object ids, and
     /// an id only means something relative to a document — so the listing and
-    /// the extraction have to happen in one breath. `pdfcer_gui::app::actions::attachments::save_copy` does exactly
+    /// the extraction have to happen in one breath. `pdfcer_gui_attachments::attachments::save_copy` does exactly
     /// that, against the session as it stands when the save runs, which is the
     /// only reading that can be defended.
     SaveCopy {

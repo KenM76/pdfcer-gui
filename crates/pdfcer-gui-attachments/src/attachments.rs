@@ -1,14 +1,16 @@
-//! # `app::actions::attachments` — the three verbs whose subject is a whole
+//! # `pdfcer_gui_attachments::attachments` — the three verbs whose subject is a whole
 //! FILE living inside the document
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/attachments.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-attachments/attachments.md`.
 
 use pdfcer_core::attachments::{self, Attachment, AttachmentKind};
 use pdfcer_core::edit::EditError;
 #[cfg(test)]
 use pdfcer_core::object::ObjId;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::Host;
 use crate::text::panels::attachments as t;
 
 pub use pdfcer_gui_base::subactions::AttachmentRef;
@@ -16,17 +18,17 @@ pub use pdfcer_gui_base::subactions::AttachmentRef;
 pub use pdfcer_gui_base::editactions::AttachmentAction;
 
 /// Apply one attachment verb.
-pub(super) fn apply(doc: &mut OpenDoc, action: AttachmentAction) {
+pub fn apply(doc: &mut OpenDoc, action: AttachmentAction, host: &Host) {
     match action {
-        AttachmentAction::Attach { description } => attach(doc, description.as_deref()),
-        AttachmentAction::Detach { key, name } => detach(doc, &key, &name),
-        AttachmentAction::SaveCopy { at, name } => save_copy(doc, &at, &name),
-        AttachmentAction::Paste { clip, replacing } => paste(doc, &clip, replacing),
-        AttachmentAction::SaveModel { artwork } => super::models::save(doc, &artwork),
+        AttachmentAction::Attach { description } => attach(doc, description.as_deref(), host),
+        AttachmentAction::Detach { key, name } => detach(doc, &key, &name, host),
+        AttachmentAction::SaveCopy { at, name } => save_copy(doc, &at, &name, host),
+        AttachmentAction::Paste { clip, replacing } => paste(doc, &clip, replacing, host),
+        AttachmentAction::SaveModel { artwork } => crate::models::save(doc, &artwork, host),
         AttachmentAction::InsertModel { page, placement } => {
-            super::model_insert::insert(doc, page, &placement);
+            crate::model_insert::insert(doc, page, &placement, host);
         }
-        AttachmentAction::SaveMesh { artwork } => super::models::save_mesh(doc, &artwork),
+        AttachmentAction::SaveMesh { artwork } => crate::models::save_mesh(doc, &artwork, host),
         // Opened in `apply`, which holds the dialogs; without `3d` there is
         // no button.
         AttachmentAction::ViewModel { .. } => {}
@@ -37,33 +39,47 @@ pub(super) fn apply(doc: &mut OpenDoc, action: AttachmentAction) {
             rgba,
         } => {
             let image = pdfcer_core::image_import::ImportedImage::from_rgba8(width, height, &rgba);
-            super::models::set_poster(doc, &artwork, image.map_err(|e| e.to_string()));
+            crate::models::set_poster(doc, &artwork, image.map_err(|e| e.to_string()), host);
         }
         AttachmentAction::SetModelViews {
             artwork,
             views,
             default,
             notes,
-        } => super::models::set_views(doc, &artwork, &views, default, notes),
+        } => crate::models::set_views(doc, &artwork, &views, default, notes, host),
         AttachmentAction::SetViewMeasurements {
             artwork,
             view_index,
             measurements,
             notes,
-        } => super::models::set_view_measurements(doc, &artwork, view_index, &measurements, notes),
-        AttachmentAction::PickModelPoster { artwork } => super::models::pick_poster(doc, &artwork),
+        } => crate::models::set_view_measurements(
+            doc,
+            &artwork,
+            view_index,
+            &measurements,
+            notes,
+            host,
+        ),
+        AttachmentAction::PickModelPoster { artwork } => {
+            crate::models::pick_poster(doc, &artwork, host)
+        }
         AttachmentAction::SaveModelPicture {
             artwork,
             bytes,
             sphere,
         } => {
-            super::models::save_picture(doc, &artwork, &bytes, sphere);
+            crate::models::save_picture(doc, &artwork, &bytes, sphere, host);
         }
     }
 }
 
 /// **Attach the clipboard's file**, disclosing a replacement if there was one.
-fn paste(doc: &mut OpenDoc, clip: &pdfcer_core::attachments::AttachmentClip, replacing: bool) {
+fn paste(
+    doc: &mut OpenDoc,
+    clip: &pdfcer_core::attachments::AttachmentClip,
+    replacing: bool,
+    host: &Host,
+) {
     let name = clip.name.clone();
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
@@ -72,7 +88,7 @@ fn paste(doc: &mut OpenDoc, clip: &pdfcer_core::attachments::AttachmentClip, rep
             clip.bytes.len()
         )
     });
-    super::apply::vector_edit(doc, "paste-attachment", 0, 1, |session| {
+    host.edit.run(doc, "paste-attachment", 0, 1, |session| {
         session.attachments_mut().paste_attachment(clip).map(|_| {
             vec![if replacing {
                 crate::text::attachclip::pasted_over(&name)
@@ -85,8 +101,8 @@ fn paste(doc: &mut OpenDoc, clip: &pdfcer_core::attachments::AttachmentClip, rep
 
 /// **Embed a file**, as one undoable command, disclosing what the page cannot
 /// show.
-fn attach(doc: &mut OpenDoc, description: Option<&str>) {
-    let Some((source, bytes)) = read_attach_source(doc) else {
+fn attach(doc: &mut OpenDoc, description: Option<&str>, host: &Host) {
+    let Some((source, bytes)) = read_attach_source(doc, host) else {
         return;
     };
 
@@ -98,7 +114,7 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
     // Captured before the closure borrows the session: `record_note` needs the
     // epoch the document is on *now*, because a refusal produces no new one.
     // Stamping it is what makes the sentence stand until the next real edit
-    // moves past it — see `super::disclosure`.
+    // moves past it — see `pdfcer_gui_base::editdisclosure`.
     let epoch = doc.edit_epoch;
     let (options, modified) = attach_options(&source, description);
 
@@ -124,19 +140,19 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
         )
     });
 
-    super::apply::vector_edit(doc, "attach-file", 0, 1, |session| {
+    host.edit.run(doc, "attach-file", 0, 1, |session| {
         match session
             .attachments_mut()
             .attach_file_with(&name, &bytes, &options)
         {
             Ok(_) => Ok(vec![t::attached(&name, size)]),
             // The refusal is inspected here and the error is still returned,
-            // which is `super::forms::adopt`'s pattern and its argument:
+            // which is `pdfcer_gui::app::actions::forms::adopt`'s pattern and its argument:
             // recording is for the operator, returning is for the trace, and
             // the two are not the same text and must not become each other.
             Err(error) => {
                 if matches!(error, EditError::AttachmentTreeUnsupported) {
-                    super::record_note(epoch, t::attach_refused_multi_node_tree().to_owned());
+                    crate::record_note(epoch, t::attach_refused_multi_node_tree().to_owned());
                 }
                 Err(error)
             }
@@ -145,9 +161,8 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>) {
 }
 
 /// Pick the file to embed and read it; `None` (traced, noted) when cancelled or unreadable.
-fn read_attach_source(doc: &OpenDoc) -> Option<(std::path::PathBuf, Vec<u8>)> {
-    let crate::app::files::Picked::Path(source) = crate::app::files::pick_attachment_source()
-    else {
+fn read_attach_source(doc: &OpenDoc, host: &Host) -> Option<(std::path::PathBuf, Vec<u8>)> {
+    let Some(source) = (host.pick_attachment_source)() else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             "attach-file-cancelled".to_owned()
@@ -162,7 +177,7 @@ fn read_attach_source(doc: &OpenDoc) -> Option<(std::path::PathBuf, Vec<u8>)> {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("attach-file-unreadable detail={error}")
             });
-            super::record_note(
+            crate::record_note(
                 doc.edit_epoch,
                 t::attach_source_unreadable(&error.to_string()),
             );
@@ -181,7 +196,7 @@ fn attach_options(
     let modified = std::fs::metadata(source)
         .and_then(|m| m.modified())
         .ok()
-        .and_then(crate::app::clock::pdf_date_of);
+        .and_then(pdfcer_gui_base::clock::pdf_date_of);
     let mut options = pdfcer_core::edit::AttachFileOptions::default();
     if let Some(d) = description {
         options = options.with_description(d);
@@ -194,7 +209,7 @@ fn attach_options(
 
 /// **Remove one document-level attachment**, as one undoable command,
 /// disclosing that its bytes are still in the file.
-fn detach(doc: &mut OpenDoc, key: &[u8], name: &str) {
+fn detach(doc: &mut OpenDoc, key: &[u8], name: &str, host: &Host) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         // `-requested`, for `attach-file-read`'s reason two functions up: the
@@ -203,7 +218,7 @@ fn detach(doc: &mut OpenDoc, key: &[u8], name: &str) {
         // harness reading either one reads the wrong one.
         format!("detach-file-requested key_len={} name={name:?}", key.len())
     });
-    super::apply::vector_edit(doc, "detach-file", 0, 1, |session| {
+    host.edit.run(doc, "detach-file", 0, 1, |session| {
         session
             .attachments_mut()
             .detach_file(key)
@@ -212,7 +227,7 @@ fn detach(doc: &mut OpenDoc, key: &[u8], name: &str) {
 }
 
 /// **Write one attachment out to a file the operator picks.**
-fn save_copy(doc: &mut OpenDoc, at: &AttachmentRef, name: &str) {
+fn save_copy(doc: &mut OpenDoc, at: &AttachmentRef, name: &str, host: &Host) {
     let epoch = doc.edit_epoch;
 
     // One borrow of one session: list, resolve, extract. See the header —
@@ -240,14 +255,12 @@ fn save_copy(doc: &mut OpenDoc, at: &AttachmentRef, name: &str) {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("attachment-save-declined name={name:?}")
             });
-            super::record_note(epoch, said);
+            crate::record_note(epoch, said);
             return;
         }
     };
 
-    let crate::app::files::Picked::Path(target) =
-        crate::app::files::pick_attachment_target(&suggested_path(doc, &safe.value))
-    else {
+    let Some(target) = (host.pick_attachment_target)(&suggested_path(doc, &safe.value)) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!("attachment-save-cancelled name={name:?}")
@@ -267,7 +280,7 @@ fn save_copy(doc: &mut OpenDoc, at: &AttachmentRef, name: &str) {
                 )
             });
             // The list is assembled and recorded once, because the slot holds
-            // ONE disclosure and the last writer would win — `super::export`
+            // ONE disclosure and the last writer would win — `pdfcer_gui::app::actions::export`
             // records the same constraint for the same reason.
             let mut notes = vec![t::saved(&target.display().to_string())];
             if safe.changed {
@@ -281,14 +294,14 @@ fn save_copy(doc: &mut OpenDoc, at: &AttachmentRef, name: &str) {
             if encrypted {
                 notes.push(t::may_be_encrypted().to_owned());
             }
-            super::record_edit_disclosure(Some(super::EditDisclosure { epoch, notes }));
+            crate::record_edit_disclosure(Some(crate::EditDisclosure { epoch, notes }));
         }
         Err(error) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("attachment-save-failed detail={error}")
             });
-            super::record_note(epoch, t::save_failed(&error.to_string()));
+            crate::record_note(epoch, t::save_failed(&error.to_string()));
         }
     }
 }
@@ -321,7 +334,7 @@ fn suggested_path(doc: &OpenDoc, safe_name: &str) -> std::path::PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::panels::objects::test_support::engine_fixture;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// The engine's own two-kinds fixture, listed.
     fn both_kinds() -> Vec<Attachment> {

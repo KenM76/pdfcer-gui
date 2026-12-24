@@ -11,11 +11,13 @@ use pdfcer_core::page_tree::Rect;
 use pdfcer_core::threed::{PlaceholderReason, ThreeDLighting, ThreeDPoster, ThreeDSpec};
 use pdfcer_gui_base::editactions::ModelPlacement;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::Host;
 use crate::text::panels::models as t;
 
 /// Read `placement.source` and place it, centred, on `page`.
-pub(super) fn insert(doc: &mut OpenDoc, page: usize, placement: &ModelPlacement) {
+pub fn insert(doc: &mut OpenDoc, page: usize, placement: &ModelPlacement, host: &Host) {
     let data = match std::fs::read(&placement.source) {
         Ok(data) => data,
         Err(error) => {
@@ -23,7 +25,7 @@ pub(super) fn insert(doc: &mut OpenDoc, page: usize, placement: &ModelPlacement)
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-insert-unreadable kind={:?}", error.kind())
             });
-            super::record_note(doc.edit_epoch, t::insert_unreadable(&error.to_string()));
+            crate::record_note(doc.edit_epoch, t::insert_unreadable(&error.to_string()));
             return;
         }
     };
@@ -40,14 +42,21 @@ pub(super) fn insert(doc: &mut OpenDoc, page: usize, placement: &ModelPlacement)
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("model-insert-refused error={error:?}")
             });
-            super::record_note(doc.edit_epoch, t::insert_refused(&error));
+            crate::record_note(doc.edit_epoch, t::insert_refused(&error));
             return;
         }
     };
     spec.activation = placement.activation;
     spec.render_poster = placement.render_poster;
     trace_requested(page, &spec, placement);
-    place(doc, page, &spec, placement.lighting, (notes, converted));
+    place(
+        doc,
+        page,
+        &spec,
+        placement.lighting,
+        (notes, converted),
+        host,
+    );
 }
 
 /// The bytes to embed and the conversion's notes, glTF converted to PRC
@@ -72,14 +81,14 @@ fn converted(
     if !placement.gltf_bake_occlusion {
         options.occlusion = pdfcer_3d::GltfOcclusion::Drop;
     }
-    match super::gltf::to_embed(&placement.source, data, options) {
+    match pdfcer_gui_3d::gltf::to_embed(&placement.source, data, options) {
         Ok(done) => Some(done),
         Err(why) => {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 "model-insert-gltf-refused".to_owned()
             });
-            super::record_note(doc.edit_epoch, why);
+            crate::record_note(doc.edit_epoch, why);
             None
         }
     }
@@ -122,13 +131,14 @@ fn place(
     spec: &ThreeDSpec,
     lighting: Option<ThreeDLighting>,
     (converted, unlit): (Vec<String>, bool),
+    host: &Host,
 ) {
     let format = spec.format.clone();
-    let Ok((options, receipt)) = super::drawlayer::onto(doc, "add-3d", MarkupOptions::default())
+    let Some((options, receipt)) = (host.draw_layer)(doc, "add-3d", MarkupOptions::default())
     else {
         return;
     };
-    super::apply::vector_edit(doc, "add-3d", page, 1, |session| {
+    host.edit.run(doc, "add-3d", page, 1, |session| {
         let outcome = session
             .three_d_mut()
             .add_3d_annotation(page, spec, &options)?;

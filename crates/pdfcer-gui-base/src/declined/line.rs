@@ -75,7 +75,7 @@ impl Declined {
             // engine's reuse branch — where a period is CORRECT, because
             // `Approvals.Engineer` is a real nested placeholder to sign into.
             // A sentence for it would be a sentence no operator can provoke.
-            // See `crate::app::actions::sign::worded`, which records that
+            // See `pdfcer_gui_signdialog::verbs::sign::worded`, which records that
             // absence where the missing arm would be.
             Self::DottedPartialName(supplied) => {
                 return std::borrow::Cow::Owned(crate::text::fieldclip::name_is_a_path(supplied));

@@ -23,3 +23,4 @@ pub mod protect;
 #[cfg(feature = "signing")]
 pub mod sign;
 pub mod signature;
+pub mod verbs;

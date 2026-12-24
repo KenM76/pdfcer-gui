@@ -4,34 +4,41 @@
 //! The engine returns the stamped file's bytes and the open document stays as
 //! it was, so this writes a second file the operator names, as Sign does, and
 //! never the open one. The server is asked over the network, bounded by
-//! `sign::timestamp::TIMEOUT`.
+//! `pdfcer_gui_base::sign::timestamp::TIMEOUT`.
 
 use pdfcer_core::sign::timestamp::DocTimestampRequest;
 
-use crate::app::files::{self, Picked};
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::editdisclosure::{record_note, record_notes};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::settings::SettingsExt;
+
+use crate::host::Pick;
 use crate::text::archive as t;
 
 /// Pick the target, ask `server` for a stamp, and write the copy.
-pub(super) fn stamp(doc: &mut OpenDoc, server: &str) {
-    let suggested = crate::sign::suggested_path(&doc.path, t::SUFFIX);
-    let Picked::Path(target) = files::pick_save_path(&suggested, t::window_title()) else {
+pub fn stamp(doc: &mut OpenDoc, server: &str, host: &super::Host) {
+    let suggested = pdfcer_gui_base::sign::suggested_path(&doc.path, t::SUFFIX);
+    let pick = Pick::SaveCopy {
+        suggested: &suggested,
+        title: t::window_title(),
+    };
+    let Some(target) = (host.window.pick)(pick) else {
         crate::diag::trace(|| "archive-cancelled".to_owned()); // ui-text-exempt: diagnostic trace, never displayed
         return;
     };
     let epoch = doc.edit_epoch;
     let note = |reason: &str, sentence: String| {
         crate::diag::trace(|| format!("archive-refused reason={reason}")); // ui-text-exempt: diagnostic trace, never displayed
-        crate::app::actions::record_note(epoch, sentence);
+        record_note(epoch, sentence);
     };
-    if crate::app::files::same_file(&target, &doc.path) {
+    if (host.same_file)(&target, &doc.path) {
         return note("source", t::not_the_source().to_owned());
     }
-    let Some(authority) = crate::sign::timestamp::authority_for(server) else {
+    let Some(authority) = pdfcer_gui_base::sign::timestamp::authority_for(server) else {
         return note("unavailable", t::unavailable().to_owned());
     };
     doc.render_worker.cancel_and_wait();
-    let options = crate::app::settings::SettingsExt::save_options(&doc.settings);
+    let options = doc.settings.save_options();
     let Some(session) = std::sync::Arc::get_mut(&mut doc.session) else {
         return note("session-held", t::busy().to_owned());
     };
@@ -68,7 +75,7 @@ pub(super) fn stamp(doc: &mut OpenDoc, server: &str) {
         &t::level(report.prior_signatures, report.dss_present),
     );
     let notes: Vec<String> = std::iter::once(written)
-        .chain(crate::app::rc4::after_save(report.rc4_keystream_reused))
+        .chain((host.after_save)(report.rc4_keystream_reused))
         .collect();
-    crate::app::actions::record_notes(epoch, notes);
+    record_notes(epoch, notes);
 }

@@ -1,4 +1,4 @@
-//! # `app::actions::handsign::adjust` — move or resize a placed hand signature
+//! Move or resize a placed hand signature.
 //!
 //! Contract: [`adjust`] maps the objects inside `field`'s hand-signature
 //! sequence on `page` from one page-space rectangle onto another with one
@@ -10,25 +10,27 @@
 //! `transform_objects` takes — valid for the revision they were read from,
 //! so they are read immediately before the transform.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/actions/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
 use pdfcer_core::page_tree::Rect as PageRect;
 use pdfcer_core::vector::{Matrix, TransformOptions};
 
-use super::super::funnel::vector_edit_on_page;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+
+use crate::verbs::Host;
 
 /// The smallest side, in points, either rectangle may have.
 const MIN_SIDE: f64 = 0.5;
 
 /// Move and scale `field`'s hand signature on `page` so what spans `from`
 /// spans `to`; both in PDF user space.
-pub(in crate::app::actions) fn adjust(
+pub fn adjust(
     doc: &mut OpenDoc,
     field: &str,
     page: usize,
     from: PageRect,
     to: PageRect,
+    host: &Host,
 ) {
     let Some(matrix) = onto(from, to) else {
         refuse(page, "degenerate");
@@ -42,7 +44,7 @@ pub(in crate::app::actions) fn adjust(
         }
     };
     let before = doc.edit_epoch;
-    vector_edit_on_page(
+    host.edit.run_on_page(
         doc,
         "adjust-hand-signature",
         page,

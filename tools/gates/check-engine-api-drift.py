@@ -438,6 +438,7 @@ MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui-textedit" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-measure" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-pages" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-attachments" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-objects" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-export" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-annots" / "Cargo.toml",

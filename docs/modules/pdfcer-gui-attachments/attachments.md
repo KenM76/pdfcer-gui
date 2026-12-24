@@ -1,4 +1,4 @@
-# `app::actions::attachments` — the three verbs whose subject is a whole
+# `pdfcer_gui_attachments::attachments` — the three verbs whose subject is a whole
 FILE living inside the document
 
 A sub-enum rather than three variants of [`super::Action`].

@@ -1,4 +1,4 @@
-# `app::actions::models` — place a 3D model on a page; save, view and re-picture one
+# `pdfcer_gui_attachments::models` — place a 3D model on a page; save, view and re-picture one
 
 Every verb is reached through `AttachmentAction`: those that open a native
 file dialog must run in the apply arm, never in a layout pass.

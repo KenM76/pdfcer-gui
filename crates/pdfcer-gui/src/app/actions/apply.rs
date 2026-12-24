@@ -493,14 +493,19 @@ impl PdfcerApp {
                 allow_no_changes,
             } => {
                 #[cfg(feature = "signing")]
-                super::evidence::add(doc, own_certs, allow_no_changes);
+                pdfcer_gui_signdialog::verbs::evidence::add(
+                    doc,
+                    own_certs,
+                    allow_no_changes,
+                    &super::signing::HOST,
+                );
                 #[cfg(not(feature = "signing"))]
                 let _ = (own_certs, allow_no_changes);
             }
             // Registered only with `timestamp`; without it nothing raises this.
             Action::ArchiveTimestamp { server } => {
                 #[cfg(feature = "timestamp")]
-                super::archive::stamp(doc, &server);
+                pdfcer_gui_signdialog::verbs::archive::stamp(doc, &server, &super::signing::HOST);
                 #[cfg(not(feature = "timestamp"))]
                 let _ = server;
             }
@@ -681,7 +686,15 @@ impl PdfcerApp {
                 rect,
                 signature,
                 placement,
-            }) => super::handsign::place(doc, &field, page, rect, &signature, placement),
+            }) => pdfcer_gui_signdialog::verbs::handsign::place(
+                doc,
+                &field,
+                page,
+                rect,
+                &signature,
+                placement,
+                &super::signing::HOST,
+            ),
             Action::Field(action) => super::forms::apply(doc, action),
             Action::BeginTextAnnot { page, kind, rect } => match kind {
                 crate::canvas::textannot::TextAnnotKind::Attachment => {
@@ -1243,7 +1256,9 @@ impl PdfcerApp {
                     }
                 }
             }
-            Action::Attachment(action) => super::attachments::apply(doc, action),
+            Action::Attachment(action) => {
+                super::attachments::apply(doc, action, &super::attaching::HOST);
+            }
             // The form-XObject family — give this page its own copy, today.
             //
             // One line, like its three neighbours. The one thing its module

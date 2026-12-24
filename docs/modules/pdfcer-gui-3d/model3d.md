@@ -109,14 +109,14 @@ set, every view written carries it (`ThreeDSavedView::with_lighting`).
 
 Below the picture, beside *Close*. *Save picture…* is on every model and
 queues `AttachmentAction::SaveModelPicture`, which
-`app::actions::models::save_picture` writes to a file the operator picks, PNG
+`pdfcer_gui_attachments::models::save_picture` writes to a file the operator picks, PNG
 or, for a 360° picture, JPEG; the document is not changed. *Use this view on the page* is on a model that
 is a `/3D` annotation of its own (`panels::attachments::models::has_own_poster`; a RichMedia asset has
 no page picture to replace). The press renders the current orbit through
 `render_model` at the last rendered picture's shape, 1200 pixels on the
 long side, on the engine's default white (the background the engine's own
 poster uses, not the theme's) and queues its RGBA samples as
-`AttachmentAction::SetModelPoster`; `app::actions::models::set_poster`
+`AttachmentAction::SetModelPoster`; `pdfcer_gui_attachments::models::set_poster`
 builds the image with `ImportedImage::from_rgba8` and applies it as one undo
 entry. A render failure replaces the picture with its sentence and queues
 nothing. Both buttons draw the same picture (`poster`); `PictureFor` says
@@ -140,7 +140,7 @@ from its `/Rect`; the last picture's shape when the rectangle has no area),
 and converts each with `ThreeDSavedView::from_camera`. When the view on screen
 is not the named view last chosen it is added as *Custom view*. The view on
 screen is the default. Queues `AttachmentAction::SetModelViews`, applied by
-`app::actions::models::set_views`; traces `model-view-views count= default=`.
+`pdfcer_gui_attachments::models::set_views`; traces `model-view-views count= default=`.
 A view that cannot be formed queues nothing and shows its sentence.
 
 ## Mesh fit
@@ -289,7 +289,7 @@ A picture saved to a file of its own still goes.
 
 The window lives in `pdfcer-gui-3d` as `pdfcer_gui_3d::model3d`; `pdfcer-gui`
 re-exports it at `dialogs::model3d` under the `3d` feature. The assembly half
-of `app::actions::models` (`Assembled`, `Unassembled`, `assemble`,
+of `pdfcer_gui_attachments::models` (`Assembled`, `Unassembled`, `assemble`,
 `assemble_as`, `refit`, `mesh_bytes`, `load_view`) is
 `pdfcer_gui_3d::assembly`; placing, saving and re-picturing stay in the app.
 The crate cannot see the app, so three things cross as arguments:

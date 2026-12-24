@@ -1,4 +1,4 @@
-//! # `app::actions::gltf` — **a glTF model becomes PRC before it is placed**
+//! # `pdfcer_gui_3d::gltf` — **a glTF model becomes PRC before it is placed**
 //!
 //! Insert 3D model accepts glTF (`.gltf`, `.glb`): `pdfcer_3d::read_gltf`
 //! reads it with the window's colour, up-axis and fill-light switches,
@@ -62,7 +62,7 @@ fn read_inside(dir: &Path, uri: &str) -> Option<Vec<u8>> {
 /// # Errors
 ///
 /// The engine's `GltfError` or `PrcWriteError`, worded for the status line.
-pub(super) fn to_embed(
+pub fn to_embed(
     path: &Path,
     data: Vec<u8>,
     options: GltfOptions,
@@ -75,7 +75,7 @@ pub(super) fn to_embed(
     let import =
         read_gltf(&data, &mut resolve, options).map_err(|e| t::gltf_refused(&e.to_string()))?;
     let report = write_prc(&import.scene).map_err(|e| t::gltf_refused(&e.to_string()))?;
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(
             "model-insert-gltf triangles={} notes={} inferred={} flat_normals={} empty={} textured={} colours={:?} up={:?} ambient={:?} occlusion={:?} lights={}",

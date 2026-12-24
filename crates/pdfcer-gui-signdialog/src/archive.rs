@@ -1,5 +1,5 @@
 //! The Add archive time-stamp window: which server to ask, and what the stamp
-//! will be on this document. The work happens in `app::actions::archive`.
+//! will be on this document. The work happens in `verbs::archive`.
 
 use egui::Ui;
 

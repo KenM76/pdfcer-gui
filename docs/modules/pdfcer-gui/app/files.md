@@ -569,7 +569,7 @@ Two differences, and both would be defects if this reused that function:
 
 `suggested` is the **sanitised** name joined to a directory, never the raw
 name from the document. The caller owns that, and
-`crate::app::actions::attachments` carries the argument for why: a name in a
+`pdfcer_gui_attachments::attachments` carries the argument for why: a name in a
 PDF is attacker-controlled and unconstrained, and handing one to a save
 dialog is handing it to the filesystem.
 

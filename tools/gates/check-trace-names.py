@@ -288,6 +288,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-textedit" / "src",
     ROOT / "crates" / "pdfcer-gui-measure" / "src",
     ROOT / "crates" / "pdfcer-gui-pages" / "src",
+    ROOT / "crates" / "pdfcer-gui-attachments" / "src",
     ROOT / "crates" / "pdfcer-gui-objects" / "src",
     ROOT / "crates" / "pdfcer-gui-export" / "src",
     ROOT / "crates" / "pdfcer-gui-annots" / "src",
