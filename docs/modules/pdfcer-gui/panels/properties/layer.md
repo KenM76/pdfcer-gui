@@ -8,7 +8,7 @@ layer) — and offers *No layer* then every layer. Choosing a different entry
 raises `LayerAction::Assign`. A selection of parts, or across pages, shows the
 current label on a greyed button whose hover says why.
 
-What the selection is on comes from `panels::layers::highlight`: `resolve`
+What the selection is on comes from `pdfcer_gui_layers::highlight`: `resolve`
 for page content, `on_annotation` for an annotation or widget.
 
 **Move to layer window.** `format.move_to_layer` (ribbon Format ▸ Selection,

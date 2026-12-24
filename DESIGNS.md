@@ -2728,7 +2728,7 @@ layer's name in the Layers panel and it becomes the layer new content is drawn
 on; click it again to clear it. The current row carries the pencil icon
 (`Icon::EditText`) beside its name, with hover text saying what it means. The
 name's click is unused today — the name is a frameless button whose drag
-`panels::layers::tree` uses to reorder — so the click and the drag do not
+`pdfcer_gui_layers::tree` uses to reorder — so the click and the drag do not
 compete. Only registered layers (`Layer::in_default_config`) can be made
 current: an unregistered group is refused by the engine.
 
@@ -2934,7 +2934,7 @@ panel modules.
 | Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
 | Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
 | Vector and object verbs (vector, group, move mixed, delete parts, picture, region, xobject) | `pdfcer-gui-objects` | ~2,700 | tangled: the Objects panel provider, align and shape modules, compact-images dialog; two cuts |
-| Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | next, in progress (a verbs-only crate would have no UI, so the panel moves with the verbs) |
+| Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_layers::treedrop`, which bookmarks re-exports; the app's wiring is `app::actions::layering`) |
 | Wiring | stays | ~1,250 | stays |
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on

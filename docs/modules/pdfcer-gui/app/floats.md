@@ -142,6 +142,6 @@ frame and the floated one next frame, which presents as a control
 that is correct until you tear its panel out. The status bar's layer
 clause is deliberately NOT such a reader:
 `app::status::selected::with_layer` recomputes through
-`panels::layers::highlight::resolve(doc)`, a pure function of the
+`pdfcer_gui_layers::highlight::resolve(doc)`, a pure function of the
 document, rather than reading anything the Layers panel cached while
 drawing.
