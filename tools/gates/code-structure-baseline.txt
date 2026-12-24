@@ -275,10 +275,6 @@ fn crates/pdfcer-gui-printdialog/src/print/preview/mod.rs::paint
 fn crates/pdfcer-gui-printdialog/src/print/preview/mod.rs::strip
 fn crates/pdfcer-gui-printdialog/src/print/tabs.rs::pages_layout
 fn crates/pdfcer-gui-measure/src/scale_dialog.rs::body
-fn crates/pdfcer-gui/src/dialogs/settings/fonts.rs::folders
-fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::page_body
-fn crates/pdfcer-gui/src/dialogs/settings/mod.rs::show
-fn crates/pdfcer-gui/src/dialogs/settings/nav.rs::show
 fn crates/pdfcer-gui/src/dialogs/unsaved.rs::body
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::controls
 fn crates/pdfcer-gui/src/panels/attachments/mod.rs::row
@@ -306,10 +302,6 @@ fn crates/pdfcer-gui/src/panels/properties/mod.rs::body_sections
 fn crates/pdfcer-gui/src/panels/properties/mod.rs::object_section
 fn crates/pdfcer-gui/src/panels/properties/mod.rs::property_rows
 fn crates/pdfcer-gui-properties/src/paint.rs::section
-fn crates/pdfcer-gui/src/panels/properties/refusedchar.rs::section
-fn crates/pdfcer-gui/src/panels/properties/text.rs::sync
-fn crates/pdfcer-gui/src/panels/properties/text/style.rs::forecast
-fn crates/pdfcer-gui/src/panels/properties/textobject.rs::section
 fn crates/pdfcer-gui-properties/src/widgetedit.rs::border_style_row
 fn crates/pdfcer-gui/src/panels/redact/appearance.rs::controls
 fn crates/pdfcer-gui/src/panels/redact/mod.rs::marking_controls

@@ -64,7 +64,7 @@ platform, and the standing rule is that the convergence of the product
 class is the specification.
 
 ⚠ **The offer is what stops, never the capability.** The button stays at
-the top of Settings whatever is written here — `dialogs::settings` does
+the top of Settings whatever is written here — `pdfcer_gui_settings` does
 not read this preference at all, which is the mechanical form of that
 promise rather than a comment claiming it.
 

@@ -64,6 +64,8 @@ pub use pdfcer_gui_treedrop as treedrop;
 
 /// The layer verbs every control here raises.
 pub mod actions;
+/// The Properties panel's Layer row, and the Move to layer window.
+pub mod properties;
 
 /// The trace name of the search field's rectangle.
 // ui-text-exempt: trace region name, never displayed.

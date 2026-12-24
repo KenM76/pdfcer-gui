@@ -19,5 +19,5 @@ ladder's rung 3 (`StyleRung::SuppliedFaceEmbedded`).
 
 Callers: the Bold and Italic commits on whole runs (`textstyle::restyle`)
 and on a span (`textstyle::span::apply`), and the Properties forecast
-(`panels::properties::text::style`). Only `StyleChange::Weight` carries
+(`pdfcer_gui_textedit::props::text::style`). Only `StyleChange::Weight` carries
 donors; the engine ignores them for every other change.

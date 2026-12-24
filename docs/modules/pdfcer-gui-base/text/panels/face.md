@@ -102,7 +102,7 @@ the feature not working, on a swap that worked.
 ### `fn the_offer_promises_pdfcer_finishes_the_job_and_never_asks_for_a_retype`
 
 The block re-applies the operator's edit itself
-([`crate::panels::properties::refusedchar`]), so a *"type it again"*
+([`pdfcer_gui_textedit::props::refusedchar`]), so a *"type it again"*
 instruction is not merely unnecessary — it is **harmful**: an operator
 who follows it types the character into a document that already has it
 and gets two.

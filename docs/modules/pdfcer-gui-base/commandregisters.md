@@ -60,7 +60,7 @@ the same rule the Delete key reads — not by being specified.
 ⇒ **A settings knob does not belong here.** A knob whose value is a
 compiled-in constant reads as `partial G` and is tempting, but a
 preference surface is where a setting is discovered and changed; this
-register is for commands. `app::prefs` and `dialogs::settings::display`
+register is for commands. `app::prefs` and `pdfcer_gui_settings::display`
 are where such knobs live, and `shell::commands::reach` records what
 moving them cost. Keeping the list short is what makes deleting a row
 from it cheaper than re-deriving which entries were deliberate.

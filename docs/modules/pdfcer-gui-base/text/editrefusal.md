@@ -296,7 +296,7 @@ same letter.
 The remedy is the same control as [`font_lacks_the_character`]'s and the
 sentence ends by naming it, because the face offer really is raised for this
 case too — `app::status::decline::textedit` calls
-`panels::properties::refusedchar::record` on any refusal that named a
+`pdfcer_gui_textedit::props::refusedchar::record` on any refusal that named a
 character, and this one names one.
 
 ### `fn run_cannot_take`

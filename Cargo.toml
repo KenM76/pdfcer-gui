@@ -134,6 +134,8 @@ members = [
     "crates/pdfcer-gui-compare",
     # pdfcer-gui-tags — the Tags panel; above base.
     "crates/pdfcer-gui-tags",
+    # pdfcer-gui-settings — the Settings window; above base and files.
+    "crates/pdfcer-gui-settings",
     # pdfcer-gui-moves — the move of content, fields and annotations as one step; above funnel.
     "crates/pdfcer-gui-moves",
     # pdfcer-gui-export — what leaves the document: the export actions.

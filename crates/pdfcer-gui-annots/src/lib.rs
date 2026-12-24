@@ -50,6 +50,8 @@ pub mod markup;
 pub mod markupdest;
 /// Route a `NewComment` to its placing verb.
 pub mod newcomment;
+/// The one engine edit a node-drag frame asks for, and its action.
+pub mod nodeplan;
 /// The note, its replies and its window's `/Open`.
 mod note;
 /// Re-span a text markup over other words.
@@ -68,6 +70,8 @@ pub mod styleread;
 pub mod textannot;
 /// The text-annotation restyle verb and the opacity and marker-colour verbs.
 mod textannotstyle;
+/// The highlighter's block in the Properties panel's Tool Options.
+pub mod toolhighlight;
 /// The polygon/polyline node verbs over `reshape_annotation`.
 mod vertexnodes;
 

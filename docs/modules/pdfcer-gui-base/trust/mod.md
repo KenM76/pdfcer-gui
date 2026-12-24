@@ -160,7 +160,7 @@ always changes the time. Neither is sufficient on its own and both are one
 
 Because the cache is an implementation detail of **one panel** and of the
 Settings group beside it, and a field on the shared panel state would make
-it part of every panel's contract. `dialogs::settings::widgets::text_value`
+it part of every panel's contract. `pdfcer_gui_settings::widgets::text_value`
 already keeps its per-control edit buffer here for the same reason and says
 so.
 

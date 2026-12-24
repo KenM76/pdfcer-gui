@@ -59,7 +59,7 @@ const APPLIED: &str = "format-text";
 /// The sweep's own oracle.
 const SELECTION_EVENT: &str = "canvas-text-selection";
 /// The canvas's report of a selection change — `sel=` is how many entries it
-/// holds, which is `panels::properties::text::route`'s single-selection rule
+/// holds, which is `pdfcer_gui_textedit::props::text::route`'s single-selection rule
 /// expressed as a number the harness can read.
 const CANVAS_SELECTION_EVENT: &str = "canvas-selection";
 /// The Properties panel's report of the object it is describing —
@@ -119,7 +119,7 @@ pub(super) fn aimed_at_one_text_object(
         Aim::NotText(kind) => Err(Error::new(format!(
             "{aim} selected a `{kind}`, not text — `{PANEL_EVENT} … kind={kind}`. The Format \
              tab is right to appear (`selection.formattable` is the union of ANY object \
-             selection with a live text selection) and `panels::properties::text::route` is \
+             selection with a live text selection) and `pdfcer_gui_textedit::props::text::route` is \
              right to stay silent, so every oracle below this point would be asserting a \
              sentence about text over a selection that is not text. SKIPPED rather than failed: \
              this is the harness's aim and not the program's behaviour. ★ This is the exact \
@@ -127,7 +127,7 @@ pub(super) fn aimed_at_one_text_object(
              whole suite and it was on a drawing view. Trace: {path}."
         ))),
         Aim::NotAlone(n) => Err(Error::new(format!(
-            "{aim} left {n} object(s) selected and `panels::properties::text::route` is \
+            "{aim} left {n} object(s) selected and `pdfcer_gui_textedit::props::text::route` is \
              deliberately single-selection only — a sentence about *these words* over a mixed \
              selection would describe something the operator did not do. SKIPPED rather than \
              failed: aim at a text run that no other object overlaps. Trace: {path}."
@@ -303,7 +303,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // PROPERTIES PANEL DOES NOT SAY HOW TO CHANGE IT"* about a selection that
     // was a 318 × 262 pt **Path**. The trace said so on the same frame —
     // `properties-panel object=832 kind=Path` — and the check never read it.
-    // `panels::properties::text::route` was right to stay silent and was
+    // `pdfcer_gui_textedit::props::text::route` was right to stay silent and was
     // blamed for a day.
     //
     // Note where the guard has to sit: **before** the Format tab is asserted,
@@ -355,8 +355,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★ A PIECE OF TEXT IS SELECTED AND THE PROPERTIES PANEL DRAWS NO FONT EDITOR: no \
              `{region}` region.\n\
-             `panels::properties::text::section` opens by asking \
-             `app::textoperand::Cache::resolve` which runs a restyle would act on, and returns \
+             `pdfcer_gui_textedit::props::text::section` opens by asking \
+             `pdfcer_gui_textedit::operand::Cache::resolve` which runs a restyle would act on, and returns \
              without drawing when the answer is nothing. ★★ The two candidates this message \
              would otherwise lead with are ALREADY RULED OUT by the precondition above, which \
              read the trace and found `properties-panel ... kind=Text` over a selection of \

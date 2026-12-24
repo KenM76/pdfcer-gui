@@ -231,7 +231,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★★★ THE OFFER IS ON SCREEN BEFORE ANYTHING WAS REFUSED: `{OFFER_REGION}` is \
              declared at {early:?} on a freshly opened document where no edit has been \
              attempted.\n\
-             `panels::properties::refusedchar::section` returns `false` and draws nothing —\
+             `pdfcer_gui_textedit::props::refusedchar::section` returns `false` and draws nothing —\
              heading included — until a refusal has been recorded and adopted, on \
              `properties::disclose`'s rule that a heading present on every frame trains an \
              operator to stop reading the region under it. A block drawn unconditionally would \
@@ -346,7 +346,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★★ THE REFUSAL LEADS NOWHERE. The engine refused by name, the shell classified it \
              as `{said}` and wrote the status bar's sentence — and no `{OFFER_EVENT}` line \
-             followed, so `panels::properties::refusedchar` never drew.\n\
+             followed, so `pdfcer_gui_textedit::props::refusedchar` never drew.\n\
              **That is the whole of O141.** The engine refuses by name; the refusal carries the \
              character; the face chooser has offered the fourteen standard faces since \
              `Pass 162.0`; `set_font` authors a resource the page does not carry — measured on \

@@ -125,7 +125,7 @@ pdfcer's, and everything reports fine. Only the **path** tells them apart.
 
 Why this is a struct probed on demand rather than three functions the
 UI calls: a Settings pane redraws on **every frame**, and every one of these
-answers costs a `reg.exe` process. `dialogs::settings::acrobat`'s header
+answers costs a `reg.exe` process. `pdfcer_gui_settings::acrobat`'s header
 states the same rule for the same reason — *"this module must not resolve,
 because resolving spawns processes and a Settings pane redraws on every
 frame"*. So the probe happens when the window opens and when the button is

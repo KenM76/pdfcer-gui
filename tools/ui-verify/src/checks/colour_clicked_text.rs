@@ -131,7 +131,7 @@ fn aimed_at_one_text_object(session: &Session, trace: &Trace, target: DocPoint) 
         ))),
         Aim::NotText(kind) => Err(Error::new(format!(
             "{aim} selected a `{kind}`, not text — `{PANEL_EVENT} … kind={kind}`. \
-             `panels::properties::textobject::section` is right to stay silent over a path or a \
+             `pdfcer_gui_textedit::props::textobject::section` is right to stay silent over a path or a \
              picture, so every oracle below would be asserting a sentence about text over a \
              selection that is not text. SKIPPED, not failed. Trace: {path}."
         ))),
@@ -275,11 +275,11 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              text\"* — and the precondition above has already ruled out the two innocent \
              explanations: exactly one object is selected and it IS text by \
              `summary::object_kind`, the same call the section gates on. What is left. (1) \
-             `panels::properties::textobject::section` returned before drawing — it returns \
+             `pdfcer_gui_textedit::props::textobject::section` returned before drawing — it returns \
              `false` for a live text SELECTION (deliberately: the swept-text editor owns that \
              state, Colour row included), so a stale sweep from an earlier gesture would \
              suppress it. (2) `TextObjectDraft::sync` could not read the object — a page \
-             whose fonts will not decode — in which case `panels::properties::text::section` \
+             whose fonts will not decode — in which case `pdfcer_gui_textedit::props::text::section` \
              above has already drawn the heading and the sentence saying so, and this section \
              stands down deliberately rather than saying it twice. Look for `properties.text` \
              in the list below: present without `properties.textobject` is that case and is \
@@ -357,8 +357,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     {
         return Ok(Some(format!(
             "★★ THE COLOUR CONTROL IS THERE AND THE OTHER FOUR ARE NOT: no `{row}` region.\n\
-             Since O198 a clicked text object resolves through `app::textoperand` into the run \
-             indices the five Font verbs take, and `panels::properties::text::section` draws \
+             Since O198 a clicked text object resolves through `pdfcer_gui_textedit::operand` into the run \
+             indices the five Font verbs take, and `pdfcer_gui_textedit::props::text::section` draws \
              the face, size and weight rows over that operand -- the same rows a swept range \
              gets. ★★ The colour row being present proves the selection, the mode, the panel \
              and the tab are all right, so the fault is downstream of all four. What is left. \

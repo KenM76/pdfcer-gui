@@ -29,7 +29,7 @@ const PICTURE_KEY: &str = "model3d_card_picture"; // ui-text-exempt: a preferenc
 const OPEN_SETTINGS: &str = "file.settings";
 const HEADING: &str = "settings.heading.display";
 const PAGE_BODY: &str = "settings.page"; // ui-text-exempt: a trace region name
-/// `dialogs::settings::display::CARD_SWITCHES_REGION`.
+/// `pdfcer_gui_settings::display::CARD_SWITCHES_REGION`.
 const OPEN_BUTTON: &str = "settings.display.card_switches";
 const WINDOW: &str = "dialog:card-switches";
 const SWITCH: &str = "cards.switch.";

@@ -86,7 +86,7 @@ for (`EditSession::reflow_block`'s own documentation says *"Save and reopen
 to reflow after an in-session edit of the same page"* about the same class of
 staleness).
 
-So `panels::properties::refusedchar` did the two honest things instead: it
+So `pdfcer_gui_textedit::props::refusedchar` did the two honest things instead: it
 **re-applies the operator's edit itself** the moment the face lands, so the
 route is one gesture and lands outright on any document carrying a second
 usable face; and when the retype is refused it says so
@@ -201,7 +201,7 @@ on diagnoses that did not survive re-measurement.
 ### `fn last_commit_is_the_one_just_planned`
 
 `super::plan` is the one function every text commit passes through, and it
-writes the slot; `panels::properties::refusedchar::record` reads it back. The
+writes the slot; `pdfcer_gui_textedit::props::refusedchar::record` reads it back. The
 hazard the assertion covers is not exotic — it is a slot written before the
 operands are known, or written for the wrong run, either of which would make
 the offer re-apply *something else* into the operator's document, silently

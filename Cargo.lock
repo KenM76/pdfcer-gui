@@ -3231,6 +3231,7 @@ dependencies = [
  "pdfcer-gui-properties",
  "pdfcer-gui-readmode",
  "pdfcer-gui-redact",
+ "pdfcer-gui-settings",
  "pdfcer-gui-signdialog",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
@@ -3561,6 +3562,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-settings"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-core",
+ "pdfcer-gui-3d",
+ "pdfcer-gui-base",
+ "pdfcer-gui-files",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "pdfcer-gui-sign"
 version = "0.1.0"
 dependencies = [
@@ -3601,6 +3615,7 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-objects",
  "pdfcer-gui-properties",
  "pdfcer-render",
 ]

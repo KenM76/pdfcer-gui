@@ -34,7 +34,7 @@ mod tests {
     // 29 → 30 on 2026-09-02: `shade_form_fields`. Ken: *"in our display
     // section we should have an option to shade the form fields like acrobat
     // does."* Note this one is a SHELL preference rather than an engine
-    // setting, so the sibling coverage test in `dialogs::settings` — which
+    // setting, so the sibling coverage test in `pdfcer_gui_settings` — which
     // enumerates the engine's store — could never have demanded it. This
     // catalog is the only instrument that covers both.
     // 30 → 31 on 2026-09-04: `acrobat_path` — O122, *"have a setting where
@@ -48,7 +48,7 @@ mod tests {
     // 31 → 33 on 2026-09-05, and it is the only entry in this list
     // that moved the count by TWO. The trust-store work adds one ENGINE setting
     // (`acrobat_trust_store`, which the sibling completeness test in
-    // `dialogs::settings` demanded — it was red before this control existed)
+    // `pdfcer_gui_settings` demanded — it was red before this control existed)
     // and one SHELL preference beside it (`acrobat_trust_store_path`, which no
     // test could have demanded, because the engine deliberately does not model
     // where the file is: *"locating the file is the shell's job"*).
@@ -57,7 +57,7 @@ mod tests {
     // location have different blast radii — one governs the pdfcer command line
     // as well, the other changes only which file is read — and a single
     // `radius` line covering both would have to be vague about the one that
-    // matters. `dialogs::settings::signatures`' header carries the argument.
+    // matters. `pdfcer_gui_settings::signatures`' header carries the argument.
     //
     // 33 → 34 on 2026-09-05: **one** header over the two auto-hide
     // toggles, and the singular is the decision rather than a shortcut. They
@@ -219,7 +219,7 @@ mod tests {
             // The one setting in this window whose SILENCE line does not
             // describe a silence. §12.5.6.10 states a corner order and almost
             // no producer follows it, so the sentence says that instead — see
-            // `dialogs::settings::saving::quad_point_order`.
+            // `pdfcer_gui_settings::saving::quad_point_order`.
             (
                 quad_order_title(),
                 quad_order_silence(),
@@ -373,12 +373,18 @@ mod tests {
             "colour",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/colour.rs"),
         ),
-        ("acrobat", include_str!("../../dialogs/settings/acrobat.rs")),
+        (
+            "acrobat",
+            include_str!("../../../../pdfcer-gui-settings/src/acrobat.rs"),
+        ),
         (
             "comments",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/comments.rs"),
         ),
-        ("display", include_str!("../../dialogs/settings/display.rs")),
+        (
+            "display",
+            include_str!("../../../../pdfcer-gui-settings/src/display.rs"),
+        ),
         (
             "remote",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/remote.rs"),
@@ -387,11 +393,17 @@ mod tests {
             "forms",
             include_str!("../../../../pdfcer-gui-base/src/settingspages/forms.rs"),
         ),
-        ("fonts", include_str!("../../dialogs/settings/fonts.rs")),
-        ("ocr", include_str!("../../dialogs/settings/ocr.rs")),
+        (
+            "fonts",
+            include_str!("../../../../pdfcer-gui-settings/src/fonts.rs"),
+        ),
+        (
+            "ocr",
+            include_str!("../../../../pdfcer-gui-settings/src/ocr.rs"),
+        ),
         (
             "printpresets",
-            include_str!("../../dialogs/settings/printpresets.rs"),
+            include_str!("../../../../pdfcer-gui-settings/src/printpresets.rs"),
         ),
         (
             "images",
@@ -419,7 +431,7 @@ mod tests {
         ),
         (
             "signatures",
-            include_str!("../../dialogs/settings/signatures.rs"),
+            include_str!("../../../../pdfcer-gui-settings/src/signatures.rs"),
         ),
         (
             "keys",
@@ -437,7 +449,7 @@ mod tests {
 
     #[test]
     fn the_window_draws_exactly_the_settings_this_catalog_describes() {
-        // Every module under `dialogs/settings/` or base `settingspages/` that draws a setting. `mod.rs`
+        // Every module in `pdfcer-gui-settings` or base `settingspages/` that draws a setting. `lib.rs`
         // draws none (it composes groups) and `widgets.rs` defines the helper
         // rather than calling it.
 
@@ -463,12 +475,12 @@ mod tests {
         let mut drawn = 0;
         for (name, src) in GROUP_SOURCES {
             let file = syn::parse_file(src)
-                .unwrap_or_else(|e| panic!("dialogs/settings/{name}.rs did not parse: {e}"));
+                .unwrap_or_else(|e| panic!("pdfcer-gui-settings/src/{name}.rs did not parse: {e}"));
             let mut counter = Counter(0);
             syn::visit::visit_file(&mut counter, &file);
             assert!(
                 counter.0 > 0,
-                "dialogs/settings/{name}.rs draws no setting at all — either it \
+                "pdfcer-gui-settings/src/{name}.rs draws no setting at all — either it \
                  stopped being a group module, or the header call is written in \
                  a shape this counter does not recognise. The second is the \
                  dangerous one: it would silently under-count."
@@ -509,7 +521,7 @@ mod tests {
         ];
         // The pages without document state are declared in base's `settingspages`.
         let sources = [
-            include_str!("../../dialogs/settings/mod.rs"),
+            include_str!("../../../../pdfcer-gui-settings/src/lib.rs"),
             include_str!("../../../../pdfcer-gui-base/src/settingspages/mod.rs"),
         ];
         let declared: Vec<String> = sources
@@ -536,7 +548,7 @@ mod tests {
         for name in declared {
             assert!(
                 listed.contains(&name.as_str()),
-                "`dialogs/settings/{name}.rs` is a group module and is NOT in the hand-written \
+                "`pdfcer-gui-settings/src/{name}.rs` is a group module and is NOT in the hand-written \
                  list in this file, so every setting it draws is invisible to the check built \
                  to find it — and the totals still add up, which is what makes it silent. Add \
                  it, or add it to NOT_A_GROUP with the reason it is not a group."

@@ -224,7 +224,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `file.properties` no longer mounts a panel, which is a defect in \
              `app::panels::show_panel` and not in this section.\n\
              Two candidates remain. (1) **The section's guard is wrong** — \
-             `panels::properties::text::section` reads `doc.text_selection` and the staleness \
+             `pdfcer_gui_textedit::props::text::section` reads `doc.text_selection` and the staleness \
              gate inside `TextSelection::runs`, which answers an empty vec whenever \
              `selection.epoch != doc.edit_epoch`; an empty vec returns to `route` before \
              drawing. (2) **The run would not pin** — `TextStyleDraft::sync` answers `false` \

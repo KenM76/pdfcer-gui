@@ -21,43 +21,29 @@ pub use pdfcer_gui_properties::{
     fieldedit, fieldextras, fieldscripts, formfield, link, radiogroup, textspacing, widgetdash,
     widgetedit, widgetturn,
 };
-use pdfcer_gui_properties::{
-    dimension, disclose, markup, opacityrow, paint, runwidth, strokestyle,
-};
+use pdfcer_gui_properties::{dimension, disclose, markup, paint, runwidth, strokestyle};
 pub mod geometry;
 // The document's own properties are `crate::panels::docprops`, a panel of
 // its own, and never a section here: a block that draws with no reference to
 // the selection is on screen whenever nothing else has anything to say. See
 // that module's header for the argument, and [`body_sections`] for the rule
 // this panel keeps because of it.
-/// The selection's layer, and the Move to layer window.
-pub mod layer;
 /// **One colour control, three honest states** — a swatch, an
 /// indeterminate swatch, and nothing at all over an ink pdfcer will not
 /// overwrite. Shared by [`paint`] and [`textobject`], because O89's two pieces
 /// have to answer the same three questions the same way.
 pub use pdfcer_gui_base::mkcolour;
-/// **The character an edit was refused for, and the face that can type it**
-/// — `OPERATOR_REQUESTS.md` O141.
-pub mod refusedchar;
-
-/// A refused letter typed in a face from the font folders.
-pub mod installedletter;
-/// The **selected text's** face, size, weight and colour — O37's Font
-/// controls, built panel-first as §5.8 says to.
-pub mod text;
-/// **The colour of the text the operator CLICKED** — `OPERATOR_REQUESTS.md`
-/// O89, piece 1.
-pub mod textobject;
+/// The selection's layer, and the Move to layer window.
+pub use pdfcer_gui_layers::properties as layer;
+/// The text sections live with the text editor they read.
+pub use pdfcer_gui_textedit::props::{installedletter, refusedchar, text, textobject, workaround};
 /// **The armed tool's own settings** — the text pen's face, size and
 /// colour, the circular measure's pick list, and the three resize switches.
 pub mod tool;
+use pdfcer_gui_annots::toolhighlight;
 /// **The measure tools' group and direction**, drawn inside [`tool`]'s block.
 pub use pdfcer_gui_measure::tooldim;
-mod toolhighlight;
 mod toolregion;
-/// The offer to make a refused text edit another way.
-pub mod workaround;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
@@ -100,6 +86,11 @@ pub fn font_embedded(
         FontEmbedded::No
     }
 }
+
+/// The text section's restyle runs through the Format verb.
+const TEXT_HOST: text::Host = text::Host {
+    restyle_or_runs: crate::app::dispatch::textformat::restyle_or_runs,
+};
 
 /// Draw the Properties panel.
 pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
@@ -246,7 +237,7 @@ fn body_sections(
     // They are not competing for one slot — they are two paragraphs about one
     // object, and "what you can change about how it looks" reads before "where
     // it is".
-    let drew_text = text::section(ui, doc, state.text_style_mut(), actions);
+    let drew_text = text::section(ui, doc, state.text_style_mut(), actions, TEXT_HOST);
     // **The clicked-text colour, directly under the swept-text editor** —
     // `OPERATOR_REQUESTS.md` O89, piece 1.
     //
@@ -270,7 +261,8 @@ fn body_sections(
     if drew_stroke_style {
         replace_row(ui, doc, actions);
     }
-    let drew_layer = layer::section(ui, doc, actions);
+    let edit_content = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
+    let drew_layer = layer::section(ui, doc, edit_content, actions);
     // **BOUND** — `OPERATOR_REQUESTS.md` O75: *has anything in this panel
     // described the selection?*
     //
@@ -634,6 +626,9 @@ fn replace_row(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         actions.push(Action::Command(ID.to_owned()));
     }
 }
+
+#[cfg(test)]
+mod refusedchar_tests;
 
 #[cfg(test)]
 mod tests {

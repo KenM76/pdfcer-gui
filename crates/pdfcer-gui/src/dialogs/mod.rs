@@ -184,11 +184,11 @@ pub use pdfcer_gui_annots::dialogs::textannot;
 /// The Set-scale dialog — what a ce dimension's number *means*.
 pub use pdfcer_gui_measure::scale_dialog as scale;
 
-/// The Settings window — the thirteen questions the PDF standard declines to
-/// answer, and the operator's answers to them.
 pub use pdfcer_gui_base::shortcutsdialog as shortcuts;
 
-pub mod settings;
+/// The Settings window — the questions the PDF standard declines to answer,
+/// and the operator's answers to them.
+pub use pdfcer_gui_settings as settings;
 
 use crate::app::state::{OpenDoc, Status};
 

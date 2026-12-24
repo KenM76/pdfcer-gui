@@ -37,7 +37,7 @@ so both controls stayed greyed and the way to un-grey them — press `T`, arm
 the Text tool, sweep across the words — is not guessable from anything on
 screen. The capability was there; the route was not.
 
-`panels::properties::textobject` is the route: a **working colour control on
+`pdfcer_gui_textedit::props::textobject` is the route: a **working colour control on
 the clicked object**, whose operand is derived from the object's own
 `BT`…`ET` byte span rather than from any guess at geometry.
 
@@ -97,7 +97,7 @@ THIS REPLACED A CONSTANT CALLED `ROUTE`, AND THE REPLACEMENT IS O198.
 the Text tool and sweep across them"*, which was the only surface in the
 program that told an operator how to reach the face, size, bold and italic
 controls for text they had clicked. O198 (2026-09-14) removed the reason for
-it -- `app::textoperand` resolves a clicked text object's byte span into the
+it -- `pdfcer_gui_textedit::operand` resolves a clicked text object's byte span into the
 run indices the five Font verbs take -- so the sentence was deleted and the
 controls themselves are what this step now asserts.
 

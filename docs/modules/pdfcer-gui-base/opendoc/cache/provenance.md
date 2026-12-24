@@ -20,7 +20,7 @@ ordinary read-only extraction in [`crate::app::cache`] deliberately leaves
 it **off** — see `ensure_page_text` — because capturing it costs and the
 find bar does not need it.
 
-The cost is not marginal. `crate::panels::properties::refusedchar`'s header
+The cost is not marginal. `pdfcer_gui_textedit::props::refusedchar`'s header
 records the measurement on the operator's own benchmark CAD sheet:
 
 > *`pin::inspect` plus `preview_font_resources` — **392 ms** for the first

@@ -236,7 +236,7 @@ is present and does nothing — is worse than the failure it avoids, and the
 operator has no way to tell the two apart from the ribbon. The escape hatch
 still works: **Settings shows what discovery resolved**, so a typo is
 visible where it was made, next to the field that caused it. See
-`pdfcer_gui::dialogs::settings`.
+`pdfcer_gui_settings`.
 
 # A configured path does NOT fall back to discovery
 

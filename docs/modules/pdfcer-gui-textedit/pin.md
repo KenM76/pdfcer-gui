@@ -305,5 +305,5 @@ answer, which is why they are one return value rather than a `Result`:
 One `extract_page_view` with `capture_provenance` **on**, plus one block
 recognition. That is 392 ms on the operator's benchmark sheet. Every caller
 holds it behind a `(page, object, edit epoch)` stamp, exactly as
-[`crate::panels::properties::text::TextStyleDraft`] holds [`inspect`], and
+[`pdfcer_gui_textedit::props::text::TextStyleDraft`] holds [`inspect`], and
 for the same measured reason.

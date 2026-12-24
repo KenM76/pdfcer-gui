@@ -146,7 +146,7 @@ against this function.
 
 ### `fn resolved`
 
-It asks the **same** questions `panels::properties::text::section` asks,
+It asks the **same** questions `pdfcer_gui_textedit::props::text::section` asks,
 in the same order: an operand resolves, and its first run pins. A control
 that used a looser test would be live at exactly the moment pressing it
 declined, which is the disagreement `selection.bounds` was invented to
@@ -162,7 +162,7 @@ it costs 392 ms.
 ⚠ `&mut TextStyleDraft` is load-bearing twice over now: the draft holds
 the per-run read-back AND the stamped memory of the object rung, which is
 what keeps a per-frame call off the 392 ms path. See
-`crate::app::textoperand::Cache` for why that storage lives on the draft
+`pdfcer_gui_textedit::operand::Cache` for why that storage lives on the draft
 the two font surfaces share rather than in the resolver.
 
 ### `fn face`
@@ -192,7 +192,7 @@ could not get back through.
 
 ### What the face box and size field show
 
-`app::fontlook` reads the letters a press acts on: the letter at a draft's
+`pdfcer_gui_textedit::fontlook` reads the letters a press acts on: the letter at a draft's
 caret, a draft's selection, or a live sweep. The read comes from the page's
 cached provenance, where every glyph carries its `Tf` resource and size, so it
 costs no extraction. `Shown::Mixed` empties the box, as a word processor does.

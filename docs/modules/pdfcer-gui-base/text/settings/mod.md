@@ -1,6 +1,6 @@
 # `text::settings` — every word the Settings window shows
 
-The catalog area for [`crate::dialogs::settings`]. Ported from the old
+The catalog area for [`pdfcer_gui_settings`]. Ported from the old
 shell's `ui_text.rs`, where these strings occupied roughly 700 lines in the
 middle of a 7,912-line file.
 
@@ -25,7 +25,7 @@ never heard of ISO 32000-1 must be able to choose correctly.
 show that a conventional one omits. Two of them are enforced here by
 **function naming**, not by review: every setting has a `*_title`, a
 `*_silence` and a `*_radius`, and
-[`crate::dialogs::settings::widgets::header`] takes all three as required
+[`pdfcer_gui_settings::widgets::header`] takes all three as required
 arguments. A setting cannot be added without answering all three.
 
 | obligation | where it lives |
@@ -102,7 +102,7 @@ why the operator is being asked.
 ### `const GROUP_SOURCES`
 
 So this counts from the **other** end: it parses the dialog's own source
-and counts the [`crate::dialogs::settings::widgets::header`] calls the
+and counts the [`pdfcer_gui_settings::widgets::header`] calls the
 application actually makes.
 
 # Why `syn` and not a grep
@@ -145,7 +145,7 @@ prove the window and the catalog agree."* That was written on
 *"if a third module is ever added, this line is the one to remember"*.
 
 
-⇒ So this test reads `dialogs/settings/mod.rs` and requires every module
+⇒ So this test reads `pdfcer-gui-settings/src/lib.rs` and requires every module
 it declares to appear above. Two modules are excluded **by name and with
 a reason**, which is the part that keeps the exclusion honest:
 

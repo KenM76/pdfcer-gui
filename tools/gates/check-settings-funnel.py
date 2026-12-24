@@ -55,7 +55,7 @@ revision `Cargo.lock` pins**, at least one non-comment read of that field
 must exist in `crates/pdfcer-gui/src/` outside the three zones that only
 *handle* a setting without honouring it:
 
-* `dialogs/settings/` — renders and edits the **draft**. A field written
+* the `pdfcer-gui-settings` crate — renders and edits the **draft**. A field written
   here and nowhere else is a control with no consequence, which is exactly
   the defect.
 * `app/settings_window.rs` — decides what pressing a button in that window
@@ -171,6 +171,7 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-files/src"),
     pathlib.Path("crates/pdfcer-gui-compare/src"),
     pathlib.Path("crates/pdfcer-gui-tags/src"),
+    pathlib.Path("crates/pdfcer-gui-settings/src"),
     pathlib.Path("crates/pdfcer-gui-moves/src"),
     pathlib.Path("crates/pdfcer-gui-objects/src"),
     pathlib.Path("crates/pdfcer-gui-export/src"),
@@ -198,12 +199,15 @@ def sources():
 #: Paths that handle a setting without honouring it. Relative to a crate source
 #: as a prefix, so a directory entry covers everything under it.
 HANDLERS_NOT_CONSUMERS = (
-    "dialogs/settings/",
     "settingspages/",
     "app/settings_window.rs",
     "app/prefs/",
     "prefs/",
 )
+
+#: Crate sources that only handle settings: the Settings window's own crate,
+#: which renders and edits the draft.
+HANDLER_CRATES = (pathlib.Path("crates/pdfcer-gui-settings/src"),)
 
 #: The exemption marker, and the minimum length of the reason after it.
 EXEMPT = "settings-funnel-exempt:"
@@ -409,6 +413,8 @@ def consumers(fields: list[str]) -> dict[str, list[str]]:
     found: dict[str, list[str]] = {f: [] for f in fields}
     for path, rel in sources():
         if is_handler(rel) or rel.endswith("_tests.rs"):
+            continue
+        if any(path.is_relative_to(c) for c in HANDLER_CRATES):
             continue
         body = executable_text(path.read_text(encoding="utf-8", errors="replace"))
         for field, pattern in patterns.items():

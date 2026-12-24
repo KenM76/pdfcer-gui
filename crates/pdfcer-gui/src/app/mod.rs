@@ -43,12 +43,12 @@ mod files_tests;
 /// greying and the tooltips are this crate's job for a custom item and the
 /// shell's for a command.
 mod fontband;
-/// The face and size the Font controls show for the letters a press acts on.
-pub(crate) mod fontlook;
 /// Turning the operator's font folders into donors an embed can use — the half
 /// of font embedding the engine says is the shell's. See its header for why
 /// pdfcer never goes looking on its own.
 pub use pdfcer_gui_base::fontlibrary as fonts;
+/// The face and size the Font controls show for the letters a press acts on.
+pub(crate) use pdfcer_gui_textedit::fontlook;
 /// The five Format ▸ Markup controls the ribbon cannot draw itself — two colour
 /// swatches, a width field, an opacity field and an arrowhead chooser, which
 /// restyle a mark that is already on the page. [`fontband`]'s twin, with the
@@ -174,7 +174,7 @@ pub(crate) mod pageonly;
 /// The signing strip: *Signed N of M* and Next, over the page (O269).
 pub mod signstrip;
 /// **Which runs a Format command acts on** - one answer, two gestures.
-pub(crate) mod textoperand;
+pub(crate) use pdfcer_gui_textedit::operand as textoperand;
 /// **The one-line tool status** — `OPERATOR_REQUESTS.md` O123.
 pub mod toolstatus;
 /// Read mode and full screen — the two View ▸ Window verbs that change the

@@ -92,7 +92,7 @@ travelled with it, because both are the kind of thing a move loses:
   held thirteen would be a face an operator could never reach, with no error
   anywhere.
 * The size's range is the **store's** bounds rather than two local literals,
-  for `dialogs::settings`' reason: a control narrower than what the value
+  for `pdfcer_gui_settings`' reason: a control narrower than what the value
   accepts silently rewrites a setting the operator never touched.
 
 ### `fn measure_points`

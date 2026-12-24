@@ -25,7 +25,7 @@ constant is this project guessing about a machine it cannot see, and the
 guess has a bad failure mode in one direction: too large is not slow, it is
 an allocation failure in a program that is now holding unsaved edits.
 
-It follows [`crate::dialogs::settings`]' own standing rule, stated by the
+It follows [`pdfcer_gui_settings`]' own standing rule, stated by the
 operator — *where standards are ambiguous those should become settings that
 the user can choose, with the initial installed default as the best guess of
 what is usually followed*. There is no standard here, but the shape is the

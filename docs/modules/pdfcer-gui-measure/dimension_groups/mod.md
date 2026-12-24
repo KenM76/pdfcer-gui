@@ -53,7 +53,7 @@ all three are about what a tall free-floating window does on a laptop:
    a bounded parent**, and a dock column is exactly that. A free-floating
    window sized to its content is not — see the growth loop recorded below.
 3. **The sections must fold**, on the model of
-   [`crate::dialogs::settings`]. That is the same reasoning that module's
+   [`pdfcer_gui_settings`]. That is the same reasoning that module's
    header gives for its own seven groups: an operator arrives with a
    *symptom* — "this group's arrowheads are wrong", "this one is measuring
    in inches" — and headings are how a symptom finds its control. Folding
@@ -147,7 +147,7 @@ only a surface can do.
 
 `Unit` implements no `Default`, deliberately — the engine declines to
 have an opinion about which unit a drawing is in, which is exactly the
-stance `crate::dialogs::settings`' header describes for every ambiguity
+stance `pdfcer_gui_settings`' header describes for every ambiguity
 the spec leaves open. So the surface must have one, and a surface's
 choice is a statement about *this operator's* drawings rather than about
 the type.
@@ -183,7 +183,7 @@ ago. A list of names alone would be a list of words.
 ### `fn section`
 
 The operator asked for it by name — *"each section should be able to fold up
-like the settings one"* — and [`crate::dialogs::settings`]'s `widgets::group`
+like the settings one"* — and [`pdfcer_gui_settings`]'s `widgets::group`
 is the model. This is a second implementation rather than a call to that one
 for a single reason worth stating: that function publishes its rect under
 `settings.heading.<key>`, and a check aimed at the settings window would then
@@ -273,7 +273,7 @@ the two one-shot requests that have to survive past the window closure.
 The region a fold heading publishes; the section's stable key is appended.
 
 The key is deliberately **not** derived from the caption, for the reason
-[`crate::dialogs::settings::widgets::group`] records: a caption is operator
+[`pdfcer_gui_settings::widgets::group`] records: a caption is operator
 copy and may be reworded, and a check aimed at a region named after it would
 then report a heading that is not there rather than a heading that is
 illegible. Those are different verdicts and only one of them is true.

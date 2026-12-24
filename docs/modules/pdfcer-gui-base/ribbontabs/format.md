@@ -265,7 +265,7 @@ That argument was sound for a tab with one group. It stops being sound the
 moment the tab carries controls for a **second kind of selection**, and it
 does now: the Selection group acts on a page object, addressed by
 paint-order index, and the Font group acts on a swept text range, addressed
-by run. Those are unrelated index spaces (`panels::properties::text`'s
+by run. Those are unrelated index spaces (`pdfcer_gui_textedit::props::text`'s
 header argues why nothing maps between them), and neither one of them is
 the tab's question.
 

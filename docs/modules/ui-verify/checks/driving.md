@@ -279,7 +279,7 @@ failed - or `None` when no such line stands.
 
 Measured that day: `restyling_selected_text_reaches_the_document` reported
 the Properties panel as saying nothing about a 12-character selection, and
-named `app::panels::show_panel`, `panels::properties::text::section` and
+named `app::panels::show_panel`, `pdfcer_gui_textedit::props::text::section` and
 `TextStyleDraft::sync` as candidates. All three were correct code. The
 Text section had drawn every one of its controls; its CMYK refusal
 sentence sat in a `ui.horizontal`, which does not wrap, so the section's

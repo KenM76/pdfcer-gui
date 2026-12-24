@@ -170,7 +170,7 @@ about a drawing.
 
 `&mut self` and a borrowed return, so the string is neither cloned per
 frame nor re-derived — the same shape
-`crate::panels::properties::text::TextStyleDraft::sync` uses for the far
+`pdfcer_gui_textedit::props::text::TextStyleDraft::sync` uses for the far
 more expensive run inspection next door, and for the same reason.
 
 ### `fn each_documented_refusal_earns_its_own_sentence`

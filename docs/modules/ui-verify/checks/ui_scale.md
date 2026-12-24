@@ -9,7 +9,7 @@ Three of them, and they need one run between them because each is invisible
 to the tests that cover the other two.
 
 1. **The preference is read and never applied.** `app::prefs` parses
-   `ui_scale`, `dialogs::settings::appearance` edits it, and `app::frame`
+   `ui_scale`, `pdfcer_gui_settings::appearance` edits it, and `app::frame`
    hands it to `Context::set_zoom_factor`. Every one of those has unit
    tests and **not one of them can see the chain joined**: the parser's
    tests build strings, the control's tests build a `Prefs`, and the frame

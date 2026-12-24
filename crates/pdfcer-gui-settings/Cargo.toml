@@ -1,0 +1,32 @@
+# pdfcer-gui-settings: the Settings window. Its navigation, the pages that
+# need the file pickers, and the footer that saves, cancels or restores the
+# draft. `pdfcer-gui` re-exports it at `dialogs::settings` and applies the
+# `Outcome` it returns.
+#
+# Depends on base and files, never on `pdfcer-gui`.
+[package]
+name = "pdfcer-gui-settings"
+description = "The pdfcer-gui Settings window."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# `3d` — the 3D viewer's page, from `pdfcer-gui-3d`; `pdfcer-gui` forwards its
+# own `3d`.
+3d = ["dep:pdfcer-gui-3d"]
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
+pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+# syn — parses the settings sources for the control-coverage test; the
+# version every other crate here pins.
+syn = { version = "2.0.119", features = ["full"] }

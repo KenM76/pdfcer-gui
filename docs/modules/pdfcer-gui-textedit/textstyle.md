@@ -234,7 +234,7 @@ edited, so the selection is exactly as stale as a successful one. Wrapping
 four call sites having to remember it — `restyle` has five early returns.
 
 A no-op when nothing was swept, which is the whole clicked-object rung:
-that operand comes from `app::textoperand`'s `Cache`, whose stamp includes
+that operand comes from `pdfcer_gui_textedit::operand`'s `Cache`, whose stamp includes
 the epoch, so it re-resolves itself and needs nothing here.
 
 # The cost, and why it is not a new one

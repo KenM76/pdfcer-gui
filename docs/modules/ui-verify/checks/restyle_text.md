@@ -113,7 +113,7 @@ that state settles it without ambiguity:
 | the Properties panel | **no tab, no body, and no `panel-shown` line** |
 
 The section is then neither guarded out nor failing to pin — there is no
-panel for `panels::properties::text::section` to draw into at all, and the
+panel for `pdfcer_gui_textedit::props::text::section` to draw into at all, and the
 other two candidates cannot be reached, let alone judged, until this
 command has run.
 

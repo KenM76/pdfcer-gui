@@ -29,11 +29,11 @@ const PREFS_FILE: &str = "preferences.txt";
 const OPEN_SETTINGS: &str = "file.settings";
 const DIALOG: &str = "dialog:settings";
 const CANCEL: &str = "dialog:settings.cancel";
-/// `dialogs::settings::textsize::REGION_TEXT_SIZE`.
+/// `pdfcer_gui_settings::textsize::REGION_TEXT_SIZE`.
 const SLIDER: &str = "settings.text_size";
-/// `dialogs::settings::textsize::REGION_TEXT_SIZE_LABEL`.
+/// `pdfcer_gui_settings::textsize::REGION_TEXT_SIZE_LABEL`.
 const LABEL: &str = "settings.text_size.label";
-/// `dialogs::settings::nav::REGION_SEARCH`.
+/// `pdfcer_gui_settings::nav::REGION_SEARCH`.
 const SEARCH: &str = "settings.search";
 const SCALE: &str = "settings-text-scale"; // ui-text-exempt: a trace event name
 const SMALL: &str = "settings-small-text"; // ui-text-exempt: a trace event name

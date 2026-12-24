@@ -42,7 +42,7 @@ document nobody edited.
 
 The note's *"below"* is only correct because the panel renders this option
 **first**, which is not the order the functions are declared in. The
-rendering order is the contract; see [`crate::dialogs::settings`].
+rendering order is the contract; see [`pdfcer_gui_settings`].
 
 ### `fn xref_eol_space_cr_label`
 

@@ -2,7 +2,7 @@
 be trusted
 
 The catalog area for [`pdfcer_gui_signdialog::signatures`] and
-[`crate::dialogs::settings::signatures`]. Its subject is the one place in
+[`pdfcer_gui_settings::signatures`]. Its subject is the one place in
 the product where **a wrong answer is worse than no answer**, so it carries
 rules the rest of the catalog does not.
 

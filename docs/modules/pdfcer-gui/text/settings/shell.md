@@ -232,7 +232,7 @@ and saves the conclusion that the feature is broken.
 
 ### `fn chrome_guides_bound`
 
-A [`crate::dialogs::settings::widgets::disclosure`] rather than a note under
+A [`pdfcer_gui_settings::widgets::disclosure`] rather than a note under
 the guides switch, because it is true **whichever way that switch is set** —
 which is exactly the distinction that widget documents, and the same reason
 the replacement-text bound is one.
@@ -302,7 +302,7 @@ giving them the same answers is agreement rather than laziness.
 
 The number is counted at the moment of drawing, so if a standard's answers
 ever diverge this sentence corrects itself. See
-`crate::dialogs::settings::preset`'s `identical_siblings`.
+`pdfcer_gui_settings::preset`'s `identical_siblings`.
 
 ### `fn preset_leaves_alone`
 

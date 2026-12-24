@@ -143,10 +143,17 @@ pub use place::{Click, begin_box, click};
 // no operand this shell computes is in the request. It refuses; the same pair
 // with a reopen between them succeeds. `#[cfg(test)]` inside.
 mod facewall;
+/// The font the caret, sweep or selected run shows, for the Font band and
+/// the Properties text section.
+pub mod fontlook;
+/// Which text a restyle acts on: the caret, the sweep or one selected object.
+pub mod operand;
 /// **Planning the commit** — the whole of what a text edit decides, from a
 /// caret and two strings to one `EditRequest`. `plan` and `Plan` are
 /// re-exported below, so every caller reaches them through this module.
 mod plan;
+/// The Properties panel's text sections.
+pub mod props;
 /// The narrowed fallback request: only the operators an edit touches.
 pub mod tier;
 /// What the next typed characters will carry.

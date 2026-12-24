@@ -13,7 +13,7 @@ region was declared in, and keys to the one holding `settings.search`.
 
 1. `PDFCER_DIAG_INVOKE=file.settings`. Every page's list entry
    (`settings.heading.<key>`) must be on screen, top to bottom in the contract
-   order of `dialogs::settings::nav::PAGES`, and `settings-page key=general`
+   order of `pdfcer_gui_settings::nav::PAGES`, and `settings-page key=general`
    must be the page on show.
 2. Click `settings.heading.signatures`: the page on show must become
    `signatures`.

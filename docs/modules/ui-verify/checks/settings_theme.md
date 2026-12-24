@@ -107,7 +107,7 @@ again after the window is dismissed.
 
 ### ⚠ It dismisses with Escape, not with the Cancel BUTTON, and that is a gap
 
-**`dialogs::settings` publishes no `ui-rect` for its Cancel button.** There
+**`pdfcer_gui_settings` publishes no `ui-rect` for its Cancel button.** There
 is nothing to aim at, and this check will not compute a coordinate for one:
 the button beside it is **Save**, which writes the operator's real
 `settings.txt`, and a harness that guesses at a button position and lands one

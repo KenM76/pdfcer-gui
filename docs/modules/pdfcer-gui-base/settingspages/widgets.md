@@ -7,7 +7,7 @@ option name passes through them, they are also what the search reads.
 
 ## [`header`]'s signature is where obligation 2 and 3 are enforced
 
-`crate::dialogs::settings`' header names three things this window must show
+`pdfcer_gui_settings`' header names three things this window must show
 that a conventional settings screen omits. Two of them are properties of
 *every* setting, and rather than trusting each group module to remember
 them, they are **required arguments**:

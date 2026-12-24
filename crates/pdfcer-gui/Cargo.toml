@@ -69,7 +69,7 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdf
 # one is placed. Without it the button is not drawn and a placed model gets
 # the engine's placeholder poster; listing, placing and saving a model as
 # stored need no decoding.
-3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d", "pdfcer-gui-attachments/3d", "pdfcer-gui-files/3d"]
+3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d", "pdfcer-gui-attachments/3d", "pdfcer-gui-files/3d", "pdfcer-gui-settings/3d"]
 
 # ---------------------------------------------------------------------------
 # `signing` — the PRIVATE-KEY side, and only the private-key side.
@@ -319,6 +319,8 @@ pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
 # pdfcer-gui-tags: the Tags panel, re-exported at `panels::tags`.
 pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
+# pdfcer-gui-settings: the Settings window, re-exported at `dialogs::settings`.
+pdfcer-gui-settings = { path = "../pdfcer-gui-settings" }
 # pdfcer-gui-moves: the mixed move, re-exported at `app::actions::movemixed`.
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 # pdfcer-gui-export: the export actions, reached through `app::actions::export`.

@@ -8,7 +8,7 @@
 He clicked a piece of text. That selects the **object**, and every text
 colour control in the program was gated on a **swept range**, so the swatch
 he was looking for was greyed and the way to un-grey it — arm the Text tool,
-sweep the words — is unguessable. `crate::panels::properties::textobject`
+sweep the words — is unguessable. `pdfcer_gui_textedit::props::textobject`
 is the control that acts on the object he actually clicked; these are its
 words.
 

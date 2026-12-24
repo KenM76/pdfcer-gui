@@ -21,11 +21,11 @@ const SUBJECT_ID: &str = "file.settings";
 const TAB_ID: &str = "file";
 const TAB: &str = "ribbon.tab.file";
 
-/// The window's own body. `dialogs::settings::REGION_BODY`, spelled as a
+/// The window's own body. `pdfcer_gui_settings::REGION_BODY`, spelled as a
 /// literal because that is the contract between the two crates.
 pub(super) const DIALOG: &str = "dialog:settings";
 
-/// The Dark preset's radio. `dialogs::settings::REGION_THEME_PREFIX` plus
+/// The Dark preset's radio. `pdfcer_gui_settings::REGION_THEME_PREFIX` plus
 /// `egui_shell::theme::Preset::Dark`'s key.
 const DARK_RADIO: &str = "settings.theme.dark";
 
@@ -389,7 +389,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
              `self.settings.theme` when `settings_draft` is `None`. If that fallback is gone, or \
              the draft is being adopted on close, then an operator who opened Settings to LOOK \
              at Dark now has it — with nothing on screen saying a setting was applied, and \
-             nothing on disk, so a restart undoes it again. `dialogs::settings::Draft` states \
+             nothing on disk, so a restart undoes it again. `pdfcer_gui_settings::Draft` states \
              the contract this breaks: *\"Cancel drops the draft, so the look reverts with it — \
              no separate undo path, and nothing that can get out of step.\"*"
         )));

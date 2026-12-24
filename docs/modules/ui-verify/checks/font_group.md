@@ -125,7 +125,7 @@ These are the actual values from a run at `--doc-point 0,300,500` — a
 drawing view on `SW41177.pdf` — where the check reported the program's
 correct silence as O37's complaint returning.
 The verdict must be a SKIP that names the kind, so the reader is sent to
-the fixture coordinate rather than to `panels::properties::text`.
+the fixture coordinate rather than to `pdfcer_gui_textedit::props::text`.
 
 ### `fn a_multi_selection_whose_first_object_is_text_still_skips`
 

@@ -28,7 +28,7 @@ ocr_program_addons = refuse
 
 # Where it is set
 
-Settings › OCR models (`dialogs/settings/ocr`): the list with Remove per row,
+Settings › OCR models (`pdfcer_gui_settings::ocr`): the list with Remove per row,
 Add… (native folder picker; `PDFCER_DIAG_OCR_FOLDER` answers it for driven
 checks), and the models the folders hold, discovered once per list and cached
 in egui temp data because the search index draws every page. The model is set

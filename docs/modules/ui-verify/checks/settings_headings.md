@@ -101,7 +101,7 @@ regions, and would put a window on the operator's desktop to do it.
 ### `const HEADING_PREFIX`
 
 Matched **literally**, so it is part of the contract with
-`crate::dialogs::settings::REGION_HEADING_PREFIX`. That constant's own doc
+`pdfcer_gui_settings::REGION_HEADING_PREFIX`. That constant's own doc
 comment states the other half of the bargain: the key is deliberately not
 derived from the caption, because a caption is operator copy that may be
 reworded or translated, and a check aimed at a region named after it would

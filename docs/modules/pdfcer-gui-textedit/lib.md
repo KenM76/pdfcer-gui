@@ -347,7 +347,7 @@ each of them.
 
 When the engine refuses a commit because the run's font has no code for the
 character just typed, the shell offers a face that carries it
-(`panels::properties::refusedchar`). Taking that offer must be **one**
+(`pdfcer_gui_textedit::props::refusedchar`). Taking that offer must be **one**
 gesture, and cannot be without this: `Ctrl+Enter` calls `commit_into` and
 then `abandon` unconditionally, so by the time the offer is on screen the
 draft the operator wrote is gone — leaving them to click back into the text
@@ -378,7 +378,7 @@ no path from a caret to the engine that does not cross this line.
 ## Why staleness cannot bite, stated rather than assumed
 
 The slot is written on **every** call and read only by
-`panels::properties::refusedchar::record`, which is itself called only from
+`pdfcer_gui_textedit::props::refusedchar::record`, which is itself called only from
 the refusal arm of the very `edit_text` this plan was built for. So the value
 read is always the one written microseconds earlier in the same call stack.
 It is a thread-local for the reason `refusedchar::PENDING` is one — the

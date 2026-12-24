@@ -71,7 +71,7 @@ wishlist of what it might.**
 
 ## The two stores are two files, and the operator never finds out
 
-`dialogs::settings::Draft` edits both and the window has one Save and one
+`pdfcer_gui_settings::Draft` edits both and the window has one Save and one
 Cancel. See its `working_prefs` field, which states the rule: *"one Cancel
 discards both, one Save writes both, and `is_dirty` is true if either
 moved."*
@@ -154,7 +154,7 @@ mapped.
 
 A scale is a continuous quantity and `f32` has no total equality, so the
 derive cannot be kept. Nothing is lost: the only thing that compares two
-`Prefs` is `dialogs::settings::Draft::is_dirty`, which asks *"has the
+`Prefs` is `pdfcer_gui_settings::Draft::is_dirty`, which asks *"has the
 operator changed anything?"* — and `PartialEq` answers that exactly. `Eq`
 would additionally promise reflexivity, which the one field that could
 break it (a `NaN` scale) cannot reach, because [`chrome::normalise_ui_scale`]

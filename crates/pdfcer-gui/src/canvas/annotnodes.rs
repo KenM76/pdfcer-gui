@@ -50,7 +50,7 @@
 //!   [`crate::text::markup::measure_stale`] and
 //!   [`crate::text::markup::ink_redrawn_straight`].
 
-use pdfcer_core::edit::{EditError, EditSession, InkEdit, VertexEdit};
+use pdfcer_core::edit::{EditError, EditSession, VertexEdit};
 use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::SnapCandidate;
@@ -736,8 +736,7 @@ pub fn explain_unreshapable(
 /// *which node did they mean* operand is parked for the life of the popup.
 pub mod menu;
 
-mod plan;
-pub use plan::Plan;
+pub use pdfcer_gui_annots::nodeplan::Plan;
 
 /// Whole-stroke move and delete on a freehand mark.
 pub mod stroke;
