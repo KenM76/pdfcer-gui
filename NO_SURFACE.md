@@ -138,9 +138,9 @@ is published, delete the copy and call it.
 | Object fallback tolerance | 3.0 | `objectprovider::FALLBACK_SELECT_TOLERANCE` (base) | none |
 | Grid pitch | no spacing variable — ladder-derived, floor 8.0 pt | `canvas/grid.rs:73` | none |
 | Grid minor and major alpha | 26 and 56 of 255 | `canvas/grid.rs:82,92` | none |
-| Guide catch radius | 4.0 pt, screen space | `canvas/guides.rs:240` | none |
-| Guide and discard alpha | 170 and 60 of 255 | `canvas/guides.rs:249,259` | none |
-| Guides per document, and the store's cap | 256, store 200 | `canvas/guides.rs:225,211` | none |
+| Guide catch radius | 4.0 pt, screen space | `pdfcer_gui_base::guidemodel::CATCH_PTS` | none |
+| Guide and discard alpha | 170 and 60 of 255 | `pdfcer_gui_measure::guides` `GUIDE_ALPHA`, `DISCARD_ALPHA` | none |
+| Guides per document, and the store's cap | 256, store 200 | `pdfcer_gui_base::guidemodel::MAX_PER_DOCUMENT`, `pdfcer_gui_base::guidestore::CAP` | none |
 | Ruler thickness | 22.0 pt | `pdfcer_gui_measure::rulers` `THICKNESS_PTS` | none |
 | Ruler minimum major pitch | 76.0 pt | `pdfcer_gui_measure::rulers` `MIN_MAJOR_PITCH_PTS` | none |
 | Ruler major and minor tick | 6.0 and 2.5 pt | `pdfcer_gui_measure::rulers` `MAJOR_TICK_PTS`, `MINOR_TICK_PTS` | none |

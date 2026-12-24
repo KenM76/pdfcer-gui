@@ -126,7 +126,7 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 
 | # | Surface | Where | Why it is here |
 |---|---|---|---|
-| 46 | Guides | `canvas/guides.rs` (module) | a guide's position is never shown to the operator, so there is no readout to put a unit on. A missing feature, not a missing unit |
+| 46 | Guides | `pdfcer_gui_measure::guides` (module) | a guide's position is never shown to the operator, so there is no readout to put a unit on. A missing feature, not a missing unit |
 | 47 | Grid | `canvas/grid.rs` — `draw`, `lines` | spacing is derived from the ruler ladder; there is no spacing entry to unit-switch |
 
 ### 1g. Adjacent, deliberately out of scope — 7
@@ -435,7 +435,7 @@ unit, breaks a parser.
 
 | Site | Where | What it writes | Why it must not move |
 |---|---|---|---|
-| Guides sidecar | `canvas/guides.rs` | field-delimited `page`, `axis`, `at` | a parsed round-trip format; a suffix breaks reload |
+| Guides sidecar | `pdfcer_gui_base::guidestore` | field-delimited `page`, `axis`, `at` | a parsed round-trip format; a suffix breaks reload |
 | Diagnostic rects | `diag.rs` | `pdfcer-diag ui-rect name=… rect=…` | the driven-test harness parses these; changing them breaks every check in the repository |
 | Prefs writer | `app/prefs/` | flat `key = value` | a stored numeric is a stored numeric |
 | PDF content streams | `redact/proof.rs` | stream bodies | PDF user-space units, ISO 32000-2 §8.3.2.3 — never labelled |

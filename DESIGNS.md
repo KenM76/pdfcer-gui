@@ -2922,6 +2922,12 @@ panel modules.
 | OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
 | Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`); the Preflight panel (`pdfcer_gui_printdialog::preflight`) and netprint moved after it |
 | Rulers (`canvas/rulers`) | `pdfcer-gui-measure` | 372 | moved (`pdfcer_gui_measure::rulers`) |
+| Guides (`canvas/guides`) | `pdfcer-gui-measure` | 484 | moved (`pdfcer_gui_measure::guides`; the app keeps a thin `canvas::guides` adapter passing the page lookup, page list and ink colours) |
+| Fonts panel (`panels/fonts`) | `pdfcer-gui-docprops` | 205 | moved (`pdfcer_gui_docprops::fonts`) |
+| New-document window (`dialogs/new_document`) | `pdfcer-gui-pages` (owns the page-size text and box) | 202 | moved |
+| Add-link window (`dialogs/link`) | `pdfcer-gui-annots` | 163 | moved (`pdfcer_gui_annots::dialogs::link`) |
+| `PageFracs` (four copies) | `pdfcer-gui-foundation` | 9 | one definition, `pdfcer_gui_foundation::pagefracs`; compare, forms tabbing, preflight and tags use it |
+| Glyph scanner (`text/glyphs`) | stays | | reads egui's bundled fonts, whose features only the app enables |
 | Tags panel (`panels/tags`) | `pdfcer-gui-tags` (new) | 344 | moved (`pdfcer_gui_tags`) |
 | Move mixed-kind selection | `pdfcer-gui-moves` (new) | 288 | moved (`pdfcer_gui_moves`) |
 | Compare panel (job, rows, region marks) | `pdfcer-gui-compare` (new) | 739 | moved (`pdfcer_gui_compare::{job, rows}`) |
@@ -2936,7 +2942,7 @@ panel modules.
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the Signatures panel is `pdfcer_gui_signdialog::signatures`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
 | 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
 | Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
-| Comments, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | moved (the Comments panel is in `pdfcer-gui-annots`); links, stamps and outward comparison still touch pickers |
+| Comments, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | moved (the Comments panel and the Add-link window are in `pdfcer-gui-annots`); stamps and outward comparison still touch pickers |
 | Bookmarks (panel, add, edit, reorder, clipboard, destination, actions) | `pdfcer-gui-bookmarks` (new) | 1,052 | moved (`pdfcer_gui_bookmarks::{actions, clip, add, edit, reorder, destination}`) |
 | Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
 | Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
