@@ -285,8 +285,8 @@ counters than this shell reads. Two routes read any of them:
 
 | route | what it shows |
 |---|---|
-| `app::status::notes::findings()` — a fixed table filtered to non-zero | shown in **both** the status line and the Diagnostics dialog |
-| `dialogs/diagnostics.rs:239` alone | `tolerated` and `compat_skipped` |
+| `pdfcer_gui_shelldialogs::notes::findings()` — a fixed table filtered to non-zero | shown in **both** the status line and the Diagnostics dialog |
+| `pdfcer_gui_shelldialogs::diagnostics` (the `tolerated` and `compat_skipped` line) alone | `tolerated` and `compat_skipped` |
 
 Count both ends rather than quoting a number here:
 
@@ -299,7 +299,7 @@ grep -rn "diagnostics\." crates/pdfcer-gui/src/ --include=*.rs | grep -v tests
 measurements — `images_rendered`, `annotations_painted`, `ramps_sampled`,
 `overprint_pixels` — and a dialog listing every one is the noise that trains an
 operator to stop reading it, which is the failure the notes table was designed
-against (`app/status/notes.rs`'s header).
+against (`pdfcer_gui_shelldialogs::notes`'s header).
 
 The subset that is owed a surface is the **refusals and silent degradations**:
 an inference the operator cannot see still owes an off-canvas report. Grouped by
@@ -318,7 +318,7 @@ what an operator would want to know, and read by nothing today:
 Diagnostics section, and read by nothing at all.
 
 **Not blocked on anything.** Every field is `pub` on a report this shell already
-holds: `texture.diagnostics` is in hand at `dialogs/diagnostics.rs:223`. This is
+holds: `texture.diagnostics` is in hand in `pdfcer_gui_shelldialogs::diagnostics`. This is
 a layout decision, not a capability gap.
 
 ---

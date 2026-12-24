@@ -549,11 +549,11 @@ genuinely new question — what happens to the source when the gesture was a mov
 |---|---|
 | drag state that survives a document switch | `crates/pdfcer-gui-base/src/pagedrag.rs` |
 | the drop resolves a gap and raises the action | `canvas/pagedrop.rs` — `pagedrag::end`, `wants_move`, `insert_position` |
-| the cross-document arm | `app/actions/crossdoc.rs` — `PdfcerApp::apply_insert_from_open_document(source_slot, pages, position, take)` |
-| the transfer itself | `app/actions/crossdoc.rs` calls `super::pages::insert_from_view(target, &view, pages, position)` |
+| the cross-document arm | `pdfcer-gui-pages/src/actions/crossdoc.rs` — `insert_from_open_document(docs, host, policy, source_slot, pages, position, take)`; the app's `app/actions/pages.rs` `from_open_document` passes it the open documents |
+| the transfer itself | `crossdoc.rs` calls `insert_from_view` (`pageinsert.rs`) |
 | the shared insert half | `pdfcer-gui-pages/src/actions/pageinsert.rs` — `pub fn insert_from_view(doc, view, pages, position, labels) -> usize` |
 | the engine verb | `pdfcer_core::edit::EditSession::insert_pages(view, pages, position)` |
-| the move's second half | `app/actions/crossdoc.rs` — `fn take_pages_from`, running `vector_edit(source, "page-move-take", ..)` around `super::pages::delete` |
+| the move's second half | `crossdoc.rs` — `fn take_pages_from`, running `vector_edit(source, "page-move-take", ..)` around `delete` |
 
 One engine verb performs the transfer, and a move is that verb followed by
 `delete_pages_with` on the source, each on its own undo stack. `crossdoc.rs`'s
@@ -856,7 +856,7 @@ Three edits, one new text function, one new check. No engine change is required
 — everything needed is public — but the last subsection argues for one.
 
 **5.1 A new shell-side function: collect the carryable subtree, remapped.**
-New in `app/actions/crossdoc.rs` (the only arm that reads two documents), or in
+New in `pdfcer-gui-pages/src/actions/crossdoc.rs` (the only arm that reads two documents), or in
 a sibling `crossdoc/outline.rs` if the arm gets long:
 
 ```
@@ -926,7 +926,7 @@ from the `InsertPosition` (Start to 0, End to `doc.pages.len()`, `Before(n)` to
 `n`, `After(n)` to `n + 1`, otherwise the current view page) and never returned;
 the function returns only a `usize` count. Change the return to
 `{ inserted: usize, landing: usize }`. `insert_from_view` has exactly two
-callers, in `pdfcer-gui-pages/src/actions/pageinsert.rs` and `app/actions/crossdoc.rs`.
+callers, in `pageinsert.rs` and `crossdoc.rs`, both in `pdfcer-gui-pages/src/actions/`.
 
 **5.3 Two commands on one stack, folded.** `insert_pages` commits one
 `CommandKind::InsertPages`; `paste_outline_item` coalesces its own into one
@@ -2943,8 +2943,12 @@ panel modules.
 | Page-set verbs: extract, merge | `pdfcer-gui-pages` | ~240 | moved (`actions::extract`, `actions::merge`) |
 | Deskew | `pdfcer-gui-ocrdialog` (it writes that crate's run log) | ~195 | moved (`deskew`) |
 | Page-set verb: text import (`importtext`) | `pdfcer-gui-pages` | ~120 | moved (`pdfcer_gui_pages::actions::importtext`, `apply_action` takes a `Funnel<PlaceTextError>`; the Import text window is `pdfcer_gui_pages::dialogs::import_text`) |
-| Page-set verb: cross-document (`crossdoc`) | `pdfcer-gui-pages` | | stays for now; it is methods on `PdfcerApp` and needs the parked documents, so it becomes a host-pointer slice |
-| Acrobat (`acrobat`) | per group | | stays for now; methods on `PdfcerApp` that use the save dialogs; a host-pointer slice |
+| Page-set verb: cross-document (`crossdoc`) | `pdfcer-gui-pages` | | moved (`pdfcer_gui_pages::actions::crossdoc`, taking `OpenDocs`, the page `Host` and a `PagePolicy`; the app passes its open documents from `app/actions/pages.rs`); the Running and dropped-PDF windows moved with it |
+| Acrobat hand-over, web and file links, trusted sites (`acrobat`, `outward`, the Web link, Launch and Trusted sites windows) | `pdfcer-gui-outward` (new) | | moved (`handover`, `links`, `weblink`, `launch`, `trust_sites`); the app keeps thin host adapters in `app/actions/{outward,acrobat}.rs` so edits stay behind its funnel and undo |
+| Password, render-diagnostics and unsaved-changes windows, status-bar render notes, has-unsaved-edits checks | `pdfcer-gui-shelldialogs` (new) | 612 | moved (`password`, `diagnostics`, `unsaved`, `notes`, `dirty`) |
+| Window-to-window link (`siblings/wire`) | `pdfcer-gui-siblings` (new) | 325 | moved (`wire`) |
+| Card-switches and default-app windows; Insert 3D model and model trust; Redact outside; RC4 edit permission | `pdfcer-gui-settings` (`cardswitches`, `defaultappask`), `-attachments`, `-redact`, `-docprops` (`rc4`) | | moved |
+| About, the Open dialogs, close-3D, attachments panel, output preview | stays | | About reads build stamps only the app's build script sets; the rest are wired into app or canvas internals |
 | History (`history`, `historymove`) | stays | | the app's undo step |
 | Page-set verbs: reorder (`/Annots` order, Tab order, `/Tabs`) | `pdfcer-gui-forms` | 168 | moved (`pdfcer_gui_forms::actions::reorder`; the app keeps `app::actions::reorder`, which binds it to the funnel) |
 | Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
@@ -2961,6 +2965,8 @@ panel modules.
 | Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_treedrop` (64 lines, below both), which layers re-exports as `pdfcer_gui_layers::treedrop`; the app's wiring is `app::actions::layering`) |
 | Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
+
+The app crate is at 39,670 production lines, under its 40,000 goal. The biggest crate is now `pdfcer-gui-base` at its 71,750 ratchet ceiling; the next split takes its modules into the feature crates that consume them, starting with a census of which crate uses each module (`python tools/module-graph.py`).
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all
