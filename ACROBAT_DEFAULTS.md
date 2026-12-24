@@ -74,7 +74,7 @@ to what a shape's interior defaults to.
 | `cHighlight` | highlight | `1.0 0.384308 0.0` | #FF6200 orange | none | `PenSlot::Highlighter` |
 | `cInk:InkHighlight` | ink highlighter | `1.0 0.384308 0.0` | #FF6200 orange | none | `PenSlot::Highlighter` |
 
-The highlighter is orange, not yellow. `canvas::markup::palette` stores these
+The highlighter is orange, not yellow. `pdfcer_gui_annots::markup::palette` stores these
 as sRGB bytes — `MARKUP_RED`, `HIGHLIGHTER_ORANGE`, `UNDERLINE_BLUE`,
 `STRIKEOUT_PINK`, `NOTE_PURPLE`, `CARET_MAGENTA`, `FREETEXT_GREEN`, `BLACK`,
 `WHITE` — plus `CLASSIC_YELLOW` (`#FFFF00`), which is this shell's own

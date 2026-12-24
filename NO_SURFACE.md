@@ -116,7 +116,7 @@ it. There is therefore no public route from an annotation dictionary to *is
 this mark dashed, and how*, and a chooser that cannot show the current value
 shows an invented one.
 
-`canvas::markup::linestyle::read` is this shell's copy of that function,
+`pdfcer_gui_base::linestyle::read` is this shell's copy of that function,
 declared as a copy in its own header, with ISO 32000 Table 166's patterns
 transcribed from the engine's doc comment rather than re-derived.
 

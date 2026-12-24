@@ -705,7 +705,7 @@ table above.
 *This mark* section offers colour, width and opacity; this band adds **Fill** and
 **Arrowheads**. That is not the superset the Font group refuses, because these
 two are written **once**, here. The panel deliberately declines Fill
-(`canvas::markup::spec` authors `interior: None` so a comment does not hide the
+(`pdfcer_gui_annots::markup::spec` authors `interior: None` so a comment does not hide the
 drawing under it) and declines Arrowheads (they mean something for `/Line`
 alone). Both are offered here as *restyling an existing mark* rather than as a
 change to what pdfcer authors, and neither changes the pen.
