@@ -82,7 +82,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 45 | Widget border-width spinner | `pdfcer-gui-properties/src/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
 | 40 | Stamp text size | `pdfcer-gui-properties/src/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 41 | Font size on the ribbon | `app/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |
-| 42 | Font size in properties | `panels/properties/text.rs` — `section` | fixed `" pt"` — excluded, §4 |
+| 42 | Font size in properties | `pdfcer_gui_textedit::props::text` — `section` | fixed `" pt"` — excluded, §4 |
 | 43 | Text-pen size | `panels/properties/tool.rs` — `block_for`; `text/tool.rs` — `text_pen_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 44 | Form-field font size | `text/forms/mod.rs` — `form_field_rich_text_summary` and the auto-size notes | `"{sz} pt"` — excluded, §4 |
 
@@ -328,7 +328,7 @@ nonsense DPI, the zero returned instead, and the round-to-nearest that keeps a
 in millimetres is not a thing any drawing or publishing program offers, and
 Acrobat does not:
 
-`app/fontband.rs` · `panels/properties/text.rs` · `panels/properties/tool.rs` ·
+`app/fontband.rs` · `pdfcer_gui_textedit::props::text` · `panels/properties/tool.rs` ·
 `pdfcer-gui-properties/src/markup/textannot.rs` · `text/forms/mod.rs` ·
 `text/textannot.rs`
 

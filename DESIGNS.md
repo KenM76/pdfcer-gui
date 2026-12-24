@@ -1458,7 +1458,7 @@ group exists rather than folding into Pages and printing because dimensioning is
 a growing subject with an obvious next tenant — which is this preference's
 invitation. That header also applies Rule 15 to operator-facing copy, saying
 "new dimensions you draw" rather than the bare word; the new setting's wording
-must do the same. `app/prefs/` carries no popup key. `dialogs/settings/` has a
+must do the same. `app/prefs/` carries no popup key. the `pdfcer_gui_settings` crate has a
 `comments` module the setting could live in, but `measuring` is the
 symptom-driven home: *my dimension opens a comment box* is a dimensioning
 symptom.
@@ -2930,6 +2930,12 @@ panel modules.
 | Glyph scanner (`text/glyphs`) | stays | | reads egui's bundled fonts, whose features only the app enables |
 | Tags panel (`panels/tags`) | `pdfcer-gui-tags` (new) | 344 | moved (`pdfcer_gui_tags`) |
 | Move mixed-kind selection | `pdfcer-gui-moves` (new) | 288 | moved (`pdfcer_gui_moves`) |
+| Properties text sections (text, text style, textobject, refusedchar, installedletter, workaround) and `app/textoperand`, `app/fontlook` | `pdfcer-gui-textedit` | | moved (`pdfcer_gui_textedit::{props, operand, fontlook}`; `props::text` takes a `Host { restyle_or_runs }` from the app's `TEXT_HOST`, so restyles stay behind the app funnel) |
+| Properties layer section | `pdfcer-gui-layers` | | moved (`pdfcer_gui_layers::properties`; `edit_content` is an argument) |
+| Properties tool-highlight section, annot node plan | `pdfcer-gui-annots` | | moved (`toolhighlight`, `nodeplan`) |
+| Properties geometry cluster | stays | | needs `panels::align` and `canvas::resizing` |
+| Properties tool and region sections (`panels/properties/tool`, `toolregion`) | stays | | they are app canvas types; the properties adapter and the rest of `annotnodes` stay for the same reason |
+| Settings window (`dialogs/settings`) | `pdfcer-gui-settings` (new) | 1,352 | moved (`pdfcer_gui_settings`; every reach resolved to base, files or core; the optional 3D page is a crate feature the app forwards) |
 | Compare panel (job, rows, region marks) | `pdfcer-gui-compare` (new) | 739 | moved (`pdfcer_gui_compare::{job, rows}`) |
 | Document properties panel (Info, Custom, boxes, PDF/X, stamps, Security notes) | `pdfcer-gui-docprops` (new, above base) | 982 | moved (`pdfcer_gui_docprops::{custom, ...}`; `body` pushes `Action`s the app applies) |
 | File pickers (open, save, image, form data, text, attachment, sound, media, model, font) | `pdfcer-gui-files` (new) | 827 | moved (`pdfcer_gui_files::{pick_documents, pick_save_path, ...}`) |

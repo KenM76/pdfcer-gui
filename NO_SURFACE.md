@@ -232,7 +232,7 @@ roll-fed plotter operator is the likely reporter.
 | Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-forms/src/canvas/boxes/editortext.rs:9,12` | none |
 | Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |
 | Glyph ascent and descent | 0.85 and 0.22 | `canvas/textsel.rs:415,419` | none |
-| Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `panels::properties::text::shorten`, the Fonts panel `body` | none — and the three must agree |
+| Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `pdfcer_gui_textedit::props::text::shorten`, the Fonts panel `body` | none — and the three must agree |
 
 ### The subset tag is one decision taken in three places
 
@@ -246,7 +246,7 @@ neither surface wrong, which is the failure no reader can attribute.
 The Fonts panel is the model for a surface that strips: the row shows the
 de-prefixed name and the header tooltip resurfaces the full `/BaseFont`, so two
 identical adjacent rows read as *this document subsetted the face twice* rather
-than as a rendering fault. `panels/properties/text.rs::shorten` strips for
+than as a rendering fault. `pdfcer_gui_textedit::props::text::shorten` strips for
 display only and pushes the **full** name on the action, because `set_font`
 accepts either and the shell is better off not owning the stripping rule.
 

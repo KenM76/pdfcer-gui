@@ -4363,7 +4363,7 @@ defect, and the harness said so in its own words rather than going green.
  two others: a bare `/ 72.0` with no `25.4` beside it, and a positional
  `{:.0}` whose argument is a millimetre.
 
-Cited: `text/panels/properties.rs:415-417`, `panels/pages/mod.rs:203`, the `pdfcer_gui_docprops` crate root, `text/new_document.rs:180-197`, `app/fontband.rs:356`, `panels/properties/text.rs:748`, `panels/properties/tool.rs:212`, `text/forms/mod.rs:583`.
+Cited: `text/panels/properties.rs:415-417`, `panels/pages/mod.rs:203`, the `pdfcer_gui_docprops` crate root, `text/new_document.rs:180-197`, `app/fontband.rs:356`, `pdfcer_gui_textedit::props::text`, `panels/properties/tool.rs:212`, `text/forms/mod.rs:583`.
 
 ## O195 — ◑ **FILED 2026-09-13** — smart select is not available in Review mode
 
