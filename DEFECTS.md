@@ -857,9 +857,9 @@ leaving it to be discovered.
 ### D35 — OPEN: an author-imposed signing refusal publishes no named region
 
 A refused signing emits only `sign-applied written=0`
-(`crates/pdfcer-gui/src/app/actions/sign.rs:150`), which proves *a* refusal and not
+(the `sign-applied` trace in `app::actions::sign::apply`), which proves *a* refusal and not
 *which* one. The wording is covered by unit tests over `worded()`
-(`app/actions/sign.rs:283`) and by nothing driven. A named region on the failure
+(`pdfcer_gui_signdialog::verbs::sign::worded`) and by nothing driven. A named region on the failure
 label closes it in about ten lines.
 
 ### D36 — OPEN: `/BleedBox`, `/TrimBox` and `/ArtBox` overhang is not disclosed on a sheet resize

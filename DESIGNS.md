@@ -1881,7 +1881,7 @@ wording, when the engine splits the matching capability into its own crate
   re-exports. `pdfcer-gui` takes it behind `3d`; `pdfcer_gui_3d::model3d`
   imports each module at its old path. The window itself, `dialogs/model3d`
   (`ModelView` and its files), is `pdfcer_gui_3d::model3d`, and the assembly
-  half of `app::actions::models` is `pdfcer_gui_3d::assembly`; `pdfcer-gui`
+  the assembly half of the old models verbs is `pdfcer_gui_3d::assembly`, the rest `pdfcer_gui_attachments::models`; `pdfcer-gui`
   re-exports both at their old paths (`dialogs::model3d` under `3d`). The
   seams are arguments: `ModelView::open` takes `own_poster` (the app computes
   `has_own_poster`), the close question's `Closing` is `{Tab, Quit}` with the
@@ -2927,14 +2927,14 @@ panel modules.
 | Page-set verbs: cross-document | stays | | needs the parked documents |
 | Page-set verbs: reorder | `pdfcer-gui-pages` | 168 | tangled: its wording lives in the app's text modules, and annots arrange and restack share it |
 | Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
-| Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it) | 715 | needs `rc4::after_save`, settings, secrets |
-| 3D models and attachments | a 3D crate; attachments to objects or their own | 844 | many file pickers |
+| Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
+| 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
 | Redaction | `pdfcer-gui-redact` | 328 | touches settings, panel and viewer geometry |
 | Comments, bookmarks, links, stamps, outward comparison | `pdfcer-gui-annots` | ~430 | touches the bookmarks panel and pickers |
 | Forms (form pages, button icon) | `pdfcer-gui-forms` | ~360 | touches the XFA preview dialog |
 | Text edit (commit, reface, replace, add text, import) | `pdfcer-gui-textedit` | ~860 | tangled: needs the canvas text-edit modules moved first |
 | Vector and object verbs (vector, group, move mixed, delete parts, picture, region, xobject) | `pdfcer-gui-objects` | ~2,700 | tangled: the Objects panel provider, align and shape modules, compact-images dialog; two cuts |
-| Layers (OCG) | none yet | 452 | no home crate; objects is the candidate |
+| Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | next, in progress (a verbs-only crate would have no UI, so the panel moves with the verbs) |
 | Wiring | stays | ~1,250 | stays |
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
