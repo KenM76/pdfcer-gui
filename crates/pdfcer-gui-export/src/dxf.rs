@@ -14,7 +14,7 @@ pub fn dxf(
     pages: &[usize],
     options: &pdfcer_core::export::dxf::DxfOptions,
 ) {
-    use pdfcer_gui_base::text::export_dxf as t;
+    use crate::text::export_dxf as t;
     // Every page is decomposed before the picker and before any write: a page
     // that cannot be read declines the whole run, so the operator is never
     // asked where to put files that will not all arrive.
@@ -114,7 +114,7 @@ fn decompose_all(doc: &OpenDoc, pages: &[usize]) -> Option<Vec<pdfcer_core::vect
             });
             editdisclosure::record_note(
                 doc.edit_epoch,
-                pdfcer_gui_base::text::export_dxf::no_geometry(page.saturating_add(1)),
+                crate::text::export_dxf::no_geometry(page.saturating_add(1)),
             );
             return None;
         };

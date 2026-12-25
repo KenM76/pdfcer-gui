@@ -27,6 +27,8 @@ pub mod dimlabel;
 /// The engine's bake of a ce dimension mid-drag, and the patch it paints.
 pub mod dimpreview;
 pub mod guides;
+/// Showing what a measuring click will pick, before it picks it.
+pub mod measurehover;
 /// The application's edit funnel, as the pointers this crate's verbs call.
 pub use pdfcer_gui_funnel as funnel;
 /// The measure tools: the picks, their state between frames and what they draw.

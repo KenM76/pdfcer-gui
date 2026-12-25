@@ -34,11 +34,13 @@ use crate::text::panels::layers as tl;
 use crate::text::panels::layersearch as ts;
 
 /// Narrowing the list as you type: the predicate and the counts.
-use pdfcer_gui_base::layersearch as search;
+use crate::layersearch as search;
 pub use pdfcer_gui_objects::layername::{layer_name_for, row_name};
 
 /// Which layer the current selection is on.
 pub mod highlight;
+/// Narrowing the Layers list as you type.
+pub mod layersearch;
 
 /// New layer, and each row's Properties and Delete.
 pub mod authoring;

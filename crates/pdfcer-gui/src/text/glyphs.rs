@@ -653,22 +653,20 @@ pub fn after() -> &'static str { "after —" }
                 }
             }
         }
-        // The catalog spans crates: the base and the print crate hold the
-        // copy that names nothing above them, this crate the copy that still
-        // reaches up. The scanner itself stays here: egui's bundled fonts
-        // depend on features only this crate's build enables, so the base
-        // measures other fonts.
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/text");
-        let base =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src/text");
-        let print =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src/text");
+        // The catalog spans crates: every crate's `src/text` directory is
+        // wording, so all of them are scanned. The scanner itself stays here:
+        // egui's bundled fonts depend on features only this crate's build
+        // enables, so the base measures other fonts.
+        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut out = Vec::new();
-        walk(&root, &mut out);
-        walk(&base, &mut out);
-        walk(&print, &mut out);
+        for entry in std::fs::read_dir(&crates).expect("read the crates directory") {
+            let dir = entry.expect("a directory entry").path().join("src/text");
+            if dir.is_dir() {
+                walk(&dir, &mut out);
+            }
+        }
         // This scanner sits in the catalog directory and is not catalog.
-        out.retain(|p| *p != root.join("glyphs.rs"));
+        out.retain(|p| !p.ends_with("pdfcer-gui/src/text/glyphs.rs"));
         out.sort();
         out
     }

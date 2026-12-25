@@ -45,7 +45,7 @@ pub fn size_change(before: u64, after: u64) -> String {
 }
 
 /// A byte count in the units an operator thinks in.
-pub(crate) fn bytes(n: u64) -> String {
+pub fn bytes(n: u64) -> String {
     let mib = n as f64 / (1024.0 * 1024.0);
     if mib >= 1024.0 {
         format!("{:.1} GB", mib / 1024.0)

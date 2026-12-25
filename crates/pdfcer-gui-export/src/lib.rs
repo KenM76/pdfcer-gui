@@ -15,17 +15,21 @@
 
 pub mod dialogs;
 mod dxf;
+/// What the export windows remember between jobs.
+pub mod exportremembered;
 mod form;
 mod host;
 mod image;
+mod plaintext;
 mod tables;
-mod text;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 mod word;
 
 pub use dxf::{dxf, page_list};
 pub use form::form_data;
 pub use host::{ExportDoc, Host, SavePathFn};
 pub use image::image;
+pub use plaintext::{honesty_notes, text};
 pub use tables::tables;
-pub use text::{honesty_notes, text};
 pub use word::word;

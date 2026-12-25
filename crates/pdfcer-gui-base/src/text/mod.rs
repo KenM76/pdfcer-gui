@@ -49,16 +49,9 @@ pub mod arrange;
 /// header carries the platform fact every word is shaped by: no program can
 /// make itself the default PDF viewer, so the offer must never claim it did.
 pub mod assoc;
-/// Markup ▸ Attach file: a file stored in the PDF behind a marker on a page.
-pub mod attachannot;
 /// The attachment clipboard's words, including the one question a paste must
 /// ask before the press: the engine REPLACES a same-named attachment.
 pub mod attachclip;
-/// What making a markup part of the page says.
-pub mod bakeappear;
-/// Pages ▸ Stamp ▸ Bates numbering…: its window and its receipt.
-/// Consumed by `pdfcer_gui_pages::dialogs::bates`.
-pub mod bates;
 /// Tools ▸ Batch ▸ Bates number files…: its window.
 pub mod bates_batch;
 /// The graphics-card window's words.
@@ -78,16 +71,7 @@ pub mod commands;
 /// a revision history, possibly every signature, and the original file's role
 /// as the canonical one.
 pub mod compact;
-/// The compact window's per-kind picture settings.
-pub mod compact_classes;
-pub mod compact_compare;
 pub mod compact_images;
-/// The compact window's settings files.
-pub mod compact_profile;
-/// The compact window's Brotli switch.
-pub mod compact_streams;
-/// The compact window's starting point and size target.
-pub mod compact_target;
 /// The compact window's *Make compatible with* list.
 pub mod compact_version;
 /// Every word File ▸ Straighten scans says. Consumed by
@@ -104,27 +88,14 @@ pub mod dimension_groups;
 /// says, and what a drag says it is about to do.
 pub mod doctabs;
 pub mod dropped;
-/// Every word File ▸ Enlarge scans says that Straighten does not. Consumed by
-/// `pdfcer_gui::dialogs::deskew`.
-pub mod enlarge;
 /// What a value box says when it cannot read what was typed.
 pub mod entry;
-/// What the measure tools say about what they INFERRED — the two-line
-/// gesture's refusals, the angle an override overrode, and an apex that is
-/// only real if the lines are extended.
-pub mod export_dxf;
 pub mod export_form;
-/// Every word File ▸ Export ▸ Tables… shows, and its receipt.
-pub mod export_tables;
 /// What the Word and table exports add when they follow a tagged PDF's own structure.
 pub mod export_tagged;
 /// Every word the Export-text window shows, and every sentence a text
 /// export owes afterwards.
 pub mod export_text;
-/// Every word File ▸ Export ▸ Word document… shows, and its receipt.
-pub mod export_word;
-/// Every word Pages ▸ Extract… shows, and its receipt.
-pub mod extract_pages;
 /// The copy the open/close/recent surface owns — the file dialog's title and
 /// filter names, and every string the Recent control draws. Consumed by
 /// `pdfcer_gui::app::files` and `pdfcer_gui::app::recent`.
@@ -139,29 +110,13 @@ pub mod forms;
 pub mod grouping;
 /// The *Sign here* window.
 pub mod handsign;
-/// Words of the highlighter's Tool Options block.
-pub mod highlight;
 pub mod images;
 /// **The words of the Import-text window** — the return journey's chooser.
 /// Its header carries the one way it departs from `export_text`'s shape:
 /// exporting names LOSSES and importing names INVENTIONS, so this window is a
 /// chooser rather than a warning.
 pub mod import_text;
-/// **What the import says AFTERWARDS** — the receipt and the refusals. Its
-/// header records why the engine's own `PlaceTextReport::disclosures` are not
-/// printed: they are correct, useful to a developer, and written in the
-/// implementer's voice.
-pub mod importtext;
 pub mod inkpick;
-/// File ▸ Print ▸ Ink Manager.
-pub mod inks;
-/// Pages ▸ Insert blank pages… — the dialog's own copy.
-pub mod insertblank;
-pub mod insertfields;
-pub mod insertoutline;
-/// Pages ▸ Stamp ▸ Number pages…: its window and its receipts.
-/// Consumed by `pdfcer_gui_pages::dialogs::labels`.
-pub mod labels;
 /// Every word of adding and editing a link.
 pub mod linkedit;
 /// Every word the Recognise-text surface says — the dialog that runs OCR and
@@ -176,14 +131,14 @@ pub mod markup;
 /// Every word the **maximum-zoom** control says — the popup behind the
 /// status bar's zoom readout (O24).
 pub mod maxzoom;
+/// What the measure tools say about what they INFERRED — the two-line
+/// gesture's refusals, the angle an override overrode, and an apex that is
+/// only real if the lines are extended.
 pub mod measure;
-pub mod merge;
 /// Security ▸ Remove metadata….
 pub mod metadata;
 /// Insert 3D model's options, a written view's lighting, part visibility.
 pub mod model3d;
-/// The question asked before a document with an open 3D window closes.
-pub mod model3dclose;
 /// The 3D viewer's render mode, shadow and highlight choices.
 pub mod model3dlook;
 pub mod model3dshot;
@@ -191,41 +146,17 @@ pub mod model3dshot;
 /// custom fields and the one refusal. Consumed by
 /// `pdfcer_gui::dialogs::new_document`.
 pub mod new_document;
-/// Format ▸ Nodes: the sentence for selected nodes a press left alone.
-pub mod nodeshape;
 /// Recognise text's wording, with its logic in `pdfcer-gui-ocr`, under the
 /// paths callers have always used.
 pub use pdfcer_gui_ocr::text::{ocr, ocrfetch, ocrmodels, ocroutput, ocrupscale};
 pub mod ocrmanage;
-/// The words for **content that is in the file but not on the
-/// sheet** — the census window's copy. Its header carries the sentence the
-/// whole module exists for: off-page marks do not render and are still
-/// extractable, so the disclosure leads with WHAT THEY SAY rather than with a
-/// count. Consumed by `pdfcer_gui::dialogs::offpage` and
-/// `pdfcer_gui::app::actions::offpage`.
-pub mod offpage;
 /// What pasting another program's copy says.
 pub mod ospaste;
 pub mod outward;
-/// The words for **the visible area of a sheet** — the Crop… window and the
-/// disclosures its commit raises. Consumed by `pdfcer_gui_pages::dialogs::page_crop`
-/// and `pdfcer_gui::app::actions::pagesize::crop`.
-pub mod page_crop;
-/// The words for **changing the paper an open drawing sits on** — the
-/// sheet-size window and the disclosures its commit raises. Consumed by
-/// `pdfcer_gui_pages::dialogs::page_size` and
-/// `pdfcer_gui::app::actions::pagesize`. Its header carries the one sentence
-/// the whole module exists for: a `/MediaBox` change
-/// changes the **paper**, and does not move or scale anything drawn on the
-/// page — which is the opposite of what every other "page size" control an
-/// operator has ever used does.
-pub mod page_size;
 /// The PAGE clipboard's four sentences — three of which are facts the
 /// operator cannot see. Its header carries why a page paste is rule 4's
 /// sharpest case.
 pub mod pageclip;
-/// What another PDF's page placed into a page's content says.
-pub mod pagecontent;
 pub mod pages;
 /// The two sentences a save refused by [`crate::pagetree`]'s structural
 /// guard says — *"this document says it has 36 pages and only 34 are really
@@ -247,8 +178,6 @@ pub mod pathedit;
 pub mod phone;
 /// Every word the Markup ▸ Style group shows — three tooltips and a unit.
 pub mod placing;
-/// File ▸ Print's prepress windows and Convert to PDF/X.
-pub mod prepress;
 /// Printing's wording — the print dialog's and Printer's marks…' — lives with
 /// its logic in `pdfcer-gui-print` and is re-exported here.
 pub use pdfcer_gui_print::text::{print, printmarks};
@@ -301,9 +230,6 @@ pub mod undosteps;
 /// destructive twin of `embed`, and the four consequences an operator cannot
 /// see on the canvas.
 pub mod unembed;
-pub mod workaround;
-/// The Form preview window's Reading choices.
-pub mod xfachoices;
 /// A dynamic XFA form: its open-time sentence and the form preview window.
 pub mod xfapreview;
 
@@ -360,8 +286,6 @@ pub mod editrefusal;
 pub mod previewfallback;
 /// Every sentence about edits to a document kept under RC4.
 pub mod rc4;
-/// What a text edit says when some of its characters were set in another face.
-pub mod reface;
 /// The notice naming every key a run's font refused.
 pub mod refusedkeys;
 /// Every string the Find bar's Replace row shows or causes.
@@ -376,9 +300,6 @@ pub mod toolstatus;
 pub mod trust;
 /// Every sentence about edits the opening password does not permit.
 pub mod unlock;
-/// The words of the question `file.close` had been promising to ask since it
-/// shipped, and did not.
-pub mod unsaved;
 /// Every sentence *"give this page its own copy"* can say — seven refusals,
 /// the disclosure a **successful** unshare owes, and the remedy sentence this
 /// shell appends to the engine's `SHARED CONTENT` report.
@@ -421,15 +342,11 @@ pub mod embed;
 pub mod export_image;
 /// The SVG/EMF keep-text choice and what an export that kept text owes afterwards.
 pub mod export_keeptext;
-/// The EMF separation-plates choice and its receipt.
-pub mod export_plates;
 /// The FORM-FIELD clipboard's sentences — five refusals and the paste's
 /// off-canvas loss note. Separate from [`clipboard`] because the loss note is
 /// not a refusal: the paste worked, and the sentence exists because part of the
 /// field could not travel and the operator cannot see which part.
 pub mod fieldclip;
-/// The words for a form field's format, validate and calculate scripts.
-pub mod fieldscripts;
 /// What the font-donor scan says when it skips a file — five sentences, all
 /// about something that did not happen. See its header for why a skip is worth
 /// a sentence.
@@ -439,9 +356,6 @@ pub mod fonts;
 /// is selectable. Consumed by `crate::app::status` and driven by
 /// `crate::canvas::pick`.
 pub mod pick;
-/// The words for putting a radio button into a group: the paste
-/// confirmation and the Properties row.
-pub mod radiogroup;
 /// The sentence a document that reaches outside itself earns — a submit
 /// button, a launch action, a script that runs on open. Its header carries the
 /// two opposite ways to word it wrongly.

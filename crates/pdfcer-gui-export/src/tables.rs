@@ -10,6 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::text::export_tables as t;
 use pdfcer_core::export::ods::{self, OdsOptions};
 use pdfcer_core::export::xlsx::{self, XlsxOptions};
 use pdfcer_core::table_detect::{
@@ -21,7 +22,6 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 use pdfcer_gui_base::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
 use pdfcer_gui_base::taggedexport::{self as tagged, Structured};
-use pdfcer_gui_base::text::export_tables as t;
 
 use crate::ExportDoc;
 

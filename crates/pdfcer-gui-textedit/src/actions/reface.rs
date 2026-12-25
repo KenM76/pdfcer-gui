@@ -6,10 +6,10 @@
 //! object however many show operators it spans. A refusal is shown in the
 //! engine's words.
 
+use crate::text::reface as t;
 use pdfcer_core::text_edit::{EditReport, FallbackSource};
 use pdfcer_gui_base::editmodel::fallbackface;
 use pdfcer_gui_base::editmodel::reface::Reface;
-use pdfcer_gui_base::text::reface as t;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;

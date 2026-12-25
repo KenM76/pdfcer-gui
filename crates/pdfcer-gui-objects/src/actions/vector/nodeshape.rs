@@ -6,11 +6,11 @@
 use pdfcer_core::edit::{CommandKind, EditError, EditSession};
 use pdfcer_core::vector::{NodeKind, SegmentKind, VectorEditError};
 
+use crate::text::nodeshape as words;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::diag::index_list as list;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::subactions::{NodeHost, NodeShape};
-use pdfcer_gui_base::text::nodeshape as words;
 
 /// Where on the segment a new node goes: halfway.
 const MIDDLE: f64 = 0.5;

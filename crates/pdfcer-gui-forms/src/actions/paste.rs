@@ -117,7 +117,7 @@ pub fn paste(
                 widgets.set(outcome.widget_ids.len());
                 if let Some(state) = &outcome.radio_on_state {
                     trace_radio(&wanted, state, page);
-                    let joined = crate::text::radiogroup::joined(&wanted, state);
+                    let joined = pdfcer_gui_properties::text::radiogroup::joined(&wanted, state);
                     outcome.disclosures.insert(0, joined);
                 }
                 crate::diag::trace(|| {
@@ -346,7 +346,10 @@ fn commit(
                 (&outcome.radio_on_state, &step.policy)
             {
                 trace_radio(existing, state, step.page);
-                lines.insert(0, crate::text::radiogroup::joined(existing, state));
+                lines.insert(
+                    0,
+                    pdfcer_gui_properties::text::radiogroup::joined(existing, state),
+                );
             }
             Ok(Some(lines))
         },

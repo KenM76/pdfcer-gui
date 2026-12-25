@@ -8,7 +8,11 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, redact, text, viewer};
+pub(crate) use pdfcer_gui_base::{diag, redact, viewer};
+/// Where the redacted document goes.
+pub mod redactdestination;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod actions;
 pub mod dialogs;

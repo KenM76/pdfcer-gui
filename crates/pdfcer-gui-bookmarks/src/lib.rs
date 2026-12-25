@@ -14,6 +14,10 @@ pub mod add;
 /// files at all.
 mod clip;
 
+/// The bookmark verbs: `Action::Bookmark`.
+pub mod actions;
+/// Turning a resolved destination into the actions that arrive at it.
+pub mod destination;
 /// Renaming a bookmark, and removing one with everything under it —
 /// `EditSession::set_outline_title` and `EditSession::delete_outline_item`.
 pub mod edit;
@@ -23,11 +27,7 @@ pub mod reorder;
 /// The two questions this panel asks of an outline - *where is this id?* and
 /// *how many bookmarks are under this one?* - in the one place they can be
 /// tested.
-pub use pdfcer_gui_base::bookmarktree as tree;
-/// The bookmark verbs: `Action::Bookmark`.
-pub mod actions;
-/// Turning a resolved destination into the actions that arrive at it.
-pub mod destination;
+pub mod tree;
 
 pub(crate) use pdfcer_gui_base::{diag, text};
 

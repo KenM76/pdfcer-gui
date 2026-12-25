@@ -10,10 +10,10 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use crate::widgetread;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::widgetread;
 
 /// The egui memory slot the per-revision reading is cached in.
 const KEY: &str = "pdfcer-canvas-widget-turn"; // ui-text-exempt: internal memory id, never displayed

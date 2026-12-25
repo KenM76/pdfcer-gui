@@ -117,7 +117,7 @@ fn crates/pdfcer-gui-base/src/icons/svg/mod.rs::parse_paint
 fn crates/pdfcer-gui-base/src/icons/svg/mod.rs::rasterize_with
 fn crates/pdfcer-gui-base/src/icons/svg/path.rs::arc_to_cubics
 fn crates/pdfcer-gui-base/src/icons/svg/path.rs::parse_path_data
-fn crates/pdfcer-gui-base/src/markupswatch.rs::show
+fn crates/pdfcer-gui-annots/src/markupswatch.rs::show
 fn crates/pdfcer-gui-base/src/measure/pick.rs::dimension_preview_segments
 fn crates/pdfcer-gui-base/src/notepopupmodel.rs::notes_on
 fn crates/pdfcer-gui-base/src/objectsummary.rs::describe_object

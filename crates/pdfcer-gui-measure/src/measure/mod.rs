@@ -16,9 +16,9 @@ pub mod circular;
 /// `measure::page_to_screen` spelled the way every call site spells them.
 mod draw;
 pub mod markupsnap;
-pub use draw::{Preview, SNAP_MARKER_PT, page_to_screen, preview};
 /// The hover affordance: which line or entity a measuring click will take.
-pub use pdfcer_gui_base::measurehover as hover;
+pub use crate::measurehover as hover;
+pub use draw::{Preview, SNAP_MARKER_PT, page_to_screen, preview};
 /// One derivation of where a click would land and on what.
 pub mod resolve;
 

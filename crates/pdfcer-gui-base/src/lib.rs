@@ -158,9 +158,6 @@ pub mod viewframe;
 /// Which page is shown, at what zoom, in what arrangement, and where.
 pub mod viewer;
 
-/// What a page verb acts on, and what a page move means.
-pub mod pageops;
-
 /// What a push button does when it is pressed, and its translation to the engine type.
 pub mod pushbutton;
 
@@ -169,9 +166,6 @@ pub mod callout;
 
 /// The three markup kinds that carry words: text box, sticky note, stamp.
 pub mod wordmarkup;
-
-/// A form widget's free turn and opacity, read from the file.
-pub mod widgetread;
 
 /// A link's target and border, read from the file.
 pub mod outward;
@@ -215,9 +209,6 @@ pub mod swatch;
 
 /// A restyle refused for a look pdfcer did not draw, held for the redraw offer.
 pub mod redrawoffer;
-
-/// The two questions the bookmarks panel asks of an outline tree.
-pub mod bookmarktree;
 
 /// Drawing the left rail.
 pub mod rail;
@@ -310,12 +301,6 @@ pub mod viewgeometry;
 /// Solid or dashed, on every surface that draws a markup line.
 pub mod linestyle;
 
-/// Where the redacted document goes.
-pub mod redactdestination;
-
-/// Narrowing the Layers list as you type.
-pub mod layersearch;
-
 /// Several pages at once, and what an undrawn one says.
 pub mod renderstrip;
 
@@ -386,9 +371,6 @@ pub mod exporttext;
 
 /// A tagged PDF's own structure for the Word and table exports, with its disclosure.
 pub mod taggedexport;
-
-/// What the export windows remember between jobs.
-pub mod exportremembered;
 
 /// A panel's controls pinned under its list, so no row moves when they appear.
 pub mod panelfooter;
@@ -461,9 +443,6 @@ pub mod smartselect;
 /// The right-click route to one line of a text block.
 pub mod runmenu;
 
-/// Showing what a measuring click will pick, before it picks it.
-pub mod measurehover;
-
 /// The one module that knows `pdfcer-print` exists.
 pub use pdfcer_gui_print::printspooler;
 
@@ -488,9 +467,6 @@ pub mod commentfilter;
 /// A comment's review status.
 pub mod commentreviewstate;
 
-/// The note being typed, and the stamp that keeps it honest.
-pub mod commentnote;
-
 /// A Preflight panel fix, carried from the panel to the edit funnel.
 pub mod preflightfix;
 /// A print-production verb, carried from its window to the edit funnel.
@@ -505,9 +481,6 @@ pub mod markupkind;
 
 /// The markup pen: colour, width, opacity and dash, per kind.
 pub mod markuppen;
-
-/// The Markup ▸ Style group's pen control.
-pub mod markupswatch;
 
 /// Spelling a manifest chord into modifiers and a key.
 pub mod keychord;
@@ -624,9 +597,6 @@ pub mod redactlook;
 
 /// One reader for everything typed into a value box: units, arithmetic, relative entry.
 pub mod entry;
-
-/// Whether a page's crop box hides part of its sheet.
-pub mod pagebox;
 
 /// What a corner drag on a ce dimension or ink mark asks for.
 pub mod vertexintent;

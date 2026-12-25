@@ -7,7 +7,9 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, text};
+pub(crate) use pdfcer_gui_base::diag;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 /// **Whether the selected annotation can be deleted, and what would go with
 /// it** — `EditSession::annotation_deletion_refusal` and

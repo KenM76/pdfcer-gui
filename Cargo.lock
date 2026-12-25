@@ -3274,6 +3274,7 @@ name = "pdfcer-gui-annots"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "egui-shell",
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-files",

@@ -11,7 +11,9 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, text};
+pub(crate) use pdfcer_gui_base::diag;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 /// Row widths: shortening a label to fit, and a scrolling list's width.
 pub mod actions;

@@ -10,7 +10,9 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, ocr, ocrwidgets, text};
+pub(crate) use pdfcer_gui_base::{diag, ocr, ocrwidgets};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod deskew;
 pub mod dialogs;

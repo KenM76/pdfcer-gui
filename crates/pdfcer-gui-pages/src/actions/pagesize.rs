@@ -316,11 +316,7 @@ pub fn set(session: &mut EditSession, pages: &[usize], rect: Rect) -> Result<Vec
     let mut notes = disclosures(&changes);
     let hidden = pages
         .iter()
-        .filter(|&&i| {
-            after
-                .get(i)
-                .is_some_and(pdfcer_gui_base::pagebox::crop_hides_sheet)
-        })
+        .filter(|&&i| after.get(i).is_some_and(crate::pagebox::crop_hides_sheet))
         .count();
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI

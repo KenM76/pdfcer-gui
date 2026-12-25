@@ -61,10 +61,10 @@ pub use pdfcer_gui_base::markuppalette as palette;
 #[cfg(test)]
 mod palette_tests;
 
+/// The Markup ▸ Style group's `colour_swatch` control.
+pub use crate::markupswatch as swatch;
 /// The colour and width the next markup is authored with (`RIBBON_IA.md` §5.5 Style).
 pub use pdfcer_gui_base::markuppen as pen;
-/// The Markup ▸ Style group's `colour_swatch` control.
-pub use pdfcer_gui_base::markupswatch as swatch;
 
 /// Underline, strikeout and squiggly — the kinds whose operand is a text
 /// selection rather than a pointer gesture. See this module's header for why

@@ -14,3 +14,6 @@ pub mod model3dreadout;
 pub mod model3dselect;
 
 pub use pdfcer_gui_base::text::*;
+
+/// The question asked before a document with an open 3D window closes.
+pub mod model3dclose;

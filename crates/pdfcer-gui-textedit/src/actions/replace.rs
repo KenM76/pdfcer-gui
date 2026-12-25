@@ -102,7 +102,7 @@ fn run(
         return Err(t::nothing_rewritable(found));
     }
     if steps > 1 && !session.coalesce_last(steps, CommandKind::EditText) {
-        notes.push(pdfcer_gui_base::text::reface::undo_split(steps));
+        notes.push(crate::text::reface::undo_split(steps));
     }
     let left = found - tally.replaced;
     let mut summary = vec![t::summary(tally.replaced, found)];

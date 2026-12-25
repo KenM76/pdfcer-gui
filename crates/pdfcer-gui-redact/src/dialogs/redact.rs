@@ -25,8 +25,8 @@ use crate::text::redact as t;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::prefs::RedactionReach;
 
+use crate::redactdestination as destination;
 use destination::{DEFAULT_DESTINATION, Destination};
-use pdfcer_gui_base::redactdestination as destination;
 
 // ---------------------------------------------------------------------------
 // Named regions

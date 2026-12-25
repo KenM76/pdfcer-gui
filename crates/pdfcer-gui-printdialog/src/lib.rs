@@ -9,7 +9,9 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, text, units, viewer};
+pub(crate) use pdfcer_gui_base::{diag, units, viewer};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 pub(crate) use pdfcer_gui_filedialog as filedialog;
 
 pub mod netprint;

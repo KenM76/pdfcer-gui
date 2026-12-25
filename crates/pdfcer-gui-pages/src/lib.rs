@@ -11,7 +11,11 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, pagedrag, text, units, viewer};
+pub(crate) use pdfcer_gui_base::{diag, pagedrag, units, viewer};
+/// Whether a page's crop box hides part of its sheet.
+pub mod pagebox;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod actions;
 pub mod dialogs;
@@ -21,7 +25,8 @@ pub mod dialogs;
 /// a drop rather than a message.
 mod drag;
 pub mod import;
-pub use pdfcer_gui_base::pageops as ops;
+/// What a page verb acts on, and what a page move means.
+pub mod ops;
 pub mod previews;
 pub use pdfcer_gui_base::pageselection as select;
 #[cfg(test)]

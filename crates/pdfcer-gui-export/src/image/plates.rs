@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::text::export_plates as t;
 use pdfcer_gui_base::imageexport::{self, ImagePlan};
-use pdfcer_gui_base::text::export_plates as t;
 
 /// The files one page wrote and the sentences its receipt owes.
 pub(super) struct Separated {

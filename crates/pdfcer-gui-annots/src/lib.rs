@@ -20,7 +20,13 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{clock, diag, text};
+pub(crate) use pdfcer_gui_base::{clock, diag};
+/// The note being typed, and the stamp that keeps it honest.
+pub mod commentnote;
+/// The Markup ▸ Style group's pen control.
+pub mod markupswatch;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 /// Attach a file to a page as a marker.
 pub mod attachannot;

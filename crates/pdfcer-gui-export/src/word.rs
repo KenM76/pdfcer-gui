@@ -13,14 +13,14 @@
 
 use std::path::PathBuf;
 
+use crate::text::export_tables as tt;
+use crate::text::export_word as t;
 use pdfcer_core::export::docx::{self, DocxOptions, DocxReport};
 use pdfcer_core::table_detect::{self, BoundarySource, Table, TableOptions};
 use pdfcer_core::tagged_layout::FallbackReason;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::taggedexport::{StructureSource, Structured};
-use pdfcer_gui_base::text::export_tables as tt;
-use pdfcer_gui_base::text::export_word as t;
 use pdfcer_gui_base::wordexport::WordExportPlan;
 
 use crate::ExportDoc;

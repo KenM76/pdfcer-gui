@@ -227,9 +227,9 @@ impl ExportTextDialog {
             // written when the operator presses Export, never when the window
             // closes. Closing without exporting is how a person says *"not
             // this"*. The argument is in
-            // [`pdfcer_gui_base::exportremembered`], stated once for all three
+            // [`crate::exportremembered`], stated once for all three
             // export windows.
-            pdfcer_gui_base::exportremembered::remember_text(self.habits(), prefs);
+            crate::exportremembered::remember_text(self.habits(), prefs);
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(

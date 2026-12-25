@@ -56,14 +56,14 @@ the word they used; a control whose label is not the word the person
 asking for it used is a control they have to translate. "Filter" is also
 the wrong promise in a small way — a filter usually implies a set of
 fixed criteria you choose from, which is what a state filter would be
-(see `pdfcer_gui_base::layersearch`'s Decision 1) and what this is not.
+(see `pdfcer_gui_layers::layersearch`'s Decision 1) and what this is not.
 
 No ellipsis: it is a hint, not a command that opens something.
 
 ### `fn field_tooltip`
 
 It states what is matched, because Decision 1 in
-`pdfcer_gui_base::layersearch` is a decision an operator can otherwise only
+`pdfcer_gui_layers::layersearch` is a decision an operator can otherwise only
 discover by typing `hidden` and being surprised. One clause, at the one
 moment they are looking at the control.
 

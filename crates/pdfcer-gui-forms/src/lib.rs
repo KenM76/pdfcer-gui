@@ -7,7 +7,11 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, text, viewer};
+pub(crate) use pdfcer_gui_base::{diag, viewer};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
+/// A form widget's free turn and opacity, read from the file.
+pub mod widgetread;
 
 pub mod actions;
 pub mod canvas;

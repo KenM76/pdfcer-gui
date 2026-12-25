@@ -7,11 +7,11 @@
 
 use egui::Ui;
 
+use crate::text::export_tables as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
-use pdfcer_gui_base::text::export_tables as t;
 use pdfcer_gui_base::text::export_text as tt;
 
 /// The region this dialog publishes for its body.
@@ -163,7 +163,7 @@ impl ExportTablesDialog {
         actions: &mut Vec<Action>,
         prefs: &mut pdfcer_gui_base::prefs::Prefs,
     ) {
-        pdfcer_gui_base::exportremembered::remember_tables(
+        crate::exportremembered::remember_tables(
             pdfcer_gui_base::prefs::ExportTablePrefs {
                 scope: self.scope,
                 format: self.format,

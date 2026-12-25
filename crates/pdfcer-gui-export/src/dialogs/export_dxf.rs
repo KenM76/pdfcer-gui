@@ -10,10 +10,10 @@ use pdfcer_core::export::dxf::{
 };
 use pdfcer_gui_base::entry;
 
+use crate::text::export_dxf as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::text::export_dxf as t;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-dxf"; // ui-text-exempt: trace region name, never displayed
@@ -217,9 +217,9 @@ impl ExportDxfDialog {
             // written when the operator presses Export, never when the window
             // closes. Closing without exporting is how a person says *"not
             // this"*. The argument is in
-            // [`pdfcer_gui_base::exportremembered`], stated once for all three
+            // [`crate::exportremembered`], stated once for all three
             // export windows.
-            pdfcer_gui_base::exportremembered::remember_dxf(self.habits(), prefs);
+            crate::exportremembered::remember_dxf(self.habits(), prefs);
             let pages = self.pages().unwrap_or_default();
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed

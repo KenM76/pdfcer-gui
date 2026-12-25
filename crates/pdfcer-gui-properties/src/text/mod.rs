@@ -1,0 +1,9 @@
+//! # `text` — this crate's wording, over the shared catalog it extends.
+
+pub use pdfcer_gui_base::text::*;
+
+/// The words for a form field's format, validate and calculate scripts.
+pub mod fieldscripts;
+/// The words for putting a radio button into a group: the paste
+/// confirmation and the Properties row.
+pub mod radiogroup;

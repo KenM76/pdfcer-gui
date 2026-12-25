@@ -58,9 +58,9 @@ fn regroup(doc: &mut FieldDoc<'_>, from: &SelectedField, to: &str) {
                 done.source_removed, done.action_targets_orphaned, done.target_created
             )
         });
-        let mut lines = vec![crate::text::radiogroup::moved(to, &export)];
+        let mut lines = vec![pdfcer_gui_properties::text::radiogroup::moved(to, &export)];
         if done.target_created {
-            lines.push(crate::text::radiogroup::created(to));
+            lines.push(pdfcer_gui_properties::text::radiogroup::created(to));
         }
         lines.extend(done.disclosures);
         if done.action_targets_orphaned > 0 {

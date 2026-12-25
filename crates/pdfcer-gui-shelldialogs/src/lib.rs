@@ -7,7 +7,9 @@
 //!
 //! Depends on base, never on `pdfcer-gui`.
 
-pub(crate) use pdfcer_gui_base::{diag, text};
+pub(crate) use pdfcer_gui_base::diag;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod diagnostics;
 pub mod dirty;

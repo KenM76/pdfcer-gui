@@ -15,9 +15,9 @@ use std::path::Path;
 use pdfcer_core::edit::PlacedPageContent;
 use pdfcer_core::page_tree::Rect;
 
+use crate::text::pagecontent as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::ospaste::OsPasteRefusal;
-use pdfcer_gui_base::text::pagecontent as t;
 
 /// A factor this close to 1 is the natural size, not a scaling to report.
 const NATURAL: f64 = 5e-4;

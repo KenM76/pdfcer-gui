@@ -8,7 +8,7 @@ is reachable, and narrowing the list is not the same as emptying it.**
 `OPERATOR_REQUESTS.md` O126: *"there is a search to implement on the
 layers"*.
 
-`pdfcer_gui_base::layersearch`'s unit tests own the **predicate** — case
+`pdfcer_gui_layers::layersearch`'s unit tests own the **predicate** — case
 folding, substrings, trimming, the multi-byte walk — and they are swept
 with no window open. This check answers the two things they cannot:
 
@@ -60,7 +60,7 @@ and they are held tightly:
 
 | state | where it is proved |
 |---|---|
-| the list narrows, case-insensitively, on substrings | `pdfcer_gui_base::layersearch::tests` — nine tests, swept |
+| the list narrows, case-insensitively, on substrings | `pdfcer_gui_layers::layersearch::tests` — nine tests, swept |
 | clearing restores the list | `an_empty_query_matches_every_layer` |
 | an empty result is distinguishable from an empty document | `an_empty_result_knows_it_was_the_query_that_emptied_it` |
 | the empty result quotes the query back | `text::panels::layersearch::tests::the_empty_case_repeats_what_was_typed` |

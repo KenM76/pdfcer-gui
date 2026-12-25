@@ -26,7 +26,7 @@ pub use pdfcer_gui_base::commentreviewstate as reviewstate;
 
 /// The note being typed, and the `(annotation, edit epoch, destination)` stamp
 /// that keeps it honest.
-pub use pdfcer_gui_base::commentnote as note;
+pub use crate::commentnote as note;
 
 /// **Everything on a row that WRITES** — *Add note*, *Reply*, and the one text
 /// box both of them open. Separate from this file under **R2**, and its header
@@ -44,10 +44,10 @@ mod strip;
 
 use pdfcer_core::object::ObjId;
 
+use crate::commentnote::CommentsUi;
 use crate::text::panels::comments as t;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::commentnote::CommentsUi;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
 pub use self::editor::keeps_author_name;

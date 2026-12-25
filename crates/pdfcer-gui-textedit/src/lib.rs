@@ -62,14 +62,16 @@ pub mod actions;
 /// modelled on and why the reassembly is `pdfcer-core`'s rather than this
 /// shell's.
 pub mod blocks;
+pub(crate) use pdfcer_gui_base::diag;
 pub use pdfcer_gui_base::editmodel::kind::TextEditKind;
 pub use pdfcer_gui_base::editmodel::{caret, disposition, lines, pen};
-pub(crate) use pdfcer_gui_base::{diag, text};
 /// Composed input: the input-method request and the composition in progress.
 pub mod draftkeys;
 /// One keystroke's effect on the open draft.
 mod edits;
 pub mod ime;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 pub use edits::{claim_tab, hold_arrows};
 /// The block model the engine's block verbs read; every block index sent
 /// to one comes from here.
