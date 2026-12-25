@@ -1047,7 +1047,7 @@ The engine's behaviour is right for the engine. The filter belongs here.
 
 ### D52 — OPEN: `page_cache` warms the cache it then measures
 
-`tools/ui-verify/src/checks/page_cache.rs` drives forty wheel notches away and
+`tools/ui-verify-view/src/checks/page_cache.rs` drives forty wheel notches away and
 forty back, and asserts no page is rastered twice. A smooth continuous scroll
 rehomes each page it passes into the strip cache
 (`crates/pdfcer-gui/src/app/settle.rs`: *"scrolling to a page is precisely

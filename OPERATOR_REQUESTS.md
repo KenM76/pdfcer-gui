@@ -4487,7 +4487,7 @@ hard-codes `const MODE: &str = "edit"` at `:100`. Parameterise it.
 **The precedent is already built and was built for exactly this.** Operator
 request **O166** produced `PrintDialog::open(doc, remembered: &PrintPrefs)` and
 the driven check `the_print_window_opens_on_the_settings_you_last_used`
-(`tools/ui-verify/src/checks/print_remembered.rs`), whose header reads: *“Before
+(`tools/ui-verify-print/src/checks/print_remembered.rs`), whose header reads: *“Before
 that day `PrintDialog::open` built every field from a literal, every single
 time.”* **That sentence is currently true of three other windows.** Port
 `PrintPrefs` to `ExportPrefs` and port the check; this is a known shape, not a
@@ -4498,7 +4498,7 @@ design problem.
 | twelve export preferences, read and written | `pdfcer-gui-base/src/prefs/exporting.rs`, `ExportImagePrefs` / `ExportTextPrefs` / `ExportDxfPrefs` |
 | each window seeded from them | `ExportImageDialog`, `ExportTextDialog`, `ExportDxfDialog` (`pdfcer_gui_export::dialogs`), each `open(doc, remembered)` |
 | each window traces the values it **built with** | `export-image-open`, `export-text-open`, `export-dxf-open` |
-| the driven check | `tools/ui-verify/src/checks/export_remembered.rs` |
+| the driven check | `tools/ui-verify-files/src/checks/export_remembered.rs` |
 
 **Driven and falsified** against the release binary over
 `fixtures/a1-titleblock.pdf`, `--no-input`: twelve of twelve came back, and a
@@ -4671,7 +4671,7 @@ cover all four), and `A-591.pdf` itself has not been driven.
 
 * **The driven check is WRITTEN and has NOT BEEN RUN**, because the machine was
  yours all session. It is
- `tools/ui-verify/src/checks/default_app_offer.rs`, registered in the roster,
+ `tools/ui-verify-files/src/checks/default_app_offer.rs`, registered in the roster,
  and it drives five phases: delete the sandbox's seeded preference, launch with
  nothing open, assert the offer's body and **all three** of its controls are
  declared, capture the window, tick the box and press *Not now*, then **launch
@@ -8693,7 +8693,7 @@ Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
 
 Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
 
-**Status:** OPEN, in progress. Stages 0-6 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,039 code lines) and the fonts (7,263), ocr (7,577), security (9,392), model3d (10,975) and measure (9,597) family crates; `ui-verify` is 110,117. The release `ui-verify.exe` is 16.49 MB. Next is stage 7, the print family, once its shared fixtures move into core.
+**Status:** OPEN, in progress. Stages 0-9 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,174 code lines) and 8 of 14 family crates: fonts (7,263), ocr (7,577), security (9,392), model3d (10,975), measure (9,597), print (10,497), view (12,284) and files (11,982); `ui-verify` is 75,293. The release `ui-verify.exe` is 16.76 MB. Next is stage 10, the pages family, then forms.
 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 

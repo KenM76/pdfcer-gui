@@ -1059,7 +1059,7 @@ registered in `checks/mod.rs` and `checks/roster.rs` as two instances,
 `PageDraggedBetweenDocuments::COPY` and `::MOVE`, whose `fn name` returns
 `a_page_dragged_between_documents_is_copied` and
 `a_shift_drag_between_documents_moves_the_pages`. For the current check count,
-run `ls tools/ui-verify/src/checks/*.rs | wc -l`.
+run `ui-verify --list | grep -cE '^  [a-z0-9_]+$'` (the check names it prints; the checks live in several crates).
 
 **New file:** `tools/ui-verify/src/checks/page_drag_carries_bookmarks.rs`,
 three `const` instances on one struct following the `COPY` / `MOVE` pattern,
