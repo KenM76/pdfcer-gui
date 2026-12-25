@@ -159,7 +159,7 @@ program, so an embedded font would add failure modes (a broken `/Widths`, a bad
 
 ## Who depends on this file
 
-* `tools/ui-verify/src/checks/move_line_of_text.rs` -- `FIXTURE`, `AIMS`. Its
+* `tools/ui-verify-text/src/checks/move_line_of_text.rs` -- `FIXTURE`, `AIMS`. Its
   failure messages cite this file by name, so deleting it breaks a citation a
   reader will follow while a check is red.
 * `crates/pdfcer-gui-base/src/objectprovider/line.rs` --

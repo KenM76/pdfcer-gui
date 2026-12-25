@@ -1,7 +1,16 @@
 //! What the canvas painter last said about a text block's chunk boxes, and the
-//! names a chunk check aims and waits on. Read by the text, objects and
-//! security families alike.
+//! names a chunk check aims and waits on, and pressing the switch that shows
+//! the boxes. Read by the text, objects and security families alike.
 
+use crate::checks::driving::{
+    INVOKE_EVENT, TAB_EVENT, VIEW_TAB, declared, declared_names, declared_or_in_overflow, list,
+    shell_trace,
+};
+use crate::checks::scriptedmarks::{SWITCH_EVENT, TOGGLE_ID, TOGGLE_REGION, toggle_invokes};
+use crate::error::Result;
+use crate::input::Click;
+use crate::launch::Session;
+use crate::report::CheckReport;
 use crate::trace::Trace;
 
 /// The mode whose canvas selects page content. Read refuses the click by
@@ -70,4 +79,99 @@ pub fn verdict(trace: &Trace, after: usize) -> Option<Verdict> {
     Some(Verdict::Declined(
         newest.get("reason").unwrap_or("unstated").to_owned(),
     ))
+}
+
+/// Press the ribbon toggle once, and answer whether two of the three
+/// subsystems agree it was pressed. `Ok(Some(_))` is a failure message.
+pub fn press_the_toggle(
+    session: &Session,
+    driver: &impl Click,
+    ui_rect: &str,
+    want: bool,
+    report: &mut CheckReport,
+) -> Result<Option<String>> {
+    // The tab first, and only if the item is not already on the band: a tab
+    // click is cheap but it is not free.
+    if declared(&session.trace()?, ui_rect, TOGGLE_REGION).is_none() {
+        let trace = session.trace()?;
+        let Some(tab) = declared(&trace, ui_rect, VIEW_TAB.0) else {
+            return Ok(Some(format!(
+                "no `{}` region, so the tab carrying the toggle is not on screen and the pointer \
+                 route to it cannot be measured. Tabs declared: {}.",
+                VIEW_TAB.0,
+                list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+            )));
+        };
+        driver.click_rect(session, tab)?;
+        session.settle(14);
+        if !shell_trace(session)?
+            .events(TAB_EVENT)
+            .any(|l| l.get("tab") == Some(VIEW_TAB.1))
+        {
+            return Ok(Some(format!(
+                "the click on `{}` produced no `{TAB_EVENT} tab={}` line, so the View tab did \
+                 not open.",
+                VIEW_TAB.0, VIEW_TAB.1
+            )));
+        }
+    }
+
+    let Some(item) = declared_or_in_overflow(session, driver, ui_rect, TOGGLE_REGION)? else {
+        return Ok(Some(format!(
+            "★★★ THE SWITCH IS REGISTERED AND UNREACHABLE: the View tab declares no \
+             `{TOGGLE_REGION}`, on the band, in a collapsed group or in the overflow. The \
+             command exists — `shell::commands::catalog::view` registers it and the ledger \
+             counts it — so this is a manifest that never names it, which is the one shape \
+             **R8** cannot catch by itself: registering a command is how the GUI learns a \
+             capability exists, and an item nobody wrote is a capability nobody can use. Items \
+             declared: {}.",
+            list(&declared_names(
+                &session.trace()?,
+                ui_rect,
+                "ribbon.item.view."
+            ))
+        )));
+    };
+
+    // Before/after rather than "did it ever happen": this check presses the
+    // same control up to three times in one run.
+    let invokes_before = toggle_invokes(session)?;
+    let mark = session.trace()?.mark();
+    driver.click_rect(session, item)?;
+    session.settle(22);
+
+    if toggle_invokes(session)? <= invokes_before {
+        return Ok(Some(format!(
+            "★★ THE CONTROL DID NOT TAKE THE CLICK: no new `{INVOKE_EVENT} id={TOGGLE_ID}` line \
+             after a click on `{TOGGLE_REGION}`. The item is drawn and the pointer landed on it, \
+             so either the item names a command the registry does not hold — in which case the \
+             shell drops it and the rect belongs to something else — or its enablement condition \
+             is false and it is greyed. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    let trace = session.trace()?;
+    let Some(switched) = trace.last_after(SWITCH_EVENT, mark) else {
+        return Ok(Some(format!(
+            "★★★ THE COMMAND ARRIVED AND CHANGED NOTHING: `{INVOKE_EVENT} id={TOGGLE_ID}` was \
+             traced and no `{SWITCH_EVENT} enabled=…` line followed it. The dispatch is the only \
+             caller of `canvas::chunks::set_enabled`, so the id reached the shell and no arm \
+             took it — `app::dispatch::navigate::handles` claiming an id its `match` does not \
+             answer is exactly this shape. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    let wanted = if want { "true" } else { "false" };
+    if switched.get("enabled") != Some(wanted) {
+        return Ok(Some(format!(
+            "★★ THE SWITCH WENT THE WRONG WAY: expected `{SWITCH_EVENT} enabled={wanted}` and \
+             got `{}`. The arm toggles the LIVE answer, so a build reading the persisted one \
+             here flips against a value the once-a-frame mirror is about to overwrite. Trace: \
+             {}.",
+            switched.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("★ the toggle was pressed: `{}`", switched.raw));
+    Ok(None)
 }

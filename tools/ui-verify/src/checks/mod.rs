@@ -1,6 +1,50 @@
-//! The named checks — **the index of which checks exist.**
+//! Where the roster finds each check: every family crate's check modules,
+//! re-exported under one path, and the roster itself.
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
+
+/// The objects family's checks, from `ui-verify-objects`, where the roster names them.
+pub use ui_verify_objects::checks::{
+    align_left, alignmixed, bezier_handle, chunk_band, chunk_click, chunk_empty, chunk_ghost,
+    chunk_ghost_pixels, chunk_multi_move, clear_pixels, clipboard_mode, copy_as_vector,
+    copy_as_vector_scripted, cross_window_paste, deeper_rung_delete, delete_key, form_leaf_descend,
+    form_leaf_move, form_node_move, form_part_copy, form_part_delete, form_selection, form_style,
+    form_text_reshape, group_drag, group_in_form, group_markups, group_objects, groupnudge,
+    insert_drawing, insert_image, insert_image_place, leafplace, leaftransform, multi_node,
+    nodeshape, nudgecontent, object_clipboard, objects_multiselect, os_image_paste, paste_chord,
+    path_extend_open, picture_opacity_shown, placed_drawings, read_image_copy, region_commands,
+    region_menu, resize, restack, rotate, select_filter, selection_clip, selection_gestures,
+    shift_constrains, shift_snaps_direction, smart_select, snap_image, snapshot_ants, snapshot_box,
+    snapshot_copy, snapshot_dpi, snapshot_grips, snapshot_paste, snapshot_picture, snapshot_save,
+    snapshot_two_copies, typedonestep, typedseveral, typedturn, undo_redo, undo_tips,
+    vector_paste_cut,
+};
+
+/// The shell family's checks, from `ui-verify-shell`, where the roster names them.
+pub use ui_verify_shell::checks::{
+    about, caption_theme, colour_icons, dialog_windows, dock_drop, document_tabs, filter_rows,
+    left_rail, menu_icons, option_arrows, panel_carry, panel_float, panel_tab_reorder,
+    panel_toggles, panels_follow, properties_tool, qat_icons, reach_out, reopen_where_left,
+    ribbon_captions, ribbon_mockup, ribbon_order, ribbon_rulings, run_menu_route, scripted_keys,
+    selection_drop, settings_headings, settings_minify, settings_nav, settings_sun_disc,
+    settings_text_size, settings_theme, shortcut_change, shortcuts, system_theme, tab_drag,
+    tab_faces, tab_keeps_mode, tab_keeps_position, tab_navigation, tab_reorder, tab_tips,
+    tabs_look, theme_page, tool_row, ui_scale, window_carry, window_move, window_undo,
+};
+
+/// The text family's checks, from `ui-verify-text`, where the roster names them.
+pub use ui_verify_text::checks::{
+    add_text, add_text_ink_scripted, chords, clipboard_text, double_click_text,
+    double_click_text_scripted, draft_arrows, draft_keys, draft_mixed, draft_mixed_ink,
+    draft_paragraph, draft_selection, enter_newline, enter_paragraph, escape_commits_text,
+    escape_finishes_a_run, find_bar, find_options, hand_breaks, ime, inherited_alignment,
+    insert_text, marquee_table, move_line_of_text, navigate_commits_text, paragraph_here,
+    paragraph_joins, paragraph_on_drawing, paragraph_pick, paragraph_select, paragraphs_off,
+    paragraphs_page, paste_text, reflow, reflow_width, replace_all, replace_text, replaceimage,
+    rich_copy, rich_fill, split_lines, tab_glyphs, text_box, text_box_live, text_chunks,
+    text_click_routes, text_edit, text_edit_real, text_opacity_scripted, text_selection, text_tool,
+    text_tool_click_types, word_styles,
+};
 
 /// The annots family's checks, from `ui-verify-annots`, where the roster names them.
 pub use ui_verify_annots::checks::{
@@ -25,7 +69,7 @@ pub use ui_verify_forms::checks::{
     field_group_drag, field_highlight, field_menu, field_multiselect, field_notes, field_outline,
     field_scripts, field_shading, fieldbandmerge, fields_redrawn, form_by_name, form_field,
     form_fill, form_fillable, form_ghost, form_groups, form_pages, form_preview,
-    form_preview_choices, form_widgets, formaim, forms_spotlight, forms_style, geometry_fields,
+    form_preview_choices, form_widgets, forms_spotlight, forms_style, geometry_fields,
     insert_fields, new_radio_mark, radio_group, static_xfa_fill, tab_object_ring, tab_order_drag,
     undrawn_fields, unshare_form, widget_dash, widget_move, widget_no_border, widget_rotate,
     widget_turn,
@@ -96,7 +140,7 @@ pub use ui_verify_measure::checks::{
     dimension_label_drag, dimension_like, dimension_override_box, dimension_text_drag,
     dimension_text_select, dimension_tool_options, extract_ce_dimensions, group_circle_dash,
     group_dash_opacity, group_fraction_reduces, group_numbers_at_creation, group_of_groups,
-    group_unit_converts, hole_dim, insert_ce_dimensions, measure_area_scripted, measure_calibrate,
+    group_unit_converts, insert_ce_dimensions, measure_area_scripted, measure_calibrate,
     measure_circular_points, measure_hover, measure_linear, measure_perimeter,
     measure_place_scripted, measure_user_unit, preset_group_reachable, scale_ratio_units,
     scale_reads_the_group, scale_sweep, scale_switch, scale_user_unit, scaled_size, tangent_snap,
@@ -114,7 +158,7 @@ pub use ui_verify_model3d::checks::{
     model_shadow_lamp, model_shadow_sun, model_shadows, model_skip_hidden, model_sphere,
     model_start, model_surface_measure, model_tree, model_true_light, model_trust, model_view,
     model_view_picture, model_view_poster, model_view_window, model_views_saved, model_walk,
-    model_walk_lens, models, viewer_options,
+    models,
 };
 
 /// The security family's checks, from `ui-verify-security`, where the roster names them.
@@ -131,7 +175,7 @@ pub use ui_verify_ocr::checks::{
     copier_scan, enlarge_scans, evidence_scripted, invisible_text_scripted, ocr, ocr_by_layout,
     ocr_colour_setting, ocr_edit_preview, ocr_editable, ocr_export_filter, ocr_export_scripted,
     ocr_extra_folder, ocr_fetch_models, ocr_layer_group, ocr_layer_kept, ocr_layer_view,
-    ocr_layer_wysiwyg, ocr_live_search, ocr_models_common, ocr_models_install, ocr_models_manage,
+    ocr_layer_wysiwyg, ocr_live_search, ocr_models_install, ocr_models_manage,
     ocr_models_unwritable, ocr_program_addon, ocr_progress, ocr_reading_order, ocr_scripted,
     ocr_select_block, ocr_text_select, ocr_turned_edit, ocr_turned_page, ocr_upscale,
     ocr_word_lists, recognised_paragraph, remove_ocr, remove_ocr_pages, straighten_codec,
@@ -148,397 +192,9 @@ pub use ui_verify_fonts::checks::{
     two_codes, typo_refusal, word_gap_band, word_line_edit, workaround_offer,
 };
 
-/// O263: Align left edges moves every box, in one undo.
-pub mod align_left;
-
-pub mod paragraph_on_drawing;
-pub use ui_verify_core::checks::planted;
-pub mod rich_copy;
-pub mod rich_fill;
-/// A selection dropped on another window is pasted there; Shift moves it.
-pub mod selection_drop;
-pub mod snapshot_picture;
-/// One text object split into one per line, and a split the engine refuses.
-pub mod split_lines;
-/// A document tab dragged off the strip moves or tears off, keeping its page.
-pub mod tab_drag;
-
-pub use ui_verify_core::checks::comments_census;
-
-pub mod objects_multiselect;
-pub mod panels_follow;
-
-/// Doc-only: how a check is written and what makes one admissible.
-pub mod conventions;
-
-pub mod delete_key;
-
-/// Double-clicking a text box edits the text (O70).
-pub mod double_click_text;
-pub mod double_click_text_scripted;
-
-pub use ui_verify_core::checks::driving;
-pub use ui_verify_core::checks::region_press;
-pub use ui_verify_core::checks::shared;
-pub use ui_verify_core::checks::worddrive;
-pub use ui_verify_core::checks::{
-    addtextdrive, annotsdrive, chunks, clipdrive, crosswindow, docpropsdrive, dropdrive,
-    fielddrive, fixtures, formspane, passworddrive, savedrive, snaprig, textselect,
-};
-
-pub use ui_verify_core::checks::ribbonpress;
-
-/// Off-screen driving of the run's own `--pdf` through the scripted pointer.
-pub mod ctxdrive;
-pub use ui_verify_core::checks::scripteddrive;
-pub use ui_verify_core::checks::scriptedmarks;
-
-pub mod system_theme;
-pub mod tab_glyphs;
-pub mod tab_keeps_mode;
-pub mod tab_keeps_position;
-pub mod tabs_look;
-
-pub use ui_verify_core::checks::picking;
-
-pub use ui_verify_core::checks::reaching;
-
-pub mod copy_as_vector;
-pub mod copy_as_vector_scripted;
-/// O285: an SVG and an EMF placed through Insert image, without the mouse.
-pub mod insert_drawing;
-pub mod vector_paste_cut;
-
-// O120's fourth export format, and the one a driven check is worth most for:
-// EMF is the ONLY vector route LibreOffice 24.x and Word's Paste Special have,
-// so a radio that draws and does not bind hands the operator a file those
-// programs open as an empty frame. ⬜ NOT RUN — see the module header, which
-// says so in its own words rather than leaving an absent result to imply it.
-pub mod region_commands;
-/// The Region tool's right-click menu offers every region verb.
-pub mod region_menu;
-
-pub mod find_bar;
-
-pub mod find_options;
-
-pub mod form_leaf_descend;
-
-pub mod alignmixed;
-use ui_verify_core::checks::dimdrive;
-pub mod form_leaf_move;
-pub mod form_node_move;
-pub mod form_part_copy;
-pub mod form_part_delete;
-pub mod form_style;
-pub mod form_text_reshape;
-pub mod group_drag;
-pub mod group_in_form;
-pub mod group_markups;
-pub mod group_objects;
-pub mod leafplace;
-pub mod leaftransform;
-pub mod nodeshape;
-pub mod nudgecontent;
-pub mod path_extend_open;
-pub mod replaceimage;
-pub mod restack;
-use ui_verify_core::checks::savedannots;
-pub mod snap_image;
-/// A markup text box is typed on the page.
-pub mod text_box_live;
-/// A typed move and turn applied together are one Undo.
-pub mod typedonestep;
-/// A typed X over several selected objects moves them together, as one Undo.
-pub mod typedseveral;
-pub mod typedturn;
-
-/// Insert an image: the picture reaches the page, and the resolution the
-/// window promised is the one the document reports.
-pub mod insert_image;
-
-pub mod insert_image_place;
-
-/// The left rail — O123 part 7. ⚠ WRITTEN, NOT RUN: see the module header.
-pub mod left_rail;
-
-pub mod legibility;
-
-pub mod read_image_copy;
-
-pub mod smart_select;
-
-pub mod form_selection;
-
-pub mod menu_icons;
-
-/// **Arming another tool writes the text draft** — `OPERATOR_REQUESTS.md`
-/// O222.
-pub mod navigate_commits_text;
-
-/// The text pen's CMYK and opacity reaching the saved run.
-pub mod add_text_ink_scripted;
-/// A clicked text object's opacity, read, set and saved.
-pub mod text_opacity_scripted;
-
-pub mod tab_navigation;
-
-pub mod option_arrows;
-
-/// A click passes through an image's fully clear pixels to the ink beneath.
-pub mod clear_pixels;
-/// A selection copied in one window pastes as objects in another.
-pub mod cross_window_paste;
-/// A field's alignment chosen, then handed back to what the form states.
-pub mod inherited_alignment;
-/// Mark an insertion with a caret from Markup.
-pub mod insert_text;
-/// The Objects panel says where each placed drawing on the page is drawn.
-pub mod placed_drawings;
-pub use ui_verify_core::checks::properties_pane;
-/// Propose replacement words for selected text from Markup.
-pub mod replace_text;
-/// The ribbon's words: page display, Find, Selection and the collapsed groups.
-pub mod ribbon_rulings;
-pub mod tab_tips;
-
-pub mod dock_drop;
-
-pub mod panel_carry;
-pub mod panel_float;
-
-/// `OPERATOR_REQUESTS.md` O123 part 2, driven — every control the Tool
-/// panel held is on screen in Properties, its new home.
-pub mod properties_tool;
-
-pub mod qat_icons;
-
-pub mod reopen_where_left;
-
-pub mod bezier_handle;
-
-pub mod clipboard_mode;
-
-pub mod clipboard_text;
-
-pub mod deeper_rung_delete;
-
-/// Every window's title bar follows the Dark and Quiet presets.
-pub mod caption_theme;
-
-pub mod enter_newline;
-
-/// **Escape on a text draft WRITES it, and `Ctrl+Z` takes it back** —
-/// `OPERATOR_REQUESTS.md` O223.
-pub mod escape_commits_text;
-pub mod escape_finishes_a_run;
-
-pub mod move_line_of_text;
-
-pub mod multi_node;
-
-pub mod object_clipboard;
-
-pub mod reach_out;
-
-pub use ui_verify_core::checks::redact_menu;
-
-pub mod reflow;
-
-/// An open paragraph's width handle, dragged in: the paragraph gains lines.
-pub mod reflow_width;
-
-/// A four-click burst on a line takes its paragraph.
-pub mod paragraph_select;
-
-/// Paragraphs switched off: a click in a paragraph opens one line.
-pub mod paragraphs_off;
-
-/// Paragraphs switched off for one page: the next page still opens them.
-pub mod paragraphs_page;
-
-/// One paragraph sent back to lines: its neighbour still opens whole.
-pub mod paragraph_here;
-
-pub mod panel_toggles;
-/// Clipboard leads Edit, Save follows File, the highlight band is yellow.
-pub mod ribbon_order;
-pub mod tab_faces;
-
-/// One click selects a paragraph drawn from several text objects.
-pub mod paragraph_pick;
-
-pub mod resize;
-
-pub mod ribbon_captions;
-
-pub mod run_menu_route;
-
-pub use ui_verify_core::checks::scale_aim;
-
-pub mod scripted_keys;
-
-// The band's PROPORTIONS against `mockups/pdfcer-shell.html`, and the two
-// claims about it that only a rendered screenshot can settle: a resting
-// control drawn with no frame, and a control drawn with no glyph. UNRUN --
-// see its header for why, and for the command that runs it.
-pub mod ribbon_mockup;
-
-pub mod rotate;
-
-/// **The selection filter is load-bearing, not decorative** — switching a
-/// class off changes what the next click on the same pixel selects.
-pub mod select_filter;
-
-pub mod settings_headings;
-
-pub mod picture_opacity_shown;
-pub mod shift_constrains;
-pub mod shift_snaps_direction;
-
-pub mod tool_row;
-
-/// O232: the coloured-icons option is off by default and reaches the icons when on.
-pub mod colour_icons;
-
-/// Arrow keys in a text draft move neither focus nor the page.
-pub mod draft_arrows;
-/// Undo, redo, word delete, Tab, paste, select-all and save inside a draft.
-pub mod draft_keys;
-/// A paragraph of two looks opens whole and keeps both through an edit.
-pub mod draft_mixed;
-pub mod draft_mixed_ink;
-/// A paragraph re-opens as one draft and keeps its hand breaks.
-pub mod draft_paragraph;
-/// Enter in a paragraph on the page breaks it.
-pub mod enter_paragraph;
-/// The Select filter's Form fields and Characters rows change what a click reaches.
-pub mod filter_rows;
-/// A paragraph's hand breaks are read from pdfcer's marks, or the guess is disclosed.
-pub mod hand_breaks;
-pub mod ime;
-/// Edge keys and multi-line paste open a line's paragraph; recognised Enter declines.
-pub mod paragraph_joins;
-/// The Find bar's Replace and Replace all, and Replace all as one undo.
-pub mod replace_all;
-/// Double, triple and Shift+arrow selection, a drag over text, rotated carets.
-pub mod selection_gestures;
-/// Text-tool clicks reach a note, a field or a scan's remedy.
-pub mod text_click_routes;
-pub mod text_tool_click_types;
-/// A document moves to another window with its unsaved edits and password.
-pub mod window_carry;
-/// A document moves to another window, or tears off into its own.
-pub mod window_move;
-/// A document moved to another window keeps its undo history.
-pub mod window_undo;
-pub mod word_styles;
-
-/// **Opening a second PDF adds a tab, and the tab switches to it** — the
-/// registration half of multi-document, which no unit test can observe.
-pub mod document_tabs;
-
-pub mod tab_reorder;
-
-pub mod panel_tab_reorder;
-
-pub mod about;
-
-pub mod add_text;
-
-/// A picture another program copied pastes at the pointer; the newer copy wins.
-pub mod os_image_paste;
-/// Ctrl+V pastes another program's picture when the clipboard holds no text.
-pub mod paste_chord;
-/// Text another program copied pastes as a text box at the pointer.
-pub mod paste_text;
-
-pub mod settings_minify;
-pub mod settings_nav;
-/// A shortcut changed in Settings reaches the keys and survives a restart.
-pub mod shortcut_change;
-/// A snapshot box's outline marches and the page inside it holds still.
-pub mod snapshot_ants;
-/// A snapshot box stays on its page area through a zoom.
-pub mod snapshot_box;
-/// Copy with a snapshot box laid puts the box on the clipboard, cut to it.
-pub mod snapshot_copy;
-/// The snapshot resolution typed in Settings survives a restart.
-pub mod snapshot_dpi;
-/// A snapshot box moves, resizes and clears with its tool.
-pub mod snapshot_grips;
-/// A snapshot copy pastes back into pdfcer as a drawing, not a picture.
-pub mod snapshot_paste;
-pub mod snapshot_save;
-pub mod snapshot_two_copies;
-
-pub mod chords;
-
-pub mod dialog_windows;
-
-pub mod draft_selection;
-
-pub mod marquee_table;
-
-pub mod settings_sun_disc;
-pub mod settings_text_size;
-pub mod settings_theme;
-
-/// The keyboard reference lists every chord, and every chord names a command.
-pub mod shortcuts;
-
-pub mod text_box;
-
-pub mod text_chunks;
-
-pub mod chunk_click;
-
-pub mod chunk_multi_move;
-
-pub mod chunk_band;
-
-pub mod chunk_ghost;
-pub mod chunk_ghost_pixels;
-
-pub mod chunk_empty;
-
-/// **The text-editing round trip** — `DEFECTS.md` D4b: the edit reaches the
-/// bytes and the text the operator did not touch does not move.
-pub mod text_edit;
-
-/// The operator's own report, driven: Edit text on a real CAD sheet, aimed
-/// where the engine says text is.
-pub mod text_edit_real;
-
-pub mod text_selection;
-
-pub mod text_tool;
-
-pub mod theme_page;
-
-pub mod ui_scale;
-
-/// Arrow keys over several annotations, several form fields, or a ce dimension.
-pub mod groupnudge;
-pub use ui_verify_core::checks::multiselect;
-/// Copy, Cut and Duplicate over several annotations, a page object, a drawing part.
-pub mod selection_clip;
-pub mod undo_redo;
-/// The Undo and Redo buttons name the step they would take.
-pub mod undo_tips;
-
-// `crate::checks::CheckReport` — most check modules spell the report
-// type as a sibling of the trait they implement, which reads correctly and
-// resolves because a private `use` is in scope for the whole module subtree
-// beneath it. It stays HERE rather than travelling with the trait: a name
-// imported into `harness` is in scope for `harness`, not for `checks::*`.
-use crate::report::CheckReport;
-
-/// **The contract** — the [`Check`] trait and the [`CheckContext`] every check
-/// is handed.
-pub use ui_verify_core::check::{Check, CheckContext};
+/// **The contract** — the [`Check`] trait every family implements.
+pub use ui_verify_core::check::Check;
 
 /// **The roster** — every check, in the order the suite runs them.
 mod roster;
-
 pub use roster::all;

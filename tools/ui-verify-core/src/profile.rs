@@ -44,7 +44,7 @@
 //!    region and giving its rect. This is the right answer, and as of S2 the
 //!    new application implements it: it survives every layout change, because
 //!    the rect is measured on the frame it is reported for. Consulted
-//!    **first** — see `ui_verify::checks::legibility::resolve_set` for the
+//!    **first** — see the shell family's `legibility::resolve_set` for the
 //!    precedence and the argument for that order.
 //! 2. **A calibrated [`RegionSet`]** in this file — fractions of a surface,
 //!    with the surface it was calibrated against recorded alongside.

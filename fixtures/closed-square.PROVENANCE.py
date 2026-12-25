@@ -5,7 +5,7 @@ square, for Format > Nodes > Open path here.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/path_extend_open.rs`.
+Driven by `tools/ui-verify-objects/src/checks/path_extend_open.rs`.
 
     page 0  /MediaBox [0 0 400 300]
             object 0  path, black, 2 pt

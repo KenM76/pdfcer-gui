@@ -191,7 +191,7 @@ impl crate::app::PdfcerApp {
         // and `arm_measure` carry unit tests of their own. What no unit test
         // can cover is that *this function* hands the second to the first —
         // that is a property of a call site, and its effect is observable only
-        // in a running window. `ui_verify::checks::measure_linear` is what
+        // in a running window. `ui_verify_measure::checks::measure_linear` is what
         // covers it, by comparing this control's fill against a sibling's *in
         // one capture*: a differential that nothing happening to both controls
         // at once can satisfy.

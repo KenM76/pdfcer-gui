@@ -1,0 +1,122 @@
+//! `dialogs_open_in_their_own_window` — **every dialog is an OS window**, not
+//! only the one the operator complained about.
+//!
+//! Design and rationale: `docs/modules/ui-verify-shell/checks/dialog_windows.md`.
+
+use crate::checks::driving::{SHELL_DIAG_ENV, VIEWPORT_INNER_EVENT};
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The environment variable that fires one command at start-up.
+const INVOKE_ENV: &str = "PDFCER_DIAG_INVOKE";
+
+/// Every dialog reachable by a command id, as `(command, what the operator
+/// calls it)`.
+const DIALOGS: &[(&str, &str)] = &[
+    //
+    //
+    //  · `print_dialog` asserts the dialog reaches the SPOOLER. It says nothing
+    //    about the window, its margins, its scrollbars or its buttons.
+    //  · So the one dialog whose report started this entire piece of work —
+    //    *"Print dialogue box doesn't pop up in its own movable window"* — was
+    //    the only command-reachable dialog with no headless check at all.
+    //
+    ("file.print", "Print"),
+    ("file.about", "About"),
+    ("tools.render_diagnostics", "Render diagnostics"),
+    ("file.export_dxf", "Export to DXF"),
+    ("file.ocr", "Recognise text"),
+    ("file.shortcuts", "Keyboard shortcuts"),
+    ("file.settings", "Settings"),
+    ("file.new_from_template", "New document"),
+    ("edit.redact_apply", "Apply redactions"),
+];
+
+/// See the module documentation.
+pub struct DialogsOpenInTheirOwnWindow;
+
+impl Check for DialogsOpenInTheirOwnWindow {
+    fn name(&self) -> &'static str {
+        "dialogs_open_in_their_own_window"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a dialog is drawn inside the application's own window: it cannot be moved off the \
+         document it is asking about, cannot be put on a second monitor, and does not appear in \
+         the taskbar. Reported by the operator about Print; it was true of all fourteen"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    crate::launch::require_os_dialog_windows()?;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. Several of these dialogs refuse to open without a document, and a dialog \
+             that refused would look exactly like one that opened in the wrong kind of window — \
+             an absence proving nothing, which rule 4 forbids treating as evidence.",
+        )
+    })?;
+
+    let mut failures: Vec<String> = Vec::new();
+    for (command, name) in DIALOGS {
+        let mut spec = LaunchSpec::new(&exe, ctx.out(&format!("dialog-{command}.trace.txt")));
+        spec.pdf = Some(pdf.clone());
+        spec.env.push((
+            ctx.profile.diag_env.0.to_owned(),
+            ctx.profile.diag_env.1.to_owned(),
+        ));
+        spec.env
+            .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+        spec.env
+            .push(((*INVOKE_ENV).to_owned(), (*command).to_owned()));
+        spec.allow_stale = ctx.allow_stale;
+        spec.source_root = ctx.source_root.clone();
+
+        let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+        report.artifact(session.trace_path().to_path_buf());
+        // Long enough for the dialog's own first frames. Several of these do
+        // real work on open — Recognise text queries the engine, Apply
+        // redactions runs the whole scan — and a settle tuned to About would
+        // report "no window" for a dialog that was a second from having one.
+        session.settle(40);
+        let trace = session.trace()?;
+        match trace.events(VIEWPORT_INNER_EVENT).last() {
+            Some(l) => {
+                let size = l
+                    .get("rect")
+                    .map_or_else(|| l.raw.clone(), std::borrow::ToOwned::to_owned);
+                report.note(format!("★ {name} is a real OS window: {size}"));
+            }
+            None => failures.push((*name).to_owned()),
+        }
+        // Also reported: a fit that ran. `Host::fit` grows a window whose
+        // body overflowed it, and a dialog that needs one on every open is a
+        // dialog whose declared size is wrong — worth knowing even though it
+        // is not a failure, because the operator sees the window jump.
+        if let Some(fit) = trace.events("dialog-fit").last() {
+            report.note(format!("· {name} had to grow to fit its body: {}", fit.raw));
+        }
+    }
+
+    if failures.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "★ {} of {} dialogs did NOT open in their own OS window: {}.\n\
+         No `{VIEWPORT_INNER_EVENT}` line followed the command that opens them. That is the \
+         operator's report of 2026-08-20 generalised — a dialog locked inside the application \
+         window cannot be moved off the document it is asking about, cannot go to a second \
+         monitor and does not appear in the taskbar. Each must go through `dialogs::host::Host` \
+         rather than `egui::Window`; the traces are beside this report.",
+        failures.len(),
+        DIALOGS.len(),
+        failures.join(", ")
+    )))
+}

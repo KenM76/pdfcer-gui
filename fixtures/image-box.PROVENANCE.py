@@ -5,7 +5,7 @@ pixels by one, drawn into a 200 x 100 pt box, for Format > Replace image.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/replaceimage.rs`.
+Driven by `tools/ui-verify-text/src/checks/replaceimage.rs`.
 
     page 0  /MediaBox [0 0 400 300]
             object 0  image /Im0 (object 5), 2 x 1 DeviceRGB, unfiltered,

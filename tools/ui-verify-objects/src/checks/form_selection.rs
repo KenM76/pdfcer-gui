@@ -1,0 +1,252 @@
+//! `a_click_inside_a_form_selects_what_is_drawn_there` — the driven proof of
+//! the operator's headline defect.
+//!
+//! Design and rationale: `docs/modules/ui-verify-objects/checks/form_selection.md`.
+
+use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment};
+use crate::checks::shared::engine_fixture;
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, ScreenPoint, WindowFrame};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The fixture, under the engine's read-only synthetic corpus.
+///
+/// One page-sized form holding three separate 40 × 40 squares: **one** page
+/// object, **three** leaves.
+const FIXTURE: &str = "forms-xobject/page-sized-form.pdf";
+
+/// The fixture's page, in PDF points. Stated rather than read, because the
+/// whole file is fourteen objects of hand-written syntax and a page size that
+/// changed would change what every constant below means.
+const PAGE: PageGeometry = PageGeometry {
+    width_pt: 200.0,
+    height_pt: 200.0,
+};
+
+/// The centre of the middle square (PDF user space, 80,80 → 120,120).
+const ON_A_SQUARE: (f64, f64) = (100.0, 100.0);
+
+/// A point inside the form and outside every square (the gap between the first
+/// square, which ends at 50, and the second, which starts at 80).
+const IN_A_GAP: (f64, f64) = (65.0, 65.0);
+
+/// The trace line this check reads.
+const SELECTION_EVENT: &str = "canvas-selection";
+
+/// The field added for this check — `object:N`, `leaf:N` or `none`.
+const FIRST_FIELD: &str = "first";
+
+/// See the module documentation.
+pub struct AClickInsideAFormSelectsWhatIsDrawnThere;
+
+impl Check for AClickInsideAFormSelectsWhatIsDrawnThere {
+    fn name(&self) -> &'static str {
+        "a_click_inside_a_form_selects_what_is_drawn_there"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a click inside a form XObject selects the form — a page-sized /BBox wins every click \
+         at every point — so on a wrapped drawing nothing the operator can see is selectable, \
+         and the outline hugging the page edge reads as 'the page is selected'"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// Run the sequence.
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let vocab = &ctx.profile.vocab;
+
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input), and this check cannot be performed without \
+             clicking. Reported as SKIPPED rather than passed: a check that did not run has \
+             learned nothing.",
+        ));
+    }
+    let fixture = engine_fixture(FIXTURE).ok_or_else(|| {
+        Error::new(format!(
+            "the engine's form fixture is not at D:/Dev/pdfcer/fixtures/synthetic/{FIXTURE}. \
+             This check pins it and ignores --pdf: its subject is what a click inside a form \
+             XObject selects, and on a document with no forms the honest answer is 'there was \
+             nothing to descend into', which is neither a pass nor a defect."
+        ))
+    })?;
+    let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its mode segments are and this check cannot leave Read mode — where a canvas \
+             click on content is refused by design.",
+            ctx.profile.name
+        ))
+    })?;
+    report.note(format!(
+        "fixture {} — one page object (a page-sized form) and three 40x40 squares painted from \
+         inside it",
+        fixture.display()
+    ));
+
+    // --- launch ------------------------------------------------------------
+    let mut spec = LaunchSpec::new(&exe, ctx.out("form_selection.trace.txt"));
+    spec.pdf = Some(fixture.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    // The shell's channel too: `click_mode_segment` reads `egui-shell`'s own
+    // trace, and without this the mode click looks like a miss.
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+
+    let trace = session.trace()?;
+    if !trace.started(vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch did not reach the process and \
+             this check has no oracle. Captured stderr is at {}.",
+            vocab.start_event,
+            session.trace_path().display()
+        )));
+    }
+
+    // --- leave Read, where a content click is refused BY DESIGN ------------
+    let driver = Driver::new(session.window());
+    click_mode_segment(&session, &driver, ui_rect, "edit")?;
+    report.note(
+        "clicked the Edit mode segment first — the shell's default mode is Read, where a canvas \
+         click on content is refused by design (DEFECTS.md D6). A check that skipped this step \
+         once reported the mode gate as a selection defect",
+    );
+
+    // --- aim, in document space -------------------------------------------
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, vocab, PAGE, 0)?;
+    report.note(format!(
+        "canvas rect {:?} at zoom {:.3}",
+        mapping.image_rect, mapping.zoom
+    ));
+    let frame = session.frame()?;
+
+    // --- step 1: click a square inside the form ----------------------------
+    let on_square = aim(&mapping, &frame, ON_A_SQUARE)?;
+    report.note(format!(
+        "the middle square's centre (page 0, {:.1}, {:.1}) -> screen ({}, {})",
+        ON_A_SQUARE.0,
+        ON_A_SQUARE.1,
+        on_square.x(),
+        on_square.y()
+    ));
+    driver.click_at(on_square)?;
+    session.settle(12);
+
+    let after = session.trace()?;
+    let Some(first) = last_first(&after) else {
+        return Err(Error::new(format!(
+            "the click produced no `{SELECTION_EVENT} … {FIRST_FIELD}=` line, so the harness has \
+             no oracle. Two readings it cannot distinguish: the click never reached the canvas, \
+             or this build predates the `{FIRST_FIELD}=` field (added 2026-08-27 for this \
+             check). Reported as SKIPPED rather than failed for exactly that reason. Trace: {}",
+            session.trace_path().display()
+        )));
+    };
+    report.note(format!(
+        "after the click on the square: {FIRST_FIELD}={first}"
+    ));
+
+    if first.starts_with("object:") {
+        return Ok(Some(format!(
+            "THE DEFECT. The click landed on the middle square and the selection is \
+             `{FIRST_FIELD}={first}` — a PAGE object. The only page object on this fixture is \
+             the page-sized form, so this is the operator's report reproduced: 'when I click on \
+             one of the objects all I get is the page selected'. A form's /BBox is a clipping \
+             extent (8.10.1), not a claim about ink; `hit_test_point_deep` excludes forms as \
+             candidates and answers with what is drawn inside them. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    if !first.starts_with("leaf:") {
+        return Ok(Some(format!(
+            "the click on the middle square selected nothing (`{FIRST_FIELD}={first}`). The \
+             square is 40x40 pt at the centre of a 200x200 pt page, so this is not a near-miss: \
+             either the deep hit test is not reaching the leaf list, or the coordinate hop is \
+             wrong. Read the `canvas rect` note above before assuming the first. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+
+    // --- step 2: click blank paper INSIDE the form -------------------------
+    //
+    // The half that forbids a fallback to the shallow query. See the module
+    // docs: this is where the operator's original complaint would come back.
+    let in_gap = aim(&mapping, &frame, IN_A_GAP)?;
+    report.note(format!(
+        "the gap between the first and second squares (page 0, {:.1}, {:.1}) -> screen ({}, {}) \
+         — inside the form's page-sized /BBox and on no square",
+        IN_A_GAP.0,
+        IN_A_GAP.1,
+        in_gap.x(),
+        in_gap.y()
+    ));
+    driver.click_at(in_gap)?;
+    session.settle(12);
+
+    let after_gap = session.trace()?;
+    let Some(gap_first) = last_first(&after_gap) else {
+        return Err(Error::new(
+            "the second click produced no selection line at all, so the harness cannot tell \
+             'selected nothing' (which is the pass) from 'the click did not arrive'. The first \
+             click DID produce one, so this is more likely a dropped event than a missing field.",
+        ));
+    };
+    report.note(format!(
+        "after the click in the gap: {FIRST_FIELD}={gap_first}"
+    ));
+
+    if gap_first != "none" {
+        return Ok(Some(format!(
+            "a click on blank paper INSIDE the page-sized form selected `{FIRST_FIELD}={gap_first}`, \
+             and it must select nothing. This is the shape a 'fall back to the shallow hit test \
+             when the deep one is empty' repair produces, and it is the operator's original \
+             complaint restored for the case that produces it most often: on a page-sized form, \
+             most of the page is gap. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+
+    Ok(None)
+}
+
+/// A page-space point, through the mapping and the window frame, to a desktop
+/// point.
+fn aim(mapping: &CanvasMapping, frame: &WindowFrame, point: (f64, f64)) -> Result<ScreenPoint> {
+    let window = mapping.doc_to_window(DocPoint {
+        page: 0,
+        x: point.0,
+        y: point.1,
+    })?;
+    Ok(frame.to_screen(window))
+}
+
+/// The `first=` value of the most recent `canvas-selection` line, if any.
+fn last_first(trace: &crate::trace::Trace) -> Option<String> {
+    trace
+        .last(SELECTION_EVENT)
+        .and_then(|l| l.get(FIRST_FIELD))
+        .map(str::to_owned)
+}

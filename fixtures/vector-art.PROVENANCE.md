@@ -10,7 +10,7 @@ reads.
 `pdfcer1 export-image fixtures/pure-k-square.pdf --format emf`, so it is a
 metafile `pdfcer_core::emf_import` is known to read.
 
-Used by `tools/ui-verify/src/checks/insert_drawing.rs`: each is picked
+Used by `tools/ui-verify-objects/src/checks/insert_drawing.rs`: each is picked
 through `PDFCER_DIAG_IMAGE_PATH` and placed by Insert image.
 
 `raster-art.jxl`, a 2 x 2 JPEG XL codestream (red, green / blue, white):

@@ -77,7 +77,7 @@ the truth in its own failure message.
 
 ⇒ These two strings are part of the harness contract, like
 `status-group:decline` itself. Changing one is changing an interface;
-`tools/ui-verify/src/checks/move_line_of_text.rs` matches them literally.
+`tools/ui-verify-text/src/checks/move_line_of_text.rs` matches them literally.
 
 Twin of `canvas::moving::Refusal::token`, written the same day and
 for the same reason. The pair is deliberate: the canvas names the cause,

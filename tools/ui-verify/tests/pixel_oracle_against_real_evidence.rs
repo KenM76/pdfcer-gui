@@ -33,9 +33,9 @@
 
 use std::path::PathBuf;
 
-use ui_verify::geom::FracRect;
-use ui_verify::image::Image;
-use ui_verify::pixels::{self, AA_LARGE};
+use ui_verify_pixels::geom::FracRect;
+use ui_verify_pixels::image::Image;
+use ui_verify_pixels::pixels::{self, AA_LARGE};
 
 /// The repository root, from this crate's directory.
 fn evidence() -> PathBuf {

@@ -1,7 +1,7 @@
 //! `ui-verify` — the command line.
 //!
-//! A thin shell over [`ui_verify`]: parse arguments, build a
-//! [`ui_verify::checks::CheckContext`], run the selected checks, print the
+//! A thin shell over [`ui_verify_core`]: parse arguments, build a
+//! [`CheckContext`], run the selected checks in the roster's order, print the
 //! report, exit with its code.
 //!
 //! ## Why the argument parser is hand-written
@@ -23,21 +23,23 @@
 //! | 3 | nothing failed, but something did not run — an INCOMPLETE run |
 //!
 //! 3 is non-zero on purpose. CI must not go green on a suite that did not
-//! execute. See [`ui_verify::report`] for the full argument, and
+//! execute. See [`ui_verify_core::report`] for the full argument, and
 //! `tools/gates/run-all.sh` for the same three-state model applied to the
 //! shell gates.
 //!
 //! Design and rationale: `docs/modules/ui-verify/main.md`.
 
+mod checks;
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ui_verify::checks::{self, CheckContext};
-use ui_verify::coords::DocPoint;
-use ui_verify::pixels;
-use ui_verify::profile;
-use ui_verify::report::RunReport;
-use ui_verify::sandbox::Sandbox;
+use ui_verify_core::check::CheckContext;
+use ui_verify_core::coords::DocPoint;
+use ui_verify_core::pixels;
+use ui_verify_core::profile;
+use ui_verify_core::report::RunReport;
+use ui_verify_core::sandbox::Sandbox;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -67,7 +69,7 @@ fn refuse_if_self_is_stale(args: &[String]) -> Result<(), String> {
     let Ok(me) = std::env::current_exe() else {
         return Ok(());
     };
-    match ui_verify::launch::staleness_complaint_among(&me, &roots) {
+    match ui_verify_core::launch::staleness_complaint_among(&me, &roots) {
         Some(complaint) => Err(format!(
             "{complaint}
 
@@ -87,6 +89,9 @@ fn harness_source_roots() -> Vec<PathBuf> {
         env!("CARGO_MANIFEST_DIR"),
         ui_verify_core::SOURCE_DIR,
         ui_verify_pixels::SOURCE_DIR,
+        ui_verify_objects::SOURCE_DIR,
+        ui_verify_shell::SOURCE_DIR,
+        ui_verify_text::SOURCE_DIR,
         ui_verify_annots::SOURCE_DIR,
         ui_verify_forms::SOURCE_DIR,
         ui_verify_pages::SOURCE_DIR,
@@ -234,7 +239,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     };
 
     if !allow_input && let Some(var) = profile.viewport_env {
-        ui_verify::launch::keep_off_desktop(var);
+        ui_verify_core::launch::keep_off_desktop(var);
     }
     let clip_watch = (!allow_input && station)
         .then(ClipWatch::isolate)
@@ -265,7 +270,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     println!();
 
-    // **One profile directory per check** — see [`ui_verify::sandbox`].
+    // **One profile directory per check** — see [`ui_verify_core::sandbox`].
     //
     //
     // The resolution happens ONCE, here, and not per check, because
@@ -277,7 +282,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             println!(
                 "  isolation: each check drives its own copy of the binary, under a `{}` \
                  directory beside {}. Nothing a check remembers reaches the next one.",
-                ui_verify::sandbox::ROOT,
+                ui_verify_core::sandbox::ROOT,
                 exe.display()
             );
         }
@@ -320,7 +325,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
                 Ok(sandbox) => Some(sandbox),
                 Err(why) => {
                     run.checks.push(
-                        ui_verify::report::CheckReport::new(
+                        ui_verify_core::report::CheckReport::new(
                             check.name(),
                             "the harness could not give this check a private profile directory",
                         )
@@ -357,14 +362,14 @@ impl ClipWatch {
     /// test copies into a clipboard that is not the operator's. Runs before
     /// any window exists on the main thread; refuses rather than falling back.
     fn isolate() -> Result<Self, String> {
-        let desktop = ui_verify::sys::isolate().map_err(|e| e.to_string())?;
+        let desktop = ui_verify_core::sys::isolate().map_err(|e| e.to_string())?;
         // The system-named station is the same one for the whole logon
         // session, so a previous run's copy would otherwise still be on it.
-        ui_verify::sys::clear_clipboard();
+        ui_verify_core::sys::clear_clipboard();
         Ok(Self {
             desktop,
-            operator_before: ui_verify::sys::operator_clipboard_sequence(),
-            station_before: ui_verify::sys::clipboard_sequence(),
+            operator_before: ui_verify_core::sys::operator_clipboard_sequence(),
+            station_before: ui_verify_core::sys::clipboard_sequence(),
         })
     }
 
@@ -372,9 +377,9 @@ impl ClipWatch {
         println!(
             "clipboard: operator seq {}->{}, station seq {}->{} (station desktop {})",
             self.operator_before,
-            ui_verify::sys::operator_clipboard_sequence(),
+            ui_verify_core::sys::operator_clipboard_sequence(),
             self.station_before,
-            ui_verify::sys::clipboard_sequence(),
+            ui_verify_core::sys::clipboard_sequence(),
             self.desktop
         );
     }

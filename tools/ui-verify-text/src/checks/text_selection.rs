@@ -1,0 +1,416 @@
+//! `text_selection_sweeps_and_copies` — the regression test for **a gesture
+//! whose entire behaviour is a drag, on a feature whose entire feedback is a
+//! translucent wash.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-text/checks/text_selection.md`.
+
+use crate::checks::driving::{self, SHELL_DIAG_ENV};
+use crate::checks::scripteddrive::{offscreen, shot};
+use crate::checks::shared::aim_window;
+use crate::checks::textselect::{BANDS, CHARS_FIELD, TEXT_EVENT, settled, settled_selection};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+use crate::trace::Trace;
+
+/// The mode whose primary button sweeps text: its tab list is `["file",
+/// "view"]`, so `Capabilities::for_mode` grants it no `edit_content` and
+/// `canvas::textsel::takes_the_press` answers `true`.
+const READ: &str = "read";
+
+/// The control mode: the one whose tab list contains `edit`, so the identical
+/// drag is expected to be a content marquee and to trace no text selection.
+const EDIT: &str = "edit";
+
+/// How many line boxes the wash is drawn from. See the module header on why
+/// this is asserted beside `chars`.
+const QUADS_FIELD: &str = "quads";
+
+/// `page-text page=… runs=… chars=… ms=… status=…` —
+/// `app::cache::PageTextCache`'s report of an extraction it actually paid for.
+const PAGE_TEXT_EVENT: &str = "page-text";
+
+/// See the module documentation.
+pub struct TextSelectionSweepsAndCopies;
+
+impl Check for TextSelectionSweepsAndCopies {
+    fn name(&self) -> &'static str {
+        "text_selection_sweeps_and_copies"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a drag across text on the page selects nothing, selects text but highlights nothing, or \
+         sweeps text in a mode whose primary button is the content marquee — the canvas wiring \
+         that assembles a page's extraction per frame, which is the one link in that chain no \
+         unit test observes"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// Every `canvas-text-selection` line that reports a **non-empty** selection.
+fn selections(trace: &Trace) -> Vec<&crate::trace::TraceLine> {
+    trace
+        .events(TEXT_EVENT)
+        .filter(|l| l.get_usize(CHARS_FIELD).unwrap_or(0) > 0)
+        .collect()
+}
+
+/// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // --- preconditions -----------------------------------------------------
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. This check sweeps the pointer across page text and asserts on what the \
+             selection did about it, so it needs a document with readable text on its first page.",
+        )
+    })?;
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its mode segments are and this check has nothing to aim at.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. The harness needs the page box to turn this \
+                 check's fractions into points, and the page height to flip PDF y (up) into \
+                 window y (down). Pass --page-size WxH. It refuses to guess: a wrong page height \
+                 mirrors every sweep about the page centre, which lands on the page and selects \
+                 something plausible.",
+                pdf.display()
+            ))
+        })?,
+    };
+    report.note(format!(
+        "fixture {} — page 1 is {:.0}x{:.0} pt",
+        pdf.display(),
+        page.width_pt,
+        page.height_pt
+    ));
+
+    // --- launch, with BOTH diagnostic channels armed -----------------------
+    let mut spec = LaunchSpec::new(&exe, ctx.out("text_selection.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = offscreen(ctx, &mut spec, "text-selection")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {} with {}={} and {}={}",
+        exe.display(),
+        session.pid(),
+        ctx.profile.diag_env.0,
+        ctx.profile.diag_env.1,
+        SHELL_DIAG_ENV.0,
+        SHELL_DIAG_ENV.1
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(40);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the \
+             process and this check has no oracle. Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+
+    // --- phase A: sweep in Read --------------------------------------------
+    let mut unreachable: Vec<String> = Vec::new();
+    let mut found: Option<(usize, String)> = None;
+
+    for (n, (start, end)) in BANDS.iter().enumerate() {
+        driving::click_mode_segment(&session, &pointer, ui_rect, READ)?;
+        let from = DocPoint::new(0, start.0 * page.width_pt, start.1 * page.height_pt);
+        let to = DocPoint::new(0, end.0 * page.width_pt, end.1 * page.height_pt);
+        let (from, to) = match (
+            aim_window(ctx, &session, page, from),
+            aim_window(ctx, &session, page, to),
+        ) {
+            (Ok(a), Ok(b)) => (a, b),
+            (Err(e), _) | (_, Err(e)) => {
+                // Not fatal: this band cannot be reached in this mode's layout,
+                // which says nothing about the gesture. Recorded so a run where
+                // NO band was reachable can say so rather than reporting
+                // "no text".
+                unreachable.push(format!("band {}: {}", n + 1, e.message()));
+                continue;
+            }
+        };
+
+        let before = settled(&session.trace()?).1;
+        pointer.drag(&session, from, to, 8)?;
+        session.settle(16);
+        let after = session.trace()?;
+        // The SETTLED line, and it must be read unfiltered — see
+        // [`settled_selection`] for the failure that rule closes.
+        //
+        // A sweep traces every distinct state it passes through — measured on
+        // `SW41177.pdf`: `chars=1`, then `9`, then `17`, then the settled
+        // `via=drag chars=17`. The first is a real selection and a poor verdict:
+        // it is one character, taken on the frame egui first called the press a
+        // drag, and a build whose range stopped growing after the first frame
+        // would pass a check that read it. The last line is the selection the
+        // operator is actually left holding, which is what the assertion is
+        // about and what the report should print.
+        if let Some(line) = settled_selection(&after, before) {
+            let quads = line.get_usize(QUADS_FIELD).unwrap_or(0);
+            if quads == 0 {
+                return Ok(Some(format!(
+                    "THE SELECTION HIGHLIGHTS NOTHING. A sweep across band {} traced `{}` — so \
+                     `canvas::textsel::resolve` produced a non-empty string and no line boxes. \
+                     Those two are supposed to be one derivation, from one pass over one byte \
+                     range (`canvas::textsel` header section 5): the string is sliced from the \
+                     covered runs and the boxes are accumulated from the glyphs inside the same \
+                     windows. `quads=0` with `chars>0` means the box half fell out — look at the \
+                     line grouping in `resolve`, at `find::reveal::quad_to_canvas` declining the \
+                     page's transform, and at whether `EditableTextModel::lines()` claimed the \
+                     glyphs at all. The operator sees a gesture that copies text and shows \
+                     nothing, which is indistinguishable from one that did not work.",
+                    n + 1,
+                    line.raw
+                )));
+            }
+            report.note(format!(
+                "band {}: the sweep traced `{}` — so the drag reached the canvas, the press meant \
+                 text, and the range covers glyphs",
+                n + 1,
+                line.raw
+            ));
+            found = Some((n + 1, line.raw.clone()));
+            break;
+        }
+        report.note(format!(
+            "band {}: no text left selected by the sweep from ({:.0}, {:.0}) to ({:.0}, {:.0}); \
+             trying the next. Settled: {}",
+            n + 1,
+            start.0 * page.width_pt,
+            start.1 * page.height_pt,
+            end.0 * page.width_pt,
+            end.1 * page.height_pt,
+            settled(&after)
+                .0
+                .map_or_else(|| "nothing traced".to_owned(), |l| l.raw.clone())
+        ));
+    }
+
+    let Some((band, read_line)) = found else {
+        return Err(Error::new(format!(
+            "no band had text under it: {} sweeps were performed in `{READ}` and none of them \
+             selected a character. This check declines to call that a pass — with nothing \
+             established to have been selectable, {EDIT}'s silence in phase C would prove \
+             nothing. {}Trace: {}.",
+            BANDS.len(),
+            if unreachable.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "Bands that could not be aimed at all, which is a different problem and may \
+                     be the whole of this one: {}. ",
+                    driving::list(&unreachable)
+                )
+            },
+            session.trace_path().display()
+        )));
+    };
+
+    // --- the picture, saved as evidence rather than asserted on -------------
+    //
+    // Captured, and deliberately **not** used as an oracle.
+    //
+    // This whole file exists because the wash cannot be an oracle: at
+    // `TEXT_SELECTION_ALPHA` over a drawing sheet, selected and unselected are
+    // the same picture to any threshold (the module header's first section). So
+    // the verdict is the trace, and this is evidence — the thing a reader needs
+    // when the trace says `chars=17 quads=1` and they want to know whether the
+    // band landed on the words they expected, or whether the highlight covers
+    // its own text — the failure `canvas::overlay::CURRENT_ALPHA`'s
+    // screenshot-derived bound exists to keep Find's current hit out of.
+    //
+    // `crate::capture`'s own rule: *every check that looks at pixels saves its
+    // evidence, pass or fail — on a failure it is what the reader needs; on a
+    // pass it is what makes the next failure diagnosable.* A capture failure is
+    // noted and does not fail the check: the assertion above has already held,
+    // and refusing a verdict because a screenshot could not be taken would be
+    // the harness failing the application for its own limitation.
+    let png = ctx.out("text_selection.png");
+    match shot(&session, &pointer, &png) {
+        Ok(_) => {
+            report.artifact(png);
+            report.note(
+                "the window with the selection on it is saved beside the trace. It is evidence, \
+                 not the oracle: at the wash's alpha over a drawing sheet, selected and \
+                 unselected text are the same picture to any threshold, which is why this check \
+                 asserts on `chars` and `quads` instead",
+            );
+        }
+        Err(e) => {
+            report.note(format!(
+                "could not capture the window ({e}); the trace assertion above still stands, and \
+                 it is the one this check's verdict rests on"
+            ));
+        }
+    }
+
+    // --- the cost note, from the application's own measurement --------------
+    //
+    // Not a verdict — there is no threshold here that would not be a claim about
+    // one machine — but the count IS the evidence for the cache, and a run that
+    // did not report it would leave the affordability argument unmeasured.
+    let extractions = session.trace()?.events(PAGE_TEXT_EVENT).count();
+    report.note(format!(
+        "{extractions} `{PAGE_TEXT_EVENT}` line(s) so far — one per (page, edit epoch) actually \
+         extracted. A sweep is many frames; anything near the frame count means the cache in \
+         `app::cache::PageTextCache` is not being hit"
+    ));
+    if let Some(line) = session.trace()?.last(PAGE_TEXT_EVENT) {
+        report.note(format!("most recent extraction: `{}`", line.raw));
+    }
+
+    // --- phase C: the same sweep in Edit ------------------------------------
+    driving::click_mode_segment(&session, &pointer, ui_rect, EDIT)?;
+    let (start, end) = BANDS[band - 1];
+    let from = aim_window(
+        ctx,
+        &session,
+        page,
+        DocPoint::new(0, start.0 * page.width_pt, start.1 * page.height_pt),
+    )?;
+    let to = aim_window(
+        ctx,
+        &session,
+        page,
+        DocPoint::new(0, end.0 * page.width_pt, end.1 * page.height_pt),
+    )?;
+    let before = selections(&session.trace()?).len();
+    pointer.drag(&session, from, to, 8)?;
+    session.settle(16);
+    let after = session.trace()?;
+    let lines = selections(&after);
+    if lines.len() > before {
+        let line = lines.last().map_or("", |l| l.raw.as_str());
+        return Ok(Some(format!(
+            "THE TEXT GESTURE ESCAPED INTO `{EDIT}`. The same document band that selected text in \
+             `{READ}` — `{read_line}` — was swept again with the mode selector on `{EDIT}`, whose \
+             tab list contains `edit`, and the application traced `{line}`. In a mode with \
+             `edit_content` there is nothing that may write that line: \
+             `canvas::textsel::takes_the_press` requires `!caps.edit_content`, \
+             `canvas::gesture::press_kind` therefore yields `Marquee(Select)` rather than \
+             `TextSelect`, and `canvas::interact` asks the same predicate again before routing a \
+             click. So the capabilities the canvas was handed this frame were not `{EDIT}`'s — or \
+             the predicate stopped consulting them. Note that this build has silently replaced \
+             the only content-selection gesture the product has."
+        )));
+    }
+    report.note(format!(
+        "the same band in {EDIT} traced no new `{TEXT_EVENT}` — the primary button is the content \
+         marquee there, as it was before this feature existed"
+    ));
+    report.note(format!(
+        "verdict established on band {band}: {READ} swept text the same drag did not sweep in \
+         {EDIT}, and the selection it made both copied characters and drew boxes"
+    ));
+    // Escape, Ctrl+A and Ctrl+C are NOT driven — see the module header's
+    // "Mouse only" section. Said in the report rather than only in the source,
+    // so a reader of a PASS knows exactly what it does and does not cover.
+    report.note(
+        "not covered here: Escape clears the selection, Ctrl+A selects the page and Ctrl+C copies \
+         it. This check does not drive them; keystrokes DO reach the window (see \
+         find_bar), so all three are covered by unit test alone and the gap is on the record \
+         rather than implied by a green result",
+    );
+    pointer.gone(&session)?;
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The two modes are the two the argument needs, and they are not the same
+    /// one.
+    #[test]
+    fn the_control_mode_is_the_one_that_does_not_sweep() {
+        assert_eq!(READ, "read");
+        assert_eq!(EDIT, "edit");
+        assert_ne!(READ, EDIT);
+    }
+
+    /// Every band is well inside the page box, so both ends land on paper
+    /// rather than on the grey surround whatever size the fixture is — and
+    /// every band is a real sweep rather than a click.
+    #[test]
+    fn every_band_is_inside_the_page_and_actually_travels() {
+        for ((x0, y0), (x1, y1)) in BANDS {
+            for f in [x0, y0, x1, y1] {
+                assert!((0.05..=0.98).contains(&f), "fraction {f} is off the page");
+            }
+            assert!(
+                (x1 - x0).abs() >= 0.2,
+                "a band that travels {:.2} of the page width is a click, not a sweep",
+                (x1 - x0).abs()
+            );
+        }
+        assert!(
+            BANDS.len() >= 6,
+            "a ladder short enough to miss every text run on a drawing sheet would turn a \
+             working gesture into a SKIP more often than it would find text"
+        );
+    }
+
+    /// **A cleared selection is not a selection.**
+    #[test]
+    fn only_a_non_empty_selection_counts() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=clear page=0 chars=0 quads=0\n\
+             pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=2",
+            "pdfcer-diag",
+        );
+        let found = selections(&trace);
+        assert_eq!(found.len(), 1, "the clear must not be counted");
+        assert_eq!(found[0].get_usize(CHARS_FIELD), Some(27));
+        assert_eq!(found[0].get_usize(QUADS_FIELD), Some(2));
+    }
+
+    /// …and a selection that copies text while highlighting nothing is read as
+    /// the distinct failure it is, rather than as a pass.
+    #[test]
+    fn a_selection_with_no_boxes_is_visible_to_the_filter() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=0",
+            "pdfcer-diag",
+        );
+        let found = selections(&trace);
+        assert_eq!(found.len(), 1, "it is still a selection");
+        assert_eq!(
+            found[0].get_usize(QUADS_FIELD),
+            Some(0),
+            "…and the check reads the box count separately, which is what lets it FAIL here"
+        );
+    }
+}

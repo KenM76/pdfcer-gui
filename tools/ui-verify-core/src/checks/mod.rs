@@ -1,8 +1,10 @@
-//! Drive helpers more than one check family uses. Each module is re-exported
-//! by `ui_verify::checks` at its old path, so a check reaches it as a sibling.
+//! Drive helpers more than one check family uses. Each family's `checks`
+//! module re-exports them, so a check reaches them as siblings.
 
 /// The trait and context, beside the helpers that take them.
 pub use crate::check::{Check, CheckContext};
+/// Doc-only: how a check is written and what makes one admissible.
+pub mod conventions;
 /// The report type, spelled as a sibling of the trait it serves.
 pub use crate::report::CheckReport;
 

@@ -5,7 +5,7 @@ first two overlapping, for the Arrange commands on page content.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/restack.rs`. A click where the red and
+Driven by `tools/ui-verify-objects/src/checks/restack.rs`. A click where the red and
 blue boxes overlap selects whichever is drawn last, so it names the stacking
 order without reading pixels.
 

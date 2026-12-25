@@ -1,0 +1,203 @@
+//! `qat_controls_are_icon_only` — the regression test for the icon painter
+//! that existed, was tested, and was never handed to the ribbon.
+//!
+//! Design and rationale: `docs/modules/ui-verify-shell/checks/qat_icons.md`.
+
+use crate::checks::{Check, CheckContext, CheckReport};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+
+/// How far from square a control may be and still count as icon-only.
+const MAX_ASPECT: f32 = 2.0;
+
+/// The prefix `egui-shell` publishes QAT control rects under.
+const QAT_PREFIX: &str = "ribbon.qat.";
+
+pub struct QatControlsAreIconOnly;
+
+impl Check for QatControlsAreIconOnly {
+    fn name(&self) -> &'static str {
+        "qat_controls_are_icon_only"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the quick-access toolbar falls back to text labels because no icon painter was supplied"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| assess(ctx, report))
+    }
+}
+
+fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // No offline mode, and that is a property of the subject rather than an
+    // omission. The other legibility checks can assert against a captured PNG
+    // because a colour is in the pixels; a *reserved rectangle* is not. A
+    // screenshot of a text-button QAT and one of an icon QAT differ in their
+    // pixels, but recovering "which control is this, and what width did the
+    // layout give it" from those pixels means re-implementing the layout —
+    // whereas the application already states it, once, in the trace.
+    let exe = ctx.resolve_exe().ok_or_else(|| {
+        Error::new(format!(
+            "no binary to drive. Pass --exe, or build the profile's default at {}. This check \
+             has no --image mode: its subject is a rectangle the application declares, not a \
+             colour a capture preserves.",
+            ctx.profile.default_exe
+        ))
+    })?;
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("qat_icons.trace.txt"));
+    spec.pdf = ctx.pdf.clone();
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    // The QAT is chrome: it is laid out on the first frame and does not wait
+    // for a document. A short settle only so the trace is flushed.
+    session.settle(12);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the \
+             process, and this check has no way to learn what width any control was given. \
+             Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its controls are and this check cannot read them.",
+            ctx.profile.name
+        ))
+    })?;
+
+    // LAST wins per name. A control is re-declared every frame, and an early
+    // frame can carry a rect from before the layout settled — the find bar's
+    // one-frame misplacement was exactly that shape, and taking the first
+    // occurrence would have made this check assert on it.
+    let mut controls: Vec<(String, crate::geom::LRect)> = Vec::new();
+    for line in trace.events(ui_rect) {
+        let Some(name) = line.get("name") else {
+            continue;
+        };
+        if !name.starts_with(QAT_PREFIX) {
+            continue;
+        }
+        let Some(rect) = line.get_rect("rect") else {
+            continue;
+        };
+        match controls.iter_mut().find(|(n, _)| n == name) {
+            Some(slot) => slot.1 = rect,
+            None => controls.push((name.to_owned(), rect)),
+        }
+    }
+
+    if controls.is_empty() {
+        // A SKIP, emphatically not a pass. Finding no controls looks exactly
+        // like finding no wide controls, and PROJECT_PLAN.md §4.1 records a
+        // gate that printed "clean" while checking a handful of files.
+        return Err(Error::new(format!(
+            "the application declared no `{QAT_PREFIX}*` regions, so there was nothing to \
+             measure. Either this build has no quick-access toolbar, or it does not publish \
+             its control rects through `{ui_rect}`. Reported as SKIPPED rather than passed: a \
+             check that measured nothing has learned nothing."
+        )));
+    }
+
+    report.note(format!(
+        "{} quick-access control(s) declared their rects",
+        controls.len()
+    ));
+
+    let mut wide = Vec::new();
+    for (name, rect) in &controls {
+        let (w, h) = (rect.width(), rect.height());
+        // A zero-height control cannot be divided by, and it is a real state:
+        // a control clipped out of a narrow window. Reported as its own fact
+        // rather than folded into the aspect test, because "it has no height"
+        // and "it is too wide" have different causes.
+        if h <= 0.0 {
+            wide.push(format!("{name} has no height ({w:.1} x {h:.1} pt)"));
+            continue;
+        }
+        let aspect = w / h;
+        report.note(format!("{name}: {w:.1} x {h:.1} pt, aspect {aspect:.2}"));
+        if aspect > MAX_ASPECT {
+            wide.push(format!("{name} is {w:.1} x {h:.1} pt (aspect {aspect:.2})"));
+        }
+    }
+
+    if wide.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "{} of {} quick-access control(s) are wider than {MAX_ASPECT:.1}x their height, which \
+         is the shape of a TEXT LABEL rather than an icon: {}. \
+         `egui_shell::ribbon::qat`'s `shows_label` draws a control icon-only only when the \
+         command names an icon, it has a tooltip, AND the application supplied a painter — so \
+         the usual cause is a missing `Ribbon::with_icon_painter(...)` at the ribbon's call \
+         site, not a missing icon.",
+        wide.len(),
+        controls.len(),
+        wide.join("; ")
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The threshold separates the two states that were actually measured,
+    /// with room on both sides.
+    #[test]
+    fn the_threshold_separates_the_measured_states() {
+        let icon = 24.0_f32 / 18.0;
+        let label_open = 73.1_f32 / 18.0;
+        let label_save = 107.4_f32 / 18.0;
+        assert!(icon < MAX_ASPECT, "the fixed build must pass: {icon:.2}");
+        assert!(
+            label_open > MAX_ASPECT,
+            "the defective build must fail: {label_open:.2}"
+        );
+        assert!(
+            label_save > MAX_ASPECT,
+            "the defective build must fail: {label_save:.2}"
+        );
+        // Room on both sides, so neither a padding tweak nor a slightly
+        // shorter label flips the verdict.
+        assert!(
+            MAX_ASPECT - icon > 0.5 && label_open - MAX_ASPECT > 0.5,
+            "the threshold sits too close to a measured value"
+        );
+    }
+
+    /// The prefix is the one `egui-shell` actually publishes.
+    ///
+    /// Owned by another crate, so it is asserted rather than assumed — the
+    /// same reason `ribbon_captions` pins its caption spelling.
+    #[test]
+    fn the_prefix_matches_the_shells_own_spelling() {
+        assert!("ribbon.qat.file.open".starts_with(QAT_PREFIX));
+        assert!("ribbon.qat.edit.undo".starts_with(QAT_PREFIX));
+        // …and does not swallow a band control, which may legitimately be
+        // wide because a ribbon button shows a label beside its icon.
+        assert!(!"ribbon.group.view.zoom".starts_with(QAT_PREFIX));
+        assert!(!"ribbon.tab.file".starts_with(QAT_PREFIX));
+    }
+}

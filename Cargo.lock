@@ -5447,7 +5447,6 @@ dependencies = [
 name = "ui-verify"
 version = "0.1.0"
 dependencies = [
- "miniz_oxide 0.8.9",
  "ui-verify-annots",
  "ui-verify-core",
  "ui-verify-files",
@@ -5455,11 +5454,14 @@ dependencies = [
  "ui-verify-forms",
  "ui-verify-measure",
  "ui-verify-model3d",
+ "ui-verify-objects",
  "ui-verify-ocr",
  "ui-verify-pages",
  "ui-verify-pixels",
  "ui-verify-print",
  "ui-verify-security",
+ "ui-verify-shell",
+ "ui-verify-text",
  "ui-verify-view",
 ]
 
@@ -5516,6 +5518,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-objects"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-ocr"
 version = "0.1.0"
 dependencies = [
@@ -5543,6 +5552,20 @@ dependencies = [
 
 [[package]]
 name = "ui-verify-security"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-shell"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-text"
 version = "0.1.0"
 dependencies = [
  "ui-verify-core",

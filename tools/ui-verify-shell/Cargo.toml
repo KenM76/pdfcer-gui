@@ -1,0 +1,17 @@
+# ui-verify-shell: the ribbon, quick-access toolbar, menus, panels, dock, settings, theme, shortcuts, UI scale, tabs and windows
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-shell"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's shell checks: the ribbon, quick-access toolbar, menus, panels, dock, settings, theme, shortcuts, UI scale, tabs and windows"
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }

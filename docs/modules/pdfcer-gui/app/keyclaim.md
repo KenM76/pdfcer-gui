@@ -70,5 +70,5 @@ on Escape compares the id with its own and sends its draft on that pass.
 ## Verified by
 
 `ui-verify` check `arrows_in_a_text_draft_stay_with_the_caret`
-(`docs/modules/ui-verify/checks/draft_arrows.md`); the Escape note by
+(`docs/modules/ui-verify-text/checks/draft_arrows.md`); the Escape note by
 `a_dimensions_override_box_takes_lines_and_symbols`.

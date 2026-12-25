@@ -1,13 +1,16 @@
 # `ui-verify/checks/mod`
 
-The named checks — **the index of which checks exist.**
-
-One `pub mod` per check, with at most a two-line summary. The argument for
-why a check is here — what it drives, what its oracle is, and what a build
-with the wiring absent would look like — is in the check's own `//!` header
-and its page beside this one. The three files beside it hold the other subjects —
-`roster.rs` the run order ([`all`]), `harness.rs` the contract ([`Check`],
-[`CheckContext`]), and [`conventions`] the rules a new check is held to.
+Where the roster finds each check. The checks live in fourteen family crates,
+`tools/ui-verify-<family>/`, each depending on `ui-verify-core` alone; each
+family's `checks/mod.rs` holds one `pub mod` per check, with at most a two-line
+summary. This module re-exports every family's modules under one path, so the
+roster names a check as `module::Type`. The argument for why a check exists —
+what it drives, what its oracle is, and what a build with the wiring absent
+would look like — is in the check's own `//!` header and its page under
+`docs/modules/ui-verify-<family>/checks/`. `roster.rs` holds the run order
+([`all`]); `ui-verify-core`'s `check` module the contract (`Check`,
+`CheckContext`); and core's `checks::conventions` the rules a new check is
+held to.
 
 The principle every check here satisfies, and the one to hold a proposed
 check to: **it must fail against a build where the wiring is absent, and

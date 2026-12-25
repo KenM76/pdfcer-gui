@@ -21,7 +21,7 @@
 //!
 //! ## How a stale harness is produced without touching the tree
 //!
-//! [`ui_verify::launch::staleness_complaint`] compares the running
+//! [`ui_verify_core::launch::staleness_complaint`] compares the running
 //! executable's mtime against the newest `.rs` or `.toml` under
 //! `CARGO_MANIFEST_DIR`, which is baked in at compile time and therefore still
 //! points at the real crate directory even for a copy of the binary somewhere

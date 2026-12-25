@@ -1,0 +1,232 @@
+//! `a_click_selects_the_whole_drawing_and_a_double_click_goes_inside` —
+//! **Smart-Selector, driven on a real wrapped CAD sheet.**
+//!
+//! Driven through the scripted pointer on a window placed off the desktop.
+//!
+//! Design and rationale: `docs/modules/ui-verify-objects/checks/smart_select.md`.
+
+use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
+use crate::checks::scripteddrive::{self, aim};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// A fixture in **this** repository, or `None` if it has not been generated.
+///
+/// `CARGO_MANIFEST_DIR` is `tools/ui-verify`, so callers pass a path two levels
+/// up. Its own constant carries the trap that makes that worth stating.
+fn local_fixture(rel: &str) -> Option<std::path::PathBuf> {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
+    path.is_file().then_some(path)
+}
+
+/// The mode this is about: content selection needs it.
+const MODE: &str = "edit";
+/// The selection line, and the only oracle that distinguishes the two spaces.
+const SELECTION: &str = "canvas-selection"; // ui-text-exempt: a trace event name, never displayed
+/// The line `canvas::smart::enter` writes.
+const ENTER: &str = "smart-enter"; // ui-text-exempt: a trace event name, never displayed
+/// The line the Escape ladder writes when it steps back out.
+const ESCAPE: &str = "canvas-escape"; // ui-text-exempt: a trace event name, never displayed
+/// The page region, so a failure can say whether a sheet was drawn at all.
+const PAGE_REGION: &str = "page"; // ui-text-exempt: a trace region name, never displayed
+/// **The fixture this check opens**, relative to `CARGO_MANIFEST_DIR` — which
+/// is `tools/ui-verify`, so **two** levels up and not three.
+const FIXTURE: &str = "../../fixtures/form-xobject.pdf";
+/// The page, in points, as the generator writes it.
+const FIXTURE_PAGE: PageGeometry = PageGeometry {
+    width_pt: 400.0,
+    height_pt: 300.0,
+};
+/// Where to click: the middle of the horizontal bar inside the form.
+const POINT: (f64, f64) = (100.0, 150.0);
+
+pub struct AClickSelectsTheWholeDrawing;
+
+impl Check for AClickSelectsTheWholeDrawing {
+    fn name(&self) -> &'static str {
+        "a_click_selects_the_whole_drawing_and_a_double_click_goes_inside"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a click on a CAD sheet selects one line inside the wrapped drawing rather than the \
+         drawing, so the container is unreachable by pointer at all — and there is no gesture \
+         that goes deeper on purpose, only one that has already gone as deep as it can"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    // Its own fixture, and `--pdf` is deliberately ignored. See the
+    // header: two real drawings were driven first, and the measurement that
+    // ruled both out is what this fixture exists to answer.
+    let pdf = local_fixture(FIXTURE).ok_or_else(|| {
+        Error::new(format!(
+            "the fixture {FIXTURE} is missing. Run `python tools/gen-form-xobject-fixture.py`; \
+             its header says what the file must contain and why neither real drawing can stand \
+             in for it."
+        ))
+    })?;
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+    // Read from the FILE rather than taken from the constant above, so a
+    // regenerated fixture at another size makes this check aim correctly rather
+    // than silently at the wrong place. The constant is the fallback, and the
+    // two disagreeing is a fact worth surfacing in the note below.
+    let page = crate::fixture::page_geometry(&pdf).unwrap_or(FIXTURE_PAGE);
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("smart-select.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = scripteddrive::offscreen(ctx, &mut spec, "smart-select")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(45);
+
+    click_mode_segment(&session, &pointer, ui_rect, MODE)?;
+    if declared(&session.trace()?, ui_rect, PAGE_REGION).is_none() {
+        return Err(Error::new(format!(
+            "no `{PAGE_REGION}` region, so no sheet is on screen. Regions beginning `page`: {}.",
+            list(&declared_names(&session.trace()?, ui_rect, "page"))
+        )));
+    }
+
+    // --- A: one click must select the CONTAINER ----------------------------
+    let at = aim(ctx, &session, page, DocPoint::new(0, POINT.0, POINT.1))?;
+    pointer.click(&session, at)?;
+    session.settle(30);
+
+    let trace = session.trace()?;
+    let Some(first) = trace
+        .last(SELECTION)
+        .and_then(|l| l.get("first").map(str::to_owned))
+    else {
+        return Ok(Some(format!(
+            "THE CLICK SELECTED NOTHING: no `{SELECTION}` line after clicking the point this run \
+             was given. The point may be on blank paper — which this check cannot tell from a \
+             broken hit test, and is why `--doc-point` has no default. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    if first == "none" {
+        return Err(Error::new(format!(
+            "the click at ({:.0}, {:.0}) selected nothing (`first=none`), so this fixture has no \
+             stroke there. SKIPPED rather than failed: that is a fact about the fixture, not \
+             about the feature. Regenerate it with `python tools/gen-form-xobject-fixture.py`, \
+             whose header states where the three strokes are.",
+            POINT.0, POINT.1
+        )));
+    }
+    if first.starts_with("leaf:") {
+        return Ok(Some(format!(
+            "★★★ THE CLICK WENT STRAIGHT INSIDE: `{SELECTION} … first={first}`.\n\
+             A single click selected an object painted INSIDE a form XObject rather than the \
+             form itself, which is the behaviour O70 replaces — the container is then \
+             unreachable by pointer at all, because the engine excludes forms from a deep hit \
+             test and nothing substitutes them back. Look at `canvas::smart::Scope::resolve` and \
+             at whether `canvas::input::allowed_candidates` is calling it. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★ one click selected the container: `first={first}`"
+    ));
+
+    // --- B: a double-click must go inside ----------------------------------
+    pointer.double_click(&session, at)?;
+    session.settle(30);
+
+    let trace = session.trace()?;
+    if trace.events(ENTER).count() == 0 {
+        return Ok(Some(format!(
+            "★★★ THE DOUBLE-CLICK DID NOT GO INSIDE: no `{ENTER}` line. The container was \
+             selected and a double-click on it changed no scope, so there is no way to reach \
+             what is drawn inside it except the Format-tab command an operator has to know \
+             exists. `canvas::clicking`'s enter arm is the code; its guard asks whether the hit \
+             is classified `FormXObject`, which is where a build that reached this state and \
+             stopped would be failing. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    let inside = trace
+        .last(SELECTION)
+        .and_then(|l| l.get("first").map(str::to_owned))
+        .unwrap_or_else(|| "none".to_owned());
+    if !inside.starts_with("leaf:") {
+        return Ok(Some(format!(
+            "★★ ENTERED, AND SELECTED NOTHING INSIDE: `{ENTER}` was traced and the selection is \
+             `first={inside}` rather than a leaf. The scope changed and the re-probe under it \
+             found nothing, which leaves the operator inside a container with the container \
+             still selected — a state with no visible difference from before the gesture. Trace: \
+             {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★★ the double-click entered it and selected what is inside: `first={inside}`"
+    ));
+
+    // --- C: two Escapes step back out --------------------------------------
+    //
+    // The FIRST press must not leave. `canvas::keys` puts the container below
+    // the selection on the ladder, so this asserts the order as well as the
+    // effect: if one press did both, an operator who pressed Escape to drop a
+    // selection would silently lose the container they were working inside.
+    pointer.key(&session, None, "Escape", None)?;
+    session.settle(15);
+    if session
+        .trace()?
+        .events(ESCAPE)
+        .any(|l| l.get("outcome") == Some("LeftContainer"))
+    {
+        return Ok(Some(format!(
+            "★★ ONE ESCAPE LEFT THE CONTAINER, and it should have taken two. The first press \
+             belongs to the selection — `canvas::keys`' ladder retires the most transient thing \
+             first, and a selection inside a title block is remade by every click while the fact \
+             that the operator is working inside it survives them all. A build that leaves on \
+             the first press loses the scope every time somebody deselects. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    pointer.key(&session, None, "Escape", None)?;
+    session.settle(15);
+    if !session
+        .trace()?
+        .events(ESCAPE)
+        .any(|l| l.get("outcome") == Some("LeftContainer"))
+    {
+        return Ok(Some(format!(
+            "★★★ THERE IS NO WAY BACK OUT: two Escapes and no `{ESCAPE} outcome=LeftContainer`. \
+             The operator is scoped to a container with no keyboard route out of it — every \
+             click still resolves inside, and nothing on screen says why. That is the stranding \
+             this arm was designed to make unrepresentable. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★★★ …and two Escapes stepped back out, in that order");
+    pointer.gone(&session)?;
+    Ok(None)
+}

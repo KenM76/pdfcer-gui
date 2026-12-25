@@ -1,0 +1,289 @@
+//! `a_marquee_over_a_table_takes_its_text_as_well_as_its_lines` — **the
+//! operator drew a box round a table and could not move it.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-text/checks/marquee_table.md`.
+
+use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
+use crate::checks::shared::aim;
+use crate::checks::{Check, CheckContext};
+use crate::coords::{DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// Content selection needs Edit.
+const RIBBON_MODE: &str = "edit";
+/// Single page, fitted, BEFORE anything is aimed at.
+const INVOKE: &str = "view.page_single,view.zoom_fit_page";
+/// The selection census the marquee writes.
+const SELECTION: &str = "canvas-selection"; // ui-text-exempt: a trace event name, never displayed
+/// The page region, so a failure can say whether a sheet was drawn at all.
+const PAGE_REGION: &str = "page"; // ui-text-exempt: a trace region name, never displayed
+
+/// The operator's drawing.
+/// The operator's drawing, **by file name** — see [`crate::fixture::operator_file`]
+/// for why this stopped being an absolute path on 2026-09-05.
+const FIXTURE: &str = "TR-0461-1500-copy.pdf";
+/// Its page, in points — 1224 × 792, measured off a 1.2× raster.
+const FIXTURE_PAGE: PageGeometry = PageGeometry {
+    width_pt: 1224.0,
+    height_pt: 792.0,
+};
+
+/// **Where the band STARTS, and it is on measured-empty paper.**
+const BAND_FROM: (f64, f64) = (300.0, 560.0);
+
+/// Where it ENDS — up and to the **left**, inside the table.
+const BAND_TO: (f64, f64) = (60.0, 765.0);
+
+/// `marquee-mode crossing=… mode=… hits=…` — the shell's record of WHICH
+/// rule the band was resolved by.
+const MODE: &str = "marquee-mode";
+
+pub struct AMarqueeOverATableTakesItsTextAsWellAsItsLines;
+
+impl Check for AMarqueeOverATableTakesItsTextAsWellAsItsLines {
+    fn name(&self) -> &'static str {
+        "a_marquee_over_a_table_takes_its_text_as_well_as_its_lines"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a box drawn round a table selects its rules and not its words, so dragging the \
+         selection moves the grid and leaves the contents behind — and a cut takes half a table"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). The subject is a rubber-band drag.",
+        ));
+    }
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let Some(source) = crate::fixture::operator_file(FIXTURE) else {
+        return Err(Error::new(format!(
+            "{}. This check is about a table in THAT file; a substitute would be measuring a different document.",
+            crate::fixture::operator_file_complaint(FIXTURE)
+        )));
+    };
+    // A scratch copy. A marquee writes nothing, but the application persists
+    // layout and recent-file state beside what it opens.
+    let pdf = ctx.out("marquee-table.pdf");
+    if let Some(dir) = pdf.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| Error::new(e.to_string()))?;
+    }
+    std::fs::copy(&source, &pdf).map_err(|e| Error::new(e.to_string()))?;
+
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+    let page = crate::fixture::page_geometry(&pdf).unwrap_or(FIXTURE_PAGE);
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("marquee-table.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push(("PDFCER_DIAG_INVOKE".to_owned(), INVOKE.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {} on a scratch copy of the operator's drawing",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(50);
+    let driver = Driver::new(session.window());
+
+    click_mode_segment(&session, &driver, ui_rect, RIBBON_MODE)?;
+    if declared(&session.trace()?, ui_rect, PAGE_REGION).is_none() {
+        return Err(Error::new(format!(
+            "no `{PAGE_REGION}` region, so no sheet is on screen. Regions beginning `page`: {}.",
+            list(&declared_names(&session.trace()?, ui_rect, "page"))
+        )));
+    }
+
+    //
+    // Its first three runs reported "THE BAND SELECTED NOTHING AT ALL: no
+    // `canvas-selection … via=pv.marquee` line", which reads as a hit test
+    // that excluded everything. It was not: the trace carried **no**
+    // `canvas-selection` line of any kind and only sixteen `canvas-pointer`
+    // ones, so no rubber band had ever begun. The press belongs to whichever
+    // tool is armed, and nothing here had armed one.
+    //
+    //
+    // A `false` return means the pointer route to the tool is unavailable, which
+    // is a SKIP rather than a failure: the band could not be started, so nothing
+    // about what a band selects was measured.
+    if !crate::checks::driving::arm_select_from_ribbon(&session, &driver, ui_rect, report)? {
+        return Err(Error::new(
+            "the select tool could not be armed from the ribbon, so no rubber band could be \
+             started. Nothing about what a band selects was measured.",
+        ));
+    }
+
+    // --- the band ------------------------------------------------------------
+    let from = aim(
+        ctx,
+        &session,
+        page,
+        DocPoint::new(0, BAND_FROM.0, BAND_FROM.1),
+    )?;
+    let to = aim(ctx, &session, page, DocPoint::new(0, BAND_TO.0, BAND_TO.1))?;
+    report.note(format!(
+        "band ({:.0}, {:.0}) → ({:.0}, {:.0}) in page points — right to left, so a CROSSING \
+         window, started on measured-empty paper about 80 pt from the nearest ink",
+        BAND_FROM.0, BAND_FROM.1, BAND_TO.0, BAND_TO.1
+    ));
+    driver.drag(from, to)?;
+    session.settle(60);
+
+    let trace = session.trace()?;
+    let Some(line) = trace
+        .events(SELECTION)
+        .filter(|l| l.get("via") == Some("pv.marquee"))
+        .last()
+    else {
+        return Ok(Some(format!(
+            "★★★ NO RUBBER BAND EVER BEGAN: no `{SELECTION} via=pv.marquee` line followed the \
+             drag.\n\n\
+             ★★ Before reading this as a broken hit test, look for `selection-set via=press` \
+             in the trace. That is what it was for the three runs before 2026-09-02: the press \
+             landed on an object, `canvas::presspick` selected it, and the drag became a MOVE. \
+             That module's own header states the rule — *\"a press on empty paper still \
+             marquees\"* — and \"empty\" is wider than it looks, because the pick tolerance is \
+             over ten PAGE points at this zoom. If that line is present, the band's origin is \
+             on ink and this check is aimed wrongly rather than failing.\n\n\
+             If it is absent, the band genuinely did not start: check that the Select tool is \
+             armed, and that nothing registered above the page widget claimed the press. \
+             Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    // **WHICH RULE RESOLVED IT** — asserted before the census, and the pair
+    // is the point.
+    //
+    // A build that ignored the drag direction and ran `Enclosed` for everything
+    // would select nothing here and fail on the count below — but so would a
+    // build whose hit test was broken outright, and the two want opposite
+    // fixes. This line separates them, and it is the only evidence that O88's
+    // direction rule is wired at all rather than merely written.
+    let Some(mode) = trace.events(MODE).last() else {
+        return Ok(Some(format!(
+            "★★ THE BAND SELECTED, AND NEVER SAID WHICH RULE IT USED: a \
+             `{SELECTION} via=pv.marquee` line is present and no `{MODE}` line is. \
+             `canvas::marquee::select` emits one on every band, so its absence means the \
+             selection reached the state by some other route — which this check cannot \
+             interpret. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    if mode.get("crossing") != Some("true") || mode.get("mode") != Some("touched") {
+        return Ok(Some(format!(
+            "★★★ A RIGHT-TO-LEFT DRAG WAS NOT READ AS A CROSSING WINDOW: `{}`.\n\n\
+             The band was dragged from x={:.0} to x={:.0}, which is leftward, so `crossing` \
+             must be `true` and the mode `touched`. AutoCAD's rule, and O88's whole subject. \
+             If `crossing=false`, look at `Drag::outcome` — the comparison is \
+             `latest.x < origin.x` and it is deliberately strict, so a perfectly vertical drag \
+             is a window. If `crossing=true` and the mode is `enclosed`, `mode_for` and this \
+             arm disagree.",
+            mode.raw, BAND_FROM.0, BAND_TO.0
+        )));
+    }
+    report.note(format!("★ the direction was read: `{}`", mode.raw));
+
+    let count: usize = line
+        .get("sel")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or_default();
+    report.note(format!(
+        "★ the band selected {count} object(s): `{}`",
+        line.raw
+    ));
+
+    if count == 0 {
+        return Ok(Some(format!(
+            "★★★ THE BAND ENCLOSED THE TABLE AND SELECTED NOTHING: `{}`.\n\
+             Both corners of the band are well inside the sheet, so this is not the operator's \
+             page-edge case. Look at `hit_test_rect` and at whether `MarqueeMode::Enclosed` is \
+             being asked about objects whose bounds are in a different space. Trace: {}.",
+            line.raw,
+            session.trace_path().display()
+        )));
+    }
+
+    //
+    // It read: *"a table's rules are ONE path object per line in most CAD
+    // exports and its words are one text object per cell, so a band over this
+    // table should return well into double figures"*, and failed anything under
+    // four.
+    //
+    // Measured on this very sheet: `objects n=25 paths=19 text=6`. The
+    // **whole drawing** — two tables, a title block, an isometric view, dozens
+    // of labels — is twenty-five objects. A band returning three is a large
+    // fraction of the page, and the threshold was rejecting a correct result
+    // while calling it the operator's defect.
+    //
+    // And it could never have expressed his complaint anyway. *"It only
+    // picks up the lines of each table"* is a claim about a **kind being
+    // missing**. One path and one text is a pass; nine paths and no text is the
+    // defect — and a count ranks those two the wrong way round at every
+    // threshold.
+    //
+    // So `canvas::marquee::select` now reports the breakdown from the
+    // provider's own classifier, and this is the assertion:
+    let paths = mode.get_usize("paths").unwrap_or_default();
+    let text = mode.get_usize("text").unwrap_or_default();
+    report.note(format!(
+        "★ the band took {paths} path(s) and {text} text object(s) of {count} — \
+         against a page that decomposes into 25 objects in total, 19 paths and 6 \
+         text"
+    ));
+    if paths == 0 {
+        return Ok(Some(format!(
+            "THE BAND TOOK NO PATHS: `{}`. A band across a ruled table that returns no path \
+             object has missed the rules, which are the one thing the operator said it DID \
+             pick up.",
+            mode.raw
+        )));
+    }
+    if text == 0 {
+        return Ok(Some(format!(
+            "★★★ THE BAND TOOK LINES AND NO TEXT: `{}`.\n\n\
+             This is the operator's report reproduced exactly — *\"it only picks up the lines \
+             of each table, so I can't drag the entire thing and move it somewhere else\"*. The \
+             rules came and the words did not, so a drag would move the grid and leave the \
+             contents behind, and a cut would take half a table.\n\n\
+             A CAD table is paths AND text as separate page objects and the engine's marquee \
+             filters by neither. Look first at the PICK FILTER — `PickClass::Text` can be \
+             switched off from the status bar and is persisted between sessions, so a filter \
+             set once will keep this failing. Then at whether the marquee is asking the same \
+             filter a click asks. Trace: {}.",
+            mode.raw,
+            session.trace_path().display()
+        )));
+    }
+
+    report.note(
+        "★★★ …so the band takes a table's words as well as its rules. The kind that \
+         was reported missing is present, which moves the operator's remaining \
+         complaint downstream of selection — to the drag itself, or to the fact that \
+         an ENCLOSING band cannot surround a table hard against the sheet edge, which \
+         is what the crossing window this check drives exists to solve",
+    );
+    Ok(None)
+}

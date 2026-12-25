@@ -5,6 +5,8 @@
 //!
 //! Contract: nothing here names a check. A check crate depends on this one and
 //! on nothing else of the harness; `ui-verify` registers the checks.
+//!
+//! Design and rationale: `docs/modules/ui-verify-core/lib.md`.
 
 pub mod capture;
 pub mod check;

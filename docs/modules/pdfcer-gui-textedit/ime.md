@@ -35,5 +35,5 @@ the input method consumed, so a composed key is never also typed as a raw key.
 
 ## Driven by
 
-`an_ime_composition_types_once_committed` (`docs/modules/ui-verify/checks/ime.md`).
+`an_ime_composition_types_once_committed` (`docs/modules/ui-verify-text/checks/ime.md`).
 The scripted pointer's `preedit` and `commit` steps post the two `ImeEvent`s.

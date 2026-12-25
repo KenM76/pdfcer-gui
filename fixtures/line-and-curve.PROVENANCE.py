@@ -5,7 +5,7 @@ straight segment then a curve, for Format > Nodes.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/nodeshape.rs`.
+Driven by `tools/ui-verify-objects/src/checks/nodeshape.rs`.
 
     page 0  /MediaBox [0 0 400 300]
             object 0  path, black, 2 pt

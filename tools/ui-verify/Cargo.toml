@@ -18,8 +18,8 @@
 # ============
 # ui-verify-core (the harness: launch, input, trace, the Check contract and the
 # shared drive helpers; it holds the windows-sys dependency), ui-verify-pixels
-# (the pixel oracle) and miniz_oxide, all already in D:\Dev\pdfcer's
-# Cargo.lock. A dependency this workspace adds which is NOT already in pdfcer's
+# (the pixel oracle) and the check-family crates, which depend on core alone.
+# Every external crate they reach is already in D:\Dev\pdfcer's Cargo.lock. A dependency this workspace adds which is NOT already in pdfcer's
 # lockfile is an operator decision. The argument parser (main.rs) is
 # hand-rolled: a verification harness with a large dependency tree fails to
 # build for reasons unrelated to the thing under test, on the day it is most
@@ -34,27 +34,26 @@ publish = false
 description = "Drives the built pdfcer GUI through the OS and asserts on its diagnostic trace and its pixels."
 
 # Read by tests/every_check_is_registered.rs. Every `tools/ui-verify*` crate
-# declares one: "bin" (this crate: the command line, and the checks until they
-# move to family crates), "family" (a crate of checks the bin registers),
+# declares one: "bin" (this crate: the command line and the roster), "family" (a crate of checks the bin registers),
 # "core" or "pixels" (harness libraries).
 [package.metadata.ui-verify]
 role = "bin"
-
-[lib]
-name = "ui_verify"
-path = "src/lib.rs"
 
 [[bin]]
 name = "ui-verify"
 path = "src/main.rs"
 
-# Inflates a Word export's main part for the OCR export checks. Already in
-# pdfcer's Cargo.lock at this version; pure Rust, one dependency of its own.
 [dependencies]
 # The pixel oracle and the geometry and error types every check speaks in.
 ui-verify-pixels = { path = "../ui-verify-pixels" }
 # The harness: launching, input, trace, the Check contract and shared drive helpers.
 ui-verify-core = { path = "../ui-verify-core" }
+# The objects checks.
+ui-verify-objects = { path = "../ui-verify-objects" }
+# The shell checks.
+ui-verify-shell = { path = "../ui-verify-shell" }
+# The text checks.
+ui-verify-text = { path = "../ui-verify-text" }
 # The annots checks.
 ui-verify-annots = { path = "../ui-verify-annots" }
 # The forms checks.
@@ -77,4 +76,3 @@ ui-verify-security = { path = "../ui-verify-security" }
 ui-verify-ocr = { path = "../ui-verify-ocr" }
 # The fonts checks.
 ui-verify-fonts = { path = "../ui-verify-fonts" }
-miniz_oxide = "0.8"

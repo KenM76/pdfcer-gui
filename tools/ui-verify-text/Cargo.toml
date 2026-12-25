@@ -1,0 +1,17 @@
+# ui-verify-text: text editing, paragraphs, drafts, reflow, find and replace, and word styles
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-text"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's text checks: text editing, paragraphs, drafts, reflow, find and replace, and word styles"
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }
