@@ -97,7 +97,7 @@ fn session() -> EditSession {
         env!("CARGO_MANIFEST_DIR"),
         "/../../fixtures/a1-titleblock.pdf"
     );
-    let doc = pdfcer_core::document::Document::load(std::path::Path::new(path))
+    let doc = pdfcer_model::document::Document::load(std::path::Path::new(path))
         .expect("fixture a1-titleblock.pdf must load");
     EditSession::new(doc)
 }
@@ -124,11 +124,11 @@ fn add(session: &mut EditSession, marker: &str, y: f64) {
 fn copies_of(session: &EditSession, marker: &str) -> usize {
     let pages = session.pages().expect("the session has a page tree");
     let page = pages.first().expect("the fixture has a first page");
-    let text = pdfcer_core::text_extract::extract_page_view(
+    let text = pdfcer_text::text_extract::extract_page_view(
         &session.view(),
         page,
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page extracts");
     text.runs.iter().filter(|r| r.text.contains(marker)).count()

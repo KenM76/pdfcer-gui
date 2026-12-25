@@ -21,7 +21,7 @@ pub const REGION_ADD: &str = "bookmarks.add"; // ui-text-exempt: trace region na
 /// Draw the add-a-bookmark row.
 pub fn show(ui: &mut Ui, doc: &OpenDoc, ui_state: &mut BookmarksUi, actions: &mut Vec<Action>) {
     let page = doc.view.page_index;
-    let outline = pdfcer_core::outline::read_outline(&doc.session.view());
+    let outline = pdfcer_annot::outline::read_outline(&doc.session.view());
     // A parent that has gone — the document was edited, or reloaded — falls
     // back to the top level rather than naming an object that is not there.
     // Reachable through undo, which is the ordinary way an id stops resolving.

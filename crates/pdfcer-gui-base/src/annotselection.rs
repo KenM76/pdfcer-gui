@@ -1,7 +1,7 @@
 //! # `annotselection` — An annotation the operator has selected on the canvas: which one, and where its outline sits.
 
 use egui::{Pos2, Rect};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::annotaction::AnnotAction;
 use crate::annotkind::AnnotKind;

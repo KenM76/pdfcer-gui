@@ -10,8 +10,8 @@
 //! indices the engine answers; a markup keeps its id, so it stays selected.
 
 use pdfcer_core::edit::{AnnotationGroupError, EditError, GroupNesting};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::{GroupError, RestackLimitReason};
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::diag::index_list as list;

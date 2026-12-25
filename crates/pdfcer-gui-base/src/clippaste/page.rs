@@ -1,8 +1,8 @@
 //! What the clipboard becomes on the way to a page: bytes parsed as a
 //! document, and bytes written where a verb that reads a file can find them.
 
-use pdfcer_core::document::Document;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Page;
 use std::path::PathBuf;
 
 /// `bytes` parsed as a document, with its pages.
@@ -12,7 +12,7 @@ use std::path::PathBuf;
 /// The engine's sentence when the bytes do not parse or have no page tree.
 pub fn opened(bytes: Vec<u8>) -> Result<(Document, Vec<Page>), String> {
     let doc = Document::from_bytes(bytes).map_err(|e| e.to_string())?;
-    let pages = pdfcer_core::page_tree::pages(&doc).map_err(|e| e.to_string())?;
+    let pages = pdfcer_model::page_tree::pages(&doc).map_err(|e| e.to_string())?;
     Ok((doc, pages))
 }
 

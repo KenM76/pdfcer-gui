@@ -16,9 +16,9 @@ use std::sync::Arc;
 use super::textbox;
 use egui::text::{CCursor, CCursorRange};
 use egui::{Color32, Id, Pos2, Rect, Stroke, Ui};
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::widget_draw::WidgetAppearances;
-use pdfcer_core::widget_draw::{FieldTextGeometry, PagePoint};
+use pdfcer_forms::widget_draw::WidgetAppearances;
+use pdfcer_forms::widget_draw::{FieldTextGeometry, PagePoint};
+use pdfcer_model::page_tree::Page;
 
 use crate::canvas::boxes::WidgetBox;
 use pdfcer_gui_base::canvasmapping::PageMapping;

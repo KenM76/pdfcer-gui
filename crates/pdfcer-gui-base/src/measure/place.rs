@@ -6,8 +6,8 @@
 //! function resolves a pointer into each kind's own placement fields, and the
 //! live preview and the commit both call it.
 
-use pdfcer_core::dimension::DimensionKind;
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::DimensionKind;
 
 /// A measured ce dimension waiting for its placing click.
 #[derive(Debug, Clone, PartialEq)]
@@ -95,8 +95,8 @@ const MIN_ARC_RADIUS_PT: f64 = 1.0;
 #[allow(clippy::unwrap_used, clippy::panic, clippy::float_cmp)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::FitCircle;
     use pdfcer_core::vector::AxisConstraint;
+    use pdfcer_dimension::FitCircle;
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)

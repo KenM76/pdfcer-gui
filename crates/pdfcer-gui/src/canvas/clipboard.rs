@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/clipboard.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// **Whether a text gesture owns `Ctrl+C` / `Ctrl+X` this frame**, so the object
 /// clipboard must stand aside.
@@ -184,7 +184,7 @@ pub enum Clipped {
     /// document-level embedded file does not live on a sheet, so there is no
     /// same-page/different-page question and no paste offset — which is why the
     /// paste is in the Attachments panel rather than on the canvas.
-    Attachment(Box<pdfcer_core::attachments::AttachmentClip>),
+    Attachment(Box<pdfcer_attach::AttachmentClip>),
     /// **Whole pages** — `OPERATOR_REQUESTS.md` O59, 2026-08-29.
     ///
     /// # The bytes ARE a PDF, and that is not an implementation detail
@@ -226,7 +226,7 @@ pub enum Clipped {
     /// colours.
     Outline {
         /// The copied roots and their children, in document order.
-        clip: Box<pdfcer_core::outline::OutlineClip>,
+        clip: Box<pdfcer_annot::outline::OutlineClip>,
         /// The deepest 0-based page any destination in the clip names.
         ///
         /// Carried rather than re-walked because it answers the one question

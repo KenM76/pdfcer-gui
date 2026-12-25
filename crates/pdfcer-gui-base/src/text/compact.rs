@@ -6,7 +6,7 @@
 use pdfcer_core::optimize::resubset::ResubsetPlan;
 use pdfcer_core::optimize::{CleanupPlan, DiscardObject, ObjectDiscard, RebuildReport, SkipReason};
 use pdfcer_core::optimize::{ContentChange, ContentSkip, Tolerance, Unrounded};
-use pdfcer_core::space_audit::SpaceCategory;
+use pdfcer_optimize::space_audit::SpaceCategory;
 
 /// The window's title bar.
 #[must_use]

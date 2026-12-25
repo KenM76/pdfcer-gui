@@ -7,7 +7,7 @@
 //! profile. A profile file is read when Apply is pressed; one that cannot be
 //! read is named here and nothing is pushed.
 
-use pdfcer_core::color::RenderingIntent;
+use pdfcer_color::color::RenderingIntent;
 use pdfcer_core::preflight::PdfxLevel;
 use pdfcer_core::prepress::{
     ColourConversion, ColourDestination, IntentChoice, PdfxConversion, PdfxOutputIntent,

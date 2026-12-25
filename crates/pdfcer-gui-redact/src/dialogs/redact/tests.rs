@@ -246,7 +246,7 @@ fn every_source_of_a_residual_reaches_the_disclosed_list() {
 
     prepared
         .promoted_by_materialisation
-        .push(pdfcer_core::object::ObjId {
+        .push(pdfcer_model::object::ObjId {
             num: 7,
             generation: 0,
         });
@@ -312,7 +312,7 @@ fn clean_session() -> pdfcer_core::edit::EditSession {
     buf.extend_from_slice(
         format!("trailer\n<< /Size {n} /Root 1 0 R >>\nstartxref\n{xref_at}\n%%EOF\n").as_bytes(),
     );
-    let doc = pdfcer_core::document::Document::from_bytes(buf).expect("the fixture parses");
+    let doc = pdfcer_model::document::Document::from_bytes(buf).expect("the fixture parses");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
     session
         .redaction_mut()
@@ -550,7 +550,7 @@ fn the_disclosed_list_is_the_domain_count_plus_promotion() {
 
     prepared
         .promoted_by_materialisation
-        .push(pdfcer_core::object::ObjId {
+        .push(pdfcer_model::object::ObjId {
             num: 7,
             generation: 0,
         });

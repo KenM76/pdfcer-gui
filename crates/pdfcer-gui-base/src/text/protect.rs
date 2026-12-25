@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/protect.md`.
 
-use pdfcer_core::crypto::AuthKind;
+use pdfcer_model::crypto::AuthKind;
 
 use super::commands::CommandText;
 

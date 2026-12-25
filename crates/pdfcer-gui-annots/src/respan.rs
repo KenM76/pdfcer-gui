@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/respan.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 
@@ -12,7 +12,11 @@ const LABEL: &str = "respan-text-markup"; // ui-text-exempt: diagnostic trace na
 
 /// Replace `id`'s `/QuadPoints` with `quads` and re-bake its appearance, as
 /// one undo entry. Stamps `/M`; discloses every property the re-bake dropped.
-pub(crate) fn respan(doc: &mut AnnotDoc<'_>, id: ObjId, quads: &[pdfcer_core::annot_author::Quad]) {
+pub(crate) fn respan(
+    doc: &mut AnnotDoc<'_>,
+    id: ObjId,
+    quads: &[pdfcer_forms::annot_author::Quad],
+) {
     let modified = crate::clock::pdf_date_utc();
     vector_edit(doc, LABEL, 0, 1, |session| {
         session

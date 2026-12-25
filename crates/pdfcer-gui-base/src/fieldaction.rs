@@ -310,7 +310,7 @@ pub enum FieldAction {
         /// validates a permutation and refuses a partial one, which is right:
         /// a list that omitted the links and the markup would be asking to
         /// move them somewhere unstated.
-        order: Vec<pdfcer_core::object::ObjId>,
+        order: Vec<pdfcer_model::object::ObjId>,
     },
     /// **Move one radio button into the radio group `to`** — another field's
     /// member, or the first of a new group when no field is named `to`. The
@@ -407,7 +407,7 @@ pub enum FieldAction {
         /// Which of the five kinds is being placed.
         kind: crate::formfieldkind::FormFieldKind,
         /// The rectangle, in PDF user space, already normalised.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
     },
     /// **Sign into this empty signature field** — a click on its box on the
     /// page. Opens the *Sign here* window on that box; writes nothing.
@@ -449,9 +449,9 @@ pub enum FieldAction {
         /// The 0-based page.
         page: usize,
         /// Where it is now.
-        from: pdfcer_core::page_tree::Rect,
+        from: pdfcer_model::page_tree::Rect,
         /// Where it is wanted.
-        to: pdfcer_core::page_tree::Rect,
+        to: pdfcer_model::page_tree::Rect,
     },
     /// **Author the form control the dialog just accepted.**
     ///
@@ -466,7 +466,7 @@ pub enum FieldAction {
         /// The 0-based page.
         page: usize,
         /// The rectangle, in PDF user space, already normalised.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// Everything the operator chose, including which kind it is.
         draft: Box<crate::formdraft::Draft>,
     },
@@ -512,7 +512,7 @@ pub enum FieldAction {
         /// On a **radio group** the engine uses only the lower-left corner
         /// and discloses that the size was ignored: a group's geometry is part
         /// of its meaning, so it translates rather than rescaling.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// `FieldClip::to_bytes` — the clip itself, verbatim off the clipboard.
         ///
         /// Bytes rather than a live `FieldClip` because that is what the
@@ -584,7 +584,7 @@ pub enum FieldAction {
         /// The page the widget is drawn on — for the trace and the re-raster.
         page: usize,
         /// The widget's object identity, from `tab_order::model::Unclaimed`.
-        widget: pdfcer_core::object::ObjId,
+        widget: pdfcer_model::object::ObjId,
         /// A name to register it under, or `None` to keep the one it carries.
         /// Trimmed and non-empty by the time it gets here.
         name: Option<String>,
@@ -598,7 +598,7 @@ pub struct FieldPaste {
     /// The 0-based page it lands on.
     pub page: usize,
     /// Where, in PDF user space, already placed.
-    pub rect: pdfcer_core::page_tree::Rect,
+    pub rect: pdfcer_model::page_tree::Rect,
     /// `FieldClip::to_bytes`.
     pub clip: Vec<u8>,
     /// New independent field, or another widget of the existing one.

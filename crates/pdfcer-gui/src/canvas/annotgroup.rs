@@ -6,8 +6,8 @@
 //! `None` when fewer than two annotations are selected: the one-annotation arm
 //! of the gesture owns that case.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotmany::{ResizeMany, RotateMany};
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;

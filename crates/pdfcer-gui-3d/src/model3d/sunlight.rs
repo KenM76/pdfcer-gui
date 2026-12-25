@@ -8,7 +8,7 @@ use pdfcer_3d::{
     MAX_LIGHT_GAIN, MAX_SUN_KELVIN, MIN_LIGHT_GAIN, MIN_SUN_KELVIN, ShadowLight, SunColour,
     SunLight,
 };
-use pdfcer_core::threed::ThreeDLighting;
+use pdfcer_threed::ThreeDLighting;
 
 use super::{ModelView, sundisc};
 use crate::text::model3d as m;

@@ -178,6 +178,35 @@ license = "MIT"
 [workspace.dependencies]
 egui-shell = { path = "crates/egui-shell" }
 
+# Engine crates named directly, never through pdfcer-core's re-exports
+# (check-core-reexports.py). Same git URL and branch as every pdfcer-core
+# line, so Cargo.lock resolves all of them to one revision.
+pdfcer-3d-annot = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-annot = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-attach = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-color = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-dimension = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-fonts = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-fontsub = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-forms = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-image-codec = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-import = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-model = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-ocr = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-optimize = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-pagemarks = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-password-history = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-pkix = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-preflight = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-redact = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-settings = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-sign = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-structure = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-text = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-threed = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-vector = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-xfa = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
 # Versions are pinned to match D:\Dev\pdfcer exactly. A dependency this
 # workspace adds that is NOT already in pdfcer's lockfile is an operator
 # decision, not a convenience — pdfcer's dependency posture (all-permissive

@@ -29,7 +29,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
     let Some(page) = doc.pages.get(target.page) else {
         return false;
     };
-    let Some(word) = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+    let Some(word) = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
         .into_iter()
         .find(|a| a.id == Some(target.id))
         .map(|a| a.flags.0)

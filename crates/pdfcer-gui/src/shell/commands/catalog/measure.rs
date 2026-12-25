@@ -125,7 +125,7 @@ pub(super) fn band() -> Vec<Command> {
         // Two straight lines meeting at a vertex with a small arc swept across
         // the corner: the drafting convention for an angular dimension, and a
         // picture of the gesture — pick one line, pick a second, and
-        // `pdfcer_core::dimension::author_from_two_lines` places whichever
+        // `pdfcer_dimension::author_from_two_lines` places whichever
         // dimension the geometry calls for.
         //
         // **The arc draws only half of what this tool does, and the variant

@@ -140,7 +140,7 @@ pub(super) fn paste_control(ui: &mut Ui, existing: &[String], actions: &mut Vec<
 
 /// Put a clip on the clipboard. Called from the apply phase, where the session
 /// is reachable.
-pub(crate) fn put(ctx: &egui::Context, clip: pdfcer_core::attachments::AttachmentClip) {
+pub(crate) fn put(ctx: &egui::Context, clip: pdfcer_attach::AttachmentClip) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(

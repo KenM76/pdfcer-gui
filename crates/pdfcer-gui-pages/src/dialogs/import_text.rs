@@ -24,12 +24,12 @@ const REGION_FACE: &str = "import-text.face"; // ui-text-exempt: diagnostic regi
 const REGION_MARGIN: &str = "import-text.margin"; // ui-text-exempt: diagnostic region name
 
 /// The faces this window offers.
-const FACES: &[pdfcer_core::fontdata::Std14] = &[
-    pdfcer_core::fontdata::Std14::Helvetica,
-    pdfcer_core::fontdata::Std14::HelveticaBold,
-    pdfcer_core::fontdata::Std14::TimesRoman,
-    pdfcer_core::fontdata::Std14::TimesBold,
-    pdfcer_core::fontdata::Std14::Courier,
+const FACES: &[pdfcer_fonts::fontdata::Std14] = &[
+    pdfcer_fonts::fontdata::Std14::Helvetica,
+    pdfcer_fonts::fontdata::Std14::HelveticaBold,
+    pdfcer_fonts::fontdata::Std14::TimesRoman,
+    pdfcer_fonts::fontdata::Std14::TimesBold,
+    pdfcer_fonts::fontdata::Std14::Courier,
 ];
 
 /// The narrowest and widest font size the spinner will reach, in points.
@@ -123,7 +123,7 @@ impl ImportTextDialog {
     fn template(&self) -> pdfcer_core::text_edit::PageTemplate {
         let mut template = pdfcer_core::text_edit::PageTemplate::new();
         let (w, h) = sheet_of(self.sheet).size_pt();
-        template.media_box = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h);
+        template.media_box = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, w, h);
         template.margin_left = self.margin;
         template.margin_right = self.margin;
         template.margin_top = self.margin;
@@ -249,7 +249,7 @@ impl ImportTextDialog {
             let response = egui::ComboBox::from_id_salt("import-text-sheet") // ui-text-exempt: internal widget id
                 .selected_text(sheets::size_name(sheet_of(self.sheet)))
                 .show_ui(ui, |ui| {
-                    for (index, size) in pdfcer_core::paper::PaperSize::ALL.iter().enumerate() {
+                    for (index, size) in pdfcer_model::paper::PaperSize::ALL.iter().enumerate() {
                         ui.selectable_value(&mut self.sheet, index, sheets::size_name(*size));
                     }
                 })
@@ -270,14 +270,14 @@ impl ImportTextDialog {
 }
 
 /// The sheet at `index`, clamped.
-fn sheet_of(index: usize) -> pdfcer_core::paper::PaperSize {
-    let all = pdfcer_core::paper::PaperSize::ALL;
+fn sheet_of(index: usize) -> pdfcer_model::paper::PaperSize {
+    let all = pdfcer_model::paper::PaperSize::ALL;
     all[index.min(all.len() - 1)]
 }
 
 /// The index of the sheet this window opens on.
 fn default_sheet() -> usize {
-    pdfcer_core::paper::PaperSize::ALL
+    pdfcer_model::paper::PaperSize::ALL
         .iter()
         .position(|s| s.id() == "a4")
         .unwrap_or(0)

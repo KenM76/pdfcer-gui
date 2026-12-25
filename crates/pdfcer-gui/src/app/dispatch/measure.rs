@@ -157,12 +157,12 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
 }
 
 /// The group a measure command acts on, with the fallback traced.
-fn active_group(ctx: &Context, id: &str) -> pdfcer_core::dimension::GroupId {
+fn active_group(ctx: &Context, id: &str) -> pdfcer_dimension::GroupId {
     crate::canvas::measure::active_group(ctx).unwrap_or_else(|| {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("measure-group-fallback id={id} reason=no-measure-state")
         });
-        pdfcer_core::dimension::DEFAULT_GROUP_ID
+        pdfcer_dimension::DEFAULT_GROUP_ID
     })
 }

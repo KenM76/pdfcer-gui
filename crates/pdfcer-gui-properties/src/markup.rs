@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec};
 use pdfcer_core::edit::MarkupStyleSupport;
+use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
 
 use crate::text::panels::properties as t;
 use pdfcer_gui_base::annotkind::AnnotKind;
@@ -327,8 +327,8 @@ impl Default for Current {
 
 impl Current {
     /// Read it out of the session, this frame.
-    fn read(doc: &OpenDoc, id: pdfcer_core::object::ObjId) -> Self {
-        use pdfcer_core::object::Object;
+    fn read(doc: &OpenDoc, id: pdfcer_model::object::ObjId) -> Self {
+        use pdfcer_model::object::Object;
 
         let graph = doc.session.graph();
         let Some(Object::Dict(dict)) = doc.session.value(id) else {
@@ -345,7 +345,7 @@ impl Current {
         // is what makes the call read as what it is: an indirect reference
         // followed through the session's overlay rather than through the base
         // file, so an unsaved edit is visible.
-        use pdfcer_core::graph::ObjectGraph;
+        use pdfcer_model::graph::ObjectGraph;
         let alpha = dict
             .get(b"CA")
             .map(|o| graph.resolve(o))
@@ -488,11 +488,11 @@ impl Current {
 }
 
 /// The engine's capability answer for the annotation's `/Subtype`.
-fn subtype_support<G: pdfcer_core::graph::ObjectGraph + ?Sized>(
+fn subtype_support<G: pdfcer_model::graph::ObjectGraph + ?Sized>(
     graph: &G,
-    dict: &pdfcer_core::object::Dict,
+    dict: &pdfcer_model::object::Dict,
 ) -> MarkupStyleSupport {
-    use pdfcer_core::object::Object;
+    use pdfcer_model::object::Object;
     // **The capability question, asked of the engine, off the same key
     // the engine itself reads.** `set_markup_style` derives its
     // `MarkupStyleSupport` from `/Subtype` on the annotation dictionary
@@ -509,14 +509,14 @@ fn subtype_support<G: pdfcer_core::graph::ObjectGraph + ?Sized>(
 }
 
 /// The markup spec, or failing that the text-annotation spec, the engine reads off `dict`.
-fn readers<G: pdfcer_core::graph::ObjectGraph + ?Sized>(
+fn readers<G: pdfcer_model::graph::ObjectGraph + ?Sized>(
     graph: &G,
-    dict: &pdfcer_core::object::Dict,
+    dict: &pdfcer_model::object::Dict,
 ) -> (
     Option<MarkupSpec>,
-    Option<pdfcer_core::annot_author::TextAnnotSpec>,
+    Option<pdfcer_forms::annot_author::TextAnnotSpec>,
 ) {
-    use pdfcer_core::annot_author::{spec_from_dict, text_spec_from_dict};
+    use pdfcer_forms::annot_author::{spec_from_dict, text_spec_from_dict};
     // **The one call**, and its verdict is carried rather than
     // recomputed. `.ok().as_ref()` turns the refusal into the `None` that
     // [`Self::from_spec`] reads as *"the style verb does not reach this
@@ -545,8 +545,8 @@ fn readers<G: pdfcer_core::graph::ObjectGraph + ?Sized>(
 /// The stamp's label parameters, read through the session.
 fn stamp_label(
     doc: &OpenDoc,
-    id: pdfcer_core::object::ObjId,
-) -> Option<pdfcer_core::annot::StampLabelParameters> {
+    id: pdfcer_model::object::ObjId,
+) -> Option<pdfcer_annot::annot::StampLabelParameters> {
     // **The stamp's label parameters, and the ONE call that needs the
     // session rather than the spec.**
     //

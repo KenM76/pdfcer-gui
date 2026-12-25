@@ -40,7 +40,7 @@ fn selecting_an_annotation_and_selecting_content_replace_each_other() {
     let stamp = AnnotSelection {
         target: AnnotTarget {
             page: 0,
-            id: pdfcer_core::object::ObjId::new(12, 0),
+            id: pdfcer_model::object::ObjId::new(12, 0),
             kind: AnnotKind::Markup,
             subtype: "Stamp".to_owned(),
             locked: false,
@@ -101,7 +101,7 @@ fn a_selected_annotation_is_not_an_empty_selection() {
     state.select_annot(AnnotSelection {
         target: AnnotTarget {
             page: 2,
-            id: pdfcer_core::object::ObjId::new(9, 0),
+            id: pdfcer_model::object::ObjId::new(9, 0),
             kind: AnnotKind::CeDimension,
             subtype: "Line".to_owned(),
             locked: false,
@@ -297,8 +297,8 @@ fn navigating_the_view_never_alters_the_selection() {
     // pages on screen at once, and a full strip laid out for each so the
     // geometry the mode produces is real rather than nominal.
     use crate::viewer::{PageDisplay, strip::Strip};
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::page_tree::{Page, Rect as PageRect};
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::{Page, Rect as PageRect};
 
     let pages: Vec<Page> = (0..4)
         .map(|_| {

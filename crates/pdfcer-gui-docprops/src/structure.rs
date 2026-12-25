@@ -1,7 +1,7 @@
 //! # `structure` — File ▸ Export ▸ Export for hand editing… and
 //! Compile hand edits…
 //!
-//! The engine's QDF round trip (`pdfcer_core::editable`). The export writes
+//! The engine's QDF round trip (`pdfcer_model::editable`). The export writes
 //! the open session, unsaved edits included, as a PDF with every object
 //! top-level and every stream decoded, and records the session's content
 //! fingerprint in its header. The compile applies a hand-edited export to the
@@ -18,9 +18,9 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditError;
-use pdfcer_core::editable::{self, EditableError, ExportBase, ImportReport};
+use pdfcer_model::document::Document;
+use pdfcer_model::editable::{self, EditableError, ExportBase, ImportReport};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::structure as t;

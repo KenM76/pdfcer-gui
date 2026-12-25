@@ -23,7 +23,7 @@ pub(super) struct Target<'a> {
 /// stopped the run.
 pub(super) fn page(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
     target: &Target<'_>,

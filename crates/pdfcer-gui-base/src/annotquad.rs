@@ -3,10 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/annotquad.md`.
 
-use pdfcer_core::annot::Annotation;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::view::DocumentView;
+use pdfcer_annot::annot::Annotation;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::DocumentView;
 
 /// An annotation's artwork as it is actually placed on the page.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -76,7 +76,7 @@ pub fn oriented(view: &DocumentView<'_>, annot: &Annotation) -> Option<OrientedB
 /// **[`oriented`] for one annotation named by id**, walking the page to find it.
 #[must_use]
 pub fn oriented_by_id(view: &DocumentView<'_>, page: &Page, id: ObjId) -> Option<OrientedBox> {
-    let annot = pdfcer_core::annot::page_annotations(view, page.id)
+    let annot = pdfcer_annot::annot::page_annotations(view, page.id)
         .into_iter()
         .find(|a| a.id == Some(id))?;
     oriented(view, &annot)

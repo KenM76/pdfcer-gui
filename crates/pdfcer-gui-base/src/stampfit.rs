@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/stampfit.md`.
 
-use pdfcer_core::annot_author::StampFit;
+use pdfcer_forms::annot_author::StampFit;
 
 /// The context-data key. A string constant rather than an inline literal so
 /// that a second reader of this preference cannot open a *different* slot by

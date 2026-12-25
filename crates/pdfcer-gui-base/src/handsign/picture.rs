@@ -2,7 +2,7 @@
 //!
 //! Contract: a [`SigPicture`] carries the file's bytes unchanged and whether
 //! its white background is to be clear; [`SigPicture::image`] imports it
-//! through `pdfcer_core::image_import::import` every time, so what is placed
+//! through `pdfcer_import::image_import::import` every time, so what is placed
 //! is what the engine decoded. A picture with its own transparency keeps it.
 //! White is cleared with a colour-key `/Mask` (ISO 32000-1 §8.9.6.4), which
 //! the engine carries on `ImportedImage::color_key_mask`; it is offered only
@@ -14,7 +14,7 @@
 use std::sync::Arc;
 
 use egui::{Vec2, vec2};
-use pdfcer_core::image_import::{ImportColorSpace, ImportedImage};
+use pdfcer_import::image_import::{ImportColorSpace, ImportedImage};
 
 /// The file a remembered picture signature is kept in, beside `settings.txt`.
 pub const PICTURE_FILE: &str = "hand-signature-picture.bin"; // ui-text-exempt: a file name, never displayed as copy
@@ -44,7 +44,7 @@ impl SigPicture {
     /// The importer's own sentence.
     pub fn image(&self) -> Result<ImportedImage, String> {
         let mut image =
-            pdfcer_core::image_import::import(&self.bytes).map_err(|e| e.to_string())?;
+            pdfcer_import::image_import::import(&self.bytes).map_err(|e| e.to_string())?;
         if self.clear_white {
             image.color_key_mask = white_key(&image);
         }
@@ -129,9 +129,9 @@ pub fn preview(
     image: &ImportedImage,
     options: &pdfcer_render::RenderOptions,
 ) -> Result<([usize; 2], Vec<u8>), String> {
-    let doc = pdfcer_core::document::Document::from_bytes(crate::blank::picture_page(image)?)
+    let doc = pdfcer_model::document::Document::from_bytes(crate::blank::picture_page(image)?)
         .map_err(|e| e.to_string())?;
-    let pages = pdfcer_core::page_tree::pages(&doc).map_err(|e| e.to_string())?;
+    let pages = pdfcer_model::page_tree::pages(&doc).map_err(|e| e.to_string())?;
     let page = pages.first().ok_or_else(String::new)?;
     let (w, h) = image.natural_size_pt();
     #[allow(

@@ -9,8 +9,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup/anyannot.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::Color;
 use pdfcer_core::edit::StyleEdit;
+use pdfcer_forms::annot_author::Color;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::redrawoffer::{RedrawOffer, Why};
 
@@ -99,7 +99,7 @@ pub(super) fn facts_row(ui: &mut Ui, doc: &OpenDoc, target: &AnnotTarget) {
     let Some(page) = doc.pages.get(target.page) else {
         return;
     };
-    let Some(annot) = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+    let Some(annot) = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
         .into_iter()
         .find(|a| a.id == Some(target.id))
     else {

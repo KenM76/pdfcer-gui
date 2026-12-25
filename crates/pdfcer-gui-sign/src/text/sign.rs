@@ -106,7 +106,7 @@ pub fn refusal_line(refusal: crate::Refusal) -> String {
     use crate::Refusal;
     match refusal {
         Refusal::RedactionPending => refusal_redaction_pending().to_owned(),
-        Refusal::Encrypted(pdfcer_core::document::EncryptedRefusal::Rc4NotAllowed) => {
+        Refusal::Encrypted(pdfcer_model::document::EncryptedRefusal::Rc4NotAllowed) => {
             refusal_encrypted_rc4().to_owned()
         }
         Refusal::Encrypted(_) => refusal_encrypted_password().to_owned(),
@@ -531,8 +531,8 @@ pub const fn mdp_heading() -> &'static str {
 
 /// One `/DocMDP` level, as the operator reads it.
 #[must_use]
-pub fn mdp_level(permission: pdfcer_core::sign::apply::MdpPermission) -> &'static str {
-    use pdfcer_core::sign::apply::MdpPermission as P;
+pub fn mdp_level(permission: pdfcer_sign::sign::apply::MdpPermission) -> &'static str {
+    use pdfcer_sign::sign::apply::MdpPermission as P;
     match permission {
         P::NoChanges => "Nothing at all — any change to the document breaks your signature",
         P::FormFillAndSign => {

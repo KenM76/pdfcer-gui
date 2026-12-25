@@ -36,7 +36,7 @@ use super::host::{FieldDoc, vector_edit};
 pub fn paste(
     doc: &mut FieldDoc<'_>,
     page: usize,
-    rect: pdfcer_core::page_tree::Rect,
+    rect: pdfcer_model::page_tree::Rect,
     clip: &[u8],
     policy: &pdfcer_core::formclip::FieldPastePolicy,
 ) {
@@ -160,7 +160,7 @@ fn trace_radio(group: &str, state: &str, page: usize) {
 /// Which widget of `fqn` the paste just added — the last one.
 fn widget_index_after_paste(doc: &FieldDoc<'_>, fqn: &str) -> usize {
     let view = doc.session().view();
-    pdfcer_core::forms::parse_acroform(&view)
+    pdfcer_forms::forms::parse_acroform(&view)
         .and_then(|form| {
             form.fields_named(fqn)
                 .next()
@@ -174,7 +174,7 @@ fn widget_index_after_paste(doc: &FieldDoc<'_>, fqn: &str) -> usize {
 /// too; the engine gives it an on-state no member uses.
 struct Step {
     page: usize,
-    rect: pdfcer_core::page_tree::Rect,
+    rect: pdfcer_model::page_tree::Rect,
     clip: pdfcer_core::formclip::FieldClip,
     policy: pdfcer_core::formclip::FieldPastePolicy,
 }

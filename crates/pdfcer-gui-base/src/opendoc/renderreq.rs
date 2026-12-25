@@ -58,7 +58,7 @@ impl OpenDoc {
     /// The region to rasterize for `page_index`, if the canvas set one **for
     /// that page**.
     #[must_use]
-    pub fn region_for(&self, page_index: usize) -> Option<pdfcer_core::page_tree::Rect> {
+    pub fn region_for(&self, page_index: usize) -> Option<pdfcer_model::page_tree::Rect> {
         self.raster_region
             .filter(|(page, _)| *page == page_index)
             .map(|(_, rect)| rect)
@@ -71,8 +71,8 @@ impl OpenDoc {
         &self,
         page_index: usize,
     ) -> Vec<(
-        pdfcer_core::object::ObjId,
-        pdfcer_core::annot::AppearanceKind,
+        pdfcer_model::object::ObjId,
+        pdfcer_annot::annot::AppearanceKind,
     )> {
         self.widget_look
             .filter(|(page, _, _)| *page == page_index)

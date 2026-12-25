@@ -56,7 +56,7 @@ fn a_preview_is_taken_then_confirmed_and_retires_itself() {
          moved the epoch twice and made Ctrl+Z peel the subtree back one field at a time."
     );
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).expect("the form survives");
+    let form = pdfcer_forms::forms::parse_acroform(&view).expect("the form survives");
     assert!(
         !form
             .groups

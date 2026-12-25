@@ -11,7 +11,7 @@
 //! the picture, so this wording says the stored value keeps every character.
 
 use pdfcer_core::edit::LayoutDisclosure;
-use pdfcer_core::vartext::AutoFitBound;
+use pdfcer_fonts::vartext::AutoFitBound;
 
 /// Who the sentences are about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

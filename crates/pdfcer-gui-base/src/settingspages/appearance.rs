@@ -87,7 +87,7 @@ pub fn colour_icons(ui: &mut Ui, prefs: &mut crate::prefs::Prefs) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::settings::Settings;
+    use pdfcer_settings::Settings;
 
     /// Every preset the shell offers has a name and a key that round-trips.
     #[test]

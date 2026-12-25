@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use egui_shell::HandlerToken;
 use pdfcer_core::layers::Layers;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::provider::{self, ObjectModelProvider};
 use super::{
@@ -84,7 +84,7 @@ fn label(ui: &egui::Ui, cx: &Ctx<'_>, range: Range<usize>, viewport: f32) -> Vec
             let (label, room) = match (row, cx.layers_read) {
                 (ObjectTreeRow::Layer { group, count }, Some((read, off))) => {
                     let view = cx.doc.session.view();
-                    let hidden = |oc| pdfcer_core::annot::oc_is_hidden(&view, oc, off);
+                    let hidden = |oc| pdfcer_annot::annot::oc_is_hidden(&view, oc, off);
                     (
                         layered::label(read, hidden, group, count),
                         row_text_room(viewport, row),

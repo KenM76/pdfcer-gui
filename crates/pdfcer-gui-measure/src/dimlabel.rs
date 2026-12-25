@@ -10,7 +10,7 @@
 //! and the hit test are screen space.
 
 use egui::Pos2;
-use pdfcer_core::dimension::{DimensionId, DimensionKind};
+use pdfcer_dimension::{DimensionId, DimensionKind};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -89,8 +89,8 @@ pub fn screen_quad(
 #[must_use]
 pub fn canvas_quad_of(
     doc: &OpenDoc,
-    page: &pdfcer_core::page_tree::Page,
-    annot: pdfcer_core::object::ObjId,
+    page: &pdfcer_model::page_tree::Page,
+    annot: pdfcer_model::object::ObjId,
 ) -> Option<[Pos2; 4]> {
     let model = doc.session.dimensions().dimension_model();
     let record = model.dimensions().iter().find(|r| r.annot == Some(annot))?;

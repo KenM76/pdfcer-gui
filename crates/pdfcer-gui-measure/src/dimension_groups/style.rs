@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimension_groups/style.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     ArrowForm, DimensionModel, Group, GroupStyle, StyleDefaults, StyleProvenance, StyleSource,
     style_provenance,
 };
@@ -173,7 +173,7 @@ fn stroke_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
             );
         },
         |d| {
-            if d.line_type() == Some(pdfcer_core::dimension::LineType::Continuous) {
+            if d.line_type() == Some(pdfcer_dimension::LineType::Continuous) {
                 t::dash_factory_value().to_owned()
             } else {
                 String::new()
@@ -289,8 +289,8 @@ pub(super) fn point_box(
 )] // ui-text-exempt: lint justification, never displayed
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimensionKind, StyleOverrides, Unit};
     use pdfcer_core::vector::{AxisConstraint, Point};
+    use pdfcer_dimension::{DEFAULT_GROUP_ID, DimensionKind, StyleOverrides, Unit};
 
     fn a_linear() -> DimensionKind {
         DimensionKind::Linear {

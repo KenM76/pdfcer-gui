@@ -6,8 +6,8 @@
 //! the same set.
 
 use pdfcer_core::compare::{Change, ChangeKind, CompareReport, RegionMark, Side};
-use pdfcer_core::document::Document;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Rect;
 use pdfcer_render::{PageMatch, VisualCompareReport};
 
 use crate::text::panels::compare as t;
@@ -70,10 +70,10 @@ impl RowKind {
     }
 }
 
-fn rgb(colour: pdfcer_core::annot_author::Color) -> Option<egui::Color32> {
+fn rgb(colour: pdfcer_forms::annot_author::Color) -> Option<egui::Color32> {
     let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
     match colour {
-        pdfcer_core::annot_author::Color::Rgb(r, g, b) => {
+        pdfcer_forms::annot_author::Color::Rgb(r, g, b) => {
             Some(egui::Color32::from_rgb(byte(r), byte(g), byte(b))) // DOCUMENT COLOUR: the colour the engine writes the comparison comment in
         }
         _ => None,
@@ -199,7 +199,7 @@ fn visual_rows(report: &VisualCompareReport) -> Vec<Row> {
 /// them: a cloud round each changed area and a frame inside each added page.
 #[must_use]
 pub fn region_marks(report: &VisualCompareReport, new: &Document) -> Vec<RegionMark> {
-    let boxes: Vec<Rect> = pdfcer_core::page_tree::pages(new)
+    let boxes: Vec<Rect> = pdfcer_model::page_tree::pages(new)
         .map(|p| p.iter().map(|p| p.crop_box).collect())
         .unwrap_or_default();
     let mut out = Vec::new();

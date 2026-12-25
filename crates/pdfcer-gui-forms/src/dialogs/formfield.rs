@@ -48,7 +48,7 @@ pub struct FormFieldDialog {
     /// The 0-based page it will be authored onto.
     page: usize,
     /// Where it will go, in PDF user space, already normalised.
-    rect: pdfcer_core::page_tree::Rect,
+    rect: pdfcer_model::page_tree::Rect,
     /// Everything the operator is choosing.
     draft: Draft,
     /// Set by the Accept control; drained by [`Self::show`].
@@ -212,7 +212,7 @@ fn window_size(kind: FormFieldKind, screen: egui::Rect) -> egui::Vec2 {
 }
 
 /// What a swatch's answer means to a draft that has no file behind it yet.
-const fn resolve(pick: pdfcer_gui_base::mkcolour::Pick) -> Option<pdfcer_core::forms::MkColor> {
+const fn resolve(pick: pdfcer_gui_base::mkcolour::Pick) -> Option<pdfcer_forms::forms::MkColor> {
     match pick {
         pdfcer_gui_base::mkcolour::Pick::Set(colour) => Some(colour),
         pdfcer_gui_base::mkcolour::Pick::Remove => None,
@@ -222,7 +222,7 @@ const fn resolve(pick: pdfcer_gui_base::mkcolour::Pick) -> Option<pdfcer_core::f
 impl FormFieldDialog {
     /// Open for a control of `draft.kind` about to be placed at `rect`.
     #[must_use]
-    pub fn open(page: usize, rect: pdfcer_core::page_tree::Rect, draft: Draft) -> Self {
+    pub fn open(page: usize, rect: pdfcer_model::page_tree::Rect, draft: Draft) -> Self {
         crate::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -702,7 +702,7 @@ fn accept_requested_by_harness() -> bool {
 }
 
 /// The Mark picker: the style one check box or radio button is drawn with.
-fn mark_row(ui: &mut Ui, style: &mut pdfcer_core::annot_author::CheckStyle) {
+fn mark_row(ui: &mut Ui, style: &mut pdfcer_forms::annot_author::CheckStyle) {
     ui.horizontal(|ui| {
         ui.label(t::mark_label()).on_hover_text(t::mark_hover());
         let combo = egui::ComboBox::from_id_salt(REGION_MARK)
@@ -733,8 +733,8 @@ mod tests {
         }
     }
 
-    fn rect() -> pdfcer_core::page_tree::Rect {
-        pdfcer_core::page_tree::Rect {
+    fn rect() -> pdfcer_model::page_tree::Rect {
+        pdfcer_model::page_tree::Rect {
             llx: 10.0,
             lly: 10.0,
             urx: 170.0,

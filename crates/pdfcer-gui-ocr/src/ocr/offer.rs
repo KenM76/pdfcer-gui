@@ -14,7 +14,7 @@
 //! [`check_reading`] asks the same question of the operator's whole choice,
 //! and its refusal is the engine's sentence.
 
-use pdfcer_core::ocr::addons::OcrModel;
+use pdfcer_ocr::addons::OcrModel;
 use pdfcer_ocr_host::{Dictionaries, RunOptions, RunnerError, check_options};
 
 /// A word-file path the probe names; never read for an in-process engine.

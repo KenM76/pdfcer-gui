@@ -55,7 +55,7 @@ pub const GRAB_PX: f32 = 8.0;
 pub fn visible(
     selection: &SelectionState,
     provider: &ObjectModelProvider,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     page_index: usize,
 ) -> Vec<(usize, Handle, Pos2)> {
     let Some(entered) = selection.entered_object() else {
@@ -125,7 +125,7 @@ pub struct Frame<'a> {
     /// The frame's mapping, for the canvas → screen half of the preview.
     pub map: Option<&'a PageMapping>,
     /// The page, for the canvas → PDF conversion.
-    pub page: Option<&'a pdfcer_core::page_tree::Page>,
+    pub page: Option<&'a pdfcer_model::page_tree::Page>,
 }
 
 /// Run a handle drag, raising [`VectorAction::MoveHandle.into()`] on release.
@@ -197,7 +197,7 @@ pub fn drag(
 pub fn anchor(
     selection: &SelectionState,
     provider: &ObjectModelProvider,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     node: usize,
 ) -> Option<Pos2> {
     let entered = selection.entered_object()?;

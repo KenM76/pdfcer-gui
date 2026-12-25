@@ -890,7 +890,7 @@ mod tests {
         selection.select_annot(crate::canvas::selection::AnnotSelection {
             target: crate::canvas::selection::AnnotTarget {
                 page: 0,
-                id: pdfcer_core::object::ObjId::new(7, 0),
+                id: pdfcer_model::object::ObjId::new(7, 0),
                 kind,
                 subtype: "Polygon".to_owned(),
                 locked: false,

@@ -1,13 +1,13 @@
 //! # `dialogs::model3d::saved` — the views saved in the file
 //!
-//! Every `/VA` entry `pdfcer_core::threed::saved_3d_views` reads, in a
+//! Every `/VA` entry `pdfcer_threed::saved_3d_views` reads, in a
 //! *Saved views* menu beside *File's view*, the file's default marked.
 //! Choosing one looks from it and follows its framing while the camera stays
 //! framed. A view that saves no camera is greyed with its reason. Writing the
 //! list back is *Save views in the file* (`set_3d_views`).
 
 use egui::Ui;
-use pdfcer_core::threed::SavedViews;
+use pdfcer_threed::SavedViews;
 
 use super::ModelView;
 use super::fileview::saved_orbit;

@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/blocks.md`.
 
 use pdfcer_core::text_edit::{EditableTextModel, TextPosition};
-use pdfcer_core::text_extract::PageText;
+use pdfcer_text::text_extract::PageText;
 
 use super::{Anchor, Draft, commit_into, store};
 use pdfcer_gui_base::opendoc::OpenDoc;

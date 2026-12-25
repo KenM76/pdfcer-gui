@@ -13,12 +13,12 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use pdfcer_core::document::Document;
 use pdfcer_core::text_edit::{
     EditOptions, EditRequest, EditableTextModel, ReflowEngine, TextPosition,
     reflow_recognition_options,
 };
-use pdfcer_core::text_extract::{ExtractOptions, extract_page_view};
+use pdfcer_model::document::Document;
+use pdfcer_text::text_extract::{ExtractOptions, extract_page_view};
 
 /// Median of a sample, which is what a per-keystroke cost should be reported as.
 fn median(mut v: Vec<f64>) -> f64 {
@@ -69,7 +69,7 @@ fn measure(label: &str, path: &Path) {
         println!("  {label:<40} SKIPPED (would not load)");
         return;
     };
-    let Ok(pages) = pdfcer_core::page_tree::pages(&doc) else {
+    let Ok(pages) = pdfcer_model::page_tree::pages(&doc) else {
         println!("  {label:<40} SKIPPED (no page tree)");
         return;
     };

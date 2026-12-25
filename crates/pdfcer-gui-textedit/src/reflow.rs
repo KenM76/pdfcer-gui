@@ -58,8 +58,8 @@ mod tests {
 
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/paragraph-two.pdf");
-        let document = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
         let mut session = pdfcer_core::edit::EditSession::new(document);
         session
             .text_mut()
@@ -186,11 +186,11 @@ Second paragraph",
         // document.
         let open = || {
             pdfcer_core::edit::EditSession::new(
-                pdfcer_core::document::Document::load(&path).expect("the fixture loads"),
+                pdfcer_model::document::Document::load(&path).expect("the fixture loads"),
             )
         };
-        let document = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
         let doc = pdfcer_gui_base::opendoc::OpenDoc::new(
             path.clone(),
             pdfcer_core::edit::EditSession::new(document),
@@ -272,8 +272,8 @@ Second paragraph",
 
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/ruled-table.pdf");
-        let document = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
         let doc = pdfcer_gui_base::opendoc::OpenDoc::new(
             path.clone(),
             pdfcer_core::edit::EditSession::new(document),

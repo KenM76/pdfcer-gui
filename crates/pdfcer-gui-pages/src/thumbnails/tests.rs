@@ -482,8 +482,8 @@ fn the_shipped_defaults_draw_something() {
 fn a_thumbnail_scale_is_always_finite() {
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
     let path = engine_fixture("pageops/four-pages.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     for page in &pages {
         let scale = raster_scale_for(page, 2.0);
         assert!(scale.is_finite() && scale > 0.0, "scale was {scale}");

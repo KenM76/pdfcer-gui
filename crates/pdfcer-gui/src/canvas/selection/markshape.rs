@@ -10,9 +10,9 @@
 use std::collections::BTreeMap;
 
 use egui::Pos2;
-use pdfcer_core::annot_author::{MarkupSpec, spec_from_dict};
-use pdfcer_core::object::{ObjId, Object};
-use pdfcer_core::page_tree::Page;
+use pdfcer_forms::annot_author::{MarkupSpec, spec_from_dict};
+use pdfcer_model::object::{ObjId, Object};
+use pdfcer_model::page_tree::Page;
 
 use crate::app::state::OpenDoc;
 
@@ -25,7 +25,7 @@ const ELLIPSE_SEGMENTS: usize = 48;
 pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(Pos2, Pos2)>> {
     let graph = doc.session.graph();
     let mut out = BTreeMap::new();
-    for annot in pdfcer_core::annot::page_annotations(&graph, page.id) {
+    for annot in pdfcer_annot::annot::page_annotations(&graph, page.id) {
         let Some(id) = annot.id else { continue };
         let Some(Object::Dict(dict)) = doc.session.value(id) else {
             continue;
@@ -92,7 +92,7 @@ fn chain(points: &[(f64, f64)], closed: bool) -> Vec<((f64, f64), (f64, f64))> {
 }
 
 /// `/Rect` drawn in by half the pen, where the stroke's centre line runs.
-fn inset(rect: &pdfcer_core::page_tree::Rect, width: f64) -> [f64; 4] {
+fn inset(rect: &pdfcer_model::page_tree::Rect, width: f64) -> [f64; 4] {
     let h = (width / 2.0)
         .min((rect.urx - rect.llx) / 2.0)
         .min((rect.ury - rect.lly) / 2.0)

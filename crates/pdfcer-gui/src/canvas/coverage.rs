@@ -26,7 +26,7 @@
 use std::sync::{Arc, Mutex};
 
 use egui::{Color32, Painter, Pos2, Rect};
-use pdfcer_core::page_tree::Rect as PdfRect;
+use pdfcer_model::page_tree::Rect as PdfRect;
 use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::{CoverageMask, CoverageWarning};
 
@@ -344,7 +344,7 @@ fn start(ctx: &egui::Context, doc: &OpenDoc, state: &mut State, want: Want) {
 /// Every chosen rule's mask of `want`, painted into one overlay.
 fn check(
     session: &pdfcer_core::edit::EditSession,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     want: Want,
 ) -> Result<Done, String> {

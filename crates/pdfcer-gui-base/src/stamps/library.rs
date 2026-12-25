@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::document::Document;
+use pdfcer_model::document::Document;
 
 /// One stamp the operator can place — everything the placing verb needs, and
 /// everything a label needs, in one clonable value.

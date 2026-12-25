@@ -9,7 +9,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/images.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::{MaskResample, MinifyFilter};
+use pdfcer_settings::{MaskResample, MinifyFilter};
 
 use super::{Draft, widgets};
 use crate::text::settings as t;
@@ -100,8 +100,8 @@ pub fn limits(ui: &mut Ui, draft: &mut Draft) {
         &mut draft.working.max_image_memory,
         t::image_memory_label(),
         Some(t::image_memory_note()),
-        |v| pdfcer_core::settings::format_image_memory(*v),
-        |s| pdfcer_core::settings::parse_image_memory(s).ok(),
+        |v| pdfcer_settings::format_image_memory(*v),
+        |s| pdfcer_settings::parse_image_memory(s).ok(),
     );
     widgets::text_value(
         ui,
@@ -109,7 +109,7 @@ pub fn limits(ui: &mut Ui, draft: &mut Draft) {
         &mut draft.working.max_image_pixels,
         t::image_pixels_label(),
         Some(t::image_pixels_note()),
-        |v| pdfcer_core::settings::format_pixel_cap(*v),
-        |s| pdfcer_core::settings::parse_pixel_cap(s).ok(),
+        |v| pdfcer_settings::format_pixel_cap(*v),
+        |s| pdfcer_settings::parse_pixel_cap(s).ok(),
     );
 }

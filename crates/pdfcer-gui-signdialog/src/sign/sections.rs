@@ -31,8 +31,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/sign/sections.md`.
 
 use egui_shell::theme::Theme;
-use pdfcer_core::sign::apply::MdpPermission;
 use pdfcer_gui_base::entry;
+use pdfcer_sign::sign::apply::MdpPermission;
 
 use super::{
     FIELD_WIDTH, Place, REGION_BODY, REGION_BOX_WHERE, REGION_CERTIFY, REGION_CHOOSE_CERTIFICATE,

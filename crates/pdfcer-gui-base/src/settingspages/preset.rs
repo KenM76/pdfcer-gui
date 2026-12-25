@@ -8,8 +8,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/preset.md`.
 
-use pdfcer_core::settings::Settings;
-use pdfcer_core::settings::presets::{Evidence, PresetKey, RenderPreset, RenderStandard};
+use pdfcer_settings::Settings;
+use pdfcer_settings::presets::{Evidence, PresetKey, RenderPreset, RenderStandard};
 
 use super::Draft;
 
@@ -456,7 +456,7 @@ mod tests {
     // `PresetAction` is a TEST-only need since the engine took over emitting
     // set entries' reasoning: the only remaining reader is the assertion that
     // a best-effort value stays counted rather than spelled out.
-    use pdfcer_core::settings::presets::PresetAction;
+    use pdfcer_settings::presets::PresetAction;
 
     /// **Applying a choice leaves the settings matching a choice with the same
     /// answers** — and that is deliberately weaker than "matching itself".
@@ -519,7 +519,7 @@ mod tests {
         let mut s = Settings::default();
         apply_pdfcer(&mut s);
         assert!(matching(&s).is_some());
-        s.mask_resample = pdfcer_core::settings::MaskResample::Bilinear;
+        s.mask_resample = pdfcer_settings::MaskResample::Bilinear;
         assert_eq!(
             matching(&s),
             None,
@@ -696,10 +696,8 @@ mod tests {
 
         // Move a value the preset governs, by hand.
         draft.working.cmyk_intent = match draft.working.cmyk_intent {
-            pdfcer_core::settings::CmykIntent::Calibrated => {
-                pdfcer_core::settings::CmykIntent::NeutralBlack
-            }
-            _ => pdfcer_core::settings::CmykIntent::Calibrated,
+            pdfcer_settings::CmykIntent::Calibrated => pdfcer_settings::CmykIntent::NeutralBlack,
+            _ => pdfcer_settings::CmykIntent::Calibrated,
         };
 
         assert!(
@@ -738,7 +736,7 @@ mod tests {
         assert_eq!(live_choice(&draft), Some("pdf-x4"));
 
         // The operator turns image smoothing back on, one screen down.
-        draft.working.image_minify = pdfcer_core::settings::MinifyFilter::Smooth;
+        draft.working.image_minify = pdfcer_settings::MinifyFilter::Smooth;
         assert_ne!(
             live_choice(&draft),
             Some("pdf-x4"),

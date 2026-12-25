@@ -2,7 +2,7 @@
 //!
 //! Contract: [`refresh`] re-measures `OpenDoc::hand_signed` whenever
 //! `OpenDoc::edit_epoch` has moved since the last measurement, by reading
-//! `pdfcer_core::hand_sig::hand_signatures` on every page holding an unsigned
+//! `pdfcer_vector::hand_sig::hand_signatures` on every page holding an unsigned
 //! `/Sig` box. The document is the record, so a signed box stays signed across
 //! save and reopen, and undo or redo of a signature is measured, not tracked.
 //!
@@ -31,7 +31,7 @@ pub fn refresh(ctx: &egui::Context, doc: &mut OpenDoc) {
                 failed += 1;
                 continue;
             };
-            match pdfcer_core::hand_sig::hand_signatures(&view, page) {
+            match pdfcer_vector::hand_sig::hand_signatures(&view, page) {
                 Ok(marks) => fields.extend(marks.into_iter().map(|m| SignedMark {
                     field: m.field,
                     page: p,

@@ -7,8 +7,8 @@
 //! the pages whose trim was assumed (`PrinterMarksOutcome::trim_assumed`).
 
 use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::printer_marks::PrinterMarks;
-use pdfcer_core::running_text::RunningText;
+use pdfcer_pagemarks::printer_marks::PrinterMarks;
+use pdfcer_pagemarks::running_text::RunningText;
 
 /// Write `stamp`: one `CommandKind::StampRunningText` undo step.
 ///

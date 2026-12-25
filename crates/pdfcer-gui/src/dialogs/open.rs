@@ -107,7 +107,7 @@ impl DialogsState {
         &mut self,
         doc: u64,
         page: usize,
-        ids: Vec<pdfcer_core::object::ObjId>,
+        ids: Vec<pdfcer_model::object::ObjId>,
     ) {
         self.shrink_images = Some(super::shrink_images::ShrinkImagesDialog::new(
             doc, page, ids,
@@ -237,7 +237,7 @@ impl DialogsState {
     }
 
     /// **Open the Set-scale dialog on `group`.**
-    pub fn open_scale(&mut self, status: &Status, group: pdfcer_core::dimension::GroupId) {
+    pub fn open_scale(&mut self, status: &Status, group: pdfcer_dimension::GroupId) {
         let Status::Open(doc) = status else {
             return;
         };
@@ -252,7 +252,7 @@ impl DialogsState {
     pub fn open_scale_calibrated(
         &mut self,
         status: &Status,
-        group: pdfcer_core::dimension::GroupId,
+        group: pdfcer_dimension::GroupId,
         measured: f64,
         page: usize,
     ) {
@@ -284,7 +284,7 @@ impl DialogsState {
         status: &Status,
         page: usize,
         kind: crate::canvas::textannot::TextAnnotKind,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
     ) {
         if !matches!(status, Status::Open(_)) {
             return;
@@ -306,7 +306,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         file: std::path::PathBuf,
     ) {
         if !matches!(status, Status::Open(_)) {
@@ -329,7 +329,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        struck: Vec<pdfcer_core::annot_author::Quad>,
+        struck: Vec<pdfcer_forms::annot_author::Quad>,
     ) {
         if !matches!(status, Status::Open(_)) {
             return;
@@ -343,7 +343,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         file: std::path::PathBuf,
     ) {
         if !matches!(status, Status::Open(_)) {
@@ -366,7 +366,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         file: std::path::PathBuf,
     ) {
         if !matches!(status, Status::Open(_)) {
@@ -388,7 +388,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         draft: crate::canvas::formfield::Draft,
     ) {
         if !matches!(status, Status::Open(_)) {

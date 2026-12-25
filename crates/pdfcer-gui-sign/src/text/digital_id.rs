@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-sign/text/digital_id.md`.
 
-use pdfcer_core::sign::digital_id::{IdError, IdKeyAlgorithm};
+use pdfcer_sign::sign::digital_id::{IdError, IdKeyAlgorithm};
 
 /// The button beside *Choose certificate…*.
 #[must_use]

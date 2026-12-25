@@ -78,7 +78,7 @@ pub trait CanvasTargetProvider {
     /// crossing this trait is canvas space. The reason is the same one that
     /// keeps the two-line pick going through
     /// [`Self::page_objects_model`]: these points are handed straight to
-    /// [`fit_circle_taubin`](pdfcer_core::dimension::fit_circle_taubin), which
+    /// [`fit_circle_taubin`](pdfcer_dimension::fit_circle_taubin), which
     /// is the **engine's** fit, and the engine works in PDF user space. A
     /// canvas-space sample set would have to be converted back before the fit,
     /// which is a second Y-flip in a shell whose header says there is exactly

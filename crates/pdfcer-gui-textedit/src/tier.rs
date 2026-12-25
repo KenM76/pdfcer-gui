@@ -12,8 +12,8 @@
 use std::ops::Range;
 
 use pdfcer_core::text_edit::{EditError, EditRequest, RefusalClass, RefusalKind};
-use pdfcer_core::text_extract::{GlyphProvenance, PageText, TextRun};
 use pdfcer_gui_base::editmodel::narrow::{self, Touched};
+use pdfcer_text::text_extract::{GlyphProvenance, PageText, TextRun};
 
 /// The request reaching only the touched operators, and what it touches.
 pub struct Narrowed {

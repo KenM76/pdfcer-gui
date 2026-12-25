@@ -144,8 +144,8 @@ mod tests {
     fn fixture() -> PageObjects {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/parts-beside-objects.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         pdfcer_core::vector::decompose_page(&doc.view(), &pages[0], Matrix::IDENTITY)
             .expect("the page decomposes")
     }

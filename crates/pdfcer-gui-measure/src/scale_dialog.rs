@@ -41,7 +41,7 @@
 //!   not surfaced. **GAP.**
 
 use egui::Ui;
-use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimensionModel, FractionMode, GroupId, Unit};
+use pdfcer_dimension::{DEFAULT_GROUP_ID, DimensionModel, FractionMode, GroupId, Unit};
 use pdfcer_gui_base::entry;
 
 use crate::measure::scale::{Reference, ScaleEntryFields};

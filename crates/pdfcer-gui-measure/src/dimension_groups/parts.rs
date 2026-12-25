@@ -8,7 +8,7 @@
 //! `dimension-groups.line-type-scale.set`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     CentreMarkSize, GroupStyle, LineType, LineTypeRef, PartStroke, StyleDefaults, StyleProvenance,
     StyleSource,
 };

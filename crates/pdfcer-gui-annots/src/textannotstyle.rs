@@ -9,10 +9,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannotstyle.md`.
 
-use pdfcer_core::annot_author::{Color, StampLabelFit};
 use pdfcer_core::edit::{EditError, MarkerStyle, StyleEdit, TextAnnotStyle};
-use pdfcer_core::object::ObjId;
+use pdfcer_forms::annot_author::{Color, StampLabelFit};
 use pdfcer_gui_base::redrawoffer::{RedrawOffer, Refused};
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 use crate::text::panels::textannotstyle as ts;

@@ -5,8 +5,8 @@
 
 use egui::Pos2;
 
-use pdfcer_core::dimension::DimensionKind;
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::DimensionKind;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::measure::place::Placing;
@@ -205,7 +205,7 @@ pub(super) struct Click<'a> {
     /// Whether this was the second click of a double-click.
     pub double: bool,
     /// The page, for the page -> canvas bridge the ring test needs.
-    pub page: &'a pdfcer_core::page_tree::Page,
+    pub page: &'a pdfcer_model::page_tree::Page,
     /// The frame's mapping, for the click tolerance.
     pub map: &'a PageMapping,
 }
@@ -298,7 +298,7 @@ fn closes_the_ring(
     st: &MeasureState,
     canvas_point: Pos2,
     picked: Point,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
 ) -> bool {
     if st.perimeter.points().len() < MIN_CLOSED {

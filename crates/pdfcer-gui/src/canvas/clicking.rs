@@ -295,7 +295,7 @@ pub fn click(
             None
         };
     #[cfg(not(feature = "3d"))]
-    let model_hit: Option<pdfcer_core::threed::ThreeDArtwork> = None;
+    let model_hit: Option<pdfcer_threed::ThreeDArtwork> = None;
     // A click that missed every annotation, in a mode that could have
     // hit one, **deselects**. Clicking away is the gesture every
     // operator tries first, and without this the outline would survive
@@ -740,7 +740,7 @@ pub fn click(
             actions.push(Action::BeginTextAnnot {
                 page: page_index,
                 kind,
-                rect: pdfcer_core::page_tree::Rect {
+                rect: pdfcer_model::page_tree::Rect {
                     llx: at.0,
                     lly: at.1 - crate::canvas::textannot::STICKY_PT,
                     urx: at.0 + crate::canvas::textannot::STICKY_PT,

@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/signatures.md`.
 
-use pdfcer_core::signature::{ByteRangeCoverage, Integrity, SignatureVerdict, Trust};
-use pdfcer_core::signature_verify::{
+use pdfcer_sign::signature::{ByteRangeCoverage, Integrity, SignatureVerdict, Trust};
+use pdfcer_sign::signature_verify::{
     Revocation, RevocationCheck, RevocationKind, RevocationSource,
 };
 
@@ -28,7 +28,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
         ui.label(t::signatures_file_unreadable());
         return;
     };
-    let coverage = pdfcer_core::signature::byte_range_coverage(&doc.session.view(), meta.len());
+    let coverage = pdfcer_sign::signature::byte_range_coverage(&doc.session.view(), meta.len());
 
     if coverage.is_empty() {
         ui.label(t::signatures_none());
@@ -321,13 +321,13 @@ fn revocation_lines(ui: &mut egui::Ui, verdict: Option<&SignatureVerdict>) {
     let Some(verdict) = verdict else {
         return;
     };
-    let named: Vec<&pdfcer_core::signature_verify::RevocationSources> = verdict
+    let named: Vec<&pdfcer_sign::signature_verify::RevocationSources> = verdict
         .revocation_sources
         .iter()
         .filter(|s| !s.is_empty())
         .collect();
     crate::diag::trace(|| {
-        let count = |f: fn(&pdfcer_core::signature_verify::RevocationSources) -> usize| -> usize {
+        let count = |f: fn(&pdfcer_sign::signature_verify::RevocationSources) -> usize| -> usize {
             named.iter().map(|s| f(s)).sum()
         };
         // ui-text-exempt: diagnostic trace, never displayed in the UI

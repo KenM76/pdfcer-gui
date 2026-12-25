@@ -4,9 +4,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup/textannot.md`.
 
 use egui::Ui;
-use pdfcer_core::annot::{StampLabelParameters, StampSizeSource};
-use pdfcer_core::annot_author::{Color, StickyIcon, TextAnnotSpec};
+use pdfcer_annot::annot::{StampLabelParameters, StampSizeSource};
 use pdfcer_core::edit::{StyleEdit, TextAnnotStyle};
+use pdfcer_forms::annot_author::{Color, StickyIcon, TextAnnotSpec};
 use pdfcer_gui_base::entry;
 
 use crate::text::panels::properties as t;
@@ -527,7 +527,7 @@ pub(super) fn source_token(source: StampSizeSource) -> &'static str {
 fn push_size(
     target: &pdfcer_gui_base::annotselection::AnnotTarget,
     size: f64,
-    fit: pdfcer_core::annot_author::StampFit,
+    fit: pdfcer_forms::annot_author::StampFit,
     actions: &mut Vec<Action>,
 ) {
     actions.push(Action::Annot(AnnotAction::SetTextAnnotStyle {

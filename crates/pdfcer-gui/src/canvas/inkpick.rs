@@ -208,9 +208,9 @@ const PROBE_EVENT: &str = "ink-probe"; // ui-text-exempt: diagnostic trace event
 /// One probe render, owned so it can cross to the worker thread.
 pub(crate) struct Job {
     session: Arc<EditSession>,
-    page: pdfcer_core::page_tree::Page,
+    page: pdfcer_model::page_tree::Page,
     scale: f32,
-    region: pdfcer_core::page_tree::Rect,
+    region: pdfcer_model::page_tree::Rect,
     options: pdfcer_render::RenderOptions,
 }
 
@@ -244,9 +244,9 @@ impl Job {
 }
 
 /// [`PROBE_PX`] device pixels square, centred on `at` (page space, y-up).
-fn region_around(at: (f64, f64), scale: f32) -> pdfcer_core::page_tree::Rect {
+fn region_around(at: (f64, f64), scale: f32) -> pdfcer_model::page_tree::Rect {
     let half = f64::from(PROBE_PX / scale / 2.0);
-    pdfcer_core::page_tree::Rect {
+    pdfcer_model::page_tree::Rect {
         llx: at.0 - half,
         lly: at.1 - half,
         urx: at.0 + half,

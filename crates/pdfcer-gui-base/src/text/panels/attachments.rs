@@ -6,7 +6,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/attachments.md`.
 
-use pdfcer_core::attachments::{AttachmentNotes, DeclaredSizeCheck, NameHazard};
+use pdfcer_attach::{AttachmentNotes, DeclaredSizeCheck, NameHazard};
 
 // ---------------------------------------------------------------------------
 // The listing

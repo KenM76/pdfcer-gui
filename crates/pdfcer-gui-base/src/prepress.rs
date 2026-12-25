@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use pdfcer_core::preflight::PdfxLevel;
 use pdfcer_core::prepress::{ColourConversion, PdfxConversion};
-use pdfcer_core::transparency::FlattenOptions;
+use pdfcer_preflight::transparency::FlattenOptions;
 
 /// One press of a prepress window's Run.
 #[derive(Debug, Clone, PartialEq)]

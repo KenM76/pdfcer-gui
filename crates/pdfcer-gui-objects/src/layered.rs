@@ -9,7 +9,7 @@
 
 use std::collections::BTreeSet;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::ObjectTreeRow;
 use super::provider::ObjectModelProvider;
@@ -121,8 +121,8 @@ mod tests {
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     fn provider(rel: &str) -> ObjectModelProvider {
-        let doc = pdfcer_core::document::Document::load(&engine_fixture(rel)).expect("loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&engine_fixture(rel)).expect("loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         ObjectModelProvider::build(&doc.view(), &pages[0], 0).expect("it decomposes")
     }
 

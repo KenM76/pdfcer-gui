@@ -9,8 +9,8 @@
 
 use crate::AnnotDoc;
 use crate::host::{vector_edit, vector_edit_on_page};
-use pdfcer_core::annot_author::MarkupSpec;
 use pdfcer_core::edit::{MarkupContentOutcome, MarkupOptions};
+use pdfcer_forms::annot_author::MarkupSpec;
 
 /// Author `spec` on `page`, as an annotation or, with `on_page`, as content.
 ///

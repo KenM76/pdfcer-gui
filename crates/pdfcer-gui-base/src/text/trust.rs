@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/trust.md`.
 
-use pdfcer_core::trust_store::SourceCounts;
+use pdfcer_pkix::trust_store::SourceCounts;
 
 // ---------------------------------------------------------------------------
 // The panel's leading disclosure

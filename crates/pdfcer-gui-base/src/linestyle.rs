@@ -51,9 +51,9 @@ impl LineStyle {
 
     /// **The engine value this style authors with**, or `None` for solid.
     #[must_use]
-    pub fn dash(self) -> Option<pdfcer_core::annot_author::BorderDash> {
+    pub fn dash(self) -> Option<pdfcer_forms::annot_author::BorderDash> {
         self.pattern()
-            .and_then(|p| pdfcer_core::annot_author::BorderDash::new(p.to_vec()))
+            .and_then(|p| pdfcer_forms::annot_author::BorderDash::new(p.to_vec()))
     }
 
     /// **The restyle edit this style raises**, or `None` when the pattern could
@@ -61,7 +61,7 @@ impl LineStyle {
     #[must_use]
     pub fn style_edit(
         self,
-    ) -> Option<pdfcer_core::edit::StyleEdit<pdfcer_core::annot_author::BorderDash>> {
+    ) -> Option<pdfcer_core::edit::StyleEdit<pdfcer_forms::annot_author::BorderDash>> {
         match self {
             Self::Solid => Some(pdfcer_core::edit::StyleEdit::Clear),
             _ => self.dash().map(pdfcer_core::edit::StyleEdit::Set),
@@ -148,7 +148,7 @@ impl DashReading {
 /// `Dashed`.
 #[must_use]
 pub fn of_widget_dash(
-    dash: Option<&pdfcer_core::annot_author::BorderDash>,
+    dash: Option<&pdfcer_forms::annot_author::BorderDash>,
     dashed: bool,
 ) -> DashReading {
     match dash {
@@ -162,11 +162,11 @@ pub fn of_widget_dash(
 
 /// **Read `/BS` back as a [`DashReading`]** — Table 166, §12.5.4.
 #[must_use]
-pub fn read<G: pdfcer_core::graph::ObjectGraph + ?Sized>(
+pub fn read<G: pdfcer_model::graph::ObjectGraph + ?Sized>(
     graph: &G,
-    annot: &pdfcer_core::object::Dict,
+    annot: &pdfcer_model::object::Dict,
 ) -> DashReading {
-    use pdfcer_core::object::Object;
+    use pdfcer_model::object::Object;
 
     let Some(Object::Dict(bs)) = annot.get(b"BS").map(|o| graph.resolve(o)) else {
         return DashReading::Solid;
@@ -259,12 +259,12 @@ mod tests {
     /// is the right instrument for this reader rather than a weakened one.
     struct DirectGraph;
 
-    impl pdfcer_core::graph::ObjectGraph for DirectGraph {
-        fn value(&self, _id: pdfcer_core::object::ObjId) -> Option<&pdfcer_core::object::Object> {
+    impl pdfcer_model::graph::ObjectGraph for DirectGraph {
+        fn value(&self, _id: pdfcer_model::object::ObjId) -> Option<&pdfcer_model::object::Object> {
             None
         }
 
-        fn trailer_entry(&self, _key: &[u8]) -> Option<&pdfcer_core::object::Object> {
+        fn trailer_entry(&self, _key: &[u8]) -> Option<&pdfcer_model::object::Object> {
             None
         }
     }
@@ -409,7 +409,7 @@ mod tests {
     /// reading gets wrong.**
     #[test]
     fn table_166_is_read_back_the_way_the_engine_reads_it() {
-        use pdfcer_core::object::{Dict, Name, Object};
+        use pdfcer_model::object::{Dict, Name, Object};
 
         let graph = DirectGraph;
 

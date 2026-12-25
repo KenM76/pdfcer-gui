@@ -2,7 +2,7 @@
 //!
 //! Takes the tables a tagged PDF states when its tree is followed
 //! (`pdfcer_gui_base::taggedexport`), else runs
-//! `pdfcer_core::table_detect::detect_tables_in_pages` on the plan's pages,
+//! `pdfcer_structure::table_detect::detect_tables_in_pages` on the plan's pages,
 //! and writes one CSV per table or one workbook through the engine's Excel and
 //! OpenDocument writers, with the plan's sheet grouping and number reading.
 //! Every inference (an aligned table, a guessed header, a merged cell, a cell
@@ -13,15 +13,15 @@ use std::path::{Path, PathBuf};
 use crate::text::export_tables as t;
 use pdfcer_core::export::ods::{self, OdsOptions};
 use pdfcer_core::export::xlsx::{self, XlsxOptions};
-use pdfcer_core::table_detect::{
-    self, BoundarySource, HeaderEvidence, Table, TableCell, TableOptions,
-};
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 use pdfcer_gui_base::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
 use pdfcer_gui_base::taggedexport::{self as tagged, Structured};
+use pdfcer_structure::table_detect::{
+    self, BoundarySource, HeaderEvidence, Table, TableCell, TableOptions,
+};
 
 use crate::ExportDoc;
 
@@ -134,7 +134,7 @@ fn find(doc: &OpenDoc, plan: &TableExportPlan) -> Option<Found> {
     let options = doc.settings.extract_options();
     let view = doc.session.view();
     // An untagged file skips the tree read, which extracts every page.
-    let structured: Option<Structured> = pdfcer_core::structure_tree::has_structure_tree(&view)
+    let structured: Option<Structured> = pdfcer_text::structure_tree::has_structure_tree(&view)
         .then(|| {
             tagged::lay_out(
                 &view,

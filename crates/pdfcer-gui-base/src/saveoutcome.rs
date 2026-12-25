@@ -8,7 +8,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/saveoutcome.md`.
 
-use pdfcer_core::writer::{SaveReport, WriteError};
+use pdfcer_model::writer::{SaveReport, WriteError};
 /// **Which writer produced the bytes that reached the file, and what it
 /// reported.**
 #[derive(Debug)]
@@ -24,7 +24,7 @@ pub enum Written {
     /// `SaveReport`, and an un-boxed variant makes **every** save pay that size
     /// — the enum is as large as its largest arm, and the ordinary incremental
     /// save is the one this program performs constantly.
-    RedactionApplied(Box<pdfcer_core::redact::RedactionReport>),
+    RedactionApplied(Box<pdfcer_redact::RedactionReport>),
 }
 
 /// Why a save-a-copy produced no file.

@@ -12,16 +12,16 @@ use crate::app::prefs::Prefs;
 use crate::app::state::open_local_fixture;
 use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget};
 use crate::canvas::textannot::TextAnnotKind;
-use pdfcer_core::annot::page_annotations;
-use pdfcer_core::annot_author::StampName;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_annot::annot::page_annotations;
+use pdfcer_forms::annot_author::StampName;
+use pdfcer_model::page_tree::Rect;
 
 /// Place an `Approved` stamp at `rect` on page 0 and return its id and the
 /// `/Rect` the engine wrote.
 fn place_stamp(
     doc: &mut crate::app::state::OpenDoc,
     rect: Rect,
-) -> (pdfcer_core::object::ObjId, Rect) {
+) -> (pdfcer_model::object::ObjId, Rect) {
     let placed = Placement {
         page: 0,
         kind: TextAnnotKind::Stamp,
@@ -38,7 +38,7 @@ fn place_stamp(
         &Prefs::default(),
         &placed,
         "APPROVED",
-        pdfcer_core::annot_author::Color::Rgb(0.8, 0.1, 0.1),
+        pdfcer_forms::annot_author::Color::Rgb(0.8, 0.1, 0.1),
         None,
     );
     let page = doc.pages[0].clone();
@@ -52,7 +52,7 @@ fn place_stamp(
     )
 }
 
-fn select(doc: &mut crate::app::state::OpenDoc, id: pdfcer_core::object::ObjId) {
+fn select(doc: &mut crate::app::state::OpenDoc, id: pdfcer_model::object::ObjId) {
     doc.selection.select_annot(AnnotSelection {
         target: AnnotTarget {
             page: 0,
@@ -198,7 +198,7 @@ fn a_stamp_already_on_the_page_takes_a_new_label_size_and_reads_it_back() {
         id,
         &pdfcer_core::edit::TextAnnotStyle {
             font_size: Some(30.0),
-            stamp_fit: Some(pdfcer_core::annot_author::StampFit::GrowToText),
+            stamp_fit: Some(pdfcer_forms::annot_author::StampFit::GrowToText),
             color: None,
             icon: None,
             redraw_as_plain: false,

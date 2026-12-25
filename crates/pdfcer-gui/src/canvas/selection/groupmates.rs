@@ -6,7 +6,7 @@
 //! is the primary of the *selection* and the one the handles are drawn from.
 
 use egui::Rect;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::app::dispatch::group::group_primary;
 use crate::app::state::OpenDoc;

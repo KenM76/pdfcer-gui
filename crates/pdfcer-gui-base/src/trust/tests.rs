@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::settings::AcrobatTrustStore;
+use pdfcer_settings::AcrobatTrustStore;
 
 use super::{Anchors, Located, candidate_paths, describe_absence, locate};
 
@@ -161,7 +161,7 @@ fn an_unsigned_document_still_reports_where_the_anchors_would_have_come_from() {
     let fixture =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/a1-titleblock.pdf");
     let bytes = std::fs::read(&fixture).expect("the portable-floor fixture");
-    let doc = pdfcer_core::document::Document::from_bytes(bytes.clone()).expect("it opens");
+    let doc = pdfcer_model::document::Document::from_bytes(bytes.clone()).expect("it opens");
     let report = super::examine(&doc.view(), &bytes, AcrobatTrustStore::Off, "");
     assert!(
         report.verdicts.is_empty(),

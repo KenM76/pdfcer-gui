@@ -43,7 +43,7 @@ pub fn stops(
         provider.object_class(page_index, target) != Some(PickClass::FormXObject)
             || provider.container_is_worth_selecting(page_index, target)
     };
-    let leaves_of = |containment: &[pdfcer_core::object::ObjId]| -> Vec<TargetId> {
+    let leaves_of = |containment: &[pdfcer_model::object::ObjId]| -> Vec<TargetId> {
         model
             .leaves
             .iter()
@@ -173,9 +173,9 @@ mod tests {
     /// rather than the `None` a from-parts fixture would supply.
     fn provider_over(fixture: &str) -> ObjectModelProvider {
         let bytes = std::fs::read(engine_fixture(fixture)).expect("the fixture is readable");
-        let doc = pdfcer_core::document::Document::from_bytes(bytes).expect("the fixture parses");
+        let doc = pdfcer_model::document::Document::from_bytes(bytes).expect("the fixture parses");
         let view = doc.view();
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("the fixture has a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("the fixture has a page tree");
         ObjectModelProvider::build_or_reason(&view, &pages[0], 0).expect("the page decomposes")
     }
 

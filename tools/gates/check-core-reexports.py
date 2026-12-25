@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""check-core-reexports.py — no source names an engine module through pdfcer-core's re-exports.
+
+The engine split `pdfcer-core` into feature crates and left each moved module
+re-exported at its old `pdfcer_core::<name>` path. This shell names the owning
+crate instead (`pdfcer_forms::forms`, not `pdfcer_core::forms`), so each GUI
+crate depends only on the engine crates it uses and the engine can delete the
+re-exports.
+
+The re-export list is read from `crates/pdfcer-core/src/lib.rs` AT THE REVISION
+`Cargo.lock` PINS (never the engine's working tree, which moves on its own):
+every `pub use pdfcer_<crate>…;` statement, aliases and brace groups included.
+Every `.rs` file of every workspace member is scanned, comments included, for
+`pdfcer_core::<name>` where `<name>` is one of them, either directly or as a
+top-level entry of a `pdfcer_core::{…}` group.
+
+Usage: check-core-reexports.py [--root DIR] [--self-test]
+Exit 0 clean, 1 a use found (listed), 2 skipped (no engine clone or no pin).
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+import engine_path  # noqa: E402
+from workspace import members  # noqa: E402
+
+_PUB_USE = re.compile(r"pub\s+use\s+(pdfcer_\w+)\s*(.*?);", re.S)
+_HEAD = re.compile(r"pdfcer_core\s*::\s*(\{|\w+)")
+
+
+def pinned(root: pathlib.Path) -> str | None:
+    """The engine commit `Cargo.lock` pins, from the source URL's fragment."""
+    lock = root / "Cargo.lock"
+    if not lock.is_file():
+        return None
+    for line in lock.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith('source = "git+file:') and "#" in line:
+            return line.rsplit("#", 1)[1].rstrip('"')
+    return None
+
+
+def _split_top(body: str) -> list[str]:
+    """`a, b::{c, d}, e as f` → its top-level comma-separated entries."""
+    out, depth, cur = [], 0, []
+    for ch in body:
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        out.append(tail)
+    return out
+
+
+def reexports(lib_rs: str) -> dict[str, str]:
+    """`{name at pdfcer_core::, owning path}` for every `pub use pdfcer_…;`."""
+    text = re.sub(r"//[^\n]*", "", lib_rs)
+    found: dict[str, str] = {}
+    for m in _PUB_USE.finditer(text):
+        krate, rest = m.group(1), " ".join(m.group(2).split())
+        alias = re.fullmatch(r"as\s+(\w+)", rest)
+        if alias:
+            found[alias.group(1)] = krate
+            continue
+        if not rest.startswith("::"):
+            continue
+        rest = rest[2:].strip()
+        if rest.startswith("{") and rest.endswith("}"):
+            entries = _split_top(rest[1:-1])
+        else:
+            entries = [rest]
+        for e in entries:
+            a = re.fullmatch(r"([\w:]+?)\s+as\s+(\w+)", e)
+            if a:
+                found[a.group(2)] = f"{krate}::{a.group(1)}"
+            elif re.fullmatch(r"[\w:]+", e):
+                found[e.rsplit("::", 1)[-1]] = f"{krate}::{e}"
+    return found
+
+
+def engine_lib(repo: pathlib.Path, rev: str) -> str | None:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "show", f"{rev}:crates/{engine_path.crate_name()}/src/lib.rs"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def uses(text: str, names: set[str]) -> list[tuple[int, str]]:
+    """`(line, name)` for each re-export named through `pdfcer_core::`."""
+    hits = []
+    for m in _HEAD.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        if m.group(1) != "{":
+            if m.group(1) in names:
+                hits.append((line, m.group(1)))
+            continue
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        for e in _split_top(text[m.end():i - 1]):
+            head = re.match(r"\w+", e)
+            if head and head.group(0) in names:
+                hits.append((line, head.group(0)))
+    return hits
+
+
+def scan(root: pathlib.Path, names: set[str]) -> list[str]:
+    out = []
+    for member in members(root):
+        for f in sorted((root / member).rglob("*.rs")):
+            text = f.read_text(encoding="utf-8", errors="replace")
+            for line, name in uses(text, names):
+                out.append(f"{f.relative_to(root).as_posix()}:{line}: pdfcer_core::{name}")
+    return out
+
+
+def self_test() -> int:
+    lib = (
+        "pub use pdfcer_annot::annot;\npub use pdfcer_attach as attachments;\n"
+        "// pub use pdfcer_gone::commented;\n"
+        "pub use pdfcer_model::{\n    object, page_tree,\n};\npub mod edit;\n"
+    )
+    names = reexports(lib)
+    want = {"annot": "pdfcer_annot::annot", "attachments": "pdfcer_attach",
+            "object": "pdfcer_model::object", "page_tree": "pdfcer_model::page_tree"}
+    if names != want:
+        print(f"FAIL self-test: parsed {names}")
+        return 1
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        (root / "Cargo.toml").write_text('[workspace]\nmembers = ["a"]\n', encoding="utf-8")
+        src = root / "a" / "src"
+        src.mkdir(parents=True)
+        (src / "lib.rs").write_text(
+            "use pdfcer_core::edit::EditSession;\nuse pdfcer_model::object::ObjId;\n", encoding="utf-8")
+        if scan(root, set(names)):
+            print("FAIL self-test: a clean tree was flagged")
+            return 1
+        (src / "bad.rs").write_text(
+            "use pdfcer_core::{edit::X,\n    object::ObjId};\nfn f() { pdfcer_core::annot::y(); }\n",
+            encoding="utf-8")
+        hits = scan(root, set(names))
+        if [h.split(": ", 1)[1] for h in hits] != ["pdfcer_core::object", "pdfcer_core::annot"]:
+            print(f"FAIL self-test: planted uses read as {hits}")
+            return 1
+    print("PASS self-test: parser and scanner see planted uses, pass a clean tree")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", type=pathlib.Path, default=HERE.parent.parent)
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+    if args.self_test:
+        return self_test()
+    root = args.root.resolve()
+    rev = pinned(root)
+    repo = engine_path.locate(root)
+    if not rev or not repo or not repo.is_dir():
+        print(f"SKIP: no engine pin ({rev}) or clone ({repo})")
+        return 2
+    lib = engine_lib(repo, rev)
+    if lib is None:
+        print(f"FAIL: cannot read pdfcer-core's lib.rs at {rev[:8]} in {repo}")
+        return 1
+    names = reexports(lib)
+    if not names:
+        print(f"FAIL: no `pub use pdfcer_` re-exports parsed at {rev[:8]}; the parser went blind")
+        return 1
+    hits = scan(root, set(names))
+    if hits:
+        print(f"FAIL: {len(hits)} use(s) of pdfcer-core re-exports; name the owning crate:")
+        print("\n".join(hits))
+        return 1
+    print(f"PASS: 0 uses of {len(names)} pdfcer-core re-exports at {rev[:8]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

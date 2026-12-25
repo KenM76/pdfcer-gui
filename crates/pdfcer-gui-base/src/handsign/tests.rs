@@ -133,7 +133,7 @@ fn the_signed_set_is_what_the_last_measurement_found() {
     let mark = |field: &str, page| SignedMark {
         field: field.to_owned(),
         page,
-        bounds: pdfcer_core::page_tree::Rect {
+        bounds: pdfcer_model::page_tree::Rect {
             llx: 0.0,
             lly: 0.0,
             urx: 1.0,

@@ -633,8 +633,8 @@ impl SelectionState {
     /// the annotation half of invariant 3.
     pub fn resolve_annot(
         &mut self,
-        view: &pdfcer_core::view::DocumentView<'_>,
-        page: Option<&pdfcer_core::page_tree::Page>,
+        view: &pdfcer_model::view::DocumentView<'_>,
+        page: Option<&pdfcer_model::page_tree::Page>,
         page_index: usize,
         epoch: u64,
     ) {
@@ -654,7 +654,7 @@ impl SelectionState {
             // about it — the same rule `resolve` states at length for content.
             return;
         }
-        let found = pdfcer_core::annot::page_annotations(view, page.id);
+        let found = pdfcer_annot::annot::page_annotations(view, page.id);
         // A primary that is gone stays selected until the next click, as it
         // always has; another that is gone is dropped.
         annotset::refresh(view, page, &found, selected);

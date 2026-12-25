@@ -24,9 +24,9 @@ pub struct UnembedDialog {
     /// a cheaper computation: `unembed_preview` walks every font-bearing
     /// surface in the document to build an inventory, and nothing it reads can
     /// change while this window is open.
-    plan: pdfcer_core::font_unembed::UnembedPlan,
+    plan: pdfcer_fontsub::font_unembed::UnembedPlan,
     /// The request the plan came from, so the commit sends the identical one.
-    request: pdfcer_core::font_unembed::UnembedRequest,
+    request: pdfcer_fontsub::font_unembed::UnembedRequest,
     /// The blocked rows worth drawing, by index into `plan.blocked`.
     ///
     /// NOT the whole list, and the filter is the opposite of the embed
@@ -55,7 +55,7 @@ impl UnembedDialog {
         // the program is gone that assertion is false — so stripping it is the
         // correct default rather than a convenience, and `keeping_subset_tag`
         // exists for a caller who is round-tripping rather than publishing.
-        let request = pdfcer_core::font_unembed::UnembedRequest::all_removable();
+        let request = pdfcer_fontsub::font_unembed::UnembedRequest::all_removable();
         let plan = doc.session.unembed_preview(&request);
         let shown: Vec<usize> = plan
             .blocked
@@ -64,8 +64,8 @@ impl UnembedDialog {
             .filter(|(_, blocked)| {
                 !matches!(
                     blocked.blocker,
-                    pdfcer_core::font_unembed::UnembedBlocker::NotRemovable(
-                        pdfcer_core::fontinfo::Removability::NotEmbedded
+                    pdfcer_fontsub::font_unembed::UnembedBlocker::NotRemovable(
+                        pdfcer_fonts::fontinfo::Removability::NotEmbedded
                     )
                 )
             })

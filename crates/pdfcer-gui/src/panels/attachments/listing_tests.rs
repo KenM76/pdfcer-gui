@@ -32,8 +32,8 @@ use crate::text::panels::attachments::listing_notes;
 #[test]
 fn a_damaged_listing_speaks_and_its_sentences_are_distinct() {
     let path = engine_fixture("attachments/degenerate.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let (_, notes) = pdfcer_core::attachments::list_attachments_with_notes(&doc);
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let (_, notes) = pdfcer_attach::list_attachments_with_notes(&doc);
 
     let said = listing_notes(&notes);
     assert!(
@@ -59,8 +59,8 @@ fn a_damaged_listing_speaks_and_its_sentences_are_distinct() {
 #[test]
 fn a_well_formed_document_needs_no_caveat() {
     let path = engine_fixture("attachments/both-kinds.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let (found, notes) = pdfcer_core::attachments::list_attachments_with_notes(&doc);
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let (found, notes) = pdfcer_attach::list_attachments_with_notes(&doc);
     assert_eq!(found.len(), 2, "the fixture carries one of each kind");
     assert!(
         listing_notes(&notes).is_empty(),

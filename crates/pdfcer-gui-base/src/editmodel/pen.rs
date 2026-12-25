@@ -3,9 +3,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/editmodel/pen.md`.
 
-use pdfcer_core::fontdata::Std14;
 use pdfcer_core::text_edit::NewTextColor;
 use pdfcer_core::text_edit::addtext::NewTextFace;
+use pdfcer_fonts::fontdata::Std14;
 
 use crate::colourpick::Ink;
 

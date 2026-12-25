@@ -7,8 +7,8 @@
 //! caret follows the last of them.
 
 use egui::Ui;
-use pdfcer_core::annot_author::Quad;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::Quad;
+use pdfcer_model::page_tree::Rect;
 
 use super::{TextAnnotDialog, TextAnnotKind};
 use crate::text::textannot as t;

@@ -5,9 +5,9 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::crypto::{AuthKind, Cipher, PermissionBit};
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::{EditSession, EncryptError, EncryptionSettings};
+use pdfcer_model::crypto::{AuthKind, Cipher, PermissionBit};
+use pdfcer_model::document::Document;
 
 use crate::opendoc::OpenDoc;
 use crate::secret::Secret;

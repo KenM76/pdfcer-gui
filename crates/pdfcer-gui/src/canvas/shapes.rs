@@ -358,7 +358,7 @@ impl StrokeRule {
 pub fn draw(
     painter: &Painter,
     preview: &ShapePreview,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
     colour: egui::Color32,
     rule: StrokeRule,
@@ -451,7 +451,7 @@ pub(super) const fn paper() -> egui::Color32 {
 fn stroke_shape(
     painter: &Painter,
     shape: &PreviewShape,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
     stroke: Stroke,
 ) {
@@ -495,7 +495,7 @@ fn stroke_shape(
 }
 
 /// Page space → screen, through the one function entitled to do it.
-fn screen(p: Point, page: &pdfcer_core::page_tree::Page, map: &PageMapping) -> Option<Pos2> {
+fn screen(p: Point, page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<Pos2> {
     crate::canvas::measure::page_to_screen(p, page, map)
 }
 

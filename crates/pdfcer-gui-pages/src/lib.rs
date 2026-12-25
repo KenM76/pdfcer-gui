@@ -408,7 +408,7 @@ pub fn tile_width_for(available: f32, spacing: f32, columns: usize) -> f32 {
 
 /// How tall a tile is, from its page's own aspect ratio.
 #[must_use]
-pub fn tile_height_for(page: &pdfcer_core::page_tree::Page, tile_width: f32) -> f32 {
+pub fn tile_height_for(page: &pdfcer_model::page_tree::Page, tile_width: f32) -> f32 {
     let (width, height) = crate::viewer::page_extent_pts(page);
     if width > 0.0 && height > 0.0 {
         (tile_width * height / width).max(1.0)
@@ -514,8 +514,8 @@ mod tests {
     fn a_tile_takes_its_shape_from_the_page_tree() {
         use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
         let path = engine_fixture("pageops/four-pages.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         assert!(!pages.is_empty());
         for page in &pages {
             let (w, h) = crate::viewer::page_extent_pts(page);
@@ -570,8 +570,8 @@ mod tests {
                 println!("skipped (absent): {}", path.display());
                 continue;
             }
-            let document = pdfcer_core::document::Document::load(&path).expect("loads");
-            let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+            let document = pdfcer_model::document::Document::load(&path).expect("loads");
+            let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
             let session = pdfcer_core::edit::EditSession::new(document);
             let view = session.view();
             let mut options = pdfcer_render::RenderOptions::default();

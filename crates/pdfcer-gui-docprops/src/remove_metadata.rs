@@ -17,9 +17,9 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::doc_metadata::{MetadataItemId, MetadataRemoval, MetadataRemoveOptions};
-use pdfcer_core::document::Document;
+use pdfcer_attach::doc_metadata::{MetadataItemId, MetadataRemoval, MetadataRemoveOptions};
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::metadata as t;
@@ -85,7 +85,7 @@ pub fn remove(doc: &mut OpenDoc, ids: &[String]) {
 /// The one-version rewrite.
 fn write(
     session: &EditSession,
-    options: &pdfcer_core::writer::SaveOptions,
+    options: &pdfcer_model::writer::SaveOptions,
 ) -> Result<Vec<u8>, String> {
     session
         .to_full_bytes_decomposing_containers(options)

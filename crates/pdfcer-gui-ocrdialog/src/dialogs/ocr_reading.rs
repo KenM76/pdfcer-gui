@@ -15,7 +15,7 @@
 use std::path::PathBuf;
 
 use crate::ocr::{Dictionaries, ReadingOffer};
-use pdfcer_core::ocr::addons::OcrModel;
+use pdfcer_ocr::addons::OcrModel;
 
 use crate::host::Host;
 use crate::text::ocr as t;

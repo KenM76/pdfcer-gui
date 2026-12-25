@@ -11,8 +11,8 @@ use pdfcer_core::edit::{
     EditError, EditSession, HiddenLayerPolicy, LayerContentPolicy, LayerEdit, LayerEditOutcome,
     LayerFlattenOutcome, LayerMergeOutcome,
 };
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::{LayerAction, OrderAction};
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

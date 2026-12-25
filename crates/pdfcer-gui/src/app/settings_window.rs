@@ -12,7 +12,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/settings_window.md`.
 
 use egui_shell::theme::Preset;
-use pdfcer_core::settings::Settings;
+use pdfcer_settings::Settings;
 
 use super::PdfcerApp;
 use crate::dialogs::settings::{self, Outcome};
@@ -354,7 +354,7 @@ mod tests {
     use crate::app::PdfcerApp;
     use crate::app::state::Status;
     use crate::panels::objects::test_support::engine_fixture;
-    use pdfcer_core::settings::{CmykIntent, UnmappableCode};
+    use pdfcer_settings::{CmykIntent, UnmappableCode};
 
     /// A four-page fixture from the engine's own corpus, as the other
     /// lifecycle tests use.

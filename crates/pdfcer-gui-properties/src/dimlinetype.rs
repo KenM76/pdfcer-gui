@@ -1,5 +1,5 @@
 //! A ce dimension's line-style chooser: the engine's named drafting line
-//! types (`pdfcer_core::dimension::LineType::ALL`), which re-derive their
+//! types (`pdfcer_dimension::LineType::ALL`), which re-derive their
 //! runs from the drafting standard, line width and line-type scale. A value
 //! holding custom runs reads as the chooser's custom entry until a named type
 //! is picked.
@@ -8,7 +8,7 @@
 //! `<token>` being `LineType::token`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{LineType, LineTypeRef};
+use pdfcer_dimension::{LineType, LineTypeRef};
 
 use crate::text::panels::dimension as t;
 
@@ -54,7 +54,7 @@ pub fn line_type_editor(ui: &mut Ui, id_salt: &str, region: Option<&str>, value:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::DimDash;
+    use pdfcer_dimension::DimDash;
 
     #[test]
     fn every_engine_line_type_is_offered_by_name() {

@@ -4,7 +4,7 @@
 //! the selection box's corner or centre, so the group changes as one shape,
 //! in one undo step.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// [`AnnotAction::ResizeMany`](crate::annotaction::AnnotAction::ResizeMany).
 #[derive(Debug, Clone, PartialEq)]

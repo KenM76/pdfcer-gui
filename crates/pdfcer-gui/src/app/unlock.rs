@@ -19,8 +19,8 @@
 //! - Traces `edit-encrypted-refused cause=password|rc4` and
 //!   `unlock-reopen path=`.
 
-use pdfcer_core::crypto::{AuthKind, PermissionBit};
-use pdfcer_core::document::EncryptedRefusal;
+use pdfcer_model::crypto::{AuthKind, PermissionBit};
+use pdfcer_model::document::EncryptedRefusal;
 
 use crate::app::state::OpenDoc;
 
@@ -126,7 +126,7 @@ impl Refusal for pdfcer_core::text_edit::PlaceTextError {
     }
 }
 
-impl Refusal for pdfcer_core::ocr::layer::OcrLayerError {
+impl Refusal for pdfcer_ocr::layer::OcrLayerError {
     fn encrypted(&self) -> bool {
         matches!(self, Self::Encrypted)
     }

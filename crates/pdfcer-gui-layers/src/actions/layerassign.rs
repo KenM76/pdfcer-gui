@@ -9,8 +9,8 @@
 //! that changes nothing records none.
 
 use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::VectorEditError;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
@@ -105,7 +105,7 @@ pub fn has_layers(doc: &OpenDoc) -> bool {
 
 /// The object id of widget `widget` of the field named `field`.
 fn widget_id(doc: &OpenDoc, field: &str, widget: usize) -> Option<ObjId> {
-    let form = pdfcer_core::forms::parse_acroform(&doc.session.view())?;
+    let form = pdfcer_forms::forms::parse_acroform(&doc.session.view())?;
     let field = form
         .fields
         .iter()

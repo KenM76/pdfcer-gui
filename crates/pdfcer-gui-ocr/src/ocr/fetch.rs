@@ -1,6 +1,6 @@
 //! # `ocr::fetch` — downloading an engine's pinned model files
 //!
-//! The list is the engine's, `pdfcer_core::ocr::models::pinned::FETCHABLE_MODELS`;
+//! The list is the engine's, `pdfcer_ocr::models::pinned::FETCHABLE_MODELS`;
 //! each file is fetched with `pdfcer_fetch::fetch_verified`, which hashes the
 //! bytes against the pin before anything is written. The work runs on its own
 //! thread so the window keeps drawing.
@@ -20,8 +20,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
-use pdfcer_core::ocr::models::FetchableModels;
 use pdfcer_fetch::{PinnedArtifact, fetch_verified};
+use pdfcer_ocr::models::FetchableModels;
 
 /// Where `set`'s files go: `<exe dir>/models/<folder>`.
 #[must_use]
@@ -88,7 +88,7 @@ fn run(set: &FetchableModels, dir: &Path) -> Outcome {
             return Outcome::Failed(e.to_string());
         }
     }
-    let manifest = dir.join(pdfcer_core::ocr::addon_manifest::MANIFEST_FILE);
+    let manifest = dir.join(pdfcer_ocr::addon_manifest::MANIFEST_FILE);
     if let Err(e) = std::fs::write(&manifest, set.manifest()) {
         return Outcome::Failed(format!("{}: {e}", manifest.display())); // ui-text-exempt: the engine-words slot of text::ocrfetch::failed
     }
@@ -103,7 +103,7 @@ mod tests {
 
     #[test]
     fn the_target_is_the_bundled_folder_the_catalog_searches() {
-        let set = pdfcer_core::ocr::models::fetchable_models("ocrs");
+        let set = pdfcer_ocr::models::fetchable_models("ocrs");
         let dir = set.map(|s| target_in(Path::new("C:/p"), s));
         assert_eq!(dir, Some(PathBuf::from("C:/p/models/ocrs")));
     }

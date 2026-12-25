@@ -8,8 +8,8 @@
 
 #![cfg(test)]
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 use super::tier::Tier;
 
@@ -28,12 +28,12 @@ fn session() -> EditSession {
 
 fn page_text(session: &EditSession) -> String {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts")
     .runs

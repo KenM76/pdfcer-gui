@@ -18,7 +18,7 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use super::viewport_centre;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -689,7 +689,7 @@ fn thumbnail_request(doc: &OpenDoc, page_index: usize, page: &Page, scale: f32) 
         field_highlight: None,
         appearance_states: Vec::new(),
         separations: None,
-        image_magnify: pdfcer_core::settings::MagnifyFilter::default(),
+        image_magnify: pdfcer_settings::MagnifyFilter::default(),
         settings: doc.settings.clone(),
         layers: None,
         layers_generation: 0,

@@ -24,7 +24,7 @@ use std::str::FromStr;
 
 use pdfcer_3d::{LampCut, LengthUnit, LightSense, RenderModeKind};
 use pdfcer_3d_nav::{AUTO_RANGE, CURVES, LensKind};
-use pdfcer_core::threed::ThreeDLighting;
+use pdfcer_threed::ThreeDLighting;
 
 use super::ModelView;
 use super::bindings::{self, Act, Bindings, Drag, Run};

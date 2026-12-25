@@ -191,13 +191,13 @@ fn the_operators_own_vertical_stamp_comes_back_whole() {
          and never will be; if it has moved, point this line at it or skip the check.",
         path.display()
     );
-    let doc = pdfcer_core::document::Document::load(path).expect("the drawing loads");
+    let doc = pdfcer_model::document::Document::load(path).expect("the drawing loads");
     let session = pdfcer_core::edit::EditSession::new(doc);
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
     let last = pages.len() - 1;
-    let opts = pdfcer_core::text_extract::ExtractOptions::default();
-    let text = pdfcer_core::text_extract::extract_page_view(&view, &pages[last], last, &opts)
+    let opts = pdfcer_text::text_extract::ExtractOptions::default();
+    let text = pdfcer_text::text_extract::extract_page_view(&view, &pages[last], last, &opts)
         .expect("the last page's text extracts");
 
     let model = pdfcer_core::text_edit::EditableTextModel::recognize(

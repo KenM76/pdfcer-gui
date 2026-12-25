@@ -20,7 +20,7 @@ pub fn insert_from_file(
     // takes a `DocumentView` over it, so it has to outlive the call — and
     // loading it inside would mean deciding what to do about a *load* failure
     // from a context that can only report an *edit* failure.
-    let source = match pdfcer_core::document::Document::load(path) {
+    let source = match pdfcer_model::document::Document::load(path) {
         Ok(source) => source,
         Err(error) => {
             let detail = error.to_string();
@@ -53,7 +53,7 @@ fn carry(labels: PageLabelPolicy) -> pdfcer_core::pageops::InsertOptions {
 /// **The half of an insert that does not care where the source came from.**
 pub fn insert_from_view(
     doc: &mut PageDoc<'_>,
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     pages: &[usize],
     position: pdfcer_core::pageops::InsertPosition,
     labels: PageLabelPolicy,

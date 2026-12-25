@@ -2,7 +2,7 @@
 //! `/RichMedia` annotations — one row each, with a Save button.
 
 use egui::Ui;
-use pdfcer_core::threed::{ThreeDNotes, list_3d_with_notes};
+use pdfcer_threed::{ThreeDNotes, list_3d_with_notes};
 
 use crate::app::actions::Action;
 use crate::app::actions::attachments::AttachmentAction;
@@ -77,7 +77,7 @@ struct Firsts {
 fn buttons(
     ui: &mut Ui,
     ordinal: usize,
-    artwork: &pdfcer_core::threed::ThreeDArtwork,
+    artwork: &pdfcer_threed::ThreeDArtwork,
     firsts: &mut Firsts,
     actions: &mut Vec<Action>,
 ) {
@@ -92,7 +92,7 @@ fn buttons(
     }
     // Only PRC is decoded; a U3D row offers its bytes alone.
     #[cfg(feature = "3d")]
-    if artwork.declared == Some(pdfcer_core::threed::ThreeDFormat::Prc) {
+    if artwork.declared == Some(pdfcer_threed::ThreeDFormat::Prc) {
         let view = ui.button(t::view_button()).on_hover_text(t::view_tooltip());
         let mesh = ui.button(t::mesh_button()).on_hover_text(t::mesh_tooltip());
         if firsts.mesh {
@@ -129,10 +129,7 @@ fn buttons(
 /// A `/3D` annotation of its own, whose page picture `set_3d_poster` can
 /// replace; a RichMedia asset has none.
 #[must_use]
-pub fn has_own_poster(artwork: &pdfcer_core::threed::ThreeDArtwork) -> bool {
+pub fn has_own_poster(artwork: &pdfcer_threed::ThreeDArtwork) -> bool {
     artwork.annot_id.is_some()
-        && matches!(
-            artwork.source,
-            pdfcer_core::threed::ThreeDSource::Stream { .. }
-        )
+        && matches!(artwork.source, pdfcer_threed::ThreeDSource::Stream { .. })
 }

@@ -5,8 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/panel/appearance.md`.
 
-use pdfcer_core::annot_author::{Color, RedactAppearance};
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
+use pdfcer_forms::annot_author::{Color, RedactAppearance};
 
 /// The longest overlay caption offered.
 pub const MAX_OVERLAY_CHARS: usize = 64;
@@ -48,7 +48,7 @@ pub enum Fill {
     /// A solid box in a colour the operator picked.
     ///
     /// Carried as RGB components in `0.0..=1.0`, matching
-    /// `pdfcer_core::annot_author::Color::Rgb`, so no conversion happens
+    /// `pdfcer_forms::annot_author::Color::Rgb`, so no conversion happens
     /// anywhere but [`Fill::to_core`].
     Custom(f64, f64, f64),
     /// **No box at all.** The content is removed and nothing marks where it
@@ -145,7 +145,7 @@ mod tests {
     /// only length the engine's apply draws as a box.
     #[test]
     fn every_boxed_fill_writes_a_three_component_ic() {
-        use pdfcer_core::annot_author::{Quad, build_redact_mark};
+        use pdfcer_forms::annot_author::{Quad, build_redact_mark};
         let quad = Quad {
             ul: (0.0, 10.0),
             ur: (10.0, 10.0),
@@ -161,7 +161,7 @@ mod tests {
             let ic = mark
                 .annot
                 .get(b"IC")
-                .and_then(pdfcer_core::object::Object::as_array);
+                .and_then(pdfcer_model::object::Object::as_array);
             assert_eq!(ic.map(<[_]>::len), Some(3), "{fill:?} wrote /IC {ic:?}");
         }
     }

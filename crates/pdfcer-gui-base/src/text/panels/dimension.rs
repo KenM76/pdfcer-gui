@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/dimension.md`.
 
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     AnchorRole, ArcCondition, DecimalMarker, DimStandard, DimensionEnd, DimensionKind, StyleSource,
     Tolerance, Unit, Unsolvable,
 };
@@ -622,8 +622,8 @@ pub fn label_restored(printed: &str) -> String {
 /// A named drafting line type's name in the ce-dimension line-style chooser,
 /// in SolidWorks' words; `None` for a type this shell does not offer.
 #[must_use]
-pub const fn line_type_name(line_type: pdfcer_core::dimension::LineType) -> Option<&'static str> {
-    use pdfcer_core::dimension::LineType;
+pub const fn line_type_name(line_type: pdfcer_dimension::LineType) -> Option<&'static str> {
+    use pdfcer_dimension::LineType;
     Some(match line_type {
         LineType::Continuous => "Solid",
         LineType::Hidden => "Hidden",

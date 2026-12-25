@@ -35,7 +35,7 @@
 //! key or draws a status bar; a build whose status bar never calls
 //! `fill_disclosure` passes this test. See `tools/ui-verify`.
 
-use pdfcer_core::vartext::AutoFitBound;
+use pdfcer_fonts::vartext::AutoFitBound;
 
 /// `fixtures/autosize-field.pdf` — one widget, `/Helv 0 Tf` (auto), in a
 /// 190 × 25 pt box. Built from `text-field-with-appearance.pdf` by widening one
@@ -65,7 +65,7 @@ const FITS: &str = "Ada";
 
 fn session(fixture: &str) -> pdfcer_core::edit::EditSession {
     let path = format!("{}/../../{fixture}", env!("CARGO_MANIFEST_DIR"));
-    let doc = pdfcer_core::document::Document::load(std::path::Path::new(&path))
+    let doc = pdfcer_model::document::Document::load(std::path::Path::new(&path))
         .unwrap_or_else(|e| panic!("cannot load {path}: {e:?}"));
     pdfcer_core::edit::EditSession::new(doc)
 }

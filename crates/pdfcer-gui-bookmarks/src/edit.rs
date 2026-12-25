@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/edit.md`.
 
 use egui::Ui;
-use pdfcer_core::outline::OutlineItem;
+use pdfcer_annot::outline::OutlineItem;
 
 use crate::text::panels as t;
 use pdfcer_gui_base::appaction::Action;

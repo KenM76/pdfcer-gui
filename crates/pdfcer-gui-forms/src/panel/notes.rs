@@ -9,9 +9,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use pdfcer_core::forms::AcroForm;
-use pdfcer_core::view::DocumentView;
-use pdfcer_core::widget_draw::WidgetAppearances;
+use pdfcer_forms::forms::AcroForm;
+use pdfcer_forms::widget_draw::WidgetAppearances;
+use pdfcer_model::view::DocumentView;
 
 use crate::text::forms as t;
 use pdfcer_gui_base::opendoc::OpenDoc;

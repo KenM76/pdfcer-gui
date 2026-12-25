@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/panels/properties/geometry/annot.md`.
 
 use egui::Ui;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;
@@ -22,7 +22,7 @@ use super::{
 pub(super) fn bounds_of(doc: &OpenDoc, page: usize, id: ObjId) -> Option<Bounds> {
     let graph = doc.session.graph();
     let page_ref = doc.pages.get(page)?;
-    let annot = pdfcer_core::annot::page_annotations(&graph, page_ref.id)
+    let annot = pdfcer_annot::annot::page_annotations(&graph, page_ref.id)
         .into_iter()
         .find(|a| a.id == Some(id))?;
     let rect = annot.rect?;

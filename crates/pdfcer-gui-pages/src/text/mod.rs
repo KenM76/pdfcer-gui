@@ -24,6 +24,8 @@ pub mod merge;
 /// disclosures its commit raises. Consumed by `pdfcer_gui_pages::dialogs::page_crop`
 /// and `pdfcer_gui::app::actions::pagesize::crop`.
 pub mod page_crop;
+/// What scaling copied or reused among objects shared with unscaled sheets.
+pub mod page_scale;
 /// The words for **changing the paper an open drawing sits on** — the
 /// sheet-size window and the disclosures its commit raises. Consumed by
 /// `pdfcer_gui_pages::dialogs::page_size` and

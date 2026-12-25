@@ -8,7 +8,7 @@
 //! radio buttons; the engine's `rename_field` would refuse that name.
 
 use egui::Ui;
-use pdfcer_core::forms::{AcroForm, ButtonKind, Field, FieldType};
+use pdfcer_forms::forms::{AcroForm, ButtonKind, Field, FieldType};
 
 use crate::drafts::FieldDrafts;
 use crate::text::radiogroup as t;

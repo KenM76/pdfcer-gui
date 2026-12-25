@@ -1,8 +1,8 @@
 //! # `textselection` — A run of selected page text: its two ends in the text model, the edit epoch it was resolved at, and its highlight geometry.
 
 use egui::Rect;
-use pdfcer_core::annot_author::Quad;
 use pdfcer_core::text_edit::TextPosition;
+use pdfcer_forms::annot_author::Quad;
 
 /// **A range of characters on one page, and everything derived from it.**
 #[derive(Debug, Clone, PartialEq)]
@@ -48,7 +48,7 @@ pub struct TextSelection {
     /// on a rotated page.
     ///
     /// `Quad` rather than `Rect` because that is the type
-    /// [`pdfcer_core::annot_author::MarkupSpec::TextMarkup`] takes, and building
+    /// [`pdfcer_forms::annot_author::MarkupSpec::TextMarkup`] takes, and building
     /// it here — once, from the rectangle the glyphs actually produced — leaves
     /// the authoring site with nothing geometric to decide.
     pub page_quads: Vec<Quad>,

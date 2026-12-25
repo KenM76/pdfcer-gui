@@ -4,9 +4,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/reorder.md`.
 
 use egui::{Pos2, Rect, Ui};
+use pdfcer_annot::outline::OutlineItem;
 use pdfcer_core::edit::OutlinePlacement;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::outline::OutlineItem;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::subactions::BookmarkAction;

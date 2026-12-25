@@ -51,7 +51,7 @@ pub fn merge_into(doc: &mut PageDoc<'_>, path: &Path) {
     // `DocumentView` over it, so it must outlive the call, and loading it
     // inside would mean reporting a *load* failure from a context that can only
     // report an *edit* failure.
-    let source = match pdfcer_core::document::Document::load(path) {
+    let source = match pdfcer_model::document::Document::load(path) {
         Ok(source) => source,
         Err(error) => {
             let detail = error.to_string();

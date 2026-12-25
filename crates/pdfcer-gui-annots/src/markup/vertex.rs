@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/vertex.md`.
 
 use egui::{Pos2, Ui};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
 use pdfcer_gui_base::appaction::Action;
@@ -444,8 +444,8 @@ pub fn plant_short_run_for_test(ctx: &egui::Context, page_index: usize, kind: Ma
 mod tests {
     use super::*;
     use crate::markup::testhost::{HOST, arm};
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     /// A minimal upright page, one unit per point.
     fn test_page() -> Page {

@@ -20,3 +20,4 @@ pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-model.workspace = true

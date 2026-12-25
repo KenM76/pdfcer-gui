@@ -20,8 +20,8 @@ pub mod dib;
 pub mod page;
 pub mod textbox;
 
-use pdfcer_core::image_import::ImportedImage;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_import::image_import::ImportedImage;
+use pdfcer_model::page_tree::Rect;
 
 /// The resolution assumed for a clipboard picture that states none.
 pub const SCREEN_DPI: f64 = 96.0;
@@ -91,7 +91,7 @@ fn read_with(vectors: bool) -> Incoming {
     let png_format = Format::Registered("PNG"); // ui-text-exempt: a Windows clipboard format name
     if let Some(png) = entry(png_format) {
         return finish(
-            pdfcer_core::image_import::import(&png).map_err(|e| e.to_string()),
+            pdfcer_import::image_import::import(&png).map_err(|e| e.to_string()),
             "png",
         );
     }
@@ -117,7 +117,7 @@ fn vector() -> Option<Incoming> {
             while bytes.last() == Some(&0) {
                 bytes.pop();
             }
-            if let Ok(svg) = pdfcer_core::svg_import::import(&bytes) {
+            if let Ok(svg) = pdfcer_import::svg_import::import(&bytes) {
                 let picture = Picture::Svg(svg);
                 if has_area(&picture) {
                     return Some(Incoming::Vector {
@@ -129,7 +129,7 @@ fn vector() -> Option<Incoming> {
         }
     }
     let emf = metafile()?;
-    let picture = Picture::Emf(pdfcer_core::emf_import::import(&emf).ok()?);
+    let picture = Picture::Emf(pdfcer_import::emf_import::import(&emf).ok()?);
     has_area(&picture).then(|| Incoming::Vector {
         picture: Box::new(picture),
         format: "emf",

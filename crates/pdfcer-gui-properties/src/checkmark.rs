@@ -9,9 +9,9 @@
 //! `/MK /CA` is drawn with the kind's default: a tick, or a radio's dot.
 
 use egui::Ui;
-use pdfcer_core::annot_author::CheckStyle;
 use pdfcer_core::edit::{ForeignAppearance, WidgetEdit};
-use pdfcer_core::forms::{ButtonKind, Field, FieldType, Widget};
+use pdfcer_forms::annot_author::CheckStyle;
+use pdfcer_forms::forms::{ButtonKind, Field, FieldType, Widget};
 
 use crate::text::formfield as t;
 use crate::text::panels::formfield as tp;
@@ -98,14 +98,14 @@ pub fn row(
 mod tests {
     use super::*;
     use pdfcer_core::edit::{EditSession, NewCheckBox, TooltipChoice};
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
 
     /// The edit this row pushes must redraw the box, not only record the
     /// character: the engine recovers the style from `/MK /CA` when it draws.
     #[test]
     fn picking_a_mark_redraws_the_box() {
         let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("forms/demo-form.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
         let rect = Rect {
             llx: 300.0,
@@ -128,7 +128,7 @@ mod tests {
             .expect("the mark is accepted");
         assert!(out.appearance_regenerated, "the box must be redrawn");
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).expect("a form");
+        let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
         let field = form
             .fields
             .iter()

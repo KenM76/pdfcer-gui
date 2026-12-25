@@ -24,7 +24,7 @@
 use super::*;
 use crate::canvas::selection::{AnnotSelection, AnnotTarget};
 use crate::text::markup::NodeEditRefusal as R;
-use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec};
+use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
 
 /// A real document with one markup annotation authored into it, and a selection
 /// naming it.
@@ -43,7 +43,7 @@ fn authored(spec: &MarkupSpec) -> (crate::app::state::OpenDoc, ObjId) {
 /// The outline is arbitrary — nothing here reads it — and the `subtype` and
 /// `locked` fields are not, because [`super::geometry`] reads both.
 fn select(doc: &crate::app::state::OpenDoc, id: ObjId, locked: bool) -> SelectionState {
-    let subtype = pdfcer_core::annot::page_annotations(&doc.session.graph(), doc.pages[0].id)
+    let subtype = pdfcer_annot::annot::page_annotations(&doc.session.graph(), doc.pages[0].id)
         .into_iter()
         .find(|a| a.id == Some(id))
         .map(|a| String::from_utf8_lossy(&a.subtype).into_owned())
@@ -229,7 +229,7 @@ fn the_three_shapes_with_nodes_report_their_geometry() {
 /// anchor, not a ghost anchor.
 #[test]
 fn a_shape_with_no_editable_nodes_shows_no_anchors() {
-    let rect = pdfcer_core::page_tree::Rect {
+    let rect = pdfcer_model::page_tree::Rect {
         llx: 100.0,
         lly: 100.0,
         urx: 200.0,

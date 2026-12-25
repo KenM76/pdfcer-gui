@@ -57,7 +57,7 @@ pub use pdfcer_gui_base::settingspages::text;
 pub use pdfcer_gui_base::settingspages::widgets;
 
 use egui::RichText;
-use pdfcer_core::settings::StoreLocation;
+use pdfcer_settings::StoreLocation;
 
 use pdfcer_gui_base::text::settings as t;
 
@@ -398,7 +398,7 @@ fn saving_page(ui: &mut egui::Ui, draft: &mut Draft) {
 mod tests {
     use super::*;
     use pdfcer_core::pageops::SeparationPolicy;
-    use pdfcer_core::settings::{CmykIntent, Settings};
+    use pdfcer_settings::{CmykIntent, Settings};
 
     /// Every settings-page source, here and in the base crate's
     /// `settingspages`, paired with its module name.

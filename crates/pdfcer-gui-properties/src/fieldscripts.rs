@@ -11,10 +11,10 @@
 //! a combo box (`EditError::FieldScriptWrongFieldType` names the rest).
 
 use egui::Ui;
-use pdfcer_core::form_script::datetime::{DATE_FORMATS, TIME_FORMATS};
-use pdfcer_core::form_script::format::{FormatOutcome, render};
-use pdfcer_core::form_script::{ScriptClass, Trigger};
-use pdfcer_core::forms::{AcroForm, Field, FieldFlags, FieldType};
+use pdfcer_forms::form_script::datetime::{DATE_FORMATS, TIME_FORMATS};
+use pdfcer_forms::form_script::format::{FormatOutcome, render};
+use pdfcer_forms::form_script::{ScriptClass, Trigger};
+use pdfcer_forms::forms::{AcroForm, Field, FieldFlags, FieldType};
 use pdfcer_gui_base::fieldscript::{
     CalcDraft, DraftError, FORMAT_KINDS, FormatDraft, FormatKind, MAX_DECIMALS, OPS, RangeDraft,
     ScriptEdit,
@@ -67,9 +67,9 @@ impl<T> Held<T> {
 struct Drafts {
     epoch: u64,
     tab: Trigger,
-    format_held: Held<pdfcer_core::form_script::FormatHelper>,
-    range_held: Held<pdfcer_core::form_script::AdvisoryHelper>,
-    calc_held: Held<pdfcer_core::form_script::CalcHelper>,
+    format_held: Held<pdfcer_forms::form_script::FormatHelper>,
+    range_held: Held<pdfcer_forms::form_script::AdvisoryHelper>,
+    calc_held: Held<pdfcer_forms::form_script::CalcHelper>,
     format: FormatDraft,
     range: RangeDraft,
     calc: CalcDraft,
@@ -78,7 +78,7 @@ struct Drafts {
 impl Drafts {
     /// Read the field's three triggers from the document.
     fn read(doc: &OpenDoc, fqn: &str, tab: Trigger) -> Self {
-        let inventory = pdfcer_core::form_script::inventory::inventory(&doc.session.view());
+        let inventory = pdfcer_forms::form_script::inventory::inventory(&doc.session.view());
         let class = |trigger: Trigger| {
             inventory
                 .scripts
@@ -94,7 +94,7 @@ impl Drafts {
         let range_held = match class(Trigger::Validate) {
             None => Held::Absent,
             Some(ScriptClass::Advisory(
-                a @ pdfcer_core::form_script::AdvisoryHelper::RangeValidate { .. },
+                a @ pdfcer_forms::form_script::AdvisoryHelper::RangeValidate { .. },
             )) => Held::Helper(a),
             Some(_) => Held::Foreign,
         };

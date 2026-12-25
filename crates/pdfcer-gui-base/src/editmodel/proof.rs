@@ -10,12 +10,12 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::{
     BlockRecognitionOptions, EditOptions, EditRequest, EditableTextModel, FollowerDisposition,
     GlyphRef, ReflowEngine, TextPosition, reflow_recognition_options,
 };
+use pdfcer_model::document::Document;
 
 use super::disposition::{self, Reason};
 
@@ -40,14 +40,14 @@ fn session() -> (EditSession, Vec<u8>) {
 
 /// The index of the run whose text is exactly `needle`, and the matrices in
 /// force at its first glyph.
-fn extract(session: &EditSession) -> pdfcer_core::text_extract::PageText {
+fn extract(session: &EditSession) -> pdfcer_text::text_extract::PageText {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+        &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
     )
     .expect("the page's text extracts")
 }
@@ -126,7 +126,7 @@ fn appended_after_edit(find: &str, replace: &str, opts: &EditOptions) -> Vec<u8>
         .edit_text(&req, opts)
         .expect("the fixture's runs are editable Helvetica");
     let (bytes, _report) = session
-        .to_incremental_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_incremental_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .expect("the session saves incrementally");
     assert!(
         bytes.len() > base.len() && bytes[..base.len()] == base[..],

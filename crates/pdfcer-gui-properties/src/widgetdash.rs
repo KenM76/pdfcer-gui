@@ -89,14 +89,14 @@ pub fn row(
 mod tests {
     use super::*;
     use pdfcer_core::edit::{BorderSpec, BorderStyle, EditSession, NewTextField, TooltipChoice};
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
 
     /// The edit this row pushes must reach `/BS /D` as the pattern the shell's
     /// reader names, which is what the row shows on the next frame.
     #[test]
     fn a_picked_dash_reads_back_as_that_dash() {
         let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("forms/demo-form.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
         let rect = Rect {
             llx: 300.0,
@@ -131,7 +131,7 @@ mod tests {
     #[test]
     fn a_dashed_border_with_no_pattern_reads_as_dashed() {
         let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("forms/demo-form.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
         let mut spec = NewTextField::new(
             0,
@@ -161,7 +161,7 @@ mod tests {
     /// The probe field's first widget, read as the Properties row reads it.
     fn probe_reading(session: &EditSession) -> DashReading {
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).expect("a form");
+        let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
         let field = form
             .fields
             .iter()

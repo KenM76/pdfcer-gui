@@ -197,8 +197,8 @@ pub const fn blend_space_radius() -> &'static str {
 
 /// One blend-space source's name.
 #[must_use]
-pub const fn blend_space_label(src: pdfcer_core::settings::PageBlendSpaceSource) -> &'static str {
-    use pdfcer_core::settings::PageBlendSpaceSource as S;
+pub const fn blend_space_label(src: pdfcer_settings::PageBlendSpaceSource) -> &'static str {
+    use pdfcer_settings::PageBlendSpaceSource as S;
     match src {
         S::DeviceNative => "What the standard literally says",
         S::OutputIntentIfSubtractive => {
@@ -217,8 +217,8 @@ pub const fn blend_space_label(src: pdfcer_core::settings::PageBlendSpaceSource)
 
 /// One blend-space source's description.
 #[must_use]
-pub const fn blend_space_note(src: pdfcer_core::settings::PageBlendSpaceSource) -> &'static str {
-    use pdfcer_core::settings::PageBlendSpaceSource as S;
+pub const fn blend_space_note(src: pdfcer_settings::PageBlendSpaceSource) -> &'static str {
+    use pdfcer_settings::PageBlendSpaceSource as S;
     match src {
         S::DeviceNative => {
             "Strictly conforming, and it cannot show overprint at all -- on screen an overprinted area simply takes the topmost colour. Pick it to reproduce how pdfcer drew pages before this setting existed."

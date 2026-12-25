@@ -15,10 +15,10 @@
 
 use std::collections::HashSet;
 
-use pdfcer_core::page_tree::Rect;
-use pdfcer_core::structure_bounds::read_painted_bounds;
-use pdfcer_core::structure_tree::{StructElement, StructKid, StructureTree};
 use pdfcer_gui_base::tagtree::{TagPick, TagRead, element_at, no_box_reason};
+use pdfcer_model::page_tree::Rect;
+use pdfcer_text::structure_bounds::read_painted_bounds;
+use pdfcer_text::structure_tree::{StructElement, StructKid, StructureTree};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::diag;

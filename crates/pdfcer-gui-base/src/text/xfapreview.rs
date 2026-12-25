@@ -4,7 +4,7 @@
 //! preview window `pdfcer_gui::dialogs::xfa_preview` draws for
 //! `view.form_preview`.
 
-use pdfcer_core::xfa::{LayoutWarning, MergeWarningKind, PaintNoteKind, XfaFieldNoteKind};
+use pdfcer_xfa::{LayoutWarning, MergeWarningKind, PaintNoteKind, XfaFieldNoteKind};
 
 /// The status-line sentence when a dynamic XFA form opens: the pages shown
 /// are the file's stand-in, and the computed ones are open beside them.

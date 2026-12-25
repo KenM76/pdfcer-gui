@@ -8,7 +8,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/saving.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::{EditedStreamCompression, QuadPointOrder, TrailingEol, XrefEntryEol};
+use pdfcer_settings::{EditedStreamCompression, QuadPointOrder, TrailingEol, XrefEntryEol};
 
 use super::{Draft, widgets};
 use crate::text::settings as t;

@@ -26,7 +26,7 @@ pub(super) enum Finished {
     Installed(Box<Result<Installed, InstallError>>),
     #[cfg(feature = "model-download")]
     Downloaded {
-        set: &'static pdfcer_core::ocr::models::FetchableModels,
+        set: &'static pdfcer_ocr::models::FetchableModels,
         outcome: crate::ocr::fetch::Outcome,
         attribution: String,
     },
@@ -93,7 +93,7 @@ impl Job {
     /// Fetch `set`'s pinned files into `dir`.
     #[cfg(feature = "model-download")]
     pub(super) fn download(
-        set: &'static pdfcer_core::ocr::models::FetchableModels,
+        set: &'static pdfcer_ocr::models::FetchableModels,
         dir: PathBuf,
     ) -> Self {
         Self::spawn(move || {

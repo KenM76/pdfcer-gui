@@ -7,8 +7,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/forms/groups.md`.
 
 use crate::text::plural;
-use pdfcer_core::document::EncryptedRefusal;
 use pdfcer_core::edit::EditError;
+use pdfcer_model::document::EncryptedRefusal;
 
 /// How many terminal names the pre-press disclosure prints before it stops
 /// naming them and starts counting them.

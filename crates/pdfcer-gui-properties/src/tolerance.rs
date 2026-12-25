@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/tolerance.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{Tolerance, Unit};
+use pdfcer_dimension::{Tolerance, Unit};
 use pdfcer_gui_base::entry;
 
 use crate::text::panels::dimension as t;

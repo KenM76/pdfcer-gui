@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/text/offpage.md`.
 
-use pdfcer_core::offpage::OffPage;
+use pdfcer_redact::offpage::OffPage;
 
 /// The window's title bar.
 #[must_use]

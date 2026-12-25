@@ -17,7 +17,7 @@
 
 use std::sync::Arc;
 
-use pdfcer_core::writer::Rc4Append;
+use pdfcer_model::writer::Rc4Append;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::rc4 as t;

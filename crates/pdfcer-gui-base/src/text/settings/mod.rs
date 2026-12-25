@@ -63,8 +63,8 @@ pub use shell::*;
 pub use tabface::*;
 pub use tabmemory::*;
 
-use pdfcer_core::settings::StoreKind;
-use pdfcer_core::settings::StoreLocation;
+use pdfcer_settings::StoreKind;
+use pdfcer_settings::StoreLocation;
 
 // ===========================================================================
 // Window chrome

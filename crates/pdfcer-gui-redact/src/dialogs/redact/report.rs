@@ -4,7 +4,7 @@
 //! scrolling body of the Prepared phase, above the gates.
 
 use egui_shell::theme::Theme;
-use pdfcer_core::redact::RedactionReport;
+use pdfcer_redact::RedactionReport;
 
 use super::destination::Destination;
 use super::{FOOTER_RESERVE, PreparedRedaction, REGION_DIALOG, REPORT_FLOOR};

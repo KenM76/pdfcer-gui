@@ -1,13 +1,13 @@
 //! # `text` — the words on one or more pages written out as a plain text file
 
-use pdfcer_core::block_layout::LayoutDiagnostics;
-use pdfcer_core::text_extract::ExtractedText;
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::exporttext::{self, Assembled, TextExportPlan};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 use pdfcer_gui_base::text::export_text as t;
+use pdfcer_text::block_layout::LayoutDiagnostics;
+use pdfcer_text::text_extract::ExtractedText;
 
 use crate::ExportDoc;
 
@@ -80,7 +80,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
         .settings
         .extract_options()
         .with_ocr_layer(plan.ocr_layer);
-    let extracted = match pdfcer_core::text_extract::extract_pages_view(
+    let extracted = match pdfcer_text::text_extract::extract_pages_view(
         &doc.session.view(),
         &plan.pages,
         &options,
@@ -107,7 +107,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
         },
         exporttext::TextOrder::Reading => {
             let (pages, layout) = reading_order(&doc.pages, extracted);
-            let pdfcer_core::block_layout::DocumentLayout {
+            let pdfcer_text::block_layout::DocumentLayout {
                 text, diagnostics, ..
             } = layout;
             Ordered {
@@ -201,13 +201,13 @@ fn receipt(
 /// a blank line between blocks, running headers, footers and page numbers
 /// left out. Pairs with one-based page numbers, as `assemble` expects.
 fn reading_order(
-    pages: &[pdfcer_core::page_tree::Page],
-    extracted: pdfcer_core::text_extract::ExtractedText,
+    pages: &[pdfcer_model::page_tree::Page],
+    extracted: pdfcer_text::text_extract::ExtractedText,
 ) -> (
     Vec<(usize, String)>,
-    pdfcer_core::block_layout::DocumentLayout,
+    pdfcer_text::block_layout::DocumentLayout,
 ) {
-    use pdfcer_core::block_layout::{self, BlockKind, LayoutOptions, PageGeometry};
+    use pdfcer_text::block_layout::{self, BlockKind, LayoutOptions, PageGeometry};
 
     // Geometry per EXTRACTED page, by its own index: `layout_text` pairs
     // `geometry[i]` with `text.pages[i]`, and the export may skip pages.
@@ -217,7 +217,7 @@ fn reading_order(
         .map(|page| {
             pages.get(page.page_index).map_or(
                 PageGeometry::new(
-                    pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+                    pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
                     0,
                 ),
                 |page| PageGeometry::new(page.crop_box, page.rotate),
@@ -247,7 +247,7 @@ fn reading_order(
 }
 
 /// How many blocks reading order left out as running text.
-fn running_left_out(diagnostics: &pdfcer_core::block_layout::LayoutDiagnostics) -> usize {
+fn running_left_out(diagnostics: &pdfcer_text::block_layout::LayoutDiagnostics) -> usize {
     diagnostics
         .running_headers
         .saturating_add(diagnostics.running_footers)
@@ -256,7 +256,7 @@ fn running_left_out(diagnostics: &pdfcer_core::block_layout::LayoutDiagnostics) 
 
 /// The four counters from `TextDiagnostics` that change what an operator
 /// should do next, worded — or nothing, when all four are zero.
-pub fn honesty_notes(diagnostics: &pdfcer_core::text_extract::TextDiagnostics) -> Vec<String> {
+pub fn honesty_notes(diagnostics: &pdfcer_text::text_extract::TextDiagnostics) -> Vec<String> {
     use pdfcer_gui_base::text::export_text as t;
 
     let mut notes = Vec::new();

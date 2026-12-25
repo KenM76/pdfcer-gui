@@ -17,10 +17,8 @@
 //! elsewhere writes a changed value, as one undo step: typed words are never
 //! thrown away, and Ctrl+Z takes them back.
 
-use pdfcer_core::xfa::{
-    ChoiceOpen, ContainerKind, FieldWidget, LayoutPage, MergedForm, field_widget,
-};
 use pdfcer_gui_base::formpreview::FormPreviewAction;
+use pdfcer_xfa::{ChoiceOpen, ContainerKind, FieldWidget, LayoutPage, MergedForm, field_widget};
 
 use crate::text::xfapreview::{self as t, FieldClick};
 use pdfcer_gui_base::appaction::Action;

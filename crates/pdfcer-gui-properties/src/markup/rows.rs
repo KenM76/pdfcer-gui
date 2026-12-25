@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup/rows.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::{Color, LineEnding};
 use pdfcer_core::edit::{MarkupStyle, StyleEdit};
+use pdfcer_forms::annot_author::{Color, LineEnding};
 use pdfcer_gui_base::entry;
 
 use crate::text::panels::properties as t;

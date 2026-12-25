@@ -7,10 +7,10 @@
 //! excepted (see [`magnify`]). Every other render option comes from the
 //! operator's settings through the funnel.
 
-use pdfcer_core::ocr::upscale::Upscale;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::settings::MagnifyFilter;
+use pdfcer_model::page_tree::Page;
+use pdfcer_ocr::upscale::Upscale;
 use pdfcer_render::RenderOptions;
+use pdfcer_settings::MagnifyFilter;
 
 /// The magnification filter `model`'s rasters are drawn with: smooth, except
 /// for PaddleOCR-VL, which reads the display's point sampling. On a smoothed
@@ -19,7 +19,7 @@ use pdfcer_render::RenderOptions;
 /// seconds. It resizes every region itself, so smoothing first buys it
 /// nothing.
 #[must_use]
-pub fn magnify(model: &pdfcer_core::ocr::addons::OcrModel) -> MagnifyFilter {
+pub fn magnify(model: &pdfcer_ocr::addons::OcrModel) -> MagnifyFilter {
     // ui-text-exempt: an engine token, never displayed.
     if model.engine == "paddle-vl" {
         MagnifyFilter::PointSample
@@ -32,7 +32,7 @@ pub fn magnify(model: &pdfcer_core::ocr::addons::OcrModel) -> MagnifyFilter {
 #[must_use]
 pub fn raster_options(
     configured: RenderOptions,
-    model: &pdfcer_core::ocr::addons::OcrModel,
+    model: &pdfcer_ocr::addons::OcrModel,
 ) -> RenderOptions {
     configured.with_image_magnify(magnify(model))
 }
@@ -55,7 +55,7 @@ pub fn raster_size(page: &Page) -> Option<(u32, u32)> {
 /// which resizes every region to its own model's size. Restates the rule
 /// `OcrRunner::load` enforces with `RunnerError::UpscaleUnsupported`.
 #[must_use]
-pub fn can_upscale(model: &pdfcer_core::ocr::addons::OcrModel) -> bool {
+pub fn can_upscale(model: &pdfcer_ocr::addons::OcrModel) -> bool {
     // ui-text-exempt: an engine token, never displayed.
     model.engine != "paddle-vl"
 }
@@ -88,7 +88,7 @@ impl Enlarged {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::ocr::upscale::UpscaleFilter;
+    use pdfcer_ocr::upscale::UpscaleFilter;
 
     #[test]
     fn identity_is_no_enlargement() {
@@ -104,8 +104,8 @@ mod tests {
         assert_eq!((e.from, e.to), ((100, 50), (300, 150)));
     }
 
-    fn model(engine: &str) -> pdfcer_core::ocr::addons::OcrModel {
-        pdfcer_core::ocr::addons::OcrModel {
+    fn model(engine: &str) -> pdfcer_ocr::addons::OcrModel {
+        pdfcer_ocr::addons::OcrModel {
             name: engine.to_owned(),
             engine: engine.to_owned(),
             folder: std::path::PathBuf::new(),

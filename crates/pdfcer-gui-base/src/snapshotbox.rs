@@ -6,7 +6,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/snapshotbox.md`.
 
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 /// The overlay role the box's moving dashes are drawn in.
 pub const ANTS_INK_ROLE: &str = "snapshot_ants_ink"; // ui-text-exempt: a theme role key, never displayed

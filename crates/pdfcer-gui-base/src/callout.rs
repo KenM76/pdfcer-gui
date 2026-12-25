@@ -12,8 +12,8 @@
 //!
 //! Coordinates are PDF user space, points.
 
-use pdfcer_core::annot_author::{FreeTextCallout, LineEnding, TextAnnotSpec};
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{FreeTextCallout, LineEnding, TextAnnotSpec};
+use pdfcer_model::page_tree::Rect;
 
 /// The width of a callout's box when it opens.
 pub const BOX_W: f64 = 144.0;
@@ -148,10 +148,10 @@ mod tests {
             TextAnnotKind::TextBox,
             b,
             "note",
-            pdfcer_core::annot_author::StampName::Approved,
+            pdfcer_forms::annot_author::StampName::Approved,
             &w::DEFAULT_STICKY_ICON,
             w::DEFAULT_STAMP_SIZE,
-            pdfcer_core::annot_author::Color::Gray(0.0),
+            pdfcer_forms::annot_author::Color::Gray(0.0),
         )
         .expect("a text box");
         let TextAnnotSpec::FreeText { rect, frame, .. } = attach(spec, (100.0, 100.0)) else {

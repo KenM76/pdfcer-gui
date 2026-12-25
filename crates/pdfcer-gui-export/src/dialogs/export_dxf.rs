@@ -4,10 +4,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-export/dialogs/export_dxf.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{DimensionModel, GroupId, Unit};
 use pdfcer_core::export::dxf::{
     DxfOptions, DxfScaleSuggestion, DxfText, DxfUnits, DxfVersion, suggest_scale_for_groups,
 };
+use pdfcer_dimension::{DimensionModel, GroupId, Unit};
 use pdfcer_gui_base::entry;
 
 use crate::text::export_dxf as t;
@@ -612,7 +612,7 @@ impl GroupScale {
 
 /// Every group in `model` with a scale set, in the model's order. Each is
 /// asked of the engine alone, so its scale is the engine's arithmetic.
-fn calibrated_groups(model: &pdfcer_core::dimension::DimensionModel) -> Vec<GroupScale> {
+fn calibrated_groups(model: &pdfcer_dimension::DimensionModel) -> Vec<GroupScale> {
     model
         .groups()
         .iter()

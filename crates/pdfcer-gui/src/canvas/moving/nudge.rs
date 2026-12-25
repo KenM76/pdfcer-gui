@@ -53,7 +53,7 @@
 //!   operator can see not working; a key that refuses has nothing.
 
 use egui::Key;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use crate::app::actions::annot::AnnotAction;
 use crate::app::actions::{Action, move_items};

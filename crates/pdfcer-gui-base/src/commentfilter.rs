@@ -172,7 +172,7 @@ pub fn subtypes(rows: &[CommentRow]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     fn row(page: usize, num: u32, subtype: &str, author: Option<&str>, note: Note) -> CommentRow {
         CommentRow {

@@ -244,7 +244,7 @@ fn opacity_row(ui: &mut Ui, page: usize, object: usize, read: &Reading, actions:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::text_extract::TextColor;
+    use pdfcer_text::text_extract::TextColor;
 
     fn reading(fills: Vec<RunFill>) -> ObjectText {
         ObjectText {

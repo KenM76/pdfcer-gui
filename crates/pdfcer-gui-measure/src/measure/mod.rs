@@ -118,18 +118,18 @@ pub fn cycle_snap(ctx: &egui::Context) -> bool {
 
 /// **Read the measure state without creating one.**
 #[must_use]
-pub fn active_group(ctx: &egui::Context) -> Option<pdfcer_core::dimension::GroupId> {
+pub fn active_group(ctx: &egui::Context) -> Option<pdfcer_dimension::GroupId> {
     read(ctx).map(|st| st.group)
 }
 
 thread_local! {
-    static QUEUED_GROUP: std::cell::Cell<Option<pdfcer_core::dimension::GroupId>> =
+    static QUEUED_GROUP: std::cell::Cell<Option<pdfcer_dimension::GroupId>> =
         const { std::cell::Cell::new(None) };
 }
 
 /// **Make `group` the authoring group from the next frame on.** For the apply
 /// phase, which creates a group and has no `egui::Context` to store it with.
-pub fn queue_active_group(group: pdfcer_core::dimension::GroupId) {
+pub fn queue_active_group(group: pdfcer_dimension::GroupId) {
     QUEUED_GROUP.with(|q| q.set(Some(group)));
 }
 
@@ -144,7 +144,7 @@ fn adopt_queued_group(ctx: &egui::Context) {
 }
 
 /// **Choose the group the next ce dimension will join.**
-pub fn set_active_group(ctx: &egui::Context, group: pdfcer_core::dimension::GroupId) {
+pub fn set_active_group(ctx: &egui::Context, group: pdfcer_dimension::GroupId) {
     let mut st = read(ctx).unwrap_or_else(|| MeasureState::new(0));
     if st.group == group {
         return;
@@ -517,7 +517,7 @@ fn place(
 fn take_point(
     pick: &Pick<'_>,
     st: &mut MeasureState,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     p: Point,
     candidate: Option<SnapCandidate>,
     actions: &mut Vec<Action>,

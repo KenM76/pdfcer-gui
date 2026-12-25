@@ -9,11 +9,11 @@
 
 pub use pdfcer_gui_base::editactions::RedactAction;
 
-use pdfcer_core::annot_author::RedactAppearance;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::RedactAppearance;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::prefs::RedactionReach;
+use pdfcer_model::page_tree::Rect;
 
 use super::Host;
 use crate::redact::Staging;
@@ -23,7 +23,7 @@ pub fn apply(
     host: Host,
     doc: &mut OpenDoc,
     action: RedactAction,
-    settings: &pdfcer_core::settings::Settings,
+    settings: &pdfcer_settings::Settings,
     reach: RedactionReach,
 ) {
     match action {
@@ -305,10 +305,10 @@ fn off_page(
                 // and `actions::redactsel` made the same call for the same
                 // clause. Four annotations per sheet would be four rows in
                 // the review list for one gesture on one page.
-                let quads: Vec<pdfcer_core::annot_author::Quad> = rects
+                let quads: Vec<pdfcer_forms::annot_author::Quad> = rects
                     .iter()
                     .copied()
-                    .map(pdfcer_core::annot_author::Quad::from_rect)
+                    .map(pdfcer_forms::annot_author::Quad::from_rect)
                     .collect();
                 let spec = appearance.to_spec(quads);
                 match session.redaction_mut().add_redaction(*page, &spec) {
@@ -528,12 +528,7 @@ fn cancel(host: Host, doc: &mut OpenDoc) {
 // accepted: *"finalizing the document and can't be undone is ok for
 // now."* It is stated at the control, in
 // `destination_open_document_now_tooltip`, rather than discovered.
-fn apply_now(
-    doc: &mut OpenDoc,
-    settings: &pdfcer_core::settings::Settings,
-    marks: usize,
-    pages: usize,
-) {
+fn apply_now(doc: &mut OpenDoc, settings: &pdfcer_settings::Settings, marks: usize, pages: usize) {
     let Some(document) = crate::redact::take_applied_document() else {
         // The dialog parks the document before pushing this action, so
         // an empty slot means the action ran twice. Doing nothing is
@@ -544,7 +539,7 @@ fn apply_now(
         });
         return;
     };
-    let Ok(page_tree) = pdfcer_core::page_tree::pages(&document) else {
+    let Ok(page_tree) = pdfcer_model::page_tree::pages(&document) else {
         // Refused rather than unwrapped. A redacted document whose
         // page tree will not read is an engine defect worth a request,
         // and the operator's own document is still open and intact —

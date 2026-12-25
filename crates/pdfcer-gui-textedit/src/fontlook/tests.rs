@@ -1,6 +1,6 @@
 use super::*;
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 /// One line: "BOLD" in Helvetica-Bold 12 pt, "PLAIN" in Helvetica 12 pt and
 /// "SMALL" in Helvetica 9 pt.
@@ -35,7 +35,7 @@ fn page() -> OpenDoc {
         .as_bytes(),
     );
     let doc = Document::from_bytes(buf).expect("parses");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     OpenDoc::new("look.pdf".into(), EditSession::new(doc), pages)
 }
 

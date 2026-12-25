@@ -4,7 +4,7 @@
 //! formats are the engine's (`pdfcer_core::export::{xlsx, ods}`), called from
 //! the export action. CSV is one file per table; a workbook holds every table,
 //! grouped onto sheets as [`SheetGrouping`] says.
-//! `pdfcer_core::table_detect` finds the tables;
+//! `pdfcer_structure::table_detect` finds the tables;
 //! `pdfcer_gui_export::tables` writes them.
 
 use std::path::{Path, PathBuf};

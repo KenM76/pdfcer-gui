@@ -45,10 +45,10 @@ const SAVED_EVENT: &str = "save-copy";
 /// The size list's combo, closed.
 const SIZE_COMBO: &str = "page-size.size";
 
-/// The entry to click, indexed into `pdfcer_core::paper::PaperSize::ALL`.
+/// The entry to click, indexed into `pdfcer_model::paper::PaperSize::ALL`.
 const A6_INDEX: usize = 6;
 
-/// What the window must say it picked — `pdfcer_core::paper::PaperSize::id`,
+/// What the window must say it picked — `pdfcer_model::paper::PaperSize::id`,
 /// which the engine documents as *"ASCII, lowercase, hyphenated, and must not
 /// change once shipped"*.
 const EXPECTED_SIZE_ID: &str = "a6";

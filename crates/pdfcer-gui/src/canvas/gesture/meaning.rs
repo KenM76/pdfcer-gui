@@ -66,7 +66,7 @@ pub enum DimensionPress {
     Vertex(usize),
     /// On a linear dimension's extension-line grip. Outranks [`Self::Body`]
     /// for [`Self::Vertex`]'s reason.
-    Extension(pdfcer_core::dimension::DimensionEnd),
+    Extension(pdfcer_dimension::DimensionEnd),
     /// On a linear dimension's value text. Outranks [`Self::Body`], because
     /// the text lies inside the body.
     Label,
@@ -178,7 +178,7 @@ pub enum DragKind {
     /// it along the line to change that line's gap. `set_dimension_extension_gap`.
     DimensionExtension {
         /// Which extension line, sampled at the press.
-        end: pdfcer_core::dimension::DimensionEnd,
+        end: pdfcer_dimension::DimensionEnd,
     },
     /// The press was on a **node of a selected markup shape**: drag it, or —
     /// with the Points tool armed and `Ctrl` held — add or remove one.

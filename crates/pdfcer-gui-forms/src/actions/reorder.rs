@@ -6,16 +6,16 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/reorder.md`.
 
 use pdfcer_core::edit::EditError;
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_model::object::ObjId;
 
 /// **Put a page's annotations in a new order** — `OPERATOR_REQUESTS.md` O99.
 pub fn reorder_annotations(
     doc: &mut OpenDoc,
     funnel: Funnel<EditError>,
     page: usize,
-    order: &[pdfcer_core::object::ObjId],
+    order: &[pdfcer_model::object::ObjId],
 ) {
     funnel.run(doc, "reorder-annotations", page, 1, |session| {
         session
@@ -150,7 +150,7 @@ pub fn arrange(
 ///
 fn plan(doc: &OpenDoc, page: usize, id: ObjId, to: ArrangeTo) -> Option<Vec<ObjId>> {
     let page_ref = doc.pages.get(page)?;
-    let all = pdfcer_core::annot::page_annotations(&doc.session.graph(), page_ref.id);
+    let all = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page_ref.id);
 
     // The two lists the permutation is built from. `page_annotations` skips null
     // and non-dictionary entries, so its positions and the raw array's diverge —

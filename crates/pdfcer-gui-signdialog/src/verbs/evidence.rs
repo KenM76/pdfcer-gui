@@ -14,8 +14,8 @@
 use std::path::PathBuf;
 
 use pdfcer_core::edit::EditError;
-use pdfcer_core::sign::ltv::{MaterialKind, ValidationMaterial};
 use pdfcer_gui_base::sign::evidence::{self, Unreadable};
+use pdfcer_sign::sign::ltv::{MaterialKind, ValidationMaterial};
 
 use crate::text::evidence as t;
 use pdfcer_gui_base::editdisclosure::record_note;

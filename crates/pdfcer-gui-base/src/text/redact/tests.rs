@@ -471,7 +471,7 @@ fn the_census_changes_shape_rather_than_only_its_number() {
     assert!(marks_count(3).contains("STILL IN THIS FILE"));
 }
 
-/// Every carrier key `pdfcer_core::redact` can emit or documents.
+/// Every carrier key `pdfcer_redact` can emit or documents.
 ///
 /// Hand-written, and it has to be: the engine's keys are `&'static str`
 /// literals passed to a private `add_carrier`, with no exported list to

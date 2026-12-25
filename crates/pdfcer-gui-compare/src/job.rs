@@ -13,8 +13,8 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use pdfcer_core::compare::{
     CompareError, CompareOptions, CompareReport, RegionMark, Side, compare_documents,
 };
-use pdfcer_core::document::Document;
 use pdfcer_gui_base::pageselection::parse_page_range;
+use pdfcer_model::document::Document;
 use pdfcer_render::{VisualCompareOptions, VisualCompareReport, visual_compare};
 
 use super::Options;
@@ -108,7 +108,7 @@ fn run(request: Request) -> Result<Found, String> {
 type Pages = (Option<Vec<usize>>, Option<Vec<usize>>);
 
 fn pages_of(old: &Document, new: &Document, options: &Options) -> Result<Pages, String> {
-    let count = |doc: &Document| pdfcer_core::page_tree::pages(doc).map_or(0, |p| p.len());
+    let count = |doc: &Document| pdfcer_model::page_tree::pages(doc).map_or(0, |p| p.len());
     let parse = |spec: &str, n: usize, which: &str| -> Result<Option<Vec<usize>>, String> {
         if spec.trim().is_empty() {
             return Ok(None);

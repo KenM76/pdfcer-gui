@@ -15,8 +15,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use pdfcer_core::edit::DeskewEncoding;
-use pdfcer_core::ocr::upscale::UpscaleFilter;
 use pdfcer_core::vector::{ImageSource, VectorObject};
+use pdfcer_ocr::upscale::UpscaleFilter;
 
 use crate::runlog::{self as step, Folded, Logged, Outcome};
 use crate::text::deskew as t;
@@ -671,7 +671,7 @@ mod tests {
     #[test]
     fn every_offered_factor_reaches_the_engine_unchanged() {
         let mut f = crate::ocrwidgets::upscale::MIN_FACTOR;
-        while f <= pdfcer_core::ocr::upscale::MAX_FACTOR {
+        while f <= pdfcer_ocr::upscale::MAX_FACTOR {
             assert!((f32::from(halves(f)) / 2.0 - f).abs() < f32::EPSILON, "{f}");
             f += 0.5;
         }

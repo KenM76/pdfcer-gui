@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **40 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
+## `wanted` — a real gap — **38 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -110,8 +110,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
-| **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **wanted — G350, for O475 (double-click a text box to retype it in place).** The caret is placed from the authored rectangle, which is right for a plain box and wrong for a callout. |
-| **The ocrs detection model download** — `pdfcer_ocr_pins` `OCRS` pin, `text-detection.rten` | **wanted — G354, for the Manage OCR models… download.** The pinned host returns HTTP 403 for the whole bucket, so fetching the ocrs engine fails for everyone; point the pin at a host that serves the same bytes. The GUI reads the pin and needs no change. Driven: `ocr_models_download_into_the_models_folder` (FAILS). |
 
 ### Forms (AcroForm)
 
@@ -166,7 +164,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
+## `blocked` — waiting on something named — **1 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -183,7 +181,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -194,7 +192,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
+## `declined` — deliberately no surface — **22 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -213,6 +211,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, declined) | Why |
 |---|---|
+| **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **shipped — `pdfcer_gui_textedit::freetext::paint` lays the draft's lines, selection and caret out from `layout_box` (G350, consumed at v0.200.0).** The outline stays on the authored rectangle. Not driven at this pin. O475 (double-click an existing box to retype it in place) is still unbuilt; this was its engine blocker. |
 | Note text on markup at author time — `/Contents`, `/T` and `/M` … | **declined on the engine's own argument, which this shell reached independently.** A geometric markup has no text-entry moment — it is authored on mouse-release from geometry alone — and a dialog on every shape a reviewer draws is the interaction nobody ships. Author-time note text is the wrong verb for this shell; `set_markup_note` on a finished shape is the right one, and it ships. |
 | `CLIP_VERSION_PRE_MARKUP_CARRY`, `CLIP_VERSION_PRE_REPLY_COUNT`, `encode_carry`, `decode_carry` — the clip format's own markup-carry machinery | **declined, deliberately: these are the FORMAT, and the shell must never touch them.** They are the serialisation of the `MarkupCarry` this shell consumes. `encode_carry`/`decode_carry` are how the clip's bytes are written and read, and `CLIP_VERSION_PRE_MARKUP_CARRY` exists so the operator can run two builds side by side out of two folders and copy in one to paste in the other — the engine picks the **lowest version that fully represents the clip's annotations**, so a blanket bump would break every paste between his two builds in exchange for protecting a case that does not arise. This shell calls `to_bytes`/`from_bytes` and nothing else: a shell that encoded its own carry would be a second implementation of a format with one owner, and the version negotiation would then have two places to be wrong. Named here so the drift gate records that they were read and understood. |
 | `pdfcer_core::edit::CommandKind::SetAnnotationFlags` | **declined — the undo entry, and nothing here reads `CommandKind`.** Its value is that the gesture is one `Ctrl+Z`, which this shell gets by the verb existing, not by naming the variant. Same standing as `ReshapeAnnotation` below. |
@@ -241,7 +240,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **635 of 697** <!-- counted by tools/walk-engine-backlog.py, 2026-12-11; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **638 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -249,6 +248,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **Page scaling keeps measurement scales true** — `ScaleReport::measures_copied`, `measures_reused`, `viewports_copied`, `annotations_copied` | **shipped — Scale pages… scales with the engine's default (`SharedMeasure::NewCopy`), so a scale shared with unscaled pages stays true for them. The page-scale trace carries every copy counter, and the status says what was copied or reused (`pdfcer_gui_pages::text::page_scale`).** Not yet offered: the reuse-a-matching-scale choice. The shell cannot tell whether a selection shares a scale, so it is waiting on G355 (`PageOps::shared_measures`). |
+| **Page scaling never leaves a redaction mark behind its content** — `ScaleRefusal::Redaction` | **shipped — Scale pages… shows the engine's refusal sentence (`EditError::ScaleRefused` is transparent and numbers pages from 1), and nothing is written.** Not driven at this pin. |
 | **Edit verbs on the `LinksMut` handle** — `add_link`, `set_link_border`, `set_link_target` | **shipped — every call site reaches them through `session.links_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **Edit verbs on the `PageOpsMut` handle** — `set_page_boxes` | **shipped — every call site reaches them through `session.page_ops_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **PaddleOCR reads its `det.yml` post-process thresholds** and keeps an ideographic space as a dictionary entry | **shipped — engine-side, no surface.** Recognise text loads PaddleOCR models through the engine, which applies the thresholds at load. |
@@ -347,6 +348,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **The ocrs detection model download** — `pdfcer_ocr_pins` `OCRS` pin, `text-detection.rten` | **shipped — Manage OCR models… reads the pin, so the moved host reaches the download with no shell change (G354, consumed at v0.200.0).** `ocr_models_download_into_the_models_folder` has not been re-driven at this pin. |
 | **Edit verbs on the `TextEditsMut` handle** — `edit_block_text`, `merge_text_runs_in_form`, `set_text_run_width_in_form`, `split_text_object_in_form`, `text_object_split_plan_in_form` and the module `pdfcer_core::edit::block_text` | **shipped — every call site reaches them through `session.text_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **Edit verbs on the `TextEdits` handle** — `block_at_point`, `edit_block_text_preview` | **shipped — every call site reaches them through `session.text()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **Ask whether OCR run options are acceptable before loading the model** — `pdfcer_ocr_host::check_options` | **shipped — consumed, G170.** `ocr::reading_offer` probes *No word lists*, a word file and *Read by layout* one at a time through `check_options` (refused only by `RunnerError::DictionariesUnsupported` for the first two; layout accepted outright), and `dialogs::ocr_reading` draws exactly what it accepts, traced `ocr-reading-offer … source=check_options`. `ocr::check_reading` asks again of the whole choice and shows a refusal in the engine's sentence under the group (`ocr-reading-refused`). `ocr::reads_by_layout`, `can_drop_word_lists` and `takes_word_files` are deleted. Driven: `word_lists_reach_the_program_that_reads_them` (program add-on: lists off and word files drawn, no layout) and `enlarging_pages_reaches_the_recogniser` (`ocrs`: lists off only); falsified by drawing word files whatever the answer (red on `ocrs`). `reading_by_layout_layers_each_region_apart` carries the vision-model case (lists kept, layout drawn) and skips on a build without the layout model. |

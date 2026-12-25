@@ -6,7 +6,7 @@
 //! [`OrderAction`] arranges the panel's list (`/D /Order`) and nothing else.
 
 use pdfcer_core::edit::{HiddenLayerPolicy, LayerContentPolicy, LayerEdit};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::layerorder::Move;
 

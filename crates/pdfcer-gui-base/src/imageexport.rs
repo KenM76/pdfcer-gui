@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::settings::presets::RenderStandard;
 use pdfcer_render::export::Rgb;
+use pdfcer_settings::presets::RenderStandard;
 
 /// Which writer an export goes through.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

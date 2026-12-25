@@ -1,6 +1,6 @@
 use super::*;
 use crate::canvas::selection::{AnnotKind, AnnotSelection};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 fn member(num: u32, x: f32, locked: bool) -> AnnotSelection {
     AnnotSelection {

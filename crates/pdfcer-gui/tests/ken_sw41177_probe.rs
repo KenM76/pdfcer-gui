@@ -25,8 +25,8 @@
 //! cargo test --test ken_sw41177_probe -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 const FIXTURE: &str = "target/scratch/docs/SW41177-ken.pdf";
 
@@ -36,14 +36,14 @@ const HIS_TEXT: &str = "USE SPACERS";
 /// The page's text through the session's own view, the way
 /// `canvas::textedit::facewall` reads it — overlay included, not the file on
 /// disk.
-fn page_text(session: &EditSession, index: usize) -> Option<pdfcer_core::text_extract::PageText> {
+fn page_text(session: &EditSession, index: usize) -> Option<pdfcer_text::text_extract::PageText> {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).ok()?;
-    pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).ok()?;
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         pages.get(index)?,
         index,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .ok()
 }
@@ -231,12 +231,12 @@ fn what_happens_with_the_pinned_request_the_shell_actually_sends() {
 
     let (index, span, target, run_text) = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("page 0 extracts with provenance");
 
@@ -338,14 +338,14 @@ fn how_many_runs_actually_hit_the_ambiguity_refusal_and_is_the_remedy_real() {
     use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, TextPosition};
 
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
 
     for (page_index, page) in pages.iter().enumerate().take(4) {
-        let Ok(text) = pdfcer_core::text_extract::extract_page_view(
+        let Ok(text) = pdfcer_text::text_extract::extract_page_view(
             &view,
             page,
             page_index,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         ) else {
             continue;
         };
@@ -463,12 +463,12 @@ fn which_cells_on_his_bom_sheet_does_the_engine_actually_refuse() {
     let plans: Vec<(usize, String, bool)> = {
         let session = session().expect("a session");
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[page],
             page,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("the sheet extracts");
         let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
@@ -504,12 +504,12 @@ fn which_cells_on_his_bom_sheet_does_the_engine_actually_refuse() {
         let Some(mut session) = session() else { return };
         let (span, target) = {
             let view = session.view();
-            let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-            let text = pdfcer_core::text_extract::extract_page_view(
+            let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+            let text = pdfcer_text::text_extract::extract_page_view(
                 &view,
                 &pages[page],
                 page,
-                &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+                &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
             )
             .expect("the sheet extracts");
             let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
@@ -613,12 +613,12 @@ fn which_characters_can_he_type_into_his_bom_sheet() {
         let Some(mut session) = session() else { return };
         let (index, span, target, run_text) = {
             let view = session.view();
-            let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-            let text = pdfcer_core::text_extract::extract_page_view(
+            let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+            let text = pdfcer_text::text_extract::extract_page_view(
                 &view,
                 &pages[page],
                 page,
-                &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+                &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
             )
             .expect("the sheet extracts");
             let Some((i, run)) = text
@@ -730,12 +730,12 @@ fn measure_page(page: usize) {
     {
         let Some(session) = session() else { return };
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[page],
             page,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("the sheet extracts");
         for (i, run) in text.runs.iter().enumerate() {
@@ -777,12 +777,12 @@ fn measure_page(page: usize) {
             let Some(mut session) = session() else { return };
             let (span, target, run_text) = {
                 let view = session.view();
-                let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-                let text = pdfcer_core::text_extract::extract_page_view(
+                let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+                let text = pdfcer_text::text_extract::extract_page_view(
                     &view,
                     &pages[page],
                     page,
-                    &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+                    &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
                 )
                 .expect("the sheet extracts");
                 let Some((i, run)) = text
@@ -859,7 +859,7 @@ fn his(path: &str) -> Option<EditSession> {
 fn can_his_drawings_be_rewritten_in_full_for_a_redaction() {
     for path in HIS_FILES {
         let Some(session) = his(path) else { continue };
-        match session.to_full_bytes(&pdfcer_core::writer::SaveOptions::identity()) {
+        match session.to_full_bytes(&pdfcer_model::writer::SaveOptions::identity()) {
             Ok((bytes, report)) => println!(
                 "{path}: FULL REWRITE OK — {} bytes, report {report:?}",
                 bytes.len()
@@ -1011,12 +1011,12 @@ fn can_he_edit_text_after_the_block_it_lives_in_has_been_reflowed() {
     // range or silently re-wraps a paragraph the operator never clicked in.
     let (run_index, block, run_text) = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("page 0 extracts with provenance");
         let Some((i, run)) = text
@@ -1094,12 +1094,12 @@ fn can_he_edit_text_after_the_block_it_lives_in_has_been_reflowed() {
     // does.
     let after = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("page 0 re-extracts after the reflow")
     };
@@ -1194,7 +1194,7 @@ fn how_many_content_streams_does_each_of_his_sheets_carry() {
             .filter(|id| {
                 matches!(
                     session.value(**id),
-                    Some(pdfcer_core::object::Object::Stream(s)) if s.data_span.len > 0
+                    Some(pdfcer_model::object::Object::Stream(s)) if s.data_span.len > 0
                 )
             })
             .count();
@@ -1277,12 +1277,12 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
     // --- 2. reflow the block that text lives in -----------------------------
     let block = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("page 0 extracts with provenance");
         let Some((i, _)) = text
@@ -1343,12 +1343,12 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
     // --- 3. edit the reflowed text ------------------------------------------
     let (i, pin, run_text) = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("page 0 re-extracts after the reflow");
         let Some((i, run)) = text

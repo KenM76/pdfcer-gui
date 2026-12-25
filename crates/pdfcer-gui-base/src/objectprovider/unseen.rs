@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::{ObjectModelProvider, TargetId};
 
@@ -84,9 +84,9 @@ impl ObjectModelProvider {
 mod tests {
     use super::TargetId;
     use crate::opendoc::OpenDoc;
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::document::Document;
+    use pdfcer_model::object::ObjId;
 
     const OUTER: ObjId = ObjId::new(4, 0);
 
@@ -128,7 +128,7 @@ mod tests {
             .as_bytes(),
         );
         let doc = Document::from_bytes(buf).expect("the page parses");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         OpenDoc::new("nested-layers.pdf".into(), EditSession::new(doc), pages)
     }
 

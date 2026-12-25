@@ -849,7 +849,7 @@ pub fn zoom_anchor_offset(
 #[must_use]
 pub fn pdf_rect_to_canvas(
     rect: (f64, f64, f64, f64),
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<egui::Rect> {
     let (left, bottom, right, top) = rect;
     let a = crate::viewer::pdf_space_to_canvas(egui::pos2(left as f32, bottom as f32), page)?;

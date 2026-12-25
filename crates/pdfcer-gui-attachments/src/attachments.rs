@@ -3,10 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-attachments/attachments.md`.
 
-use pdfcer_core::attachments::{self, Attachment, AttachmentKind};
+use pdfcer_attach::{self as attachments, Attachment, AttachmentKind};
 use pdfcer_core::edit::EditError;
 #[cfg(test)]
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -38,7 +38,8 @@ pub fn apply(doc: &mut OpenDoc, action: AttachmentAction, host: &Host) {
             height,
             rgba,
         } => {
-            let image = pdfcer_core::image_import::ImportedImage::from_rgba8(width, height, &rgba);
+            let image =
+                pdfcer_import::image_import::ImportedImage::from_rgba8(width, height, &rgba);
             crate::models::set_poster(doc, &artwork, image.map_err(|e| e.to_string()), host);
         }
         AttachmentAction::SetModelViews {
@@ -74,12 +75,7 @@ pub fn apply(doc: &mut OpenDoc, action: AttachmentAction, host: &Host) {
 }
 
 /// **Attach the clipboard's file**, disclosing a replacement if there was one.
-fn paste(
-    doc: &mut OpenDoc,
-    clip: &pdfcer_core::attachments::AttachmentClip,
-    replacing: bool,
-    host: &Host,
-) {
+fn paste(doc: &mut OpenDoc, clip: &pdfcer_attach::AttachmentClip, replacing: bool, host: &Host) {
     let name = clip.name.clone();
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
@@ -339,7 +335,7 @@ mod tests {
     /// The engine's own two-kinds fixture, listed.
     fn both_kinds() -> Vec<Attachment> {
         let path = engine_fixture("attachments/both-kinds.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let listed = attachments::list_attachments(&doc);
         assert_eq!(
             listed.len(),
@@ -472,7 +468,7 @@ mod tests {
     #[test]
     fn a_hostile_attachment_name_cannot_escape_the_chosen_folder() {
         let path = engine_fixture("attachments/hostile-names.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let listed = attachments::list_attachments(&doc);
         assert!(
             !listed.is_empty(),
@@ -511,8 +507,8 @@ mod tests {
     fn the_suggested_path_is_the_document_s_folder_and_the_attachment_s_name() {
         let path = engine_fixture("pageops/four-pages.pdf");
         let doc_path = path.clone();
-        let document = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
         let open = OpenDoc::new(path, pdfcer_core::edit::EditSession::new(document), pages);
 
         let suggested = suggested_path(&open, "quote.xlsx");

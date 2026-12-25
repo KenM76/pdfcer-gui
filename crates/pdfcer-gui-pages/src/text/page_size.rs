@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/text/page_size.md`.
 
-use pdfcer_core::paper::PaperSize;
+use pdfcer_model::paper::PaperSize;
 
 /// The window's title.
 #[must_use]

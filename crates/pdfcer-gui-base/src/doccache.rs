@@ -3,10 +3,10 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use pdfcer_core::annot::PageLinks;
-use pdfcer_core::fontinfo::FontInventory;
-use pdfcer_core::outline::DestinationReader;
-use pdfcer_core::text_extract::PageText;
+use pdfcer_annot::annot::PageLinks;
+use pdfcer_annot::outline::DestinationReader;
+use pdfcer_fonts::fontinfo::FontInventory;
+use pdfcer_text::text_extract::PageText;
 
 use crate::objectprovider::ObjectModelProvider;
 
@@ -70,7 +70,7 @@ pub struct SessionModel {
 ///
 /// Two things make it affordable, and both are choices rather than luck:
 ///
-/// 1. **One page, not the document.** `pdfcer_core::text_extract` publishes a
+/// 1. **One page, not the document.** `pdfcer_text::text_extract` publishes a
 ///    per-page twin of every entry point — `extract_page_view` beside
 ///    `extract_document_view` — and it exists for exactly this consumer: its
 ///    own doc comment names *"the GUI's in-place text-edit model and Copy
@@ -84,7 +84,7 @@ pub struct SessionModel {
 ///    nothing asks for it unless a text gesture is live — see
 ///    `canvas::interact`'s step 4a.
 ///
-/// `extract_page_view`: pdfcer_core::text_extract::extract_page_view
+/// `extract_page_view`: pdfcer_text::text_extract::extract_page_view
 ///
 /// # The revision is the SESSION's, and that is not the same choice Find made
 ///
@@ -127,7 +127,7 @@ pub struct LabelCache {
     /// stores no labels or its page tree will not walk.
     pub labels: RefCell<Vec<String>>,
     /// The ranges as stored; empty when there are none.
-    pub ranges: RefCell<Vec<pdfcer_core::page_labels::LabelRange>>,
+    pub ranges: RefCell<Vec<pdfcer_pagemarks::page_labels::LabelRange>>,
 }
 
 /// **Which of the current page's runs have no show operator of their own** -
@@ -174,7 +174,7 @@ pub struct FontCache {
     /// first build. See [`PageObjectCache::built_for`] for the borrow
     /// argument this `Cell` is half of.
     pub built_for: Cell<Option<u64>>,
-    /// The inventory. `pdfcer_core::fontinfo::inventory` is **infallible** —
+    /// The inventory. `pdfcer_fonts::fontinfo::inventory` is **infallible** —
     /// it reports problems in its `diagnostics` rather than in a `Result`
     /// (core API trap T-9.8) — so there is no error arm here, and an empty
     /// inventory does not mean a clean document.

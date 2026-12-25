@@ -32,7 +32,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/textannot.md`.
 
 use crate::wordmarkup::{StampSize, TextAnnotKind};
-use pdfcer_core::annot_author::{StampName, StickyIcon};
+use pdfcer_forms::annot_author::{StampName, StickyIcon};
 
 /// Said when a callout is dragged on a rotated page.
 #[must_use]

@@ -12,7 +12,7 @@
 pub(crate) mod clip;
 
 use egui::Ui;
-use pdfcer_core::attachments::{Attachment, AttachmentKind, NameSource};
+use pdfcer_attach::{Attachment, AttachmentKind, NameSource};
 
 use crate::app::actions::Action;
 use crate::app::actions::attachments::{AttachmentAction, AttachmentRef};
@@ -58,7 +58,7 @@ impl std::fmt::Debug for AttachmentsUi {
 pub fn body(ui: &mut Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
     let (listed, notes) = {
         let view = doc.session.view();
-        pdfcer_core::attachments::list_attachments_with_notes(&view)
+        pdfcer_attach::list_attachments_with_notes(&view)
     };
 
     // The trace is the only oracle a driven check has while the operator is at
@@ -376,8 +376,8 @@ mod tests {
     /// Everything the engine's two-kinds fixture lists.
     fn both_kinds() -> Vec<Attachment> {
         let path = engine_fixture("attachments/both-kinds.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        pdfcer_core::attachments::list_attachments(&doc)
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        pdfcer_attach::list_attachments(&doc)
     }
 
     /// **The two kinds are described differently, and the page one names its
@@ -422,7 +422,7 @@ mod tests {
         // reports no id, and must therefore offer nothing.
         let unnameable = AttachmentKind::PageAnnotation {
             page_index: 0,
-            page_id: pdfcer_core::object::ObjId::new(1, 0),
+            page_id: pdfcer_model::object::ObjId::new(1, 0),
             annot_id: None,
             icon: None,
         };
@@ -465,8 +465,8 @@ mod tests {
     #[test]
     fn a_hostile_name_is_shown_and_not_quietly_repaired() {
         let path = engine_fixture("attachments/hostile-names.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let listed = pdfcer_core::attachments::list_attachments(&doc);
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let listed = pdfcer_attach::list_attachments(&doc);
         let traversal = listed
             .iter()
             .find(|a| a.name.contains("..") || a.name.contains('/') || a.name.contains('\\'));

@@ -83,7 +83,7 @@ impl Direct {
     pub(super) fn new(doc: &OpenDoc) -> Self {
         let graph = doc.session.graph();
         let annotated = doc.pages.iter().any(|page| {
-            pdfcer_core::annot::page_annotations(&graph, page.id)
+            pdfcer_annot::annot::page_annotations(&graph, page.id)
                 .iter()
                 .any(|a| a.subtype != b"Link")
         });

@@ -9,9 +9,9 @@
 //! offers the command for the pictures in it. The window is
 //! `dialogs::shrink_images`.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::{ImageSource, VectorObject};
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_model::object::ObjId;
 
 use crate::app::PdfcerApp;
 use crate::app::state::{OpenDoc, Status};

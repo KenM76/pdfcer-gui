@@ -23,9 +23,9 @@
 
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use pdfcer_core::document::{Document, LoadOptions};
 use pdfcer_core::prepress::{OverprintUse, overprint_use, pdfx_claim, pdfx_output_intents};
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::document::{Document, LoadOptions};
+use pdfcer_model::view::DocumentView;
 
 use crate::prefs::overprint::PrintClaims;
 use crate::secret::Secret;

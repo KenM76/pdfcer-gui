@@ -4,7 +4,7 @@
 //! numbering, and the receipt its commit raises. Design:
 //! `docs/modules/pdfcer-gui-pages/dialogs/bates.md`.
 
-use pdfcer_core::bates::{BatesError, BatesPosition};
+use pdfcer_pagemarks::bates::{BatesError, BatesPosition};
 
 /// The window's title.
 #[must_use]
@@ -125,6 +125,14 @@ pub fn problem(e: &BatesError) -> String {
             "The distance from the edges must be 0 or more and the text size above 0.".to_owned()
         }
         BatesError::NoPages => "No pages are selected.".to_owned(),
+        BatesError::TooWide {
+            page,
+            label,
+            width,
+            room,
+        } => format!(
+            "\u{201c}{label}\u{201d} is {width} pt wide but page {page} has {room} pt for it. Shorten it, or use a smaller text size or distance from the edge."
+        ),
         other => other.to_string(),
     }
 }

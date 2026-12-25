@@ -21,16 +21,16 @@
 //!
 //! ## What this module does NOT own
 //!
-//! The **fit** — [`pdfcer_core::dimension::fit_circle_taubin`] — and the
+//! The **fit** — [`pdfcer_dimension::fit_circle_taubin`] — and the
 //! **authored value**, `pdfcer-core`'s own `DimensionKind`. Nothing here
 //! computes a centre, a radius or a residual. What it owns is *composition*:
 //! which points are in the set and how they get in and out.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/circpick.md`.
 
-use pdfcer_core::dimension::{CentreMarkSpec, DimensionKind, FitCircle, fit_circle_taubin};
 use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::SnapKind;
+use pdfcer_dimension::{CentreMarkSpec, DimensionKind, FitCircle, fit_circle_taubin};
 
 /// **Where one picked point came from** — the disclosure that makes a free
 /// position honest.

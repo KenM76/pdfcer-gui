@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-docprops/fonts.md`.
 
-use pdfcer_core::fontinfo::{
+use pdfcer_fonts::fontinfo::{
     FontInventory, FontRecord, Program, Removability, RemovabilityUnknown, Surface,
 };
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -168,6 +168,12 @@ fn reason_text(removability: &Removability) -> String {
             }
             RemovabilityUnknown::NoDescendant => t::font_reason_unknown_no_descendant().to_owned(),
             RemovabilityUnknown::NoWidths => t::font_reason_unknown_no_widths().to_owned(),
+            RemovabilityUnknown::NonstandardGlyphNames => {
+                crate::text::font_reason_unknown_nonstandard_glyph_names().to_owned()
+            }
+            RemovabilityUnknown::MalformedDifferences => {
+                crate::text::font_reason_unknown_malformed_differences().to_owned()
+            }
             // `RemovabilityUnknown` is `#[non_exhaustive]`. A reason this
             // build does not know must render as the general "not
             // established" sentence, never as a confident one.
@@ -221,7 +227,7 @@ fn usage_lines(ui: &mut egui::Ui, f: &FontRecord) {
         ui.label(t::font_no_pages_line());
     } else {
         ui.label(t::font_pages_line(
-            &pdfcer_core::fontinfo::format_page_ranges(&f.pages),
+            &pdfcer_fonts::fontinfo::format_page_ranges(&f.pages),
             f.pages.len(),
         ));
     }
@@ -240,8 +246,8 @@ fn usage_lines(ui: &mut egui::Ui, f: &FontRecord) {
 }
 
 /// Render one font's `fsType` state.
-fn fs_type_lines(ui: &mut egui::Ui, fs: &pdfcer_core::fontinfo::FsType) {
-    use pdfcer_core::fontinfo::{EmbeddingPermission, FsType};
+fn fs_type_lines(ui: &mut egui::Ui, fs: &pdfcer_fonts::fontinfo::FsType) {
+    use pdfcer_fonts::fontinfo::{EmbeddingPermission, FsType};
     match fs {
         FsType::NotApplicable => {
             ui.label(t::font_fstype_no_field());
@@ -280,14 +286,14 @@ fn fs_type_lines(ui: &mut egui::Ui, fs: &pdfcer_core::fontinfo::FsType) {
 
 #[cfg(test)]
 mod tests {
-    use pdfcer_core::fontinfo::{Program, Removability};
+    use pdfcer_fonts::fontinfo::{Program, Removability};
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// Build the inventory a panel body would read, from a fixture.
-    fn inventory(rel: &str) -> pdfcer_core::fontinfo::FontInventory {
+    fn inventory(rel: &str) -> pdfcer_fonts::fontinfo::FontInventory {
         let path = engine_fixture(rel);
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        pdfcer_core::fontinfo::inventory(&doc.view())
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        pdfcer_fonts::fontinfo::inventory(&doc.view())
     }
 
     /// **A font whose codes are glyph indices into its own program is

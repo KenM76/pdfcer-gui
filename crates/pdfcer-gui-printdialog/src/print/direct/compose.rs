@@ -17,9 +17,9 @@
 //! - Composing works on a scratch session opened from the print-ready copy's
 //!   bytes. The operator's editing session is never handed to the engine.
 
-use pdfcer_core::document::Document;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_model::document::Document;
 use pdfcer_print::compose::{Composed, Paper, Request, Shape};
 use pdfcer_print::imposition::PosterSpec;
 

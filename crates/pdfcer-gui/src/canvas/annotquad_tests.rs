@@ -29,8 +29,8 @@
 #![cfg(test)]
 
 use crate::canvas::annotquad::*;
-use pdfcer_core::annot_author::{Color, MarkupSpec};
-use pdfcer_core::object::ObjId;
+use pdfcer_forms::annot_author::{Color, MarkupSpec};
+use pdfcer_model::object::ObjId;
 
 /// The authored rectangle: deliberately **not square**, so a bug that swapped
 /// width for height, or that returned an axis-aligned bounding box, is visible
@@ -54,7 +54,7 @@ fn turned(degrees: f64) -> (crate::app::state::OpenDoc, ObjId) {
         .add_markup(
             0,
             &MarkupSpec::Square {
-                rect: pdfcer_core::page_tree::Rect {
+                rect: pdfcer_model::page_tree::Rect {
                     llx: X0,
                     lly: Y0,
                     urx: X0 + W,
@@ -218,7 +218,7 @@ fn the_engine_owns_the_placement_and_this_module_only_projects() {
             let name = r.file_name();
             let name = name.to_string_lossy();
             if !name.is_empty() && rev.starts_with(name.as_ref()) {
-                // `pdfcer_core::annot` re-exports the crate that declares it.
+                // `pdfcer_annot::annot` re-exports the crate that declares it.
                 for krate in ["pdfcer-annot", "pdfcer-core"] {
                     let candidate = r.path().join(format!("crates/{krate}/src/annot.rs"));
                     if source.is_none() && candidate.exists() {
@@ -248,7 +248,7 @@ fn the_engine_owns_the_placement_and_this_module_only_projects() {
 
     assert!(
         body.contains("pub appearance_matrix:"),
-        "★★★ `pdfcer_core::annot::Annotation` NO LONGER HAS `appearance_matrix`, at engine \
+        "★★★ `pdfcer_annot::annot::Annotation` NO LONGER HAS `appearance_matrix`, at engine \
          revision {rev}.\n\
          \n\
          `canvas::annotquad` is a thin adapter over that field and over \n\

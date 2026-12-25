@@ -11,10 +11,10 @@ use egui_shell::theme::Theme;
 
 use crate::host::{Host, Pick, Seam};
 use crate::secret::Secret;
-use pdfcer_core::document::EncryptedRefusal;
-use pdfcer_core::sign::apply::MdpPermission;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_model::document::EncryptedRefusal;
+use pdfcer_sign::sign::apply::MdpPermission;
 
 use crate::text::protect as tp;
 use crate::text::sign as t;
@@ -518,7 +518,7 @@ impl SignDialog {
                     // ui-text-exempt: trace tokens, never displayed.
                     IdentityFailure::Unreadable(_) => "unreadable",
                     IdentityFailure::Import(
-                        pdfcer_core::sign::pkcs12::Pkcs12Error::MacMismatch { .. },
+                        pdfcer_sign::sign::pkcs12::Pkcs12Error::MacMismatch { .. },
                     ) => "wrong-passphrase",
                     IdentityFailure::Import(_) => "refused",
                 };

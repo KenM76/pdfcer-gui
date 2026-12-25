@@ -7,9 +7,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/formdraft.md`.
 
-use pdfcer_core::fontdata::Std14;
-use pdfcer_core::forms::MkColor;
-use pdfcer_core::vartext::TextColor;
+use pdfcer_fonts::fontdata::Std14;
+use pdfcer_fonts::vartext::TextColor;
+use pdfcer_forms::forms::MkColor;
 
 use crate::formfieldkind::FormFieldKind;
 
@@ -83,10 +83,10 @@ pub struct Draft {
     /// **Check box / radio** — whether it starts on.
     pub checked: bool,
     /// **Check box** — the mark drawn when it is on.
-    pub check_style: pdfcer_core::annot_author::CheckStyle,
+    pub check_style: pdfcer_forms::annot_author::CheckStyle,
     /// **Radio button** — the mark drawn when it is chosen. `Circle`, the
     /// default, is the dot and writes no `/MK /CA`.
-    pub radio_style: pdfcer_core::annot_author::CheckStyle,
+    pub radio_style: pdfcer_forms::annot_author::CheckStyle,
     /// **Choice** — the options, one per line.
     ///
     /// Held as one string rather than a `Vec<String>` because that is what the
@@ -174,8 +174,8 @@ impl Draft {
             // is what Acrobat writes and is therefore what most scripts expect.
             export_value: "Yes".to_owned(), // ui-text-exempt: a PDF /AS name written into the file, never displayed as UI copy
             checked: false,
-            check_style: pdfcer_core::annot_author::CheckStyle::Check,
-            radio_style: pdfcer_core::annot_author::CheckStyle::Circle,
+            check_style: pdfcer_forms::annot_author::CheckStyle::Check,
+            radio_style: pdfcer_forms::annot_author::CheckStyle::Circle,
             options: String::new(),
             combo: true,
             editable: false,
@@ -257,7 +257,7 @@ impl TextLook {
     /// draws in black (§12.7.3.3).
     #[must_use]
     pub fn from_da(da: &[u8]) -> Option<Self> {
-        let parsed = pdfcer_core::vartext::parse_default_appearance(da).ok()?;
+        let parsed = pdfcer_fonts::vartext::parse_default_appearance(da).ok()?;
         Some(Self {
             font: builtin_face(&parsed.font_name)?,
             size: parsed.font_size,
@@ -271,7 +271,7 @@ impl TextLook {
 #[must_use]
 pub fn builtin_face(key: &[u8]) -> Option<Std14> {
     let name = std::str::from_utf8(key).ok()?;
-    if let Some(font) = pdfcer_core::fontdata::std14_by_base_font(name) {
+    if let Some(font) = pdfcer_fonts::fontdata::std14_by_base_font(name) {
         return Some(font);
     }
     // ui-text-exempt: /DA resource keys read out of a file, never displayed

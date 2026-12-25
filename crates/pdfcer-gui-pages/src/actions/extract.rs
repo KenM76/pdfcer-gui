@@ -250,7 +250,7 @@ mod tests {
     /// that were asked for.**
     #[test]
     fn an_extraction_writes_exactly_the_pages_it_was_given() {
-        use pdfcer_core::document::Document;
+        use pdfcer_model::document::Document;
 
         let doc = open_fixture(FOUR_PAGES);
         let target = scratch("extracted.pdf");
@@ -271,7 +271,7 @@ mod tests {
             "a freestanding PDF, not a fragment"
         );
         let reopened = Document::load(&target).expect("the extraction must open");
-        let pages = pdfcer_core::page_tree::pages(&reopened).expect("its page tree must walk");
+        let pages = pdfcer_model::page_tree::pages(&reopened).expect("its page tree must walk");
         assert_eq!(
             pages.len(),
             2,
@@ -292,7 +292,7 @@ mod tests {
     /// **An extraction carries the operator's unsaved edits.**
     #[test]
     fn an_extraction_carries_unsaved_edits() {
-        use pdfcer_core::document::Document;
+        use pdfcer_model::document::Document;
 
         let mut doc = open_fixture(FOUR_PAGES);
         let before = doc.pages[0].rotate;
@@ -314,7 +314,7 @@ mod tests {
         .expect("the extraction must be written");
 
         let reopened = Document::load(&target).expect("the extraction must open");
-        let pages = pdfcer_core::page_tree::pages(&reopened).expect("its page tree must walk");
+        let pages = pdfcer_model::page_tree::pages(&reopened).expect("its page tree must walk");
         assert_eq!(pages.len(), 1);
         assert_eq!(
             pages[0].rotate,
@@ -329,8 +329,8 @@ mod tests {
     /// `i ii 1 2` show `i ii` in the new file under Keep and `1 2` under Drop.
     #[test]
     fn the_labels_choice_reaches_the_new_file() {
-        use pdfcer_core::document::Document;
-        use pdfcer_core::page_labels::{label_ranges, page_labels};
+        use pdfcer_model::document::Document;
+        use pdfcer_pagemarks::page_labels::{label_ranges, page_labels};
 
         let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("labelled-pages.pdf");
         for (labels, want, ranges) in [
@@ -357,10 +357,10 @@ mod tests {
     fn ce_dimension(
         session: &mut pdfcer_core::edit::EditSession,
         page: usize,
-        group: pdfcer_core::dimension::GroupId,
-    ) -> pdfcer_core::object::ObjId {
-        use pdfcer_core::dimension::DimensionKind;
+        group: pdfcer_dimension::GroupId,
+    ) -> pdfcer_model::object::ObjId {
         use pdfcer_core::vector::Point;
+        use pdfcer_dimension::DimensionKind;
         let kind = DimensionKind::Perimeter {
             points: vec![
                 Point::new(100.0, 100.0),
@@ -385,9 +385,9 @@ mod tests {
     /// ce dimension sits on a page that is not taken.
     #[test]
     fn an_extraction_keeps_the_ce_dimension_groups() {
-        use pdfcer_core::dimension::{DimStandard, NumberFormat, ScaleState, Unit};
-        use pdfcer_core::document::Document;
         use pdfcer_core::edit::EditSession;
+        use pdfcer_dimension::{DimStandard, NumberFormat, ScaleState, Unit};
+        use pdfcer_model::document::Document;
 
         let mut doc = open_fixture(FOUR_PAGES);
         let mut group = None;

@@ -8,13 +8,13 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/wordmarkup.md`.
 
-use pdfcer_core::annot_author::{
+use pdfcer_fonts::fontdata::Std14;
+use pdfcer_fonts::vartext::{Quadding, TextColor};
+use pdfcer_forms::annot_author::{
     AttachmentIcon, Color, FreeTextFrame, MediaTempAccess, ScreenTrigger, SoundIcon, StampName,
     StampStyle, StickyIcon, TextAnnotSpec,
 };
-use pdfcer_core::fontdata::Std14;
-use pdfcer_core::page_tree::Rect;
-use pdfcer_core::vartext::{Quadding, TextColor};
+use pdfcer_model::page_tree::Rect;
 
 /// Which text-bearing annotation is being placed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

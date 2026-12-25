@@ -8,10 +8,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/rulers.md`.
 
 use egui::{Pos2, Rect, Ui};
-use pdfcer_core::page_tree::Page;
 pub(super) use pdfcer_gui_measure::rulers::{
     Anchor, Axis, Gutters, Ladder, PAGE_SPAN_ALPHA, Scale, reserve,
 };
+use pdfcer_model::page_tree::Page;
 
 use crate::app::state::OpenDoc;
 use crate::canvas::mapping::PageMapping;

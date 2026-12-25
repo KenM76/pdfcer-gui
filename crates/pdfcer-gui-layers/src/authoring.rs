@@ -11,8 +11,8 @@
 
 use pdfcer_core::edit::{LayerContentPolicy, LayerEdit, LayerIntent, LayerOutputState};
 use pdfcer_core::layers::{Layer, Layers};
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::LayerAction;
+use pdfcer_model::object::ObjId;
 
 use crate::text::panels::layeredit as t;
 use pdfcer_gui_base::appaction::Action;

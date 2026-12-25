@@ -9,7 +9,7 @@
 
 use egui::Ui;
 use pdfcer_core::edit::FieldEdit;
-use pdfcer_core::forms::{Field, FieldFlags};
+use pdfcer_forms::forms::{Field, FieldFlags};
 
 use crate::drafts::FieldDrafts;
 use crate::text::panels::choiceopts as spell;

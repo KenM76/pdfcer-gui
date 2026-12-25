@@ -6,7 +6,7 @@
 
 use egui::Ui;
 use pdfcer_3d::{LightFrame, LightingScheme};
-use pdfcer_core::threed::ThreeDLighting;
+use pdfcer_threed::ThreeDLighting;
 
 use super::ModelView;
 use crate::text::model3d as m;

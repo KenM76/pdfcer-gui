@@ -95,8 +95,8 @@ struct Picture {
 /// Render the clip's own one-page PDF onto white.
 fn picture(clip: &ObjectClip) -> Option<Picture> {
     let pdf = clip.to_pdf();
-    let doc = pdfcer_core::document::Document::from_bytes(pdf.bytes).ok()?;
-    let pages = pdfcer_core::page_tree::pages(&doc).ok()?;
+    let doc = pdfcer_model::document::Document::from_bytes(pdf.bytes).ok()?;
+    let pages = pdfcer_model::page_tree::pages(&doc).ok()?;
     let page = pages.first()?;
     let (w_pt, h_pt) = pdf.size;
     let scale = scale_for(w_pt, h_pt)?;

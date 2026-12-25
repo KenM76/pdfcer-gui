@@ -2,14 +2,14 @@
 //! as the Properties panel edits them
 //!
 //! The engine authors only the helpers it can read back
-//! (`pdfcer_core::form_script`): there is no free-text route into `/AA`. So
+//! (`pdfcer_forms::form_script`): there is no free-text route into `/AA`. So
 //! each tab here is a *draft* of one helper — read from what the field holds,
 //! edited in the panel, and turned back into a helper (or `None`, which
 //! clears) when Apply is pressed. A draft that cannot be a helper says why
 //! instead.
 
-use pdfcer_core::form_script::datetime::{DATE_FORMATS, TIME_FORMATS};
-use pdfcer_core::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, SimpleOp};
+use pdfcer_forms::form_script::datetime::{DATE_FORMATS, TIME_FORMATS};
+use pdfcer_forms::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, SimpleOp};
 
 /// One script verb, as `FieldAction::SetScript` carries it. `None` clears.
 #[derive(Debug, Clone, PartialEq)]
@@ -141,7 +141,7 @@ impl FormatDraft {
             }
             Some(FormatHelper::Date { index }) => {
                 d.kind = FormatKind::Date;
-                if let Some(f) = pdfcer_core::form_script::datetime::date_format(*index) {
+                if let Some(f) = pdfcer_forms::form_script::datetime::date_format(*index) {
                     f.clone_into(&mut d.date);
                     d.date_index = Some(*index);
                 }
@@ -199,7 +199,7 @@ impl FormatDraft {
         }
         let read_as = self
             .date_index
-            .filter(|i| pdfcer_core::form_script::datetime::date_format(*i) == Some(typed));
+            .filter(|i| pdfcer_forms::form_script::datetime::date_format(*i) == Some(typed));
         Ok(match read_as {
             Some(index) => FormatHelper::Date { index },
             None => FormatHelper::DateEx {

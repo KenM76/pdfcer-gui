@@ -79,7 +79,7 @@ impl PdfcerApp {
         }
         if let Status::Open(doc) = &self.status {
             set.set("doc.open");
-            if pdfcer_core::xfa::form_kind(&*doc.session).is_dynamic() {
+            if pdfcer_xfa::form_kind(&*doc.session).is_dynamic() {
                 set.set("doc.xfa_dynamic");
             }
             crate::app::rc4::publish(doc, &mut set);

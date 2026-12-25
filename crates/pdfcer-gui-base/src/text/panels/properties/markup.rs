@@ -175,9 +175,9 @@ pub const fn markup_line_end_label() -> &'static str {
 /// One line-ending style, in the operator's words.
 #[must_use]
 pub const fn markup_line_ending_name(
-    ending: pdfcer_core::annot_author::LineEnding,
+    ending: pdfcer_forms::annot_author::LineEnding,
 ) -> &'static str {
-    use pdfcer_core::annot_author::LineEnding as L;
+    use pdfcer_forms::annot_author::LineEnding as L;
     // Exhaustive on purpose, with no wildcard: `LineEnding` is NOT
     // `#[non_exhaustive]`, so an ending the engine learns to draw breaks this
     // match at compile time rather than silently reaching a fallback word. That

@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::settings::AcrobatTrustStore;
-use pdfcer_core::signature::SignatureVerdict;
-use pdfcer_core::trust_store::{self, SourceCounts, TrustAnchorSet};
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_pkix::trust_store::{self, SourceCounts, TrustAnchorSet};
+use pdfcer_settings::AcrobatTrustStore;
+use pdfcer_sign::signature::SignatureVerdict;
 
 #[cfg(test)]
 mod tests;
@@ -127,7 +127,7 @@ pub struct Store {
     /// usable anchor pool, and an operator whose signer happens to be one of
     /// the refused entries would otherwise see an inexplicable `Untrusted`.
     pub undecodable: usize,
-    /// The anchors themselves, for [`pdfcer_core::signature::verify_all_with_trust`].
+    /// The anchors themselves, for [`pdfcer_sign::signature::verify_all_with_trust`].
     pub anchors: TrustAnchorSet,
 }
 
@@ -228,7 +228,7 @@ pub fn examine<G: ObjectGraph + ?Sized>(
     // path with its own chance of disagreeing — it is the same call with an
     // empty hand.
     let pool = anchors.as_ref().map(|(_, store)| &store.anchors);
-    let verdicts = pdfcer_core::signature::verify_all_with_trust(graph, bytes, pool);
+    let verdicts = pdfcer_sign::signature::verify_all_with_trust(graph, bytes, pool);
     Report {
         anchors: anchors.map_or_else(
             || describe_absence(setting, configured_path),

@@ -288,7 +288,7 @@ fn write_and_report(doc: &OpenDoc, target: &Path) -> bool {
 
 /// **The sentence a staged-redaction save owes, and why it is not the ordinary
 /// receipt.**
-fn redaction_receipt(doc: &OpenDoc, target: &Path, report: &pdfcer_core::redact::RedactionReport) {
+fn redaction_receipt(doc: &OpenDoc, target: &Path, report: &pdfcer_redact::RedactionReport) {
     let residuals = crate::redact::residual_count(report, None);
     crate::diag::trace(|| {
         format!(

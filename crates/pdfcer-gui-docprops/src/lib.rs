@@ -67,6 +67,7 @@ mod security;
 mod stamps;
 /// **Export structure** and **compile hand edits** — the editable dump.
 pub mod structure;
+mod text;
 
 /// The region this panel publishes.
 pub const REGION: &str = "properties.info"; // ui-text-exempt: trace region name, never displayed
@@ -401,7 +402,7 @@ fn recovery_note(ui: &mut Ui, doc: &OpenDoc) {
 const DROPPED_NUMBERS_SHOWN: usize = 12;
 
 /// **Draw what recovery threw away**, split by the engine's two reasons.
-fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_core::recover::RecoveryReport) {
+fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_model::recover::RecoveryReport) {
     if report.objects_dropped.is_empty() {
         return;
     }
@@ -409,7 +410,7 @@ fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_core::recover::RecoveryRepo
     let mut mismatched: Vec<u32> = Vec::new();
     for dropped in &report.objects_dropped {
         match dropped.reason {
-            pdfcer_core::recover::DropReason::IdMismatch => mismatched.push(dropped.number),
+            pdfcer_model::recover::DropReason::IdMismatch => mismatched.push(dropped.number),
             _ => unreadable.push(dropped.number),
         }
     }
@@ -499,7 +500,7 @@ fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     ui.add_space(4.0);
 }
 
-use pdfcer_core::parser::DuplicateKeyPolicy;
+use pdfcer_model::parser::DuplicateKeyPolicy;
 
 /// **Which reading to offer, given the one in effect** — the whole of
 /// [`reread_control`]'s judgement, separated from its drawing.
@@ -541,7 +542,7 @@ fn reread_control(ui: &mut Ui, doc: &OpenDoc, duplicates: usize, actions: &mut V
             format!(
                 "reread-requested policy={} duplicates={duplicates}",
                 pdfcer_gui_base::opendoc::policy_token(
-                    pdfcer_core::document::LoadOptions::new().with_duplicate_keys(policy)
+                    pdfcer_model::document::LoadOptions::new().with_duplicate_keys(policy)
                 )
             )
         });
@@ -586,7 +587,7 @@ mod tests {
         // the condition under which a rename upstream lands as a silent
         // behaviour change rather than a compile error. This binding is that
         // compile error.
-        let dropped: &[pdfcer_core::recover::DroppedObject] = &report.objects_dropped;
+        let dropped: &[pdfcer_model::recover::DroppedObject] = &report.objects_dropped;
         let mut numbers: Vec<u32> = dropped.iter().map(|d| d.number).collect();
         numbers.sort_unstable();
         assert_eq!(
@@ -608,7 +609,7 @@ mod tests {
         let unreadable = report
             .objects_dropped
             .iter()
-            .filter(|d| d.reason != pdfcer_core::recover::DropReason::IdMismatch)
+            .filter(|d| d.reason != pdfcer_model::recover::DropReason::IdMismatch)
             .count();
         let mismatched = report.objects_dropped.len() - unreadable;
         let summary = t::dropped_summary(unreadable, mismatched);

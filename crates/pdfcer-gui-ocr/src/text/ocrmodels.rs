@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/catalog.md`.
 
-use pdfcer_core::ocr::addon_manifest::AddonKind;
+use pdfcer_ocr::addon_manifest::AddonKind;
 
 use crate::ocr::catalog::{Choice, Unrunnable};
 

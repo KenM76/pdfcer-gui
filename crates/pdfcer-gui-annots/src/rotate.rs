@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/lib.md`, Item notes.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 
@@ -144,7 +144,7 @@ pub(crate) fn set_rotation(doc: &mut AnnotDoc<'_>, id: ObjId, pivot: (f64, f64),
 /// **Turn a ce dimension about a pivot.**
 pub(crate) fn rotate_dimension(
     doc: &mut AnnotDoc<'_>,
-    dimension: pdfcer_core::dimension::DimensionId,
+    dimension: pdfcer_dimension::DimensionId,
     annot: ObjId,
     pivot: (f64, f64),
     degrees: f64,

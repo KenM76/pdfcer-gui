@@ -10,7 +10,7 @@
 use crate::viewer::remembered::absolute;
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::settings;
+use pdfcer_settings as settings;
 
 use crate::guidemodel::Guides;
 

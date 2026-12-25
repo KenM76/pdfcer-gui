@@ -2,10 +2,10 @@
 //!
 //! Shared by the Forms panel (a field's `/RV`) and the Comments panel (an
 //! annotation's `/RC`): both are §12.7.3.4 rich text, parsed by
-//! `pdfcer_core::richtext::parse` into runs, and both owe the operator the
+//! `pdfcer_forms::richtext::parse` into runs, and both owe the operator the
 //! formatting pdfcer shows as plain text.
 
-use pdfcer_core::richtext::{Align, Run};
+use pdfcer_forms::richtext::{Align, Run};
 
 /// The distinct formatting `runs` carry, emphasis first, then size, family
 /// and colour, then alignment. Empty when no run sets anything.

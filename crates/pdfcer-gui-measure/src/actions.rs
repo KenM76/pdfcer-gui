@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/actions.md`.
 
 /// A colour as `space:c1,c2,..` for a trace line: the space the file stores.
-fn colour_key(colour: pdfcer_core::annot_author::Color) -> String {
-    use pdfcer_core::annot_author::Color;
+fn colour_key(colour: pdfcer_forms::annot_author::Color) -> String {
+    use pdfcer_forms::annot_author::Color;
     let (space, parts) = match colour {
         Color::Gray(v) => ("gray", vec![v]),
         Color::Rgb(r, g, b) => ("rgb", vec![r, g, b]),
@@ -17,9 +17,9 @@ fn colour_key(colour: pdfcer_core::annot_author::Color) -> String {
 use std::ops::{Deref, DerefMut};
 
 use crate::funnel::Funnel;
-#[cfg(test)]
-use pdfcer_core::dimension::{DimStandard, DimensionId, ScaleState, Unit};
 use pdfcer_core::edit::{EditError, EditSession};
+#[cfg(test)]
+use pdfcer_dimension::{DimStandard, DimensionId, ScaleState, Unit};
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -63,11 +63,7 @@ fn vector_edit(
 /// `set_dimension_label` owns the whole contract — the
 /// whitespace-only refusal, keeping the measurement, and regenerating
 /// the appearance at the new caption.
-fn set_label(
-    doc: &mut DimDoc<'_>,
-    dimension: pdfcer_core::dimension::DimensionId,
-    label: Option<&str>,
-) {
+fn set_label(doc: &mut DimDoc<'_>, dimension: pdfcer_dimension::DimensionId, label: Option<&str>) {
     let page = doc.view.page_index;
     vector_edit(doc, "dimension-label", page, 1, |session| {
         session.dimensions_mut().set_dimension_label(dimension, label).map(|report| {
@@ -103,8 +99,8 @@ fn set_label(
 fn add_group(
     doc: &mut DimDoc<'_>,
     name: &str,
-    format: pdfcer_core::dimension::NumberFormat,
-    scale_from: Option<pdfcer_core::dimension::GroupId>,
+    format: pdfcer_dimension::NumberFormat,
+    scale_from: Option<pdfcer_dimension::GroupId>,
     author_into: bool,
 ) {
     let unit = format.unit;
@@ -158,7 +154,7 @@ fn add_group(
 
 /// Add a group set up like `template`, then trace whether the new group's
 /// scale, format, standard and style read back equal to the template's.
-fn add_group_like(doc: &mut DimDoc<'_>, name: &str, template: pdfcer_core::dimension::GroupId) {
+fn add_group_like(doc: &mut DimDoc<'_>, name: &str, template: pdfcer_dimension::GroupId) {
     vector_edit(doc, "add-dimension-group-like", 0, 1, |session| {
         let id = session
             .dimensions_mut()
@@ -187,8 +183,8 @@ fn add_group_like(doc: &mut DimDoc<'_>, name: &str, template: pdfcer_core::dimen
 
 /// A fraction mode as a trace token: `decimal:<places>`, `reduced:<den>` or
 /// `kept:<den>`.
-fn fraction_key(fraction: pdfcer_core::dimension::FractionMode) -> String {
-    use pdfcer_core::dimension::FractionMode;
+fn fraction_key(fraction: pdfcer_dimension::FractionMode) -> String {
+    use pdfcer_dimension::FractionMode;
     match fraction {
         FractionMode::Decimal { places } => format!("decimal:{places}"),
         FractionMode::Fraction {
@@ -204,8 +200,8 @@ fn fraction_key(fraction: pdfcer_core::dimension::FractionMode) -> String {
 
 /// The trace's word for what a commit draws: `circular+mark` and
 /// `centre-mark` tell the circular tool's two switches apart.
-fn shape_token(kind: &pdfcer_core::dimension::DimensionKind) -> &'static str {
-    use pdfcer_core::dimension::DimensionKind as K;
+fn shape_token(kind: &pdfcer_dimension::DimensionKind) -> &'static str {
+    use pdfcer_dimension::DimensionKind as K;
     match kind {
         K::Circular {
             centre_mark: Some(_),
@@ -220,7 +216,7 @@ fn shape_token(kind: &pdfcer_core::dimension::DimensionKind) -> &'static str {
 
 /// The trace's word for a commit's anchors: `-`, or `index:target:role`
 /// joined by commas.
-fn anchor_tokens(anchors: &[(usize, pdfcer_core::dimension::Anchor)]) -> String {
+fn anchor_tokens(anchors: &[(usize, pdfcer_dimension::Anchor)]) -> String {
     if anchors.is_empty() {
         return "-".to_owned();
     }
@@ -325,7 +321,7 @@ const fn constraint_token(c: pdfcer_core::vector::AxisConstraint) -> &'static st
 
 /// One `dimension-member-shown` line per member of `group`: the text each
 /// one reads now, as the engine derives it from the group's scale and format.
-fn trace_members_shown(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
+fn trace_members_shown(doc: &OpenDoc, group: pdfcer_dimension::GroupId) {
     if !crate::diag::enabled() {
         return;
     }
@@ -346,7 +342,7 @@ fn trace_members_shown(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
 /// One `dimension-member-style` line per member of `group`: the resolved
 /// dash, opacity and circle dash each will draw with, and the tier each
 /// came from.
-fn trace_members_style(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
+fn trace_members_style(doc: &OpenDoc, group: pdfcer_dimension::GroupId) {
     if !crate::diag::enabled() {
         return;
     }
@@ -355,8 +351,8 @@ fn trace_members_style(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
         return;
     };
     for member in model.members(group) {
-        let drawn = pdfcer_core::dimension::resolve_style(g, &member.style);
-        let from = pdfcer_core::dimension::style_provenance(g, &member.style);
+        let drawn = pdfcer_dimension::resolve_style(g, &member.style);
+        let from = pdfcer_dimension::style_provenance(g, &member.style);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(
@@ -384,7 +380,7 @@ fn trace_members_style(doc: &OpenDoc, group: pdfcer_core::dimension::GroupId) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::DEFAULT_GROUP_ID;
+    use pdfcer_dimension::DEFAULT_GROUP_ID;
 
     /// The blast-radius predicate agrees with the module header's table.
     #[test]

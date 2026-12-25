@@ -2,7 +2,7 @@
 //!
 //! A PDF can say how it wants to be printed: `/ViewerPreferences`' scaling,
 //! duplex, tray-by-size, page ranges and copies, read by
-//! `pdfcer_core::print_presets::print_presets`. As Acrobat does, the Print
+//! `pdfcer_pagemarks::print_presets::print_presets`. As Acrobat does, the Print
 //! dialog opens with these in place of the remembered settings, and lists
 //! which ones it used under the scale choices. `/Enforce [/PrintScaling]`
 //! fixes actual size: the scale choices are then greyed, with the reason on
@@ -13,8 +13,8 @@
 //! still equal to what the document put there is saved as the remembered
 //! value it displaced ([`keep_own_habits`]).
 
-use pdfcer_core::print_presets::{PresetDuplex, PresetScaling, PrintPresets};
 use pdfcer_gui_base::printspooler::{Duplex, ScaleMode};
+use pdfcer_pagemarks::print_presets::{PresetDuplex, PresetScaling, PrintPresets};
 
 use super::PrintDialog;
 use super::tabs::PrintRange;
@@ -84,7 +84,7 @@ pub(super) fn apply(dialog: &mut PrintDialog, presets: &PrintPresets, page_count
         .into_iter()
         .flatten()
     {
-        if boundary != pdfcer_core::print_presets::PresetBoundary::CropBox {
+        if boundary != pdfcer_pagemarks::print_presets::PresetBoundary::CropBox {
             notes.push(t::boundary(boundary.name()));
         }
     }

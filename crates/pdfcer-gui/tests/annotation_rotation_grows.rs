@@ -37,8 +37,8 @@
 //! test needing to know anything about the page's own content, and it fails
 //! loudly — see `diff_box` — when the mark was not drawn at all.
 
-use pdfcer_core::annot_author::{Color, MarkupSpec};
 use pdfcer_core::edit::EditSession;
+use pdfcer_forms::annot_author::{Color, MarkupSpec};
 
 /// The authored rectangle. Deliberately not square, and deliberately in clear
 /// space on the fixture's first page.
@@ -57,7 +57,7 @@ const PIVOT: (f64, f64) = (X0 + W / 2.0, Y0 + H / 2.0);
 /// antialiasing noise the diff picks up — without making the render slow.
 const SCALE: f32 = 2.0;
 
-fn fixture() -> pdfcer_core::document::Document {
+fn fixture() -> pdfcer_model::document::Document {
     let path =
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/four-pages.pdf");
     assert!(
@@ -66,7 +66,7 @@ fn fixture() -> pdfcer_core::document::Document {
          (200, 400)",
         path.display()
     );
-    pdfcer_core::document::Document::load(&path).expect("the fixture loads")
+    pdfcer_model::document::Document::load(&path).expect("the fixture loads")
 }
 
 /// Page 1 rendered at [`SCALE`], as raw RGB triples plus the row stride.
@@ -77,7 +77,7 @@ fn fixture() -> pdfcer_core::document::Document {
 /// page before any of these edits.
 fn pixels(session: &EditSession) -> (u32, Vec<[u8; 3]>) {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&session.graph()).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages_in(&session.graph()).expect("a page tree");
     let options = pdfcer_render::RenderOptions::default();
     let rendered = pdfcer_render::render_page_with_view(&view, &pages[0], SCALE, &options)
         .expect("the page rasterizes");
@@ -118,7 +118,7 @@ fn diff_box(base: &(u32, Vec<[u8; 3]>), other: &(u32, Vec<[u8; 3]>)) -> (u32, u3
 
 fn square() -> MarkupSpec {
     MarkupSpec::Square {
-        rect: pdfcer_core::page_tree::Rect {
+        rect: pdfcer_model::page_tree::Rect {
             llx: X0,
             lly: Y0,
             urx: X0 + W,
@@ -261,10 +261,10 @@ fn the_same_total_rotation_draws_the_same_picture_however_many_turns_it_takes() 
 fn an_annotation_with_no_artwork_and_no_geometry_still_grows_and_says_which_rule() {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/square-no-appearance.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let mut session = EditSession::new(doc);
-    let pages = pdfcer_core::page_tree::pages_in(&session.graph()).expect("a page tree");
-    let id = pdfcer_core::annot::page_annotations(&session.graph(), pages[0].id)
+    let pages = pdfcer_model::page_tree::pages_in(&session.graph()).expect("a page tree");
+    let id = pdfcer_annot::annot::page_annotations(&session.graph(), pages[0].id)
         .into_iter()
         .find(|a| a.subtype == b"Square")
         .and_then(|a| a.id)

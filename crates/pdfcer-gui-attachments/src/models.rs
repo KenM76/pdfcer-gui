@@ -1,7 +1,7 @@
 //! Placing a 3D model on a page, and saving an embedded one's data out to a file.
 
-use pdfcer_core::image_import::ImportedImage;
-use pdfcer_core::threed::{
+use pdfcer_import::image_import::ImportedImage;
+use pdfcer_threed::{
     ThreeDArtwork, ThreeDFormat, ThreeDMeasurement, ThreeDSavedView, extract_3d, list_3d_with_notes,
 };
 
@@ -255,7 +255,7 @@ pub fn pick_poster(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
     };
     match std::fs::read(&source) {
         Ok(picture) => {
-            let image = pdfcer_core::image_import::import(&picture).map_err(|e| e.to_string());
+            let image = pdfcer_import::image_import::import(&picture).map_err(|e| e.to_string());
             set_poster(doc, artwork, image, host);
         }
         Err(error) => {
@@ -433,8 +433,8 @@ fn still_listed(doc: &OpenDoc, artwork: &ThreeDArtwork) -> bool {
 #[cfg(test)]
 mod tests {
     use pdfcer_core::edit::{EditSession, MarkupOptions};
-    use pdfcer_core::page_tree::Rect;
-    use pdfcer_core::threed::{ThreeDFormat, ThreeDSpec, extract_3d, list_3d_with_notes};
+    use pdfcer_model::page_tree::Rect;
+    use pdfcer_threed::{ThreeDFormat, ThreeDSpec, extract_3d, list_3d_with_notes};
 
     /// **A model put in is listed once and reads back byte for byte** — the
     /// pair the section and the save verb rely on.

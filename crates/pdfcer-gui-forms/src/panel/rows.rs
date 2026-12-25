@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 
-use pdfcer_core::forms::{ButtonKind, Field, FieldFlags, FieldType, FieldValue};
-use pdfcer_core::object::ObjId;
+use pdfcer_forms::forms::{ButtonKind, Field, FieldFlags, FieldType, FieldValue};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_model::object::ObjId;
 
 use crate::panel::edit::FormEdit;
 use crate::text::forms as t;
@@ -233,7 +233,7 @@ fn rich_text_row(ui: &mut egui::Ui, field: &Field, out: &mut Vec<FormEdit>) {
             .default_style
             .as_ref()
             .map(|d| String::from_utf8_lossy(d).into_owned());
-        match pdfcer_core::richtext::parse(&text, ds.as_deref()) {
+        match pdfcer_forms::richtext::parse(&text, ds.as_deref()) {
             Ok(runs) => (
                 t::form_field_rich_text_summary(&runs),
                 Some(t::form_field_rich_text_runs_tooltip(&runs)),

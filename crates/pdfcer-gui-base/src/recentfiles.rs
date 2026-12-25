@@ -11,7 +11,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use pdfcer_core::settings;
+use pdfcer_settings as settings;
 
 /// The list's file name, inside the settings directory.
 pub const RECENT_FILE: &str = "recent.txt"; // ui-text-exempt: a file name, never displayed as copy

@@ -29,7 +29,7 @@ const CREATE: &str = "new-document.create";
 /// The line `app::blank::document_sized` emits after the re-parse.
 const SIZED_EVENT: &str = "new-document-sized";
 
-/// The index of A3 in `pdfcer_core::paper::PaperSize::ALL`.
+/// The index of A3 in `pdfcer_model::paper::PaperSize::ALL`.
 const A3_INDEX: usize = 3;
 
 /// A3's short side and long side, in millimetres.

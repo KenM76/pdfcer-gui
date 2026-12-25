@@ -6,7 +6,7 @@
 use crate::dimensionoverrides as overrides;
 
 use egui::Ui;
-use pdfcer_core::dimension::{DimensionId, DimensionKind, DimensionRecord};
+use pdfcer_dimension::{DimensionId, DimensionKind, DimensionRecord};
 
 use crate::text::panels::dimension as t;
 use pdfcer_gui_base::annotkind::AnnotKind;
@@ -124,7 +124,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
         if display.raw_page_units {
             // Verbatim. The engine owns this wording so shells cannot invent
             // their own — `03-capabilities.md` §1.5 obligation 2.
-            ui.weak(pdfcer_core::dimension::NO_SCALE_DISCLOSURE);
+            ui.weak(pdfcer_dimension::NO_SCALE_DISCLOSURE);
         }
     }
 
@@ -222,7 +222,7 @@ fn circle_toggle(ui: &mut Ui, id: DimensionId, shown: bool, actions: &mut Vec<Ac
 fn centre_mark_toggles(
     ui: &mut Ui,
     id: DimensionId,
-    mark: Option<pdfcer_core::dimension::CentreMarkSpec>,
+    mark: Option<pdfcer_dimension::CentreMarkSpec>,
     required: bool,
     actions: &mut Vec<Action>,
 ) {
@@ -264,7 +264,7 @@ fn centre_mark_toggles(
 /// The extension-lines switch and the angle entry of a mark that exists.
 /// The angle is a draft while it is dragged or typed and lands in `spec`
 /// when the drag ends or the entry loses focus, so one gesture is one commit.
-fn mark_spec_rows(ui: &mut Ui, id: DimensionId, spec: &mut pdfcer_core::dimension::CentreMarkSpec) {
+fn mark_spec_rows(ui: &mut Ui, id: DimensionId, spec: &mut pdfcer_dimension::CentreMarkSpec) {
     let r = ui
         .checkbox(&mut spec.extension_lines, t::centre_mark_extension_lines())
         .on_hover_text(t::centre_mark_extension_lines_hover());

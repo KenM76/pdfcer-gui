@@ -1,7 +1,7 @@
 //! The Delete route's precedence and its capability gates.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::fieldset::FieldSet;
+use pdfcer_model::object::ObjId;
 
 use super::{Ask, Route, route};
 use crate::app::state::SelectedField;

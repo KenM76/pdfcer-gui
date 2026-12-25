@@ -33,8 +33,6 @@
 use std::collections::BTreeMap;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use pdfcer_core::PdfVersion;
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::optimize::ImageSkip;
 use pdfcer_core::optimize::budget::BudgetAttempt;
@@ -44,9 +42,11 @@ use pdfcer_core::optimize::{
     Preset, RebuildOptions, SkipReason, StreamAction,
 };
 use pdfcer_core::optimize::{ContentPatch, Rounding, Tolerance};
-use pdfcer_core::settings::Settings;
-use pdfcer_core::writer::{RebuildReport, SaveOptions};
+use pdfcer_model::PdfVersion;
+use pdfcer_model::document::Document;
+use pdfcer_model::writer::{RebuildReport, SaveOptions};
 use pdfcer_render::font::resubset::GLYPH_ZERO_RESUBSETTER;
+use pdfcer_settings::Settings;
 
 use crate::dialogs::compact_classes::Classes;
 use crate::dialogs::compact_images::{Pictures, Tally};
@@ -730,9 +730,9 @@ mod tests {
         );
         let bytes = done.bytes.expect("the merge is written");
         let saved = Document::from_bytes(bytes).expect("parses");
-        let pages = pdfcer_core::page_tree::pages(&saved).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&saved).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(saved);
-        let drawn = pdfcer_core::content::ContentStream::from_page(&session.view(), &pages[0])
+        let drawn = pdfcer_model::content::ContentStream::from_page(&session.view(), &pages[0])
             .expect("content decodes");
         let drawn = String::from_utf8_lossy(&drawn.buf);
         assert!(!drawn.contains("/L1"), "the merged layer came back");
@@ -779,9 +779,9 @@ mod tests {
         );
         let saved =
             Document::from_bytes(done.bytes.expect("the merge is written")).expect("parses");
-        let pages = pdfcer_core::page_tree::pages(&saved).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&saved).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(saved);
-        let drawn = pdfcer_core::content::ContentStream::from_page(&session.view(), &pages[0])
+        let drawn = pdfcer_model::content::ContentStream::from_page(&session.view(), &pages[0])
             .expect("content decodes");
         let drawn = String::from_utf8_lossy(&drawn.buf);
         assert_eq!(drawn.matches(" Do").count(), 1, "one image drawn: {drawn}");
@@ -821,9 +821,9 @@ mod tests {
         );
         let saved =
             Document::from_bytes(done.bytes.expect("the curves are written")).expect("parses");
-        let pages = pdfcer_core::page_tree::pages(&saved).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&saved).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(saved);
-        let drawn = pdfcer_core::content::ContentStream::from_page(&session.view(), &pages[0])
+        let drawn = pdfcer_model::content::ContentStream::from_page(&session.view(), &pages[0])
             .expect("content decodes");
         let drawn = String::from_utf8_lossy(&drawn.buf);
         assert!(drawn.matches(" c").count() > 0, "curves drawn: {drawn}");
@@ -1044,8 +1044,8 @@ endstream",
         let decoded = after
             .objects()
             .filter_map(|o| match &o.value {
-                pdfcer_core::object::Object::Stream(s) => {
-                    pdfcer_core::filters::decode_stream(&s.dict, view.slice(s.data_span)?).ok()
+                pdfcer_model::object::Object::Stream(s) => {
+                    pdfcer_model::filters::decode_stream(&s.dict, view.slice(s.data_span)?).ok()
                 }
                 _ => None,
             })
@@ -1214,9 +1214,9 @@ endstream",
         let view = after.view();
         let page = "0 g 10 10 20 20 re f\n".repeat(200).into_bytes();
         let stored = after.objects().find_map(|o| match &o.value {
-            pdfcer_core::object::Object::Stream(s) => {
+            pdfcer_model::object::Object::Stream(s) => {
                 let raw = view.slice(s.data_span)?;
-                let decoded = pdfcer_core::filters::decode_stream(&s.dict, raw).ok()?;
+                let decoded = pdfcer_model::filters::decode_stream(&s.dict, raw).ok()?;
                 (decoded == page).then(|| (raw.len(), s.dict.get(b"Filter").is_some()))
             }
             _ => None,

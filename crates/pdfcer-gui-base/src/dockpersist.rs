@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use egui_shell::dock::{DockLayout, PanelCatalog};
 use egui_shell::layout::{LayoutDocument, LoadReport};
-use pdfcer_core::settings::{self, StoreKind};
+use pdfcer_settings::{self as settings, StoreKind};
 
 /// The layout file's name, inside the settings directory.
 pub const LAYOUT_FILE: &str = "layout.ron"; // ui-text-exempt: a file name, never displayed as copy

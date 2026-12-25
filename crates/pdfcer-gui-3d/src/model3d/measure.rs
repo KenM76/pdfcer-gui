@@ -9,7 +9,7 @@ use egui::{Pos2, Rect, Response};
 use pdfcer_3d::vec3::{cross, length, normalize, sub};
 use pdfcer_3d::{Hit, ModelUnits};
 use pdfcer_3d_nav::{Orbit, Walk};
-use pdfcer_core::threed::{ThreeDMeasureKind as Kind, ThreeDMeasurement};
+use pdfcer_threed::{ThreeDMeasureKind as Kind, ThreeDMeasurement};
 
 use super::ModelView;
 use crate::text::model3dmeasure as t;
@@ -435,7 +435,7 @@ mod tests {
         let picks = [at([0.0; 3]), at([3.0, 4.0, 0.0])];
         let m = make(Kind::Linear, &picks, [0.0, 0.0, 1.0], "", "").unwrap();
         assert_eq!(m.value_text().as_deref(), Some("5.000"));
-        let view = pdfcer_core::threed::ThreeDSavedView::new(
+        let view = pdfcer_threed::ThreeDSavedView::new(
             "v",
             [1., 0., 0., 0., 1., 0., 0., 0., 1., 0., 0., 5.],
         )

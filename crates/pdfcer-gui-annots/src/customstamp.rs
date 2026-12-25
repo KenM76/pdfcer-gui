@@ -8,11 +8,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/customstamp.md`.
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::{EditError, EditSession, PlacedArtwork};
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::stamps::library::CustomStamp;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Rect;
 
 use crate::AnnotDoc;
 use crate::host::{EditResult, vector_edit};

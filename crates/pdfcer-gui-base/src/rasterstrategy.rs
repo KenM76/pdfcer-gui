@@ -57,7 +57,7 @@ pub fn whole_page_raster_fits(page_pts: (f32, f32), raster_scale: f32) -> bool {
 
 /// **Can a raster of this REGION be allocated at this scale?**
 #[must_use]
-pub fn region_raster_fits(region: pdfcer_core::page_tree::Rect, raster_scale: f32) -> bool {
+pub fn region_raster_fits(region: pdfcer_model::page_tree::Rect, raster_scale: f32) -> bool {
     let longest = (region.urx - region.llx).max(region.ury - region.lly);
     if !longest.is_finite() || longest <= 0.0 || !raster_scale.is_finite() || raster_scale <= 0.0 {
         return true;

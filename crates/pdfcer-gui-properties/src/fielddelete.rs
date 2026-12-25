@@ -20,7 +20,7 @@ pub const REGION_DELETE_BOXES: &str = "properties.form_field.delete_boxes";
 /// otherwise both delete the same.
 pub fn row(
     ui: &mut Ui,
-    form: &pdfcer_core::forms::AcroForm,
+    form: &pdfcer_forms::forms::AcroForm,
     boxes: &[SelectedField],
     actions: &mut Vec<Action>,
 ) -> bool {

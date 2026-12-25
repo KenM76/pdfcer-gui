@@ -11,7 +11,7 @@
 //! print leaves the mark off screen (`NoView`), and un-hiding for the screen
 //! leaves it unprinted.
 
-use pdfcer_core::annot::AnnotFlags;
+use pdfcer_annot::annot::AnnotFlags;
 
 /// One switch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

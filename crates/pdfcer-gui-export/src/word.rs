@@ -16,12 +16,12 @@ use std::path::PathBuf;
 use crate::text::export_tables as tt;
 use crate::text::export_word as t;
 use pdfcer_core::export::docx::{self, DocxOptions, DocxReport};
-use pdfcer_core::table_detect::{self, BoundarySource, Table, TableOptions};
-use pdfcer_core::tagged_layout::FallbackReason;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::taggedexport::{StructureSource, Structured};
 use pdfcer_gui_base::wordexport::WordExportPlan;
+use pdfcer_structure::table_detect::{self, BoundarySource, Table, TableOptions};
+use pdfcer_text::tagged_layout::FallbackReason;
 
 use crate::ExportDoc;
 
@@ -100,10 +100,10 @@ pub fn word(doc: &mut ExportDoc<'_>, plan: &WordExportPlan) {
 /// Tables are an improvement, not a precondition: none are searched for when
 /// the plan writes tables as text, and a failed search still writes the text.
 fn find_tables(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     structured: &Structured,
     plan: &WordExportPlan,
-    options: &pdfcer_core::text_extract::ExtractOptions,
+    options: &pdfcer_text::text_extract::ExtractOptions,
 ) -> Found {
     if !plan.tables {
         return Found::default();

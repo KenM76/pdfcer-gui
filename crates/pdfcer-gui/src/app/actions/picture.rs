@@ -1,9 +1,9 @@
 //! Insert Image and Stamp, run by `pdfcer_gui_objects::actions::picture`.
 
 use pdfcer_core::edit::ImageFit;
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::picture::Picture;
 use pdfcer_gui_objects::actions::picture;
+use pdfcer_model::page_tree::Rect;
 
 use crate::app::state::OpenDoc;
 

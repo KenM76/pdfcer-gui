@@ -27,9 +27,9 @@
 #![forbid(unsafe_code)]
 
 use pdfcer_core::edit::{AnnotationBatchMove, CommandKind, EditError, EditSession};
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::docidentity::SelectedField;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::diag;

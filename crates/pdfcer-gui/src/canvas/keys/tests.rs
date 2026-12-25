@@ -111,17 +111,17 @@ fn an_arrow_key_reaches_the_nudge_through_canvas_keys() {
     use crate::app::actions::annot::AnnotAction;
     use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget};
 
-    let page = pdfcer_core::page_tree::Page::with_boxes(
-        pdfcer_core::object::ObjId::new(1, 0),
-        pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
-        pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+    let page = pdfcer_model::page_tree::Page::with_boxes(
+        pdfcer_model::object::ObjId::new(1, 0),
+        pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+        pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
         0,
     );
     let mut selection = SelectionState::default();
     selection.select_annot(AnnotSelection {
         target: AnnotTarget {
             page: 0,
-            id: pdfcer_core::object::ObjId::new(7, 0),
+            id: pdfcer_model::object::ObjId::new(7, 0),
             kind: AnnotKind::Markup,
             // ui-text-exempt: a PDF /Subtype name in a test fixture.
             subtype: "Square".to_owned(),
@@ -449,7 +449,7 @@ fn delete_does_not_act_on_an_annotation_whose_deletion_would_be_refused() {
     selection.select_annot(crate::canvas::selection::annot::AnnotSelection {
         target: crate::canvas::selection::annot::AnnotTarget {
             page: 0,
-            id: pdfcer_core::object::ObjId::new(12, 0),
+            id: pdfcer_model::object::ObjId::new(12, 0),
             kind: crate::canvas::selection::annot::AnnotKind::Markup,
             subtype: "Square".to_owned(),
             locked: false,
@@ -505,7 +505,7 @@ fn delete_does_not_act_on_an_annotation_whose_deletion_would_be_refused() {
 #[test]
 fn delete_acts_on_an_annotation_when_the_gate_is_open() {
     let mut selection = SelectionState::default();
-    let id = pdfcer_core::object::ObjId::new(12, 0);
+    let id = pdfcer_model::object::ObjId::new(12, 0);
     selection.select_annot(crate::canvas::selection::annot::AnnotSelection {
         target: crate::canvas::selection::annot::AnnotTarget {
             page: 0,

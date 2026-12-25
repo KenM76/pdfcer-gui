@@ -1,10 +1,10 @@
 //! Tests for `crate::comments::model`, kept in the gui because they reach gui modules.
 
 use crate::comments::model::*;
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Page;
 use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Page;
 
 /// Load a fixture as an `EditSession` plus its page vector — the same two
 /// things `crate::app::state::OpenDoc` carries, so a test exercises the
@@ -12,7 +12,7 @@ use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 fn open(rel: &str) -> (EditSession, Vec<Page>) {
     let path = engine_fixture(rel);
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     (EditSession::new(doc), pages)
 }
 
@@ -322,7 +322,7 @@ fn a_rich_note_reaches_its_row_as_a_string_and_as_a_stream() {
     let path =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rich-comment.pdf");
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let session = EditSession::new(doc);
     let l = collect(
         &session.view(),
@@ -343,7 +343,7 @@ fn a_rich_note_reaches_its_row_as_a_string_and_as_a_stream() {
         else {
             panic!("note {num} carries readable /RC: {:?}", row.rich);
         };
-        let runs = pdfcer_core::richtext::parse(xhtml, default_style.as_deref()).expect("parses");
+        let runs = pdfcer_forms::richtext::parse(xhtml, default_style.as_deref()).expect("parses");
         crate::text::richtext::formatting(&runs)
     };
     assert_eq!(words(5), ["bold", "12 pt", "Helvetica", "#FF0000"]);

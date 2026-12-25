@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/xobject.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::unshare::UnshareRefusal;

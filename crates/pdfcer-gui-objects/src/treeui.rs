@@ -8,7 +8,7 @@ pub struct ObjectTreeUi {
     /// Which part rows are expanded, by `(object, part)`.
     pub(crate) parts_expanded: std::collections::BTreeSet<(usize, usize)>,
     /// Which layer headings are folded; `None` is the no-layer heading.
-    pub(crate) layers_collapsed: std::collections::BTreeSet<Option<pdfcer_core::object::ObjId>>,
+    pub(crate) layers_collapsed: std::collections::BTreeSet<Option<pdfcer_model::object::ObjId>>,
     /// One paint-order index, **retired**: nothing in production writes or
     /// reads it.
     ///
@@ -73,7 +73,7 @@ impl ObjectTreeUi {
     }
 
     /// Fold or unfold a layer heading.
-    pub(crate) fn toggle_layer(&mut self, group: Option<pdfcer_core::object::ObjId>) {
+    pub(crate) fn toggle_layer(&mut self, group: Option<pdfcer_model::object::ObjId>) {
         if !self.layers_collapsed.remove(&group) {
             self.layers_collapsed.insert(group);
         }

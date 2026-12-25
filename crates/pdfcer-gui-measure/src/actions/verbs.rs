@@ -1,6 +1,6 @@
 //! Single-dimension verbs: each creates, moves or restyles one ce dimension.
 
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     Anchor, CentreMarkSpec, DimensionEnd, DimensionId, DimensionKind, GroupId, StyleOverrides,
 };
 
@@ -229,7 +229,7 @@ pub(super) fn set_anchor(
             .dimensions_mut()
             .set_dimension_anchor(dimension, point, anchor)
             .map(|outcome| match outcome.state {
-                Some(pdfcer_core::dimension::AnchorState::Unsolvable(why)) => {
+                Some(pdfcer_dimension::AnchorState::Unsolvable(why)) => {
                     vec![pdfcer_gui_base::text::panels::dimension::anchor_unsolved(
                         why,
                     )]

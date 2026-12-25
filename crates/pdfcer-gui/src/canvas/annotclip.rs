@@ -5,8 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/annotclip.md`.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::{ClipAnnotation, ObjectClip};
+use pdfcer_model::object::ObjId;
 
 use super::clipboard::Refusal;
 use crate::app::state::OpenDoc;
@@ -36,7 +36,7 @@ pub fn selected(doc: &OpenDoc) -> Result<Vec<Selected>, Refusal> {
     let Some(page_ref) = doc.pages.get(page) else {
         return Err(Refusal::Unreadable);
     };
-    let all = pdfcer_core::annot::page_annotations(&doc.session.graph(), page_ref.id);
+    let all = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page_ref.id);
     let mut found = Vec::with_capacity(chosen.len());
     for a in chosen {
         let Some(index) = all.iter().position(|p| p.id == Some(a.target.id)) else {
@@ -131,8 +131,8 @@ impl Plan {
 
 /// **An annotation's `/Rect` centre**, in PDF user space — the point a paste
 /// places under the cursor.
-pub fn rect_centre_of(dict: &pdfcer_core::object::Dict) -> Option<(f64, f64)> {
-    use pdfcer_core::object::Object;
+pub fn rect_centre_of(dict: &pdfcer_model::object::Dict) -> Option<(f64, f64)> {
+    use pdfcer_model::object::Object;
     let Object::Array(values) = dict.get(b"Rect")? else {
         return None;
     };
@@ -163,7 +163,7 @@ mod tests {
 
         let mut doc = crate::app::state::open_local_fixture(FIXTURE);
         let page = doc.pages.first().expect("the fixture has a page");
-        let annots = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id);
+        let annots = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id);
         let annot = annots.get(index).expect("the fixture has this annotation");
         let subtype = String::from_utf8_lossy(&annot.subtype).into_owned();
         let id = annot.id.expect("an indirect annotation");
@@ -243,13 +243,13 @@ mod tests {
     /// SOURCE dictionary, not against a list written here.**
     #[test]
     fn a_sticky_note_survives_the_clipboard_key_by_key() {
-        use pdfcer_core::graph::ObjectGraph;
-        use pdfcer_core::object::Object;
+        use pdfcer_model::graph::ObjectGraph;
+        use pdfcer_model::object::Object;
 
         let mut doc = crate::app::state::open_local_fixture(FIXTURE);
         let page = doc.pages.first().expect("a page").id;
 
-        let before = pdfcer_core::annot::page_annotations(&doc.session.graph(), page);
+        let before = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page);
         let source_id = before[1].id.expect("indirect");
         let Some(Object::Dict(source)) = doc.session.value(source_id).cloned() else {
             panic!("the sticky note is a dictionary");
@@ -280,7 +280,7 @@ mod tests {
             .paste_objects(0, &clip, pdfcer_core::vector::Matrix::IDENTITY)
             .expect("it pastes");
 
-        let after = pdfcer_core::annot::page_annotations(&session.graph(), page);
+        let after = pdfcer_annot::annot::page_annotations(&session.graph(), page);
         assert_eq!(
             after.len(),
             before.len() + 1,
@@ -355,7 +355,7 @@ mod tests {
         doc.selection.select_annot(AnnotSelection {
             target: AnnotTarget {
                 page: 0,
-                id: pdfcer_core::object::ObjId::new(999, 0),
+                id: pdfcer_model::object::ObjId::new(999, 0),
                 kind: AnnotKind::Markup,
                 subtype: "Square".to_owned(),
                 locked: false,

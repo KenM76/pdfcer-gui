@@ -205,12 +205,12 @@ fn measure(doc: &OpenDoc, page: usize, run: usize) -> Option<Arc<RunRepertoire>>
 
 #[cfg(test)]
 mod tests {
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
-    use pdfcer_core::span::ByteSpan;
     use pdfcer_core::text_edit::{
         BlockRecognitionOptions, EditOptions, EditRequest, EditableTextModel,
     };
+    use pdfcer_model::document::Document;
+    use pdfcer_model::span::ByteSpan;
 
     use super::*;
     use pdfcer_gui_base::opendoc::fixtures::open_local_fixture;
@@ -259,12 +259,12 @@ mod tests {
     /// view.
     fn pin_of_run_zero(session: &EditSession) -> (ByteSpan, pdfcer_core::text_edit::EditTarget) {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let extracted = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let extracted = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("the page's text extracts");
         let model = EditableTextModel::recognize(&extracted, &BlockRecognitionOptions::default());

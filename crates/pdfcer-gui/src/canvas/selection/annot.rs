@@ -35,9 +35,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use egui::{Pos2, Rect};
-use pdfcer_core::annot::page_annotations;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
+use pdfcer_annot::annot::page_annotations;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
 
 use crate::canvas::mapping::{annot_canvas_rect, oriented_canvas_quad};
 
@@ -51,7 +51,7 @@ pub use pdfcer_gui_base::annotselection::AnnotSelection;
 /// `off` is the hidden layers: an annotation on one is not drawn, so it is
 /// not selectable either.
 pub fn selectable_on(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     page: &Page,
     page_index: usize,
     ce_dimensions: &BTreeSet<ObjId>,
@@ -94,7 +94,7 @@ pub fn selectable_on(
         }
         if annot
             .oc
-            .is_some_and(|oc| pdfcer_core::annot::oc_is_hidden(view, oc, off))
+            .is_some_and(|oc| pdfcer_annot::annot::oc_is_hidden(view, oc, off))
         {
             continue;
         }
@@ -471,8 +471,8 @@ mod tests {
     /// **The selection layer asks the SAME question the painter asked.**
     #[test]
     fn an_annotation_the_canvas_does_not_draw_cannot_be_clicked() {
-        use pdfcer_core::annot::AnnotFlags;
-        use pdfcer_core::object::{Dict, Name, Object};
+        use pdfcer_annot::annot::AnnotFlags;
+        use pdfcer_model::object::{Dict, Name, Object};
 
         // The three states, spelled from the engine's own bit constants so a
         // renumbering cannot leave this test asserting about the wrong flag.
@@ -561,15 +561,15 @@ mod tests {
         ]);
         let page = Page::with_boxes(
             page_id,
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
             0,
         );
 
-        let view = pdfcer_core::view::DocumentView::new(
+        let view = pdfcer_model::view::DocumentView::new(
             &graph,
             &[],
-            pdfcer_core::PdfVersion { major: 1, minor: 7 },
+            pdfcer_model::PdfVersion { major: 1, minor: 7 },
         );
         let ids: Vec<u32> = selectable_on(
             &view,
@@ -593,13 +593,13 @@ mod tests {
     }
 
     /// A graph of loose objects, for the call-site half of the test above.
-    struct Loose(Vec<(ObjId, pdfcer_core::object::Object)>);
+    struct Loose(Vec<(ObjId, pdfcer_model::object::Object)>);
 
-    impl pdfcer_core::graph::ObjectGraph for Loose {
-        fn value(&self, id: ObjId) -> Option<&pdfcer_core::object::Object> {
+    impl pdfcer_model::graph::ObjectGraph for Loose {
+        fn value(&self, id: ObjId) -> Option<&pdfcer_model::object::Object> {
             self.0.iter().find(|(o, _)| *o == id).map(|(_, v)| v)
         }
-        fn trailer_entry(&self, _key: &[u8]) -> Option<&pdfcer_core::object::Object> {
+        fn trailer_entry(&self, _key: &[u8]) -> Option<&pdfcer_model::object::Object> {
             None
         }
     }
@@ -609,8 +609,8 @@ mod tests {
     fn an_annotation_on_a_hidden_layer_is_not_selectable() {
         let path =
             crate::panels::objects::test_support::engine_fixture("layers/ocmd-membership.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let view = doc.view();
         let count = |off: &BTreeSet<ObjId>| {
             selectable_on(&view, &pages[0], 0, &BTreeSet::new(), &BTreeMap::new(), off).len()

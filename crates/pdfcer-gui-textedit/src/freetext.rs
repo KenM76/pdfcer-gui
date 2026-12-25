@@ -2,7 +2,7 @@
 //!
 //! A dragged text box opens a draft anchored at [`Anchor::FreeText`]. Each
 //! frame the draft's words are built into the annotation the commit will
-//! author (`pdfcer_core::annot_author::free_text_preview`) and painted by the
+//! author (`pdfcer_forms::annot_author::free_text_preview`) and painted by the
 //! interpreter that paints a saved one
 //! (`pdfcer_render::edit_preview::paint_text_annotation_preview`), so the
 //! pixels while typing are the commit's. The caret and the selection are read
@@ -21,8 +21,8 @@
 //! the draft's caret and mark are CHARACTER indices into the untrimmed text.
 
 use egui::{Color32, Pos2, Rect};
-use pdfcer_core::annot_author::{Color, FreeTextPreview, StampName, free_text_preview};
-use pdfcer_core::page_tree::Rect as PageRect;
+use pdfcer_forms::annot_author::{Color, FreeTextPreview, StampName, free_text_preview};
+use pdfcer_model::page_tree::Rect as PageRect;
 
 use super::{Anchor, Draft, Preview, TextEditKind, hit, store};
 use pdfcer_gui_base::wordmarkup::{self, TextAnnotKind};
@@ -45,7 +45,7 @@ pub const fn is(draft: &Draft) -> bool {
 /// box is turned upright by the commit, which the preview does not model, so
 /// it keeps the dialog.
 #[must_use]
-pub fn typed_in_place(kind: TextAnnotKind, page: &pdfcer_core::page_tree::Page) -> bool {
+pub fn typed_in_place(kind: TextAnnotKind, page: &pdfcer_model::page_tree::Page) -> bool {
     matches!(kind, TextAnnotKind::TextBox | TextAnnotKind::Callout) && page.rotate == 0
 }
 
@@ -99,7 +99,7 @@ pub fn begin(ctx: &egui::Context, page: usize, rect: PageRect, target: Option<(f
 pub fn begin_callout(
     ctx: &egui::Context,
     page_index: usize,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     target: (f64, f64),
     at: (f64, f64),
     actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
@@ -174,7 +174,7 @@ pub fn commit_rect(rect: PageRect, text: &str) -> PageRect {
 /// Whether `text` overflows the box the commit authors, so some of it is
 /// clipped: a word wider than the box.
 #[must_use]
-pub fn clips(spec: &pdfcer_core::annot_author::TextAnnotSpec) -> bool {
+pub fn clips(spec: &pdfcer_forms::annot_author::TextAnnotSpec) -> bool {
     free_text_preview(spec)
         .ok()
         .flatten()
@@ -192,7 +192,7 @@ struct Stop {
 }
 
 /// The caret stop for byte offset `at` of the trimmed text.
-fn stop_at(layout: &pdfcer_core::vartext::TextLayout, at: usize) -> Stop {
+fn stop_at(layout: &pdfcer_fonts::vartext::TextLayout, at: usize) -> Stop {
     for (line, l) in layout.lines.iter().enumerate() {
         if let Some(c) = l.chars.iter().find(|c| c.offset == at) {
             return Stop {
@@ -219,7 +219,7 @@ fn stop_at(layout: &pdfcer_core::vartext::TextLayout, at: usize) -> Stop {
 
 /// A stop per character index of `text` (one more than its characters), read
 /// off the layout of its trimmed form.
-fn stops(layout: &pdfcer_core::vartext::TextLayout, text: &str, blank: bool) -> Vec<Stop> {
+fn stops(layout: &pdfcer_fonts::vartext::TextLayout, text: &str, blank: bool) -> Vec<Stop> {
     let lead = text.len() - text.trim_start().len();
     let body = text.trim().len();
     let first_x = layout.lines.first().map_or(0.0, |l| l.x0);
@@ -267,7 +267,7 @@ impl ToScreen {
 }
 
 /// The baseline of `stop`, in the box's space.
-fn baseline(layout: &pdfcer_core::vartext::TextLayout, stop: Stop) -> f64 {
+fn baseline(layout: &pdfcer_fonts::vartext::TextLayout, stop: Stop) -> f64 {
     let pitch = match layout.lines.as_slice() {
         [a, b, ..] => a.baseline - b.baseline,
         _ => layout.ascent + layout.descent,
@@ -280,7 +280,7 @@ fn baseline(layout: &pdfcer_core::vartext::TextLayout, stop: Stop) -> f64 {
 /// Paint the selected characters `from..to`.
 fn selection(
     painter: &egui::Painter,
-    layout: &pdfcer_core::vartext::TextLayout,
+    layout: &pdfcer_fonts::vartext::TextLayout,
     stops: &[Stop],
     to_screen: &ToScreen,
     (from, to): (usize, usize),
@@ -336,7 +336,7 @@ pub fn commit(draft: &Draft) -> Option<pdfcer_gui_base::appaction::Action> {
         },
         rect: commit_rect(dragged, &draft.text),
         text: draft.text.clone(),
-        stamp: pdfcer_core::annot_author::StampName::Approved,
+        stamp: pdfcer_forms::annot_author::StampName::Approved,
         stamp_size: pdfcer_gui_base::wordmarkup::DEFAULT_STAMP_SIZE,
         icon: pdfcer_gui_base::wordmarkup::DEFAULT_STICKY_ICON,
         custom: None,
@@ -347,7 +347,7 @@ pub fn commit(draft: &Draft) -> Option<pdfcer_gui_base::appaction::Action> {
 /// Draw the blinking caret at `stop`.
 fn caret_line(
     ui: &egui::Ui,
-    layout: &pdfcer_core::vartext::TextLayout,
+    layout: &pdfcer_fonts::vartext::TextLayout,
     to_screen: &ToScreen,
     stop: Stop,
     colour: egui::Color32,
@@ -373,7 +373,7 @@ fn publish(
     ctx: &egui::Context,
     p: &Preview<'_>,
     body: Rect,
-    layout: &pdfcer_core::vartext::TextLayout,
+    layout: &pdfcer_fonts::vartext::TextLayout,
     stops: &[Stop],
     to_screen: &ToScreen,
 ) {
@@ -428,15 +428,21 @@ pub fn paint(
     };
     let theme = egui_shell::theme::Theme::of(ctx);
     let painter = ui.painter();
-    let to_screen = ToScreen {
+    let frame = ToScreen {
         m,
         llx: rect.llx,
         lly: rect.lly,
     };
     let body = Rect::from_two_pos(
-        to_screen.at(0.0, 0.0),
-        to_screen.at(rect.urx - rect.llx, rect.ury - rect.lly),
+        frame.at(0.0, 0.0),
+        frame.at(rect.urx - rect.llx, rect.ury - rect.lly),
     );
+    // The lines are laid out from the layout box: a callout's /RD inner box.
+    let to_screen = ToScreen {
+        m,
+        llx: preview.layout_box.llx,
+        lly: preview.layout_box.lly,
+    };
     #[allow(clippy::cast_possible_truncation)]
     let opacity = p.pen.opacity_option().map_or(1.0, |o| o as f32);
     let drawn = if blank {

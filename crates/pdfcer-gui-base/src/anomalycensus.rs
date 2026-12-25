@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/anomalycensus.md`.
 
-use pdfcer_core::document::LoadAnomaly;
+use pdfcer_model::document::LoadAnomaly;
 
 use crate::text::anomalies as t;
 

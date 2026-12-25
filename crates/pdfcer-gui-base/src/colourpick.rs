@@ -7,7 +7,7 @@
 //! [`Pick::opacity`] is `Some`. A value is shown in its own space and is never
 //! converted unless the operator switches tab. A switch seeds the new space
 //! with the colour pdfcer draws the old one as: into CMYK by
-//! `pdfcer_core::color::srgb_to_cmyk`, out of it by `cmyk_to_srgb`. A colour
+//! `pdfcer_color::color::srgb_to_cmyk`, out of it by `cmyk_to_srgb`. A colour
 //! CMYK cannot draw is seeded with the nearest it can, and the picker says so
 //! beneath the CMYK numbers (`{region}.outside-cmyk`).
 //!
@@ -98,7 +98,7 @@ impl Ink {
             Space::Gray => exact(Self::Gray(0.11f32.mul_add(b, 0.3f32.mul_add(r, 0.59 * g)))),
             Space::Rgb => exact(Self::Rgb([r, g, b])),
             Space::Cmyk => {
-                let fit = pdfcer_core::color::srgb_to_cmyk(r, g, b);
+                let fit = pdfcer_color::color::srgb_to_cmyk(r, g, b);
                 Converted {
                     ink: Self::Cmyk(fit.cmyk),
                     in_gamut: fit.in_gamut,
@@ -112,7 +112,7 @@ impl Ink {
         match self {
             Self::Gray(v) => [v; 3],
             Self::Rgb(c) => c,
-            Self::Cmyk([c, m, y, k]) => pdfcer_core::color::cmyk_to_srgb(c, m, y, k),
+            Self::Cmyk([c, m, y, k]) => pdfcer_color::color::cmyk_to_srgb(c, m, y, k),
         }
     }
 
@@ -121,7 +121,7 @@ impl Ink {
     #[must_use]
     #[allow(clippy::cast_possible_truncation)] // colour channels are 0..1
     pub fn screen(self) -> Color32 {
-        let [r, g, b] = pdfcer_core::annot_author::Color::from(self)
+        let [r, g, b] = pdfcer_forms::annot_author::Color::from(self)
             .to_device_rgb()
             .map(|v| byte(v as f32));
         // DOCUMENT COLOUR: the ink being edited, not chrome.
@@ -130,9 +130,9 @@ impl Ink {
 }
 
 #[allow(clippy::cast_possible_truncation)] // colour channels are 0..1
-impl From<pdfcer_core::annot_author::Color> for Ink {
-    fn from(colour: pdfcer_core::annot_author::Color) -> Self {
-        use pdfcer_core::annot_author::Color;
+impl From<pdfcer_forms::annot_author::Color> for Ink {
+    fn from(colour: pdfcer_forms::annot_author::Color) -> Self {
+        use pdfcer_forms::annot_author::Color;
         match colour {
             Color::Gray(v) => Self::Gray(v as f32),
             Color::Rgb(r, g, b) => Self::Rgb([r, g, b].map(|v| v as f32)),
@@ -142,9 +142,9 @@ impl From<pdfcer_core::annot_author::Color> for Ink {
 }
 
 #[allow(clippy::cast_possible_truncation)] // colour channels are 0..1
-impl From<pdfcer_core::vartext::TextColor> for Ink {
-    fn from(colour: pdfcer_core::vartext::TextColor) -> Self {
-        use pdfcer_core::vartext::TextColor;
+impl From<pdfcer_fonts::vartext::TextColor> for Ink {
+    fn from(colour: pdfcer_fonts::vartext::TextColor) -> Self {
+        use pdfcer_fonts::vartext::TextColor;
         match colour {
             TextColor::Gray(v) => Self::Gray(v as f32),
             TextColor::Rgb(r, g, b) => Self::Rgb([r, g, b].map(|v| v as f32)),
@@ -153,7 +153,7 @@ impl From<pdfcer_core::vartext::TextColor> for Ink {
     }
 }
 
-impl From<Ink> for pdfcer_core::vartext::TextColor {
+impl From<Ink> for pdfcer_fonts::vartext::TextColor {
     fn from(ink: Ink) -> Self {
         match ink {
             Ink::Gray(v) => Self::Gray(f64::from(v)),
@@ -165,7 +165,7 @@ impl From<Ink> for pdfcer_core::vartext::TextColor {
     }
 }
 
-impl From<Ink> for pdfcer_core::annot_author::Color {
+impl From<Ink> for pdfcer_forms::annot_author::Color {
     fn from(ink: Ink) -> Self {
         match ink {
             Ink::Gray(v) => Self::Gray(f64::from(v)),
@@ -181,8 +181,8 @@ impl From<Ink> for pdfcer_core::annot_author::Color {
 /// to three places (`rgb:1.000,0.000,0.000`). One token, so a trace line
 /// stays splittable on whitespace.
 #[must_use]
-pub fn trace_key(c: pdfcer_core::annot_author::Color) -> String {
-    use pdfcer_core::annot_author::Color;
+pub fn trace_key(c: pdfcer_forms::annot_author::Color) -> String {
+    use pdfcer_forms::annot_author::Color;
     match c {
         Color::Gray(g) => format!("gray:{g:.3}"),
         Color::Rgb(r, g, b) => format!("rgb:{r:.3},{g:.3},{b:.3}"),
@@ -195,8 +195,8 @@ impl Ink {
     /// cannot edit (`/Separation`, `/DeviceN`, ICC-based, or one the engine
     /// adds later), which must not be rewritten as process colour.
     #[must_use]
-    pub fn from_text(colour: pdfcer_core::text_extract::TextColor) -> Option<Self> {
-        use pdfcer_core::text_extract::TextColor;
+    pub fn from_text(colour: pdfcer_text::text_extract::TextColor) -> Option<Self> {
+        use pdfcer_text::text_extract::TextColor;
         match colour {
             TextColor::Gray(v) => Some(Self::Gray(v)),
             TextColor::Rgb(r, g, b) => Some(Self::Rgb([r, g, b])),
@@ -454,7 +454,7 @@ pub fn show(
 pub fn edit_color(
     ui: &mut Ui,
     id_salt: &str,
-    value: &mut pdfcer_core::annot_author::Color,
+    value: &mut pdfcer_forms::annot_author::Color,
     region: &str,
 ) -> bool {
     let shown = Shown::Agreed(Pick {
@@ -645,7 +645,7 @@ mod tests {
 
     #[test]
     fn a_stored_colour_keeps_its_space_through_the_picker() {
-        use pdfcer_core::annot_author::Color;
+        use pdfcer_forms::annot_author::Color;
         for c in [
             Color::Gray(0.25),
             Color::Rgb(1.0, 0.5, 0.0),

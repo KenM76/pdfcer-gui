@@ -62,9 +62,7 @@ pub(super) fn group(
         let (widget, refusal) = entry::drag_value(
             ui,
             &mut across_mm,
-            entry::Kind::Length(entry::LengthUnit::Of(
-                pdfcer_core::dimension::Unit::Millimeter,
-            )),
+            entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
         );
         if refusal
             .show(ui.add(widget.speed(NUDGE_MM).fixed_decimals(1)))
@@ -81,9 +79,7 @@ pub(super) fn group(
         let (widget, refusal) = entry::drag_value(
             ui,
             &mut down_mm,
-            entry::Kind::Length(entry::LengthUnit::Of(
-                pdfcer_core::dimension::Unit::Millimeter,
-            )),
+            entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
         );
         if refusal
             .show(ui.add(widget.speed(NUDGE_MM).fixed_decimals(1)))

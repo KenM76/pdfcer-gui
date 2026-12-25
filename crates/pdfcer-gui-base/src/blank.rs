@@ -9,8 +9,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/blank.md`.
 
-use pdfcer_core::document::Document;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Page;
 
 /// **The blank document, as bytes.**
 pub const TEMPLATE: &[u8] = include_bytes!("assets/blank-a4.pdf");
@@ -24,7 +24,7 @@ pub const HEIGHT_PT: f64 = 841.89;
 /// **Parse [`TEMPLATE`] into a document and its page vector.**
 pub fn document() -> Result<(Document, Vec<Page>), String> {
     let doc = Document::from_bytes(TEMPLATE.to_vec()).map_err(|err| err.to_string())?;
-    let pages = pdfcer_core::page_tree::pages(&doc).map_err(|err| err.to_string())?;
+    let pages = pdfcer_model::page_tree::pages(&doc).map_err(|err| err.to_string())?;
     Ok((doc, pages))
 }
 
@@ -36,7 +36,7 @@ pub fn document() -> Result<(Document, Vec<Page>), String> {
 /// checked-in template asset per size — ten with landscape, more with ANSI,
 /// *and a custom size impossible at any count*. This function is the other
 /// implementation, resting on `EditSession::set_media_box` and
-/// `pdfcer_core::paper`: one asset and one dialog, every size, both
+/// `pdfcer_model::paper`: one asset and one dialog, every size, both
 /// orientations, custom included, with [`TEMPLATE`] unchanged.
 ///
 /// # Why the document is serialized and re-parsed rather than handed over
@@ -103,7 +103,9 @@ pub fn document() -> Result<(Document, Vec<Page>), String> {
 ///   it asks for one;
 /// - the rewrite failed — unreachable for a 443-byte unencrypted file with no
 ///   hybrid cross-reference, and reported rather than unwrapped.
-pub fn document_sized(rect: pdfcer_core::page_tree::Rect) -> Result<(Document, Vec<Page>), String> {
+pub fn document_sized(
+    rect: pdfcer_model::page_tree::Rect,
+) -> Result<(Document, Vec<Page>), String> {
     let base = Document::from_bytes(TEMPLATE.to_vec()).map_err(|err| err.to_string())?;
     let mut session = pdfcer_core::edit::EditSession::new(base);
     let change = session
@@ -111,12 +113,12 @@ pub fn document_sized(rect: pdfcer_core::page_tree::Rect) -> Result<(Document, V
         .set_media_box(0, rect)
         .map_err(|err| err.to_string())?;
     let (bytes, _report) = session
-        .to_full_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_full_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .map_err(|err| err.to_string())?;
 
     let written = bytes.len();
     let doc = Document::from_bytes(bytes).map_err(|err| err.to_string())?;
-    let pages = pdfcer_core::page_tree::pages(&doc).map_err(|err| err.to_string())?;
+    let pages = pdfcer_model::page_tree::pages(&doc).map_err(|err| err.to_string())?;
 
     // Traced AFTER the re-parse, and reporting the page as the RE-PARSED
     // document states it rather than the rectangle that was asked for.
@@ -156,9 +158,9 @@ pub fn document_sized(rect: pdfcer_core::page_tree::Rect) -> Result<(Document, V
 ///
 /// The engine's sentence when the template does not parse, the picture is
 /// refused, or the rewrite fails.
-pub fn picture_page(image: &pdfcer_core::image_import::ImportedImage) -> Result<Vec<u8>, String> {
+pub fn picture_page(image: &pdfcer_import::image_import::ImportedImage) -> Result<Vec<u8>, String> {
     let (w, h) = image.natural_size_pt();
-    let sheet = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h);
+    let sheet = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, w, h);
     let base = Document::from_bytes(TEMPLATE.to_vec()).map_err(|e| e.to_string())?;
     let mut session = pdfcer_core::edit::EditSession::new(base);
     session
@@ -169,7 +171,7 @@ pub fn picture_page(image: &pdfcer_core::image_import::ImportedImage) -> Result<
         .add_image(&pdfcer_core::edit::NewImage::new(0, sheet, image))
         .map_err(|e| e.to_string())?;
     let (bytes, _report) = session
-        .to_full_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_full_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .map_err(|e| e.to_string())?;
     Ok(bytes)
 }
@@ -213,7 +215,7 @@ pub fn text_pages(
         .delete_pages(&[0])
         .map_err(|e| failed(&e))?;
     let (bytes, _report) = session
-        .to_full_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_full_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .map_err(|e| failed(&e))?;
     Ok((bytes, report))
 }
@@ -236,7 +238,7 @@ mod tests {
         b.resize(40 + 64 * 32 * 4, 200);
         let image = crate::clippaste::image_from_dib(&b).unwrap();
         let doc = Document::from_bytes(picture_page(&image).unwrap()).unwrap();
-        let pages = pdfcer_core::page_tree::pages(&doc).unwrap();
+        let pages = pdfcer_model::page_tree::pages(&doc).unwrap();
         assert_eq!(pages.len(), 1);
         let m = pages[0].media_box;
         assert!((m.width() - 48.0).abs() < 0.1 && (m.height() - 24.0).abs() < 0.1);

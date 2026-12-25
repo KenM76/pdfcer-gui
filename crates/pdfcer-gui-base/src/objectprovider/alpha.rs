@@ -12,12 +12,12 @@
 //! provider is rebuilt whenever the page's content changes, which is the
 //! cache's validity contract.
 
-use pdfcer_core::document::Document;
 use pdfcer_core::vector::{
     HitTarget, ImageAlpha, ImageAlphaCache, ImageSource, PageObjects, Point, VectorObject,
     hit_test_point_deep_with,
 };
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::document::Document;
+use pdfcer_model::view::DocumentView;
 
 /// A document with no objects: the view queries borrow. Every image the page
 /// draws is in the cache, so it is read only for an image the build missed,

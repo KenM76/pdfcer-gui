@@ -8,10 +8,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup/textbox.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::{BorderDash, Color, TextAnnotSpec};
 use pdfcer_core::edit::{StyleEdit, TextAnnotStyle};
-use pdfcer_core::fontdata::{Std14, std14_styled};
-use pdfcer_core::vartext::TextColor;
+use pdfcer_fonts::fontdata::{Std14, std14_styled};
+use pdfcer_fonts::vartext::TextColor;
+use pdfcer_forms::annot_author::{BorderDash, Color, TextAnnotSpec};
 use pdfcer_gui_base::entry;
 
 use super::textannot::untouched;

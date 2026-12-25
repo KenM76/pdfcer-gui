@@ -12,9 +12,9 @@
 //! `vertexroute::dragged` hands the drag here whenever [`ends`] answers, so
 //! the two families never both claim one selection.
 
-use pdfcer_core::annot_author::{MarkupSpec, Quad};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::Point;
+use pdfcer_forms::annot_author::{MarkupSpec, Quad};
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;
@@ -64,7 +64,7 @@ fn is_text_markup(subtype: &str) -> bool {
 /// cannot read.
 #[must_use]
 pub fn ends(doc: &OpenDoc, selection: &SelectionState) -> Option<Ends> {
-    use pdfcer_core::object::Object;
+    use pdfcer_model::object::Object;
     let annot = selection.annot()?;
     let target = &annot.target;
     if target.kind != AnnotKind::Markup || target.locked || !is_text_markup(&target.subtype) {
@@ -80,7 +80,7 @@ pub fn ends(doc: &OpenDoc, selection: &SelectionState) -> Option<Ends> {
         return None;
     };
     let MarkupSpec::TextMarkup { quads, .. } =
-        pdfcer_core::annot_author::spec_from_dict(&graph, dict).ok()?
+        pdfcer_forms::annot_author::spec_from_dict(&graph, dict).ok()?
     else {
         return None;
     };
@@ -149,7 +149,7 @@ pub fn outline(quads: &[Quad]) -> Vec<(Point, Point)> {
 }
 
 #[allow(clippy::cast_possible_truncation)]
-fn to_canvas(point: Point, page: &pdfcer_core::page_tree::Page) -> Option<egui::Pos2> {
+fn to_canvas(point: Point, page: &pdfcer_model::page_tree::Page) -> Option<egui::Pos2> {
     crate::viewer::pdf_space_to_canvas(egui::Pos2::new(point.x as f32, point.y as f32), page)
 }
 

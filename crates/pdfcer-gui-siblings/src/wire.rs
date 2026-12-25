@@ -153,7 +153,7 @@ pub fn pipe_of(pid: u32) -> String {
 /// directory.
 #[must_use]
 pub fn discovery_dir() -> Option<PathBuf> {
-    pdfcer_core::settings::resolve_store()
+    pdfcer_settings::resolve_store()
         .directory()
         .map(|d| d.join(DIR_NAME))
 }

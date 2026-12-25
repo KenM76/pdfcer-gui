@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-pub use pdfcer_core::text_extract::OcrLayerFilter;
+pub use pdfcer_text::text_extract::OcrLayerFilter;
 
 /// How one page is separated from the next in the written file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -50,7 +50,7 @@ pub enum TextOrder {
     /// columns interleave a line at a time. The clipboard's own bytes.
     #[default]
     AsDrawn,
-    /// `pdfcer_core::block_layout` reading order: one block per line, a blank
+    /// `pdfcer_text::block_layout` reading order: one block per line, a blank
     /// line between blocks, columns read one after the other, and running
     /// headers, footers and page numbers left out. Every kind decision is an
     /// inference and the receipt counts them.

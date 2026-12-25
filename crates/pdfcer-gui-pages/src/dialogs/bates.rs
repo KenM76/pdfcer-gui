@@ -9,8 +9,8 @@
 //! Design: `docs/modules/pdfcer-gui-pages/dialogs/bates.md`.
 
 use egui::Ui;
-use pdfcer_core::bates::{BatesNumbering, BatesPosition, BatesStamp};
 use pdfcer_gui_base::entry;
+use pdfcer_pagemarks::bates::{BatesNumbering, BatesPosition, BatesStamp};
 
 use crate::actions::PageAction;
 use crate::text::bates as t;
@@ -80,7 +80,7 @@ impl BatesForm {
                 ui.label(t::digits());
                 let (w, refusal) = entry::drag_value(ui, &mut self.digits, entry::Kind::Count);
                 refusal
-                    .show(ui.add(w.range(1..=pdfcer_core::bates::MAX_DIGITS)))
+                    .show(ui.add(w.range(1..=pdfcer_pagemarks::bates::MAX_DIGITS)))
                     .on_hover_text(t::digits_tooltip());
                 ui.end_row();
 
@@ -100,9 +100,7 @@ impl BatesForm {
                 let (w, refusal) = entry::drag_value(
                     ui,
                     &mut self.margin_mm,
-                    entry::Kind::Length(entry::LengthUnit::Of(
-                        pdfcer_core::dimension::Unit::Millimeter,
-                    )),
+                    entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
                 );
                 refusal.show(ui.add(w.range(0.0..=500.0)));
                 ui.end_row();
@@ -157,7 +155,7 @@ impl BatesForm {
             first = next;
         }
         let mut stamp =
-            stamp.ok_or_else(|| t::problem(&pdfcer_core::bates::BatesError::NoPages))?;
+            stamp.ok_or_else(|| t::problem(&pdfcer_pagemarks::bates::BatesError::NoPages))?;
         stamp.pages = None;
         Ok((stamp, spans))
     }
@@ -174,14 +172,14 @@ impl BatesForm {
         numbering.check().map_err(|e| t::problem(&e))?;
         let n = u64::try_from(pages.len()).unwrap_or(u64::MAX);
         if n == 0 {
-            return Err(t::problem(&pdfcer_core::bates::BatesError::NoPages));
+            return Err(t::problem(&pdfcer_pagemarks::bates::BatesError::NoPages));
         }
         let last = self.start.saturating_add(n - 1);
         let first_label = numbering.label(self.start).map_err(|e| t::problem(&e))?;
         let last_label = numbering.label(last).map_err(|e| t::problem(&e))?;
         let margin = pdfcer_gui_base::units::points_from_mm(self.margin_mm);
         if !(margin >= 0.0 && margin.is_finite() && self.font_size > 0.0) {
-            return Err(t::problem(&pdfcer_core::bates::BatesError::Geometry {
+            return Err(t::problem(&pdfcer_pagemarks::bates::BatesError::Geometry {
                 margin: String::new(),
                 size: String::new(),
             }));

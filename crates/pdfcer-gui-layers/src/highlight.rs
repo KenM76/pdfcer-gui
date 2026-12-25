@@ -43,12 +43,12 @@ pub fn resolve(doc: &OpenDoc) -> Membership {
 
 /// Which layer the annotation (or widget) `id` on `page` is on.
 #[must_use]
-pub fn on_annotation(doc: &OpenDoc, page: usize, id: pdfcer_core::object::ObjId) -> Membership {
+pub fn on_annotation(doc: &OpenDoc, page: usize, id: pdfcer_model::object::ObjId) -> Membership {
     let view = doc.session.view();
     // `pages_in` and not `EditSession::pages()`: the panel holds a shared
     // `&OpenDoc` and the session's own accessor takes `&mut self`. This is the
     // same call `panels::comments` makes over the same view.
-    let Ok(pages) = pdfcer_core::page_tree::pages_in(&view) else {
+    let Ok(pages) = pdfcer_model::page_tree::pages_in(&view) else {
         // The page tree would not resolve. Emphatically not `None`: a document
         // we cannot read the structure of is the exact case the absent variant
         // exists for.
@@ -60,7 +60,7 @@ pub fn on_annotation(doc: &OpenDoc, page: usize, id: pdfcer_core::object::ObjId)
         // re-resolved.
         return Membership::Unknown(Unresolved::Stale);
     };
-    match pdfcer_core::annot::page_annotations(&view, page.id)
+    match pdfcer_annot::annot::page_annotations(&view, page.id)
         .into_iter()
         .find(|a| a.id == Some(id))
     {
@@ -136,9 +136,9 @@ pub fn parts_in_selected_object(doc: &OpenDoc) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::object::ObjId;
     use pdfcer_gui_base::opendoc::OpenDoc;
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
+    use pdfcer_model::object::ObjId;
 
     fn oc(n: u32) -> ObjId {
         ObjId::new(n, 0)
@@ -166,8 +166,8 @@ mod tests {
     /// one with a right answer.
     fn painted_layers() -> OpenDoc {
         let path = engine_fixture("layers/painted-layers.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages)
     }
 

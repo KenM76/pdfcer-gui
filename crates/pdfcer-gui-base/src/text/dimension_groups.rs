@@ -12,7 +12,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/dimension_groups.md`.
 
-use pdfcer_core::dimension::{ArrowForm, DimStandard, ScaleState, Unit};
+use pdfcer_dimension::{ArrowForm, DimStandard, ScaleState, Unit};
 
 /// The heading over the rename and delete controls.
 #[must_use]
@@ -67,7 +67,7 @@ pub fn member_count(n: usize) -> String {
 #[must_use]
 pub fn scale_phrase(scale: ScaleState, unit: Unit) -> String {
     match scale {
-        ScaleState::NeverSet => pdfcer_core::dimension::NO_SCALE_DISCLOSURE.to_owned(),
+        ScaleState::NeverSet => pdfcer_dimension::NO_SCALE_DISCLOSURE.to_owned(),
         ScaleState::OneToOne => "1:1 — full size".to_owned(),
         // The ratio an operator recognises, derived the one way the engine
         // derives it. `effective_scale` is `None` only for `NeverSet`, which
@@ -487,7 +487,7 @@ mod tests {
     fn the_no_scale_disclosure_is_the_engines_own_words() {
         assert_eq!(
             scale_phrase(ScaleState::NeverSet, Unit::Millimeter),
-            pdfcer_core::dimension::NO_SCALE_DISCLOSURE,
+            pdfcer_dimension::NO_SCALE_DISCLOSURE,
             "the engine owns this wording so shells cannot invent their own"
         );
     }

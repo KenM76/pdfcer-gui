@@ -462,6 +462,20 @@ egui-shell.workspace = true
 # `cargo build` is byte-identical in capability to the old crate's.
 # ---------------------------------------------------------------------------
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-annot.workspace = true
+pdfcer-attach.workspace = true
+pdfcer-dimension.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-import.workspace = true
+pdfcer-model.workspace = true
+pdfcer-ocr.workspace = true
+pdfcer-redact.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-text.workspace = true
+pdfcer-threed.workspace = true
+pdfcer-vector.workspace = true
+pdfcer-xfa.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 
 # pdfcer-emf — the Enhanced Metafile writer (print, clipboard, export),

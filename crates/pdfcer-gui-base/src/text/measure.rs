@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/measure.md`.
 
-use pdfcer_core::dimension::{CentreLineRefusal, Resolved, TwoLineRefusal};
+use pdfcer_dimension::{CentreLineRefusal, Resolved, TwoLineRefusal};
 
 /// Why a two-line pick could not author anything.
 #[must_use]

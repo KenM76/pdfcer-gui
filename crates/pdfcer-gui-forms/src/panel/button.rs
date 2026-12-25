@@ -5,7 +5,7 @@
 
 use egui::Ui;
 use pdfcer_core::edit::{ButtonAction, ButtonActionState, NamedAction, ResetScope};
-use pdfcer_core::forms::Field;
+use pdfcer_forms::forms::Field;
 
 use crate::text::buttonaction as t;
 use pdfcer_gui_base::appaction::Action;

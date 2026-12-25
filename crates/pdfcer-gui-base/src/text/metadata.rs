@@ -2,7 +2,7 @@
 //! window and its receipt. No trace quotes an item's preview; the window
 //! shows it to the operator, who owns it.
 
-use pdfcer_core::doc_metadata::MetadataKind;
+use pdfcer_attach::doc_metadata::MetadataKind;
 
 use super::commands::CommandText;
 

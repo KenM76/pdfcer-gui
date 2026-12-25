@@ -12,7 +12,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/colour.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::{CmykIntent, CmykJpegPolarity, MeshPatchPadding, PageBlendSpaceSource};
+use pdfcer_settings::{CmykIntent, CmykJpegPolarity, MeshPatchPadding, PageBlendSpaceSource};
 
 use super::{Draft, widgets};
 use crate::text::settings as t;
@@ -66,7 +66,7 @@ pub fn intent(ui: &mut Ui, draft: &mut Draft) {
 
 /// **Which colours get overprint's zero-tint rule** — `Pass 143.0`.
 pub fn zero_tint(ui: &mut Ui, draft: &mut Draft) {
-    use pdfcer_core::settings::OverprintZeroTintScope as Scope;
+    use pdfcer_settings::OverprintZeroTintScope as Scope;
     widgets::header(
         ui,
         t::zero_tint_title(),
@@ -100,7 +100,7 @@ pub fn zero_tint(ui: &mut Ui, draft: &mut Draft) {
 
 /// **Whether a spot ink keeps its own plate, or is mixed down first.**
 pub fn spot_model(ui: &mut Ui, draft: &mut Draft) {
-    use pdfcer_core::settings::SpotColorantDeviceModel as Model;
+    use pdfcer_settings::SpotColorantDeviceModel as Model;
     widgets::header(
         ui,
         t::spot_model_title(),
@@ -199,8 +199,8 @@ pub fn cmyk_ceiling(ui: &mut Ui, draft: &mut Draft) {
         &mut draft.working.max_cmyk_buffer_bytes,
         t::cmyk_ceiling_label(),
         Some(t::cmyk_ceiling_note()),
-        |v| pdfcer_core::settings::format_byte_size(*v),
-        |s| pdfcer_core::settings::parse_byte_size(s).ok(),
+        |v| pdfcer_settings::format_byte_size(*v),
+        |s| pdfcer_settings::parse_byte_size(s).ok(),
     );
 }
 

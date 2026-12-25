@@ -13,10 +13,10 @@
 use std::collections::HashMap;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::annot_author::Quad;
-use pdfcer_core::page_tree::{Page, Rect as PdfRect};
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, GlyphRef, TextPosition};
-use pdfcer_core::text_extract::PageText;
+use pdfcer_forms::annot_author::Quad;
+use pdfcer_model::page_tree::{Page, Rect as PdfRect};
+use pdfcer_text::text_extract::PageText;
 
 use bands::{Accum, Band};
 

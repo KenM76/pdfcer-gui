@@ -47,7 +47,7 @@ const STEPS_PER_OCTAVE: f32 = 4.0;
 struct Want {
     key: PreviewKey,
     /// PDF user space, y-up — `render_page_region`'s rectangle.
-    region: pdfcer_core::page_tree::Rect,
+    region: pdfcer_model::page_tree::Rect,
     /// Pixels per page point.
     scale: f32,
 }

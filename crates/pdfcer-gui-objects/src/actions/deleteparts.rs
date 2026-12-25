@@ -18,8 +18,8 @@
 //! folded into one undo step, and the status line says the rest was refused.
 
 use pdfcer_core::edit::{CommandKind, EditError, EditSession};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::{FormLeaf, Matrix};
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::deleting as t;

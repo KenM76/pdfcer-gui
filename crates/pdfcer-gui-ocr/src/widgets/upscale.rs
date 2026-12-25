@@ -9,8 +9,8 @@
 //! R9: a model that cannot read through an enlargement
 //! ([`crate::ocr::can_upscale`]) draws nothing and is sent nothing.
 
-use pdfcer_core::ocr::addons::OcrModel;
-use pdfcer_core::ocr::upscale::{MAX_FACTOR, MAX_OUTPUT_PIXELS, Upscale, UpscaleFilter};
+use pdfcer_ocr::addons::OcrModel;
+use pdfcer_ocr::upscale::{MAX_FACTOR, MAX_OUTPUT_PIXELS, Upscale, UpscaleFilter};
 
 use crate::text::ocrupscale as t;
 

@@ -5,8 +5,8 @@
 
 use egui::Ui;
 use egui_shell::commands::{CommandRegistry, ConditionSet, HandlerToken};
-use pdfcer_core::annot_author::{Color, LineEnding};
 use pdfcer_core::edit::{MarkupStyle, MarkupStyleSupport, StyleEdit};
+use pdfcer_forms::annot_author::{Color, LineEnding};
 use pdfcer_gui_base::entry;
 
 use crate::app::state::OpenDoc;
@@ -80,7 +80,7 @@ pub enum MarkupEdit {
     /// also where `BorderDash::new`'s `Option` is handled — [`dash`] parks
     /// nothing when it answers `None`, so nothing unbuildable ever reaches this
     /// variant.
-    Dash(StyleEdit<pdfcer_core::annot_author::BorderDash>),
+    Dash(StyleEdit<pdfcer_forms::annot_author::BorderDash>),
 }
 
 impl MarkupEdit {
@@ -306,7 +306,7 @@ struct Current {
     /// departure from this struct's rule — it is the same exception `/CA` is,
     /// one property along. A dash cuts across `MarkupSpec`'s variants rather
     /// than belonging to any of them, so the engine carries it in
-    /// `pdfcer_core::annot_author::AppearanceOptions` beside the spec instead
+    /// `pdfcer_forms::annot_author::AppearanceOptions` beside the spec instead
     /// of inside it, and `spec_from_dict` therefore does not return one. The
     /// engine's own reader, `annot_author::read_border_dash`, is
     /// `pub(crate)`, so
@@ -359,10 +359,10 @@ impl Default for Current {
 
 impl Current {
     /// Read it out of the session, this frame.
-    fn read(doc: &OpenDoc, id: pdfcer_core::object::ObjId) -> Self {
-        use pdfcer_core::annot_author::{MarkupSpec, spec_from_dict};
-        use pdfcer_core::graph::ObjectGraph;
-        use pdfcer_core::object::Object;
+    fn read(doc: &OpenDoc, id: pdfcer_model::object::ObjId) -> Self {
+        use pdfcer_forms::annot_author::{MarkupSpec, spec_from_dict};
+        use pdfcer_model::graph::ObjectGraph;
+        use pdfcer_model::object::Object;
 
         let graph = doc.session.graph();
         let Some(Object::Dict(dict)) = doc.session.value(id) else {

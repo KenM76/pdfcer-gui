@@ -8,10 +8,10 @@
 //! Apply. What the plan did and why any picture was left is reported
 //! off-canvas; the trace is `images-shrunk`.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_core::optimize::{
     ImagePatch, OptimizeError, OptimizeSettings, Rule, Selector, StreamAction,
 };
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_optimize::dialogs::compact_images::Tally;

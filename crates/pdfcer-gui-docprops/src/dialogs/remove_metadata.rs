@@ -11,7 +11,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-docprops/dialogs/remove_metadata.md`.
 
-use pdfcer_core::doc_metadata::{MetadataItem, MetadataKind};
+use pdfcer_attach::doc_metadata::{MetadataItem, MetadataKind};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};

@@ -82,6 +82,28 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # spec as `crates/pdfcer-gui/Cargo.toml` so cargo unifies them into one build
 # of one crate; a divergence here would silently compile the engine twice.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-3d-annot.workspace = true
+pdfcer-annot.workspace = true
+pdfcer-attach.workspace = true
+pdfcer-color.workspace = true
+pdfcer-dimension.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-fontsub.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-import.workspace = true
+pdfcer-model.workspace = true
+pdfcer-ocr.workspace = true
+pdfcer-optimize.workspace = true
+pdfcer-pagemarks.workspace = true
+pdfcer-pkix.workspace = true
+pdfcer-preflight.workspace = true
+pdfcer-redact.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-sign.workspace = true
+pdfcer-structure.workspace = true
+pdfcer-text.workspace = true
+pdfcer-threed.workspace = true
+pdfcer-xfa.workspace = true
 
 # pdfcer-render — the page rasteriser. Same spec as
 # `pdfcer-gui`'s, for the unification reason given above.

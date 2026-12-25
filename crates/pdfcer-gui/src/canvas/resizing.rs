@@ -249,7 +249,7 @@ pub struct Frame<'a> {
     /// The frame's screen ⟷ canvas mapping.
     pub map: Option<&'a PageMapping>,
     /// The page itself, for the canvas → PDF hop.
-    pub page: Option<&'a pdfcer_core::page_tree::Page>,
+    pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The selected form field, when one is selected.
     ///
     /// Carried rather than looked up, because a resize has THREE
@@ -266,7 +266,7 @@ pub struct Frame<'a> {
 fn to_pdf(
     at: egui::Pos2,
     map: &PageMapping,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<(f64, f64)> {
     let canvas = map.to_page(at);
     let pdf = crate::viewer::canvas_to_pdf_space(canvas, page)?;
@@ -478,7 +478,7 @@ pub fn drag(
         // arrive in any order and normalises them, and a grip dragged past its
         // anchor produces exactly that — a mirrored box, which is a supported
         // gesture rather than an error to guard against.
-        let pdf_rect = pdfcer_core::page_tree::Rect::from_corners(a.0, a.1, b.0, b.1);
+        let pdf_rect = pdfcer_model::page_tree::Rect::from_corners(a.0, a.1, b.0, b.1);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(

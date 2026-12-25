@@ -6,11 +6,11 @@
 use std::collections::HashMap;
 
 use super::tabs::{Sequence, TabsEntry, page_tabs};
-use pdfcer_core::annot::page_annotations;
-use pdfcer_core::forms::AcroForm;
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::PageSlot;
+use pdfcer_annot::annot::page_annotations;
+use pdfcer_forms::forms::AcroForm;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::PageSlot;
 
 /// The whole view's content, computed from one walk of the document.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -234,7 +234,7 @@ pub fn collect<G: ObjectGraph + ?Sized>(
     // First listing wins — a widget claimed by two fields is malformed, and the
     // earlier field is the one `/Fields` declares first.
     let mut owner: HashMap<ObjId, (usize, usize)> = HashMap::new();
-    let fields: &[pdfcer_core::forms::Field] = form.map_or(&[], |f| f.fields.as_slice());
+    let fields: &[pdfcer_forms::forms::Field] = form.map_or(&[], |f| f.fields.as_slice());
     for (field_index, field) in fields.iter().enumerate() {
         for (widget_index, widget) in field.widgets.iter().enumerate() {
             owner
@@ -352,15 +352,15 @@ pub fn collect<G: ObjectGraph + ?Sized>(
 mod tests {
     // `Object` is a TEST-only need here since the `/Tabs` reading moved to
     // `super::tabs`: the fake graph builds page dictionaries by hand.
-    use pdfcer_core::object::Object;
+    use pdfcer_model::object::Object;
     // Tests that exercise the `/Tabs` reading through `collect` still name its
     // types; the reading itself now lives in `super::tabs`.
     use super::super::tabs::TabsMode;
     use super::*;
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
-    use pdfcer_core::object::Dict;
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
+    use pdfcer_model::document::Document;
+    use pdfcer_model::object::Dict;
 
     /// An `/AcroForm` with no fields.
     fn empty_form() -> AcroForm {
@@ -375,8 +375,8 @@ mod tests {
             calc_order: Vec::new(),
             has_default_resources: false,
             default_appearance: None,
-            quadding: pdfcer_core::vartext::Quadding::Left,
-            xfa: pdfcer_core::forms::XfaPresence::None,
+            quadding: pdfcer_fonts::vartext::Quadding::Left,
+            xfa: pdfcer_forms::forms::XfaPresence::None,
             inline_field_roots: 0,
         }
     }
@@ -388,7 +388,7 @@ mod tests {
         let session = EditSession::new(doc);
         let slots = session.page_slots().expect("a page tree");
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).unwrap_or_else(empty_form);
+        let form = pdfcer_forms::forms::parse_acroform(&view).unwrap_or_else(empty_form);
         collect(&view, &slots, Some(&form))
     }
 
@@ -413,8 +413,8 @@ mod tests {
         let mut d = Dict::new();
         if let Some(t) = tabs {
             d.insert(
-                pdfcer_core::object::Name(b"Tabs".to_vec()),
-                Object::Name(pdfcer_core::object::Name(t.to_vec())),
+                pdfcer_model::object::Name(b"Tabs".to_vec()),
+                Object::Name(pdfcer_model::object::Name(t.to_vec())),
             );
         }
         Object::Dict(d)
@@ -438,7 +438,7 @@ mod tests {
             // ROOT FIRST — the engine's documented order, and the thing
             // `page_tabs` reverses.
             ancestors: vec![root_id, mid_id],
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
         (graph, slot)
     }
@@ -532,7 +532,7 @@ mod tests {
         let page_id = ObjId::new(1, 0);
         let mut d = Dict::new();
         d.insert(
-            pdfcer_core::object::Name(b"Tabs".to_vec()),
+            pdfcer_model::object::Name(b"Tabs".to_vec()),
             // A string, not a name. Malformed, and "R" written this way is not
             // pdfcer's to interpret.
             Object::String(b"R".to_vec()),
@@ -543,7 +543,7 @@ mod tests {
             parent: None,
             index_in_parent: 0,
             ancestors: Vec::new(),
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
         assert_eq!(page_tabs(&graph, &slot), TabsEntry::Absent);
     }
@@ -606,7 +606,7 @@ mod tests {
         let session = EditSession::new(doc);
         let slots = session.page_slots().expect("a page tree");
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+        let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
         let l = collect(&view, &slots, Some(&form));
 
         assert!(l.total_rows() > 0, "a real form produced no rows at all");
@@ -684,7 +684,7 @@ mod tests {
             let session = EditSession::new(doc);
             let slots = session.page_slots().expect("a page tree");
             let view = session.view();
-            let form = pdfcer_core::forms::parse_acroform(&view).expect("a form");
+            let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
             let l = collect(&view, &slots, Some(&form));
 
             let widgetless: Vec<&str> = form
@@ -709,8 +709,8 @@ mod tests {
     /// fixture in the corpus can catch.
     #[test]
     fn a_widget_with_no_p_entry_is_still_listed() {
-        use pdfcer_core::forms::{Field, FieldFlags, FieldType, FieldValue, Widget};
-        use pdfcer_core::vartext::Quadding;
+        use pdfcer_fonts::vartext::Quadding;
+        use pdfcer_forms::forms::{Field, FieldFlags, FieldType, FieldValue, Widget};
 
         let widget_id = ObjId::new(7, 0);
         let page_id = ObjId::new(1, 0);
@@ -766,7 +766,7 @@ mod tests {
                 border: None,
                 border_dash: None,
                 visibility: None,
-                annot_flags: pdfcer_core::annot::AnnotFlags(0),
+                annot_flags: pdfcer_annot::annot::AnnotFlags(0),
                 has_normal_appearance: true,
                 merged: false,
             }],
@@ -788,16 +788,16 @@ mod tests {
         // dictionary — which carries no `/P` either.
         let mut page = Dict::new();
         page.insert(
-            pdfcer_core::object::Name(b"Annots".to_vec()),
+            pdfcer_model::object::Name(b"Annots".to_vec()),
             Object::Array(vec![Object::Reference(widget_id)]),
         );
         let mut w = Dict::new();
         w.insert(
-            pdfcer_core::object::Name(b"Subtype".to_vec()),
-            Object::Name(pdfcer_core::object::Name(b"Widget".to_vec())),
+            pdfcer_model::object::Name(b"Subtype".to_vec()),
+            Object::Name(pdfcer_model::object::Name(b"Widget".to_vec())),
         );
         w.insert(
-            pdfcer_core::object::Name(b"Rect".to_vec()),
+            pdfcer_model::object::Name(b"Rect".to_vec()),
             Object::Array(vec![
                 Object::Integer(0),
                 Object::Integer(0),
@@ -814,7 +814,7 @@ mod tests {
             parent: None,
             index_in_parent: 0,
             ancestors: Vec::new(),
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
 
         let l = collect(&graph, std::slice::from_ref(&slot), Some(&form));
@@ -838,14 +838,14 @@ mod tests {
         let b = ObjId::new(9, 0);
         let mut page_dict = Dict::new();
         page_dict.insert(
-            pdfcer_core::object::Name(b"Annots".to_vec()),
+            pdfcer_model::object::Name(b"Annots".to_vec()),
             Object::Array(vec![Object::Reference(a), Object::Reference(b)]),
         );
         let widget = || {
             let mut d = Dict::new();
             d.insert(
-                pdfcer_core::object::Name(b"Subtype".to_vec()),
-                Object::Name(pdfcer_core::object::Name(b"Widget".to_vec())),
+                pdfcer_model::object::Name(b"Subtype".to_vec()),
+                Object::Name(pdfcer_model::object::Name(b"Widget".to_vec())),
             );
             Object::Dict(d)
         };
@@ -859,7 +859,7 @@ mod tests {
             parent: None,
             index_in_parent: 0,
             ancestors: Vec::new(),
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
 
         // `None` — the document has no `/AcroForm` at all.
@@ -899,14 +899,14 @@ mod tests {
 
         let mut page = Dict::new();
         page.insert(
-            pdfcer_core::object::Name(b"Annots".to_vec()),
+            pdfcer_model::object::Name(b"Annots".to_vec()),
             Object::Array(vec![Object::Reference(orphan), Object::Reference(link)]),
         );
         let named = |k: &[u8], v: &[u8]| {
             let mut d = Dict::new();
             d.insert(
-                pdfcer_core::object::Name(k.to_vec()),
-                Object::Name(pdfcer_core::object::Name(v.to_vec())),
+                pdfcer_model::object::Name(k.to_vec()),
+                Object::Name(pdfcer_model::object::Name(v.to_vec())),
             );
             Object::Dict(d)
         };
@@ -920,7 +920,7 @@ mod tests {
             parent: None,
             index_in_parent: 0,
             ancestors: Vec::new(),
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
 
         let l = collect(&graph, std::slice::from_ref(&slot), Some(&empty_form()));
@@ -942,12 +942,12 @@ mod tests {
         let page_id = ObjId::new(1, 0);
         let mut inline = Dict::new();
         inline.insert(
-            pdfcer_core::object::Name(b"Subtype".to_vec()),
-            Object::Name(pdfcer_core::object::Name(b"Widget".to_vec())),
+            pdfcer_model::object::Name(b"Subtype".to_vec()),
+            Object::Name(pdfcer_model::object::Name(b"Widget".to_vec())),
         );
         let mut page = Dict::new();
         page.insert(
-            pdfcer_core::object::Name(b"Annots".to_vec()),
+            pdfcer_model::object::Name(b"Annots".to_vec()),
             Object::Array(vec![Object::Dict(inline)]),
         );
         let graph = FakeGraph(HashMap::from([(page_id, Object::Dict(page))]));
@@ -956,7 +956,7 @@ mod tests {
             parent: None,
             index_in_parent: 0,
             ancestors: Vec::new(),
-            inherited: pdfcer_core::page_tree::InheritedRaw::default(),
+            inherited: pdfcer_model::page_tree::InheritedRaw::default(),
         };
 
         let l = collect(&graph, std::slice::from_ref(&slot), Some(&empty_form()));

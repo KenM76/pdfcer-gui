@@ -14,9 +14,9 @@
 use super::*;
 use crate::text::status as t;
 use pdfcer_core::edit::EditError as E;
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_forms::actions::{adopt, correctable, field_names, rename};
+use pdfcer_model::object::ObjId;
 
 /// The two the operator can fix are worded; the ones they cannot are not.
 #[test]
@@ -222,7 +222,7 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
 fn only_widget(doc: &OpenDoc) -> ObjId {
     let view = doc.session.view();
     let slots = doc.session.page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
-    let form = pdfcer_core::forms::parse_acroform(&view);
+    let form = pdfcer_forms::forms::parse_acroform(&view);
     let listing = crate::panels::forms::tab_order::model::collect(&view, &slots, form.as_ref());
     let found = &listing.pages[0].unclaimed;
     assert_eq!(
@@ -330,7 +330,7 @@ mod authoring_is_available {
         if !path.exists() {
             return; // fixture-dependent; the driven checks cover the real path
         }
-        let rect = pdfcer_core::page_tree::Rect {
+        let rect = pdfcer_model::page_tree::Rect {
             llx: 100.0,
             lly: 100.0,
             urx: 300.0,
@@ -338,7 +338,7 @@ mod authoring_is_available {
         };
 
         // Without a tooltip: refused, and refused for the ONE stated reason.
-        let doc = pdfcer_core::document::Document::load(path).expect("load");
+        let doc = pdfcer_model::document::Document::load(path).expect("load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
         let bare = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect);
         match session.forms_mut().add_text_field(&bare) {
@@ -349,7 +349,7 @@ mod authoring_is_available {
         }
 
         // With one: authored.
-        let doc = pdfcer_core::document::Document::load(path).expect("load");
+        let doc = pdfcer_model::document::Document::load(path).expect("load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
         let spec = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect)
             .with_tooltip("Probe field");
@@ -371,12 +371,12 @@ fn a_default_text_field_is_authored_with_a_black_outline() {
     let mut draft = Draft::fresh(FormFieldKind::Text);
     draft.name = "Outlined".to_owned();
     draft.tooltip = "Outlined field".to_owned();
-    let rect = pdfcer_core::page_tree::Rect::from_corners(100.0, 100.0, 300.0, 130.0);
+    let rect = pdfcer_model::page_tree::Rect::from_corners(100.0, 100.0, 300.0, 130.0);
 
     author::author(&mut field_doc(&mut doc), 0, rect, &draft);
 
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).expect("the field was authored");
+    let form = pdfcer_forms::forms::parse_acroform(&view).expect("the field was authored");
     let field = form
         .fields
         .iter()
@@ -384,7 +384,7 @@ fn a_default_text_field_is_authored_with_a_black_outline() {
         .expect("the authored field is in the form");
     assert_eq!(
         field.widgets[0].border_color,
-        Some(pdfcer_core::forms::MkColor::Gray(0.0)),
+        Some(pdfcer_forms::forms::MkColor::Gray(0.0)),
         "a default text field must carry a stated border colour"
     );
 }

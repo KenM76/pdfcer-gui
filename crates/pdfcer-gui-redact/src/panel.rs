@@ -9,7 +9,7 @@
 /// this shell.
 pub mod appearance;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::text::redact as t;
 use pdfcer_gui_base::appaction::Action;
@@ -70,7 +70,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut RedactUi, actions: &mu
 
     // The one walk both this panel and `crate::redact::prepare_redaction_apply`
     // read — see the module header on why it must be the session graph.
-    let marks = pdfcer_core::redact::redaction_marks(&doc.session.graph());
+    let marks = pdfcer_redact::redaction_marks(&doc.session.graph());
     let page_count = doc.pages.len();
 
     // **Everything below scrolls, and it has to.**
@@ -198,7 +198,7 @@ fn find_and_mark(
     state: &mut RedactUi,
     actions: &mut Vec<Action>,
     page_count: usize,
-    chosen: pdfcer_core::annot_author::RedactAppearance,
+    chosen: pdfcer_forms::annot_author::RedactAppearance,
 ) {
     // ---- find and mark --------------------------------------------------
     let redact_ui = &mut *state;
@@ -281,7 +281,7 @@ fn match_mode(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut RedactUi) {
 /// Above the list, deliberately — see the module header's layout note.
 fn census_and_apply(
     ui: &mut egui::Ui,
-    marks: &[pdfcer_core::redact::RedactionMark],
+    marks: &[pdfcer_redact::RedactionMark],
     actions: &mut Vec<Action>,
 ) {
     ui.add_space(6.0);
@@ -317,11 +317,7 @@ fn census_and_apply(
 }
 
 /// One row per mark: where it is, and a way to take it off.
-fn mark_rows(
-    ui: &mut egui::Ui,
-    marks: &[pdfcer_core::redact::RedactionMark],
-    actions: &mut Vec<Action>,
-) {
+fn mark_rows(ui: &mut egui::Ui, marks: &[pdfcer_redact::RedactionMark], actions: &mut Vec<Action>) {
     // No nested scroll area: [`body`] puts one around the whole panel, and a
     // second here would give the operator two bars to choose between and a list
     // that scrolls the wrong one.
@@ -351,15 +347,15 @@ fn mark_rows(
 /// **Build the specification for a whole-page mark.**
 #[must_use]
 pub fn whole_page_spec(
-    page: &pdfcer_core::page_tree::Page,
-    appearance: &pdfcer_core::annot_author::RedactAppearance,
-) -> pdfcer_core::annot_author::RedactSpec {
+    page: &pdfcer_model::page_tree::Page,
+    appearance: &pdfcer_forms::annot_author::RedactAppearance,
+) -> pdfcer_forms::annot_author::RedactSpec {
     // `to_spec` rather than a struct literal, because it is the engine's own
     // one place for joining an appearance to a geometry — its docs say why:
     // *"a caller that acquires geometry some new way cannot accidentally
     // reintroduce a hard-coded appearance."* A struct literal here is exactly
     // that accident.
-    appearance.to_spec(vec![pdfcer_core::annot_author::Quad::from_rect(
+    appearance.to_spec(vec![pdfcer_forms::annot_author::Quad::from_rect(
         page.crop_box,
     )])
 }
@@ -368,7 +364,7 @@ pub fn whole_page_spec(
 /// what a marking verb added.
 #[must_use]
 pub fn mark_ids(session: &pdfcer_core::edit::EditSession) -> Vec<ObjId> {
-    pdfcer_core::redact::redaction_marks(&session.graph())
+    pdfcer_redact::redaction_marks(&session.graph())
         .into_iter()
         .map(|m| m.annot_id)
         .collect()
@@ -407,7 +403,7 @@ mod tests {
         // path an operator reaches with one click and no configuration.
         assert_eq!(
             spec.fill,
-            Some(pdfcer_core::annot_author::Color::Rgb(0.0, 0.0, 0.0)),
+            Some(pdfcer_forms::annot_author::Color::Rgb(0.0, 0.0, 0.0)),
             "a default whole-page mark must apply as a BLACK box; `None` is now \
              transparent and would remove the content leaving no sign of it"
         );
@@ -435,7 +431,7 @@ mod tests {
              module header records from the shell this one replaces"
         );
         assert_eq!(
-            pdfcer_core::redact::count_redaction_marks(&doc.session.graph()),
+            pdfcer_redact::count_redaction_marks(&doc.session.graph()),
             1,
             "the list and the count must be the same walk"
         );

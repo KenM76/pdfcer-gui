@@ -39,7 +39,7 @@ pub fn apply(doc: &mut PageDoc<'_>, pages: &[usize], margin_mm: i64) {
             CropBoxEdit::Set(r) => Some(r),
             _ => None,
         });
-        let r = first.unwrap_or(pdfcer_core::page_tree::Rect::from_corners(
+        let r = first.unwrap_or(pdfcer_model::page_tree::Rect::from_corners(
             0.0, 0.0, 0.0, 0.0,
         ));
         format!(

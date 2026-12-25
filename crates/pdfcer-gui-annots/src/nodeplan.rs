@@ -3,8 +3,8 @@
 //! and turned into its action.
 
 use pdfcer_core::edit::{EditError, EditSession, InkEdit, VertexEdit};
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_model::object::ObjId;
 
 /// **The edit one frame asks the engine for**, in whichever of the two verb
 /// families the shape belongs to.

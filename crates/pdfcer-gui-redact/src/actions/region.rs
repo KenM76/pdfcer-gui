@@ -7,10 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/actions/region.md`.
 
-use pdfcer_core::annot_author::{Quad, RedactAppearance};
 use pdfcer_core::edit::EditError;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{Quad, RedactAppearance};
 use pdfcer_gui_base::regionaction::RegionAction;
+use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

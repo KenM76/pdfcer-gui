@@ -16,11 +16,11 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::object::{Dict, Name, Object};
-use pdfcer_core::outline::{Destination, DestinationReader};
+use pdfcer_annot::outline::{Destination, DestinationReader};
 use pdfcer_gui_base::outward;
 use pdfcer_gui_base::outwardaction::{ModelTrust, OutwardAction, RemoteGoTo};
 use pdfcer_gui_base::prefs::trust::WebDecision;
+use pdfcer_model::object::{Dict, Name, Object};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
@@ -267,7 +267,7 @@ fn note(h: &mut impl LinkHost, said: String) {
 /// Resolved by handing the engine's `DestinationReader::destination` a carrier
 /// holding only `/Dest (name)`, the one reader entry point that resolves a
 /// single name.
-fn named_page(doc: &OpenDoc, name: &[u8]) -> Option<(usize, pdfcer_core::outline::DestView)> {
+fn named_page(doc: &OpenDoc, name: &[u8]) -> Option<(usize, pdfcer_annot::outline::DestView)> {
     let view = doc.session.view();
     let reader = DestinationReader::new(&view);
     let mut carrier = Dict::new();

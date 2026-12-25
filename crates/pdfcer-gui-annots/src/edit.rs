@@ -7,8 +7,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/lib.md`, Item notes.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::declined::Declined;
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 
@@ -115,7 +115,7 @@ pub fn resize(
         let is_stamp = doc.selection.annot().is_some_and(|a| {
             a.target.id == id
                 && doc.pages.get(a.target.page).is_some_and(|page| {
-                    pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+                    pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
                         .into_iter()
                         .any(|found| found.id == Some(id) && found.subtype.as_slice() == b"Stamp")
                 })

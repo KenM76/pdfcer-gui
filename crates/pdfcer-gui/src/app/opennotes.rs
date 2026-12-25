@@ -11,7 +11,7 @@
 //! 3. **Is the page a dynamic form's stand-in?** A dynamic XFA form's PDF
 //!    pages are written for programs without a form engine; its own pages are
 //!    in `view.form_preview`, which opens by itself, since the stand-in alone
-//!    reads as a file that did not open. `pdfcer_core::xfa::form_kind` is one
+//!    reads as a file that did not open. `pdfcer_xfa::form_kind` is one
 //!    catalog lookup.
 //!
 //! All are sentences, never dialogs: pdfcer executes no action, so nothing
@@ -25,7 +25,7 @@ use crate::app::state::OpenDoc;
 /// when `doc` is a dynamic form, whose Form preview the caller opens.
 pub fn disclose(doc: &OpenDoc) -> bool {
     let mut notes = Vec::new();
-    let wrapper = pdfcer_core::wrapper::detect(&doc.session.view());
+    let wrapper = pdfcer_attach::wrapper::detect(&doc.session.view());
     if let Some(engine) = wrapper.message() {
         let sentence = crate::text::securitynotes::wrapper_status(&engine);
         crate::diag::trace(|| {
@@ -48,7 +48,7 @@ pub fn disclose(doc: &OpenDoc) -> bool {
         });
         notes.push(sentence);
     }
-    let dynamic = pdfcer_core::xfa::form_kind(&*doc.session).is_dynamic();
+    let dynamic = pdfcer_xfa::form_kind(&*doc.session).is_dynamic();
     if dynamic {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.

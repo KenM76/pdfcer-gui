@@ -7,8 +7,8 @@
 use std::path::PathBuf;
 
 use egui::Ui;
-use pdfcer_core::annot_author::AttachmentIcon;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::AttachmentIcon;
+use pdfcer_model::page_tree::Rect;
 
 use crate::text::attachannot as t;
 use pdfcer_gui_base::appaction::Action;

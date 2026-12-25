@@ -22,7 +22,7 @@ pub struct Context {
     /// Which annotation classes are painted — `PreviewKey`'s field.
     scope: pdfcer_render::AnnotationScope,
     /// The operator's configuration, whole — `PreviewKey`'s field.
-    settings: pdfcer_core::settings::Settings,
+    settings: pdfcer_settings::Settings,
     /// The printable area in ce dimensions, from the planned device geometry.
     printable_pt: (f64, f64),
     /// The fixed line width on paper, points (O233); `None` when off.
@@ -37,7 +37,7 @@ impl Context {
     /// Snapshot the frame's rendering inputs and printable rectangle.
     pub fn new(
         scope: pdfcer_render::AnnotationScope,
-        settings: &pdfcer_core::settings::Settings,
+        settings: &pdfcer_settings::Settings,
         printable_pt: (f64, f64),
         lines_pt: Option<f64>,
     ) -> Self {

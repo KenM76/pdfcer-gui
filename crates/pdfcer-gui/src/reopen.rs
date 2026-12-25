@@ -18,7 +18,7 @@ static KEPT: Mutex<Option<(PathBuf, Vec<PathBuf>)>> = Mutex::new(None);
 /// Call once, before anything loads settings; `false` when the engine
 /// refused it (the store was already resolved, or another folder was set).
 pub fn store_in(dir: &Path) -> bool {
-    let set = pdfcer_core::settings::set_store_dir(dir);
+    let set = pdfcer_settings::set_store_dir(dir);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!("settings-store-dir ok={}", set.is_ok())
@@ -29,7 +29,7 @@ pub fn store_in(dir: &Path) -> bool {
 /// Starts keeping the open documents and returns those open last time that
 /// still exist, in tab order. Empty when there is no settings folder.
 pub fn keep() -> Vec<PathBuf> {
-    let Some(dir) = pdfcer_core::settings::resolve_store()
+    let Some(dir) = pdfcer_settings::resolve_store()
         .directory()
         .map(Path::to_path_buf)
     else {

@@ -152,7 +152,7 @@ pub fn style_picker(ui: &mut Ui, style: &mut BorderStyle, region: &str) {
 pub fn text_controls(ui: &mut Ui, text: &mut TextLook, regions: &TextRegions) {
     use crate::colourpick::{self, Pick as Ink, Shown, Spaces};
     use crate::text::panels::formfield::{text_font_name, text_size_auto};
-    use pdfcer_core::fontdata::Std14;
+    use pdfcer_fonts::fontdata::Std14;
     let combo = egui::ComboBox::from_id_salt(regions.font)
         .selected_text(text_font_name(text.font))
         .show_ui(ui, |ui| {
@@ -212,7 +212,7 @@ pub fn text_controls(ui: &mut Ui, text: &mut TextLook, regions: &TextRegions) {
 }
 
 /// A swatch's pick as the draft's value: `Remove` states nothing.
-const fn resolve(pick: Pick) -> Option<pdfcer_core::forms::MkColor> {
+const fn resolve(pick: Pick) -> Option<pdfcer_forms::forms::MkColor> {
     match pick {
         Pick::Set(colour) => Some(colour),
         Pick::Remove => None,
@@ -236,8 +236,8 @@ fn trace(look: FieldLook) {
 }
 
 /// A colour as a trace token: `unset`, `none`, or its components.
-fn key(colour: Option<pdfcer_core::forms::MkColor>) -> String {
-    use pdfcer_core::forms::MkColor;
+fn key(colour: Option<pdfcer_forms::forms::MkColor>) -> String {
+    use pdfcer_forms::forms::MkColor;
     match colour {
         None => "unset".to_owned(),
         Some(MkColor::None) => "none".to_owned(),

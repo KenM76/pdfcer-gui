@@ -526,7 +526,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             findings.push(format!(
                 "★★★ PHASE D — THE VERDICT: a fresh process opened {} and the Signatures panel \
                  reported NO `{ROW_EVENT}` line at all. The file was written, it is on disk, and \
-                 it contains no signature that `pdfcer_core::signature` can find. That is the \
+                 it contains no signature that `pdfcer_sign::signature` can find. That is the \
                  defect this whole check exists for: phase A's trace said `self_verified=1` and \
                  the file does not carry a signature. Regions declared: {}.",
                 signed_out.display(),
@@ -554,7 +554,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             if integrity != "verified" {
                 findings.push(format!(
                     "★★★ PHASE D — THE VERDICT: the signature in {} reads `integrity={integrity}` \
-                     in a fresh process. `pdfcer_core::signature_verify` re-parsed the file from \
+                     in a fresh process. `pdfcer_sign::signature_verify` re-parsed the file from \
                      disk, recomputed the digest over the byte ranges and checked the CMS, and \
                      the answer is not `verified`. The file was signed and the signature does not \
                      hold.",
@@ -774,7 +774,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             findings.push(format!(
                 "★★★ PHASE F — THE SECOND VERDICT: a fresh process opened {} and the Signatures \
                  panel reported NO `{ROW_EVENT}` line. The file was written and carries no \
-                 signature `pdfcer_core::signature` can find.",
+                 signature `pdfcer_sign::signature` can find.",
                 field_out.display()
             ));
         } else {

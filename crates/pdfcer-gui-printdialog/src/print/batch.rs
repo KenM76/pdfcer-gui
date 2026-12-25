@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use egui::Ui;
-use pdfcer_core::document::{DocError, Document, LoadOptions};
 use pdfcer_gui_base::settings::SettingsExt as _;
+use pdfcer_model::document::{DocError, Document, LoadOptions};
 
 use super::PrintDialog;
 use crate::text::print::batch as t;
@@ -41,7 +41,7 @@ impl Batch {
     /// Open each of `paths`; a file that cannot be opened is left out.
     pub fn load(
         paths: &[PathBuf],
-        settings: &pdfcer_core::settings::Settings,
+        settings: &pdfcer_settings::Settings,
         report_epoch: Option<u64>,
     ) -> Self {
         let mut docs = Vec::new();
@@ -76,7 +76,7 @@ impl Batch {
 }
 
 /// Open one file as the app opens a document, without a password.
-fn load_one(path: &Path, settings: &pdfcer_core::settings::Settings) -> Result<OpenDoc, String> {
+fn load_one(path: &Path, settings: &pdfcer_settings::Settings) -> Result<OpenDoc, String> {
     let document = match Document::load_with_options(path, None, LoadOptions::new()) {
         Ok(d) => d,
         Err(DocError::PasswordRequired | DocError::PasswordRequiresNormalisation) => {
@@ -84,7 +84,7 @@ fn load_one(path: &Path, settings: &pdfcer_core::settings::Settings) -> Result<O
         }
         Err(e) => return Err(e.to_string()),
     };
-    let pages = pdfcer_core::page_tree::pages(&document).map_err(|e| e.to_string())?;
+    let pages = pdfcer_model::page_tree::pages(&document).map_err(|e| e.to_string())?;
     let mut doc = OpenDoc::new(path.to_path_buf(), settings.open_session(document), pages);
     doc.settings = settings.clone();
     Ok(doc)

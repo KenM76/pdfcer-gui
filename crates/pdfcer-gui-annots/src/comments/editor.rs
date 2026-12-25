@@ -13,7 +13,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/comments/editor.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::note::{DraftTarget, NoteDraft};
 use super::{

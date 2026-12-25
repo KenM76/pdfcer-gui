@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/destination.md`.
 
-use pdfcer_core::outline::DestView;
+use pdfcer_annot::outline::DestView;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::navdest::PendingDestination;

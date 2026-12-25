@@ -185,11 +185,11 @@ pub fn take_reveal_offset(
     Some(Vec2::new(x, y))
 }
 
-/// Project a core [`pdfcer_core::annot_author::Quad`] — **unrotated PDF user
+/// Project a core [`pdfcer_forms::annot_author::Quad`] — **unrotated PDF user
 /// space, Y-up** — into a canvas-space rectangle.
 pub fn quad_to_canvas(
-    quad: &pdfcer_core::annot_author::Quad,
-    page: &pdfcer_core::page_tree::Page,
+    quad: &pdfcer_forms::annot_author::Quad,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<Rect> {
     let corners = [quad.ul, quad.ur, quad.ll, quad.lr];
     let mut bounds: Option<Rect> = None;
@@ -220,7 +220,7 @@ mod tests {
     /// **A hit's quad projects into canvas space, once, at search time.**
     #[test]
     fn a_quad_projects_into_canvas_space_with_the_y_axis_flipped() {
-        use pdfcer_core::annot_author::Quad;
+        use pdfcer_forms::annot_author::Quad;
 
         let doc = open_fixture(FOUR_PAGES);
         let page = doc.pages.first().expect("the fixture has pages");

@@ -64,16 +64,16 @@ impl Swatch {
 
     /// This cell as the engine's colour.
     #[must_use]
-    pub fn colour(&self) -> pdfcer_core::annot_author::Color {
+    pub fn colour(&self) -> pdfcer_forms::annot_author::Color {
         colour(self.rgb)
     }
 }
 
 /// The engine's `DeviceRGB` colour from sRGB bytes.
 #[must_use]
-pub fn colour(rgb: [u8; 3]) -> pdfcer_core::annot_author::Color {
+pub fn colour(rgb: [u8; 3]) -> pdfcer_forms::annot_author::Color {
     let (r, g, b) = components(rgb);
-    pdfcer_core::annot_author::Color::Rgb(r, g, b)
+    pdfcer_forms::annot_author::Color::Rgb(r, g, b)
 }
 
 /// PDF `/DeviceRGB` components from sRGB bytes.

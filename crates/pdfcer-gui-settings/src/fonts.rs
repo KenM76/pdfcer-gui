@@ -6,7 +6,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-settings/fonts.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::StylePolicy;
+use pdfcer_settings::StylePolicy;
 
 use pdfcer_gui_base::prefs::{Prefs, fonts};
 use pdfcer_gui_base::text::settings as t;

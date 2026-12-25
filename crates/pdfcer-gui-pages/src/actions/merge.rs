@@ -11,7 +11,7 @@ use pdfcer_gui_base::opendoc::Status;
 
 /// **Combine `sources`, in order, into a new document at `target`.**
 pub fn write_merge(status: &Status, sources: &[PathBuf], target: &Path) {
-    use pdfcer_core::document::Document;
+    use pdfcer_model::document::Document;
 
     // The revision the sentence is stamped with, or `None` with nothing open.
     // Both status-row channels take an `&OpenDoc`, so a merge run from an empty
@@ -91,8 +91,8 @@ pub fn write_merge(status: &Status, sources: &[PathBuf], target: &Path) {
 fn load_sources(
     sources: &[PathBuf],
     say: &dyn Fn(String),
-) -> Option<Vec<pdfcer_core::document::Document>> {
-    use pdfcer_core::document::Document;
+) -> Option<Vec<pdfcer_model::document::Document>> {
+    use pdfcer_model::document::Document;
 
     let mut documents: Vec<Document> = Vec::with_capacity(sources.len());
     for path in sources {

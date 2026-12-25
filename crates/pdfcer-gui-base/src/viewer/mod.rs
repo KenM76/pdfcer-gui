@@ -53,7 +53,7 @@ pub use space::{
     canvas_geometry, canvas_to_pdf_space, page_to_screen, pdf_space_to_canvas, screen_to_page,
 };
 
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 /// Lowest zoom the UI offers: 10%, enough to see a poster-sized page
 /// whole.

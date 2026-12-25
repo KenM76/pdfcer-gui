@@ -13,10 +13,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use egui::{Id, Rect};
-use pdfcer_core::annot::AppearanceKind;
-use pdfcer_core::forms::FieldType;
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::{ObjId, Object};
+use pdfcer_annot::annot::AppearanceKind;
+use pdfcer_forms::forms::FieldType;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::{ObjId, Object};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -138,7 +138,7 @@ type Key = (PathBuf, u64);
 /// Walk the form's button widgets and keep those whose `/AP` has `/R` or `/D`.
 fn build(doc: &OpenDoc) -> Vec<LookBox> {
     let view = doc.session.view();
-    let Some(form) = pdfcer_core::forms::parse_acroform(&view) else {
+    let Some(form) = pdfcer_forms::forms::parse_acroform(&view) else {
         return Vec::new();
     };
     let buttons: std::collections::HashSet<ObjId> = form

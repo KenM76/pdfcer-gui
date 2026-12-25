@@ -16,8 +16,8 @@ use egui::Pos2;
 use pdfcer_core::vector::{Matrix, Point};
 use pdfcer_render::tiny_skia::Transform;
 
-use pdfcer_core::content::ContentStream;
 use pdfcer_core::vector::{Handle, NoXObjects, decompose};
+use pdfcer_model::content::ContentStream;
 
 fn provider(src: &[u8]) -> ObjectModelProvider {
     let cs = ContentStream::parse(src.to_vec()).expect("parse");

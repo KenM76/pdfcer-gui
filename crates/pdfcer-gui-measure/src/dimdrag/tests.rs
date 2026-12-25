@@ -180,7 +180,7 @@ fn authored(
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
     let group = session
         .dimensions_mut()
-        .add_dimension_group("corners", pdfcer_core::dimension::Unit::Millimeter)
+        .add_dimension_group("corners", pdfcer_dimension::Unit::Millimeter)
         .expect("a group is created");
     let (_, id) = session
         .dimensions_mut()
@@ -372,8 +372,8 @@ fn the_closing_segment_can_take_a_corner_too() {
 /// point, and the leader turns to face it.
 #[test]
 fn a_circular_label_drag_lands_where_it_is_dropped() {
-    use pdfcer_core::dimension::FitCircle;
     use pdfcer_core::vector::Point;
+    use pdfcer_dimension::FitCircle;
     let fit = FitCircle {
         center: Point::new(100.0, 100.0),
         radius: 20.0,

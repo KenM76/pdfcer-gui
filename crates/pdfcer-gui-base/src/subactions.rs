@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/subactions.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 mod vector;
 pub use vector::VectorAction;
@@ -233,7 +233,7 @@ pub enum BookmarkAction {
     /// differently.
     Paste {
         /// The copied roots and their children.
-        clip: Box<pdfcer_core::outline::OutlineClip>,
+        clip: Box<pdfcer_annot::outline::OutlineClip>,
         /// Where they go, as an anchor. Never a position — `Move`'s rule, and
         /// its documentation carries why.
         to: pdfcer_core::edit::OutlinePlacement,
@@ -465,7 +465,7 @@ pub enum PageAction {
         pages: Vec<usize>,
         /// The `/MediaBox` to write on every one of them, §7.9.5-normalized
         /// by the engine before anything is touched.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
     },
     /// Scale the drawing on `pages` onto a new sheet size, as one undo step.
     /// Unlike [`Self::SetPageSize`] the content, comments, fields and link
@@ -480,20 +480,20 @@ pub enum PageAction {
     /// `stamp.pages` is the operand set; `first` is the first number.
     StampBates {
         /// The label format, position and pages.
-        stamp: pdfcer_core::bates::BatesStamp,
+        stamp: pdfcer_pagemarks::bates::BatesStamp,
         /// The number on the first stamped page.
         first: u64,
     },
     /// Write a header or footer line on `stamp.pages`, as one undo step.
     StampRunningText {
         /// The line, its edge, alignment, margin, size and pages.
-        stamp: pdfcer_core::running_text::RunningText,
+        stamp: pdfcer_pagemarks::running_text::RunningText,
     },
     /// Grow the sheets of `marks.pages` and draw printer's marks outside
     /// their trim, as one undo step.
     AddPrinterMarks {
         /// Which marks, their sizes, the label and the pages.
-        marks: pdfcer_core::printer_marks::PrinterMarks,
+        marks: pdfcer_pagemarks::printer_marks::PrinterMarks,
     },
     /// Remove the Bates labels pdfcer stamped, as one undo step. `None` is
     /// every page.
@@ -508,7 +508,7 @@ pub enum PageAction {
         /// 0-based last page, inclusive.
         last: usize,
         /// How the run is numbered.
-        format: pdfcer_core::page_labels::LabelFormat,
+        format: pdfcer_pagemarks::page_labels::LabelFormat,
     },
     /// Remove every page label, as one undo step.
     ClearLabels,

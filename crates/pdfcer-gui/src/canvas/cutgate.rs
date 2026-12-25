@@ -5,8 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/cutgate.md`.
 
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::Object;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::Object;
 
 use crate::app::state::OpenDoc;
 

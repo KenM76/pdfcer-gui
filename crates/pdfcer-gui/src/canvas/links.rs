@@ -4,10 +4,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/links.md`.
 
 use egui::{Pos2, Rect};
+use pdfcer_annot::outline::{Destination, RemoteTarget};
 use pdfcer_core::edit::LinkTarget;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::outline::{Destination, RemoteTarget};
 use pdfcer_gui_base::outwardaction::{OutwardAction, RemoteGoTo};
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
@@ -181,7 +181,7 @@ fn trace_click(hit: &Hit, doc: &OpenDoc) {
 
 /// The sentence for an action pdfcer does not perform: what it is, and the file
 /// it names where it names one.
-fn described(action: Option<&pdfcer_core::object::Name>, file: Option<&[u8]>) -> String {
+fn described(action: Option<&pdfcer_model::object::Name>, file: Option<&[u8]>) -> String {
     let named = action.map_or_else(
         || unknown_action().to_owned(),
         |a| String::from_utf8_lossy(&a.0).into_owned(),
@@ -323,14 +323,14 @@ mod tests {
         assert!(
             hit_with(Destination::Page {
                 page_index: 3,
-                view: pdfcer_core::outline::DestView::Fit,
+                view: pdfcer_annot::outline::DestView::Fit,
             })
             .navigable()
         );
         for other in [
             Destination::UnmappedPage {
                 page: None,
-                view: pdfcer_core::outline::DestView::Fit,
+                view: pdfcer_annot::outline::DestView::Fit,
             },
             Destination::Named {
                 name: b"absent".to_vec(),
@@ -354,11 +354,11 @@ mod tests {
         let tokens = [
             kind_token(&Destination::Page {
                 page_index: 0,
-                view: pdfcer_core::outline::DestView::Fit,
+                view: pdfcer_annot::outline::DestView::Fit,
             }),
             kind_token(&Destination::UnmappedPage {
                 page: None,
-                view: pdfcer_core::outline::DestView::Fit,
+                view: pdfcer_annot::outline::DestView::Fit,
             }),
             kind_token(&Destination::Named { name: Vec::new() }),
             kind_token(&Destination::NonNavigation {

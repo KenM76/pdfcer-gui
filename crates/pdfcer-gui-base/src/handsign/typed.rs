@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 use egui::{Pos2, Rect, pos2};
-use pdfcer_core::font_embed::FontEmbedPlan;
+use pdfcer_fonts::font_embed::FontEmbedPlan;
 
 /// The file a remembered typed signature is kept in, beside `settings.txt`.
 pub const TYPED_FILE: &str = "typed-signature.txt"; // ui-text-exempt: a file name, never displayed as copy
@@ -183,7 +183,7 @@ pub fn forget() -> bool {
 /// screen. The engine's text verb has no rotation, so on a page shown turned
 /// a typed name would run up or down its box.
 #[must_use]
-pub fn writes_along(sheet: &pdfcer_core::page_tree::Page) -> bool {
+pub fn writes_along(sheet: &pdfcer_model::page_tree::Page) -> bool {
     use crate::viewer::space::canvas_to_pdf_space;
     let a = canvas_to_pdf_space(pos2(0.0, 0.0), sheet);
     let b = canvas_to_pdf_space(pos2(1.0, 0.0), sheet);

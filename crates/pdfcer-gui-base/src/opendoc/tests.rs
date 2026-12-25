@@ -17,7 +17,7 @@ use super::*;
 // dependencies are its own and survive the parent's import list changing.
 use std::collections::BTreeSet;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 // =======================================================================
 // The staleness keys

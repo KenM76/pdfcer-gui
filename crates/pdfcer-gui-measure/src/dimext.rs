@@ -15,8 +15,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimext.md`.
 
-use pdfcer_core::dimension::{DimensionEnd, DimensionId, DimensionKind, resolve_style};
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::{DimensionEnd, DimensionId, DimensionKind, resolve_style};
 
 use crate::dimdrag::Placed;
 use pdfcer_gui_base::appaction::Action;
@@ -41,11 +41,7 @@ const MIN_LINE_PT: f64 = 0.5;
 fn selected(
     doc: &OpenDoc,
     selection: &SelectionState,
-) -> Option<(
-    DimensionId,
-    DimensionKind,
-    pdfcer_core::dimension::DimensionStyle,
-)> {
+) -> Option<(DimensionId, DimensionKind, pdfcer_dimension::DimensionStyle)> {
     let (id, kind) = crate::dimdrag::selected(doc, selection)?;
     if !matches!(kind, DimensionKind::Linear { .. }) {
         return None;
@@ -113,7 +109,7 @@ pub fn grips_drawn(
 fn segment_starts(
     doc: &OpenDoc,
     kind: &DimensionKind,
-    style: pdfcer_core::dimension::DimensionStyle,
+    style: pdfcer_dimension::DimensionStyle,
 ) -> Vec<(DimensionEnd, egui::Pos2)> {
     let (Some(segments), Some(page)) = (
         kind.extension_segments(style),
@@ -156,7 +152,7 @@ pub fn grip_at(
 /// point is kept.
 fn dragged_gap(
     kind: &DimensionKind,
-    style: pdfcer_core::dimension::DimensionStyle,
+    style: pdfcer_dimension::DimensionStyle,
     end: DimensionEnd,
     along: f64,
 ) -> Option<f64> {
@@ -255,7 +251,7 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Placed> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::{Group, GroupId, StyleOverrides, Unit};
+    use pdfcer_dimension::{Group, GroupId, StyleOverrides, Unit};
 
     fn linear() -> DimensionKind {
         DimensionKind::Linear {

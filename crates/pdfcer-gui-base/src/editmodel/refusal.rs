@@ -31,7 +31,7 @@ pub enum Refusal {
     /// sees a caret that took their sentence and threw it away in silence. An
     /// honest refusal at the click costs them one click instead.
     ///
-    /// [`Editability::NoAnchor`]: pdfcer_core::text_extract::Editability::NoAnchor
+    /// [`Editability::NoAnchor`]: pdfcer_text::text_extract::Editability::NoAnchor
     NoAnchor,
     /// **The run is real, addressable, and its font can spell nothing at
     /// all** — so the caret declines to open rather than open and refuse every

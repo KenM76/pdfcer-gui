@@ -5,10 +5,10 @@
 
 use std::path::Path;
 
-use pdfcer_core::emf_import::ImportedEmf;
-use pdfcer_core::image_import::ImportedImage;
+use pdfcer_import::emf_import::ImportedEmf;
+use pdfcer_import::image_import::ImportedImage;
 #[cfg(feature = "svg-import")]
-use pdfcer_core::svg_import::ImportedSvg;
+use pdfcer_import::svg_import::ImportedSvg;
 
 /// Every extension the picker offers and a drop accepts as a picture; `svg`
 /// and `emf` are read as vector drawings. A build without `svg-import` does
@@ -31,8 +31,8 @@ pub static EXTENSIONS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyL
 #[must_use]
 pub fn samples_route(image: &ImportedImage) -> &'static str {
     match image.format {
-        pdfcer_core::image_import::ImageFormat::Pixels => "pixels", // ui-text-exempt: trace value
-        _ => "file",                                                // ui-text-exempt: trace value
+        pdfcer_import::image_import::ImageFormat::Pixels => "pixels", // ui-text-exempt: trace value
+        _ => "file",                                                  // ui-text-exempt: trace value
     }
 }
 
@@ -62,13 +62,13 @@ impl Picture {
             .map(|e| e.to_string_lossy().to_ascii_lowercase());
         match ext.as_deref() {
             #[cfg(feature = "svg-import")]
-            Some("svg") => pdfcer_core::svg_import::import(bytes)
+            Some("svg") => pdfcer_import::svg_import::import(bytes)
                 .map(Self::Svg)
                 .map_err(|e| e.to_string()),
-            Some("emf") => pdfcer_core::emf_import::import(bytes)
+            Some("emf") => pdfcer_import::emf_import::import(bytes)
                 .map(Self::Emf)
                 .map_err(|e| e.to_string()),
-            _ => pdfcer_core::image_import::import(bytes)
+            _ => pdfcer_import::image_import::import(bytes)
                 .map(Self::Raster)
                 .map_err(|e| e.to_string()),
         }

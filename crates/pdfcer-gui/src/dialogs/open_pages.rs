@@ -15,8 +15,8 @@ impl DialogsState {
         if self.insert_pages.is_some() {
             return;
         }
-        let count = match pdfcer_core::document::Document::load(&path) {
-            Ok(doc) => pdfcer_core::page_tree::pages(&doc).map_or(0, |p| p.len()),
+        let count = match pdfcer_model::document::Document::load(&path) {
+            Ok(doc) => pdfcer_model::page_tree::pages(&doc).map_or(0, |p| p.len()),
             Err(error) => {
                 let detail = error.to_string();
                 crate::diag::trace(|| {
@@ -130,7 +130,7 @@ impl DialogsState {
     pub fn open_bates_batch(
         &mut self,
         sources: Vec<std::path::PathBuf>,
-        settings: pdfcer_core::settings::Settings,
+        settings: pdfcer_settings::Settings,
     ) {
         if self.bates_batch.is_some() {
             return;
@@ -158,7 +158,7 @@ impl DialogsState {
     pub(crate) fn open_model_view(
         &mut self,
         owner: (std::path::PathBuf, u64),
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
         model: crate::app::actions::models::Assembled,
         eye_mm: Option<u32>,
         walk: bool,
@@ -174,7 +174,7 @@ impl DialogsState {
 
     /// Raise the 3D prompt for `artwork`, unless one is already up.
     #[cfg(feature = "3d")]
-    pub(crate) fn open_model_trust(&mut self, artwork: pdfcer_core::threed::ThreeDArtwork) {
+    pub(crate) fn open_model_trust(&mut self, artwork: pdfcer_threed::ThreeDArtwork) {
         if self.model_trust.is_none() {
             self.model_trust = Some(super::model_trust::ModelTrustDialog::new(artwork));
         }

@@ -10,8 +10,8 @@
 //! document, unless two or more pages are picked in the rail.
 
 use egui::Ui;
-use pdfcer_core::running_text::{RunningText, RunningTextAlign, RunningTextKind};
 use pdfcer_gui_base::entry;
+use pdfcer_pagemarks::running_text::{RunningText, RunningTextAlign, RunningTextKind};
 
 use crate::actions::PageAction;
 use crate::text::running as t;
@@ -71,7 +71,7 @@ impl RunningForm {
         r.check().map_err(|e| t::problem(&e))?;
         if pages.is_empty() {
             return Err(t::problem(
-                &pdfcer_core::running_text::RunningTextError::NoPages,
+                &pdfcer_pagemarks::running_text::RunningTextError::NoPages,
             ));
         }
         r.pages = Some(pages.to_vec());
@@ -265,9 +265,7 @@ impl RunningDialog {
                 let (w, refusal) = entry::drag_value(
                     ui,
                     &mut form.margin_mm,
-                    entry::Kind::Length(entry::LengthUnit::Of(
-                        pdfcer_core::dimension::Unit::Millimeter,
-                    )),
+                    entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
                 );
                 refusal.show(ui.add(w.range(0.0..=500.0)));
                 ui.end_row();

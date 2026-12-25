@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// The operator's explicit open/closed decisions for one document.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

@@ -3,8 +3,8 @@
 //! Place hands the choices to `pdfcer_gui_attachments::model_insert`.
 
 use egui::Ui;
-use pdfcer_core::threed::{ThreeDActivation, ThreeDLighting};
 use pdfcer_gui_base::editactions::ModelPlacement;
+use pdfcer_threed::{ThreeDActivation, ThreeDLighting};
 
 use crate::text::model3d as t;
 use pdfcer_gui_base::appaction::Action;

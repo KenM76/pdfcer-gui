@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use pdfcer_core::deskew::SkewEstimate;
 use pdfcer_core::edit::{CommandKind, EditError, EditSession};
-use pdfcer_core::ocr::upscale::Upscale;
+use pdfcer_ocr::upscale::Upscale;
 
 use pdfcer_gui_base::deskewstep::{DeskewStep, ScanJob};
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -225,7 +225,7 @@ fn page_has_text(doc: &OpenDoc, page: usize) -> bool {
         return false;
     };
     let view = doc.session.view();
-    pdfcer_core::text_extract::extract_page_view(
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         tree_page,
         page,

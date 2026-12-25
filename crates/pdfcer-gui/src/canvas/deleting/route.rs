@@ -22,8 +22,8 @@
 //! Each caller words its own trace. Page content is resolved by
 //! [`super::subject`], which the caller asks with the page model it holds.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::fieldset::FieldSet;
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::state::SelectedField;

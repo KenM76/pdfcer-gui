@@ -10,9 +10,9 @@
 //! route.
 
 use pdfcer_core::edit::{EditError, EditSession, InkEdit};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_model::object::ObjId;
 
 use super::menu::{NodePick, RowState};
 use super::{Geometry, NodeDrag, Plan, TRACE_DECLINED, refusal_for};

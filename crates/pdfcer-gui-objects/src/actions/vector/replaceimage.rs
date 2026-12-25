@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/vector/replaceimage.md`.
 
 use pdfcer_core::edit::{EditError, ImageFit};
-use pdfcer_core::image_import::ImportedImage;
 use pdfcer_core::vector::VectorObject;
+use pdfcer_import::image_import::ImportedImage;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::images as words;
@@ -42,7 +42,7 @@ pub(super) fn apply(
 
 /// The image XObject the model reads at `object`, if it is an image drawn
 /// through one; an inline image has none.
-fn xobject_of(doc: &OpenDoc, object: usize) -> Option<pdfcer_core::object::ObjId> {
+fn xobject_of(doc: &OpenDoc, object: usize) -> Option<pdfcer_model::object::ObjId> {
     let provider = doc.page_objects()?;
     match provider.page_objects().objects.get(object)? {
         VectorObject::Image(img) => img.xobject,

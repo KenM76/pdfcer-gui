@@ -9,7 +9,7 @@
 
 use pdfcer_3d::NamedView;
 use pdfcer_3d_nav::{Axes, Orbit, Upright, ViewFrame, Walk, radius};
-use pdfcer_core::threed::ThreeDSavedView;
+use pdfcer_threed::ThreeDSavedView;
 
 use super::ModelView;
 

@@ -18,8 +18,8 @@
 //!   Print window turns it ([`super::impose::State::forced`]).
 
 use egui::Ui;
-use pdfcer_core::paper::PaperSize;
 use pdfcer_gui_base::entry;
+use pdfcer_model::paper::PaperSize;
 use pdfcer_print::compose::Paper;
 
 use super::direct::{compose, topdf};
@@ -55,7 +55,7 @@ impl ImposerDialog {
     pub fn open(doc: &OpenDoc, remembered: &PrintPrefs) -> Self {
         let page_sizes = super::plan::page_sizes(doc);
         let (w, h) = page_sizes.first().copied().unwrap_or_default();
-        let first = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h);
+        let first = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, w, h);
         let sheet = PaperSize::classify(&first, PaperSize::CLASSIFY_TOLERANCE).map(|(s, _)| s);
         let mut impose = impose::State::new(remembered.impose, remembered.poster.on);
         if !remembered.poster.on && !impose.on() {
@@ -146,9 +146,7 @@ impl ImposerDialog {
             let (widget, refusal) = entry::drag_value(
                 ui,
                 &mut self.margin_mm,
-                entry::Kind::Length(entry::LengthUnit::Of(
-                    pdfcer_core::dimension::Unit::Millimeter,
-                )),
+                entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
             );
             refusal.show(ui.add(widget.range(MARGIN_MM).speed(0.5).max_decimals(1)));
         });

@@ -9,7 +9,7 @@
 //! faces and the standard-14 sibling, and only when its name (the file stem)
 //! has the run's family and claims exactly the style asked for.
 
-use pdfcer_core::font_embed::FontEmbedPlan;
+use pdfcer_fonts::font_embed::FontEmbedPlan;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

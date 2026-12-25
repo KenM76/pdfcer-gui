@@ -8,13 +8,13 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::crypto::PermissionBit;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::protect::{
     Job, Passwords, PrepareFailure, Refusal, Standing, Task, always_granted, prepare,
     suggested_path,
 };
 use pdfcer_gui_base::secret::Secret;
+use pdfcer_model::crypto::PermissionBit;
 
 use crate::host::{Host, Pick};
 use crate::text::protect as t;

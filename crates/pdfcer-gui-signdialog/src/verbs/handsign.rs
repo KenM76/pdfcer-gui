@@ -12,9 +12,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
-use pdfcer_core::annot_author::{Color, MarkupSpec};
 use pdfcer_core::edit::{MarkupOptions, NewImage};
 use pdfcer_core::text_edit::{AddTextRequest, FontProvenance, NewTextColor};
+use pdfcer_forms::annot_author::{Color, MarkupSpec};
 use pdfcer_gui_base::handsign::picture::SigPicture;
 use pdfcer_gui_base::handsign::place::{self, Placement};
 use pdfcer_gui_base::handsign::typed::{self, Typed};
@@ -259,7 +259,7 @@ fn place_picture(doc: &mut OpenDoc, host: &Host, at: &Target, picture: &SigPictu
         refuse(page, "picture", "unmappable");
         return;
     };
-    let rect = pdfcer_core::page_tree::Rect {
+    let rect = pdfcer_model::page_tree::Rect {
         llx: f64::from(a.x.min(b.x)),
         lly: f64::from(a.y.min(b.y)),
         urx: f64::from(a.x.max(b.x)),
@@ -318,7 +318,7 @@ fn placed(doc: &OpenDoc, at: &Target, before: u64, line: impl FnOnce(usize, u8) 
 /// Whether `page` now reads back a hand-signature tag naming `field`.
 fn tagged(doc: &OpenDoc, field: &str, page: usize) -> bool {
     doc.pages.get(page).is_some_and(|sheet| {
-        pdfcer_core::hand_sig::hand_signatures(&doc.session.view(), sheet)
+        pdfcer_vector::hand_sig::hand_signatures(&doc.session.view(), sheet)
             .is_ok_and(|marks| marks.iter().any(|m| m.field == field))
     })
 }

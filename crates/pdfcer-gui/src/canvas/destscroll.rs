@@ -29,7 +29,7 @@ pub use pdfcer_gui_base::scrolltarget::DestScroll;
 pub fn fracs_for(
     left: Option<f64>,
     top: Option<f64>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<(Option<f32>, Option<f32>)> {
     #[allow(
         clippy::cast_possible_truncation,

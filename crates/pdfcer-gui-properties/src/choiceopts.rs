@@ -10,7 +10,7 @@
 
 use egui::Ui;
 use pdfcer_core::edit::FieldEdit;
-use pdfcer_core::forms::{Field, FieldFlags};
+use pdfcer_forms::forms::{Field, FieldFlags};
 
 use crate::drafts::FieldDrafts;
 use crate::text::panels::choiceopts as t;
@@ -593,7 +593,7 @@ fn default_selections_row(ui: &mut Ui, field: &Field, list: &[OptionRow]) -> Opt
 /// Every export value in the field's `/DV`.
 fn current_defaults(field: &Field) -> Vec<String> {
     match &field.default_value {
-        pdfcer_core::forms::FieldValue::Choice(items) => items
+        pdfcer_forms::forms::FieldValue::Choice(items) => items
             .iter()
             .map(|raw| pdfcer_core::edit::decode_text_string(raw).text)
             .collect(),
@@ -604,7 +604,7 @@ fn current_defaults(field: &Field) -> Vec<String> {
 /// The field's current `/DV`, as an export value.
 fn current_default(field: &Field) -> Option<String> {
     match &field.default_value {
-        pdfcer_core::forms::FieldValue::Choice(items) => items
+        pdfcer_forms::forms::FieldValue::Choice(items) => items
             .first()
             .map(|raw| pdfcer_core::edit::decode_text_string(raw).text),
         _ => None,

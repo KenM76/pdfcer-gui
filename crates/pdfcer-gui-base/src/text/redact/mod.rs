@@ -850,8 +850,8 @@ pub const fn quadding_label() -> &'static str {
 
 /// One justification's name.
 #[must_use]
-pub const fn quadding_option_label(q: pdfcer_core::vartext::Quadding) -> &'static str {
-    use pdfcer_core::vartext::Quadding as Q;
+pub const fn quadding_option_label(q: pdfcer_fonts::vartext::Quadding) -> &'static str {
+    use pdfcer_fonts::vartext::Quadding as Q;
     match q {
         Q::Left => "Left",
         Q::Center => "Centre",

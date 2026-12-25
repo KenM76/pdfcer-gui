@@ -1,7 +1,7 @@
 //! What pdfcer's drawing of a field showed in place of, or ignored from, its
 //! stored state ([`DisplayNotes`]), as the Forms panel's per-field notes.
 
-use pdfcer_core::field_display::DisplayNotes;
+use pdfcer_forms::field_display::DisplayNotes;
 
 /// One note's kind, as the trace names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -110,7 +110,7 @@ pub fn field_display_notes(notes: &DisplayNotes) -> Vec<(FieldNoteKind, String)>
 #[must_use]
 pub fn rich_fill_notes(
     field: &str,
-    before: &[pdfcer_core::richtext::Run],
+    before: &[pdfcer_forms::richtext::Run],
     notes: &DisplayNotes,
 ) -> Vec<String> {
     let mut out = Vec::new();

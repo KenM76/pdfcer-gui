@@ -26,7 +26,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimpreview.md`.
 
 use egui::{Color32, Pos2, Rect};
-use pdfcer_core::dimension::{DimensionId, DimensionKind, DimensionPreview, GroupId};
+use pdfcer_dimension::{DimensionId, DimensionKind, DimensionPreview, GroupId};
 use pdfcer_render::tiny_skia;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -97,7 +97,7 @@ pub fn bake_new(
 
 /// The page-space to screen affine, `[a, b, c, d, e, f]` with
 /// `x' = a·x + c·y + e`, read off three mapped points.
-pub fn page_to_screen(page: &pdfcer_core::page_tree::Page, map: &PageMapping) -> Option<[f32; 6]> {
+pub fn page_to_screen(page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<[f32; 6]> {
     let at = |x: f64, y: f64| {
         crate::measure::page_to_screen(pdfcer_core::vector::Point::new(x, y), page, map)
     };
@@ -129,7 +129,7 @@ pub struct Patch {
 pub fn patch(
     ctx: &egui::Context,
     m: [f32; 6],
-    r: pdfcer_core::page_tree::Rect,
+    r: pdfcer_model::page_tree::Rect,
     clip: Rect,
 ) -> Option<Patch> {
     let corners = [
@@ -190,7 +190,7 @@ pub fn patch(
 pub fn paint(
     painter: &egui::Painter,
     doc: &OpenDoc,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
     clip: Rect,
     baked: &Baked,
@@ -257,7 +257,7 @@ pub fn paint(
 /// What an underlay texture was rendered for; a different key re-renders.
 #[derive(Clone, Copy, PartialEq)]
 struct UnderlayKey {
-    annot: pdfcer_core::object::ObjId,
+    annot: pdfcer_model::object::ObjId,
     body: [u32; 4],
     ppp: u32,
 }
@@ -273,7 +273,7 @@ struct UnderlayKey {
 fn underlay(
     painter: &egui::Painter,
     doc: &OpenDoc,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     clip: Rect,
     m: [f32; 6],
     id: DimensionId,
@@ -325,7 +325,7 @@ fn underlay(
         texture
     } else {
         // Page space of the snapped screen rect, so the raster lands 1:1.
-        let region = pdfcer_core::page_tree::Rect {
+        let region = pdfcer_model::page_tree::Rect {
             llx: f64::from((body.min.x - m[4]) / m[0]),
             urx: f64::from((body.max.x - m[4]) / m[0]),
             lly: f64::from((body.max.y - m[5]) / m[3]),

@@ -5,9 +5,9 @@
 
 use egui::Ui;
 use pdfcer_core::edit::WidgetEdit;
-use pdfcer_core::forms::{Field, Widget};
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::forms::{Field, Widget};
 use pdfcer_gui_base::entry;
+use pdfcer_model::page_tree::Rect;
 
 use crate::drafts::FieldDrafts;
 use crate::text::panels::formfield as t;
@@ -210,7 +210,7 @@ fn border_rows(
     (fqn, widget_index): (&str, usize),
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_core::forms::ButtonKind;
+    use pdfcer_forms::forms::ButtonKind;
     // A check box's or radio's mark is drawn in `/BC` (the engine's builders
     // read it as the control's ink), so *No border* keeps that colour there.
     let keeps_mark = matches!(
@@ -484,7 +484,7 @@ fn chrome_rows(
     widget_index: usize,
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_core::forms::ButtonKind;
+    use pdfcer_forms::forms::ButtonKind;
 
     // The disc is a fact about the ENGINE's radio builder, which fills a circle
     // and says so, not a decoration chosen here. A rectangular preview over a
@@ -550,7 +550,7 @@ fn chrome_rows(
 /// The two `WidgetEdit` verbs that write one `/MK` colour key.
 struct Setters {
     /// Write a colour, the empty array included.
-    build: fn(WidgetEdit, pdfcer_core::forms::MkColor) -> WidgetEdit,
+    build: fn(WidgetEdit, pdfcer_forms::forms::MkColor) -> WidgetEdit,
     /// Take the key out of the file.
     strip: fn(WidgetEdit) -> WidgetEdit,
 }

@@ -25,7 +25,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/security.md`.
 
-use pdfcer_core::crypto::{AuthKind, Cipher, PermissionBit};
+use pdfcer_model::crypto::{AuthKind, Cipher, PermissionBit};
 
 /// The Security tab's caption.
 #[must_use]

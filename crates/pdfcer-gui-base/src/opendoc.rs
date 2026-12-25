@@ -8,9 +8,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use pdfcer_core::document::LoadOptions;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::document::LoadOptions;
+use pdfcer_model::page_tree::Page;
 
 use crate::doccache::{FontCache, PageObjectCache, PageTextCache};
 use crate::raster::PageTexture;
@@ -63,8 +63,8 @@ pub enum Status {
 #[must_use]
 pub fn policy_token(options: LoadOptions) -> &'static str {
     match options.duplicate_keys {
-        pdfcer_core::parser::DuplicateKeyPolicy::KeepLast => "keep-last",
-        pdfcer_core::parser::DuplicateKeyPolicy::KeepFirst => "keep-first",
+        pdfcer_model::parser::DuplicateKeyPolicy::KeepLast => "keep-last",
+        pdfcer_model::parser::DuplicateKeyPolicy::KeepFirst => "keep-first",
         _ => "other",
     }
 }
@@ -113,7 +113,7 @@ pub struct OpenDoc {
     /// `adopt_settings` immediately afterwards, and
     /// `PdfcerApp::tests::opening_a_document_gives_it_the_operators_settings`
     /// is what stops a fourth open path forgetting to.
-    pub settings: pdfcer_core::settings::Settings,
+    pub settings: pdfcer_settings::Settings,
     /// The shell's own preferences, snapshotted for the same reason
     /// [`Self::settings`] is and updated in the same one function.
     ///
@@ -172,7 +172,7 @@ pub struct OpenDoc {
     ///
     /// Because a self-contradicting file has more than one honest reading, and
     /// the operator is allowed to pick. `pdfcer-core` records every place it
-    /// had to choose ([`pdfcer_core::document::Document::load_anomalies`]) and
+    /// had to choose ([`pdfcer_model::document::Document::load_anomalies`]) and
     /// this shell lists them in Document properties; the control beside that
     /// list offers **the other value**, and to write a label saying which value
     /// is on offer it has to know which one is in force.
@@ -705,7 +705,7 @@ pub struct OpenDoc {
     /// neighbouring page in a continuous strip would rasterize the wrong
     /// part of it — silently, because both are valid rectangles. The index
     /// makes the mismatch impossible rather than merely unlikely.
-    pub raster_region: Option<(usize, pdfcer_core::page_tree::Rect)>,
+    pub raster_region: Option<(usize, pdfcer_model::page_tree::Rect)>,
 
     /// The button under the pointer while filling, in the rollover or down
     /// look its `/AP` carries: `(page index, widget, look)`. Written by the
@@ -713,8 +713,8 @@ pub struct OpenDoc {
     /// print, export or save.
     pub widget_look: Option<(
         usize,
-        pdfcer_core::object::ObjId,
-        pdfcer_core::annot::AppearanceKind,
+        pdfcer_model::object::ObjId,
+        pdfcer_annot::annot::AppearanceKind,
     )>,
 
     /// **What the operator has selected on the canvas.**
@@ -1043,7 +1043,7 @@ pub struct OpenDoc {
     /// The layer the operator chose for new content, set from the Layers
     /// panel. Read it through [`Self::draw_layer_now`], which drops an id the
     /// document no longer registers. View state; never saved.
-    pub draw_layer: Option<pdfcer_core::object::ObjId>,
+    pub draw_layer: Option<pdfcer_model::object::ObjId>,
     /// The View ▸ Snapshot box, if one is laid. View state; never saved.
     pub snapshot: Option<crate::snapshotbox::SnapshotBox>,
     /// The last restyle the engine refused for a look pdfcer did not draw,
@@ -1103,7 +1103,7 @@ impl OpenDoc {
             // operator's own. `assemble` cannot see `PdfcerApp`, and giving it
             // an argument for this would mean every test constructing an
             // `OpenDoc` had to state a configuration it does not care about.
-            settings: pdfcer_core::settings::Settings::default(),
+            settings: pdfcer_settings::Settings::default(),
             // The ordinary reading, for the same reason `settings` above
             // takes the shipped defaults: `assemble` cannot see which load
             // produced this document, and requiring an argument would make

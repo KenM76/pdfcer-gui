@@ -18,6 +18,10 @@ pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # Same git/branch spec as every other GUI crate, so cargo unifies them into
 # one build of the engine. `signing` is always on: this crate is the signing.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["signing"] }
+pdfcer-forms.workspace = true
+pdfcer-import.workspace = true
+pdfcer-model.workspace = true
+pdfcer-sign.workspace = true
 
 # pdfcer-fetch: `timestamp` asks an RFC 3161 server over the network.
 pdfcer-fetch = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, optional = true }

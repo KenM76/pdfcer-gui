@@ -344,10 +344,7 @@ fn load_recent() -> crate::app::recent::RecentFiles {
 }
 
 /// The settings and where they live; defaults with no store under `cfg(test)`.
-fn load_settings() -> (
-    pdfcer_core::settings::Settings,
-    pdfcer_core::settings::StoreLocation,
-) {
+fn load_settings() -> (pdfcer_settings::Settings, pdfcer_settings::StoreLocation) {
     // Settings, loaded for real EXCEPT under `cfg(test)`, for exactly the
     // reason the recent list above is.
     //
@@ -366,18 +363,18 @@ fn load_settings() -> (
     // must not happen is the notes being *shown in a dialog*: a
     // configuration problem may not stop pdfcer opening a file.
     let settings_store = if cfg!(test) {
-        pdfcer_core::settings::StoreLocation {
+        pdfcer_settings::StoreLocation {
             path: None,
-            kind: pdfcer_core::settings::StoreKind::None,
+            kind: pdfcer_settings::StoreKind::None,
         }
     } else {
-        pdfcer_core::settings::resolve_store()
+        pdfcer_settings::resolve_store()
     };
     //
     // ⇒ Deleted rather than left, per the rule that a shell which keeps
     // overriding a default it agrees with is a second source of truth
     // waiting to disagree.
-    let (settings, _report) = pdfcer_core::settings::Settings::load(settings_store.clone());
+    let (settings, _report) = pdfcer_settings::Settings::load(settings_store.clone());
     (settings, settings_store)
 }
 

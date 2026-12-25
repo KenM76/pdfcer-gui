@@ -5,7 +5,7 @@
 //! names what the formatted copy holds, so a note that reads flat here is not
 //! mistaken for one with no formatting. Off-canvas, per R8b.
 
-use pdfcer_core::richtext::{Run, parse};
+use pdfcer_forms::richtext::{Run, parse};
 
 use super::model::{CommentRow, RichNote};
 use crate::text::panels::comments as t;

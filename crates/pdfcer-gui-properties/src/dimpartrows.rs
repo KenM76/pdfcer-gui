@@ -11,7 +11,7 @@
 //! `centre-mark`, and `dimension-properties.line-type-scale.set`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     DimensionKind, DimensionStyle, LineType, LineTypeRef, PartStroke, StyleProvenance, StyleSource,
 };
 
@@ -68,7 +68,7 @@ struct Stroke<'a> {
     sources: [StyleSource; 3],
     dash: LineTypeRef,
     width: f64,
-    color: pdfcer_core::annot_author::Color,
+    color: pdfcer_forms::annot_author::Color,
 }
 
 /// Draw the rows for the parts `kind` draws, then the line-type scale.
@@ -77,7 +77,7 @@ pub fn show(
     provenance: &StyleProvenance,
     resolved: &DimensionStyle,
     kind: &DimensionKind,
-    overrides: &mut pdfcer_core::dimension::StyleOverrides,
+    overrides: &mut pdfcer_dimension::StyleOverrides,
 ) {
     let parts = Parts::of(kind);
     if parts.circle {
@@ -190,7 +190,7 @@ fn centre_mark_rows(
     ui: &mut Ui,
     provenance: &StyleProvenance,
     resolved: &DimensionStyle,
-    overrides: &mut pdfcer_core::dimension::StyleOverrides,
+    overrides: &mut pdfcer_dimension::StyleOverrides,
 ) {
     let drawn = resolved.centre_mark_stroke();
     let stroke = Stroke {
@@ -258,7 +258,7 @@ fn centre_mark_rows(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::{CentreMarkSpec, FitCircle};
+    use pdfcer_dimension::{CentreMarkSpec, FitCircle};
 
     fn fit() -> FitCircle {
         FitCircle {

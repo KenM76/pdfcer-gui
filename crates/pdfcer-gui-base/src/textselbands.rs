@@ -8,8 +8,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/textselbands.md`.
 
-use pdfcer_core::annot_author::Quad;
-use pdfcer_core::page_tree::Rect as PdfRect;
+use pdfcer_forms::annot_author::Quad;
+use pdfcer_model::page_tree::Rect as PdfRect;
 
 /// **Which band a glyph's cell joins**, and therefore which frame it is
 /// measured in.

@@ -8,11 +8,11 @@
 pub use pdfcer_gui_base::settings::SettingsExt;
 
 #[cfg(test)]
-use pdfcer_core::settings::Settings;
+use pdfcer_model::writer::SaveOptions;
 #[cfg(test)]
-use pdfcer_core::text_extract::ExtractOptions;
+use pdfcer_settings::Settings;
 #[cfg(test)]
-use pdfcer_core::writer::SaveOptions;
+use pdfcer_text::text_extract::ExtractOptions;
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -20,11 +20,11 @@ mod tests {
     /// **A fresh install opens on *Match other PDF viewers*.**
     #[test]
     fn a_fresh_install_matches_other_viewers() {
-        use pdfcer_core::settings::CmykIntent;
+        use pdfcer_settings::CmykIntent;
         assert_eq!(Settings::default().cmyk_intent, CmykIntent::Calibrated);
     }
 
-    use pdfcer_core::settings::{
+    use pdfcer_settings::{
         ActualTextPrecedence, CmykIntent, CmykJpegPolarity, MaskResample, MinifyFilter,
         MissingAppearanceState, TrailingEol, UnmappableCode, XrefEntryEol,
     };
@@ -50,7 +50,7 @@ mod tests {
     /// **The session funnel applies the operator's quad-point order.**
     #[test]
     fn the_session_funnel_applies_the_operators_quad_point_order() {
-        use pdfcer_core::settings::QuadPointOrder;
+        use pdfcer_settings::QuadPointOrder;
 
         for order in [
             QuadPointOrder::ReadingOrder,
@@ -73,7 +73,7 @@ mod tests {
     /// **The session funnel applies the operator's rich-text style precedence.**
     #[test]
     fn the_session_funnel_applies_the_operators_rich_style_precedence() {
-        use pdfcer_core::richtext::RichStylePrecedence;
+        use pdfcer_forms::richtext::RichStylePrecedence;
 
         for precedence in [
             RichStylePrecedence::RichStyleFirst,
@@ -797,10 +797,10 @@ mod tests {
     /// key, and the export and print funnel carries none.
     #[test]
     fn a_widget_look_reaches_its_page_and_no_export() {
-        use pdfcer_core::annot::AppearanceKind;
+        use pdfcer_annot::annot::AppearanceKind;
         let mut doc = crate::app::state::open_local_fixture("button-looks.pdf");
         let plain = doc.render_key_for(0, 2.0);
-        let widget = pdfcer_core::object::ObjId {
+        let widget = pdfcer_model::object::ObjId {
             num: 4,
             generation: 0,
         };

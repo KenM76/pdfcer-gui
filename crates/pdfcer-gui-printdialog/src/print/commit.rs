@@ -307,7 +307,7 @@ impl PrintDialog {
 /// The render options a print job — and its preview — are drawn with.
 fn render_tile(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     plan: &spooler::PagePlan,
     tile: &pdfcer_gui_base::poster::Tile,
     options: &pdfcer_render::RenderOptions,
@@ -388,7 +388,7 @@ pub(super) fn render_options(
 ) -> pdfcer_render::RenderOptions {
     use pdfcer_gui_base::settings::SettingsExt;
     let mut off = doc.hidden_layers();
-    let _usage = pdfcer_core::annot::apply_print_usage(&doc.session.view(), &mut off);
+    let _usage = pdfcer_annot::annot::apply_print_usage(&doc.session.view(), &mut off);
     let mut options = doc
         .settings
         .render_options()
@@ -408,11 +408,11 @@ mod tests {
     fn a_print_leaves_out_the_layers_hidden_on_screen() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/print-impose.pdf");
-        let document = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(document);
         let mut doc = OpenDoc::new(path, session, pages);
-        let hidden = pdfcer_core::object::ObjId::new(77, 0);
+        let hidden = pdfcer_model::object::ObjId::new(77, 0);
         doc.set_hidden_layers(std::iter::once(hidden).collect());
 
         let options = render_options(pdfcer_render::AnnotationScope::Document, &doc);

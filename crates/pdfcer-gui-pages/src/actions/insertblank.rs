@@ -15,7 +15,7 @@ pub fn insert_blank(
     position: InsertPosition,
     labels: pdfcer_gui_base::prefs::PageLabelPolicy,
 ) {
-    let rect = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, size_pt.0, size_pt.1);
+    let rect = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, size_pt.0, size_pt.1);
     let blank = match pdfcer_gui_base::blank::document_sized(rect) {
         Ok((blank, _)) => blank,
         Err(detail) => {

@@ -215,9 +215,7 @@ fn poster_controls(ui: &mut Ui, prefs: &mut PosterPrefs) {
         let (widget, refusal) = entry::drag_value(
             ui,
             &mut prefs.overlap_mm,
-            entry::Kind::Length(entry::LengthUnit::Of(
-                pdfcer_core::dimension::Unit::Millimeter,
-            )),
+            entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
         );
         refusal
             .show(

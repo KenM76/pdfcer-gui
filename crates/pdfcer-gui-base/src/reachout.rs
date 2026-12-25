@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/reachout.md`.
 
-use pdfcer_core::forms::FormJavaScript;
+use pdfcer_forms::forms::FormJavaScript;
 
 /// **What a document reaches for, reduced to what is worth saying.**
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -51,7 +51,7 @@ impl ReachOut {
 #[must_use]
 pub fn scan(session: &pdfcer_core::edit::EditSession) -> ReachOut {
     let view = session.view();
-    let scan = pdfcer_core::forms::scan_javascript(&view);
+    let scan = pdfcer_forms::forms::scan_javascript(&view);
     let out = ReachOut::of(&scan);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.

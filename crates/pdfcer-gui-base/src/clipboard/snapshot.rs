@@ -7,9 +7,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/clipboard/snapshot.md`.
 
-use pdfcer_core::document::Document;
-use pdfcer_core::page_tree::{Page, Rect};
 use pdfcer_core::pageops::{RegionExport, RegionReport, extract_region};
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::{Page, Rect};
 use pdfcer_render::RenderOptions;
 use pdfcer_render::tiny_skia::Pixmap;
 
@@ -171,7 +171,7 @@ pub fn snapshot_pdf(doc: &crate::opendoc::OpenDoc) -> Result<(Vec<u8>, RegionRep
 
 /// The region of the page under the box, rendered with unsaved edits at `dpi`.
 fn render_region(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     region: &Page,
     options: &RenderOptions,
     dpi: f32,
@@ -202,7 +202,7 @@ fn cut_payload(
     let render = |error: &dyn std::fmt::Display| Refusal::Render(error.to_string());
     let pdf = bytes.clone();
     let cut = Document::from_bytes(bytes).map_err(|e| render(&e))?;
-    let pages = pdfcer_core::page_tree::pages(&cut).map_err(|e| render(&e))?;
+    let pages = pdfcer_model::page_tree::pages(&cut).map_err(|e| render(&e))?;
     let page = pages.first().ok_or(Refusal::NoPage)?;
     // The cut has no layers left, and the source's layer ids name nothing in it.
     let mut options = options.clone();
@@ -347,7 +347,7 @@ mod tests {
         let file = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/blank-overhang.pdf");
         let doc = Document::load(&file).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("the fixture has pages");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("the fixture has pages");
         // Blank paper: the fixture's ink lies inside x 60..500, y 400..740.
         let blank = Rect {
             llx: 700.0,
@@ -365,7 +365,7 @@ mod tests {
             "the uncut page still carries its drawing"
         );
         let (bytes, report) = extract_region(
-            &pdfcer_core::view::DocumentView::new(&doc, doc.bytes(), doc.version()),
+            &pdfcer_model::view::DocumentView::new(&doc, doc.bytes(), doc.version()),
             0,
             region.crop_box,
             &RegionExport::new(),

@@ -5,8 +5,8 @@
 //! grips (`canvas::dimext`) sit at those ends, and a vertex grip there would
 //! outrank them in `pressing` and make the gap unreachable.
 
-use pdfcer_core::dimension::{DimensionId, DimensionKind};
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::{DimensionId, DimensionKind};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};

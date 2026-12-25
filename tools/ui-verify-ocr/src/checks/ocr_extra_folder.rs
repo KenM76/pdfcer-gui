@@ -124,7 +124,7 @@ fn plant(root: &Path) -> Result<()> {
     )
 }
 
-/// `pdfcer_core::ocr::addons::MANIFEST_FILE`, which this harness does not link.
+/// `pdfcer_ocr::addons::MANIFEST_FILE`, which this harness does not link.
 pub(super) const fn pdfcer_manifest_name() -> &'static str {
     "pdfcer-ocr-model.txt"
 }

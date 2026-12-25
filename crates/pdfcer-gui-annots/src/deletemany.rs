@@ -7,7 +7,7 @@
 //! is all-or-nothing: a refusal deletes nothing, a success is one undo entry.
 
 use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 use crate::text::markup as t;

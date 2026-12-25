@@ -3,7 +3,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/images.md`.
 
 use pdfcer_core::edit::ImageFit;
-use pdfcer_core::image_import::{ImageFormat, RecompressReason};
+use pdfcer_import::image_import::{ImageFormat, RecompressReason};
 
 /// The raster formats this build reads, as a sentence's list: JPEG XL only
 /// when the `jxl` feature brought the engine's decoder in.

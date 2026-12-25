@@ -4,7 +4,7 @@
 //! `pdfcer_gui_objects::actions::group`. Each is one `EditSession` call and one
 //! undo entry.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// A grouping verb.
 #[derive(Debug, Clone, PartialEq, Eq)]

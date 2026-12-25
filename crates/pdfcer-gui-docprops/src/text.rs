@@ -1,0 +1,13 @@
+//! Sentences this crate owns beyond the shared catalog in `pdfcer_gui_base::text`.
+
+/// Reason: `/Differences` names a glyph outside the standard Latin set.
+#[must_use]
+pub const fn font_reason_unknown_nonstandard_glyph_names() -> &'static str {
+    "This font names glyphs outside the standard Latin set, which only its embedded program is known to contain. A substitute font might draw those characters wrongly or not at all, so pdfcer keeps the program."
+}
+
+/// Reason: `/Differences` is present but not codes followed by glyph names.
+#[must_use]
+pub const fn font_reason_unknown_malformed_differences() -> &'static str {
+    "This font's character table is malformed, so which character each code draws is a guess. A substitute font would draw the guess, so pdfcer keeps the program."
+}

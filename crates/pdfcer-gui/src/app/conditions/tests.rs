@@ -218,8 +218,8 @@ fn the_kindless_tools_read_pressed_one_at_a_time() {
 fn the_text_markup_controls_need_a_live_text_selection() {
     use crate::app::tests::opened;
     use crate::canvas::markup::text::TextMarkKind;
-    use pdfcer_core::annot_author::Quad;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::Quad;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
     let mut app = opened();
@@ -279,8 +279,8 @@ fn the_text_markup_controls_need_a_live_text_selection() {
 #[test]
 fn the_formattable_condition_is_the_union_of_the_two_selections() {
     use crate::app::tests::{opened, select_object};
-    use pdfcer_core::annot_author::Quad;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::Quad;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
     let mut app = opened();
@@ -387,8 +387,8 @@ fn delete_is_not_offered_in_a_mode_that_cannot_perform_it() {
 #[test]
 fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
     use crate::app::tests::opened;
-    use pdfcer_core::annot_author::Quad;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::Quad;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
     let mut app = opened();
@@ -460,8 +460,8 @@ fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
     use crate::canvas::markup::text::TextMarkKind;
     use crate::canvas::textsel;
     use crate::canvas::tool::{self, CanvasTool};
-    use pdfcer_core::annot_author::Quad;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::Quad;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
     let mut app = opened();
@@ -673,7 +673,7 @@ fn a_certified_document_withholds_delete_for_a_selected_form_field() {
 fn the_markup_style_group_follows_the_kind_of_annotation_and_the_mode() {
     use crate::app::tests::opened;
     use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     const IDS: &[&str] = &[
         "format.colour",

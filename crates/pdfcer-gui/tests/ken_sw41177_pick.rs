@@ -65,9 +65,9 @@
 //! cargo test --test ken_sw41177_pick -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::document::Document;
-use pdfcer_core::page_tree;
 use pdfcer_core::vector::{HitTarget, Matrix, PageObjects, Point, decompose_page};
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree;
 
 /// His drawing, copied out of `D:\dev\pdfTests\SW41177\` by hand.
 ///

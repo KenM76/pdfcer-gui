@@ -13,8 +13,8 @@
 use std::cell::{Cell, Ref, RefCell};
 
 use crate::settings::SettingsExt;
-use pdfcer_core::page_tree::Rect;
-use pdfcer_core::structure_tree::{
+use pdfcer_model::page_tree::Rect;
+use pdfcer_text::structure_tree::{
     StructKid, StructureTree, has_structure_tree, read_structure_tree,
 };
 

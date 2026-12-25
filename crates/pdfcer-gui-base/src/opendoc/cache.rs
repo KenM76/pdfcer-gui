@@ -12,10 +12,10 @@ mod sessionmodel;
 use std::cell::Ref;
 use std::time::Instant;
 
-use pdfcer_core::annot::PageLinks;
-use pdfcer_core::fontinfo::FontInventory;
-use pdfcer_core::outline::DestinationReader;
-use pdfcer_core::text_extract::PageText;
+use pdfcer_annot::annot::PageLinks;
+use pdfcer_annot::outline::DestinationReader;
+use pdfcer_fonts::fontinfo::FontInventory;
+use pdfcer_text::text_extract::PageText;
 
 use crate::settings::SettingsExt;
 
@@ -46,7 +46,7 @@ impl OpenDoc {
             let view = self.session.view();
             let off = self.hidden_layers();
             provider.hide_layers(generation, |oc| {
-                pdfcer_core::annot::oc_is_hidden(&view, oc, &off)
+                pdfcer_annot::annot::oc_is_hidden(&view, oc, &off)
             });
         }
         Some(provider)
@@ -90,7 +90,7 @@ impl OpenDoc {
     /// previous page — or from before a content edit — reads as "not known"
     /// rather than as a bounding box for the wrong picture.
     #[must_use]
-    pub fn content_bounds_if_known(&self) -> Option<pdfcer_core::page_tree::Rect> {
+    pub fn content_bounds_if_known(&self) -> Option<pdfcer_model::page_tree::Rect> {
         if self.page_objects.built_for.get()
             != Some((self.view.page_index, self.page_objects_revision()))
         {
@@ -98,7 +98,7 @@ impl OpenDoc {
         }
         let slot = self.page_objects.provider.borrow();
         let bounds = slot.as_ref()?.as_ref().ok()?.page_objects().page_bbox();
-        Some(pdfcer_core::page_tree::Rect::from_corners(
+        Some(pdfcer_model::page_tree::Rect::from_corners(
             bounds.min.x,
             bounds.min.y,
             bounds.max.x,
@@ -321,7 +321,7 @@ impl OpenDoc {
 
     /// The label ranges as the document stores them.
     #[must_use]
-    pub fn label_ranges(&self) -> Vec<pdfcer_core::page_labels::LabelRange> {
+    pub fn label_ranges(&self) -> Vec<pdfcer_pagemarks::page_labels::LabelRange> {
         self.ensure_labels();
         self.labels.ranges.borrow().clone()
     }
@@ -332,11 +332,11 @@ impl OpenDoc {
         }
         self.labels.built_for.set(Some(self.edit_epoch));
         let view = self.session.view();
-        let ranges = pdfcer_core::page_labels::label_ranges(&view);
+        let ranges = pdfcer_pagemarks::page_labels::label_ranges(&view);
         let labels = if ranges.is_empty() {
             Vec::new()
         } else {
-            pdfcer_core::page_labels::page_labels(&view).unwrap_or_default()
+            pdfcer_pagemarks::page_labels::page_labels(&view).unwrap_or_default()
         };
         *self.labels.labels.borrow_mut() = labels;
         *self.labels.ranges.borrow_mut() = ranges;
@@ -378,7 +378,7 @@ impl OpenDoc {
         let built = self.pages.get(page_index).and_then(|page| {
             let reader = self.links.reader.borrow();
             reader.as_ref().map(|reader| {
-                pdfcer_core::annot::page_link_destinations(&self.session.view(), page.id, reader)
+                pdfcer_annot::annot::page_link_destinations(&self.session.view(), page.id, reader)
             })
         });
         if let Some(links) = &built {
@@ -467,7 +467,7 @@ impl OpenDoc {
             // the ask rather than with the run, and refusing every caret on it
             // would block text editing document-wide for a reason nobody
             // measured.
-            use pdfcer_core::text_extract::Editability;
+            use pdfcer_text::text_extract::Editability;
             text.runs
                 .iter()
                 .map(|run| matches!(run.editability(), Editability::NoAnchor))
@@ -537,7 +537,7 @@ impl OpenDoc {
             // text and this feature only reads it. `canvas::textedit` turns it
             // on with `.with_provenance(true)` **on top of** the funnel's
             // output, which is a modifier rather than a second construction.
-            pdfcer_core::text_extract::extract_page_view(
+            pdfcer_text::text_extract::extract_page_view(
                 &self.session.view(),
                 page,
                 self.view.page_index,
@@ -577,7 +577,7 @@ impl OpenDoc {
         if self.fonts.built_for.get() != Some(self.edit_epoch) {
             self.fonts.built_for.set(Some(self.edit_epoch));
             *self.fonts.inventory.borrow_mut() =
-                Some(pdfcer_core::fontinfo::inventory(&self.session.view()));
+                Some(pdfcer_fonts::fontinfo::inventory(&self.session.view()));
         }
         Ref::map(self.fonts.inventory.borrow(), |slot| {
             // `inventory` is infallible and the block above has just filled

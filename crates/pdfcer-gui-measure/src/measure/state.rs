@@ -7,8 +7,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/state.md`.
 
-use pdfcer_core::dimension::GroupId;
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::GroupId;
 
 use super::MeasureKind;
 use super::pick::{CircularPick, LinearPick, LinearPickMode, TwoLinePick};
@@ -62,7 +62,7 @@ pub struct MeasureState {
     pub linear: LinearPick,
     /// The anchor each of the linear pick's two measured points snapped
     /// onto, by point index; set as each point is picked.
-    pub linear_anchors: [Option<pdfcer_core::dimension::Anchor>; 2],
+    pub linear_anchors: [Option<pdfcer_dimension::Anchor>; 2],
     /// The circular best-fit pick-set (`CanvasTool::MeasureCircular`).
     pub circular: CircularPick,
     /// The perimeter trace (`MeasureKind::Perimeter`) - the vertices picked so
@@ -136,7 +136,7 @@ pub struct MeasureState {
 
 impl MeasureState {
     /// The linear pick's anchors as `(point index, anchor)`, cleared.
-    pub fn take_linear_anchors(&mut self) -> Vec<(usize, pdfcer_core::dimension::Anchor)> {
+    pub fn take_linear_anchors(&mut self) -> Vec<(usize, pdfcer_dimension::Anchor)> {
         std::mem::take(&mut self.linear_anchors)
             .into_iter()
             .enumerate()
@@ -161,7 +161,7 @@ impl MeasureState {
                 MeasureKind::TwoLine => LinearPickMode::TwoLines,
                 _ => LinearPickMode::Points,
             },
-            group: pdfcer_core::dimension::DEFAULT_GROUP_ID,
+            group: pdfcer_dimension::DEFAULT_GROUP_ID,
             snap_master: true,
             snap_cycle: 0,
             derived_promoted: None,
@@ -380,7 +380,7 @@ mod tests {
     fn measure_state_starts_clean_and_clears_all_gestures() {
         let mut st = MeasureState::new(4);
         assert_eq!(st.page_index, 4);
-        assert_eq!(st.group, pdfcer_core::dimension::DEFAULT_GROUP_ID);
+        assert_eq!(st.group, pdfcer_dimension::DEFAULT_GROUP_ID);
         assert!(st.snap_master);
         assert!(!st.gesture_in_progress());
         // A gesture in any tool marks the state in-progress...
@@ -508,7 +508,7 @@ mod tests {
 
         let mut st = MeasureState::new(0);
         st.placing = Some(Placing {
-            kind: pdfcer_core::dimension::DimensionKind::Linear {
+            kind: pdfcer_dimension::DimensionKind::Linear {
                 a: p(0.0, 0.0),
                 b: p(1.0, 0.0),
                 constraint: pdfcer_core::vector::AxisConstraint::Aligned,

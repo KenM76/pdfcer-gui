@@ -206,7 +206,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         if token == "unknown-variant" {
             return Ok(Some(format!(
                 "★★ A TRUST VERDICT THIS BUILD DOES NOT RECOGNISE: {}\n\
-                 `pdfcer_core::signature::Trust` is `#[non_exhaustive]` and has grown a variant \
+                 `pdfcer_sign::signature::Trust` is `#[non_exhaustive]` and has grown a variant \
                  the panel has no sentence for. It renders through the catch-all, which says \
                  'not checked' — honest, and wrong about a verdict the engine actually reached. \
                  Read the engine's `signature_verify` and give the new variant its own line.",

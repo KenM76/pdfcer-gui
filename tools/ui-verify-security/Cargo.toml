@@ -14,4 +14,5 @@ description = "ui-verify's security checks: signing, digital IDs, trust, revocat
 role = "family"
 
 [dependencies]
+pdfcer-sign.workspace = true
 ui-verify-core = { path = "../ui-verify-core" }

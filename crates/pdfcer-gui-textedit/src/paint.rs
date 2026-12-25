@@ -325,7 +325,7 @@ pub fn preview(ui: &Ui, ctx: &egui::Context, p: &Preview<'_>, free_text: FreeTex
 fn sizes(
     p: &Preview<'_>,
     draft: &Draft,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     screen: egui::Rect,
 ) -> (f32, f32) {
     if let Anchor::Run { run, .. } | Anchor::Block { run, .. } = &draft.anchor
@@ -352,7 +352,7 @@ fn run_size(doc: &OpenDoc, run: usize) -> Option<f32> {
 }
 
 /// Screen points per PDF point at the current zoom, rotation-independent.
-fn screen_per_point(p: &Preview<'_>, page: &pdfcer_core::page_tree::Page) -> Option<f32> {
+fn screen_per_point(p: &Preview<'_>, page: &pdfcer_model::page_tree::Page) -> Option<f32> {
     let a = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::ZERO, page)?;
     let b = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(0.0, 100.0), page)?;
     Some((p.map.to_screen(b) - p.map.to_screen(a)).length() / 100.0)
@@ -399,7 +399,7 @@ fn selection(
 fn caret_box(
     doc: &OpenDoc,
     draft: &Draft,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<egui::Rect> {
     match &draft.anchor {
         Anchor::Run { run, .. } => {

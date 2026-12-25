@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 use pdfcer_render::LayerVisibility;
 
 use crate::opendoc::OpenDoc;
@@ -15,7 +15,7 @@ impl OpenDoc {
     #[must_use]
     pub fn hidden_layers(&self) -> BTreeSet<ObjId> {
         self.layers.hidden.clone().unwrap_or_else(|| {
-            pdfcer_core::annot::optional_content_default_off(&self.session.view())
+            pdfcer_annot::annot::optional_content_default_off(&self.session.view())
         })
     }
 

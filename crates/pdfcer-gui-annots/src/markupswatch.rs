@@ -224,7 +224,7 @@ pub fn show(ui: &mut Ui, pen: &mut Pen) {
 /// the Format tab, where the drawn line is selected.
 fn ends(ui: &mut Ui, pen: &mut Pen) -> egui::Response {
     use crate::text::ribbon as r;
-    use pdfcer_core::annot_author::LineEnding::{None as No, OpenArrow as Head};
+    use pdfcer_forms::annot_author::LineEnding::{None as No, OpenArrow as Head};
     let options = [
         ((No, No), r::markup_endings_none(), REGION_ENDS_NONE),
         ((Head, No), r::markup_endings_start(), REGION_ENDS_START),

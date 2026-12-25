@@ -13,7 +13,7 @@
 //! drops each open document's extracted text and a drag would otherwise
 //! re-extract once per frame. A click or keyboard step commits at once.
 
-use pdfcer_core::settings::{MAX_WORD_GAP_RATIO, MIN_WORD_GAP_RATIO};
+use pdfcer_settings::{MAX_WORD_GAP_RATIO, MIN_WORD_GAP_RATIO};
 
 use crate::text::settings as t;
 

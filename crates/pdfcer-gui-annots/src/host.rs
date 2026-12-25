@@ -10,8 +10,8 @@
 
 use std::ops::{Deref, DerefMut};
 
-use pdfcer_core::annot_author::TextAnnotSpec;
 use pdfcer_core::edit::{EditError, EditSession, MarkupOptions};
+use pdfcer_forms::annot_author::TextAnnotSpec;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;

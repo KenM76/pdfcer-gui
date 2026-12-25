@@ -12,7 +12,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/markuppen.md`.
 
 use egui::Color32;
-use pdfcer_core::annot_author::{Color, LineEnding};
+use pdfcer_forms::annot_author::{Color, LineEnding};
 
 use crate::markupkind::MarkupKind;
 use crate::markuppalette as palette;
@@ -394,7 +394,7 @@ impl Pen {
 
     /// **The `/BS` dash to author with, or `None` for "write a solid border".**
     #[must_use]
-    pub fn dash_option(&self) -> Option<pdfcer_core::annot_author::BorderDash> {
+    pub fn dash_option(&self) -> Option<pdfcer_forms::annot_author::BorderDash> {
         self.dash.dash()
     }
 

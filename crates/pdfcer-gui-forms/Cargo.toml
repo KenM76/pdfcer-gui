@@ -34,6 +34,12 @@ egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-annot.workspace = true
+pdfcer-color.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true
+pdfcer-xfa.workspace = true
 # render: the XFA preview lays out and paints a dynamic form's pages.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 

@@ -54,8 +54,8 @@
 #![cfg(test)]
 
 use super::*;
-use pdfcer_core::page_tree::Rect as PageRect;
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
+use pdfcer_model::page_tree::Rect as PageRect;
 
 /// A terminal text field with one drawn widget, built by hand.
 fn text_field() -> Field {
@@ -119,7 +119,7 @@ fn drawn_widget() -> Widget {
         border: None,
         border_dash: None,
         visibility: None,
-        annot_flags: pdfcer_core::annot::AnnotFlags(0),
+        annot_flags: pdfcer_annot::annot::AnnotFlags(0),
         has_normal_appearance: true,
         merged: false,
     }
@@ -148,7 +148,7 @@ fn form_of(field: Field) -> AcroForm {
         has_default_resources: false,
         default_appearance: None,
         quadding: Quadding::Left,
-        xfa: pdfcer_core::forms::XfaPresence::None,
+        xfa: pdfcer_forms::forms::XfaPresence::None,
         inline_field_roots: 0,
     }
 }
@@ -206,7 +206,7 @@ fn a_rotated_page_withholds_a_text_editor_but_not_a_button() {
 /// **The canvas refuses exactly what the panel's `block_reason` refuses.**
 #[test]
 fn the_canvas_declines_every_field_the_panel_blocks() {
-    use pdfcer_core::forms::ButtonKind;
+    use pdfcer_forms::forms::ButtonKind;
 
     let blocked = [
         Field {
@@ -494,7 +494,7 @@ fn max_len_counts_characters_not_bytes() {
 fn a_real_form_produces_boxes_inside_its_own_pages() {
     let doc = pdfcer_gui_base::opendoc::fixtures::open_fixture("forms/demo-form.pdf");
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+    let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
     let pages = &doc.pages;
     let annots: Vec<Vec<(ObjId, [f64; 4])>> = (0..pages.len())
         .map(|page| doc.session.forms().widget_rects(page))
@@ -556,7 +556,7 @@ fn the_three_field_fixture_offers_three_clickable_text_boxes() {
         pdfcer_gui_base::opendoc::fixtures::THREE_TEXT_FIELDS,
     );
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+    let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
     let pages = &doc.pages;
     let annots: Vec<Vec<(ObjId, [f64; 4])>> = (0..pages.len())
         .map(|page| doc.session.forms().widget_rects(page))
@@ -613,10 +613,10 @@ fn the_three_field_fixture_offers_three_clickable_text_boxes() {
 #[ignore = "generator: writes a PDF for driving the binary; run deliberately"]
 fn a_drawn_text_field_fixture() {
     use pdfcer_core::edit::EditSession;
-    use pdfcer_core::writer::SaveOptions;
+    use pdfcer_model::writer::SaveOptions;
 
     let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("forms/demo-form.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let mut session = EditSession::new(doc);
     // The first UNDRAWN text field, found rather than named: the fixture's
     // fully-qualified names are not the `/TU` labels the panel shows, and a
@@ -624,7 +624,7 @@ fn a_drawn_text_field_fixture() {
     // regenerated.
     let target = {
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+        let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
         form.fields
             .iter()
             .find(|f| {
@@ -670,7 +670,7 @@ fn a_drawn_text_field_fixture() {
     // will offer it. If this ever stops being true the generator is
     // producing a document that does not test what it exists to test.
     let view = session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).expect("the form survived");
+    let form = pdfcer_forms::forms::parse_acroform(&view).expect("the form survived");
     let field = form
         .fields
         .iter()
@@ -821,7 +821,7 @@ fn a_cmyk_background_uses_the_engines_own_table_and_not_one_minus_k() {
 
     assert_eq!(
         editor_fill(&w),
-        Some(pdfcer_core::color::cmyk_to_srgb(0.0, 0.0, 0.0, 1.0)),
+        Some(pdfcer_color::color::cmyk_to_srgb(0.0, 0.0, 0.0, 1.0)),
         "the engine conversion verbatim, so this box and the raster under it can never disagree"
     );
 }
@@ -835,11 +835,11 @@ fn the_combo_flag_reaches_the_box_census() {
         field.field_type = Some(FieldType::Choice);
         field.flags = flags;
         field.options = vec![
-            pdfcer_core::forms::ChoiceOption {
+            pdfcer_forms::forms::ChoiceOption {
                 export: b"a".to_vec(),
                 display: b"Alpha".to_vec(),
             },
-            pdfcer_core::forms::ChoiceOption {
+            pdfcer_forms::forms::ChoiceOption {
                 export: b"b".to_vec(),
                 display: b"Beta".to_vec(),
             },
@@ -867,7 +867,7 @@ fn the_edit_flag_is_a_capability_only_alongside_the_combo_flag() {
         let mut field = text_field();
         field.field_type = Some(FieldType::Choice);
         field.flags = flags;
-        field.options = vec![pdfcer_core::forms::ChoiceOption {
+        field.options = vec![pdfcer_forms::forms::ChoiceOption {
             export: b"a".to_vec(),
             display: b"Alpha".to_vec(),
         }];

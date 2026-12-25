@@ -8,9 +8,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/dialogs/link.md`.
 
 use egui::Ui;
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::linkaction::LinkAction;
 use pdfcer_gui_base::linkform::{LinkForm, NamedDest, Regions};
+use pdfcer_model::page_tree::Rect;
 
 use crate::text::linkedit as t;
 use pdfcer_gui_base::appaction::Action;

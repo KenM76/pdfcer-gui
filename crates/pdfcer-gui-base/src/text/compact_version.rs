@@ -3,7 +3,7 @@
 //! Every word of the version list and of the lines saying what lowering the
 //! copy's version did or why it was refused.
 
-use pdfcer_core::PdfVersion;
+use pdfcer_model::PdfVersion;
 
 /// The list's label.
 #[must_use]

@@ -246,9 +246,9 @@ pub(crate) fn build_multipage() -> Vec<u8> {
 
 /// Rasterize the source page once. Shared by both builders.
 fn raster() -> (Vec<u8>, u32, u32) {
-    let doc = pdfcer_core::document::Document::from_bytes(source_pdf())
+    let doc = pdfcer_model::document::Document::from_bytes(source_pdf())
         .expect("the hand-written source PDF must parse");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("one page");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("one page");
     let rendered = pdfcer_render::render_page(&doc, &pages[0], FIXTURE_DPI / 72.0)
         .expect("a page of Helvetica must rasterize");
     let (w, h) = (rendered.pixmap.width(), rendered.pixmap.height());
@@ -300,9 +300,9 @@ mod tests {
     #[test]
     fn the_multipage_fixture_has_the_page_count_it_claims() {
         let bytes = build_multipage();
-        let doc = pdfcer_core::document::Document::from_bytes(bytes)
+        let doc = pdfcer_model::document::Document::from_bytes(bytes)
             .expect("the generated multi-page fixture must parse");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("its page tree must walk");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("its page tree must walk");
         assert_eq!(
             pages.len(),
             MULTIPAGE_PAGES,
@@ -392,10 +392,10 @@ mod tests {
     /// offer keys on.
     #[test]
     fn the_engine_finds_no_text_on_the_fixture() {
-        let doc = pdfcer_core::document::Document::from_bytes(build()).unwrap();
-        let text = pdfcer_core::text_extract::extract_document_view(
+        let doc = pdfcer_model::document::Document::from_bytes(build()).unwrap();
+        let text = pdfcer_text::text_extract::extract_document_view(
             &doc.view(),
-            &pdfcer_core::text_extract::ExtractOptions::default(),
+            &pdfcer_text::text_extract::ExtractOptions::default(),
         )
         .expect("the fixture must at least parse");
         assert!(
@@ -429,10 +429,10 @@ mod tests {
     #[cfg(feature = "ocrs")]
     #[ignore = "minutes of work; reads documents outside the repository"]
     fn real_page_detection() {
-        use pdfcer_core::ocr::OcrEngine as _;
+        use pdfcer_ocr::OcrEngine as _;
         use std::collections::HashSet;
         let models = std::path::Path::new("D:/Dev/pdfcer/crates/pdfcer-core/assets/models/ocrs");
-        let engine = pdfcer_core::ocr::engine_ocrs::OcrsEngine::from_model_dir(models).unwrap();
+        let engine = pdfcer_ocr::engine_ocrs::OcrsEngine::from_model_dir(models).unwrap();
         for (name, path) in [
             ("SW41177", "D:/Dev/temp/pdfcer/SW41177.pdf"),
             (
@@ -440,14 +440,14 @@ mod tests {
                 "D:/Dev/pdfcer-gui/fixtures/a1-titleblock.pdf",
             ),
         ] {
-            let doc = pdfcer_core::document::Document::load(std::path::Path::new(path)).unwrap();
-            let pages = pdfcer_core::page_tree::pages(&doc).unwrap();
+            let doc = pdfcer_model::document::Document::load(std::path::Path::new(path)).unwrap();
+            let pages = pdfcer_model::page_tree::pages(&doc).unwrap();
             // Ground truth: the page's own vector text.
-            let truth = pdfcer_core::text_extract::extract_page_view(
+            let truth = pdfcer_text::text_extract::extract_page_view(
                 &doc.view(),
                 &pages[0],
                 0,
-                &pdfcer_core::text_extract::ExtractOptions::default(),
+                &pdfcer_text::text_extract::ExtractOptions::default(),
             )
             .unwrap()
             .plain_text()
@@ -489,10 +489,10 @@ mod tests {
     /// The source page, by contrast, DOES have the two lines on it.
     #[test]
     fn the_source_page_does_have_the_text_the_fixture_throws_away() {
-        let doc = pdfcer_core::document::Document::from_bytes(source_pdf()).unwrap();
-        let text = pdfcer_core::text_extract::extract_document_view(
+        let doc = pdfcer_model::document::Document::from_bytes(source_pdf()).unwrap();
+        let text = pdfcer_text::text_extract::extract_document_view(
             &doc.view(),
-            &pdfcer_core::text_extract::ExtractOptions::default(),
+            &pdfcer_text::text_extract::ExtractOptions::default(),
         )
         .unwrap()
         .plain_text();
@@ -593,10 +593,10 @@ mod tests {
         );
         let bytes = build();
         let session = std::sync::Arc::new(pdfcer_core::edit::EditSession::new(
-            pdfcer_core::document::Document::from_bytes(bytes.clone()).unwrap(),
+            pdfcer_model::document::Document::from_bytes(bytes.clone()).unwrap(),
         ));
         let started = std::time::Instant::now();
-        let model = pdfcer_core::ocr::addons::OcrModel {
+        let model = pdfcer_ocr::addons::OcrModel {
             name: engine.to_owned(),
             engine: engine.to_owned(),
             folder: models.clone(),
@@ -621,7 +621,7 @@ mod tests {
             // Unread, because the guard above is off. The default rather than a
             // configured set, because there is no `Settings` on this thread and
             // nothing here depends on one.
-            extract_options: pdfcer_core::text_extract::ExtractOptions::default(),
+            extract_options: pdfcer_text::text_extract::ExtractOptions::default(),
             model,
             policy: pdfcer_ocr_host::ProgramPolicy::Allow,
         });
@@ -661,7 +661,7 @@ mod tests {
         // fighting that here would be testing `Arc` rather than recognition.
         // The bytes are identical, which is the only property this needs.
         let mut applying = pdfcer_core::edit::EditSession::new(
-            pdfcer_core::document::Document::from_bytes(bytes).unwrap(),
+            pdfcer_model::document::Document::from_bytes(bytes).unwrap(),
         );
         let layers: Vec<pdfcer_core::edit::OcrPageLayer<'_>> = recognised
             .pages
@@ -672,7 +672,7 @@ mod tests {
             })
             .collect();
         let reports = applying
-            .add_ocr_layer(&layers, &pdfcer_core::ocr::layer::OcrLayerOptions::new())
+            .add_ocr_layer(&layers, &pdfcer_ocr::layer::OcrLayerOptions::new())
             .expect("the layer must apply to the session");
         for report in &reports {
             println!(
@@ -699,13 +699,13 @@ mod tests {
         // file and not the live session. That is precisely the direction this
         // whole change moved in.
         let after_bytes = applying
-            .to_incremental_bytes(&pdfcer_core::writer::SaveOptions::default())
+            .to_incremental_bytes(&pdfcer_model::writer::SaveOptions::default())
             .expect("the session serialises")
             .0;
-        let after = pdfcer_core::document::Document::from_bytes(after_bytes).unwrap();
-        let text = pdfcer_core::text_extract::extract_document_view(
+        let after = pdfcer_model::document::Document::from_bytes(after_bytes).unwrap();
+        let text = pdfcer_text::text_extract::extract_document_view(
             &after.view(),
-            &pdfcer_core::text_extract::ExtractOptions::default(),
+            &pdfcer_text::text_extract::ExtractOptions::default(),
         )
         .unwrap()
         .plain_text();

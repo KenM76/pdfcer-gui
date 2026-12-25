@@ -25,6 +25,7 @@ egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-settings.workspace = true
 
 [dev-dependencies]
 # syn — parses the settings sources for the control-coverage test; the

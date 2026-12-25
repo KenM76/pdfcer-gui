@@ -73,10 +73,8 @@ pub const fn spot_model_radius() -> &'static str {
 
 /// One model's name.
 #[must_use]
-pub const fn spot_model_label(
-    model: pdfcer_core::settings::SpotColorantDeviceModel,
-) -> &'static str {
-    use pdfcer_core::settings::SpotColorantDeviceModel as M;
+pub const fn spot_model_label(model: pdfcer_settings::SpotColorantDeviceModel) -> &'static str {
+    use pdfcer_settings::SpotColorantDeviceModel as M;
     match model {
         M::SimulateSeparations => "Keep the ink on its own plate (pdfcer's default)",
         M::AlternateSpaceSubstitution => "Mix it down, the way a screen viewer does",
@@ -89,10 +87,8 @@ pub const fn spot_model_label(
 
 /// One model's description.
 #[must_use]
-pub const fn spot_model_note(
-    model: pdfcer_core::settings::SpotColorantDeviceModel,
-) -> &'static str {
-    use pdfcer_core::settings::SpotColorantDeviceModel as M;
+pub const fn spot_model_note(model: pdfcer_settings::SpotColorantDeviceModel) -> &'static str {
+    use pdfcer_settings::SpotColorantDeviceModel as M;
     match model {
         M::SimulateSeparations => {
             "What a printing press does: the named ink has its own plate, so white printed over it knocks nothing out. Choose this to proof what will come off the press."

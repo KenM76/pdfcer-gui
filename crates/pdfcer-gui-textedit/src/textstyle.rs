@@ -5,11 +5,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/textstyle.md`.
 
-use pdfcer_core::settings::StylePolicy;
 use pdfcer_core::text_edit::{
     FormatError, FormatOptions, FormatReport, FormatRequest, StyleLadder, StyleRung, TextRenderMode,
 };
 use pdfcer_core::vector::VectorEditError;
+use pdfcer_settings::StylePolicy;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -141,7 +141,7 @@ fn requests(
     (page, ordered): (usize, &[usize]),
     pins: Vec<crate::pin::Pinned>,
     change: &StyleChange,
-    plan: Option<&pdfcer_core::font_embed::FontEmbedPlan>,
+    plan: Option<&pdfcer_fonts::font_embed::FontEmbedPlan>,
 ) -> Vec<FormatRequest> {
     let donors = if matches!(change, StyleChange::Weight { .. }) {
         donor::plans(doc, &gesture_chars(doc, ordered))
@@ -251,7 +251,7 @@ fn donor_plan(
     doc: &OpenDoc,
     runs: &[usize],
     path: &std::path::Path,
-) -> Result<pdfcer_core::font_embed::FontEmbedPlan, String> {
+) -> Result<pdfcer_fonts::font_embed::FontEmbedPlan, String> {
     donor::plan(path, &gesture_chars(doc, runs))
 }
 

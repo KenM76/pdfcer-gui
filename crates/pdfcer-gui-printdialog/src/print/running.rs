@@ -20,8 +20,8 @@ use std::sync::Arc;
 
 use egui::Ui;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::running_text::{RunningText, RunningTextAlign, RunningTextKind};
+use pdfcer_model::page_tree::Page;
+use pdfcer_pagemarks::running_text::{RunningText, RunningTextAlign, RunningTextKind};
 use pdfcer_render::{AnnotationClass, AnnotationScope};
 
 use crate::text::print::running as t;

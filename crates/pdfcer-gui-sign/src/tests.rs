@@ -27,8 +27,8 @@
 //! a scratch directory, and says so.
 
 use super::*;
-use pdfcer_core::document::EncryptedRefusal;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::document::EncryptedRefusal;
+use pdfcer_model::page_tree::Rect;
 
 /// A `Standing` with nothing wrong with it.
 fn clean() -> Standing {

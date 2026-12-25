@@ -51,5 +51,5 @@ pub mod pagefracs;
 /// argues that choice rather than leaving it to whichever spelling a caller
 /// reached for.
 ///
-/// [`Unit`]: pdfcer_core::dimension::Unit
+/// [`Unit`]: pdfcer_dimension::Unit
 pub mod units;

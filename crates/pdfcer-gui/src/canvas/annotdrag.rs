@@ -19,7 +19,7 @@ use egui::Rect;
 use crate::app::actions::Action;
 use crate::canvas::gesture::Phase;
 use crate::canvas::selection::{AnnotKind, SelectionState};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 /// The trace line a committed move writes.
 // ui-text-exempt: diagnostic trace name, never displayed
@@ -36,7 +36,7 @@ pub struct Frame {
 
 /// Whether this selection is one this module moves, and its outline if so.
 #[must_use]
-fn eligible(selection: &SelectionState) -> Option<(pdfcer_core::object::ObjId, Rect)> {
+fn eligible(selection: &SelectionState) -> Option<(pdfcer_model::object::ObjId, Rect)> {
     let annot = selection.annot()?;
     if annot.target.kind != AnnotKind::Markup || annot.target.locked {
         return None;
@@ -112,7 +112,7 @@ pub fn drag(
 mod tests {
     use super::*;
     use crate::canvas::selection::{AnnotSelection, AnnotTarget};
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     fn selection(kind: AnnotKind, locked: bool) -> SelectionState {
         let mut state = SelectionState::default();

@@ -3,7 +3,7 @@
 //! This module is the **shell's half** of OCR: it decides *what image the
 //! recogniser sees*, runs the job off the UI thread, and hands back either a
 //! finished document and a disclosure report, or a named refusal. It authors
-//! no PDF syntax of any kind — `pdfcer_core::ocr::layer` does all of that, and
+//! no PDF syntax of any kind — `pdfcer_ocr::layer` does all of that, and
 //! this module exists partly to make sure nobody re-implements it here.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-ocr/ocr/mod.md`.
@@ -66,9 +66,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::ocr::OcrPage;
-use pdfcer_core::page_tree::{self, Rect};
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::page_tree::{self, Rect};
+use pdfcer_model::view::DocumentView;
+use pdfcer_ocr::OcrPage;
 
 /// **The raster size recognition is run at, as a pixel count** — measured,
 /// not chosen.
@@ -142,7 +142,7 @@ pub struct Recognised {
     /// session as one undoable edit.**
     ///
     ///
-    /// `pdfcer_core::ocr::layer::add_ocr_layer` takes an immutable `&Document`
+    /// `pdfcer_ocr::layer::add_ocr_layer` takes an immutable `&Document`
     /// and hands back a complete file, which made recognition the one
     /// capability in pdfcer that was not an *edit*. A shell holding an open
     /// session could only offer *"here is a different file, somewhere else"*.
@@ -166,7 +166,7 @@ pub struct Recognised {
     /// `OcrPageLayer`'s own reasoning: two lists can differ in length or in
     /// order, and either mistake puts one page's words on another page with no
     /// diagnostic short of reading the output.
-    pub pages: Vec<(usize, pdfcer_core::ocr::OcrPage)>,
+    pub pages: Vec<(usize, pdfcer_ocr::OcrPage)>,
     /// The engine token of the model that read these pages; it is written
     /// into the layer's marker, so the file says which engine produced the text.
     pub engine: String,
@@ -247,7 +247,7 @@ impl ProgramRun {
 // ui-text-exempt: a Tesseract language code, never displayed.
 const DEFAULT_LANGUAGE: &str = "eng";
 
-fn languages(model: &pdfcer_core::ocr::addons::OcrModel) -> String {
+fn languages(model: &pdfcer_ocr::addons::OcrModel) -> String {
     let named = model.languages();
     if named.is_empty() || named.iter().any(|l| l == DEFAULT_LANGUAGE) {
         DEFAULT_LANGUAGE.to_owned()
@@ -378,9 +378,9 @@ pub struct Request {
     ///
     /// Built on the UI thread by the dialog, where `Settings` lives, and moved
     /// to the worker with the rest of the request.
-    pub extract_options: pdfcer_core::text_extract::ExtractOptions,
+    pub extract_options: pdfcer_text::text_extract::ExtractOptions,
     /// The discovered model to run, through `pdfcer_ocr_host::OcrRunner`.
-    pub model: pdfcer_core::ocr::addons::OcrModel,
+    pub model: pdfcer_ocr::addons::OcrModel,
     /// Whether a program add-on may run.
     pub policy: ProgramPolicy,
     /// The word lists recognition may use. An engine that cannot honour the
@@ -390,7 +390,7 @@ pub struct Request {
     /// the region they came from (see [`reading_offer`]).
     pub by_layout: bool,
     /// Enlarge each page raster before reading; `None` reads it as rendered.
-    pub upscale: Option<pdfcer_core::ocr::upscale::Upscale>,
+    pub upscale: Option<pdfcer_ocr::upscale::Upscale>,
     /// The render options each page is rasterised with: the settings funnel's,
     /// through [`raster_options`].
     pub render_options: pdfcer_render::RenderOptions,
@@ -569,7 +569,7 @@ fn load(request: &Request) -> Result<OcrRunner, Refusal> {
 /// What recognising one page produced, before anything is applied.
 struct OnePage {
     /// The words, in PDF default user space, y-up.
-    recognised: pdfcer_core::ocr::OcrPage,
+    recognised: pdfcer_ocr::OcrPage,
     /// How many the recogniser produced.
     words: usize,
     /// How many characters those words hold.
@@ -662,7 +662,7 @@ fn page_has_text(
     page: &page_tree::Page,
     page_index: usize,
 ) -> bool {
-    pdfcer_core::text_extract::extract_page_view(view, page, page_index, &request.extract_options)
+    pdfcer_text::text_extract::extract_page_view(view, page, page_index, &request.extract_options)
         .map(|text| !text.plain_text().trim().is_empty())
         .unwrap_or(false)
 }
@@ -700,11 +700,11 @@ fn rasterize(
 
 /// Map the recogniser's raster-space words into `page`'s default user space.
 fn place_words(
-    words: &[pdfcer_core::ocr::RecognizedWord],
+    words: &[pdfcer_ocr::RecognizedWord],
     w: u32,
     h: u32,
     page: &page_tree::Page,
-) -> Vec<pdfcer_core::ocr::RecognizedWord> {
+) -> Vec<pdfcer_ocr::RecognizedWord> {
     let box_ = page.crop_box;
     // The flip, and the ONLY place it happens. See the module header.
     //
@@ -725,11 +725,11 @@ fn place_words(
     // and "rotate pages" commands in other tools write `/Rotate` rather than
     // re-imaging the pixels, so a rotated scan is the norm rather than the
     // exception.
-    pdfcer_core::ocr::words_to_page_space_on(
+    pdfcer_ocr::words_to_page_space_on(
         words,
         w,
         h,
-        pdfcer_core::ocr::PagePlacement::new(
+        pdfcer_ocr::PagePlacement::new(
             // `page_rect` is the CROP box rather than the media box: the
             // rasterizer draws the crop box (Table 30 — content is clipped to
             // it at display time), so the image the recogniser saw covers

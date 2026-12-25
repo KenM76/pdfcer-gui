@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/rasterhalo.md`.
 
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 use crate::rasterregion::PageFrame;
 
@@ -195,7 +195,7 @@ pub fn overhang(extent: (f32, f32), frame: PageFrame, content: Option<Rect>) -> 
 mod tests {
     use super::{OVERHANG_TOLERANCE_PTS, overhang, reach, region, walled};
     use crate::rasterregion::PageFrame;
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
 
     /// A 200 × 200 sheet at the origin — the shape of
     /// `tools/ui-verify/fixtures/off-page-object.pdf`, so the numbers in these

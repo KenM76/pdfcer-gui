@@ -6,7 +6,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/panel/appearance.md`.
 
 use crate::text::redact as t;
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
 
 /// The region the fill swatch publishes, so a check can find and drive it.
 pub const REGION_FILL: &str = "redact.appearance.fill"; // ui-text-exempt: trace region name, never displayed

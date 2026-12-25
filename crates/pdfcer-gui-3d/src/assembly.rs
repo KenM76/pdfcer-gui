@@ -35,10 +35,10 @@ pub struct Assembled {
     /// the file is framed for; set by [`load_view`].
     pub aspect: Option<f64>,
     /// The file's opening view (`default_3d_view`), set by [`load_view`].
-    pub opening: Option<pdfcer_core::threed::ThreeDSavedView>,
+    pub opening: Option<pdfcer_threed::ThreeDSavedView>,
     /// Every saved view and the file's default (`saved_3d_views`), set by
     /// [`load_view`].
-    pub saved: pdfcer_core::threed::SavedViews,
+    pub saved: pdfcer_threed::SavedViews,
     /// The assembly tree (`PrcFile::model_tree`), set by [`load_view`].
     pub tree: Vec<pdfcer_3d::ModelNode>,
     /// Why [`Self::tree`] could not be read, set by [`load_view`].
@@ -112,7 +112,7 @@ pub fn assemble_as(
         drawn: model,
         aspect: None,
         opening: None,
-        saved: pdfcer_core::threed::SavedViews::default(),
+        saved: pdfcer_threed::SavedViews::default(),
         tree: Vec::new(),
         tree_error: None,
         data: Vec::new(),
@@ -160,16 +160,16 @@ pub fn mesh_bytes(data: &[u8], obj: bool) -> Result<Meshed, String> {
 /// error is the sentence to show.
 pub fn load_view(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
-    artwork: &pdfcer_core::threed::ThreeDArtwork,
+    artwork: &pdfcer_threed::ThreeDArtwork,
 ) -> Result<Assembled, String> {
-    if !pdfcer_core::threed::list_3d_with_notes(&*doc.session)
+    if !pdfcer_threed::list_3d_with_notes(&*doc.session)
         .0
         .contains(artwork)
     {
         return Err(t::gone().to_owned());
     }
     let view = doc.session.view();
-    let data = pdfcer_core::threed::extract_3d(&view, artwork)
+    let data = pdfcer_threed::extract_3d(&view, artwork)
         .map_err(|e| t::extract_failed(&e.to_string()))?
         .data;
     let mut model = assemble_for_view(&data).map_err(|why| match why {
@@ -177,8 +177,8 @@ pub fn load_view(
         Unassembled::Unreadable(detail) => t::mesh_unreadable(&detail),
         Unassembled::Empty { compressed } => t::view_empty(compressed),
     })?;
-    model.opening = pdfcer_core::threed::default_3d_view(&view, artwork);
-    model.saved = pdfcer_core::threed::saved_3d_views(&view, artwork);
+    model.opening = pdfcer_threed::default_3d_view(&view, artwork);
+    model.saved = pdfcer_threed::saved_3d_views(&view, artwork);
     model.aspect = annot_aspect(doc, artwork);
     match pdfcer_3d::PrcFile::parse(&data).and_then(|prc| prc.model_tree()) {
         Ok(tree) => model.tree = tree,
@@ -207,11 +207,11 @@ fn assemble_for_view(data: &[u8]) -> Result<Assembled, Unassembled> {
 /// The annotation's width over height, when its `/Rect` has an area.
 fn annot_aspect(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
-    artwork: &pdfcer_core::threed::ThreeDArtwork,
+    artwork: &pdfcer_threed::ThreeDArtwork,
 ) -> Option<f64> {
     let page_id = doc.pages.get(artwork.page_index)?.id;
     let id = artwork.annot_id?;
-    let rect = pdfcer_core::annot::page_annotations(&doc.session.graph(), page_id)
+    let rect = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page_id)
         .into_iter()
         .find(|a| a.id == Some(id))?
         .rect?;

@@ -21,7 +21,7 @@ pub(crate) use pdfcer_gui_base::{diag, icons, text};
 use std::collections::BTreeSet;
 
 use pdfcer_core::layers::Layers;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::text::panels as t;
 use pdfcer_gui_base::appaction::Action;
@@ -103,7 +103,7 @@ pub fn body(
     // `visible_by_default` would tick itself back on the next repaint.
     let effective_hidden = doc.hidden_layers();
     let differing = effective_hidden
-        .symmetric_difference(&pdfcer_core::annot::optional_content_default_off(&view))
+        .symmetric_difference(&pdfcer_annot::annot::optional_content_default_off(&view))
         .count();
     document_lines(ui, &read);
     let Some(query) = search_field(ui, &read, search) else {
@@ -478,9 +478,9 @@ mod tests {
     /// Load a fixture's layer report and its document-default hidden set.
     fn read_fixture(rel: &str) -> (Layers, BTreeSet<ObjId>) {
         let path = engine_fixture(rel);
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let read = pdfcer_core::layers::read_layers(&doc);
-        let hidden = pdfcer_core::annot::optional_content_default_off(&doc);
+        let hidden = pdfcer_annot::annot::optional_content_default_off(&doc);
         (read, hidden)
     }
 
@@ -512,8 +512,8 @@ mod tests {
     #[test]
     fn the_render_key_no_longer_blocks_a_layer_toggle() {
         let path = engine_fixture("layers/painted-layers.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
             path,
             pdfcer_core::edit::EditSession::new(doc),
@@ -556,8 +556,8 @@ mod tests {
     #[test]
     fn a_composed_click_changes_both_the_hidden_set_and_the_render_key() {
         let path = engine_fixture("layers/painted-layers.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
             path,
             pdfcer_core::edit::EditSession::new(doc),
@@ -603,8 +603,8 @@ mod tests {
     #[test]
     fn a_reset_restores_the_document_rather_than_revealing_everything() {
         let path = engine_fixture("layers/painted-layers.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
             path,
             pdfcer_core::edit::EditSession::new(doc),
@@ -640,8 +640,8 @@ mod tests {
     #[test]
     fn the_reset_control_appears_exactly_when_the_view_differs_from_the_document() {
         let path = engine_fixture("layers/painted-layers.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let mut open = pdfcer_gui_base::opendoc::OpenDoc::new(
             path,
             pdfcer_core::edit::EditSession::new(doc),
@@ -649,7 +649,7 @@ mod tests {
         );
 
         let document_hidden =
-            pdfcer_core::annot::optional_content_default_off(&open.session.view());
+            pdfcer_annot::annot::optional_content_default_off(&open.session.view());
         let differing = |open: &pdfcer_gui_base::opendoc::OpenDoc| {
             open.hidden_layers()
                 .symmetric_difference(&document_hidden)

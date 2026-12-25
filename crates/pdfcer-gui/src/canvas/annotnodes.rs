@@ -51,9 +51,9 @@
 //!   [`crate::text::markup::ink_redrawn_straight`].
 
 use pdfcer_core::edit::{EditError, EditSession, VertexEdit};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::Point;
 use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;
@@ -117,7 +117,7 @@ pub fn geometry(doc: &OpenDoc, selection: &SelectionState) -> Option<Geometry> {
     }
     let id = annot.target.id;
     let page = doc.pages.get(annot.target.page)?;
-    let found = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+    let found = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
         .into_iter()
         .find(|a| a.id == Some(id))?;
     let to_points = |pairs: &[(f64, f64)]| -> Vec<Point> {
@@ -500,7 +500,7 @@ fn grabbed_position(
     old: Point,
     from: egui::Pos2,
     at: egui::Pos2,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<Point> {
     let was = crate::viewer::pdf_space_to_canvas(
         #[allow(clippy::cast_possible_truncation)]

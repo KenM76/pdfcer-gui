@@ -108,7 +108,7 @@ fn the_reach_setting_decides_whether_the_copy_in_the_properties_survives() {
 /// dialog draws from.**
 #[test]
 fn a_narrow_reach_names_the_copy_it_declines_to_touch() {
-    use pdfcer_core::redact::CarrierAction;
+    use pdfcer_redact::CarrierAction;
 
     let doc = Document::from_bytes(secret_on_the_page_and_in_the_properties())
         .expect("the fixture must parse");

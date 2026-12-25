@@ -38,8 +38,8 @@ use crate::app::actions::VectorAction;
 use crate::canvas::selection::{ClickHit, SelectionLevel, SelectionState};
 use crate::canvas::target::TargetId;
 use crate::panels::objects::provider::ObjectModelProvider;
-use pdfcer_core::content::ContentStream;
 use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
+use pdfcer_model::content::ContentStream;
 // The renderer's own transform type, named through the crate that defines it
 // rather than through `crate::viewer` — that module imports it privately, so the
 // path a reader would guess does not resolve.

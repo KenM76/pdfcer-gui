@@ -27,7 +27,7 @@ use pdfcer_core::export::dxf::{DxfText, DxfUnits};
 /// Every value round-trips through the file.
 /// A Style look differing from the defaults in every key.
 fn odd_form_style() -> crate::prefs::FormStylePrefs {
-    use pdfcer_core::forms::MkColor;
+    use pdfcer_forms::forms::MkColor;
     crate::prefs::FormStylePrefs {
         look: Some(crate::formdraft::FieldLook {
             border_width: 3.0,
@@ -35,9 +35,9 @@ fn odd_form_style() -> crate::prefs::FormStylePrefs {
             background: Some(MkColor::Gray(0.75)),
             border_color: Some(MkColor::None),
             text: crate::formdraft::TextLook {
-                font: pdfcer_core::fontdata::Std14::CourierBold,
+                font: pdfcer_fonts::fontdata::Std14::CourierBold,
                 size: 9.0,
-                colour: pdfcer_core::vartext::TextColor::Rgb(0.0, 0.5, 1.0),
+                colour: pdfcer_fonts::vartext::TextColor::Rgb(0.0, 0.5, 1.0),
             },
         }),
     }
@@ -942,7 +942,7 @@ fn the_writer_emits_no_key_the_parser_rejects() {
 /// The preferences file sits beside the settings file.
 #[test]
 fn the_preferences_file_lives_beside_the_settings_file() {
-    let store = pdfcer_core::settings::resolve_store();
+    let store = pdfcer_settings::resolve_store();
     let (Some(settings), Some(prefs)) = (store.path.as_deref(), Prefs::path()) else {
         // No writable location on this machine — the session still runs,
         // and there is nothing to compare. Not a failure.

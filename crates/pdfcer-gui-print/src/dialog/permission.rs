@@ -2,8 +2,8 @@
 //! quality only, or nothing (ISO 32000 Table 22). Printing renders pages here, so
 //! low quality is honoured by capping the resolution.
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::{PrintReadyError, check_print_permission};
+use pdfcer_model::document::Document;
 
 use crate::text::print as t;
 

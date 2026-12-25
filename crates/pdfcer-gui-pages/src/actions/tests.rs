@@ -1,8 +1,8 @@
 use super::verbs::delete_disclosures;
 use super::*;
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+use pdfcer_model::object::ObjId;
 
 /// Apply one engine verb to a fixture, the way `vector_edit` does.
 fn edit(doc: &mut OpenDoc, verb: impl FnOnce(&mut EditSession)) {
@@ -26,7 +26,7 @@ fn merging_a_layered_file_names_its_layers() {
     let mut doc = open_fixture(FOUR_PAGES);
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/layered-drawing.pdf");
-    let source = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+    let source = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let view = source.view();
     let mut notes = Vec::new();
     edit(&mut doc, |s| {
@@ -50,7 +50,7 @@ fn merging_a_tagged_file_says_its_tags_stayed_behind() {
     let mut doc = open_fixture(FOUR_PAGES);
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/tagged-report.pdf");
-    let source = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+    let source = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let view = source.view();
     let mut notes = Vec::new();
     edit(&mut doc, |s| {

@@ -7,10 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/pagetree/mod.md`.
 
-use pdfcer_core::document::Document;
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::{ObjId, Object};
-use pdfcer_core::page_tree::MAX_TREE_DEPTH;
+use pdfcer_model::document::Document;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::{ObjId, Object};
+use pdfcer_model::page_tree::MAX_TREE_DEPTH;
 use std::collections::HashSet;
 
 /// One `/Pages` node whose `/Count` is not the number of leaves beneath it.
@@ -117,7 +117,7 @@ pub fn audit_saved_bytes(bytes: &[u8]) -> Audit {
 /// cannot walk is not a refusal.
 ///
 /// Generic over [`ObjectGraph`] so that it runs against a
-/// [`pdfcer_core::document::Document`] parsed from the bytes a save is about to
+/// [`pdfcer_model::document::Document`] parsed from the bytes a save is about to
 /// write (the production call), against an [`EditSession`]'s graph, and against
 /// a hand-rolled graph in a unit test — the same three-way testability
 /// `canvas::notepopup::model` gets from the same bound.

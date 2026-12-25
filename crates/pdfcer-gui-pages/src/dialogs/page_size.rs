@@ -23,7 +23,7 @@ const REGION_BODY: &str = "page-size.body";
 const REGION_SIZE: &str = "page-size.size";
 
 /// One region per entry in the OPEN size list, indexed from zero in
-/// `pdfcer_core::paper::PaperSize::ALL` order, with `Custom…` last.
+/// `pdfcer_model::paper::PaperSize::ALL` order, with `Custom…` last.
 const REGION_SIZE_ITEM_PREFIX: &str = "page-size.size.item.";
 
 /// The Portrait radio.
@@ -64,8 +64,8 @@ const DIAGRAM_HEIGHT: f32 = 110.0;
 /// Which sheet the operator has picked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Choice {
-    /// One of `pdfcer_core::paper::PaperSize::ALL`.
-    Standard(pdfcer_core::paper::PaperSize),
+    /// One of `pdfcer_model::paper::PaperSize::ALL`.
+    Standard(pdfcer_model::paper::PaperSize),
     /// The two millimetre fields.
     Custom,
 }
@@ -218,9 +218,9 @@ impl PageSizeDialog {
     /// orientation.
     fn sheet_pt(&self) -> (f64, f64) {
         let orientation = if self.landscape {
-            pdfcer_core::paper::Orientation::Landscape
+            pdfcer_model::paper::Orientation::Landscape
         } else {
-            pdfcer_core::paper::Orientation::Portrait
+            pdfcer_model::paper::Orientation::Portrait
         };
         match self.choice {
             Choice::Standard(size) => {
@@ -273,7 +273,7 @@ impl PageSizeDialog {
     fn would_change(&self) -> bool {
         let (w, h) = self.sheet_pt();
         let target = self.survey.target_rect(w, h);
-        let tol = pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE;
+        let tol = pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE;
         !self.survey.boxes.iter().all(|r| {
             (r.width() - target.width()).abs() <= tol && (r.height() - target.height()).abs() <= tol
         })
@@ -360,15 +360,15 @@ impl PageSizeDialog {
         let count = self.survey.pages.len();
         let line = match self.survey.uniform() {
             None => t::now_mixed(count, self.survey.distinct_sizes()),
-            Some(rect) => match pdfcer_core::paper::PaperSize::classify(
+            Some(rect) => match pdfcer_model::paper::PaperSize::classify(
                 &rect,
-                pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE,
+                pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE,
             ) {
                 Some((size, orientation)) => t::now_uniform_named(
                     count,
                     &t::size_name_oriented(
                         &t::size_name(size),
-                        orientation == pdfcer_core::paper::Orientation::Landscape,
+                        orientation == pdfcer_model::paper::Orientation::Landscape,
                     ),
                     rect.width(),
                     rect.height(),
@@ -394,7 +394,7 @@ impl PageSizeDialog {
                 // listing sizes here also means a size the engine adds appears
                 // without a shell change, which is what `size_name`'s wildcard
                 // arm is for.
-                for (index, size) in pdfcer_core::paper::PaperSize::ALL.iter().enumerate() {
+                for (index, size) in pdfcer_model::paper::PaperSize::ALL.iter().enumerate() {
                     let entry = ui.selectable_value(
                         &mut self.choice,
                         Choice::Standard(*size),
@@ -407,7 +407,7 @@ impl PageSizeDialog {
                 crate::diag::ui_rect(
                     &format!(
                         "{REGION_SIZE_ITEM_PREFIX}{}",
-                        pdfcer_core::paper::PaperSize::ALL.len()
+                        pdfcer_model::paper::PaperSize::ALL.len()
                     ),
                     custom.rect,
                 );
@@ -592,7 +592,7 @@ impl PageSizeDialog {
             clippy::cast_possible_truncation,
             reason = "as above — bounded page-space coordinates" // ui-text-exempt: lint justification, never displayed
         )]
-        let to_screen = |rect: &pdfcer_core::page_tree::Rect| {
+        let to_screen = |rect: &pdfcer_model::page_tree::Rect| {
             let x0 = strip.left() + ((rect.llx - min.0) as f32) * scale;
             let x1 = strip.left() + ((rect.urx - min.0) as f32) * scale;
             let y0 = strip.bottom() - ((rect.lly - min.1) as f32) * scale;
@@ -604,7 +604,7 @@ impl PageSizeDialog {
         let weak = ui.visuals().weak_text_color();
         let warn = ui.visuals().warn_fg_color;
 
-        let stroke = |width: f32, colour: egui::Color32, rect: &pdfcer_core::page_tree::Rect| {
+        let stroke = |width: f32, colour: egui::Color32, rect: &pdfcer_model::page_tree::Rect| {
             painter.rect_stroke(
                 to_screen(rect),
                 0.0,
@@ -649,22 +649,22 @@ const fn drawing_id(scale: Option<ScaleMode>) -> &'static str {
 
 /// The sheet and orientation the window opens on: the sheets' own standard
 /// size when they share one, else Custom.
-fn opening_choice(current: Option<&pdfcer_core::page_tree::Rect>) -> (Choice, bool) {
+fn opening_choice(current: Option<&pdfcer_model::page_tree::Rect>) -> (Choice, bool) {
     // Classify with the engine's own tolerance and its own table. A
     // hand-rolled comparison here would answer `None` for essentially every
     // real A4 page — 595.276, 595.28 and 595.32 all occur in the wild — and
     // the window would open on Custom for documents that are plainly A4.
     let classified = current.and_then(|rect| {
-        pdfcer_core::paper::PaperSize::classify(
+        pdfcer_model::paper::PaperSize::classify(
             rect,
-            pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE,
+            pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE,
         )
     });
 
     match classified {
         Some((size, orientation)) => (
             Choice::Standard(size),
-            orientation == pdfcer_core::paper::Orientation::Landscape,
+            orientation == pdfcer_model::paper::Orientation::Landscape,
         ),
         None => (Choice::Custom, false),
     }
@@ -706,16 +706,14 @@ pub fn mm_box<'a>(ui: &mut Ui, value: &'a mut i64) -> (egui::DragValue<'a>, entr
     entry::drag_value(
         ui,
         value,
-        entry::Kind::Length(entry::LengthUnit::Of(
-            pdfcer_core::dimension::Unit::Millimeter,
-        )),
+        entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
 
     /// A dialog over one A1-landscape sheet with a drawing that fills it.
     fn a1_landscape() -> PageSizeDialog {
@@ -729,7 +727,7 @@ mod tests {
                 common_origin: Some((0.0, 0.0)),
                 sources: vec![(sheet, 0)],
             },
-            choice: Choice::Standard(pdfcer_core::paper::PaperSize::A1),
+            choice: Choice::Standard(pdfcer_model::paper::PaperSize::A1),
             landscape: true,
             custom_w_mm: 841,
             custom_h_mm: 594,
@@ -743,7 +741,7 @@ mod tests {
     #[test]
     fn landscape_transposes_a_standard_size_and_a_custom_one() {
         let mut dialog = a1_landscape();
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A1);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A1);
         dialog.landscape = false;
         let portrait = dialog.sheet_pt();
         dialog.landscape = true;
@@ -804,7 +802,7 @@ mod tests {
     #[test]
     fn choosing_a4_for_an_a1_drawing_reports_the_overhang() {
         let mut dialog = a1_landscape();
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A4);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A4);
         dialog.landscape = false;
 
         assert!(dialog.would_change());
@@ -829,7 +827,7 @@ mod tests {
     #[test]
     fn the_commit_carries_the_drawing_choice() {
         let mut dialog = a1_landscape();
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A3);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A3);
         assert!(matches!(
             dialog.commit(),
             Action::Page(PageAction::SetPageSize { .. })
@@ -849,7 +847,7 @@ mod tests {
         let mut dialog = a1_landscape();
         dialog.survey.boxes = vec![Rect::from_corners(0.0, 0.0, 1190.55, 841.89)];
         dialog.survey.drawn = Some(Rect::from_corners(40.0, 40.0, 1150.0, 800.0));
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A1);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A1);
         dialog.landscape = true;
 
         let (w, h) = dialog.sheet_pt();

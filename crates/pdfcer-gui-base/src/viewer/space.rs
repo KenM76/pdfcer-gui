@@ -7,7 +7,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/viewer/space.md`.
 
 use egui::{Pos2, Rect};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 use pdfcer_render::tiny_skia::{Point, Transform};
 
 /// Map a screen point to **canvas space**.
@@ -100,8 +100,8 @@ mod tests {
     // offers rather than at invented scales, so a change to either bound
     // re-tests the bridges at the new one.
     use super::super::{MAX_ZOOM, MIN_ZOOM, page_extent_pts};
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     /// A minimal page fixture: a `w`×`h` MediaBox/CropBox at the origin
     /// with the given clockwise `/Rotate`. Enough for the geometry

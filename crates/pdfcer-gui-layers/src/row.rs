@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 
 use pdfcer_core::layers::{Layer, Layers};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::text::panels as t;
 use crate::text::panels::drawlayer as tdl;

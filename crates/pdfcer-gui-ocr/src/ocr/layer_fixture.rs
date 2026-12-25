@@ -10,8 +10,8 @@
 
 #![cfg(test)]
 
-use pdfcer_core::document::Document;
-use pdfcer_core::text_extract::{ExtractOptions, ExtractedText, extract_document_view};
+use pdfcer_model::document::Document;
+use pdfcer_text::text_extract::{ExtractOptions, ExtractedText, extract_document_view};
 
 /// The fixture, relative to the workspace root.
 const FIXTURE: &str = "fixtures/ocr-layer.pdf";
@@ -45,7 +45,7 @@ fn extracted() -> ExtractedText {
 ///
 /// Not one character: a single code may produce several code points, which is
 /// why `ExtractedGlyph` carries a byte range rather than a `char`.
-fn glyph_text(run: &pdfcer_core::text_extract::TextRun, index: usize) -> &str {
+fn glyph_text(run: &pdfcer_text::text_extract::TextRun, index: usize) -> &str {
     let g = &run.glyphs[index];
     let start = g.text_start as usize;
     &run.text[start..start + g.text_len as usize]
@@ -185,7 +185,7 @@ fn the_invisible_layer_reaches_no_pixel_of_the_raster() {
 
     let ink_and_pixels = |data: Vec<u8>| -> (u64, Vec<u8>) {
         let doc = Document::from_bytes(data).expect("parses");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let rendered =
             pdfcer_render::render_page(&doc, &pages[0], 2.0).expect("the page rasterizes");
         let pixmap = rendered.pixmap;

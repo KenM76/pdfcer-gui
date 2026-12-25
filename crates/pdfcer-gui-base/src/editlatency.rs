@@ -35,7 +35,7 @@ fn median_ms(runs: usize, mut body: impl FnMut()) -> f64 {
 }
 
 /// Load a document, or print why it could not and return `None`.
-fn load(path: &std::path::Path) -> Option<pdfcer_core::document::Document> {
+fn load(path: &std::path::Path) -> Option<pdfcer_model::document::Document> {
     if !path.is_file() {
         println!(
             "SKIPPED: {} is not on this machine, so nothing was measured. That is not a \
@@ -44,7 +44,7 @@ fn load(path: &std::path::Path) -> Option<pdfcer_core::document::Document> {
         );
         return None;
     }
-    match pdfcer_core::document::Document::load(path) {
+    match pdfcer_model::document::Document::load(path) {
         Ok(doc) => Some(doc),
         Err(e) => {
             println!("SKIPPED: {} would not load: {e}", path.display());
@@ -69,14 +69,14 @@ fn edit_latency_the_commit_half() {
         // it happens once when the document opens — but without it the reader
         // cannot tell a slow verb from a slow file.
         let load_ms = median_ms(3, || {
-            let _ = pdfcer_core::document::Document::load(&path);
+            let _ = pdfcer_model::document::Document::load(&path);
         });
 
         // The cheapest possible session: no edit, just the construction the
         // shell does on open. If THIS is slow, every number below inherits it.
         let session_ms = median_ms(5, || {
             let _ = pdfcer_core::edit::EditSession::new(
-                pdfcer_core::document::Document::load(&path).expect("it loaded a moment ago"),
+                pdfcer_model::document::Document::load(&path).expect("it loaded a moment ago"),
             );
         });
 
@@ -88,7 +88,7 @@ fn edit_latency_the_commit_half() {
         // "the shell asking the engine what is on the page" that can be timed
         // without choosing one particular verb and generalising from it.
         let doc_for_view =
-            pdfcer_core::document::Document::load(&path).expect("it loaded a moment ago");
+            pdfcer_model::document::Document::load(&path).expect("it loaded a moment ago");
         let session = pdfcer_core::edit::EditSession::new(doc_for_view);
         let view_ms = median_ms(5, || {
             let _ = session.view();
@@ -100,7 +100,7 @@ fn edit_latency_the_commit_half() {
         // `(page, edit_epoch)`, and **an edit invalidates it**. So this cost is
         // paid again after every commit, before the operator can grab anything.
         // It is part of the felt latency even though nothing draws it.
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let decompose_ms = median_ms(3, || {
             let view = session.view();
             let _ = pdfcer_core::vector::decompose_page(
@@ -136,7 +136,7 @@ fn edit_latency_the_commit_half() {
                 // A fresh session per sample: the second move on one session
                 // measures a session that already holds staged content, which
                 // is a different and easier question than the first move does.
-                let doc = pdfcer_core::document::Document::load(&path).expect("it loaded");
+                let doc = pdfcer_model::document::Document::load(&path).expect("it loaded");
                 let mut session = pdfcer_core::edit::EditSession::new(doc);
                 let _ = session.objects_mut().move_objects(0, &subject, 1.0, 1.0);
             })
@@ -167,6 +167,6 @@ fn edit_latency_the_commit_half() {
 }
 
 /// How many pages, for the header line.
-fn doc_page_count(doc: &pdfcer_core::document::Document) -> usize {
-    pdfcer_core::page_tree::pages(doc).map_or(0, |p| p.len())
+fn doc_page_count(doc: &pdfcer_model::document::Document) -> usize {
+    pdfcer_model::page_tree::pages(doc).map_or(0, |p| p.len())
 }

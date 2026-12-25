@@ -4,12 +4,12 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/boxes/mod.md`.
 
 use egui::{Pos2, Rect, Vec2};
-use pdfcer_core::forms::{
+use pdfcer_fonts::vartext::Quadding;
+use pdfcer_forms::forms::{
     AcroForm, ButtonKind, Field, FieldFlags, FieldType, FieldValue, MkColor, Widget,
 };
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::vartext::Quadding;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 
@@ -295,7 +295,7 @@ pub fn editor_fill(widget: &Widget) -> Option<[f32; 3]> {
         MkColor::None => None,
         MkColor::Gray(g) => Some([g, g, g]),
         MkColor::Rgb(r, g, b) => Some([r, g, b]),
-        MkColor::Cmyk(c, m, y, k) => Some(pdfcer_core::color::cmyk_to_srgb(c, m, y, k)),
+        MkColor::Cmyk(c, m, y, k) => Some(pdfcer_color::color::cmyk_to_srgb(c, m, y, k)),
     }
 }
 

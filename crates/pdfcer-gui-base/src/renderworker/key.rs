@@ -13,8 +13,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/renderworker/key.md`.
 
 use super::RenderRequest;
-use pdfcer_core::annot::AppearanceKind;
-use pdfcer_core::object::ObjId;
+use pdfcer_annot::annot::AppearanceKind;
+use pdfcer_model::object::ObjId;
 
 /// What a render is *of* — the staleness keys, as one comparable value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -196,7 +196,7 @@ impl RenderKey {
 
     /// Narrow this key to a **region** of the page.
     #[must_use]
-    pub fn with_region(mut self, region: Option<pdfcer_core::page_tree::Rect>) -> Self {
+    pub fn with_region(mut self, region: Option<pdfcer_model::page_tree::Rect>) -> Self {
         self.region_bits = region.map(|r| {
             [
                 r.llx.to_bits(),
@@ -272,8 +272,8 @@ impl RenderKey {
     /// The page-space rectangle this raster actually covers, or `None` if it
     /// is a whole-page raster.
     #[must_use]
-    pub fn region(&self) -> Option<pdfcer_core::page_tree::Rect> {
-        self.region_bits.map(|b| pdfcer_core::page_tree::Rect {
+    pub fn region(&self) -> Option<pdfcer_model::page_tree::Rect> {
+        self.region_bits.map(|b| pdfcer_model::page_tree::Rect {
             llx: f64::from_bits(b[0]),
             lly: f64::from_bits(b[1]),
             urx: f64::from_bits(b[2]),

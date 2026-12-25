@@ -3,7 +3,7 @@
 //! Point size from the editor's on-screen height, and alignment from the field's `/Q`.
 
 use egui::Align;
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
 
 /// The proportion of an editor's height the text is set at.
 pub const EDITOR_TEXT_RATIO: f32 = 0.62;

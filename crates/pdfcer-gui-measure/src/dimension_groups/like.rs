@@ -6,7 +6,7 @@
 //! the template's name.
 
 use egui::Ui;
-use pdfcer_core::dimension::{DimensionModel, Group};
+use pdfcer_dimension::{DimensionModel, Group};
 
 use crate::text::dimension_groups as t;
 use pdfcer_gui_base::appaction::Action;

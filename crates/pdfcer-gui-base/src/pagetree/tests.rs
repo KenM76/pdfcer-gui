@@ -17,8 +17,8 @@
 #![cfg(test)]
 
 use super::*;
-use pdfcer_core::document::Document;
-use pdfcer_core::object::{Dict, Name};
+use pdfcer_model::document::Document;
+use pdfcer_model::object::{Dict, Name};
 
 /// A graph of loose objects with a trailer — enough for a page tree and
 /// nothing more.
@@ -292,7 +292,7 @@ fn the_real_corrupt_file_is_caught() {
         .delete_pages(&[1])
         .expect("page 2 (0-based 1) deletes");
     let (out, _report) = session
-        .to_incremental_bytes(&pdfcer_core::writer::SaveOptions::default())
+        .to_incremental_bytes(&pdfcer_model::writer::SaveOptions::default())
         .expect("the update serializes");
 
     let written = Document::from_bytes(out).expect("what the writer produced parses");

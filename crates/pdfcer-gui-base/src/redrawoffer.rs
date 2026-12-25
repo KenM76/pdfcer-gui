@@ -10,9 +10,9 @@
 //! An offer belongs to one annotation: the panel shows it only while that
 //! annotation is selected, and a later successful restyle of it clears it.
 
-use pdfcer_core::annot_author::Color;
 use pdfcer_core::edit::TextAnnotStyle;
-use pdfcer_core::object::ObjId;
+use pdfcer_forms::annot_author::Color;
+use pdfcer_model::object::ObjId;
 
 use crate::annotaction::AnnotAction;
 

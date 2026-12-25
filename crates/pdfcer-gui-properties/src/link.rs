@@ -9,9 +9,9 @@
 
 use egui::Ui;
 use pdfcer_core::edit::LinkReading;
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::linkaction::LinkAction;
 use pdfcer_gui_base::linkform::{LinkForm, NamedDest, Regions};
+use pdfcer_model::object::ObjId;
 
 use crate::text::linkedit as t;
 use pdfcer_gui_base::appaction::Action;

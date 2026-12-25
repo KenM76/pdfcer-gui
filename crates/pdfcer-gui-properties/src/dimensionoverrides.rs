@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/dimensionoverrides.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     ArrowForm, CentreMarkSize, DecimalMarker, DimStandard, DimensionKind, FractionMode, Group,
     LineTypeRef, StyleOverrides, StyleProvenance, StyleSource, Unit, resolve_style,
 };
@@ -50,7 +50,7 @@ pub fn show(
     overrides: &mut StyleOverrides,
 ) -> bool {
     crate::diag::ui_rect(REGION, ui.max_rect());
-    let provenance = pdfcer_core::dimension::style_provenance(group, overrides);
+    let provenance = pdfcer_dimension::style_provenance(group, overrides);
     let resolved = resolve_style(group, overrides);
     let mut valid = true;
 
@@ -554,14 +554,13 @@ const DRAWN: [&str; 27] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::dimension::GroupId;
+    use pdfcer_dimension::GroupId;
 
     /// **Every property the cascade has, this panel draws.**
     #[test]
     fn no_property_of_the_cascade_is_left_without_a_row() {
         let group = Group::new(GroupId(0), "Plan", Unit::Millimeter);
-        let provenance =
-            pdfcer_core::dimension::style_provenance(&group, &StyleOverrides::default());
+        let provenance = pdfcer_dimension::style_provenance(&group, &StyleOverrides::default());
         let engine: Vec<&'static str> = provenance.each().iter().map(|(name, _)| *name).collect();
         let drawn: Vec<&'static str> = DRAWN.to_vec();
         assert_eq!(
@@ -593,7 +592,7 @@ mod tests {
     #[test]
     fn the_four_concrete_properties_never_claim_a_factory_source() {
         let group = Group::new(GroupId(0), "Plan", Unit::Millimeter);
-        let p = pdfcer_core::dimension::style_provenance(&group, &StyleOverrides::default());
+        let p = pdfcer_dimension::style_provenance(&group, &StyleOverrides::default());
         for (name, source) in [
             ("unit", p.unit),
             ("fraction", p.fraction),

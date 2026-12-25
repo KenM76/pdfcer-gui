@@ -3,7 +3,7 @@
 //! `pdfcer_gui::dialogs::insert_model`, `pdfcer_gui_attachments::model_insert`
 //! and `pdfcer_gui::dialogs::model3d`.
 
-use pdfcer_core::threed::{ThreeDActivation, ThreeDLighting};
+use pdfcer_threed::{ThreeDActivation, ThreeDLighting};
 
 /// The window's title.
 #[must_use]

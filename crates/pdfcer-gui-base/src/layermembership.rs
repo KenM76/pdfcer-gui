@@ -4,7 +4,7 @@
 //! document so the Layers panel copy can name them.
 //! `pdfcer_gui_layers::highlight` resolves a selection to one.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// **Why pdfcer cannot name the layer**, when it cannot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

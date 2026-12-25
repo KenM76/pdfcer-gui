@@ -5,17 +5,17 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-optimize/dialogs/compact.md`.
 
 use egui::Ui;
-use pdfcer_core::space_audit::SpaceCategory;
+use pdfcer_optimize::space_audit::SpaceCategory;
 
 use crate::dialogs::compact_images::{self, Pictures};
 use crate::dialogs::compact_target;
 use crate::dialogs::compact_version::{self, Lowering};
 use crate::dialogs::recompress::{Choices, Job, Recompressed};
 use crate::text::compact as t;
-use pdfcer_core::PdfVersion;
 use pdfcer_core::optimize::{DiscardObject, DiscardOptions};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_model::PdfVersion;
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed
@@ -91,7 +91,7 @@ pub struct CompactDialog {
     lowering: Lowering,
     /// The operator's settings, for the recompressed rewrite's session and
     /// save options.
-    settings: pdfcer_core::settings::Settings,
+    settings: pdfcer_settings::Settings,
     save_requested: bool,
     close_requested: bool,
 }
@@ -545,8 +545,8 @@ pub struct Breakdown {
 /// `None` when the copy does not parse back, which would be an engine defect:
 /// the window then lists nothing rather than a breakdown of half the trade.
 pub fn breakdown(now: Option<&[u8]>, copy: &[u8]) -> Option<Breakdown> {
-    use pdfcer_core::document::Document;
-    use pdfcer_core::space_audit::audit;
+    use pdfcer_model::document::Document;
+    use pdfcer_optimize::space_audit::audit;
     let copy = audit(&Document::from_bytes(copy.to_vec()).ok()?);
     let now = now
         .and_then(|b| Document::from_bytes(b.to_vec()).ok())

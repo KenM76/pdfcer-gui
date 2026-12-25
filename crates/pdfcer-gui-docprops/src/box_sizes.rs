@@ -8,11 +8,11 @@
 //! whether a written box is the page's own entry or inherited from a parent
 //! `Pages` node, so both read as written.
 
-use pdfcer_core::dimension::Unit;
-use pdfcer_core::page_tree::{BoxResolution, Page};
+use pdfcer_dimension::Unit;
 use pdfcer_gui_base::entry::LengthUnit;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::docprops as t;
+use pdfcer_model::page_tree::{BoxResolution, Page};
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -40,7 +40,7 @@ type Cell = (i64, i64, BoxResolution);
 /// trim, art). Media is always written.
 fn cells(page: &Page) -> [Cell; 5] {
     let hundredths = |v: f64| (v * 100.0).round() as i64;
-    let cell = |r: &pdfcer_core::page_tree::Rect, res| {
+    let cell = |r: &pdfcer_model::page_tree::Rect, res| {
         (hundredths(r.width()), hundredths(r.height()), res)
     };
     [
@@ -116,7 +116,7 @@ fn body(ui: &mut egui::Ui, doc: &OpenDoc, chosen: &mut usize) {
     let all = groups(&doc.pages);
     let mut traced = format!("box-sizes unit={} groups={}", unit.label(), all.len()); // ui-text-exempt: trace line, never displayed
     for (g, (key, pages)) in (1..).zip(&all) {
-        let ranges = pdfcer_core::fontinfo::format_page_ranges(pages);
+        let ranges = pdfcer_fonts::fontinfo::format_page_ranges(pages);
         let _ = write!(traced, " g{g}={ranges}"); // ui-text-exempt: trace line, never displayed
         ui.label(t::box_sizes_pages(&ranges));
         egui::Grid::new(("docprops.box-sizes.grid", g))

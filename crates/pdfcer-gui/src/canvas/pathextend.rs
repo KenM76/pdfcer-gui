@@ -8,7 +8,7 @@
 //! commits renders as the saved file will.
 
 use egui::{Pos2, Ui};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use crate::app::actions::{Action, VectorAction};
 use crate::canvas::mapping::PageMapping;

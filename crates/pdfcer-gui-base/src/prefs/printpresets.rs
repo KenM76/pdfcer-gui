@@ -74,7 +74,7 @@ impl PrintPresetFolders {
 /// program has no settings folder.
 #[must_use]
 pub fn default_folder() -> Option<PathBuf> {
-    pdfcer_core::settings::resolve_store()
+    pdfcer_settings::resolve_store()
         .directory()
         .map(|dir| dir.join(DEFAULT_FOLDER))
 }

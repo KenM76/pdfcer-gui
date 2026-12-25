@@ -42,7 +42,7 @@ fn the_certified_nested_fixture_is_both_certified_and_nested() {
     // 3 — and the field-name tree has an interior for it to withhold
     //     controls over. THE half every previous attempt got wrong.
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view)
+    let form = pdfcer_forms::forms::parse_acroform(&view)
         .expect("the fixture carries an `/AcroForm` with fields");
     let groups: Vec<&str> = form
         .groups
@@ -168,7 +168,7 @@ fn several_boxes_delete_as_one_undo_step() {
         page: 0,
     };
     let names = |doc: &OpenDoc| -> Vec<String> {
-        pdfcer_core::forms::parse_acroform(&doc.session.view())
+        pdfcer_forms::forms::parse_acroform(&doc.session.view())
             .expect("a form")
             .fields
             .iter()

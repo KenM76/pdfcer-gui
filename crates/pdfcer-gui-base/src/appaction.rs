@@ -105,7 +105,7 @@ pub enum Action {
     ///
     /// `#[cfg]`, and it is the module boundary rather than the ribbon:
     /// `crate::sign::Authored` does not exist in a build without the
-    /// capability, because `pdfcer_core::sign` does not. `SHELL_FRAMEWORK.md`
+    /// capability, because `pdfcer_sign::sign` does not. `SHELL_FRAMEWORK.md`
     /// §5b's rule governs the RIBBON — no `#[cfg]` there, no panel asking
     /// whether signing exists — and is satisfied by the command simply not
     /// being registered.
@@ -154,12 +154,12 @@ pub enum Action {
         /// reasoning: two lists can differ in length or order, and either
         /// mistake puts one page's words on another page with no diagnostic
         /// short of reading the output.
-        pages: Vec<(usize, pdfcer_core::ocr::OcrPage)>,
+        pages: Vec<(usize, pdfcer_ocr::OcrPage)>,
         /// The engine token of the recogniser that read them, recorded in
         /// the layer's marker.
         engine: String,
         /// Searchable image or editable text and images.
-        output: pdfcer_core::ocr::editable::OcrOutput,
+        output: pdfcer_ocr::editable::OcrOutput,
     },
     /// File ▸ Remove OCR text: the OCR layers pdfcer wrote come off, as one
     /// undo entry. See `pdfcer_gui_ocrdialog::ocrlayers`.
@@ -227,7 +227,7 @@ pub enum Action {
     /// **Points** because that is the unit the engine's `/MediaBox` is in and
     /// the unit this action is one step away from writing. The dialog speaks
     /// millimetres to the operator and converts once, at the edge, which is
-    /// the same discipline `pdfcer_core::paper` applies to its own table.
+    /// the same discipline `pdfcer_model::paper` applies to its own table.
     ///
     /// **A size and not a rectangle** because a new page's lower-left corner
     /// is the origin and there is nothing to decide about it. Carrying a full
@@ -735,7 +735,7 @@ pub enum Action {
     /// than on every zoom.
     EmbedFonts {
         /// Which fonts, and the program the shell resolved for each.
-        request: Box<pdfcer_core::font_embed_missing::EmbedRequest>,
+        request: Box<pdfcer_fontsub::font_embed_missing::EmbedRequest>,
     },
     /// **Take the embedded font programs OUT of a document**, as one undoable
     /// command.
@@ -758,7 +758,7 @@ pub enum Action {
     /// by value on every gesture and its size is the largest variant's.
     UnembedFonts {
         /// Which fonts, and what happens to their subset tags.
-        request: Box<pdfcer_core::font_unembed::UnembedRequest>,
+        request: Box<pdfcer_fontsub::font_unembed::UnembedRequest>,
     },
     /// **Place a picture on the page**: a raster through `add_image`, an SVG
     /// or EMF drawing through `add_svg_on_layer` or `add_emf_on_layer`, which keep it vector.
@@ -776,7 +776,7 @@ pub enum Action {
         /// The 0-based page it is placed on, frozen when the dialog opened.
         page: usize,
         /// The box, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// What happens when the box's shape differs from a raster's; a
         /// drawing always fills the box.
         fit: pdfcer_core::edit::ImageFit,
@@ -790,7 +790,7 @@ pub enum Action {
         /// The 0-based page.
         page: usize,
         /// The stamp's `/Rect`, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// The imported picture.
         image: std::sync::Arc<crate::picture::Picture>,
     },
@@ -806,14 +806,14 @@ pub enum Action {
     ///
     /// # It carries a POLICY, not a key and not a value
     ///
-    /// `pdfcer_core::document::LoadOptions::with_duplicate_keys` sets **one**
+    /// `pdfcer_model::document::LoadOptions::with_duplicate_keys` sets **one**
     /// policy for the whole load. There is no per-key form and inventing a
     /// per-row control would promise something the engine cannot do, so the
     /// offer is honestly *"take the first value everywhere in this file"*.
     ///
     /// # ⚠ `Refuse` is representable here and must never be sent
     ///
-    /// [`pdfcer_core::parser::DuplicateKeyPolicy`] has a third variant, and it
+    /// [`pdfcer_model::parser::DuplicateKeyPolicy`] has a third variant, and it
     /// is that enum's own `Default`. It is right for a conformance checker and
     /// it is **the exact behaviour that refused the operator's 46 KB drawing
     /// whole over one repeated `/PageMode`**. `crate::panels::docprops` offers
@@ -826,7 +826,7 @@ pub enum Action {
         /// The engine's own enum, carried unchanged — a policy added to
         /// `pdfcer-core` reaches this variant without a translation layer that
         /// could grow its own opinion.
-        policy: pdfcer_core::parser::DuplicateKeyPolicy,
+        policy: pdfcer_model::parser::DuplicateKeyPolicy,
     },
     /// **Set or clear one of the document's own information fields** —
     /// `/Title`, `/Author`, `/Subject`, `/Keywords`.
@@ -898,7 +898,7 @@ pub enum Action {
         /// The selected lines' boxes, PDF user space, in content order —
         /// `crate::canvas::textsel::TextSelection::page_quads`, which is the
         /// same list the wash was painted from.
-        quads: Vec<pdfcer_core::annot_author::Quad>,
+        quads: Vec<pdfcer_forms::annot_author::Quad>,
         /// The pen at the moment the command was invoked.
         ///
         ///
@@ -1041,7 +1041,7 @@ pub enum Action {
         page: usize,
         /// The annotation, by object id — **stable**, unlike a content
         /// object's paint-order index.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// What to change. Every field `None` but the one control that moved.
         style: pdfcer_core::edit::MarkupStyle,
     },
@@ -1059,7 +1059,7 @@ pub enum Action {
     /// have redrawn nothing — which is why the panel shipped without one.
     SetLayerVisible {
         /// The optional-content group.
-        group: pdfcer_core::object::ObjId,
+        group: pdfcer_model::object::ObjId,
         /// Whether it should be drawn.
         visible: bool,
     },
@@ -1281,7 +1281,7 @@ pub enum Action {
         /// Which text-bearing kind is being placed.
         kind: crate::wordmarkup::TextAnnotKind,
         /// The rectangle, in PDF user space, already normalised.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
     },
     /// **Author the text-bearing annotation the dialog just accepted.**
     ///
@@ -1302,7 +1302,7 @@ pub enum Action {
         /// Which kind to author.
         kind: crate::wordmarkup::TextAnnotKind,
         /// The rectangle, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// What the operator typed. Empty for a stamp, whose words are its
         /// `/Name`.
         text: String,
@@ -1312,7 +1312,7 @@ pub enum Action {
         /// state for the dialog to be in.
         ///
         /// ⚠ **Read only when [`Self::CommitTextAnnot::custom`] is `None`.**
-        stamp: pdfcer_core::annot_author::StampName,
+        stamp: pdfcer_forms::annot_author::StampName,
         /// **One of the operator's OWN stamps**, or `None` for a standard
         /// one (`OPERATOR_REQUESTS.md` O172, engine `Pass 293.0`).
         ///
@@ -1360,7 +1360,7 @@ pub enum Action {
         /// ⚠ Not `StickyIcon::default()`'s `Note` — the dialog opens on
         /// `crate::canvas::textannot::DEFAULT_STICKY_ICON`, which is `Comment`,
         /// Acrobat's own, with the provenance and its caveat on that constant.
-        icon: pdfcer_core::annot_author::StickyIcon,
+        icon: pdfcer_forms::annot_author::StickyIcon,
     },
     /// **Author a comment kind that has its own engine verb.**
     NewComment(crate::newcomment::NewComment),
@@ -1414,9 +1414,9 @@ pub enum Action {
         /// `objects` are leaves of one invocation of one form (G142).
         leaves: bool,
         /// The new fill in the space it is written in, or `None` to leave it.
-        fill: Option<pdfcer_core::annot_author::Color>,
+        fill: Option<pdfcer_forms::annot_author::Color>,
         /// The new stroke, or `None` to leave it.
-        stroke: Option<pdfcer_core::annot_author::Color>,
+        stroke: Option<pdfcer_forms::annot_author::Color>,
     },
     /// **Line width, dash and opacity of selected page objects** (G143, G155).
     /// `style`'s width and dash are in **points**; the apply arm converts each

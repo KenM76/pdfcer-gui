@@ -4,7 +4,7 @@
 mod tests {
     use crate::text::settings::*;
     use egui_shell::theme::Preset;
-    use pdfcer_core::settings::{StoreKind, StoreLocation};
+    use pdfcer_settings::{StoreKind, StoreLocation};
 
     /// **How many settings the window offers.**
     ///

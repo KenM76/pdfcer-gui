@@ -1,6 +1,6 @@
 //! # `prefs` — the shell's own preferences, as distinct from the engine's settings
 //!
-//! ## Why this is not `pdfcer_core::settings`
+//! ## Why this is not `pdfcer_settings`
 //!
 //! That store has a stated purpose and this is not it. Its own window says so
 //! in its first paragraph: *"The PDF standard leaves some things genuinely
@@ -211,7 +211,7 @@ pub struct Prefs {
     /// their behalf, silently.
     ///
     /// See [`fonts`] for the list rules and for why this is a preference rather
-    /// than a `pdfcer_core::settings` entry.
+    /// than a `pdfcer_settings` entry.
     pub font_folders: Vec<std::path::PathBuf>,
     /// **Whether to search the fonts installed on this computer as well.**
     ///
@@ -682,7 +682,7 @@ pub struct Prefs {
     ///
     /// # It is a preference, not a setting, and that is the correct home
     ///
-    /// `pdfcer_core::settings::Settings` is the **engine's** store and describes
+    /// `pdfcer_settings::Settings` is the **engine's** store and describes
     /// what to render. This is a record of what the operator *asked for*, which
     /// changes no render — the values it implies are already in `Settings`. It
     /// is also this shell's to keep: the engine has no concept of the window
@@ -827,7 +827,7 @@ pub struct Prefs {
     /// where the existence check happens and where the answer is knowable.
     ///
     /// ⚠ **This is a location, not a permission.** Whether pdfcer may read the
-    /// file at all is `pdfcer_core::settings::AcrobatTrustStore`, which lives in
+    /// file at all is `pdfcer_settings::AcrobatTrustStore`, which lives in
     /// the engine's own store because the same choice governs
     /// `pdfcer verify-signatures`. Filling this in while that is `Off` changes
     /// nothing, and the Settings group says so where both controls are drawn.
@@ -1022,7 +1022,7 @@ impl Prefs {
     /// writable.
     #[must_use]
     pub fn path() -> Option<PathBuf> {
-        pdfcer_core::settings::resolve_store()
+        pdfcer_settings::resolve_store()
             .directory()
             .map(|dir| dir.join(PREFS_FILE))
     }

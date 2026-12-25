@@ -1,6 +1,6 @@
 //! # `dialogs::embed::embed_plan` — the two requests one folder scan yields
 
-use pdfcer_core::font_embed_missing::{EmbedRequest, FontMatch, SuppliedFont};
+use pdfcer_fontsub::font_embed_missing::{EmbedRequest, FontMatch, SuppliedFont};
 use pdfcer_gui_base::fontlibrary::{Donor, Library, Match};
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -8,7 +8,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 /// drawing.**
 pub(super) struct Planned {
     /// What the engine says would happen, computed once. See the header.
-    pub(super) plan: pdfcer_core::font_embed_missing::EmbedPlan,
+    pub(super) plan: pdfcer_fontsub::font_embed_missing::EmbedPlan,
     /// The request the plan came from, carried so the commit sends the
     /// identical one.
     ///
@@ -45,7 +45,7 @@ impl Planned {
             .filter(|(_, b)| {
                 !matches!(
                     b.blocker,
-                    pdfcer_core::font_embed_missing::EmbedBlocker::AlreadyEmbedded
+                    pdfcer_fontsub::font_embed_missing::EmbedBlocker::AlreadyEmbedded
                 )
             })
             .map(|(index, _)| index)

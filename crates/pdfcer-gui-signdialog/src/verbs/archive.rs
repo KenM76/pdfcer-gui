@@ -6,7 +6,7 @@
 //! never the open one. The server is asked over the network, bounded by
 //! `pdfcer_gui_base::sign::timestamp::TIMEOUT`.
 
-use pdfcer_core::sign::timestamp::DocTimestampRequest;
+use pdfcer_sign::sign::timestamp::DocTimestampRequest;
 
 use pdfcer_gui_base::editdisclosure::{record_note, record_notes};
 use pdfcer_gui_base::opendoc::OpenDoc;

@@ -20,11 +20,11 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::{
     EditOptions, EditRequest, FontSelector, FormatOptions, FormatRequest,
 };
+use pdfcer_model::document::Document;
 
 /// The text the fixture's single run prints, and the character the subset font
 /// cannot carry.
@@ -103,12 +103,12 @@ fn type_the_character_pinned(session: &mut EditSession) -> Result<(), String> {
 
     let (span, target) = {
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default().with_provenance(true),
+            &pdfcer_text::text_extract::ExtractOptions::default().with_provenance(true),
         )
         .expect("the page's text extracts");
         let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
@@ -128,12 +128,12 @@ fn type_the_character_pinned(session: &mut EditSession) -> Result<(), String> {
 /// reads the overlay, not the file on disk.
 fn page_text(session: &EditSession) -> String {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    let text = pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    let text = pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts");
     text.runs.iter().map(|r| r.text.as_str()).collect()
@@ -242,7 +242,7 @@ fn a_face_the_page_already_carries_can_be_typed_into_at_once() {
             .format_text(&req, &FormatOptions::default())
             .expect("a standard-14 face covers A, B and C");
         session
-            .to_incremental_bytes(&pdfcer_core::writer::SaveOptions::identity())
+            .to_incremental_bytes(&pdfcer_model::writer::SaveOptions::identity())
             .expect("the session saves incrementally")
             .0
     }
@@ -281,7 +281,7 @@ fn two_sessions_do_what_one_session_will_not() {
     let mut first = session();
     swap_face(&mut first);
     let bytes = first
-        .to_incremental_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_incremental_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .expect("the session saves incrementally")
         .0;
     drop(first);

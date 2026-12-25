@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/widgetread.md`.
 
-use pdfcer_core::forms::Widget;
+use pdfcer_forms::forms::Widget;
 
 /// Below this, two angles in degrees are the same angle.
 const ANGLE_EPS: f64 = 1e-6;

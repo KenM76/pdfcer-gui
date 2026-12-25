@@ -14,9 +14,9 @@
 
 use std::fmt::Write as _;
 
-use pdfcer_core::fontdata::Std14;
-use pdfcer_core::forms::MkColor;
-use pdfcer_core::vartext::TextColor;
+use pdfcer_fonts::fontdata::Std14;
+use pdfcer_fonts::vartext::TextColor;
+use pdfcer_forms::forms::MkColor;
 
 use super::printing::KeyOutcome;
 use crate::formdraft::{Draft, FieldLook};

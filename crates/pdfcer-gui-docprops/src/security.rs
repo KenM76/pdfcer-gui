@@ -17,9 +17,9 @@
 //!   change only on save, and pdfcer never stores a password value itself.
 
 use egui::{Id, Ui};
-use pdfcer_core::document::Document;
-use pdfcer_core::forms::FormJavaScript;
-use pdfcer_core::password_history::{PasswordValueScan, scan_stored_password_values};
+use pdfcer_forms::forms::FormJavaScript;
+use pdfcer_model::document::Document;
+use pdfcer_password_history::{PasswordValueScan, scan_stored_password_values};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::securitynotes as t;
@@ -54,8 +54,8 @@ fn notes(ui: &Ui, doc: &OpenDoc) -> Notes {
     let notes = Notes {
         doc: doc.serial,
         epoch: doc.edit_epoch,
-        wrapper: pdfcer_core::wrapper::detect(&view).message(),
-        scan: pdfcer_core::forms::scan_javascript(&view),
+        wrapper: pdfcer_attach::wrapper::detect(&view).message(),
+        scan: pdfcer_forms::forms::scan_javascript(&view),
     };
     trace(&notes);
     ui.ctx().data_mut(|d| d.insert_temp(id, notes.clone()));
@@ -92,7 +92,7 @@ fn passwords(ui: &Ui, doc: &OpenDoc) -> Passwords {
         doc: doc.serial,
         base_len,
         scan: scan_stored_password_values(base.bytes(), Document::from_bytes),
-        form: pdfcer_core::forms::parse_acroform(base).is_some(),
+        form: pdfcer_forms::forms::parse_acroform(base).is_some(),
     };
     let ms = started.elapsed().as_millis();
     pdfcer_gui_base::diag::trace(|| {

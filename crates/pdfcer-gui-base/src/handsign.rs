@@ -265,7 +265,7 @@ pub fn fit_into(mark: &Mark, ink_rect: Rect) -> Option<Fitted> {
 /// Where the kept file `name` lives, beside `settings.txt`, or `None` when
 /// this install has nowhere to keep one.
 pub(crate) fn kept_path(name: &str) -> Option<PathBuf> {
-    pdfcer_core::settings::resolve_store()
+    pdfcer_settings::resolve_store()
         .directory()
         .map(|dir| dir.join(name))
 }
@@ -338,7 +338,7 @@ pub struct SignedMark {
     /// The 0-based page.
     pub page: usize,
     /// What it covers, in PDF user space.
-    pub bounds: pdfcer_core::page_tree::Rect,
+    pub bounds: pdfcer_model::page_tree::Rect,
 }
 
 impl HandSigned {

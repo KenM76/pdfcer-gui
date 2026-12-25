@@ -439,8 +439,8 @@ pub const fn text_pen_font_label() -> &'static str {
 
 /// One bundled face's name, as an operator would say it.
 #[must_use]
-pub const fn text_pen_font_name(face: pdfcer_core::fontdata::Std14) -> &'static str {
-    use pdfcer_core::fontdata::Std14 as F;
+pub const fn text_pen_font_name(face: pdfcer_fonts::fontdata::Std14) -> &'static str {
+    use pdfcer_fonts::fontdata::Std14 as F;
     match face {
         F::Helvetica => "Helvetica",
         F::HelveticaBold => "Helvetica Bold",

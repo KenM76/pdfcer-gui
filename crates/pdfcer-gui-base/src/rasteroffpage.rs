@@ -8,7 +8,7 @@
 
 #[cfg(test)]
 mod tests {
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
 
     use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
 

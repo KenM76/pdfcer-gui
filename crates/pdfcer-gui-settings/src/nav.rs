@@ -357,7 +357,7 @@ mod tests {
     fn every_page_offers_the_search_a_name() {
         let ctx = egui::Context::default();
         let mut draft = Draft::new(
-            &pdfcer_core::settings::Settings::default(),
+            &pdfcer_settings::Settings::default(),
             &pdfcer_gui_base::prefs::Prefs::default(),
         );
         let mut found = Vec::new();

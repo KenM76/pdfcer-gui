@@ -53,11 +53,11 @@ fn stamp_name(page_number: usize) -> String {
 }
 
 /// A repository fixture, loaded.
-fn fixture(rel: &str) -> pdfcer_core::document::Document {
+fn fixture(rel: &str) -> pdfcer_model::document::Document {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures")
         .join(rel);
-    pdfcer_core::document::Document::load(&path).expect("the fixture loads")
+    pdfcer_model::document::Document::load(&path).expect("the fixture loads")
 }
 
 /// A plan over `pages` pages with no pre-existing collection.

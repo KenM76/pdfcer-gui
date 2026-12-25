@@ -103,7 +103,7 @@ fn select_what_was_authored(doc: &mut OpenDoc, page: usize) {
 /// **Build the engine request, and say whether this arm chose the rectangle.**
 pub(super) fn request(
     placed: &Placed,
-    crop: Option<pdfcer_core::page_tree::Rect>,
+    crop: Option<pdfcer_model::page_tree::Rect>,
 ) -> (pdfcer_core::text_edit::AddTextRequest, bool) {
     // The fields `AddTextRequest` carries beyond the text itself. The pen
     // is `canvas::textedit::pen`, edited from the Tool panel and sampled at the
@@ -161,8 +161,8 @@ pub(super) fn request(
 mod tests {
     use super::*;
 
-    fn crop() -> pdfcer_core::page_tree::Rect {
-        pdfcer_core::page_tree::Rect {
+    fn crop() -> pdfcer_model::page_tree::Rect {
+        pdfcer_model::page_tree::Rect {
             llx: 0.0,
             lly: 0.0,
             urx: 612.0,

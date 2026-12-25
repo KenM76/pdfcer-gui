@@ -175,7 +175,7 @@ impl OcrModelsDialog {
     /// counts as installed when a discovered model carries its name.
     #[cfg(feature = "model-download")]
     fn download_rows(&mut self, ui: &mut Ui, listing: &Listing, token: &str) {
-        let sets = pdfcer_core::ocr::models::FETCHABLE_MODELS
+        let sets = pdfcer_ocr::models::FETCHABLE_MODELS
             .iter()
             .filter(|s| s.engine == token)
             .filter(|s| !listing.catalog.choices.iter().any(|c| c.name == s.name));
@@ -198,7 +198,7 @@ impl OcrModelsDialog {
         &mut self,
         ui: &mut Ui,
         listing: &Listing,
-        set: &'static pdfcer_core::ocr::models::FetchableModels,
+        set: &'static pdfcer_ocr::models::FetchableModels,
         dir: std::path::PathBuf,
     ) {
         let button = self.gated(
@@ -487,7 +487,7 @@ fn missing_row(ui: &mut Ui, token: &'static str) {
 /// Whether `token` has files this build can download.
 fn has_pinned_sets(token: &str) -> bool {
     cfg!(feature = "model-download")
-        && pdfcer_core::ocr::models::FETCHABLE_MODELS
+        && pdfcer_ocr::models::FETCHABLE_MODELS
             .iter()
             .any(|s| s.engine == token)
 }

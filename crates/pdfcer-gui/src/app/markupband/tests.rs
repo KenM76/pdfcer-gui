@@ -98,7 +98,7 @@ fn only_one_field_is_ever_set() {
         // the *Solid* entry, and a bug that routed it to `None` would leave
         // the mark's existing dash in place while the chooser showed Solid.
         MarkupEdit::Dash(StyleEdit::Set(
-            pdfcer_core::annot_author::BorderDash::new(vec![4.0, 2.0])
+            pdfcer_forms::annot_author::BorderDash::new(vec![4.0, 2.0])
                 .expect("[4 2] satisfies §8.4.3.6"),
         )),
         MarkupEdit::Dash(StyleEdit::Clear),

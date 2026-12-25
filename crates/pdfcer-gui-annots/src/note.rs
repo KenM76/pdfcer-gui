@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/lib.md`, Item notes.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 

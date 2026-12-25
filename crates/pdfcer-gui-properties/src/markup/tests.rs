@@ -41,14 +41,14 @@ use super::rows::ALL_ENDINGS;
 // type privately, so the path that reads naturally is not a path that
 // resolves — the one place in this module where the engine's own module
 // layout leaks.
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 // The second verb's vocabulary. `Reach`, `Face` and `Reading` live in
 // `super::textannot` under R2 — see `Reach`'s own doc for the seam — and are
 // imported by name so an assertion reads as `Reach::TextAnnot` and not as a
 // path three modules long.
 use super::textannot::{Face, Reach, Reading};
-use pdfcer_core::annot_author::StickyIcon;
+use pdfcer_forms::annot_author::StickyIcon;
 
 /// A `MarkupSpec::Square`, with whatever interior the caller wants.
 fn square(interior: Option<Color>) -> MarkupSpec {
@@ -350,8 +350,8 @@ fn the_removal_is_offered_only_when_the_file_carries_a_line_ending_entry() {
     // dictionary happens to hold.
     let highlight = Current::from_spec(
         Some(&MarkupSpec::TextMarkup {
-            kind: pdfcer_core::annot_author::TextMarkupKind::Highlight,
-            quads: vec![pdfcer_core::annot_author::Quad::from_rect(
+            kind: pdfcer_forms::annot_author::TextMarkupKind::Highlight,
+            quads: vec![pdfcer_forms::annot_author::Quad::from_rect(
                 Rect::from_corners(0.0, 0.0, 10.0, 10.0),
             )],
             color: Color::Rgb(1.0, 1.0, 0.0),
@@ -390,8 +390,8 @@ fn a_mark_that_could_not_be_read_offers_nothing() {
 // ===========================================================================
 
 /// A `TextAnnotSpec::Sticky` carrying `icon` and a violet `/C`.
-fn sticky(icon: StickyIcon) -> pdfcer_core::annot_author::TextAnnotSpec {
-    pdfcer_core::annot_author::TextAnnotSpec::Sticky {
+fn sticky(icon: StickyIcon) -> pdfcer_forms::annot_author::TextAnnotSpec {
+    pdfcer_forms::annot_author::TextAnnotSpec::Sticky {
         rect: Rect::from_corners(0.0, 0.0, 20.0, 20.0),
         icon,
         contents: "note".to_owned(),
@@ -402,17 +402,17 @@ fn sticky(icon: StickyIcon) -> pdfcer_core::annot_author::TextAnnotSpec {
 }
 
 /// A `TextAnnotSpec::Stamp`.
-fn stamp() -> pdfcer_core::annot_author::TextAnnotSpec {
-    pdfcer_core::annot_author::TextAnnotSpec::Stamp {
+fn stamp() -> pdfcer_forms::annot_author::TextAnnotSpec {
+    pdfcer_forms::annot_author::TextAnnotSpec::Stamp {
         rect: Rect::from_corners(0.0, 0.0, 100.0, 40.0),
-        name: pdfcer_core::annot_author::StampName::Approved,
+        name: pdfcer_forms::annot_author::StampName::Approved,
         label: None,
         color: Color::Rgb(0.0, 0.0, 0.0),
         // The same choice the authoring call site makes, and for the same
         // reason — see `canvas::textannot`. A fixture that took the legacy
         // `font_size: None` would be asserting the properties panel against a
         // stamp the application no longer authors.
-        style: pdfcer_core::annot_author::StampStyle::default(),
+        style: pdfcer_forms::annot_author::StampStyle::default(),
     }
 }
 
@@ -484,17 +484,17 @@ fn the_icon_chooser_belongs_to_a_sticky_note_alone() {
 /// values, and an unreadable mark is a different case.**
 #[test]
 fn a_text_box_routes_with_its_properties_and_an_unreadable_mark_does_not() {
-    let spec = pdfcer_core::annot_author::TextAnnotSpec::FreeText {
+    let spec = pdfcer_forms::annot_author::TextAnnotSpec::FreeText {
         rect: Rect::from_corners(0.0, 0.0, 100.0, 40.0),
         text: "a callout that wraps".to_owned(),
-        font: pdfcer_core::fontdata::Std14::TimesRoman,
+        font: pdfcer_fonts::fontdata::Std14::TimesRoman,
         font_size: 11.0,
-        color: pdfcer_core::vartext::TextColor::Rgb(0.0, 0.0, 1.0),
-        quadding: pdfcer_core::vartext::Quadding::Left,
+        color: pdfcer_fonts::vartext::TextColor::Rgb(0.0, 0.0, 1.0),
+        quadding: pdfcer_fonts::vartext::Quadding::Left,
         multiline: true,
         border: Some(Color::Rgb(1.0, 0.0, 0.0)),
         border_width: 2.0,
-        frame: pdfcer_core::annot_author::FreeTextFrame::default(),
+        frame: pdfcer_forms::annot_author::FreeTextFrame::default(),
     };
     let boxed = text_current(Some(Reading::of(&spec)), b"FreeText");
     let Reach::TextAnnot(reading) = boxed.reach else {
@@ -513,7 +513,7 @@ fn a_text_box_routes_with_its_properties_and_an_unreadable_mark_does_not() {
     assert!((tb.border_width - 2.0).abs() < f64::EPSILON);
     assert!(tb.bordered);
     assert_eq!(tb.text.rgb(), Some([0, 0, 255]));
-    assert_eq!(tb.font, pdfcer_core::fontdata::Std14::TimesRoman);
+    assert_eq!(tb.font, pdfcer_fonts::fontdata::Std14::TimesRoman);
     assert_eq!(tb.fill.rgb(), None, "no background was set");
 
     // A `/Link`: neither reader produces a spec, so neither verb reaches it.
@@ -552,7 +552,7 @@ fn an_unmodelled_icon_name_is_carried_and_disclosed_and_a_modelled_one_is_not() 
 #[test]
 fn every_label_size_source_is_named_distinctly() {
     use super::textannot::source_token;
-    use pdfcer_core::annot::StampSizeSource;
+    use pdfcer_annot::annot::StampSizeSource;
 
     let all = [
         StampSizeSource::DeclaredInDa,

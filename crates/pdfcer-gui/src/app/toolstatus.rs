@@ -212,7 +212,7 @@ fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     let (Some(group), Some(page)) = (model.group(st.group), doc.pages.get(st.page_index)) else {
         return instruction();
     };
-    let shown = pdfcer_core::dimension::format_measurement_on(
+    let shown = pdfcer_dimension::format_measurement_on(
         page,
         st.perimeter.length_points(),
         group.scale,
@@ -267,8 +267,7 @@ fn circular_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     } else {
         fit.radius
     };
-    let shown =
-        pdfcer_core::dimension::format_measurement_on(page, value, group.scale, group.format);
+    let shown = pdfcer_dimension::format_measurement_on(page, value, group.scale, group.format);
     t::measure_circular_live(picked, &shown.text)
 }
 

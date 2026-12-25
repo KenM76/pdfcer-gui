@@ -11,9 +11,9 @@
 //! says.
 
 use egui::Ui;
-use pdfcer_core::annot_author::CaptionPosition;
 use pdfcer_core::edit::WidgetEdit;
-use pdfcer_core::forms::{ButtonKind, Field, FieldType, Widget};
+use pdfcer_forms::annot_author::CaptionPosition;
+use pdfcer_forms::forms::{ButtonKind, Field, FieldType, Widget};
 
 use crate::text::panels::buttonicon as t;
 use pdfcer_gui_base::appaction::Action;

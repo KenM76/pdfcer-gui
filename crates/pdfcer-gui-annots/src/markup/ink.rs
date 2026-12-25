@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/ink.md`.
 
 use egui::Pos2;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
 use crate::markup::Phase;

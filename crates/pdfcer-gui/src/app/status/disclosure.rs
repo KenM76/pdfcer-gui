@@ -48,7 +48,7 @@ fn fill_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
         // A missing bound is not a `Height`. That is the same mistake as
         // reading a missing texture as zero thinned strokes (`O137`), and it is
         // written here because this arm is where somebody would make it.
-        use pdfcer_core::vartext::AutoFitBound as Bound;
+        use pdfcer_fonts::vartext::AutoFitBound as Bound;
         line.push_str(&match d.applied_autosize_bound {
             Some(Bound::Floor) => t_forms::forms_fill_autosize_overflow_note(&d.field, size),
             Some(Bound::Width) => t_forms::forms_fill_autosize_width_note(&d.field, size),

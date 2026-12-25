@@ -54,13 +54,13 @@ mod plates;
 use egui::Ui;
 use pdfcer_gui_base::entry;
 
-use pdfcer_core::settings::presets::RenderStandard;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::imageexport::{ImageFormat, ImagePlan, PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
 use pdfcer_gui_base::text::export_image as t;
 use pdfcer_render::export::Rgb;
+use pdfcer_settings::presets::RenderStandard;
 
 /// A resolution: arithmetic, and `dpi` typed after it is the box's own unit.
 const DPI: entry::Kind = entry::Kind::Number(&["dpi"]);

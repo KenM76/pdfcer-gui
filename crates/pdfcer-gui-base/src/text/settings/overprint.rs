@@ -37,8 +37,8 @@ pub const fn zero_tint_radius() -> &'static str {
 
 /// One scope's name.
 #[must_use]
-pub const fn zero_tint_label(scope: pdfcer_core::settings::OverprintZeroTintScope) -> &'static str {
-    use pdfcer_core::settings::OverprintZeroTintScope as S;
+pub const fn zero_tint_label(scope: pdfcer_settings::OverprintZeroTintScope) -> &'static str {
+    use pdfcer_settings::OverprintZeroTintScope as S;
     match scope {
         S::GreyAsKOnly => "Let grey behave like black ink",
         S::DeviceCmykOnly => "What the standard literally says",
@@ -52,10 +52,8 @@ pub const fn zero_tint_label(scope: pdfcer_core::settings::OverprintZeroTintScop
 
 /// **The suffix that marks whichever scope is currently the default.**
 #[must_use]
-pub fn zero_tint_default_suffix(
-    scope: pdfcer_core::settings::OverprintZeroTintScope,
-) -> &'static str {
-    if scope == pdfcer_core::settings::OverprintZeroTintScope::default() {
+pub fn zero_tint_default_suffix(scope: pdfcer_settings::OverprintZeroTintScope) -> &'static str {
+    if scope == pdfcer_settings::OverprintZeroTintScope::default() {
         "  (pdfcer's default)"
     } else {
         ""
@@ -64,8 +62,8 @@ pub fn zero_tint_default_suffix(
 
 /// One scope's description.
 #[must_use]
-pub const fn zero_tint_note(scope: pdfcer_core::settings::OverprintZeroTintScope) -> &'static str {
-    use pdfcer_core::settings::OverprintZeroTintScope as S;
+pub const fn zero_tint_note(scope: pdfcer_settings::OverprintZeroTintScope) -> &'static str {
+    use pdfcer_settings::OverprintZeroTintScope as S;
     match scope {
         S::GreyAsKOnly => {
             "A grey fill is treated as black ink alone. This is what pdfcer did before September 2026, and what Acrobat does. Choose it if a page changed appearance in this build and you want the old rendering back."
@@ -83,7 +81,7 @@ pub const fn zero_tint_note(scope: pdfcer_core::settings::OverprintZeroTintScope
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::settings::OverprintZeroTintScope as Scope;
+    use pdfcer_settings::OverprintZeroTintScope as Scope;
 
     /// **Exactly one scope is marked as the default, and it is the one the
     /// ENGINE says is the default.**

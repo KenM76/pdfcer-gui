@@ -6,10 +6,10 @@
 use std::path::PathBuf;
 
 use pdfcer_core::edit::{EditError, MarkupOptions};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::text_edit::AddTextError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_model::object::ObjId;
 
 #[cfg(feature = "timestamp")]
 pub mod archive;

@@ -212,7 +212,8 @@ mod tests {
     fn every_standard_key_gives_a_verdict_line() {
         let bytes = include_bytes!("../../../../fixtures/prepress-mix.pdf");
         let session = EditSession::new(
-            pdfcer_core::document::Document::from_bytes(bytes.to_vec()).expect("the fixture opens"),
+            pdfcer_model::document::Document::from_bytes(bytes.to_vec())
+                .expect("the fixture opens"),
         );
         let options = RunOptions {
             max_findings: RunOptions::DEFAULT_MAX_FINDINGS,

@@ -4,11 +4,11 @@
 //! measured together, in that order.
 
 use egui::Pos2;
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::vector::{Bounds, PageObjects, Point as PagePoint, VectorObject};
 use pdfcer_gui_align::pdfcer_align::{Areas, Item, Point, Rect};
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::docidentity::SelectedField;
+use pdfcer_model::page_tree::Page;
 
 use super::leftout::{self, LeftOut};
 use crate::app::state::OpenDoc;

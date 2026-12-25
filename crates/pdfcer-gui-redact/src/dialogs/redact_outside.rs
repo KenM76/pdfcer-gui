@@ -8,9 +8,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/dialogs/redact_outside.md`.
 
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::regionaction::RegionAction;
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
+use pdfcer_model::page_tree::Rect;
 
 use crate::text::region as t;
 use pdfcer_gui_base::appaction::Action;
@@ -115,7 +115,7 @@ impl RedactOutsideDialog {
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<Action>,
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     ) -> bool {
         // The box can be moved while the window is open; follow it.
         if let Some(now) = doc.snapshot.filter(|s| s.page == self.region.page) {

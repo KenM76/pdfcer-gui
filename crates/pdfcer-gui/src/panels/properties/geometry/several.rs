@@ -3,8 +3,8 @@
 //! [`shift`](crate::panels::align::shift).
 
 use egui::{Pos2, Ui};
-use pdfcer_core::page_tree::Page;
 use pdfcer_gui_align::pdfcer_align::Rect;
+use pdfcer_model::page_tree::Page;
 
 use super::{APPLY_REGION, Bounds, GeometryDraft, POINTS, REGION, Subject, X_REGION, field};
 use crate::app::actions::Action;

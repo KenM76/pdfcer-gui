@@ -8,10 +8,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/rulers.md`.
 
 use egui::{Align, Layout, Pos2, Rect, Stroke, Ui, UiBuilder, pos2, vec2};
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     DEFAULT_GROUP_ID, DimensionModel, NumberFormat, ScaleState, Unit, format_measurement_on,
 };
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 
@@ -179,7 +179,7 @@ impl Scale {
     /// Render a canvas-space distance on `page` the way a ce dimension of that
     /// length on that page would be rendered.
     ///
-    /// Straight through [`pdfcer_core::dimension::format_measurement_on`] — see
+    /// Straight through [`pdfcer_dimension::format_measurement_on`] — see
     /// the header, §1, on why this module formats nothing itself.
     pub fn label(self, page: &Page, user_units: f64) -> String {
         format_measurement_on(page, user_units, self.state, self.format).text
@@ -544,8 +544,8 @@ mod tests {
 
     /// A page whose `/UserUnit` is `user_unit`.
     fn sheet(user_unit: f64) -> Page {
-        let r = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 306.0, 396.0);
-        let mut page = Page::with_boxes(pdfcer_core::object::ObjId::new(3, 0), r, r, 0);
+        let r = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 306.0, 396.0);
+        let mut page = Page::with_boxes(pdfcer_model::object::ObjId::new(3, 0), r, r, 0);
         page.user_unit = user_unit;
         page
     }

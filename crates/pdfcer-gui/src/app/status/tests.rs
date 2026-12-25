@@ -228,7 +228,7 @@ fn the_bar_is_exactly_as_tall_open_as_closed() {
             // not the sentence — and the overflow wording is the longest of the
             // three, so planting it would make the "does not make the bar
             // taller" assertion easier to pass for the wrong reason.
-            applied_autosize_bound: Some(pdfcer_core::vartext::AutoFitBound::Height),
+            applied_autosize_bound: Some(pdfcer_fonts::vartext::AutoFitBound::Height),
             unencodable_chars: 3,
             password_withheld: None,
             exceeds_max_len: None,
@@ -364,7 +364,7 @@ mod disclosure_independence {
 /// **The auto-size outcome the general sentence cannot state.**
 #[test]
 fn the_overflow_case_says_the_text_will_not_fit_and_the_others_do_not() {
-    use pdfcer_core::vartext::AutoFitBound as Bound;
+    use pdfcer_fonts::vartext::AutoFitBound as Bound;
 
     let floor = t_forms::forms_fill_autosize_overflow_note("Sheet title", 6.0);
     let width = t_forms::forms_fill_autosize_width_note("Sheet title", 6.0);

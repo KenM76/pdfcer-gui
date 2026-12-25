@@ -6,8 +6,8 @@
 //! A mark taken off screen is deselected, because the canvas can no longer
 //! select it and an outline around nothing would be the only thing left.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotflagswitch::{FlagSwitch, switched};
+use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
 
@@ -23,11 +23,11 @@ pub(crate) fn set_flag(
         return;
     };
     vector_edit(doc, "set-annotation-flag", page, 1, |session| {
-        let word = pdfcer_core::annot::page_annotations(&session.graph(), page_id)
+        let word = pdfcer_annot::annot::page_annotations(&session.graph(), page_id)
             .into_iter()
             .find(|a| a.id == Some(id))
             .map_or(0, |a| a.flags.0);
-        let next = pdfcer_core::annot::AnnotFlags(switched(word, switch, on));
+        let next = pdfcer_annot::annot::AnnotFlags(switched(word, switch, on));
         session
             .annotations_mut()
             .set_annotation_flags(id, next)

@@ -46,9 +46,9 @@ use std::sync::Arc;
 
 use egui::Ui;
 use pdfcer_core::edit::{ImageFit, NewImage};
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::picture::Picture;
+use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
@@ -479,9 +479,7 @@ fn spinner(ui: &mut Ui, value: &mut f64, range: std::ops::RangeInclusive<f64>) -
     let (widget, refusal) = entry::drag_value(
         ui,
         value,
-        entry::Kind::Length(entry::LengthUnit::Of(
-            pdfcer_core::dimension::Unit::Millimeter,
-        )),
+        entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
     );
     refusal.show(ui.add(widget.speed(0.1).range(range)))
 }

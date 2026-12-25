@@ -7,12 +7,12 @@
 
 use super::*;
 use crate::app::state::open_local_fixture;
-use pdfcer_core::annot::page_annotations;
-use pdfcer_core::annot_author::{Quad, RedactSpec};
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect;
-use pdfcer_core::vartext::Quadding;
+use pdfcer_annot::annot::page_annotations;
+use pdfcer_fonts::vartext::Quadding;
+use pdfcer_forms::annot_author::{Quad, RedactSpec};
 use pdfcer_gui_base::annotflagswitch::FlagSwitch;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect;
 
 fn marks_on_page_0(doc: &OpenDoc) -> Vec<ObjId> {
     page_annotations(&doc.session.graph(), doc.pages[0].id)
@@ -114,7 +114,7 @@ fn word(doc: &OpenDoc, id: ObjId) -> u32 {
 /// it back, and Locked is written — through the shell's own apply path.
 #[test]
 fn the_switches_reach_the_file_and_the_canvas() {
-    use pdfcer_core::annot::AnnotFlags;
+    use pdfcer_annot::annot::AnnotFlags;
     let mut doc = open_local_fixture("four-pages.pdf");
     let spec = RedactSpec {
         quads: vec![Quad::from_rect(Rect {
@@ -151,14 +151,14 @@ fn the_switches_reach_the_file_and_the_canvas() {
 mod links {
     use super::super::LINKS;
     use crate::app::state::{OpenDoc, open_local_fixture};
-    use pdfcer_core::annot::page_annotations;
-    use pdfcer_core::annot_author::Color;
+    use pdfcer_annot::annot::page_annotations;
+    use pdfcer_annot::outline::DestView;
     use pdfcer_core::edit::{LinkBorder, LinkTarget};
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::outline::DestView;
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_forms::annot_author::Color;
     use pdfcer_gui_annots::links::apply;
     use pdfcer_gui_base::linkaction::LinkAction;
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::Rect;
 
     fn links_on_page_0(doc: &OpenDoc) -> Vec<ObjId> {
         page_annotations(&doc.session.graph(), doc.pages[0].id)

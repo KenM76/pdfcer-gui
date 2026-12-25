@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/stamps/lastused.md`.
 
 use crate::stamps::library::{CustomStamp, Library};
-use pdfcer_core::annot_author::StampName;
+use pdfcer_forms::annot_author::StampName;
 
 /// **The stamp the operator placed most recently**, in a form that survives
 /// his stamp folder changing underneath it.

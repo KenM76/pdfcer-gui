@@ -1,9 +1,9 @@
 //! # `panels::align::ellipse` — which selected paths are ellipses
 
 use egui::Pos2;
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::vector::{Point as PagePoint, Segment, VectorObject};
 use pdfcer_gui_align::pdfcer_align::{Ellipse, PathAnchor, Point, ellipse_from_anchors};
+use pdfcer_model::page_tree::Page;
 
 use super::measure::{Measured, object_in};
 use crate::app::state::OpenDoc;

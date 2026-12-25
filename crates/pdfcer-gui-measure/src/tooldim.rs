@@ -6,8 +6,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/tooldim.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::GroupId;
 use pdfcer_core::vector::AxisConstraint;
+use pdfcer_dimension::GroupId;
 
 use crate::measure::MeasureKind;
 use crate::text::dimension_groups as gt;
@@ -51,7 +51,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, kind: MeasureKind, actions: &mut Vec<
 /// The group the next ce dimension joins, and the way to make a new one.
 fn group_row(ui: &mut Ui, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let model = doc.session.dimensions().dimension_model();
-    let default = pdfcer_core::dimension::DEFAULT_GROUP_ID;
+    let default = pdfcer_dimension::DEFAULT_GROUP_ID;
     let mut active = crate::measure::active_group(ctx).unwrap_or(default);
     // A group deleted from under the tool falls back to the one that always
     // exists, so the combo never names a group the commit cannot reach.
@@ -114,7 +114,7 @@ fn group_row(ui: &mut Ui, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<
 fn new_group_row(
     ui: &mut Ui,
     name: &mut String,
-    from: Option<&pdfcer_core::dimension::Group>,
+    from: Option<&pdfcer_dimension::Group>,
     actions: &mut Vec<Action>,
 ) -> bool {
     let mut created = false;
@@ -133,7 +133,7 @@ fn new_group_row(
         let button = button.on_disabled_hover_text(gt::new_needs_a_name());
         let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if !trimmed.is_empty() && (button.clicked() || enter) {
-            let unit = from.map_or(pdfcer_core::dimension::Unit::Millimeter, |g| g.format.unit);
+            let unit = from.map_or(pdfcer_dimension::Unit::Millimeter, |g| g.format.unit);
             let format = unit.default_format();
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed

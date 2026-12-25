@@ -13,7 +13,7 @@
 use std::path::Path;
 
 use pdfcer_core::edit::PlacedPageContent;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 use crate::text::pagecontent as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -32,7 +32,7 @@ pub(super) fn place(
     page: usize,
     rect: Rect,
 ) {
-    let source = match pdfcer_core::document::Document::load(file) {
+    let source = match pdfcer_model::document::Document::load(file) {
         Ok(source) => source,
         Err(error) => {
             let why = error.to_string();

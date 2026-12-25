@@ -124,8 +124,8 @@ fn the_source_is_never_a_target_and_existing_files_are_counted() {
 /// labels choice reaches each.** `labelled-pages.pdf` shows `i ii 1 2`.
 #[test]
 fn the_split_writes_every_part_with_or_without_labels() {
-    use pdfcer_core::document::Document;
-    use pdfcer_core::page_labels::page_labels;
+    use pdfcer_model::document::Document;
+    use pdfcer_pagemarks::page_labels::page_labels;
 
     let doc = open_local_fixture("labelled-pages.pdf");
     for (labels, want) in [
@@ -155,10 +155,10 @@ fn the_split_writes_every_part_with_or_without_labels() {
 /// file opens with the group and exactly its one member.
 #[test]
 fn each_part_keeps_its_ce_dimensions_in_their_group() {
-    use pdfcer_core::dimension::{DimensionKind, NumberFormat, ScaleState, Unit};
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
     use pdfcer_core::vector::Point;
+    use pdfcer_dimension::{DimensionKind, NumberFormat, ScaleState, Unit};
+    use pdfcer_model::document::Document;
 
     let mut doc = open_fixture(FOUR_PAGES);
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");

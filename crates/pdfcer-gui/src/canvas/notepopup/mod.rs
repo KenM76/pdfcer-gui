@@ -17,7 +17,7 @@ pub use pdfcer_gui_base::notepopupopen as open;
 mod controls;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::Action;
 use crate::app::modes::Capabilities;

@@ -78,7 +78,7 @@ fn the_preview_key_changes_with_the_layers() {
 fn context() -> Context {
     Context::new(
         pdfcer_render::AnnotationScope::Document,
-        &pdfcer_core::settings::Settings::default(),
+        &pdfcer_settings::Settings::default(),
         (600.0, 780.0),
         None,
     )
@@ -249,14 +249,14 @@ fn a_verdict_does_not_survive_a_change_of_rendering_settings() {
         ClipClaim::None
     );
 
-    let mut moved = pdfcer_core::settings::Settings::default();
-    moved.cmyk_intent = pdfcer_core::settings::CmykIntent::NeutralBlack;
+    let mut moved = pdfcer_settings::Settings::default();
+    moved.cmyk_intent = pdfcer_settings::CmykIntent::NeutralBlack;
     // The perturbation has to LAND. One that happened to equal the default
     // would make this test pass by never testing anything, which reads
     // exactly like a cache key that works.
     assert_ne!(
         moved.cmyk_intent,
-        pdfcer_core::settings::Settings::default().cmyk_intent
+        pdfcer_settings::Settings::default().cmyk_intent
     );
     let after = Context::new(
         pdfcer_render::AnnotationScope::Document,
@@ -283,7 +283,7 @@ fn a_verdict_does_not_survive_a_change_of_annotation_scope() {
 
     let after = Context::new(
         pdfcer_render::AnnotationScope::DocumentAndMarkups,
-        &pdfcer_core::settings::Settings::default(),
+        &pdfcer_settings::Settings::default(),
         (600.0, 780.0),
         None,
     );
@@ -305,7 +305,7 @@ fn a_verdict_does_not_survive_a_change_of_printable_area() {
 
     let after = Context::new(
         pdfcer_render::AnnotationScope::Document,
-        &pdfcer_core::settings::Settings::default(),
+        &pdfcer_settings::Settings::default(),
         (560.0, 740.0),
         None,
     );

@@ -8,12 +8,12 @@
 //! model built any other way numbers paragraphs differently on a page pdfcer
 //! wrote a blank-line paragraph into (the marks merge it back into one block).
 
-use pdfcer_core::content::ContentStream;
 use pdfcer_core::text_edit::{
     EditableTextModel, LineMarks, detect_cell_regions, reflow_recognition_options,
 };
-use pdfcer_core::text_extract::PageText;
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::content::ContentStream;
+use pdfcer_model::view::DocumentView;
+use pdfcer_text::text_extract::PageText;
 
 /// The engine's block model of `page`; `None` when its cells cannot be read.
 #[must_use]
@@ -32,7 +32,7 @@ pub fn recognise<'t>(
 /// The page's line-end marks, so a paragraph pdfcer wrote reads its breaks
 /// exactly; empty when the page's content cannot be read.
 fn marks(view: &DocumentView<'_>, page: usize) -> LineMarks {
-    pdfcer_core::page_tree::pages_in(view)
+    pdfcer_model::page_tree::pages_in(view)
         .ok()
         .and_then(|pages| ContentStream::from_page(view, pages.get(page)?).ok())
         .map(|content| LineMarks::scan(&content))

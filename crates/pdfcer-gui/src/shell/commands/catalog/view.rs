@@ -348,7 +348,7 @@ pub(super) fn band() -> Vec<Command> {
         // `file.ocr` is gated on the recogniser because it RUNS one. This draws
         // a layer that is already in the file — put there by pdfcer, by
         // Acrobat, by a scanner's own software, by anything — and reads it
-        // through `pdfcer_core::text_extract`, which is in every build. Gating
+        // through `pdfcer_text::text_extract`, which is in every build. Gating
         // it on the recogniser would refuse to show an operator the OCR text in
         // a document they were handed, in a build that can search and copy that
         // same text. R8 asks that a capability's presence be expressed by

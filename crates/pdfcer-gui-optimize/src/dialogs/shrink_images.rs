@@ -9,7 +9,7 @@
 //! edit and its report are `pdfcer_gui_objects::actions::vector::shrinkimages`. A refused
 //! pairing is greyed by the shared rows, so Apply never carries one.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::dialogs::compact_images::{self, Pictures};
 use crate::text::compact_images as t;

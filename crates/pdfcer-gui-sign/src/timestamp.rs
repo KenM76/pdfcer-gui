@@ -34,7 +34,7 @@ pub fn requested(field: &str) -> Option<&str> {
 #[must_use]
 pub fn authority_for(
     url: &str,
-) -> Option<Box<dyn pdfcer_core::sign::timestamp::TimestampAuthority>> {
+) -> Option<Box<dyn pdfcer_sign::sign::timestamp::TimestampAuthority>> {
     #[cfg(feature = "timestamp")]
     {
         Some(Box::new(HttpAuthority::new(url)))
@@ -74,7 +74,7 @@ impl HttpAuthority {
 }
 
 #[cfg(feature = "timestamp")]
-impl pdfcer_core::sign::timestamp::TimestampAuthority for HttpAuthority {
+impl pdfcer_sign::sign::timestamp::TimestampAuthority for HttpAuthority {
     fn time_stamp(&self, request_der: &[u8]) -> Result<Vec<u8>, String> {
         let options = pdfcer_fetch::TimeStampOptions::default().with_timeout(self.timeout);
         pdfcer_fetch::post_time_stamp_query_with(&self.url, request_der, &options)
@@ -105,7 +105,7 @@ mod tests {
     #[cfg(feature = "timestamp")]
     #[test]
     fn a_silent_server_is_given_up_on_at_the_bound() {
-        use pdfcer_core::sign::timestamp::TimestampAuthority;
+        use pdfcer_sign::sign::timestamp::TimestampAuthority;
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
         let port = listener.local_addr().expect("addr").port();
         let hold = std::thread::spawn(move || {
@@ -129,7 +129,7 @@ mod tests {
     #[cfg(feature = "timestamp")]
     #[test]
     fn a_scheme_other_than_http_is_refused() {
-        use pdfcer_core::sign::timestamp::TimestampAuthority;
+        use pdfcer_sign::sign::timestamp::TimestampAuthority;
         let answer = HttpAuthority::new("ftp://tsa.example/").time_stamp(b"\x30\x00");
         assert!(answer.is_err());
     }

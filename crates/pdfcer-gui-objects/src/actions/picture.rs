@@ -6,8 +6,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/picture.md`.
 
 use pdfcer_core::edit::ImageFit;
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::picture::Picture;
+use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::images;
@@ -145,7 +145,7 @@ fn raster(
     page: usize,
     rect: Rect,
     fit: ImageFit,
-    image: &pdfcer_core::image_import::ImportedImage,
+    image: &pdfcer_import::image_import::ImportedImage,
 ) {
     let Ok(layer) = (host.draw_layer)(doc, "add-image") else {
         return;

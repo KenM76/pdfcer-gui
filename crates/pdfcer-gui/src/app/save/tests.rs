@@ -122,8 +122,8 @@ fn a_saved_copy_begins_with_the_original_file_byte_for_byte() {
 /// revision.**
 #[test]
 fn an_edit_survives_the_round_trip_through_a_saved_copy() {
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
+    use pdfcer_model::document::Document;
 
     let mut doc = open_fixture(FOUR_PAGES);
     let source = std::fs::read(&doc.path).expect("the fixture is readable");
@@ -211,8 +211,8 @@ fn saving_a_copy_changes_nothing_about_the_open_document() {
 /// **A document `file.new` made saves too, and re-opens as a document.**
 #[test]
 fn a_created_document_saves_and_the_copy_opens() {
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
+    use pdfcer_model::document::Document;
 
     let (doc, pages) = crate::app::blank::document().expect("the template parses");
     let created = crate::app::state::OpenDoc::created(
@@ -248,8 +248,8 @@ fn a_created_document_saves_and_the_copy_opens() {
 /// `OPERATOR_REQUESTS.md` O65.
 #[test]
 fn a_saved_document_is_not_dirty_and_an_undone_edit_is_not_either() {
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
+    use pdfcer_model::document::Document;
 
     let path = std::path::Path::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -451,10 +451,10 @@ fn a_staged_document_saves_through_the_redaction_writer_with_the_content_gone() 
     // The positive control, and on a compressed CAD sheet it is the
     // assertion that does the work: a build that wrote an empty document
     // would satisfy the absence check above.
-    let reopened = pdfcer_core::document::Document::load(&target).expect("the file must open");
-    let text: String = pdfcer_core::text_extract::extract_document(
+    let reopened = pdfcer_model::document::Document::load(&target).expect("the file must open");
+    let text: String = pdfcer_text::text_extract::extract_document(
         &reopened,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the saved drawing's text is extractable")
     .pages
@@ -565,8 +565,8 @@ fn undoing_the_marks_under_an_armed_removal_refuses_the_save_by_name() {
 
 /// Open a PDF from an arbitrary path as an `OpenDoc`.
 fn open_at(path: &std::path::Path) -> crate::app::state::OpenDoc {
-    let doc = pdfcer_core::document::Document::load(path).expect("the document loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(path).expect("the document loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     crate::app::state::OpenDoc::new(
         path.to_path_buf(),
         pdfcer_core::edit::EditSession::new(doc),

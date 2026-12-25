@@ -42,7 +42,7 @@ mod shown;
 /// The filter and sort strip above the list.
 mod strip;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::commentnote::CommentsUi;
 use crate::text::panels::comments as t;

@@ -14,7 +14,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/layerorder.md`.
 
 use pdfcer_core::layers::OrderNode;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// What one panel entry is.
 #[derive(Debug, Clone, PartialEq, Eq)]

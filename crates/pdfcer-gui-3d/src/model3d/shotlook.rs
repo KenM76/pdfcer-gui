@@ -8,7 +8,7 @@
 //! within the same call, so nothing outside these two sees it.
 
 use egui::Ui;
-use pdfcer_core::threed::ThreeDLighting;
+use pdfcer_threed::ThreeDLighting;
 
 use super::ModelView;
 use crate::text::model3dshot as s;

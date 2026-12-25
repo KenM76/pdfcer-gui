@@ -79,7 +79,7 @@ pub(super) fn use_as_default(app: &mut PdfcerApp, id: &str) {
         return;
     };
     let view = doc.session.view();
-    let found = pdfcer_core::forms::parse_acroform(&view).and_then(|form| {
+    let found = pdfcer_forms::forms::parse_acroform(&view).and_then(|form| {
         form.fields
             .into_iter()
             .find(|f| f.fully_qualified_name == selected.field)

@@ -46,7 +46,7 @@ pub fn form_data(doc: &mut ExportDoc<'_>) {
 
 /// Encode `data` in the format `target`'s extension names, write it, and
 /// record the receipt or the failure.
-fn write_form(doc: &OpenDoc, data: &pdfcer_core::fdf::FormData, target: &Path) {
+fn write_form(doc: &OpenDoc, data: &pdfcer_forms::fdf::FormData, target: &Path) {
     // The document's own path as the FDF `/F` source, so a reader importing
     // the data knows which file it came from. `to_fdf`'s parameter is exactly
     // that, and passing `None` would produce a valid file that has forgotten
@@ -86,7 +86,7 @@ fn write_form(doc: &OpenDoc, data: &pdfcer_core::fdf::FormData, target: &Path) {
 /// `data` as `extension`'s format (FDF for anything unrecognised), and the
 /// receipt's sentences about it.
 fn form_bytes(
-    data: &pdfcer_core::fdf::FormData,
+    data: &pdfcer_forms::fdf::FormData,
     source: &str,
     extension: &str,
 ) -> (Vec<u8>, Vec<String>) {
@@ -97,7 +97,7 @@ fn form_bytes(
             vec![t::wrote_xfdf(data.fields.len())],
         ),
         "csv" => {
-            let export = pdfcer_core::formcsv::to_csv(data);
+            let export = pdfcer_forms::formcsv::to_csv(data);
             let mut notes = vec![t::wrote_csv(data.fields.len())];
             // The neutralisation disclosure, reported only when it fired: a
             // form with no formula-shaped values owes no sentence.

@@ -13,8 +13,8 @@
 
 use egui::text::{CCursor, CCursorRange};
 use egui::{Id, Ui};
-use pdfcer_core::dimension::DIM_PLACEHOLDER;
-use pdfcer_core::dimension::caption_symbols::{can_draw, symbols};
+use pdfcer_dimension::DIM_PLACEHOLDER;
+use pdfcer_dimension::caption_symbols::{can_draw, symbols};
 
 use super::LABEL_REGION;
 use crate::text::panels::dimension as t;
@@ -33,7 +33,7 @@ const WINANSI: [char; 7] = ['°', '±', '×', '²', '³', 'µ', '½'];
 /// The box, its palette and its notes.
 pub(super) fn label_row(
     ui: &mut Ui,
-    record: &pdfcer_core::dimension::DimensionRecord,
+    record: &pdfcer_dimension::DimensionRecord,
     actions: &mut Vec<Action>,
 ) {
     ui.separator();
@@ -117,7 +117,7 @@ fn unprintable(draft: &str) -> String {
 /// it prints; the engine would refuse an unprintable one, and the note under
 /// the box already names it.
 fn commit(
-    record: &pdfcer_core::dimension::DimensionRecord,
+    record: &pdfcer_dimension::DimensionRecord,
     draft: &str,
     source: &str,
     actions: &mut Vec<Action>,
@@ -199,7 +199,7 @@ fn insert(ui: &Ui, ids: &Ids, draft: &mut String, ch: char) {
 
 /// The notes under the box: unprintable characters first, because they block
 /// the commit, then whether an override is in force, then the hint.
-fn notes(ui: &mut Ui, record: &pdfcer_core::dimension::DimensionRecord, draft: &str) {
+fn notes(ui: &mut Ui, record: &pdfcer_dimension::DimensionRecord, draft: &str) {
     let bad = unprintable(draft);
     if !bad.is_empty() {
         ui.colored_label(ui.visuals().warn_fg_color, t::label_unprintable(&bad));

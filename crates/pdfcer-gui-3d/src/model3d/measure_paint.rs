@@ -6,7 +6,7 @@
 use egui::{Color32, FontId, Painter, Pos2, Rect, Shape, Stroke, Ui, Vec2};
 use pdfcer_3d::Camera;
 use pdfcer_3d::vec3::{add, cross, dot, length, normalize, scale, sub};
-use pdfcer_core::threed::{ThreeDMeasureKind as Kind, ThreeDMeasurement};
+use pdfcer_threed::{ThreeDMeasureKind as Kind, ThreeDMeasurement};
 
 use super::ModelView;
 use super::measure::{aspect_of, whole};

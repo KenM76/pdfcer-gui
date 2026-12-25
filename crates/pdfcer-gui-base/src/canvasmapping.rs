@@ -136,7 +136,7 @@ impl PageMapping {
 /// Project an annotation's `/Rect` — **PDF user space, y-up, un-rotated**,
 /// as `[llx, lly, urx, ury]` — into canvas space.
 #[must_use]
-pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_core::page_tree::Page) -> Option<Rect> {
+pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_model::page_tree::Page) -> Option<Rect> {
     let [llx, lly, urx, ury] = rect;
     let corners = [(llx, lly), (urx, lly), (urx, ury), (llx, ury)];
     let mut bounds: Option<Rect> = None;
@@ -159,7 +159,7 @@ pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_core::page_tree::Page) ->
 #[must_use]
 pub fn oriented_canvas_quad(
     corners: [(f64, f64); 4],
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<[Pos2; 4]> {
     let mut out = [Pos2::ZERO; 4];
     for (slot, (x, y)) in out.iter_mut().zip(corners) {
@@ -174,11 +174,11 @@ pub fn oriented_canvas_quad(
 mod tests {
 
     /// A letter page at a given `/Rotate`, for the projection tests.
-    fn projection_page(rotate: u16) -> pdfcer_core::page_tree::Page {
-        pdfcer_core::page_tree::Page::with_boxes(
-            pdfcer_core::object::ObjId::new(9, 0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+    fn projection_page(rotate: u16) -> pdfcer_model::page_tree::Page {
+        pdfcer_model::page_tree::Page::with_boxes(
+            pdfcer_model::object::ObjId::new(9, 0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
             rotate,
         )
     }
@@ -365,8 +365,8 @@ mod tests {
     fn each_page_of_a_strip_has_its_own_mapping() {
         use crate::viewer::PageDisplay;
         use crate::viewer::strip::Strip;
-        use pdfcer_core::object::ObjId;
-        use pdfcer_core::page_tree::{Page, Rect as PageRect};
+        use pdfcer_model::object::ObjId;
+        use pdfcer_model::page_tree::{Page, Rect as PageRect};
 
         let pages: Vec<Page> = (0..3)
             .map(|_| {

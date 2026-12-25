@@ -96,7 +96,7 @@ pub fn colour32(ctx: &egui::Context) -> egui::Color32 {
 
 /// **Is this run part of the OCR layer?**
 #[must_use]
-pub fn is_ocr_run(run: &pdfcer_core::text_extract::TextRun) -> bool {
+pub fn is_ocr_run(run: &pdfcer_text::text_extract::TextRun) -> bool {
     run.glyphs.iter().any(|glyph| glyph.invisible)
 }
 

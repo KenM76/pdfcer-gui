@@ -60,7 +60,7 @@ pub enum ObjectTreeRow {
     /// A layer heading, over the objects on that layer.
     Layer {
         /// The `/OC` the objects name; `None` heads those on no layer.
-        group: Option<pdfcer_core::object::ObjId>,
+        group: Option<pdfcer_model::object::ObjId>,
         /// How many objects on this page are under it.
         count: usize,
     },
@@ -421,7 +421,7 @@ pub fn build_tree(
     provider: &ObjectModelProvider,
     objects_expanded: &std::collections::BTreeSet<usize>,
     parts_expanded: &std::collections::BTreeSet<(usize, usize)>,
-    layers_collapsed: &std::collections::BTreeSet<Option<pdfcer_core::object::ObjId>>,
+    layers_collapsed: &std::collections::BTreeSet<Option<pdfcer_model::object::ObjId>>,
     point_cap: usize,
 ) -> Vec<ObjectTreeRow> {
     match layered::groups(provider) {
@@ -487,8 +487,8 @@ fn object_rows(
 mod tests {
     use super::*;
     use crate::elide::text_width;
-    use pdfcer_core::content::ContentStream;
     use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
+    use pdfcer_model::content::ContentStream;
     use pdfcer_render::tiny_skia::Transform;
     use std::collections::BTreeSet;
 
@@ -506,8 +506,8 @@ mod tests {
     /// `decompose_page`.
     fn fixture_provider(rel: &str) -> ObjectModelProvider {
         let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture(rel);
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         ObjectModelProvider::build(&doc.view(), &pages[0], 0).expect("the page decomposes")
     }
 

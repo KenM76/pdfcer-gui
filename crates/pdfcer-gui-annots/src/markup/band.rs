@@ -7,7 +7,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/band.md`.
 
 use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind, Refusal};
 use crate::markup::Phase;
@@ -216,9 +216,9 @@ pub fn draw_text_marks(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::annot_author::MarkupSpec;
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::MarkupSpec;
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     /// A minimal page fixture — the same one `viewer`'s and `moving`'s geometry
     /// tests use, because these functions read exactly what those do:

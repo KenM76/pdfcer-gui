@@ -36,7 +36,7 @@ pub enum MarkupKind {
     /// There is no `/Cloud` subtype in ISO 32000. A revision cloud **is** a
     /// polygon whose border is drawn cloudy — Table 181 declares `/BE` on
     /// Polygon and PolyLine with the qualifier *"meaningful only for polygon
-    /// annotations"* — so `pdfcer_core::annot_author::MarkupSpec::Cloud` writes
+    /// annotations"* — so `pdfcer_forms::annot_author::MarkupSpec::Cloud` writes
     /// `/Subtype /Polygon` and differs from `MarkupSpec::Polygon` only by
     /// `/BE << /S /C /I n >>` and by the baked appearance.
     ///
@@ -215,12 +215,12 @@ impl TextMarkKind {
 
     /// The `pdfcer-core` subtype this kind authors.
     #[must_use]
-    pub fn subtype(self) -> pdfcer_core::annot_author::TextMarkupKind {
+    pub fn subtype(self) -> pdfcer_forms::annot_author::TextMarkupKind {
         match self {
-            Self::Highlight => pdfcer_core::annot_author::TextMarkupKind::Highlight,
-            Self::Underline => pdfcer_core::annot_author::TextMarkupKind::Underline,
-            Self::StrikeOut => pdfcer_core::annot_author::TextMarkupKind::StrikeOut,
-            Self::Squiggly => pdfcer_core::annot_author::TextMarkupKind::Squiggly,
+            Self::Highlight => pdfcer_forms::annot_author::TextMarkupKind::Highlight,
+            Self::Underline => pdfcer_forms::annot_author::TextMarkupKind::Underline,
+            Self::StrikeOut => pdfcer_forms::annot_author::TextMarkupKind::StrikeOut,
+            Self::Squiggly => pdfcer_forms::annot_author::TextMarkupKind::Squiggly,
         }
     }
 
@@ -284,7 +284,7 @@ impl TextMarkKind {
     /// the same swatch. The alternative is one feature that changes colour
     /// depending on how it was reached.
     #[must_use]
-    pub fn colour(self, pen: crate::markuppen::Pen) -> pdfcer_core::annot_author::Color {
+    pub fn colour(self, pen: crate::markuppen::Pen) -> pdfcer_forms::annot_author::Color {
         pen.colour_of(self.slot())
     }
 

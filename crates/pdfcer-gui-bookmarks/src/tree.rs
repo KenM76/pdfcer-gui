@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/tree.md`.
 
-use pdfcer_core::object::ObjId;
-use pdfcer_core::outline::OutlineItem;
+use pdfcer_annot::outline::OutlineItem;
+use pdfcer_model::object::ObjId;
 
 /// Find an outline item by id, anywhere in the tree.
 #[must_use]

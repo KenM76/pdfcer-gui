@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-foundation/units.md`.
 
-use pdfcer_core::dimension::Unit;
+use pdfcer_dimension::Unit;
 
 /// Convert a length in PDF points into `unit`, at 1:1.
 #[must_use]

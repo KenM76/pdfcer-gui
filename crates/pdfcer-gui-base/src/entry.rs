@@ -25,7 +25,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use pdfcer_core::dimension::Unit;
+use pdfcer_dimension::Unit;
 
 use crate::text::entry as t;
 use crate::units;

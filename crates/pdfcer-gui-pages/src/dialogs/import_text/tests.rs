@@ -69,7 +69,7 @@ fn the_four_controls_reach_the_template_and_the_margin_reaches_all_four_sides() 
     assert!((built.size - 9.5).abs() < 1e-9);
     assert_eq!(
         built.face,
-        pdfcer_core::fontdata::Std14::Courier,
+        pdfcer_fonts::fontdata::Std14::Courier,
         "the face chooser must reach the template — Courier is the one choice that changes \
          whether a space-aligned register is readable"
     );

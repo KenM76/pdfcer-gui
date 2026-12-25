@@ -16,11 +16,11 @@ mod sealed;
 
 use std::path::Path;
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::redact::{self, RedactError, RedactionReport};
-use pdfcer_core::writer::{SaveOptions, WriteError};
+use pdfcer_model::document::Document;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::writer::{SaveOptions, WriteError};
+use pdfcer_redact::{self as redact, RedactError, RedactionReport};
 
 pub use reach::RedactionReach;
 
@@ -626,7 +626,7 @@ fn trace_staged(report: &RedactionReport, undo_depth_preserved: usize) {
 }
 
 /// **Take a staged redaction back off.**
-pub const fn cancel_staged_redaction(session: &mut EditSession) {
+pub fn cancel_staged_redaction(session: &mut EditSession) {
     session.redaction_mut().cancel_pending_redaction();
 }
 
@@ -701,7 +701,7 @@ pub fn residual_count(
     report: &RedactionReport,
     verification: Option<&AbsenceVerification>,
 ) -> usize {
-    use pdfcer_core::redact::CarrierAction;
+    use pdfcer_redact::CarrierAction;
     report
         .carriers
         .iter()

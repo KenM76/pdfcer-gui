@@ -9,9 +9,9 @@
 
 use egui::{Id, Pos2, Rect, Sense, Stroke, Ui, pos2};
 use egui_shell::theme::Theme;
-use pdfcer_core::page_tree::{Page, Rect as PageRect};
 use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::handsign::{HandSigned, place};
+use pdfcer_model::page_tree::{Page, Rect as PageRect};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;

@@ -4,7 +4,7 @@
 //! `pdfcer_gui_textedit::freetext`, re-exported here.
 
 use egui::{Color32, Pos2, Rect};
-use pdfcer_core::annot_author::FreeTextPreview;
+use pdfcer_forms::annot_author::FreeTextPreview;
 
 use super::{Draft, Preview};
 use crate::canvas::textannot::TextAnnotKind;

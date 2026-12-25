@@ -16,9 +16,9 @@
 use pdfcer_core::text_edit::{
     BlockEditOptions, EditableTextModel, GlyphRef, Line, LineEnd, LineEndSource, TextPosition,
 };
-use pdfcer_core::text_extract::TextColor;
 use pdfcer_gui_base::text::draftnote::DraftNote;
 use pdfcer_gui_base::text::textedit::EnterRefusal;
+use pdfcer_text::text_extract::TextColor;
 
 use super::{Anchor, Draft};
 use pdfcer_gui_base::opendoc::OpenDoc;

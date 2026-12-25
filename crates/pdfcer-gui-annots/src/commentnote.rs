@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/commentnote.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// **Where the words go when Save is pressed** — the one thing that
 /// distinguishes writing a note from answering one.

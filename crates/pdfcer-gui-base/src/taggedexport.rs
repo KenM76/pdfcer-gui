@@ -13,15 +13,15 @@
 //! asks `has_structure_tree` (catalog only) first and reads only its own
 //! pages. `StructureUse::Auto` then judges coverage over those pages alone.
 
-use pdfcer_core::block_layout::{DocumentLayout, LayoutOptions, PageGeometry};
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::structure_tree;
-use pdfcer_core::table_detect::{self, Table};
-use pdfcer_core::tagged_layout::{
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::DocumentView;
+use pdfcer_structure::table_detect::{self, Table};
+use pdfcer_text::block_layout::{DocumentLayout, LayoutOptions, PageGeometry};
+use pdfcer_text::structure_tree;
+use pdfcer_text::tagged_layout::{
     self, FallbackReason, LayoutSourceUsed, StructureUse, TaggedLayoutOptions, TaggedLayoutReport,
 };
-use pdfcer_core::text_extract::ExtractOptions;
-use pdfcer_core::view::DocumentView;
+use pdfcer_text::text_extract::ExtractOptions;
 
 use crate::text::export_tagged as t;
 
@@ -103,7 +103,7 @@ pub fn lay_out(
             .map(|i| {
                 pages.get(i).map_or(
                     PageGeometry::new(
-                        pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+                        pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
                         0,
                     ),
                     |page| PageGeometry::new(page.crop_box, page.rotate),

@@ -55,7 +55,7 @@ use egui::{Id, Key, Ui};
 
 use crate::canvas::boxes::{BoxKind, WidgetBox, editor_rect, truncate};
 use crate::panel::edit::FormEdit;
-use pdfcer_core::forms::Field;
+use pdfcer_forms::forms::Field;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -180,11 +180,12 @@ pub fn placed(ctx: &egui::Context, doc: &OpenDoc) -> Arc<boxes::Placed> {
 
     let view = doc.session.view();
     let list: Arc<boxes::Placed> = Arc::new(
-        pdfcer_core::forms::parse_acroform(&view)
+        pdfcer_forms::forms::parse_acroform(&view)
             .map(|form| {
-                let annots: Vec<Vec<(pdfcer_core::object::ObjId, [f64; 4])>> = (0..doc.pages.len())
-                    .map(|page| doc.session.forms().widget_rects(page))
-                    .collect();
+                let annots: Vec<Vec<(pdfcer_model::object::ObjId, [f64; 4])>> =
+                    (0..doc.pages.len())
+                        .map(|page| doc.session.forms().widget_rects(page))
+                        .collect();
                 boxes::place(&form, &doc.pages, &annots)
             })
             .unwrap_or_default(),
@@ -357,7 +358,7 @@ pub(super) fn stored_value(doc: &OpenDoc, field: &str) -> Option<String> {
 /// The field named `field`, as the document currently holds it.
 fn stored_field(doc: &OpenDoc, field: &str) -> Option<Field> {
     let view = doc.session.view();
-    pdfcer_core::forms::parse_acroform(&view)?
+    pdfcer_forms::forms::parse_acroform(&view)?
         .fields
         .into_iter()
         .find(|f| f.fully_qualified_name == field)

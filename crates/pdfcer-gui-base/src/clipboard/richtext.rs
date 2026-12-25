@@ -12,12 +12,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/clipboard/richtext.md`.
 
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::text_edit::decoration::page_decorations;
 use pdfcer_core::text_edit::model::{PageFonts, RichText, RichTextSources};
 use pdfcer_core::text_edit::{EditableTextModel, TextPosition, reflow_recognition_options};
-use pdfcer_core::text_extract::PageText;
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::DocumentView;
+use pdfcer_text::text_extract::PageText;
 
 use super::place::{Refusal, put_entries};
 use crate::opendoc::OpenDoc;
@@ -55,7 +55,7 @@ pub fn document(doc: &OpenDoc) -> Result<RichText, String> {
     let view = doc.session.view();
     let mut all = RichText::default();
     for (index, page_ref) in doc.pages.iter().enumerate() {
-        let text = pdfcer_core::text_extract::extract_page_view(&view, page_ref, index, &options)
+        let text = pdfcer_text::text_extract::extract_page_view(&view, page_ref, index, &options)
             .map_err(|e| e.to_string())?;
         append(&mut all, build(&view, page_ref, &text, None));
         if all.outcome.truncated {

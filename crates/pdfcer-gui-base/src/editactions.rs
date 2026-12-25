@@ -1,12 +1,12 @@
 //! # `editactions` — the verbs whose subject is text style, a ce dimension, a redaction or an attachment
 
 use crate::subactions::AttachmentRef;
-use pdfcer_core::dimension::{
+use pdfcer_core::edit::GroupDeletion;
+use pdfcer_core::text_edit::{FormatRequest, MetricSpec, NewFill, ScriptPosition, StyleTarget};
+use pdfcer_dimension::{
     Anchor, DimStandard, DimensionId, DimensionKind, GroupId, GroupStyle, NumberFormat, ScaleState,
     StyleOverrides, Unit,
 };
-use pdfcer_core::edit::GroupDeletion;
-use pdfcer_core::text_edit::{FormatRequest, MetricSpec, NewFill, ScriptPosition, StyleTarget};
 
 /// One property of a text run, and the value the operator chose for it.
 #[derive(Debug, Clone, PartialEq)]
@@ -170,7 +170,7 @@ impl StyleChange {
 ///    to a seam is thinner prose, which the file-size gate's own header names
 ///    as the incentive it refuses to create.
 /// 3. **It matches what the engine did.** `pdfcer-core` groups these verbs
-///    behind one module (`pdfcer_core::dimension`) and one sidecar, for the
+///    behind one module (`pdfcer_dimension`) and one sidecar, for the
 ///    same reason.
 ///
 /// What it is **not** is a general policy of grouping actions by feature.
@@ -401,7 +401,7 @@ pub enum DimensionAction {
     /// the same thing would be a second way to reach one state.
     SetLabel {
         /// Which ce dimension.
-        dimension: pdfcer_core::dimension::DimensionId,
+        dimension: pdfcer_dimension::DimensionId,
         /// The caption, or `None` to show the measurement again.
         label: Option<String>,
     },
@@ -704,7 +704,7 @@ pub enum DimensionAction {
     ///
     /// # Why it is per group and not per ce dimension
     ///
-    /// `pdfcer_core::dimension::Group::standard` carries the reasoning: per ce
+    /// `pdfcer_dimension::Group::standard` carries the reasoning: per ce
     /// dimension is a foot-gun with no use case — nobody wants dimension #3 ISO
     /// and #4 ANSI — and the standards' decimal conventions are unit-dependent
     /// while the unit is per group. The style cascade does allow a per-ce-dimension
@@ -872,7 +872,7 @@ pub enum DimensionAction {
         /// The radius/diameter or standalone centre-mark ce dimension.
         dimension: DimensionId,
         /// The mark to carry, or `None` to remove it.
-        mark: Option<pdfcer_core::dimension::CentreMarkSpec>,
+        mark: Option<pdfcer_dimension::CentreMarkSpec>,
     },
 
     /// **Bind a measured point to another ce dimension's centre geometry, or
@@ -907,7 +907,7 @@ pub enum DimensionAction {
         /// The linear ce dimension.
         dimension: DimensionId,
         /// Which of its two extension lines.
-        end: pdfcer_core::dimension::DimensionEnd,
+        end: pdfcer_dimension::DimensionEnd,
         /// The gap in points, page space; `None` returns the end to the
         /// style's standard gap.
         gap: Option<f64>,
@@ -973,7 +973,7 @@ pub enum RedactAction {
         /// difference is not cosmetic, because the appearance is baked into
         /// each `/Redact` annotation at creation and there is no verb that
         /// modifies one afterwards.
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     },
     /// **Mark the whole of one page for redaction.**
     ///
@@ -991,7 +991,7 @@ pub enum RedactAction {
         page: usize,
         /// How the mark will look once applied. See
         /// [`Self::BySearch`]'s field of the same name.
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     },
     /// **Mark what is SELECTED on the page for redaction** — the third
     /// marking route, and the first that does not go through text.
@@ -1007,7 +1007,7 @@ pub enum RedactAction {
     Selection {
         /// How the mark will look once applied. See
         /// [`Self::BySearch`]'s field of the same name.
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     },
     /// **Mark everything drawn outside the page boundary, on every sheet
     /// that has any** — the fourth marking route.
@@ -1028,7 +1028,7 @@ pub enum RedactAction {
     /// - **A box per object is a mark per object.** A CAD sheet with a
     ///   superseded revision block off its left edge decomposes into hundreds
     ///   of stroked paths, and marking each would author hundreds of `/Redact`
-    ///   annotations for one operator gesture. `pdfcer_core::offpage::offpage_bands`
+    ///   annotations for one operator gesture. `pdfcer_redact::offpage::offpage_bands`
     ///   answers with at most four **non-overlapping** rectangles per page that
     ///   cover the same area, which is what §12.5.6.23's `/QuadPoints` list is
     ///   for.
@@ -1059,21 +1059,21 @@ pub enum RedactAction {
         /// treated as an error, because an action is plain data a test can
         /// build and four zero-area marks would be four annotations that do
         /// nothing.
-        bands: Vec<(usize, Vec<pdfcer_core::page_tree::Rect>)>,
+        bands: Vec<(usize, Vec<pdfcer_model::page_tree::Rect>)>,
         /// How many sheets the census could not read at all.
         ///
         /// Carried so the status line can say so, and it is the sentence
         /// that keeps this window from issuing a clean bill it has not earned:
         /// a page whose content streams will not decode was **not checked**,
         /// and "marked everything outside the sheet" said over such a document
-        /// is a claim about pages nobody looked at. `pdfcer_core::offpage`
+        /// is a claim about pages nobody looked at. `pdfcer_redact::offpage`
         /// returns the two separately for precisely this reason.
         unreadable: usize,
         /// How the marks will look once applied. See [`Self::BySearch`]'s field
         /// of the same name — and note that this route reads the **panel's**
         /// chosen appearance like the other three, so a window on the Edit tab
         /// cannot produce a differently-coloured mark from the panel beside it.
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     },
     /// **Take one redaction mark off.**
     ///
@@ -1091,7 +1091,7 @@ pub enum RedactAction {
     /// *selection is an identity, not a position* — applied to a list.
     RemoveMark {
         /// The `/Redact` annotation to delete.
-        annot_id: pdfcer_core::object::ObjId,
+        annot_id: pdfcer_model::object::ObjId,
     },
     /// **Arm the removal of every redaction mark at the next save, or
     /// disarm it** — O125. **The whole argument — undo-preserving, why Cancel
@@ -1135,10 +1135,10 @@ pub struct ModelPlacement {
     /// The U3D, PRC, STEP or glTF file.
     pub source: std::path::PathBuf,
     /// When a reader starts the model.
-    pub activation: pdfcer_core::threed::ThreeDActivation,
+    pub activation: pdfcer_threed::ThreeDActivation,
     /// The opening view's lighting; `None` is automatic: CAD lights for a
     /// model converted from glTF, and no view written for any other.
-    pub lighting: Option<pdfcer_core::threed::ThreeDLighting>,
+    pub lighting: Option<pdfcer_threed::ThreeDLighting>,
     /// Draw a picture of the model as its poster; `false` draws the
     /// engine's plain placeholder.
     pub render_poster: bool,
@@ -1208,7 +1208,7 @@ pub enum AttachmentAction {
     Paste {
         /// The clip, carried whole. See `panels::attachments::clip` for why it
         /// travels with the action rather than being re-read at apply time.
-        clip: Box<pdfcer_core::attachments::AttachmentClip>,
+        clip: Box<pdfcer_attach::AttachmentClip>,
         /// Whether a file of this name is already listed in the destination.
         replacing: bool,
     },
@@ -1301,7 +1301,7 @@ pub enum AttachmentAction {
     /// an identical row, so a model that moved or vanished is refused.
     SaveModel {
         /// The row as the panel listed it.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
     },
     /// **Place the model Insert 3D model's window chose on `page`** as a 3D
     /// annotation, centred, one undo entry.
@@ -1315,18 +1315,18 @@ pub enum AttachmentAction {
     /// to a file the operator picks.
     SaveMesh {
         /// The row as listed when the button was pressed.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
     },
     /// **Decode a listed PRC model and open the 3D viewer on it.**
     ViewModel {
         /// The row as listed when the button was pressed.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
     },
     /// **Make a picture the viewer drew the page's picture of a 3D model**
     /// (its `/AP /N` poster), one undo entry; the model is not changed.
     SetModelPoster {
         /// The row the viewer was opened on.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
         /// The picture's width in pixels.
         width: u32,
         /// The picture's height in pixels.
@@ -1340,9 +1340,9 @@ pub enum AttachmentAction {
     /// replace the views the model held.
     SetModelViews {
         /// The row the viewer was opened on.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
         /// The views, in the order a reader lists them.
-        views: Vec<pdfcer_core::threed::ThreeDSavedView>,
+        views: Vec<pdfcer_threed::ThreeDSavedView>,
         /// The index in `views` a reader opens on.
         default: usize,
         /// What the status line says in place of the views being replaced,
@@ -1353,11 +1353,11 @@ pub enum AttachmentAction {
     /// other key of it and every other view as they are; one undo entry.
     SetViewMeasurements {
         /// The row the viewer was opened on.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
         /// Which of `saved_3d_views`' views.
         view_index: usize,
         /// The view's whole list of measurements.
-        measurements: Vec<pdfcer_core::threed::ThreeDMeasurement>,
+        measurements: Vec<pdfcer_threed::ThreeDMeasurement>,
         /// What the status line says.
         notes: Vec<String>,
     },
@@ -1366,13 +1366,13 @@ pub enum AttachmentAction {
     /// [`Self::Attach`].
     PickModelPoster {
         /// The row as listed when the button was pressed.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
     },
     /// **Write a picture the 3D viewer drew to a file the operator picks.**
     /// The picker runs in the apply arm.
     SaveModelPicture {
         /// The row the viewer was opened on, which names the suggested file.
-        artwork: pdfcer_core::threed::ThreeDArtwork,
+        artwork: pdfcer_threed::ThreeDArtwork,
         /// The picture's file bytes: a JPEG with `sphere`, else a PNG.
         bytes: Vec<u8>,
         /// A 360° picture, tagged for photo viewers.

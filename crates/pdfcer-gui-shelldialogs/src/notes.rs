@@ -201,7 +201,7 @@ fn over_limit(d: &pdfcer_render::Diagnostics) -> Option<String> {
         return None;
     }
     let is_memory = |r: &&pdfcer_render::image::LimitRefusal| {
-        matches!(r.limit, pdfcer_core::image_codec::SizeLimit::MemoryBudget)
+        matches!(r.limit, pdfcer_image_codec::SizeLimit::MemoryBudget)
     };
     let largest = d
         .largest_over_limit

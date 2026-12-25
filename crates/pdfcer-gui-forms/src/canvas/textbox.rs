@@ -26,7 +26,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/textbox.md`.
 
 use egui::{Id, Rect, Ui};
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
 
 use crate::canvas::boxes::editortext::{editor_align, editor_font_size};
 

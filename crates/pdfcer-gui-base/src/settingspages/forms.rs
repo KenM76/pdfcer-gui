@@ -32,8 +32,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/forms.md`.
 
 use egui::Ui;
-use pdfcer_core::richtext::RichStylePrecedence;
-use pdfcer_core::settings::{MAX_TAB_ROW_TOLERANCE, MIN_TAB_ROW_TOLERANCE, WidgetTabTail};
+use pdfcer_forms::richtext::RichStylePrecedence;
+use pdfcer_settings::{MAX_TAB_ROW_TOLERANCE, MIN_TAB_ROW_TOLERANCE, WidgetTabTail};
 
 use super::{Draft, widgets};
 use crate::text::settings as t;
@@ -108,7 +108,7 @@ pub fn rich_style(ui: &mut Ui, draft: &mut Draft) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::settings::Settings;
+    use pdfcer_settings::Settings;
 
     /// The line terminator a settings file uses.
     const NEWLINE: char = '\n';

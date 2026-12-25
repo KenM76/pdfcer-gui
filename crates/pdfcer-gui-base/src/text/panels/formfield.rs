@@ -31,7 +31,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/formfield.md`.
 
-use pdfcer_core::forms::{Field, FieldType};
+use pdfcer_forms::forms::{Field, FieldType};
 
 /// The section heading.
 #[must_use]
@@ -90,7 +90,7 @@ pub fn box_count(total: usize, clicked: usize) -> String {
 /// What kind of control this is, in the operator's vocabulary.
 #[must_use]
 pub fn field_type(field: &Field) -> String {
-    use pdfcer_core::forms::ButtonKind;
+    use pdfcer_forms::forms::ButtonKind;
     match field.field_type {
         Some(FieldType::Text) => "Text field".to_owned(),
         Some(FieldType::Button) => match field.button_kind {
@@ -116,7 +116,7 @@ pub fn field_type(field: &Field) -> String {
 /// one — R9 applied to a fact instead of to a control.
 #[must_use]
 pub fn field_value(field: &Field) -> Option<String> {
-    use pdfcer_core::forms::FieldValue;
+    use pdfcer_forms::forms::FieldValue;
     if matches!(field.value, FieldValue::Absent) {
         return None;
     }
@@ -136,7 +136,7 @@ pub fn field_value(field: &Field) -> Option<String> {
 /// The flags that are set, named, or `None` when none are.
 #[must_use]
 pub fn field_flags(field: &Field) -> Option<String> {
-    use pdfcer_core::forms::FieldFlags;
+    use pdfcer_forms::forms::FieldFlags;
     let f = field.flags;
     let mut set: Vec<&str> = Vec::new();
     if f.read_only() {
@@ -210,8 +210,8 @@ pub fn delete_refused() -> String {
 
 /// Why Rename is greyed, in the terms of the rule that actually refused it.
 #[must_use]
-pub fn rename_disabled(refusal: &pdfcer_core::forms_author::FormAuthorError) -> String {
-    use pdfcer_core::forms_author::FormAuthorError as F;
+pub fn rename_disabled(refusal: &pdfcer_forms::forms_author::FormAuthorError) -> String {
+    use pdfcer_forms::forms_author::FormAuthorError as F;
     match refusal {
         // The empty box is the state this panel OPENS in, so this is the
         // sentence most often read. It asks for the thing that is missing and
@@ -463,8 +463,8 @@ pub const fn label_alignment() -> &'static str {
 
 /// The three justifications, named for the operator.
 #[must_use]
-pub const fn quadding_name(q: pdfcer_core::vartext::Quadding) -> &'static str {
-    use pdfcer_core::vartext::Quadding as Q;
+pub const fn quadding_name(q: pdfcer_fonts::vartext::Quadding) -> &'static str {
+    use pdfcer_fonts::vartext::Quadding as Q;
     match q {
         Q::Left => "Left",
         Q::Center => "Centred",
@@ -475,7 +475,7 @@ pub const fn quadding_name(q: pdfcer_core::vartext::Quadding) -> &'static str {
 /// The Alignment choice that writes no `/Q` on the field, naming the
 /// justification it then takes from above.
 #[must_use]
-pub fn quadding_inherited(resolved: pdfcer_core::vartext::Quadding) -> String {
+pub fn quadding_inherited(resolved: pdfcer_fonts::vartext::Quadding) -> String {
     format!("Inherited ({})", quadding_name(resolved).to_lowercase())
 }
 
@@ -1024,8 +1024,8 @@ pub fn text_font_embedded(key: &str) -> String {
 
 /// The operator-facing name of one of the fourteen built-in faces.
 #[must_use]
-pub const fn text_font_name(font: pdfcer_core::fontdata::Std14) -> &'static str {
-    use pdfcer_core::fontdata::Std14 as F;
+pub const fn text_font_name(font: pdfcer_fonts::fontdata::Std14) -> &'static str {
+    use pdfcer_fonts::fontdata::Std14 as F;
     match font {
         F::Helvetica => "Helvetica",
         F::HelveticaBold => "Helvetica Bold",
@@ -1113,7 +1113,7 @@ mod tests {
     /// spec's one type is three different things to a person.
     #[test]
     fn the_three_button_kinds_are_named_separately() {
-        use pdfcer_core::forms::ButtonKind;
+        use pdfcer_forms::forms::ButtonKind;
         let mut described = Vec::new();
         for kind in [ButtonKind::Check, ButtonKind::Radio, ButtonKind::Push] {
             let mut field = sample();
@@ -1148,9 +1148,9 @@ mod tests {
 
     /// A plain text field with nothing set.
     fn sample() -> Field {
-        use pdfcer_core::forms::{FieldFlags, FieldValue};
-        use pdfcer_core::object::ObjId;
-        use pdfcer_core::vartext::Quadding;
+        use pdfcer_fonts::vartext::Quadding;
+        use pdfcer_forms::forms::{FieldFlags, FieldValue};
+        use pdfcer_model::object::ObjId;
         Field {
             id: ObjId::new(1, 0),
             fully_qualified_name: "Name".to_owned(),

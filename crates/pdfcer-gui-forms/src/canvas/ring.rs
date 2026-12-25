@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::canvas::boxes::{BoxKind, WidgetBox};
 use pdfcer_gui_base::opendoc::OpenDoc;

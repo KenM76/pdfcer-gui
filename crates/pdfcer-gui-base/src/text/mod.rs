@@ -180,7 +180,7 @@ pub mod phone;
 pub mod placing;
 /// Printing's wording — the print dialog's and Printer's marks…' — lives with
 /// its logic in `pdfcer-gui-print` and is re-exported here.
-pub use pdfcer_gui_print::text::{print, printmarks};
+pub use pdfcer_gui_print::text::{print, printmarks, running};
 /// Every word Security ▸ Remove old passwords… shows, and its receipt.
 pub mod purge_passwords;
 /// The left rail's own words — O123 part 7.
@@ -202,8 +202,6 @@ pub mod richtext;
 pub mod rotating;
 /// Why merging text runs was declined, and the width it wrote.
 pub mod runmerge;
-/// Pages ▸ Stamp ▸ Header & footer…: its window and its receipt.
-pub mod running;
 /// Why splitting a text object into its lines was declined, and the piece count.
 pub mod runsplit;
 /// Every word the Set-scale dialog shows. The hardest job in this catalog:

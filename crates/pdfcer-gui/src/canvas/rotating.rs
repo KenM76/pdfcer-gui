@@ -303,7 +303,7 @@ pub struct Frame<'a> {
     /// The frame's screen ⟷ canvas mapping.
     pub map: Option<&'a crate::canvas::mapping::PageMapping>,
     /// The page itself, for the canvas → PDF hop.
-    pub page: Option<&'a pdfcer_core::page_tree::Page>,
+    pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// **The selected ce dimension's sidecar record id**, when the selection is
     /// one.
     ///
@@ -326,7 +326,7 @@ pub struct Frame<'a> {
     ///
     /// `None` for a markup annotation, for page content, and for a ce dimension
     /// whose record could not be resolved. The first two never read it.
-    pub dimension: Option<pdfcer_core::dimension::DimensionId>,
+    pub dimension: Option<pdfcer_dimension::DimensionId>,
     /// The selected form-field widget, when the selection is one. Its turn is
     /// an absolute angle on the widget, not a pivot-and-delta on content.
     pub widget: Option<&'a crate::canvas::widgetturn::Target>,
@@ -335,7 +335,7 @@ pub struct Frame<'a> {
 /// **Raise the right rotation verb for a selected annotation.**
 fn commit_annotation(
     annot: &crate::canvas::selection::AnnotSelection,
-    dimension: Option<pdfcer_core::dimension::DimensionId>,
+    dimension: Option<pdfcer_dimension::DimensionId>,
     pivot: pdfcer_core::vector::Point,
     theta: f32,
     actions: &mut Vec<crate::app::actions::Action>,

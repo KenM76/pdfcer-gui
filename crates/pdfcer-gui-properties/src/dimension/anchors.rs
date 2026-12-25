@@ -2,7 +2,7 @@
 //! it solved, *Measure to* for a point on a circle's rim, and *Detach*.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     Anchor, AnchorRole, AnchorState, ArcCondition, DimensionId, DimensionModel, DimensionRecord,
 };
 

@@ -9,11 +9,11 @@
 
 use std::collections::BTreeSet;
 
-use pdfcer_core::annot::{Annotation, Appearance, ReplyType, page_annotations, rich_text_in};
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::view::StreamSource;
+use pdfcer_annot::annot::{Annotation, Appearance, ReplyType, page_annotations, rich_text_in};
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::StreamSource;
 
 /// The whole panel's content, computed once per frame.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -144,7 +144,7 @@ pub enum Note {
     /// text of its own — a `/Link`, a `/Movie`, a `/PrinterMark`.
     Description(String),
     /// `/Contents` is absent. **Not an error**, and the ordinary case on every
-    /// shape pdfcer itself drew: `pdfcer_core::annot_author::MarkupSpec` has no
+    /// shape pdfcer itself drew: `pdfcer_forms::annot_author::MarkupSpec` has no
     /// contents field on any variant, so geometric markup is authored without a
     /// note and acquires one only through a later `set_markup_note`, which
     /// [`super::editor`] offers on exactly the rows that display their

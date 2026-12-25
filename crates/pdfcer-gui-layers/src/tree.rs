@@ -15,9 +15,9 @@
 //! [`layerorder::tree`]: pdfcer_gui_base::layerorder::tree
 //! [`layerorder::offers`]: pdfcer_gui_base::layerorder::offers
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::{LayerAction, OrderAction};
 use pdfcer_gui_base::layerorder::{self as order, Kind, Node, Offer, OutOf};
+use pdfcer_model::object::ObjId;
 
 use super::authoring::publish_keyed;
 use super::drag::{self, Drawn};

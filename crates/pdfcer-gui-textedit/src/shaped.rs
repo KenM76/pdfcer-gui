@@ -381,7 +381,7 @@ pub(super) fn colour(c: &PreviewColour) -> Color32 {
 /// `x' = a·x + c·y + e` and `y' = b·x + d·y + f`, read off three mapped points.
 pub(crate) fn page_to_screen(
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> Option<[f32; 6]> {
     let at = |x: f32, y: f32| {
         pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x, y), page)

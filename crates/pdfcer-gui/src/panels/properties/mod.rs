@@ -70,7 +70,7 @@ pub enum FontEmbedded {
 /// Whether the document embeds the program for the font named `base_font`.
 #[must_use]
 pub fn font_embedded(
-    inventory: &pdfcer_core::fontinfo::FontInventory,
+    inventory: &pdfcer_fonts::fontinfo::FontInventory,
     base_font: &str,
 ) -> FontEmbedded {
     let mut matches = inventory
@@ -80,7 +80,7 @@ pub fn font_embedded(
     let (Some(first), None) = (matches.next(), matches.next()) else {
         return FontEmbedded::Unknown;
     };
-    if matches!(first.program, pdfcer_core::fontinfo::Program::Embedded(_)) {
+    if matches!(first.program, pdfcer_fonts::fontinfo::Program::Embedded(_)) {
         FontEmbedded::Yes
     } else {
         FontEmbedded::No
@@ -634,8 +634,8 @@ mod refusedchar_tests;
 mod tests {
     use super::*;
     use crate::panels::objects::test_support::engine_fixture;
-    use pdfcer_core::content::ContentStream;
     use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
+    use pdfcer_model::content::ContentStream;
 
     fn describe(src: &[u8]) -> ObjectSummary {
         let cs = ContentStream::parse(src.to_vec()).expect("parse");
@@ -725,8 +725,8 @@ mod tests {
     #[test]
     fn the_embedded_font_join_declines_when_the_name_is_not_a_key() {
         let path = engine_fixture("text/subset-simple-embedded.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let inv = pdfcer_core::fontinfo::inventory(&doc.view());
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let inv = pdfcer_fonts::fontinfo::inventory(&doc.view());
         let name = inv
             .fonts
             .iter()

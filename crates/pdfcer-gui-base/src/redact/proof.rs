@@ -2,8 +2,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/redact/proof.md`.
 
-use pdfcer_core::redact::verify_absence;
-pub use pdfcer_core::redact::{AbsenceVerdict, AbsenceVerification, Residual, ResidualSite};
+use pdfcer_redact::verify_absence;
+pub use pdfcer_redact::{AbsenceVerdict, AbsenceVerification, Residual, ResidualSite};
 
 /// Everything one pass of the proof establishes.
 #[derive(Debug, Clone, Default)]

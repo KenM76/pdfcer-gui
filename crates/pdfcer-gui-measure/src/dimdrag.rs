@@ -70,8 +70,8 @@
 //!   wrong.
 
 use egui::Rect;
-use pdfcer_core::dimension::{DimensionId, DimensionKind};
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::{DimensionId, DimensionKind};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -698,8 +698,8 @@ fn count_edit(edit: CountEdit<'_>) -> Option<VertexDrag> {
 #[must_use]
 pub fn annot_shapes(
     doc: &OpenDoc,
-    ce_dimensions: &std::collections::BTreeSet<pdfcer_core::object::ObjId>,
-) -> std::collections::BTreeMap<pdfcer_core::object::ObjId, Vec<(egui::Pos2, egui::Pos2)>> {
+    ce_dimensions: &std::collections::BTreeSet<pdfcer_model::object::ObjId>,
+) -> std::collections::BTreeMap<pdfcer_model::object::ObjId, Vec<(egui::Pos2, egui::Pos2)>> {
     let mut out = std::collections::BTreeMap::new();
     let Some(page) = doc.pages.get(doc.view.page_index) else {
         return out;

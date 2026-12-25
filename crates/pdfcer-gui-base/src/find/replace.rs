@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/find/replace.md`.
 
-use pdfcer_core::annot_author::Quad;
+use pdfcer_forms::annot_author::Quad;
 
 use super::{FindState, Readout, reveal};
 use crate::opendoc::OpenDoc;

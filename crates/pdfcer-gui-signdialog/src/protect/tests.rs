@@ -39,9 +39,9 @@ fn plain_password_dialog() -> ProtectDialog {
 /// **A document on disk that really does decline something**, and a
 /// `Permissions…` window over it.
 fn restricted_permissions_dialog(tag: &str, granted: &[PermissionBit]) -> ProtectDialog {
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::{EditSession, EncryptionSettings};
-    use pdfcer_core::writer::SaveOptions;
+    use pdfcer_model::document::Document;
+    use pdfcer_model::writer::SaveOptions;
 
     // ui-text-exempt: test data, never displayed.
     const OWNER: &[u8] = b"ownerpw";
@@ -71,7 +71,7 @@ fn restricted_permissions_dialog(tag: &str, granted: &[PermissionBit]) -> Protec
 
     let document =
         Document::load_with_password(&path, Some(OWNER)).expect("the owner password opens it");
-    let pages = pdfcer_core::page_tree::pages(&document).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
     let doc = pdfcer_gui_base::opendoc::OpenDoc::new(path, EditSession::new(document), pages);
     ProtectDialog::open(&doc, Task::Permissions, crate::host::INERT)
 }
@@ -315,7 +315,7 @@ fn the_debug_impl_does_not_carry_a_password() {
 /// **Every failure the model can report has its own sentence.**
 #[test]
 fn each_failure_says_something_different() {
-    use pdfcer_core::crypto::AuthKind;
+    use pdfcer_model::crypto::AuthKind;
     let lines = [
         failure_line(&PrepareFailure::Refused(Refusal::NotEncrypted)),
         failure_line(&PrepareFailure::Refused(Refusal::NoFile)),

@@ -38,8 +38,8 @@
 //!   reconstruct by looking.
 
 use egui::{Pos2, Vec2};
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::vector::Point;
+use pdfcer_model::page_tree::Page;
 
 use crate::app::actions::Action;
 use crate::canvas::gesture::Phase;

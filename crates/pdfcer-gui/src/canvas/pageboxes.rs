@@ -14,7 +14,7 @@
 //! `canvas.page-box.<page>.<which>` region per outline, pages 1-based.
 
 use egui::{Pos2, Rect, Shape, Stroke, Ui};
-use pdfcer_core::page_tree::{BoxResolution, Page};
+use pdfcer_model::page_tree::{BoxResolution, Page};
 use std::fmt::Write as _;
 
 use crate::app::state::OpenDoc;
@@ -44,7 +44,7 @@ const BOXES: [(&str, &str, Pattern); 3] = [
 ];
 
 /// The page's box for a [`BOXES`] key, if the file writes it.
-fn written(page: &Page, key: &str) -> Option<pdfcer_core::page_tree::Rect> {
+fn written(page: &Page, key: &str) -> Option<pdfcer_model::page_tree::Rect> {
     let (rect, res) = match key {
         "bleed" => (page.bleed_box, page.bleed_box_resolution),
         "trim" => (page.trim_box, page.trim_box_resolution),
@@ -55,7 +55,7 @@ fn written(page: &Page, key: &str) -> Option<pdfcer_core::page_tree::Rect> {
 
 /// A PDF-space rectangle on screen, through the page's rotation and the
 /// frame's map.
-fn to_screen(r: pdfcer_core::page_tree::Rect, page: &Page, view: &PageView) -> Option<Rect> {
+fn to_screen(r: pdfcer_model::page_tree::Rect, page: &Page, view: &PageView) -> Option<Rect> {
     #[allow(clippy::cast_possible_truncation)]
     let corner = |x: f64, y: f64| {
         crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)

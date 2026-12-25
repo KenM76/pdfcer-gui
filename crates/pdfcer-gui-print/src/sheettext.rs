@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use pdfcer_core::fontdata::Std14;
+use pdfcer_fonts::fontdata::Std14;
 use pdfcer_render::tiny_skia;
 
 /// The face a line is drawn in.
@@ -97,7 +97,7 @@ pub fn draw(
                 tiny_skia::Transform::from_row(s as f32, 0.0, 0.0, -s as f32, pen as f32, y as f32);
             sheet.fill_path(&path, ink, tiny_skia::FillRule::Winding, at, None);
         }
-        let advance = pdfcer_core::fontdata::std14_width(metrics, name).unwrap_or(500);
+        let advance = pdfcer_fonts::fontdata::std14_width(metrics, name).unwrap_or(500);
         pen += f64::from(advance) / 1000.0 * size;
     }
 }
@@ -106,7 +106,7 @@ pub fn draw(
 fn glyph_names() -> &'static HashMap<char, &'static str> {
     static NAMES: OnceLock<HashMap<char, &'static str>> = OnceLock::new();
     NAMES.get_or_init(|| {
-        use pdfcer_core::fontdata::{BaseEncoding, encoding_glyph_name, glyph_name_to_unicode};
+        use pdfcer_fonts::fontdata::{BaseEncoding, encoding_glyph_name, glyph_name_to_unicode};
         (0..=u8::MAX)
             .filter_map(|code| encoding_glyph_name(BaseEncoding::WinAnsi, code))
             .filter_map(|name| glyph_name_to_unicode(name).map(|ch| (ch, name)))

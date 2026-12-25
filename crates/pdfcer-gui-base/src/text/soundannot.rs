@@ -1,7 +1,7 @@
 //! # `text::soundannot` — the words for attaching a sound to a page
 
-use pdfcer_core::annot_author::SoundIcon;
-use pdfcer_core::sound::{SoundConversion, SoundData};
+use pdfcer_3d_annot::sound::{SoundConversion, SoundData};
+use pdfcer_forms::annot_author::SoundIcon;
 
 /// The label over the icon chooser.
 #[must_use]

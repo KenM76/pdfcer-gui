@@ -86,7 +86,7 @@ pub fn cancel(ctx: &egui::Context) -> bool {
 }
 
 /// Take a completed placement, if one landed this frame.
-pub fn take_result(ctx: &egui::Context) -> Option<(PlaceKind, pdfcer_core::page_tree::Rect)> {
+pub fn take_result(ctx: &egui::Context) -> Option<(PlaceKind, pdfcer_model::page_tree::Rect)> {
     // `get_temp` then `remove`, rather than `remove_temp` — the latter needs
     // `Default` on the stored type, and neither a `PlaceKind` nor a rectangle
     // has an honest default. Two calls inside one `data_mut` is the same
@@ -114,7 +114,7 @@ pub fn take_cancelled(ctx: &egui::Context) -> Option<PlaceKind> {
 
 /// **A click placed it**: the pointer is the lower-left corner and the size is
 /// left to the dialog.
-pub fn click(ctx: &egui::Context, page: &pdfcer_core::page_tree::Page, point: egui::Pos2) {
+pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: egui::Pos2) {
     let Some(pending) = pending(ctx) else {
         return;
     };
@@ -126,7 +126,7 @@ pub fn click(ctx: &egui::Context, page: &pdfcer_core::page_tree::Page, point: eg
     };
     // A degenerate rect, deliberately. The dialog reads the corner and keeps
     // whatever size it already had — see `dialogs::insert_image::place`.
-    let rect = pdfcer_core::page_tree::Rect {
+    let rect = pdfcer_model::page_tree::Rect {
         llx: at.0,
         lly: at.1,
         urx: at.0,
@@ -140,7 +140,7 @@ pub fn completed(ctx: &egui::Context, from: egui::Pos2, to: egui::Pos2) {
     let Some(pending) = pending(ctx) else {
         return;
     };
-    let rect = pdfcer_core::page_tree::Rect {
+    let rect = pdfcer_model::page_tree::Rect {
         llx: f64::from(from.x.min(to.x)),
         lly: f64::from(from.y.min(to.y)),
         urx: f64::from(from.x.max(to.x)),
@@ -187,7 +187,7 @@ fn page_pos(p: (f64, f64)) -> egui::Pos2 {
 }
 
 /// Record the answer, put the tool down, and say so.
-fn finish(ctx: &egui::Context, kind: PlaceKind, rect: pdfcer_core::page_tree::Rect) {
+fn finish(ctx: &egui::Context, kind: PlaceKind, rect: pdfcer_model::page_tree::Rect) {
     ctx.data_mut(|d| {
         d.remove::<Pending>(id(PLACING_MEMORY_KEY));
         d.insert_temp(id(RESULT_MEMORY_KEY), (kind, PlacedRect(rect)));
@@ -206,10 +206,10 @@ fn finish(ctx: &egui::Context, kind: PlaceKind, rect: pdfcer_core::page_tree::Re
     });
 }
 
-/// `pdfcer_core::page_tree::Rect` is not `Clone` in the way `egui::Memory`
+/// `pdfcer_model::page_tree::Rect` is not `Clone` in the way `egui::Memory`
 /// wants, so it travels wrapped.
 #[derive(Debug, Clone, Copy)]
-struct PlacedRect(pdfcer_core::page_tree::Rect);
+struct PlacedRect(pdfcer_model::page_tree::Rect);
 
 /// One spelling of every memory id in this module.
 fn id(key: &str) -> egui::Id {
@@ -250,11 +250,11 @@ mod tests {
     /// A page fixture, the same shape `markup::band`'s tests use — this
     /// module's conversion reads exactly what theirs does, `crop_box` and
     /// `rotate`.
-    fn test_page(w: f64, h: f64) -> pdfcer_core::page_tree::Page {
-        pdfcer_core::page_tree::Page::with_boxes(
-            pdfcer_core::object::ObjId::new(1, 0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, w, h),
+    fn test_page(w: f64, h: f64) -> pdfcer_model::page_tree::Page {
+        pdfcer_model::page_tree::Page::with_boxes(
+            pdfcer_model::object::ObjId::new(1, 0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, w, h),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, w, h),
             0,
         )
     }

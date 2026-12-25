@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/actions/redactsel.md`.
 
-use pdfcer_core::annot_author::{Quad, RedactAppearance};
+use pdfcer_forms::annot_author::{Quad, RedactAppearance};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -85,8 +85,8 @@ pub fn mark_selection(host: Host, doc: &mut OpenDoc, appearance: &RedactAppearan
 fn selection_rects(
     doc: &OpenDoc,
     page_index: usize,
-    page: &pdfcer_core::page_tree::Page,
-) -> Vec<pdfcer_core::page_tree::Rect> {
+    page: &pdfcer_model::page_tree::Page,
+) -> Vec<pdfcer_model::page_tree::Rect> {
     doc.selection
         .outlines()
         .iter()
@@ -97,7 +97,7 @@ fn selection_rects(
             // is the one place that arithmetic lives.
             let min = crate::viewer::canvas_to_pdf_space(canvas.min, page)?;
             let max = crate::viewer::canvas_to_pdf_space(canvas.max, page)?;
-            Some(pdfcer_core::page_tree::Rect {
+            Some(pdfcer_model::page_tree::Rect {
                 // NORMALISED, because the y flip inverts the corners: the
                 // canvas rect's `min` is its TOP-left and the PDF rect's `llx`
                 // / `lly` is its BOTTOM-left. A quad built from the unswapped
@@ -113,7 +113,7 @@ fn selection_rects(
 }
 
 /// `redact-mark-selection-requested`: the count and the union of the marked boxes.
-fn trace_requested(page_index: usize, count: usize, rects: &[pdfcer_core::page_tree::Rect]) {
+fn trace_requested(page_index: usize, count: usize, rects: &[pdfcer_model::page_tree::Rect]) {
     // **`bbox` is what makes this line able to name the UNIT that was
     // marked**, and without it the line cannot.
     //
@@ -133,7 +133,7 @@ fn trace_requested(page_index: usize, count: usize, rects: &[pdfcer_core::page_t
     let bbox = rects
         .iter()
         .copied()
-        .reduce(|acc, r| pdfcer_core::page_tree::Rect {
+        .reduce(|acc, r| pdfcer_model::page_tree::Rect {
             llx: acc.llx.min(r.llx),
             lly: acc.lly.min(r.lly),
             urx: acc.urx.max(r.urx),

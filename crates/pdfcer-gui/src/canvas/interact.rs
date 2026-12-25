@@ -644,7 +644,7 @@ pub(super) fn interact(
                 if let Some(page) = doc.current_page()
                     && let Some((start, end)) = markup::band::endpoints(from, to, page)
                 {
-                    let rect = pdfcer_core::page_tree::Rect {
+                    let rect = pdfcer_model::page_tree::Rect {
                         llx: start.0.min(end.0),
                         lly: start.1.min(end.1),
                         urx: start.0.max(end.0),
@@ -713,7 +713,7 @@ pub(super) fn interact(
                     FieldAction::Begin {
                         page: page_index,
                         kind,
-                        rect: pdfcer_core::page_tree::Rect {
+                        rect: pdfcer_model::page_tree::Rect {
                             llx: start.0.min(end.0),
                             lly: start.1.min(end.1),
                             urx: start.0.max(end.0),

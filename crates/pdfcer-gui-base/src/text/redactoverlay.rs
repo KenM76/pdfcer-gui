@@ -1,7 +1,7 @@
 //! # `text::redactoverlay` — how each redaction's overlay mark was drawn
 //!
 //! The words for `redact::disclosures::overlays`: the six overlay counts of
-//! `pdfcer_core::redact::RedactionReport`, one sentence each, said only when
+//! `pdfcer_redact::RedactionReport`, one sentence each, said only when
 //! non-zero.
 
 /// Overlays cut back to the page edge.

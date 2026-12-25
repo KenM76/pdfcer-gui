@@ -76,7 +76,7 @@ fn jxl_bytes(
 
 pub(super) fn raster_bytes(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     scale: f32,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
@@ -150,7 +150,7 @@ pub(super) fn raster_bytes(
 /// One page, recorded as SVG.
 pub(super) fn svg_bytes(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
 ) -> Result<Output, Failed> {
@@ -198,7 +198,7 @@ pub(super) fn svg_bytes(
 /// One page, recorded as a Windows Enhanced Metafile ([MS-EMF]).
 pub(super) fn emf_bytes(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
 ) -> Result<Output, Failed> {

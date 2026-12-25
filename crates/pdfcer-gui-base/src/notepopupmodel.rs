@@ -9,10 +9,10 @@
 use std::collections::BTreeSet;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::annot::{Annotation, ReplyType, page_annotations};
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
+use pdfcer_annot::annot::{Annotation, ReplyType, page_annotations};
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
 
 use crate::canvasmapping::annot_canvas_rect;
 
@@ -185,7 +185,7 @@ fn read_open(annotation: Option<bool>, popup: Option<bool>) -> bool {
 }
 
 /// An annotation `/Rect` in canvas space, or `None` when it is unusable.
-fn canvas_rect(rect: pdfcer_core::page_tree::Rect, page: &Page) -> Option<Rect> {
+fn canvas_rect(rect: pdfcer_model::page_tree::Rect, page: &Page) -> Option<Rect> {
     annot_canvas_rect([rect.llx, rect.lly, rect.urx, rect.ury], page)
 }
 
@@ -415,9 +415,9 @@ mod tests {
     #[test]
     fn the_fixture_carries_a_real_thread_with_words_an_author_and_a_date() {
         let path = fixture();
-        let doc = pdfcer_core::document::Document::load(&path)
+        let doc = pdfcer_model::document::Document::load(&path)
             .expect("fixtures/comment-note.pdf loads — regenerate it with tools/gen-comment-note-fixture.py");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(doc);
         let view = session.view();
         let notes = notes_on(&view, &pages[0]);

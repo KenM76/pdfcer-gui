@@ -2,16 +2,16 @@
 //!
 //! ## Why this module exists, and it is not "to hold a struct"
 //!
-//! `pdfcer_core::settings::Settings` is the operator's answers to questions
+//! `pdfcer_settings::Settings` is the operator's answers to questions
 //! the PDF standard declines to answer. Loading them is easy; **honouring**
 //! them is where the old shell failed, and it failed silently.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settings.md`.
 
-use pdfcer_core::settings::Settings;
-use pdfcer_core::text_extract::ExtractOptions;
-use pdfcer_core::writer::SaveOptions;
+use pdfcer_model::writer::SaveOptions;
 use pdfcer_render::RenderOptions;
+use pdfcer_settings::Settings;
+use pdfcer_text::text_extract::ExtractOptions;
 
 /// The image-decode budget and pixel cap the renderer checks every picture
 /// against: the operator's figures, else half this machine's physical memory
@@ -37,7 +37,8 @@ pub trait SettingsExt {
     ///
     /// See the implementation for what it applies and for the finding that
     /// produced it.
-    fn open_session(&self, doc: pdfcer_core::document::Document) -> pdfcer_core::edit::EditSession;
+    fn open_session(&self, doc: pdfcer_model::document::Document)
+    -> pdfcer_core::edit::EditSession;
 }
 
 impl SettingsExt for Settings {
@@ -52,7 +53,10 @@ impl SettingsExt for Settings {
     }
 
     /// **Every editing session in the application starts here.**
-    fn open_session(&self, doc: pdfcer_core::document::Document) -> pdfcer_core::edit::EditSession {
+    fn open_session(
+        &self,
+        doc: pdfcer_model::document::Document,
+    ) -> pdfcer_core::edit::EditSession {
         let mut session = pdfcer_core::edit::EditSession::new(doc);
         session.set_quad_point_order(self.quad_point_order);
         session.set_widget_tab_tail(self.widget_tab_tail);
@@ -137,7 +141,7 @@ impl SettingsExt for Settings {
 #[cfg(test)]
 mod tests {
     use super::SettingsExt;
-    use pdfcer_core::settings::Settings;
+    use pdfcer_settings::Settings;
 
     #[test]
     fn extraction_takes_both_word_gap_settings() {

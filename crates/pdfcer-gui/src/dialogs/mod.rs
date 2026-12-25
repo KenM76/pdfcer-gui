@@ -698,7 +698,7 @@ pub struct Frame<'a> {
     /// **when they pressed the button** — `actions::RedactAction::BySearch`'s
     /// rule, and the reason it is a rule is that the mark's colour is baked into
     /// the annotation at creation and no verb modifies one afterwards.
-    pub redact_appearance: pdfcer_core::annot_author::RedactAppearance,
+    pub redact_appearance: pdfcer_forms::annot_author::RedactAppearance,
 }
 
 impl DialogsState {
@@ -719,7 +719,7 @@ impl DialogsState {
     pub fn deliver_placement(
         &mut self,
         kind: crate::canvas::placing::PlaceKind,
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         page: usize,
     ) {
         match kind {

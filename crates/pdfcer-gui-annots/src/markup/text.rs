@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/text.md`.
 
-use pdfcer_core::annot_author::{MarkupSpec, Quad};
+use pdfcer_forms::annot_author::{MarkupSpec, Quad};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::textselection::TextSelection;
@@ -221,9 +221,9 @@ pub fn selection_for_test(page: usize, epoch: u64, page_quads: Vec<Quad>) -> Tex
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::annot_author::Color;
-    use pdfcer_core::annot_author::TextMarkupKind;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_forms::annot_author::Color;
+    use pdfcer_forms::annot_author::TextMarkupKind;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     /// One line's worth of quad, at a plausible page position.
     fn quad(y: f64) -> Quad {

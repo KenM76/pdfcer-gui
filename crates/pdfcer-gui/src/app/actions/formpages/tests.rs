@@ -26,8 +26,8 @@ struct PageBox {
 }
 
 fn open_at(path: &Path) -> OpenDoc {
-    let doc = pdfcer_core::document::Document::load(path).expect("the document loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(path).expect("the document loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     OpenDoc::new(
         path.to_path_buf(),
         pdfcer_core::edit::EditSession::new(doc),
@@ -36,7 +36,7 @@ fn open_at(path: &Path) -> OpenDoc {
 }
 
 /// The laid pages, each with the value every page-background item takes.
-fn laid(doc: &OpenDoc) -> pdfcer_core::xfa::XfaLayout {
+fn laid(doc: &OpenDoc) -> pdfcer_xfa::XfaLayout {
     let env = crate::app::settings::SettingsExt::render_options(&doc.settings).fonts;
     let fonts = pdfcer_render::font::xfa_fonts(&env);
     let (_, layout) = lay_out(
@@ -50,7 +50,7 @@ fn laid(doc: &OpenDoc) -> pdfcer_core::xfa::XfaLayout {
 
 /// The first visible field on each laid page that sits under that page's
 /// page area and whose name mentions "page", in page order.
-fn page_boxes(layout: &pdfcer_core::xfa::XfaLayout) -> Vec<PageBox> {
+fn page_boxes(layout: &pdfcer_xfa::XfaLayout) -> Vec<PageBox> {
     layout
         .pages
         .iter()
@@ -58,7 +58,7 @@ fn page_boxes(layout: &pdfcer_core::xfa::XfaLayout) -> Vec<PageBox> {
             page.items
                 .iter()
                 .find(|i| {
-                    i.kind == pdfcer_core::xfa::ContainerKind::Field
+                    i.kind == pdfcer_xfa::ContainerKind::Field
                         && i.visible
                         && i.path.starts_with(&page.page_area)
                         && i.name
@@ -74,7 +74,7 @@ fn page_boxes(layout: &pdfcer_core::xfa::XfaLayout) -> Vec<PageBox> {
 }
 
 /// What each box reads in `layout`, by its own page.
-fn read_back(layout: &pdfcer_core::xfa::XfaLayout, boxes: &[PageBox]) -> Vec<String> {
+fn read_back(layout: &pdfcer_xfa::XfaLayout, boxes: &[PageBox]) -> Vec<String> {
     boxes
         .iter()
         .map(|b| {

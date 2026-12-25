@@ -198,7 +198,7 @@ mod tests {
         const ADDED: &str = "composition probe";
 
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/paragraph.pdf");
-        let doc = pdfcer_core::document::Document::load(std::path::Path::new(path))
+        let doc = pdfcer_model::document::Document::load(std::path::Path::new(path))
             .expect("fixtures/paragraph.pdf must load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
 
@@ -230,12 +230,12 @@ mod tests {
         // the claim is about what the operator sees in an unsaved session,
         // which is where the loss would have happened.
         let view = session.view();
-        let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-        let text = pdfcer_core::text_extract::extract_page_view(
+        let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+        let text = pdfcer_text::text_extract::extract_page_view(
             &view,
             &pages[0],
             0,
-            &pdfcer_core::text_extract::ExtractOptions::default(),
+            &pdfcer_text::text_extract::ExtractOptions::default(),
         )
         .expect("the page must still extract after a reflow");
         let survived = text.runs.iter().any(|r| r.text.contains(ADDED));

@@ -1,9 +1,9 @@
 //! # `panels::align::commit` — canvas moves as one engine edit
 
 use egui::Vec2;
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::vector::{Matrix, Point as PagePoint};
 use pdfcer_gui_align::pdfcer_align::{Move, Placement};
+use pdfcer_model::page_tree::Page;
 
 use super::measure::on_canvas;
 use super::{Declined, Measured, leftout};

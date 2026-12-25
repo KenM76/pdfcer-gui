@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/redact/disclosures.md`.
 
 use egui_shell::theme::Theme;
-use pdfcer_core::redact::{CarrierAction, RedactionReport};
+use pdfcer_redact::{CarrierAction, RedactionReport};
 
 use crate::text::redact as t;
 
@@ -305,7 +305,7 @@ pub fn overlay_lines(report: &RedactionReport) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::redact::CarrierStatus;
+    use pdfcer_redact::CarrierStatus;
 
     /// A report carrying exactly the carriers described.
     fn report_with(carriers: &[(&'static str, CarrierAction)]) -> RedactionReport {

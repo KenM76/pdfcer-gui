@@ -9,8 +9,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimension_groups/identity.md`.
 
 use egui::Ui;
-use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimensionModel, Group, GroupId};
 use pdfcer_core::edit::GroupDeletion;
+use pdfcer_dimension::{DEFAULT_GROUP_ID, DimensionModel, Group, GroupId};
 
 use crate::text::dimension_groups as t;
 use pdfcer_gui_base::appaction::Action;

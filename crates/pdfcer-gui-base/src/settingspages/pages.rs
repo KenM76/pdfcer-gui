@@ -22,7 +22,7 @@
 
 use egui::Ui;
 use pdfcer_core::pageops::SeparationPolicy;
-use pdfcer_core::settings::MissingAppearanceState;
+use pdfcer_settings::MissingAppearanceState;
 
 use super::{Draft, widgets};
 use crate::prefs::PageLabelPolicy;

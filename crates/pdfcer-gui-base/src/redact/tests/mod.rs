@@ -41,10 +41,10 @@ use super::*;
 /// is sound under a fixed scope, that one proves the scope is the operator's
 /// to choose and that choosing it changes the file.
 mod reach;
-use pdfcer_core::annot_author::{Quad, RedactSpec};
-use pdfcer_core::page_tree::{self, Rect};
-use pdfcer_core::text_extract::{self, ExtractOptions};
-use pdfcer_core::vartext::Quadding;
+use pdfcer_fonts::vartext::Quadding;
+use pdfcer_forms::annot_author::{Quad, RedactSpec};
+use pdfcer_model::page_tree::{self, Rect};
+use pdfcer_text::text_extract::{self, ExtractOptions};
 
 /// The secret this suite proves the absence of.
 ///
@@ -578,7 +578,7 @@ fn staged_session() -> EditSession {
 /// refused BY NAME.**
 #[test]
 fn both_ordinary_save_modes_are_refused_by_name_while_staged() {
-    use pdfcer_core::writer::WriteError;
+    use pdfcer_model::writer::WriteError;
 
     let session = staged_session();
 
@@ -866,8 +866,8 @@ fn the_staging_and_the_undo_log_both_survive_the_save() {
 /// `fixtures/a1-titleblock.pdf`.
 #[test]
 fn a_real_drawing_survives_the_staged_route() {
-    use pdfcer_core::text_extract::{self, ExtractOptions};
-    use pdfcer_core::writer::WriteError;
+    use pdfcer_model::writer::WriteError;
+    use pdfcer_text::text_extract::{self, ExtractOptions};
 
     // ui-text-exempt: a word in a test fixture, matched against extracted text.
     const TERM: &str = "FOUNDATION";
@@ -995,7 +995,7 @@ fn the_residual_count_matches_the_disclosed_list_except_for_promotion() {
 
     prepared
         .promoted_by_materialisation
-        .push(pdfcer_core::object::ObjId {
+        .push(pdfcer_model::object::ObjId {
             num: 7,
             generation: 0,
         });
@@ -1032,7 +1032,7 @@ fn where_do_the_survivors_live_on_his_drawing() {
         println!("SKIP: {path} is not present");
         return;
     }
-    let doc = pdfcer_core::document::Document::load(p).expect("his file loads");
+    let doc = pdfcer_model::document::Document::load(p).expect("his file loads");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
     let (b, run_text): (Rect, String) = {
         let view = session.view();

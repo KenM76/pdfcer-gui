@@ -381,7 +381,7 @@ mod tests {
         let Some(Placing { kind, .. }) = &by_click.placing else {
             panic!("a dimension waits to be placed")
         };
-        let pdfcer_core::dimension::DimensionKind::Circular { fit, .. } = kind else {
+        let pdfcer_dimension::DimensionKind::Circular { fit, .. } = kind else {
             panic!("a circular dimension")
         };
         assert!(

@@ -11,7 +11,7 @@ mod parts;
 mod style;
 
 use egui::Ui;
-use pdfcer_core::dimension::{DEFAULT_GROUP_ID, DimStandard, Group, GroupId, NumberFormat, Unit};
+use pdfcer_dimension::{DEFAULT_GROUP_ID, DimStandard, Group, GroupId, NumberFormat, Unit};
 
 use crate::text::dimension_groups as t;
 use pdfcer_gui_base::appaction::Action;
@@ -130,7 +130,7 @@ pub struct DimensionGroupsUi {
 }
 
 impl Default for DimensionGroupsUi {
-    /// Hand-written, and `pdfcer_core::dimension::Unit` is why.
+    /// Hand-written, and `pdfcer_dimension::Unit` is why.
     fn default() -> Self {
         Self {
             // Nothing has been laid out yet, so nothing has overflowed.
@@ -233,7 +233,7 @@ impl DimensionGroupsUi {
         &mut self,
         ui: &mut Ui,
         ctx: &egui::Context,
-        model: &pdfcer_core::dimension::DimensionModel,
+        model: &pdfcer_dimension::DimensionModel,
         active: GroupId,
         actions: &mut Vec<Action>,
     ) {
@@ -268,7 +268,7 @@ impl DimensionGroupsUi {
         &mut self,
         ui: &mut Ui,
         ctx: &egui::Context,
-        model: &pdfcer_core::dimension::DimensionModel,
+        model: &pdfcer_dimension::DimensionModel,
         active: GroupId,
         actions: &mut Vec<Action>,
     ) {
@@ -345,7 +345,7 @@ impl DimensionGroupsUi {
     fn selected_group(
         &mut self,
         ui: &mut Ui,
-        model: &pdfcer_core::dimension::DimensionModel,
+        model: &pdfcer_dimension::DimensionModel,
         actions: &mut Vec<Action>,
     ) {
         let Some(group) = self.selected.and_then(|id| model.group(id)) else {
@@ -435,7 +435,7 @@ impl DimensionGroupsUi {
     fn add_group(
         &mut self,
         ui: &mut Ui,
-        model: &pdfcer_core::dimension::DimensionModel,
+        model: &pdfcer_dimension::DimensionModel,
         actions: &mut Vec<Action>,
     ) {
         section(ui, "add", t::new_heading(), false, |ui| {
@@ -448,7 +448,7 @@ impl DimensionGroupsUi {
     fn add_group_body(
         &mut self,
         ui: &mut Ui,
-        model: &pdfcer_core::dimension::DimensionModel,
+        model: &pdfcer_dimension::DimensionModel,
         actions: &mut Vec<Action>,
     ) {
         ui.horizontal(|ui| {
@@ -547,7 +547,7 @@ impl DimensionGroupsUi {
 
     /// The new group's scale: its own, or another group's converted to the
     /// new unit.
-    fn new_scale_source(&mut self, ui: &mut Ui, model: &pdfcer_core::dimension::DimensionModel) {
+    fn new_scale_source(&mut self, ui: &mut Ui, model: &pdfcer_dimension::DimensionModel) {
         if self
             .new_scale_from
             .is_some_and(|g| model.group(g).is_none())
@@ -620,7 +620,7 @@ fn unit_row(ui: &mut Ui, group: &Group, actions: &mut Vec<Action>) {
 /// The drafting-standard section's body.
 fn standard_section(
     ui: &mut Ui,
-    model: &pdfcer_core::dimension::DimensionModel,
+    model: &pdfcer_dimension::DimensionModel,
     group: &Group,
     actions: &mut Vec<Action>,
 ) {

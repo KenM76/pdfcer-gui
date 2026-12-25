@@ -58,13 +58,13 @@ pub enum PendingIntent {
     /// empty undo stack — which is precisely why it belongs here rather than
     /// beside the harmless commands.
     ///
-    /// It carries the [`pdfcer_core::document::LoadOptions`] across the
+    /// It carries the [`pdfcer_model::document::LoadOptions`] across the
     /// dialog rather than re-deriving them on the other side. The operator
     /// chose a reading and then answered a question about saving; the answer
     /// must not be able to change which reading they get.
     Reread {
         /// The reading the operator asked for, held until they have answered.
-        options: pdfcer_core::document::LoadOptions,
+        options: pdfcer_model::document::LoadOptions,
     },
 }
 

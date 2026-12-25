@@ -1,8 +1,8 @@
 //! Tests for `crate::app::status::anomalies`, kept in the gui because they reach gui modules.
 
 use crate::app::status::anomalies::*;
-use pdfcer_core::document::LoadAnomaly;
-use pdfcer_core::object::{Name, ObjId, Object};
+use pdfcer_model::document::LoadAnomaly;
+use pdfcer_model::object::{Name, ObjId, Object};
 
 /// The file behind engine decision 145, as far as this shell can build it:
 /// a doubled `/PageMode` in object 57, and a stream one object later whose

@@ -4,9 +4,9 @@
 //! Read back rather than echoed from the request, so a verb that accepted the
 //! style and wrote something else shows the difference.
 
-use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec};
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::object::{ObjId, Object};
+use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
+use pdfcer_model::object::{ObjId, Object};
 
 /// The trace line's first token. Distinct from the funnel's `set-markup-style`.
 const TRACE: &str = "set-markup-style-applied"; // ui-text-exempt: diagnostic trace name
@@ -21,7 +21,7 @@ pub fn trace_applied(session: &EditSession, id: ObjId) {
         let graph = session.graph();
         let spec = match session.value(id) {
             Some(Object::Dict(dict)) => {
-                pdfcer_core::annot_author::spec_from_dict(&graph, dict).ok()
+                pdfcer_forms::annot_author::spec_from_dict(&graph, dict).ok()
             }
             _ => None,
         };

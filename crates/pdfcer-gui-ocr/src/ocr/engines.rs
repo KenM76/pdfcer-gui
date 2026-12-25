@@ -104,16 +104,13 @@ mod tests {
     #[test]
     #[cfg(feature = "ocrcer")]
     fn the_ocrcer_names_are_the_engines() {
-        assert_eq!(
-            OCRCER_MODEL_FILE,
-            pdfcer_core::ocr::engine_ocrcer::MODEL_FILE
-        );
+        assert_eq!(OCRCER_MODEL_FILE, pdfcer_ocr::engine_ocrcer::MODEL_FILE);
     }
 
     /// Load a bare model folder of `engine` the way a run does.
     #[cfg(any(feature = "paddle", feature = "ocrcer"))]
     fn load_bare(engine: EngineId, dir: &std::path::Path) -> RunnerError {
-        let model = pdfcer_core::ocr::addons::OcrModel {
+        let model = pdfcer_ocr::addons::OcrModel {
             name: engine.key().to_owned(),
             engine: engine.key().to_owned(),
             folder: dir.to_path_buf(),
@@ -135,7 +132,7 @@ mod tests {
     fn a_corrupt_paddle_model_is_refused_by_the_engine() {
         let dir = std::env::temp_dir().join(format!("pdfcer-paddle-bad-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
-        use pdfcer_core::ocr::engine_paddle::{DETECTION_MODEL, RECOGNITION_MODEL};
+        use pdfcer_ocr::engine_paddle::{DETECTION_MODEL, RECOGNITION_MODEL};
         for f in [DETECTION_MODEL, RECOGNITION_MODEL] {
             std::fs::write(dir.join(f), b"not a model").expect("write");
         }

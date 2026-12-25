@@ -1,7 +1,7 @@
 //! # `widgets::output` — Recognise text's output choice
 //!
 //! Searchable image (the default: invisible words over the untouched scan) or
-//! editable text and images (`pdfcer_core::ocr::editable`: recognised words
+//! editable text and images (`pdfcer_ocr::editable`: recognised words
 //! erased from the scan and written as visible text). Under the editable
 //! choice, *Keep the scan lossless* asks the engine to store the rewritten
 //! scan as `EditableImageCodec::Flate` rather than matching its source, which
@@ -9,7 +9,7 @@
 //! default. The report's sentences reach the operator through
 //! `OcrLayerReport::disclosures`.
 
-use pdfcer_core::ocr::editable::{EditableImageCodec, EditableTextOptions, OcrOutput};
+use pdfcer_ocr::editable::{EditableImageCodec, EditableTextOptions, OcrOutput};
 
 use crate::text::ocroutput as t;
 

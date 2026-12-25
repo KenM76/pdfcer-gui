@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 /// module accounts for.**
 ///
 /// The **last path segment**, not the whole path, because the path is a
-/// spelling decision (`pdfcer_core::redact::apply_redactions` today, a `use`
+/// spelling decision (`pdfcer_redact::apply_redactions` today, a `use`
 /// away from a bare `apply_redactions` tomorrow) and the function is the fact.
 /// The same reduction `reach.rs` makes for its guard functions, for the same
 /// reason.
@@ -345,7 +345,7 @@ mod tests {
             r####"
 //! A doc comment naming {verb}, which calls nothing.
 
-use pdfcer_core::redact::{verb};
+use pdfcer_redact::{verb};
 
 /// Another mention of {verb}, in prose.
 fn real() {{
@@ -395,7 +395,7 @@ fn real() {{
         let verb = FIXTURE_SUBJECT;
         let planted = format!(
             "{}\nfn sneaky() {{ let f = || {{ let _ = \
-             pdfcer_core::redact::{verb}(&d, &o); }}; f(); }}\n",
+             pdfcer_redact::{verb}(&d, &o); }}; f(); }}\n",
             fixture()
         );
         assert_eq!(

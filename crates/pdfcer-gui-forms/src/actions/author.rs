@@ -20,9 +20,9 @@ use pdfcer_core::edit::{
     BorderSpec, ChoiceOption, EditError, EditSession, FieldAuthorOutcome, NewCheckBox,
     NewChoiceField, NewPushButton, NewRadioButton, NewTextField, TooltipChoice,
 };
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::formdraft::Draft;
 use pdfcer_gui_base::formfieldkind::FormFieldKind as K;
+use pdfcer_model::page_tree::Rect;
 
 use super::host::{FieldDoc, vector_edit};
 
@@ -33,7 +33,7 @@ struct Common {
     rect: Rect,
     tooltip: TooltipChoice,
     border: BorderSpec,
-    chrome: pdfcer_core::annot_author::WidgetChrome,
+    chrome: pdfcer_forms::annot_author::WidgetChrome,
 }
 
 /// What happened after the field was placed: a refused second verb (said as
@@ -65,7 +65,7 @@ pub fn author(doc: &mut FieldDoc<'_>, page: usize, rect: Rect, draft: &Draft) {
             style: draft.border_style,
             width: draft.border_width.max(0.0),
         },
-        chrome: pdfcer_core::annot_author::WidgetChrome::new(draft.background, draft.border_color),
+        chrome: pdfcer_forms::annot_author::WidgetChrome::new(draft.background, draft.border_color),
     };
     // The epoch BEFORE: the funnel bumps it only on success, and that is the
     // one signal of success available outside the closure.

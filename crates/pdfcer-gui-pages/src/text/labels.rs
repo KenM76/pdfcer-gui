@@ -3,7 +3,7 @@
 //! Consumed by `pdfcer_gui_pages::dialogs::labels` and the labels arms of
 //! `pdfcer_gui::app::actions::pages`.
 
-use pdfcer_core::page_labels::{LabelFormat, LabelRange, LabelStyle};
+use pdfcer_pagemarks::page_labels::{LabelFormat, LabelRange, LabelStyle};
 
 /// The window's title.
 #[must_use]

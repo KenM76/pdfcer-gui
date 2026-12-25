@@ -8,9 +8,9 @@
 //! released. The chords are bound to the `markup.*` ids and reach both, as
 //! `super::arrange`'s do.
 
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::{ObjId, Object};
 use pdfcer_core::vector::{ImageSource, VectorObject};
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::{ObjId, Object};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;

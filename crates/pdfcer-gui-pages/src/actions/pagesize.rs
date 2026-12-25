@@ -10,9 +10,10 @@ use pdfcer_core::edit::{
     CropBoxEntry, CropFollow, EditError, EditSession, MediaBoxChange, MediaBoxEntry, PageBox,
     PageBoxChange, PageBoxEdit, PageResize,
 };
-use pdfcer_core::page_tree::Rect;
 use pdfcer_core::pageops::{OrientationPolicy, ScaleMode, ScaleReport, ScaleRequest};
+use pdfcer_model::page_tree::Rect;
 
+use crate::text::page_scale as ts;
 use crate::text::page_size as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -66,7 +67,7 @@ impl SheetSurvey {
     #[must_use]
     pub fn uniform(&self) -> Option<Rect> {
         let first = *self.boxes.first()?;
-        let tol = pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE;
+        let tol = pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE;
         self.boxes
             .iter()
             .all(|r| {
@@ -77,10 +78,10 @@ impl SheetSurvey {
     }
 
     /// How many distinct sizes the pick holds, to
-    /// [`pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE`].
+    /// [`pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE`].
     #[must_use]
     pub fn distinct_sizes(&self) -> usize {
-        let tol = pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE;
+        let tol = pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE;
         let mut seen: Vec<Rect> = Vec::new();
         for r in &self.boxes {
             if !seen.iter().any(|s| {
@@ -176,7 +177,7 @@ pub fn survey(doc: &OpenDoc, pages: &[usize]) -> SheetSurvey {
     // The corner every operand shares, if they share one. Compared with the
     // classify tolerance rather than exactly, for `SheetSurvey::uniform`'s
     // reason: a producer that wrote `0.0001` for a corner has not moved it.
-    let tol = pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE;
+    let tol = pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE;
     let common_origin = boxes.first().map(|r| (r.llx, r.lly)).filter(|&(x, y)| {
         boxes
             .iter()
@@ -382,10 +383,10 @@ pub fn crop(session: &mut EditSession, edits: &[PageBoxEdit]) -> Result<Vec<Stri
 /// The engine's refusals, raised before anything is written.
 pub fn bates(
     session: &mut EditSession,
-    stamp: &pdfcer_core::bates::BatesStamp,
+    stamp: &pdfcer_pagemarks::bates::BatesStamp,
     first: u64,
 ) -> Result<Vec<String>, EditError> {
-    let pdfcer_core::bates::BatesOutcome {
+    let pdfcer_pagemarks::bates::BatesOutcome {
         pages,
         first_label,
         last_label,
@@ -417,7 +418,8 @@ pub fn remove_bates(
     session: &mut EditSession,
     pages: Option<&[usize]>,
 ) -> Result<Vec<String>, EditError> {
-    let pdfcer_core::bates::BatesRemoval { pages, labels, .. } = session.remove_bates(pages)?;
+    let pdfcer_pagemarks::bates::BatesRemoval { pages, labels, .. } =
+        session.remove_bates(pages)?;
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
@@ -436,7 +438,7 @@ pub fn remove_bates(
 /// How many changes ended in `want`.
 /// Publish `page-size-sheet` for each of `pages` from the session's page tree
 /// as it now is, and return that tree.
-fn trace_sheets(session: &EditSession, pages: &[usize]) -> Vec<pdfcer_core::page_tree::Page> {
+fn trace_sheets(session: &EditSession, pages: &[usize]) -> Vec<pdfcer_model::page_tree::Page> {
     let after = session.pages().unwrap_or_default();
     for &index in pages {
         let media = after.get(index).map(|page| page.media_box);
@@ -482,7 +484,7 @@ pub fn scale(
     crate::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
-            "page-scale-applied n={} mode={:?} scale_min={lo:.4} scale_max={hi:.4} flipped={} annotations={} measures={} destinations={} geo_unchanged={} patterns={} patterns_unchanged={} overflow={hidden}",
+            "page-scale-applied n={} mode={:?} scale_min={lo:.4} scale_max={hi:.4} flipped={} annotations={} measures={} destinations={} geo_unchanged={} patterns={} patterns_unchanged={} overflow={hidden} measures_in_place={} measures_copied={} measures_reused={} viewports_copied={} annotations_copied={} links_repointed={}",
             report.pages.len(),
             request.mode,
             report
@@ -496,6 +498,12 @@ pub fn scale(
             report.geo_measures_unchanged,
             report.pages.iter().map(|p| p.patterns).sum::<usize>(),
             report.patterns_unchanged,
+            report.measures_rescaled_in_place,
+            report.measures_copied,
+            report.measures_reused,
+            report.viewports_copied,
+            report.annotations_copied,
+            report.annotation_links_repointed,
         )
     });
     let mut notes = Vec::new();
@@ -507,6 +515,14 @@ pub fn scale(
     }
     if report.patterns_unchanged > 0 {
         notes.push(t::disclosure_patterns_unchanged(report.patterns_unchanged));
+    }
+    notes.extend(ts::disclosure_shared_copied(
+        report.measures_copied,
+        report.viewports_copied,
+        report.annotations_copied,
+    ));
+    if report.measures_reused > 0 {
+        notes.push(ts::disclosure_measures_reused(report.measures_reused));
     }
     Ok(notes)
 }
@@ -808,8 +824,8 @@ mod tests {
         let (doc, _pages) = pdfcer_gui_base::blank::document().expect("the template parses");
         let mut session = EditSession::new(doc);
 
-        let a1 =
-            pdfcer_core::paper::PaperSize::A1.rect_with(pdfcer_core::paper::Orientation::Portrait);
+        let a1 = pdfcer_model::paper::PaperSize::A1
+            .rect_with(pdfcer_model::paper::Orientation::Portrait);
         let notes = set(&mut session, &[0], a1).expect("a blank page can be resized");
         let media = session.pages().expect("the page tree walks")[0].media_box;
         assert!(
@@ -822,8 +838,8 @@ mod tests {
             "growing a sheet loses nothing and owes the operator no sentence: {notes:?}"
         );
 
-        let a5 =
-            pdfcer_core::paper::PaperSize::A5.rect_with(pdfcer_core::paper::Orientation::Portrait);
+        let a5 = pdfcer_model::paper::PaperSize::A5
+            .rect_with(pdfcer_model::paper::Orientation::Portrait);
         let notes = set(&mut session, &[0], a5).expect("and shrunk again");
         let media = session.pages().expect("the page tree walks")[0].media_box;
         assert!(
@@ -866,8 +882,8 @@ mod tests {
     #[test]
     fn an_origin_anchored_sheet_is_exactly_the_engines_rectangle() {
         let survey = survey_of(vec![Rect::from_corners(0.0, 0.0, 2383.94, 1683.78)]);
-        let engine =
-            pdfcer_core::paper::PaperSize::A4.rect_with(pdfcer_core::paper::Orientation::Portrait);
+        let engine = pdfcer_model::paper::PaperSize::A4
+            .rect_with(pdfcer_model::paper::Orientation::Portrait);
         let ours = survey.target_rect(engine.width(), engine.height());
         assert!((ours.llx - engine.llx).abs() < f64::EPSILON, "{ours:?}");
         assert!((ours.lly - engine.lly).abs() < f64::EPSILON, "{ours:?}");

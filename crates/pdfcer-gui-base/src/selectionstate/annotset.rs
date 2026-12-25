@@ -5,9 +5,9 @@
 //! [`SelectionState::annot`] — grips, Properties, Delete. The others are
 //! outlined without grips and are what Align and Distribute add to it.
 
-use pdfcer_core::annot::Annotation;
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::view::DocumentView;
+use pdfcer_annot::annot::Annotation;
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::DocumentView;
 
 use super::SelectionState;
 use crate::annotselection::AnnotSelection;

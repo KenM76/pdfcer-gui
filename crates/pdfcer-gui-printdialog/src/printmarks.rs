@@ -9,8 +9,8 @@
 //! The scope rule is Bates numbering's (`dialogs::bates`).
 
 use egui::Ui;
-use pdfcer_core::printer_marks::PrinterMarks;
 use pdfcer_gui_base::entry;
+use pdfcer_pagemarks::printer_marks::PrinterMarks;
 
 use crate::text::printmarks as t;
 use pdfcer_gui_base::appaction::Action;
@@ -71,7 +71,7 @@ impl MarksForm {
         m.check().map_err(|e| t::problem(&e))?;
         if pages.is_empty() {
             return Err(t::problem(
-                &pdfcer_core::printer_marks::PrinterMarksError::NoPages,
+                &pdfcer_pagemarks::printer_marks::PrinterMarksError::NoPages,
             ));
         }
         m.pages = Some(pages.to_vec());

@@ -273,7 +273,7 @@ mod tests {
     /// carries exactly one standard-14 face (`Helvetica`) and no other font.
     fn preflight_for_paragraph() -> pdfcer_core::text_edit::FontPreflight {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/paragraph.pdf");
-        let doc = pdfcer_core::document::Document::load(std::path::Path::new(path))
+        let doc = pdfcer_model::document::Document::load(std::path::Path::new(path))
             .expect("fixtures/paragraph.pdf must load");
         let session = pdfcer_core::edit::EditSession::new(doc);
         session

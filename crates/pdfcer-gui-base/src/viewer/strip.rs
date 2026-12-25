@@ -9,7 +9,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/viewer/strip.md`.
 
 use egui::{Pos2, Rect, Vec2, pos2, vec2};
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 use super::display::PageDisplay;
 use super::{max_zoom_for_page, page_extent_pts};
@@ -422,8 +422,8 @@ mod tests {
     const NORMAL: crate::renderquality::RenderQuality = crate::renderquality::RenderQuality::Normal;
 
     use super::*;
-    use pdfcer_core::object::ObjId;
-    use pdfcer_core::page_tree::Rect as PageRect;
+    use pdfcer_model::object::ObjId;
+    use pdfcer_model::page_tree::Rect as PageRect;
 
     /// A `w`×`h` page with no rotation — enough for the geometry, which reads
     /// only `crop_box` and `rotate`.

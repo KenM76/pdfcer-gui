@@ -2,8 +2,8 @@
 //! *Front looks along* drop-downs, and *Save views in the file*.
 
 use egui::Ui;
-use pdfcer_core::threed::ThreeDSavedView;
 use pdfcer_gui_base::icons::Icon;
+use pdfcer_threed::ThreeDSavedView;
 
 use pdfcer_3d_nav::Axis;
 

@@ -9,7 +9,6 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/vector.md`.
 
 use pdfcer_core::edit::{EditError, MarkupNote};
-use pdfcer_core::object::ObjId;
 use pdfcer_core::optimize::OptimizeError;
 use pdfcer_core::text_edit::FormatError;
 use pdfcer_core::vector::PageObjects;
@@ -17,6 +16,7 @@ use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::shapepreview::ShapePreview;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_model::object::ObjId;
 
 use crate::provider::ObjectModelProvider;
 

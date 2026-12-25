@@ -10,7 +10,7 @@
 
 use egui::Ui;
 use pdfcer_core::edit::WidgetEdit;
-use pdfcer_core::forms::{Field, Widget};
+use pdfcer_forms::forms::{Field, Widget};
 use pdfcer_gui_base::entry;
 
 use super::widgetedit::{ROTATE_LEFT_REGION, ROTATE_RIGHT_REGION, ROTATION_REGION};

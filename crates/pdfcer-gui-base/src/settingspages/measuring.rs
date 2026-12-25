@@ -6,7 +6,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/measuring.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::{MAX_PARALLEL_EPSILON_DEGREES, MIN_PARALLEL_EPSILON_DEGREES};
+use pdfcer_settings::{MAX_PARALLEL_EPSILON_DEGREES, MIN_PARALLEL_EPSILON_DEGREES};
 
 use super::{Draft, widgets};
 use crate::text::settings as t;
@@ -33,7 +33,7 @@ pub fn parallel(ui: &mut Ui, draft: &mut Draft) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::settings::{SettingNote, Settings};
+    use pdfcer_settings::{SettingNote, Settings};
 
     /// **The slider's range is the STORE's, and a hand-edited legal value
     /// survives opening this window.**

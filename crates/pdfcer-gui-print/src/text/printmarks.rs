@@ -4,7 +4,7 @@
 //! receipt, which discloses how far the sheets grew and which pages had no
 //! trim box of their own. Consumed by `pdfcer_gui_printdialog::printmarks`.
 
-use pdfcer_core::printer_marks::PrinterMarksError;
+use pdfcer_pagemarks::printer_marks::PrinterMarksError;
 
 /// The window's title.
 #[must_use]

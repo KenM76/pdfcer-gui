@@ -394,7 +394,7 @@ pub fn comment_row_rich_note_unreadable(reason: Option<&str>) -> String {
 
 /// The per-run breakdown, on hover over [`comment_row_rich_note`].
 #[must_use]
-pub fn comment_row_rich_note_breakdown(runs: &[pdfcer_core::richtext::Run]) -> String {
+pub fn comment_row_rich_note_breakdown(runs: &[pdfcer_forms::richtext::Run]) -> String {
     crate::text::richtext::breakdown("Each formatted part of this note:", runs)
 }
 

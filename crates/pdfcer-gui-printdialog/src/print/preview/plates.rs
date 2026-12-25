@@ -79,7 +79,7 @@ struct Pending {
 /// What [`PlateView::start`] renders.
 pub(super) struct Job {
     pub(super) session: Arc<pdfcer_core::edit::EditSession>,
-    pub(super) page: pdfcer_core::page_tree::Page,
+    pub(super) page: pdfcer_model::page_tree::Page,
     /// Document page index, for the trace.
     pub(super) index: usize,
     pub(super) scale: f32,

@@ -6,7 +6,7 @@
 //! offers the row, so a row is only drawn where the verb will accept it.
 
 use pdfcer_core::edit::{AnnotFlattenRefusal, AnnotFlattenRefusalReason, EditError};
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

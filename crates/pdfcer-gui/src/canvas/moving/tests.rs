@@ -31,8 +31,8 @@ use crate::app::actions::{CanvasDecline, VectorAction};
 use crate::canvas::selection::ClickHit;
 use crate::canvas::{target::TargetId, targetstub::StubTargets};
 use egui::{Rect, vec2};
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect as PageRect;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect as PageRect;
 
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
     Rect::from_min_size(Pos2::new(x, y), vec2(w, h))

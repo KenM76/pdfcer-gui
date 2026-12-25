@@ -1,7 +1,7 @@
 //! Words for a push button's icon rows in the Properties panel and for the
 //! outcome of choosing its picture.
 
-use pdfcer_core::annot_author::CaptionPosition;
+use pdfcer_forms::annot_author::CaptionPosition;
 
 /// The row's label.
 #[must_use]

@@ -15,7 +15,7 @@ use super::raster::blit_of;
 #[test]
 fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
     use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget, SelectionState};
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     let map = crate::canvas::mapping::PageMapping::new(
         Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),

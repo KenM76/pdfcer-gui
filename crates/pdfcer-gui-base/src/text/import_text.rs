@@ -109,12 +109,12 @@ pub const fn cancel() -> &'static str {
 
 /// **The label for one Standard-14 face**, as the chooser shows it.
 #[must_use]
-pub const fn face_name(face: pdfcer_core::fontdata::Std14) -> &'static str {
+pub const fn face_name(face: pdfcer_fonts::fontdata::Std14) -> &'static str {
     match face {
-        pdfcer_core::fontdata::Std14::HelveticaBold => "Helvetica Bold",
-        pdfcer_core::fontdata::Std14::TimesRoman => "Times Roman",
-        pdfcer_core::fontdata::Std14::TimesBold => "Times Bold",
-        pdfcer_core::fontdata::Std14::Courier => "Courier",
+        pdfcer_fonts::fontdata::Std14::HelveticaBold => "Helvetica Bold",
+        pdfcer_fonts::fontdata::Std14::TimesRoman => "Times Roman",
+        pdfcer_fonts::fontdata::Std14::TimesBold => "Times Bold",
+        pdfcer_fonts::fontdata::Std14::Courier => "Courier",
         _ => "Helvetica",
     }
 }

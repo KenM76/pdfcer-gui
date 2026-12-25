@@ -26,7 +26,7 @@ pub mod widgets;
 /// The region each theme radio publishes, suffixed with the preset's key.
 pub const REGION_THEME_PREFIX: &str = "settings.theme."; // ui-text-exempt: trace region name, never displayed
 
-use pdfcer_core::settings::Settings;
+use pdfcer_settings::Settings;
 
 use crate::defaultappsetting as defaultapp;
 
@@ -91,7 +91,7 @@ pub struct Draft {
     /// The shell's own preferences, in progress.
     ///
     /// **A second pair, not a second draft.** The window edits two stores —
-    /// `pdfcer_core::settings` and `crate::prefs` — and the operator must
+    /// `pdfcer_settings` and `crate::prefs` — and the operator must
     /// not be able to tell: one Cancel discards both, one Save writes both, and
     /// `is_dirty` is true if *either* moved. A separate draft per store would
     /// give the window two Save buttons or one that lied.

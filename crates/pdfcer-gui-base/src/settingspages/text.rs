@@ -21,7 +21,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/text.md`.
 
 use egui::Ui;
-use pdfcer_core::settings::{
+use pdfcer_settings::{
     ActualTextPrecedence, MAX_WORD_GAP_RATIO, MIN_WORD_GAP_RATIO, UnmappableCode,
 };
 

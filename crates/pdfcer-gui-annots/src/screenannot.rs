@@ -8,10 +8,10 @@
 
 use std::path::Path;
 
-use pdfcer_core::annot_author::{Color, MediaTempAccess, ScreenSpec, ScreenTrigger};
 use pdfcer_core::edit::MarkupOptions;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{Color, MediaTempAccess, ScreenSpec, ScreenTrigger};
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect;
 
 use crate::AnnotDoc;
 use crate::text::screenannot as t;

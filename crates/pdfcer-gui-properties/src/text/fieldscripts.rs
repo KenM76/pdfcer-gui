@@ -7,7 +7,7 @@
 //! enforce.
 
 use pdfcer_core::edit::FieldScriptChange;
-use pdfcer_core::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, ScriptClass, SimpleOp};
+use pdfcer_forms::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, ScriptClass, SimpleOp};
 
 use pdfcer_gui_base::fieldscript::{DraftError, FormatKind};
 
@@ -364,14 +364,14 @@ fn describe_format(f: &FormatHelper) -> String {
             format!("a percentage, {decimals} decimal places")
         }
         FormatHelper::Date { index } => {
-            let shown = pdfcer_core::form_script::datetime::date_format(*index).unwrap_or("?");
+            let shown = pdfcer_forms::form_script::datetime::date_format(*index).unwrap_or("?");
             format!("a date ({shown})")
         }
         FormatHelper::DateEx { format } => {
             format!("a date ({})", String::from_utf8_lossy(format))
         }
         FormatHelper::Time { index } => {
-            let shown = pdfcer_core::form_script::datetime::time_format(*index).unwrap_or("?");
+            let shown = pdfcer_forms::form_script::datetime::time_format(*index).unwrap_or("?");
             format!("a time ({shown})")
         }
         FormatHelper::Special { selector } => special_kind(*selector).to_lowercase(),

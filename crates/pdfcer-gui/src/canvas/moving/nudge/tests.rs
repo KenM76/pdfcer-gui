@@ -41,8 +41,8 @@ use crate::app::actions::VectorAction;
 use crate::canvas::selection::{AnnotSelection, AnnotTarget, ClickHit};
 use crate::canvas::{target::TargetId, targetstub::StubTargets};
 use egui::{Event, Key, Modifiers, RawInput};
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect as PageRect;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect as PageRect;
 
 /// The annotation every nudge case acts on.
 const MARK: ObjId = ObjId::new(7, 0);

@@ -189,9 +189,9 @@ fn selection_bytes(
     // raster side.
     let pdf = clip.to_pdf();
     let pdf_bytes = pdf.bytes.clone();
-    let clipped = pdfcer_core::document::Document::from_bytes(pdf.bytes)
+    let clipped = pdfcer_model::document::Document::from_bytes(pdf.bytes)
         .map_err(|error| Refusal::Render(error.to_string()))?;
-    let pages = pdfcer_core::page_tree::pages(&clipped)
+    let pages = pdfcer_model::page_tree::pages(&clipped)
         .map_err(|error| Refusal::Render(error.to_string()))?;
     let Some(page) = pages.first() else {
         return Err(Refusal::NoPage);

@@ -77,7 +77,7 @@
 //! end of that, so the number is a measured boundary rather than a lucky
 //! constant.
 
-use pdfcer_core::document::Document;
+use pdfcer_model::document::Document;
 use pdfcer_render::font::StrokeDisplay;
 
 /// Device pixels per PDF user-space unit — 400 %.
@@ -109,7 +109,7 @@ fn ink_at(display: StrokeDisplay) -> (u64, u64) {
         path.display()
     );
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let session = pdfcer_core::edit::EditSession::new(doc);
 
     let mut options = pdfcer_render::RenderOptions::default();
@@ -139,7 +139,7 @@ fn hairlined_at(display: StrokeDisplay) -> usize {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/a1-titleblock.pdf");
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let session = pdfcer_core::edit::EditSession::new(doc);
 
     let mut options = pdfcer_render::RenderOptions::default();
@@ -196,7 +196,7 @@ fn the_two_modes_are_identical_where_there_is_nothing_to_cap() {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/a1-titleblock.pdf");
         let doc = Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let session = pdfcer_core::edit::EditSession::new(doc);
         let mut options = pdfcer_render::RenderOptions::default();
         options.stroke_display = display;

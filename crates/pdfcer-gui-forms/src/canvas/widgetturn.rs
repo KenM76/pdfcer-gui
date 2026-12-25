@@ -68,7 +68,7 @@ pub fn target(ctx: &egui::Context, doc: &OpenDoc) -> Option<Arc<Target>> {
 
 fn read(doc: &OpenDoc, field: &str, index: usize) -> Option<Target> {
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view)?;
+    let form = pdfcer_forms::forms::parse_acroform(&view)?;
     let widget = form
         .fields
         .iter()

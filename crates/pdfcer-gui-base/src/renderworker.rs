@@ -13,7 +13,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::{Diagnostics, tiny_skia::Pixmap};
 
@@ -326,15 +326,15 @@ pub struct RenderRequest {
     /// (`RenderOptions::appearance_states`), canvas only, like
     /// [`Self::overprint`]. Empty on every other render.
     pub appearance_states: Vec<(
-        pdfcer_core::object::ObjId,
-        pdfcer_core::annot::AppearanceKind,
+        pdfcer_model::object::ObjId,
+        pdfcer_annot::annot::AppearanceKind,
     )>,
     /// The Output Preview panel's plates, canvas only, like [`Self::overprint`].
     pub separations: Option<pdfcer_render::SeparationPreview>,
     /// How a picture enlarged past its own pixels is drawn — the canvas's
     /// `PicturePrefs::magnify`. Canvas only, like [`Self::stroke_display`];
     /// not a staleness key, because `adopt_settings` drops every cached raster.
-    pub image_magnify: pdfcer_core::settings::MagnifyFilter,
+    pub image_magnify: pdfcer_settings::MagnifyFilter,
     /// The operator's configuration, as of the frame this request was built.
     ///
     /// **Five of the thirteen settings change what a rasterization looks
@@ -354,7 +354,7 @@ pub struct RenderRequest {
     ///
     /// Carried by value so the worker thread owns it. See
     /// `OpenDoc::render_request_for` for why it is cloned rather than shared.
-    pub settings: pdfcer_core::settings::Settings,
+    pub settings: pdfcer_settings::Settings,
     /// The operator's optional-content override, or `None` to obey the
     /// document's own default configuration (§8.11.4.3).
     ///
@@ -362,7 +362,7 @@ pub struct RenderRequest {
     /// *instead of* the document's `/D` configuration rather than merging
     /// with it (core API trap T-12.9), so the caller computes the whole
     /// hidden set — starting from
-    /// `pdfcer_core::annot::optional_content_default_off` — and hands it in.
+    /// `pdfcer_annot::annot::optional_content_default_off` — and hands it in.
     /// `None` and `Some(empty)` are therefore different renders: the first
     /// obeys the document, the second shows every layer.
     ///
@@ -390,7 +390,7 @@ pub struct RenderRequest {
     /// of it, so a cache that could not tell them apart would serve the first
     /// for every position: the operator pans, the picture does not move, and
     /// nothing anywhere reports an error.
-    pub region: Option<pdfcer_core::page_tree::Rect>,
+    pub region: Option<pdfcer_model::page_tree::Rect>,
 }
 
 impl RenderWorker {
@@ -990,7 +990,7 @@ mod tests {
     /// **TWO REGIONS OF ONE PAGE ARE DIFFERENT KEYS** — O24.
     #[test]
     fn a_region_is_part_of_the_key() {
-        use pdfcer_core::page_tree::Rect;
+        use pdfcer_model::page_tree::Rect;
         let whole = RenderKey::new(3, 2.0, true, 7, StrokeDisplay::Actual);
         let left = whole.with_region(Some(Rect::from_corners(0.0, 0.0, 100.0, 100.0)));
         let right = whole.with_region(Some(Rect::from_corners(100.0, 0.0, 200.0, 100.0)));
@@ -1084,7 +1084,7 @@ mod tests {
         // The region builder must carry it too, because the region tier is
         // exactly where a dense CAD sheet is read at 200-400 % — which is the
         // zoom this feature exists for.
-        let region = pdfcer_core::page_tree::Rect {
+        let region = pdfcer_model::page_tree::Rect {
             llx: 0.0,
             lly: 0.0,
             urx: 100.0,
@@ -1148,7 +1148,7 @@ mod tests {
 #[cfg(test)]
 mod region_accessor_tests {
     use super::RenderKey;
-    use pdfcer_core::page_tree::Rect;
+    use pdfcer_model::page_tree::Rect;
     use pdfcer_render::font::StrokeDisplay;
 
     fn key() -> RenderKey {

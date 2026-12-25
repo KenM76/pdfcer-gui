@@ -12,8 +12,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
-use pdfcer_core::page_tree::Rect as PageRect;
 use pdfcer_core::vector::{Matrix, TransformOptions};
+use pdfcer_model::page_tree::Rect as PageRect;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -120,7 +120,7 @@ fn mark_objects(doc: &mut OpenDoc, field: &str, page: usize) -> Option<Vec<usize
 /// Where `field`'s mark on `page` now reads back, if it is still tagged.
 fn landed(doc: &OpenDoc, field: &str, page: usize) -> Option<PageRect> {
     let sheet = doc.pages.get(page)?;
-    pdfcer_core::hand_sig::hand_signatures(&doc.session.view(), sheet)
+    pdfcer_vector::hand_sig::hand_signatures(&doc.session.view(), sheet)
         .ok()?
         .into_iter()
         .find(|m| m.field == field)

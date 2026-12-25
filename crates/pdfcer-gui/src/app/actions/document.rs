@@ -44,7 +44,7 @@ impl PdfcerApp {
         // The lower-left corner is the origin: a new page has nothing to offset
         // from, and `Action::NewSized`'s own docs say why the action carries a
         // size rather than a rectangle.
-        self.new_document_sized(pdfcer_core::page_tree::Rect::from_corners(
+        self.new_document_sized(pdfcer_model::page_tree::Rect::from_corners(
             0.0, 0.0, width_pt, height_pt,
         ));
     }
@@ -53,7 +53,7 @@ impl PdfcerApp {
     /// other value wherever it names a key twice.**
     pub(super) fn apply_reread_with_duplicate_keys(
         &mut self,
-        policy: pdfcer_core::parser::DuplicateKeyPolicy,
+        policy: pdfcer_model::parser::DuplicateKeyPolicy,
     ) {
         // As `apply_close`: an intervention the operator started themselves
         // ends any `Close others` sequence that was waiting for an answer.
@@ -65,7 +65,7 @@ impl PdfcerApp {
             });
             return;
         }
-        let options = pdfcer_core::document::LoadOptions::new().with_duplicate_keys(policy);
+        let options = pdfcer_model::document::LoadOptions::new().with_duplicate_keys(policy);
         if self
             .dialogs
             .ask_unsaved(&self.status, PendingIntent::Reread { options })

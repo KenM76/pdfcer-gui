@@ -35,7 +35,7 @@ pub struct PreviewKey {
     scope: pdfcer_render::AnnotationScope,
     /// The operator's configuration, whole — see the type's own docs on why it
     /// is not the rendering fields spelled out.
-    settings: pdfcer_core::settings::Settings,
+    settings: pdfcer_settings::Settings,
     /// The fixed line width on paper and the page's placement scale (O233);
     /// `None` when the document's own weights print.
     lines: Option<(f64, f64)>,
@@ -53,7 +53,7 @@ impl PreviewKey {
     pub fn new(
         page: usize,
         scope: pdfcer_render::AnnotationScope,
-        settings: &pdfcer_core::settings::Settings,
+        settings: &pdfcer_settings::Settings,
         lines: Option<(f64, f64)>,
     ) -> Self {
         Self {

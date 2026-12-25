@@ -18,7 +18,7 @@
 use pdfcer_core::text_edit::decoration::{DecorationSet, PageDecorations, page_decorations};
 use pdfcer_core::text_edit::synth::{detect_at, name_claims_bold, name_claims_italic};
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, GlyphRef, TextPosition};
-use pdfcer_core::text_extract::GlyphProvenance;
+use pdfcer_text::text_extract::GlyphProvenance;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -183,8 +183,8 @@ fn face_weight(doc: &OpenDoc, p: &GlyphProvenance, lines: DecorationSet) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::document::Document;
     use pdfcer_core::edit::EditSession;
+    use pdfcer_model::document::Document;
 
     /// One line: "BOLD" in Helvetica-Bold, then "PLAIN" in Helvetica.
     fn mixed() -> OpenDoc {
@@ -223,7 +223,7 @@ mod tests {
             .as_bytes(),
         );
         let doc = Document::from_bytes(buf).expect("parses");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         OpenDoc::new("mixed.pdf".into(), EditSession::new(doc), pages)
     }
 

@@ -121,8 +121,8 @@ fn readable_documents(paths: &[PathBuf]) -> Vec<Source> {
 
 /// How many pages a file on disk has, or `0` if it cannot be read.
 fn page_count_of(path: &Path) -> usize {
-    match pdfcer_core::document::Document::load(path) {
-        Ok(doc) => pdfcer_core::page_tree::pages(&doc).map_or(0, |p| p.len()),
+    match pdfcer_model::document::Document::load(path) {
+        Ok(doc) => pdfcer_model::page_tree::pages(&doc).map_or(0, |p| p.len()),
         Err(error) => {
             let detail = error.to_string();
             crate::diag::trace(|| {

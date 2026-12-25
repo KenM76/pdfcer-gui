@@ -37,7 +37,7 @@ pub mod scripts;
 /// are two subjects.
 pub mod widget;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 
@@ -204,7 +204,7 @@ pub fn adopt(doc: &mut FieldDoc<'_>, page: usize, widget: ObjId, name: Option<St
 /// Every field name the document already carries.
 pub fn field_names(session: &pdfcer_core::edit::EditSession) -> Vec<String> {
     let view = session.view();
-    pdfcer_core::forms::parse_acroform(&view)
+    pdfcer_forms::forms::parse_acroform(&view)
         .map(|form| {
             form.fields
                 .iter()
@@ -224,7 +224,7 @@ pub fn field_names(session: &pdfcer_core::edit::EditSession) -> Vec<String> {
 // 0`, §12.7.3.1's own definition); a walk that refuses on any prefix present in
 // `AcroForm::fields` is a different, wider set. The two differ on the **mixed
 // node** — a node carrying child fields *and* its own bare widget kids, which
-// `pdfcer_core::forms`'s `walk_field` models and pdfcer's own same-name merge
+// `pdfcer_forms::forms`'s `walk_field` models and pdfcer's own same-name merge
 // can generate. A second child there loses nothing and the engine allows it; a
 // prefix walk refuses it while claiming a field would be destroyed.
 //
@@ -431,9 +431,9 @@ pub fn import_data(doc: &mut FieldDoc<'_>, path: &std::path::Path) {
         .unwrap_or_default();
     let parsed = match extension.as_str() {
         // ui-text-exempt: file extensions, matched not displayed.
-        "xfdf" => pdfcer_core::fdf::FormData::parse_xfdf(&bytes).map_err(|e| e.to_string()),
-        "csv" => pdfcer_core::formcsv::parse_csv(&bytes).map_err(|e| e.to_string()),
-        _ => pdfcer_core::fdf::FormData::parse_fdf(&bytes).map_err(|e| e.to_string()),
+        "xfdf" => pdfcer_forms::fdf::FormData::parse_xfdf(&bytes).map_err(|e| e.to_string()),
+        "csv" => pdfcer_forms::formcsv::parse_csv(&bytes).map_err(|e| e.to_string()),
+        _ => pdfcer_forms::fdf::FormData::parse_fdf(&bytes).map_err(|e| e.to_string()),
     };
     let data = match parsed {
         Ok(data) => data,
@@ -581,7 +581,7 @@ pub fn disclosures(
 /// Which refusals the operator can do something about.
 pub fn correctable(error: &pdfcer_core::edit::EditError) -> Option<Declined> {
     use pdfcer_core::edit::EditError as E;
-    use pdfcer_core::forms_author::FormAuthorError as A;
+    use pdfcer_forms::forms_author::FormAuthorError as A;
     match error {
         E::FieldNameTaken { .. } => Some(Declined::FieldNameTaken),
         E::WidgetHasNoFieldIdentity { .. } => Some(Declined::WidgetHasNoName),

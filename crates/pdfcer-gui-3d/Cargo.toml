@@ -24,3 +24,5 @@ pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-featur
 pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-3d-nav = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["3d"] }
+pdfcer-annot.workspace = true
+pdfcer-threed.workspace = true

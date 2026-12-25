@@ -7,7 +7,7 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::time::Instant;
 
-use pdfcer_core::text_extract::PageText;
+use pdfcer_text::text_extract::PageText;
 
 use crate::opendoc::OpenDoc;
 
@@ -103,7 +103,7 @@ impl OpenDoc {
         let built = self.pages.get(page).and_then(|page_ref| {
             use crate::settings::SettingsExt;
             let opts = self.settings.extract_options().with_provenance(true);
-            pdfcer_core::text_extract::extract_page_view(
+            pdfcer_text::text_extract::extract_page_view(
                 &self.session.view(),
                 page_ref,
                 page,

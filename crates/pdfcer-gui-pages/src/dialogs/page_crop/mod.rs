@@ -15,8 +15,8 @@
 
 use egui::Ui;
 use pdfcer_core::edit::{CropBoxEdit, PageBox, PageBoxEdit};
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::entry;
+use pdfcer_model::page_tree::Rect;
 
 use crate::actions::PageAction;
 use crate::text::page_crop as t;
@@ -448,7 +448,7 @@ impl PageCropDialog {
                         ui,
                         &mut self.margins_mm[i],
                         entry::Kind::Length(entry::LengthUnit::Of(
-                            pdfcer_core::dimension::Unit::Millimeter,
+                            pdfcer_dimension::Unit::Millimeter,
                         )),
                     );
                     let response = refusal.show(ui.add(widget.range(0..=5080)));
@@ -473,9 +473,7 @@ impl PageCropDialog {
             let (widget, refusal) = entry::drag_value(
                 ui,
                 &mut self.white_mm,
-                entry::Kind::Length(entry::LengthUnit::Of(
-                    pdfcer_core::dimension::Unit::Millimeter,
-                )),
+                entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
             );
             let keep = refusal.show(ui.add(widget.range(0..=500)));
             crate::diag::ui_rect(REGION_WHITE_KEEP, keep.rect);

@@ -39,8 +39,8 @@ use pdfcer_gui_base::fieldaction::FieldAction;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
 
-use pdfcer_core::forms::{AcroForm, Field};
-use pdfcer_core::object::ObjId;
+use pdfcer_forms::forms::{AcroForm, Field};
+use pdfcer_model::object::ObjId;
 
 use crate::text::forms as t;
 use pdfcer_gui_base::appaction::Action;
@@ -87,7 +87,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // Both sentences are still shown, because both are true and an operator
     // opening the panel on an ordinary drawing deserves to be told why it is
     // empty. They are simply not the last thing the panel does.
-    let form = pdfcer_core::forms::parse_acroform(&view);
+    let form = pdfcer_forms::forms::parse_acroform(&view);
     let fillable = match &form {
         None => {
             ui.label(t::forms_no_acroform());
@@ -153,8 +153,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         .flatten_refusal()
         .map(|_| t::forms_structural_certification_disabled_tooltip());
 
-    let static_xfa =
-        pdfcer_core::xfa::form_kind(&*doc.session) == pdfcer_core::xfa::XfaFormKind::Static;
+    let static_xfa = pdfcer_xfa::form_kind(&*doc.session) == pdfcer_xfa::XfaFormKind::Static;
     header(ui, form, fill_refusal, static_xfa);
     // Directly under the header, above every control: what the LAST edit
     // decided on the operator's behalf, and which fields the page cannot be
@@ -370,7 +369,7 @@ fn offers_a_control(field: &Field) -> bool {
 /// The Calculated Fields section — decision 009 posture B.
 fn calculated_fields(
     ui: &mut egui::Ui,
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     fill_refusal: Option<&'static str>,
     edits: &mut Vec<FormEdit>,
 ) {
@@ -379,9 +378,9 @@ fn calculated_fields(
         .default_open(false)
         .show(ui, |ui| {
             ui.label(t::recompute_explainer());
-            let plan = pdfcer_core::form_script::recompute::plan(
+            let plan = pdfcer_forms::form_script::recompute::plan(
                 view,
-                pdfcer_core::form_script::calc::CommaPolicy::default(),
+                pdfcer_forms::form_script::calc::CommaPolicy::default(),
             );
 
             if plan.not_reproducible > 0 {
@@ -405,7 +404,7 @@ fn calculated_fields(
             // sense the operator cares about — it is a field pdfcer checked and
             // found right, which the summary line below already covers.
             for skipped in &plan.skipped {
-                if skipped.reason == pdfcer_core::form_script::recompute::Skip::AlreadyCorrect {
+                if skipped.reason == pdfcer_forms::form_script::recompute::Skip::AlreadyCorrect {
                     continue;
                 }
                 ui.colored_label(
@@ -717,14 +716,14 @@ mod tests {
     fn the_fillable_count_agrees_with_what_the_rows_offer() {
         // `Quadding` is re-exported through `forms` only as a private `use`;
         // its home is `vartext`, which is where a caller must name it.
-        use pdfcer_core::forms::{ButtonKind, FieldFlags, FieldType, FieldValue};
-        use pdfcer_core::vartext::Quadding;
+        use pdfcer_fonts::vartext::Quadding;
+        use pdfcer_forms::forms::{ButtonKind, FieldFlags, FieldType, FieldValue};
 
         // A minimal terminal field, built by hand: no fixture in the engine's
         // corpus carries all five refusal shapes at once, and the point here
         // is the PREDICATE rather than any one document.
         let base = Field {
-            id: pdfcer_core::object::ObjId::new(1, 0),
+            id: pdfcer_model::object::ObjId::new(1, 0),
             fully_qualified_name: "F".to_owned(),
             partial_name: None,
             alternate_name: None,
@@ -864,8 +863,8 @@ mod tests {
             calc_order: Vec::new(),
             has_default_resources: false,
             default_appearance: None,
-            quadding: pdfcer_core::vartext::Quadding::Left,
-            xfa: pdfcer_core::forms::XfaPresence::None,
+            quadding: pdfcer_fonts::vartext::Quadding::Left,
+            xfa: pdfcer_forms::forms::XfaPresence::None,
             inline_field_roots: 0,
         };
         let mut state = FormsUi {

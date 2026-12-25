@@ -5,7 +5,7 @@
 
 use egui::Ui;
 
-use pdfcer_core::signature::{ImpactBasis, SaveMode, SignatureImpact};
+use pdfcer_sign::signature::{ImpactBasis, SaveMode, SignatureImpact};
 
 use crate::text::signature as t;
 use pdfcer_gui_base::opendoc::Status;

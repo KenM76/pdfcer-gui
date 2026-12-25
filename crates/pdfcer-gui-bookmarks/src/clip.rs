@@ -8,7 +8,7 @@ use egui::Ui;
 
 use crate::text::panels as t;
 use crate::{Clipboard, OutlineClipped};
-use pdfcer_core::outline::OutlineItem;
+use pdfcer_annot::outline::OutlineItem;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::subactions::BookmarkAction;

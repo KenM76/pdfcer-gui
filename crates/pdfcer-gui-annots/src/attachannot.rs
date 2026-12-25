@@ -8,10 +8,10 @@
 
 use std::path::Path;
 
-use pdfcer_core::annot_author::{AttachmentIcon, Color, FileAttachmentSpec};
 use pdfcer_core::edit::MarkupOptions;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{AttachmentIcon, Color, FileAttachmentSpec};
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect;
 
 use crate::AnnotDoc;
 use crate::text::attachannot as t;
@@ -59,7 +59,7 @@ pub fn place(
         }
     };
     let name = placed.file.file_name().map_or_else(
-        || pdfcer_core::attachments::FALLBACK_SAFE_NAME.to_owned(),
+        || pdfcer_attach::FALLBACK_SAFE_NAME.to_owned(),
         |n| n.to_string_lossy().into_owned(),
     );
     let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);

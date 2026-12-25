@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/unembed.md`.
 
-use pdfcer_core::font_unembed::PdfaClaim;
-use pdfcer_core::font_unembed::{UnembedBlocker, UnembedPlan};
+use pdfcer_fontsub::font_unembed::PdfaClaim;
+use pdfcer_fontsub::font_unembed::{UnembedBlocker, UnembedPlan};
 
 /// The window's title bar.
 #[must_use]

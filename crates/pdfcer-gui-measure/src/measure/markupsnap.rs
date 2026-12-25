@@ -14,8 +14,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::SnapGeometry;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;

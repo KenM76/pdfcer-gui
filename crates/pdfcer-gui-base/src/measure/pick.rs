@@ -7,12 +7,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/pick.md`.
 
-use pdfcer_core::dimension::{
+use pdfcer_core::vector::linepick::{ParallelPolicy, PickedLine};
+use pdfcer_core::vector::{AxisConstraint, Point, constrained_second_point, measured_length};
+use pdfcer_dimension::{
     CentreLineAuthoring, CentreLineRefusal, DEFAULT_CENTRE_LINE_OVERSHOOT, DimensionKind,
     TwoLineAuthoring, TwoLinePlacement, TwoLineRefusal, author_centre_line, author_from_two_lines,
 };
-use pdfcer_core::vector::linepick::{ParallelPolicy, PickedLine};
-use pdfcer_core::vector::{AxisConstraint, Point, constrained_second_point, measured_length};
 
 /// The circular pick set lives in [`super::circpick`] and is re-exported
 /// here.
@@ -230,7 +230,7 @@ pub struct TwoLinePick {
     /// rounding, and the operator, looking at the part, is the one who knows.
     ///
     /// Ticking it never fakes the measurement: the true angle survives in
-    /// [`pdfcer_core::dimension::TwoLineAuthoring::measured_angle_degrees`] so
+    /// [`pdfcer_dimension::TwoLineAuthoring::measured_angle_degrees`] so
     /// the disclosure can state what was overridden.
     ///
     /// **Survives [`Self::clear`]**, like `snap_master` and the active group.
@@ -990,7 +990,7 @@ mod tests {
         const R: f64 = 10.0;
         // A circle of radius 10 centred at (30, 40) — a centre far from the
         // origin, so a preview that forgot to translate cannot pass.
-        let fit = pdfcer_core::dimension::fit_circle_taubin(&[
+        let fit = pdfcer_dimension::fit_circle_taubin(&[
             p(40.0, 40.0),
             p(30.0, 50.0),
             p(20.0, 40.0),

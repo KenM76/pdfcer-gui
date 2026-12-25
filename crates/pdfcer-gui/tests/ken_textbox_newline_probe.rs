@@ -28,8 +28,8 @@
 //! cargo test --test ken_textbox_newline_probe -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 /// A fixture from this repository, so this probe can run anywhere.
 const FIXTURE: &str = "fixtures/a1-titleblock.pdf";
@@ -45,12 +45,12 @@ fn session() -> EditSession {
 /// The page's text as the session now sees it — the overlay, not the file.
 fn page_text(session: &EditSession) -> Vec<String> {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts")
     .runs
@@ -173,31 +173,31 @@ fn what_does_a_newline_become_in_a_freetext_annotation() {
         ("space (control)", "FIRST LINE SECOND LINE"),
     ] {
         let mut session = session();
-        let spec = pdfcer_core::annot_author::TextAnnotSpec::FreeText {
-            rect: pdfcer_core::page_tree::Rect {
+        let spec = pdfcer_forms::annot_author::TextAnnotSpec::FreeText {
+            rect: pdfcer_model::page_tree::Rect {
                 llx: 100.0,
                 lly: 640.0,
                 urx: 400.0,
                 ury: 700.0,
             },
             text: text.to_owned(),
-            font: pdfcer_core::fontdata::Std14::Helvetica,
+            font: pdfcer_fonts::fontdata::Std14::Helvetica,
             font_size: 12.0,
-            color: pdfcer_core::vartext::TextColor::Gray(0.0),
-            quadding: pdfcer_core::vartext::Quadding::Left,
+            color: pdfcer_fonts::vartext::TextColor::Gray(0.0),
+            quadding: pdfcer_fonts::vartext::Quadding::Left,
             multiline: true,
             border: None,
             border_width: 0.0,
-            frame: pdfcer_core::annot_author::FreeTextFrame::default(),
+            frame: pdfcer_forms::annot_author::FreeTextFrame::default(),
         };
         match session.annotations_mut().add_text_annotation(0, &spec) {
             Ok(id) => {
                 println!("\n=== {label}: ACCEPTED as {id:?} ===");
                 // **The APPEARANCE stream, not the page text.**
                 //
-                use pdfcer_core::graph::ObjectGraph as _;
+                use pdfcer_model::graph::ObjectGraph as _;
                 let graph = session.graph();
-                let Some(pdfcer_core::object::Object::Dict(dict)) = session.value(id).cloned()
+                let Some(pdfcer_model::object::Object::Dict(dict)) = session.value(id).cloned()
                 else {
                     println!("  not a dictionary");
                     continue;

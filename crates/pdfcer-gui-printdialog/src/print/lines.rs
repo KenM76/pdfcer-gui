@@ -70,9 +70,7 @@ pub(super) fn row(ui: &mut Ui, dialog: &mut PrintDialog) {
             let (widget, refusal) = entry::drag_value(
                 ui,
                 &mut prefs.width_mm,
-                entry::Kind::Length(entry::LengthUnit::Of(
-                    pdfcer_core::dimension::Unit::Millimeter,
-                )),
+                entry::Kind::Length(entry::LengthUnit::Of(pdfcer_dimension::Unit::Millimeter)),
             );
             refusal
                 .show(

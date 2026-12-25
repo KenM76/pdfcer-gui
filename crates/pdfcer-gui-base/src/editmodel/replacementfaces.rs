@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::SystemTime;
 
-use pdfcer_core::font_embed::FontEmbedPlan;
 use pdfcer_core::text_edit::{EditOptions, FaceCandidate, ReplacementFaces};
+use pdfcer_fonts::font_embed::FontEmbedPlan;
 use pdfcer_render::font::FaceCatalog;
 
 /// One file as listed: what a rebuild is keyed on.

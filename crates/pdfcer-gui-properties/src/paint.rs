@@ -5,8 +5,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/paint.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::Color;
 use pdfcer_core::vector::{DevicePaintSpace, PathPaint};
+use pdfcer_forms::annot_author::Color;
 use pdfcer_gui_base::colourpick::{self, Ink, Pick, Shown, Spaces};
 
 use crate::text::paint as t;

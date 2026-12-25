@@ -6,7 +6,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/rasterregion.md`.
 
-use pdfcer_core::page_tree::{Page, Rect};
+use pdfcer_model::page_tree::{Page, Rect};
 
 /// Everything about a page that the canvas ⟷ PDF-user-space conversions need:
 /// its crop box and its `/Rotate`.

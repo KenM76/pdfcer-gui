@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/panels/properties/geometry.md`.
 
 use egui::Ui;
-use pdfcer_core::object::ObjId;
 use pdfcer_core::vector::{Matrix, Point};
+use pdfcer_model::object::ObjId;
 
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;

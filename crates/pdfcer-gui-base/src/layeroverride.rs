@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// Which optional-content groups the operator has hidden, if any.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

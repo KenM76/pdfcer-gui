@@ -791,8 +791,8 @@ mod tests {
     #[test]
     fn a_row_leads_with_its_paint_order_index() {
         use crate::objectsummary::describe_object;
-        use pdfcer_core::content::ContentStream;
         use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
+        use pdfcer_model::content::ContentStream;
 
         let cs = ContentStream::parse(b"0 0 1 rg 10 10 80 80 re f".to_vec()).expect("parse");
         let objects = decompose(&cs, Matrix::IDENTITY, &NoXObjects);
@@ -813,8 +813,8 @@ mod tests {
     /// Decompose one content stream and describe its first object.
     fn described(content: &[u8]) -> ObjectSummary {
         use crate::objectsummary::describe_object;
-        use pdfcer_core::content::ContentStream;
         use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
+        use pdfcer_model::content::ContentStream;
 
         let cs = ContentStream::parse(content.to_vec()).expect("parse");
         let objects = decompose(&cs, Matrix::IDENTITY, &NoXObjects);

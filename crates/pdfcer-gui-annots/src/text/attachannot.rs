@@ -3,7 +3,7 @@
 //! The page-level counterpart of `text::panels::attachments`, whose files
 //! belong to the document rather than to a marker on a page.
 
-use pdfcer_core::annot_author::AttachmentIcon;
+use pdfcer_forms::annot_author::AttachmentIcon;
 
 /// The label over the icon chooser.
 #[must_use]

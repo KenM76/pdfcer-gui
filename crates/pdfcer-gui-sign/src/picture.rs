@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use pdfcer_core::image_import::ImportedImage;
+use pdfcer_import::image_import::ImportedImage;
 
 /// An imported picture, shared between the window and the request, equal
 /// only to itself.
@@ -19,7 +19,7 @@ impl AppearancePicture {
     /// The file system's or the importer's message.
     pub fn read(path: &Path) -> Result<Self, String> {
         let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-        pdfcer_core::image_import::import(&bytes)
+        pdfcer_import::image_import::import(&bytes)
             .map(|image| Self(Arc::new(image)))
             .map_err(|e| e.to_string())
     }

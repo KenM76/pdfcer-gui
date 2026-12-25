@@ -11,9 +11,9 @@
 
 use egui::{Pos2, Vec2};
 use pdfcer_core::text_edit::TextEditPreview;
-use pdfcer_core::text_extract::{ExtractedGlyph, TextRun};
 use pdfcer_gui_base::text::previewfallback::PreviewFallback;
 use pdfcer_render::tiny_skia::Path;
+use pdfcer_text::text_extract::{ExtractedGlyph, TextRun};
 
 use super::shaped::Shaped;
 use pdfcer_gui_base::opendoc::OpenDoc;

@@ -8,7 +8,7 @@
 //! discloses an overflow; [`comment_box`] is sized to an estimate of the text,
 //! because a comment's rectangle is what a reader draws.
 
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 /// The wrap width a pasted text box takes when the page allows it.
 pub const WIDTH_PT: f64 = 240.0;

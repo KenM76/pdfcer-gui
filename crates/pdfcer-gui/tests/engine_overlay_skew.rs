@@ -77,7 +77,7 @@
 //! the request.
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::graph::ObjectGraph;
+use pdfcer_model::graph::ObjectGraph;
 
 /// A one-page document with a little content, built from a fixture that
 /// already ships with this repository.
@@ -86,12 +86,12 @@ use pdfcer_core::graph::ObjectGraph;
 /// with **zero** existing objects would make the skew assertion trivially
 /// true (0 vs 1 proves nothing about indexing) and because a real page is
 /// what the operator has.
-fn fixture() -> pdfcer_core::document::Document {
+fn fixture() -> pdfcer_model::document::Document {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../fixtures/a1-titleblock.pdf"
     );
-    pdfcer_core::document::Document::load(std::path::Path::new(path))
+    pdfcer_model::document::Document::load(std::path::Path::new(path))
         .expect("fixture a1-titleblock.pdf must load")
 }
 
@@ -140,8 +140,8 @@ fn the_engine_sees_the_content_this_session_added() {
         .len();
 
     let png = tiny_png();
-    let image = pdfcer_core::image_import::import(&png).expect("a 1x1 PNG must import");
-    let rect = pdfcer_core::page_tree::Rect {
+    let image = pdfcer_import::image_import::import(&png).expect("a 1x1 PNG must import");
+    let rect = pdfcer_model::page_tree::Rect {
         llx: 100.0,
         lly: 100.0,
         urx: 200.0,
@@ -220,8 +220,8 @@ fn a_just_inserted_image_can_be_transformed() {
         .len();
 
     let png = tiny_png();
-    let image = pdfcer_core::image_import::import(&png).expect("a 1x1 PNG must import");
-    let rect = pdfcer_core::page_tree::Rect {
+    let image = pdfcer_import::image_import::import(&png).expect("a 1x1 PNG must import");
+    let rect = pdfcer_model::page_tree::Rect {
         llx: 100.0,
         lly: 100.0,
         urx: 200.0,
@@ -316,9 +316,9 @@ fn after_a_page_is_deleted_the_old_page_set_is_gone() {
 }
 
 /// The four-page fixture, used only by the page-index test above.
-fn fixture_four_pages() -> pdfcer_core::document::Document {
+fn fixture_four_pages() -> pdfcer_model::document::Document {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/four-pages.pdf");
-    pdfcer_core::document::Document::load(std::path::Path::new(path))
+    pdfcer_model::document::Document::load(std::path::Path::new(path))
         .expect("fixture four-pages.pdf must load")
 }
 
@@ -355,10 +355,10 @@ fn fixture_four_pages() -> pdfcer_core::document::Document {
 fn a_foreign_icon_name_survives_a_colour_only_restyle() {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/foreign-icon-name.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
 
-    let pages = pdfcer_core::page_tree::pages_in(&session.graph()).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages_in(&session.graph()).expect("a page tree");
 
     // **The sticky is found by what its `/Name` READS AS, over every
     // `/Text` on the page — not by taking the first one.**
@@ -368,23 +368,23 @@ fn a_foreign_icon_name_survives_a_colour_only_restyle() {
     // vacuous. A build whose reader flattens finds zero and fails naming that;
     // a fixture that grew a second foreign name would make the restyle
     // assertion ambiguous and fails naming that instead.
-    let foreign: Vec<_> = pdfcer_core::annot::page_annotations(&session.graph(), pages[0].id)
+    let foreign: Vec<_> = pdfcer_annot::annot::page_annotations(&session.graph(), pages[0].id)
         .into_iter()
         .filter(|a| a.subtype == b"Text")
         .filter_map(|a| a.id)
         .filter(|id| {
             session
                 .value(*id)
-                .and_then(pdfcer_core::object::Object::as_dict)
+                .and_then(pdfcer_model::object::Object::as_dict)
                 .cloned()
                 .and_then(|d| {
-                    pdfcer_core::annot_author::text_spec_from_dict(&session.graph(), &d).ok()
+                    pdfcer_forms::annot_author::text_spec_from_dict(&session.graph(), &d).ok()
                 })
                 .is_some_and(|spec| {
                     matches!(
                         spec,
-                        pdfcer_core::annot_author::TextAnnotSpec::Sticky {
-                            icon: pdfcer_core::annot_author::StickyIcon::Other(ref n),
+                        pdfcer_forms::annot_author::TextAnnotSpec::Sticky {
+                            icon: pdfcer_forms::annot_author::StickyIcon::Other(ref n),
                             ..
                         } if n == b"Sparkle"
                     )
@@ -411,7 +411,7 @@ fn a_foreign_icon_name_survives_a_colour_only_restyle() {
             sticky,
             &pdfcer_core::edit::TextAnnotStyle {
                 icon: None,
-                color: Some(pdfcer_core::annot_author::Color::Rgb(0.0, 1.0, 0.0)),
+                color: Some(pdfcer_forms::annot_author::Color::Rgb(0.0, 1.0, 0.0)),
                 // Both added by `Pass 292.0` and both `None` HERE for the same
                 // reason `icon` is: this check exists to prove that a
                 // colour-only restyle touches nothing else, so every other
@@ -435,13 +435,13 @@ fn a_foreign_icon_name_survives_a_colour_only_restyle() {
 
     let after = session
         .value(sticky)
-        .and_then(pdfcer_core::object::Object::as_dict)
+        .and_then(pdfcer_model::object::Object::as_dict)
         .expect("the annotation is still a dictionary");
     let name = after
         .get(b"Name")
         .map(|o| session.graph().resolve(o).clone());
     assert!(
-        matches!(&name, Some(pdfcer_core::object::Object::Name(n)) if n.as_bytes() == b"Sparkle"),
+        matches!(&name, Some(pdfcer_model::object::Object::Name(n)) if n.as_bytes() == b"Sparkle"),
         "a colour-only restyle rewrote the icon name to {name:?} — it must be left alone"
     );
 }

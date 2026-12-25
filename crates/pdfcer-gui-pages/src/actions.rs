@@ -201,13 +201,13 @@ fn clear_labels(doc: &mut PageDoc<'_>) {
 /// [`insert_from_view`], so the paste carries every disclosure an insert does.
 fn paste(doc: &mut PageDoc<'_>, bytes: Vec<u8>, after: usize, labels: PageLabelPolicy) {
     // Loaded outside the call: the view borrows it and must outlive the insert.
-    let source = match pdfcer_core::document::Document::from_bytes(bytes) {
+    let source = match pdfcer_model::document::Document::from_bytes(bytes) {
         Ok(source) => source,
         Err(error) => return paste_refused("reason=", &error.to_string(), doc.edit_epoch),
     };
     // A clip whose page tree will not walk cannot be pasted at all; the
     // operator pressed Paste and is owed an answer either way.
-    let count = match pdfcer_core::page_tree::pages_in(&source) {
+    let count = match pdfcer_model::page_tree::pages_in(&source) {
         Ok(pages) => pages.len(),
         Err(error) => {
             return paste_refused(

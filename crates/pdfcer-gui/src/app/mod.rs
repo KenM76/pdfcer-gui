@@ -586,11 +586,11 @@ pub struct PdfcerApp {
     /// [`crate::app::settings::SettingsExt`], which is enforced by a `syn`
     /// check rather than by convention — see that module's header for the nine
     /// settings the old shell persisted and never honoured.
-    pub settings: pdfcer_core::settings::Settings,
+    pub settings: pdfcer_settings::Settings,
 
     /// Where [`Self::settings`] is written, resolved once at start-up.
     ///
-    pub settings_store: pdfcer_core::settings::StoreLocation,
+    pub settings_store: pdfcer_settings::StoreLocation,
 
     /// **The colour and width the next markup is authored with.**
     ///

@@ -8,8 +8,8 @@
 //! `format.move_to_layer` opens [`window`], which raises the same act.
 
 use pdfcer_core::layers::Layer;
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::layeraction::LayerAction;
+use pdfcer_model::object::ObjId;
 
 use crate::actions::layerassign::{self, Operand};
 use crate::authoring::publish_keyed;

@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/annotdelete.md`.
 
 use egui::Ui;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use crate::text::markup as t;
 use crate::text::markup::AnnotDeleteRefusal;
@@ -120,10 +120,10 @@ pub fn refuses(doc: &OpenDoc, selection: &pdfcer_gui_base::selectionstate::Selec
 /// Which sentence an `EditError` from `annotation_deletion_refusal` earns.
 fn refusal_for(
     error: &pdfcer_core::edit::EditError,
-    cause: Option<pdfcer_core::document::EncryptedRefusal>,
+    cause: Option<pdfcer_model::document::EncryptedRefusal>,
 ) -> AnnotDeleteRefusal {
-    use pdfcer_core::document::EncryptedRefusal;
     use pdfcer_core::edit::EditError;
+    use pdfcer_model::document::EncryptedRefusal;
     match error {
         EditError::DocumentEncrypted if cause == Some(EncryptedRefusal::Rc4NotAllowed) => {
             AnnotDeleteRefusal::Rc4
@@ -297,7 +297,7 @@ mod tests {
         assert_eq!(
             refusal_for(
                 &EditError::DocumentEncrypted,
-                Some(pdfcer_core::document::EncryptedRefusal::Rc4NotAllowed)
+                Some(pdfcer_model::document::EncryptedRefusal::Rc4NotAllowed)
             ),
             AnnotDeleteRefusal::Rc4
         );

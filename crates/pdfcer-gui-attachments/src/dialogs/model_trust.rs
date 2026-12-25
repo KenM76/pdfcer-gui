@@ -9,8 +9,8 @@
 //!
 //! Design and rationale: `DESIGNS.md` § O320.
 
-use pdfcer_core::threed::ThreeDArtwork;
 use pdfcer_gui_base::outwardaction::{ModelTrust, OutwardAction};
+use pdfcer_threed::ThreeDArtwork;
 
 use crate::text::outward as t;
 use pdfcer_gui_base::appaction::Action;

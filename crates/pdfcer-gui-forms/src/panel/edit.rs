@@ -61,7 +61,7 @@ pub struct FillDisclosure {
     /// rather than incomplete: multiline keeps the older whole-box route, so
     /// naming a bound there *"would report a constraint that was never
     /// evaluated"*. Treat `None` as *no bound was decided*, never as `Height`.
-    pub applied_autosize_bound: Option<pdfcer_core::vartext::AutoFitBound>,
+    pub applied_autosize_bound: Option<pdfcer_fonts::vartext::AutoFitBound>,
     /// How many characters had no `WinAnsi` code and were replaced with `?`.
     pub unencodable_chars: usize,
     /// The typed value of a password field, which the fill did not store.
@@ -234,7 +234,7 @@ fn trace_landed(
     (commands, disclosed_size, disclosed_bound): (
         usize,
         Option<f64>,
-        Option<pdfcer_core::vartext::AutoFitBound>,
+        Option<pdfcer_fonts::vartext::AutoFitBound>,
     ),
     (withheld, over, xfa): (bool, &str, &str),
     redrawn: &[String],
@@ -283,10 +283,10 @@ fn scope_of(doc: &OpenDoc, edit: &FormEdit) -> Option<usize> {
 
     // Page object id -> page index, so a widget's `/P` can be resolved to the
     // position the caches are keyed on.
-    let index_of = |id: pdfcer_core::object::ObjId| doc.pages.iter().position(|p| p.id == id);
+    let index_of = |id: pdfcer_model::object::ObjId| doc.pages.iter().position(|p| p.id == id);
 
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view)?;
+    let form = pdfcer_forms::forms::parse_acroform(&view)?;
     let field = form
         .fields
         .iter()
@@ -363,9 +363,9 @@ impl Applied {
     }
 }
 
-/// The stable trace token for an [`pdfcer_core::vartext::AutoFitBound`].
-const fn bound_token(bound: pdfcer_core::vartext::AutoFitBound) -> &'static str {
-    use pdfcer_core::vartext::AutoFitBound as B;
+/// The stable trace token for an [`pdfcer_fonts::vartext::AutoFitBound`].
+const fn bound_token(bound: pdfcer_fonts::vartext::AutoFitBound) -> &'static str {
+    use pdfcer_fonts::vartext::AutoFitBound as B;
     match bound {
         B::Height => "height",
         B::Width => "width",
@@ -436,12 +436,12 @@ fn xfa_reason(xfa: &XfaSync) -> Option<String> {
 
 /// `text` as the runs `fill_rich_text_field_runs` takes: one unstyled run per
 /// line, so each line takes the field's `/DS` and an empty line stays a line.
-fn rich_runs_from(text: &str) -> Vec<pdfcer_core::richtext::Run> {
+fn rich_runs_from(text: &str) -> Vec<pdfcer_forms::richtext::Run> {
     text.split('\n')
         .enumerate()
-        .map(|(paragraph, line)| pdfcer_core::richtext::Run {
+        .map(|(paragraph, line)| pdfcer_forms::richtext::Run {
             text: line.replace('\r', ""),
-            style: pdfcer_core::richtext::Style::default(),
+            style: pdfcer_forms::richtext::Style::default(),
             paragraph,
         })
         .collect()
@@ -449,16 +449,16 @@ fn rich_runs_from(text: &str) -> Vec<pdfcer_core::richtext::Run> {
 
 /// The runs `field`'s stored `/RV` holds, parsed without `/DS`, so only the
 /// formatting a fill would replace is set. Empty when it has none.
-fn rich_runs_of(session: &EditSession, field: &str) -> Vec<pdfcer_core::richtext::Run> {
+fn rich_runs_of(session: &EditSession, field: &str) -> Vec<pdfcer_forms::richtext::Run> {
     let view = session.view();
-    pdfcer_core::forms::parse_acroform(&view)
+    pdfcer_forms::forms::parse_acroform(&view)
         .and_then(|form| {
             let f = form
                 .fields
                 .into_iter()
                 .find(|f| f.fully_qualified_name == field)?;
             let rv = pdfcer_core::edit::decode_text_string(f.rich_value.as_deref()?).text;
-            pdfcer_core::richtext::parse(&rv, None).ok()
+            pdfcer_forms::richtext::parse(&rv, None).ok()
         })
         .unwrap_or_default()
 }
@@ -476,7 +476,7 @@ fn run(session: &mut EditSession, edit: &FormEdit) -> Result<Applied, EditError>
             let out = session.forms_mut().fill_rich_text_field_runs(
                 field,
                 &rich_runs_from(value),
-                pdfcer_core::richtext::FlatText::ParagraphLines,
+                pdfcer_forms::richtext::FlatText::ParagraphLines,
             )?;
             Ok(Applied {
                 commands: 1,
@@ -662,7 +662,7 @@ mod tests {
         use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
         let path = engine_fixture("pageops/four-pages.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
 
         let before = session.undo_depth();
@@ -693,10 +693,10 @@ mod tests {
         use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
         let path = engine_fixture("pageops/four-pages.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
         assert!(
-            pdfcer_core::forms::parse_acroform(&session.graph()).is_none(),
+            pdfcer_forms::forms::parse_acroform(&session.graph()).is_none(),
             "this fixture must carry no /AcroForm, or the test is vacuous"
         );
 
@@ -734,7 +734,7 @@ mod tests {
         use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
         let path = engine_fixture("forms/demo-form.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
 
         // The first fillable text field, found rather than named — the
@@ -743,11 +743,11 @@ mod tests {
         // fixture is regenerated.
         let target = {
             let view = session.view();
-            let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+            let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
             form.fields
                 .iter()
                 .find(|f| {
-                    f.field_type == Some(pdfcer_core::forms::FieldType::Text)
+                    f.field_type == Some(pdfcer_forms::forms::FieldType::Text)
                         && !f.flags.read_only()
                 })
                 .map(|f| f.fully_qualified_name.clone())
@@ -811,15 +811,15 @@ mod tests {
         use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
         let path = engine_fixture("forms/demo-form.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
         let target = {
             let view = session.view();
-            let form = pdfcer_core::forms::parse_acroform(&view).expect("the fixture has a form");
+            let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
             form.fields
                 .iter()
                 .find(|f| {
-                    f.field_type == Some(pdfcer_core::forms::FieldType::Text)
+                    f.field_type == Some(pdfcer_forms::forms::FieldType::Text)
                         && !f.flags.read_only()
                 })
                 .map(|f| f.fully_qualified_name.clone())
@@ -882,7 +882,7 @@ mod tests {
             field: "Name".to_owned(),
             epoch: 7,
             applied_autosize: Some(12.0),
-            applied_autosize_bound: Some(pdfcer_core::vartext::AutoFitBound::Height),
+            applied_autosize_bound: Some(pdfcer_fonts::vartext::AutoFitBound::Height),
             unencodable_chars: 0,
             password_withheld: None,
             exceeds_max_len: None,
@@ -920,7 +920,7 @@ mod tests {
     #[test]
     fn a_rich_fill_keeps_the_field_rich_and_names_what_it_replaced() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/rich-field.pdf");
-        let doc = pdfcer_core::document::Document::load(std::path::Path::new(path))
+        let doc = pdfcer_model::document::Document::load(std::path::Path::new(path))
             .expect("the fixture loads");
         let mut session = EditSession::new(doc);
         let out = run(
@@ -938,14 +938,14 @@ mod tests {
             out.redrawn
         );
         let view = session.view();
-        let form = pdfcer_core::forms::parse_acroform(&view).expect("a form");
+        let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
         let f = &form.fields[0];
         assert!(f.is_rich_text(), "the field is still rich text");
         assert_eq!(f.value.display_text(), "A & B\nsecond");
         let runs = rich_runs_of(&session, "Note");
         assert!(
             runs.iter()
-                .all(|r| r.style == pdfcer_core::richtext::Style::default()),
+                .all(|r| r.style == pdfcer_forms::richtext::Style::default()),
             "no run is styled now: {runs:?}"
         );
     }
@@ -956,7 +956,7 @@ mod tests {
     fn a_rich_fill_keeps_its_blank_lines() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/rich-field.pdf");
         for typed in ["a\n", "\na", "a\n\nb", "a\nb\n\n"] {
-            let doc = pdfcer_core::document::Document::load(std::path::Path::new(path))
+            let doc = pdfcer_model::document::Document::load(std::path::Path::new(path))
                 .expect("the fixture loads");
             let mut session = EditSession::new(doc);
             run(
@@ -968,7 +968,7 @@ mod tests {
             )
             .expect("a rich fill succeeds");
             let view = session.view();
-            let form = pdfcer_core::forms::parse_acroform(&view).expect("a form");
+            let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
             assert_eq!(
                 form.fields[0].value.display_text(),
                 typed,

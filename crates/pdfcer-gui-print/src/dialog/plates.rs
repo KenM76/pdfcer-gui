@@ -16,7 +16,7 @@ use crate::printspooler::{PageBitmap, PagePlan, PlateTally, VectorTally};
 /// adding to `tally`.
 pub fn sheets(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     plan: &PagePlan,
     size: (f64, f64),
     options: &pdfcer_render::RenderOptions,

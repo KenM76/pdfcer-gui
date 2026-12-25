@@ -18,7 +18,7 @@
 //! under its page's `pageArea` is written for that page's instance only.
 
 use pdfcer_core::edit::{EditError, XfaMaterializeOutcome, XfaSignatures};
-use pdfcer_core::xfa::{
+use pdfcer_xfa::{
     FieldOutput, FontEmbedding, PaintNoteKind, Template, XfaFieldNoteKind, XfaFieldRef,
     XfaFillError, XfaFonts,
 };

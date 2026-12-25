@@ -15,9 +15,9 @@
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 
-use pdfcer_core::bates::{BatesOutcome, BatesStamp};
-use pdfcer_core::document::{DocError, Document};
-use pdfcer_core::settings::Settings;
+use pdfcer_model::document::{DocError, Document};
+use pdfcer_pagemarks::bates::{BatesOutcome, BatesStamp};
+use pdfcer_settings::Settings;
 
 use crate::text::bates_batch as t;
 use pdfcer_gui_base::settings::SettingsExt;

@@ -3,7 +3,7 @@
 //! click selects it like any annotation, to move or delete it.
 
 use egui::Pos2;
-use pdfcer_core::threed::{ThreeDArtwork, list_3d_with_notes};
+use pdfcer_threed::{ThreeDArtwork, list_3d_with_notes};
 
 use crate::app::state::OpenDoc;
 

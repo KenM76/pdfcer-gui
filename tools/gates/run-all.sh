@@ -365,6 +365,12 @@ run "check-design-pointers" python "$HERE/check-design-pointers.py"
 run "check-core-placement --self-test" python "$HERE/check-core-placement.py" --self-test
 run "check-core-placement" python "$HERE/check-core-placement.py"
 run "check-core-placement --since-release" python "$HERE/check-core-placement.py" --since-release
+
+# `check-core-reexports` refuses a path through one of pdfcer-core's
+# compatibility re-exports (its `pub use pdfcer_*` lines at the pinned engine
+# revision): name the owning engine crate instead.
+run "check-core-reexports --self-test" python "$HERE/check-core-reexports.py" --self-test
+run "check-core-reexports" python "$HERE/check-core-reexports.py"
 run "check-shell-purity" bash "$HERE/check-shell-purity.sh"
 run "check-shell-purity command-remote" bash "$HERE/check-shell-purity.sh" crates/command-remote
 run "check-shell-purity native-pipe" bash "$HERE/check-shell-purity.sh" crates/native-pipe

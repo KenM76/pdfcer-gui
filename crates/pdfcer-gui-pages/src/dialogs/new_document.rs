@@ -25,7 +25,7 @@ const REGION_SIZE: &str = "new-document.size";
 const REGION_CREATE: &str = "new-document.create";
 
 /// One region per entry in the OPEN size list, indexed from zero in
-/// `pdfcer_core::paper::PaperSize::ALL` order, with `Custom…` last.
+/// `pdfcer_model::paper::PaperSize::ALL` order, with `Custom…` last.
 const REGION_SIZE_ITEM_PREFIX: &str = "new-document.size.item.";
 
 /// The Portrait radio.
@@ -43,8 +43,8 @@ const MAX_CUSTOM_MM: i64 = 5080;
 /// Which sheet the operator has picked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Choice {
-    /// One of `pdfcer_core::paper::PaperSize::ALL`.
-    Standard(pdfcer_core::paper::PaperSize),
+    /// One of `pdfcer_model::paper::PaperSize::ALL`.
+    Standard(pdfcer_model::paper::PaperSize),
     /// The two millimetre fields.
     Custom,
 }
@@ -80,7 +80,7 @@ impl NewDocumentDialog {
     #[must_use]
     pub fn open() -> Self {
         Self {
-            choice: Choice::Standard(pdfcer_core::paper::PaperSize::A4),
+            choice: Choice::Standard(pdfcer_model::paper::PaperSize::A4),
             landscape: false,
             // A4 in millimetres, so the custom fields open on a size rather
             // than on zeros. Zeros would render the refusal line the instant
@@ -130,9 +130,9 @@ impl NewDocumentDialog {
     /// orientation.
     fn sheet_pt(&self) -> (f64, f64) {
         let orientation = if self.landscape {
-            pdfcer_core::paper::Orientation::Landscape
+            pdfcer_model::paper::Orientation::Landscape
         } else {
-            pdfcer_core::paper::Orientation::Portrait
+            pdfcer_model::paper::Orientation::Portrait
         };
         match self.choice {
             Choice::Standard(size) => {
@@ -201,7 +201,7 @@ impl NewDocumentDialog {
                 // hard one. Reusing `PaperSize::ALL` rather than listing the
                 // sizes here also means a size the engine adds appears without
                 // a shell change, which is what `size_name`'s wildcard is for.
-                for (index, size) in pdfcer_core::paper::PaperSize::ALL.iter().enumerate() {
+                for (index, size) in pdfcer_model::paper::PaperSize::ALL.iter().enumerate() {
                     let entry = ui.selectable_value(
                         &mut self.choice,
                         Choice::Standard(*size),
@@ -214,7 +214,7 @@ impl NewDocumentDialog {
                 crate::diag::ui_rect(
                     &format!(
                         "{REGION_SIZE_ITEM_PREFIX}{}",
-                        pdfcer_core::paper::PaperSize::ALL.len()
+                        pdfcer_model::paper::PaperSize::ALL.len()
                     ),
                     custom.rect,
                 );
@@ -226,7 +226,7 @@ impl NewDocumentDialog {
     fn orientation(&mut self, ui: &mut Ui) {
         ui.label(t::orientation_heading());
         // A pair of radios rather than a doubled 32-entry list, which is
-        // `pdfcer_core::paper`'s own argument for keeping `Orientation` a
+        // `pdfcer_model::paper`'s own argument for keeping `Orientation` a
         // separate type: *"orientation is orthogonal to size, every size
         // supports both, and a front end almost always wants the two as
         // separate controls."*
@@ -323,7 +323,7 @@ mod tests {
     #[test]
     fn landscape_transposes_a_standard_size_and_a_custom_one() {
         let mut dialog = NewDocumentDialog::open();
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A1);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A1);
         let portrait = dialog.sheet_pt();
         dialog.landscape = true;
         let landscape = dialog.sheet_pt();
@@ -353,9 +353,9 @@ mod tests {
     #[test]
     fn a_standard_sheet_is_the_engines_own_number() {
         let mut dialog = NewDocumentDialog::open();
-        dialog.choice = Choice::Standard(pdfcer_core::paper::PaperSize::A1);
+        dialog.choice = Choice::Standard(pdfcer_model::paper::PaperSize::A1);
         let (w, h) = dialog.sheet_pt();
-        let expected = pdfcer_core::paper::PaperSize::A1.size_pt();
+        let expected = pdfcer_model::paper::PaperSize::A1.size_pt();
         assert!(
             (w - expected.0).abs() < f64::EPSILON && (h - expected.1).abs() < f64::EPSILON,
             "A1 must be exactly the engine's {expected:?}, not {:?}",

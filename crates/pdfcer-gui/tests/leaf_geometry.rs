@@ -44,9 +44,9 @@ fn provider() -> ObjectModelProvider {
         env!("CARGO_MANIFEST_DIR"),
         "/../../fixtures/form-xobject.pdf"
     ));
-    let doc = pdfcer_core::document::Document::load(path)
+    let doc = pdfcer_model::document::Document::load(path)
         .expect("fixture form-xobject.pdf must load — run tools/gen-form-xobject-fixture.py");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("the page tree walks");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("the page tree walks");
     ObjectModelProvider::build(&doc.view(), &pages[0], 0).expect("the page decomposes")
 }
 

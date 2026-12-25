@@ -41,7 +41,7 @@ const TARGET: &str = "Amount";
 
 fn session() -> EditSession {
     let path = format!("{}/../../{FIXTURE}", env!("CARGO_MANIFEST_DIR"));
-    let doc = pdfcer_core::document::Document::load(std::path::Path::new(&path))
+    let doc = pdfcer_model::document::Document::load(std::path::Path::new(&path))
         .unwrap_or_else(|e| panic!("cannot load {path}: {e:?}"));
     EditSession::new(doc)
 }

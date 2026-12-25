@@ -35,12 +35,12 @@ mod alpha;
 use std::sync::Arc;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::page_tree::Page;
 use pdfcer_core::vector::{
     Bounds, FormMarquee, HitTarget, MarqueeMode, Matrix, PageObjects, Point, VectorObject,
     decompose_page, hit_test_rect_deep,
 };
-use pdfcer_core::view::DocumentView;
+use pdfcer_model::page_tree::Page;
+use pdfcer_model::view::DocumentView;
 
 use crate::objectsummary::{ObjectSummary, describe_object};
 use pdfcer_render::tiny_skia::{Point as SkPoint, Transform};
@@ -538,7 +538,7 @@ impl ObjectModelProvider {
         &self,
         page_index: usize,
         target: TargetId,
-    ) -> Option<pdfcer_core::object::ObjId> {
+    ) -> Option<pdfcer_model::object::ObjId> {
         if page_index != self.page_index {
             return None;
         }

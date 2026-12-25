@@ -3,9 +3,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/sign.md`.
 
-use pdfcer_core::sign::apply::MdpPermission;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_sign::sign::apply::MdpPermission;
 
 use crate::secret::Secret;
 use crate::text::sign as t;
@@ -100,7 +100,7 @@ fn identity(certificate: &Path, passphrase: &Secret) -> Result<Identity, Outcome
 }
 /// What the Sign window says was written, from the engine's report.
 fn disclosed(
-    report: &pdfcer_core::sign::apply::SignReport,
+    report: &pdfcer_sign::sign::apply::SignReport,
     authored: &Authored,
     host: &super::Host,
 ) -> String {
@@ -156,8 +156,8 @@ fn disclosed(
 }
 
 /// **Which operator-facing sentence an engine refusal gets.**
-fn worded(error: &pdfcer_core::sign::apply::SignApplyError) -> String {
-    use pdfcer_core::sign::apply::SignApplyError as E;
+fn worded(error: &pdfcer_sign::sign::apply::SignApplyError) -> String {
+    use pdfcer_sign::sign::apply::SignApplyError as E;
     let detail = error.to_string();
     match error {
         // The author's rule, not pdfcer's. See above.
@@ -220,7 +220,7 @@ fn worded(error: &pdfcer_core::sign::apply::SignApplyError) -> String {
 #[cfg(test)]
 mod tests {
     use super::worded;
-    use pdfcer_core::sign::apply::SignApplyError as E;
+    use pdfcer_sign::sign::apply::SignApplyError as E;
 
     /// **A seed-value refusal is worded as the author's rule, and every
     /// other refusal is not.**

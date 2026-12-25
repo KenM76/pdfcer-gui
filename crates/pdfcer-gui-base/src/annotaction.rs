@@ -21,7 +21,7 @@ pub enum AnnotAction {
     /// disclosure it owes is about a pop-up rather than a sheet.
     Move {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Horizontal displacement, PDF points.
         dx: f64,
         /// Vertical displacement, PDF points. **Positive is up** -- y increases
@@ -67,7 +67,7 @@ pub enum AnnotAction {
         /// The page whose `/Annots` is permuted.
         page: usize,
         /// The mark to move within it, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which end, or which single step.
         to: ArrangeTo,
     },
@@ -88,7 +88,7 @@ pub enum AnnotAction {
     /// silently distorted.
     Resize {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The point that stays still, in PDF page space — the corner
         /// **opposite** the grip that was grabbed.
         anchor: (f64, f64),
@@ -150,7 +150,7 @@ pub enum AnnotAction {
     /// its operand by stable object id.
     Rotate {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The point that stays still, in PDF page space — the **centre** of
         /// the selection's box, which is what `Grip::Rotate::pivot` answers and
         /// what the ghost turned about.
@@ -188,7 +188,7 @@ pub enum AnnotAction {
     /// a caller that wants to confirm the destination re-reads the annotation.
     SetRotation {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The point that stays still, in PDF page space — the **centre** of
         /// the mark's own `/Rect`, which is what [`Self::Rotate`] uses for the
         /// grip. The two routes must turn about the same point or typing `45`
@@ -251,11 +251,11 @@ pub enum AnnotAction {
     RotateDimension {
         /// The dimension's sidecar record id, resolved by
         /// `canvas::dimdrag::selected` at the moment of the gesture.
-        dimension: pdfcer_core::dimension::DimensionId,
+        dimension: pdfcer_dimension::DimensionId,
         /// The annotation's object id — **for the trace only**, so a failed run
         /// can be tied back to the thing the operator had selected. Not used to
         /// find the dimension; see the variant docs.
-        annot: pdfcer_core::object::ObjId,
+        annot: pdfcer_model::object::ObjId,
         /// The point that stays still, in PDF page space.
         pivot: (f64, f64),
         /// Degrees anticlockwise in PDF user space.
@@ -274,7 +274,7 @@ pub enum AnnotAction {
         /// page-scoped delete would miss it.
         page: usize,
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
     },
     /// **Remove several annotations on one page**, as one undoable command:
     /// Delete with more than one selected. Built by [`delete_selected`].
@@ -282,7 +282,7 @@ pub enum AnnotAction {
         /// The page they are on, for the trace.
         page: usize,
         /// The annotations, by stable object id; locked ones are not here.
-        ids: Vec<pdfcer_core::object::ObjId>,
+        ids: Vec<pdfcer_model::object::ObjId>,
         /// How many selected annotations were left out because they are
         /// locked, for the status line.
         kept_locked: usize,
@@ -294,7 +294,7 @@ pub enum AnnotAction {
         /// The page it is on; the verb is page-scoped.
         page: usize,
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
     },
     /// **Burn every markup on a page that can be burned**, as one undoable
     /// command: `flatten_annotations(page, None)`. What it leaves is reported.
@@ -326,7 +326,7 @@ pub enum AnnotAction {
     /// index would be a second, weaker name for a thing already named.
     SetNote {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The words, exactly as the operator typed them. Empty is permitted
         /// and is **not** the same as [`Self::ClearNote`]: an empty comment is
         /// a comment, and `pdfcer-core` models the two as separate verbs for
@@ -363,7 +363,7 @@ pub enum AnnotAction {
     /// the same shape without one are the same picture.
     ClearNote {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
     },
     /// **Answer a comment** — a new `/Text` annotation carrying `/IRT` and
     /// `/RT /R`, as one undoable command. `EditSession::add_reply`
@@ -407,7 +407,7 @@ pub enum AnnotAction {
         /// `add_reply` refuses only a reply to *itself*, which is not a
         /// thread; see `crate::panels::comments`' threading-depth paragraph
         /// for what the panel does with the depth it thereby allows.
-        parent: pdfcer_core::object::ObjId,
+        parent: pdfcer_model::object::ObjId,
         /// The words, exactly as the operator typed them — **never blank**.
         ///
         /// # The guard is THIS SHELL's, not the engine's, and the difference
@@ -476,7 +476,7 @@ pub enum AnnotAction {
         /// The annotation whose window state is being written — the note, not
         /// its `/Popup`. The engine writes both halves of the pair itself and
         /// reports which it reached; see `AnnotationOpenChange`.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The state to record. `true` is §12.5.6.4's *"shall initially be
         /// displayed open"*.
         open: bool,
@@ -511,7 +511,7 @@ pub enum AnnotAction {
     /// moved in between.
     MoveNode {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which node. For a `/Polygon` or `/PolyLine` this indexes
         /// `/Vertices`; for a `/Line` it is 0 (start) or 1 (end).
         index: usize,
@@ -535,7 +535,7 @@ pub enum AnnotAction {
     /// derivations of one intention.
     InsertNode {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The node the new one goes after.
         after: usize,
         /// Where it goes, in page space (PDF user space, y-up).
@@ -554,7 +554,7 @@ pub enum AnnotAction {
     /// preflight already allowed.
     RemoveNode {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which node to remove.
         index: usize,
     },
@@ -595,7 +595,7 @@ pub enum AnnotAction {
     /// the engine's `InkEdit::MovePoint` takes `(dx, dy)` for the same reason.
     MoveInkPoint {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which stroke of the `/InkList`, in file order.
         stroke: usize,
         /// Which point within that stroke.
@@ -618,7 +618,7 @@ pub enum AnnotAction {
     /// `at` is already snapped, as for [`Self::InsertNode`].
     InsertInkPoint {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which stroke.
         stroke: usize,
         /// The point the new one goes after, within that stroke.
@@ -635,7 +635,7 @@ pub enum AnnotAction {
     /// [`Self::RemoveInkStroke`].
     RemoveInkPoint {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which stroke.
         stroke: usize,
         /// Which point within it.
@@ -646,7 +646,7 @@ pub enum AnnotAction {
     /// stroke with the Points tool.
     MoveInkStroke {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which stroke.
         stroke: usize,
         /// Horizontal displacement, PDF points.
@@ -658,7 +658,7 @@ pub enum AnnotAction {
     /// the engine refuses the mark's last stroke. Raised by *Delete this stroke*.
     RemoveInkStroke {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which stroke.
         stroke: usize,
     },
@@ -697,9 +697,9 @@ pub enum AnnotAction {
     /// end-grip drag.
     RespanTextMarkup {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// One quad per covered line, page space, in reading order.
-        quads: Vec<pdfcer_core::annot_author::Quad>,
+        quads: Vec<pdfcer_forms::annot_author::Quad>,
     },
     /// **Restyle a text-BEARING annotation** — a sticky note's icon and
     /// colour, a stamp's colour. `EditSession::set_text_annot_style`, raised by
@@ -747,7 +747,7 @@ pub enum AnnotAction {
     ///   Clear button beside the swatch — absent, not greyed (R9).
     SetTextAnnotStyle {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// What to change. Every field `None` but the one control that moved,
         /// which is `MarkupStyle`'s contract restated for this family — the
         /// engine's own words are *"an override set, not a replacement"*.
@@ -759,7 +759,7 @@ pub enum AnnotAction {
     /// `EditSession::set_annot_opacity`, which writes the dictionary only.
     SetOpacity {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The new opacity in 0..=1, or `Clear` to remove `/CA`.
         opacity: pdfcer_core::edit::StyleEdit<f64>,
     },
@@ -768,9 +768,9 @@ pub enum AnnotAction {
     /// another program drew; it is set only by the redraw offer's retry.
     SetMarkerColour {
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// The icon colour.
-        color: pdfcer_core::annot_author::Color,
+        color: pdfcer_forms::annot_author::Color,
         /// Whether a foreign icon may be replaced with pdfcer's.
         redraw_as_plain: bool,
     },
@@ -782,7 +782,7 @@ pub enum AnnotAction {
         /// The page it is on, to find its current flags.
         page: usize,
         /// The annotation, by stable object id.
-        id: pdfcer_core::object::ObjId,
+        id: pdfcer_model::object::ObjId,
         /// Which switch.
         switch: crate::annotflagswitch::FlagSwitch,
         /// Its new state.

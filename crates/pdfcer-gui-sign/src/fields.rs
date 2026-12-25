@@ -1,7 +1,7 @@
 //! Pre-placed empty signature fields: where the author left a box to sign in.
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::page_tree::Page;
 
 /// **One pre-placed, empty signature field — a box the document's author put
 /// there for somebody to sign in.**
@@ -70,12 +70,12 @@ impl SigField {
 /// **Read every empty `/FT /Sig` field out of the open document.**
 #[must_use]
 pub fn read_empty_signature_fields(session: &EditSession, pages: &[Page]) -> Vec<SigField> {
-    use pdfcer_core::forms::{FieldType, FieldValue};
-    use pdfcer_core::graph::ObjectGraph;
-    use pdfcer_core::object::Object;
+    use pdfcer_forms::forms::{FieldType, FieldValue};
+    use pdfcer_model::graph::ObjectGraph;
+    use pdfcer_model::object::Object;
 
     let graph = session.graph();
-    let Some(form) = pdfcer_core::forms::parse_acroform(&graph) else {
+    let Some(form) = pdfcer_forms::forms::parse_acroform(&graph) else {
         return Vec::new();
     };
     form.fields

@@ -10,7 +10,7 @@
 
 use egui::Ui;
 
-use pdfcer_core::offpage::{self, PageScan, UnreadablePage};
+use pdfcer_redact::offpage::{self, PageScan, UnreadablePage};
 
 use crate::text::offpage as t;
 use pdfcer_gui_base::appaction::Action;
@@ -146,7 +146,7 @@ impl OffPageDialog {
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<Action>,
-        appearance: pdfcer_core::annot_author::RedactAppearance,
+        appearance: pdfcer_forms::annot_author::RedactAppearance,
     ) -> bool {
         // BEFORE the frame is drawn, so the page just scanned is in the list
         // the operator sees this frame rather than next frame. Drawing first
@@ -175,7 +175,7 @@ impl OffPageDialog {
         let open = !frame.closed;
 
         if std::mem::take(&mut self.mark_requested) {
-            let bands: Vec<(usize, Vec<pdfcer_core::page_tree::Rect>)> = self
+            let bands: Vec<(usize, Vec<pdfcer_model::page_tree::Rect>)> = self
                 .scans
                 .iter()
                 //

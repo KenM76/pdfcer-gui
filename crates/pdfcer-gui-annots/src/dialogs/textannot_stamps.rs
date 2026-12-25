@@ -5,7 +5,7 @@
 //! label-size chooser a standard stamp carries.
 
 use egui::Ui;
-use pdfcer_core::annot_author::StampName;
+use pdfcer_forms::annot_author::StampName;
 use pdfcer_gui_base::stamps::library::CustomStamp;
 use pdfcer_gui_base::wordmarkup::{STAMP_SIZES, STAMPS};
 

@@ -10,7 +10,7 @@
 
 use std::fmt::Write as _;
 
-use pdfcer_core::settings::MagnifyFilter;
+use pdfcer_settings::MagnifyFilter;
 
 use super::printing::KeyOutcome;
 

@@ -14,7 +14,7 @@
 //!
 //! ## The pairing with the engine, and why the shell holds its own copy
 //!
-//! Each variant maps one-to-one onto a `pdfcer_core::redact::ResidualScope`,
+//! Each variant maps one-to-one onto a `pdfcer_redact::ResidualScope`,
 //! and [`RedactionReach::scope`] is the only place the two are joined. The
 //! engine's enum is `#[non_exhaustive]`, so a `match` on it here would need a
 //! catch-all arm — and a catch-all is exactly wrong for a control that offers
@@ -35,7 +35,7 @@
 /// permitted to change. Narrowing this changes what pdfcer edits, never what it
 /// tells you — a match a narrower setting declines to act on is counted and
 /// named off-canvas either way.
-use pdfcer_core::redact::ResidualScope;
+use pdfcer_redact::ResidualScope;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RedactionReach {

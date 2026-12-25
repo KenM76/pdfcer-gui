@@ -23,8 +23,8 @@
 //! cargo test --test ken_resize_refusals_probe -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 const FIXTURE: &str = "fixtures/a1-titleblock.pdf";
 
@@ -33,8 +33,8 @@ fn session() -> EditSession {
     EditSession::new(Document::load(std::path::Path::new(&path)).expect("the fixture loads"))
 }
 
-fn rect() -> pdfcer_core::page_tree::Rect {
-    pdfcer_core::page_tree::Rect {
+fn rect() -> pdfcer_model::page_tree::Rect {
+    pdfcer_model::page_tree::Rect {
         llx: 100.0,
         lly: 600.0,
         urx: 400.0,
@@ -62,8 +62,8 @@ fn rect() -> pdfcer_core::page_tree::Rect {
 #[test]
 #[ignore = "a measurement, not an assertion — run it and read the output"]
 fn which_markup_kinds_does_a_corner_drag_actually_resize() {
-    use pdfcer_core::annot_author::TextAnnotSpec;
     use pdfcer_core::edit::ResizeOptions;
+    use pdfcer_forms::annot_author::TextAnnotSpec;
 
     // The three kinds his question names, plus a shape as the control: a
     // `/Square` is pdfcer's own artwork end to end and must resize, so a
@@ -74,7 +74,7 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
     /// clippy calls "very complex", and it is right — a reader meeting
     /// `Vec<(&str, Box<dyn Fn(&mut EditSession) -> Option<ObjId>>)>` has to
     /// decode it before learning that it means "a name and a way to make one".
-    type Author = Box<dyn Fn(&mut EditSession) -> Option<pdfcer_core::object::ObjId>>;
+    type Author = Box<dyn Fn(&mut EditSession) -> Option<pdfcer_model::object::ObjId>>;
 
     let kinds: Vec<(&str, Author)> = vec![
         (
@@ -83,14 +83,14 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                 let spec = TextAnnotSpec::FreeText {
                     rect: rect(),
                     text: "TWO WORDS".to_owned(),
-                    font: pdfcer_core::fontdata::Std14::Helvetica,
+                    font: pdfcer_fonts::fontdata::Std14::Helvetica,
                     font_size: 12.0,
-                    color: pdfcer_core::vartext::TextColor::Gray(0.0),
-                    quadding: pdfcer_core::vartext::Quadding::Left,
+                    color: pdfcer_fonts::vartext::TextColor::Gray(0.0),
+                    quadding: pdfcer_fonts::vartext::Quadding::Left,
                     multiline: true,
                     border: None,
                     border_width: 0.0,
-                    frame: pdfcer_core::annot_author::FreeTextFrame::default(),
+                    frame: pdfcer_forms::annot_author::FreeTextFrame::default(),
                 };
                 s.annotations_mut().add_text_annotation(0, &spec).ok()
             }),
@@ -101,8 +101,8 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
                 let spec = TextAnnotSpec::Sticky {
                     rect: rect(),
                     contents: "a note".to_owned(),
-                    icon: pdfcer_core::annot_author::StickyIcon::Note,
-                    color: pdfcer_core::annot_author::Color::Rgb(1.0, 0.9, 0.2),
+                    icon: pdfcer_forms::annot_author::StickyIcon::Note,
+                    color: pdfcer_forms::annot_author::Color::Rgb(1.0, 0.9, 0.2),
                     open: false,
                 };
                 s.annotations_mut().add_text_annotation(0, &spec).ok()
@@ -125,9 +125,9 @@ fn which_markup_kinds_does_a_corner_drag_actually_resize() {
         (
             "Square (the CONTROL)",
             Box::new(|s: &mut EditSession| {
-                let spec = pdfcer_core::annot_author::MarkupSpec::Square {
+                let spec = pdfcer_forms::annot_author::MarkupSpec::Square {
                     rect: rect(),
-                    border: Some(pdfcer_core::annot_author::Color::Rgb(1.0, 0.0, 0.0)),
+                    border: Some(pdfcer_forms::annot_author::Color::Rgb(1.0, 0.0, 0.0)),
                     interior: None,
                     border_width: 2.0,
                     border_effect: None,

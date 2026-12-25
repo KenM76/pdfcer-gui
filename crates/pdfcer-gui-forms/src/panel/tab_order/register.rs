@@ -21,7 +21,7 @@ struct Drafts {
     key: Option<(PathBuf, u64)>,
     /// Typed names, by the widget's object **number**.
     ///
-    /// The number rather than the whole [`pdfcer_core::object::ObjId`] because
+    /// The number rather than the whole [`pdfcer_model::object::ObjId`] because
     /// `ObjId` is not `Ord` in a way this map could rely on across engine
     /// versions, and because a generation cannot distinguish two live objects
     /// anyway — §7.3.10 gives a generation meaning only for reused free
@@ -92,7 +92,7 @@ pub(super) fn rows(ui: &mut egui::Ui, doc: &OpenDoc, listing: &Listing, actions:
         return;
     }
     let mut drafts = Drafts::load(ui, doc);
-    let mut pressed: Option<(usize, pdfcer_core::object::ObjId, Option<String>)> = None;
+    let mut pressed: Option<(usize, pdfcer_model::object::ObjId, Option<String>)> = None;
 
     for (page_index, widget) in pages
         .iter()
@@ -264,7 +264,7 @@ fn refusal_kind(error: &pdfcer_core::edit::EditError) -> &'static str {
 /// The hover on a Register control the preview says would refuse.
 fn refusal_hint(error: &pdfcer_core::edit::EditError) -> &'static str {
     use pdfcer_core::edit::EditError as E;
-    use pdfcer_core::forms_author::FormAuthorError as A;
+    use pdfcer_forms::forms_author::FormAuthorError as A;
     match error {
         E::WidgetHasNoFieldIdentity { .. } => t::tab_order_register_needs_a_name(),
         E::FieldNameTaken { .. } => t::tab_order_register_name_taken(),
@@ -290,7 +290,7 @@ fn refusal_hint(error: &pdfcer_core::edit::EditError) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     /// An empty list draws nothing at all — not an empty group, not a heading.
     #[test]
@@ -477,7 +477,7 @@ mod tests {
     fn only_unclaimed_widget(doc: &OpenDoc) -> ObjId {
         let view = doc.session.view();
         let slots = doc.session.page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
-        let form = pdfcer_core::forms::parse_acroform(&view);
+        let form = pdfcer_forms::forms::parse_acroform(&view);
         let listing = super::super::model::collect(&view, &slots, form.as_ref());
         let found = &listing.pages[0].unclaimed;
         assert_eq!(

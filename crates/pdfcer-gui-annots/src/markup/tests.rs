@@ -453,7 +453,7 @@ fn a_non_finite_coordinate_is_refused_in_every_family() {
 #[test]
 fn the_preview_colour_is_the_committed_colour() {
     for &kind in MarkupKind::ALL {
-        let pdfcer_core::annot_author::Color::Rgb(r, g, b) = pen::Pen::default().colour_for(kind)
+        let pdfcer_forms::annot_author::Color::Rgb(r, g, b) = pen::Pen::default().colour_for(kind)
         else {
             panic!("{kind:?} ships a non-RGB pen");
         };
@@ -494,7 +494,7 @@ fn the_preview_colour_is_the_committed_colour() {
             kind == MarkupKind::Highlight,
             "{kind:?} took the wrong pen slot"
         );
-        let pdfcer_core::annot_author::Color::Rgb(r, g, b) = pen::Pen::default().colour_for(kind)
+        let pdfcer_forms::annot_author::Color::Rgb(r, g, b) = pen::Pen::default().colour_for(kind)
         else {
             panic!("{kind:?} ships a non-RGB pen");
         };

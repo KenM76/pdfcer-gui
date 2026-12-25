@@ -4,3 +4,5 @@
 pub mod print;
 /// File ▸ Print ▸ Printer's marks…: its window and its receipt.
 pub mod printmarks;
+/// Pages ▸ Stamp ▸ Header & footer…: its window and its receipt.
+pub mod running;

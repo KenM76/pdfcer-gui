@@ -18,12 +18,12 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use pdfcer_core::ocr::addons::{DiscoveryNote, MANIFEST_FILE, OcrModel, discover_ocr_models};
+use pdfcer_ocr::addons::{DiscoveryNote, MANIFEST_FILE, OcrModel, discover_ocr_models};
 
 use super::addonzip::{self, ZipError};
 
 /// Every recogniser the model manager lists, in its order: the engine tokens
-/// of `pdfcer_core::ocr::addons`.
+/// of `pdfcer_ocr::addons`.
 // ui-text-exempt: engine tokens matched literally, never displayed.
 pub const SUPPORTED: [&str; 5] = [
     "paddle",

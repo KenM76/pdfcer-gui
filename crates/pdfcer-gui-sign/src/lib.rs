@@ -1,7 +1,7 @@
 //! # pdfcer-gui-sign — putting the operator's own digital signature on a document
 //!
 //! The Sign feature's logic and its wording (`text`), paired with the engine's
-//! signing family (`pdfcer_core::sign`). Depends on `pdfcer-gui-foundation`
+//! signing family (`pdfcer_sign::sign`). Depends on `pdfcer-gui-foundation`
 //! only; `pdfcer-gui-base` re-exports this crate as `sign` and its wording as
 //! `text::{archive, digital_id, evidence, sign, sign_picture}`.
 //!
@@ -11,13 +11,13 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::crypto::PermissionBit;
-use pdfcer_core::document::EncryptedRefusal;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::page_tree::{Page, Rect};
-use pdfcer_core::sign::apply::{MdpPermission, SignApplyError, SignReport, SignRequest};
-use pdfcer_core::sign::pkcs12::{Pkcs12Error, Pkcs12Report, Pkcs12Signer};
-use pdfcer_core::writer::SaveOptions;
+use pdfcer_model::crypto::PermissionBit;
+use pdfcer_model::document::EncryptedRefusal;
+use pdfcer_model::page_tree::{Page, Rect};
+use pdfcer_model::writer::SaveOptions;
+use pdfcer_sign::sign::apply::{MdpPermission, SignApplyError, SignReport, SignRequest};
+use pdfcer_sign::sign::pkcs12::{Pkcs12Error, Pkcs12Report, Pkcs12Signer};
 
 use pdfcer_gui_foundation::secret::Secret;
 
@@ -650,7 +650,7 @@ pub fn prepare(
 
 impl Identity {
     /// The engine's signer, as the trait object `EditSession::sign` takes.
-    pub(crate) fn signer_ref(&self) -> &dyn pdfcer_core::sign::Signer {
+    pub(crate) fn signer_ref(&self) -> &dyn pdfcer_sign::sign::Signer {
         &self.signer
     }
 }

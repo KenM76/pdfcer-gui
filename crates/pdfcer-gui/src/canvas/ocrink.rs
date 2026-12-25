@@ -23,7 +23,7 @@
 use std::sync::{Arc, Mutex};
 
 use egui::{Color32, Painter, Pos2, Rect};
-use pdfcer_core::page_tree::Rect as PdfRect;
+use pdfcer_model::page_tree::Rect as PdfRect;
 use pdfcer_render::InvisibleTextPaint;
 use pdfcer_render::cancel::RenderCancel;
 

@@ -8,7 +8,7 @@
 //! member uses (§12.7.3.2: a shared name is what makes radios exclusive) and
 //! creates the target group when no field bears its name.
 
-use pdfcer_core::forms::Field;
+use pdfcer_forms::forms::Field;
 
 use pdfcer_gui_base::opendoc::SelectedField;
 
@@ -93,6 +93,6 @@ fn with_field<T>(
     read: impl FnOnce(&Field) -> T,
 ) -> Option<T> {
     let view = session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view)?;
+    let form = pdfcer_forms::forms::parse_acroform(&view)?;
     form.field_by_name(fqn).map(read)
 }

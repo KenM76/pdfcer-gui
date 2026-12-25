@@ -8,7 +8,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/mkcolour.md`.
 
 use egui::Ui;
-use pdfcer_core::forms::MkColor;
+use pdfcer_forms::forms::MkColor;
 
 use crate::colourpick::Ink;
 

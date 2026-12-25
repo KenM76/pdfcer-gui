@@ -207,10 +207,10 @@ pub(super) struct Keys<'a> {
     ///
     /// `None` for a frame with no page on screen, in which case the nudge
     /// declines with a sentence rather than fabricating a delta.
-    pub page: Option<&'a pdfcer_core::page_tree::Page>,
+    pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The page [`Self::selected_field`] is on, for a field nudge's crossing
     /// into PDF space.
-    pub field_page: Option<&'a pdfcer_core::page_tree::Page>,
+    pub field_page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The pen a markup vertex run is authored with when Escape finishes it.
     pub pen: crate::canvas::markup::pen::Pen,
 }

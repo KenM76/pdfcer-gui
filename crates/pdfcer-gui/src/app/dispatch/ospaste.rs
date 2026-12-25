@@ -24,9 +24,9 @@ use crate::app::actions::Action;
 use crate::app::state::Status;
 use crate::text::clipboard::ModeRefusal;
 use crate::text::ospaste::OsPasteRefusal;
-use pdfcer_core::image_import::ImportedImage;
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::clippaste::{self, Incoming, textbox};
+use pdfcer_import::image_import::ImportedImage;
+use pdfcer_model::page_tree::Rect;
 
 /// New PDF from Clipboard and Insert Pages from Clipboard.
 pub mod pages;
@@ -234,7 +234,7 @@ fn selected_push_button(app: &PdfcerApp) -> Option<(String, usize)> {
         return None;
     };
     let selected = doc.selected_field.as_ref()?;
-    let form = pdfcer_core::forms::parse_acroform(&doc.session.view())?;
+    let form = pdfcer_forms::forms::parse_acroform(&doc.session.view())?;
     form.fields
         .iter()
         .find(|f| f.fully_qualified_name == selected.field)
@@ -364,9 +364,9 @@ fn words(app: &PdfcerApp, ctx: &egui::Context, id: &str, text: &str, actions: &m
         kind: crate::canvas::textannot::TextAnnotKind::TextBox,
         rect,
         text,
-        stamp: pdfcer_core::annot_author::StampName::default(),
+        stamp: pdfcer_forms::annot_author::StampName::default(),
         stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
-        icon: pdfcer_core::annot_author::StickyIcon::default(),
+        icon: pdfcer_forms::annot_author::StickyIcon::default(),
         callout: None,
         custom: None,
     });

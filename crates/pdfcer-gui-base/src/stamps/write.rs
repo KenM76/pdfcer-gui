@@ -7,10 +7,10 @@
 
 use std::path::Path;
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::InfoField;
-use pdfcer_core::settings::Settings;
 use pdfcer_core::stamp_file;
+use pdfcer_model::document::Document;
+use pdfcer_settings::Settings;
 
 use super::Plan;
 use crate::settings::SettingsExt;
@@ -121,7 +121,7 @@ impl WriteFailure {
 /// function — the caller owns the path, the picker and the syscall, which is
 /// what makes this half unit-testable without a dialog.
 pub fn build(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     plan: &Plan,
     settings: &Settings,
 ) -> Result<Written, WriteFailure> {
@@ -169,7 +169,7 @@ pub fn build(
 
 /// Build the collection and put it on disk, reporting on the trace.
 pub fn build_and_write(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     plan: &Plan,
     settings: &Settings,
     target: &Path,

@@ -22,7 +22,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/scale.md`.
 
-use pdfcer_core::dimension::{FractionMode, Unit};
+use pdfcer_dimension::{FractionMode, Unit};
 
 /// The window's title.
 #[must_use]

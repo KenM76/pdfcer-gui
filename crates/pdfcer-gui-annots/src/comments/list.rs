@@ -1,6 +1,6 @@
 //! The scrolling list of comment rows, and what the rows raised during one draw.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::model::CommentRow;
 use super::note::NoteDraft;

@@ -33,8 +33,8 @@ pub const fn size_custom() -> &'static str {
 
 /// The presentable name of a standard size — `"A1"`, `"Letter"`, `"ANSI D"`.
 #[must_use]
-pub fn size_name(size: pdfcer_core::paper::PaperSize) -> String {
-    use pdfcer_core::paper::PaperSize as P;
+pub fn size_name(size: pdfcer_model::paper::PaperSize) -> String {
+    use pdfcer_model::paper::PaperSize as P;
     match size {
         P::A0 => "A0".to_owned(),
         P::A1 => "A1".to_owned(),
@@ -208,7 +208,7 @@ pub const fn cancel() -> &'static str {
 #[cfg(test)]
 mod imperial_tests {
     use super::{size_entry, size_name};
-    use pdfcer_core::paper::PaperSize as P;
+    use pdfcer_model::paper::PaperSize as P;
 
     /// **Every US and ANSI sheet reads in inches, and every ISO one in
     /// millimetres.**
@@ -255,14 +255,14 @@ mod tests {
     /// The millimetre conversion agrees with the engine's own table.
     #[test]
     fn a_named_size_reads_back_as_its_own_millimetres() {
-        let a1 = pdfcer_core::paper::PaperSize::A1.size_pt();
+        let a1 = pdfcer_model::paper::PaperSize::A1.size_pt();
         let label = size_entry("A1", a1);
         assert!(
             label.contains("594 × 841"),
             "A1 must read as its defining millimetres: {label}"
         );
 
-        let a4 = pdfcer_core::paper::PaperSize::A4.size_pt();
+        let a4 = pdfcer_model::paper::PaperSize::A4.size_pt();
         let summary = sheet_summary(a4.0, a4.1);
         assert!(
             summary.contains("210 × 297"),
@@ -286,7 +286,7 @@ mod tests {
     /// No size in the list reads like an identifier.
     #[test]
     fn no_size_in_the_list_reads_like_an_identifier() {
-        for size in pdfcer_core::paper::PaperSize::ALL {
+        for size in pdfcer_model::paper::PaperSize::ALL {
             let name = size_name(*size);
             assert!(
                 !name.contains('-'),
@@ -298,7 +298,7 @@ mod tests {
         // And the ANSI pair specifically, because they are the ones the
         // fallback would visibly mangle and the ones most likely to be added
         // to in future (ARCH A-E are named as plausible).
-        assert_eq!(size_name(pdfcer_core::paper::PaperSize::AnsiD), "ANSI D");
+        assert_eq!(size_name(pdfcer_model::paper::PaperSize::AnsiD), "ANSI D");
     }
 
     /// A sheet just under a whole inch used to read `9 1/1`.

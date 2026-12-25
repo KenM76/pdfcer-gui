@@ -12,8 +12,8 @@
 //! [`AnnotAction::RotateMany`]: pdfcer_gui_base::annotaction::AnnotAction::RotateMany
 
 use pdfcer_core::edit::{AnnotationBatchOutcome, EditError};
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::annotmany::{ResizeMany, RotateMany};
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -112,7 +112,7 @@ fn outcome<R>(
 /// switches are set for it, as the one-markup resize sets them.
 fn stamps_on(doc: &OpenDoc, page: usize) -> Vec<ObjId> {
     doc.pages.get(page).map_or_else(Vec::new, |p| {
-        pdfcer_core::annot::page_annotations(&doc.session.graph(), p.id)
+        pdfcer_annot::annot::page_annotations(&doc.session.graph(), p.id)
             .into_iter()
             .filter(|a| a.subtype.as_slice() == b"Stamp")
             .filter_map(|a| a.id)

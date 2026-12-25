@@ -19,8 +19,8 @@ pub mod apply;
 mod colour;
 mod inks;
 
-use pdfcer_core::transparency::FlattenOptions;
 use pdfcer_gui_base::prepress::{PrepressNote, PrepressRun, PrepressVerb, next_run};
+use pdfcer_preflight::transparency::FlattenOptions;
 
 use crate::text::prepress as t;
 use pdfcer_gui_base::appaction::Action;

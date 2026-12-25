@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/actions.md`.
 
 use pdfcer_core::edit::EditError;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -46,9 +46,9 @@ pub fn apply(host: Host, doc: &mut OpenDoc, action: BookmarkAction) {
                     .add_outline_item(
                         parent,
                         &title,
-                        Some(pdfcer_core::outline::Destination::Page {
+                        Some(pdfcer_annot::outline::Destination::Page {
                             page_index: page,
-                            view: pdfcer_core::outline::DestView::Fit,
+                            view: pdfcer_annot::outline::DestView::Fit,
                         }),
                     )
                     .map(|_| Vec::new())
@@ -66,7 +66,7 @@ pub fn apply(host: Host, doc: &mut OpenDoc, action: BookmarkAction) {
 fn paste(
     host: Host,
     doc: &mut OpenDoc,
-    clip: &pdfcer_core::outline::OutlineClip,
+    clip: &pdfcer_annot::outline::OutlineClip,
     to: pdfcer_core::edit::OutlinePlacement,
 ) {
     // Page 0: an outline is a document-level structure reached from the
@@ -126,7 +126,7 @@ fn move_to(host: Host, doc: &mut OpenDoc, item: ObjId, to: pdfcer_core::edit::Ou
         // own `/Count` sign has been carried along with it, which is fine — but
         // the tree walk that finds it would be walking the arrangement the
         // operator did not press the button on.
-        let before = pdfcer_core::outline::read_outline(&session.view());
+        let before = pdfcer_annot::outline::read_outline(&session.view());
         // `None` unless the bookmark was **closed and not empty**, which is the
         // only case where the engine's count and the branch size differ. A leaf
         // and an open branch both need no second sentence: for the leaf there
@@ -186,7 +186,7 @@ fn move_to(host: Host, doc: &mut OpenDoc, item: ObjId, to: pdfcer_core::edit::Ou
                 count,
             ));
         }
-        let after = pdfcer_core::outline::read_outline(&session.view());
+        let after = pdfcer_annot::outline::read_outline(&session.view());
         if crate::tree::find(&after.items, report.to_parent).is_some_and(|parent| !parent.open) {
             notes.push(crate::text::panels::bookmarks::bookmark_move_into_collapsed().to_owned());
         }

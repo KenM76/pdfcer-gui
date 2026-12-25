@@ -4,7 +4,7 @@
 //! between pages: the engine's measure and resample need the session
 //! exclusively, and a page of a 300 dpi scan takes most of a second.
 
-use pdfcer_core::ocr::upscale::UpscaleFilter;
+use pdfcer_ocr::upscale::UpscaleFilter;
 
 /// What a run does to each picture it reaches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

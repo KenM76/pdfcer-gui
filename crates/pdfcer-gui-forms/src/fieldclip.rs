@@ -10,7 +10,7 @@
 use pdfcer_core::formclip::{
     FieldClip, FieldClipSet, FieldCopyNaming, FieldPastePolicy, FieldSetPastePolicy, PasteTooltip,
 };
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -423,7 +423,7 @@ fn placed_rect(
 fn unique_name(doc: &OpenDoc, base: &str, pending: &[String]) -> String {
     let view = doc.session.view();
     let mut taken: std::collections::BTreeSet<String> = pending.iter().cloned().collect();
-    if let Some(form) = pdfcer_core::forms::parse_acroform(&view) {
+    if let Some(form) = pdfcer_forms::forms::parse_acroform(&view) {
         taken.extend(form.fields.iter().map(|f| f.fully_qualified_name.clone()));
     }
     if !taken.contains(base) {
@@ -458,7 +458,7 @@ fn read_one(
     // clip does not know: a radio group's clip carries every widget, and the
     // paste is measured from where the pointer was.
     let view = doc.session.view();
-    let form = pdfcer_core::forms::parse_acroform(&view).ok_or(Refusal::Vanished)?;
+    let form = pdfcer_forms::forms::parse_acroform(&view).ok_or(Refusal::Vanished)?;
     let field = form
         .fields_named(&selected.field)
         .next()

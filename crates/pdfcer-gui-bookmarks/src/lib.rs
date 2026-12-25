@@ -34,7 +34,7 @@ pub(crate) use pdfcer_gui_base::{diag, text};
 /// One copied branch, as the app's clipboard holds it.
 pub struct OutlineClipped {
     /// The branch.
-    pub clip: Box<pdfcer_core::outline::OutlineClip>,
+    pub clip: Box<pdfcer_annot::outline::OutlineClip>,
     /// The 0-based page index of its deepest destination, if any.
     pub deepest_page: Option<usize>,
 }
@@ -77,14 +77,14 @@ pub struct BookmarksUi {
     /// level* in the add row also takes the rename and remove controls away.
     /// That is correct - nothing is selected - and it is stated in [`edit`]'s
     /// header rather than left to be discovered.
-    pub(crate) selected: Option<pdfcer_core::object::ObjId>,
+    pub(crate) selected: Option<pdfcer_model::object::ObjId>,
     /// The rename draft, **paired with the bookmark it was typed for**.
     ///
     /// The pairing is the point: a half-typed name must not follow the operator
     /// to a different bookmark. A draft whose id does not match the selected
     /// row is stale, and [`Self::rename_draft_for`] re-seeds from the document
     /// instead of offering it.
-    pub(crate) rename: Option<(pdfcer_core::object::ObjId, String)>,
+    pub(crate) rename: Option<(pdfcer_model::object::ObjId, String)>,
     /// **The bookmark currently being dragged**, or `None` for no drag in
     /// flight.
     ///
@@ -111,7 +111,7 @@ pub struct BookmarksUi {
     /// race `OutlinePlacement`'s own doc comment names for this exact surface:
     /// a shell that reads a panel, lets the operator drag a row, then calls
     /// with the index it read is racing its own undo stack.
-    pub(crate) drag: Option<pdfcer_core::object::ObjId>,
+    pub(crate) drag: Option<pdfcer_model::object::ObjId>,
 }
 
 impl std::fmt::Debug for BookmarksUi {
@@ -134,7 +134,7 @@ impl std::fmt::Debug for BookmarksUi {
 
 impl BookmarksUi {
     /// Record the row the operator clicked.
-    pub fn select(&mut self, id: pdfcer_core::object::ObjId) {
+    pub fn select(&mut self, id: pdfcer_model::object::ObjId) {
         if self.rename.as_ref().is_some_and(|(held, _)| *held != id) {
             self.rename = None;
         }
@@ -148,7 +148,7 @@ impl BookmarksUi {
     }
 
     /// The rename draft for `item`, seeded from the document when it is stale.
-    pub(crate) fn rename_draft_for(&self, item: &pdfcer_core::outline::OutlineItem) -> String {
+    pub(crate) fn rename_draft_for(&self, item: &pdfcer_annot::outline::OutlineItem) -> String {
         match &self.rename {
             Some((id, text)) if *id == item.id => text.clone(),
             _ => item.title.clone(),
@@ -156,7 +156,7 @@ impl BookmarksUi {
     }
 
     /// Hold what is in the rename field, against the bookmark it belongs to.
-    pub(crate) fn set_rename_draft(&mut self, id: pdfcer_core::object::ObjId, text: String) {
+    pub(crate) fn set_rename_draft(&mut self, id: pdfcer_model::object::ObjId, text: String) {
         self.rename = Some((id, text));
     }
 
@@ -193,7 +193,7 @@ pub fn body(
     clipboard: Clipboard,
     actions: &mut Vec<Action>,
 ) {
-    let outline = pdfcer_core::outline::read_outline(&doc.session.view());
+    let outline = pdfcer_annot::outline::read_outline(&doc.session.view());
 
     header(ui, doc, &outline);
     // Every authoring control lives in the footer under the list, collapsed
@@ -259,7 +259,7 @@ pub fn body(
 }
 
 /// The count, and the truncation disclosure above the list.
-fn header(ui: &mut egui::Ui, doc: &OpenDoc, outline: &pdfcer_core::outline::Outline) {
+fn header(ui: &mut egui::Ui, doc: &OpenDoc, outline: &pdfcer_annot::outline::Outline) {
     let total = outline.diagnostics.items;
     // The current page, so a driven click has an observable to check
     // against — the only oracle available when the operator is using the
@@ -286,7 +286,7 @@ fn tools(
     ui: &mut egui::Ui,
     doc: &OpenDoc,
     panel: &mut BookmarksUi,
-    items: &[pdfcer_core::outline::OutlineItem],
+    items: &[pdfcer_annot::outline::OutlineItem],
     panel_height: f32,
     clipboard: Clipboard,
     actions: &mut Vec<Action>,
@@ -363,17 +363,17 @@ struct Harvest {
     /// A pair rather than a page: on a drawing sheet several bookmarks name
     /// different details of one page, so a page number alone lands all of them
     /// in the same place.
-    go: Option<(usize, pdfcer_core::outline::DestView)>,
+    go: Option<(usize, pdfcer_annot::outline::DestView)>,
     /// The row that was clicked, recorded as well as navigated to. A bookmark
     /// click means "take me there" first and always; making it ALSO mean "and
     /// this is the parent for the next one" is free, because both are true of
     /// the row the operator pointed at, and it saves a second selection gesture
     /// that would have to be taught.
-    picked: Option<pdfcer_core::object::ObjId>,
+    picked: Option<pdfcer_model::object::ObjId>,
     /// The row a drag began on this frame.
-    started: Option<pdfcer_core::object::ObjId>,
+    started: Option<pdfcer_model::object::ObjId>,
     /// A disclosure triangle that was pressed, and the state it asked for.
-    disclosure: Option<(pdfcer_core::object::ObjId, bool)>,
+    disclosure: Option<(pdfcer_model::object::ObjId, bool)>,
     /// Every row that was actually drawn, in draw order. The input to
     /// [`reorder::resolve`]; see [`reorder::VisibleRow`] for why the drop is
     /// resolved from this list rather than as each row is laid out.
@@ -387,9 +387,9 @@ const DISCLOSURE_WIDTH_PTS: f32 = 14.0;
 /// are **open**.
 fn rows(
     ui: &mut egui::Ui,
-    items: &[pdfcer_core::outline::OutlineItem],
+    items: &[pdfcer_annot::outline::OutlineItem],
     strip: (f32, f32),
-    dragging: Option<pdfcer_core::object::ObjId>,
+    dragging: Option<pdfcer_model::object::ObjId>,
     harvest: &mut Harvest,
 ) {
     for it in items {
@@ -446,14 +446,14 @@ fn rows(
 /// What one row shows: the page and view a click reaches, whether it
 /// navigates, its tooltip, and its label.
 fn face(
-    it: &pdfcer_core::outline::OutlineItem,
+    it: &pdfcer_annot::outline::OutlineItem,
 ) -> (
-    Option<(usize, pdfcer_core::outline::DestView)>,
+    Option<(usize, pdfcer_annot::outline::DestView)>,
     bool,
     String,
     egui::RichText,
 ) {
-    use pdfcer_core::outline::Destination;
+    use pdfcer_annot::outline::Destination;
     // The page a click would reach, if any. Only a resolved page
     // destination is navigable — a named destination pdfcer could not
     // look up, or a remote file, is shown and not offered.
@@ -502,9 +502,9 @@ fn face(
 
 /// The row's trace: its label and strip rectangles, for a driven check.
 fn trace_row(
-    it: &pdfcer_core::outline::OutlineItem,
+    it: &pdfcer_annot::outline::OutlineItem,
     enabled: bool,
-    target: &Option<(usize, pdfcer_core::outline::DestView)>,
+    target: &Option<(usize, pdfcer_annot::outline::DestView)>,
     resp: &egui::Response,
     row_rect: egui::Rect,
 ) {
@@ -543,9 +543,9 @@ fn trace_row(
 /// A click selects the row and navigates; a primary drag lifts it.
 fn react(
     resp: &egui::Response,
-    it: &pdfcer_core::outline::OutlineItem,
-    target: &Option<(usize, pdfcer_core::outline::DestView)>,
-    dragging: Option<pdfcer_core::object::ObjId>,
+    it: &pdfcer_annot::outline::OutlineItem,
+    target: &Option<(usize, pdfcer_annot::outline::DestView)>,
+    dragging: Option<pdfcer_model::object::ObjId>,
     harvest: &mut Harvest,
 ) {
     if resp.clicked() {
@@ -606,7 +606,7 @@ fn react(
 }
 
 /// Draw the disclosure triangle, or reserve its width on a leaf.
-fn disclosure(ui: &mut egui::Ui, item: &pdfcer_core::outline::OutlineItem, harvest: &mut Harvest) {
+fn disclosure(ui: &mut egui::Ui, item: &pdfcer_annot::outline::OutlineItem, harvest: &mut Harvest) {
     use crate::text::panels::bookmarks as bt;
 
     if item.children.is_empty() {
@@ -661,7 +661,7 @@ fn disclosure(ui: &mut egui::Ui, item: &pdfcer_core::outline::OutlineItem, harve
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::outline::Destination;
+    use pdfcer_annot::outline::Destination;
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// **A resolved bookmark's page index is 0-based and already resolved by
@@ -669,8 +669,8 @@ mod tests {
     #[test]
     fn a_resolved_destination_navigates_zero_based_and_prints_one_based() {
         let path = engine_fixture("outline/basic-tree.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let outline = pdfcer_core::outline::read_outline(&doc);
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let outline = pdfcer_annot::outline::read_outline(&doc);
 
         let resolved: Vec<usize> = outline
             .flatten()
@@ -707,8 +707,8 @@ mod tests {
         assert!(!navigable(&None));
 
         let path = engine_fixture("outline/broken-dests.pdf");
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let outline = pdfcer_core::outline::read_outline(&doc);
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let outline = pdfcer_annot::outline::read_outline(&doc);
         let items = outline.flatten();
         assert!(!items.is_empty(), "the fixture must have bookmarks");
 

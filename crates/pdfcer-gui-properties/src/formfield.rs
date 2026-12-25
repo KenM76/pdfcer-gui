@@ -52,7 +52,7 @@ pub fn section(
         return false;
     };
     let view = doc.session.view();
-    let Some(form) = pdfcer_core::forms::parse_acroform(&view) else {
+    let Some(form) = pdfcer_forms::forms::parse_acroform(&view) else {
         return false;
     };
     let Some(field) = form
@@ -212,7 +212,7 @@ pub fn section(
 
 /// The selected widget's border dash, from the engine's `Widget::border_dash`.
 fn widget_dash(
-    field: &pdfcer_core::forms::Field,
+    field: &pdfcer_forms::forms::Field,
     widget: usize,
 ) -> pdfcer_gui_base::linestyle::DashReading {
     use pdfcer_gui_base::linestyle::{DashReading, of_widget_dash};
@@ -229,7 +229,7 @@ fn widget_dash(
 /// The read-only facts: what this field is, where it is, and what it holds.
 fn facts(
     ui: &mut Ui,
-    field: &pdfcer_core::forms::Field,
+    field: &pdfcer_forms::forms::Field,
     selected: &pdfcer_gui_base::opendoc::SelectedField,
 ) {
     row(ui, &t::label_name(), &field.fully_qualified_name);
@@ -276,7 +276,7 @@ fn row(ui: &mut Ui, label: &str, value: &str) {
 /// The rename draft and its button.
 fn rename_row(
     ui: &mut Ui,
-    form: &pdfcer_core::forms::AcroForm,
+    form: &pdfcer_forms::forms::AcroForm,
     state: &mut FieldDrafts,
     selected: &pdfcer_gui_base::opendoc::SelectedField,
     refused: bool,
@@ -330,7 +330,7 @@ fn rename_row(
     //
     // Greying is R9-legal: *you have not typed a usable name yet* is temporary
     // and operator-fixable, and it is explained on hover a few lines down.
-    let refusal = pdfcer_core::forms_author::validate_partial_name(&typed).err();
+    let refusal = pdfcer_forms::forms_author::validate_partial_name(&typed).err();
     let ready = refusal.is_none();
     let commit = ui.add_enabled(ready, egui::Button::new(t::rename_button()));
     // Published only on the path where the control exists — see
@@ -365,7 +365,7 @@ fn rename_row(
 /// The two delete controls.
 fn delete_row(
     ui: &mut Ui,
-    field: &pdfcer_core::forms::Field,
+    field: &pdfcer_forms::forms::Field,
     selected: &pdfcer_gui_base::opendoc::SelectedField,
     refused: bool,
     actions: &mut Vec<Action>,

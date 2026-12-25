@@ -1,9 +1,9 @@
 //! # `dialogs::xfa_preview` — a dynamic XFA form's own pages
 //!
 //! The dispatch target for `view.form_preview`. A dynamic form's PDF pages are
-//! a stand-in; its real pages exist only as `pdfcer_core::xfa::layout_template`
+//! a stand-in; its real pages exist only as `pdfcer_xfa::layout_template`
 //! output. This window merges the form's data into its template
-//! (`pdfcer_core::xfa::merge_data`), lays it out and rasterises every computed page
+//! (`pdfcer_xfa::merge_data`), lays it out and rasterises every computed page
 //! with `pdfcer_render::xfa::render_xfa_page` on a worker thread, then lists
 //! the values filled in and every `MergeWarning`, `LayoutWarning` and
 //! `PaintNote` beside the pages: what the preview
@@ -20,7 +20,7 @@ use std::sync::{Arc, Mutex};
 
 use egui_shell::theme::Theme;
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::xfa::{MergeWarningKind, PaintNoteKind, Template};
+use pdfcer_xfa::{MergeWarningKind, PaintNoteKind, Template};
 
 use pdfcer_gui_base::formpreview::FormPreviewAction;
 
@@ -362,32 +362,28 @@ fn disclosures(ui: &mut egui::Ui, notes: &[String], warnings: &[String]) {
 
 /// A merged form, its layout, and the dotted name of each part the chosen
 /// views leave out.
-type LaidOut = (
-    pdfcer_core::xfa::MergedForm,
-    pdfcer_core::xfa::XfaLayout,
-    Vec<String>,
-);
+type LaidOut = (pdfcer_xfa::MergedForm, pdfcer_xfa::XfaLayout, Vec<String>);
 
 /// Read the form, drop what the chosen views exclude, and merge its data.
 /// The views must precede the merge so a dropped element binds nothing.
 fn merge(
-    view: &pdfcer_core::view::DocumentView<'_>,
+    view: &pdfcer_model::view::DocumentView<'_>,
     choices: Choices,
-) -> Result<(pdfcer_core::xfa::MergedForm, Vec<String>), String> {
-    let xdp = pdfcer_core::xfa::read_xdp(view)
+) -> Result<(pdfcer_xfa::MergedForm, Vec<String>), String> {
+    let xdp = pdfcer_xfa::read_xdp(view)
         .map_err(|e| t::failed(&e.to_string()))?
         .ok_or_else(|| t::no_template().to_owned())?;
-    let mut template = pdfcer_core::xfa::read_template(&xdp)
+    let mut template = pdfcer_xfa::read_template(&xdp)
         .map_err(|e| t::failed(&e.to_string()))?
         .ok_or_else(|| t::no_template().to_owned())?;
-    let own = pdfcer_core::xfa::Views::from_config(&xdp).map_err(|e| t::failed(&e.to_string()))?;
+    let own = pdfcer_xfa::Views::from_config(&xdp).map_err(|e| t::failed(&e.to_string()))?;
     let read = template.clone();
     let left_out = template
         .exclude_irrelevant(&choices.views(own))
         .iter()
         .map(|path| dotted_name(&read, path))
         .collect();
-    let merged = pdfcer_core::xfa::merge_data(&template, &xdp, &choices.merge())
+    let merged = pdfcer_xfa::merge_data(&template, &xdp, &choices.merge())
         .map_err(|e| t::failed(&e.to_string()))?;
     Ok((merged, left_out))
 }
@@ -406,23 +402,23 @@ fn dotted_name(template: &Template, path: &[usize]) -> String {
 /// the faces painting uses, so the pages are drawn as they were laid. Shared
 /// by the preview and by Use these pages, so what is written is what was shown.
 pub fn lay_out(
-    view: &pdfcer_core::view::DocumentView<'_>,
-    fonts: &pdfcer_core::xfa::XfaFonts,
+    view: &pdfcer_model::view::DocumentView<'_>,
+    fonts: &pdfcer_xfa::XfaFonts,
     choices: Choices,
-) -> Result<(pdfcer_core::xfa::MergedForm, pdfcer_core::xfa::XfaLayout), String> {
+) -> Result<(pdfcer_xfa::MergedForm, pdfcer_xfa::XfaLayout), String> {
     lay_out_naming(view, fonts, choices).map(|(merged, layout, _)| (merged, layout))
 }
 
 /// [`lay_out`], with the parts the chosen views leave out.
 fn lay_out_naming(
-    view: &pdfcer_core::view::DocumentView<'_>,
-    fonts: &pdfcer_core::xfa::XfaFonts,
+    view: &pdfcer_model::view::DocumentView<'_>,
+    fonts: &pdfcer_xfa::XfaFonts,
     choices: Choices,
 ) -> Result<LaidOut, String> {
     let (merged, left_out) = merge(view, choices)?;
-    let images = pdfcer_core::xfa::XfaImages::from_view(view);
+    let images = pdfcer_xfa::XfaImages::from_view(view);
     let layout =
-        pdfcer_core::xfa::layout_template_with(&merged.template, &choices.layout(), &images, fonts)
+        pdfcer_xfa::layout_template_with(&merged.template, &choices.layout(), &images, fonts)
             .map_err(|e| t::failed(&e.to_string()))?;
     Ok((merged, layout, left_out))
 }
@@ -438,7 +434,7 @@ fn draw(
     let fonts = pdfcer_render::font::xfa_fonts(&options.fonts);
     let (merged, layout, left_out) = lay_out_naming(&view, &fonts, choices)?;
     let template = &merged.template;
-    let images = pdfcer_core::xfa::XfaImages::from_view(&view);
+    let images = pdfcer_xfa::XfaImages::from_view(&view);
     let paint = choices.paint();
     let mut pages = Vec::new();
     let mut boxes = Vec::new();

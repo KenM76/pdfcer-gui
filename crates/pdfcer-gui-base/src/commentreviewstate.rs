@@ -9,11 +9,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use pdfcer_core::annot::page_annotations;
+use pdfcer_annot::annot::page_annotations;
 use pdfcer_core::edit::ReviewState;
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Page;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Page;
 
 use crate::text::reviewstate as t;
 

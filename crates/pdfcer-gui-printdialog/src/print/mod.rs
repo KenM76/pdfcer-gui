@@ -615,7 +615,7 @@ impl PrintDialog {
         };
         presets::apply(
             &mut dialog,
-            &pdfcer_core::print_presets::print_presets(&doc.session.view()),
+            &pdfcer_pagemarks::print_presets::print_presets(&doc.session.view()),
             doc.pages.len(),
         );
         crate::diag::trace(|| {

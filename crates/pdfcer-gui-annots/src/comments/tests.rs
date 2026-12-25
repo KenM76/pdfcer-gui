@@ -23,7 +23,7 @@ use super::*;
 fn row_by(author: Option<&str>) -> CommentRow {
     CommentRow {
         page_index: 0,
-        id: Some(pdfcer_core::object::ObjId {
+        id: Some(pdfcer_model::object::ObjId {
             num: 7,
             generation: 0,
         }),
@@ -71,8 +71,8 @@ fn the_page_index_travels_zero_based_and_prints_one_based() {
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     let path = engine_fixture("annot/thread.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let session = pdfcer_core::edit::EditSession::new(doc);
     let listing = model::collect(
         &session.view(),
@@ -105,8 +105,8 @@ fn the_delete_control_reaches_the_engine() {
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     let path = engine_fixture("annot/thread.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let mut session = pdfcer_core::edit::EditSession::new(doc);
 
     let listing = model::collect(
@@ -180,7 +180,7 @@ fn a_reply_is_postable_only_when_it_says_something() {
 /// **A reply row's *Go to* opens the ROOT's window, not its own.**
 #[test]
 fn a_reply_resolves_to_the_comment_at_the_head_of_its_thread() {
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
     let id = |num: u32| ObjId { num, generation: 0 };
     let reply_to = |num: u32, parent: Option<u32>| CommentRow {
         id: Some(id(num)),
@@ -204,7 +204,7 @@ fn a_reply_resolves_to_the_comment_at_the_head_of_its_thread() {
 /// **A cyclic `/IRT` terminates.**
 #[test]
 fn a_malformed_thread_resolves_to_something_real_rather_than_hanging() {
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
     let id = |num: u32| ObjId { num, generation: 0 };
     let reply_to = |num: u32, parent: Option<u32>| CommentRow {
         id: Some(id(num)),

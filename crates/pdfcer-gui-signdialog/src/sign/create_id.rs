@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use egui_shell::theme::Theme;
-use pdfcer_core::sign::digital_id::{
+use pdfcer_sign::sign::digital_id::{
     DigitalId, DigitalIdSpec, IdError, IdKeyAlgorithm, IdUsage, create_self_signed_id,
 };
 

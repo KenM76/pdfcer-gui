@@ -6,4 +6,4 @@
 /// A canvas-space rectangle on a page, as fractions of the page's extent:
 /// `(min, max)` corners, as the application's reveal-rectangle action takes
 /// them.
-pub type PageFracs = fn(egui::Rect, &pdfcer_core::page_tree::Page) -> ((f32, f32), (f32, f32));
+pub type PageFracs = fn(egui::Rect, &pdfcer_model::page_tree::Page) -> ((f32, f32), (f32, f32));

@@ -17,8 +17,8 @@
 use std::path::PathBuf;
 
 use super::OpenDoc;
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
+use pdfcer_model::document::Document;
 
 /// The path of `rel` under the engine's `fixtures/synthetic`, asserted to exist.
 pub fn engine_fixture(rel: &str) -> PathBuf {
@@ -39,7 +39,7 @@ pub fn engine_fixture(rel: &str) -> PathBuf {
 pub fn open_fixture(rel: &str) -> OpenDoc {
     let path = engine_fixture(rel);
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     OpenDoc::new(path, EditSession::new(doc), pages)
 }
 
@@ -55,7 +55,7 @@ pub fn open_local_fixture(rel: &str) -> OpenDoc {
         path.display()
     );
     let doc = Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     OpenDoc::new(path, EditSession::new(doc), pages)
 }
 

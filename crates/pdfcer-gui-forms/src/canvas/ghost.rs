@@ -25,7 +25,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/ghost.md`.
 
 use egui::{Pos2, Ui};
-use pdfcer_core::page_tree::{Page, Rect as PdfRect};
+use pdfcer_model::page_tree::{Page, Rect as PdfRect};
 
 use pdfcer_gui_base::canvasmapping::{self as mapping, PageMapping};
 use pdfcer_gui_base::formfieldkind::FormFieldKind;
@@ -105,11 +105,11 @@ mod tests {
     use pdfcer_gui_base::canvasmapping::annot_canvas_rect;
 
     /// A letter page at a given `/Rotate`.
-    fn projection_page(rotate: u16) -> pdfcer_core::page_tree::Page {
-        pdfcer_core::page_tree::Page::with_boxes(
-            pdfcer_core::object::ObjId::new(9, 0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+    fn projection_page(rotate: u16) -> pdfcer_model::page_tree::Page {
+        pdfcer_model::page_tree::Page::with_boxes(
+            pdfcer_model::object::ObjId::new(9, 0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0),
             rotate,
         )
     }

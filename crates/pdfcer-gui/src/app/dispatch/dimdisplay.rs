@@ -1,7 +1,7 @@
 //! # `app::dispatch::dimdisplay` — show a circular ce dimension as a radius or
 //! a diameter, from the canvas menu
 
-use pdfcer_core::dimension::{DimensionId, DimensionKind};
+use pdfcer_dimension::{DimensionId, DimensionKind};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;

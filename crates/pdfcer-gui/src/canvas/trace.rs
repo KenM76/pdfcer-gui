@@ -352,7 +352,7 @@ pub(super) fn layout(
     // scan the PDF for it. See the `crop=` / `rot=` note above.
     let (crop, rotate) = doc.pages.get(doc.view.page_index).map_or(
         (
-            pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 0.0, 0.0),
+            pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 0.0, 0.0),
             0,
         ),
         |p| (p.crop_box, p.rotate),
@@ -501,8 +501,8 @@ pub(super) fn position(
     at: (f64, f64),
     tier: &'static str,
     paint: (f32, f32),
-    region: Option<pdfcer_core::page_tree::Rect>,
-    want: Option<pdfcer_core::page_tree::Rect>,
+    region: Option<pdfcer_model::page_tree::Rect>,
+    want: Option<pdfcer_model::page_tree::Rect>,
     extent: (f32, f32),
 ) {
     crate::diag::trace(|| {
@@ -570,7 +570,7 @@ pub(super) fn halo(
     tier: &str,
     known: bool,
     off_page: bool,
-    box_of: Option<pdfcer_core::page_tree::Rect>,
+    box_of: Option<pdfcer_model::page_tree::Rect>,
 ) {
     // ui-text-exempt: trace field VALUES, never displayed in the UI.
     let offpage = if off_page { "on" } else { "off" };

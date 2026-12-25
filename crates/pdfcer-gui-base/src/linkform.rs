@@ -7,10 +7,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/linkform.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::{BorderDash, Color};
+use pdfcer_annot::outline::{DestView, Destination, DestinationReader};
 use pdfcer_core::edit::{LinkBorder, LinkReading, LinkTarget};
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::outline::{DestView, Destination, DestinationReader};
+use pdfcer_forms::annot_author::{BorderDash, Color};
+use pdfcer_model::graph::ObjectGraph;
 
 use crate::colourpick;
 use crate::text::linkedit as t;

@@ -3,22 +3,22 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/pin.md`.
 
-use pdfcer_core::span::ByteSpan;
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditTarget, EditableTextModel, GlyphRef};
-use pdfcer_core::text_extract::TextColor;
+use pdfcer_model::span::ByteSpan;
+use pdfcer_text::text_extract::TextColor;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Which content buffer a glyph's span indexes — the `EditTarget` half of a pin.
 ///
 pub(super) fn target_of(
-    p: &pdfcer_core::text_extract::GlyphProvenance,
+    p: &pdfcer_text::text_extract::GlyphProvenance,
 ) -> pdfcer_core::text_edit::EditTarget {
     match p.content_stream {
-        pdfcer_core::text_extract::ContentStreamRef::Page => {
+        pdfcer_text::text_extract::ContentStreamRef::Page => {
             pdfcer_core::text_edit::EditTarget::PageContents
         }
-        pdfcer_core::text_extract::ContentStreamRef::Form { object } => {
+        pdfcer_text::text_extract::ContentStreamRef::Form { object } => {
             pdfcer_core::text_edit::EditTarget::Form { object }
         }
     }
@@ -302,7 +302,7 @@ pub fn inspect(doc: &OpenDoc, page: usize, run: usize) -> Option<Inspected> {
 #[must_use]
 pub fn operators_in_run(
     model: &EditableTextModel<'_>,
-    page_text: &pdfcer_core::text_extract::PageText,
+    page_text: &pdfcer_text::text_extract::PageText,
     run: usize,
 ) -> Vec<Operator> {
     let mut out: Vec<Operator> = Vec::new();
@@ -366,7 +366,7 @@ pub struct Operator {
 // THIS IS NOT AN INFERENCE. It is the one exact join the two models share:
 // a `TextObject` carries the `BT`…`ET` **byte span** in the decoded content
 // buffer (`pdfcer_core::vector::VectorObject::bytes`), and every glyph's
-// `pdfcer_core::text_extract::GlyphProvenance` carries the byte span of the
+// `pdfcer_text::text_extract::GlyphProvenance` carries the byte span of the
 // show operator that produced it, **in the same buffer**, together with the
 // name of that buffer. A run belongs to the object exactly when its operator's
 // span lies inside the object's span and both name the page's own stream. No
@@ -508,7 +508,7 @@ pub fn object_text(doc: &OpenDoc, page: usize, object: usize) -> Option<ObjectTe
 /// `vector::locate_text_run`, which answers `None` rather than guessing.
 fn engine_places_in(
     objects: &pdfcer_core::vector::PageObjects,
-    p: &pdfcer_core::text_extract::GlyphProvenance,
+    p: &pdfcer_text::text_extract::GlyphProvenance,
     object: usize,
 ) -> bool {
     matches!(
@@ -519,10 +519,10 @@ fn engine_places_in(
 }
 
 /// **Does this glyph's show operator lie inside `object`'s `BT`…`ET` span?**
-fn operator_is_inside(p: &pdfcer_core::text_extract::GlyphProvenance, object: ByteSpan) -> bool {
+fn operator_is_inside(p: &pdfcer_text::text_extract::GlyphProvenance, object: ByteSpan) -> bool {
     matches!(
         p.content_stream,
-        pdfcer_core::text_extract::ContentStreamRef::Page
+        pdfcer_text::text_extract::ContentStreamRef::Page
     ) && p.operator_span.start >= object.start
         && p.operator_span.end() <= object.end()
 }

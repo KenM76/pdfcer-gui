@@ -39,7 +39,7 @@ use pdfcer_gui_funnel::Funnel;
 pub fn embed(
     funnel: Funnel<EditError>,
     doc: &mut OpenDoc,
-    request: &pdfcer_core::font_embed_missing::EmbedRequest,
+    request: &pdfcer_fontsub::font_embed_missing::EmbedRequest,
 ) {
     let supplied = request.supplied.len();
     funnel.run(doc, "embed-fonts", 0, supplied, |session| {
@@ -75,7 +75,7 @@ pub fn embed(
 pub fn unembed(
     funnel: Funnel<EditError>,
     doc: &mut OpenDoc,
-    request: &pdfcer_core::font_unembed::UnembedRequest,
+    request: &pdfcer_fontsub::font_unembed::UnembedRequest,
 ) {
     funnel.run(doc, "unembed-fonts", 0, 1, |session| {
         session.unembed_fonts(request).map(|plan| {

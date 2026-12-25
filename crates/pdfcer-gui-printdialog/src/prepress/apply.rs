@@ -16,9 +16,9 @@ use pdfcer_core::prepress::{
     ConvertColoursReport, ConvertScope, InkEditReport, InkSelection, OutputIntentChange,
     PdfxConversionReport,
 };
-use pdfcer_core::transparency::{FlattenMode, FlattenTransparencyReport};
 use pdfcer_emf::RecordingFlattener;
 use pdfcer_gui_base::prepress::{PrepressNote, PrepressRun, PrepressVerb};
+use pdfcer_preflight::transparency::{FlattenMode, FlattenTransparencyReport};
 use pdfcer_render::convert_colours::IcccerConverter;
 
 use pdfcer_gui_base::opendoc::OpenDoc;

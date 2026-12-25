@@ -13,7 +13,7 @@ use crate::text::settings as t;
 /// How a FreeText annotation's `/C` is read when the shell draws or stores
 /// its appearance: `Settings::free_text_c`.
 pub fn free_text_c(ui: &mut Ui, draft: &mut super::Draft) {
-    use pdfcer_core::annot_author::FreeTextC;
+    use pdfcer_forms::annot_author::FreeTextC;
     widgets::header(
         ui,
         t::free_text_c_title(),

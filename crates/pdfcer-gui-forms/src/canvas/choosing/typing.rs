@@ -48,7 +48,7 @@ pub(super) fn type_into(
     rect: Rect,
     options: &[(String, String)],
     selected: &[String],
-    align: pdfcer_core::vartext::Quadding,
+    align: pdfcer_fonts::vartext::Quadding,
     actions: &mut Vec<Action>,
 ) -> bool {
     let ctx = ui.ctx().clone();

@@ -102,8 +102,8 @@ fn engine_notes(
 /// Every line of `page` as the session prints it now, for the read-back.
 fn page_lines(doc: &OpenDoc, page: usize) -> Option<Vec<String>> {
     let view = doc.session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).ok()?;
-    let text = pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).ok()?;
+    let text = pdfcer_text::text_extract::extract_page_view(
         &view,
         pages.get(page)?,
         page,

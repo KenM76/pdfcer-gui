@@ -52,7 +52,7 @@ pub(super) const fn key(which: PageBox) -> &'static str {
 
 impl PageCropDialog {
     /// The first page the window was raised on: its sheet and rotation.
-    fn first_sheet(&self) -> Option<(pdfcer_core::page_tree::Rect, u16)> {
+    fn first_sheet(&self) -> Option<(pdfcer_model::page_tree::Rect, u16)> {
         self.sheets.get(*self.operands.first()?).copied()
     }
 

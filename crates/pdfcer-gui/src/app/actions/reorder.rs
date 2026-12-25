@@ -6,10 +6,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/reorder.md`.
 
 use pdfcer_core::edit::{EditError, PageTabs};
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_forms::actions::reorder as verbs;
 pub use pdfcer_gui_forms::actions::reorder::ArrangeTo;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_model::object::ObjId;
 
 use crate::app::state::OpenDoc;
 
@@ -44,7 +44,7 @@ mod tests {
     /// The fixture's page-0 annotations, in `/Annots` order, by object id.
     fn ids(doc: &OpenDoc) -> Vec<ObjId> {
         let page = doc.pages.first().expect("the fixture has a page");
-        pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+        pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
             .iter()
             .filter_map(|annot| annot.id)
             .collect()

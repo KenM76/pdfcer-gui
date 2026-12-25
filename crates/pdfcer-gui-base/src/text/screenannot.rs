@@ -4,7 +4,7 @@
 //! names no required types or codecs, so the suggestion is editable in the
 //! window and named in the status note.
 
-use pdfcer_core::annot_author::{MediaTempAccess, ScreenTrigger};
+use pdfcer_forms::annot_author::{MediaTempAccess, ScreenTrigger};
 
 /// Extension → MIME type, for the clip types readers are known to play.
 const TYPES: &[(&str, &str)] = &[

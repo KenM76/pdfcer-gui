@@ -30,7 +30,7 @@ fn a_cut_that_cannot_delete_does_not_copy_either() {
     let ctx = egui::Context::default();
     let mut doc = crate::app::state::open_local_fixture("certified-comments.pdf");
     let page = doc.pages.first().expect("the fixture has a page");
-    let square = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id)
+    let square = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
         .into_iter()
         .find(|a| a.subtype_label() == "Square")
         .expect("the fixture carries a /Square");
@@ -105,7 +105,7 @@ fn with_annot_selected(index: usize) -> crate::app::state::OpenDoc {
 
     let mut doc = crate::app::state::open_local_fixture(EVERYTHING);
     let page = doc.pages.first().expect("the fixture has a page");
-    let annots = pdfcer_core::annot::page_annotations(&doc.session.graph(), page.id);
+    let annots = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id);
     let annot = annots.get(index).expect("the fixture has this annotation");
     doc.selection.select_annot(AnnotSelection {
         target: AnnotTarget {
@@ -188,14 +188,14 @@ fn a_modelled_markup_keeps_what_a_spec_cannot_say() {
                 })
                 .expect("a /Square must be on the clip as its own dictionary");
             let text = |k: &[u8]| match raw.dict.get(k) {
-                Some(pdfcer_core::object::Object::String(b)) => {
+                Some(pdfcer_model::object::Object::String(b)) => {
                     Some(String::from_utf8_lossy(b).into_owned())
                 }
                 _ => None,
             };
             let opacity = match raw.dict.get(b"CA") {
-                Some(pdfcer_core::object::Object::Real(v)) => Some(*v),
-                Some(pdfcer_core::object::Object::Integer(v)) => Some(*v as f64),
+                Some(pdfcer_model::object::Object::Real(v)) => Some(*v),
+                Some(pdfcer_model::object::Object::Integer(v)) => Some(*v as f64),
                 _ => None,
             };
             (opacity, text(b"Contents"), text(b"T"))

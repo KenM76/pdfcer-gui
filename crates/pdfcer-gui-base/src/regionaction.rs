@@ -6,8 +6,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/regionaction.md`.
 
-use pdfcer_core::annot_author::RedactAppearance;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::RedactAppearance;
+use pdfcer_model::page_tree::Rect;
 
 /// One command on the snapshot region.
 #[derive(Debug, Clone, PartialEq)]

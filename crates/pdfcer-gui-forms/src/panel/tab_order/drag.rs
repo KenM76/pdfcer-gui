@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/panel/tab_order/drag.md`.
 
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 use super::model::PageTabs;
 

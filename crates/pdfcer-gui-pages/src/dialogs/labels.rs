@@ -10,7 +10,7 @@
 use std::num::NonZeroU32;
 
 use egui::Ui;
-use pdfcer_core::page_labels::{LabelFormat, LabelRange, LabelStyle};
+use pdfcer_pagemarks::page_labels::{LabelFormat, LabelRange, LabelStyle};
 
 use crate::actions::PageAction;
 use crate::text::labels as t;

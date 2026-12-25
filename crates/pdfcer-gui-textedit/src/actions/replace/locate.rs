@@ -9,10 +9,10 @@
 
 use std::ops::Range;
 
-use pdfcer_core::annot_author::Quad;
-use pdfcer_core::span::ByteSpan;
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditTarget, EditableTextModel};
-use pdfcer_core::text_extract::PageText;
+use pdfcer_forms::annot_author::Quad;
+use pdfcer_model::span::ByteSpan;
+use pdfcer_text::text_extract::PageText;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -212,7 +212,7 @@ fn contains(outer: &Range<usize>, inner: &Range<usize>) -> bool {
 }
 
 /// The origin and size of the glyph whose text holds byte `at`.
-fn anchor(run: &pdfcer_core::text_extract::TextRun, at: usize) -> Option<(f64, f64, f64)> {
+fn anchor(run: &pdfcer_text::text_extract::TextRun, at: usize) -> Option<(f64, f64, f64)> {
     run.glyphs
         .iter()
         .find(|g| {

@@ -20,6 +20,10 @@ egui.workspace = true
 # The engine crates, each with the same git/branch spec as every other GUI
 # crate so cargo unifies them into one build.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-model.workspace = true
+pdfcer-ocr.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-text.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 # flate2: `ocr::addonzip` inflates an add-on archive, and the test fixtures

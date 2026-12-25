@@ -435,7 +435,7 @@ fn outcome_line(
 /// **Every item the report discloses as NOT removed.**
 #[must_use]
 fn residual_lines(prepared: &PreparedRedaction) -> Vec<String> {
-    use pdfcer_core::redact::CarrierAction;
+    use pdfcer_redact::CarrierAction;
     let mut out: Vec<String> = prepared
         .report
         .carriers

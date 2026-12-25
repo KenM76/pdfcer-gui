@@ -6,14 +6,14 @@
 //! [`Choices::layout`] and [`Choices::paint`]; Use these pages and a field's
 //! fill carry the same answers, so what is written is what was shown.
 
-use pdfcer_core::xfa::{
+use pdfcer_gui_base::formpreview::{CHOICE_COUNT, ReadingChoices};
+use pdfcer_xfa::{
     BareRef, BindItemsMissing, BindItemsRepeat, BindItemsUnbound, CaptionFont, CheckCaption,
     CheckEdge, ChoiceInstances, DataAttributes, EdgePlacement, FontWeight, ImageOverflow,
     ImagePlacement, LayoutOptions, Medium, MergeOptions, MissingFill, PageBackgroundData,
     PaintOptions, PictureRounding, ScopeSearch, Stipple, TableCellHeight, ThreeDStroke, TiledSplit,
     ViewMatch, Views,
 };
-use pdfcer_gui_base::formpreview::{CHOICE_COUNT, ReadingChoices};
 
 use crate::text::xfachoices::{self as t, ChoiceKey};
 

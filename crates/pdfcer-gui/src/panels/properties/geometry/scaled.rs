@@ -10,7 +10,7 @@
 //! fields, as one undo step.
 
 use egui::Ui;
-use pdfcer_core::dimension::{
+use pdfcer_dimension::{
     DEFAULT_GROUP_ID, ScaleState, format_measurement_on, user_units_from_measurement_on,
 };
 
@@ -70,7 +70,7 @@ fn row(
     (axis, label, region, locked): (&str, &str, Option<&'static str>, Option<&str>),
     value: &mut f64,
     shown: &dyn Fn(f64) -> String,
-    read: &dyn Fn(&str) -> Result<f64, pdfcer_core::dimension::LengthParseError>,
+    read: &dyn Fn(&str) -> Result<f64, pdfcer_dimension::LengthParseError>,
 ) {
     ui.horizontal(|ui| {
         ui.label(label);
@@ -118,7 +118,7 @@ fn commit(
     axis: &str,
     text: &str,
     value: &mut f64,
-    read: &dyn Fn(&str) -> Result<f64, pdfcer_core::dimension::LengthParseError>,
+    read: &dyn Fn(&str) -> Result<f64, pdfcer_dimension::LengthParseError>,
 ) -> Option<String> {
     let why = match read(text) {
         Ok(pts) if pts > 0.0 => {
@@ -129,7 +129,7 @@ fn commit(
             });
             return None;
         }
-        Ok(_) => pdfcer_core::dimension::LengthParseError::NotPositive {
+        Ok(_) => pdfcer_dimension::LengthParseError::NotPositive {
             input: text.to_owned(),
         }
         .to_string(),

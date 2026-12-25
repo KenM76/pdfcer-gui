@@ -114,7 +114,7 @@ pub struct Hit {
     /// transform is not invertible.
     ///
     /// **Projected once, at search time.** The core match carries a
-    /// [`pdfcer_core::annot_author::Quad`] in *unrotated PDF user space*
+    /// [`pdfcer_forms::annot_author::Quad`] in *unrotated PDF user space*
     /// (Y-**up**, origin at the un-rotated CropBox's lower-left), which is a
     /// different frame from the one the canvas paints in. The conversion is
     /// [`crate::viewer::pdf_space_to_canvas`], the single bridge that works
@@ -131,7 +131,7 @@ pub struct Hit {
     pub canvas: Option<Rect>,
     /// The hit's box in unrotated PDF user space, as the engine reported it;
     /// what Replace hands back to locate the text to rewrite.
-    pub quad: pdfcer_core::annot_author::Quad,
+    pub quad: pdfcer_forms::annot_author::Quad,
     /// What was actually matched.
     ///
     /// Kept because a case-insensitive search for `total` matches `TOTAL`,
@@ -520,7 +520,7 @@ pub use crate::findrequest::FindRequest;
 
 /// A 10-point square at the origin, for test hits whose box nobody reads.
 #[cfg(any(test, feature = "test-fixtures"))]
-pub const TEST_QUAD: pdfcer_core::annot_author::Quad = pdfcer_core::annot_author::Quad {
+pub const TEST_QUAD: pdfcer_forms::annot_author::Quad = pdfcer_forms::annot_author::Quad {
     ul: (0.0, 10.0),
     ur: (10.0, 10.0),
     ll: (0.0, 0.0),

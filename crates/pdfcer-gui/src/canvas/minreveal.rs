@@ -26,7 +26,7 @@ pub use pdfcer_gui_base::scrolltarget::MinReveal;
 #[must_use]
 pub fn fracs_for_canvas_rect(
     rect: egui::Rect,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
 ) -> ((f32, f32), (f32, f32)) {
     let extent = crate::viewer::page_extent_pts(page);
     (

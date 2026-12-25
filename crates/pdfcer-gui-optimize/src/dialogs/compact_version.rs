@@ -17,13 +17,13 @@
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use egui::Ui;
-use pdfcer_core::PdfVersion;
-use pdfcer_core::document::Document;
 use pdfcer_core::optimize::{
     FeatureUse, LowerError, LowerOptions, LowerRoute, VersionFeature, features_used, lower_version,
     version_floor,
 };
-use pdfcer_core::writer::SaveOptions;
+use pdfcer_model::PdfVersion;
+use pdfcer_model::document::Document;
+use pdfcer_model::writer::SaveOptions;
 
 use crate::text::compact_version as t;
 

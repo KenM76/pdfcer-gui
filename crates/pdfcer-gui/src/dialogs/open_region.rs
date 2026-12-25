@@ -1,8 +1,8 @@
 //! The two windows the snapshot region opens: Redact outside the region and
 //! Crop to region. Both close with their document.
 
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
+use pdfcer_model::page_tree::Rect;
 
 use super::{DialogsState, page_crop, redact_outside};
 use crate::app::actions::Action;
@@ -29,7 +29,7 @@ impl DialogsState {
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<Action>,
-        appearance: &pdfcer_core::annot_author::RedactAppearance,
+        appearance: &pdfcer_forms::annot_author::RedactAppearance,
     ) {
         if self
             .redact_outside

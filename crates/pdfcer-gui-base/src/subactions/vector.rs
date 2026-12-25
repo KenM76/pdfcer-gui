@@ -781,7 +781,7 @@ pub enum VectorAction {
         /// The 0-based page to draw on.
         page: usize,
         /// Where the source's crop box lands, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// The source PDF, read when the action applies.
         file: std::path::PathBuf,
         /// The 0-based page of `file` to draw.
@@ -832,7 +832,7 @@ pub enum VectorAction {
         /// The page object index of the image.
         object: usize,
         /// The imported raster, shared rather than copied through the queue.
-        image: std::sync::Arc<pdfcer_core::image_import::ImportedImage>,
+        image: std::sync::Arc<pdfcer_import::image_import::ImportedImage>,
     },
     /// **Format ▸ Make pictures smaller** — rewrite the image XObjects
     /// `ids` with `patch`, through the engine's in-document optimize: one
@@ -842,7 +842,7 @@ pub enum VectorAction {
         /// The page the first picture was selected on.
         page: usize,
         /// The pictures, each once.
-        ids: Vec<pdfcer_core::object::ObjId>,
+        ids: Vec<pdfcer_model::object::ObjId>,
         /// What is done to them; already accepted by `ImagePatch::validate`.
         patch: pdfcer_core::optimize::ImagePatch,
     },

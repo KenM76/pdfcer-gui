@@ -12,8 +12,8 @@
 use std::path::PathBuf;
 
 use egui::Ui;
-use pdfcer_core::page_tree::Rect;
 use pdfcer_core::pageops::InsertPosition;
+use pdfcer_model::page_tree::Rect;
 
 use crate::actions::PageAction;
 use crate::text::dropped as t;
@@ -91,8 +91,8 @@ impl DropPdfDialog {
         if offer.insert_after.is_none() && offer.place_at.is_none() {
             return None;
         }
-        let doc = pdfcer_core::document::Document::load(&path).ok()?;
-        let pages = pdfcer_core::page_tree::pages(&doc).ok()?;
+        let doc = pdfcer_model::document::Document::load(&path).ok()?;
+        let pages = pdfcer_model::page_tree::pages(&doc).ok()?;
         let first = pages.first()?.crop_box;
         Some(Self::new(path, pages.len(), first, offer))
     }

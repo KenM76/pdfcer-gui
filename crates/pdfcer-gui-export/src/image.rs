@@ -11,14 +11,14 @@ mod writers;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::settings::Settings;
-use pdfcer_core::settings::presets::{PresetKey, RenderPreset, RenderStandard};
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::imageexport::{self, ImageFormat, ImagePlan};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 use pdfcer_gui_base::text::export_image as t;
+use pdfcer_settings::Settings;
+use pdfcer_settings::presets::{PresetKey, RenderPreset, RenderStandard};
 
 use crate::ExportDoc;
 use plates::Target;
@@ -136,7 +136,7 @@ fn write_pages(
 /// One page as one EMF per separation plate.
 fn plates_page(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
     at: &Target<'_>,
@@ -163,7 +163,7 @@ fn plates_page(
 /// One page as one file in the plan's format.
 fn one_page(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     scale: f32,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
@@ -209,7 +209,7 @@ fn one_page(
 /// here rather than a silent routing.
 fn page_bytes(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     scale: f32,
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,

@@ -196,8 +196,8 @@ fn the_panel_focus_has_not_quietly_become_a_selection() {
 
     let mut state = PanelsState::default();
     let path = engine_fixture("pageops/four-pages.pdf");
-    let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+    let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
     let mut open = OpenDoc::new(path, pdfcer_core::edit::EditSession::new(doc), pages);
 
     // Property 1 is structural: `focus()` returns `Option<usize>`, so a

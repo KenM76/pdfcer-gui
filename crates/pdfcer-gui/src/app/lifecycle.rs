@@ -8,8 +8,8 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::document::{DocError, Document, LoadOptions};
-use pdfcer_core::xref::XrefErrorKind;
+use pdfcer_model::document::{DocError, Document, LoadOptions};
+use pdfcer_model::xref::XrefErrorKind;
 
 use crate::app::PdfcerApp;
 use crate::app::blank;
@@ -193,7 +193,7 @@ impl PdfcerApp {
             _ => None,
         };
         let incoming = match loaded {
-            Ok(doc) => match pdfcer_core::page_tree::pages(&doc) {
+            Ok(doc) => match pdfcer_model::page_tree::pages(&doc) {
                 Ok(pages) => {
                     let mut open = OpenDoc::new(path, self.settings.open_session(doc), pages);
                     // Assigned here and nowhere else. `OpenDoc::assemble`
@@ -246,14 +246,14 @@ impl PdfcerApp {
     }
 
     /// `file.new_from_template` — a blank document at a **chosen** sheet size.
-    pub fn new_document_sized(&mut self, rect: pdfcer_core::page_tree::Rect) {
+    pub fn new_document_sized(&mut self, rect: pdfcer_model::page_tree::Rect) {
         self.adopt_created(blank::document_sized(rect));
     }
 
     /// The half of the two New verbs that is not about *what* was created.
     pub(in crate::app) fn adopt_created(
         &mut self,
-        made: Result<(Document, Vec<pdfcer_core::page_tree::Page>), String>,
+        made: Result<(Document, Vec<pdfcer_model::page_tree::Page>), String>,
     ) {
         // Incremented before the name is built, so the first document of a
         // session is `Untitled 1` rather than `Untitled 0`. Per session and
@@ -697,7 +697,7 @@ impl PdfcerApp {
             PendingIntent::NewSized {
                 width_pt,
                 height_pt,
-            } => self.new_document_sized(pdfcer_core::page_tree::Rect::from_corners(
+            } => self.new_document_sized(pdfcer_model::page_tree::Rect::from_corners(
                 0.0, 0.0, width_pt, height_pt,
             )),
             // The reading travels the whole way. It was chosen in

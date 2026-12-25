@@ -2,7 +2,7 @@
 //! and the Objects panel's headings share.
 
 use pdfcer_core::layers::Layer;
-use pdfcer_core::object::ObjId;
+use pdfcer_model::object::ObjId;
 
 /// What this layer's row is called: the one spelling the row and the search
 /// both use. An undeclared `/Name` (Required, Table 98) shows as a

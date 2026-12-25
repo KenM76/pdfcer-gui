@@ -2,9 +2,9 @@ use super::*;
 use crate::app::state::OpenDoc;
 use crate::app::state::open_local_fixture;
 use pdfcer_core::formclip::{FieldPastePolicy, PasteTooltip};
-use pdfcer_core::page_tree::Rect;
 use pdfcer_gui_base::fieldaction::FieldPaste;
 use pdfcer_gui_forms::actions::paste::*;
+use pdfcer_model::page_tree::Rect;
 
 fn item(doc: &OpenDoc, source: &str, lly: f64, policy: FieldPastePolicy) -> FieldPaste {
     FieldPaste {
@@ -35,7 +35,7 @@ fn new_field(name: &str) -> FieldPastePolicy {
 }
 
 fn widgets(doc: &OpenDoc) -> Vec<(String, usize)> {
-    pdfcer_core::forms::parse_acroform(&doc.session.view())
+    pdfcer_forms::forms::parse_acroform(&doc.session.view())
         .expect("a form")
         .fields
         .iter()

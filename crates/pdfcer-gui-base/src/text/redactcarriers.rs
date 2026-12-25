@@ -1,7 +1,7 @@
 //! # `text::redactcarriers` — the places a copy of the removed text can hide
 //!
 //!
-//! [cc]: pdfcer_core::redact::CarrierAction::CheckedClean
+//! [cc]: pdfcer_redact::CarrierAction::CheckedClean
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/redactcarriers.md`.
 
@@ -71,7 +71,7 @@ pub fn residual_sweep_line() -> &'static str {
 /// clean"* and *"nothing to do"* are different facts, and only one of them is
 /// evidence of diligence.
 ///
-/// [cc]: pdfcer_core::redact::CarrierAction::CheckedClean
+/// [cc]: pdfcer_redact::CarrierAction::CheckedClean
 ///
 /// It obeys rule 2 without needing the word. It does not say **verified** —
 /// that word belongs to `pdfcer_gui::text::redact::verified_line` alone and is
@@ -118,7 +118,7 @@ pub fn sweep_scrubbed_line(entries: u64, objects: u64, content_streams: u64) -> 
 /// The label on the collapsed section that holds
 /// [`RedactionReport::notes`][notes].
 ///
-/// [notes]: pdfcer_core::redact::RedactionReport::notes
+/// [notes]: pdfcer_redact::RedactionReport::notes
 ///
 /// **Collapsed, and that is the whole design.** These notes are the
 /// engine's own prose: they cite ISO 32000-1 by table number, they name objects
@@ -150,7 +150,7 @@ pub fn engine_notes_lead() -> &'static str {
 /// **[`CarrierAction::FoundNotScrubbed`][f] in English: text that survives
 /// because the operator's setting says so.**
 ///
-/// [f]: pdfcer_core::redact::CarrierAction::FoundNotScrubbed
+/// [f]: pdfcer_redact::CarrierAction::FoundNotScrubbed
 ///
 /// This is the disclosure that makes
 /// `pdfcer_gui::app::prefs::RedactionReach::MarkedOnly` shippable. A narrower

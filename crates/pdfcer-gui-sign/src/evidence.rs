@@ -15,7 +15,7 @@
 //!   `.ocsp` / `.ors` / `.resp` → OCSP, everything else → certificate. A
 //!   misfiled blob fails the engine's parse, and the refusal names the file.
 
-use pdfcer_core::sign::ltv::MaterialKind;
+use pdfcer_sign::sign::ltv::MaterialKind;
 
 const BEGIN: &str = "-----BEGIN "; // ui-text-exempt: PEM syntax (RFC 7468), never displayed
 const DASHES: &str = "-----"; // ui-text-exempt: PEM syntax (RFC 7468), never displayed

@@ -7,8 +7,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/dialogs/textannot.md`.
 
 use egui::Ui;
-use pdfcer_core::annot_author::{StampName, StickyIcon};
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{StampName, StickyIcon};
+use pdfcer_model::page_tree::Rect;
 
 use crate::text::stamps as st;
 use crate::text::textannot as t;

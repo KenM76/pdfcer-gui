@@ -483,8 +483,8 @@ pub fn group_name() -> &'static str {
 /// The layer one kind of layout region is written on, nested in
 /// [`group_name`]'s, so it can be hidden on its own.
 #[must_use]
-pub fn region_group_name(region: pdfcer_core::ocr::layout::RegionGroup) -> String {
-    use pdfcer_core::ocr::layout::RegionGroup as G;
+pub fn region_group_name(region: pdfcer_ocr::layout::RegionGroup) -> String {
+    use pdfcer_ocr::layout::RegionGroup as G;
     let what = match region {
         G::Text => "body text",
         G::Title => "titles",

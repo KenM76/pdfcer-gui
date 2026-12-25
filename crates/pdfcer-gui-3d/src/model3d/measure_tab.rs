@@ -4,8 +4,8 @@
 //! refusal, an undo or a redo shows here as in the file.
 
 use egui::{Rect, RichText, Ui, Vec2};
-use pdfcer_core::threed::{ThreeDMeasureKind, ThreeDMeasurement, ThreeDSavedView};
 use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_threed::{ThreeDMeasureKind, ThreeDMeasurement, ThreeDSavedView};
 
 use super::ModelView;
 use super::measure::{KINDS, Said, picks_needed};
@@ -97,7 +97,7 @@ impl ModelView {
             .saved_chosen
             .and_then(|i| self.saved.views.get(i))
             .map(|v| v.name.clone());
-        self.saved = pdfcer_core::threed::saved_3d_views(&doc.session.view(), &self.artwork);
+        self.saved = pdfcer_threed::saved_3d_views(&doc.session.view(), &self.artwork);
         self.saved_chosen =
             chosen.and_then(|name| self.saved.views.iter().position(|v| v.name == name));
         if keeping {

@@ -308,7 +308,7 @@ pub fn form_field_rich_text_convert_tooltip() -> &'static str {
 /// Names the formatting THIS field actually holds, above the Convert button
 /// that would discard it.
 #[must_use]
-pub fn form_field_rich_text_summary(runs: &[pdfcer_core::richtext::Run]) -> String {
+pub fn form_field_rich_text_summary(runs: &[pdfcer_forms::richtext::Run]) -> String {
     let words = crate::text::richtext::formatting(runs);
     if words.is_empty() {
         return "This field is marked as formatted text, but no formatting is actually set on it. Converting it to a plain field loses nothing."
@@ -322,7 +322,7 @@ pub fn form_field_rich_text_summary(runs: &[pdfcer_core::richtext::Run]) -> Stri
 
 /// The per-run breakdown, on hover over the summary.
 #[must_use]
-pub fn form_field_rich_text_runs_tooltip(runs: &[pdfcer_core::richtext::Run]) -> String {
+pub fn form_field_rich_text_runs_tooltip(runs: &[pdfcer_forms::richtext::Run]) -> String {
     crate::text::richtext::breakdown("Each formatted part of this field:", runs)
 }
 
@@ -779,7 +779,7 @@ mod tests {
     /// **The rich-text summary lists emphasis before typography.**
     #[test]
     fn emphasis_is_grouped_before_typography() {
-        use pdfcer_core::richtext::{Run, Style};
+        use pdfcer_forms::richtext::{Run, Style};
 
         // `paragraph` is 0 on every run: the summary is about STYLE, and
         // grouping runs by paragraph would not change which bucket a feature

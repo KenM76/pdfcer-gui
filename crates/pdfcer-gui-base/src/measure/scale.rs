@@ -8,12 +8,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/scale.md`.
 
-use pdfcer_core::dimension::{
+use pdfcer_core::vector::Point;
+use pdfcer_dimension::{
     FractionMode, LengthParseError, NumberFormat, ScaleEntry, ScalePreview, ScaleState, Unit,
     parse_length, preview_group_scale,
 };
-use pdfcer_core::page_tree::Page;
-use pdfcer_core::vector::Point;
+use pdfcer_model::page_tree::Page;
 
 use super::pick::LinearPick;
 
@@ -44,7 +44,7 @@ pub struct ScaleEntryFields {
     /// drawing writes it — `55 5/8"`, `4'-7 1/2"`. A spinner forced the
     /// operator to convert to a decimal and pick a unit by hand, which is two
     /// chances to enter a number that is plausible and wrong. Parsed by
-    /// [`pdfcer_core::dimension::parse_length`].
+    /// [`pdfcer_dimension::parse_length`].
     pub real_length_text: String,
     /// The unit the real length is typed in / the ratio resolves to (becomes
     /// the group's top unit).
@@ -664,8 +664,8 @@ mod tests {
     /// A reference line `measured` user-space units long on a page whose
     /// `/UserUnit` is `user_unit`.
     fn line(measured: f64, user_unit: f64) -> Reference {
-        let media = pdfcer_core::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0);
-        let mut page = Page::with_boxes(pdfcer_core::object::ObjId::new(3, 0), media, media, 0);
+        let media = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, 612.0, 792.0);
+        let mut page = Page::with_boxes(pdfcer_model::object::ObjId::new(3, 0), media, media, 0);
         page.user_unit = user_unit;
         Reference { page, measured }
     }

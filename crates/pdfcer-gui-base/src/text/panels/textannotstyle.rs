@@ -65,8 +65,8 @@ pub const fn stamp_fit_clip() -> &'static str {
 /// **One policy, as the chooser lists it** — the dispatcher the two surfaces
 /// share.
 #[must_use]
-pub const fn stamp_fit_option(fit: pdfcer_core::annot_author::StampFit) -> &'static str {
-    use pdfcer_core::annot_author::StampFit;
+pub const fn stamp_fit_option(fit: pdfcer_forms::annot_author::StampFit) -> &'static str {
+    use pdfcer_forms::annot_author::StampFit;
     match fit {
         StampFit::GrowToText => stamp_fit_grow(),
         StampFit::ShrinkToBox => stamp_fit_shrink(),

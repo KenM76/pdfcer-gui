@@ -192,11 +192,11 @@ impl ObjectModelProvider {
 mod tests {
     use super::*;
     use crate::objectprovider::PartKind;
-    use pdfcer_core::span::ByteSpan;
     use pdfcer_core::vector::{
         DecomposeDiagnostics, Matrix, PageObjects, Point, TextBoundsBasis, TextPreview, TextRun,
         TokenRange,
     };
+    use pdfcer_model::span::ByteSpan;
     use pdfcer_render::tiny_skia::Transform;
 
     /// The fixture is built by hand, because `decompose` over a content
@@ -289,7 +289,7 @@ mod tests {
             .leaves
             .push(FormLeaf {
                 object,
-                containment: vec![pdfcer_core::object::ObjId::new(5, 0)],
+                containment: vec![pdfcer_model::object::ObjId::new(5, 0)],
                 paint_order: 0,
                 placement: Matrix::IDENTITY,
                 form_object_index: 0,
@@ -428,7 +428,7 @@ mod tests {
 
     #[test]
     fn a_non_text_object_has_no_lines() {
-        let cs = pdfcer_core::content::ContentStream::parse(b"10 10 m 90 90 l S".to_vec())
+        let cs = pdfcer_model::content::ContentStream::parse(b"10 10 m 90 90 l S".to_vec())
             .expect("parse");
         let p = ObjectModelProvider::from_parts(
             0,
@@ -464,8 +464,8 @@ mod tests {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures")
             .join(rel);
-        let doc = pdfcer_core::document::Document::load(&path).expect("the fixture loads");
-        let pages = pdfcer_core::page_tree::pages(&doc).expect("a page tree");
+        let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         ObjectModelProvider::build(&doc.view(), &pages[0], 0).expect("the fixture page decomposes")
     }
 

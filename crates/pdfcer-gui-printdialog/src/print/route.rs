@@ -172,7 +172,7 @@ fn emf_options(route: VectorRoute, raster_dpi: f32, fonts: &JobFonts) -> EmfOpti
 /// unloadable, since an unloaded face would print in a substitute.
 fn export(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     options: &pdfcer_render::RenderOptions,
     emf: &EmfOptions,
     fonts: &mut JobFonts,
@@ -227,7 +227,7 @@ fn profile_reasons(d: &pdfcer_render::Diagnostics) -> ProfileReasons {
 /// and the engine accepts the page, otherwise its pixels at the plan's scale.
 pub(super) fn plain_sheet(
     view: &pdfcer_render::DocumentView<'_>,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     plan: &PagePlan,
     size: (f64, f64),
     options: &pdfcer_render::RenderOptions,

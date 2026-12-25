@@ -9,7 +9,7 @@ pub enum MeasureKind {
     /// dimension, and the one an operator reaches for first.
     Linear,
     /// **Toggle objects into a best-fit circle**, then say when the set is
-    /// complete. Authors a [`pdfcer_core::dimension::DimensionKind::Circular`]
+    /// complete. Authors a [`pdfcer_dimension::DimensionKind::Circular`]
     /// — a radius or a diameter, which is one display toggle on one fit rather
     /// than two tools (decision 011's value model: `diameter = 2 × radius`, the
     /// same stored geometry).
@@ -99,12 +99,12 @@ pub enum MeasureKind {
     /// that reason.
     Area,
     /// Pick two lines on the page; the engine authors the dimension between
-    /// them — [`pdfcer_core::dimension::TwoLinePlacement`] decides where it
+    /// them — [`pdfcer_dimension::TwoLinePlacement`] decides where it
     /// lands, so this side chooses the pair and nothing else.
     TwoLine,
     /// **Pick two lines; pdfcer draws the centre line between them** — the
     /// midline of two parallel lines, the bisector of two that meet
-    /// ([`pdfcer_core::dimension::author_centre_line`]). It measures nothing,
+    /// ([`pdfcer_dimension::author_centre_line`]). It measures nothing,
     /// so there is no placing click: the second line commits it.
     CentreLine,
     /// **Pick two points on the drawing to say what its scale is.**

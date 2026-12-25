@@ -5,7 +5,7 @@
 
 use egui::Ui;
 
-use pdfcer_core::settings::AcrobatTrustStore;
+use pdfcer_settings::AcrobatTrustStore;
 
 use pdfcer_gui_base::text::trust as t;
 

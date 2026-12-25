@@ -232,7 +232,7 @@ pub enum GestureOutcome {
     /// A **linear ce dimension's extension-line grip** being dragged.
     DimensionExtension {
         /// Which extension line, sampled at the press.
-        end: pdfcer_core::dimension::DimensionEnd,
+        end: pdfcer_dimension::DimensionEnd,
         /// Where the press landed, in canvas space.
         from: egui::Pos2,
         /// Where the pointer is now, in canvas space.

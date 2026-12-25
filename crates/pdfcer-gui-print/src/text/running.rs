@@ -3,7 +3,7 @@
 //! Pages ▸ Stamp ▸ Header & footer…: its window, its live check and its
 //! receipt. Consumed by `pdfcer_gui::dialogs::running`.
 
-use pdfcer_core::running_text::{RunningTextAlign, RunningTextError, RunningTextKind};
+use pdfcer_pagemarks::running_text::{RunningTextAlign, RunningTextError, RunningTextKind};
 
 /// The window's title.
 #[must_use]
@@ -109,6 +109,14 @@ pub fn problem(e: &RunningTextError) -> String {
             "The distance from the edges must be 0 or more and the text size above 0.".to_owned()
         }
         RunningTextError::NoPages => "No pages are selected.".to_owned(),
+        RunningTextError::TooWide {
+            page,
+            line,
+            width,
+            room,
+        } => format!(
+            "\u{201c}{line}\u{201d} is {width} pt wide but page {page} has {room} pt for it. Shorten it, or use a smaller text size or distance from the edge."
+        ),
         other => other.to_string(),
     }
 }

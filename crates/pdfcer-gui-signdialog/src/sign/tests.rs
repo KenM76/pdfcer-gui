@@ -122,7 +122,7 @@ fn re_selecting_the_same_destination_leaves_the_acknowledgement_alone() {
 fn no_phase_but_filling_offers_a_confirm() {
     for phase in [
         Phase::Refused(pdfcer_gui_base::sign::Refusal::Encrypted(
-            pdfcer_core::document::EncryptedRefusal::PermissionDenied,
+            pdfcer_model::document::EncryptedRefusal::PermissionDenied,
         )),
         Phase::Signing,
         Phase::Written {
@@ -217,8 +217,8 @@ fn the_six_refusals_are_six_different_sentences() {
     use pdfcer_gui_base::sign::Refusal;
     let lines: Vec<String> = [
         Refusal::RedactionPending,
-        Refusal::Encrypted(pdfcer_core::document::EncryptedRefusal::PermissionDenied),
-        Refusal::Encrypted(pdfcer_core::document::EncryptedRefusal::Rc4NotAllowed),
+        Refusal::Encrypted(pdfcer_model::document::EncryptedRefusal::PermissionDenied),
+        Refusal::Encrypted(pdfcer_model::document::EncryptedRefusal::Rc4NotAllowed),
         Refusal::CertificationForbids { permission: 1 },
         Refusal::RecoveredBase,
         Refusal::NotOnDisk,

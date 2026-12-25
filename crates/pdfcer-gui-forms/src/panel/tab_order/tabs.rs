@@ -21,9 +21,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/panel/tab_order/tabs.md`.
 
-use pdfcer_core::graph::ObjectGraph;
-use pdfcer_core::object::{ObjId, Object};
-use pdfcer_core::page_tree::PageSlot;
+use pdfcer_model::graph::ObjectGraph;
+use pdfcer_model::object::{ObjId, Object};
+use pdfcer_model::page_tree::PageSlot;
 
 /// What the file's `/Tabs` entry says about this page, and where it was found.
 ///

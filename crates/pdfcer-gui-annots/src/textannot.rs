@@ -10,11 +10,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannot.md`.
 
-use pdfcer_core::annot_author::{Color, StampLabelFit, TextAnnotSpec};
 use pdfcer_core::edit::{EditSession, MarkupOptions};
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{Color, StampLabelFit, TextAnnotSpec};
 use pdfcer_gui_base::prefs::Prefs;
 use pdfcer_gui_base::wordmarkup::{self as wm, TextAnnotKind};
+use pdfcer_model::page_tree::Rect;
 
 use crate::AnnotDoc;
 use crate::host::{EditResult, vector_edit};
@@ -31,12 +31,12 @@ pub struct Placement {
     /// Where, in PDF user space.
     pub rect: Rect,
     /// Which stamp face, for the stamp kind.
-    pub stamp: pdfcer_core::annot_author::StampName,
+    pub stamp: pdfcer_forms::annot_author::StampName,
     /// How big the stamp's label is drawn, for the stamp kind. Unconditional:
     /// the chooser's "let the box decide" is a value, not an absence.
     pub stamp_size: wm::StampSize,
     /// Which icon (`/Name`, §12.5.6.4 Table 172), for the sticky kind.
-    pub icon: pdfcer_core::annot_author::StickyIcon,
+    pub icon: pdfcer_forms::annot_author::StickyIcon,
     /// A text box's callout target; `rect` is then the box the words sit in.
     pub callout: Option<(f64, f64)>,
 }
@@ -204,7 +204,7 @@ fn author(
 #[cfg(test)]
 mod placing_disclosures {
     use super::disclosures;
-    use pdfcer_core::annot_author::StampLabelFit;
+    use pdfcer_forms::annot_author::StampLabelFit;
 
     /// The ordinary case says nothing at all.
     #[test]

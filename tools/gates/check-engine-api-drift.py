@@ -421,6 +421,9 @@ SNAPSHOT = pathlib.Path(
 #: engine crate this one does not, a single-manifest read makes that crate
 #: invisible to the instrument built to notice new engine API.
 MANIFESTS = [
+    # The root carries `[workspace.dependencies]`: every engine crate a member
+    # names with `.workspace = true`, which has no git URL of its own.
+    ROOT / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-base" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-sign" / "Cargo.toml",

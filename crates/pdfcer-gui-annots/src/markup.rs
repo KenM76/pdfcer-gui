@@ -10,8 +10,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup.md`.
 
 use egui::{Color32, Pos2};
-use pdfcer_core::annot_author::{Color, LineEnding, MarkupSpec, Quad, TextMarkupKind};
-use pdfcer_core::page_tree::Rect as PageRect;
+use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec, Quad, TextMarkupKind};
+use pdfcer_model::page_tree::Rect as PageRect;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;

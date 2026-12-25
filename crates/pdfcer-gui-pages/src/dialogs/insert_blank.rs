@@ -7,7 +7,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/insert_blank.md`.
 
 use egui::Ui;
-use pdfcer_core::paper::{Orientation, PaperSize};
+use pdfcer_model::paper::{Orientation, PaperSize};
 
 use crate::actions::PageAction;
 use crate::dialogs::insert_where::Where;
@@ -218,7 +218,7 @@ impl InsertBlankDialog {
 /// The size `page` displays at, in points: its crop box, turned a quarter
 /// when `/Rotate` is 90 or 270 — the shape the operator sees.
 #[must_use]
-pub fn displayed_size(page: &pdfcer_core::page_tree::Page) -> (f64, f64) {
+pub fn displayed_size(page: &pdfcer_model::page_tree::Page) -> (f64, f64) {
     let (w, h) = (page.crop_box.width(), page.crop_box.height());
     if page.rotate % 180 == 90 {
         (h, w)

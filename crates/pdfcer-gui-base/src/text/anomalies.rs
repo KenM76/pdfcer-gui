@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/anomalies.md`.
 
-use pdfcer_core::object::{ObjId, Object};
+use pdfcer_model::object::{ObjId, Object};
 
 /// Render a PDF name-like byte string the way an operator sees it in a file —
 /// `/PageMode`.
@@ -77,7 +77,7 @@ pub fn clause_unreadable(n: usize) -> String {
 }
 
 /// *"2 contradictions this build has no words for"* — the census clause for a
-/// [`pdfcer_core::document::LoadAnomaly`] variant added after this shell was
+/// [`pdfcer_model::document::LoadAnomaly`] variant added after this shell was
 /// built.
 #[must_use]
 pub fn clause_unknown(n: usize) -> String {
@@ -183,7 +183,7 @@ pub fn unreadable_row(object: ObjId, reason: &str) -> String {
     )
 }
 
-/// The detail row for a [`pdfcer_core::document::LoadAnomaly`] variant this
+/// The detail row for a [`pdfcer_model::document::LoadAnomaly`] variant this
 /// build does not know.
 #[must_use]
 pub fn unknown_row(object: Option<ObjId>, kind: &str) -> String {
@@ -198,7 +198,7 @@ pub fn unknown_row(object: Option<ObjId>, kind: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::object::{Dict, Name};
+    use pdfcer_model::object::{Dict, Name};
 
     /// The operator's own file, in one sentence.
     #[test]

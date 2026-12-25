@@ -12,8 +12,8 @@ use egui::{Pos2, Rect};
 use pdfcer_core::vector::{FormMarquee, MarqueeMode, Matrix};
 use pdfcer_render::tiny_skia::Transform;
 
-use pdfcer_core::content::ContentStream;
 use pdfcer_core::vector::{NoXObjects, decompose};
+use pdfcer_model::content::ContentStream;
 
 /// A provider over a content stream, with an identity canvas transform
 /// (so canvas space == PDF space and the assertions read directly).
@@ -54,9 +54,9 @@ const NESTED_FORMS: &str = "forms-xobject/nested-forms.pdf";
 fn provider_over(fixture: &str) -> ObjectModelProvider {
     let bytes = std::fs::read(pdfcer_gui_base::opendoc::fixtures::engine_fixture(fixture))
         .expect("the fixture is readable");
-    let doc = pdfcer_core::document::Document::from_bytes(bytes).expect("the fixture parses");
+    let doc = pdfcer_model::document::Document::from_bytes(bytes).expect("the fixture parses");
     let view = doc.view();
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("the fixture has a page tree");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("the fixture has a page tree");
     ObjectModelProvider::build_or_reason(&view, &pages[0], 0).expect("the page decomposes")
 }
 

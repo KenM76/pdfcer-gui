@@ -5,9 +5,9 @@
 //! not changed. Replace Text pairs that caret with a `/StrikeOut` over the
 //! selected text through `EditSession::add_replace_text`.
 
-use pdfcer_core::annot_author::{CaretSpec, CaretSymbol, Color, Quad};
 use pdfcer_core::edit::MarkupOptions;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_forms::annot_author::{CaretSpec, CaretSymbol, Color, Quad};
+use pdfcer_model::page_tree::Rect;
 
 use crate::AnnotDoc;
 use crate::text::textannot as t;

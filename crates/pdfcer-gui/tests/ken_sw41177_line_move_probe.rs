@@ -61,9 +61,9 @@
 //! cargo test --test ken_sw41177_line_move_probe -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::vector::{Point, SplitGranularity, TextObject, TextPreview, VectorObject};
+use pdfcer_model::document::Document;
 
 /// The pick tolerance, in page units. The shell derives its own from the
 /// zoom; on a 1,584 pt sheet fitted to about a thousand pixels one pixel is
@@ -119,13 +119,13 @@ fn run_text(text: &TextObject, run: usize) -> &str {
 /// POINT — which is also the only currency a click has.
 fn aim(session: &EditSession) -> Option<(usize, Point)> {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).ok()?;
+    let pages = pdfcer_model::page_tree::pages_in(&view).ok()?;
     for (index, page) in pages.iter().enumerate() {
-        let Ok(text) = pdfcer_core::text_extract::extract_page_view(
+        let Ok(text) = pdfcer_text::text_extract::extract_page_view(
             &view,
             page,
             index,
-            &pdfcer_core::text_extract::ExtractOptions::default(),
+            &pdfcer_text::text_extract::ExtractOptions::default(),
         ) else {
             continue;
         };
@@ -382,7 +382,7 @@ fn survey_the_text_objects() {
     let Some(mut session) = session() else {
         return;
     };
-    let page_count = pdfcer_core::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
+    let page_count = pdfcer_model::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
     println!("{page_count} page(s)");
     for page in 0..page_count {
         let Ok(model) = session.objects_mut().page_objects(page) else {
@@ -586,7 +586,7 @@ fn how_many_lines_weld_pieces_that_are_separated_by_clear_space() {
     let Some(mut session) = session() else {
         return;
     };
-    let page_count = pdfcer_core::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
+    let page_count = pdfcer_model::page_tree::pages_in(&session.view()).map_or(0, |p| p.len());
     let mut widest: Vec<(f64, String)> = Vec::new();
     for page in 0..page_count {
         let Ok(model) = session.objects_mut().page_objects(page) else {

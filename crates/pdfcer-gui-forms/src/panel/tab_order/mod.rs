@@ -13,8 +13,8 @@ mod register;
 pub mod tabs;
 
 use pdfcer_core::edit::PageTabs as EngineTabs;
-use pdfcer_core::forms::AcroForm;
-use pdfcer_core::view::DocumentView;
+use pdfcer_forms::forms::AcroForm;
+use pdfcer_model::view::DocumentView;
 
 use crate::text::forms as t;
 use pdfcer_gui_base::appaction::Action;

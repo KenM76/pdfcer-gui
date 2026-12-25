@@ -17,9 +17,9 @@ use pdfcer_gui_base::icons::Icon;
 
 use crate::assembly::Assembled;
 use crate::text::panels::models as t;
-use pdfcer_core::threed::{ThreeDArtwork, ThreeDLighting, ThreeDSavedView};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::editactions::AttachmentAction;
+use pdfcer_threed::{ThreeDArtwork, ThreeDLighting, ThreeDSavedView};
 
 use crate::{
     animate, bindings, drone, figure, gimbal, gpu_lens, gpu_uniforms, panorama, partstree, shadow,
@@ -215,7 +215,7 @@ pub struct ModelView {
     /// *Saved views*.
     aimed: Option<ThreeDSavedView>,
     /// Every saved view in the file and its default (`saved_3d_views`).
-    saved: pdfcer_core::threed::SavedViews,
+    saved: pdfcer_threed::SavedViews,
     /// The saved view last chosen, marked in the menu.
     saved_chosen: Option<usize>,
     texture: Option<TextureHandle>,

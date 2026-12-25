@@ -97,8 +97,8 @@ fn the_grid_is_rectangular() {
 
 /// Component-wise equality at PDF precision.
 /// The components of a shipped pen colour, which are always RGB.
-fn rgb(c: pdfcer_core::annot_author::Color) -> (f64, f64, f64) {
-    let pdfcer_core::annot_author::Color::Rgb(r, g, b) = c else {
+fn rgb(c: pdfcer_forms::annot_author::Color) -> (f64, f64, f64) {
+    let pdfcer_forms::annot_author::Color::Rgb(r, g, b) = c else {
         panic!("a pen ships at {c:?}, which is not RGB");
     };
     (r, g, b)

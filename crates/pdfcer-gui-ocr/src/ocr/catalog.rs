@@ -2,7 +2,7 @@
 //! discovery finds under the bundled `models` folder and the operator's extra
 //! folders, each paired with whether this build can run it and, if not, why.
 //!
-//! Discovery is `pdfcer_core::ocr::addons::discover_ocr_models`; runnability is
+//! Discovery is `pdfcer_ocr::addons::discover_ocr_models`; runnability is
 //! `pdfcer_ocr_host::check_runnable`, whose refusal is shown in its own words.
 //! This module only adds the starting choice. A remembered model that is gone
 //! is reported, never silently replaced.
@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::ocr::addons::{DiscoveryNote, OcrModel, discover_ocr_models};
+use pdfcer_ocr::addons::{DiscoveryNote, OcrModel, discover_ocr_models};
 pub use pdfcer_ocr_host::ProgramPolicy;
 use pdfcer_ocr_host::{ProgramError, ProgramRefusal, RunnerError};
 
@@ -231,8 +231,7 @@ mod tests {
     fn add_on(root: &Path, folder: &str, manifest: &str) {
         let dir = root.join(folder);
         std::fs::create_dir_all(&dir).expect("add-on dir");
-        std::fs::write(dir.join(pdfcer_core::ocr::addons::MANIFEST_FILE), manifest)
-            .expect("manifest");
+        std::fs::write(dir.join(pdfcer_ocr::addons::MANIFEST_FILE), manifest).expect("manifest");
     }
 
     #[test]

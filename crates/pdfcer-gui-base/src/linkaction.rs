@@ -5,8 +5,8 @@
 //! undo entry.
 
 use pdfcer_core::edit::{LinkBorder, LinkTarget};
-use pdfcer_core::object::ObjId;
-use pdfcer_core::page_tree::Rect;
+use pdfcer_model::object::ObjId;
+use pdfcer_model::page_tree::Rect;
 
 /// A link verb.
 #[derive(Debug, Clone, PartialEq)]

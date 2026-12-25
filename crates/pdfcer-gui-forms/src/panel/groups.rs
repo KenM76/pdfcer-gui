@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/panel/groups.md`.
 
-use pdfcer_core::forms::AcroForm;
+use pdfcer_forms::forms::AcroForm;
 
 use super::armed;
 use crate::text::forms as t;

@@ -1,9 +1,9 @@
 //! Wiring for the OCR-layer verbs, which live in `pdfcer_gui_ocrdialog::ocrlayers`.
 
-use pdfcer_core::ocr::OcrPage;
-use pdfcer_core::ocr::editable::OcrOutput;
 use pdfcer_gui_funnel::Funnel;
 use pdfcer_gui_ocrdialog::ocrlayers::{RemoveError, WriteError};
+use pdfcer_ocr::OcrPage;
+use pdfcer_ocr::editable::OcrOutput;
 
 use crate::app::state::OpenDoc;
 use crate::app::unlock::Refusal;

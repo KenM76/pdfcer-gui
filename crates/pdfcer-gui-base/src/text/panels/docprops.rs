@@ -330,9 +330,9 @@ pub fn box_size(
     unit: &str,
     places: usize,
     which: usize,
-    res: pdfcer_core::page_tree::BoxResolution,
+    res: pdfcer_model::page_tree::BoxResolution,
 ) -> String {
-    use pdfcer_core::page_tree::BoxResolution as R;
+    use pdfcer_model::page_tree::BoxResolution as R;
     let size = format!("{width:.places$} × {height:.places$} {unit}");
     let how = match res {
         R::AsWritten => return size,

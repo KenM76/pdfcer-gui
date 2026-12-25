@@ -21,7 +21,7 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 
 use egui::Ui;
-use pdfcer_core::settings::Settings;
+use pdfcer_settings::Settings;
 
 use super::bates::BatesForm;
 use crate::actions::{Host, Pick};
@@ -216,7 +216,7 @@ impl BatesBatchDialog {
     }
 
     /// The labels and targets of the batch as listed, or why it cannot run.
-    fn plan(&self) -> Result<(pdfcer_core::bates::BatesStamp, Vec<run::Job>, String), String> {
+    fn plan(&self) -> Result<(pdfcer_pagemarks::bates::BatesStamp, Vec<run::Job>, String), String> {
         let counts = self.counts().ok_or_else(String::new)?;
         if counts.is_empty() {
             return Err(t::empty().to_owned());

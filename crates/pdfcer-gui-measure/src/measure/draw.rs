@@ -30,8 +30,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/draw.md`.
 
 use egui::{Pos2, Ui};
-use pdfcer_core::dimension::DimensionKind;
 use pdfcer_core::vector::Point;
+use pdfcer_dimension::DimensionKind;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -136,7 +136,7 @@ pub fn preview(ui: &Ui, preview: Preview<'_>) {
 struct Ink<'a> {
     painter: &'a egui::Painter,
     doc: &'a OpenDoc,
-    page: &'a pdfcer_core::page_tree::Page,
+    page: &'a pdfcer_model::page_tree::Page,
     map: &'a PageMapping,
     color: egui::Color32,
     stroke: egui::Stroke,
@@ -485,7 +485,7 @@ fn draw_dimension(
     painter: &egui::Painter,
     stroke: egui::Stroke,
     kind: &DimensionKind,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
 ) {
     for (a, b) in pick::dimension_preview_segments(kind) {
@@ -508,7 +508,7 @@ fn area_readout(
     doc: &OpenDoc,
     st: &MeasureState,
     at: Point,
-    (page, map): (&pdfcer_core::page_tree::Page, &PageMapping),
+    (page, map): (&pdfcer_model::page_tree::Page, &PageMapping),
     color: egui::Color32,
 ) {
     if st.perimeter.points().len() < 2 {
@@ -556,7 +556,7 @@ fn draw_label(
     doc: &OpenDoc,
     st: &MeasureState,
     kind: &DimensionKind,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
     color: egui::Color32,
 ) {
@@ -594,7 +594,7 @@ const PICKED_RING_SCALE: f32 = 1.7;
 /// **PDF user space → screen**, both hops, in one place.
 pub fn page_to_screen(
     p: Point,
-    page: &pdfcer_core::page_tree::Page,
+    page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
 ) -> Option<Pos2> {
     let canvas = viewer::pdf_space_to_canvas(Pos2::new(p.x as f32, p.y as f32), page)?;

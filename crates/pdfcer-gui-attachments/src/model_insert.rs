@@ -7,9 +7,9 @@
 //! poster frames the model where the engine can mesh it.
 
 use pdfcer_core::edit::MarkupOptions;
-use pdfcer_core::page_tree::Rect;
-use pdfcer_core::threed::{PlaceholderReason, ThreeDLighting, ThreeDPoster, ThreeDSpec};
 use pdfcer_gui_base::editactions::ModelPlacement;
+use pdfcer_model::page_tree::Rect;
+use pdfcer_threed::{PlaceholderReason, ThreeDLighting, ThreeDPoster, ThreeDSpec};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

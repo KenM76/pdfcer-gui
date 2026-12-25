@@ -13,9 +13,9 @@
 // ---------------------------------------------------------------------------
 #![cfg(test)]
 
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::{EditOptions, EditRequest};
+use pdfcer_model::document::Document;
 
 /// The per-glyph run both fixtures draw, and the correction made to it.
 const RUN: &str = "ABC";
@@ -46,12 +46,12 @@ fn session(fixture: &str) -> EditSession {
 /// The page's runs **in order**, as the session now sees them.
 fn page_runs(session: &EditSession) -> Vec<String> {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts")
     .runs
@@ -63,12 +63,12 @@ fn page_runs(session: &EditSession) -> Vec<String> {
 /// The page's text as the session now sees it — the overlay, not the file.
 fn page_text(session: &EditSession) -> String {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    let text = pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    let text = pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts");
     text.runs.iter().map(|r| r.text.as_str()).collect()
@@ -225,12 +225,12 @@ fn a_change_that_straddles_operators_keeps_the_spanning_form() {
 /// an edit left the text where the producer put it.
 fn left_edge(session: &EditSession, index: usize) -> f64 {
     let view = session.view();
-    let pages = pdfcer_core::page_tree::pages_in(&view).expect("a page tree");
-    let text = pdfcer_core::text_extract::extract_page_view(
+    let pages = pdfcer_model::page_tree::pages_in(&view).expect("a page tree");
+    let text = pdfcer_text::text_extract::extract_page_view(
         &view,
         &pages[0],
         0,
-        &pdfcer_core::text_extract::ExtractOptions::default(),
+        &pdfcer_text::text_extract::ExtractOptions::default(),
     )
     .expect("the page's text extracts");
     text.runs

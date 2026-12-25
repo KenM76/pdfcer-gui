@@ -1,7 +1,7 @@
 //! # `ocrlayers` — OCR text layers pdfcer wrote: the re-run policy
 //! and File ▸ Remove OCR text
 //!
-//! The engine marks every layer it writes (`pdfcer_core::ocr::marker`), so a
+//! The engine marks every layer it writes (`pdfcer_ocr::marker`), so a
 //! re-run can replace the old one and a removal can find it. Layers written by
 //! other software carry no marker and are never touched.
 //!
@@ -40,12 +40,12 @@
 use pdfcer_core::edit::{
     CommandKind, EditError, EditSession, LayerContentPolicy, LayerEdit, OcrPageLayer,
 };
-use pdfcer_core::object::ObjId;
-use pdfcer_core::ocr::editable::OcrOutput;
-use pdfcer_core::ocr::layer::{ExistingLayers, OcrLayerError, OcrLayerOptions, OcrLayerReport};
-use pdfcer_core::ocr::layout::{LayoutClass, RegionGroup};
-use pdfcer_core::ocr::marker::OcrLayerRef;
-use pdfcer_core::ocr::{OcrPage, OcrStructureSource};
+use pdfcer_model::object::ObjId;
+use pdfcer_ocr::editable::OcrOutput;
+use pdfcer_ocr::layer::{ExistingLayers, OcrLayerError, OcrLayerOptions, OcrLayerReport};
+use pdfcer_ocr::layout::{LayoutClass, RegionGroup};
+use pdfcer_ocr::marker::OcrLayerRef;
+use pdfcer_ocr::{OcrPage, OcrStructureSource};
 
 use crate::funnel::Funnel;
 use crate::text::ocr::{self as t, OcrLayerRefusal};
@@ -341,7 +341,7 @@ fn word_refusal(error: &OcrLayerError, decline: fn(Declined)) {
 
 /// Why a removal run stopped with nothing removed.
 pub enum RemoveError {
-    PageTree(pdfcer_core::page_tree::PageTreeError),
+    PageTree(pdfcer_model::page_tree::PageTreeError),
     Layer(OcrLayerError),
     NoneFound,
     /// Every matching layer is editable output, which cannot come off.

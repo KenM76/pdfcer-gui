@@ -5,9 +5,9 @@
 
 use egui::Ui;
 use pdfcer_core::edit::{FieldAppearance, FieldEdit};
-use pdfcer_core::fontdata::Std14;
-use pdfcer_core::forms::{Field, FieldFlags, FieldType};
-use pdfcer_core::vartext::{Quadding, TextColor};
+use pdfcer_fonts::fontdata::Std14;
+use pdfcer_fonts::vartext::{Quadding, TextColor};
+use pdfcer_forms::forms::{Field, FieldFlags, FieldType};
 use pdfcer_gui_base::entry;
 
 use crate::drafts::FieldDrafts;
@@ -695,7 +695,7 @@ fn current_appearance(field: &Field) -> Appearance {
     let parsed = field
         .default_appearance
         .as_deref()
-        .and_then(|da| pdfcer_core::vartext::parse_default_appearance(da).ok());
+        .and_then(|da| pdfcer_fonts::vartext::parse_default_appearance(da).ok());
     let Some(da) = parsed else {
         return Appearance {
             font: Face::Builtin(Std14::Helvetica),

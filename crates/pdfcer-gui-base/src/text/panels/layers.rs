@@ -135,7 +135,7 @@ pub fn layer_selection_granularity(parts: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::object::ObjId;
+    use pdfcer_model::object::ObjId;
 
     fn group() -> Membership {
         Membership::Group(ObjId::new(4, 0))

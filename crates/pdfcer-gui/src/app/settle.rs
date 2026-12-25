@@ -408,10 +408,10 @@ mod tests {
     }
 
     /// A region covering an arbitrary patch of the named page.
-    fn region_on(page: usize) -> (usize, pdfcer_core::page_tree::Rect) {
+    fn region_on(page: usize) -> (usize, pdfcer_model::page_tree::Rect) {
         (
             page,
-            pdfcer_core::page_tree::Rect {
+            pdfcer_model::page_tree::Rect {
                 llx: 0.0,
                 lly: 0.0,
                 urx: 100.0,
@@ -493,7 +493,7 @@ mod tests {
         // gap the old predicate fell through.
         doc.raster_region = Some((
             0,
-            pdfcer_core::page_tree::Rect {
+            pdfcer_model::page_tree::Rect {
                 llx: -113.932,
                 lly: -4.179,
                 urx: 2270.013,

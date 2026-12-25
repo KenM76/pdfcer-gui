@@ -13,11 +13,11 @@ pub enum NewComment {
         /// The 0-based page.
         page: usize,
         /// The marker's rectangle, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// The file to embed.
         file: std::path::PathBuf,
         /// The marker's icon (`/Name`).
-        icon: pdfcer_core::annot_author::AttachmentIcon,
+        icon: pdfcer_forms::annot_author::AttachmentIcon,
         /// The description (`/Contents` and the filespec's `/Desc`), trimmed;
         /// `None` when the operator typed none.
         description: Option<String>,
@@ -29,15 +29,15 @@ pub enum NewComment {
         /// The 0-based page.
         page: usize,
         /// The icon's rectangle, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// The WAV file.
         file: std::path::PathBuf,
         /// The icon (`/Name`).
-        icon: pdfcer_core::annot_author::SoundIcon,
+        icon: pdfcer_forms::annot_author::SoundIcon,
         /// The description (`/Contents`), trimmed; `None` when none was typed.
         description: Option<String>,
         /// How the WAV is converted to a PDF sound.
-        import: pdfcer_core::sound::WavImportOptions,
+        import: pdfcer_3d_annot::sound::WavImportOptions,
     },
     /// **Play a media clip from a page region** (`/Screen`, §12.5.6.18).
     /// The file was picked in `BeginTextAnnot`'s apply arm; its bytes are
@@ -46,15 +46,15 @@ pub enum NewComment {
         /// The 0-based page.
         page: usize,
         /// The play region, in PDF user space.
-        rect: pdfcer_core::page_tree::Rect,
+        rect: pdfcer_model::page_tree::Rect,
         /// The clip.
         file: std::path::PathBuf,
         /// The clip's MIME type (`/CT`), as the window last showed it.
         content_type: String,
         /// What starts playback.
-        trigger: pdfcer_core::annot_author::ScreenTrigger,
+        trigger: pdfcer_forms::annot_author::ScreenTrigger,
         /// The clip's temporary-file permission (`/TF`).
-        temp_access: pdfcer_core::annot_author::MediaTempAccess,
+        temp_access: pdfcer_forms::annot_author::MediaTempAccess,
         /// The description (`/Contents`), trimmed; `None` when none was typed.
         description: Option<String>,
     },
@@ -82,7 +82,7 @@ pub enum NewComment {
         /// The replacement words, trimmed and non-empty.
         text: String,
         /// The selected lines' boxes, in content order.
-        struck: Vec<pdfcer_core::annot_author::Quad>,
+        struck: Vec<pdfcer_forms::annot_author::Quad>,
     },
     /// **Mark a comparison's changes as comments** on the newer document,
     /// through `pdfcer_core::compare::mark_regions` and `mark_changes`.

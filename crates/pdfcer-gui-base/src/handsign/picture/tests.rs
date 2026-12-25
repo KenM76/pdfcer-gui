@@ -1,7 +1,7 @@
 use super::*;
-use pdfcer_core::document::Document;
 use pdfcer_core::edit::{EditSession, NewImage};
-use pdfcer_core::page_tree::Rect as PdfRect;
+use pdfcer_model::document::Document;
+use pdfcer_model::page_tree::Rect as PdfRect;
 
 /// A 24-bit BMP, `w` x `h`, every pixel `rgb`.
 fn bmp(w: u32, h: u32, rgb: [u8; 3]) -> Vec<u8> {
@@ -86,10 +86,10 @@ fn centre_over_red(sig: &SigPicture) -> [u8; 4] {
         .add_image(&NewImage::new(0, rect, &image).stretching())
         .expect("signature placed");
     let (bytes, _) = session
-        .to_full_bytes(&pdfcer_core::writer::SaveOptions::identity())
+        .to_full_bytes(&pdfcer_model::writer::SaveOptions::identity())
         .expect("writes");
     let doc = Document::from_bytes(bytes).expect("reparses");
-    let pages = pdfcer_core::page_tree::pages(&doc).expect("pages");
+    let pages = pdfcer_model::page_tree::pages(&doc).expect("pages");
     let rendered = pdfcer_render::render_page(&doc, &pages[0], 1.0).expect("renders");
     let pix = rendered.pixmap;
     let h = pix.height();

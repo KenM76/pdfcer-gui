@@ -2,8 +2,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`, `fn resync`.
 
-use pdfcer_core::object::ObjId;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_model::object::ObjId;
 
 /// **Bring everything stated in page indices back into agreement with the
 /// session.** Called by the application's edit funnel after every edit.
