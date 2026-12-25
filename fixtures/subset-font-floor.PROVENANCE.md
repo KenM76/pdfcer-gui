@@ -23,7 +23,7 @@ space. One font: `SUBSET+pdfceSubsetDemo`, a simple TrueType with a real
 ## Why this repository needs a fixture of its own for it
 
 `OPERATOR_REQUESTS.md` **O141**, and the check that drives it,
-`tools/ui-verify/src/checks/refused_character_face.rs`.
+`tools/ui-verify-fonts/src/checks/refused_character_face.rs`.
 
 > *"if the character isn't available in a pdf are we able to change to a
 > different font?"* — the operator, 2026-09-05

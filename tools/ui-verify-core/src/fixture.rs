@@ -289,6 +289,34 @@ pub fn pdf_of(objects: &[Vec<u8>]) -> Vec<u8> {
     out
 }
 
+/// Every stream body in the file, inflated when it inflates, raw otherwise.
+pub fn streams(bytes: &[u8]) -> Vec<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(start) = find(&bytes[from..], b"stream").map(|i| from + i) {
+        let mut body = start + b"stream".len();
+        if bytes.get(body) == Some(&b'\r') {
+            body += 1;
+        }
+        if bytes.get(body) == Some(&b'\n') {
+            body += 1;
+        }
+        let Some(end) = find(&bytes[body..], b"endstream").map(|i| body + i) else {
+            break;
+        };
+        let raw = &bytes[body..end];
+        out.push(
+            miniz_oxide::inflate::decompress_to_vec_zlib(raw).unwrap_or_else(|_| raw.to_vec()),
+        );
+        from = end + b"endstream".len();
+    }
+    out
+}
+
+fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    hay.windows(needle.len()).position(|w| w == needle)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

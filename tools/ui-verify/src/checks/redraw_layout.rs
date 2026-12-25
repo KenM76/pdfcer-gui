@@ -7,7 +7,7 @@
 
 use crate::checks::driving::{declared, declared_in};
 use crate::checks::properties_pane;
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::Result;

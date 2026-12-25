@@ -1,9 +1,12 @@
 //! Small helpers many checks share: counting invocations and selection from
-//! the trace, resolving the binary, and locating engine fixtures.
+//! the trace, resolving the binary, locating engine fixtures, clicking a tab or
+//! a band command, and aiming at a document point.
 
+use crate::checks::CheckContext;
 use crate::checks::driving::{
     INVOKE_EVENT, ITEM_PREFIX, declared, declared_names, list, list_str, shell_trace,
 };
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
 use crate::geom::LRect;
 use crate::input::Click;
@@ -124,4 +127,228 @@ pub fn click_command(
         )));
     }
     Ok(())
+}
+
+/// A document point in window-logical points, for the scripted pointer; refuses
+/// a point on a page the canvas is not showing.
+pub fn aim_window(
+    ctx: &CheckContext,
+    session: &Session,
+    page: PageGeometry,
+    at: DocPoint,
+) -> Result<WindowPoint> {
+    let trace = session.trace()?;
+    let shown = trace
+        .last(ctx.profile.vocab.canvas_event)
+        .and_then(|l| l.get_usize("page"));
+    if shown != Some(at.page) {
+        return Err(Error::new(format!(
+            "the canvas is showing page {}, and this check's point is on page {}. Converting a \
+             document point against another page's rect would put it somewhere plausible and \
+             wrong.",
+            shown.map_or_else(|| "an unreported index".to_owned(), |p| (p + 1).to_string()),
+            at.page + 1
+        )));
+    }
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, at.page)?;
+    mapping.doc_to_window(at)
+}
+
+/// Click a tab by id.
+pub fn click_tab(
+    session: &Session,
+    driver: &impl crate::input::Click,
+    ui_rect: &str,
+    tab: &str,
+) -> Result<()> {
+    let region = format!("ribbon.tab.{tab}");
+    let trace = session.trace()?;
+    let rect = crate::checks::driving::declared(&trace, ui_rect, &region).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{region}` region. Tabs it did declare: {}. \
+             If `{region}` is missing while Read mode is selected, that is the finding rather \
+             than a harness problem: the command would be unreachable in the mode the operator \
+             asked for it in.",
+            crate::checks::driving::list(&crate::checks::driving::declared_names(
+                &trace,
+                ui_rect,
+                "ribbon.tab."
+            ))
+        ))
+    })?;
+    let before = crate::checks::driving::shell_trace(session)?
+        .events(crate::checks::driving::TAB_EVENT)
+        .filter(|l| l.get("tab") == Some(tab))
+        .count();
+    driver.click_rect(session, rect)?;
+    session.settle(12);
+    let after = crate::checks::driving::shell_trace(session)?
+        .events(crate::checks::driving::TAB_EVENT)
+        .filter(|l| l.get("tab") == Some(tab))
+        .count();
+    if after <= before {
+        return Err(Error::new(format!(
+            "the click on `{region}` produced no new `{} tab={tab}` line.",
+            crate::checks::driving::TAB_EVENT
+        )));
+    }
+    Ok(())
+}
+
+/// Click a ribbon band control by command id, and confirm the shell saw it.
+pub fn click_band_item(
+    session: &Session,
+    driver: &impl crate::input::Click,
+    ui_rect: &str,
+    id: &str,
+) -> Result<()> {
+    let region = format!("{}{id}", crate::checks::driving::ITEM_PREFIX);
+    let trace = session.trace()?;
+    let rect = crate::checks::driving::declared(&trace, ui_rect, &region).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{region}` region, so `{id}` has no control to click. \
+             Band controls it did declare: {}.",
+            crate::checks::driving::list(&crate::checks::driving::declared_names(
+                &trace,
+                ui_rect,
+                crate::checks::driving::ITEM_PREFIX
+            ))
+        ))
+    })?;
+    if !rect.is_substantial() {
+        return Err(Error::new(format!(
+            "`{region}` was declared at {rect:?}, which has no usable area to click."
+        )));
+    }
+    let before = crate::checks::driving::shell_trace(session)?
+        .events(crate::checks::driving::INVOKE_EVENT)
+        .filter(|l| l.get("id") == Some(id))
+        .count();
+    driver.click_rect(session, rect)?;
+    session.settle(16);
+    let after = crate::checks::driving::shell_trace(session)?
+        .events(crate::checks::driving::INVOKE_EVENT)
+        .filter(|l| l.get("id") == Some(id))
+        .count();
+    if after <= before {
+        return Err(Error::new(format!(
+            "the click on `{region}` produced no new `{} id={id}` line, so no click reached the \
+             ribbon and nothing after it would mean anything. Trace: {}.",
+            crate::checks::driving::INVOKE_EVENT,
+            session.trace_path().display()
+        )));
+    }
+    Ok(())
+}
+
+/// Click a region the *application* declared (a dialog control), by name.
+pub fn click_region(
+    session: &Session,
+    driver: &crate::input::Driver,
+    ui_rect: &str,
+    name: &str,
+) -> Result<()> {
+    let trace = session.trace()?;
+    let rect = application_region(&trace, ui_rect, name)?;
+    // `frame_of`, never `session.frame()`: a dialog is its own viewport.
+    driver.click_at(
+        crate::checks::driving::frame_of(session, &trace, ui_rect, name)?.declared_center(rect),
+    )?;
+    session.settle(12);
+    Ok(())
+}
+
+/// [`click_region`] through the scripted pointer, in the viewport the region
+/// was declared in.
+pub fn click_region_in(
+    session: &Session,
+    pointer: &crate::input::scripted::ScriptedPointer,
+    ui_rect: &str,
+    name: &str,
+) -> Result<()> {
+    let trace = session.trace()?;
+    let rect = application_region(&trace, ui_rect, name)?;
+    let viewport = crate::checks::driving::declared_in(&trace, ui_rect, name).and_then(|(_, v)| v);
+    pointer.click_in(session, viewport.as_deref(), WindowPoint::centre_of(rect))?;
+    session.settle(12);
+    Ok(())
+}
+
+/// The rect `name` was last declared at, refused when absent or arealess.
+fn application_region(
+    trace: &crate::trace::Trace,
+    ui_rect: &str,
+    name: &str,
+) -> Result<crate::geom::LRect> {
+    let prefix = name.split_inclusive(['-', '.']).next().unwrap_or(name);
+    let rect = crate::checks::driving::declared(trace, ui_rect, name).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{name}` region. Regions it did declare beginning \
+             `{prefix}`: {}.",
+            crate::checks::driving::list(&crate::checks::driving::declared_names(
+                trace, ui_rect, prefix
+            ))
+        ))
+    })?;
+    if !rect.is_substantial() {
+        return Err(Error::new(format!(
+            "`{name}` was declared at {rect:?}, which has no usable area to click."
+        )));
+    }
+    Ok(rect)
+}
+
+/// Click a ribbon tab, then the item on it, following it into the overflow if
+/// the group has collapsed.
+pub fn open_from_tab(
+    session: &Session,
+    driver: &impl crate::input::Click,
+    ui_rect: &str,
+    tab: &str,
+    item: &str,
+) -> Result<()> {
+    let trace = session.trace()?;
+    let tab_region =
+        crate::checks::driving::declared(&trace, ui_rect, &format!("ribbon.tab.{tab}"))
+            .ok_or_else(|| {
+                Error::new(format!(
+                    "no `ribbon.tab.{tab}` region. Tabs declared: {}.",
+                    list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+                ))
+            })?;
+    driver.click_rect(session, tab_region)?;
+    session.settle(14);
+    let found = crate::checks::driving::declared_or_in_overflow(session, driver, ui_rect, item)?
+        .ok_or_else(|| {
+            Error::new(format!(
+                "no `{item}` region on the {tab} tab or in its overflow. Items declared: {}.",
+                list(&declared_names(
+                    &session.trace().unwrap_or_default(),
+                    ui_rect,
+                    &format!("ribbon.item.{tab}.")
+                ))
+            ))
+        })?;
+    driver.click_rect(session, found)?;
+    session.settle(20);
+    Ok(())
+}
+
+/// The window point at `x`, `y`.
+pub fn point(x: f32, y: f32) -> WindowPoint {
+    WindowPoint::centre_of(LRect::new(
+        crate::geom::Pt::new(x, y),
+        crate::geom::Pt::new(x, y),
+    ))
+}
+
+/// The newest `name` line, waiting up to 30 settles.
+pub fn await_line(session: &Session, name: &str) -> Result<Option<crate::trace::TraceLine>> {
+    for _ in 0..30 {
+        if let Some(line) = session.trace()?.events(name).last() {
+            return Ok(Some(line.clone()));
+        }
+        session.settle(10);
+    }
+    Ok(None)
 }

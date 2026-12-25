@@ -55,4 +55,8 @@ path = "src/main.rs"
 ui-verify-pixels = { path = "../ui-verify-pixels" }
 # The harness: launching, input, trace, the Check contract and shared drive helpers.
 ui-verify-core = { path = "../ui-verify-core" }
+# The ocr checks.
+ui-verify-ocr = { path = "../ui-verify-ocr" }
+# The fonts checks.
+ui-verify-fonts = { path = "../ui-verify-fonts" }
 miniz_oxide = "0.8"

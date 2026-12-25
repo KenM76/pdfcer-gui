@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/password_fill.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
-use crate::checks::forms_spotlight::open_from_tab;
 use crate::checks::scripteddrive::offscreen;
+use crate::checks::shared::open_from_tab;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};

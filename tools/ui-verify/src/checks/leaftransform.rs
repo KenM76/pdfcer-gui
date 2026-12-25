@@ -6,10 +6,11 @@
 
 use crate::checks::driving;
 use crate::checks::form_node_move::{enter_leaf_at, run_body};
+use crate::checks::shared::point;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
-use crate::geom::{LRect, Pt};
+use crate::geom::LRect;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
@@ -112,11 +113,6 @@ fn drive(
         )));
     }
     Ok(None)
-}
-
-/// The window point at `x`, `y`.
-pub(crate) fn point(x: f32, y: f32) -> WindowPoint {
-    WindowPoint::centre_of(LRect::new(Pt::new(x, y), Pt::new(x, y)))
 }
 
 fn region(session: &Session, ui_rect: &str, name: &str) -> Result<LRect> {

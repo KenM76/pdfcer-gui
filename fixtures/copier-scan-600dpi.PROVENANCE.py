@@ -9,7 +9,7 @@ The shape an office copier writes by default: a 600 dpi `/DCTDecode`
 `/DeviceRGB` image filling an 8.5 x 14 in page. It is past the old 32 Mpx
 `MAX_IMAGE_PIXELS` and past the 2^24 px a page may send to the graphics card,
 so it renders on the processor. Driven by
-`tools/ui-verify/src/checks/copier_scan.rs`.
+`tools/ui-verify-ocr/src/checks/copier_scan.rs`.
 """
 
 import io

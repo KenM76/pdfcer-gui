@@ -7,7 +7,7 @@
 //! inside one show operator: Replace takes one, Replace all the other three,
 //! and a search after one Undo finds those three again.
 
-use crate::checks::word_styles::{Driven, launch};
+use crate::checks::worddrive::{Driven, launch};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

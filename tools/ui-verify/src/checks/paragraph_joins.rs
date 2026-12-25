@@ -42,7 +42,7 @@ impl Check for EnterInARecognisedLineIsDeclined {
         run_on(
             self,
             ctx,
-            &super::ocr_select_block::FIXTURE,
+            &crate::checks::fixtures::OCR_LAYER,
             "mode.edit,view.ocr_layer,edit.text",
             "recognised-enter",
             drive_recognised,
@@ -58,7 +58,7 @@ fn drive_recognised(
     session: &Session,
     pointer: &ScriptedPointer,
 ) -> Result<Option<String>> {
-    let fixture = &super::ocr_select_block::FIXTURE;
+    let fixture = &crate::checks::fixtures::OCR_LAYER;
     click_on(ctx, session, pointer, fixture, 0, ON_RECOGNISED)?;
     session.settle(20);
     pointer.key(session, None, "End", None)?;

@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/clear_pixels.md`.
 
-use crate::checks::word_styles::{Driven, launch_invoking};
+use crate::checks::worddrive::{Driven, launch_invoking};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

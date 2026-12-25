@@ -171,8 +171,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // rotation is the cheapest edit that needs no canvas aim, no tool and no
     // typing — it is one ribbon command and it dirties the session.
     driving::click_mode_segment(&session, &driver, ui_rect, "edit")?;
-    crate::checks::ocr::click_tab(&session, &driver, ui_rect, "pages")?;
-    crate::checks::ocr::click_command(&session, &driver, ui_rect, "pages.rotate_right")?;
+    crate::checks::shared::click_tab(&session, &driver, ui_rect, "pages")?;
+    crate::checks::shared::click_band_item(&session, &driver, ui_rect, "pages.rotate_right")?;
     session.settle(20);
     report.note("made one edit — a page rotation, the cheapest edit that needs no canvas aim");
 
@@ -241,7 +241,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     // would destroy work, and a check running unattended on the operator's own
     // machine should do neither. Cancel proves the whole chain and leaves
     // nothing behind.
-    crate::checks::ocr::click_region(&session, &driver, ui_rect, CANCEL_REGION)?;
+    crate::checks::shared::click_region(&session, &driver, ui_rect, CANCEL_REGION)?;
     session.settle(24);
 
     if session.has_exited()? {

@@ -14,5 +14,5 @@ maps codes `<0001>` and `<0002>` to `A` and `<0003>` to `B`. The page shows
 in its own show operator. The outlines are generated boxes, so the file
 carries no third-party licence.
 
-Used by `tools/ui-verify/src/checks/two_codes.rs`: an edit to the `A` is
+Used by `tools/ui-verify-fonts/src/checks/two_codes.rs`: an edit to the `A` is
 refused for the `A`, and the `B` still edits.

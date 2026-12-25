@@ -154,7 +154,7 @@ fn launch(
 /// Open Insert image with the drawing and press Insert.
 fn drive(session: &Session, pointer: &ScriptedPointer, ui_rect: &str) -> Result<()> {
     driving::click_mode_segment(session, pointer, ui_rect, MODE)?;
-    crate::checks::ocr::click_tab(session, pointer, ui_rect, TAB)?;
+    crate::checks::shared::click_tab(session, pointer, ui_rect, TAB)?;
     let Some(item) = driving::declared_or_in_overflow(session, pointer, ui_rect, COMMAND)? else {
         return Err(Error::new(format!(
             "the Edit tab declares no `{COMMAND}`, on the band or in a collapsed group."

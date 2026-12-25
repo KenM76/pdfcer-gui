@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/tagged_underline.md`.
 
-use crate::checks::word_styles::launch_on;
+use crate::checks::worddrive::launch_on;
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

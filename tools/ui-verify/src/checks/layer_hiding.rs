@@ -7,7 +7,7 @@
 
 use super::dimdrive::{Fixture, launch_with, press, reveal, ui_rect_event};
 use super::multiselect::band;
-use crate::checks::forms_spotlight::open_from_tab;
+use crate::checks::shared::open_from_tab;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

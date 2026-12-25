@@ -111,7 +111,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     let (session, pointer) = launch(ctx, report, &dir)?;
     let ui_rect = ctx.profile.vocab.ui_rect_event.unwrap_or("ui-rect");
     driving::click_mode_segment(&session, &pointer, ui_rect, MODE)?;
-    crate::checks::ocr::click_tab(&session, &pointer, ui_rect, TAB)?;
+    crate::checks::shared::click_tab(&session, &pointer, ui_rect, TAB)?;
     let Some(item) = driving::declared_or_in_overflow(&session, &pointer, ui_rect, COMMAND)? else {
         return Err(Error::new(format!(
             "the Edit tab declares no `{COMMAND}`, on the band or in a collapsed group."

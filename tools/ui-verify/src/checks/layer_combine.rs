@@ -5,8 +5,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/layer_combine.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
-use crate::checks::forms_spotlight::open_from_tab;
 use crate::checks::layer_authoring::{click, has_row, right_click_row};
+use crate::checks::shared::open_from_tab;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::Driver;

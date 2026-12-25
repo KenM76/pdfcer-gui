@@ -6,11 +6,11 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/security_notes.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, repo_fixture};
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
-use crate::trace::TraceLine;
 
 const OFFSCREEN: &str = "-4200,-4200,1200,1350";
 const INVOKE: &str = "file.document_properties";
@@ -98,17 +98,6 @@ pub(crate) fn launch_invoking(
     report.note(format!("launched as pid {}", session.pid()));
     session.settle(60);
     Ok(session)
-}
-
-/// The newest `name` line, waiting up to 30 settles.
-pub(crate) fn await_line(session: &Session, name: &str) -> Result<Option<TraceLine>> {
-    for _ in 0..30 {
-        if let Some(line) = session.trace()?.events(name).last() {
-            return Ok(Some(line.clone()));
-        }
-        session.settle(10);
-    }
-    Ok(None)
 }
 
 fn steps(report: &mut CheckReport, session: &Session) -> Result<Option<String>> {

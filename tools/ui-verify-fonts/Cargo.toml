@@ -1,0 +1,18 @@
+# ui-verify-fonts: fonts, the Standard 14, synthetic styles, refused faces, reface and restyle.
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-fonts"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's fonts checks: fonts, the Standard 14, synthetic styles, refused faces, reface and restyle."
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }
+miniz_oxide = "0.8"

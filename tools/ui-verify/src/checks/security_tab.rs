@@ -7,7 +7,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/security_tab.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared_in, declared_names, list, live_names};
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};

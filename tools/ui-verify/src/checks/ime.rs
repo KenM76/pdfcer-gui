@@ -8,7 +8,7 @@
 //! committed and Escape commits the edit. A search then finds one `é` and no
 //! `zq`.
 
-use crate::checks::word_styles::{Driven, IN_WORD, launch};
+use crate::checks::worddrive::{Driven, IN_WORD, launch};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

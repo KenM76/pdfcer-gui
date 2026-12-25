@@ -169,7 +169,7 @@ fn click(
 /// background the window opened with.
 fn open_as_svg(session: &Session, pointer: &ScriptedPointer, ui_rect: &str) -> Result<String> {
     let opened_before = session.trace()?.events(OPENED).count();
-    crate::checks::ocr::click_tab(session, pointer, ui_rect, FILE_TAB)?;
+    crate::checks::shared::click_tab(session, pointer, ui_rect, FILE_TAB)?;
     let Some(item) = driving::declared_or_in_overflow(session, pointer, ui_rect, COMMAND)? else {
         return Err(Error::new(format!("the File tab declares no `{COMMAND}`.")));
     };

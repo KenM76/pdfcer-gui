@@ -9,7 +9,7 @@
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, repo_fixture};
 use crate::checks::scripteddrive::click;
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

@@ -112,7 +112,7 @@ fn send_only_document(a: &Window, b: &Window, ui_rect: &str) -> Result<Option<St
     if let Some(failure) = peers_reach(a, 1)? {
         return Ok(Some(failure));
     }
-    crate::checks::ocr::click_tab(&a.session, &a.pointer, ui_rect, TAB)?;
+    crate::checks::shared::click_tab(&a.session, &a.pointer, ui_rect, TAB)?;
     a.session.expect_exit();
     click(a, ui_rect, TO_OTHER)?;
     let Some(received) = await_line(&b.session, RECEIVED, |_| true)? else {
@@ -149,7 +149,7 @@ fn send_only_document(a: &Window, b: &Window, ui_rect: &str) -> Result<Option<St
 /// B tears its active document off. The new window's process id, when B
 /// traced one.
 fn tear_off(b: &Window, ui_rect: &str, report: &mut CheckReport) -> Result<Option<u32>> {
-    crate::checks::ocr::click_tab(&b.session, &b.pointer, ui_rect, TAB)?;
+    crate::checks::shared::click_tab(&b.session, &b.pointer, ui_rect, TAB)?;
     click(b, ui_rect, TO_NEW)?;
     let Some(line) = await_line(&b.session, TORN_OFF, |_| true)? else {
         return Ok(None);

@@ -9,8 +9,9 @@ use crate::checks::driving::{
     declared_names, list, list_str, shell_trace,
 };
 use crate::checks::scripteddrive::{offscreen, shot};
+use crate::checks::shared::aim_window;
 use crate::checks::shared::invokes;
-use crate::checks::text_selection::{BANDS, aim_window, settled, settled_selection};
+use crate::checks::text_selection::{BANDS, settled, settled_selection};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};

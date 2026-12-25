@@ -5449,6 +5449,8 @@ version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
  "ui-verify-core",
+ "ui-verify-fonts",
+ "ui-verify-ocr",
  "ui-verify-pixels",
 ]
 
@@ -5456,8 +5458,25 @@ dependencies = [
 name = "ui-verify-core"
 version = "0.1.0"
 dependencies = [
+ "miniz_oxide 0.8.9",
  "ui-verify-pixels",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ui-verify-fonts"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.8.9",
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-ocr"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.8.9",
+ "ui-verify-core",
 ]
 
 [[package]]

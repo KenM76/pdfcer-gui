@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use crate::checks::driving::{
     SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list, repo_fixture,
 };
-use crate::checks::forms_spotlight::open_from_tab;
 use crate::checks::layer_authoring::{click, right_click_row};
+use crate::checks::shared::open_from_tab;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};

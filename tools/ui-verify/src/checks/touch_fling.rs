@@ -12,8 +12,8 @@
 //! Driven off the desktop with a scripted touch.
 
 use super::dimdrive::{Fixture, launch_with, ui_rect_event};
-use super::leaftransform::point;
 use crate::checks::driving::declared;
+use crate::checks::shared::point;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::coords::{PageGeometry, WindowPoint};
 use crate::error::{Error, Result};

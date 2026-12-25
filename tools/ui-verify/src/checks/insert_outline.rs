@@ -142,7 +142,7 @@ fn drive(
 
 /// Open Insert pages from the Pages tab and press Insert.
 fn insert(session: &Session, pointer: &ScriptedPointer, ui_rect: &str) -> Result<()> {
-    crate::checks::forms_spotlight::open_from_tab(session, pointer, ui_rect, "pages", INSERT_ITEM)?;
+    crate::checks::shared::open_from_tab(session, pointer, ui_rect, "pages", INSERT_ITEM)?;
     session.settle(24);
     let trace = session.trace()?;
     let Some((rect, viewport)) = declared_in(&trace, ui_rect, INSERT_BUTTON) else {

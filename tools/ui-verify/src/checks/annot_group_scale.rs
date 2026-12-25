@@ -8,9 +8,9 @@
 use super::annot_group_drag::select_members;
 use super::annot_multiselect::{CIRCLE, FIXTURE, SQUARE};
 use super::driving;
-use super::leaftransform::point;
 use super::multiselect::{Saves, after, run_saving, save, step, tops};
 use super::savedannots::listed_on_page;
+use crate::checks::shared::point;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::{Error, Result};

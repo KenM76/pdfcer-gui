@@ -163,8 +163,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     report.note(format!("it opened as `{opened}`, which is not the target"));
 
     let driver = Driver::new(session.window());
-    crate::checks::ocr::click_tab(&session, &driver, ui_rect, TAB)?;
-    crate::checks::ocr::click_command(&session, &driver, ui_rect, COMMAND)?;
+    crate::checks::shared::click_tab(&session, &driver, ui_rect, TAB)?;
+    crate::checks::shared::click_band_item(&session, &driver, ui_rect, COMMAND)?;
     report.note(format!("pressed `{COMMAND}` on the ribbon"));
 
     // **CLOSE IMMEDIATELY, AND GRACEFULLY.** No settle between the click

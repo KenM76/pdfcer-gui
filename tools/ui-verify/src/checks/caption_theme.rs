@@ -153,7 +153,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
         return Ok(Some(failure));
     }
 
-    crate::checks::ocr::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
+    crate::checks::shared::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
     let item = driving::declared_or_in_overflow(&session, &pointer, ui_rect, SETTINGS)?
         .ok_or_else(|| Error::new(format!("the File tab declares no `{SETTINGS}`.")))?;
     crate::input::Click::click_rect(&pointer, &session, item)?;

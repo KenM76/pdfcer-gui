@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/strike_source.md`.
 
-use crate::checks::word_styles::{IN_WORD, launch};
+use crate::checks::worddrive::{IN_WORD, launch};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

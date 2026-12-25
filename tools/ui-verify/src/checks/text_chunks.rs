@@ -12,7 +12,7 @@ use crate::checks::scripteddrive::offscreen;
 pub(crate) use crate::checks::scriptedmarks::{
     SWITCH_EVENT, TOGGLE_ID, TOGGLE_REGION, toggle_invokes,
 };
-use crate::checks::text_selection::aim_window;
+use crate::checks::shared::aim_window;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

@@ -1,0 +1,744 @@
+//! `the_format_tab_offers_font_controls_for_swept_text` — **the ribbon route
+//! to a restyle, and the sentence that tells an operator how to reach it.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-fonts/checks/font_group.md`.
+
+use crate::checks::driving::{
+    self, SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list,
+};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+use crate::trace::Trace;
+
+/// The mode whose canvas may select page content, and the only mode the Font
+/// group is drawn in — `mode.edit_content` is its `visible_when`.
+pub(super) const MODE: &str = "edit";
+/// The contextual Format tab's strip region.
+pub(super) const FORMAT_TAB: &str = "ribbon.tab.format";
+/// A window wide enough for every tab in Edit mode.
+const ROOMY_WINDOW: &str = "-4200,-4200,1500,900";
+/// The Font group's captioned band.
+pub(super) const FONT_GROUP: &str = "ribbon.group.format.font";
+/// The Bold control, which is the one this check presses.
+const BOLD_ITEM: &str = "ribbon.item.format.bold";
+/// Every control the Font group must draw, in manifest order.
+pub(super) const FONT_ITEMS: [&str; 5] = [
+    "ribbon.item.format.font",
+    "ribbon.item.format.font_size",
+    "ribbon.item.format.bold",
+    "ribbon.item.format.italic",
+    "ribbon.item.format.font_colour",
+];
+/// Every Font-group control's COMMAND id, in the same order as [`FONT_ITEMS`].
+pub(super) const FONT_COMMANDS: [&str; 5] = [
+    "format.font",
+    "format.font_size",
+    "format.bold",
+    "format.italic",
+    "format.font_colour",
+];
+
+/// The Properties panel's **font editor**, drawn for a clicked text object
+/// since O198 (2026-09-14).
+///
+/// THIS CONSTANT REPLACED `ROUTE_REGION`, AND THE SWAP IS THE WHOLE POINT.
+///
+pub(super) const TEXT_STYLE_REGION: &str = "properties.text";
+/// The face control inside the font editor.
+pub(super) const FACE_ROW_REGION: &str = "properties.text.face";
+/// The `text-span-style-applied` summary line: the ribbon's Bold acts on exactly the swept characters.
+const STYLE_EVENT: &str = "text-span-style-applied";
+/// The `text-style-declined` line.
+const DECLINED_EVENT: &str = "text-style-declined";
+/// The label `vector_edit` writes when the restyle reached the engine.
+const APPLIED: &str = "format-text";
+/// The sweep's own oracle.
+const SELECTION_EVENT: &str = "canvas-text-selection";
+/// The canvas's report of a selection change — `sel=` is how many entries it
+/// holds, which is `pdfcer_gui_textedit::props::text::route`'s single-selection rule
+/// expressed as a number the harness can read.
+const CANVAS_SELECTION_EVENT: &str = "canvas-selection";
+/// The Properties panel's report of the object it is describing —
+/// `properties-panel object=N kind=K notes=M`.
+///
+const PANEL_EVENT: &str = "properties-panel";
+/// The `kind=` value [`PANEL_EVENT`] carries for a page-content text object —
+/// `summary::ObjectKind::Text` under `{:?}`.
+const TEXT_KIND: &str = "Text";
+/// How far to sweep along the baseline, in PDF points.
+const SWEEP_PT: f64 = 60.0;
+/// `T` as a Windows virtual key — the text-sweep tool.
+const VK_T: u16 = 0x54;
+
+/// See the module documentation.
+pub struct TheFormatTabOffersFontControlsForSweptText;
+
+impl Check for TheFormatTabOffersFontControlsForSweptText {
+    fn name(&self) -> &'static str {
+        "the_format_tab_offers_font_controls_for_swept_text"
+    }
+
+    fn defect(&self) -> &'static str {
+        "an operator who wants to change how text looks has to already know to press T and \
+         sweep — the ribbon offers no font controls, or offers them on a tab that never appears \
+         for a text selection, so a capability the engine has and the panel exposes is \
+         unreachable from the surface an operator looks at first"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// Poll until the restyle reports one way or the other, and answer how long it
+/// took.
+pub(super) fn aimed_at_one_text_object(
+    session: &Session,
+    trace: &Trace,
+    target: DocPoint,
+) -> Result<()> {
+    let aim = format!(
+        "the --doc-point (page {}, {:.1}, {:.1})",
+        target.page, target.x, target.y
+    );
+    let path = session.trace_path().display();
+    match aim_verdict(trace) {
+        Aim::OneTextObject => Ok(()),
+        Aim::NothingSelected => Err(Error::new(format!(
+            "{aim} selected no page-content object, so there is nothing for this check's \
+             subject — a piece of text selected as an OBJECT — to be about. No `{PANEL_EVENT}` \
+             line, which `panels::properties::mod::object_section` writes every frame it has an \
+             object to describe. SKIPPED rather than failed: this says where the harness aimed, \
+             not what the program did. Aim at a run of text — `pdfcer extract-text --json` \
+             gives the first glyph's x and y of every run. Trace: {path}."
+        ))),
+        Aim::NotText(kind) => Err(Error::new(format!(
+            "{aim} selected a `{kind}`, not text — `{PANEL_EVENT} … kind={kind}`. The Format \
+             tab is right to appear (`selection.formattable` is the union of ANY object \
+             selection with a live text selection) and `pdfcer_gui_textedit::props::text::route` is \
+             right to stay silent, so every oracle below this point would be asserting a \
+             sentence about text over a selection that is not text. SKIPPED rather than failed: \
+             this is the harness's aim and not the program's behaviour. ★ This is the exact \
+             shape of the 2026-08-28 sweep's false alarm — one `--doc-point` was used for the \
+             whole suite and it was on a drawing view. Trace: {path}."
+        ))),
+        Aim::NotAlone(n) => Err(Error::new(format!(
+            "{aim} left {n} object(s) selected and `pdfcer_gui_textedit::props::text::route` is \
+             deliberately single-selection only — a sentence about *these words* over a mixed \
+             selection would describe something the operator did not do. SKIPPED rather than \
+             failed: aim at a text run that no other object overlaps. Trace: {path}."
+        ))),
+    }
+}
+
+/// What the phase-1 click left selected, as the four answers that matter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Aim<'a> {
+    /// Exactly one object is selected and it is text. Phase 1 may proceed.
+    OneTextObject,
+    /// No page-content object is selected — no `properties-panel` line at all.
+    NothingSelected,
+    /// One object is selected and it is not text; the `kind=` value is carried
+    /// so the skip can name it.
+    NotText(&'a str),
+    /// More than one object is selected (or the count did not parse as one).
+    NotAlone(usize),
+}
+
+/// Read [`Aim`] out of a settled trace.
+fn aim_verdict(trace: &Trace) -> Aim<'_> {
+    let Some(kind) = trace.last(PANEL_EVENT).and_then(|line| line.get("kind")) else {
+        return Aim::NothingSelected;
+    };
+    if kind != TEXT_KIND {
+        return Aim::NotText(kind);
+    }
+    // Absent reads as zero rather than as one. `canvas-selection` is written
+    // through `diag::trace_changed`, so a trace with no line at all is a run
+    // where the selection never changed — which after a click is a click that
+    // selected nothing, and is exactly the state that must not be waved
+    // through. A defaulted-to-one guard would pass on silence.
+    let selected = trace
+        .last(CANVAS_SELECTION_EVENT)
+        .and_then(|line| line.get_usize("sel"))
+        .unwrap_or(0);
+    if selected == 1 {
+        Aim::OneTextObject
+    } else {
+        Aim::NotAlone(selected)
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let vocab = &ctx.profile.vocab;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    // PINNED: `--pdf` and `--doc-point` are read and IGNORED here.
+    //
+    //
+    // `fixture::text_point_target` holds the document, the point, and the
+    // measurement behind both. Read its doc comment before changing either.
+    let (pdf, target) = crate::fixture::text_point_target();
+    if !pdf.is_file() {
+        return Ok(Some(format!(
+            "the text fixture is not at {}. It is committed to this repository, so an \
+             absence is a broken checkout rather than an unavailable precondition, and is \
+             reported as a failure for that reason - a SKIP would say the opposite.",
+            pdf.display()
+        )));
+    }
+    report.note(format!(
+        "--pdf and --doc-point are IGNORED: this check pins {} at page 0, 120, 704 - \
+         eight characters into a 12 pt line on a 612 × 792 page",
+        pdf.display()
+    ));
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check clicks a page object, clicks a ribbon \
+             tab, sweeps the pointer and presses a button, and none of that can be simulated \
+             from the trace.",
+        ));
+    }
+    let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("font-group.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    // A contextual tab arriving into a full strip goes into its menu, by design,
+    // and this check asks about the tab, so the strip is given room for all of them.
+    if let Some(viewport) = ctx.profile.viewport_env {
+        spec.env
+            .push((viewport.to_owned(), ROOMY_WINDOW.to_owned()));
+    }
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(40);
+    let driver = Driver::new(session.window());
+
+    click_mode_segment(&session, &driver, ui_rect, MODE)?;
+    session.settle(20);
+
+    // BRING THE PROPERTIES PANE TO THE FRONT OF ITS TAB GROUP.
+    //
+    // The dock mounts several panes per slot and draws only the ACTIVE tab's
+    // body, so a pane that exists and is not in front publishes nothing —
+    // which is indistinguishable, from here, from a panel that had nothing to
+    // say about the selection.
+    //
+    //
+    // ⇒ An absent `properties-panel` line means "selected nothing" ONLY once
+    // the pane is in front. Establishing that is this check's job, not the
+    // reader's.
+    if let Some(tab) = declared(&session.trace()?, ui_rect, "dock.tab.file.properties") {
+        driver.click_at(session.frame()?.declared_center(tab))?;
+    }
+    session.settle(20);
+
+    // =======================================================================
+    // PHASE 1 — click the text as an OBJECT, and nothing else.
+    //
+    // This is the state O37 admitted to: the operator has clicked the thing
+    // they want to change, and the program has to tell them what to do next.
+    // =======================================================================
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, vocab, page, target.page)?;
+    let frame = session.frame()?;
+    // A little way ALONG the baseline and a little above it, not at the
+    // baseline's left end. `--doc-point` names the first glyph's origin, which
+    // is the bottom-left corner of the first character — a point on the very
+    // edge of the ink and, on a six-point label, a click that can land in the
+    // paper beside it. Two points in and two points up is inside the glyph box
+    // of any text this fixture carries.
+    let on_text = frame.to_screen(mapping.doc_to_window(DocPoint::new(
+        target.page,
+        target.x + 2.0,
+        target.y + 2.0,
+    ))?);
+    driver.click_at(on_text)?;
+    session.settle(24);
+
+    let trace = session.trace()?;
+    // THE PRECONDITION, BEFORE ANY ORACLE — what did the click actually
+    // select?
+    //
+    // Every assertion below this line is a sentence about **a text object**,
+    // and none of them means anything if the click landed on a path. The
+    // 2026-08-28 sweep is what proved that: it drove the whole suite at one
+    // `--doc-point 0,300,500`, which on `SW41177.pdf` is a drawing view and not
+    // a label, and this check reported *"A PIECE OF TEXT IS SELECTED AND THE
+    // PROPERTIES PANEL DOES NOT SAY HOW TO CHANGE IT"* about a selection that
+    // was a 318 × 262 pt **Path**. The trace said so on the same frame —
+    // `properties-panel object=832 kind=Path` — and the check never read it.
+    // `pdfcer_gui_textedit::props::text::route` was right to stay silent and was
+    // blamed for a day.
+    //
+    // Note where the guard has to sit: **before** the Format tab is asserted,
+    // not after. The tab's `visible_when` is `selection.formattable`, which is
+    // true of *any* selection, so a click on a path raises the tab and every
+    // later step then runs on a wrong premise. Putting the precondition first
+    // also buys the tab's own failure message a sharper claim — see below.
+    //
+    // SKIPPED, never failed. This is `restyle_text`'s rule and phase 2's,
+    // one paragraph down: a `--doc-point` that is not on text is the harness's
+    // aim, and a harness that reports its own aim as the program's behaviour is
+    // worse than one that reports nothing.
+    aimed_at_one_text_object(&session, &trace, target)?;
+    report.note("the click selected exactly one object and it is a text object");
+
+    let Some(_tab) = declared(&trace, ui_rect, FORMAT_TAB) else {
+        let shot = ctx.out("font_group.no-format-tab.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★ CLICKING A PIECE OF TEXT RAISED NO FORMAT TAB: no `{FORMAT_TAB}` region.\n\
+             One candidate, and the aim is not it: the precondition above read the trace and \
+             found exactly one selected object of kind `Text`, so the click landed on ink and \
+             the tab has a subject. That leaves **`selection.formattable` is not published**, \
+             which is the condition the tab's `visible_when` names; it is the union of the \
+             object selection and a live text selection, and a build that spelled it either way \
+             round loses one of the tab's two subjects. Tabs declared: {}. Trace: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab.")),
+            session.trace_path().display()
+        )));
+    };
+    report.note("★ clicking a piece of text raised the contextual Format tab");
+
+    // The Properties panel's font editor, read BEFORE the ribbon tab is
+    // clicked, because clicking a tab does not disturb the panel and reading it
+    // first keeps the two surfaces independent.
+    //
+    // THIS IS THE PANEL HALF OF O198, AND IT IS AN ASSERTION ABOUT A CLICK.
+    //
+    let missing = [TEXT_STYLE_REGION, FACE_ROW_REGION]
+        .into_iter()
+        .find(|region| driving::declared(&trace, ui_rect, region).is_none());
+    if let Some(region) = missing {
+        let shot = ctx.out("font_group.no-text-style-section.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★★ A PIECE OF TEXT IS SELECTED AND THE PROPERTIES PANEL DRAWS NO FONT EDITOR: no \
+             `{region}` region.\n\
+             `pdfcer_gui_textedit::props::text::section` opens by asking \
+             `pdfcer_gui_textedit::operand::Cache::resolve` which runs a restyle would act on, and returns \
+             without drawing when the answer is nothing. ★★ The two candidates this message \
+             would otherwise lead with are ALREADY RULED OUT by the precondition above, which \
+             read the trace and found `properties-panel ... kind=Text` over a selection of \
+             exactly one: the object IS text by `summary::object_kind`, and it is not a \
+             multi-selection. What is left. (1) **The object's byte span holds no placeable \
+             show operator**, so `pdfcer_gui_textedit::pin::object_text` found no runs - the one \
+             direction in which the condition `selection.text_runs` and the operand are \
+             allowed to disagree, and it is documented as harmless because the verbs decline. \
+             Look for a `text-operand-resolved ... runs=0` line in the trace; if it is there, \
+             this is a fixture problem and not a defect. (2) **The resolver was never called**, \
+             which shows as no `text-operand-resolved` line at all. (3) **The region was drawn \
+             and not declared**: `diag::ui_rect_visible` withholds a rect whose section is less \
+             than 60 % inside its clip, which is what a Properties pane taller than its dock \
+             slot produces - the screenshot beside this report settles that one by eye. \
+             Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note(
+        "★★★ the Properties panel drew the font editor for a CLICKED text object, with nothing swept",
+    );
+
+    // The Format tab is contextual and is not the active tab merely by
+    // appearing — the band draws whichever tab is active, so its contents are
+    // unobservable until it is clicked. That is correct behaviour and not a
+    // defect: a tab that stole focus on every selection would move the ribbon
+    // under the operator's hand.
+    let tab_rect = declared(&trace, ui_rect, FORMAT_TAB).expect("checked above");
+    driver.click_at(session.frame()?.declared_center(tab_rect))?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    if declared(&trace, ui_rect, FONT_GROUP).is_none() {
+        let shot = ctx.out("font_group.no-group.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★ THE FORMAT TAB CARRIES NO FONT GROUP: no `{FONT_GROUP}` region.\n\
+             The most likely cause is `mode.edit_content`, which every one of the group's five \
+             items names as its `visible_when` — a group all of whose items are hidden is not \
+             drawn at all, by design, so an unpublished condition removes the whole band \
+             silently. Groups declared: {}. Trace: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.group.")),
+            session.trace_path().display()
+        )));
+    }
+    let missing: Vec<&str> = FONT_ITEMS
+        .into_iter()
+        .filter(|name| {
+            driving::declared_or_in_overflow(&session, &driver, ui_rect, name)
+                .ok()
+                .flatten()
+                .is_none()
+        })
+        .collect();
+    if !missing.is_empty() {
+        let shot = ctx.out("font_group.missing-items.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★ THE FONT GROUP IS DRAWN AND {} OF ITS FIVE CONTROLS ARE MISSING: {}.\n\
+             Three of the five — the face chooser, the size field and the colour swatch — are \
+             `Item::Custom`s drawn by `app::fontband`, and a custom kind the manifest names and \
+             no renderer matches draws NOTHING while the shell reserves its space. That is a \
+             gap in a band, which looks like a gap in a band; `manifest::COLOUR_SWATCH`'s own \
+             note records it shipping that way for the whole of v0.1.0. The other two are \
+             ordinary command items and their absence would mean the manifest lost them. Items \
+             declared: {}. Trace: {}.",
+            missing.len(),
+            list_of(&missing),
+            list(&declared_names(&trace, ui_rect, "ribbon.item.format.")),
+            session.trace_path().display()
+        )));
+    }
+    // **The enablement half, added 2026-09-14, and this note used to be a
+    // guess.** It read *"all five controls with nothing swept — greyed, and
+    // there"*, and `greyed` was never measured: a region says a control DREW.
+    // This module's own header states that limit and the note asserted past it
+    // anyway, which is exactly how an unevidenced excuse reads as an answered
+    // question. `OPERATOR_REQUESTS.md` O198 claim 3 is the operator reporting
+    // that these five are *"always greyed out"*, so the honest assertion is the
+    // opposite one, measured: with one text object clicked and NOTHING swept,
+    // every one of the five must be pressable.
+    let states = driving::enablement(&session)?;
+    let unpressable: Vec<&str> = FONT_COMMANDS
+        .into_iter()
+        .filter(|id| !states.get(*id).is_some_and(|s| s.pressable()))
+        .collect();
+    if !unpressable.is_empty() {
+        let shot = ctx.out("font_group.greyed.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★★★ THE FONT GROUP DREW ALL {} OF ITS CONTROLS AND {} OF THEM COULD NOT BE PRESSED: {}.\n\
+             That is `OPERATOR_REQUESTS.md` O198 claim 3 reproducing — *\"the font selector and \
+             editing tools ... that entire area is always greyed out in the menu\"* — on a frame \
+             in which exactly one text object is selected and nothing is swept, which is the \
+             state O198 made these controls act in.\n\
+             What each one said: {}.\n\
+             ★★ READ THE TWO NUMBERS BEFORE BLAMING EITHER SIDE. `enabled=0` is the command's \
+             own predicate over the published conditions refusing, and points at \
+             `app::conditions` and the `selection.text_runs` join. `enabled=1 live=0` is the \
+             renderer refusing AFTER the condition agreed, and points at `app::fontband`'s \
+             second predicate — the `resolved(doc, draft)` read-back — which is a text \
+             extraction that can come back empty for a font the extractor cannot resolve while \
+             every condition about the selection stays true. A missing entry altogether means \
+             the control never published an enablement, which for the three custom ones means \
+             `app::fontband::draw` returned before its report.\n\
+             Trace: {}.",
+            FONT_COMMANDS.len(),
+            unpressable.len(),
+            list_of(&unpressable),
+            describe(&states),
+            session.trace_path().display()
+        )));
+    }
+    let disagreeing: Vec<&str> = FONT_COMMANDS
+        .into_iter()
+        .filter(|id| states.get(*id).is_some_and(|s| s.disagrees()))
+        .collect();
+    report.note(format!(
+        "★★★ all {} Font controls were drawn PRESSABLE with nothing swept: {}",
+        FONT_COMMANDS.len(),
+        describe(&states)
+    ));
+    debug_assert!(
+        disagreeing.is_empty(),
+        "unreachable: a disagreeing control is not pressable"
+    );
+
+    // =======================================================================
+    // PHASE 2 — arm the text tool, sweep, and press the ribbon's Bold.
+    // =======================================================================
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, vocab, page, target.page)?;
+    let frame = session.frame()?;
+    let start =
+        frame.to_screen(mapping.doc_to_window(DocPoint::new(target.page, target.x, target.y))?);
+    let end = frame.to_screen(mapping.doc_to_window(DocPoint::new(
+        target.page,
+        target.x + SWEEP_PT,
+        target.y,
+    ))?);
+    driver.press(VK_T)?;
+    session.settle(16);
+    driver.drag(start, end)?;
+    session.settle(24);
+
+    let trace = session.trace()?;
+    let swept = trace
+        .events(SELECTION_EVENT)
+        .last()
+        .and_then(|l| l.get("chars"))
+        .and_then(|n| n.parse::<usize>().ok())
+        .unwrap_or(0);
+    if swept == 0 {
+        return Err(Error::new(format!(
+            "the drag from (page {}, {:.1}, {:.1}) rightwards {SWEEP_PT} pt selected no text, \
+             so there was nothing for the Font group to act on. SKIPPED rather than failed: \
+             this says the --doc-point is not on text, which is the harness's aim and not the \
+             program's behaviour. Trace: {}.",
+            target.page,
+            target.x,
+            target.y,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("the sweep selected {swept} character(s)"));
+
+    // Re-find Bold rather than reusing the phase-1 rect. The sweep can change
+    // the band: `selection.any` may have gone (a text press clears the object
+    // selection on some routes), which changes nothing about the Font group but
+    // could reflow the Selection group beside it — and a stale rect is how a
+    // check clicks whatever happens to be at those coordinates now. `D:/dev/rag/egui/`
+    // carries the general form of this: harness coordinates go stale when a
+    // layout changes, and the symptom is a click that lands on the wrong thing
+    // and a failure that blames the feature.
+    let bold = driving::declared_or_in_overflow(&session, &driver, ui_rect, BOLD_ITEM)?
+        .ok_or_else(|| {
+            Error::new(format!(
+                "no `{BOLD_ITEM}` region after the sweep, though it was there before it. \
+                 SKIPPED rather than failed: a button that was never pressed proves nothing \
+                 about pressing it. Trace: {}.",
+                session.trace_path().display()
+            ))
+        })?;
+    driver.click_at(session.frame()?.declared_center(bold))?;
+
+    let waited = driving::wait_for_any(&session, &[STYLE_EVENT, DECLINED_EVENT])?;
+    report.note(format!(
+        "the restyle took {waited} ms of wall clock — one provenance extraction per run"
+    ));
+
+    let trace = session.trace()?;
+    if let Some(declined) = trace.events(DECLINED_EVENT).last() {
+        return Ok(Some(format!(
+            "the ribbon's Bold was pressed and the restyle DECLINED: `{}`.\n\
+             That is the program answering rather than staying silent, so the whole chain — \
+             tab, group, custom renderer, token, dispatch arm, action — works, and the answer \
+             is what is worth reading. A refusal means neither `set_synthetic` nor the \
+             `set_font` retry took, which is either an unpinnable run or the engine naming a \
+             real face that then failed glyph coverage (filed and confirmed, 2026-08-27). \
+             Trace: {}.",
+            declined.raw,
+            session.trace_path().display()
+        )));
+    }
+    let Some(applied) = trace.events(STYLE_EVENT).last() else {
+        let shot = ctx.out("font_group.no-effect.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+        }
+        return Ok(Some(format!(
+            "★ THE RIBBON'S BOLD WAS PRESSED AND NOTHING HAPPENED AND NOTHING WAS DECLINED: no \
+             `{STYLE_EVENT}` line and no `{DECLINED_EVENT}` line.\n\
+             The panel's Bold and this one raise the same action through different routes, so \
+             the candidates are the parts they do NOT share. (1) **The control was greyed** — \
+             `selection.text` is its enable predicate and the sweep above set it, so this would \
+             mean the condition and the sweep disagree. (2) **`dispatch::format` does not claim \
+             the id**, in which case the token reached the dispatcher and fell through; \
+             `handles` is the list. (3) **The click missed** — the region was declared, so the \
+             screenshot beside this report settles it. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    report.note(format!(
+        "★ the ribbon's Bold committed a restyle: `{}`",
+        applied.raw
+    ));
+
+    let n: usize = applied
+        .get("applied")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    if n == 0 {
+        return Ok(Some(format!(
+            "the restyle reported `applied=0`, so the arm decided to act and every run it \
+             tried refused without saying so. That is worse than a decline: `{}`. Trace: {}.",
+            applied.raw,
+            session.trace_path().display()
+        )));
+    }
+    if trace.last(APPLIED).is_none() {
+        return Ok(Some(format!(
+            "the ribbon's Bold computed `{}` and no `{APPLIED}` line followed, so the action \
+             was raised and its apply arm never ran. Nothing reached the document, which from a \
+             chair is indistinguishable from the button doing nothing. Trace: {}.",
+            applied.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note(
+        "★★★ the whole ribbon route works: a click on text raised the tab, the tab carried the \
+         Font group, and its Bold restyled the swept text in the open document",
+    );
+    Ok(None)
+}
+
+/// Join borrowed names for a failure message.
+fn list_of(names: &[&str]) -> String {
+    driving::list_str(names)
+}
+
+/// Render the five controls' enablement for a failure message.
+pub(super) fn describe(states: &std::collections::BTreeMap<String, driving::Enablement>) -> String {
+    FONT_COMMANDS
+        .into_iter()
+        .map(|id| match states.get(id) {
+            None => format!("{id}=NEVER-REPORTED"),
+            Some(s) => format!(
+                "{id}: enabled={} live={}",
+                u8::from(s.enabled),
+                match s.live {
+                    None => "?".to_owned(),
+                    Some(live) => u8::from(live).to_string(),
+                }
+            ),
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The region list and the command list describe the same five controls.
+    #[test]
+    fn the_two_font_lists_describe_the_same_five_controls() {
+        let paired: Vec<String> = FONT_COMMANDS
+            .into_iter()
+            .map(|id| format!("ribbon.item.{id}"))
+            .collect();
+        assert_eq!(paired, FONT_ITEMS.to_vec(), "{paired:?}");
+    }
+
+    /// The trace of the state the check is FOR: one text object clicked with
+    /// the Select tool, nothing swept.
+    const ON_TEXT: &str = "pdfcer-diag canvas-selection via=click mod=false sel=1 level=Object \
+                           first=object:412\n\
+                           pdfcer-diag properties-panel object=412 kind=Text notes=0";
+
+    /// The regression this guard was written for, in three lines.
+    #[test]
+    fn a_click_that_landed_on_a_path_is_the_harnesss_aim_and_not_a_defect() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-selection via=click mod=false sel=1 level=Object \
+             first=object:832\n\
+             pdfcer-diag properties-panel object=832 kind=Path notes=0",
+            "pdfcer-diag",
+        );
+        assert_eq!(aim_verdict(&trace), Aim::NotText("Path"));
+    }
+
+    /// The state every phase-1 oracle below the guard is entitled to assume.
+    #[test]
+    fn one_text_object_is_the_state_the_check_may_proceed_from() {
+        let trace = Trace::parse(ON_TEXT, "pdfcer-diag");
+        assert_eq!(aim_verdict(&trace), Aim::OneTextObject);
+    }
+
+    /// A click on blank paper: `object_section` has no object to describe, so
+    /// it writes no line at all. Absent must not read as "unknown, carry on".
+    #[test]
+    fn no_properties_panel_line_means_the_click_selected_nothing() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-selection via=click mod=false sel=0 level=Object first=none",
+            "pdfcer-diag",
+        );
+        assert_eq!(aim_verdict(&trace), Aim::NothingSelected);
+        // And an EMPTY trace too — a run where the click never reached the
+        // canvas is the same absence and must skip rather than proceed.
+        assert_eq!(
+            aim_verdict(&Trace::parse("", "pdfcer-diag")),
+            Aim::NothingSelected
+        );
+    }
+
+    /// `route` is single-selection by design, so a marquee that caught a label
+    /// and ten paths is an aim problem even though the FIRST object is text.
+    #[test]
+    fn a_multi_selection_whose_first_object_is_text_still_skips() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-selection via=marquee mod=false sel=11 level=Object \
+             first=object:412\n\
+             pdfcer-diag properties-panel object=412 kind=Text notes=0",
+            "pdfcer-diag",
+        );
+        assert_eq!(aim_verdict(&trace), Aim::NotAlone(11));
+    }
+
+    /// A `properties-panel` line with no readable count beside it must not be
+    /// waved through as one.
+    #[test]
+    fn a_missing_selection_count_is_zero_and_not_one() {
+        let trace = Trace::parse(
+            "pdfcer-diag properties-panel object=412 kind=Text notes=0",
+            "pdfcer-diag",
+        );
+        assert_eq!(aim_verdict(&trace), Aim::NotAlone(0));
+    }
+
+    /// The event and field names are the program's, and a rename on either side
+    /// silently turns this guard into "always skip".
+    #[test]
+    fn the_oracle_names_are_the_ones_the_program_writes() {
+        assert_eq!(CANVAS_SELECTION_EVENT, "canvas-selection");
+        assert_eq!(PANEL_EVENT, "properties-panel");
+        assert_eq!(TEXT_KIND, "Text");
+        let trace = Trace::parse(ON_TEXT, "pdfcer-diag");
+        assert!(
+            trace.last(PANEL_EVENT).is_some(),
+            "the panel line must parse under the profile's `pdfcer-diag` prefix"
+        );
+        assert_eq!(
+            trace
+                .last(CANVAS_SELECTION_EVENT)
+                .and_then(|line| line.get_usize("sel")),
+            Some(1)
+        );
+    }
+}

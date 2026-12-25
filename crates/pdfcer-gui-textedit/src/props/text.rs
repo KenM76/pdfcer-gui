@@ -656,7 +656,7 @@ fn colour_row(
     // It also hid itself. `diag::ui_rect_visible` publishes a region only
     // when 60 % of it survives the clip, so `properties.text` was never
     // published at all, and
-    // `tools/ui-verify/src/checks/restyle_text.rs` read that absence as the
+    // `tools/ui-verify-fonts/src/checks/restyle_text.rs` read that absence as the
     // section not drawing and named three entirely correct functions as
     // candidates. The `ui-rect-clipped` line added to `diag.rs` the same
     // afternoon is what turned the absence into the measurement above.

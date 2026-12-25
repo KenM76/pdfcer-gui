@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/rich_comment.md`.
 
-use crate::checks::word_styles::launch_invoking;
+use crate::checks::worddrive::launch_invoking;
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

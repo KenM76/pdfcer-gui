@@ -6,12 +6,12 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/path_extend_open.md`.
 
 use super::dimdrive::{Fixture, click_on, press_on_tab, run_on, ui_rect_event};
-use super::invisible_text_scripted::streams;
 use super::nodeshape::last_usize;
 use crate::checks::driving::declared;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
+use crate::fixture::streams;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;

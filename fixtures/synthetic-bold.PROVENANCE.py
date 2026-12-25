@@ -7,7 +7,7 @@ stroke-to-size ratio pdfcer itself writes for a synthesized bold.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/synthetic_bold.rs`.
+Driven by `tools/ui-verify-fonts/src/checks/synthetic_bold.rs`.
 """
 import io
 

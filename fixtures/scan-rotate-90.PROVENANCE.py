@@ -6,7 +6,7 @@
 Deterministic: no timestamps, no producer string. Needs Pillow and
 `C:/Windows/Fonts/arial.ttf`.
 
-Driven by `tools/ui-verify/src/checks/ocr_turned_page.rs`. A scanner that
+Driven by `tools/ui-verify-ocr/src/checks/ocr_turned_page.rs`. A scanner that
 stores a portrait sheet on its side and sets `/Rotate` is the common shape of
 a straightened scan, and the shape on which the OCR layer was once written at
 90 degrees to the words it covers. No other fixture has an image-only page

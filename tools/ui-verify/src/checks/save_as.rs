@@ -50,7 +50,7 @@ impl Check for SaveAsRebindsTheDocument {
 
 /// One edit — a page rotation.
 fn make_an_edit(session: &Session, driver: &ScriptedPointer, ui_rect: &str) -> Result<()> {
-    crate::checks::ocr::click_tab(session, driver, ui_rect, "pages")?;
+    crate::checks::shared::click_tab(session, driver, ui_rect, "pages")?;
     click_command(session, driver, ui_rect, "pages.rotate_right")?;
     session.settle(20);
     Ok(())
@@ -143,7 +143,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         before_save_as.0, before_save_as.1
     ));
 
-    crate::checks::ocr::click_tab(&session, driver, ui_rect, "file")?;
+    crate::checks::shared::click_tab(&session, driver, ui_rect, "file")?;
     click_command(&session, driver, ui_rect, "file.save_as")?;
     session.settle(40);
 

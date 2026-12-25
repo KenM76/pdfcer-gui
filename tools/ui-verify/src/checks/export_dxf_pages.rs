@@ -110,7 +110,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     let [chosen, first, second] = targets(ctx)?;
     let (session, pointer) = launch(ctx, report, &chosen)?;
     let ui_rect = ctx.profile.vocab.ui_rect_event.unwrap_or("ui-rect");
-    crate::checks::ocr::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
+    crate::checks::shared::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
     let Some(item) = driving::declared_or_in_overflow(&session, &pointer, ui_rect, COMMAND)? else {
         return Err(Error::new(format!("the File tab declares no `{COMMAND}`.")));
     };

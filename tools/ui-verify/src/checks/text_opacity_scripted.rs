@@ -6,7 +6,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/text_opacity_scripted.md`.
 
 use crate::checks::add_text_ink_scripted::fill_alphas;
-use crate::checks::word_styles::{Driven, IN_WORD, launch_invoking};
+use crate::checks::worddrive::{Driven, IN_WORD, launch_invoking};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::report::CheckReport;

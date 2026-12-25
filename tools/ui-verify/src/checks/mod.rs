@@ -2,6 +2,28 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
 
+/// The ocr family's checks, from `ui-verify-ocr`, where the roster names them.
+pub use ui_verify_ocr::checks::{
+    copier_scan, enlarge_scans, evidence_scripted, invisible_text_scripted, ocr, ocr_by_layout,
+    ocr_colour_setting, ocr_edit_preview, ocr_editable, ocr_export_filter, ocr_export_scripted,
+    ocr_extra_folder, ocr_fetch_models, ocr_layer_group, ocr_layer_kept, ocr_layer_view,
+    ocr_layer_wysiwyg, ocr_live_search, ocr_models_common, ocr_models_install, ocr_models_manage,
+    ocr_models_unwritable, ocr_program_addon, ocr_progress, ocr_reading_order, ocr_scripted,
+    ocr_select_block, ocr_text_select, ocr_turned_edit, ocr_turned_page, ocr_upscale,
+    ocr_word_lists, recognised_paragraph, remove_ocr, remove_ocr_pages, straighten_codec,
+    straighten_confidence, straighten_scans,
+};
+
+/// The fonts family's checks, from `ui-verify-fonts`, where the roster names them.
+pub use ui_verify_fonts::checks::{
+    colour_clicked_text, font_file_face, font_group, font_group_real, installed_letter,
+    landing_refusal, merge_runs, one_decompose, os_fonts_setting, properties_restyle_word,
+    reface_commit, refused_character_face, refused_keys, repeated_word, restyle_keeps_painting,
+    restyle_text, rotated_text, run_width, scaled_text_size, small_text, spanned_edit, std14_face,
+    style_donor, style_off, synthetic_bold, text_in_own_font, text_render_mode, text_spacing,
+    two_codes, typo_refusal, word_gap_band, word_line_edit, workaround_offer,
+};
+
 /// O263: Align left edges moves every box, in one undo.
 pub mod align_left;
 pub mod annot_angle_typed;
@@ -27,47 +49,31 @@ pub mod centre_mark;
 pub mod centre_mark_after;
 pub mod circle_anchor;
 pub mod circle_shown;
-/// A 600 dpi copier scan of a legal page shows its picture.
-pub mod copier_scan;
 pub mod export_keep_text;
 /// The in-place field editor sets text in the field's own layout.
 pub mod field_carets;
 pub mod field_highlight;
 pub mod field_outline;
 pub mod fields_redrawn;
-/// A caret on a line the engine will not edit in place says so on landing.
-pub mod landing_refusal;
-pub mod merge_runs;
-pub mod ocr_colour_setting;
-pub mod ocr_layer_view;
 pub mod off_page_blank_overhang;
-/// An edit reads the page model from the edit session, not a second decomposition.
-pub mod one_decompose;
 /// Output Preview says whether the page uses overprint.
 pub mod output_preview_press;
 pub mod overprint_default;
 pub mod paragraph_on_drawing;
 pub use ui_verify_core::checks::planted;
-pub mod properties_restyle_word;
-pub mod remove_ocr;
 pub mod repair_form_fonts;
 pub mod rich_copy;
 pub mod rich_fill;
-pub mod run_width;
 /// A selection dropped on another window is pasted there; Shift moves it.
 pub mod selection_drop;
 pub mod smooth_pictures;
 pub mod snapshot_picture;
-/// A line written one letter per show operator edits as one run.
-pub mod spanned_edit;
 /// One text object split into one per line, and a split the engine refuses.
 pub mod split_lines;
 pub mod spots_flattened;
 /// A document tab dragged off the strip moves or tears off, keeping its page.
 pub mod tab_drag;
 pub mod tangent_snap;
-pub mod text_render_mode;
-pub mod text_spacing;
 pub mod touch_fling;
 pub mod undrawn_fields;
 
@@ -123,7 +129,6 @@ pub mod bates_scripted;
 /// Double-clicking a text box edits the text (O70).
 pub mod double_click_text;
 pub mod double_click_text_scripted;
-pub mod evidence_scripted;
 pub mod export_tables_choices;
 pub mod export_tables_scripted;
 pub mod export_word_scripted;
@@ -144,6 +149,8 @@ pub mod structure_round_trip;
 pub use ui_verify_core::checks::driving;
 pub use ui_verify_core::checks::region_press;
 pub use ui_verify_core::checks::shared;
+pub use ui_verify_core::checks::worddrive;
+pub use ui_verify_core::checks::{addtextdrive, fixtures};
 
 pub use ui_verify_core::checks::ribbonpress;
 
@@ -157,7 +164,6 @@ pub mod drop_onto_thumbnails;
 pub mod embed_bundled;
 
 pub mod embed_fonts;
-pub mod enlarge_scans;
 
 /// Export to DXF: the file reaches disk, and its contents agree with the
 /// counts the shell reported.
@@ -166,7 +172,6 @@ pub mod export_dxf_options;
 pub mod export_dxf_pages;
 pub mod export_image_standard;
 pub mod small_first_page;
-pub mod small_text;
 pub mod system_theme;
 pub mod tab_glyphs;
 pub mod tab_keeps_mode;
@@ -398,33 +403,8 @@ pub mod new_document;
 
 pub mod new_document_size;
 
-pub mod ocr;
-pub mod ocr_by_layout;
-
-/// A Settings OCR folder reaching the model drop-down.
-pub mod ocr_extra_folder;
-
-/// A Tesseract program add-on: listed, run, disclosed, and refused by policy.
-pub mod ocr_program_addon;
-
 /// The text pen's CMYK and opacity reaching the saved run.
 pub mod add_text_ink_scripted;
-pub mod invisible_text_scripted;
-pub mod ocr_edit_preview;
-pub mod ocr_export_filter;
-pub mod ocr_export_scripted;
-pub mod ocr_fetch_models;
-pub mod ocr_layer_group;
-pub mod ocr_layer_kept;
-pub mod ocr_layer_wysiwyg;
-pub mod ocr_live_search;
-pub mod ocr_models_common;
-pub mod ocr_models_install;
-pub mod ocr_models_manage;
-pub mod ocr_models_unwritable;
-pub mod ocr_progress;
-pub mod ocr_reading_order;
-pub mod ocr_scripted;
 /// A clicked text object's opacity, read, set and saved.
 pub mod text_opacity_scripted;
 
@@ -450,8 +430,6 @@ pub mod off_page_zoom;
 pub mod off_sheet;
 
 pub mod turned_region;
-
-pub mod os_fonts_setting;
 
 pub mod page_cache;
 
@@ -628,8 +606,6 @@ pub mod rc4_append;
 pub mod redraw_layout;
 /// Remove metadata writes a copy without the items ticked.
 pub mod remove_metadata;
-/// Remove OCR text takes only the pages chosen.
-pub mod remove_ocr_pages;
 /// Propose replacement words for selected text from Markup.
 pub mod replace_text;
 /// The ribbon's words: page display, Find, Selection and the collapsed groups.
@@ -641,11 +617,6 @@ pub mod security_passwords;
 /// The Security tab's two bands, and the rail's snapshot row.
 pub mod security_tab;
 pub mod static_xfa_fill;
-/// The Straighten scans storage choice reaches the saved file.
-pub mod straighten_codec;
-/// Straighten scans turns the tilted pages and leaves the rest.
-pub mod straighten_confidence;
-pub mod straighten_scans;
 pub mod tab_tips;
 /// The Tags panel: the tree, picking, the outline.
 pub mod tags_pick;
@@ -741,10 +712,6 @@ pub mod clipboard_mode;
 
 pub mod clipboard_text;
 
-/// **O89's object route** — the colour control on the text you CLICKED,
-/// where `font_group` asserts only the sentence telling you to sweep.
-pub mod colour_clicked_text;
-
 /// **The operator's own MAX_PIXMAP_EDGE failure, driven** — zoom past the
 /// ceiling and assert the page still renders.
 pub mod deep_pan;
@@ -781,20 +748,11 @@ pub mod enter_newline;
 pub mod escape_commits_text;
 pub mod escape_finishes_a_run;
 
-/// **A draft on existing page text is drawn in that text's own font** — O247.
-pub mod text_in_own_font;
-
 pub mod first_frame;
 
 pub mod fit_left_by_a_pan;
 
 pub mod fit_places_the_view;
-
-pub mod font_group;
-
-/// **The same two surfaces as `font_group`, on the document the operator
-/// names** — his SolidWorks drawing rather than a committed fixture.
-pub mod font_group_real;
 
 /// The **typed** route to a resize — the Properties panel's X/Y/W/H fields.
 pub mod geometry_fields;
@@ -855,18 +813,11 @@ pub mod panel_toggles;
 /// Clipboard leads Edit, Save follows File, the highlight band is yellow.
 pub mod ribbon_order;
 pub mod tab_faces;
-/// The Content band's word gap re-extracts the page.
-pub mod word_gap_band;
-
-/// A Select click on recognised text takes its whole block.
-pub mod ocr_select_block;
 
 /// One click selects a paragraph drawn from several text objects.
 pub mod paragraph_pick;
 
 pub mod resize;
-
-pub mod restyle_text;
 
 pub mod ribbon_captions;
 
@@ -880,10 +831,6 @@ pub mod scripted_keys;
 
 pub mod preview_width;
 
-/// **The chooser offers a face the document does not contain** —
-/// `pdfcer-core` v0.15.0's standard-14 authoring, reached from a font list.
-pub mod refused_character_face;
-
 // The band's PROPORTIONS against `mockups/pdfcer-shell.html`, and the two
 // claims about it that only a rendered screenshot can settle: a resting
 // control drawn with no frame, and a control drawn with no glyph. UNRUN --
@@ -896,15 +843,7 @@ pub mod scale_switch;
 
 pub mod shape_preview;
 
-pub mod std14_face;
-
-/// **Font file…** — restyle swept text into a face from a file on disk,
-/// embedding the subset it needs; asserted on the trace and the pixels.
-pub mod font_file_face;
-
 pub mod autosize_overflow;
-
-pub mod rotated_text;
 
 pub mod save_copy;
 
@@ -949,8 +888,6 @@ pub mod filter_rows;
 /// A paragraph's hand breaks are read from pdfcer's marks, or the guess is disclosed.
 pub mod hand_breaks;
 pub mod ime;
-/// A letter no page font has is typed in a face from the font folders.
-pub mod installed_letter;
 /// A key typed mid-line is previewed where the commit puts it.
 pub mod mid_line_preview;
 /// Open in Acrobat asks, cancels cleanly, and hands the file to the configured viewer.
@@ -959,12 +896,6 @@ pub mod open_in_acrobat;
 pub mod paragraph_joins;
 /// A stand-in preview is the text's size, and the status bar says why.
 pub mod preview_fallback;
-pub mod recognised_paragraph;
-pub mod reface_commit;
-/// Every refused key is named, with one click to a face that has them.
-pub mod refused_keys;
-/// Ctrl+B on the second copy of a repeated word bolds that copy.
-pub mod repeated_word;
 /// The Find bar's Replace and Replace all, and Replace all as one undo.
 pub mod replace_all;
 /// A comment stored as formatted text names its formatting in the panel.
@@ -973,14 +904,8 @@ pub mod rich_comment;
 pub mod selection_gestures;
 /// A strikethrough says where its line's height came from.
 pub mod strike_source;
-/// A font file offered for Bold or Italic is bound and embedded.
-pub mod style_donor;
-/// Ctrl+B and Ctrl+I pressed again take their style off.
-pub mod style_off;
 /// A letter an embedded subset outlines but never showed can be typed.
 pub mod subset_glyph;
-/// Text made bold by a stroke shows Bold pressed, and Ctrl+B takes it off.
-pub mod synthetic_bold;
 /// Part of a tagged paragraph underlined: the structure tree's gap is said.
 pub mod tagged_underline;
 /// Text-tool clicks reach a note, a field or a scan's remedy.
@@ -988,18 +913,13 @@ pub mod text_click_routes;
 pub mod text_tool_click_types;
 /// Ctrl+U marks the characters themselves, reads back pressed, and toggles off.
 pub mod tied_underline;
-/// Text holding a letter its font draws two ways still edits around it.
-pub mod two_codes;
 /// A document moves to another window with its unsaved edits and password.
 pub mod window_carry;
 /// A document moves to another window, or tears off into its own.
 pub mod window_move;
 /// A document moved to another window keeps its undo history.
 pub mod window_undo;
-pub mod word_line_edit;
 pub mod word_styles;
-/// A refused text edit offers the way the engine can make it.
-pub mod workaround_offer;
 
 pub mod zoom_burst;
 pub mod zoom_gallery;
@@ -1168,15 +1088,6 @@ pub mod draft_selection;
 
 pub mod marquee_table;
 
-/// Recognise text's editable output takes the words out of the scan.
-pub mod ocr_editable;
-pub mod ocr_text_select;
-/// A recognised line on a turned page previews upright while edited.
-pub mod ocr_turned_edit;
-pub mod ocr_turned_page;
-pub mod ocr_upscale;
-pub mod ocr_word_lists;
-
 pub mod save_after_edit;
 
 pub mod settings_sun_disc;
@@ -1191,14 +1102,6 @@ pub mod stamp_collection;
 pub mod stamp_dialog_reopen;
 
 pub mod stamp_size;
-
-/// **O309** — CAD text set `1 Tf` under a scaled matrix reads and takes its
-/// drawn size.
-pub mod scaled_text_size;
-
-/// **O310** — a restyle of a many-run text object keeps the window painting
-/// and is one undo entry.
-pub mod restyle_keeps_painting;
 
 /// **O326** — Tools > Compare lists an older version's changes, jumps to one
 /// and marks them as comments.
@@ -1242,10 +1145,6 @@ pub mod text_selection;
 pub mod text_tool;
 
 pub mod theme_page;
-
-/// **A refusal an operator can read** — `OPERATOR_REQUESTS.md` O140, driven
-/// on the file he reported it on.
-pub mod typo_refusal;
 
 pub mod ui_scale;
 

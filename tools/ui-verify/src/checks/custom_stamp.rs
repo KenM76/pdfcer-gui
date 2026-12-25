@@ -95,7 +95,7 @@ const CLICK_TRIES: usize = 4;
 /// The fixture, located from this crate rather than from the working directory.
 ///
 /// `tools/ui-verify/` → up two → the workspace root, exactly as
-/// `crate::checks::rotated_text` locates its own.
+/// `ui_verify_fonts::checks::rotated_text` locates its own.
 fn collection() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")

@@ -52,7 +52,7 @@ fn move_and_undo(a: &Window, b: &Window, report: &mut CheckReport) -> Result<Opt
     if let Some(failure) = peers_reach(a, 1)? {
         return Ok(Some(failure));
     }
-    crate::checks::ocr::click_tab(&a.session, &a.pointer, UI_RECT, TAB)?;
+    crate::checks::shared::click_tab(&a.session, &a.pointer, UI_RECT, TAB)?;
     a.session.expect_exit();
     window_move::click(a, UI_RECT, TO_OTHER)?;
     if await_line(&b.session, RECEIVED, |_| true)?.is_none() {

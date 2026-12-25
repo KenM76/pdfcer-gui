@@ -7,7 +7,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/cross_window_paste.md`.
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;
@@ -146,7 +146,7 @@ pub(super) fn to_edit_tab(
     ui_rect: &str,
 ) -> Result<()> {
     driving::click_mode_segment(session, pointer, ui_rect, MODE)?;
-    crate::checks::ocr::click_tab(session, pointer, ui_rect, TAB)
+    crate::checks::shared::click_tab(session, pointer, ui_rect, TAB)
 }
 
 pub(super) fn click(

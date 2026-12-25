@@ -30,4 +30,4 @@ file and wrong on this one.
 
 ## Who depends on this file
 
-`tools/ui-verify/src/checks/ocr_layer_wysiwyg.rs`.
+`tools/ui-verify-ocr/src/checks/ocr_layer_wysiwyg.rs`.

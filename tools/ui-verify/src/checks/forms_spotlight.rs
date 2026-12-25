@@ -3,9 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/forms_spotlight.md`.
 
-use crate::checks::driving::{
-    SHELL_DIAG_ENV, declared, declared_names, declared_or_in_overflow, list,
-};
+use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
+use crate::checks::shared::open_from_tab;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::Driver;
@@ -246,37 +245,4 @@ fn select_tool(session: &Session, driver: &Driver, ui_rect: &str) -> Result<()> 
 fn form_fixture() -> Option<std::path::PathBuf> {
     let path = std::path::Path::new("fixtures").join(FIXTURE);
     path.is_file().then_some(path)
-}
-
-/// Click a ribbon tab, then the item on it, following it into the overflow if
-/// the group has collapsed.
-pub(crate) fn open_from_tab(
-    session: &Session,
-    driver: &impl crate::input::Click,
-    ui_rect: &str,
-    tab: &str,
-    item: &str,
-) -> Result<()> {
-    let trace = session.trace()?;
-    let tab_region = declared(&trace, ui_rect, &format!("ribbon.tab.{tab}")).ok_or_else(|| {
-        Error::new(format!(
-            "no `ribbon.tab.{tab}` region. Tabs declared: {}.",
-            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
-        ))
-    })?;
-    driver.click_rect(session, tab_region)?;
-    session.settle(14);
-    let found = declared_or_in_overflow(session, driver, ui_rect, item)?.ok_or_else(|| {
-        Error::new(format!(
-            "no `{item}` region on the {tab} tab or in its overflow. Items declared: {}.",
-            list(&declared_names(
-                &session.trace().unwrap_or_default(),
-                ui_rect,
-                &format!("ribbon.item.{tab}.")
-            ))
-        ))
-    })?;
-    driver.click_rect(session, found)?;
-    session.settle(20);
-    Ok(())
 }

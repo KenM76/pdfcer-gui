@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/cross_window_comment.md`.
 
 use super::cross_window_paste::{click, clip_file_len, launch, to_edit_tab};
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};

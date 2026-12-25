@@ -101,7 +101,7 @@ fn send_with_edits(a: &Window, b: &Window, report: &mut CheckReport) -> Result<O
     if let Some(failure) = peers_reach(a, 1)? {
         return Ok(Some(failure));
     }
-    crate::checks::ocr::click_tab(&a.session, &a.pointer, UI_RECT, TAB)?;
+    crate::checks::shared::click_tab(&a.session, &a.pointer, UI_RECT, TAB)?;
     a.session.expect_exit();
     window_move::click(a, UI_RECT, TO_OTHER)?;
     let Some(received) = await_line(&b.session, RECEIVED, |_| true)? else {
@@ -197,7 +197,7 @@ fn tear_off_with_edits(
     if let Some(why) = rotate(b, "")? {
         return Ok(Some(format!("the second window: {why}")));
     }
-    crate::checks::ocr::click_tab(&b.session, &b.pointer, UI_RECT, TAB)?;
+    crate::checks::shared::click_tab(&b.session, &b.pointer, UI_RECT, TAB)?;
     window_move::click(b, UI_RECT, TO_NEW)?;
     let Some(line) = await_line(&b.session, TORN_OFF, |_| true)? else {
         return Ok(Some(format!(

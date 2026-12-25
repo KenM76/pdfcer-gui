@@ -6,8 +6,9 @@
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::scripteddrive::{offscreen, shot};
+use crate::checks::shared::aim_window;
 use crate::checks::{Check, CheckContext};
-use crate::coords::{CanvasMapping, DocPoint, PageGeometry, ScreenPoint, WindowPoint};
+use crate::coords::{DocPoint, PageGeometry, ScreenPoint};
 use crate::error::{Error, Result};
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -126,30 +127,6 @@ pub(crate) fn aim(
     Ok(session
         .frame()?
         .to_screen(aim_window(ctx, session, page, at)?))
-}
-
-/// [`aim`] in window-logical points, for the scripted pointer.
-pub(crate) fn aim_window(
-    ctx: &CheckContext,
-    session: &Session,
-    page: PageGeometry,
-    at: DocPoint,
-) -> Result<WindowPoint> {
-    let trace = session.trace()?;
-    let shown = trace
-        .last(ctx.profile.vocab.canvas_event)
-        .and_then(|l| l.get_usize("page"));
-    if shown != Some(at.page) {
-        return Err(Error::new(format!(
-            "the canvas is showing page {}, and this check's point is on page {}. Converting a \
-             document point against another page's rect would put it somewhere plausible and \
-             wrong.",
-            shown.map_or_else(|| "an unreported index".to_owned(), |p| (p + 1).to_string()),
-            at.page + 1
-        )));
-    }
-    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, at.page)?;
-    mapping.doc_to_window(at)
 }
 
 /// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.

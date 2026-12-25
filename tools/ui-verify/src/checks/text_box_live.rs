@@ -6,11 +6,11 @@
 
 use super::annot_multiselect::FIXTURE;
 use super::dimdrive::run_on;
-use super::invisible_text_scripted::streams;
 use super::multiselect::{after, step};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::{Error, Result};
+use crate::fixture::streams;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;

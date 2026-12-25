@@ -5,7 +5,7 @@
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/repeated_word.rs`: a restyle of the
+Driven by `tools/ui-verify-fonts/src/checks/repeated_word.rs`: a restyle of the
 second `M10` must restyle that copy and not the first. Its glyphs start at
 x = 108 (`M10 x ` is 3001/1000 em in Helvetica's widths, 36.0 pt at 12 pt).
 """

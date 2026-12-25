@@ -15,6 +15,8 @@ role = "core"
 
 [dependencies]
 ui-verify-pixels = { path = "../ui-verify-pixels" }
+# Inflates content streams for the byte-level checks. Already in pdfcer's Cargo.lock.
+miniz_oxide = "0.8"
 
 # Target-gated so `cargo check` on a non-Windows machine still resolves;
 # src/sys/unsupported.rs supplies the same API returning a clear error there.

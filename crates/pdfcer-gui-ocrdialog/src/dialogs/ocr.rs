@@ -23,7 +23,7 @@ use super::page_scope::PageScope;
 //
 // `crate::diag::ui_rect` publishes where a control actually got drawn, so
 // `tools/ui-verify` can aim a real click at it. These names are matched
-// LITERALLY by `tools/ui-verify/src/checks/ocr.rs`, so renaming one silently
+// LITERALLY by `tools/ui-verify-ocr/src/checks/ocr.rs`, so renaming one silently
 // un-aims the check that measures it.
 //
 // Why a dialog needs them at all, when the ribbon's controls get theirs for

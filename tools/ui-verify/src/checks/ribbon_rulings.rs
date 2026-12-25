@@ -3,8 +3,8 @@
 //!
 //! See `docs/modules/ui-verify/checks/ribbon_rulings.md` for each phase's oracle.
 
+use crate::checks::addtextdrive::press;
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
-use crate::checks::invisible_text_scripted::press;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, WindowPoint};
 use crate::error::{Error, Result};

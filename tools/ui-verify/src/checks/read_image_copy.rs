@@ -5,7 +5,7 @@
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
 use crate::checks::scripteddrive::offscreen;
-use crate::checks::text_selection::aim_window;
+use crate::checks::shared::aim_window;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

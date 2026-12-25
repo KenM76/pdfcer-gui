@@ -156,7 +156,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     let mut written: Vec<Written> = Vec::new();
     for (n, round) in ROUNDS.iter().enumerate() {
         let opened_before = session.trace()?.events(OPENED_EVENT).count();
-        crate::checks::ocr::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
+        crate::checks::shared::click_tab(&session, &pointer, ui_rect, FILE_TAB)?;
         let Some(item) = driving::declared_or_in_overflow(&session, &pointer, ui_rect, COMMAND)?
         else {
             return Err(Error::new(format!(

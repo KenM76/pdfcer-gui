@@ -56,15 +56,35 @@ fn the_committed_matrix_is_the_code() {
 
 #[test]
 fn every_driven_cell_names_a_check_ui_verify_defines() {
-    let dir =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/ui-verify/src/checks");
+    // Every `tools/ui-verify*` crate's checks folder: the checks are split
+    // across a bin, a core and family crates.
+    let tools = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools");
     let mut source = String::new();
-    for entry in std::fs::read_dir(&dir).expect("the checks folder") {
-        let path = entry.expect("an entry").path();
-        if path.extension().is_some_and(|e| e == "rs") {
-            source.push_str(&std::fs::read_to_string(&path).expect("a check file"));
+    let mut folders = 0;
+    for krate in std::fs::read_dir(&tools).expect("the tools folder") {
+        let krate = krate.expect("an entry").path();
+        let is_harness = krate
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("ui-verify"));
+        let Ok(entries) = std::fs::read_dir(krate.join("src/checks")) else {
+            continue;
+        };
+        if !is_harness {
+            continue;
+        }
+        folders += 1;
+        for entry in entries {
+            let path = entry.expect("an entry").path();
+            if path.extension().is_some_and(|e| e == "rs") {
+                source.push_str(&std::fs::read_to_string(&path).expect("a check file"));
+            }
         }
     }
+    assert!(
+        folders > 1,
+        "found {folders} ui-verify checks folders under {}",
+        tools.display()
+    );
     for &kind in ObjectKind::ALL {
         for op in OPS {
             if let Cell::Driven { check } = (op.cell)(kind) {

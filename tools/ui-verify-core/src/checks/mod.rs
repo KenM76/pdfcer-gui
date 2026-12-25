@@ -6,9 +6,13 @@ pub use crate::check::{Check, CheckContext};
 /// The report type, spelled as a sibling of the trait it serves.
 pub use crate::report::CheckReport;
 
+/// Launching with Add text armed, and pressing a region in its own viewport.
+pub mod addtextdrive;
 pub mod comments_census;
 pub mod dimdrive;
 pub mod driving;
+/// Fixtures more than one family drives.
+pub mod fixtures;
 /// Shift-click, marquee, save and saved-edge steps shared by the multi-select checks.
 pub mod multiselect;
 pub mod picking;
@@ -27,3 +31,5 @@ pub mod scale_aim;
 pub mod scripteddrive;
 pub mod scriptedmarks;
 pub mod shared;
+/// Launching with a tool armed behind a scripted pointer, and the text-edit verbs.
+pub mod worddrive;

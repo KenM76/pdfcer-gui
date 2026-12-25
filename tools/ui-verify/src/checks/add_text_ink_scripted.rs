@@ -5,11 +5,13 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/add_text_ink_scripted.md`.
 
+use crate::checks::addtextdrive::launch;
+use crate::checks::addtextdrive::press;
 use crate::checks::driving::{declared, declared_in, repo_fixture};
-use crate::checks::invisible_text_scripted::{launch, press, streams};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::{Error, Result};
+use crate::fixture::streams;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;

@@ -87,6 +87,8 @@ fn harness_source_roots() -> Vec<PathBuf> {
         env!("CARGO_MANIFEST_DIR"),
         ui_verify_core::SOURCE_DIR,
         ui_verify_pixels::SOURCE_DIR,
+        ui_verify_ocr::SOURCE_DIR,
+        ui_verify_fonts::SOURCE_DIR,
     ]
     .into_iter()
     .map(PathBuf::from)

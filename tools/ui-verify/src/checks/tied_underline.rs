@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/tied_underline.md`.
 
 use crate::checks::driving::shell_trace;
-use crate::checks::word_styles::{Driven, launch_on};
+use crate::checks::worddrive::{Driven, launch_on};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::report::CheckReport;

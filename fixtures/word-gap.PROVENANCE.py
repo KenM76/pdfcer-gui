@@ -6,7 +6,7 @@ measure it.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/word_gap_band.rs` (OPERATOR_REQUESTS
+Driven by `tools/ui-verify-fonts/src/checks/word_gap_band.rs` (OPERATOR_REQUESTS
 O312).
 
 # Why `paragraph.pdf` will not do

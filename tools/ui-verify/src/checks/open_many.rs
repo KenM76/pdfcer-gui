@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/open_many.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared_names, list, repo_fixture};
-use crate::checks::security_notes::await_line;
+use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::launch::{LaunchSpec, Session};

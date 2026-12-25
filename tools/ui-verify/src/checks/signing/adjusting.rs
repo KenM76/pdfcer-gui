@@ -7,7 +7,7 @@
 
 use super::hand_sign::{count, ink_pixels, shoot, signing_area};
 use super::picture_sign::{REGION_PLACE, open, undo_and_save};
-use crate::checks::leaftransform::point;
+use crate::checks::shared::point;
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::Result;

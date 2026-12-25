@@ -151,7 +151,7 @@ fn leave(
         if region == MENU_LEAVE {
             pointer.key(session, None, "H", Some("ctrl"))?;
             session.settle(30);
-            pointer.right_click(session, super::leaftransform::point(200.0, 500.0))?;
+            pointer.right_click(session, crate::checks::shared::point(200.0, 500.0))?;
             session.settle(15);
         }
         let mark = session.trace()?.mark();
