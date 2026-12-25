@@ -530,7 +530,7 @@ measures that centring instead of the operator.
 Enforced by `canvas::destscroll`'s unit tests — planting the pre-repair
 behaviour turns `a_point_destination_can_only_answer_with_a_position` and
 `a_visible_point_holds_the_horizontal_where_the_operator_left_it` red, and
-nothing else — and by `tools/ui-verify/src/checks/point_destination.rs` over
+nothing else — and by `tools/ui-verify-pages/src/checks/point_destination.rs` over
 `fixtures/xyz-null-zoom.pdf`, whose two links differ only in the destination's
 `left`, so "held" has a control and "moved" has a witness.
 

@@ -4739,7 +4739,7 @@ next move is ours. Filed before any of it was built, per rule 1.
 
 **Placing a custom stamp onto a drawing from inside pdfcer now works.** The
 engine shipped the artwork-import verb the same day the request was filed, and
-the shell drives it: `tools/ui-verify/src/checks/custom_stamp.rs` —
+the shell drives it: `tools/ui-verify-annots/src/checks/custom_stamp.rs` —
 *`custom_stamp_reaches_the_page`* — plants a stamp collection under a
 redirected `%APPDATA%`, picks one of "his" stamps out of the gallery with the
 real pointer, drops it on a drawing and asserts the artwork arrives. Nine hops,
@@ -8693,7 +8693,7 @@ Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
 
 Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
 
-**Status:** OPEN, in progress. Stages 0-9 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,174 code lines) and 8 of 14 family crates: fonts (7,263), ocr (7,577), security (9,392), model3d (10,975), measure (9,597), print (10,497), view (12,284) and files (11,982); `ui-verify` is 75,293. The release `ui-verify.exe` is 16.76 MB. Next is stage 10, the pages family, then forms.
+**Status:** OPEN, in progress. Stages 0-12 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,576 code lines) and 11 of 14 family crates: fonts (7,263), ocr (7,577), security (9,392), model3d (10,975), measure (9,597), print (10,497), view (12,284), files (11,982), pages (12,527), forms (11,732) and annots (13,420); `ui-verify` is 37,284. The release `ui-verify.exe` is 17.13 MB. Remaining: text (needs objects' form_node_move/nudgecontent helpers and `text_chunks::press_the_toggle` in core), shell (needs the tab_drag/window_move helpers `selection_drop` uses, in core), then objects, then stage 16 cleanup.
 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 

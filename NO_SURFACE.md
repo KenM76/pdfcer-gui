@@ -269,7 +269,7 @@ The idiom is `color_edit_button_srgb` / `color_edit_button_srgba` against an
 `egui::Color32`, converted at the seam; the markup pen's swatch is a grid of
 named presets with the full picker one click below it.
 
-`tools/ui-verify/src/checks/markup_style.rs` records the limit: **the picker's
+`tools/ui-verify-annots/src/checks/markup_style.rs` records the limit: **the picker's
 popup publishes no regions**, so a check can assert the swatch was drawn and
 driven but cannot aim at a hue inside it. Any new colour control inherits that,
 and should be paired with a driveable non-popup control — as the Style group
