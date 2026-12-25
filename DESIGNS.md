@@ -1069,7 +1069,7 @@ added to `checks/mod.rs` and `checks/roster.rs`.
 `Chapter One` (destination page 1) over `Section A` (page 2), `Section B`
 (page 3), `Section C` (page 4), plus `Appendix` (page 5); a target document with
 two pages, in two variants, one with no outline and one with a bookmark of its
-own. Whether `tools/ui-verify/src/fixture.rs` can author an outlined fixture is
+own. Whether `tools/ui-verify-core/src/fixture.rs` can author an outlined fixture is
 not established; it may need building.
 
 | check | assertion, on dragging source page 3 into the target between its two sheets |
@@ -2346,27 +2346,22 @@ restyle and the reflow"* while `TextAction` holds only three of those, so
 stops being a false statement. It costs about forty call-site rewrites.
 `BeginTextAnnot` and `CommitTextAnnot` are an equally defensible second family.
 
-**`tools/ui-verify/src/checks/mod.rs` — the deferral is spent; the durable
-remedy is the subdirectory fold.** The file is one `pub mod` declaration per
-check carrying its prose. `roster.rs`'s header already took the tempting seam
-and forecloses it: moving a `pub mod` there renames the check and breaks every
-reference to it. `CheckContext`, its impl and `trait Check` are now
-`checks/harness.rs`, re-exported so nothing was renamed — that bought about 120
-lines and was a **deferral, not a fix**; it cannot be taken twice.
-
-⚠ `use crate::report::CheckReport;` stayed behind in `mod.rs` when the trait
-moved, and must stay there. Most check modules spell the report type
-`crate::checks::CheckReport`, which resolves because a private `use` is in scope
-for the whole subtree beneath it; a name imported into `harness` is in scope for
-`harness` alone.
-
-The durable remedy is folding check families into subdirectories, for which
-`checks/signing/` and `checks/raster_wall/` are precedent, at the cost of
-rewriting the references to `crate::checks::driving::…`. ⚠ The other tempting
-move — pushing per-check prose down into each check's own header — is
-prose-shaving, which is the thing `check-file-size.sh` exists to refuse. That
-refusal is about *moving* prose to buy lines; deleting a sentence that has
-become false, or that restates `checks/conventions.rs`, is R5 and is owed anyway.
+**`tools/ui-verify` — a core plus family crates.** The automated test tool is a
+harness core (`tools/ui-verify-core`: the harness, the `Check` contract and the
+shared drive helpers, which never name a check) and one crate per family of
+checks, with the `ui-verify` binary, its command line and its check names
+unchanged. A check module's path is its name, so a family moves whole and keeps
+its module paths; a cut that moves a `pub mod` declaration elsewhere renames the
+check and is refused. Registration is complete by construction: a test walks
+every `tools/ui-verify*` crate and fails on an unregistered check type or an
+unwatched crate, and the binary refuses a duplicate check name. Folding the
+families into subfolders of one crate is not the design: it leaves one crate
+over the size cap and rewrites every `crate::checks::…` reference for nothing.
+The stage order and the per-family edges are in the plan, `D:/scratch/uiverify-split/PLAN.md`
+(the stage table); the operator row is O488 in `OPERATOR_REQUESTS.md`.
+Pushing per-check prose into each check's own header is prose-shaving, which
+`check-file-size.sh` exists to refuse; deleting a sentence that has become false
+is owed anyway.
 
 ⇒ **The last two are the same shape twice.** A flat vocabulary — a module
 declaration per check, sixty-five enum variants — has no prose seam, every

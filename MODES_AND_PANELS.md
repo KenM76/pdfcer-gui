@@ -750,7 +750,7 @@ asked for.
 A passing unit test is not evidence that a panel is reachable. Layout and
 clipping defects have exactly one oracle: a rendered screenshot, which is
 `tools/ui-verify`'s job. Its scripts are written in **document space**
-(`tools/ui-verify/src/coords.rs`), because every screen coordinate here is
+(`tools/ui-verify-core/src/coords.rs`), because every screen coordinate here is
 variable at runtime and a stale scripted coordinate is symptom-identical to a
 broken screen-to-document conversion.
 

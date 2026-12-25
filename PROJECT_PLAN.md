@@ -498,8 +498,7 @@ cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-readmode  crates/pdfcer-gui-readmode
 cp -r /d/Dev/pdfcer-gui/crates/pdfcer-gui-filedialog  crates/pdfcer-gui-filedialog
 cp -r /d/Dev/pdfcer-gui/crates/native-window     crates/native-window
 cp -r /d/Dev/pdfcer-gui/crates/native-clipboard  crates/native-clipboard
-cp -r /d/Dev/pdfcer-gui/tools/ui-verify          tools/ui-verify
-cp -r /d/Dev/pdfcer-gui/tools/ui-verify-pixels   tools/ui-verify-pixels
+cp -r /d/Dev/pdfcer-gui/tools/ui-verify*         tools/
 cp -r /d/Dev/pdfcer-gui/tools/gates              tools/gates
 cp -r /d/Dev/pdfcer-gui/fixtures                 fixtures/gui
 ```
@@ -509,7 +508,7 @@ Then four edits, and no others:
 1. **Engine root `Cargo.toml`** — add `crates/pdfcer-gui`,
    `crates/pdfcer-gui-base`, `crates/pdfcer-gui-foundation`, `crates/pdfcer-gui-sign`, `crates/pdfcer-gui-ocr`, `crates/pdfcer-gui-3d`, `crates/pdfcer-gui-print`, `crates/pdfcer-gui-touch`, `crates/pdfcer-gui-readmode`, `crates/pdfcer-gui-filedialog`,
    `crates/native-window`, `crates/native-clipboard`,
-   `tools/ui-verify` and `tools/ui-verify-pixels` to
+   every `tools/ui-verify*` crate (`ui-verify`, `ui-verify-pixels`, `ui-verify-core`, and each family crate the split adds; list them with `ls -d tools/ui-verify*/`) to
    `[workspace] members`, and add `egui-shell` to `[workspace.dependencies]`
    pointing at `D:\Dev\egui-shell`.
 2. **`crates/pdfcer-gui/Cargo.toml`, `crates/pdfcer-gui-base/Cargo.toml`,

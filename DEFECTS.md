@@ -488,7 +488,7 @@ that is fine. The remedy is not a longer wait or a retry loop: **click the
 command** (for the select tool, `ribbon.item.view.tool_select`) instead of
 pressing its chord.
 
-`tools/ui-verify/src/input.rs:148,1030` records the focus-follows-click mechanism.
+`tools/ui-verify-core/src/input.rs:148,1030` records the focus-follows-click mechanism.
 
 OPEN: checks that still press a chord after opening a panel have not all been
 converted. Find candidates with
@@ -981,7 +981,7 @@ both-present case, which needs two fields rather than a different winner.
 
 ### D46 — OPEN: `Session::launch` names a cause it never measured, and the failure is SKIPPED
 
-`tools/ui-verify/src/launch.rs:344-348` returns *"no window appeared for pid …
+`tools/ui-verify-core/src/launch.rs:344-348` returns *"no window appeared for pid …
 On a platform that cannot enumerate windows this is always the outcome, and the
 check is correctly reported as SKIPPED rather than failed."*
 
@@ -1088,7 +1088,7 @@ fixture's value is the shape, not the names.
 
 ### D54 — OPEN: the pixel oracle's only calibration input is deletable, and its absence is green
 
-`tools/ui-verify/src/profile.rs`'s `SETTINGS_HEADINGS_LEGACY` region set is
+`tools/ui-verify-core/src/profile.rs`'s `SETTINGS_HEADINGS_LEGACY` region set is
 `Calibration::Image("evidence/crop_settings.png")` — seven headings expressed as
 fractions of that one 1860×1035 image, valid against nothing else. It is the
 harness's own acceptance evidence: `tools/ui-verify/tests/`
@@ -1481,7 +1481,7 @@ it held more than a plain window:
 | `measure_calibrates_by_picking_two_points` (FAIL) | `Dialogs::scale` is `Some`; a child viewport was being created — see D64 | `set_scale_reads_the_group_it_is_about_to_overwrite` — no window |
 | `measure_hover_shows_what_it_will_take` (SKIP) | `Measure(Linear)` armed, mid-render | `dimension_groups_panel_makes_a_group` — no window |
 
-`Session`'s `Drop` (`tools/ui-verify/src/launch.rs:737`) does `kill()` then
+`Session`'s `Drop` (`tools/ui-verify-core/src/launch.rs:737`) does `kill()` then
 `wait()`, so the predecessor's *process* is reaped before the next launch. What a
 `TerminateProcess` does not reap synchronously is the graphics device, and a
 dialog opened through `show_viewport_immediate` is a second surface on it.

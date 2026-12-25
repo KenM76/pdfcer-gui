@@ -8693,7 +8693,7 @@ Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
 
 Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
 
-**Status:** OPEN, in progress. Planned; the first stage is under way.
+**Status:** OPEN, in progress. Stages 0-1 of 17 are built: the four instruments that fail loudly across crates, and `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 7,178 code lines; `ui-verify` is 155,603). `--list` names the same 822 checks in the same order. Next is stage 2, the fonts family.
 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 
