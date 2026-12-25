@@ -3,8 +3,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/deeper_rung_delete.md`.
 
+use crate::checks::chunks::{Verdict, verdict};
 use crate::checks::driving::{self, SHELL_DIAG_ENV, click_mode_segment};
-use crate::checks::text_chunks::{Verdict, press_the_toggle, verdict};
+use crate::checks::text_chunks::press_the_toggle;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};

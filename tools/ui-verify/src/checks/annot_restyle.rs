@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/annot_restyle.md`.
 
 use super::dimdrive::{Fixture, click_on, pick_colour, press, run_on, ui_rect_event};
-use super::stroke_style::{into_view, type_into};
+use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::driving::declared_in;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;

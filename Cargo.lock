@@ -5450,8 +5450,11 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "ui-verify-core",
  "ui-verify-fonts",
+ "ui-verify-measure",
+ "ui-verify-model3d",
  "ui-verify-ocr",
  "ui-verify-pixels",
+ "ui-verify-security",
 ]
 
 [[package]]
@@ -5472,6 +5475,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-measure"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-model3d"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-ocr"
 version = "0.1.0"
 dependencies = [
@@ -5482,6 +5499,13 @@ dependencies = [
 [[package]]
 name = "ui-verify-pixels"
 version = "0.1.0"
+
+[[package]]
+name = "ui-verify-security"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
 
 [[package]]
 name = "unicode-general-category"

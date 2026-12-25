@@ -361,7 +361,7 @@ pub fn offscreen_wide(
 
 /// A document point on the canvas as it is laid out right now, refusing a
 /// point on a page the canvas is not showing: the scripted twin of
-/// `text_selection::aim`.
+/// `shared::aim`.
 pub fn aim(
     ctx: &CheckContext,
     session: &Session,

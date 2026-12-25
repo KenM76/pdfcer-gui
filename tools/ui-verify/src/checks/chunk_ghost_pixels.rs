@@ -4,10 +4,11 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/chunk_ghost_pixels.md`.
 
 use crate::checks::chunk_ghost::{MOVE_DECLINED_EVENT, MOVED_ONE_EVENT, descend};
+use crate::checks::chunks::{MODE, PAGE_REGION, Verdict, verdict};
 use crate::checks::driving::{
     self, SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list,
 };
-use crate::checks::text_chunks::{MODE, PAGE_REGION, Verdict, press_the_toggle, verdict};
+use crate::checks::text_chunks::press_the_toggle;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, ScreenPoint, WindowFrame};
 use crate::error::{Error, Result};

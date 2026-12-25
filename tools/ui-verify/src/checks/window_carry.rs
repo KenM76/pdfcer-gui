@@ -6,12 +6,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/window_carry.md`.
 
-use super::encrypted_edit::{answer, await_new, press};
 use super::window_move::{
     self, EMPTIED, OFFSCREEN, RECEIVED, Reaper, SENT, TAB, TABS, TO_NEW, TO_OTHER, TORN_OFF,
     Window, await_line, exits, launch_at, peers_reach, torn_off_opened,
 };
 use crate::checks::driving::declared_in;
+use crate::checks::passworddrive::{answer, await_new, press};
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::error::{Error, Result};
 

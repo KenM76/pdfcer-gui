@@ -12,6 +12,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/print_shop.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared_in, declared_names, list, repo_fixture};
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, WindowPoint};
 use crate::error::{Error, Result};
@@ -159,27 +160,6 @@ pub(super) fn launch_on(
     report.note(format!("launched as pid {}", session.pid()));
     session.settle(60);
     Ok((session, pointer))
-}
-
-/// The newest `name` line after `mark` satisfying `ok`, waiting up to 30 settles.
-pub(super) fn await_line(
-    session: &Session,
-    name: &str,
-    mark: usize,
-    ok: impl Fn(&TraceLine) -> bool,
-) -> Result<Option<TraceLine>> {
-    for _ in 0..30 {
-        let trace = session.trace()?;
-        if let Some(line) = trace
-            .events(name)
-            .filter(|l| l.lineno > mark && ok(l))
-            .last()
-        {
-            return Ok(Some(line.clone()));
-        }
-        session.settle(10);
-    }
-    Ok(None)
 }
 
 /// Click the declared `region`.

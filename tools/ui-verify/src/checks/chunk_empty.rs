@@ -142,7 +142,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     }
 
     // --- 2: click where the ENGINE says there is text ----------------------
-    let at = crate::checks::text_selection::aim(
+    let at = crate::checks::shared::aim(
         ctx,
         &session,
         page,

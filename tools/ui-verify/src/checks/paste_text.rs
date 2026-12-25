@@ -12,7 +12,7 @@
 //! pointer and an `add-text-annot` line; in Read no `clip-pasted` line and a
 //! `command-declined id=edit.paste` line.
 
-use super::os_image_paste::{self as osp, ClipGuard};
+use crate::checks::clipdrive::{self as osp, ClipGuard};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

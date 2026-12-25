@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/compact_target.md`.
 
 use super::dimdrive::{Fixture, press, run_on_with, ui_rect_event};
-use super::stroke_style::into_view_of;
+use crate::checks::dimdrive::into_view_of;
 use crate::checks::driving::{declared, declared_in, declared_names, list};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, WindowPoint};

@@ -7,7 +7,7 @@
 
 use super::dimdrive::{Fixture, click_on, press, press_on_tab, run_on_with};
 use super::savedannots::{SavedAnnot, listed_annots};
-use super::stroke_style::{into_view, type_into};
+use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::{Error, Result};

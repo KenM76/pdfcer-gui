@@ -8,7 +8,7 @@ use crate::checks::driving::{self, SHELL_DIAG_ENV};
 use crate::checks::scripteddrive::{offscreen, shot};
 use crate::checks::shared::aim_window;
 use crate::checks::{Check, CheckContext};
-use crate::coords::{DocPoint, PageGeometry, ScreenPoint};
+use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
@@ -117,18 +117,6 @@ pub(crate) fn settled_selection(trace: &Trace, before: usize) -> Option<&crate::
     let (line, count) = settled(trace);
     line.filter(|l| count > before && l.get_usize(CHARS_FIELD).unwrap_or(0) > 0)
 }
-/// Aim a document point at the canvas as it is laid out **right now**.
-pub(crate) fn aim(
-    ctx: &CheckContext,
-    session: &Session,
-    page: PageGeometry,
-    at: DocPoint,
-) -> Result<ScreenPoint> {
-    Ok(session
-        .frame()?
-        .to_screen(aim_window(ctx, session, page, at)?))
-}
-
 /// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.
 #[allow(clippy::too_many_lines)]
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {

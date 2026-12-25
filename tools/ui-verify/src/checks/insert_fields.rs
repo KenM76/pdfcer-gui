@@ -12,8 +12,8 @@
 //! (`InsertOutcome::fields_carried`, `acroform_created`), and must NOT say any
 //! control needs re-registering: whole fields carried leave no orphans.
 
-use super::dropped_pdf::{INSERT, ask, press};
-use super::os_image_paste as osp;
+use crate::checks::clipdrive as osp;
+use crate::checks::dropdrive::{INSERT, ask, press};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

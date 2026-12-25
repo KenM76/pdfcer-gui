@@ -4,11 +4,11 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/window_undo.md`.
 
-use super::encrypted_edit::await_new;
 use super::window_carry::rotate;
 use super::window_move::{
     self, OFFSCREEN, RECEIVED, TAB, TO_OTHER, Window, await_line, launch_at, peers_reach,
 };
+use crate::checks::passworddrive::await_new;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::error::Result;
 

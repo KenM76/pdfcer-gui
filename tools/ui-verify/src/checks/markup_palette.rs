@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/markup_palette.md`.
 
 use crate::checks::driving::SHELL_DIAG_ENV;
-use crate::checks::text_selection::aim;
+use crate::checks::shared::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};
@@ -365,7 +365,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let driver = Driver::new(session.window());
 
     // The mapping is re-derived after every settle in this check rather than
-    // cached, for `text_selection::aim`'s stated reason: the same `DocPoint` is
+    // cached, for `shared::aim`'s stated reason: the same `DocPoint` is
     // a different screen pixel in different modes and at different scroll
     // positions, and a cached mapping is a stale coordinate — which this project
     // has already filed and retracted one defect over.

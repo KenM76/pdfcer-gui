@@ -4,12 +4,13 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/chunk_click.md`.
 
-use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
-use crate::checks::text_chunks::{
+use crate::checks::chunks::{
     DECLINED_EVENT, DRAWN_EVENT, EXPECTED_CHUNKS, MODE, PAGE_REGION, SELECTION_EVENT, Verdict,
-    press_the_toggle, verdict,
+    verdict,
 };
-use crate::checks::text_selection::aim;
+use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
+use crate::checks::shared::aim;
+use crate::checks::text_chunks::press_the_toggle;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, ScreenPoint};
 use crate::error::{Error, Result};

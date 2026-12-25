@@ -9,7 +9,7 @@
 //! Ctrl+Z traces `undo-applied`; an empty `.txt` traces
 //! `import-text-refused` and no further `import-text-applied`.
 
-use super::os_image_paste as osp;
+use crate::checks::clipdrive as osp;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

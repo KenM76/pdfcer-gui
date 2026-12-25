@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/markup_on_page.md`.
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV, declared, declared_names, list};
-use crate::checks::text_selection::aim;
+use crate::checks::shared::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

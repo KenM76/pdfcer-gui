@@ -13,7 +13,7 @@
 //! `as=stamp` line of the same size and another `picture-stamp-placed`; in Read
 //! a paste traces no `clip-pasted` line and a `command-declined id=edit.paste`.
 
-use super::os_image_paste::{self as osp, ClipGuard};
+use crate::checks::clipdrive::{self as osp, ClipGuard};
 use crate::checks::driving::{declared_in, declared_names, list};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;

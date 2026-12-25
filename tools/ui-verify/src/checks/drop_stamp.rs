@@ -10,7 +10,7 @@
 //! SVG `picture-stamp-placed kind=svg`; in Read a dropped PNG traces
 //! `drop-declined` and no `image-dropped`.
 
-use super::os_image_paste as osp;
+use crate::checks::clipdrive as osp;
 use crate::checks::driving::repo_fixture;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};

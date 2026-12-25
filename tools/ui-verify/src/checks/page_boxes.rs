@@ -4,8 +4,8 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/page_boxes.md`.
 
+use crate::checks::docpropsdrive::launch_on;
 use crate::checks::driving::declared;
-use crate::checks::security_notes::launch_on;
 use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;

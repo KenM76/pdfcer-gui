@@ -8,7 +8,7 @@
 use super::dimdrive::{click_on, press, run_on};
 use super::links::drew_after;
 use super::nudgecontent::{BOXES, INVOKE, RED_ONLY, last_geometry};
-use super::stroke_style::{into_view, type_into};
+use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

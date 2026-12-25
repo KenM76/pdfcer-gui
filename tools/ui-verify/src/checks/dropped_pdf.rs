@@ -12,10 +12,10 @@
 //! draws the page into the content rather than stamping it), and undoes; Enter in the window
 //! traces `drop-pdf-chosen choice=open` and an `open ok` naming the file.
 
-use super::os_image_paste as osp;
-use crate::checks::driving::{declared_in, declared_names, list};
+use crate::checks::clipdrive as osp;
+use crate::checks::driving::declared_in;
+use crate::checks::dropdrive::{INSERT, UI_RECT, ask, press};
 use crate::checks::{Check, CheckContext};
-use crate::coords::WindowPoint;
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -24,16 +24,13 @@ use std::path::{Path, PathBuf};
 
 const STEM: &str = "dropped-pdf";
 const FILE: &str = "dropped-pdf-logo.pdf";
-const ASKED: &str = "drop-pdf-asked";
 const CHOSEN: &str = "drop-pdf-chosen";
 const INSERTED: &str = "insert-pages";
 const PLACED: &str = "page-content-placed";
 const STAMPED: &str = "custom-stamp-placed";
 const OPENED: &str = "open";
 const UNDONE: &str = "undo-applied";
-const UI_RECT: &str = "ui-rect";
 const BODY: &str = "drop-pdf.body";
-pub(super) const INSERT: &str = "drop-pdf.insert";
 const PLACE: &str = "drop-pdf.place";
 /// The fixture's page size, in points.
 const SIZE: (f64, f64) = (144.0, 72.0);
@@ -125,46 +122,6 @@ fn drive(
         Some(failure) => Ok(Some(failure)),
         None => parked.map(|_| None),
     }
-}
-
-/// Drop the file at the first point and wait for the question.
-pub(super) fn ask(
-    ctx: &CheckContext,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    file: &Path,
-) -> Result<Option<String>> {
-    let asked = osp::count(session, ASKED)?;
-    pointer.drop_files(session, osp::at(ctx, session, osp::FIRST)?, None, &[file])?;
-    session.settle(30);
-    let trace = session.trace()?;
-    let Some(line) = trace.events(ASKED).nth(asked) else {
-        return Ok(Some(format!(
-            "the dropped PDF traced no `{ASKED}` line; it was not asked about."
-        )));
-    };
-    if line.get("insert") != Some("true") || line.get("place") != Some("true") {
-        return Ok(Some(format!(
-            "in Edit the question offered insert={} place={}, not both.",
-            line.get("insert").unwrap_or("-"),
-            line.get("place").unwrap_or("-")
-        )));
-    }
-    Ok(None)
-}
-
-/// Click the window's `region`.
-pub(super) fn press(session: &Session, pointer: &ScriptedPointer, region: &str) -> Result<()> {
-    let trace = session.trace()?;
-    let (rect, viewport) = declared_in(&trace, UI_RECT, region).ok_or_else(|| {
-        Error::new(format!(
-            "no `{region}` region. Declared under `drop-pdf`: {}.",
-            list(&declared_names(&trace, UI_RECT, "drop-pdf"))
-        ))
-    })?;
-    pointer.click_in(session, viewport.as_deref(), WindowPoint::centre_of(rect))?;
-    session.settle(30);
-    Ok(())
 }
 
 /// Ctrl+Z undoes the last edit, or names `what` as not undone.

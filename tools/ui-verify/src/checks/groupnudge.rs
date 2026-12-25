@@ -7,10 +7,10 @@
 use super::annot_group_drag::{LOCKED, select_four};
 use super::annot_multiselect::{CIRCLE, FIXTURE as ANNOTS, LINK, SQUARE};
 use super::dimdrive::run;
-use super::dimension_text_select::select_by_line;
 use super::driving;
 use super::field_group_drag::{CHECK, COMBO, FIXTURE as FIELDS, TEXT, select_three};
 use super::multiselect::{Saves, after, run_saving, saved_tops};
+use crate::checks::dimdrive::select_by_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

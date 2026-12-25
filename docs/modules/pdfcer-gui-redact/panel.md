@@ -105,7 +105,7 @@ tool substrate in item 2.
 
 ### `const REGION_PANEL`
 
-Matched **literally** by `tools/ui-verify/src/checks/redaction.rs`, so
+Matched **literally** by `tools/ui-verify-security/src/checks/redaction.rs`, so
 renaming one of these silently un-aims the check that drives it. The same
 contract `crate::dialogs::ocr`'s region names carry.
 

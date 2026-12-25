@@ -149,7 +149,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         None => crate::fixture::page_geometry(&pdf)
             .ok_or_else(|| Error::new("could not read the pinned fixture's page size."))?,
     };
-    let at = crate::checks::text_selection::aim(
+    let at = crate::checks::shared::aim(
         ctx,
         &session,
         page,

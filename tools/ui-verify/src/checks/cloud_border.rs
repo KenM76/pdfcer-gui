@@ -7,7 +7,7 @@
 use crate::checks::driving::{
     SHELL_DIAG_ENV, arm_select_from_ribbon, declared, declared_names, list,
 };
-use crate::checks::text_selection::aim;
+use crate::checks::shared::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};

@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/form_leaf_move.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
-use crate::checks::text_selection::aim;
+use crate::checks::shared::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

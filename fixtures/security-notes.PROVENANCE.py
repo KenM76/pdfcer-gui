@@ -5,7 +5,7 @@ action on every carrier the engine's action walk visits.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/security_notes.rs`.
+Driven by `tools/ui-verify-security/src/checks/security_notes.rs`.
 
 - The catalog's `/AF` names one file specification with `/AFRelationship
   /EncryptedPayload` and `/UF (drawing.pdf)`, so `wrapper::detect` reports a

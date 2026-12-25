@@ -2,6 +2,44 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
 
+/// The measure family's checks, from `ui-verify-measure`, where the roster names them.
+pub use ui_verify_measure::checks::{
+    centre_line, centre_line_anchor, centre_line_ends, centre_mark, centre_mark_after,
+    circle_anchor, circle_shown, dimension_circular_label_drag, dimension_colour_cmyk,
+    dimension_corner_count, dimension_display_menu, dimension_extension_grip, dimension_groups,
+    dimension_label_drag, dimension_like, dimension_override_box, dimension_text_drag,
+    dimension_text_select, dimension_tool_options, extract_ce_dimensions, group_circle_dash,
+    group_dash_opacity, group_fraction_reduces, group_numbers_at_creation, group_of_groups,
+    group_unit_converts, hole_dim, insert_ce_dimensions, measure_area_scripted, measure_calibrate,
+    measure_circular_points, measure_hover, measure_linear, measure_perimeter,
+    measure_place_scripted, measure_user_unit, preset_group_reachable, scale_ratio_units,
+    scale_reads_the_group, scale_sweep, scale_switch, scale_user_unit, scaled_size, tangent_snap,
+};
+
+/// The model3d family's checks, from `ui-verify-model3d`, where the roster names them.
+pub use ui_verify_model3d::checks::{
+    inspector, model_axes, model_behind, model_bounce_card, model_close_asks, model_colours,
+    model_controls, model_defaults, model_drone, model_eye, model_fit, model_fold, model_gltf,
+    model_inferences, model_keys, model_lamp_cut, model_lamp_tiles, model_light, model_light_map,
+    model_light_map_card, model_light_meter, model_lighting, model_lights, model_measure,
+    model_memory, model_meter_card, model_occlusion, model_options, model_page_still,
+    model_panorama, model_pick, model_picture_size, model_pivot, model_poster, model_render_mode,
+    model_saved_view, model_select_measure, model_select_readout, model_shadow_extra,
+    model_shadow_lamp, model_shadow_sun, model_shadows, model_skip_hidden, model_sphere,
+    model_start, model_surface_measure, model_tree, model_true_light, model_trust, model_view,
+    model_view_picture, model_view_poster, model_view_window, model_views_saved, model_walk,
+    model_walk_lens, models, viewer_options,
+};
+
+/// The security family's checks, from `ui-verify-security`, where the roster names them.
+pub use ui_verify_security::checks::{
+    annot_delete_gate, cut_gate, digital_id, encrypted_edit, field_delete_gate, password_fill,
+    password_prompt, protect, purge_passwords_scripted, rc4_append, redact_chunk,
+    redact_image_warning, redact_plural, redact_preview, redact_selection, redaction,
+    redaction_reach, remove_metadata, revocation_sources, revocation_verdict, security_notes,
+    security_passwords, security_tab, signature_save, signing, trust, trust_store,
+};
+
 /// The ocr family's checks, from `ui-verify-ocr`, where the roster names them.
 pub use ui_verify_ocr::checks::{
     copier_scan, enlarge_scans, evidence_scripted, invisible_text_scripted, ocr, ocr_by_layout,
@@ -30,8 +68,6 @@ pub mod annot_angle_typed;
 /// Reading a selected mark's colour and icon on any subtype.
 pub mod annot_facts;
 
-pub mod annot_delete_gate;
-
 /// **The ninth handle on an ANNOTATION** — draw a shape, grab the rotate
 /// handle, and it turns.
 pub mod annot_rotate;
@@ -42,13 +78,6 @@ pub mod button_looks;
 pub mod calibrated_cmyk_setting;
 pub mod card_navigation;
 pub mod card_pages;
-pub mod centre_line;
-pub mod centre_line_anchor;
-pub mod centre_line_ends;
-pub mod centre_mark;
-pub mod centre_mark_after;
-pub mod circle_anchor;
-pub mod circle_shown;
 pub mod export_keep_text;
 /// The in-place field editor sets text in the field's own layout.
 pub mod field_carets;
@@ -73,7 +102,6 @@ pub mod split_lines;
 pub mod spots_flattened;
 /// A document tab dragged off the strip moves or tears off, keeping its page.
 pub mod tab_drag;
-pub mod tangent_snap;
 pub mod touch_fling;
 pub mod undrawn_fields;
 
@@ -120,10 +148,6 @@ pub mod conventions;
 
 pub mod delete_key;
 
-/// The Manage-dimension-groups window: it opens, it creates a group, and the
-/// group comes back joinable.
-pub mod dimension_groups;
-
 pub mod bates_batch;
 pub mod bates_scripted;
 /// Double-clicking a text box edits the text (O70).
@@ -132,15 +156,10 @@ pub mod double_click_text_scripted;
 pub mod export_tables_choices;
 pub mod export_tables_scripted;
 pub mod export_word_scripted;
-pub mod extract_ce_dimensions;
 pub mod extract_pages_labels;
 pub mod labels_scripted;
-pub mod measure_area_scripted;
-pub mod measure_place_scripted;
-pub mod measure_user_unit;
 pub mod netprint_scripted;
 pub mod pagestamps_scripted;
-pub mod purge_passwords_scripted;
 /// Pages ▸ Split… writes the files its preview listed, by each rule.
 pub mod split_pages;
 /// File ▸ Export ▸ the QDF round trip, and its stale-base refusal.
@@ -150,7 +169,9 @@ pub use ui_verify_core::checks::driving;
 pub use ui_verify_core::checks::region_press;
 pub use ui_verify_core::checks::shared;
 pub use ui_verify_core::checks::worddrive;
-pub use ui_verify_core::checks::{addtextdrive, fixtures};
+pub use ui_verify_core::checks::{
+    addtextdrive, chunks, clipdrive, docpropsdrive, dropdrive, fixtures, passworddrive,
+};
 
 pub use ui_verify_core::checks::ribbonpress;
 
@@ -187,7 +208,6 @@ pub mod import_text;
 /// **Insert blank pages** — several sheets land as separate page objects, of
 /// the chosen size, and one undo removes them.
 pub mod insert_blank_pages;
-pub mod insert_ce_dimensions;
 
 pub mod line_weights;
 
@@ -227,9 +247,6 @@ pub mod export_remembered;
 
 pub mod export_text;
 
-/// The same defect one `/Subtype` along: a certified document's FORM FIELDS.
-pub mod field_delete_gate;
-
 pub mod field_menu;
 
 pub mod find_bar;
@@ -248,28 +265,16 @@ pub mod alignmixed;
 pub mod annot_restyle;
 pub mod callout_live;
 use ui_verify_core::checks::dimdrive;
-pub mod dimension_colour_cmyk;
-pub mod dimension_like;
-pub mod dimension_override_box;
-pub mod dimension_text_select;
-pub mod dimension_tool_options;
 pub mod form_leaf_move;
 pub mod form_node_move;
 pub mod form_part_copy;
 pub mod form_part_delete;
 pub mod form_style;
 pub mod form_text_reshape;
-pub mod group_circle_dash;
-pub mod group_dash_opacity;
 pub mod group_drag;
-pub mod group_fraction_reduces;
 pub mod group_in_form;
 pub mod group_markups;
-pub mod group_numbers_at_creation;
 pub mod group_objects;
-pub mod group_of_groups;
-pub mod group_unit_converts;
-pub mod hole_dim;
 pub mod leafplace;
 pub mod leaftransform;
 pub mod markup_click_through;
@@ -281,8 +286,6 @@ pub mod path_extend_open;
 pub mod replaceimage;
 pub mod restack;
 use ui_verify_core::checks::savedannots;
-pub mod scale_user_unit;
-pub mod scaled_size;
 pub mod snap_image;
 pub mod snap_markup;
 pub mod stroke_style;
@@ -326,20 +329,12 @@ pub mod markup_shapes;
 
 /// An open dock's hide arrow sits on its inner edge, clear of every tab.
 pub mod hide_arrow;
-/// Edit's right dock is one tab bar holding the inspector panels.
-pub mod inspector;
 
 pub mod progressive;
 
 pub mod read_image_copy;
 
-pub mod signature_save;
-
 pub mod smart_select;
-
-pub mod revocation_sources;
-pub mod revocation_verdict;
-pub mod trust_store;
 
 pub mod unembed_fonts;
 
@@ -350,20 +345,6 @@ pub mod widget_rotate;
 
 /// A bookmark subtree can be copied and pasted (O59).
 pub mod bookmark_clipboard;
-
-pub mod cut_gate;
-
-/// A ce dimension drag previews the dimension the release writes.
-pub mod dimension_circular_label_drag;
-/// **A shape the operator drew can gain and lose a corner** — his own
-/// report. ⬜ WRITTEN AND NOT DRIVEN; see the module header.
-pub mod dimension_corner_count;
-/// A circular ce dimension switches radius ↔ diameter from its right-click menu.
-pub mod dimension_display_menu;
-pub mod dimension_extension_grip;
-pub mod dimension_label_drag;
-/// A linear ce dimension's text slides along its line; the line stays.
-pub mod dimension_text_drag;
 
 pub mod field_clipboard;
 
@@ -380,18 +361,6 @@ pub mod markup_on_page;
 /// Markup ▸ Style — a ribbon group whose one item the manifest declared at S2
 /// and no renderer ever drew, so it shipped as a caption over an empty band.
 pub mod markup_style;
-
-pub mod measure_calibrate;
-
-/// The operator's own report (O105), driven on a fixture built to reproduce
-/// it: one path object holding a small circle and forty unrelated segments.
-pub mod measure_circular_points;
-
-pub mod measure_hover;
-
-pub mod measure_linear;
-
-pub mod measure_perimeter;
 
 pub mod menu_icons;
 
@@ -456,14 +425,9 @@ pub mod page_size;
 
 pub mod pagetree_guard;
 
-pub mod password_prompt;
-
 pub mod quit_unsaved;
 
 pub mod save_as;
-
-pub mod scale_ratio_units;
-pub mod scale_reads_the_group;
 
 pub mod tab_navigation;
 
@@ -495,13 +459,9 @@ pub mod clear_pixels;
 pub mod cross_window_comment;
 /// A selection copied in one window pastes as objects in another.
 pub mod cross_window_paste;
-/// Create a self-signed digital ID in the Sign window and sign with it.
-pub mod digital_id;
 /// Document properties says which page boxes were not used as written.
 /// One edit re-renders only its page, never blanks a picture and never blocks.
 pub mod edit_never_blanks;
-/// An encrypted file edits under its password, or offers its owner password.
-pub mod encrypted_edit;
 pub mod field_extras;
 pub mod field_notes;
 /// A text field calculated from others and given a range, from Properties.
@@ -537,21 +497,6 @@ pub mod layer_hiding;
 pub mod markup_flatten;
 /// Markup ▸ Media clip: a dragged region carries the clip, its type and its choices.
 pub mod media_clip;
-/// A 3D model opens from the page and turns about the chosen up.
-pub mod model_axes;
-/// Walking seen from behind a figure.
-pub mod model_behind;
-pub mod model_defaults;
-pub mod model_drone;
-pub mod model_eye;
-pub mod model_fold;
-pub mod model_keys;
-pub mod model_memory;
-pub mod model_page_still;
-pub mod model_pivot;
-pub mod model_start;
-pub mod model_walk;
-pub mod model_walk_lens;
 pub mod new_radio_mark;
 /// The Objects panel says where its list and the page disagree.
 pub mod object_disagreements;
@@ -561,7 +506,6 @@ pub mod page_boxes;
 /// The colour render notes and View ▸ Display ▸ Skip tiny details.
 pub mod page_boxes_view;
 pub mod page_print_boxes;
-pub mod password_fill;
 pub mod pdfx_claim;
 /// The Objects panel says where each placed drawing on the page is drawn.
 pub mod placed_drawings;
@@ -600,29 +544,18 @@ pub mod print_slow_printer;
 /// Text as text sends characters in the document's own fonts.
 pub mod print_text;
 pub use ui_verify_core::checks::properties_pane;
-/// Edits to an RC4 file wait for the operator, and a save says what they cost.
-pub mod rc4_append;
 /// A redraw says what it did to a field's text.
 pub mod redraw_layout;
-/// Remove metadata writes a copy without the items ticked.
-pub mod remove_metadata;
 /// Propose replacement words for selected text from Markup.
 pub mod replace_text;
 /// The ribbon's words: page display, Find, Selection and the collapsed groups.
 pub mod ribbon_rulings;
-/// Document properties ▸ Security notes and the open-time wrapper warning.
-pub mod security_notes;
-/// A password typed into an earlier saved version is said, field and version.
-pub mod security_passwords;
-/// The Security tab's two bands, and the rail's snapshot row.
-pub mod security_tab;
 pub mod static_xfa_fill;
 pub mod tab_tips;
 /// The Tags panel: the tree, picking, the outline.
 pub mod tags_pick;
 /// The page thumbnails zoom without a blank tile.
 pub mod thumbnail_zoom;
-pub mod viewer_options;
 pub mod widget_bg_cmyk;
 
 pub mod layers_membership;
@@ -635,8 +568,6 @@ pub mod dock_drop;
 
 pub mod panel_carry;
 pub mod panel_float;
-
-pub mod preset_group_reachable;
 
 pub mod preview_popout;
 /// Operator request O238: poster printing.
@@ -680,17 +611,9 @@ pub mod properties_metadata;
 /// panel held is on screen in Properties, its new home.
 pub mod properties_tool;
 
-/// O119, driven — Security ▸ Security reports the document's own state and refuses
-/// a signed document instead of drawing a form. ⚠ Written and NOT RUN.
-pub mod protect;
-
 pub mod qat_icons;
 
 pub mod read_mode;
-
-pub mod redact_image_warning;
-
-pub mod signing;
 
 pub mod tab_order_drag;
 
@@ -777,20 +700,7 @@ pub mod read_mode_chrome;
 
 pub mod read_mode_exit;
 
-pub mod redact_preview;
-
-pub mod redact_chunk;
-
 pub use ui_verify_core::checks::redact_menu;
-
-pub mod redact_plural;
-
-pub mod redact_selection;
-
-/// **Redaction** — the removed text is proved gone by a byte scan of the saved file.
-pub mod redaction;
-
-pub mod redaction_reach;
 
 pub mod reflow;
 
@@ -825,8 +735,6 @@ pub mod run_menu_route;
 
 pub use ui_verify_core::checks::scale_aim;
 
-pub mod scale_sweep;
-
 pub mod scripted_keys;
 
 pub mod preview_width;
@@ -838,8 +746,6 @@ pub mod preview_width;
 pub mod ribbon_mockup;
 
 pub mod rotate;
-
-pub mod scale_switch;
 
 pub mod shape_preview;
 
@@ -952,86 +858,16 @@ pub mod attachment_clip;
 
 pub mod attachments;
 
-/// A 3D model placed from the ribbon, listed, and saved back byte for byte.
-pub mod model_gltf;
-pub mod models;
-
-pub mod model_bounce_card;
-/// A part-coloured 3D model draws in its colours, in the viewer and on the page.
-pub mod model_colours;
-pub mod model_controls;
-/// The 3D viewer draws a compressed mesh in part, under a chosen fit.
-pub mod model_fit;
-/// The 3D viewer says when an assembly coloured the model.
-pub mod model_inferences;
-pub mod model_lamp_cut;
-pub mod model_lamp_tiles;
-pub mod model_light;
-pub mod model_lighting;
-pub mod model_meter_card;
-pub mod model_panorama;
-pub mod model_picture_size;
-pub mod model_render_mode;
-pub mod model_shadow_extra;
-pub mod model_shadow_lamp;
-pub mod model_shadow_sun;
-pub mod model_shadows;
-/// Skipping hidden surfaces on the card hides nothing visible.
-pub mod model_skip_hidden;
-pub mod model_sphere;
-pub mod model_tree;
-/// The 3D viewer saves the view on screen as a PNG picture.
-pub mod model_view_picture;
-/// The view chosen in the 3D viewer, or a picture file, becomes the page picture of the model.
-pub mod model_view_poster;
-
 /// A push button takes a picture, moves its caption beside it, and loses it.
 pub mod button_icon;
 /// A picture pasted while a push button is selected becomes its picture.
 pub mod button_icon_paste;
-/// The 3D viewer opens on the file's own saved view, and *File's view* returns
-/// to it.
-/// Closing a document with its 3D viewer open asks first; the viewer is a
-/// window of its own.
-pub mod model_close_asks;
-pub mod model_light_map;
-pub mod model_light_map_card;
-/// The 3D viewer's Measure tab reads the light arriving on a surface.
-pub mod model_light_meter;
-/// The 3D viewer switches a model's lamps and glowing parts off and on.
-pub mod model_lights;
-/// The 3D viewer saves its named views into the file.
-pub mod model_measure;
-/// Insert 3D model's occlusion switch reaches the glTF conversion.
-pub mod model_occlusion;
-pub mod model_options;
-pub mod model_pick;
-/// A placed 3D model shows the engine's picture of it on the page.
-pub mod model_poster;
-pub mod model_saved_view;
-/// The 3D viewer's Measure tab measures between two picked surfaces.
-pub mod model_select_measure;
-/// The 3D viewer's face, edge, corner measure converts, projects and reframes.
-pub mod model_select_readout;
-pub mod model_surface_measure;
-/// The 3D viewer draws at an exposure fixed in lux.
-pub mod model_true_light;
-/// While Play 3D content is off, View… on a model asks first.
-pub mod model_trust;
-/// A placed 3D model opened in the viewer turns, pans and zooms under the
-/// scripted pointer.
-pub mod model_view;
-/// The 3D viewer zooms about the pointer, fills the screen and comes back.
-pub mod model_view_window;
-pub mod model_views_saved;
 /// A picture another program copied pastes at the pointer; the newer copy wins.
 pub mod os_image_paste;
 /// Ctrl+V pastes another program's picture when the clipboard holds no text.
 pub mod paste_chord;
 /// Text another program copied pastes as a text box at the pointer.
 pub mod paste_text;
-/// Security ▸ Trust's switches flip and are saved; Web sites… forgets a site.
-pub mod trust;
 /// Every kind of form field loses its border through Properties' No border.
 pub mod widget_no_border;
 

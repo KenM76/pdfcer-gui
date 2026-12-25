@@ -6,7 +6,7 @@
 
 use super::dimdrive::{pick_colour, pick_space};
 use super::form_node_move::{enter_leaf_at, run_body};
-use super::stroke_style::{shown_since, type_into};
+use crate::checks::dimdrive::{shown_since, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

@@ -183,7 +183,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 
     // --- 1: bring the aim page onto the canvas ------------------------------
     //
-    // `text_selection::aim` REFUSES to convert a point whose page is not the
+    // `shared::aim` REFUSES to convert a point whose page is not the
     // page on screen, and it is right to: mapping page 2's coordinates through
     // page 1's rect yields a click that is plausible, precise and in the wrong
     // place. The operator's typo is on his page 2, so the check has to get

@@ -4,11 +4,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/chunk_band.md`.
 
-use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
-use crate::checks::text_chunks::{
-    EXPECTED_CHUNKS, MODE, PAGE_REGION, SELECTION_EVENT, Verdict, press_the_toggle, verdict,
+use crate::checks::chunks::{
+    EXPECTED_CHUNKS, MODE, PAGE_REGION, SELECTION_EVENT, Verdict, verdict,
 };
-use crate::checks::text_selection::aim;
+use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment, declared, declared_names, list};
+use crate::checks::shared::aim;
+use crate::checks::text_chunks::press_the_toggle;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry, ScreenPoint};
 use crate::error::{Error, Result};

@@ -17,7 +17,7 @@
 
 use super::compact_fonts::recompressed_after;
 use super::dimdrive::{Fixture, press, run_on_with};
-use super::stroke_style::into_view_of;
+use crate::checks::dimdrive::into_view_of;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

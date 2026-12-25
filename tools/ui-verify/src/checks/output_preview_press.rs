@@ -20,9 +20,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/output_preview_press.md`.
 
 use crate::checks::driving::declared_in;
-use crate::checks::print_shop::{
-    OUTPUT_ITEM, OUTPUT_SWITCH, VIEW_TAB, await_line, launch_on, press,
-};
+use crate::checks::print_shop::{OUTPUT_ITEM, OUTPUT_SWITCH, VIEW_TAB, launch_on, press};
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::Result;

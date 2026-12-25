@@ -5,7 +5,7 @@ group with a third markup and taking it apart one level.
 
 Deterministic: no timestamps, no randomness, no producer string. Pure Python.
 
-Driven by `tools/ui-verify/src/checks/group_of_groups.rs`. One 400 x 300
+Driven by `tools/ui-verify-measure/src/checks/group_of_groups.rs`. One 400 x 300
 page, no page content. Every annotation carries an `/NM` the check finds it
 by in a saved copy:
 

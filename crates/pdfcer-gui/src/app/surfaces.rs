@@ -405,7 +405,7 @@ impl PdfcerApp {
         // perfectly healthy rectangle and every gate green, which is how
         // Bookmarks, Layers and Signatures once shipped. No check can
         // distinguish a working rail from that state on a layout channel;
-        // `tools/ui-verify/src/checks/preset_group_reachable.rs` spells the
+        // `tools/ui-verify-measure/src/checks/preset_group_reachable.rs` spells the
         // general form out.
         //
         // `crate::diag::ui_rect_visible` makes the stronger claim: it publishes

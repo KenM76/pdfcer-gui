@@ -5,7 +5,7 @@ Measure > Centre line.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/centre_line.rs`.
+Driven by `tools/ui-verify-measure/src/checks/centre_line.rs`.
 
     page 0  /MediaBox [0 0 400 300]
             object 0  line (100,100)-(300,100), 1 pt, black

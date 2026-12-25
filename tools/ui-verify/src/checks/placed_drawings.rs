@@ -4,8 +4,8 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/placed_drawings.md`.
 
+use crate::checks::docpropsdrive::launch_invoking;
 use crate::checks::driving::declared;
-use crate::checks::security_notes::launch_invoking;
 use crate::checks::shared::await_line;
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;

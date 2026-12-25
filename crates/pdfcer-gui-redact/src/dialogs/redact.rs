@@ -31,7 +31,7 @@ use destination::{DEFAULT_DESTINATION, Destination};
 // ---------------------------------------------------------------------------
 // Named regions
 //
-// Matched LITERALLY by `tools/ui-verify/src/checks/redaction.rs`, so renaming
+// Matched LITERALLY by `tools/ui-verify-security/src/checks/redaction.rs`, so renaming
 // one silently un-aims the check that measures it. See `dialogs::ocr`'s
 // equivalent block for why a dialog needs these when a ribbon control gets its
 // rect for free.

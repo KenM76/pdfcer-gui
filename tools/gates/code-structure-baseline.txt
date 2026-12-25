@@ -1,24 +1,24 @@
 dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates/pdfcer-gui-base/src/smartselect.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
 dup crates/pdfcer-gui-textedit::id in crates/pdfcer-gui-textedit/src/history.rs, crates/pdfcer-gui-textedit/src/note.rs
-dup tools/ui-verify::about_centre in tools/ui-verify/src/checks/dimension_circular_label_drag.rs, tools/ui-verify/src/checks/dimension_display_menu.rs
+dup tools/ui-verify::about_centre in tools/ui-verify-measure/src/checks/dimension_circular_label_drag.rs, tools/ui-verify-measure/src/checks/dimension_display_menu.rs
 dup tools/ui-verify::after in tools/ui-verify/src/checks/markup_place.rs, tools/ui-verify/src/checks/radio_group.rs
 dup tools/ui-verify::aim in tools/ui-verify/src/checks/form_selection.rs, tools/ui-verify/src/checks/layers_membership.rs
 dup tools/ui-verify::anchor_region in tools/ui-verify/src/checks/bezier_handle.rs, tools/ui-verify/src/checks/deeper_rung_delete.rs
 dup tools/ui-verify::anchor_region in tools/ui-verify/src/checks/multi_node.rs, tools/ui-verify/src/checks/shape_preview.rs
 dup tools/ui-verify::annot_count in tools/ui-verify/src/checks/text_annot.rs, tools/ui-verify/src/checks/text_annot_focus.rs
 dup tools/ui-verify::armed_tool in tools/ui-verify/src/checks/custom_stamp.rs, tools/ui-verify/src/checks/stamp_dialog_reopen.rs
-dup tools/ui-verify::at in tools/ui-verify/src/checks/signing/hand_sign.rs, tools/ui-verify/src/checks/signing/next_box.rs
+dup tools/ui-verify::at in tools/ui-verify-security/src/checks/signing/hand_sign.rs, tools/ui-verify-security/src/checks/signing/next_box.rs
 dup tools/ui-verify::census in tools/ui-verify/src/checks/bookmark_edit.rs, tools/ui-verify/src/checks/bookmark_move.rs
 dup tools/ui-verify::click in tools/ui-verify/src/checks/shortcut_change.rs, tools/ui-verify/src/checks/snapshot_dpi.rs
-dup tools/ui-verify::differs in tools/ui-verify/src/checks/model_poster.rs, tools/ui-verify/src/checks/model_view_poster.rs
-dup tools/ui-verify::drag_holding in tools/ui-verify/src/checks/dimension_corner_count.rs, tools/ui-verify/src/checks/markup_node_edit.rs
+dup tools/ui-verify::differs in tools/ui-verify-model3d/src/checks/model_poster.rs, tools/ui-verify-model3d/src/checks/model_view_poster.rs
+dup tools/ui-verify::drag_holding in tools/ui-verify-measure/src/checks/dimension_corner_count.rs, tools/ui-verify/src/checks/markup_node_edit.rs
 dup tools/ui-verify::fail in tools/ui-verify/src/checks/alignmixed.rs, tools/ui-verify/src/checks/leafplace.rs, tools/ui-verify/src/checks/nudgecontent.rs
 dup tools/ui-verify::last_first in tools/ui-verify/src/checks/form_selection.rs, tools/ui-verify/src/checks/unshare_form.rs
-dup tools/ui-verify::leading_number in tools/ui-verify/src/checks/dimension_tool_options.rs, tools/ui-verify/src/checks/group_unit_converts.rs
+dup tools/ui-verify::leading_number in tools/ui-verify-measure/src/checks/dimension_tool_options.rs, tools/ui-verify-measure/src/checks/group_unit_converts.rs
 dup tools/ui-verify::local_fixture in tools/ui-verify/src/checks/form_groups.rs, tools/ui-verify/src/checks/smart_select.rs
-dup tools/ui-verify::open_window in tools/ui-verify-ocr/src/checks/remove_ocr_pages.rs, tools/ui-verify/src/checks/remove_metadata.rs
-dup tools/ui-verify::same in tools/ui-verify/src/checks/model_saved_view.rs, tools/ui-verify/src/checks/model_views_saved.rs
+dup tools/ui-verify::open_window in tools/ui-verify-ocr/src/checks/remove_ocr_pages.rs, tools/ui-verify-security/src/checks/remove_metadata.rs
+dup tools/ui-verify::same in tools/ui-verify-model3d/src/checks/model_saved_view.rs, tools/ui-verify-model3d/src/checks/model_views_saved.rs
 dup tools/ui-verify::selections in tools/ui-verify/src/checks/text_selection.rs, tools/ui-verify/src/checks/text_tool.rs
 dup tools/ui-verify::strip_box in tools/ui-verify/src/checks/markup_band.rs, tools/ui-verify/src/checks/markup_palette.rs
 dup tools/ui-verify::switch in tools/ui-verify/src/checks/drop_stamp.rs, tools/ui-verify/src/checks/paste_stamp.rs, tools/ui-verify/src/checks/paste_text.rs
@@ -67,14 +67,14 @@ file tools/ui-verify/src/checks/dock_drop.rs
 file tools/ui-verify/src/checks/form_field.rs
 file tools/ui-verify/src/checks/form_groups.rs
 file tools/ui-verify/src/checks/markup_shapes.rs
-file tools/ui-verify/src/checks/measure_linear.rs
+file tools/ui-verify-measure/src/checks/measure_linear.rs
 file tools/ui-verify/src/checks/mod.rs
 file tools/ui-verify/src/checks/raster_wall.rs
-file tools/ui-verify/src/checks/redaction.rs
+file tools/ui-verify-security/src/checks/redaction.rs
 file tools/ui-verify-fonts/src/checks/refused_character_face.rs
 file tools/ui-verify/src/checks/roster/from_the_text_rung.rs
-file tools/ui-verify/src/checks/scale_sweep.rs
-file tools/ui-verify/src/checks/signing.rs
+file tools/ui-verify-measure/src/checks/scale_sweep.rs
+file tools/ui-verify-security/src/checks/signing.rs
 file tools/ui-verify-core/src/input.rs
 file tools/ui-verify-core/src/sys/win32.rs
 fn crates/egui-shell/src/dock/apply.rs::apply
@@ -307,8 +307,8 @@ fn tools/ui-verify/src/checks/adopt_widget.rs::drive
 fn tools/ui-verify/src/checks/align_left.rs::drive
 fn tools/ui-verify/src/checks/align_left/nodes.rs::drive
 fn tools/ui-verify/src/checks/annot_angle_typed.rs::drive
-fn tools/ui-verify/src/checks/annot_delete_gate.rs::drive
-fn tools/ui-verify/src/checks/annot_delete_gate.rs::open_and_select
+fn tools/ui-verify-security/src/checks/annot_delete_gate.rs::drive
+fn tools/ui-verify-security/src/checks/annot_delete_gate.rs::open_and_select
 fn tools/ui-verify/src/checks/annot_delete_many.rs::drive
 fn tools/ui-verify/src/checks/annot_multiselect.rs::drive
 fn tools/ui-verify/src/checks/annot_restyle.rs::text_box
@@ -349,20 +349,20 @@ fn tools/ui-verify/src/checks/comment_popup.rs::drive
 fn tools/ui-verify/src/checks/compact_save.rs::drive
 fn tools/ui-verify/src/checks/copy_as_vector.rs::drive
 fn tools/ui-verify/src/checks/custom_stamp.rs::drive
-fn tools/ui-verify/src/checks/cut_gate.rs::drive
+fn tools/ui-verify-security/src/checks/cut_gate.rs::drive
 fn tools/ui-verify/src/checks/deep_pan.rs::drive
 fn tools/ui-verify/src/checks/deep_pan.rs::probe
 fn tools/ui-verify/src/checks/deep_zoom.rs::drive
 fn tools/ui-verify/src/checks/deeper_rung_delete.rs::drive
 fn tools/ui-verify/src/checks/default_app_offer.rs::drive
 fn tools/ui-verify/src/checks/delete_key.rs::drive
-fn tools/ui-verify/src/checks/dimension_circular_label_drag.rs::drive
-fn tools/ui-verify/src/checks/dimension_corner_count.rs::drive
-fn tools/ui-verify/src/checks/dimension_display_menu.rs::drive
-fn tools/ui-verify/src/checks/dimension_extension_grip.rs::drive
-fn tools/ui-verify/src/checks/dimension_groups.rs::drive
-fn tools/ui-verify/src/checks/dimension_groups.rs::fold
-fn tools/ui-verify/src/checks/dimension_label_drag.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_circular_label_drag.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_corner_count.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_display_menu.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_extension_grip.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_groups.rs::drive
+fn tools/ui-verify-measure/src/checks/dimension_groups.rs::fold
+fn tools/ui-verify-measure/src/checks/dimension_label_drag.rs::drive
 fn tools/ui-verify/src/checks/display_two_rows.rs::drive
 fn tools/ui-verify/src/checks/dock_drop.rs::drive_drop
 fn tools/ui-verify/src/checks/dock_drop.rs::drive_tear
@@ -389,8 +389,8 @@ fn tools/ui-verify/src/checks/export_text.rs::drive
 fn tools/ui-verify/src/checks/export_word_scripted.rs::drive
 fn tools/ui-verify/src/checks/extract_pages_labels.rs::drive
 fn tools/ui-verify/src/checks/field_clipboard.rs::drive_order
-fn tools/ui-verify/src/checks/field_delete_gate.rs::drive
-fn tools/ui-verify/src/checks/field_delete_gate.rs::open_and_select
+fn tools/ui-verify-security/src/checks/field_delete_gate.rs::drive
+fn tools/ui-verify-security/src/checks/field_delete_gate.rs::open_and_select
 fn tools/ui-verify/src/checks/field_group_drag.rs::drive
 fn tools/ui-verify/src/checks/field_menu.rs::drive
 fn tools/ui-verify/src/checks/field_multiselect.rs::drive
@@ -446,17 +446,17 @@ fn tools/ui-verify/src/checks/markup_resize_preview.rs::drive
 fn tools/ui-verify/src/checks/markup_shapes.rs::drive
 fn tools/ui-verify/src/checks/markup_style.rs::assess
 fn tools/ui-verify/src/checks/marquee_table.rs::drive
-fn tools/ui-verify/src/checks/measure_calibrate.rs::drive
-fn tools/ui-verify/src/checks/measure_circular_points.rs::drive
-fn tools/ui-verify/src/checks/measure_hover.rs::drive
-fn tools/ui-verify/src/checks/measure_linear.rs::drive
-fn tools/ui-verify/src/checks/measure_perimeter.rs::drive
-fn tools/ui-verify/src/checks/measure_place_scripted.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_calibrate.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_circular_points.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_hover.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_linear.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_perimeter.rs::drive
+fn tools/ui-verify-measure/src/checks/measure_place_scripted.rs::drive
 fn tools/ui-verify/src/checks/menu_icons.rs::drive
 fn tools/ui-verify-fonts/src/checks/merge_runs.rs::drive
-fn tools/ui-verify/src/checks/model_view.rs::drive
-fn tools/ui-verify/src/checks/model_views_saved.rs::steps
-fn tools/ui-verify/src/checks/models.rs::drive
+fn tools/ui-verify-model3d/src/checks/model_view.rs::drive
+fn tools/ui-verify-model3d/src/checks/model_views_saved.rs::steps
+fn tools/ui-verify-model3d/src/checks/models.rs::drive
 fn tools/ui-verify/src/checks/move_line_of_text.rs::declined
 fn tools/ui-verify/src/checks/move_line_of_text.rs::drive
 fn tools/ui-verify/src/checks/move_line_of_text.rs::one_aim
@@ -502,10 +502,10 @@ fn tools/ui-verify/src/checks/pan_refresh.rs::drive
 fn tools/ui-verify/src/checks/panel_carry.rs::drive
 fn tools/ui-verify/src/checks/panel_float.rs::drive
 fn tools/ui-verify/src/checks/panel_tab_reorder.rs::drive
-fn tools/ui-verify/src/checks/password_fill.rs::drive
-fn tools/ui-verify/src/checks/password_prompt.rs::drive
+fn tools/ui-verify-security/src/checks/password_fill.rs::drive
+fn tools/ui-verify-security/src/checks/password_prompt.rs::drive
 fn tools/ui-verify/src/checks/point_destination.rs::drive
-fn tools/ui-verify/src/checks/preset_group_reachable.rs::drive
+fn tools/ui-verify-measure/src/checks/preset_group_reachable.rs::drive
 fn tools/ui-verify/src/checks/preview_popout.rs::drive
 fn tools/ui-verify/src/checks/preview_width.rs::drive
 fn tools/ui-verify/src/checks/print_auto_paper.rs::assess
@@ -521,8 +521,8 @@ fn tools/ui-verify/src/checks/print_preview_detail.rs::drive
 fn tools/ui-verify/src/checks/print_remembered.rs::drive
 fn tools/ui-verify/src/checks/progressive.rs::drive
 fn tools/ui-verify/src/checks/properties_metadata.rs::drive
-fn tools/ui-verify/src/checks/protect.rs::drive
-fn tools/ui-verify/src/checks/purge_passwords_scripted.rs::drive
+fn tools/ui-verify-security/src/checks/protect.rs::drive
+fn tools/ui-verify-security/src/checks/purge_passwords_scripted.rs::drive
 fn tools/ui-verify/src/checks/qat_icons.rs::assess
 fn tools/ui-verify/src/checks/quit_unsaved.rs::drive
 fn tools/ui-verify/src/checks/raster_wall.rs::drive_b
@@ -536,13 +536,13 @@ fn tools/ui-verify/src/checks/read_mode_chrome.rs::assess
 fn tools/ui-verify/src/checks/read_mode_chrome.rs::fullscreen_round_trip
 fn tools/ui-verify/src/checks/read_mode_exit.rs::drive
 fn tools/ui-verify/src/checks/recovery_losses.rs::drive
-fn tools/ui-verify/src/checks/redact_chunk.rs::drive
-fn tools/ui-verify/src/checks/redact_plural.rs::drive
-fn tools/ui-verify/src/checks/redact_preview.rs::drive
-fn tools/ui-verify/src/checks/redact_selection.rs::drive
-fn tools/ui-verify/src/checks/redaction.rs::drive
-fn tools/ui-verify/src/checks/redaction_reach.rs::drive
-fn tools/ui-verify/src/checks/redaction_reach.rs::run_once
+fn tools/ui-verify-security/src/checks/redact_chunk.rs::drive
+fn tools/ui-verify-security/src/checks/redact_plural.rs::drive
+fn tools/ui-verify-security/src/checks/redact_preview.rs::drive
+fn tools/ui-verify-security/src/checks/redact_selection.rs::drive
+fn tools/ui-verify-security/src/checks/redaction.rs::drive
+fn tools/ui-verify-security/src/checks/redaction_reach.rs::drive
+fn tools/ui-verify-security/src/checks/redaction_reach.rs::run_once
 fn tools/ui-verify-fonts/src/checks/refused_character_face.rs::drive
 fn tools/ui-verify-ocr/src/checks/remove_ocr.rs::drive
 fn tools/ui-verify/src/checks/render_diagnostics.rs::assess
@@ -561,14 +561,14 @@ fn tools/ui-verify/src/checks/save_after_edit.rs::drive
 fn tools/ui-verify/src/checks/save_as.rs::drive
 fn tools/ui-verify/src/checks/save_copy.rs::drive
 fn tools/ui-verify/src/checks/save_in_place.rs::drive
-fn tools/ui-verify/src/checks/scale_ratio_units.rs::drive
-fn tools/ui-verify/src/checks/scale_reads_the_group.rs::drive
-fn tools/ui-verify/src/checks/scale_sweep.rs::drag_selection
-fn tools/ui-verify/src/checks/scale_sweep.rs::drive
-fn tools/ui-verify/src/checks/scale_sweep.rs::marquee
-fn tools/ui-verify/src/checks/scale_sweep.rs::nodes_and_handles
-fn tools/ui-verify/src/checks/scale_sweep.rs::pan_and_watch_the_edges
-fn tools/ui-verify/src/checks/scale_switch.rs::drive
+fn tools/ui-verify-measure/src/checks/scale_ratio_units.rs::drive
+fn tools/ui-verify-measure/src/checks/scale_reads_the_group.rs::drive
+fn tools/ui-verify-measure/src/checks/scale_sweep.rs::drag_selection
+fn tools/ui-verify-measure/src/checks/scale_sweep.rs::drive
+fn tools/ui-verify-measure/src/checks/scale_sweep.rs::marquee
+fn tools/ui-verify-measure/src/checks/scale_sweep.rs::nodes_and_handles
+fn tools/ui-verify-measure/src/checks/scale_sweep.rs::pan_and_watch_the_edges
+fn tools/ui-verify-measure/src/checks/scale_switch.rs::drive
 fn tools/ui-verify/src/checks/scripted_keys.rs::walk_the_ladder
 fn tools/ui-verify/src/checks/scroll_input.rs::drive
 fn tools/ui-verify/src/checks/select_filter.rs::drive
@@ -581,18 +581,18 @@ fn tools/ui-verify/src/checks/shape_preview.rs::drive
 fn tools/ui-verify/src/checks/shift_constrains.rs::drive
 fn tools/ui-verify/src/checks/shortcut_change.rs::drive
 fn tools/ui-verify/src/checks/shortcuts.rs::drive
-fn tools/ui-verify/src/checks/signature_save.rs::drive
-fn tools/ui-verify/src/checks/signing.rs::drive
-fn tools/ui-verify/src/checks/signing/adjusting.rs::drive
-fn tools/ui-verify/src/checks/signing/archive.rs::drive
-fn tools/ui-verify/src/checks/signing/hand_sign.rs::drive
-fn tools/ui-verify/src/checks/signing/next_box.rs::drive
-fn tools/ui-verify/src/checks/signing/picture_sign.rs::drive
-fn tools/ui-verify/src/checks/signing/picture_sign.rs::open
-fn tools/ui-verify/src/checks/signing/placement.rs::drive
-fn tools/ui-verify/src/checks/signing/sign_box.rs::drive
-fn tools/ui-verify/src/checks/signing/timestamp.rs::drive
-fn tools/ui-verify/src/checks/signing/typed_sign.rs::drive
+fn tools/ui-verify-security/src/checks/signature_save.rs::drive
+fn tools/ui-verify-security/src/checks/signing.rs::drive
+fn tools/ui-verify-security/src/checks/signing/adjusting.rs::drive
+fn tools/ui-verify-security/src/checks/signing/archive.rs::drive
+fn tools/ui-verify-security/src/checks/signing/hand_sign.rs::drive
+fn tools/ui-verify-security/src/checks/signing/next_box.rs::drive
+fn tools/ui-verify-security/src/checks/signing/picture_sign.rs::drive
+fn tools/ui-verify-security/src/checks/signing/picture_sign.rs::open
+fn tools/ui-verify-security/src/checks/signing/placement.rs::drive
+fn tools/ui-verify-security/src/checks/signing/sign_box.rs::drive
+fn tools/ui-verify-security/src/checks/signing/timestamp.rs::drive
+fn tools/ui-verify-security/src/checks/signing/typed_sign.rs::drive
 fn tools/ui-verify/src/checks/smart_select.rs::drive
 fn tools/ui-verify/src/checks/stamp_collection.rs::drive
 fn tools/ui-verify/src/checks/stamp_collection.rs::drive_author
@@ -621,7 +621,7 @@ fn tools/ui-verify/src/checks/theme_page.rs::page_stays_white
 fn tools/ui-verify/src/checks/title_build_stamp.rs::drive
 fn tools/ui-verify/src/checks/tool_row.rs::drive_blank_paper
 fn tools/ui-verify/src/checks/tool_row.rs::drive_show_points
-fn tools/ui-verify/src/checks/trust_store.rs::drive
+fn tools/ui-verify-security/src/checks/trust_store.rs::drive
 fn tools/ui-verify-fonts/src/checks/typo_refusal.rs::drive
 fn tools/ui-verify/src/checks/ui_scale.rs::drive
 fn tools/ui-verify/src/checks/ui_scale.rs::measure

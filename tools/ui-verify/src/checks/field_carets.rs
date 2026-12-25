@@ -5,8 +5,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/field_carets.md`.
 
 use super::dimdrive::launch_path;
-use super::print_shop::await_line;
 use crate::checks::driving;
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};

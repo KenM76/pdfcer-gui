@@ -12,7 +12,7 @@
 //! `clip-pasted source=os` rectangle centred on the pointer; after a plain
 //! `V`, no new `clip-pasted`.
 
-use super::os_image_paste::{self as osp, ClipGuard};
+use crate::checks::clipdrive::{self as osp, ClipGuard};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

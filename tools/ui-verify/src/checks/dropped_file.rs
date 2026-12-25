@@ -14,7 +14,7 @@
 //! with Alt held nothing is placed and the placement window's
 //! `dialog:insert-image` region is declared.
 
-use super::os_image_paste as osp;
+use crate::checks::clipdrive as osp;
 use crate::checks::driving;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};

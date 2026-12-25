@@ -4,9 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/stroke_style.md`.
 
-use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
-pub(super) use super::dimdrive::{into_view, into_view_of};
-use crate::checks::driving::declared_in;
+use super::dimdrive::{Fixture, click_on, into_view, press, run_on, shown_since, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;
@@ -15,7 +13,6 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 
 const INVOKE: &str = "mode.edit,file.properties";
-const SHOWN: &str = "stroke-style-shown"; // ui-text-exempt: a trace event name, never displayed
 const CALLS: &str = "stroke-style-calls"; // ui-text-exempt: a trace event name, never displayed
 /// Mirrors `pdfcer_gui_properties::strokestyle`'s regions.
 const WIDTH: &str = "properties.stroke.width";
@@ -193,31 +190,4 @@ fn picture(
             session.trace_path().display()
         )
     }))
-}
-
-/// Click `region`, replace its text with `text`, and press Enter.
-pub(super) fn type_into(
-    ctx: &CheckContext,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    region: &str,
-    text: &str,
-) -> Result<()> {
-    into_view(ctx, session, pointer, region)?;
-    let vp = declared_in(&session.trace()?, ui_rect_event(ctx)?, region).and_then(|(_, vp)| vp);
-    press(ctx, session, pointer, region)?;
-    pointer.key(session, vp.as_deref(), "A", Some("ctrl"))?;
-    pointer.type_text(session, vp.as_deref(), text)?;
-    pointer.key(session, vp.as_deref(), "Enter", None)?;
-    session.settle(40);
-    Ok(())
-}
-
-/// The last `stroke-style-shown` line after trace line `mark`, or a token
-/// saying there was none, which every caller's assertion then rejects.
-pub(super) fn shown_since(session: &Session, mark: usize) -> Result<String> {
-    Ok(session
-        .trace()?
-        .last_after(SHOWN, mark)
-        .map_or_else(|| format!("<no {SHOWN} line>"), |l| l.raw.clone()))
 }

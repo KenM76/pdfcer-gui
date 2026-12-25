@@ -46,4 +46,4 @@ store, so neither can disagree with the other.
 
 `ui-verify` checks `a_horizontal_dimension_measures_only_the_run` and
 `a_dimension_joins_the_group_made_in_tool_options`
-(`docs/modules/ui-verify/checks/dimension_tool_options.md`).
+(`docs/modules/ui-verify-measure/checks/dimension_tool_options.md`).

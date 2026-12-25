@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/links.md`.
 
 use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
-use super::stroke_style::{into_view, type_into};
+use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::Result;

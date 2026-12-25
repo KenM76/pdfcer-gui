@@ -3,8 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/undo_tips.md`.
 
-use super::centre_line::{INVOKE, LOWER, TWO_LINES, UPPER};
 use super::dimdrive::{click_on, run_on};
+use crate::checks::fixtures::{
+    CENTRE_LINE_INVOKE as INVOKE, TWO_LINES, TWO_LINES_LOWER as LOWER, TWO_LINES_UPPER as UPPER,
+};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

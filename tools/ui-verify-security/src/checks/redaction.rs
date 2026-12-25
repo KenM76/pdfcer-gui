@@ -1,0 +1,1144 @@
+//! `checks::redaction` — mark a page, apply the redaction, and prove the text
+//! is **gone from the bytes**
+//!
+//! Design and rationale: `docs/modules/ui-verify-security/checks/redaction.md`.
+
+use crate::checks::shared::invokes;
+use std::path::{Path, PathBuf};
+
+use super::driving::{
+    self, INVOKE_EVENT, ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, declared, declared_names, list,
+    list_str, shell_trace,
+};
+use super::scripteddrive::ClickNamed;
+use super::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::fixture::digest;
+use crate::geom::LRect;
+use crate::input::scripted::ScriptedPointer;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+use crate::trace::Trace;
+
+/// The mode whose ribbon carries `edit.redact`.
+pub(super) const MODE: &str = "edit";
+
+/// The Security tab, whose Protect group holds Redact.
+pub(super) const PROTECT_TAB: (&str, &str) = ("ribbon.tab.security", "security");
+
+/// The File tab, for the extraction oracle.
+const FILE_TAB: (&str, &str) = ("ribbon.tab.file", "file");
+
+/// The control that opens the marking panel.
+pub(super) const REDACT: (&str, &str) = ("ribbon.item.edit.redact", "edit.redact");
+
+/// The control that copies the current page's text — the extraction oracle,
+/// used once on the fixture and once on the redacted output.
+const COPY_PAGE_TEXT: (&str, &str) = ("ribbon.item.file.copy_page_text", "file.copy_page_text");
+
+/// The panel's whole-page marking control.
+pub(super) const WHOLE_PAGE_REGION: &str = "redact-whole-page";
+
+/// The panel's control that opens the apply report.
+pub(super) const APPLY_REGION: &str = "redact-apply";
+
+/// The dialog's mandatory acknowledgement checkbox.
+pub(super) const ACK_REGION: &str = "redact-apply-ack";
+
+/// The dialog's confirm control.
+pub(super) const CONFIRM_REGION: &str = "redact-apply-confirm";
+
+/// The dialog's *replace the open file* destination choice.
+const DESTINATION_REPLACE_REGION: &str = "redact-apply-destination-replace";
+
+/// The dialog's *this document* destination choice — **the default**, and the
+/// one the operator asked for by name.
+const DESTINATION_INTO_DOCUMENT_REGION: &str = "redact-apply-destination-into-document";
+
+/// The dialog's *this document, **now*** destination choice.
+const DESTINATION_INTO_DOCUMENT_NOW_REGION: &str = "redact-apply-destination-into-document-now";
+
+/// The dialog's *a new file* destination choice.
+pub(super) const DESTINATION_NEW_FILE_REGION: &str = "redact-apply-destination-new-file";
+
+/// The dialog's staging disclosure.
+const STAGING_NOTE_REGION: &str = "redact-apply-staging-note";
+
+/// Every region name the redaction surfaces publish, for a SKIP reason.
+pub(super) const REGION_PREFIX: &str = "redact-";
+
+/// `redact-panel marks=N pages=M epoch=E` — the marking census.
+pub(super) const PANEL_EVENT: &str = "redact-panel";
+
+/// `redact-prepared marks=… verified=… …` — the removal ran in memory.
+pub(super) const PREPARED_EVENT: &str = "redact-prepared";
+
+/// `redact-refused reason=…` — the apply declined before anything was written.
+pub(super) const REFUSED_EVENT: &str = "redact-refused";
+
+/// `redact-written path=… verified=… …` — bytes reached the file system.
+pub(super) const WRITTEN_EVENT: &str = "redact-written";
+
+/// `redact-write-failed path=… detail=…`.
+pub(super) const WRITE_FAILED_EVENT: &str = "redact-write-failed";
+
+/// `text-copied source=page chars=N` — pdfcer's own extraction found text.
+const COPIED_EVENT: &str = "text-copied";
+
+/// `text-copy-declined source=page reason=nothing-to-copy` — it found none.
+const COPY_DECLINED_EVENT: &str = "text-copy-declined";
+
+/// The seam that answers the save dialog instead of opening it.
+const SAVE_PATH_ENV: &str = "PDFCER_DIAG_SAVE_PATH";
+
+/// **The string the redaction must remove**, drawn on page 1.
+pub(super) const SECRET: &str = "CONFIDENTIALWITNESSALPHA";
+
+/// **The string that must survive**, drawn on page 2.
+pub(super) const SURVIVOR: &str = "UNTOUCHEDWITNESSBETA";
+
+/// See the module documentation.
+pub struct RedactionRemovesAndProvesIt;
+
+impl Check for RedactionRemovesAndProvesIt {
+    fn name(&self) -> &'static str {
+        "redaction_removes_and_proves_it"
+    }
+
+    fn defect(&self) -> &'static str {
+        "Applying a redaction reports success and leaves the marked text in the saved file, \
+         writes over the document it came from, or offers its irreversible confirm control \
+         before the operator has acknowledged anything — none of which a passing test suite can \
+         see, because the only honest evidence is the bytes on disk read by a second process"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The instrument
+// ---------------------------------------------------------------------------
+
+/// Whether `hay` contains `needle` as a byte subsequence.
+pub(super) fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || needle.len() > hay.len() {
+        return false;
+    }
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
+/// **Build the two-page fixture.**
+pub(super) fn fixture_bytes() -> Vec<u8> {
+    let page_content = |text: &str| format!("BT /F1 18 Tf 40 120 Td ({text}) Tj ET");
+    let stream = |text: &str| {
+        let c = page_content(text);
+        format!("<< /Length {} >>\nstream\n{c}\nendstream", c.len())
+    };
+    let page = |contents: u32| {
+        format!(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 200] \
+             /Resources << /Font << /F1 7 0 R >> >> /Contents {contents} 0 R >>"
+        )
+    };
+    let bodies: Vec<String> = vec![
+        "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
+        "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>".to_owned(),
+        page(5),
+        page(6),
+        stream(SECRET),
+        stream(SURVIVOR),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned(),
+    ];
+
+    let mut buf = b"%PDF-1.7\n%\xE2\xE3\xCF\xD3\n".to_vec();
+    let mut offsets = Vec::new();
+    for (i, body) in bodies.iter().enumerate() {
+        offsets.push(buf.len());
+        buf.extend_from_slice(format!("{} 0 obj\n{body}\nendobj\n", i + 1).as_bytes());
+    }
+    let xref_at = buf.len();
+    let n = bodies.len() + 1;
+    buf.extend_from_slice(format!("xref\n0 {n}\n0000000000 65535 f \n").as_bytes());
+    for off in &offsets {
+        buf.extend_from_slice(format!("{off:010} 00000 n \n").as_bytes());
+    }
+    buf.extend_from_slice(
+        format!("trailer\n<< /Size {n} /Root 1 0 R >>\nstartxref\n{xref_at}\n%%EOF\n").as_bytes(),
+    );
+    buf
+}
+
+// ---------------------------------------------------------------------------
+// Driving
+// ---------------------------------------------------------------------------
+
+/// [`launch`] with the window placed off the desktop and a scripted pointer
+/// attached, its step file named after `stem`.
+pub(super) fn launch_offscreen(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    pdf: &Path,
+    target: &Path,
+    stem: &str,
+) -> Result<(Session, ScriptedPointer)> {
+    let mut spec = launch_spec(ctx, pdf, target, &format!("{stem}.trace.txt"))?;
+    let pointer = super::scripteddrive::offscreen(ctx, &mut spec, stem)?;
+    report.artifact(pointer.path().to_path_buf());
+    let session = start(ctx, report, &spec, pdf, target)?;
+    Ok((session, pointer))
+}
+
+/// The launch both [`launch`] and [`launch_offscreen`] make.
+fn launch_spec(
+    ctx: &CheckContext,
+    pdf: &Path,
+    target: &Path,
+    trace_name: &str,
+) -> Result<LaunchSpec> {
+    let mut spec = LaunchSpec::new(
+        ctx.resolve_exe().ok_or_else(|| {
+            Error::new(format!(
+                "no binary to drive. Pass --exe, or build the profile's default at {}.",
+                ctx.profile.default_exe
+            ))
+        })?,
+        ctx.out(trace_name),
+    );
+    spec.pdf = Some(pdf.to_path_buf());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push((SAVE_PATH_ENV.to_owned(), target.display().to_string()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    Ok(spec)
+}
+
+/// Launch `spec` and confirm its trace started.
+fn start(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    spec: &LaunchSpec,
+    pdf: &Path,
+    target: &Path,
+) -> Result<Session> {
+    let session = Session::launch(spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} on {} as pid {} with {SAVE_PATH_ENV}={}",
+        spec.exe.display(),
+        pdf.display(),
+        session.pid(),
+        target.display()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+
+    if !session.trace()?.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the process \
+             and this check has no oracle. Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+    Ok(session)
+}
+
+/// Click a ribbon tab and confirm the shell reported it.
+pub(super) fn click_tab(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+    (region, id): (&str, &str),
+) -> Result<()> {
+    let trace = session.trace()?;
+    let rect = declared(&trace, ui_rect, region).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{region}` region in `{MODE}`. Either this build does \
+             not show that tab in this mode, or the tab strip is too narrow and it has moved into \
+             the overflow menu — which this check cannot open. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    let before = shell_trace(session)?
+        .events(TAB_EVENT)
+        .filter(|l| l.get("tab") == Some(id))
+        .count();
+    driver.click_rect(session, rect)?;
+    session.settle(14);
+    if shell_trace(session)?
+        .events(TAB_EVENT)
+        .filter(|l| l.get("tab") == Some(id))
+        .count()
+        <= before
+    {
+        return Err(Error::new(format!(
+            "the click on `{region}` produced no new `{TAB_EVENT} tab={id}` line. The mode click \
+             DID land, so pointer input works and this is not the input channel."
+        )));
+    }
+    Ok(())
+}
+
+/// Locate a declared region and refuse a degenerate rectangle.
+pub(super) fn region(trace: &Trace, ui_rect: &str, name: &str, prefix: &str) -> Result<LRect> {
+    let rect = declared(trace, ui_rect, name).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{name}` region, so there is nothing to aim at. \
+             Regions declared under `{prefix}`: {}.",
+            list(&declared_names(trace, ui_rect, prefix))
+        ))
+    })?;
+    if !rect.is_substantial() {
+        return Err(Error::new(format!(
+            "`{name}` was declared at {rect:?}, which has no usable area. A click aimed at a \
+             degenerate rectangle proves nothing."
+        )));
+    }
+    Ok(rect)
+}
+
+/// Click a ribbon band control and confirm the **shell** reported the invoke.
+pub(super) fn click_command(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+    (name, id): (&str, &str),
+    settle: u32,
+) -> Result<()> {
+    // **Three places a ribbon control can be**, and this asked about one.
+    //
+    // `region` reads a declared rect out of the trace, which is right for the
+    // panel's and the dialog's controls — they are always drawn when their
+    // surface is. It is wrong for a **ribbon item**: at the harness's 1,100 pt
+    // window the band runs out of width, and an item may instead be inside a
+    // collapsed group's popup or behind the overflow button. Neither publishes
+    // a rect until it is opened.
+    //
+    // `file.copy_page_text` lives in the File tab's *Export* group, which
+    // collapses at that width — so this check SKIPped with *"the application
+    // declared no `ribbon.item.file.copy_page_text` region"*, which was true
+    // and not the whole truth: `ribbon.group.file.export.collapsed` was in the
+    // same trace.
+    //
+    // `declared_or_in_overflow` is the one statement of "where can a ribbon
+    // command be" and it knows all three places. A second copy of that lookup
+    // anywhere is a rule stated twice, and this is what its drift looks like:
+    // nothing fails, the checks simply stop being able to begin.
+    let rect = crate::checks::driving::declared_or_in_overflow(session, driver, ui_rect, name)?
+        .ok_or_else(|| {
+            Error::new(format!(
+                "`{name}` was not on the band, in any collapsed group, or in the overflow, so \
+                 there is nothing to aim at. Regions declared under `{ITEM_PREFIX}`: {}.",
+                crate::checks::driving::list(&crate::checks::driving::declared_names(
+                    &session.trace().unwrap_or_default(),
+                    ui_rect,
+                    ITEM_PREFIX
+                ))
+            ))
+        })?;
+    let before = invokes(session, id)?;
+    driver.click_rect(session, rect)?;
+    session.settle(settle);
+    if invokes(session, id)? <= before {
+        return Err(Error::new(format!(
+            "`{name}` DID NOT TAKE THE CLICK: it was declared at {rect:?} and the click produced \
+             no `{INVOKE_EVENT} id={id}`. A document with pages is open, so a greyed control is \
+             the wrong reading for a `doc.pages` gate. Commands the shell reported invoked this \
+             run: {}.",
+            list_str(
+                &shell_trace(session)?
+                    .events(INVOKE_EVENT)
+                    .filter_map(|l| l.get("id"))
+                    .collect::<Vec<&str>>()
+            )
+        )));
+    }
+    Ok(())
+}
+
+/// Click a region the application published that is **not** a ribbon control.
+pub(super) fn click_region(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+    name: &str,
+    settle: u32,
+) -> Result<()> {
+    // Re-read rather than take a rect from the caller: the trace is a change
+    // log, so a rect fetched before an intervening click may name where the
+    // control *was*.
+    let trace = session.trace()?;
+    let rect = region(&trace, ui_rect, name, REGION_PREFIX)?;
+    driver.click_named(session, &trace, ui_rect, name, rect)?;
+    session.settle(settle);
+    Ok(())
+}
+
+/// Bring the Redact panel to the front of its dock. A selection raises
+/// Properties over it, and a panel behind another tab publishes no census, so
+/// a count read without this is the count from before the gesture. A narrow
+/// dock folds the panel's tab away, so the ribbon command is the second route.
+pub(super) fn raise_panel(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+) -> Result<()> {
+    const PANEL: &str = "redact-panel"; // ui-text-exempt: a trace region name
+    const TAB: &str = "dock.tab.edit.redact"; // ui-text-exempt: a trace region name
+    const ITEM: &str = "ribbon.item.edit.redact"; // ui-text-exempt: a trace region name
+    let trace = session.trace()?;
+    if declared(&trace, ui_rect, PANEL).is_some() {
+        return Ok(());
+    }
+    let (name, rect) = if let Some(tab) = declared(&trace, ui_rect, TAB) {
+        (TAB, tab)
+    } else if let Some(item) = ribbon_item(session, driver, ui_rect, ITEM)? {
+        (ITEM, item)
+    } else {
+        return Err(Error::new(format!(
+            "the Redact panel is behind another tab and neither `{TAB}` nor `{ITEM}` is drawn, so nothing can bring it forward. Dock tabs: {}.",
+            list(&declared_names(&trace, ui_rect, "dock.tab."))
+        )));
+    };
+    let trace = session.trace()?;
+    driver.click_named(session, &trace, ui_rect, name, rect)?;
+    session.settle(20);
+    if declared(&session.trace()?, ui_rect, PANEL).is_none() {
+        return Err(Error::new(format!(
+            "a click on `{name}` did not bring the Redact panel forward."
+        )));
+    }
+    Ok(())
+}
+
+/// `item` on the Security ribbon tab, switching to that tab when another is showing.
+fn ribbon_item(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+    item: &str,
+) -> Result<Option<LRect>> {
+    const HOME_TAB: &str = "ribbon.tab.security"; // ui-text-exempt: a trace region name
+    if let Some(found) = driving::declared_or_in_overflow(session, driver, ui_rect, item)? {
+        return Ok(Some(found));
+    }
+    let trace = session.trace()?;
+    let Some(tab) = declared(&trace, ui_rect, HOME_TAB) else {
+        return Ok(None);
+    };
+    driver.click_named(session, &trace, ui_rect, HOME_TAB, tab)?;
+    session.settle(12);
+    driving::declared_or_in_overflow(session, driver, ui_rect, item)
+}
+
+/// The most recent marking census, as `(marks, pages)`.
+pub(super) fn census(trace: &Trace) -> Option<(usize, usize)> {
+    let line = trace.last(PANEL_EVENT)?;
+    Some((line.get_usize("marks")?, line.get_usize("pages")?))
+}
+
+/// **Copy the current page's text through the ribbon, and report what pdfcer's
+/// own extraction found.**
+fn extracted_chars(
+    session: &Session,
+    driver: &impl ClickNamed,
+    ui_rect: &str,
+    what: &str,
+) -> Result<Option<usize>> {
+    let copies_before = session.trace()?.events(COPIED_EVENT).count();
+    let declines_before = session.trace()?.events(COPY_DECLINED_EVENT).count();
+    click_tab(session, driver, ui_rect, FILE_TAB)?;
+    click_command(session, driver, ui_rect, COPY_PAGE_TEXT, 16)?;
+
+    let trace = session.trace()?;
+    if trace.events(COPIED_EVENT).count() > copies_before {
+        return Ok(trace.last(COPIED_EVENT).and_then(|l| l.get_usize("chars")));
+    }
+    if trace.events(COPY_DECLINED_EVENT).count() > declines_before {
+        return Ok(None);
+    }
+    Err(Error::new(format!(
+        "`{}` was invoked on {what} and traced neither `{COPIED_EVENT}` nor \
+         `{COPY_DECLINED_EVENT}`, so this check has no extraction oracle. Trace: {}.",
+        COPY_PAGE_TEXT.1,
+        session.trace_path().display()
+    )))
+}
+
+/// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // --- preconditions ----------------------------------------------------
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its controls are and this check has nothing to aim at.",
+            ctx.profile.name
+        ))
+    })?;
+
+    // The fixture is generated rather than taken from `--pdf`, and that is not
+    // negotiable for this check: its whole verdict is a byte scan for two
+    // strings, and a document somebody else authored contains neither.
+    let fixture: PathBuf = ctx.out("redaction-fixture.pdf");
+    let source = fixture_bytes();
+    std::fs::write(&fixture, &source)
+        .map_err(|e| Error::new(format!("cannot write {}: {e}", fixture.display())))?;
+    let before = digest(&source);
+
+    // RUN 1 of the byte scan — the falsifying phase. See the module header's
+    // table: if the instrument cannot see the secret in the file that was just
+    // written from a constant containing it, then every absence it reports
+    // afterwards is worthless, and this is where that is caught.
+    if !contains(&source, SECRET.as_bytes()) {
+        return Ok(Some(format!(
+            "★ THE INSTRUMENT CANNOT SEE THE SECRET. `{SECRET}` was written into the fixture at \
+             {} and a byte scan of the same file does not find it, so this check's absence \
+             assertions could not fail and would pass against a build that removed nothing. This \
+             is a harness defect rather than an application one, and it is reported as a FAILURE \
+             so it cannot be mistaken for a pass.",
+            fixture.display()
+        )));
+    }
+    if !contains(&source, SURVIVOR.as_bytes()) {
+        return Ok(Some(
+            "★ the fixture does not contain its own negative control, so a build that emitted an \
+             empty document would satisfy every assertion below. Harness defect, reported as a \
+             failure."
+                .to_owned(),
+        ));
+    }
+    report.note(format!(
+        "fixture {} — {} bytes, digest {:016x}; both `{SECRET}` (page 1) and `{SURVIVOR}` \
+         (page 2) are present in its bytes",
+        fixture.display(),
+        before.0,
+        before.1
+    ));
+
+    let target = ctx.out("redaction-applied.pdf");
+    let _ = std::fs::remove_file(&target);
+    if target == fixture {
+        return Ok(Some(
+            "the output path IS the fixture's path, so phase G would compare a file with itself. \
+             Harness defect, reported as a failure so it cannot be mistaken for a pass."
+                .to_owned(),
+        ));
+    }
+
+    // =======================================================================
+    // The marking process. Scoped, so `Drop` kills it before the second one
+    // launches — two pdfcer windows competing for the foreground would make
+    // every click after the first one a race.
+    // =======================================================================
+    let extracted_before;
+    {
+        let (session, pointer) = launch_offscreen(ctx, report, &fixture, &target, "redaction")?;
+        let driver = &pointer;
+
+        driving::click_mode_segment(&session, driver, ui_rect, MODE)?;
+        session.settle(16);
+
+        // --- PHASE A: pdfcer can read page 1's text ------------------------
+        //
+        // The baseline for phase I, and a precondition in its own right: a
+        // fixture whose text this build cannot extract is one the redaction
+        // search could not have found either, and every number below would be
+        // measuring the extractor rather than the removal.
+        extracted_before =
+            extracted_chars(&session, driver, ui_rect, "the fixture")?.ok_or_else(|| {
+                Error::new(
+                    "pdfcer extracted no text at all from page 1 of the fixture, so this check has \
+                     no baseline and its phase-I assertion would pass on a build that removed \
+                     nothing. The fixture draws one Helvetica string in an uncompressed content \
+                     stream; if that is not extractable, the extractor is the subject and this \
+                     check is not it."
+                        .to_owned(),
+                )
+            })?;
+        report.note(format!(
+            "phase A: pdfcer's own extraction reads {extracted_before} character(s) from page 1 of \
+             the fixture"
+        ));
+
+        // --- PHASE B: the marking panel -----------------------------------
+        click_tab(&session, driver, ui_rect, PROTECT_TAB)?;
+        click_command(&session, driver, ui_rect, REDACT, 20)?;
+        let trace = session.trace()?;
+        region(&trace, ui_rect, WHOLE_PAGE_REGION, REGION_PREFIX).map_err(|e| {
+            Error::new(format!(
+                "{e}\n\
+                     `{}` was invoked and the marking panel published no controls. Either the \
+                     panel did not mount, or `Panel::Redact` is not reachable from this mode's \
+                     dock arrangement.",
+                REDACT.1
+            ))
+        })?;
+        if let Some((marks, _)) = census(&trace)
+            && marks != 0
+        {
+            return Ok(Some(format!(
+                "the panel reports {marks} redaction mark(s) on a freshly generated fixture that \
+                 has none. The census is reading something other than this document."
+            )));
+        }
+
+        // --- PHASE C: mark page 1 ------------------------------------------
+        click_region(&session, driver, ui_rect, WHOLE_PAGE_REGION, 18)?;
+        let trace = session.trace()?;
+        let Some((marks, pages)) = census(&trace) else {
+            return Err(Error::new(format!(
+                "the panel traced no `{PANEL_EVENT}` line after the whole-page click, so this \
+                 check cannot tell a mark that was made from a click that missed. Trace: {}.",
+                session.trace_path().display()
+            )));
+        };
+        if marks == 0 {
+            return Err(Error::new(format!(
+                "the click on `{WHOLE_PAGE_REGION}` produced no mark (`{PANEL_EVENT} marks=0`). \
+                 There is no input-channel confirmation for a panel control — it is not a command \
+                 — so this is reported as a SKIP rather than as a failure of marking: the click \
+                 may never have been delivered."
+            )));
+        }
+        report.note(format!(
+            "phase C: {marks} mark(s) on {pages} page(s) — `{}`",
+            trace
+                .last(PANEL_EVENT)
+                .map_or_else(String::new, |l| l.raw.clone())
+        ));
+
+        // --- PHASE D: the apply report -------------------------------------
+        region(&session.trace()?, ui_rect, APPLY_REGION, REGION_PREFIX)?;
+        click_region(&session, driver, ui_rect, APPLY_REGION, 20)?;
+        let trace = session.trace()?;
+        let Some(prepared) = trace.last(PREPARED_EVENT) else {
+            if let Some(refused) = trace.last(REFUSED_EVENT) {
+                return Ok(Some(format!(
+                    "★ THE APPLY WAS REFUSED on a fixture that should redact cleanly: `{}`. Every \
+                     variant of that refusal means no file was produced, which is the correct \
+                     behaviour for the condition it names — so the finding is the condition, not \
+                     the refusal.",
+                    refused.raw
+                )));
+            }
+            return Err(Error::new(format!(
+                "the apply control was clicked and traced neither `{PREPARED_EVENT}` nor \
+                 `{REFUSED_EVENT}`, so the dialog never opened and this check has no report to \
+                 confirm. Trace: {}.",
+                session.trace_path().display()
+            )));
+        };
+        let prepared_line = prepared.raw.clone();
+        let prepared_marks = prepared.get_usize("marks").unwrap_or(0);
+        let verified = prepared.get("verified") == Some("true");
+        report.note(format!("phase D: `{prepared_line}`"));
+        if prepared_marks == 0 {
+            return Ok(Some(format!(
+                "★ THE REMOVAL APPLIED NO MARKS. The panel reported {marks} mark(s) and the apply \
+                 reports `marks=0`, so the two censuses disagree — which is the un-saved-mark \
+                 trap `crate::redact` §1.2 exists to close: applying against the BASE revision \
+                 rather than the session graph applies nothing and reports success. `{prepared_line}`"
+            )));
+        }
+        if !verified {
+            return Ok(Some(format!(
+                "★ THE ABSENCE PROOF DID NOT COME BACK CLEAN on a synthetic two-page fixture with \
+                 one Helvetica string per page: `{prepared_line}`. A residual here means the \
+                 redacted text still occurs somewhere in the output bytes, which on this fixture \
+                 cannot be a coincidence."
+            )));
+        }
+
+        // --- PHASE E: the gate ------------------------------------------
+        //
+        // The confirm control is declared by the application only while it is
+        // ENABLED, so its absence now is positive evidence that the
+        // acknowledgement is doing its job — and its presence would be the
+        // finding: the one irreversible operation in the program, reachable
+        // before the operator has agreed to anything.
+        if declared(&session.trace()?, ui_rect, CONFIRM_REGION).is_some() {
+            return Ok(Some(format!(
+                "★ THE CONFIRM CONTROL IS LIVE BEFORE ANYTHING WAS ACKNOWLEDGED. \
+                 `{CONFIRM_REGION}` was declared with the report freshly opened and neither \
+                 checkbox ticked, which means an operator can commit a permanent removal with a \
+                 single click on a dialog they have not read. The gate is \
+                 `RedactDialog::ready_to_confirm`."
+            )));
+        }
+        report.note(
+            "phase E: the confirm control is not offered until the acknowledgement is given"
+                .to_owned(),
+        );
+
+        // --- PHASE E2: the destination choice is DRAWN ------------------
+        //
+        // Deliberately a **presence** assertion rather than a click: this
+        // check's own written
+        // rule is that the safe default must be what an unattended run takes,
+        // and clicking *replace* here would have the harness overwrite its own
+        // fixture — which is a thing the feature is supposed to be able to do
+        // and a terrible thing for a check that then wants to compare the
+        // fixture against the output (phases G–I do exactly that).
+        //
+        // What it is worth: the operator asked for this control by name, and
+        // a build that shipped it as dead code — the field set, the radio never
+        // drawn — would pass every unit test in `dialogs::redact`, because
+        // those drive `choose_destination` directly and never lay anything out.
+        // The region is declared from inside the layout pass, so its presence
+        // is evidence the control reached the screen.
+        //
+        // Its absence is a SKIP rather than a failure for one honest reason:
+        // the region is declared only when `can_replace_original()` is true,
+        // which asks the file system whether the fixture is still on disk. A
+        // harness whose temporary directory has been swept out from under it
+        // would otherwise report a UI defect that is nothing of the kind.
+        if declared(&session.trace()?, ui_rect, DESTINATION_REPLACE_REGION).is_some() {
+            report.note(
+                "phase E2: the destination choice is drawn, so the operator can send the \
+                 redaction to the file he opened instead of a copy"
+                    .to_owned(),
+            );
+        } else {
+            report.note(format!(
+                "phase E2: ⚠ `{DESTINATION_REPLACE_REGION}` was NOT declared. Either this build \
+                 does not draw the destination choice — which is the finding, and it is the \
+                 control the operator asked for on 2026-09-04 — or the fixture is no longer a \
+                 file on disk, which is what `RedactDialog::can_replace_original` asks and which \
+                 a swept temporary directory would change. Recorded as a note rather than a \
+                 failure because this check cannot tell those two apart from the trace alone."
+            ));
+        }
+
+        // --- PHASE E3: the DEFAULT destination, and the undo disclosure
+        //                    that has to precede the button -----------------
+        //
+        // The default destination is not a file at all: it applies the removal
+        // INTO the open document and leaves the write to Save, which is what
+        // `OPERATOR_REQUESTS.md` O125 asks for. Two assertions, and neither is
+        // a note:
+        //
+        // 1. **the choice is on screen.** Unlike the replace row, this region
+        //    is declared unconditionally by the application — every document
+        //    can be redacted into — so its absence has no innocent reading and
+        //    is a failure rather than a SKIP.
+        //
+        // 2. **the staging sentence is ABOVE the confirm control.**
+        //
+        //    The sentence is about staging, not about undo: the undo log
+        //    survives the default destination. What it discloses is the more
+        //    surprising fact — the default destination removes nothing at the
+        //    click. The operator presses a control about
+        //    permanent removal and the page does not change. Without the
+        //    sentence his two readings are "it did not work" and "it worked and
+        //    the marks are just still drawn", and the second one ships a marked
+        //    file.
+        //
+        //    A build that drew the sentence below the button, or in a collapsed
+        //    region, or on the wrong destination, would satisfy every unit test
+        //    in `dialogs::redact` — those drive `staging_disclosure()` directly
+        //    and lay nothing out. Geometry is the one thing a headless test
+        //    cannot say.
+        let trace = session.trace()?;
+        if declared(&trace, ui_rect, DESTINATION_INTO_DOCUMENT_REGION).is_none() {
+            return Ok(Some(format!(
+                "★ THE DEFAULT DESTINATION IS NOT ON SCREEN. `{DESTINATION_INTO_DOCUMENT_REGION}` \
+                 was not declared, and unlike the replace row the application declares it for \
+                 every document — there is no file-system condition on it. So this is a build \
+                 that does not draw the control the operator asked for by name on 2026-09-04: \
+                 apply into the open document, and let Save decide where it lands."
+            )));
+        }
+        // AND THE APPLY-NOW ROW BESIDE IT. See the constant: its absence
+        // IS the state an operator reports as the feature having regressed.
+        if declared(&trace, ui_rect, DESTINATION_INTO_DOCUMENT_NOW_REGION).is_none() {
+            return Ok(Some(format!(
+                "★★★ THERE IS NO WAY TO APPLY THE REDACTION AND SEE IT. \
+                 `{DESTINATION_INTO_DOCUMENT_NOW_REGION}` was not declared, so the only \
+                 destination that touches the open document is the DEFERRED one — the \
+                 operator confirms, the page does not change, and the removal waits for a \
+                 save.\n\
+                 That is exactly what he reported on 2026-09-08: the redaction feature had \
+                 regressed back to giving him only a do-not-apply-yet button. The deferred \
+                 row is correct and is not the problem; this row is the other half. Both \
+                 are declared unconditionally, so an absence here has no innocent reading."
+            )));
+        }
+        let undo_note = declared(&trace, ui_rect, STAGING_NOTE_REGION);
+        if undo_note.is_none() {
+            return Ok(Some(format!(
+                "★★★ THE STAGING DISCLOSURE IS MISSING. `{STAGING_NOTE_REGION}` was not \
+                 declared with the default destination selected. On that destination the removal \
+                 does not happen at the click — it happens at the next Save — so the page does \
+                 not change and NOTHING else on screen says so. Without this sentence the \
+                 operator's two readings are that it did not work, and that it worked and the \
+                 marks are merely still drawn; the second one hands over a marked file. A build \
+                 that removed this sentence still passes every headless test in \
+                 `dialogs::redact`."
+            )));
+        }
+
+        region(&session.trace()?, ui_rect, ACK_REGION, REGION_PREFIX)?;
+        click_region(&session, driver, ui_rect, ACK_REGION, 16)?;
+        let confirm =
+            region(&session.trace()?, ui_rect, CONFIRM_REGION, REGION_PREFIX).map_err(|e| {
+                Error::new(format!(
+                    "{e}\n\
+                     The acknowledgement was clicked and the confirm control is still not \
+                     offered. Either the click missed the checkbox — there is no input-channel \
+                     confirmation for one — or the report carries residuals this fixture should \
+                     not produce, in which case the second acknowledgement is also required."
+                ))
+            })?;
+
+        // The geometry, now that both rects exist in the same layout. Both are
+        // published by the same dialog in the same viewport, so their `y` are
+        // comparable without conversion.
+        let note_rect = undo_note.expect("checked above");
+        if note_rect.max.y > confirm.min.y {
+            return Ok(Some(format!(
+                "★★★ THE STAGING DISCLOSURE IS NOT ABOVE THE CONFIRM CONTROL. \
+                 `{STAGING_NOTE_REGION}` ends at y={:.1} and `{CONFIRM_REGION}` begins at y={:.1}, \
+                 so the sentence saying nothing will be removed yet sits at or below the button \
+                 whose label is about a removal. It has to be read on the way to the control, \
+                 not found afterwards while wondering why the page is unchanged.",
+                note_rect.max.y, confirm.min.y
+            )));
+        }
+        report.note(format!(
+            "phase E3: the default destination arms the removal and writes nothing, and the \
+             staging disclosure ends at y={:.1}, above the confirm control at y={:.1}",
+            note_rect.max.y, confirm.min.y
+        ));
+
+        // --- PHASE E4: move to the write-now destination --------------------
+        //
+        // Deliberate, and said out loud rather than left as a click nobody
+        // explains: phases F–I are entirely about **a file** — that the source
+        // was not touched, that the output lacks the secret, that a second
+        // process can extract nothing from it — and the default destination
+        // produces no file at all. So the check selects *a new file* here.
+        //
+        // It selects the NEW FILE row rather than the replace row for the
+        // reason phase E2 already gives: clicking replace would have the
+        // harness overwrite its own fixture, and phase G then compares that
+        // fixture against the output.
+        //
+        // ⬜ **What this leaves unverified**, named rather than implied: the
+        // default destination's own end-to-end behaviour — that confirming it
+        // arms the removal, raises no file, leaves the session dirty, and that
+        // the NEXT Save writes a document with the content gone. That needs a
+        // different fixture strategy (arm, then Save, then read the file), and
+        // it is asserted headlessly instead by
+        // `app::save::tests::a_staged_document_saves_through_the_redaction_\
+        // writer_with_the_content_gone`,
+        // `…::a_document_with_a_staged_redaction_has_unsaved_edits` and
+        // `…::undoing_the_marks_under_an_armed_removal_refuses_the_save_by_name`.
+        //
+        // ⬜ **And the second thing this check does not do:** it never reaches
+        // `Phase::Staged`, so the *call the removal off*
+        // control (`redact-apply-cancel-staged`) is drawn by no driven run.
+        // Reaching it means confirming the default destination, closing the
+        // window and reopening it — which this check cannot do without
+        // abandoning phases F–I, since a staged document refuses the ordinary
+        // saves those phases depend on. It wants a check of its own and does
+        // not have one.
+        region(
+            &session.trace()?,
+            ui_rect,
+            DESTINATION_NEW_FILE_REGION,
+            REGION_PREFIX,
+        )?;
+        click_region(&session, driver, ui_rect, DESTINATION_NEW_FILE_REGION, 16)?;
+        // The undo note disappears with the destination, so the layout moves
+        // and the confirm control is somewhere else. Re-read it rather than
+        // clicking a fossil — `declared`'s own header records what happens to a
+        // check that does not.
+        region(&session.trace()?, ui_rect, CONFIRM_REGION, REGION_PREFIX).map_err(|e| {
+            Error::new(format!(
+                "{e}\n\
+                     The destination was changed to `a new file` and the confirm control is no \
+                     longer offered. Changing the destination retires the OVERWRITE \
+                     acknowledgement, which the new-file destination does not require — so if \
+                     the button is dead here, `RedactDialog::ready_to_confirm` is asking for a \
+                     tick at a checkbox that is not on screen."
+            ))
+        })?;
+        if declared(&session.trace()?, ui_rect, STAGING_NOTE_REGION).is_some() {
+            return Ok(Some(format!(
+                "★ THE STAGING DISCLOSURE IS STILL ON SCREEN on the `a new file` destination, \
+                 which really does write a file at the click. `{STAGING_NOTE_REGION}` says \
+                 nothing is removed yet and nothing is written yet, and both halves of that are \
+                 false here — a disclosure that is wrong is worse than one that is absent."
+            )));
+        }
+        report.note(
+            "phase E4: the destination is switched to `a new file`, and the staging disclosure \
+             is retired with it"
+                .to_owned(),
+        );
+
+        // --- PHASE F: write ------------------------------------------------
+        click_region(&session, driver, ui_rect, CONFIRM_REGION, 24)?;
+        let trace = session.trace()?;
+        let Some(written) = trace.last(WRITTEN_EVENT) else {
+            if let Some(failed) = trace.last(WRITE_FAILED_EVENT) {
+                return Ok(Some(format!(
+                    "★ THE WRITE WAS REFUSED AFTER THE OPERATOR CONFIRMED: `{}`. Every variant of \
+                     that refusal means no file was produced — including the one that matters \
+                     most, a proof that failed between the buffer and the syscall.",
+                    failed.raw
+                )));
+            }
+            return Ok(Some(format!(
+                "★ NOTHING WAS WRITTEN. The confirm control was clicked and there is no \
+                 `{WRITTEN_EVENT}` and no `{WRITE_FAILED_EVENT}` line, so either the click did \
+                 not land on a control that had just been declared, or the save seam \
+                 {SAVE_PATH_ENV} was not consulted and a real modal is waiting behind this \
+                 window. Trace: {}.",
+                session.trace_path().display()
+            )));
+        };
+        report.note(format!("phase F: `{}`", written.raw));
+        if written.get("verified") != Some("true") {
+            return Ok(Some(format!(
+                "★ the file was written with `verified=false`: `{}`. On this fixture that is a \
+                 residual the application could not classify, and the operator has been handed a \
+                 file it does not vouch for.",
+                written.raw
+            )));
+        }
+    }
+
+    // =======================================================================
+    // The evidence: the bytes, read by the harness, from the file system
+    // =======================================================================
+    if !target.is_file() {
+        return Ok(Some(format!(
+            "★ the application traced a successful write and there is no file at {}. The trace is \
+             written by the code under test, about itself; this is the half that is not.",
+            target.display()
+        )));
+    }
+    let output = std::fs::read(&target)
+        .map_err(|e| Error::new(format!("cannot read {}: {e}", target.display())))?;
+
+    // --- PHASE G: the source is untouched -------------------------------
+    //
+    // The most damaging thing this shell could do, and the one that cannot be
+    // undone by anybody: overwriting the file the content was removed from
+    // destroys the only remaining copy of it.
+    let after = std::fs::read(&fixture)
+        .map_err(|e| Error::new(format!("cannot re-read {}: {e}", fixture.display())))?;
+    if digest(&after) != before {
+        return Ok(Some(format!(
+            "★★ THE REDACTION WROTE OVER THE DOCUMENT THAT WAS OPENED. {} was {} bytes with \
+             digest {:016x} before the run and is {} bytes with digest {:016x} after it. That \
+             destroys the only remaining copy of the content the operator was removing, on the \
+             one operation least able to survive a mistake. `crate::redact` §4 and \
+             `crate::dialogs::redact::suggested_path` are what this is supposed to be prevented \
+             by.",
+            fixture.display(),
+            before.0,
+            before.1,
+            digest(&after).0,
+            digest(&after).1
+        )));
+    }
+    report.note("phase G: the document that was opened is byte-for-byte unchanged".to_owned());
+
+    // --- PHASE H: RUNS 2 AND 3 of the byte scan -------------------------
+    //
+    // Run 2 first, deliberately. It establishes that the scan is a valid
+    // instrument on THIS file before run 3 uses it to report an absence — see
+    // the module header's table. A writer that compressed its streams would
+    // hide both strings equally, and without this the check would read that as
+    // a successful redaction.
+    if !contains(&output, SURVIVOR.as_bytes()) {
+        return Ok(Some(format!(
+            "★ THE NEGATIVE CONTROL IS MISSING FROM THE OUTPUT. `{SURVIVOR}` is drawn on page 2, \
+             which no mark covered, and it is not in {} — so either the redaction destroyed a \
+             page it was never asked to touch, or the output's streams are compressed and this \
+             check's byte scan can no longer see anything in them. Both readings make the absence \
+             assertion below meaningless, which is why this is reported before it rather than \
+             after.",
+            target.display()
+        )));
+    }
+    if contains(&output, SECRET.as_bytes()) {
+        return Ok(Some(format!(
+            "★★ THE REDACTED TEXT IS STILL IN THE SAVED FILE. `{SECRET}` was marked, the \
+             application reported it removed and verified absent, and a byte scan of {} finds it. \
+             This is the failure `SALVAGE.md`'s Pass 72.0 note is about, arriving through the \
+             one path that was supposed to make it impossible.",
+            target.display()
+        )));
+    }
+    report.note(format!(
+        "phase H: {} is {} bytes — `{SECRET}` is absent from them and `{SURVIVOR}` is present",
+        target.display(),
+        output.len()
+    ));
+
+    // =======================================================================
+    // PHASE I: a SECOND PROCESS, which performed no redaction and holds
+    // none of the first one's state, cannot extract the redacted page's text
+    // =======================================================================
+    {
+        let (session, pointer) = launch_offscreen(
+            ctx,
+            report,
+            &target,
+            // A second save path, set and never used. Harmless, and cheaper
+            // than a second launch helper that differs in one field.
+            &ctx.out("redaction-unused.pdf"),
+            "redaction.reopen",
+        )?;
+        let driver = &pointer;
+        driving::click_mode_segment(&session, driver, ui_rect, MODE)?;
+        session.settle(16);
+
+        let canvas = session
+            .trace()?
+            .last(ctx.profile.vocab.canvas_event)
+            .map(|l| l.raw.clone());
+        let Some(canvas) = canvas else {
+            return Ok(Some(format!(
+                "★ the redacted file at {} did not draw in a fresh process — the canvas traced \
+                 nothing at all. A redaction that produces a file pdfcer cannot open has removed \
+                 the content and the document with it.",
+                target.display()
+            )));
+        };
+        report.note(format!("phase I: the redacted file re-opens — `{canvas}`"));
+
+        match extracted_chars(&session, driver, ui_rect, "the redacted output")? {
+            None => {
+                report.note(
+                    "phase I: a second process extracts NOTHING from the redacted page — \
+                     `text-copy-declined reason=nothing-to-copy`"
+                        .to_owned(),
+                );
+            }
+            Some(chars) => {
+                return Ok(Some(format!(
+                    "★★ A SECOND PROCESS STILL EXTRACTS {chars} CHARACTER(S) FROM THE REDACTED \
+                     PAGE. pdfcer read {extracted_before} character(s) from page 1 of the fixture \
+                     and reads {chars} from page 1 of {} — through the same extraction \
+                     `pdfcer extract-text` uses, which is the tool an operator would reach for \
+                     to get the text back out. The byte scan in phase H found nothing, so the \
+                     text has survived in a form that scan cannot see.",
+                    target.display()
+                )));
+            }
+        }
+    }
+
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **The two strings this check turns on are in the fixture it generates.**
+    #[test]
+    fn the_generated_fixture_contains_both_strings() {
+        let bytes = fixture_bytes();
+        assert!(
+            contains(&bytes, SECRET.as_bytes()),
+            "the secret is not in the fixture, so every absence assertion in this check would \
+             pass vacuously"
+        );
+        assert!(
+            contains(&bytes, SURVIVOR.as_bytes()),
+            "the negative control is not in the fixture, so a build that emitted an empty \
+             document would pass"
+        );
+        assert!(
+            bytes.starts_with(b"%PDF-1.7"),
+            "the fixture must be a PDF at all"
+        );
+        assert!(
+            bytes.ends_with(b"%%EOF\n"),
+            "…with a trailer the parser can find"
+        );
+    }
+
+    /// **The two strings cannot be confused with each other, or with
+    /// anything a producer emits.**
+    #[test]
+    fn the_secret_and_the_survivor_are_unrelated_strings() {
+        assert!(!SECRET.contains(SURVIVOR));
+        assert!(!SURVIVOR.contains(SECRET));
+        assert!(!SECRET.starts_with(&SURVIVOR[..4]));
+        assert!(
+            SECRET.len() >= 8 && SURVIVOR.len() >= 8,
+            "a short token can be absent from a file by luck, and a proof that can pass by luck \
+             proves nothing"
+        );
+    }
+
+    /// **The instrument registers a presence and an absence.**
+    #[test]
+    fn the_byte_scan_answers_both_ways() {
+        assert!(contains(b"abcdefg", b"cde"));
+        assert!(!contains(b"abcdefg", b"xyz"));
+        assert!(!contains(b"abc", b"abcd"), "a needle longer than the hay");
+        assert!(!contains(b"abc", b""), "an empty needle matches nothing");
+        assert!(contains(b"abc", b"abc"), "the whole hay");
+    }
+
+    /// The digest notices a flipped bit and a truncation.
+    ///
+    /// Phase G's whole verdict rests on it, and phase G is the one that catches
+    /// the most damaging failure available to this feature.
+    #[test]
+    fn the_digest_notices_a_change() {
+        let a = fixture_bytes();
+        let mut b = a.clone();
+        let last = b.len() - 10;
+        b[last] ^= 0x01;
+        assert_ne!(digest(&a), digest(&b), "a flipped bit");
+        b.truncate(a.len() - 1);
+        assert_ne!(digest(&a), digest(&b), "a truncation");
+        assert_eq!(digest(&a), digest(&fixture_bytes()), "and is stable");
+    }
+
+    /// The region and command names match what the application publishes.
+    #[test]
+    fn the_selectors_match_the_applications_own_names() {
+        assert_eq!(REDACT.0, format!("{ITEM_PREFIX}{}", REDACT.1));
+        assert_eq!(
+            COPY_PAGE_TEXT.0,
+            format!("{ITEM_PREFIX}{}", COPY_PAGE_TEXT.1)
+        );
+        for name in [
+            WHOLE_PAGE_REGION,
+            APPLY_REGION,
+            ACK_REGION,
+            CONFIRM_REGION,
+            DESTINATION_REPLACE_REGION,
+            DESTINATION_INTO_DOCUMENT_REGION,
+            DESTINATION_NEW_FILE_REGION,
+            STAGING_NOTE_REGION,
+        ] {
+            assert!(
+                name.starts_with(REGION_PREFIX),
+                "`{name}` is not under the prefix this check lists for its SKIP reasons, so a \
+                 failure to find it would report an unhelpfully empty list"
+            );
+        }
+        assert_eq!(PROTECT_TAB.0, format!("ribbon.tab.{}", PROTECT_TAB.1));
+        assert_eq!(FILE_TAB.0, format!("ribbon.tab.{}", FILE_TAB.1));
+    }
+}

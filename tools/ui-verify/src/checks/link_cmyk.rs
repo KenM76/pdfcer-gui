@@ -7,7 +7,7 @@
 use super::band_cmyk::colour_arity;
 use super::dimdrive::{click_on, pick_space, press, run_on};
 use super::links::{FIXTURE, ON_LINK};
-use super::stroke_style::into_view;
+use crate::checks::dimdrive::into_view;
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

@@ -16,7 +16,7 @@
 //! the picture and `kind=text pages=2` for the text, read from the new
 //! document's own pages.
 
-use super::os_image_paste::{self as osp, ClipGuard};
+use crate::checks::clipdrive::{self as osp, ClipGuard};
 use crate::checks::driving::{declared_in, declared_names, list};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;

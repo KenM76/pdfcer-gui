@@ -1,0 +1,17 @@
+# ui-verify-security: signing, digital IDs, trust, revocation, passwords, encryption, redaction, metadata and the delete gates.
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-security"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's security checks: signing, digital IDs, trust, revocation, passwords, encryption, redaction, metadata and the delete gates."
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }

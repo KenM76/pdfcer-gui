@@ -352,3 +352,36 @@ pub fn await_line(session: &Session, name: &str) -> Result<Option<crate::trace::
     }
     Ok(None)
 }
+
+/// Aim a document point at the canvas as it is laid out **right now**.
+pub fn aim(
+    ctx: &CheckContext,
+    session: &Session,
+    page: PageGeometry,
+    at: DocPoint,
+) -> Result<crate::coords::ScreenPoint> {
+    Ok(session
+        .frame()?
+        .to_screen(aim_window(ctx, session, page, at)?))
+}
+
+/// The newest `name` line after `mark` satisfying `ok`, waiting up to 30 settles.
+pub fn await_line_where(
+    session: &Session,
+    name: &str,
+    mark: usize,
+    ok: impl Fn(&crate::trace::TraceLine) -> bool,
+) -> Result<Option<crate::trace::TraceLine>> {
+    for _ in 0..30 {
+        let trace = session.trace()?;
+        if let Some(line) = trace
+            .events(name)
+            .filter(|l| l.lineno > mark && ok(l))
+            .last()
+        {
+            return Ok(Some(line.clone()));
+        }
+        session.settle(10);
+    }
+    Ok(None)
+}

@@ -7,7 +7,8 @@
 
 use super::dimdrive::{Fixture, launch_with, press};
 use super::multiselect::step;
-use super::print_shop::{OUTPUT_SWITCH, OUTPUT_TRACE, await_line};
+use super::print_shop::{OUTPUT_SWITCH, OUTPUT_TRACE};
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

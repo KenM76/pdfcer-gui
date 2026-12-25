@@ -352,3 +352,70 @@ pub fn into_view_of(
     }
     Ok(())
 }
+
+/// `stroke-style-shown`: what the Line and opacity section displays.
+const STYLE_SHOWN: &str = "stroke-style-shown"; // ui-text-exempt: a trace event name, never displayed
+
+/// Click `region`, replace its text with `text`, and press Enter.
+pub fn type_into(
+    ctx: &CheckContext,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    region: &str,
+    text: &str,
+) -> Result<()> {
+    into_view(ctx, session, pointer, region)?;
+    let vp = declared_in(&session.trace()?, ui_rect_event(ctx)?, region).and_then(|(_, vp)| vp);
+    press(ctx, session, pointer, region)?;
+    pointer.key(session, vp.as_deref(), "A", Some("ctrl"))?;
+    pointer.type_text(session, vp.as_deref(), text)?;
+    pointer.key(session, vp.as_deref(), "Enter", None)?;
+    session.settle(40);
+    Ok(())
+}
+
+/// The last `stroke-style-shown` line after trace line `mark`, or a token
+/// saying there was none, which every caller's assertion then rejects.
+pub fn shown_since(session: &Session, mark: usize) -> Result<String> {
+    Ok(session
+        .trace()?
+        .last_after(STYLE_SHOWN, mark)
+        .map_or_else(|| format!("<no {STYLE_SHOWN} line>"), |l| l.raw.clone()))
+}
+
+/// `annot-select`: what a click selected.
+pub const SELECTED: &str = "annot-select"; // ui-text-exempt: a trace event name, never displayed
+/// The fixture's dimension runs (100,150)→(300,150) with a 30 pt standoff,
+/// whose side is the engine's; both candidates for its line, left of centre.
+const LINE_CANDIDATES: [(f64, f64); 2] = [(130.0, 180.0), (130.0, 120.0)];
+
+/// The last `annot-select` after `mark` names a ce dimension.
+pub fn selected_after(session: &Session, mark: usize) -> Result<Option<String>> {
+    Ok(session
+        .trace()?
+        .last_after(SELECTED, mark)
+        .filter(|l| l.get("kind") == Some("CeDimension"))
+        .map(|l| l.raw.clone()))
+}
+
+/// Select the dimension by its line; the window y of the line click.
+pub fn select_by_line(
+    ctx: &CheckContext,
+    session: &Session,
+    pointer: &ScriptedPointer,
+) -> Result<f32> {
+    for at in LINE_CANDIDATES {
+        let mark = session.trace()?.mark();
+        click_page(ctx, session, pointer, at)?;
+        if selected_after(session, mark)?.is_some() {
+            let mapping =
+                CanvasMapping::from_trace(&session.trace()?, &ctx.profile.vocab, PAGE, 0)?;
+            return Ok(mapping.doc_to_window(DocPoint::new(0, at.0, at.1))?.y());
+        }
+    }
+    Err(Error::new(format!(
+        "a click on either side of the fixture's ce dimension at 30 pt selected nothing, so the \
+         Select tool is not armed or the fixture changed. Trace: {}.",
+        session.trace_path().display()
+    )))
+}

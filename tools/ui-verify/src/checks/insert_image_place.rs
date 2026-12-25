@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/insert_image_place.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, frame_of, list};
-use crate::checks::text_selection::aim;
+use crate::checks::shared::aim;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

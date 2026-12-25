@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/form_part_copy.md`.
 
 use super::dimdrive::press_on_tab;
-use super::os_image_paste::ClipGuard;
+use crate::checks::clipdrive::ClipGuard;
 use crate::checks::form_node_move::{enter_leaf_at, run_body};
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;

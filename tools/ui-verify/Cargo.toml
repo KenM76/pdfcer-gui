@@ -55,6 +55,12 @@ path = "src/main.rs"
 ui-verify-pixels = { path = "../ui-verify-pixels" }
 # The harness: launching, input, trace, the Check contract and shared drive helpers.
 ui-verify-core = { path = "../ui-verify-core" }
+# The measure checks.
+ui-verify-measure = { path = "../ui-verify-measure" }
+# The model3d checks.
+ui-verify-model3d = { path = "../ui-verify-model3d" }
+# The security checks.
+ui-verify-security = { path = "../ui-verify-security" }
 # The ocr checks.
 ui-verify-ocr = { path = "../ui-verify-ocr" }
 # The fonts checks.

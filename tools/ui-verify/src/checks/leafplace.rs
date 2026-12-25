@@ -11,7 +11,7 @@
 use super::dimdrive::{click_on, press, run_on};
 use super::form_node_move::{enter_leaf_at, run_body};
 use super::nudgecontent::{BOXES, INVOKE, RED_ONLY, last_geometry};
-use super::stroke_style::{into_view, type_into};
+use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::Result;

@@ -5,9 +5,10 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/field_highlight.md`.
 
 use super::dimdrive::launch_path;
-use super::print_shop::{VIEW_TAB, await_line, press};
+use super::print_shop::{VIEW_TAB, press};
 use super::undrawn_fields::{TextBox, capture_rect, text_boxes};
 use crate::checks::driving;
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::{Error, Result};

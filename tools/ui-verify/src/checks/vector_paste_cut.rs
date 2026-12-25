@@ -5,9 +5,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/vector_paste_cut.md`.
 
+use crate::checks::clipdrive::{at, count, rect, show};
 use crate::checks::cross_window_paste::{CAPTURE_ENV, click, to_edit_tab};
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
-use crate::checks::os_image_paste::{at, count, rect, show};
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

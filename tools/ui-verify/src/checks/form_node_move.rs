@@ -115,7 +115,7 @@ fn enter_and_read_properties(
         )));
     }
     // Properties scrolls; reachable is the bar, not drawn above the fold.
-    super::stroke_style::into_view(ctx, session, pointer, LEAF_REGION)?;
+    crate::checks::dimdrive::into_view(ctx, session, pointer, LEAF_REGION)?;
     let trace = session.trace()?;
     if driving::declared(&trace, ui_rect, LEAF_REGION).is_none() {
         return Ok(Some(format!(

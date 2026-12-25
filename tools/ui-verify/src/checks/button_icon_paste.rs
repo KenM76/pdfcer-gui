@@ -11,7 +11,7 @@
 //! the panel re-reads `icon=absent`.
 
 use super::button_icon::{self as bi, APPLIED, FIELD};
-use super::os_image_paste::{self as osp, ClipGuard};
+use crate::checks::clipdrive::{self as osp, ClipGuard};
 use crate::checks::{Check, CheckContext};
 use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;

@@ -11,7 +11,7 @@ use super::dimdrive::{
     Fixture, click_on, launch_path, launch_with, press, press_on_tab, ui_rect_event,
 };
 use super::savedannots::{last_definitions, numbers_after, references_after};
-use super::stroke_style::into_view;
+use crate::checks::dimdrive::into_view;
 use crate::checks::driving::declared_in;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};

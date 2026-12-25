@@ -5,7 +5,7 @@
 
 use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
 use super::links::drew_after;
-use super::stroke_style::into_view;
+use crate::checks::dimdrive::into_view;
 use crate::checks::driving::declared_in;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};

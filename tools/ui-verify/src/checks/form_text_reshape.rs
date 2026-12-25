@@ -6,9 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/form_text_reshape.md`.
 
+use crate::checks::dimdrive::type_into;
 use crate::checks::driving;
 use crate::checks::form_node_move::{enter_leaf_at, run_body_with};
-use crate::checks::stroke_style::type_into;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{PageGeometry, WindowPoint};
 use crate::error::{Error, Result};

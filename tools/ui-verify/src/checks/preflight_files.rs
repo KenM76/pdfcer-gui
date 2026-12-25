@@ -7,7 +7,7 @@
 use std::path::Path;
 
 use super::dimdrive::{Fixture, launch_with, press};
-use super::print_shop::await_line;
+use crate::checks::shared::await_line_where as await_line;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::{Error, Result};

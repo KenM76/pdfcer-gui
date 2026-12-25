@@ -8,13 +8,23 @@ pub use crate::report::CheckReport;
 
 /// Launching with Add text armed, and pressing a region in its own viewport.
 pub mod addtextdrive;
+/// The chunk painter's verdict and the names chunk checks wait on.
+pub mod chunks;
+/// The clipboard guard, the paste launch and where a pasted picture landed.
+pub mod clipdrive;
 pub mod comments_census;
 pub mod dimdrive;
+/// Launching with a command run on opening, by default Document properties.
+pub mod docpropsdrive;
 pub mod driving;
+/// Dropping a file on the canvas and answering its question.
+pub mod dropdrive;
 /// Fixtures more than one family drives.
 pub mod fixtures;
 /// Shift-click, marquee, save and saved-edge steps shared by the multi-select checks.
 pub mod multiselect;
+/// Answering the password prompt behind a scripted pointer.
+pub mod passworddrive;
 pub mod picking;
 pub mod planted;
 pub mod properties_pane;
