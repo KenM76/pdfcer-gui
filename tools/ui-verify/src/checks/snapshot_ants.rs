@@ -8,7 +8,8 @@
 
 use std::time::Duration;
 
-use super::snapshot_box::{BOX_REGION, FROM, GROUPS, ITEM, Rig, TAB, TO, laid_box, launch};
+use super::snapshot_box::{BOX_REGION, FROM, GROUPS, ITEM, TAB, TO, laid_box};
+use crate::checks::snaprig::{Rig, launch};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::Result;

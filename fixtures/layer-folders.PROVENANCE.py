@@ -2,7 +2,7 @@
 """Build `fixtures/layer-folders.pdf`: six painted layers whose `/D /Order`
 nests them under two labelled folders and one parent layer.
 
-Used by `tools/ui-verify/src/checks/layer_folders.rs`
+Used by `tools/ui-verify-pages/src/checks/layer_folders.rs`
 (`layer_folders_show_and_reorganise`). The tree it declares, as
 `pdfcer_core::layers::Layers::order` reads it:
 

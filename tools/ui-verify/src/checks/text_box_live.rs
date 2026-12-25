@@ -4,9 +4,9 @@
 //! appear in it as typed, in the engine's own appearance, and Ctrl+Enter
 //! writes the annotation. Driven with the scripted pointer, off the desktop.
 
-use super::annot_multiselect::FIXTURE;
 use super::dimdrive::run_on;
 use super::multiselect::{after, step};
+use crate::checks::annotsdrive::FIXTURE;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::{Error, Result};

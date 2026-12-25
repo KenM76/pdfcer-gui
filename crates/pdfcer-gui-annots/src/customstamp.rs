@@ -165,7 +165,7 @@ mod tests {
     //! document to reach it would be measuring the engine.
     //!
     //! The rest of the route is measured by DRIVING it, in
-    //! `tools/ui-verify/src/checks/custom_stamp.rs`
+    //! `tools/ui-verify-annots/src/checks/custom_stamp.rs`
     //! (`custom_stamp_reaches_the_page`): it arms Markup ▸ Stamp, presses one
     //! of the operator's own stamps in the gallery, drags a rectangle of the
     //! wrong shape, and asserts on `custom-stamp-placed distorted=true` plus

@@ -7,9 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/snapshot_two_copies.md`.
 
-use super::snapshot_box::{GROUPS, ITEM, Rig, TAB, laid_box, launch};
+use super::snapshot_box::{GROUPS, ITEM, TAB, laid_box};
 use super::snapshot_copy::clear;
 use crate::checks::clipdrive::ClipGuard;
+use crate::checks::snaprig::{Rig, launch};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::Result;

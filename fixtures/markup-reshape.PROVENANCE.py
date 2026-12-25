@@ -6,7 +6,7 @@ closed heads, for re-spanning a text markup and filling a line's arrowheads.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/markup_reshape.rs`. One 400 x 400 page.
+Driven by `tools/ui-verify-annots/src/checks/markup_reshape.rs`. One 400 x 400 page.
 The text is Courier 12 pt, so every character is 7.2 pt wide and a caret's x is
 `40 + 7.2 * index`:
 

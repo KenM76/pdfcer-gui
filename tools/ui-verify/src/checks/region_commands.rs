@@ -13,7 +13,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/region_commands.md`.
 
 use super::snapshot_ants::shot;
-use super::snapshot_box::{BOX_REGION, Rig, laid_box, launch_with};
+use super::snapshot_box::{BOX_REGION, laid_box};
+use crate::checks::snaprig::{Rig, launch_with};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::Result;

@@ -1,0 +1,398 @@
+//! `geometry_fields_resize_a_shape` — **the typed X/Y/W/H route**, driven end
+//! to end against the operator's own drawing.
+//!
+//! Design and rationale: `docs/modules/ui-verify-forms/checks/geometry_fields.md`.
+
+use crate::checks::driving::{self, SHELL_DIAG_ENV, click_mode_segment};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The mode whose canvas may select page content.
+const MODE: &str = "edit";
+/// The geometry section's own region — its presence is the precondition.
+const SECTION_REGION: &str = "properties.geometry";
+/// The Width spinner.
+const WIDTH_REGION: &str = "properties.geometry.width";
+/// The Apply button.
+const APPLY_REGION: &str = "properties.geometry.apply";
+
+/// How many scroll notches to spend looking for Apply below the fold.
+const SCROLL_ATTEMPTS: usize = 6;
+/// `resize-scale sx=… sy=… ax=… ay=…` — raised by `resizing::action` itself,
+/// so it is the line BOTH routes emit.
+const COMMIT_EVENT: &str = "resize-scale";
+/// `resize-declined reason=…`.
+const DECLINED_EVENT: &str = "resize-declined";
+/// The label `vector_edit` traces when the edit reached the engine.
+const APPLIED: &str = "transform-objects-applied";
+
+/// How far to scrub the Width field, in screen pixels.
+const SCRUB_PX: f32 = 80.0;
+
+/// What [`GeometryFieldsTakeTypedArithmetic`] types into Width. Relative entry
+/// (the leading `*`), precedence, and two units whose terms cancel only if `px`
+/// is the CSS pixel and `in` is 72 pt, so the one right answer is exactly
+/// double. A box that ignored units, read `px` as a point, or re-applied the
+/// `*2` on each keystroke lands somewhere else.
+const TYPED: &str = "*2 + 96px - 1in";
+/// The factor [`TYPED`] must produce.
+const TYPED_SX: f64 = 2.0;
+
+/// How the Width field is changed.
+#[derive(Clone, Copy)]
+enum How {
+    Scrub,
+    Type,
+}
+
+/// See the module documentation.
+pub struct GeometryFieldsResizeAShape;
+
+impl Check for GeometryFieldsResizeAShape {
+    fn name(&self) -> &'static str {
+        "geometry_fields_resize_a_shape"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the Properties panel's X/Y/W/H fields accept a number and Apply commits nothing — the \
+         typed route to a resize looking available and being inert, which is the same defect \
+         shape the eight grips had for the whole life of the project"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        let mut report = CheckReport::new(self.name(), self.defect());
+        match drive(ctx, &mut report, How::Scrub) {
+            Ok(Some(failure)) => report.fail(failure),
+            Ok(None) => report.pass(),
+            Err(why) => report.from_error(&why),
+        }
+    }
+}
+
+/// Typing arithmetic with units into Width: the operator's own example, "add 10
+/// px to the current position by typing + 10px".
+pub struct GeometryFieldsTakeTypedArithmetic;
+
+impl Check for GeometryFieldsTakeTypedArithmetic {
+    fn name(&self) -> &'static str {
+        "geometry_fields_take_typed_arithmetic"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a value box refuses or misreads a typed expression with units, or applies a relative \
+         entry once per keystroke, so `+10px` moves the object by a different amount than typed"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        let mut report = CheckReport::new(self.name(), self.defect());
+        match drive(ctx, &mut report, How::Type) {
+            Ok(Some(failure)) => report.fail(failure),
+            Ok(None) => report.pass(),
+            Err(why) => report.from_error(&why),
+        }
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport, how: How) -> Result<Option<String>> {
+    let vocab = &ctx.profile.vocab;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new("no --pdf. This check needs a drawing with a selectable shape on page 1.")
+    })?;
+    let target = ctx.target.ok_or_else(|| {
+        Error::new(
+            "no --doc-point. Pass PAGE,X,Y in PDF user space naming a point where the fixture \
+             has a selectable SHAPE. There is deliberately no default: a click on empty page \
+             is symptom-identical to a broken hit test.",
+        )
+    })?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check clicks a mode segment, clicks page \
+             content, scrubs a spinner and presses a button. Reported as SKIPPED rather than \
+             passed.",
+        ));
+    }
+    let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(
+        &exe,
+        ctx.out(match how {
+            How::Scrub => "geometry_fields.trace.txt",
+            How::Type => "geometry_fields_typed.trace.txt",
+        }),
+    );
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(40);
+    let driver = Driver::new(session.window());
+
+    // --- 1: Edit, the one mode whose canvas selects content ----------------
+    click_mode_segment(&session, &driver, ui_rect, MODE)?;
+    session.settle(20);
+
+    // --- 2: select the shape -----------------------------------------------
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, vocab, page, target.page)?;
+    let window_point = mapping.doc_to_window(DocPoint::new(target.page, target.x, target.y))?;
+    let frame = session.frame()?;
+    driver.click_at(frame.to_screen(window_point))?;
+    session.settle(20);
+
+    // --- 3: the section must be on screen ----------------------------------
+    //
+    // A SKIP, not a FAIL, and the distinction is the whole reason this branch
+    // has its own paragraph. The section draws only in an arrangement where the
+    // Properties panel is mounted, and which panels are mounted is the
+    // operator's saved dock layout — a property of the profile the harness
+    // launched with, not of the feature. Failing here would report "editable
+    // geometry is broken" for a run whose only fault was a dock arrangement,
+    // A harness must not blame the program for a condition the harness
+    // itself set up.
+    let trace = session.trace()?;
+    let Some(_section) = driving::declared(&trace, ui_rect, SECTION_REGION) else {
+        return Err(Error::new(format!(
+            "no `{SECTION_REGION}` region after selecting, so either the Properties panel is \
+             not mounted in this profile's `{MODE}` arrangement, or the click selected \
+             something the section declines by design — an annotation, several objects at \
+             once, or a text run. Both are honest states rather than defects, which is why \
+             this is SKIPPED. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    report.note("the geometry section drew, so a single path object is selected");
+
+    // --- 4: change Width: scrub it, or type an expression -----------------
+    let width = driving::declared(&trace, ui_rect, WIDTH_REGION).ok_or_else(|| {
+        Error::new(format!(
+            "the section drew and published no `{WIDTH_REGION}`. That is a shell defect rather \
+             than a fixture one, but it is reported as a SKIP because the harness cannot tell \
+             the two apart from here."
+        ))
+    })?;
+    let frame = session.frame()?;
+    if let How::Type = how {
+        driver.click_at(frame.declared_center(width))?;
+        session.settle(10);
+        driver.type_ascii(TYPED)?;
+        driver.press(crate::sys::vk::ENTER)?;
+        session.settle(20);
+        report.note(format!("typed `{TYPED}` into Width and pressed Enter"));
+    } else {
+        scrub(&driver, &frame, width)?;
+        session.settle(20);
+    }
+
+    // --- 5: press Apply ----------------------------------------------------
+    //
+    // The rect is re-read AFTER the scrub. Apply is `add_enabled`, and an
+    // enabled button and a disabled one are the same size — but the section
+    // above it is not: a wider number is a wider spinner row under
+    // `horizontal`, and a panel narrow enough to wrap moves everything below.
+    // Reading the rect before the scrub would be the read-then-act interval
+    // `driving::stable_rect`'s doc comment describes, in its cheapest form.
+    // SCROLL TO IT FIRST. The Properties panel is a `ScrollArea`, and in
+    // an ordinary dock layout its slot is shorter than its content, so Apply —
+    // which sits directly under the four fields — can be a dozen points below
+    // the panel's viewport while still having a declared rect.
+    //
+    // **A rect outside its own scroll viewport is a coordinate that clicks
+    // the canvas.** Pressing it hits nothing, the trace shows no commit and no
+    // decline, and the check reports a dead button over an application in which
+    // the button was never broken because it was never pressed. That failure
+    // reads as a defect and gets filed as one.
+    //
+    // Two things keep it shut. The application publishes these regions with
+    // `ui_rect_visible`, so a control nobody can see is not offered as a target
+    // at all — an absent region is a far better answer than a present one that
+    // cannot be clicked. And this loop does what the operator would do: scrolls
+    // the panel until Apply is on screen.
+    //
+    // Scrolling at the WIDTH FIELD's centre rather than at the section's,
+    // because the section rect shrinks as its content scrolls out of view and a
+    // point derived from it walks. The width field is what the scrub just
+    // used, so it is known-good and known-inside the panel.
+    let mut apply = None;
+    for attempt in 0..SCROLL_ATTEMPTS {
+        let trace = session.trace()?;
+        if let Some(rect) = driving::declared(&trace, ui_rect, APPLY_REGION) {
+            apply = Some(rect);
+            if attempt > 0 {
+                report.note(format!(
+                    "Apply was below the panel's fold; {attempt} scroll notch(es) brought it \
+                     into view. That is what an operator does, and it is not a defect — the \
+                     Properties panel is a scroll area and its slot is shorter than its content"
+                ));
+            }
+            break;
+        }
+        let Some(field) = driving::declared(&trace, ui_rect, WIDTH_REGION) else {
+            return Err(Error::new(format!(
+                "the Width field stopped being visible while scrolling for Apply, so there is \
+                 nothing left to aim at. Trace: {}.",
+                session.trace_path().display()
+            )));
+        };
+        driver.scroll_at(session.frame()?.declared_center(field), -1)?;
+        session.settle(12);
+    }
+    // Evidence before the verdict, on the path that gives up. A layout
+    // question has exactly one oracle — a rendered screenshot — and "the button
+    // is not on screen" is a layout question. Without this, the next reader has
+    // six scroll notches and a coordinate and no way to see what the panel
+    // actually looked like.
+    if apply.is_none() {
+        let shot = ctx.out("geometry_fields.no-apply.png");
+        if crate::capture::window_to_png(&session, &shot).is_ok() {
+            report.artifact(shot);
+            report.note(
+                "the window is saved beside the trace: look at the Properties panel and see whether Apply is below its fold, off the window, or absent altogether — those are three different problems and the coordinates alone cannot tell them apart",
+            );
+        }
+    }
+    let apply = apply.ok_or_else(|| {
+        Error::new(format!(
+            "no `{APPLY_REGION}` region after scrubbing the Width field and scrolling the \
+             Properties panel {SCROLL_ATTEMPTS} times. The button is published with \
+             `ui_rect_visible`, so an absent region means it is not on screen — the panel's \
+             slot may be too short for even the scrolled position to reveal it. SKIPPED rather \
+             than failed: a button that was never pressed proves nothing about pressing it. \
+             Trace: {}.",
+            session.trace_path().display()
+        ))
+    })?;
+    let commits_before = trace.events(COMMIT_EVENT).count();
+    let frame = session.frame()?;
+    driver.click_at(frame.declared_center(apply))?;
+    session.settle(30);
+
+    // --- 6: the verdict ----------------------------------------------------
+    let trace = session.trace()?;
+    let Some(commit) = trace.events(COMMIT_EVENT).nth(commits_before) else {
+        let declined = trace
+            .events(DECLINED_EVENT)
+            .filter_map(|l| l.get("reason").map(str::to_owned))
+            .last();
+        return Ok(Some(match declined {
+            Some(reason) => format!(
+                "Apply was pressed and the resize was DECLINED: reason={reason}. The typed \
+                 route reaches the same six refusals as the grips, deliberately, so this is a \
+                 real answer rather than a silence — but `NotAPath` here means the click aimed \
+                 at text or a picture and the section should not have drawn at all, which IS a \
+                 defect. Trace: {}.",
+                session.trace_path().display()
+            ),
+            None if matches!(how, How::Type) => format!(
+                "typed `{TYPED}` into Width, pressed Enter and Apply, and nothing committed or \
+                 declined. Either the box refused the expression (its tooltip names why) and \
+                 kept the old width, so Apply stayed greyed; or the click did not enter the \
+                 box's text mode and the keys went elsewhere. Trace: {}.",
+                session.trace_path().display()
+            ),
+            None => format!(
+                "★ THE WIDTH FIELD WAS SCRUBBED BY {SCRUB_PX:.0} PIXELS AND APPLY COMMITTED \
+                 NOTHING AND DECLINED NOTHING.\n\
+                 Three candidates, in the order worth checking. (1) **Apply stayed greyed** — \
+                 `differs_from` compares the draft to the bounds it was seeded from, so a \
+                 `sync` whose stamp is recomputed too eagerly wipes the scrub before the button \
+                 is read, and the operator sees fields that accept a number and a button that \
+                 never lights. (2) **The scrub did not land** — the drag missed the spinner, \
+                 which the trace shows as an unchanged Width row rect. (3) **`plan` returned an \
+                 empty plan** — its width comparison inverted. Only the first is a defect the \
+                 operator would report as 'the fields do nothing', and it is the likeliest. \
+                 Trace: {}.",
+                session.trace_path().display()
+            ),
+        }));
+    };
+
+    let sx: f64 = commit.get("sx").and_then(|v| v.parse().ok()).unwrap_or(0.0);
+    report.note(format!("★ Apply committed a scale: `{}`", commit.raw));
+    if let How::Type = how {
+        if (sx - TYPED_SX).abs() > 0.005 {
+            return Ok(Some(format!(
+                "typed `{TYPED}` into Width, whose one right reading is exactly double, and \
+                 Apply committed sx={sx:.4}. Near 4 means the relative `*2` applied more than \
+                 once; 2 plus a little means `px` or `in` was misread. Trace: {}.",
+                session.trace_path().display()
+            )));
+        }
+        report.note("★★ the typed expression read as exactly double");
+    }
+    if sx <= 1.0 && matches!(how, How::Scrub) {
+        return Ok(Some(format!(
+            "★ THE WIDTH WAS SCRUBBED UPWARD AND THE SHAPE DID NOT GET WIDER: sx={sx:.4}.\n\
+             A factor at or below 1 from a rightward scrub means either the scrub ran the wrong \
+             way (an `egui` DragValue increases to the right, always) or `plan` divided the old \
+             width by the new one. The second is the interesting failure: it produces a \
+             perfectly working button that shrinks what the operator widened, and no unit test \
+             in `properties::geometry` would catch it unless it asserted the DIRECTION, which \
+             `resizing_it_pivots_on_the_stated_corner` does."
+        )));
+    }
+
+    if trace.last(APPLIED).is_none() {
+        return Ok(Some(format!(
+            "Apply computed `{}` and no `{APPLIED}` line followed, so the action was raised and \
+             its apply arm never ran. Nothing reached the document, which from a chair is \
+             indistinguishable from the button doing nothing. Trace: {}.",
+            commit.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note("★★ the typed width reached the engine through `transform_objects`");
+    Ok(None)
+}
+
+/// Scrub Width rightward by [`SCRUB_PX`].
+fn scrub(
+    driver: &Driver,
+    frame: &crate::coords::WindowFrame,
+    width: crate::geom::LRect,
+) -> Result<()> {
+    let from = frame.declared_at(width, 0.7, 0.5);
+    // Fractions rather than added pixels — `coords`' rule is that a coordinate
+    // is produced by a conversion and never assembled. The fraction is computed
+    // from the spinner's own width so the travel is the same number of screen
+    // pixels whatever the panel's width happens to be.
+    let w = (width.max.x - width.min.x).max(1.0);
+    let to = frame.declared_at(width, 0.7 + SCRUB_PX / w, 0.5);
+    driver.drag(from, to)
+}

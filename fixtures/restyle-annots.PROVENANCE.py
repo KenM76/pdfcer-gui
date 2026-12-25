@@ -6,7 +6,7 @@ drew, for the Properties panel's restyle rows and its redraw offer.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/annot_restyle.rs`. One 400 x 400 page;
+Driven by `tools/ui-verify-annots/src/checks/annot_restyle.rs`. One 400 x 400 page;
 `/Annots` order is the index space the checks address:
 
     0  /FreeText  [40 300 240 340]  border 1 pt black, background pale yellow,

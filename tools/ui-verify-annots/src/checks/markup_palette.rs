@@ -1,0 +1,674 @@
+//! `a_new_markup_is_drawn_in_acrobats_red` — the colour an operator's first
+//! comment shape actually comes out of the program, measured off the glass.
+//!
+//! Design and rationale: `docs/modules/ui-verify-annots/checks/markup_palette.md`.
+
+use crate::checks::driving::SHELL_DIAG_ENV;
+use crate::checks::shared::aim;
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::geom::{LRect, PixRect, Pt};
+use crate::image::{Image, Rgb};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// Review mode, then arm the rectangle tool — both through the harness seam
+/// rather than through ribbon clicks.
+const INVOKE: &str = "mode.review,markup.rectangle";
+
+/// The line the canvas writes when a shape is authored.
+const COMMIT_EVENT: &str = "markup-commit";
+
+/// The line the apply arm writes when the engine has authored it.
+const APPLY_EVENT: &str = "add-markup";
+
+/// **Acrobat's markup red**, `#DB3425` — `canvas::markup::palette::MARKUP_RED`.
+const ACROBAT_RED: Rgb = Rgb {
+    r: 219,
+    g: 52,
+    b: 37,
+};
+
+/// Two colours this shell has actually drawn shapes in, named so a failure can
+/// say *which* wrong answer it got.
+const NEAR_MISSES: [(&str, Rgb); 3] = [
+    (
+        "Acrobat's HIGHLIGHTER orange #FF6200 — the right table, the wrong row",
+        Rgb {
+            r: 255,
+            g: 98,
+            b: 0,
+        },
+    ),
+    (
+        "the classic yellow #FFFF00 this shell used until 2026-09-06, written from memory",
+        Rgb {
+            r: 255,
+            g: 255,
+            b: 0,
+        },
+    ),
+    (
+        "black — the value a lost `/C` falls back to",
+        Rgb { r: 0, g: 0, b: 0 },
+    ),
+];
+
+/// How far the measured **direction away from the paper** may sit from
+/// [`ACROBAT_RED`]'s, as a maximum absolute per-component difference on the
+/// 0–1 normalised vector [`hue_from_paper`] returns.
+const HUE_TOLERANCE: f64 = 0.10;
+
+/// The smallest `paper − ink` a channel may reach before the direction is
+/// treated as unmeasurable.
+const MIN_PAPER_GAP: f64 = 40.0;
+
+/// A pixel counts as ink when the sum of its channels is at least this far below
+/// the strip's paper, in the 0–765 space [`crate::pixels::ink_run_into`] uses.
+const INK_BELOW_PAPER: i32 = 180;
+
+/// The fraction of the ink pixels, darkest first, that are averaged into the
+/// answer.
+const CORE_FRACTION: f64 = 0.25;
+
+/// Where the shape is drawn, as fractions of the page: `((x0, y0), (x1, y1))` in
+/// PDF user space, origin bottom-left.
+const SHAPE: ((f64, f64), (f64, f64)) = ((0.35, 0.35), (0.55, 0.50));
+
+/// Half-height of the strip laid along the top edge, as a fraction of the page
+/// **height**.
+const STRIP_HALF: f64 = 0.005;
+
+/// How much of the top edge's length the strip covers, as a fraction of the
+/// shape's width, centred.
+///
+/// Not the whole edge: the corners are where two strokes meet and where a join
+/// puts twice the ink, which would bias a colour reading with no benefit.
+const STRIP_SPAN: f64 = 0.6;
+
+/// Where the pointer is parked before the capture, as fractions of the page.
+const PARK: (f64, f64) = (0.10, 0.90);
+
+/// The interior box, as fractions of the **shape**, `((x0, y0), (x1, y1))`.
+///
+/// Middle half of the rectangle, so it is nowhere near the stroke on any side.
+const INTERIOR: ((f64, f64), (f64, f64)) = ((0.25, 0.25), (0.75, 0.75));
+
+/// The smallest ink count that counts as *something is drawn here*.
+const INK_FLOOR: usize = 4;
+
+/// See the module documentation.
+pub struct ANewMarkupIsDrawnInAcrobatsRed;
+
+impl Check for ANewMarkupIsDrawnInAcrobatsRed {
+    fn name(&self) -> &'static str {
+        "a_new_markup_is_drawn_in_acrobats_red"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a comment shape drawn in pdfcer comes out a colour Acrobat never uses — the palette was \
+         written from memory rather than read, or the pen's colour never reaches the authored \
+         `/C`, or it reaches it and the baked appearance paints something else. Every one of \
+         those is invisible to the sixteen unit tests beside the palette, which assert the table \
+         and never the drawing"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// What [`core_ink`] found in one box.
+#[derive(Clone, Copy, Debug)]
+struct Core {
+    /// The mean of the darkest [`CORE_FRACTION`] of the ink pixels.
+    colour: Rgb,
+    /// The box's own paper — the mean of its brightest quarter.
+    ///
+    /// Measured per box rather than assumed to be white, because the paper a
+    /// stroke is composited over is whatever the renderer put there: a sheet
+    /// with a tint, a theme that dims the page, a canvas that draws a shadow. The
+    /// direction the ink pulls away from the paper is only meaningful against
+    /// **that** paper.
+    paper: Rgb,
+    /// How many pixels in the box counted as ink at all.
+    ink: usize,
+    /// How many pixels were looked at.
+    sampled: usize,
+}
+
+impl Core {
+    fn summary(&self) -> String {
+        format!(
+            "{} on paper {} from {} ink px of {} sampled",
+            self.colour, self.paper, self.ink, self.sampled
+        )
+    }
+
+    /// The normalised direction from this box's paper to its ink.
+    fn hue(&self) -> Option<[f64; 3]> {
+        hue_from_paper(self.colour, self.paper)
+    }
+}
+
+/// The direction from `paper` to `ink`, normalised by its largest component.
+fn hue_from_paper(ink: Rgb, paper: Rgb) -> Option<[f64; 3]> {
+    let d = [
+        f64::from(paper.r) - f64::from(ink.r),
+        f64::from(paper.g) - f64::from(ink.g),
+        f64::from(paper.b) - f64::from(ink.b),
+    ];
+    let max = d[0].max(d[1]).max(d[2]);
+    if max < MIN_PAPER_GAP {
+        return None;
+    }
+    Some([
+        (d[0] / max).clamp(0.0, 1.0),
+        (d[1] / max).clamp(0.0, 1.0),
+        (d[2] / max).clamp(0.0, 1.0),
+    ])
+}
+
+/// The direction a pure ink pulls away from white paper — what a swatch in the
+/// palette table *would* measure if it could be sampled undiluted.
+fn hue_of(ink: Rgb) -> [f64; 3] {
+    hue_from_paper(ink, Rgb::new(255, 255, 255))
+        .expect("every colour in this module's tables is far enough from white to have a direction")
+}
+
+/// Largest per-component difference between two directions.
+fn hue_delta(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (a[0] - b[0])
+        .abs()
+        .max((a[1] - b[1]).abs())
+        .max((a[2] - b[2]).abs())
+}
+
+/// A direction, for a report.
+fn hue_text(h: [f64; 3]) -> String {
+    format!("{:.3}, {:.3}, {:.3}", h[0], h[1], h[2])
+}
+
+/// The colour of whatever is drawn on the paper inside `region`.
+fn core_ink(img: &Image, region: PixRect) -> Option<Core> {
+    let mut lumas: Vec<(i32, Rgb)> = img
+        .pixels_in(region)
+        .map(|p| (i32::from(p.r) + i32::from(p.g) + i32::from(p.b), p))
+        .collect();
+    if lumas.is_empty() {
+        return None;
+    }
+    let sampled = lumas.len();
+    lumas.sort_by_key(|(l, _)| *l);
+    let paper = lumas[(sampled * 9 / 10).min(sampled - 1)].0;
+
+    let ink: Vec<Rgb> = lumas
+        .iter()
+        .take_while(|(l, _)| paper - l >= INK_BELOW_PAPER)
+        .map(|(_, p)| *p)
+        .collect();
+    // The paper: the mean of the brightest quarter, so a tint or a page shadow
+    // is carried rather than assumed away.
+    let bright = (sampled / 4).max(1);
+    let (mut pr, mut pg, mut pb) = (0u64, 0u64, 0u64);
+    for (_, px) in lumas.iter().rev().take(bright) {
+        pr += u64::from(px.r);
+        pg += u64::from(px.g);
+        pb += u64::from(px.b);
+    }
+    let bn = bright as u64;
+    let paper_colour = Rgb::new((pr / bn) as u8, (pg / bn) as u8, (pb / bn) as u8);
+
+    if ink.is_empty() {
+        return Some(Core {
+            colour: paper_colour,
+            paper: paper_colour,
+            ink: 0,
+            sampled,
+        });
+    }
+    // Darkest first — `lumas` is sorted ascending and `take_while` preserved it.
+    let core = (((ink.len() as f64) * CORE_FRACTION).ceil() as usize).max(1);
+    let (mut r, mut g, mut b) = (0u64, 0u64, 0u64);
+    for p in ink.iter().take(core) {
+        r += u64::from(p.r);
+        g += u64::from(p.g);
+        b += u64::from(p.b);
+    }
+    let n = core as u64;
+    Some(Core {
+        colour: Rgb::new((r / n) as u8, (g / n) as u8, (b / n) as u8),
+        paper: paper_colour,
+        ink: ink.len(),
+        sampled,
+    })
+}
+
+/// The document-space box for the strip along the shape's top edge.
+fn strip_box(page: PageGeometry) -> (DocPoint, DocPoint) {
+    let (x0, x1) = (SHAPE.0.0 * page.width_pt, SHAPE.1.0 * page.width_pt);
+    let mid = f64::midpoint(x0, x1);
+    let half = (x1 - x0).abs() * STRIP_SPAN / 2.0;
+    let y = SHAPE.1.1 * page.height_pt;
+    let dy = STRIP_HALF * page.height_pt;
+    (
+        DocPoint::new(0, mid - half, y - dy),
+        DocPoint::new(0, mid + half, y + dy),
+    )
+}
+
+/// The document-space box well inside the shape.
+fn interior_box(page: PageGeometry) -> (DocPoint, DocPoint) {
+    let lerp = |a: f64, b: f64, t: f64| a + (b - a) * t;
+    let x = |t: f64| lerp(SHAPE.0.0, SHAPE.1.0, t) * page.width_pt;
+    let y = |t: f64| lerp(SHAPE.0.1, SHAPE.1.1, t) * page.height_pt;
+    (
+        DocPoint::new(0, x(INTERIOR.0.0), y(INTERIOR.0.1)),
+        DocPoint::new(0, x(INTERIOR.1.0), y(INTERIOR.1.1)),
+    )
+}
+
+/// One capture, both boxes.
+fn read_both(
+    session: &Session,
+    mapping: &CanvasMapping,
+    page: PageGeometry,
+    out: &std::path::Path,
+) -> Result<(Core, Core, std::path::PathBuf)> {
+    let image = crate::capture::window_to_png(session, out)?;
+    let frame = session.frame()?;
+    let measure = |(lo, hi): (DocPoint, DocPoint)| -> Result<Core> {
+        let a = mapping.doc_to_window(lo)?;
+        let b = mapping.doc_to_window(hi)?;
+        let rect = LRect::new(
+            Pt::new(a.x().min(b.x()), a.y().min(b.y())),
+            Pt::new(a.x().max(b.x()), a.y().max(b.y())),
+        );
+        core_ink(&image, frame.logical_to_capture_pixels(rect)).ok_or_else(|| {
+            Error::new(format!(
+                "the sampled box resolved to no pixels ({rect:?}), so it lies outside the \
+                 window's client area. The shape is placed in page fractions; either the canvas \
+                 is scrolled away from it or the window is smaller than this check assumes."
+            ))
+        })
+    };
+    let strip = measure(strip_box(page))?;
+    let interior = measure(interior_box(page))?;
+    Ok((strip, interior, out.to_path_buf()))
+}
+
+/// Which known-wrong colour the measurement is nearest to, if any is nearer than
+/// [`ACROBAT_RED`].
+fn nearest_miss(measured: [f64; 3]) -> Option<&'static str> {
+    let mine = hue_delta(measured, hue_of(ACROBAT_RED));
+    NEAR_MISSES
+        .iter()
+        .map(|(name, colour)| (hue_delta(measured, hue_of(*colour)), *name))
+        .filter(|(d, _)| *d < mine)
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, name)| name)
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check draws a shape with a real drag across a \
+             real canvas and then photographs it. Reported as SKIPPED rather than passed: a \
+             check that did not run has learned nothing.",
+        ));
+    }
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. This check needs a page with blank paper across its middle third to draw \
+             a shape on and photograph.",
+        )
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "could not read a page size from {}, and this check places its shape in page \
+                 fractions. Pass --page-size.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("markup-palette.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push(("PDFCER_DIAG_INVOKE".to_owned(), INVOKE.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {} with PDFCER_DIAG_INVOKE={INVOKE}",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(40);
+    let driver = Driver::new(session.window());
+
+    // The mapping is re-derived after every settle in this check rather than
+    // cached, for `shared::aim`'s stated reason: the same `DocPoint` is
+    // a different screen pixel in different modes and at different scroll
+    // positions, and a cached mapping is a stale coordinate — which this project
+    // has already filed and retracted one defect over.
+    let trace = session.trace()?;
+    let shown = trace
+        .last(ctx.profile.vocab.canvas_event)
+        .and_then(|l| l.get_usize("page"));
+    if shown != Some(0) {
+        return Err(Error::new(format!(
+            "the canvas is showing page {shown:?}, not page 1. This check's boxes are page-1 \
+             fractions, and converting them against another page's rect would sample somewhere \
+             plausible and wrong."
+        )));
+    }
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, 0)?;
+
+    // --- the baseline: the paper this check is about to draw on -------------
+    let (blank_strip, blank_interior, before_shot) = read_both(
+        &session,
+        &mapping,
+        page,
+        &ctx.out("markup_palette_before.png"),
+    )?;
+    report.artifact(before_shot.clone());
+    report.note(format!(
+        "before the drag: edge strip {} · interior {}",
+        blank_strip.summary(),
+        blank_interior.summary()
+    ));
+    if blank_strip.ink >= INK_FLOOR || blank_interior.ink >= INK_FLOOR {
+        return Err(Error::new(format!(
+            "★ THIS FIXTURE HAS ITS OWN CONTENT WHERE THE CHECK SAMPLES, so a colour read after \
+             the drag could not be attributed to the mark this check draws — it could be the \
+             sheet's. Edge strip {} and interior {}, against a ceiling of {INK_FLOOR} ink px \
+             each. SKIPPED rather than failed: that is a fact about {} and not about the \
+             program. Point --pdf at a fixture with blank paper across the middle third of page \
+             1. Capture: {}.",
+            blank_strip.summary(),
+            blank_interior.summary(),
+            pdf.display(),
+            before_shot.display()
+        )));
+    }
+
+    // --- draw the rectangle -------------------------------------------------
+    let corner = |f: (f64, f64)| DocPoint::new(0, f.0 * page.width_pt, f.1 * page.height_pt);
+    let from = aim(ctx, &session, page, corner(SHAPE.0))?;
+    let to = aim(ctx, &session, page, corner(SHAPE.1))?;
+    driver.drag(from, to)?;
+    session.settle(40);
+
+    let trace = session.trace()?;
+    let Some(commit) = trace.events(COMMIT_EVENT).last() else {
+        return Ok(Some(format!(
+            "THE RECTANGLE TOOL AUTHORED NOTHING: a drag across the page produced no \
+             `{COMMIT_EVENT}` line, so `markup.rectangle` did not arm or the drag was not seen \
+             as one. That is `dragging_a_markup_moves_it`'s subject; there is no mark here to \
+             have a colour. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    if trace.events(APPLY_EVENT).count() == 0 {
+        return Ok(Some(format!(
+            "THE ENGINE NEVER AUTHORED THE SHAPE: the canvas decided to — `{}` — and no \
+             `{APPLY_EVENT}` followed. A refused `vector_edit` traces `add-markup-refused`; look \
+             for that first. Trace: {}.",
+            commit.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("★ a rectangle was authored: `{}`", commit.raw));
+
+    // --- and photograph it --------------------------------------------------
+    //
+    // Nothing is selected: the rectangle tool authors and does not select, so
+    // there is no selection outline and no resize grip anywhere in either box.
+    // A check that photographed a selected shape would be measuring the
+    // **shell's** accent colour along the same edge, which is drawn over the
+    // annotation and would satisfy an "ink is here" reading with a colour that
+    // has nothing to do with the palette.
+    //
+    // **PARK THE POINTER FIRST, and the first run of this check is why.**
+    //
+    // A drag ends with the pointer on the shape's own corner, and hovering a
+    // markup pops the note tooltip — *"No note has been written on this
+    // markup."* — a rounded dark panel that landed **inside the interior box**
+    // and read as 14 ink pixels of near-black. The check duly reported
+    // *"THE SHAPE IS FILLED, NOT OUTLINED"* about a build that had drawn a
+    // perfectly ordinary outline, and the run's own capture showed the tooltip
+    // sitting exactly where the reading was taken.
+    //
+    // ⇒ **A driven check photographs the pointer as well as the program.** That
+    // is `markup_rectangle::PARK`'s rule for a hovered ribbon control, one layer
+    // out: there it is a hover *fill*, here it is a whole floating panel. The
+    // park goes to blank paper in a corner of the sheet, which is nowhere near
+    // either box and carries no annotation to hover.
+    let parked = aim(ctx, &session, page, corner(PARK))?;
+    driver.move_to(parked)?;
+    session.settle(24);
+
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, 0)?;
+    let (strip, interior, after_shot) = read_both(
+        &session,
+        &mapping,
+        page,
+        &ctx.out("markup_palette_after.png"),
+    )?;
+    report.artifact(after_shot.clone());
+    report.note(format!(
+        "after the drag: edge strip {} · interior {}",
+        strip.summary(),
+        interior.summary()
+    ));
+
+    if strip.ink < INK_FLOOR {
+        return Ok(Some(format!(
+            "★★★ THE SHAPE REACHED THE DOCUMENT AND NOT THE PAGE. `{APPLY_EVENT}` is in the \
+             trace, so the engine authored a `/Square` — and the strip lying along its top edge \
+             holds {} ink pixels of {} sampled, against a floor of {INK_FLOOR}. So nothing was \
+             painted where the mark is. Three candidates, in the order to check them: the `/AP` \
+             stream was never baked; the page raster was not invalidated (`vector_edit`'s \
+             `page_epochs` bump); or the `/Rect` is not where the drag said. Captures: {} and \
+             {}.",
+            strip.ink,
+            strip.sampled,
+            before_shot.display(),
+            after_shot.display()
+        )));
+    }
+
+    // The control. A filled shape would satisfy every colour assertion below
+    // and would be a different program from the one `canvas::markup::spec`
+    // describes — *"a filled comment shape hides the drawing it is a comment
+    // about"*. Asserted here, from the same capture the colour comes from.
+    if interior.ink >= INK_FLOOR {
+        return Ok(Some(format!(
+            "★★ THE SHAPE IS FILLED, NOT OUTLINED: the box well inside it holds {}, against a \
+             ceiling of {INK_FLOOR} ink px, and it was blank before the drag. \
+             `canvas::markup::spec` authors every shape with `interior: None` — *\"a filled \
+             comment shape hides the drawing it is a comment about, which on a CAD sheet is the \
+             whole content under it\"* — and Acrobat's default is the same. Capture: {}.",
+            interior.summary(),
+            after_shot.display()
+        )));
+    }
+
+    let Some(measured) = strip.hue() else {
+        return Err(Error::new(format!(
+            "the strip holds ink but nothing in it is {MIN_PAPER_GAP:.0} of 255 away from the \
+             paper in any channel ({}), so there is no direction to read and normalising it \
+             would turn capture noise into a confident wrong answer. SKIPPED rather than \
+             failed. Capture: {}.",
+            strip.summary(),
+            after_shot.display()
+        )));
+    };
+    let expected = hue_of(ACROBAT_RED);
+    let off_by = hue_delta(measured, expected);
+    if off_by > HUE_TOLERANCE {
+        let named = nearest_miss(measured)
+            .map_or_else(String::new, |name| format!(" It is nearest to {name}."));
+        return Ok(Some(format!(
+            "★★★ A NEW COMMENT SHAPE IS NOT ACROBAT'S RED. The stroke reads {} on paper {}, \
+             which pulls away from that paper in the direction [{}] where Acrobat's #DB3425 \
+             would pull [{}] — {off_by:.3} apart, against a tolerance of {HUE_TOLERANCE}.{named}\n\
+             ★ The comparison is of DIRECTION, not of colour, so a diluted stroke does not \
+             cause this: at this fixture's zoom the line is thinner than a pixel and a correct \
+             build still lands within 0.03. Acrobat DC's own registry holds `0.858826, \
+             0.203918, 0.145096` for `cSquare` under `HKCU\\…\\DC\\Annots\\cAnnots`, read \
+             twice on 2026-09-06 and agreeing to six decimals; `ACROBAT_DEFAULTS.md` carries the \
+             table and the command to re-run it. Four places to look, in order: \
+             `canvas::markup::palette::MARKUP_RED`; `canvas::markup::pen`'s `PenSlot::Shape` \
+             mapping; `canvas::markup::spec`, which is what turns a live pen into the \
+             `MarkupSpec` the engine authors; and whether the baked `/AP` carries `/C` at \
+             all. Captures: {} and {}.",
+            strip.colour,
+            strip.paper,
+            hue_text(measured),
+            hue_text(expected),
+            before_shot.display(),
+            after_shot.display()
+        )));
+    }
+    report.note(format!(
+        "★★★ a freshly drawn rectangle paints in Acrobat's red: the stroke reads {} on paper \
+         {}, a direction of [{}] against #DB3425's [{}], {off_by:.3} apart (tolerance \
+         {HUE_TOLERANCE}) — and the box inside it is still blank paper, so the shape is an \
+         outline and not a fill",
+        strip.colour,
+        strip.paper,
+        hue_text(measured),
+        hue_text(expected),
+    ));
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An [`Image`] from a row-major list of colours.
+    fn image_of(w: u32, h: u32, px: &[Rgb]) -> Image {
+        let mut bgra = Vec::with_capacity(px.len() * 4);
+        for p in px {
+            bgra.extend_from_slice(&[p.b, p.g, p.r, 255]);
+        }
+        Image::from_bgra(w, h, bgra).expect("a well-formed buffer")
+    }
+
+    /// **The check must be able to fail.**
+    #[test]
+    fn the_tolerance_cannot_swallow_a_near_miss() {
+        let red = hue_of(ACROBAT_RED);
+        for (name, wrong) in NEAR_MISSES {
+            let gap = hue_delta(red, hue_of(wrong));
+            assert!(
+                gap > HUE_TOLERANCE,
+                "HUE_TOLERANCE {HUE_TOLERANCE} would accept {name} ({gap:.3} away from Acrobat's \
+                 red in direction), so the check could not fail on it"
+            );
+        }
+    }
+
+    /// **The measure is unaffected by dilution** — the property the whole
+    /// oracle rests on, asserted directly.
+    #[test]
+    fn a_diluted_stroke_still_names_its_ink() {
+        let red = hue_of(ACROBAT_RED);
+        for step in 1..=10 {
+            let alpha = f64::from(step) / 10.0;
+            let mix = |c: u8| (f64::from(c).mul_add(alpha, 255.0 * (1.0 - alpha))).round() as u8;
+            let diluted = Rgb::new(mix(ACROBAT_RED.r), mix(ACROBAT_RED.g), mix(ACROBAT_RED.b));
+            let Some(hue) = hue_from_paper(diluted, Rgb::new(255, 255, 255)) else {
+                assert!(
+                    alpha < 0.25,
+                    "a stroke at {alpha:.1} strength should still have a readable direction"
+                );
+                continue;
+            };
+            let gap = hue_delta(hue, red);
+            assert!(
+                gap <= HUE_TOLERANCE,
+                "at {alpha:.1} strength the direction moved {gap:.3}, past the tolerance"
+            );
+        }
+    }
+
+    /// And a diluted WRONG colour is still wrong.
+    #[test]
+    fn a_diluted_wrong_colour_is_still_refused() {
+        let red = hue_of(ACROBAT_RED);
+        let orange = NEAR_MISSES[0].1;
+        let alpha = 0.2;
+        let mix = |c: u8| (f64::from(c).mul_add(alpha, 255.0 * (1.0 - alpha))).round() as u8;
+        let pale = Rgb::new(mix(orange.r), mix(orange.g), mix(orange.b));
+        let hue = hue_from_paper(pale, Rgb::new(255, 255, 255)).expect("a direction");
+        assert!(
+            hue_delta(hue, red) > HUE_TOLERANCE,
+            "a pale orange must not pass as Acrobat's red"
+        );
+    }
+
+    /// The core reading takes the ink and not the paper.
+    #[test]
+    fn the_core_reading_finds_the_stroke_and_not_the_paper() {
+        let (w, h) = (40u32, 10u32);
+        let mut px = vec![Rgb::new(255, 255, 255); (w * h) as usize];
+        for x in 0..w {
+            // one core row and one diluted row, the rest paper
+            px[(4 * w + x) as usize] = ACROBAT_RED;
+            px[(5 * w + x) as usize] = Rgb::new(237, 153, 146);
+        }
+        let img = image_of(w, h, &px);
+        let core = core_ink(&img, PixRect::new(0, 0, w, h)).expect("a reading");
+        let hue = core.hue().expect("a direction");
+        assert!(
+            hue_delta(hue, hue_of(ACROBAT_RED)) <= HUE_TOLERANCE,
+            "expected the stroke's direction, measured {} ({})",
+            core.colour,
+            hue_text(hue)
+        );
+        assert_eq!(
+            core.paper,
+            Rgb::new(255, 255, 255),
+            "the plate is the paper"
+        );
+    }
+
+    /// Blank paper reads as no ink, which is what the baseline gate depends on.
+    #[test]
+    fn blank_paper_reads_as_no_ink() {
+        let (w, h) = (20u32, 8u32);
+        let img = image_of(w, h, &vec![Rgb::new(255, 255, 255); (w * h) as usize]);
+        let core = core_ink(&img, PixRect::new(0, 0, w, h)).expect("a reading");
+        assert_eq!(core.ink, 0, "paper is not ink");
+    }
+
+    /// A wrong colour is named rather than merely reported as a hex triple.
+    #[test]
+    fn a_yellow_stroke_is_named_as_the_colour_it_is() {
+        let hue = hue_from_paper(Rgb::new(250, 250, 10), Rgb::new(255, 255, 255)).expect("a hue");
+        let named = nearest_miss(hue).expect("a name");
+        assert!(named.contains("yellow"), "got `{named}`");
+    }
+}

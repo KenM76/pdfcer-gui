@@ -4,13 +4,13 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/selection_clip.md`.
 
-use super::annot_group_drag::select_members;
-use super::annot_multiselect::{CIRCLE, FIXTURE as ANNOTS, LINK, SQUARE};
 use super::dimdrive::{click_on, run_on_with};
 use super::form_node_move::{enter_leaf_at, run_body};
 use super::multiselect::{after, save, step};
 use super::nudgecontent::{BOXES, RED_ONLY};
 use super::savedannots::{SavedAnnot, listed_on_page, read};
+use crate::checks::annotsdrive::select_members;
+use crate::checks::annotsdrive::{CIRCLE, FIXTURE as ANNOTS, LINK, SQUARE};
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

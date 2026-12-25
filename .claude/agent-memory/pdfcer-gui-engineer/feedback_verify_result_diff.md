@@ -18,7 +18,7 @@ it was true:
 - a Rust-aware lexer tracking string and raw-string state so nothing inside a
   literal could be mistaken for a comment.
 
-`tools/ui-verify/src/checks/forms_spotlight.rs` satisfied all four **and did not
+`tools/ui-verify-forms/src/checks/forms_spotlight.rs` satisfied all four **and did not
 parse.** A doc comment held a Windows path whose `\f` escapes had been eaten by
 some earlier patch script, and the pass split that one `///` line into three.
 Lines two and three lost their `///` prefix, so they became code — but they are

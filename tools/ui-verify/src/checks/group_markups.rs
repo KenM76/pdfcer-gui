@@ -4,9 +4,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/group_markups.md`.
 
-use super::annot_multiselect::{CIRCLE, FIXTURE, SQUARE};
 use super::dimdrive::{click_on, run_on};
 use super::multiselect::{after, shift_click, step};
+use crate::checks::annotsdrive::{CIRCLE, FIXTURE, SQUARE};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

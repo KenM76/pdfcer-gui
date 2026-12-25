@@ -2,7 +2,7 @@
 """Build `fixtures/layer-hiding.pdf`: five layers, a sublayer, a locked
 sublayer, a layer span nested inside another, and one square on no layer.
 
-Used by `tools/ui-verify/src/checks/layer_hiding.rs`. `/D /Order`:
+Used by `tools/ui-verify-pages/src/checks/layer_hiding.rs`. `/D /Order`:
 
     Structure -> [Steel, Survey (locked)]
     Bolts

@@ -4,7 +4,7 @@ optional-content groups, one of them off by default.
 
 ## Why this fixture exists
 
-`tools/ui-verify/src/checks/layers_search.rs` —
+`tools/ui-verify-pages/src/checks/layers_search.rs` —
 `layers_search_narrows_the_list`, which covers `OPERATOR_REQUESTS.md` **O126**
 (*"there is a search to implement on the layers"*) — **SKIPPED on every run of
 the driven suite up to and including the full sweep of 2026-09-11**, with this
@@ -93,7 +93,7 @@ would mean a SKIP on this check could be caused by either thing.
 
 **No nested `/OCMD`.** Same argument: a membership dictionary with `/P /AllOn`
 over two groups is a distinct capability
-(`tools/ui-verify/src/checks/layers_membership.rs` already exists for it) and
+(`tools/ui-verify-pages/src/checks/layers_membership.rs` already exists for it) and
 it should fail on its own fixture, not silently change what this one measures.
 
 ## Rebuilding

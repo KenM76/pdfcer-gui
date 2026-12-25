@@ -6,7 +6,7 @@ each §12.3.2.3 namespace, for choosing a named destination in Add link.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/link_named.rs`. Three 400 x 400 pages;
+Driven by `tools/ui-verify-pages/src/checks/link_named.rs`. Three 400 x 400 pages;
 page 1 carries one bordered link, /Rect [100 100 200 140], going to
 (appendix). The names:
 

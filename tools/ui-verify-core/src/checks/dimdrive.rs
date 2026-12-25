@@ -419,3 +419,16 @@ pub fn select_by_line(
         session.trace_path().display()
     )))
 }
+
+/// The plain region event [`drew_after`] reads.
+const DREW_RECT: &str = "ui-rect"; // ui-text-exempt: a trace event name, never displayed
+
+/// Whether a `ui-rect` named `region` was traced after `mark`. The feature's
+/// own surface missing is a FAIL; [`press`] alone would report it as a
+/// harness error, which the runner files as a SKIP.
+pub fn drew_after(session: &Session, region: &str, mark: usize) -> Result<bool> {
+    let trace = session.trace()?;
+    Ok(trace
+        .events(DREW_RECT)
+        .any(|l| l.lineno > mark && l.get("name") == Some(region)))
+}

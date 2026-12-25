@@ -6,7 +6,7 @@ destination: the document `outlined-source.pdf`'s pages are inserted into.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/insert_outline.rs`. Its bookmark is the
+Driven by `tools/ui-verify-pages/src/checks/insert_outline.rs`. Its bookmark is the
 one the carried bookmarks must follow — `InsertedOutline::Append` puts them
 after the target's last — and its destination key `sheet` is the one the source
 also defines, so the carried destination must be renamed rather than replace

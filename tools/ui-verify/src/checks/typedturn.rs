@@ -6,8 +6,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/typedturn.md`.
 
 use super::dimdrive::{click_on, press, run_on};
-use super::links::drew_after;
 use super::nudgecontent::{BOXES, INVOKE, RED_ONLY, last_geometry};
+use crate::checks::dimdrive::drew_after;
 use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;

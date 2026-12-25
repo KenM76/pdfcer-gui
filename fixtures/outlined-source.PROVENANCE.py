@@ -6,7 +6,7 @@ named destination whose key `outlined-target.pdf` also defines.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/insert_outline.rs`: inserting both pages
+Driven by `tools/ui-verify-pages/src/checks/insert_outline.rs`: inserting both pages
 into `outlined-target.pdf` must bring both bookmarks (`outline_items=2`) and the
 one destination (`dests=1`), and the destination's key collides with the
 target's, so it arrives renamed (`dests_renamed=1`). An insert that drops the

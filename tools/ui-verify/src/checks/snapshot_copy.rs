@@ -7,8 +7,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/snapshot_copy.md`.
 
-use super::snapshot_box::{BOX_EVENT, BOX_REGION, GROUPS, ITEM, Rig, TAB, laid_box, launch};
+use super::snapshot_box::{BOX_EVENT, BOX_REGION, GROUPS, ITEM, TAB, laid_box};
 use crate::checks::clipdrive::ClipGuard;
+use crate::checks::snaprig::{Rig, launch};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, WindowPoint};
 use crate::error::Result;

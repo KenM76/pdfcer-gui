@@ -1,0 +1,628 @@
+//! `text_markup_marks_a_selection` — the regression test for **a ribbon command
+//! whose operand is not the pointer**.
+//!
+//! Design and rationale: `docs/modules/ui-verify-annots/checks/text_markup.md`.
+
+use crate::checks::driving::{
+    self, INVOKE_EVENT, ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, UNIMPLEMENTED_EVENT, declared,
+    declared_names, list, list_str, shell_trace,
+};
+use crate::checks::scripteddrive::{aim, offscreen};
+use crate::checks::textselect::{BANDS, settled, settled_selection};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{DocPoint, PageGeometry, WindowPoint};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// **The only mode in which this feature exists**, and the check is aimed at
+/// it deliberately rather than for convenience.
+const MODE: &str = "review";
+
+/// The tab that carries the Text markup group.
+const TAB: &str = "ribbon.tab.markup";
+
+/// The tab id the shell reports for [`TAB`].
+const TAB_ID: &str = "markup";
+
+/// **The control under test.**
+const SUBJECT: &str = "ribbon.item.markup.underline";
+
+/// The command id of [`SUBJECT`], as dispatch and the shell spell it.
+const SUBJECT_ID: &str = "markup.underline";
+
+/// The `Debug` spelling of the kind [`SUBJECT_ID`] names, as the application
+/// traces it.
+const SUBJECT_KIND: &str = "Underline";
+
+/// The sibling named only in notes and SKIP reasons — the control that shares
+/// the band and is **not** clicked.
+const SIBLING: &str = "ribbon.item.markup.strikeout";
+
+/// The third of the family, likewise checked for presence only.
+const THIRD: &str = "ribbon.item.markup.squiggly";
+
+/// `text-markup-commit kind=… page=… quads=…` — `canvas::markup::text`'s report
+/// that a command turned a selection into an action.
+const COMMIT_EVENT: &str = "text-markup-commit";
+
+/// `text-markup-declined kind=… reason=…` — the same module's refusal line.
+const DECLINE_EVENT: &str = "text-markup-declined";
+
+/// `add-text-markup page=… n=… epoch=… disclosures=…` — `app::actions`'
+/// `vector_edit` reporting that the **engine** authored the annotation.
+const APPLY_EVENT: &str = "add-text-markup";
+
+/// How many line boxes. Compared **across** the two events — see the module
+/// header's boundary-spanning assertion.
+const QUADS_FIELD: &str = "quads";
+
+/// See the module documentation.
+pub struct TextMarkupMarksASelection;
+
+impl Check for TextMarkupMarksASelection {
+    fn name(&self) -> &'static str {
+        "text_markup_marks_a_selection"
+    }
+
+    fn defect(&self) -> &'static str {
+        "Markup ▸ Text markup ▸ Underline is live with nothing selected, does nothing when text \
+         IS selected, authors an annotation over different boxes from the ones highlighted, or \
+         marks a selection that a later edit has invalidated — the join between the \
+         text-selection gesture and the markup authoring path, which neither feature's tests can \
+         observe"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// How many times the shell has reported [`SUBJECT_ID`] invoked.
+fn invokes(session: &Session) -> Result<usize> {
+    Ok(shell_trace(session)?
+        .events(INVOKE_EVENT)
+        .filter(|l| l.get("id") == Some(SUBJECT_ID))
+        .count())
+}
+
+/// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // --- preconditions -----------------------------------------------------
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. This check sweeps text on a page and then marks it, so it needs a \
+             document with readable text on its first page. With nothing open the control is \
+             correctly greyed and the check would be measuring the gate rather than the feature.",
+        )
+    })?;
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its controls are and this check has nothing to aim at.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. The harness needs the page box to turn this \
+                 check's fractions into points, and the page height to flip PDF y (up) into \
+                 window y (down). Pass --page-size WxH. It refuses to guess: a wrong page height \
+                 mirrors every sweep about the page centre, which lands on the page and selects \
+                 something plausible.",
+                pdf.display()
+            ))
+        })?,
+    };
+    report.note(format!(
+        "fixture {} — page 1 is {:.0}x{:.0} pt",
+        pdf.display(),
+        page.width_pt,
+        page.height_pt
+    ));
+
+    // --- launch, with BOTH diagnostic channels armed -----------------------
+    let mut spec = LaunchSpec::new(&exe, ctx.out("text_markup.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let pointer = offscreen(ctx, &mut spec, "text_markup")?;
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {} with {}={} and {}={}",
+        exe.display(),
+        session.pid(),
+        ctx.profile.diag_env.0,
+        ctx.profile.diag_env.1,
+        SHELL_DIAG_ENV.0,
+        SHELL_DIAG_ENV.1
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(60);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the \
+             process and this check has no oracle. Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+    let driver = &pointer;
+
+    // --- step 1: Review, which is the only mode this feature exists in ------
+    driving::click_mode_segment(&session, driver, ui_rect, MODE)?;
+    report.note(format!(
+        "the {MODE} segment reported the click — the one mode that both selects text and authors \
+         markup (see this check's MODE constant)"
+    ));
+
+    // --- step 2: the Markup tab --------------------------------------------
+    let trace = session.trace()?;
+    let tab = declared(&trace, ui_rect, TAB).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{TAB}` region after switching to {MODE}. Either this \
+             build has no Markup tab, or the tab strip is too narrow and the tab has moved into \
+             its overflow menu — which this check cannot open, because the menu's contents are \
+             not published as regions. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    driver.click(&session, WindowPoint::centre_of(tab))?;
+    session.settle(12);
+    if !shell_trace(&session)?
+        .events(TAB_EVENT)
+        .any(|l| l.get("tab") == Some(TAB_ID))
+    {
+        return Err(Error::new(format!(
+            "the click on `{TAB}` produced no `{TAB_EVENT} tab={TAB_ID}` line. The {MODE} click \
+             DID land, so pointer input works and this is not the input channel; the likely \
+             cause is that the tab moved between the frame that declared its rect and the frame \
+             that received the click."
+        )));
+    }
+    report.note("the Markup tab reported the click");
+
+    // --- step 3: locate the control, and confirm its two siblings exist -----
+    let trace = session.trace()?;
+    let items = declared_names(&trace, ui_rect, ITEM_PREFIX);
+    let subject = declared(&trace, ui_rect, SUBJECT).ok_or_else(|| {
+        Error::new(format!(
+            "the Markup tab is active and its controls publish their rects, but none of them is \
+             `{SUBJECT}`. This build has no Underline control. Controls declared: {}.",
+            list(&items)
+        ))
+    })?;
+    for name in [SIBLING, THIRD] {
+        if declared(&trace, ui_rect, name).is_none() {
+            return Err(Error::new(format!(
+                "`{SUBJECT}` is declared and `{name}` is not. The three text-markup kinds are one \
+                 code path with one `match` arm between them, so a build carrying one of them and \
+                 not the others is a registration that was half done — and this check drives only \
+                 Underline, so it would pass without noticing. Controls declared: {}.",
+                list(&items)
+            )));
+        }
+    }
+    if !subject.is_substantial() {
+        return Err(Error::new(format!(
+            "`{SUBJECT}` was declared at {subject:?}, which has no usable area. A click aimed at \
+             a degenerate rectangle proves nothing."
+        )));
+    }
+    report.note(format!(
+        "{SUBJECT} at {subject:?}, with {SIBLING} and {THIRD} beside it"
+    ));
+
+    // ==================================================================
+    // PHASE A — the control must be DEAD with nothing selected
+    // ==================================================================
+    //
+    // The only assertion in this suite that a control is *correctly disabled*,
+    // and the reason it can be made from outside the process is that a greyed
+    // `egui` control never reports itself invoked. See the module header on why
+    // this is a better oracle here than a pixel differential.
+    let before = invokes(&session)?;
+    driver.click(&session, WindowPoint::centre_of(subject))?;
+    session.settle(12);
+    let after = invokes(&session)?;
+    if after > before {
+        return Ok(Some(format!(
+            "P3: THE CONTROL IS LIVE WITH NOTHING SELECTED. Nothing has been swept on the page \
+             this run, so there is no text selection — and clicking `{SUBJECT}` produced \
+             `{INVOKE_EVENT} id={SUBJECT_ID}` anyway, which a disabled control cannot do. \
+             `RIBBON_IA.md` P3 forbids a control that is always live and does nothing on almost \
+             every press; the command is registered `enabled_when(\"selection.text\")` and \
+             `app::conditions` publishes that name only for a **live** text selection on the \
+             open document. So either the registration lost its predicate, or the condition is \
+             being published unconditionally. {}",
+            match session.trace()?.last(DECLINE_EVENT) {
+                Some(line) => format!(
+                    "The application then declined it — `{}` — which is the belt working and the \
+                     braces missing: nothing was authored, and the operator still pressed a live \
+                     button that did nothing.",
+                    line.raw
+                ),
+                None => format!(
+                    "No `{DECLINE_EVENT}` either, so the press may have authored something: check \
+                     the trace for `{APPLY_EVENT}`."
+                ),
+            }
+        )));
+    }
+    report.note(format!(
+        "with nothing selected, a click on {SUBJECT} produced no `{INVOKE_EVENT}` — the control \
+         is greyed, which is what P3 requires of a command that can only act on a selection"
+    ));
+
+    // ==================================================================
+    // PHASE B — make the operand
+    // ==================================================================
+    let mut unreachable: Vec<String> = Vec::new();
+    let mut found: Option<(usize, usize, String)> = None;
+
+    for (n, (start, end)) in BANDS.iter().enumerate() {
+        let from = DocPoint::new(0, start.0 * page.width_pt, start.1 * page.height_pt);
+        let to = DocPoint::new(0, end.0 * page.width_pt, end.1 * page.height_pt);
+        let (from, to) = match (aim(ctx, &session, page, from), aim(ctx, &session, page, to)) {
+            (Ok(a), Ok(b)) => (a, b),
+            (Err(e), _) | (_, Err(e)) => {
+                unreachable.push(format!("band {}: {}", n + 1, e.message()));
+                continue;
+            }
+        };
+        let before = settled(&session.trace()?).1;
+        driver.drag(&session, from, to, 8)?;
+        session.settle(16);
+        let after = session.trace()?;
+        // The line the gesture SETTLED on, read unfiltered — see
+        // [`settled_selection`] for why the filtered `.last()` this used to
+        // call named a mid-drag state as the operand, and then reported the
+        // correctly-greyed control it went on to click as a dead feature.
+        if let Some(line) = settled_selection(&after, before) {
+            let quads = line.get_usize(QUADS_FIELD).unwrap_or(0);
+            if quads == 0 {
+                return Ok(Some(format!(
+                    "THE SELECTION HAS NO BOXES. Band {} traced `{}` — text was selected and no \
+                     line boxes were produced. There is therefore nothing to author a \
+                     `/QuadPoints` from, and `canvas::textsel`'s one-derivation promise (its \
+                     header section 5.1) has failed on the half this feature consumes.",
+                    n + 1,
+                    line.raw
+                )));
+            }
+            report.note(format!(
+                "band {}: the sweep traced `{}` — there is now a selection to mark",
+                n + 1,
+                line.raw
+            ));
+            found = Some((n + 1, quads, line.raw.clone()));
+            break;
+        }
+        report.note(format!(
+            "band {}: the sweep left no text selected; trying the next. Settled: {}",
+            n + 1,
+            settled(&after)
+                .0
+                .map_or("nothing traced", |l| l.raw.as_str())
+        ));
+    }
+
+    let Some((band, selection_quads, selection_line)) = found else {
+        return Err(Error::new(format!(
+            "no band had text under it: {} sweeps were performed in `{MODE}` and none of them \
+             selected a character. This check declines to call that a pass — with no selection \
+             established, phase A's silence proves nothing (a control greyed for want of a \
+             selection and a control greyed because the feature is missing look identical). \
+             {}Trace: {}.",
+            BANDS.len(),
+            if unreachable.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "Bands that could not be aimed at all, which is a different problem and may \
+                     be the whole of this one: {}. ",
+                    driving::list(&unreachable)
+                )
+            },
+            session.trace_path().display()
+        )));
+    };
+
+    // ==================================================================
+    // PHASE C — mark it
+    // ==================================================================
+    let invokes_before = invokes(&session)?;
+    let applies_before = session.trace()?.events(APPLY_EVENT).count();
+    driver.click(&session, WindowPoint::centre_of(subject))?;
+    session.settle(24);
+
+    if invokes(&session)? <= invokes_before {
+        // Bound to a `let` before it is borrowed: `shell_trace` builds a whole
+        // `Trace`, and collecting `&str` out of a temporary would leave the
+        // strings pointing at a value dropped at the end of the statement.
+        let shell = shell_trace(&session)?;
+        let seen: Vec<&str> = shell
+            .events(INVOKE_EVENT)
+            .filter_map(|l| l.get("id"))
+            .collect();
+        return Ok(Some(format!(
+            "THE CONTROL DID NOT COME ALIVE. Band {band} was swept and the application traced \
+             `{selection_line}`, so a live text selection exists — and clicking `{SUBJECT}` \
+             produced no `{INVOKE_EVENT} id={SUBJECT_ID}`, which means the control is still \
+             disabled. The chain is `canvas::interact` storing the selection → \
+             `app::conditions` publishing `selection.text` from a **live** one → the command's \
+             `enabled_when`. The middle link is the one with no test that observes it in a \
+             window: look first at whether the condition asks `live(doc.edit_epoch)` against the \
+             same epoch the selection was stamped with. Commands the shell reported invoked this \
+             run: {}.",
+            list_str(&seen)
+        )));
+    }
+    report.note(format!(
+        "with text selected, the same control reported `{INVOKE_EVENT} id={SUBJECT_ID}` — so the \
+         selection is what enabled it"
+    ));
+
+    let trace = session.trace()?;
+    // `.last()` rather than `.next_back()`: `Trace::events` returns an opaque
+    // `impl Iterator`, not a `DoubleEndedIterator`, so walking to the end is the
+    // only way to take the most recent line — and the most recent is what this
+    // check is about, because the control has been clicked more than once.
+    let Some(commit) = trace
+        .events(COMMIT_EVENT)
+        .filter(|l| l.get("kind") == Some(SUBJECT_KIND))
+        .last()
+    else {
+        let declined = trace.last(DECLINE_EVENT);
+        let unimplemented = trace
+            .events(UNIMPLEMENTED_EVENT)
+            .any(|l| l.get("id") == Some(SUBJECT_ID));
+        return Ok(Some(format!(
+            "THE CLICK REACHED THE CONTROL AND AUTHORED NOTHING. The shell traced \
+             `{INVOKE_EVENT} id={SUBJECT_ID}`, so the command was invoked and its token handed to \
+             the application — and there is no `{COMMIT_EVENT} kind={SUBJECT_KIND}`. {} Look at \
+             `app/dispatch.rs`'s guard arm matching \
+             `shell::commands::text_mark_for_command(id).is_some()`, and at that function itself: \
+             it is the single binding between the id and a `TextMarkKind`, and it must not \
+             overlap `markup_for_command`, whose arm would otherwise swallow this command whole.",
+            match (declined, unimplemented) {
+                (Some(line), _) => format!(
+                    "The application DID trace `{}`, so the arm ran and refused: that names the \
+                     rule that rejected the selection rather than the routing.",
+                    line.raw
+                ),
+                (None, true) => format!(
+                    "The application traced `{UNIMPLEMENTED_EVENT} id={SUBJECT_ID}`, which is \
+                     `dispatch_command`'s fall-through: the command arrived and dispatch had no \
+                     arm for it."
+                ),
+                (None, false) => format!(
+                    "No `{DECLINE_EVENT}` and no `{UNIMPLEMENTED_EVENT}` either, so the command \
+                     did not reach `dispatch_command`'s fall-through — check `dispatch_token`'s \
+                     token-to-id lookup."
+                ),
+            }
+        )));
+    };
+    report.note(format!("the application traced `{}`", commit.raw));
+
+    // The boundary-spanning assertion — see the module header.
+    let commit_quads = commit.get_usize(QUADS_FIELD).unwrap_or(0);
+    if commit_quads != selection_quads {
+        return Ok(Some(format!(
+            "THE MARK AND THE WASH DESCRIBE DIFFERENT BOXES. The selection was traced with \
+             `{QUADS_FIELD}={selection_quads}` — `{selection_line}` — and the annotation was \
+             authored from `{QUADS_FIELD}={commit_quads}`: `{}`. `canvas::textsel` section 5.1 \
+             claims both lists are the same accumulation from one walk over the same glyphs, kept \
+             in two spaces and pushed in one iteration. A mismatch means something re-derived the \
+             authoring quads — and the operator would be marking glyphs they never saw \
+             highlighted, which is only discoverable after saving.",
+            commit.raw
+        )));
+    }
+    report.note(format!(
+        "the wash and the mark agree on {selection_quads} box(es) — the one-derivation promise, \
+         asserted across two modules and two trace lines"
+    ));
+
+    let applies: Vec<&crate::trace::TraceLine> = trace.events(APPLY_EVENT).collect();
+    if applies.len() <= applies_before {
+        return Ok(Some(format!(
+            "THE ENGINE NEVER AUTHORED IT. The application decided to author an annotation — \
+             `{}` — and no `{APPLY_EVENT}` line followed, so `app::actions`' apply arm never ran \
+             or `EditSession::add_markup` refused. The action funnel is the suspect: a \
+             `CommitTextMarkup` raised into `actions` is applied after the frame by \
+             `PdfcerApp::apply`, and an arm that is missing there compiles (the `match` would not) \
+             — but a `vector_edit` that returned `Err` traces `add-text-markup-refused` instead, \
+             so check for that line first.",
+            commit.raw
+        )));
+    }
+    let applied = applies.last().map_or("", |l| l.raw.as_str());
+    report.note(format!(
+        "the engine authored it: `{applied}` — one annotation, one undo entry, the revision moved"
+    ));
+
+    // ==================================================================
+    // PHASE D — the selection is spent, and that is deliberate
+    // ==================================================================
+    //
+    // Authoring is an edit; an edit bumps `edit_epoch`; a selection stamped
+    // with the old one is stale (`canvas::textsel` section 7). So the control
+    // greys itself and a second press must author nothing. Pinned here because
+    // it is a behaviour difference from Acrobat — which keeps its selection —
+    // and a change to it should be a decision rather than a side effect.
+    let applies_before = applies.len();
+    driver.click(&session, WindowPoint::centre_of(subject))?;
+    session.settle(16);
+    let trace = session.trace()?;
+    if trace.events(APPLY_EVENT).count() > applies_before {
+        return Ok(Some(format!(
+            "A STALE SELECTION AUTHORED A SECOND ANNOTATION. The first press marked the \
+             selection and bumped the document's revision, which makes that selection stale — its \
+             recorded boxes were resolved against the previous one and may now be over different \
+             glyphs. A second press produced another `{APPLY_EVENT}`, so either \
+             `app::conditions` is publishing `selection.text` for a selection that is not live, \
+             or `canvas::markup::text::mark` stopped asking. `canvas::textsel` section 7 calls \
+             painting stale geometry the one thing rule 4 forbids outright; authoring it into the \
+             file is worse, because it survives the frame."
+        )));
+    }
+    report.note(
+        "a second press on the same control authored nothing: marking is an edit, the edit \
+         retires the selection that authored it, and the control greys itself. That is a \
+         deliberate difference from Acrobat (which keeps the selection) and is recorded at \
+         `canvas::textsel` section 7",
+    );
+
+    // --- the picture, saved as evidence rather than asserted on -------------
+    //
+    // The annotation IS visible — an underline is a red line where there was
+    // none — so unlike the selection wash this could in principle be a pixel
+    // oracle. It is not one, for the reason `crate::capture`'s rule gives about
+    // what evidence is for: the quantity that matters is *where* the line
+    // landed, and the harness has no independent account of where the glyphs
+    // are. Asserting "some pixels changed near the band" would pass for a mark
+    // in the wrong place, which is the failure this feature can actually
+    // produce.
+    let shot = ctx.out("text_markup.png");
+    driver.gone(&session)?;
+    match driver.screenshot(&session, &shot) {
+        Ok(_) => {
+            report.artifact(shot);
+            report.note(
+                "the window with the authored markup on it is saved beside the trace. It is \
+                 evidence rather than the oracle: what a reader needs from it is whether the line \
+                 landed under the words that were swept, and the harness has no independent \
+                 account of where those glyphs are",
+            );
+        }
+        Err(e) => {
+            report.note(format!(
+                "could not capture the window ({e}); every assertion above still stands, and they \
+                 are what this check's verdict rests on"
+            ));
+        }
+    }
+
+    report.note(format!(
+        "verdict established on band {band}: greyed with nothing selected, live with a selection, \
+         authored one annotation over the boxes that were highlighted, and greyed again \
+         afterwards"
+    ));
+    report.note(format!(
+        "not covered here: Strikeout and Squiggly are not driven — they are the same dispatch arm \
+         with one `match` arm between them, and `shell::commands::mapping` walks all three. Both \
+         controls' presence IS asserted above, so a half-done registration still fails. Nor is \
+         `{MODE}` compared against Edit: in Edit these controls are correctly dead for want of a \
+         text selection, and a phase asserting that would be pinning the known gap rather than \
+         the feature (see this check's MODE constant)"
+    ));
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::trace::Trace;
+
+    /// The names this check greps for are the ones `egui-shell` builds, and the
+    /// ids are the ones the application registers.
+    #[test]
+    fn the_selectors_match_the_shells_own_spelling() {
+        assert_eq!(SUBJECT, format!("ribbon.item.{SUBJECT_ID}"));
+        assert_eq!(TAB, format!("ribbon.tab.{TAB_ID}"));
+        for name in [SUBJECT, SIBLING, THIRD] {
+            assert!(name.starts_with(ITEM_PREFIX), "{name}");
+        }
+        assert_ne!(SUBJECT, SIBLING);
+        assert_ne!(SUBJECT, THIRD);
+        assert_ne!(SIBLING, THIRD);
+        // Review, not Read and not Edit. The whole feature exists in exactly
+        // one mode and this constant is where that finding is enforced: a
+        // check aimed at Read would find no Markup tab, and one aimed at Edit
+        // would find three permanently greyed controls and report phase C as a
+        // failure of the feature rather than of the mode.
+        assert_eq!(MODE, "review");
+    }
+
+    /// **The quad counts really are compared, and a mismatch is visible to
+    /// the parser** — the boundary-spanning assertion, tested on synthetic
+    /// lines so that its arithmetic cannot be wrong in the one run that matters.
+    #[test]
+    fn the_two_quad_counts_are_read_from_their_own_lines() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=2\n\
+             pdfcer-diag text-markup-commit kind=Underline page=0 quads=2\n\
+             pdfcer-diag add-text-markup page=0 n=1 epoch=1 disclosures=none",
+            "pdfcer-diag",
+        );
+        let selection = settled_selection(&trace, 0).expect("the settled selection");
+        assert_eq!(selection.get_usize(QUADS_FIELD), Some(2));
+        let commit = trace
+            .events(COMMIT_EVENT)
+            .filter(|l| l.get("kind") == Some(SUBJECT_KIND))
+            .last()
+            .expect("the commit line");
+        assert_eq!(commit.get_usize(QUADS_FIELD), Some(2));
+        assert_eq!(trace.events(APPLY_EVENT).count(), 1);
+
+        // …and a build whose authoring quads came from somewhere else shows up
+        // as two different numbers on two lines, which is the whole assertion.
+        let diverged = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=2\n\
+             pdfcer-diag text-markup-commit kind=Underline page=0 quads=27",
+            "pdfcer-diag",
+        );
+        assert_ne!(
+            settled_selection(&diverged, 0)
+                .expect("the settled selection")
+                .get_usize(QUADS_FIELD),
+            diverged
+                .events(COMMIT_EVENT)
+                .last()
+                .and_then(|l| l.get_usize(QUADS_FIELD))
+        );
+    }
+
+    /// A sweep that **ends** cleared has selected nothing, whatever it passed
+    /// through on the way — the property phase B's ladder rests on.
+    #[test]
+    fn a_sweep_that_ends_cleared_has_selected_nothing() {
+        let held = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=clear page=0 chars=0 quads=0\n\
+             pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=2",
+            "pdfcer-diag",
+        );
+        assert!(settled_selection(&held, 0).is_some());
+
+        let lost = Trace::parse(
+            "pdfcer-diag canvas-text-selection via=drag page=0 chars=27 quads=2\n\
+             pdfcer-diag canvas-text-selection via=drag page=0 chars=0 quads=0",
+            "pdfcer-diag",
+        );
+        assert!(
+            settled_selection(&lost, 0).is_none(),
+            "a sweep whose pointer ran off the text left nothing to mark"
+        );
+    }
+}

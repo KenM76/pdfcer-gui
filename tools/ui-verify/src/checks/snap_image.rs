@@ -6,7 +6,7 @@
 
 use super::dimdrive::{Fixture, run_on};
 use super::multiselect::step;
-use super::snap_markup::hover;
+use crate::checks::annotsdrive::hover;
 use crate::checks::{Check, CheckContext};
 use crate::coords::PageGeometry;
 use crate::error::Result;

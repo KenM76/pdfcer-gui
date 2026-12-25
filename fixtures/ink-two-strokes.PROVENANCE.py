@@ -5,7 +5,7 @@ editing one stroke of it.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/ink_stroke_edit.rs`. One 400 x 300 page,
+Driven by `tools/ui-verify-annots/src/checks/ink_stroke_edit.rs`. One 400 x 300 page,
 no page content, and one `/Ink` annotation, `/NM (INK)`, black, width 3:
 
     stroke 0   (60, 200) -> (160, 200) -> (160, 240)    the upper hook

@@ -1,0 +1,281 @@
+//! `text_annot_places_and_authors` — a sticky note clicked onto the page, typed into in the dialog,
+//! and actually written to the document.
+//!
+//! Design and rationale: `docs/modules/ui-verify-annots/checks/text_annot.md`.
+
+use crate::checks::driving::{
+    SHELL_DIAG_ENV, TAB_EVENT, declared, declared_in, declared_names, list, shell_trace,
+};
+use crate::checks::scripteddrive::offscreen;
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, PageGeometry, WindowPoint};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// How wide and tall the placed box is, in PDF points.
+/// The sticky marker's square, in PDF points: the shell's `wordmarkup::STICKY_PT`,
+/// hung down and right from the click.
+const STICKY_PT: f64 = 20.0;
+
+/// See the module documentation.
+pub struct TextAnnotPlacesAndAuthors;
+
+impl Check for TextAnnotPlacesAndAuthors {
+    fn name(&self) -> &'static str {
+        "text_annot_places_and_authors"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the sticky note control does not arm, the click authors an EMPTY annotation \
+         instead of asking for words, the dialog never appears, or accepting it writes \
+         nothing to the document"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx
+        .pdf
+        .clone()
+        .ok_or_else(|| Error::new("no fixture document. Pass --pdf."))?;
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+    let target = ctx.target.ok_or_else(|| {
+        Error::new(
+            "no --doc-point. This check needs somewhere on the page to draw the box, and a \
+             guessed one can land off the sheet — which is symptom-identical to a drag that \
+             never registered.",
+        )
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("text_annot.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = offscreen(ctx, &mut spec, "text_annot")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(pointer.path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+
+    // --- 1: Review mode and the Markup tab ---------------------------------
+    crate::checks::driving::click_mode_segment(&session, &pointer, ui_rect, "review")?;
+    let trace = session.trace()?;
+    let tab = declared(&trace, ui_rect, "ribbon.tab.markup").ok_or_else(|| {
+        Error::new(format!(
+            "no `ribbon.tab.markup` region after switching to Review. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    pointer.click(&session, WindowPoint::centre_of(tab))?;
+    session.settle(14);
+    if !shell_trace(&session)?
+        .events(TAB_EVENT)
+        .any(|l| l.get("tab") == Some("markup"))
+    {
+        return Err(Error::new(
+            "the click on the Markup tab produced no tab-selected line, so nothing below \
+             would mean anything.",
+        ));
+    }
+
+    // --- 2: arm the sticky note -----------------------------------------------
+    let trace = session.trace()?;
+    let item = crate::checks::driving::declared_or_in_overflow(
+        &session,
+        &pointer,
+        ui_rect,
+        "ribbon.item.markup.sticky_note",
+    )?
+    .ok_or_else(|| {
+        Error::new(format!(
+            "no `ribbon.item.markup.sticky_note` region on the Markup tab. Items declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.item.markup."))
+        ))
+    })?;
+    pointer.click(&session, WindowPoint::centre_of(item))?;
+    session.settle(14);
+    let trace = session.trace()?;
+    if !trace
+        .events("markup-tool")
+        .any(|l| l.get("tool").is_some_and(|t| t.contains("TextAnnot")))
+    {
+        return Ok(Some(
+            "clicking Markup > Sticky note traced no `markup-tool tool=TextAnnot(..)` line, so \
+             the control armed nothing. Until 2026-08-18 this command had no dispatch arm at \
+             all and traced `command-unimplemented`; that is the state this check exists to \
+             keep it out of."
+                .to_owned(),
+        ));
+    }
+    report.note("Markup > Sticky note armed the text-annotation tool");
+
+    // --- 3: how many annotations does the page have BEFORE? ----------------
+    //
+    // The oracle for step 5, taken now so the comparison is against the page
+    // as the operator found it.
+    let before = annot_count(&session);
+    report.note(format!(
+        "the page carries {before} annotation(s) before the drag"
+    ));
+
+    // --- 4: click the marker's corner, and assert that AUTHORS NOTHING -----
+    // The sticky is click-placed (`TextAnnotKind::is_dragged` is false): a drag
+    // with it armed places nothing, so a drag here measures the wrong gesture.
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, target.page)?;
+    let from = mapping.doc_to_window(target)?;
+    report.note(format!(
+        "clicking a {STICKY_PT:.0} pt sticky onto the page at window ({:.1}, {:.1})",
+        from.x(),
+        from.y()
+    ));
+    pointer.click(&session, from)?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    if trace.events("text-annot-open").next().is_none() {
+        return Ok(Some(
+            "the click completed and no `text-annot-open` line was traced, so it did not open \
+             the dialog. Either the click never reached the sticky arm of the canvas click \
+             or the action did not reach the dialog host."
+                .to_owned(),
+        ));
+    }
+    if declared(&trace, ui_rect, "dialog:text-annot").is_none() {
+        return Ok(Some(
+            "a `text-annot-open` line was traced and no `dialog:text-annot` region appeared, \
+             so the dialog was created and never drawn."
+                .to_owned(),
+        ));
+    }
+    // THE ASSERTION THIS CHECK EXISTS FOR.
+    let after_drag = annot_count(&session);
+    if after_drag > before {
+        return Ok(Some(format!(
+            "the RELEASE authored an annotation: the page went from {before} to \
+             {after_drag} before the operator typed anything. A text box is not a markup \
+             band — releasing the mouse must ask for words, not commit an EMPTY box onto \
+             the drawing. Every unit test in `canvas::textannot` passes on a build that \
+             does this, because the spec builder is pure and correct either way."
+        )));
+    }
+    report.note(format!(
+        "the release authored nothing — still {after_drag} annotation(s) — and opened the \
+         dialog instead, which is the property that separates this family from the seven \
+         geometric kinds"
+    ));
+
+    // --- 5: type, accept, and assert the page gained one -------------------
+    let Some((field, field_vp)) = declared_in(&trace, ui_rect, "text-annot.text") else {
+        return Ok(Some(
+            "the dialog is open and declared no `text-annot.text` region, so there is \
+             nowhere to type the words it is asking for."
+                .to_owned(),
+        ));
+    };
+    let field_vp = field_vp.as_deref();
+    pointer.click_in(&session, field_vp, WindowPoint::centre_of(field))?;
+    session.settle(8);
+    //
+    // > *"when I use the 'Text box' Markup tool, making new lines by pressing
+    // > enter just has the items show up as one line with a `?` for each new
+    // > line instead."*
+    //
+    // This block used to type two keys with a note saying *"WHAT is typed does
+    // not matter — the Accept control is gated on the field being non-empty and
+    // nothing else"*. That was true of what the check asserted, and it is
+    // exactly why the check was green while the feature was broken: **the
+    // dialog accepted anything, so the check typed the cheapest thing.**
+    //
+    // ⇒ A newline is now the one character that HAS to be typed here, because
+    // it is the one the whole route mishandled: `vartext::encode_winansi` mapped
+    // U+000A to `?` before `wrap_lines` could split paragraphs on it, so the
+    // multiline branch was unreachable for any text an operator typed Enter
+    // into. Fixed in `pdfcer-core` `b924c01` — *"two correct functions, composed
+    // in the wrong order"* — and the fix is a claim about a code path that only
+    // a real keystroke reaches.
+    //
+    // ⚠ **What this arm does NOT assert is the picture**, and that is stated
+    // rather than left implicit. The `?` was a *rendered* artefact: it is in the
+    // baked `/AP`, not in `/Contents`, so the trace's `chars=` count is
+    // identical on a broken and a fixed build. What this proves is that Enter
+    // reaches the dialog's field and survives to the commit — the shell's whole
+    // share of the route. The engine's half is asserted by the engine's own
+    // tests, which its commit records as having failed on all four newline
+    // cases before the fix.
+    pointer.type_text(&session, field_vp, "f")?;
+    session.settle(6);
+    pointer.key(&session, field_vp, "Enter", None)?;
+    session.settle(6);
+    pointer.type_text(&session, field_vp, "2")?;
+    session.settle(6);
+
+    let trace = session.trace()?;
+    let Some((accept, accept_vp)) = declared_in(&trace, ui_rect, "text-annot.accept") else {
+        return Ok(Some(
+            "the dialog declared no `text-annot.accept` region.".to_owned(),
+        ));
+    };
+    pointer.click_in(
+        &session,
+        accept_vp.as_deref(),
+        WindowPoint::centre_of(accept),
+    )?;
+    session.settle(24);
+
+    let after_accept = annot_count(&session);
+    if after_accept <= after_drag {
+        return Ok(Some(format!(
+            "Accept was pressed and the page still carries {after_accept} annotation(s). The \
+             tool armed, the drag placed, the dialog opened and typed — and nothing reached \
+             the document. The break is between `CommitTextAnnot` and \
+             `EditSession::add_text_annotation`."
+        )));
+    }
+    report.note(format!(
+        "Accept authored: the page went from {after_drag} to {after_accept} annotation(s)"
+    ));
+    pointer.gone(&session)?;
+    Ok(None)
+}
+
+/// How many text annotations this session has authored so far.
+fn annot_count(session: &Session) -> usize {
+    session
+        .trace()
+        .map(|t| t.events("add-text-annot").count())
+        .unwrap_or(0)
+}

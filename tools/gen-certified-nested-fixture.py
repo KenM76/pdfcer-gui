@@ -11,7 +11,7 @@
 WHY THIS FILE EXISTS
 ===========================================================================
 
-``tools/ui-verify/src/checks/form_groups.rs``'s check
+``tools/ui-verify-forms/src/checks/form_groups.rs``'s check
 ``structural_refusals_are_sentences_not_controls`` carries an assertion that,
 until this fixture, **had nothing to run on**: that on a certified document the
 Forms panel's *Field groups* section lists its grouping nodes, says in prose why

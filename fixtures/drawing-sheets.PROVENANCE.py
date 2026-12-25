@@ -8,7 +8,7 @@ Deterministic: no timestamps, no randomness, no producer string.
 
 Driven by `tools/ui-verify-files/src/checks/info_entries.rs` (an added custom entry
 must reach both `/Info` and the XMP packet of the saved file) and
-`tools/ui-verify/src/checks/page_labels_follow.rs` (a moved or deleted sheet
+`tools/ui-verify-pages/src/checks/page_labels_follow.rs` (a moved or deleted sheet
 keeps its own label). `labelled-pages.pdf` will not do for the second: its
 labels `i ii 1 2` are two ranges that read the same under both label policies
 for the one move a check can make cheaply; one prefixed range starting at 101

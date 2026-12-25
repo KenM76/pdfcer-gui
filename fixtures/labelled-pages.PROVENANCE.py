@@ -5,7 +5,7 @@
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/extract_pages_labels.rs`. Extracting
+Driven by `tools/ui-verify-pages/src/checks/extract_pages_labels.rs`. Extracting
 pages 3 and 4 keeps their labels as `1 2` (one decimal range in the new file)
 or drops the tree, and the extraction's report says which.
 

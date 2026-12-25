@@ -4,7 +4,7 @@ separate black squares, each its own path object.
     python fixtures/three-squares.PROVENANCE.py
 
 Deterministic, hand-written PDF syntax. Driven by
-`tools/ui-verify/src/checks/tab_object_ring.rs`: three stops is the fewest
+`tools/ui-verify-forms/src/checks/tab_object_ring.rs`: three stops is the fewest
 that tells a Tab that steps from one that only bounces between two.
 """
 

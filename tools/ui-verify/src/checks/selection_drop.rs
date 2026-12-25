@@ -6,9 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/selection_drop.md`.
 
-use super::cross_window_paste::{CAPTURE_ENV, click, to_edit_tab};
 use super::tab_drag::{BELOW, other_centre};
 use super::window_move::{OFFSCREEN, Window, await_line, launch_with_env, peers_reach};
+use crate::checks::crosswindow::{CAPTURE_ENV, click, to_edit_tab};
 use crate::checks::driving;
 use crate::checks::{Check, CheckContext, CheckReport};
 use crate::coords::{CanvasMapping, DocPoint, WindowPoint};

@@ -128,7 +128,7 @@ tidiness rather than a correctness requirement on the success path.
 
 # Why this test exists at all, and why here
 
-`tools/ui-verify/src/checks/form_groups.rs`'s phase F asserts an
+`tools/ui-verify-forms/src/checks/form_groups.rs`'s phase F asserts an
 **absence**: that on a certified document the Forms panel's Field-groups
 section lists its grouping nodes and draws **no** `forms.groups.arm.*`
 control, because R9 says a permanently-refused capability renders

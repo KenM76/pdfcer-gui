@@ -7,7 +7,7 @@ travel with the box when the link is moved, resized and pasted.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/link_quads.rs`. The link:
+Driven by `tools/ui-verify-pages/src/checks/link_quads.rs`. The link:
 
     /Rect [100 180 300 220],
     /QuadPoints [120 215 280 215 120 185 280 185],

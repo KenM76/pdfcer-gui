@@ -6,7 +6,7 @@ magnification, differing from each other in exactly one number.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/point_destination.rs`, for
+Driven by `tools/ui-verify-pages/src/checks/point_destination.rs`, for
 `OPERATOR_REQUESTS.md` O200 and `DEFECTS.md` D47:
 
     "…links in word documents saved as pdfs such as table of contents …
@@ -78,7 +78,7 @@ import os
 
 NL = chr(10)
 
-# The numbers `tools/ui-verify/src/checks/point_destination.rs` also states.
+# The numbers `tools/ui-verify-pages/src/checks/point_destination.rs` also states.
 # Changing one here without changing the check breaks it in a way that reads as
 # a product defect.
 PAGE_W, PAGE_H = 1224, 792

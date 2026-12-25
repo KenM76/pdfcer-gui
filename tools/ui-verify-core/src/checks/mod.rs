@@ -8,19 +8,27 @@ pub use crate::report::CheckReport;
 
 /// Launching with Add text armed, and pressing a region in its own viewport.
 pub mod addtextdrive;
+/// The annots-align fixture's markups, selecting several, and hovering one.
+pub mod annotsdrive;
 /// The chunk painter's verdict and the names chunk checks wait on.
 pub mod chunks;
 /// The clipboard guard, the paste launch and where a pasted picture landed.
 pub mod clipdrive;
 pub mod comments_census;
+/// Two windows sharing the clipboard, and the Edit tab's clipboard commands.
+pub mod crosswindow;
 pub mod dimdrive;
 /// Launching with a command run on opening, by default Document properties.
 pub mod docpropsdrive;
 pub mod driving;
 /// Dropping a file on the canvas and answering its question.
 pub mod dropdrive;
+/// The all-field-kinds fixture's fields, and selecting three of them.
+pub mod fielddrive;
 /// Fixtures more than one family drives.
 pub mod fixtures;
+/// The Forms panel: reaching it, its Tab-order section, and the demo form.
+pub mod formspane;
 /// Shift-click, marquee, save and saved-edge steps shared by the multi-select checks.
 pub mod multiselect;
 /// Answering the password prompt behind a scripted pointer.
@@ -43,5 +51,9 @@ pub mod scale_aim;
 pub mod scripteddrive;
 pub mod scriptedmarks;
 pub mod shared;
+/// A window on the blank-overhang fixture, with clicks on declared regions.
+pub mod snaprig;
+/// Sweep bands and the settled text selection.
+pub mod textselect;
 /// Launching with a tool armed behind a scripted pointer, and the text-edit verbs.
 pub mod worddrive;

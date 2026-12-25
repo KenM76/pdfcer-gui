@@ -6,7 +6,7 @@ the Properties read of `/C` and `/Name` on any subtype.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/annot_facts.rs`. One 400 x 400 page
+Driven by `tools/ui-verify-annots/src/checks/annot_facts.rs`. One 400 x 400 page
 carrying a /FreeText at /Rect [100 100 200 140] with no /DA, so
 `text_spec_from_dict` declines it and `spec_from_dict` has no arm for it. It
 carries /C [1 0 0] and /Name /Comment, which only `annot::Annotation::color`

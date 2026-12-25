@@ -1,0 +1,518 @@
+//! `a_form_field_can_be_copied_and_pasted_both_ways` — the driven proof of
+//! `OPERATOR_REQUESTS.md` **O58**.
+//!
+//! Design and rationale: `docs/modules/ui-verify-forms/checks/field_clipboard.md`.
+
+use crate::checks::driving::SHELL_DIAG_ENV;
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+use crate::sys::vk;
+use crate::trace::Trace;
+
+/// Edit mode, and the text-field tool armed. Same pair `field_menu` uses.
+const INVOKE: &str = "mode.edit,edit.form_text_field";
+
+/// The placement dialog accepts itself, so no dialog has to be driven.
+const ACCEPT_ENV: (&str, &str) = ("PDFCER_DIAG_FORM_ACCEPT", "1");
+
+/// The per-widget census the canvas publishes — one line per drawn box.
+const BOX_LINE: &str = "form-target";
+
+/// `form-field-selected`, with `field=` on a selection and bare on a clear.
+const SELECTED: &str = "form-field-selected";
+
+/// The copy's own line.
+const COPY_LINE: &str = "fieldclip-copy";
+
+/// The paste's own line, carrying `mode=NewField` or `mode=Duplicate`.
+const PASTE_LINE: &str = "fieldclip-paste";
+
+/// The ENGINE-side line, which is the one that proves the document changed.
+///
+const APPLIED_LINE: &str = "paste-field-applied";
+
+/// Where the first field is placed, as page fractions.
+const PLACE_AT: (f64, f64) = (0.30, 0.45);
+
+/// The paste order a run is driving, and the chord it expects for each sense.
+#[derive(Clone, Copy)]
+struct Order {
+    /// `PDFCER_DIAG_PASTE_CHORDS`, or `None` for the operator's default.
+    env: Option<&'static str>,
+    /// Whether Shift is held to reach the NEW-field paste.
+    shift_for_new: bool,
+    /// For the report and the failure messages.
+    label: &'static str,
+}
+
+/// pdfcer's own order: `Ctrl+V` is a new field.
+const PDFCER_ORDER: Order = Order {
+    env: None,
+    shift_for_new: false,
+    label: "pdfcer order (Ctrl+V = new field)",
+};
+
+/// Acrobat's order: `Ctrl+V` is a duplicate, `Ctrl+Shift+V` is a new field.
+const ACROBAT_ORDER: Order = Order {
+    env: Some("acrobat"),
+    shift_for_new: true,
+    label: "Acrobat order (Ctrl+V = duplicate)",
+};
+
+impl Order {
+    /// A distinct trace file per order, so a failure in one does not read the
+    /// other's evidence — the mistake that made an earlier check in this suite
+    /// report a defect that had been fixed two days before.
+    /// The chord this order puts the NEW-field paste on.
+    const fn new_chord(self) -> &'static str {
+        if self.shift_for_new {
+            "Ctrl+Shift+V"
+        } else {
+            "Ctrl+V"
+        }
+    }
+
+    /// The chord this order puts the DUPLICATE paste on.
+    const fn dup_chord(self) -> &'static str {
+        if self.shift_for_new {
+            "Ctrl+V"
+        } else {
+            "Ctrl+Shift+V"
+        }
+    }
+
+    const fn trace_file(self) -> &'static str {
+        if self.shift_for_new {
+            "field-clipboard-acrobat.trace.txt"
+        } else {
+            "field-clipboard.trace.txt"
+        }
+    }
+}
+
+/// See the module documentation.
+pub struct AFormFieldCanBeCopiedAndPastedBothWays;
+
+/// The same three chords under the **Acrobat** paste order — O58.
+pub struct TheAcrobatPasteOrderSwapsWhichChordDoesWhich;
+
+impl Check for TheAcrobatPasteOrderSwapsWhichChordDoesWhich {
+    fn name(&self) -> &'static str {
+        "the_acrobat_paste_order_swaps_which_chord_does_which"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the paste-order setting saves, reloads and reads back correctly in the Settings pane \
+         and changes nothing when the key is pressed — a preference that reaches the file and \
+         not the keymap, which no unit test can see because the keymap, the chord translation \
+         and the dispatcher all sit between the two"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        let mut report = CheckReport::new(self.name(), self.defect());
+        match drive_order(ctx, &mut report, ACROBAT_ORDER) {
+            Ok(Some(failure)) => report.fail(failure),
+            Ok(None) => report.pass(),
+            Err(why) => report.from_error(&why),
+        }
+    }
+}
+
+impl Check for AFormFieldCanBeCopiedAndPastedBothWays {
+    fn name(&self) -> &'static str {
+        "a_form_field_can_be_copied_and_pasted_both_ways"
+    }
+
+    fn defect(&self) -> &'static str {
+        "Ctrl+C over a selected form field does nothing at all — not a refusal, no path: the \
+         clipboard reads the object selection, a selected field lives elsewhere, and /Widget is \
+         excluded from annotation selection, so the chord falls through to the content copy and \
+         says 'nothing is selected' over an object with grips around it"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        let mut report = CheckReport::new(self.name(), self.defect());
+        match drive_order(ctx, &mut report, PDFCER_ORDER) {
+            Ok(Some(failure)) => report.fail(failure),
+            Ok(None) => report.pass(),
+            Err(why) => report.from_error(&why),
+        }
+    }
+}
+
+/// Every widget box the canvas named, as `(page, field, canvas centre)`.
+fn boxes(trace: &Trace) -> Vec<(usize, String, (f64, f64))> {
+    trace
+        .events(BOX_LINE)
+        .filter_map(|l| {
+            let page: usize = l.get("page")?.parse().ok()?;
+            let field = l.get("field")?.to_owned();
+            let (min, size) = l.get("rect")?.split_once(")+(")?;
+            let (x, y) = min.trim_start_matches('(').split_once(',')?;
+            let (w, h) = size.trim_end_matches(')').split_once(',')?;
+            let (x, y): (f64, f64) = (x.trim().parse().ok()?, y.trim().parse().ok()?);
+            let (w, h): (f64, f64) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
+            Some((page, field, (x + w / 2.0, y + h / 2.0)))
+        })
+        .collect()
+}
+
+/// How many DISTINCT field names have a box on page 0.
+fn field_names(trace: &Trace) -> std::collections::BTreeSet<String> {
+    boxes(trace)
+        .into_iter()
+        .filter(|(p, _, _)| *p == 0)
+        .map(|(_, f, _)| f)
+        .collect()
+}
+
+/// The DISTINCT boxes on page 0 — a set of `(field, centre)`, not a line count.
+fn distinct_boxes(trace: &Trace) -> std::collections::BTreeSet<(String, i64, i64)> {
+    boxes(trace)
+        .into_iter()
+        .filter(|(p, _, _)| *p == 0)
+        .map(|(_, field, (x, y))| (field, x.round() as i64, y.round() as i64))
+        .collect()
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive_order(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    order: Order,
+) -> Result<Option<String>> {
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check places a field with a click, selects it \
+             with two more, and then presses Ctrl+C and the two paste chords — which are the \
+             being the subject. Reported as SKIPPED rather than passed: a check that did not run \
+             has learned nothing.",
+        ));
+    }
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx
+        .pdf
+        .clone()
+        .ok_or_else(|| Error::new("no --pdf. This check needs a page to place a field on."))?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. This check places its field in page fractions \
+                 and needs the box to turn them into points. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out(order.trace_file()));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push(("PDFCER_DIAG_INVOKE".to_owned(), INVOKE.to_owned()));
+    spec.env
+        .push((ACCEPT_ENV.0.to_owned(), ACCEPT_ENV.1.to_owned()));
+    // The paste order for this run. Absent means the operator's own setting,
+    // which on a clean checkout is pdfcer's order — see `PasteChords::from_environment`
+    // for why this seam exists rather than a check writing his preferences file.
+    if let Some(value) = order.env {
+        spec.env
+            .push(("PDFCER_DIAG_PASTE_CHORDS".to_owned(), value.to_owned()));
+    }
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {} with PDFCER_DIAG_INVOKE={INVOKE}",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(45);
+    report.note(format!("★ driving the {}", order.label));
+    let driver = Driver::new(session.window());
+
+    // --- A: place one field -------------------------------------------------
+    let mapping = CanvasMapping::from_trace(&session.trace()?, &ctx.profile.vocab, page, 0)?;
+    let at = DocPoint::new(0, PLACE_AT.0 * page.width_pt, PLACE_AT.1 * page.height_pt);
+    driver.click_at(session.frame()?.to_screen(mapping.doc_to_window(at)?))?;
+    session.settle(35);
+
+    let trace = session.trace()?;
+    let Some((_, field, centre)) = boxes(&trace).into_iter().find(|(p, _, _)| *p == 0) else {
+        return Err(Error::new(format!(
+            "the text-field tool placed nothing: a click on the page produced no `{BOX_LINE}` \
+             line for page 1, so `edit.form_text_field` did not arm or the placement dialog did \
+             not accept. That is two steps BEFORE the subject of this check, so it is a SKIP \
+             rather than a failure of the clipboard. Trace: {}",
+            session.trace_path().display()
+        )));
+    };
+    report.note(format!(
+        "★ placed the field {field:?} at canvas ({:.1}, {:.1})",
+        centre.0, centre.1
+    ));
+
+    // --- B: disarm, clear, select ------------------------------------------
+    //
+    // Escape first, or the next click places a SECOND field rather than
+    // selecting one — the tool stays armed after a placement, as a markup pen
+    // does. `field_menu`'s phase B carries the full argument for all three
+    // steps and this is the same sequence, deliberately.
+    driver.press(vk::ESCAPE)?;
+    session.settle(12);
+
+    let targets = crate::checks::formaim::targets(&trace);
+    let blank =
+        crate::checks::formaim::blank_canvas_point(&targets, page, 0, centre).ok_or_else(|| {
+            Error::new(format!(
+                "no blank paper could be found on page 1 near the field this check placed. \
+                 Without a clearing click the field stays selected from authoring, and \
+                 `canvas::forms::select_click` traces only on a CHANGE — so the selecting click \
+                 below would land dead centre and announce nothing. A property of the document, \
+                 not of the clipboard: SKIP. Candidates were around ({:.1}, {:.1}).",
+                centre.0, centre.1
+            ))
+        })?;
+    let blank_window =
+        mapping.doc_to_window(DocPoint::new(0, blank.0, page.height_pt - blank.1))?;
+    driver.click_at(session.frame()?.to_screen(blank_window))?;
+    session.settle(20);
+    if !session
+        .trace()?
+        .events(SELECTED)
+        .any(|l| l.get("field").is_none())
+    {
+        return Ok(Some(format!(
+            "THE SELECTION COULD NOT BE CLEARED: a click on blank paper at canvas ({:.1}, {:.1}) \
+             produced no bare `{SELECTED}` line. A primary click on paper is an unambiguous \
+             deselect, so this says the click never reached the form surface — which would make \
+             every assertion below unreadable either way. Trace: {}",
+            blank.0,
+            blank.1,
+            session.trace_path().display()
+        )));
+    }
+
+    // The census is canvas space and `doc_to_window` takes PDF space, so the
+    // flip is the one arithmetic this check does.
+    let field_window =
+        mapping.doc_to_window(DocPoint::new(0, centre.0, page.height_pt - centre.1))?;
+    let field_screen = session.frame()?.to_screen(field_window);
+    driver.click_at(field_screen)?;
+    session.settle(25);
+    if !session
+        .trace()?
+        .events(SELECTED)
+        .any(|l| l.get("field").is_some_and(|f| f == field))
+    {
+        return Ok(Some(format!(
+            "THE FIELD COULD NOT BE SELECTED: a click at its centre produced no `{SELECTED}` \
+             line naming {field:?}, on a frame where the clearing click above proved the \
+             selection channel is live. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("★ selected {field:?}"));
+
+    let before = session.trace()?;
+    let names_before = field_names(&before);
+    let boxes_before = distinct_boxes(&before).len();
+    report.note(format!(
+        "before any paste: {} field name(s), {boxes_before} box(es) on page 1",
+        names_before.len()
+    ));
+
+    // --- C: Ctrl+C ----------------------------------------------------------
+    driver.press_chord(&[vk::CONTROL], vk::C)?;
+    session.settle(20);
+    let after_copy = session.trace()?;
+    if after_copy.events(COPY_LINE).next().is_none() {
+        return Ok(Some(format!(
+            "THE DEFECT. Ctrl+C over a selected form field produced no `{COPY_LINE}` line. The \
+             field WAS selected — the assertion above proved it — so the chord did not reach the \
+             field path. Two readings the trace can tell apart: a `command-declined … \
+             reason=text-owns-the-clipboard` line means rung 1 of `dispatch::clipboard`'s fork \
+             took it; a `clipboard-copy kind=content` line means it fell through to the OBJECT \
+             clipboard, which is the pre-2026-08-29 behaviour exactly. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★ Ctrl+C produced a fieldclip-copy line");
+
+    // --- D: the NEW-field paste, on whichever chord this order puts it -------
+    if order.shift_for_new {
+        driver.press_chord(&[vk::CONTROL, vk::SHIFT], vk::V)?;
+    } else {
+        driver.press_chord(&[vk::CONTROL], vk::V)?;
+    }
+    session.settle(35);
+    let after_new = session.trace()?;
+    let new_paste = after_new
+        .events(PASTE_LINE)
+        .filter(|l| l.get("mode").is_some_and(|m| m == "NewField"))
+        .count();
+    if new_paste == 0 {
+        return Ok(Some(format!(
+            "{} raised no `{PASTE_LINE} mode=NewField` line after a successful copy, under \
+             the {}. The clipboard held a field, so either that chord does not reach \
+             `edit.paste`, or the dispatcher's clipboard-kind branch did not take the field \
+             arm. ★ If the OTHER order passes, the paste itself is fine and the SETTING is \
+             what did not reach the keymap. Trace: {}",
+            order.new_chord(),
+            order.label,
+            session.trace_path().display()
+        )));
+    }
+    // AND THE ENGINE ANSWERED. `fieldclip-paste` says the shell RAISED a
+    // paste; this says `EditSession::paste_field` returned `Ok`. The two are one
+    // action-queue drain apart, and that gap is exactly where a missing arm
+    // hides — a build whose `FieldAction::Paste` was never applied emits the
+    // first line and not the second.
+    if after_new.events(APPLIED_LINE).next().is_none() {
+        return Ok(Some(format!(
+            "the shell raised a NewField paste and the engine never applied one: no \
+             `{APPLIED_LINE}` line. So the action was queued and dropped, or `paste_field` \
+             refused and the refusal is on the status row rather than here. Read the trace \
+             for `paste-field-refused`. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    let names_after_new = field_names(&after_new);
+    if names_after_new.len() <= names_before.len() {
+        return Ok(Some(format!(
+            "★★ THE PASTE WAS RAISED AND NOTHING ARRIVED. `{PASTE_LINE} mode=NewField` is in \
+             the trace and page 1 still has {} distinct field name(s), the same as before. So \
+             the shell asked and the document did not change — which is what a missing \
+             `FieldAction::Paste` arm looks like, and is precisely the state a check reading \
+             only the paste line would have passed. Names now: {:?}. Trace: {}",
+            names_after_new.len(),
+            names_after_new,
+            session.trace_path().display()
+        )));
+    }
+    // WHAT it was called, not just that there is one more.
+    //
+    //
+    // The assertion is on the SHAPE rather than the literal: it forbids the
+    // two spellings that are wrong for a stated reason — a space (which breaks
+    // the scripting rationale the convention exists for) and a dot (which is
+    // the fully-qualified-name separator, so `Text.2` is a CHILD field, a
+    // hierarchy nobody asked for). It does not pin `Text2` exactly, because the
+    // base name comes from whatever the placement dialog chose and pinning it
+    // would make this check fail the day that default changes.
+    let fresh: Vec<&String> = names_after_new.difference(&names_before).collect();
+    let Some(pasted) = fresh.first() else {
+        return Ok(Some(format!(
+            "the field count rose but no NEW name appeared, which should be impossible. Trace: {}",
+            session.trace_path().display()
+        )));
+    };
+    if pasted.contains('.') || pasted.contains(' ') {
+        return Ok(Some(format!(
+            "THE PASTED FIELD IS CALLED {pasted:?}, and neither spelling is allowed. A DOT is the fully-qualified-name separator (ISO 32000-1 12.7.3.2), so a dotted name makes the paste a CHILD field of the original rather than an independent one — a third shape, and not the one Ctrl+V promises. A SPACE breaks the reason the convention exists: Acrobat numbers duplicates `Date1`, `Date2` so a script can loop over fields sharing the non-number part of the name. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★ {} added a new field named {pasted:?} (from {field:?}): {} name(s) -> {}",
+        order.new_chord(),
+        names_before.len(),
+        names_after_new.len()
+    ));
+
+    // --- E: Ctrl+Shift+V — paste as a DUPLICATE -----------------------------
+    //
+    // Against the clipboard written in step C, not against anything step D
+    // left behind. An operator copies once and pastes several times, and a
+    // clipboard that emptied itself on paste would break that.
+    let boxes_before_dup = distinct_boxes(&after_new).len();
+    if order.shift_for_new {
+        driver.press_chord(&[vk::CONTROL], vk::V)?;
+    } else {
+        driver.press_chord(&[vk::CONTROL, vk::SHIFT], vk::V)?;
+    }
+    session.settle(35);
+    let after_dup = session.trace()?;
+    let dup_paste = after_dup
+        .events(PASTE_LINE)
+        .filter(|l| l.get("mode").is_some_and(|m| m == "Duplicate"))
+        .count();
+    if dup_paste == 0 {
+        return Ok(Some(format!(
+            "{} raised no `{PASTE_LINE} mode=Duplicate` line, on a build where {} worked one \
+             step earlier under the {}. So the chord itself is the failure rather than the \
+             paste path. ★ If the failing chord carries Shift, suspect the MODIFIER before the \
+             binding: winit derives its modifier state from key EVENTS, and a synthesised \
+             `VK_SHIFT` — the 'either shift' virtual key a real keyboard never sends — is not \
+             always recognised. `sys::vk::LSHIFT` exists for exactly this. Trace: {}",
+            order.dup_chord(),
+            order.new_chord(),
+            order.label,
+            session.trace_path().display()
+        )));
+    }
+    // TWO applied lines now, not one. Counting them rather than asking
+    // "is there one" is what separates "the duplicate was applied" from "the
+    // first paste's line is still in the trace" — the same class of mistake the
+    // box oracle made earlier today when it counted repaints.
+    let applied = after_dup.events(APPLIED_LINE).count();
+    if applied < 2 {
+        return Ok(Some(format!(
+            "the shell raised a Duplicate paste and the engine applied {applied} paste(s) in \
+             total, so the second one did not reach `paste_field`. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    let boxes_after_dup = distinct_boxes(&after_dup).len();
+    if boxes_after_dup <= boxes_before_dup {
+        return Ok(Some(format!(
+            "★★★ The duplicate paste raised `{PASTE_LINE} mode=Duplicate` and page 1 still has \
+             {boxes_after_dup} box(es), unchanged from {boxes_before_dup}. The duplicate paste \
+             authors a field with the SOURCE'S OWN NAME and relies on `pdfcer-core` merging it \
+             into the existing field as a second widget — `paste_field` answering a \
+             `FieldPasteOutcome` with `merged: true`. If \
+             nothing arrived, that merge did not happen — which would mean the engine now \
+             REFUSES a duplicate name rather than merging, and the central claim in \
+             `pdfcer_gui_forms::fieldclip`'s header is false. Check the trace for a refusal naming \
+             FieldNameTaken before assuming this harness is at fault. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    let names_after_dup = field_names(&after_dup);
+    if names_after_dup.len() != names_after_new.len() {
+        return Ok(Some(format!(
+            "★★★ THE DUPLICATE MADE A NEW FIELD. Boxes went {boxes_before_dup} -> \
+             {boxes_after_dup}, which is right, but the number of distinct field NAMES went {} \
+             -> {} — and a duplicate must add a box WITHOUT adding a name. That is the whole \
+             difference between the two chords: the duplicate's promise to the operator is that \
+             typing in either box fills both, and two names means two independent fields. Names \
+             now: {:?}. Trace: {}",
+            names_after_new.len(),
+            names_after_dup.len(),
+            names_after_dup,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★★ {} added a box without adding a name: {boxes_before_dup} -> {boxes_after_dup} \
+         boxes, {} name(s) unchanged — which is the merge, observed from outside the engine",
+        order.dup_chord(),
+        names_after_dup.len()
+    ));
+
+    Ok(None)
+}

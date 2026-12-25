@@ -5,13 +5,12 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/snapshot_box.md`.
 
-use crate::checks::driving::{SHELL_DIAG_ENV, declared, declared_names, list};
+use crate::checks::driving::declared;
+use crate::checks::snaprig::{Rig, launch};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::geom::{LRect, Pt};
-use crate::input::scripted::ScriptedPointer;
-use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
 
 pub(super) const TAB: &str = "ribbon.tab.view"; // ui-text-exempt: a trace region name, never displayed
@@ -22,8 +21,6 @@ const ZOOM_GROUP: &str = "status-group:zoom"; // ui-text-exempt: a trace region 
 pub(super) const BOX_REGION: &str = "canvas.snapshot"; // ui-text-exempt: a trace region name, never displayed
 pub(super) const ARMED_EVENT: &str = "snapshot-tool"; // ui-text-exempt: a trace event name, never displayed
 pub(super) const BOX_EVENT: &str = "snapshot-box"; // ui-text-exempt: a trace event name, never displayed
-/// Off the desktop, so no OS input can reach it and none of his is taken.
-const OFFSCREEN: &str = "-4200,-4200,1400,900";
 /// The dragged corners as fractions of the page box (y up), about the page's
 /// middle so a zoom about the viewport keeps them in view.
 pub(super) const FROM: (f64, f64) = (0.42, 0.44);
@@ -58,111 +55,6 @@ impl Check for ASnapshotBoxStaysOnThePageThroughAZoom {
     fn run(&self, ctx: &CheckContext) -> CheckReport {
         CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
-}
-
-/// The launched window and the pointer that drives it.
-pub(super) struct Rig {
-    pub(super) session: Session,
-    pub(super) pointer: ScriptedPointer,
-    pub(super) ui_rect: &'static str,
-}
-
-impl Rig {
-    pub(super) fn region(&self, name: &str) -> Result<LRect> {
-        let trace = self.session.trace()?;
-        declared(&trace, self.ui_rect, name).ok_or_else(|| {
-            let prefix = name.rsplit_once('.').map_or(name, |(head, _)| head);
-            Error::new(format!(
-                "no `{name}` region. Declared under `{prefix}`: {}.",
-                list(&declared_names(&trace, self.ui_rect, prefix))
-            ))
-        })
-    }
-
-    pub(super) fn click(&self, region: &str) -> Result<()> {
-        let rect = self.region(region)?;
-        self.pointer
-            .click(&self.session, WindowPoint::centre_of(rect))?;
-        self.session.settle(15);
-        Ok(())
-    }
-
-    /// Click `item`, opening each collapsed group under `groups` until it shows.
-    pub(super) fn click_item(&self, item: &str, groups: &str) -> Result<()> {
-        if declared(&self.session.trace()?, self.ui_rect, item).is_none() {
-            let collapsed: Vec<String> =
-                declared_names(&self.session.trace()?, self.ui_rect, groups)
-                    .into_iter()
-                    .filter(|n| n.ends_with(".collapsed"))
-                    .collect();
-            for group in collapsed {
-                self.click(&group)?;
-                if declared(&self.session.trace()?, self.ui_rect, item).is_some() {
-                    break;
-                }
-            }
-        }
-        self.click(item)
-    }
-}
-
-/// Launch on the fixture off the desktop; `stem` names the artifacts.
-pub(super) fn launch(
-    ctx: &CheckContext,
-    report: &mut CheckReport,
-    stem: &str,
-) -> Result<(Rig, PageGeometry)> {
-    launch_with(ctx, report, stem, &[])
-}
-
-/// [`launch`], with `env` added to the app's environment.
-pub(super) fn launch_with(
-    ctx: &CheckContext,
-    report: &mut CheckReport,
-    stem: &str,
-    env: &[(String, String)],
-) -> Result<(Rig, PageGeometry)> {
-    let exe = crate::checks::shared::resolve_exe(ctx)?;
-    let viewport_env = ctx.profile.viewport_env.ok_or_else(|| {
-        Error::new("the profile has no viewport variable to place the window off the desktop.")
-    })?;
-    let ui_rect = ctx
-        .profile
-        .vocab
-        .ui_rect_event
-        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
-    let pdf = crate::fixture::workspace_root()
-        .join("fixtures")
-        .join("blank-overhang.pdf");
-    let page = crate::fixture::page_geometry(&pdf)
-        .ok_or_else(|| Error::new(format!("cannot read a page size from {}.", pdf.display())))?;
-    let mut spec = LaunchSpec::new(&exe, ctx.out(&format!("{stem}.trace.txt")));
-    spec.pdf = Some(pdf);
-    spec.env.push((
-        ctx.profile.diag_env.0.to_owned(),
-        ctx.profile.diag_env.1.to_owned(),
-    ));
-    spec.env
-        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
-    spec.env
-        .push((viewport_env.to_owned(), OFFSCREEN.to_owned()));
-    spec.env.extend_from_slice(env);
-    spec.place = false;
-    spec.allow_stale = ctx.allow_stale;
-    spec.source_root = ctx.source_root.clone();
-    let pointer = ScriptedPointer::attach(&mut spec, ctx.out(&format!("{stem}.pointer.txt")))?;
-    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
-    report.artifact(session.trace_path().to_path_buf());
-    report.artifact(pointer.path().to_path_buf());
-    session.settle(45);
-    Ok((
-        Rig {
-            session,
-            pointer,
-            ui_rect,
-        },
-        page,
-    ))
 }
 
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {

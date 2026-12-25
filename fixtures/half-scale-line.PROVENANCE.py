@@ -5,7 +5,7 @@ half-scale CTM, and a small grey picture.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/stroke_style.rs`. The line's user-space
+Driven by `tools/ui-verify-annots/src/checks/stroke_style.rs`. The line's user-space
 width is 4 under `0.5 0 0 0.5 0 0 cm`, so it is 2 pt on the page: a width typed
 in points must reach the file as twice that number, and a panel that skipped
 the conversion reads back half of what was typed. The inline picture is the

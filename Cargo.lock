@@ -5448,16 +5448,26 @@ name = "ui-verify"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
+ "ui-verify-annots",
  "ui-verify-core",
  "ui-verify-files",
  "ui-verify-fonts",
+ "ui-verify-forms",
  "ui-verify-measure",
  "ui-verify-model3d",
  "ui-verify-ocr",
+ "ui-verify-pages",
  "ui-verify-pixels",
  "ui-verify-print",
  "ui-verify-security",
  "ui-verify-view",
+]
+
+[[package]]
+name = "ui-verify-annots"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
 ]
 
 [[package]]
@@ -5485,6 +5495,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-forms"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-measure"
 version = "0.1.0"
 dependencies = [
@@ -5503,6 +5520,13 @@ name = "ui-verify-ocr"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-pages"
+version = "0.1.0"
+dependencies = [
  "ui-verify-core",
 ]
 

@@ -2,6 +2,48 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
 
+/// The annots family's checks, from `ui-verify-annots`, where the roster names them.
+pub use ui_verify_annots::checks::{
+    annot_angle_typed, annot_delete_many, annot_facts, annot_flags, annot_group_drag,
+    annot_group_scale, annot_multiselect, annot_restyle, annot_rotate, annot_too_many,
+    callout_live, clipboard_annotation, cloud_border, comment_note, comment_popup,
+    cross_window_comment, custom_stamp, drop_stamp, foreign_icon_name, freehand_arrowheads,
+    freehand_detail, hide_arrow, highlight_shapes, ink_stroke_edit, line_end_shape,
+    line_weight_kept, line_weights, markup_band, markup_click_through, markup_flatten, markup_move,
+    markup_node_edit, markup_on_page, markup_palette, markup_place, markup_rectangle,
+    markup_reshape, markup_resize_preview, markup_shapes, markup_style, markup_text_tools,
+    mid_line_preview, paste_stamp, point_click_delete, rich_comment, shape_preview, snap_markup,
+    stamp_collection, stamp_dialog_reopen, stamp_size, stamp_size_properties, strike_source,
+    stroke_style, text_annot, text_annot_focus, text_markup, tied_underline,
+};
+
+/// The forms family's checks, from `ui-verify-forms`, where the roster names them.
+pub use ui_verify_forms::checks::{
+    adopt_widget, autosize_overflow, button_action, button_icon, button_icon_paste, button_looks,
+    canvas_choice_fill, check_mark, checkbox_resize, choice_defaults, field_carets,
+    field_clip_many, field_clipboard, field_delete_many, field_delete_panel, field_extras,
+    field_group_drag, field_highlight, field_menu, field_multiselect, field_notes, field_outline,
+    field_scripts, field_shading, fieldbandmerge, fields_redrawn, form_by_name, form_field,
+    form_fill, form_fillable, form_ghost, form_groups, form_pages, form_preview,
+    form_preview_choices, form_widgets, formaim, forms_spotlight, forms_style, geometry_fields,
+    insert_fields, new_radio_mark, radio_group, static_xfa_fill, tab_object_ring, tab_order_drag,
+    undrawn_fields, unshare_form, widget_dash, widget_move, widget_no_border, widget_rotate,
+    widget_turn,
+};
+
+/// The pages family's checks, from `ui-verify-pages`, where the roster names them.
+pub use ui_verify_pages::checks::{
+    attach_file, attach_sound, attachment_clip, attachments, bates_batch, bates_scripted,
+    block_nav, bookmark_add, bookmark_clipboard, bookmark_dest, bookmark_edit, bookmark_move,
+    clip_pages, drop_onto_thumbnails, extract_pages_labels, filelink_prompt, insert_blank_pages,
+    insert_outline, labels_scripted, layer_assign, layer_authoring, layer_combine, layer_folders,
+    layer_hiding, layers_membership, layers_search, link_follow, link_named, link_quads, links,
+    media_clip, page_boxes, page_boxes_view, page_clipboard, page_crop_boxes, page_crop_even,
+    page_crop_white, page_drag_between_documents, page_labels_follow, page_ops, page_print_boxes,
+    page_scale, page_size, page_tabs_chooser, pages_drag, pagestamps_scripted, point_destination,
+    split_pages, structure_round_trip, table_nav, tagged_underline, tags_pick, weblink_prompt,
+};
+
 /// The files family's checks, from `ui-verify-files`, where the roster names them.
 pub use ui_verify_files::checks::{
     augment_subset, compact_brotli, compact_classes, compact_closeness, compact_compare,
@@ -108,21 +150,7 @@ pub use ui_verify_fonts::checks::{
 
 /// O263: Align left edges moves every box, in one undo.
 pub mod align_left;
-pub mod annot_angle_typed;
-/// Reading a selected mark's colour and icon on any subtype.
-pub mod annot_facts;
 
-/// **The ninth handle on an ANNOTATION** — draw a shape, grab the rotate
-/// handle, and it turns.
-pub mod annot_rotate;
-
-/// View ▸ Display ▸ Highlight fields tints every fillable field, canvas only.
-pub mod button_looks;
-/// The in-place field editor sets text in the field's own layout.
-pub mod field_carets;
-pub mod field_highlight;
-pub mod field_outline;
-pub mod fields_redrawn;
 pub mod paragraph_on_drawing;
 pub use ui_verify_core::checks::planted;
 pub mod rich_copy;
@@ -134,48 +162,28 @@ pub mod snapshot_picture;
 pub mod split_lines;
 /// A document tab dragged off the strip moves or tears off, keeping its page.
 pub mod tab_drag;
-pub mod undrawn_fields;
-
-pub mod checkbox_resize;
-
-pub mod comment_popup;
 
 pub use ui_verify_core::checks::comments_census;
 
-pub mod filelink_prompt;
-pub mod freehand_arrowheads;
-pub mod freehand_detail;
-pub mod ink_stroke_edit;
-pub mod line_end_shape;
 pub mod objects_multiselect;
 pub mod panels_follow;
-pub mod point_click_delete;
-pub mod weblink_prompt;
 
 /// Doc-only: how a check is written and what makes one admissible.
 pub mod conventions;
 
 pub mod delete_key;
 
-pub mod bates_batch;
-pub mod bates_scripted;
 /// Double-clicking a text box edits the text (O70).
 pub mod double_click_text;
 pub mod double_click_text_scripted;
-pub mod extract_pages_labels;
-pub mod labels_scripted;
-pub mod pagestamps_scripted;
-/// Pages ▸ Split… writes the files its preview listed, by each rule.
-pub mod split_pages;
-/// File ▸ Export ▸ the QDF round trip, and its stale-base refusal.
-pub mod structure_round_trip;
 
 pub use ui_verify_core::checks::driving;
 pub use ui_verify_core::checks::region_press;
 pub use ui_verify_core::checks::shared;
 pub use ui_verify_core::checks::worddrive;
 pub use ui_verify_core::checks::{
-    addtextdrive, chunks, clipdrive, docpropsdrive, dropdrive, fixtures, passworddrive, savedrive,
+    addtextdrive, annotsdrive, chunks, clipdrive, crosswindow, docpropsdrive, dropdrive,
+    fielddrive, fixtures, formspane, passworddrive, savedrive, snaprig, textselect,
 };
 
 pub use ui_verify_core::checks::ribbonpress;
@@ -185,21 +193,11 @@ pub mod ctxdrive;
 pub use ui_verify_core::checks::scripteddrive;
 pub use ui_verify_core::checks::scriptedmarks;
 
-pub mod drop_onto_thumbnails;
-
 pub mod system_theme;
 pub mod tab_glyphs;
 pub mod tab_keeps_mode;
 pub mod tab_keeps_position;
 pub mod tabs_look;
-
-pub mod foreign_icon_name;
-
-/// **Insert blank pages** — several sheets land as separate page objects, of
-/// the chosen size, and one undo removes them.
-pub mod insert_blank_pages;
-
-pub mod line_weights;
 
 pub use ui_verify_core::checks::picking;
 
@@ -216,31 +214,17 @@ pub mod vector_paste_cut;
 // so a radio that draws and does not bind hands the operator a file those
 // programs open as an empty frame. ⬜ NOT RUN — see the module header, which
 // says so in its own words rather than leaving an absent result to imply it.
-pub mod highlight_shapes;
-pub mod page_crop_boxes;
-pub mod page_crop_even;
-pub mod page_crop_white;
 pub mod region_commands;
 /// The Region tool's right-click menu offers every region verb.
 pub mod region_menu;
-
-pub mod field_menu;
 
 pub mod find_bar;
 
 pub mod find_options;
 
-pub mod form_field;
-
-pub mod form_ghost;
-
-pub mod form_groups;
-
 pub mod form_leaf_descend;
 
 pub mod alignmixed;
-pub mod annot_restyle;
-pub mod callout_live;
 use ui_verify_core::checks::dimdrive;
 pub mod form_leaf_move;
 pub mod form_node_move;
@@ -254,9 +238,6 @@ pub mod group_markups;
 pub mod group_objects;
 pub mod leafplace;
 pub mod leaftransform;
-pub mod markup_click_through;
-pub mod markup_reshape;
-pub mod markup_text_tools;
 pub mod nodeshape;
 pub mod nudgecontent;
 pub mod path_extend_open;
@@ -264,8 +245,6 @@ pub mod replaceimage;
 pub mod restack;
 use ui_verify_core::checks::savedannots;
 pub mod snap_image;
-pub mod snap_markup;
-pub mod stroke_style;
 /// A markup text box is typed on the page.
 pub mod text_box_live;
 /// A typed move and turn applied together are one Undo.
@@ -273,10 +252,6 @@ pub mod typedonestep;
 /// A typed X over several selected objects moves them together, as one Undo.
 pub mod typedseveral;
 pub mod typedturn;
-
-/// **Where to click so that a form-field selection CHANGES**, shared by the
-/// three checks that author a field and then try to select it.
-pub mod formaim;
 
 /// Insert an image: the picture reaches the page, and the resolution the
 /// window promised is the one the document reports.
@@ -289,49 +264,11 @@ pub mod left_rail;
 
 pub mod legibility;
 
-pub mod markup_band;
-
-pub mod markup_move;
-
-/// A new markup is drawn in Acrobat's red, measured off the screen.
-pub mod markup_palette;
-
-pub mod markup_rectangle;
-
-pub mod markup_resize_preview;
-
-pub mod markup_shapes;
-
-/// An open dock's hide arrow sits on its inner edge, clear of every tab.
-pub mod hide_arrow;
-
 pub mod read_image_copy;
 
 pub mod smart_select;
 
-pub mod widget_dash;
-pub mod widget_move;
-
-pub mod widget_rotate;
-
-/// A bookmark subtree can be copied and pasted (O59).
-pub mod bookmark_clipboard;
-
-pub mod field_clipboard;
-
 pub mod form_selection;
-
-pub mod link_follow;
-
-pub mod point_destination;
-
-pub mod markup_node_edit;
-
-/// A Review shape drawn with the pen set to draw on the page.
-pub mod markup_on_page;
-/// Markup ▸ Style — a ribbon group whose one item the manifest declared at S2
-/// and no renderer ever drew, so it shipped as a caption over an empty band.
-pub mod markup_style;
 
 pub mod menu_icons;
 
@@ -344,80 +281,18 @@ pub mod add_text_ink_scripted;
 /// A clicked text object's opacity, read, set and saved.
 pub mod text_opacity_scripted;
 
-pub mod page_clipboard;
-
-pub mod page_labels_follow;
-pub mod page_ops;
-
-/// Fit onto a new sheet scales the drawing by the factor the window quoted.
-pub mod page_scale;
-
-pub mod page_size;
-
 pub mod tab_navigation;
 
-pub mod tab_object_ring;
-
-pub mod unshare_form;
-
-pub mod field_shading;
-
-pub mod canvas_choice_fill;
 pub mod option_arrows;
 
-/// Hide, print and show an annotation again from Properties and Comments.
-pub mod annot_flags;
-/// Attach a file to a page as a marker from Markup.
-pub mod attach_file;
-/// Attach a WAV recording to a page from Markup.
-pub mod attach_sound;
-/// Choose a check box's mark from Properties.
-pub mod check_mark;
-/// Give a multi-select list several default choices from Properties.
-pub mod choice_defaults;
 /// A click passes through an image's fully clear pixels to the ink beneath.
 pub mod clear_pixels;
-/// A comment copied in one window pastes as a comment in another.
-pub mod cross_window_comment;
 /// A selection copied in one window pastes as objects in another.
 pub mod cross_window_paste;
-pub mod field_extras;
-pub mod field_notes;
-/// A text field calculated from others and given a range, from Properties.
-pub mod field_scripts;
-pub mod form_by_name;
-pub mod form_fill;
-pub mod form_fillable;
-pub mod form_pages;
-pub mod form_preview;
-pub mod form_preview_choices;
-pub mod form_widgets;
-pub mod forms_spotlight;
-/// Forms ▸ Style's width reaches the next placed field.
-pub mod forms_style;
 /// A field's alignment chosen, then handed back to what the form states.
 pub mod inherited_alignment;
 /// Mark an insertion with a caret from Markup.
 pub mod insert_text;
-/// Put a selected object or annotation on a layer.
-pub mod layer_assign;
-/// Create, rename and delete a layer from the Layers panel.
-pub mod layer_authoring;
-/// Merge a layer into another and flatten all, from the Layers panel.
-pub mod layer_combine;
-/// Folders and moves in the Layers panel's tree.
-pub mod layer_folders;
-/// A parent switch carries its sublayers; a band skips hidden layers; Objects headings.
-pub mod layer_hiding;
-/// Make a markup part of the page from its right-click menu.
-pub mod markup_flatten;
-/// Markup ▸ Media clip: a dragged region carries the clip, its type and its choices.
-pub mod media_clip;
-pub mod new_radio_mark;
-pub mod page_boxes;
-/// The colour render notes and View ▸ Display ▸ Skip tiny details.
-pub mod page_boxes_view;
-pub mod page_print_boxes;
 /// The Objects panel says where each placed drawing on the page is drawn.
 pub mod placed_drawings;
 pub use ui_verify_core::checks::properties_pane;
@@ -425,16 +300,7 @@ pub use ui_verify_core::checks::properties_pane;
 pub mod replace_text;
 /// The ribbon's words: page display, Find, Selection and the collapsed groups.
 pub mod ribbon_rulings;
-pub mod static_xfa_fill;
 pub mod tab_tips;
-/// The Tags panel: the tree, picking, the outline.
-pub mod tags_pick;
-
-pub mod layers_membership;
-
-pub mod layers_search;
-
-pub mod pages_drag;
 
 pub mod dock_drop;
 
@@ -447,35 +313,15 @@ pub mod properties_tool;
 
 pub mod qat_icons;
 
-pub mod tab_order_drag;
-
-pub mod page_tabs_chooser;
-
 pub mod reopen_where_left;
 
 pub mod bezier_handle;
-
-pub mod clipboard_annotation;
-/// **The one assertion no unit test in this workspace can make** — what is
-/// actually on the operating system's clipboard after Ctrl+C.
-pub mod cloud_border;
 
 pub mod clipboard_mode;
 
 pub mod clipboard_text;
 
 pub mod deeper_rung_delete;
-
-/// What another program copied becomes a new PDF, or pages after this one.
-pub mod clip_pages;
-/// In Review a dropped picture or drawing becomes a stamp; Read places nothing.
-pub mod drop_stamp;
-/// A form's pages inserted into a plain document bring their fields.
-pub mod insert_fields;
-/// Pages inserted from a file bring their bookmarks and named destinations.
-pub mod insert_outline;
-/// In Review a copied picture pastes as a stamp.
-pub mod paste_stamp;
 
 /// Every window's title bar follows the Dark and Quiet presets.
 pub mod caption_theme;
@@ -486,9 +332,6 @@ pub mod enter_newline;
 /// `OPERATOR_REQUESTS.md` O223.
 pub mod escape_commits_text;
 pub mod escape_finishes_a_run;
-
-/// The **typed** route to a resize — the Properties panel's X/Y/W/H fields.
-pub mod geometry_fields;
 
 pub mod move_line_of_text;
 
@@ -543,17 +386,12 @@ pub mod ribbon_mockup;
 
 pub mod rotate;
 
-pub mod shape_preview;
-
-pub mod autosize_overflow;
-
 /// **The selection filter is load-bearing, not decorative** — switching a
 /// class off changes what the next click on the same pixel selects.
 pub mod select_filter;
 
 pub mod settings_headings;
 
-pub mod line_weight_kept;
 pub mod picture_opacity_shown;
 pub mod shift_constrains;
 pub mod shift_snaps_direction;
@@ -579,25 +417,15 @@ pub mod filter_rows;
 /// A paragraph's hand breaks are read from pdfcer's marks, or the guess is disclosed.
 pub mod hand_breaks;
 pub mod ime;
-/// A key typed mid-line is previewed where the commit puts it.
-pub mod mid_line_preview;
 /// Edge keys and multi-line paste open a line's paragraph; recognised Enter declines.
 pub mod paragraph_joins;
 /// The Find bar's Replace and Replace all, and Replace all as one undo.
 pub mod replace_all;
-/// A comment stored as formatted text names its formatting in the panel.
-pub mod rich_comment;
 /// Double, triple and Shift+arrow selection, a drag over text, rotated carets.
 pub mod selection_gestures;
-/// A strikethrough says where its line's height came from.
-pub mod strike_source;
-/// Part of a tagged paragraph underlined: the structure tree's gap is said.
-pub mod tagged_underline;
 /// Text-tool clicks reach a note, a field or a scan's remedy.
 pub mod text_click_routes;
 pub mod text_tool_click_types;
-/// Ctrl+U marks the characters themselves, reads back pressed, and toggles off.
-pub mod tied_underline;
 /// A document moves to another window with its unsaved edits and password.
 pub mod window_carry;
 /// A document moves to another window, or tears off into its own.
@@ -610,10 +438,6 @@ pub mod word_styles;
 /// registration half of multi-document, which no unit test can observe.
 pub mod document_tabs;
 
-/// **A page dragged out of one open document and into another**, through a
-/// spring-loaded tab — the operator's request, end to end.
-pub mod page_drag_between_documents;
-
 pub mod tab_reorder;
 
 pub mod panel_tab_reorder;
@@ -622,35 +446,12 @@ pub mod about;
 
 pub mod add_text;
 
-/// Insert a form's pages to make orphaned widgets, then register one back.
-pub mod adopt_widget;
-
-pub mod attachment_clip;
-
-pub mod attachments;
-
-/// A push button takes a picture, moves its caption beside it, and loses it.
-pub mod button_icon;
-/// A picture pasted while a push button is selected becomes its picture.
-pub mod button_icon_paste;
 /// A picture another program copied pastes at the pointer; the newer copy wins.
 pub mod os_image_paste;
 /// Ctrl+V pastes another program's picture when the clipboard holds no text.
 pub mod paste_chord;
 /// Text another program copied pastes as a text box at the pointer.
 pub mod paste_text;
-/// Every kind of form field loses its border through Properties' No border.
-pub mod widget_no_border;
-
-pub mod block_nav;
-pub mod table_nav;
-
-/// A bookmark can be written into a document that has no outline.
-pub mod bookmark_add;
-
-pub mod bookmark_dest;
-
-pub mod bookmark_edit;
 
 pub mod settings_minify;
 pub mod settings_nav;
@@ -671,15 +472,7 @@ pub mod snapshot_paste;
 pub mod snapshot_save;
 pub mod snapshot_two_copies;
 
-pub mod bookmark_move;
-
-pub mod button_action;
-
 pub mod chords;
-
-pub mod comment_note;
-
-pub mod custom_stamp;
 
 pub mod dialog_windows;
 
@@ -693,18 +486,6 @@ pub mod settings_theme;
 
 /// The keyboard reference lists every chord, and every chord names a command.
 pub mod shortcuts;
-
-pub mod stamp_collection;
-
-pub mod stamp_dialog_reopen;
-
-pub mod stamp_size;
-
-pub mod stamp_size_properties;
-
-pub mod text_annot;
-
-pub mod text_annot_focus;
 
 pub mod text_box;
 
@@ -729,10 +510,6 @@ pub mod text_edit;
 /// where the engine says text is.
 pub mod text_edit_real;
 
-/// Marking a text selection — underline, strikeout, squiggly — and the
-/// control correctly disabled without one.
-pub mod text_markup;
-
 pub mod text_selection;
 
 pub mod text_tool;
@@ -741,46 +518,14 @@ pub mod theme_page;
 
 pub mod ui_scale;
 
-/// Several annotations, one locked, deleted by one Delete and restored by one Undo.
-pub mod annot_delete_many;
-/// Several annotations, one locked, dragged together and restored by one Undo.
-pub mod annot_group_drag;
-/// Two markups resized and turned by one grip drag each, one undo step each.
-pub mod annot_group_scale;
-/// Several markups, a link and a ce dimension selected and aligned as one undo step.
-pub mod annot_multiselect;
-/// An Align over more annotations than one undo step holds, refused with a reason.
-pub mod annot_too_many;
-/// Several form fields duplicated, cut and pasted, each as one undo step.
-pub mod field_clip_many;
-/// Several form fields deleted by one Delete as one undo step.
-pub mod field_delete_many;
-pub mod field_delete_panel;
-/// Several form fields dragged together by any member, as one undo step.
-pub mod field_group_drag;
-/// Several form fields selected by Shift-click and marquee, aligned as one undo step.
-pub mod field_multiselect;
-/// A Shift-marquee adds form fields to the selection; a Ctrl-marquee removes them.
-pub mod fieldbandmerge;
 /// Arrow keys over several annotations, several form fields, or a ce dimension.
 pub mod groupnudge;
-/// Picking a named destination for a link from a list.
-pub mod link_named;
-/// Moving, resizing, copying and deleting a link, its quads following its box.
-pub mod link_quads;
-/// Drawing a link and repointing a selected one.
-pub mod links;
-/// Nudging, duplicating, re-stacking and typing the size of a markup shape.
-pub mod markup_place;
 pub use ui_verify_core::checks::multiselect;
-/// A radio button joining a group by paste, by its group row and by rename.
-pub mod radio_group;
 /// Copy, Cut and Duplicate over several annotations, a page object, a drawing part.
 pub mod selection_clip;
 pub mod undo_redo;
 /// The Undo and Redo buttons name the step they would take.
 pub mod undo_tips;
-pub mod widget_turn;
 
 // `crate::checks::CheckReport` — most check modules spell the report
 // type as a sibling of the trait they implement, which reads correctly and

@@ -5,9 +5,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/group_drag.md`.
 
-use super::annot_multiselect::{CIRCLE, FIXTURE, SQUARE};
 use super::dimdrive::click_on;
 use super::multiselect::{Saves, after, run_saving, save, shift_click, step, tops, window_at};
+use crate::checks::annotsdrive::{CIRCLE, FIXTURE, SQUARE};
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

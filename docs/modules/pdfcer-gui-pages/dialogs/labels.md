@@ -33,4 +33,4 @@ an unlabelled or decimal-from-1 document's captions unchanged.
 ## Verification
 
 `ui-verify` check `page_labels_without_the_mouse`
-(`docs/modules/ui-verify/checks/labels_scripted.md`).
+(`docs/modules/ui-verify-pages/checks/labels_scripted.md`).

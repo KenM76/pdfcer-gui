@@ -4,7 +4,7 @@
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/annot_too_many.rs`. One 600 x 500 page,
+Driven by `tools/ui-verify-annots/src/checks/annot_too_many.rs`. One 600 x 500 page,
 no page content, and 300 Square markups in a 20-column, 15-row grid:
 
     column i, row j:  /NM (Si_j)  /Rect [20+28i  20+30j  36+28i  32+30j]

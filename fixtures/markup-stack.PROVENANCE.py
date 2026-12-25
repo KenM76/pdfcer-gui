@@ -6,7 +6,7 @@ stepping a markup forward past a popup.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/markup_click_through.rs`. One 400 x 400
+Driven by `tools/ui-verify-annots/src/checks/markup_click_through.rs`. One 400 x 400
 page. `/Annots` order, bottom first:
 
     0  /Circle, /Rect [40 180 80 220], red 2 pt, no /IC, its ring centred

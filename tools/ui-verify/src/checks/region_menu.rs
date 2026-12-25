@@ -8,8 +8,9 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/region_menu.md`.
 
 use super::region_commands::{DELETE_REQUESTED, OVER_DRAWING, lay, selected};
-use super::snapshot_box::{BOX_REGION, Rig, launch_with};
+use super::snapshot_box::BOX_REGION;
 use crate::checks::driving::{declared_in, declared_names, list};
+use crate::checks::snaprig::{Rig, launch_with};
 use crate::checks::{Check, CheckContext};
 use crate::coords::WindowPoint;
 use crate::error::Result;

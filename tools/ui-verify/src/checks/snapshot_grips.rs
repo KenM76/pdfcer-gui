@@ -6,9 +6,10 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/snapshot_grips.md`.
 
 use super::snapshot_box::{
-    ARMED_EVENT, BOX_EVENT, BOX_REGION, FROM, GROUPS, ITEM, Rig, Step, TAB, laid_box, launch,
+    ARMED_EVENT, BOX_EVENT, BOX_REGION, FROM, GROUPS, ITEM, Step, TAB, laid_box,
 };
 use crate::checks::driving::declared;
+use crate::checks::snaprig::{Rig, launch};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::Result;

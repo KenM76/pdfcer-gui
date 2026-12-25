@@ -5,7 +5,7 @@ page content, for selecting several annotations and aligning them.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/annot_multiselect.rs` and
+Driven by `tools/ui-verify-annots/src/checks/annot_multiselect.rs` and
 `annot_delete_many.rs`. One 400 x 300
 page. Every annotation carries an `/NM` the check finds it by in a saved copy:
 

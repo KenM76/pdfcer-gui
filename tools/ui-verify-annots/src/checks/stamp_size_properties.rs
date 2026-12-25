@@ -1,0 +1,454 @@
+//! `stamp_size_in_the_properties_box` — a stamp **already on the page** is given
+//! a new label size by typing into the properties panel, and the number is
+//! asserted to reach the engine and to come back out again.
+//!
+//! Design and rationale: `docs/modules/ui-verify-annots/checks/stamp_size_properties.md`.
+
+use crate::checks::driving::{
+    self, SHELL_DIAG_ENV, TAB_EVENT, declared, declared_in, declared_names, list, shell_trace,
+};
+use crate::checks::scripteddrive::{at_fraction, offscreen};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The side, in PDF points, of the rectangle dragged for the stamp.
+const BOX_PT: f64 = 220.0;
+
+/// The label size this check types into the properties box.
+const WANTED_PT: f64 = 30.0;
+
+/// How close two point sizes have to be before this check calls them the same.
+const SAME_PT: f64 = 0.5;
+
+/// The label-size spinner's region, as `pdfcer_gui_properties::markup::textannot`
+/// publishes it.
+const SIZE_REGION: &str = "properties.markup.textannot.size";
+
+/// The fit chooser's region, published beside [`SIZE_REGION`].
+const FIT_REGION: &str = "properties.markup.textannot.fit";
+
+/// The dock tab that has to be brought forward before either is drawn.
+const PROPERTIES_TAB_REGION: &str = "dock.tab.file.properties";
+
+/// The line the canvas writes when a click selects an annotation.
+const SELECT_EVENT: &str = "annot-select";
+
+/// What the properties panel reports it is **displaying**.
+const ROW_EVENT: &str = "stamp-label-row";
+
+/// What the engine reports it **did**.
+const APPLIED_EVENT: &str = "set-text-annot-style-applied";
+
+/// See the module documentation.
+pub struct StampSizeInThePropertiesBox;
+
+impl Check for StampSizeInThePropertiesBox {
+    fn name(&self) -> &'static str {
+        "stamp_size_in_the_properties_box"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a stamp already on the page cannot be given a new label size from the properties panel \
+         — the row is not drawn, is drawn out of reach below the panel's fold, or is drawn and \
+         the typed number never reaches the engine, leaving every placed stamp stuck at the size \
+         it was created with"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx
+        .pdf
+        .clone()
+        .ok_or_else(|| Error::new("no fixture document. Pass --pdf."))?;
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+    let target = ctx.target.ok_or_else(|| {
+        Error::new(
+            "no --doc-point. This check needs somewhere on the page to draw the stamp, and a \
+             guessed one can land off the sheet — which is symptom-identical to a drag that \
+             never registered.",
+        )
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("stamp_size_properties.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = offscreen(ctx, &mut spec, "stamp_size_properties")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(40);
+
+    // --- 1: Review mode and the Markup tab ---------------------------------
+    driving::click_mode_segment(&session, &pointer, ui_rect, "review")?;
+    let trace = session.trace()?;
+    let tab = declared(&trace, ui_rect, "ribbon.tab.markup").ok_or_else(|| {
+        Error::new(format!(
+            "no `ribbon.tab.markup` region after switching to Review. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    pointer.click(&session, WindowPoint::centre_of(tab))?;
+    session.settle(14);
+    if !shell_trace(&session)?
+        .events(TAB_EVENT)
+        .any(|l| l.get("tab") == Some("markup"))
+    {
+        return Err(Error::new(
+            "the click on the Markup tab produced no tab-selected line, so nothing below it \
+             would mean anything.",
+        ));
+    }
+
+    // --- 2: place a stamp, at whatever size the dialog defaults to ----------
+    //
+    // The placing size is deliberately left alone. This check is about the
+    // OTHER route, and pressing the dialog's chooser here would leave it unable
+    // to tell "the properties box wrote 30" from "the placing dialog did".
+    let trace = session.trace()?;
+    let item = crate::checks::driving::declared_or_in_overflow(
+        &session,
+        &pointer,
+        ui_rect,
+        "ribbon.item.markup.stamp",
+    )?
+    .ok_or_else(|| {
+        Error::new(format!(
+            "no `ribbon.item.markup.stamp` region on the Markup tab. Items declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.item.markup."))
+        ))
+    })?;
+    pointer.click(&session, WindowPoint::centre_of(item))?;
+    session.settle(14);
+
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, target.page)?;
+    let from = mapping.doc_to_window(target)?;
+    let to = mapping.doc_to_window(DocPoint {
+        page: target.page,
+        x: target.x + BOX_PT,
+        y: target.y + BOX_PT,
+    })?;
+    pointer.drag(&session, from, to, 8)?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    if trace.events("text-annot-open").next().is_none() {
+        return Ok(Some(
+            "the drag completed and no `text-annot-open` line was traced, so the release did not \
+             open the stamp dialog. Nothing below this point could run."
+                .to_owned(),
+        ));
+    }
+    let Some(accept) = declared(&trace, ui_rect, "text-annot.accept") else {
+        return Ok(Some(format!(
+            "the stamp dialog is open and declares no `text-annot.accept` region. Regions the \
+             dialog declared: {}.",
+            list(&declared_names(&trace, ui_rect, "text-annot."))
+        )));
+    };
+    let viewport = declared_in(&trace, ui_rect, "text-annot.accept").and_then(|(_, v)| v);
+    pointer.click_in(
+        &session,
+        viewport.as_deref(),
+        WindowPoint::centre_of(accept),
+    )?;
+    session.settle(24);
+    if session.trace()?.events("stamp-style").next().is_none() {
+        return Ok(Some(
+            "Accept was pressed and no `stamp-style` line was traced, so no stamp was authored \
+             and there is nothing to restyle."
+                .to_owned(),
+        ));
+    }
+    report.note("a stamp was placed at the dialog's default size");
+
+    // --- 3: put the tool down, then select the stamp ------------------------
+    //
+    // THE TOOL MUST GO DOWN FIRST. With the stamp tool still armed, a click
+    // on the page starts a SECOND stamp — and the check would then report that
+    // the mark could not be selected, about a build whose selection works.
+    if !driving::arm_select_from_ribbon(&session, &pointer, ui_rect, report)? {
+        pointer.key(&session, None, "V", None)?; // ui-text-exempt: a key name, never displayed
+        session.settle(12);
+    }
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, target.page)?;
+    let centre = mapping.doc_to_window(DocPoint {
+        page: target.page,
+        x: target.x + BOX_PT / 2.0,
+        y: target.y + BOX_PT / 2.0,
+    })?;
+    pointer.click(&session, centre)?;
+    session.settle(24);
+    if session.trace()?.events(SELECT_EVENT).last().is_none() {
+        return Ok(Some(format!(
+            "THE PLACED STAMP COULD NOT BE SELECTED: a click at the centre of the box that was \
+             just dragged produced no `{SELECT_EVENT}` line. Every route to the properties panel \
+             runs through a selection, so this is upstream of the feature under test. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★ the placed stamp was selected");
+
+    // --- 4: bring the Properties tab forward --------------------------------
+    let trace = session.trace()?;
+    let Some(tab) = declared(&trace, ui_rect, PROPERTIES_TAB_REGION) else {
+        return Ok(Some(format!(
+            "the right dock declared no `{PROPERTIES_TAB_REGION}`. Tabs declared: {}. Trace: {}.",
+            list(&declared_names(&trace, ui_rect, "dock.tab.")),
+            session.trace_path().display()
+        )));
+    };
+    pointer.click(&session, at_fraction(tab, 0.5, 0.5))?;
+    session.settle(24);
+
+    // --- 5: IS THE SIZE ROW EVEN THERE? --------------------------------
+    let trace = session.trace()?;
+    let Some(field) = declared(&trace, ui_rect, SIZE_REGION) else {
+        let row = trace.events(ROW_EVENT).last().map(|l| l.raw.clone());
+        return Ok(Some(format!(
+            "★★★ THERE IS NO LABEL-SIZE FIELD FOR A PLACED STAMP. No `{SIZE_REGION}` region \
+             after the Properties tab was brought forward — which is the operator's sentence, \
+             verbatim: he cannot enter a different size in the properties box.\n\
+             The panel's own row line last said: {}. If there is no such line at all, `size_row` \
+             returned before drawing anything, and its two guards say which: the selection is \
+             not a `/Stamp`, or `EditSession::stamp_label_parameters` answered `None` for this \
+             one — the honest answer for a stamp whose appearance paints no text, but this \
+             stamp's appearance paints the word pdfcer just put there. If the line IS present, \
+             the row was computed and not drawn, or is scrolled below the properties panel's \
+             fold: the region is published through `ui_rect_visible`, which is deliberately \
+             silent for a rectangle outside the panel's clip.\n\
+             Regions beginning `properties.`: {}. Trace: {}.",
+            row.as_deref().unwrap_or("<no row line at all>"),
+            list(&declared_names(&trace, ui_rect, "properties.")),
+            session.trace_path().display()
+        )));
+    };
+    report.note("★★ the properties panel drew a label-size field for the placed stamp");
+
+    // A SEPARATE defect, asserted separately. See the module header: a size
+    // the operator can change with no way to say what gives when the words stop
+    // fitting is a different failure from no size at all.
+    if declared(&trace, ui_rect, FIT_REGION).is_none() {
+        return Ok(Some(format!(
+            "the label-size field is on screen and `{FIT_REGION}` is not, so the fit chooser \
+             that qualifies it was not drawn — or was drawn below the panel's fold. The operator \
+             can ask for words that no longer fit the box and has no way to say whether the box \
+             should grow, the words should shrink, or the ends should be cut. Regions beginning \
+             `properties.markup.textannot`: {}.",
+            list(&declared_names(
+                &trace,
+                ui_rect,
+                "properties.markup.textannot"
+            ))
+        )));
+    }
+
+    // --- 6: what does it SAY, before anything is typed? ---------------------
+    let Some(before) = row_size(&session) else {
+        return Ok(Some(format!(
+            "the label-size field is on screen and no `{ROW_EVENT} size=` line was traced, so \
+             what the control is displaying cannot be observed. That line is written by \
+             `size_row` through `diag::trace_changed` on the frame the row is drawn; its absence \
+             means the region was published by something other than the row, or the diagnostic \
+             channel is off for this process. ⚠ Reported rather than assumed: a check that \
+             narrated an absence it had not measured is this project's standing lesson about \
+             unevidenced excuses."
+        )));
+    };
+    report.note(format!("the field is seeded at {before} pt from the file"));
+
+    // THE HARNESS'S OWN FALSIFICATION. See the module header.
+    if (before - WANTED_PT).abs() < SAME_PT {
+        return Err(Error::new(format!(
+            "the placed stamp's label is already {before} pt, which is what this check types. \
+             The shell's `size != read_size` guard would correctly decline to write, and the \
+             check would report a defect that is not one. This is a HARNESS condition, not an \
+             application failure: change `WANTED_PT`, or pass a `--doc-point` whose {BOX_PT} pt \
+             box derives a different size."
+        )));
+    }
+
+    // --- 7: type a new size ------------------------------------------------
+    //
+    // A CLICK, then select-all, then the digits, then Enter. egui's
+    // `DragValue` enters keyboard-edit mode on `clicked()` and selects its own
+    // text as it does; the explicit Ctrl+A is belt and braces, because a build
+    // that lost the select-all would otherwise append the digits to what was
+    // there and this check would type `24.730` — a number in range, committed,
+    // and nothing like what was asked for.
+    //
+    // ⚠ Enter and not a click elsewhere. The shell commits on `drag_stopped()
+    // || lost_focus()`, and clicking away to blur would also land a click on
+    // whatever is under it — on this panel, another row.
+    //
+    // The anchor is taken BEFORE the click, not before the Enter. A
+    // `DragValue` that has been clicked is already in keyboard-edit mode and the
+    // row keeps drawing while it is; anchoring later would let a line the click
+    // itself provoked count as evidence that the *typing* landed.
+    let mark = session.trace()?.mark();
+    pointer.click(&session, WindowPoint::centre_of(field))?;
+    session.settle(12);
+    pointer.key(&session, None, "A", Some("ctrl"))?; // ui-text-exempt: a key name, never displayed
+    pointer.type_text(&session, None, &format!("{WANTED_PT:.0}"))?;
+    session.settle(8);
+    pointer.key(&session, None, "Enter", None)?; // ui-text-exempt: a key name, never displayed
+    session.settle(30);
+    pointer.gone(&session)?;
+
+    // --- 8: did the ENGINE get it? -----------------------------------------
+    let trace = session.trace()?;
+    let applied: Vec<String> = trace.events(APPLIED_EVENT).map(|l| l.raw.clone()).collect();
+    // ⚠ `last_after`, never `last`. This verb is reachable from the colour and
+    // icon rows of the same panel, and a stray earlier call would leave a line
+    // that satisfies the assertion below without the typed size having gone
+    // anywhere. The list quoted on failure is deliberately the WHOLE capture's,
+    // because "there are three of these and none since you typed" is the fact a
+    // reader needs and a filtered list hides.
+    let Some(last) = trace.last_after(APPLIED_EVENT, mark) else {
+        return Ok(Some(format!(
+            "{WANTED_PT:.0} was typed into the label-size field and Enter pressed, and no \
+             `{APPLIED_EVENT}` line was traced — so `SetTextAnnotStyle` never reached the \
+             engine. The commit is guarded by `(drag_stopped() || lost_focus()) && size != \
+             read_size`: either Enter did not surrender focus, or the parsed value came back \
+             equal to the one already there. The field was seeded at {before}. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    if last.get("size") != Some("true") {
+        return Ok(Some(format!(
+            "the engine was called and reports `size={:?}`, not `size=true`. That field is \
+             `TextAnnotStyleChange::font_size_written` — the engine's own answer to *did I write \
+             a new size* — so the action reached it carrying `font_size: None`. That is the \
+             silent decline `TextAnnotStyle`'s contract makes possible: a field left `None` is a \
+             field left alone, and it compiles. Lines traced: {}.",
+            last.get("size"),
+            list(&applied)
+        )));
+    }
+    report.note("the engine reports it wrote a new label size");
+
+    // --- 9: and does it come BACK? -------------------------------------
+    //
+    // The round trip is the operator's sentence. A build that writes a `/DA` its
+    // own reader cannot then parse leaves the panel showing the old number after
+    // a successful edit — which reads, to the person in front of it, as exactly
+    // the thing he reported.
+    let Some(after) = row_size_since(&session, mark) else {
+        let still = row_size(&session);
+        return Ok(Some(format!(
+            "the engine reported it wrote a new label size and the properties row never \
+             re-reported. It last said {still:?} pt, from before the edit. `stamp-label-row` \
+             is a `trace_changed` slot written on every frame the row is drawn, so silence \
+             here is not *the value is unchanged* — it is **the row was not drawn again at \
+             all**. ⇒ Look at the selection, not at the size: the most likely reading is \
+             that re-baking the appearance replaced the annotation and the panel is now \
+             looking at nothing, which leaves the operator staring at a properties box that \
+             emptied itself the moment he pressed Enter."
+        )));
+    };
+    if (after - WANTED_PT).abs() >= SAME_PT {
+        return Ok(Some(format!(
+            "{WANTED_PT:.0} pt was typed, the engine reported it wrote a size, and the \
+             properties box now reads {after} pt. The number did not survive the round trip \
+             through the file: either the shell sent something other than what was typed, or \
+             `stamp_label_parameters` reads back something other than what was written. It was \
+             {before} pt before the edit."
+        )));
+    }
+    report.note(format!(
+        "★★★ the properties box reads {after} pt after the edit — typed, written, and read back"
+    ));
+    Ok(None)
+}
+
+/// The size the properties panel is currently **displaying**, in points.
+fn row_size(session: &Session) -> Option<f64> {
+    parse_row(session.trace().ok()?.last(ROW_EVENT))
+}
+
+/// The size the row **re-reported after** line `after`, or `None` if it has not
+/// re-reported since.
+fn row_size_since(session: &Session, after: usize) -> Option<f64> {
+    parse_row(session.trace().ok()?.last_after(ROW_EVENT, after))
+}
+
+/// The `size=` field off a `stamp-label-row` line, as a number.
+fn parse_row(line: Option<&crate::trace::TraceLine>) -> Option<f64> {
+    line?.get("size")?.parse::<f64>().ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FIT_REGION, SAME_PT, SIZE_REGION, WANTED_PT};
+
+    /// **The number typed is not one another route could have produced.**
+    #[test]
+    fn the_typed_size_collides_with_nothing_else_in_the_suite() {
+        assert!(
+            (WANTED_PT - 12.0).abs() > SAME_PT,
+            "12 pt is StampStyle::default()"
+        );
+        assert!(
+            (WANTED_PT - 24.0).abs() > SAME_PT,
+            "24 pt is what the placing-dialog check presses"
+        );
+        assert!(
+            (4.0..=144.0).contains(&WANTED_PT),
+            "outside the spinner's own range the value would be clamped on the way in, and the \
+             check would compare what it typed against what egui allowed"
+        );
+    }
+
+    /// **The two regions are distinct and share the row's prefix.**
+    #[test]
+    fn the_two_regions_are_distinct_and_belong_to_the_same_row() {
+        assert_ne!(SIZE_REGION, FIT_REGION);
+        for region in [SIZE_REGION, FIT_REGION] {
+            assert!(
+                region.starts_with("properties.markup.textannot."),
+                "`{region}` must sit under the subsection that publishes it, or the failure \
+                 message's list of `properties.markup.textannot` regions will not contain the \
+                 name it is telling the reader to look for"
+            );
+        }
+    }
+}

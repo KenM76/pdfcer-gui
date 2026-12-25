@@ -6,7 +6,7 @@ tilting a form field's box by its rotate grip and setting its opacity.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/widget_turn.rs`. One 400 x 400 page with
+Driven by `tools/ui-verify-forms/src/checks/widget_turn.rs`. One 400 x 400 page with
 one text field, `Name`, its widget merged into the field:
 
     /Rect [100 180 300 220], upright (no `/MK /R`), no `/CA`

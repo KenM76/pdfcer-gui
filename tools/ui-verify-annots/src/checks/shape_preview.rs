@@ -1,0 +1,231 @@
+//! `dragging_a_node_bends_the_line` — the driven proof of
+//! `OPERATOR_REQUESTS.md` **O63**'s first and third pieces.
+//!
+//! Design and rationale: `docs/modules/ui-verify-annots/checks/shape_preview.md`.
+
+use crate::checks::driving::{self, SHELL_DIAG_ENV, click_mode_segment};
+use crate::checks::scripteddrive::{offscreen, offset};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The mode segment to press: node editing lives in Edit.
+const MODE: &str = "edit";
+
+/// The anchor census, which tells this check the descent worked.
+const ANCHORS_EVENT: &str = "canvas-anchors";
+
+/// The preview was **built**.
+const BUILT: &str = "canvas-shape-preview";
+
+/// The preview reached the **painter**.
+const DRAWN: &str = "canvas-shape-drawn";
+
+/// The preview was handed to the document to outlive the gesture.
+const HELD: &str = "canvas-held-preview";
+
+/// How far to drag the anchor, in logical points.
+const DRAG_PX: f32 = 25.0;
+
+/// See the module documentation.
+pub struct DraggingANodeBendsTheLine;
+
+impl Check for DraggingANodeBendsTheLine {
+    fn name(&self) -> &'static str {
+        "dragging_a_node_bends_the_line"
+    }
+
+    fn defect(&self) -> &'static str {
+        "dragging a line's end point shows a rectangle round it and never the line bending — the \
+         operator's own comparison was a drawing program, and every gesture in this shell drew a bounding \
+         outline and nothing else. Or the shape is built and never painted, which reads \
+         identically from outside"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let vocab = &ctx.profile.vocab;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx
+        .pdf
+        .clone()
+        .ok_or_else(|| Error::new("no --pdf. This check needs a drawing with a path on page 1."))?;
+    let target = ctx.target.ok_or_else(|| {
+        Error::new(
+            "no --doc-point. Pass PAGE,X,Y in PDF user space naming a point on a SHAPE — the \
+             Node rung only exists inside a path.",
+        )
+    })?;
+    let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("shape-preview.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let pointer = offscreen(ctx, &mut spec, "shape-preview")?;
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(60);
+
+    // --- Edit mode, then descend twice to the Part rung ---------------------
+    click_mode_segment(&session, &pointer, ui_rect, MODE)?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    let mapping = CanvasMapping::from_trace(&trace, vocab, page, target.page)?;
+    let at = mapping.doc_to_window(DocPoint::new(target.page, target.x, target.y))?;
+    pointer.click(&session, at)?;
+    session.settle(12);
+    pointer.double_click(&session, at)?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    let Some(anchors) = trace.last(ANCHORS_EVENT) else {
+        return Err(Error::new(format!(
+            "no `{ANCHORS_EVENT}` line after the descent, so the Part rung was never entered — \
+             the point named a text run or an image, or the double-click was read as two single \
+             clicks. Both are facts about the fixture and the harness rather than about the \
+             preview. Trace: {}",
+            session.trace_path().display()
+        )));
+    };
+    report.note(format!("descended to a part: `{}`", anchors.raw));
+
+    // --- aim at a published anchor and descend onto it ----------------------
+    //
+    // The aim comes from the application's own published anchor rect, never
+    // from arithmetic here. An anchor's screen position is a fact about the
+    // page's decomposition, and a test tool that re-derived it could be wrong in
+    // the same direction as the thing it is testing.
+    let anchor = driving::declared(&trace, ui_rect, anchor_region(0)).ok_or_else(|| {
+        Error::new(format!(
+            "no `{}` was published, so there is no anchor to aim at. On an object with more \
+             anchors than the overlay's cap the unselected marks are suppressed deliberately — \
+             aim --doc-point at a simpler shape. Trace: {}",
+            anchor_region(0),
+            session.trace_path().display()
+        ))
+    })?;
+    let from = WindowPoint::centre_of(anchor);
+    // A DOUBLE click, because the Node rung is descended into rather than merely
+    // clicked — `multi_node`'s header carries the driven run that established
+    // this, and a plain click at the Part rung re-picks the *part*.
+    pointer.double_click(&session, from)?;
+    session.settle(16);
+
+    // --- drag it ------------------------------------------------------------
+    pointer.drag(&session, from, offset(from, DRAG_PX, DRAG_PX), 8)?;
+    session.settle(30);
+    pointer.gone(&session)?;
+
+    let trace = session.trace()?;
+
+    // --- 1: was a preview BUILT? -------------------------------------------
+    let built = trace
+        .events(BUILT)
+        .filter_map(|l| l.get_usize("segments"))
+        .max()
+        .unwrap_or(0);
+    if built == 0 {
+        return Ok(Some(format!(
+            "★★★ NO SHAPE PREVIEW WAS BUILT. Not one `{BUILT}` line across the whole drag \
+             carried `segments>0`, so `canvas::shapes::for_move_subject` either was not reached \
+             or returned nothing for this rung. The operator gets the bounding box back and the \
+             line does not bend — which is the exact complaint this feature answers. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★ a preview was built, {built} segment(s) at its largest"
+    ));
+
+    // --- 2: did it reach the PAINTER? --------------------------------------
+    //
+    // The assertion that makes this check worth having. A preview built and
+    // never painted reads identically to one never built, from outside the
+    // program — and this project has shipped that shape of defect before.
+    let drawn = trace
+        .events(DRAWN)
+        .filter_map(|l| l.get_usize("segments"))
+        .max()
+        .unwrap_or(0);
+    if drawn == 0 {
+        return Ok(Some(format!(
+            "★★★ THE PREVIEW WAS BUILT AND NEVER PAINTED. `{BUILT}` reports up to {built} \
+             segments and no `{DRAWN}` line carries any, so the geometry exists and nothing put \
+             it on screen. Look between `moving::drag` and `canvas::painting::draw`: a `None` \
+             dropped in `dragroute`, a slot never copied into `painting::Frame`, or a page index \
+             the painter arm does not match. Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("★★ and it reached the painter, {drawn} segment(s)"));
+
+    // --- 3: did it OUTLIVE the release? ------------------------------------
+    let held = trace
+        .events(HELD)
+        .filter_map(|l| l.get_usize("segments"))
+        .max()
+        .unwrap_or(0);
+    if held == 0 {
+        return Ok(Some(format!(
+            "★★ THE PREVIEW DID NOT OUTLIVE THE GESTURE. No `{HELD}` line carries segments, so \
+             the shape was discarded at release — and the page raster underneath still shows the \
+             object where it STARTED until the new one lands. What the operator sees is the \
+             object snapping back to where it was and then jumping forward, which reads as the \
+             program refusing the edit and changing its mind. This is O63's third piece and it is \
+             the operator's own sentence: \"the live preview should remain while the update to \
+             the pdf structure runs in the background.\" Trace: {}",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★★★ and it was held past the release, {held} segment(s), until the raster catches up"
+    ));
+
+    Ok(None)
+}
+
+/// The overlay's published anchor marks, by index.
+fn anchor_region(n: usize) -> &'static str {
+    const NAMES: [&str; 6] = [
+        "canvas.anchor.0",
+        "canvas.anchor.1",
+        "canvas.anchor.2",
+        "canvas.anchor.3",
+        "canvas.anchor.4",
+        "canvas.anchor.5",
+    ];
+    NAMES[n.min(NAMES.len() - 1)]
+}

@@ -7,7 +7,7 @@ changing a selected link's destination and border in Properties.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/links.rs`. Two 400 x 400 pages. Page 1
+Driven by `tools/ui-verify-pages/src/checks/links.rs`. Two 400 x 400 pages. Page 1
 draws "See page 2" in Helvetica 12 pt and carries one link:
 
     /Rect [100 180 300 220], /A << /S /JavaScript /JS (app.alert(1)) >>,

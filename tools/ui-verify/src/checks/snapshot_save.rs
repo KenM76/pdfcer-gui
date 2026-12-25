@@ -5,8 +5,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/snapshot_save.md`.
 
-use super::snapshot_box::{BOX_REGION, GROUPS, ITEM, Rig, TAB, laid_box, launch_with};
+use super::snapshot_box::{BOX_REGION, GROUPS, ITEM, TAB, laid_box};
 use super::snapshot_copy::box_size;
+use crate::checks::snaprig::{Rig, launch_with};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, WindowPoint};
 use crate::error::Result;

@@ -5,7 +5,7 @@ area (`/CropBox`), one matching its paper and one cropped to part of it.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/page_size.rs` for `OPERATOR_REQUESTS.md`
+Driven by `tools/ui-verify-pages/src/checks/page_size.rs` for `OPERATOR_REQUESTS.md`
 O250. A resize that rewrites `/MediaBox` and leaves `/CropBox` alone looks like
 it did nothing, because every viewer frames the page by the visible area. No
 other fixture carries a `/CropBox`, so on them a stale visible area cannot be
