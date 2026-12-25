@@ -5909,7 +5909,7 @@ Checks: `text_on_a_scan_can_still_be_swept_over_the_image`.
 > Maybe a cancel and stop button too. The cancel throws away what was done, and
 > the stop finished the page it is on and keeps the work it has done."*
 
-**Three driven checks, in `tools/ui-verify/src/checks/ocr_progress.rs`**, each
+**Three driven checks, in `tools/ui-verify-ocr/src/checks/ocr_progress.rs`**, each
 run twice — once on a committed eight-page synthetic fixture and once on his
 scan.
 
@@ -8693,7 +8693,7 @@ Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
 
 Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
 
-**Status:** OPEN, in progress. Stages 0-1 of 17 are built: the four instruments that fail loudly across crates, and `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 7,178 code lines; `ui-verify` is 155,603). `--list` names the same 822 checks in the same order. Next is stage 2, the fonts family.
+**Status:** OPEN, in progress. Stages 0-6 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,039 code lines) and the fonts (7,263), ocr (7,577), security (9,392), model3d (10,975) and measure (9,597) family crates; `ui-verify` is 110,117. The release `ui-verify.exe` is 16.49 MB. Next is stage 7, the print family, once its shared fixtures move into core.
 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 

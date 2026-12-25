@@ -851,7 +851,7 @@ harness the only oracle that counts. The mark-by-search route needs a query type
 into a field, and synthetic keystrokes do not reach the target window from the
 session that writes them on this machine — so its rule is unit-tested and the
 field itself is verified by nothing.
-`tools/ui-verify/src/checks/redaction.rs:85` says so in its header rather than
+`tools/ui-verify-security/src/checks/redaction.rs:85` says so in its header rather than
 leaving it to be discovered.
 
 ### D35 — OPEN: an author-imposed signing refusal publishes no named region
