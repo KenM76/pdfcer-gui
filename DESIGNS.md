@@ -1054,16 +1054,16 @@ variant is required by this change, not optional.
 
 ### 8. The driven check owed
 
-The existing cross-document drag check is `checks/page_drag_between_documents.rs`,
-registered in `checks/mod.rs` and `checks/roster.rs` as two instances,
+The existing cross-document drag check is `tools/ui-verify-pages/src/checks/page_drag_between_documents.rs`,
+registered in the pages family's `checks/mod.rs` and the bin's `checks/roster.rs` as two instances,
 `PageDraggedBetweenDocuments::COPY` and `::MOVE`, whose `fn name` returns
 `a_page_dragged_between_documents_is_copied` and
 `a_shift_drag_between_documents_moves_the_pages`. For the current check count,
 run `ui-verify --list | grep -cE '^  [a-z0-9_]+$'` (the check names it prints; the checks live in several crates).
 
-**New file:** `tools/ui-verify/src/checks/page_drag_carries_bookmarks.rs`,
+**New file:** `tools/ui-verify-pages/src/checks/page_drag_carries_bookmarks.rs`,
 three `const` instances on one struct following the `COPY` / `MOVE` pattern,
-added to `checks/mod.rs` and `checks/roster.rs`.
+added to the pages family's `checks/mod.rs` and the bin's `checks/roster.rs`.
 
 **Fixture:** a source document with five pages and a three-level outline —
 `Chapter One` (destination page 1) over `Section A` (page 2), `Section B`

@@ -10,7 +10,7 @@ The **shell column** of `FORMS_PARITY.md`. Read-only measurement, 2026-09-16, at
 
 Paths are relative to `crates/pdfcer-gui/src/` unless prefixed `ENGINE:`
 (= `D:\Dev\pdfcer\crates\pdfcer-core\src\`, read-only), `UV:`
-(= `tools/ui-verify/src/`) or `DOC:` (repo root).
+(= `tools/ui-verify-*/src/`) or `DOC:` (repo root).
 
 > **5 below was the load-bearing finding of this measurement, and it won an
 > argument.** It contradicted `engine-form-verbs.md` 2.15 / 3.2, which

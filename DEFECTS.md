@@ -494,7 +494,7 @@ OPEN: checks that still press a chord after opening a panel have not all been
 converted. Find candidates with
 
 ```sh
-grep -rln 'panel' tools/ui-verify/src/checks/*.rs | xargs grep -ln 'press_chord\|press('
+grep -rln 'panel' tools/ui-verify-*/src/checks/*.rs | xargs grep -ln 'press_chord\|press('
 ```
 
 and read each one's step order.
@@ -801,7 +801,7 @@ defect; what is open is the code change, not the description.
 `RailFold::Never` holds `view.panel_pages`, `view.panel_bookmarks`,
 `view.panel_layers`, `view.panel_signatures`, `markup.comments` and `file.fonts`
 (`crates/pdfcer-gui/src/shell/manifest/rail.rs`). `TABS` in
-`tools/ui-verify/src/checks/left_rail.rs:75` lists five of the six and omits
+`tools/ui-verify-shell/src/checks/left_rail.rs:75` lists five of the six and omits
 `rail.tabs.markup.comments`, so the check whose whole subject is *"the one group
 the rail may never fold"* does not cover the entry added most recently.
 
@@ -1248,7 +1248,7 @@ The generalisation is D54's, pointed at a path instead of an image: **an
 input a check reads from outside the repository is a dependency with no
 build system behind it.** Nothing rebuilds it, nothing notices when it moves,
 and the check that depends on it goes quiet rather than red.
-`tools/ui-verify/src/checks/text_edit_real.rs:50-64` recorded this move when
+`tools/ui-verify-text/src/checks/text_edit_real.rs:50-64` recorded this move when
 it happened and is the reason it was findable at all.
 
 Related: D54 (a deletable calibration input whose absence is green).

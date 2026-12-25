@@ -4477,7 +4477,7 @@ rewritten rather than deleted — `rail.rs:431-466`, `:483-516`,
 *“Read drops the Points tool and Review drops nothing”* **becomes false**
 the moment Review gains a rail row that Read does not have.
 
-**The driven check to extend, not duplicate:** `tools/ui-verify/src/checks/smart_select.rs`
+**The driven check to extend, not duplicate:** `tools/ui-verify-objects/src/checks/smart_select.rs`
 hard-codes `const MODE: &str = "edit"` at `:100`. Parameterise it.
 
 ---
@@ -5607,7 +5607,7 @@ and the harness gap); thirteen were confirmed and queued; seven were already
 decided against. Every queued defect is now fixed in source — A11
 `dialogs/about.rs:42-44`, A12b `pdfcer_gui_forms::canvas::boxes::editortext::editor_align`, A12c `pdfcer_gui_forms::canvas::store_focus`,
 A15f `dialogs::ocr` (now `pdfcer-gui-ocrdialog`), A16a `dialogs::formfield` (now `pdfcer-gui-forms`), A16c
-`dialogs/host.rs:465`, Part C `tools/ui-verify/src/checks/theme_page.rs`.
+`dialogs/host.rs:465`, Part C `tools/ui-verify-shell/src/checks/theme_page.rs`.
 
 **Five items are amendments to `RIBBON_IA.md`, which is settled and yours to
 rule on — none has been actioned.** The sharpest is **A10**: the review wants
@@ -8693,8 +8693,8 @@ Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
 
 Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
 
-**Status:** OPEN, in progress. Stages 0-12 of 17 are built: the four instruments that fail loudly across crates, `tools/ui-verify-core` (harness, `Check` contract and shared drive helpers, 8,576 code lines) and 11 of 14 family crates: fonts (7,263), ocr (7,577), security (9,392), model3d (10,975), measure (9,597), print (10,497), view (12,284), files (11,982), pages (12,527), forms (11,732) and annots (13,420); `ui-verify` is 37,284. The release `ui-verify.exe` is 17.13 MB. Remaining: text (needs objects' form_node_move/nudgecontent helpers and `text_chunks::press_the_toggle` in core), shell (needs the tab_drag/window_move helpers `selection_drop` uses, in core), then objects, then stage 16 cleanup.
+**Status:** OPEN, split done, pending Ken's driven sweep and close. `tools/ui-verify` is a wiring-only bin of 1,438 code lines over `tools/ui-verify-core` (8,671), `ui-verify-pixels` and 14 family crates: objects (15,457), annots (13,420), pages (12,527), view (12,284), files (11,982), forms (11,732), model3d (10,975), shell (10,518), print (10,497), text (9,817), measure (9,597), security (9,392), ocr (7,577) and fonts (7,263). `--list` shows the same 822 checks in the same order; release `ui-verify.exe` is 17.31 MB; 5,926 tests passed; gates 98 pass. Not done: `affected-checks.py` selecting every check when a `ui-verify-core` file changes (being fixed), the per-check notes in `docs/modules/ui-verify/checks/mod.md`, and the plan's full driven sweep (about 1 h), which needs Ken's go.
 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 
-**Awaiting:** the build. Only Ken closes this row.
+**Awaiting:** Ken's go for the driven sweep, then his verdict. Only Ken closes this row.

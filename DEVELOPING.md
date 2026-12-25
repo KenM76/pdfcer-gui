@@ -203,7 +203,7 @@ The full sweep takes about ninety-five minutes and aborts if any `.rs` or
 `.toml` in the tree is edited while it runs. **Two independent guards fire, and
 both consider only those two extensions**: `main::refuse_if_self_is_stale`
 compares the running `ui-verify` binary against the newest source under
-`tools/ui-verify/`, and `launch::staleness_complaint` compares each driven
+every `tools/ui-verify*` crate (`harness_source_roots`), and `launch::staleness_complaint` compares each driven
 `pdfcer-gui.exe` against its own source root. Either turns every remaining chunk
 into an `rc=2` usage dump, and `sweep-full.sh` aborts the whole run on the first
 `rc=2` — so a sweep forbids exactly the work its ninety-five minutes of wall
@@ -524,7 +524,7 @@ begins. The coordinate half of that cost is already paid, structurally: a check
 and no constructor, and the only route to one runs from a `DocPoint` through
 the `CanvasMapping` the application published this run and the `WindowFrame`
 measured from the live window. Document-space aims survive any layout change,
-and there are no window- or screen-space literals in `tools/ui-verify/src/checks/`
+and there are no window- or screen-space literals in `tools/ui-verify-*/src/checks/`
 to go stale.
 
 What does not survive is anything a check *names* rather than derives: the
@@ -829,8 +829,8 @@ binary** reaches therefore lives in `native-window` and `native-clipboard`,
 and a platform call written anywhere else does not compile. That is the
 point: the boundary is enforced by the compiler rather than by review, so it
 cannot erode quietly. `tools/ui-verify` is outside the quarantine by design
-— it drives the OS, it is not shipped, and it reaches Win32 through
-`windows-sys`.
+— it drives the OS and is not shipped; only `tools/ui-verify-core` reaches
+Win32, through `windows-sys`.
 
 Do not write down how many calls either crate declares. That number has been
 wrong in three places at once, and nothing in the build checks it — grep the

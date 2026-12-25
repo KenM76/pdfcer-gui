@@ -163,7 +163,7 @@ of them is how they drift apart:
 **Every GUI change needs a verification that drives the running binary,
 not only a test that passes.**
 
-`tools/ui-verify/src/lib.rs` cites this section by name, because the rule is the
+`docs/modules/ui-verify-core/lib.md` cites this section by name, because the rule is the
 reason that crate exists. Two defects were invisible to a fully green test suite
 and obvious within thirty seconds of using the application:
 
@@ -178,8 +178,9 @@ and obvious within thirty seconds of using the application:
 Those are the two findings that justified building the harness. It launches the
 release binary, opens a fixture, drives a scripted sequence through the OS,
 captures the window, and asserts on both the `PDFCER_DIAG` trace and the pixels.
-The smallest useful set it started from, and which `tools/ui-verify/src/checks`
-still names as its founding three:
+The smallest useful set it started from, and which `delete_key` (`tools/ui-verify-objects`) and
+`ribbon_captions` and `settings_headings` (`tools/ui-verify-shell`) still carry as
+its founding three:
 
 1. Click an object on the canvas, assert selection non-empty, press Delete,
    assert the object count dropped — through the real event loop.
@@ -188,7 +189,7 @@ still names as its founding three:
 3. Screenshot the Settings dialog and assert the same for every section
    heading.
 
-The suite is far larger now; `tools/ui-verify/src/checks/mod.rs` is the list and
+The suite is far larger now; `tools/ui-verify/src/checks/roster.rs` is the list and
 the additions are this same rule applied to each new surface as it lands. A
 capability with no check that drives it is not done.
 
