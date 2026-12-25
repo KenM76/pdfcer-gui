@@ -5,7 +5,7 @@ two-sheet note set with known differences, for Tools > Compare.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/compare_documents.rs`. Two 612 x 792
+Driven by `tools/ui-verify-files/src/checks/compare_documents.rs`. Two 612 x 792
 pages each, Helvetica 14 pt, one line per `Tj`. Page 1 is the same in both, so
 every change is on page 2 and a jump to one has to turn the page:
 

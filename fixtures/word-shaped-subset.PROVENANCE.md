@@ -11,6 +11,6 @@ it is built.
 Its program also outlines `D` and U+2013, and leaves `E` as an empty slot. The
 outlines are rectangles, not letterforms.
 
-Used by `tools/ui-verify/src/checks/subset_glyph.rs`. Typing `D` must commit:
+Used by `tools/ui-verify-files/src/checks/subset_glyph.rs`. Typing `D` must commit:
 the program outlines it, and the shell passes the engine its embedded-program
 reader.

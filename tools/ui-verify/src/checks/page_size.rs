@@ -139,7 +139,7 @@ pub(crate) fn open_and_census(
 ) -> Result<std::collections::BTreeMap<usize, Sheet>> {
     report.note(format!("about to open the sheet-size window on {what}"));
     crate::checks::shared::click_tab(session, driver, ui_rect, PAGES_TAB)?;
-    crate::checks::save_copy::click_command(session, driver, ui_rect, RESIZE, 30)?;
+    crate::checks::shared::click_command(session, driver, ui_rect, RESIZE, 30)?;
 
     let trace = session.trace()?;
     if trace.events(OPENED_EVENT).next().is_none() {
@@ -334,11 +334,11 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     // -- PHASE C: save a copy -----------------------------------------------
     report.note("phase C: saving a copy, so the verdict can be taken from a file");
     crate::checks::shared::click_tab(&session, driver, ui_rect, "file")?;
-    crate::checks::save_copy::click_command(
+    crate::checks::shared::click_command(
         &session,
         driver,
         ui_rect,
-        crate::checks::save_copy::SAVE,
+        crate::checks::savedrive::SAVE,
         40,
     )?;
     let trace = session.trace()?;

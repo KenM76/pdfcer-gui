@@ -1,0 +1,477 @@
+//! `read_mode_refuses_canvas_edits` — the regression test for **a mode gate
+//! that is a pure function, tested as a pure function, and whose entire value
+//! lies in something no pure function can observe: what a real click does to a
+//! real canvas.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-view/checks/read_mode.md`.
+
+use crate::checks::driving::{self, SHELL_DIAG_ENV};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+use crate::trace::Trace;
+
+/// The mode under test: the one whose tab list is `["file", "view"]`, so
+/// `Capabilities::for_mode` grants it neither `edit`, nor `markup`, nor
+/// `measure`.
+const READ: &str = "read";
+
+/// The control mode: the one whose tab list contains `edit`, so the identical
+/// click at the identical document point is expected to select.
+const EDIT: &str = "edit";
+
+/// `canvas-selection via=… mod=… sel=… level=…` — `canvas::trace`'s report of
+/// what the selection layer just did.
+const SELECTION_EVENT: &str = "canvas-selection";
+
+/// The `via=` value that means a completed click with no drag.
+const VIA_CLICK: &str = "click";
+
+/// `mode-capabilities content=… markup=… measure=… retired_tool=… \
+/// cleared_selection=… abandoned_drag=…` — `app/gating.rs`'s report of what a
+/// mode change **put down on the way in**.
+const CAPABILITIES_EVENT: &str = "mode-capabilities";
+
+/// The field on it that says a selection was dropped on the way into the mode.
+const CLEARED_FIELD: &str = "cleared_selection";
+
+/// **Where to look for content, as fractions of the page box.**
+const CANDIDATES: [(f64, f64); 12] = [
+    (0.50, 0.50),
+    (0.30, 0.60),
+    (0.70, 0.60),
+    (0.30, 0.35),
+    (0.70, 0.35),
+    (0.50, 0.75),
+    (0.85, 0.12),
+    (0.70, 0.12),
+    (0.15, 0.50),
+    (0.88, 0.50),
+    (0.50, 0.90),
+    (0.50, 0.10),
+];
+
+/// See the module documentation.
+pub struct ReadModeRefusesCanvasEdits;
+
+impl Check for ReadModeRefusesCanvasEdits {
+    fn name(&self) -> &'static str {
+        "read_mode_refuses_canvas_edits"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a click on page content in Read mode still selects it, or a selection made in Edit \
+         survives into Read — the mode gate's capabilities not reaching the canvas, which is \
+         the one link in that chain no unit test observes"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// How many `canvas-selection via=click` lines the trace carries so far.
+fn selection_clicks(trace: &Trace) -> Vec<&crate::trace::TraceLine> {
+    trace
+        .events(SELECTION_EVENT)
+        .filter(|l| l.get("via") == Some(VIA_CLICK))
+        .collect()
+}
+
+/// Aim a document point at the canvas **as it is laid out right now**.
+fn aim(
+    ctx: &CheckContext,
+    session: &Session,
+    page: PageGeometry,
+    at: DocPoint,
+) -> Result<WindowPoint> {
+    let trace = session.trace()?;
+    let shown = trace
+        .last(ctx.profile.vocab.canvas_event)
+        .and_then(|l| l.get_usize("page"));
+    if shown != Some(at.page) {
+        return Err(Error::new(format!(
+            "the canvas is showing page {}, and this check's point is on page {}. Converting a \
+             document point against another page's rect would put it somewhere plausible and \
+             wrong — the confidently-wrong click `crate::coords` exists to refuse.",
+            shown.map_or_else(|| "an unreported index".to_owned(), |p| (p + 1).to_string()),
+            at.page + 1
+        )));
+    }
+    let mapping = CanvasMapping::from_trace(&trace, &ctx.profile.vocab, page, at.page)?;
+    mapping.doc_to_window(at)
+}
+
+/// Run the sequence.
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // --- preconditions -----------------------------------------------------
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. This check clicks page content and asserts on what the selection did \
+             about it, so it needs a document with at least one selectable object on its first \
+             page.",
+        )
+    })?;
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its mode segments are and this check has nothing to aim at.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. The harness needs the page box to turn this \
+                 check's document-space fractions into points, and the page height to flip PDF \
+                 y (up) into window y (down). Pass --page-size WxH. It refuses to guess: a \
+                 wrong page height mirrors every click about the page centre, which lands on \
+                 the page and hit-tests something plausible.",
+                pdf.display()
+            ))
+        })?,
+    };
+    report.note(format!(
+        "fixture {} — page 1 is {:.0}x{:.0} pt",
+        pdf.display(),
+        page.width_pt,
+        page.height_pt
+    ));
+
+    // --- launch, with BOTH diagnostic channels armed -----------------------
+    let mut spec = LaunchSpec::new(&exe, ctx.out("read_mode.trace.txt"));
+    spec.pdf = Some(pdf.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = super::scripteddrive::offscreen(ctx, &mut spec, "read_mode")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {} with {}={} and {}={}",
+        exe.display(),
+        session.pid(),
+        ctx.profile.diag_env.0,
+        ctx.profile.diag_env.1,
+        SHELL_DIAG_ENV.0,
+        SHELL_DIAG_ENV.1
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(40);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the \
+             process and this check has no oracle. Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+    for reject in trace.rejected_steps() {
+        report.note(format!(
+            "the application REJECTED a script step: {}",
+            reject.raw
+        ));
+    }
+    let frame = session.frame()?;
+    report.note(format!(
+        "window client area {}x{} px at desktop ({}, {}), DPI scale {:.2}",
+        frame.client_size.0,
+        frame.client_size.1,
+        frame.client_origin.0,
+        frame.client_origin.1,
+        frame.scale
+    ));
+
+    // The candidate list: the operator's point first if they gave one, then
+    // the ladder. See `CANDIDATES` for why this is a search rather than a
+    // guess.
+    let mut candidates: Vec<DocPoint> = Vec::with_capacity(CANDIDATES.len() + 1);
+    if let Some(target) = ctx.target {
+        report.note(format!(
+            "--doc-point (page {}, {:.0}, {:.0}) will be tried first",
+            target.page + 1,
+            target.x,
+            target.y
+        ));
+        candidates.push(target);
+    }
+    candidates.extend(
+        CANDIDATES
+            .iter()
+            .map(|(fx, fy)| DocPoint::new(0, fx * page.width_pt, fy * page.height_pt)),
+    );
+
+    // --- the interleaved phases A and B, per candidate ---------------------
+    //
+    // Interleaved rather than "calibrate then test" because of the trace's
+    // de-duplication — see the module header's last section. The order also
+    // pairs the evidence correctly: phase A's silence is asserted at the SAME
+    // point phase B then proves has content under it.
+    let mut unreachable: Vec<String> = Vec::new();
+    let mut found: Option<(DocPoint, String)> = None;
+
+    for (n, at) in candidates.iter().enumerate() {
+        // ---- phase A: the click Read must refuse -------------------------
+        driving::click_mode_segment(&session, &pointer, ui_rect, READ)?;
+        let read_point = match aim(ctx, &session, page, *at) {
+            Ok(p) => p,
+            Err(e) => {
+                // Not fatal to the check: this candidate cannot be reached in
+                // this mode's layout, which says nothing about the gate. It is
+                // recorded so a run where NO candidate was reachable can say
+                // so rather than reporting "no content".
+                unreachable.push(format!(
+                    "({:.0}, {:.0}) in {READ}: {}",
+                    at.x,
+                    at.y,
+                    e.message()
+                ));
+                continue;
+            }
+        };
+        let before = selection_clicks(&session.trace()?).len();
+        pointer.click(&session, read_point)?;
+        session.settle(12);
+        let after_read = session.trace()?;
+        let read_clicks = selection_clicks(&after_read);
+        if read_clicks.len() > before {
+            let line = read_clicks.last().map_or("", |l| l.raw.as_str());
+            return Ok(Some(format!(
+                "READ MODE EDITED THE DOCUMENT. A single click at document point ({:.0}, {:.0}) \
+                 on page {} — with the ribbon's mode selector on `{READ}`, whose tab list is \
+                 file and view alone — produced `{line}`. In a mode without `edit_content` \
+                 there is nothing that can write that line: `canvas::gesture::press_kind` \
+                 returns `click: caps.edit_content`, `GestureState::update` swallows the click, \
+                 and `canvas::interact`'s `Click` arm is never entered. So the capabilities the \
+                 canvas was handed this frame were not Read's. Look at link 3 — `canvas::show` \
+                 sampling `PdfcerApp::capabilities()` into `canvas::interact::Frame::caps` — \
+                 which is the one link in this chain with no unit test, and note that \
+                 `Default for Capabilities` is `FULL`, so a `..Default::default()` anywhere on \
+                 that path reopens this defect and breaks nothing.",
+                at.x,
+                at.y,
+                at.page + 1
+            )));
+        }
+        report.note(format!(
+            "candidate {}: the click at ({:.0}, {:.0}) traced no `{SELECTION_EVENT} \
+             via={VIA_CLICK}` line in {READ}",
+            n + 1,
+            at.x,
+            at.y
+        ));
+
+        // ---- phase B: the same click Edit must honour --------------------
+        driving::click_mode_segment(&session, &pointer, ui_rect, EDIT)?;
+        let edit_point = match aim(ctx, &session, page, *at) {
+            Ok(p) => p,
+            Err(e) => {
+                unreachable.push(format!(
+                    "({:.0}, {:.0}) in {EDIT}: {}",
+                    at.x,
+                    at.y,
+                    e.message()
+                ));
+                continue;
+            }
+        };
+        let before = selection_clicks(&session.trace()?).len();
+        pointer.click(&session, edit_point)?;
+        session.settle(12);
+        let after_edit = session.trace()?;
+        let edit_clicks = selection_clicks(&after_edit);
+        let selected = edit_clicks
+            .get(before)
+            .and_then(|l| l.get_usize("sel"))
+            .unwrap_or(0);
+        if selected > 0 {
+            let line = edit_clicks
+                .get(before)
+                .map_or_else(String::new, |l| l.raw.clone());
+            report.note(format!(
+                "candidate {}: the SAME click in {EDIT} traced `{line}` — so the point is on \
+                 content, the pointer reached the canvas, and {READ}'s silence a moment ago was \
+                 a refusal rather than a miss",
+                n + 1
+            ));
+            found = Some((*at, line));
+            break;
+        }
+        report.note(format!(
+            "candidate {}: nothing under ({:.0}, {:.0}) — {EDIT} selected {selected}, so this \
+             point cannot prove anything about {READ}; trying the next",
+            n + 1,
+            at.x,
+            at.y
+        ));
+    }
+
+    let Some((point, edit_line)) = found else {
+        // The honest SKIP. Phase A held at every candidate, and that is
+        // deliberately NOT reported as a pass: with no phase B to establish
+        // that a click at those points would have selected anything, Read's
+        // silence is equally consistent with a working gate and with a harness
+        // that never got a click onto the page.
+        return Err(Error::new(format!(
+            "no candidate point had content under it: {} point(s) were clicked in `{EDIT}` and \
+             none of them selected anything. Read refused every one of them, and this check \
+             declines to call that a pass — an absence is only evidence once the thing that \
+             would have produced it is shown to be working, and nothing here has shown that a \
+             click at these points reaches page content at all. Pass --doc-point PAGE,X,Y \
+             naming a point in PDF user space (origin bottom-left) where this fixture has an \
+             object, and it will be tried first. {}Trace: {}.",
+            candidates.len(),
+            if unreachable.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "Points that could not be aimed at all, which is a different problem and \
+                     may be the whole of this one: {}. ",
+                    driving::list(&unreachable)
+                )
+            },
+            session.trace_path().display()
+        )));
+    };
+
+    // --- phase C: entering Read drops the selection ------------------------
+    //
+    // The application is in Edit with a live selection, which is the only
+    // state in which this assertion means anything: `on_mode_capabilities_
+    // changed` traces nothing at all when there was nothing to clear, so a
+    // check that ran this phase on an empty selection would be asserting on
+    // the absence of a line that is correctly absent.
+    let before = session.trace()?.events(CAPABILITIES_EVENT).count();
+    driving::click_mode_segment(&session, &pointer, ui_rect, READ)?;
+    let trace = session.trace()?;
+    let lines: Vec<&crate::trace::TraceLine> = trace.events(CAPABILITIES_EVENT).collect();
+    let Some(entry) = lines.get(before) else {
+        return Ok(Some(format!(
+            "THE SELECTION SURVIVED INTO READ. `{edit_line}` was traced in {EDIT}, the mode \
+             selector was then clicked back to `{READ}`, and `app/gating.rs` traced no new \
+             `{CAPABILITIES_EVENT}` line — which it writes whenever a mode change retired a \
+             tool, cleared a selection or abandoned a drag. So nothing was put down on the way \
+             in, and the page in Read is still carrying an outline and eight resize grips: \
+             visible controls the operator can aim at that will do nothing, which is the \
+             *visible control, silently inert* failure `MODES_AND_PANELS.md` Part 1 forbids by \
+             name. Look at `PdfcerApp::on_mode_capabilities_changed` and at whether the \
+             mode-change arm in `dock_area` still calls it. {} lines were traced before the \
+             switch and {} after.",
+            before,
+            lines.len()
+        )));
+    };
+    if entry.get(CLEARED_FIELD) != Some("true") {
+        return Ok(Some(format!(
+            "THE SELECTION SURVIVED INTO READ. Entering `{READ}` did trace \
+             `{CAPABILITIES_EVENT}`, so the mode change was seen and \
+             `on_mode_capabilities_changed` ran — and it reports `{CLEARED_FIELD}={}` after \
+             `{edit_line}`. The line is: `{}`. That combination means the clear was attempted \
+             and returned false, so either `caps.edit_content` was still true for {READ} (look \
+             at the mode's tab list in the manifest, which is what \
+             `app::modes::capability` derives from — and note the fallback for an \
+             *unrecognised* mode is `Capabilities::FULL`, on purpose) or the selection this \
+             check made in {EDIT} was no longer on the document by the time the mode changed.",
+            entry.get(CLEARED_FIELD).unwrap_or("absent"),
+            entry.raw
+        )));
+    }
+    report.note(format!(
+        "entering {READ} traced `{}` — the selection made in {EDIT} was dropped on the way in",
+        entry.raw
+    ));
+    report.note(format!(
+        "verdict established at document point ({:.0}, {:.0}) on page {}: {READ} refused the \
+         click that {EDIT} honoured, and {READ} dropped the selection {EDIT} had made",
+        point.x,
+        point.y,
+        point.page + 1
+    ));
+    pointer.gone(&session)?;
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The two modes are the two the argument needs, and they are not the same
+    /// one.
+    #[test]
+    fn the_control_mode_is_the_one_that_actually_selects() {
+        assert_eq!(READ, "read");
+        assert_eq!(EDIT, "edit");
+        assert_ne!(READ, EDIT);
+    }
+
+    /// Every candidate is well inside the page box, so all of them land on
+    /// paper rather than on the grey surround whatever size the fixture is.
+    #[test]
+    fn every_candidate_is_inside_the_page_box() {
+        for (fx, fy) in CANDIDATES {
+            assert!((0.05..=0.95).contains(&fx), "x fraction {fx}");
+            assert!((0.05..=0.95).contains(&fy), "y fraction {fy}");
+        }
+        assert!(
+            CANDIDATES.len() >= 8,
+            "a ladder short enough to miss every drawing view would turn a working gate into a \
+             SKIP more often than it would find content"
+        );
+    }
+
+    /// **A marquee is not a click**, and the two are gated differently.
+    #[test]
+    fn only_a_click_counts_as_a_click() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-selection via=marquee mod=false sel=7 level=Object\n\
+             pdfcer-diag canvas-selection via=click mod=false sel=1 level=Object",
+            "pdfcer-diag",
+        );
+        let clicks = selection_clicks(&trace);
+        assert_eq!(clicks.len(), 1, "the marquee line must not be counted");
+        assert_eq!(clicks[0].get_usize("sel"), Some(1));
+    }
+
+    /// A selection line reporting `sel=0` is a click that found nothing, which
+    /// is a miss and not a hit — the distinction phase B turns on.
+    #[test]
+    fn a_click_that_selected_nothing_is_not_a_hit() {
+        let trace = Trace::parse(
+            "pdfcer-diag canvas-selection via=click mod=false sel=0 level=Object",
+            "pdfcer-diag",
+        );
+        assert_eq!(selection_clicks(&trace)[0].get_usize("sel"), Some(0));
+    }
+
+    /// The capability line is read by field name, and `cleared_selection` is
+    /// not the only boolean on it.
+    #[test]
+    fn the_cleared_flag_is_read_by_name_and_not_by_the_line() {
+        let trace = Trace::parse(
+            "pdfcer-diag mode-capabilities content=false markup=false measure=false \
+             retired_tool=true cleared_selection=false abandoned_drag=false",
+            "pdfcer-diag",
+        );
+        let line = trace.last(CAPABILITIES_EVENT).expect("the line");
+        assert_eq!(line.get(CLEARED_FIELD), Some("false"));
+        assert_eq!(line.get("retired_tool"), Some("true"));
+    }
+}

@@ -4,7 +4,7 @@
     python fixtures/turned-sheet-mark.PROVENANCE.py
 
 Deterministic, hand-written PDF syntax. Driven by
-`tools/ui-verify/src/checks/turned_region.rs`: past the zoom where only the
+`tools/ui-verify-view/src/checks/turned_region.rs`: past the zoom where only the
 visible window is rasterized, the square must be drawn where the page puts
 it. A turned sheet is the case where the window's canvas rectangle and its
 PDF user-space rectangle differ by a quarter turn and a flip.

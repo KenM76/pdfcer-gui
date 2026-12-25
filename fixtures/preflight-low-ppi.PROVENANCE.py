@@ -5,7 +5,7 @@ findings on the first two, for the Preflight panel.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/preflight_panel.rs`.
+Driven by `tools/ui-verify-print/src/checks/preflight_panel.rs`.
 
 - `/OutputIntents` naming `output-preview.icc` (a CMYK press profile, copied
   from pdfcer's `fixtures/synthetic/icc-rgb/dest-cmyk.icc`) as

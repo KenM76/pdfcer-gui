@@ -1,0 +1,337 @@
+//! `a_page_display_choice_survives_a_close_and_reaches_a_new_document` — **the
+//! preference he said the program forgets.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-view/checks/page_display_pref.md`.
+
+use crate::checks::shared::spec_for;
+use std::path::Path;
+
+use crate::checks::driving::{self};
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::fixture::workspace_root;
+use crate::input::Driver;
+use crate::launch::Session;
+use crate::report::CheckReport;
+use crate::sys;
+
+/// The tab the page-display controls live on.
+const TAB: &str = "view";
+
+/// The control pressed, and it is deliberately **not** the compiled-in default.
+const COMMAND: &str = "view.page_facing";
+
+/// What that control's id resolves to in the trace.
+const WANTED: &str = "facing";
+
+/// `page-display mode=… source=… ribbon-mode=…`, emitted as a document opens.
+const DISPLAY_EVENT: &str = "page-display";
+
+/// `exit-flush layout-written=…` — the exit hook's own record that it ran.
+const FLUSH_EVENT: &str = "exit-flush";
+
+/// The first document. Opened, changed, closed.
+const FIRST: &str = "fixtures/four-pages.pdf";
+
+/// The second — **a document the program has never seen**, which is the whole
+/// subject. See the module header.
+const SECOND: &str = "fixtures/paragraph.pdf";
+
+/// Files under `userdata/` that carry the state this check is about.
+const STATE_FILES: [&str; 3] = ["page-display.txt", "preferences.txt", "layout.ron"];
+
+/// How long to wait for the window to go after `Alt+F4`, in settle frames.
+const CLOSE_FRAMES: u32 = 160;
+
+/// See the module documentation.
+pub struct APageDisplayChoiceSurvivesACloseAndReachesANewDocument;
+
+impl Check for APageDisplayChoiceSurvivesACloseAndReachesANewDocument {
+    fn name(&self) -> &'static str {
+        "a_page_display_choice_survives_a_close_and_reaches_a_new_document"
+    }
+
+    fn defect(&self) -> &'static str {
+        "a page-display choice is forgotten — either because it was never kept for a document \
+         the program had not seen before, or because it was made inside the 750 ms write \
+         debounce and the window closed before the debounce expired"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// Delete the persisted state beside `exe`, so the run starts from the shipped
+/// defaults. Reports what it removed.
+fn normalise(exe: &Path, report: &mut CheckReport) {
+    let Some(dir) = exe.parent().map(|d| d.join("userdata")) else {
+        return;
+    };
+    let mut removed = Vec::new();
+    for name in STATE_FILES {
+        // The preferences file is RESET to the sandbox's seed rather than
+        // deleted, and the difference is not cosmetic.
+        //
+        if name == "preferences.txt" {
+            if crate::sandbox::reset_prefs(&dir).is_ok() {
+                removed.push(name);
+            }
+            continue;
+        }
+        let path = dir.join(name);
+        if path.exists() && std::fs::remove_file(&path).is_ok() {
+            removed.push(name);
+        }
+    }
+    if removed.is_empty() {
+        report.note("no persisted state to normalise — this run starts clean anyway");
+    } else {
+        report.note(format!(
+            "normalised {} in {} — every run starts from the shipped defaults, or a previous \
+             run's preference would satisfy this check without the feature working \
+             (`preferences.txt` is reset to the sandbox seed rather than deleted, so the \
+             default-app offer stays shut)",
+            driving::list_str(&removed),
+            dir.display()
+        ));
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check clicks a ribbon control and presses \
+             Alt+F4. Reported as SKIPPED rather than passed: a check that did not run has \
+             learned nothing.",
+        ));
+    }
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the page-display control \
+             cannot be found.",
+            ctx.profile.name
+        ))
+    })?;
+    let first = workspace_root().join(FIRST);
+    let second = workspace_root().join(SECOND);
+    for pdf in [&first, &second] {
+        if !pdf.is_file() {
+            return Err(Error::new(format!("fixture missing: {}", pdf.display())));
+        }
+    }
+
+    normalise(&exe, report);
+
+    // --- process 1: choose, then close immediately ---------------------------
+    let session = Session::launch(
+        &spec_for(ctx, &exe, &first, "page-display-1.trace.txt"),
+        ctx.profile.trace_prefix,
+    )?;
+    report.note(format!(
+        "process 1: {} on {}",
+        session.pid(),
+        first.file_name().unwrap_or_default().to_string_lossy()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+    session.maximize();
+    session.settle(12);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch did not reach the process.",
+            ctx.profile.vocab.start_event
+        )));
+    }
+    let opened = trace
+        .last(DISPLAY_EVENT)
+        .and_then(|l| l.get("mode"))
+        .unwrap_or("unreported")
+        .to_owned();
+    if opened == WANTED {
+        return Err(Error::new(format!(
+            "the first document opened already showing `{WANTED}`, so pressing the control \
+             would change nothing and the check could not tell a kept preference from an \
+             unchanged default. The normalisation above should have prevented this — \
+             something outside this check is seeding the state."
+        )));
+    }
+    report.note(format!("it opened as `{opened}`, which is not the target"));
+
+    let driver = Driver::new(session.window());
+    crate::checks::shared::click_tab(&session, &driver, ui_rect, TAB)?;
+    crate::checks::shared::click_band_item(&session, &driver, ui_rect, COMMAND)?;
+    report.note(format!("pressed `{COMMAND}` on the ribbon"));
+
+    // **CLOSE IMMEDIATELY, AND GRACEFULLY.** No settle between the click
+    // and the chord: the whole subject is a change made inside the 750 ms write
+    // debounce, and pausing here would let the debounce expire and quietly turn
+    // this into a check of the ordinary path. `Alt+F4` is a real `WM_CLOSE`, so
+    // the exit hook runs — dropping the `Session` would kill the process and
+    // skip it.
+    driver.press_chord(&[sys::vk::ALT], sys::vk::F4)?;
+    let mut spent = 0;
+    while !session.has_exited()? && spent < CLOSE_FRAMES {
+        session.settle(8);
+        spent += 8;
+    }
+    if !session.has_exited()? {
+        return Err(Error::new(format!(
+            "the window had not closed {} seconds after Alt+F4, so this check cannot say what \
+             a close does. It is reported as a skip rather than a failure: a window that will \
+             not close is a different defect from a preference that is not kept.",
+            u64::from(CLOSE_FRAMES) * 25 / 1000
+        )));
+    }
+    // The process is MEANT to be gone by here — Alt+F4 was pressed and the
+    // loop above waited for it. Said out loud so `Session::trace`'s liveness
+    // guard, which otherwise reports a dead process as a red failure, knows
+    // this exit is the subject rather than a crash. See that function.
+    session.expect_exit();
+    let trace = session.trace()?;
+    match trace.last(FLUSH_EVENT) {
+        Some(line) => {
+            report.note(format!("the exit hook ran: `{}`", line.raw));
+            // **WHAT A `layout-written=false` MEANS, said rather than
+            // implied.**
+            //
+            // The exit hook ran and the LAYOUT store had nothing pending. That
+            // is the ordinary case here, because this check changes a page
+            // display and not the ribbon mode — and the layout file is what
+            // carries the mode.
+            //
+            // So this run proves the hook is CALLED and proves the standing
+            // preference survives; it does NOT exercise the debounce rescue,
+            // because there was nothing in the debounce to rescue. A reader who
+            // took the green as covering both halves would be taking more than
+            // is here.
+            //
+            // Exercising it needs a ribbon-mode change immediately before the
+            // close, which is a different property and belongs in its own
+            // check.
+            if line.get("layout-written") != Some("true") {
+                report.note(
+                    "★ NOT established by this run: the debounce rescue. The exit hook ran and \
+                     the layout store had nothing pending (`layout-written=false`), because \
+                     this check changes a page display and the layout file carries the ribbon \
+                     MODE. What is established is that the hook is called and that the standing \
+                     preference survives a close made seconds after the choice",
+                );
+            }
+        }
+        None => {
+            return Ok(Some(format!(
+                "★★★ THE EXIT HOOK DID NOT RUN. The window closed and no `{FLUSH_EVENT}` line \
+                 was traced.\n\n\
+                 `LayoutStore::flush` exists *\"for an exit path, which must not lose the last \
+                 change to a debounce that had not yet expired\"*, and for a long time it had \
+                 no production caller at all — a change made in the last 750 ms before closing \
+                 was silently thrown away. That line is traced even when nothing was pending, \
+                 precisely because *\"the hook ran and had nothing to do\"* and *\"the hook \
+                 never ran\"* are the two states this defect hid between. Its absence is the \
+                 second. Look at `App::on_exit` in `app::frame`."
+            )));
+        }
+    }
+    drop(session);
+
+    // --- process 2: a document it has never seen -----------------------------
+    let session = Session::launch(
+        &spec_for(ctx, &exe, &second, "page-display-2.trace.txt"),
+        ctx.profile.trace_prefix,
+    )?;
+    report.note(format!(
+        "process 2: {} on {} — a document the program has never opened",
+        session.pid(),
+        second.file_name().unwrap_or_default().to_string_lossy()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(50);
+
+    let trace = session.trace()?;
+    let Some(line) = trace.last(DISPLAY_EVENT) else {
+        return Ok(Some(format!(
+            "the second process traced no `{DISPLAY_EVENT}` line, so it never resolved a page \
+             display for the document it opened. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    let mode = line.get("mode").unwrap_or("unreported");
+    let source = line.get("source").unwrap_or("unreported");
+    report.note(format!("it opened as `{}`", line.raw));
+
+    if mode != WANTED {
+        return Ok(Some(format!(
+            "★★★ THE PREFERENCE WAS FORGOTTEN: the second document opened as `{mode}` where \
+             `{WANTED}` was chosen seconds earlier — `{}`.\n\n\
+             This is the operator's report reproduced. Two causes, and `source=` tells them \
+             apart:\n\
+             • `source=mode-default` — no standing preference was found. Either pressing the \
+             control does not record one, or the exit write did not land. The `{FLUSH_EVENT}` \
+             line above says the hook ran, so look at whether `Action::SetPageDisplay` writes \
+             `Prefs::default_page_display` at all.\n\
+             • `source=document` — the second document had a remembered entry of its own, \
+             which means the normalisation at the top of this check did not take and the \
+             result says nothing about the preference.\n\n\
+             Trace: {}.",
+            line.raw,
+            session.trace_path().display()
+        )));
+    }
+    if source != "preference" {
+        return Ok(Some(format!(
+            "★★ THE RIGHT ANSWER FROM THE WRONG TIER: the display is `{mode}`, which is what \
+             was chosen, and `source={source}` rather than `preference` — `{}`.\n\n\
+             `source=document` means this document had its own remembered entry, so the \
+             standing preference was never consulted and this check has proved nothing about \
+             it. `source=mode-default` with the right mode would mean the mode's rule happens \
+             to agree, which is a coincidence rather than a feature.\n\n\
+             ★ Until 2026-09-02 this line could not report `preference` at all — it called \
+             everything that was not the document's own record `mode-default`. If that is what \
+             came back, the trace has regressed to two tiers.",
+            line.raw
+        )));
+    }
+
+    report.note(format!(
+        "★★★ the choice was made, the window was closed straight away, and a document the \
+         program had never seen opened as `{WANTED}` from the standing preference — which is \
+         the operator's sentence exactly, and it exercises both halves: the middle tier and \
+         the exit flush that carried it there inside the debounce window"
+    ));
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **The control pressed must not be the compiled-in default.**
+    #[test]
+    fn the_chosen_display_is_not_the_shipped_default() {
+        assert_ne!(WANTED, "single", "single is the compiled-in default");
+        assert!(
+            COMMAND.ends_with(WANTED),
+            "the command id and the mode token must name the same display, or the check \
+             presses one control and asserts another"
+        );
+    }
+
+    /// The two documents are different files.
+    #[test]
+    fn the_second_document_is_a_different_file() {
+        assert_ne!(FIRST, SECOND);
+    }
+
+    /// The state files normalised are the three that carry this answer.
+    #[test]
+    fn the_normalised_state_covers_all_three_tiers() {
+        assert!(STATE_FILES.contains(&"page-display.txt"));
+        assert!(STATE_FILES.contains(&"preferences.txt"));
+        assert!(STATE_FILES.contains(&"layout.ron"));
+    }
+}

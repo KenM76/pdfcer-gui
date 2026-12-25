@@ -5,7 +5,7 @@ engine's DIVERGENCE counters and carries detail too small to see at fit.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/print_shop.rs`.
+Driven by `tools/ui-verify-print/src/checks/print_shop.rs`.
 
 - `/Nowhere sh` names a shading the page's resources do not hold, so the
   engine refuses it and counts `shading.refused` (`shadings_refused`).

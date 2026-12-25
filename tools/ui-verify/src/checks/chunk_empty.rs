@@ -5,7 +5,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/chunk_empty.md`.
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
-use crate::checks::save_copy::{click_command, click_tab};
+use crate::checks::savedrive::click_tab;
+use crate::checks::shared::click_command;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};

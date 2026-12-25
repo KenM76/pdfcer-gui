@@ -1,0 +1,327 @@
+//! `the_wheel_turns_pages_when_the_operator_asks_it_to` — O30, driven end to
+//! end from the status-bar toggle.
+//!
+//! Design and rationale: `docs/modules/ui-verify-view/checks/wheel_flips_pages.md`.
+
+use crate::checks::driving::{declared, declared_names, declared_or_in_overflow, list};
+use crate::checks::scripteddrive::{at_fraction, offscreen};
+use crate::checks::{Check, CheckContext, CheckReport};
+use crate::coords::WindowPoint;
+use crate::error::{Error, Result};
+use crate::input::scripted::ScriptedPointer;
+use crate::launch::{LaunchSpec, Session};
+
+/// The canvas viewport, over which the wheel is rolled.
+const CANVAS_REGION: &str = "canvas-viewport";
+
+/// The status bar's wheel-paging toggle.
+const TOGGLE_REGION: &str = "status-wheel-paging";
+
+/// The status bar's own line, which carries `page=`.
+const STATUS_EVENT: &str = "status";
+
+/// How many wheel lines to roll for one page turn.
+const NOTCHES: f32 = 2.0;
+
+/// See the module documentation.
+pub struct TheWheelTurnsPagesWhenTheOperatorAsksItTo;
+
+impl Check for TheWheelTurnsPagesWhenTheOperatorAsksItTo {
+    fn name(&self) -> &'static str {
+        "the_wheel_turns_pages_when_the_operator_asks_it_to"
+    }
+
+    fn defect(&self) -> &'static str {
+        "in single-page view the wheel has nothing to scroll on a page that already fits, so it \
+         does nothing at all — and the toggle that should make it turn pages is either absent, \
+         or writes a preference that only takes effect after a Settings apply"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// The wheel-paging setting the status bar last reported: `scroll` or `flip`.
+fn wheel(session: &Session) -> Result<Option<String>> {
+    Ok(session
+        .trace()?
+        .events(STATUS_EVENT)
+        .last()
+        .and_then(|line| line.get("wheel"))
+        .map(str::to_owned))
+}
+
+/// The file token the application writes for "the wheel scrolls the page" —
+/// `WheelPaging::Scroll::key`, and the shipped default.
+const SCROLL: &str = "scroll";
+
+/// The document this check pins, in place of `--pdf`.
+const FIXTURE: &str = "fixtures/four-pages.pdf";
+
+/// How many pages the status bar last reported the open document to have.
+fn pages(session: &Session) -> Result<Option<usize>> {
+    Ok(session
+        .trace()?
+        .events(STATUS_EVENT)
+        .last()
+        .and_then(|line| line.get_usize("pages")))
+}
+
+/// The page the status bar last reported, 0-based.
+fn page(session: &Session) -> Result<Option<usize>> {
+    Ok(session
+        .trace()?
+        .events(STATUS_EVENT)
+        .last()
+        .and_then(|line| line.get_usize("page")))
+}
+
+/// Click a View-tab command by its ribbon item id.
+fn invoke(session: &Session, pointer: &ScriptedPointer, ui_rect: &str, item: &str) -> Result<()> {
+    let trace = session.trace()?;
+    let tab = declared(&trace, ui_rect, "ribbon.tab.view").ok_or_else(|| {
+        Error::new(format!(
+            "no `ribbon.tab.view` region. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    pointer.click(session, WindowPoint::centre_of(tab))?;
+    session.settle(14);
+    let region = declared_or_in_overflow(session, pointer, ui_rect, item)?.ok_or_else(|| {
+        Error::new(format!(
+            "no `{item}` region on the View tab or in its overflow. Items declared: {}.",
+            list(&declared_names(
+                &session.trace().unwrap_or_default(),
+                ui_rect,
+                "ribbon.item.view."
+            ))
+        ))
+    })?;
+    pointer.click(session, WindowPoint::centre_of(region))?;
+    session.settle(24);
+    Ok(())
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "one linear driven sequence, narrated"
+)] // ui-text-exempt: clippy lint justification, never displayed
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let vocab = &ctx.profile.vocab;
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = crate::checks::driving::repo_path(FIXTURE);
+    if !pdf.exists() {
+        return Err(Error::new(format!(
+            "{FIXTURE} is missing from the repository, so this check has no document with \
+             a page to turn to. SKIPPED."
+        )));
+    }
+    let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event.",
+            ctx.profile.name
+        ))
+    })?;
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("wheel-flips-pages.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = offscreen(ctx, &mut spec, "wheel_flips_pages")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+
+    // --- the precondition: a single-page display, with pages to turn --------
+    //
+    // Established THROUGH the ribbon, so the run also proves the control
+    // that sets it. A check that reached in and set the mode would be testing
+    // its own fixture.
+    invoke(&session, &pointer, ui_rect, "ribbon.item.view.page_single")?;
+    let trace = session.trace()?;
+    let canvas = declared(&trace, ui_rect, CANVAS_REGION)
+        .ok_or_else(|| Error::new(format!("no `{CANVAS_REGION}`; is a document open?")))?;
+    let at = at_fraction(canvas, 0.5, 0.5);
+    let Some(start) = page(&session)? else {
+        return Err(Error::new(
+            "the status bar never reported a page. SKIPPED.".to_owned(),
+        ));
+    };
+    // The precondition, ASSERTED rather than assumed. Every claim below is of the
+    // form "the page number changed", and on a one-page document not one of them
+    // can be satisfied by a correct build.
+    let count = pages(&session)?.unwrap_or(1);
+    if count < 2 {
+        return Err(Error::new(format!(
+            "the open document has {count} page(s), so there is no page for the wheel to \
+             turn to and every claim in this check would read as a failure of the \
+             application. SKIPPED."
+        )));
+    }
+    if ctx.pdf.is_some() {
+        report.note(format!(
+            "--pdf was IGNORED; this check pins {FIXTURE} because turning a page needs a \
+             page to turn to"
+        ));
+    }
+    report.note(format!(
+        "single-page display, on page {} of {count}",
+        start + 1
+    ));
+
+    // --- 0. NORMALISE, before anything is measured --------------------------
+    //
+    // At the START, not at the end. Restoring it afterwards only runs when
+    // the check PASSED — the case that did not need it — and every early
+    // return leaks, which are the runs most likely to be repeated immediately.
+    // This check found that out the hard way: its second run inherited its
+    // first run's toggle and failed at claim 1, accusing the shipped default.
+    //
+    // Normalised THROUGH the control, not by writing the file, so the run
+    // also proves the control can turn the setting off as well as on. A build
+    // whose toggle only ever set `FlipPages` would fail here rather than
+    // silently pass the rest.
+    match wheel(&session)?.as_deref() {
+        Some(SCROLL) => {}
+        Some(other) => {
+            report.note(format!(
+                "the wheel setting was left on `{other}` by an earlier run; normalising it back to `{SCROLL}` through the toggle before anything is measured"
+            ));
+            let toggle = declared(&session.trace()?, ui_rect, TOGGLE_REGION).ok_or_else(|| {
+                Error::new(format!(
+                    "the wheel setting is `{other}` and there is no `{TOGGLE_REGION}` region to put it back with. SKIPPED rather than measured from an unknown state."
+                ))
+            })?;
+            pointer.click(&session, WindowPoint::centre_of(toggle))?;
+            session.settle(20);
+            if wheel(&session)?.as_deref() != Some(SCROLL) {
+                return Err(Error::new(
+                    "pressing the toggle did not return the wheel setting to `scroll`, so this run cannot establish its own starting state. SKIPPED."
+                        .to_owned(),
+                ));
+            }
+        }
+        None => {
+            return Err(Error::new(
+                "the status bar does not report `wheel=`, so this check cannot normalise the persisted setting it is about to change. Build a binary that publishes it. SKIPPED rather than measured from an unknown state."
+                    .to_owned(),
+            ));
+        }
+    }
+
+    // --- 1. the default is silent -------------------------------------------
+    pointer.wheel(&session, at, -NOTCHES, false)?;
+    session.settle(20);
+    let after_default = page(&session)?.unwrap_or(start);
+    if after_default != start {
+        return Ok(Some(format!(
+            "★★★ THE WHEEL TURNED A PAGE WITH THE TOGGLE OFF. It went from page {} to page {} \
+             before anything was switched on. O30's default is `WheelPaging::Scroll` — today's \
+             behaviour — precisely so that an upgrade does not change what the operator already \
+             had; a build that flips unconditionally would pass every claim below this one.",
+            start + 1,
+            after_default + 1
+        )));
+    }
+    report.note(
+        "with the toggle off the wheel turned no page, which is the shipped default".to_owned(),
+    );
+
+    // --- 2. the toggle is there, and the very next notch obeys --------------
+    let toggle = declared(&session.trace()?, ui_rect, TOGGLE_REGION).ok_or_else(|| {
+        Error::new(format!(
+            "no `{TOGGLE_REGION}` region in a single-page display. O30 asks for the option to be \
+             ON SCREEN near the page buttons, so a build without this region has not delivered \
+             it, whatever the preference file says. Status regions declared: {}.",
+            list(&declared_names(
+                &session.trace().unwrap_or_default(),
+                ui_rect,
+                "status-"
+            ))
+        ))
+    })?;
+    pointer.click(&session, WindowPoint::centre_of(toggle))?;
+    session.settle(20);
+    report.note("pressed the wheel-paging toggle beside the page buttons".to_owned());
+
+    pointer.wheel(&session, at, -NOTCHES, false)?;
+    session.settle(20);
+    let after_on = page(&session)?.unwrap_or(start);
+    if after_on <= start {
+        return Ok(Some(format!(
+            "★★★ THE WHEEL DID NOT TURN A PAGE. Still on page {} after the toggle was pressed \
+             and the wheel rolled forward. The most likely cause is the one this check was \
+             written for: `OpenDoc::prefs` is a SNAPSHOT adopted when the Settings window is \
+             applied, so a wheel preference left to it writes the file correctly, draws the \
+             control correctly, and changes nothing until Settings is opened and applied. \
+             `app::frame` pushes this one into every open document the moment it changes.",
+            after_on + 1
+        )));
+    }
+    report.note(format!(
+        "one notch forward turned page {} into page {}",
+        start + 1,
+        after_on + 1
+    ));
+
+    // --- 3. and it goes back ------------------------------------------------
+    pointer.wheel(&session, at, NOTCHES, false)?;
+    session.settle(20);
+    let after_back = page(&session)?.unwrap_or(after_on);
+    if after_back >= after_on {
+        return Ok(Some(format!(
+            "★★★ THE WHEEL ONLY GOES ONE WAY. Forward took the view from page {} to page {}, and \
+             rolling back left it on page {}. `egui`'s scroll delta is POSITIVE when the operator \
+             scrolls toward the start of the document, so a positive accumulation is a PREVIOUS \
+             page — see `canvas::paging::flip`. A sign error here is a viewer that works and \
+             feels wrong, which is harder to notice than one that is broken.",
+            start + 1,
+            after_on + 1,
+            after_back + 1
+        )));
+    }
+    report.note(format!(
+        "and one notch back returned to page {}",
+        after_back + 1
+    ));
+
+    // --- 4. and the control is absent where the choice does not exist -------
+    invoke(
+        &session,
+        &pointer,
+        ui_rect,
+        "ribbon.item.view.page_continuous",
+    )?;
+    session.settle(20);
+    //
+    // A first draft of this check used `declared_since` with an EVENT COUNT
+    // where that helper wants a LINE NUMBER, and it reported this control as
+    // still drawn when it was not. Kept in the record because it is the same
+    // failure in a third costume: **a confident, specific, wrong report,
+    // produced by an instrument being asked a question it does not answer.**
+    session.settle(20);
+    let live = crate::checks::driving::live_names(&session.trace()?, ui_rect, "status-");
+    if live.iter().any(|name| name == TOGGLE_REGION) {
+        return Ok(Some(format!(
+            "★★★ THE TOGGLE IS STILL DRAWN UNDER A CONTINUOUS DISPLAY. There is no choice to \
+             offer there — the wheel scrolls the whole document by definition — so R9 says the \
+             control renders NOTHING, not a disabled stub. An operator who pressed it and saw no \
+             difference would reasonably conclude it was broken. Status regions live now: {}.",
+            list(&live)
+        )));
+    }
+    report.note(
+        "★★ and under a continuous display the toggle is not drawn at all, which is R9: the \
+         choice does not exist there"
+            .to_owned(),
+    );
+
+    pointer.gone(&session)?;
+    Ok(None)
+}

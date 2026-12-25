@@ -28,4 +28,4 @@ The inks under a resting pointer, for the Output Preview panel
 `ink-hover page= x= y= source= c= m= y= k= alpha= spots= srgb=` per finished
 probe (the picker's format), `ink-hover-cleared` when the reading is dropped.
 
-Driven by `output_coverage` (`docs/modules/ui-verify/checks/print_shop.md`).
+Driven by `output_coverage` (`docs/modules/ui-verify-print/checks/print_shop.md`).

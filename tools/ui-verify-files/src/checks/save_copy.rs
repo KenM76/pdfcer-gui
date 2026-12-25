@@ -1,0 +1,670 @@
+//! `save_copy_round_trip` — **the check for the one thing this application
+//! could not do**: put an operator's work on disk and get it back.
+//!
+//! Design and rationale: `docs/modules/ui-verify-files/checks/save_copy.md`.
+
+use crate::checks::savedrive::{FILE_TAB, SAVE, click_tab};
+use crate::checks::shared::click_command;
+use std::path::Path;
+
+use crate::checks::comments_census::Census;
+use crate::checks::driving::{INVOKE_EVENT, SHELL_DIAG_ENV, UNIMPLEMENTED_EVENT};
+use crate::checks::scripteddrive::{aim, census_baseline, census_refresh, offscreen};
+use crate::checks::{Check, CheckContext};
+use crate::coords::{DocPoint, PageGeometry};
+use crate::error::{Error, Result};
+use crate::fixture::digest;
+use crate::input::Click;
+use crate::input::scripted::ScriptedPointer;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// **Review**, whose tab list contains Markup and which mounts the Comments
+/// panel by default.
+const MODE: &str = "review";
+
+/// The tab carrying Rectangle and the Comments toggle.
+const MARKUP_TAB: (&str, &str) = ("ribbon.tab.markup", "markup");
+
+/// The tool that authors the annotation this check follows onto disk.
+const RECTANGLE: (&str, &str) = ("ribbon.item.markup.rectangle", "markup.rectangle");
+
+/// `markup-tool tool=…` — the ribbon press reached the canvas.
+const ARM_EVENT: &str = "markup-tool";
+
+/// The `Debug` spelling of `CanvasTool::Markup(MarkupKind::Rectangle)`.
+const ARM_VALUE: &str = "Markup(Rectangle)";
+
+/// `markup-commit kind=… page=… …` — the shell decided to author one.
+const COMMIT_EVENT: &str = "markup-commit";
+
+/// `add-markup page=… n=… epoch=… …` — the **engine** authored it.
+const APPLY_EVENT: &str = "add-markup";
+
+/// `save-copy path=… bytes=… appended=… …` — the write happened.
+const SAVED_EVENT: &str = "save-copy";
+
+/// `save-copy-failed path=… detail=…` — a destination was named and no file
+/// appeared. Read to make a failure message name the engine's own reason.
+const FAILED_EVENT: &str = "save-copy-failed";
+
+/// `save-copy-declined reason=no-document` — the apply arm found nothing open.
+const DECLINED_EVENT: &str = "save-copy-declined";
+
+/// `save-picked source=env answer=…` — the seam answered instead of the dialog.
+const PICKED_EVENT: &str = "save-picked";
+
+/// Bytes the copy must exceed by, at minimum, for `appended` to mean anything.
+const SAVE_PATH_ENV: &str = "PDFCER_DIAG_SAVE_PATH";
+
+/// The rectangle drag, in page fractions: `((x0, y0), (x1, y1))`, PDF user
+/// space with y measured from the bottom.
+///
+/// Well inside the page on every side, so the band cannot be clamped, and big
+/// enough that `markup::action`'s no-extent refusal is nowhere near.
+const DRAG: ((f64, f64), (f64, f64)) = ((0.24, 0.28), (0.58, 0.46));
+
+/// See the module documentation.
+pub struct SaveCopyRoundTrip;
+
+impl Check for SaveCopyRoundTrip {
+    fn name(&self) -> &'static str {
+        "save_copy_round_trip"
+    }
+
+    fn defect(&self) -> &'static str {
+        "Save a copy writes nothing, writes over the document that was opened, writes a full \
+         rewrite where the command's own tooltip promises an appended update, or writes a file \
+         the operator's edit is not in — the five-link chain from a ribbon click to a file on \
+         disk, three links of which no test in the workspace can observe"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// Put a launched session into Review with the Comments panel showing, and
+/// report the census it publishes there.
+fn comments_count(
+    session: &Session,
+    driver: &impl Click,
+    ui_rect: &str,
+    report: &mut CheckReport,
+    what: &str,
+) -> Result<Census> {
+    census_baseline(session, driver, ui_rect, (MODE, what, "the save"), report)
+}
+
+/// Launch one process with both diagnostic channels armed and the save seam set.
+fn launch(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    pdf: &Path,
+    target: &Path,
+    stem: &str,
+) -> Result<(Session, ScriptedPointer)> {
+    let mut spec = LaunchSpec::new(
+        ctx.resolve_exe().ok_or_else(|| {
+            Error::new(format!(
+                "no binary to drive. Pass --exe, or build the profile's default at {}.",
+                ctx.profile.default_exe
+            ))
+        })?,
+        ctx.out(&format!("{stem}.trace.txt")),
+    );
+    spec.pdf = Some(pdf.to_path_buf());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push((SAVE_PATH_ENV.to_owned(), target.display().to_string()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = offscreen(ctx, &mut spec, stem)?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} on {} as pid {} with {SAVE_PATH_ENV}={}",
+        spec.exe.display(),
+        pdf.display(),
+        session.pid(),
+        target.display()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    session.settle(60);
+
+    if !session.trace()?.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so the diagnostic switch {}={} did not reach the process \
+             and this check has no oracle. Captured stderr is at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+    Ok((session, pointer))
+}
+
+/// Run the sequence. `Err` is SKIP, `Ok(Some(_))` is FAIL, `Ok(None)` is a pass.
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    // --- preconditions -----------------------------------------------------
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. This check authors an annotation on a real page and then follows it onto \
+             disk, so it needs a document — and `file.save_copy` is gated on `doc.open`, which \
+             means with nothing open the control is correctly greyed and this check would be \
+             measuring the gate rather than the feature.",
+        )
+    })?;
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so the application cannot state \
+             where its controls are and this check has nothing to aim at.",
+            ctx.profile.name
+        ))
+    })?;
+    let page: PageGeometry = match ctx.page_size {
+        Some((w, h)) => PageGeometry {
+            width_pt: w,
+            height_pt: h,
+        },
+        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
+            Error::new(format!(
+                "cannot read a page size from {}. The harness needs the page box to turn this \
+                 check's fractions into points, and the page height to flip PDF y (up) into \
+                 window y (down). Pass --page-size WxH.",
+                pdf.display()
+            ))
+        })?,
+    };
+
+    // The source's digest, taken BEFORE anything runs. Phase D's whole verdict
+    // rests on this pair.
+    let source = std::fs::read(&pdf)
+        .map_err(|e| Error::new(format!("cannot read {}: {e}", pdf.display())))?;
+    let before = digest(&source);
+    report.note(format!(
+        "fixture {} — page 1 is {:.0}x{:.0} pt, {} bytes, digest {:016x}",
+        pdf.display(),
+        page.width_pt,
+        page.height_pt,
+        before.0,
+        before.1
+    ));
+
+    // Where the copy goes. Beside the harness's own output, never beside the
+    // fixture: a stray file in a fixtures directory is one somebody eventually
+    // commits.
+    let target = ctx.out("save-copy-round-trip.pdf");
+    let _ = std::fs::remove_file(&target);
+    if target == pdf {
+        return Ok(Some(
+            "the copy's path IS the fixture's path, so phases D and E would compare a file with \
+             itself and prove nothing. This is a harness defect rather than an application one, \
+             and it is reported as a failure so it cannot be mistaken for a pass."
+                .to_owned(),
+        ));
+    }
+
+    // =======================================================================
+    // The authoring process. Scoped, so it is killed before the second one
+    // launches — two pdfcer windows competing for the foreground would make
+    // every click after the first one a race.
+    // =======================================================================
+    let listed_before;
+    {
+        let (session, pointer) = launch(ctx, report, &pdf, &target, "save_copy")?;
+        let driver = &pointer;
+
+        // --- PHASE A: the baseline the whole round trip is measured against --
+        listed_before = comments_count(&session, driver, ui_rect, report, "the fixture")?;
+
+        // --- PHASE B: author a rectangle on the page ------------------------
+        //
+        // The tab click is idempotent when phase A's fallback already made it,
+        // and the shell reports every click on a tab including one that is
+        // already active, so `click_tab`'s own assertion holds either way.
+        click_tab(&session, driver, ui_rect, MARKUP_TAB)?;
+        click_command(&session, driver, ui_rect, RECTANGLE, 16)?;
+        let trace = session.trace()?;
+        if !trace
+            .events(ARM_EVENT)
+            .any(|l| l.get("tool") == Some(ARM_VALUE))
+        {
+            return Ok(Some(format!(
+                "RECTANGLE WAS INVOKED AND THE CANVAS TOOL DID NOT ARM, so this check cannot get \
+                 as far as the save. The shell traced `{INVOKE_EVENT} id={}` and there is no \
+                 `{ARM_EVENT} tool={ARM_VALUE}`. That is `markup_rectangle`'s subject rather than \
+                 this one's — read its verdict first.",
+                RECTANGLE.1
+            )));
+        }
+
+        let from = aim(
+            ctx,
+            &session,
+            page,
+            DocPoint::new(0, DRAG.0.0 * page.width_pt, DRAG.0.1 * page.height_pt),
+        )?;
+        let to = aim(
+            ctx,
+            &session,
+            page,
+            DocPoint::new(0, DRAG.1.0 * page.width_pt, DRAG.1.1 * page.height_pt),
+        )?;
+        let applies_before = session.trace()?.events(APPLY_EVENT).count();
+        driver.drag(&session, from, to, 12)?;
+        session.settle(24);
+
+        let trace = session.trace()?;
+        let Some(commit) = trace
+            .events(COMMIT_EVENT)
+            .filter(|l| l.get("kind") == Some("Rectangle"))
+            .last()
+        else {
+            return Ok(Some(format!(
+                "THE DRAG AUTHORED NOTHING, so there is no edit for the save to carry. The tool \
+                 armed and a real drag across the page produced no `{COMMIT_EVENT} kind=Rectangle`. \
+                 Trace: {}.",
+                session.trace_path().display()
+            )));
+        };
+        if trace.events(APPLY_EVENT).count() <= applies_before {
+            return Ok(Some(format!(
+                "THE ENGINE NEVER AUTHORED THE RECTANGLE. The application decided to author one — \
+                 `{}` — and no `{APPLY_EVENT}` line followed, so `app::actions`' apply arm never \
+                 ran or `EditSession::add_markup` refused.",
+                commit.raw
+            )));
+        }
+        report.note(format!("the rectangle was authored: `{}`", commit.raw));
+
+        // …and the panel sees it. This is the *in-memory* half of the round
+        // trip, and it is what makes phase F's number meaningful: without it, a
+        // build whose panel could not see a freshly authored annotation would
+        // fail phase F for a reason that has nothing to do with saving.
+        //
+        session.settle(10);
+        let caused_at = session
+            .trace()?
+            .last(APPLY_EVENT)
+            .map_or(commit.lineno, |l| l.lineno);
+        let Some(listed_after) = census_refresh(&session, driver, ui_rect, caused_at, report)?
+        else {
+            return Err(Error::new(format!(
+                "the rectangle was authored (`{}`) and the Comments panel has published no census \
+                 since — not because the count did not move, but because the panel is not on \
+                 screen, and a dock draws only its active tab. Neither its own tab nor its ribbon \
+                 control could bring it forward, so there is no oracle for the in-memory half of \
+                 the round trip and phase F's number would be unattributable. That is a LAYOUT \
+                 fact rather than a save one: clear the `userdata/` directory beside the binary \
+                 and run again. Trace: {}.",
+                commit.raw,
+                session.trace_path().display()
+            )));
+        };
+        if !listed_after.describes_one_more(&listed_before) {
+            return Ok(Some(format!(
+                "THE COMMENTS PANEL DOES NOT SEE THE ANNOTATION THAT WAS JUST AUTHORED. The \
+                 fixture's starting census was {} listed / {} with words / {} with an author, and \
+                 after the drag the panel published `{}`. The engine traced `{APPLY_EVENT}`, and \
+                 this census was published AFTER that line — so the panel drew a frame with the \
+                 annotation already on the session and did not count it.\n\n\
+                 {}\n\n\
+                 That makes it the panel's finding rather than the save's, and it also means \
+                 phase F's oracle would be measuring the panel. Reported here rather than at the \
+                 end, where it would read as a save that lost the edit. Look at \
+                 `panels::comments`' `body`: it must read `doc.session.view()` on every frame \
+                 rather than any listing cached against an epoch.",
+                listed_before.listed,
+                listed_before.with_note,
+                listed_before.authors,
+                listed_after.raw,
+                listed_after.disagreement(&listed_before),
+            )));
+        }
+        report.note(format!(
+            "the Comments panel now lists {}, one more than before the drag, and the new row \
+             carries neither words nor an author — the annotation is on the session in memory. \
+             The census was published after the engine's own `{APPLY_EVENT}` line, so it is a \
+             measurement and not a leftover: `{}`",
+            listed_after.listed, listed_after.raw
+        ));
+
+        // --- PHASE C: save a copy -------------------------------------------
+        click_tab(&session, driver, ui_rect, FILE_TAB)?;
+        click_command(&session, driver, ui_rect, SAVE, 40)?;
+
+        let trace = session.trace()?;
+        let Some(saved) = trace.last(SAVED_EVENT) else {
+            return Ok(Some(format!(
+                "NOTHING WAS WRITTEN. `{}` was invoked — the shell traced it — and no \
+                 `{SAVED_EVENT}` line followed. {}\n{}\n{}\nTrace: {}.",
+                SAVE.1,
+                if trace
+                    .events(UNIMPLEMENTED_EVENT)
+                    .any(|l| l.get("id") == Some(SAVE.1))
+                {
+                    format!(
+                        "★ The application traced `{UNIMPLEMENTED_EVENT} id={}`, which is \
+                         `dispatch_command`'s fall-through: the command arrived and dispatch had \
+                         NO ARM for it. That is the exact state this check was written against — \
+                         look at `app/dispatch.rs`'s `\"file.save_copy\"` arm.",
+                        SAVE.1
+                    )
+                } else {
+                    format!(
+                        "There is no `{UNIMPLEMENTED_EVENT}` for it, so the command did reach an \
+                         arm and the failure is further down: `Action::SaveCopy` may not be \
+                         raised, or `PdfcerApp::apply` may not be routing it."
+                    )
+                },
+                match trace.last(FAILED_EVENT) {
+                    Some(l) => format!("The write was ATTEMPTED and refused: `{}`.", l.raw),
+                    None => format!("There is no `{FAILED_EVENT}` either, so no write was tried."),
+                },
+                match trace.last(DECLINED_EVENT) {
+                    Some(l) => format!("The apply arm declined: `{}`.", l.raw),
+                    None => match trace.last(PICKED_EVENT) {
+                        Some(l) => format!("The picker WAS reached and answered: `{}`.", l.raw),
+                        None => format!(
+                            "There is no `{PICKED_EVENT}` either, so `pick_save_path` was never \
+                             called — the arm did not get that far."
+                        ),
+                    },
+                },
+                session.trace_path().display()
+            )));
+        };
+        report.note(format!("the copy was written: `{}`", saved.raw));
+
+        let appended = saved.get_usize("appended").unwrap_or(0);
+        if appended == 0 {
+            return Ok(Some(format!(
+                "THE SAVE APPENDED NOTHING. `{}` reports `appended=0`, which \
+                 `save_incremental`'s contract says happens only for an **empty dirty set** — and \
+                 an annotation had just been authored. So either the write ran against a session \
+                 that does not carry the edit, or it wrote the base document's bytes. Phase F \
+                 would catch it too; it is caught here because the trace names the moment.",
+                saved.raw
+            )));
+        }
+    }
+
+    // =======================================================================
+    // PHASES D and E — what is on disk, asserted by the harness rather than by
+    // the process that wrote it
+    // =======================================================================
+    if !target.is_file() {
+        return Ok(Some(format!(
+            "THE SAVED FILE IS NOT WHERE IT WAS ASKED FOR. The application traced `{SAVED_EVENT}` \
+             and nothing exists at {}. {SAVE_PATH_ENV} named that path, so the picker's answer and \
+             the write's destination have come apart — which is the one thing standing between \
+             this command and the file the operator opened.",
+            target.display()
+        )));
+    }
+    let copy = std::fs::read(&target)
+        .map_err(|e| Error::new(format!("cannot read {}: {e}", target.display())))?;
+    report.artifact(target.clone());
+
+    // --- PHASE D: the document that was opened is untouched ---------------
+    let after_bytes = std::fs::read(&pdf)
+        .map_err(|e| Error::new(format!("cannot re-read {}: {e}", pdf.display())))?;
+    let after = digest(&after_bytes);
+    if after != before {
+        return Ok(Some(format!(
+            "★ THE DOCUMENT THAT WAS OPENED HAS BEEN MODIFIED. {} was {} bytes (digest {:016x}) \
+             before the run and is {} bytes (digest {:016x}) after it.\n\n\
+             `file.save_copy`'s own tooltip promises *\"The original is never overwritten unless \
+             you pick it\"*, and the operator did not pick it — {SAVE_PATH_ENV} named somewhere \
+             else. Look at `app::save::save_copy`, and at whether \
+             `app::files::pick_save_path`'s answer is the path actually passed to the write.",
+            pdf.display(),
+            before.0,
+            before.1,
+            after.0,
+            after.1
+        )));
+    }
+    report.note(format!(
+        "★ the opened document is byte-identical after the run — {} bytes, digest {:016x}",
+        after.0, after.1
+    ));
+
+    // --- PHASE E: the copy is an APPENDED revision, not a rewrite ---------
+    if !copy.starts_with(&source) {
+        let shared = copy
+            .iter()
+            .zip(source.iter())
+            .take_while(|(a, b)| a == b)
+            .count();
+        return Ok(Some(format!(
+            "★ THE COPY IS A FULL REWRITE, NOT AN APPENDED UPDATE. The source is {} bytes and the \
+             copy is {} bytes; they agree for the first {shared} and then diverge.\n\n\
+             A §7.5.6 incremental update cannot rewrite the base revision — it leaves the original \
+             bytes alone and appends after them — so this is `EditSession::to_full_bytes`, which \
+             **destroys every digital signature in the file** (§12.8.1) and discards the previous \
+             revision that `file.save_copy`'s shipped tooltip promises *\"stays intact inside the \
+             file\"*.\n\
+             THIS IS THE ASSERTION NO OTHER PHASE CAN MAKE: a full rewrite passes A, B, C, D and \
+             F, because the annotation really is in the file it produces. See `app::save` \
+             section 1, which records that the save mode is not that module's to re-open.",
+            source.len(),
+            copy.len()
+        )));
+    }
+    report.note(format!(
+        "★ the copy's first {} bytes are the source's, verbatim, and it is {} bytes long — an \
+         appended revision, which is what the command's tooltip promises and what preserves any \
+         signature the file carries",
+        source.len(),
+        copy.len()
+    ));
+
+    // =======================================================================
+    // PHASE F — THE ROUND TRIP: re-open the file that came out
+    // =======================================================================
+    let listed_reopened = {
+        // A second `PDFCER_DIAG_SAVE_PATH` is set and never used; harmless, and
+        // cheaper than a second launch helper that differs in one field.
+        let (session, pointer) = launch(
+            ctx,
+            report,
+            &target,
+            &ctx.out("save-copy-unused.pdf"),
+            "save_copy.reopen",
+        )?;
+        comments_count(&session, &pointer, ui_rect, report, "the SAVED COPY")?
+    };
+
+    if !listed_reopened.describes_one_more(&listed_before) {
+        return Ok(Some(format!(
+            "★ THE EDIT IS NOT IN THE SAVED FILE. The fixture listed {} annotation(s); a \
+             rectangle was authored and the panel listed {} in the process that authored it; and \
+             a SECOND process, opening the saved copy from disk through the same \
+             `Document::load` an operator's File ▸ Open uses, published `{}`.\n\n\
+             {}\n\n\
+             A save that writes a file is not the same claim as a save that writes the EDIT, and \
+             this is the second one. The plausible build this catches writes the **base \
+             document's** bytes rather than the session's incremental update: it produces a valid \
+             PDF with the right page count, it leaves the original alone (phase D passes) and it \
+             trivially begins with the original's bytes (phase E passes, because it IS them). \
+             Look at `app::save::write_copy` and at what it hands \
+             `EditSession::to_incremental_bytes`.",
+            listed_before.listed,
+            listed_before.listed + 1,
+            listed_reopened.raw,
+            listed_reopened.disagreement(&listed_before),
+        )));
+    }
+    report.note(format!(
+        "★★ ROUND TRIP PROVEN: a second process opened the saved copy from disk and its Comments \
+         panel lists {} annotation(s), one more than the fixture's {}, and the extra row carries \
+         neither words nor an author — which is the shape of a canvas-drawn rectangle rather than \
+         of any other row the count could have gained. The rectangle a scripted drag authored \
+         in the first process is in the file the second one read",
+        listed_reopened.listed, listed_before.listed
+    ));
+
+    report.note(
+        "NOT covered here: the save dialog itself. `PDFCER_DIAG_SAVE_PATH` answers it and it is \
+         never opened, because it is a modal top-level window owned by the OS shell that no \
+         synthetic input can reach (`app::files`' rule 1). Everything else — the ribbon click, the \
+         dispatch arm, `Action::SaveCopy`, the apply phase, `to_incremental_bytes` and the write — \
+         is the real code path. That the dialog opens pre-filled with the suggested name is \
+         covered by `app::save::suggested_path`'s unit tests and by nothing that runs a window",
+    );
+    report.note(
+        "NOT covered here: `Ctrl+S`, which is unwritten work — keystrokes DO reach the window, \
+         this session (see find_bar), so the chord is covered by the manifest's keymap test and by \
+         the single dispatcher every route shares, and the gap is on the record rather than \
+         implied by a green result",
+    );
+
+    let _ = std::fs::remove_file(ctx.out("save-copy-unused.pdf"));
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::checks::driving::ITEM_PREFIX;
+    use crate::trace::Trace;
+
+    /// The names this check greps for are the ones `egui-shell` builds, and the
+    /// ids are the ones the application registers.
+    #[test]
+    fn the_selectors_match_the_shells_own_spelling() {
+        for (region, id) in [RECTANGLE, SAVE] {
+            assert_eq!(region, format!("ribbon.item.{id}"));
+            assert!(region.starts_with(ITEM_PREFIX), "{region}");
+        }
+        assert_eq!(MARKUP_TAB.0, format!("ribbon.tab.{}", MARKUP_TAB.1));
+        assert_eq!(FILE_TAB.0, format!("ribbon.tab.{}", FILE_TAB.1));
+        // The save lives on File and the authoring lives on Markup: two tabs,
+        // and the check has to cross between them. If these ever became the
+        // same tab the second `click_tab` would be a no-op the shell does not
+        // report and phase C would SKIP for a confusing reason.
+        assert_ne!(MARKUP_TAB.1, FILE_TAB.1);
+        assert!(
+            SAVE.1.starts_with(FILE_TAB.1),
+            "a command id names its owning tab, so `{}` on `{}` must share the prefix",
+            SAVE.1,
+            FILE_TAB.1
+        );
+        assert_eq!(MODE, "review");
+    }
+
+    /// **The digest notices a single changed byte and a truncation.**
+    #[test]
+    fn the_digest_notices_a_single_changed_byte_and_a_truncation() {
+        let a = b"%PDF-1.7 a drawing";
+        let mut b = a.to_vec();
+        b[9] ^= 0x01;
+        assert_ne!(digest(a), digest(&b), "one flipped bit must change it");
+        assert_ne!(
+            digest(a),
+            digest(&a[..a.len() - 1]),
+            "a truncation must change it, which is what the length is in the tuple for"
+        );
+        assert_eq!(digest(a), digest(a), "and it must be stable");
+    }
+
+    /// **Phase E's comparison really distinguishes an appended update from a
+    /// rewrite.**
+    #[test]
+    fn an_appended_revision_is_told_apart_from_a_rewrite() {
+        let source = b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\ntrailer\n%%EOF\n";
+        let appended = {
+            let mut v = source.to_vec();
+            v.extend_from_slice(b"2 0 obj\n<<>>\nendobj\ntrailer\n%%EOF\n");
+            v
+        };
+        let rewritten = b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\ntrailer\n%%EOF\n";
+
+        assert!(appended.starts_with(source), "an update keeps the original");
+        assert!(
+            !rewritten.starts_with(source),
+            "a rewrite does not, even though it shares the header — which is why the comparison \
+             is over the WHOLE source rather than over a prefix of it"
+        );
+        // …and the two share more than a trivial prefix, so this fixture is
+        // exercising the bound rather than flattering it.
+        let shared = rewritten
+            .iter()
+            .zip(source.iter())
+            .take_while(|(a, b)| a == b)
+            .count();
+        assert!(
+            shared > 20,
+            "the rewrite fixture must agree with the source for a long way, or it is not testing \
+             what a real full rewrite looks like (shared {shared})"
+        );
+    }
+
+    /// The drag is a real rectangle, well inside the page.
+    #[test]
+    fn the_drag_is_a_real_rectangle_inside_the_page() {
+        assert!((DRAG.0.0 - DRAG.1.0).abs() > 0.1);
+        assert!((DRAG.0.1 - DRAG.1.1).abs() > 0.1);
+        for (x, y) in [DRAG.0, DRAG.1] {
+            assert!(
+                (0.05..=0.95).contains(&x) && (0.05..=0.95).contains(&y),
+                "({x}, {y}) is too close to the page edge to survive a margin"
+            );
+        }
+    }
+
+    /// The two streams are parsed out of one file without contaminating each
+    /// other, and every field this check reads is read from the line the
+    /// application really writes.
+    #[test]
+    fn the_application_and_shell_streams_do_not_contaminate_each_other() {
+        let text = "pdfcer-diag start argv1=None\n\
+                    egui-shell-diag ribbon-command-invoked id=file.save_copy handler=110\n\
+                    pdfcer-diag comments-panel pages=1 listed=3 with_note=0 excluded_total=0\n\
+                    pdfcer-diag save-copy path=\"D:\\\\Program Files\\\\a copy.pdf\" bytes=9001 \
+                    appended=412 objects=3 verbatim=2 reserialized=1 promoted=0 deleted=0 \
+                    identical=false delinearized=false epoch=1 origin=Opened";
+        let app = Trace::parse(text, "pdfcer-diag");
+        let shell = Trace::parse(text, crate::checks::driving::SHELL_TRACE_PREFIX);
+
+        assert!(app.started("start"));
+        assert!(
+            app.events(INVOKE_EVENT).next().is_none(),
+            "the shell's line must not be read as the application's"
+        );
+        assert!(
+            shell
+                .events(INVOKE_EVENT)
+                .any(|l| l.get("id") == Some(SAVE.1))
+        );
+        // Read through the SHARED census reader and anchored at 0, which is
+        // "anything in this capture" — the one place a zero anchor is right,
+        // because the capture is three synthetic lines rather than a run.
+        let census = Census::since(&app, 0)
+            .expect("a census with no filter field reads as unfiltered")
+            .expect("the census line is in this capture");
+        assert_eq!(census.listed, 3);
+        assert_eq!(census.excluded, 0);
+
+        // The save line's fields survive a path with SPACES in it. The
+        // application Debug-quotes the path for exactly this reason, and a
+        // build that stopped would leave every field after `path=` unreadable —
+        // so `appended` would parse as `None`, default to 0, and this check
+        // would report "the save appended nothing" about a working save.
+        let saved = app.last(SAVED_EVENT).expect("the save line parses");
+        assert_eq!(saved.get_usize("appended"), Some(412));
+        assert_eq!(saved.get_usize("bytes"), Some(9001));
+        assert_eq!(saved.get("identical"), Some("false"));
+        assert_eq!(saved.get("epoch"), Some("1"));
+    }
+}

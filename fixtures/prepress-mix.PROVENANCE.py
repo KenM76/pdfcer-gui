@@ -5,7 +5,7 @@ Print prepress command.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/prepress.rs`.
+Driven by `tools/ui-verify-print/src/checks/prepress.rs`.
 
 - A 0.05 pt stroke from (72, 700) to (540, 700): a hairline under the 0.25 pt
   default, so Fix hairlines widens exactly one line.

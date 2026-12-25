@@ -6,7 +6,7 @@ pixel is shown about 75 pt wide: enlarged far past its own resolution.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/smooth_pictures.rs`: drawn with the
+Driven by `tools/ui-verify-files/src/checks/smooth_pictures.rs`: drawn with the
 smooth enlargement filter the box holds a spread of greys; drawn point-sampled
 it holds black and white only.
 

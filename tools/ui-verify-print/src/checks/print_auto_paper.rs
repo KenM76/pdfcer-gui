@@ -1,0 +1,589 @@
+//! `match_the_pages_picks_the_sheet_from_the_document` — **operator request
+//! O167, driven.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-print/checks/print_auto_paper.md`.
+
+use crate::checks::driving::{
+    ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, declared, declared_in, declared_names, frame_for, list,
+    shell_trace,
+};
+use crate::checks::{Check, CheckContext, CheckReport};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+
+/// The ribbon control that opens the dialog, and the tab it lives on.
+const SUBJECT: &str = "ribbon.item.file.print";
+const TAB_ID: &str = "file";
+const TAB: &str = "ribbon.tab.file";
+
+/// The trace event the dialog emits once, when it is built.
+const OPEN_EVENT: &str = "print-open";
+
+/// The per-frame line carrying `pick=`, `auto=`, `paper=`, `sheet=`, `largest=`.
+const PLAN_EVENT: &str = "print-plan";
+
+/// The line reporting what the selected device said about itself.
+const FEATURES_EVENT: &str = "print-features";
+
+/// The paper combo, closed.
+const PAPER: &str = "print.paper";
+
+/// The auto entry's own region, **outside** the numbered
+/// `print.paper.item.N` namespace.
+const PAPER_AUTO: &str = "print.paper.auto";
+
+/// The first entry, "from the printer's own settings" — clicked at the end to
+/// prove auto is a policy the operator can leave, not a latch.
+const PAPER_DEVICE: &str = "print.paper.item.0";
+
+/// How far a page may hang over its sheet, in points, before the application's
+/// verdict about it is wrong rather than merely generous.
+const OVERHANG_PT: f64 = 6.0;
+
+/// The application's `FIT_TOLERANCE_PT`, restated so the relationship above can
+/// be asserted rather than only described.
+const APP_FIT_TOLERANCE_PT: f64 = 2.0;
+
+/// **The two bounds on [`OVERHANG_PT`], asserted at COMPILE TIME.**
+const _: () = assert!(
+    OVERHANG_PT >= APP_FIT_TOLERANCE_PT,
+    "OVERHANG_PT is below the tolerance the application declares; a correct match would fail"
+);
+const _: () = assert!(
+    OVERHANG_PT * 10.0 < 841.89 - 595.28,
+    "OVERHANG_PT is not an order of magnitude below the A4-to-A3 step; a wrong sheet could pass"
+);
+
+pub struct MatchThePagesPicksTheSheetFromTheDocument;
+
+impl Check for MatchThePagesPicksTheSheetFromTheDocument {
+    fn name(&self) -> &'static str {
+        "match_the_pages_picks_the_sheet_from_the_document"
+    }
+
+    fn defect(&self) -> &'static str {
+        "choosing Match the pages selects a sheet that has nothing to do with the document's page sizes"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| assess(ctx, report))
+    }
+}
+
+/// One `print-plan` line, reduced to the five fields this check reasons about.
+#[derive(Debug, Clone)]
+struct Plan {
+    /// What the operator chose: `device`, `form` or `auto`.
+    pick: String,
+    /// How the auto decision came out: `off`, `nobasis`, `matched`, `toobig`.
+    auto: String,
+    /// The RESOLVED request — `DeviceDefault` or `Form(n)`, Debug-formatted.
+    paper: String,
+    /// The physical sheet the plan was built against, as `WxH` or `none`.
+    sheet: String,
+    /// The largest page the auto decision measured, as `WxH` or `none`.
+    largest: String,
+}
+
+#[allow(clippy::too_many_lines)]
+fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. `file.print` is gated on `doc.open`, so with nothing open the control is \
+             greyed and there is no dialog to reach.",
+        )
+    })?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input), and this check is four clicks. Reported as SKIPPED \
+             rather than passed — a check that did not run has learned nothing.",
+        ));
+    }
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("print_auto_paper.trace.txt"));
+    spec.pdf = Some(pdf);
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {}",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so {}={} did not reach the process. Captured stderr is \
+             at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+
+    let driver = Driver::new(session.window());
+    let ui_rect = ctx.profile.vocab.ui_rect_event.unwrap_or("ui-rect");
+
+    // --- A. open the dialog -------------------------------------------------
+    let tab = declared(&trace, ui_rect, TAB).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{TAB}` region. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    driver.click_at(session.frame()?.declared_center(tab))?;
+    session.settle(12);
+    if !shell_trace(&session)?
+        .events(TAB_EVENT)
+        .any(|l| l.get("tab") == Some(TAB_ID))
+    {
+        return Err(Error::new(format!(
+            "the click on `{TAB}` produced no `{TAB_EVENT} tab={TAB_ID}` line, so no click \
+             reached the ribbon."
+        )));
+    }
+
+    // Through the overflow when the ribbon has folded it there — at the
+    // harness's window width the File tab correctly folds Print away, and a
+    // lookup that read only the tab surface once stood as a FAIL for days.
+    let Some(control) =
+        crate::checks::driving::declared_or_in_overflow(&session, &driver, ui_rect, SUBJECT)?
+    else {
+        let trace = session.trace()?;
+        return Err(Error::new(format!(
+            "the File tab is active and neither it nor its overflow declares `{SUBJECT}`. \
+             Controls declared: {}. That is `print_dialog`'s defect, not this one.",
+            list(&declared_names(&trace, ui_rect, ITEM_PREFIX))
+        )));
+    };
+    driver.click_at(session.frame()?.declared_center(control))?;
+    // Enumerating printers touches the spooler, which BLOCKS on a network
+    // printer, and this dialog also enumerates the device's paper forms.
+    session.settle(40);
+
+    let trace = session.trace()?;
+    let Some(open) = trace.events(OPEN_EVENT).next() else {
+        return Err(Error::new(format!(
+            "the click on `{SUBJECT}` produced no `{OPEN_EVENT}` line, so the dialog never \
+             opened. That is `print_dialog`'s subject; nothing about paper can be learned here."
+        )));
+    };
+    if open.get("unavailable").unwrap_or("<absent>") != "None" {
+        return Err(Error::new(
+            "the spooler refused on this machine, so there is no device to enumerate paper for. \
+             Reported as SKIPPED: a refused enumeration proves nothing either way.",
+        ));
+    }
+
+    // --- B. the device has something to choose from -------------------------
+    //
+    // ONE form is enough here, and that is the difference from
+    // `print_paper_changes_the_plan`, which needs two because it must switch
+    // BETWEEN sheets. Auto has to decide even when the list has one entry —
+    // the answer is then either "that one" or "that one, and it is too small"
+    // — and both are decisions worth asserting.
+    let features = trace.events(FEATURES_EVENT).last().ok_or_else(|| {
+        Error::new(format!(
+            "the dialog opened and emitted no `{FEATURES_EVENT}` line, so the per-device read \
+             that fills the paper list did not run."
+        ))
+    })?;
+    let forms: usize = features
+        .get("forms")
+        .and_then(|n| n.parse().ok())
+        .unwrap_or_default();
+    report.note(format!(
+        "the selected device enumerated {forms} paper form(s); form_source={}",
+        features.get("form_source").unwrap_or("<absent>")
+    ));
+    if forms == 0 {
+        return Err(Error::new(
+            "the selected device enumerated no paper forms, so the combo is not drawn at all and \
+             there is no auto entry to click. Reported as SKIPPED: that is the shell answering a \
+             legal driver answer correctly, and it is asserted by the string gate rather than \
+             here.",
+        ));
+    }
+
+    // --- C. the plan before anything is touched -----------------------------
+    let before = plan(&session)?;
+    report.note(format!(
+        "before: pick={} auto={} paper={} sheet={} largest={}",
+        before.pick, before.auto, before.paper, before.sheet, before.largest
+    ));
+    if before.auto != "off" {
+        return Ok(Some(format!(
+            "★ the dialog opened with `auto={}` before anything was clicked. Auto selection is \
+             the operator's choice and the dialog is supposed to open on `off` unless it was \
+             remembered — in which case `pick=` would read `auto`, and it reads `{}`. A \
+             decision that runs when nobody asked for it will also run on a document nobody \
+             looked at.",
+            before.auto, before.pick
+        )));
+    }
+
+    // --- D. choose it -------------------------------------------------------
+    //
+    // FROM HERE THE REGIONS ARE IN THE DIALOG'S OWN OS WINDOW. Its
+    // `ui-rect` rectangles are relative to ITS client area, so `session.frame()`
+    // is the wrong origin for every one of them and produces coordinates that
+    // look entirely reasonable and land several hundred points away. The frame
+    // is re-resolved per click rather than hoisted, because the operator can
+    // move the window and so can this harness's own clicks nudge it.
+    let trace = session.trace()?;
+    let (paper, paper_vp) = declared_in(&trace, ui_rect, PAPER).ok_or_else(|| {
+        Error::new(format!(
+            "the dialog published no `{PAPER}` region. Pages & Layout is the default tab, so this \
+             is not a tab problem — and the device enumerated {forms} form(s), so it is not an \
+             empty list either."
+        ))
+    })?;
+    driver.click_at(frame_for(&session, &trace, paper_vp.as_deref())?.declared_center(paper))?;
+    session.settle(12);
+
+    let trace = session.trace()?;
+    let Some((auto_entry, auto_vp)) = declared_in(&trace, ui_rect, PAPER_AUTO) else {
+        let entries = declared_names(&trace, ui_rect, "print.paper.");
+        return Err(Error::new(format!(
+            "the click on `{PAPER}` published no `{PAPER_AUTO}` region. Regions under \
+             `print.paper.`: {}. If the list opened and this one is absent, the auto entry is not \
+             being drawn and that is a FAILURE rather than this SKIP — but the popup closing \
+             within the settle looks identical from here, so it is reported as a harness timing \
+             question. Re-run; if it recurs with entries listed above and no auto among them, the \
+             entry is missing.",
+            list(&entries)
+        )));
+    };
+    driver
+        .click_at(frame_for(&session, &trace, auto_vp.as_deref())?.declared_center(auto_entry))?;
+    // Longer than a widget settle: the choice re-measures every page of the
+    // job and then re-reads the device geometry through `printer_caps_for`,
+    // which opens an information device context.
+    session.settle(25);
+
+    let after = plan(&session)?;
+    report.note(format!(
+        "after choosing auto: pick={} auto={} paper={} sheet={} largest={}",
+        after.pick, after.auto, after.paper, after.sheet, after.largest
+    ));
+
+    // --- E. the four claims, in order of what they would mean ---------------
+    if after.pick != "auto" {
+        return Err(Error::new(format!(
+            "the click on `{PAPER_AUTO}` left `pick={}`, so it did not land on the entry. \
+             Reported as SKIPPED rather than failed: nothing was learned about what auto does, \
+             because auto was never chosen. Trace: {}.",
+            after.pick,
+            session.trace_path().display()
+        )));
+    }
+    if after.auto == "off" {
+        return Ok(Some(
+            "★ `pick=auto` and `auto=off`: the operator chose Match the pages and the decision \
+             never ran. The combo is recording the choice and nothing is acting on it — the \
+             sheet is still whatever it was, silently. `PrintDialog::show` must recompute \
+             `auto_paper` from `device.paper` at the top of every frame."
+                .to_owned(),
+        ));
+    }
+    if after.auto == "nobasis" {
+        return Err(Error::new(format!(
+            "the decision ran and reported `nobasis` — no sheet to choose from, or no page to \
+             measure. The device enumerated {forms} form(s), so this is a document with no \
+             measurable pages. Reported as SKIPPED: the application answered honestly and there \
+             is nothing to compare. Drive this check with a different --pdf."
+        )));
+    }
+    if after.paper == before.paper && after.paper.starts_with("DeviceDefault") {
+        return Ok(Some(format!(
+            "★★ `pick=auto auto={}` and the resolved request is still `{}`. The decision ran, \
+             produced an answer, and the answer never reached the driver — the job will be \
+             printed on whatever the device was standing on, and the sentence under the combo \
+             will name a sheet nobody asked for. `PrintDialog::effective_device` must take \
+             `self.auto_paper.resolved()`.",
+            after.auto, after.paper
+        )));
+    }
+
+    // --- F. the claim that is about the DOCUMENT ---------------------
+    let Some(largest) = size(&after.largest) else {
+        return Ok(Some(format!(
+            "`auto={}` and `largest={}`: the decision reports an outcome and no page measurement. \
+             Those two cannot both be true — `Matched` and `TooBig` each carry the page the \
+             choice was made for. A `none` here means the outcome was synthesised from something \
+             other than the document.",
+            after.auto, after.largest
+        )));
+    };
+    let Some(sheet) = size(&after.sheet) else {
+        return Err(Error::new(format!(
+            "`sheet={}` after choosing auto, so the job was not planned and there is no geometry \
+             to compare against. Reported as SKIPPED. Trace: {}.",
+            after.sheet,
+            session.trace_path().display()
+        )));
+    };
+
+    let clearance = fit_clearance(largest, sheet);
+    report.note(format!(
+        "largest page {:.2}x{:.2} against planned sheet {:.2}x{:.2}: clearance {clearance:.2} pt \
+         either way round",
+        largest.0, largest.1, sheet.0, sheet.1
+    ));
+
+    // The verdict is ASYMMETRIC, and the asymmetry is the finding.
+    //
+    match after.auto.as_str() {
+        "matched" if clearance > -OVERHANG_PT => {
+            report.note(format!(
+                "★★★ Match the pages chose a sheet from THIS document: the largest page \
+                 ({:.2}x{:.2}) lies on the planned sheet ({:.2}x{:.2}) — {} — and the request \
+                 that reached the driver is `{}` (mixed={})",
+                largest.0,
+                largest.1,
+                sheet.0,
+                sheet.1,
+                // Said in words rather than as a signed number, because a
+                // NEGATIVE clearance is a correct pass here and "with -0.60 pt
+                // to spare" reads like a defect being waved through. It is the
+                // producer-rounding case the application's tolerance is for,
+                // and the report should say so in the same breath as the
+                // number, not leave a reader to work it out.
+                if clearance >= 0.0 {
+                    format!("{clearance:.2} pt to spare")
+                } else {
+                    format!(
+                        "over by {:.2} pt, inside the {APP_FIT_TOLERANCE_PT} pt producer-rounding \
+                         tolerance the application declares",
+                        -clearance
+                    )
+                },
+                after.paper,
+                plan_field(&session, "mixed").unwrap_or_else(|| "<absent>".to_owned()),
+            ));
+        }
+        "matched" => {
+            return Ok(Some(format!(
+                "★★★ `auto=matched` and the largest page does NOT fit the planned sheet: \
+                 {:.2}x{:.2} on {:.2}x{:.2}, over by {:.2} pt on the tighter axis even allowing \
+                 the page to lie either way round AND allowing the {OVERHANG_PT} pt this check \
+                 tolerates for the application's own producer-rounding slack. The dialog will \
+                 say it matched the document and the drawing will be clipped or silently \
+                 shrunk. Either `autopaper::choose` picked a sheet its own `fits` test rejects, \
+                 or the form it chose is not the form the job was planned for — compare \
+                 `paper={}` with the enumerated list. ★ A discrepancy of a few hundred points \
+                 here means auto resolved to a sheet chosen without reference to the document \
+                 at all, which is exactly what this check was built to catch.",
+                largest.0, largest.1, sheet.0, sheet.1, -clearance, after.paper
+            )));
+        }
+        "toobig" if clearance < OVERHANG_PT => {
+            report.note(format!(
+                "★★ Match the pages reported honestly that nothing fits: the largest page \
+                 ({:.2}x{:.2}) does not lie on the sheet it reported ({:.2}x{:.2}) — short by \
+                 {:.2} pt — and the request that reached the driver is `{}`. ⚠ That the sheet \
+                 reported is the LARGEST the driver has is not established here; see the \
+                 module header.",
+                largest.0, largest.1, sheet.0, sheet.1, -clearance, after.paper
+            ));
+        }
+        "toobig" => {
+            return Ok(Some(format!(
+                "★★ `auto=toobig` and the largest page DOES fit the planned sheet: \
+                 {:.2}x{:.2} on {:.2}x{:.2}, with {clearance:.2} pt to spare — more room than \
+                 the {OVERHANG_PT} pt this check allows for rounding between the driver's two \
+                 answers. The operator is being told their drawing is bigger than any paper the \
+                 printer has, and it is not. A false shortfall is worse than none: it will send \
+                 them to a different printer they did not need.",
+                largest.0, largest.1, sheet.0, sheet.1
+            )));
+        }
+        other => {
+            return Ok(Some(format!(
+                "`auto={other}` is not a token this build is supposed to emit for a decision that \
+                 ran. `autopaper::outcome_token` has four spellings and three of them are handled \
+                 above; a fifth means the outcome type grew a variant and this check was not told."
+            )));
+        }
+    }
+
+    // --- G. and it can be left again ----------------------------------------
+    //
+    // Cheap, and it asserts a property nothing above does: that auto is a
+    // POLICY the operator can change their mind about, not a latch. A build
+    // that resolved auto once and then held `device.paper` at the resolved
+    // `Form(n)` would pass every assertion above and would have quietly
+    // replaced the operator's choice with its own — the next time they opened
+    // the list, the entry selected would be a sheet they never picked.
+    //
+    // Failure to reopen the popup is a SKIP with its own sentence rather than
+    // a silent omission of the claim: a check that quietly drops an assertion
+    // it could not make reads as coverage it does not have.
+    let trace = session.trace()?;
+    let Some((paper, paper_vp)) = declared_in(&trace, ui_rect, PAPER) else {
+        report.note(
+            "could not reopen the paper list to check that auto can be left again; that claim is \
+             NOT part of this pass",
+        );
+        return Ok(None);
+    };
+    driver.click_at(frame_for(&session, &trace, paper_vp.as_deref())?.declared_center(paper))?;
+    session.settle(12);
+    let trace = session.trace()?;
+    let Some((device, device_vp)) = declared_in(&trace, ui_rect, PAPER_DEVICE) else {
+        report.note(
+            "the reopened list published no `print.paper.item.0`; the leave-again claim is NOT \
+             part of this pass",
+        );
+        return Ok(None);
+    };
+    driver.click_at(frame_for(&session, &trace, device_vp.as_deref())?.declared_center(device))?;
+    session.settle(25);
+
+    let back = plan(&session)?;
+    report.note(format!(
+        "after leaving auto: pick={} auto={} paper={} largest={}",
+        back.pick, back.auto, back.paper, back.largest
+    ));
+    if back.pick == "auto" {
+        return Err(Error::new(format!(
+            "the click on `{PAPER_DEVICE}` left `pick=auto`, so it did not land. The leave-again \
+             claim was not tested. Reported as SKIPPED rather than failed."
+        )));
+    }
+    if back.auto != "off" || back.largest != "none" {
+        return Ok(Some(format!(
+            "★ leaving auto left the decision behind: `pick={} auto={} largest={}`. It is a \
+             policy, and a policy that is switched off must stop computing — otherwise the \
+             sentence under the combo describes a choice the operator has just undone, and \
+             `paper={}` may still carry a form nobody selected.",
+            back.pick, back.auto, back.largest, back.paper
+        )));
+    }
+    report.note(
+        "★ and it can be left again: choosing the printer's own settings put `auto` back to \
+         `off` and forgot the measurement",
+    );
+
+    Ok(None)
+}
+
+/// The five fields of the most recent `print-plan` line.
+fn plan(session: &Session) -> Result<Plan> {
+    let trace = session.trace()?;
+    let line = trace.events(PLAN_EVENT).last().ok_or_else(|| {
+        Error::new(format!(
+            "the dialog is open and the trace has no `{PLAN_EVENT}` line, so nothing reports what \
+             the job was planned against."
+        ))
+    })?;
+    let field = |key: &str| line.get(key).unwrap_or("<absent>").to_owned();
+    Ok(Plan {
+        pick: field("pick"),
+        auto: field("auto"),
+        paper: field("paper"),
+        sheet: field("sheet"),
+        largest: field("largest"),
+    })
+}
+
+/// One arbitrary field of the most recent `print-plan` line, for a report note.
+fn plan_field(session: &Session, key: &str) -> Option<String> {
+    let trace = session.trace().ok()?;
+    trace
+        .events(PLAN_EVENT)
+        .last()
+        .and_then(|l| l.get(key).map(ToOwned::to_owned))
+}
+
+/// Parse a `WxH` size token, or `None` for `none` and anything unparseable.
+///
+pub(super) fn size(token: &str) -> Option<(f64, f64)> {
+    let (w, h) = token.split_once('x')?;
+    Some((w.parse().ok()?, h.parse().ok()?))
+}
+
+/// How much room the page has on the sheet, in points, **either way round**.
+fn fit_clearance(page: (f64, f64), sheet: (f64, f64)) -> f64 {
+    let one = (sheet.0 - page.0).min(sheet.1 - page.1);
+    let turned = (sheet.1 - page.0).min(sheet.0 - page.1);
+    one.max(turned)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **A size token round-trips**, in the spelling the application writes.
+    #[test]
+    fn a_size_token_parses_the_way_the_application_writes_it() {
+        assert_eq!(size("1190.40x841.68"), Some((1190.40, 841.68)));
+        assert_eq!(size("595.28x841.89"), Some((595.28, 841.89)));
+        assert_eq!(size("none"), None);
+        assert_eq!(size("<absent>"), None);
+        assert_eq!(size("Some((1190.4, 841.68))"), None);
+    }
+
+    /// **A page that fits reports positive clearance, and a turned page fits
+    /// the same sheet.**
+    #[test]
+    fn a_turned_page_lies_on_the_same_sheet() {
+        let a4 = (595.28, 841.89);
+        assert!(fit_clearance(a4, a4) >= 0.0);
+        assert!(fit_clearance((841.89, 595.28), a4) >= 0.0);
+        // A5 on A4: comfortable room either way round.
+        assert!(fit_clearance((419.53, 595.28), a4) > 100.0);
+    }
+
+    /// **A page too big reports how far over it is, as a negative number.**
+    #[test]
+    fn a_page_too_big_reports_how_far_over_it_is() {
+        let a4 = (595.28, 841.89);
+        let a3 = (841.89, 1190.55);
+        let clearance = fit_clearance(a3, a4);
+        assert!(clearance < 0.0, "clearance was {clearance}");
+        assert!(
+            (clearance + 348.66).abs() < 1.0,
+            "A3 on A4 should be over by ~348.66 pt on the tighter axis, not {clearance}"
+        );
+    }
+
+    /// **A page overhanging by less than the application's tolerance is a
+    /// PASS, and one overhanging by a whole size is not.**
+    #[test]
+    fn the_measured_producer_rounding_case_passes_and_the_wrong_sheet_does_not() {
+        let cad_a3 = (1191.0, 842.0);
+        let driver_a3 = (1190.4, 841.68);
+        let letter_landscape = (792.0, 612.0);
+
+        let ok = fit_clearance(cad_a3, driver_a3);
+        assert!(
+            ok < 0.0 && ok > -OVERHANG_PT,
+            "the measured case was -0.60 pt and must be a pass, not {ok}"
+        );
+
+        let wrong = fit_clearance(cad_a3, letter_landscape);
+        assert!(
+            wrong < -OVERHANG_PT,
+            "a Letter sheet for an A3 drawing must fail, and it measured {wrong}"
+        );
+        assert!(
+            wrong < -100.0,
+            "the wrong-sheet case should miss by hundreds of points, not {wrong} — if this ever \
+             tightens, the check has lost its discriminating power"
+        );
+    }
+}

@@ -5,7 +5,7 @@ pure process black (`0 0 0 1 k`).
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/export_image_standard.rs`. Pure K is the
+Driven by `tools/ui-verify-files/src/checks/export_image_standard.rs`. Pure K is the
 one colour whose rendering tells the two CMYK intents apart: the calibrated
 default draws it as #231F20 and every PDF/X and PDF/A rendering preset
 (`CmykIntent::NeutralBlack`) draws it as #000000. Exporting it under a

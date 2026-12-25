@@ -6,7 +6,7 @@ the paper's printable area, so the part that gets cropped is empty paper.
 Deterministic: no timestamps, no randomness, no producer string, so a re-run in
 a clean tree leaves `git status` clean.
 
-Driven by `tools/ui-verify/src/checks/print_clip_claim.rs`, for
+Driven by `tools/ui-verify-print/src/checks/print_clip_claim.rs`, for
 `OPERATOR_REQUESTS.md` O113: the print preview's clip hatch became ink-aware,
 so on a 1:1 sheet whose overhang is empty paper nothing is hatched and the
 caption says the overhang is blank — while the commit button went on counting

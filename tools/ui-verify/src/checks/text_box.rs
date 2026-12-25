@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/text_box.md`.
 
 use crate::checks::driving::{SHELL_DIAG_ENV, click_mode_segment};
-use crate::checks::save_copy::click_command;
 use crate::checks::scripteddrive::{click_tab, offscreen};
+use crate::checks::shared::click_command;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
 use crate::error::{Error, Result};

@@ -270,7 +270,7 @@ impl Aimer<'_> {
     }
 }
 
-/// The scripted twin of `save_copy::click_tab`: click the ribbon tab declared
+/// The scripted twin of `savedrive::click_tab`: click the ribbon tab declared
 /// as `region` and require the shell to report `id` activated.
 pub fn click_tab(
     session: &Session,

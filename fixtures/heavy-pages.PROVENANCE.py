@@ -7,7 +7,7 @@ near the top left that a driven check can select and move.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/edit_never_blanks.rs`: one edit on page
+Driven by `tools/ui-verify-view/src/checks/edit_never_blanks.rs`: one edit on page
 1 must re-render page 1 only, must never show a blank page or thumbnail, and
 must leave the next input accepted promptly.
 

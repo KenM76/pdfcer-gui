@@ -1,0 +1,209 @@
+//! `ctrl_s_after_an_edit_saves_and_the_program_is_still_running` — **the
+//! operator pressed Ctrl+S and the window disappeared.**
+//!
+//! Driven through the scripted pointer on a window placed off the desktop.
+//!
+//! Design and rationale: `docs/modules/ui-verify-files/checks/save_after_edit.md`.
+
+use crate::checks::driving::SHELL_DIAG_ENV;
+use crate::checks::scripteddrive;
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The edit, through the seam: rotate page one. No pointer, no dialog.
+const INVOKE: &str = "pages.rotate_right";
+/// The line the rotation writes.
+const ROTATED: &str = "rotate-pages"; // ui-text-exempt: a trace event name, never displayed
+/// The line a successful save-in-place writes.
+const SAVED: &str = "save-in-place"; // ui-text-exempt: a trace event name, never displayed
+/// The chord the operator pressed.
+const CHORD: &str = "Ctrl+S"; // ui-text-exempt: a key chord, shown only in this report
+/// The canvas's own per-frame line. Carries `pages=`, `page=` and `zoom=`,
+/// which is everything O65 promises a save must leave alone.
+const CANVAS: &str = "canvas"; // ui-text-exempt: a trace event name, never displayed
+/// The line an unsaved-edits prompt writes when it opens.
+const UNSAVED_PROMPT: &str = "unsaved-ask"; // ui-text-exempt: a trace event name
+
+pub struct CtrlSAfterAnEditSavesAndTheProgramIsStillRunning;
+
+impl Check for CtrlSAfterAnEditSavesAndTheProgramIsStillRunning {
+    fn name(&self) -> &'static str {
+        "ctrl_s_after_an_edit_saves_and_the_program_is_still_running"
+    }
+
+    fn defect(&self) -> &'static str {
+        "pressing Ctrl+S after making a change closes the program — the operator loses the \
+         window, and whether the document was written first is not something they can find out \
+         from anything on screen"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let source = ctx
+        .pdf
+        .clone()
+        .ok_or_else(|| Error::new("no --pdf. This check needs a document to edit and save."))?;
+
+    // **A COPY, and this is not tidiness.** The check saves IN PLACE, which
+    // is the operator's own gesture and the one that was reported. Pointing it
+    // at `--pdf` would rewrite the fixture every run — and `--pdf` is usually
+    // one of the operator's own drawings.
+    let scratch = ctx.out("save-after-edit.pdf");
+    if let Some(dir) = scratch.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| Error::new(e.to_string()))?;
+    }
+    std::fs::copy(&source, &scratch).map_err(|e| {
+        Error::new(format!(
+            "could not copy {} to {}: {e}",
+            source.display(),
+            scratch.display()
+        ))
+    })?;
+
+    let mut spec = LaunchSpec::new(&exe, ctx.out("save-after-edit.trace.txt"));
+    spec.pdf = Some(scratch.clone());
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.env
+        .push(("PDFCER_DIAG_INVOKE".to_owned(), INVOKE.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    let pointer = scripteddrive::offscreen(ctx, &mut spec, "save-after-edit")?;
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.artifact(pointer.path().to_path_buf());
+    report.note(format!(
+        "launched {} as pid {} on a scratch copy",
+        exe.display(),
+        session.pid()
+    ));
+    session.settle(50);
+
+    // --- 1: the edit landed, so there is something to save ------------------
+    let trace = session.trace()?;
+    if trace.events(ROTATED).count() == 0 {
+        return Err(Error::new(format!(
+            "no `{ROTATED}` line, so `{INVOKE}` changed nothing and there would be nothing for \
+             a save to write. That is somebody else's subject; this check cannot reach its own. \
+             Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★ the document has an unsaved change");
+
+    // --- 2: press the chord, through the keyboard path ----------------------
+    pointer.key(&session, None, "S", Some("ctrl"))?;
+    session.settle(60);
+
+    // THE ASSERTION THIS CHECK EXISTS FOR, and it comes BEFORE the trace
+    // is read. A process that has exited writes no line, and an absent line is
+    // this harness's commonest false signal — reporting "the save did nothing"
+    // when the truth is "the program is gone" sends a reader to the wrong
+    // module and loses the actual defect.
+    if session.has_exited()? {
+        return Ok(Some(format!(
+            "★★★ THE PROGRAM CLOSED. `{CHORD}` was pressed on a document with an unsaved \
+             change and the process is no longer running.\n\
+             This is the operator's report, reproduced: *\"I did this and pressed ctrl+s to \
+             save and it closed.\"* Read the END of the trace — a panic prints there before \
+             the process goes, and the last line before it names the frame it died in. \
+             Whether anything reached the file is a separate question and the trace answers \
+             that too: look for `{SAVED}`. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★★ the program is still running after the chord");
+
+    // --- 3: …and the save actually committed --------------------------------
+    let trace = session.trace()?;
+    let Some(saved) = trace.last(SAVED) else {
+        return Ok(Some(format!(
+            "★★ THE CHORD SAVED NOTHING: the program is alive and no `{SAVED}` line followed \
+             `{CHORD}`. The keystroke reached the window — the process would not have survived \
+             a modal picker otherwise — so the fault is between the chord matcher and \
+             `Action::Save`. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    if saved.get("outcome") != Some("ok") {
+        return Ok(Some(format!(
+            "★★ THE SAVE REPORTED A FAILURE: `{}`. The program survived and the document was \
+             not written, which is the quiet half of the operator's complaint — a save that \
+             refuses in the status line is still a save that did not happen. Trace: {}.",
+            saved.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("★★ the save committed: `{}`", saved.raw));
+
+    // --- 4: …and the DOCUMENT is still open, on the same page, same zoom ----
+    //
+    //
+    // His words the first time: *"I can't edit it unless I save the document
+    // first, at which point it closes the document after saving."* The chain
+    // was: a successful save recorded `saved_epoch` and nothing read it, so the
+    // tab kept its dot, the next Close raised the unsaved-edits prompt, and
+    // that prompt's only save button was a picker which proceeded with the
+    // close. Press save, get asked for a filename, watch the document close.
+    //
+    // ⇒ So "the program is alive" is NOT enough. A shell that saved, kept
+    // running, and closed the document would satisfy every assertion above and
+    // would be the exact defect. The canvas line carries `pages=`, `page=` and
+    // `zoom=`, which is the whole of what O65 says a save must leave alone.
+    let before_zoom = trace
+        .events(CANVAS)
+        .filter(|l| l.get("pages").is_some_and(|p| p != "0"))
+        .count();
+    let Some(canvas) = trace.last(CANVAS) else {
+        return Ok(Some(format!(
+            "★★★ THE CANVAS STOPPED DRAWING: the save committed and no `{CANVAS}` line \
+             followed. Trace: {}.",
+            session.trace_path().display()
+        )));
+    };
+    let pages = canvas.get("pages").unwrap_or("0");
+    if pages == "0" {
+        return Ok(Some(format!(
+            "★★★ THE DOCUMENT CLOSED AFTER THE SAVE — `OPERATOR_REQUESTS.md` O65, reported \
+             twice.\n\
+             The program is still running and the file was written, and the canvas now reports \
+             `pages=0`: `{}`.\n\
+             O65's chain: a save that does not clear the unsaved flag leaves the tab dirty, the \
+             next act raises the unsaved prompt, and that prompt's save button proceeds with a \
+             CLOSE. Look at `save::has_unsaved_edits` and every surface that reads it — the fix \
+             was one predicate in three places, and a fourth caller asking the old question \
+             brings the whole chain back. {} `{UNSAVED_PROMPT}` line(s) were traced. Trace: {}.",
+            canvas.raw,
+            trace.events(UNSAVED_PROMPT).count(),
+            session.trace_path().display()
+        )));
+    }
+    if trace.events(UNSAVED_PROMPT).count() > 0 {
+        return Ok(Some(format!(
+            "★★ A SAVE RAISED THE UNSAVED-EDITS PROMPT: `{UNSAVED_PROMPT}` was traced on a run \
+             that pressed nothing but `{CHORD}`. The document is still open, so the operator \
+             does not lose it — but they are being asked whether to keep changes they have \
+             just asked to keep, which is the front half of O65's chain and the state the \
+             back half needs. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!(
+        "★★★ …and the document is still open on {pages} page(s), with {before_zoom} canvas \
+         frame(s) drawn — O65, driven for the first time"
+    ));
+    pointer.gone(&session)?;
+    Ok(None)
+}

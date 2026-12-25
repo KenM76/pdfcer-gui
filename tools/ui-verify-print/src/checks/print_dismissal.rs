@@ -1,0 +1,660 @@
+//! `the_print_window_forgets_what_cancel_undid` — **operator request O185,
+//! driven.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-print/checks/print_dismissal.md`.
+
+use crate::checks::shared::spec_for;
+use std::path::{Path, PathBuf};
+
+use crate::checks::driving::{
+    ITEM_PREFIX, TAB_EVENT, declared, declared_in, declared_names, declared_or_in_overflow,
+    frame_for, list, shell_trace,
+};
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::Session;
+use crate::report::CheckReport;
+use crate::trace::{Trace, TraceLine};
+
+/// The ribbon control that opens the dialog, and the tab it lives on.
+const SUBJECT: &str = "ribbon.item.file.print";
+const TAB_ID: &str = "file";
+const TAB: &str = "ribbon.tab.file";
+
+/// Emitted once as the dialog is built. Read twice per run: as opened, and
+/// again after the window has been dismissed and reopened.
+const OPEN_EVENT: &str = "print-open";
+
+/// The per-frame line carrying what the job was planned with. Read only for
+/// `pick=`, and only as a precondition.
+const PLAN_EVENT: &str = "print-plan";
+
+/// The line O185 added, at the window's single return. The only place that
+/// knows which of the four routes out was taken.
+const DISMISS_EVENT: &str = "print-dismissed";
+
+/// The paper combo, and the entry inside it this check clicks.
+const PAPER: &str = "print.paper";
+const PAPER_AUTO: &str = "print.paper.auto";
+
+/// The footer's three buttons. `Host::footer` publishes all three.
+const BUTTON_CANCEL: &str = "dialog.buttons.cancel";
+const BUTTON_KEEP: &str = "dialog.buttons.keep";
+
+/// The preferences file, beside the executable under test.
+const PREFS_FILE: &str = "preferences.txt";
+
+/// The token `paper_key` gives the choice this check makes.
+const CHOSEN_TOKEN: &str = "match-pages";
+
+/// The `pick=` token `print-plan` reports once the Auto entry has been chosen.
+const CHOSEN_PICK: &str = "auto";
+
+/// **Which way out of the window a run takes.**
+#[derive(Clone, Copy)]
+enum Route {
+    /// The *Cancel* button. Also what the OS close button and Escape mean —
+    /// `dialogs.md` G4 — though this check presses the labelled one, because a
+    /// synthetic Escape would additionally be asserting the keymap.
+    Cancel,
+    /// The *Keep and close* button. The fourth route, and the only one with no
+    /// unlabelled twin.
+    Keep,
+}
+
+impl Route {
+    /// The published region this route's button lives at.
+    const fn region(self) -> &'static str {
+        match self {
+            Self::Cancel => BUTTON_CANCEL,
+            Self::Keep => BUTTON_KEEP,
+        }
+    }
+
+    /// The word `print-dismissed reason=` must carry for this route.
+    const fn reason(self) -> &'static str {
+        match self {
+            Self::Cancel => "revert",
+            Self::Keep => "keep",
+        }
+    }
+
+    /// How the button reads in the footer, for a failure message aimed at
+    /// somebody who is looking at the window.
+    const fn label(self) -> &'static str {
+        match self {
+            Self::Cancel => "Cancel",
+            Self::Keep => "Keep and close",
+        }
+    }
+}
+
+/// What one run measured.
+struct Run {
+    /// `print-open paper=` on the window as first opened. Measured, never
+    /// asserted: the shipped default belongs to the application.
+    opened_on: String,
+    /// `print-open paper=` on the window reopened after the dismissal. The
+    /// answer this check exists to compare.
+    reopened_on: String,
+    /// The whole `print-dismissed` line, for the report.
+    dismissed: String,
+}
+
+/// A run either measured something or found a defect; both are ordinary
+/// outcomes and neither is an error.
+enum Verdict {
+    Measured(Box<Run>),
+    Defect(String),
+}
+
+/// See the module documentation.
+pub struct ThePrintWindowForgetsWhatCancelUndid;
+
+impl Check for ThePrintWindowForgetsWhatCancelUndid {
+    fn name(&self) -> &'static str {
+        "the_print_window_forgets_what_cancel_undid"
+    }
+
+    fn defect(&self) -> &'static str {
+        "Cancel and Keep-and-close do the same thing to the print window's remembered settings, \
+         so there is no way to leave the window without keeping what you set up in it"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// The `userdata` folder belonging to the binary under test.
+fn userdata(exe: &Path) -> Option<PathBuf> {
+    exe.parent().map(|dir| dir.join("userdata"))
+}
+
+/// Click the ribbon's Print control and wait for the window.
+fn open_the_window(session: &Session, driver: &Driver, ui_rect: &str, which: &str) -> Result<()> {
+    let Some(control) = declared_or_in_overflow(session, driver, ui_rect, SUBJECT)? else {
+        let trace = session.trace()?;
+        return Err(Error::new(format!(
+            "the File tab is active and neither it nor its overflow declares `{SUBJECT}` \
+             ({which} open). Controls declared: {}. That is `print_dialog`'s defect, not this \
+             one — it is reported there.",
+            list(&declared_names(&trace, ui_rect, ITEM_PREFIX))
+        )));
+    };
+    driver.click_at(session.frame()?.declared_center(control))?;
+    // Enumerating printers touches the spooler, which BLOCKS on a network
+    // printer, and the dialog also enumerates the selected device's forms.
+    // Same settle as `print_paper`'s, for the same reason.
+    session.settle(40);
+    Ok(())
+}
+
+/// The `n`-th `print-open` line, or a message saying which of the causes
+/// applies.
+fn open_line(trace: &Trace, nth: usize, which: &str) -> Result<TraceLine> {
+    let line = trace.events(OPEN_EVENT).nth(nth).cloned().ok_or_else(|| {
+        Error::new(format!(
+            "the trace carries {} `{OPEN_EVENT}` line(s), so the {which} print window never \
+             opened. That is `print_dialog`'s subject and it reports the causes apart; nothing \
+             about dismissal can be learned here.",
+            trace.events(OPEN_EVENT).count()
+        ))
+    })?;
+    if line.get("unavailable").unwrap_or("<absent>") != "None" {
+        return Err(Error::new(format!(
+            "the spooler refused on this machine, so the {which} dialog has no device and \
+             several of its controls are not drawn. Reported as SKIPPED: a refused enumeration \
+             proves nothing either way about what a close does to the settings."
+        )));
+    }
+    Ok(line)
+}
+
+/// `print-plan pick=` as of the newest plan line.
+fn pick(session: &Session) -> Result<String> {
+    let trace = session.trace()?;
+    Ok(trace
+        .events(PLAN_EVENT)
+        .last()
+        .and_then(|l| l.get("pick").map(str::to_owned))
+        .unwrap_or_else(|| "<absent>".to_owned()))
+}
+
+/// Launch, open Print, choose Auto, leave by `route`, reopen Print.
+#[allow(clippy::too_many_lines)]
+fn one_run(
+    ctx: &CheckContext,
+    exe: &Path,
+    pdf: &Path,
+    ui_rect: &str,
+    route: Route,
+    report: &mut CheckReport,
+) -> Result<Verdict> {
+    let trace_name = format!("print-dismissal-{}.trace.txt", route.reason());
+    let session = Session::launch(
+        &spec_for(ctx, exe, pdf, &trace_name),
+        ctx.profile.trace_prefix,
+    )?;
+    report.artifact(session.trace_path().to_path_buf());
+    report.note(format!("{} run: pid {}", route.label(), session.pid()));
+    // Long: the process opens a document before it draws a ribbon.
+    session.settle(40);
+    session.maximize();
+    session.settle(12);
+
+    let trace = session.trace()?;
+    if !trace.started(ctx.profile.vocab.start_event) {
+        return Err(Error::new(format!(
+            "the trace has no `{}` line, so {}={} did not reach the process. Captured stderr is \
+             at {}.",
+            ctx.profile.vocab.start_event,
+            ctx.profile.diag_env.0,
+            ctx.profile.diag_env.1,
+            session.trace_path().display()
+        )));
+    }
+
+    // --- A. the ribbon -------------------------------------------------------
+    let driver = Driver::new(session.window());
+    let tab = declared(&trace, ui_rect, TAB).ok_or_else(|| {
+        Error::new(format!(
+            "the application declared no `{TAB}` region. Tabs declared: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.tab."))
+        ))
+    })?;
+    driver.click_at(session.frame()?.declared_center(tab))?;
+    session.settle(12);
+    if !shell_trace(&session)?
+        .events(TAB_EVENT)
+        .any(|l| l.get("tab") == Some(TAB_ID))
+    {
+        return Err(Error::new(format!(
+            "the click on `{TAB}` produced no `{TAB_EVENT} tab={TAB_ID}` line, so no click \
+             reached the ribbon."
+        )));
+    }
+
+    // --- B. the window, as it opens -----------------------------------------
+    open_the_window(&session, &driver, ui_rect, "first")?;
+    let opened = open_line(&session.trace()?, 0, "first")?;
+    let opened_on = opened.get("paper").unwrap_or("<absent>").to_owned();
+    report.note(format!("{}: opened on `{}`", route.label(), opened.raw));
+
+    // The gesture has to CHANGE something, and this is where that is
+    // established rather than assumed. If the window already opens on Auto —
+    // because a future build ships it as the default, or because a previous
+    // check left it in the file — then clicking Auto changes nothing, the
+    // reopen reports the same token whatever the dismissal did, and every
+    // assertion below would pass on a build with no dismissal logic at all.
+    //
+    // SKIP, not FAIL: a default this check cannot work with is a fact about
+    // the check, and saying "defect" about it would be a false accusation of
+    // the kind `check-region-names`' header is written about.
+    if opened_on == CHOSEN_TOKEN {
+        return Err(Error::new(format!(
+            "the print window already opens on `{CHOSEN_TOKEN}`, which is the value this check \
+             clicks to. The gesture would change nothing and every assertion after it would \
+             hold on a build that ignored the dismissal entirely. Reported as SKIPPED. Point \
+             the gesture at a different control, or at a different entry in the paper combo."
+        )));
+    }
+
+    // --- C. change one setting, in the dialog's own OS window -----------------
+    //
+    // FROM HERE THE REGIONS ARE IN A SECOND OS WINDOW. The dialog is a real
+    // viewport (`dialogs::host`, G1), so its `ui-rect` rectangles are relative
+    // to ITS client area. `session.frame()` is the wrong origin for every one
+    // of them and produces coordinates that look entirely reasonable and land
+    // several hundred points away. `declared_in` carries the viewport tag and
+    // `frame_for` turns it into the right origin, re-resolved per click because
+    // the operator — and this harness's own clicks — can move the window.
+    let trace = session.trace()?;
+    let (paper, paper_vp) = declared_in(&trace, ui_rect, PAPER).ok_or_else(|| {
+        Error::new(format!(
+            "the dialog published no `{PAPER}` region. The Pages & Layout tab is the dialog's \
+             default tab, so this is not a tab problem — either the combo is not being drawn or \
+             the device enumerated no forms. Reported as SKIPPED: with no way to change a \
+             setting there is nothing for a dismissal to keep or undo."
+        ))
+    })?;
+    driver.click_at(frame_for(&session, &trace, paper_vp.as_deref())?.declared_center(paper))?;
+    session.settle(12);
+
+    let trace = session.trace()?;
+    let Some((auto, auto_vp)) = declared_in(&trace, ui_rect, PAPER_AUTO) else {
+        return Err(Error::new(format!(
+            "the click on `{PAPER}` published no `{PAPER_AUTO}` region, so the combo's popup \
+             did not open — or opened and closed inside the settle. Entries seen: {}. Reported \
+             as SKIPPED: this is a harness timing question, not an application claim.",
+            list(&declared_names(&trace, ui_rect, "print.paper."))
+        )));
+    };
+    driver.click_at(frame_for(&session, &trace, auto_vp.as_deref())?.declared_center(auto))?;
+    // Longer than a widget settle: the choice re-reads the device geometry
+    // through `printer_caps_for`, which opens an information device context.
+    session.settle(25);
+
+    let chosen = pick(&session)?;
+    if chosen != CHOSEN_PICK {
+        return Err(Error::new(format!(
+            "the click on `{PAPER_AUTO}` left `{PLAN_EVENT} pick={chosen}` where \
+             `{CHOSEN_PICK}` was wanted, so the live paper policy did not change and this run \
+             has nothing for a dismissal to act on. Reported as SKIPPED rather than as a defect \
+             in dismissal: a gesture that did not land is this harness's problem, and \
+             `print_paper` is the check that owns whether the combo works."
+        )));
+    }
+    report.note(format!(
+        "{}: the paper policy is now `{PLAN_EVENT} pick={chosen}`",
+        route.label()
+    ));
+
+    // --- D. leave, by the route this run is about ----------------------------
+    let trace = session.trace()?;
+    let Some((button, button_vp)) = declared_in(&trace, ui_rect, route.region()) else {
+        return Err(Error::new(format!(
+            "the dialog published no `{}` region, so the {} button is not being drawn. Footer \
+             regions seen: {}. `Host::footer` publishes all three when a job is present; the \
+             no-job arm draws only two, and this run reached a window that reported a device.",
+            route.region(),
+            route.label(),
+            list(&declared_names(&trace, ui_rect, "dialog.buttons."))
+        )));
+    };
+    driver.click_at(frame_for(&session, &trace, button_vp.as_deref())?.declared_center(button))?;
+    session.settle(20);
+
+    let trace = session.trace()?;
+    let Some(dismissed) = trace.events(DISMISS_EVENT).last().cloned() else {
+        return Ok(Verdict::Defect(format!(
+            "★★ THE {} BUTTON WAS PRESSED AND NOTHING TRACED A DISMISSAL.\n\n\
+             `{DISMISS_EVENT}` is emitted from the print window's single return, which is the \
+             only place that knows why the window is closing. No line means either the click \
+             missed the button — check `{}` in the trace — or the window returned without \
+             going through `PrintDialog::dismiss`.\n\nTrace: {}.",
+            route.label().to_uppercase(),
+            route.region(),
+            session.trace_path().display()
+        )));
+    };
+    let got = dismissed.get("reason").unwrap_or("<absent>");
+    if got != route.reason() {
+        return Ok(Verdict::Defect(format!(
+            "★★★ THE {} BUTTON REPORTED `reason={got}`, WHERE `{}` IS THE ONLY CORRECT \
+             ANSWER.\n\n`{}`\n\n\
+             The four routes out of the print window map to three reasons, and the mapping is \
+             the whole of O185. A button that reports the wrong one is doing the wrong thing to \
+             the operator's settings — `PrintDialog::dismiss`'s `match` is total, so the wrong \
+             word here means the wrong arm ran, not merely a mislabelled trace.\n\nTrace: {}.",
+            route.label().to_uppercase(),
+            route.reason(),
+            dismissed.raw,
+            session.trace_path().display()
+        )));
+    }
+    report.note(format!("{}: `{}`", route.label(), dismissed.raw));
+
+    // --- E. reopen, and read what the next window opens on -------------------
+    open_the_window(&session, &driver, ui_rect, "second")?;
+    let reopened = open_line(&session.trace()?, 1, "second")?;
+    let reopened_on = reopened.get("paper").unwrap_or("<absent>").to_owned();
+    report.note(format!("{}: reopened on `{}`", route.label(), reopened.raw));
+
+    Ok(Verdict::Measured(Box::new(Run {
+        opened_on,
+        reopened_on,
+        dismissed: dismissed.raw.clone(),
+    })))
+}
+
+#[allow(clippy::too_many_lines)]
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    let pdf = ctx.pdf.clone().ok_or_else(|| {
+        Error::new(
+            "no --pdf. `file.print` is gated on `doc.open`, so with nothing open the control is \
+             greyed and there is no dialog to reach.",
+        )
+    })?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input), and this check is two launches and twelve clicks. \
+             Reported as SKIPPED rather than passed — a check that did not run has learned \
+             nothing.",
+        ));
+    }
+    let ui_rect = ctx.profile.vocab.ui_rect_event.ok_or_else(|| {
+        Error::new(format!(
+            "the `{}` profile declares no ui-rect trace event, so neither the ribbon's Print \
+             control nor the dialog's footer can be found.",
+            ctx.profile.name
+        ))
+    })?;
+    let Some(dir) = userdata(&exe) else {
+        return Err(Error::new(
+            "the executable under test has no parent directory, so its `userdata` folder cannot \
+             be located.",
+        ));
+    };
+    let prefs_path = dir.join(PREFS_FILE);
+
+    // Reset on the way out, on every path, and RESET rather than remove.
+    //
+    // The Keep run deliberately leaves a print preference on disk — that is the
+    // thing it proves — so unlike most checks this one really does dirty the
+    // file it found. Under a default `run-all` the whole sandbox directory is
+    // removed afterwards and this is redundant; the two runs where it is not
+    // are `--shared-profile` and a hand run against a real `--exe`, and those
+    // are exactly the two where leaving `print_paper = match-pages` behind
+    // would be somebody else's settings changed without being asked.
+    //
+    // Removing the file instead would take `ask_default_app = false` with it
+    // and hand the O173 offer to the next check's window. `sandbox::reset_prefs`
+    // writes the header and nothing else, which is the neutral state wanted.
+    //
+    // A failure to reset is REPORTED and does not change the verdict: this
+    // check's assertions are about the application, and a harness that
+    // downgraded a real pass because it could not rewrite a file on its way out
+    // would be reporting its own housekeeping as a defect in the program.
+    struct Neutral<'a>(&'a Path);
+    impl Drop for Neutral<'_> {
+        fn drop(&mut self) {
+            if self.0.exists()
+                && let Some(userdata) = self.0.parent()
+                && let Err(why) = crate::sandbox::reset_prefs(userdata)
+            {
+                eprintln!(
+                    "ui-verify: WARNING — could not reset {} ({why}). It holds the print paper \
+                     policy the Keep run chose, so a later --shared-profile run will not be \
+                     starting from the shipped defaults. Reset it by hand to a file holding \
+                     `ask_default_app = false` and nothing else.",
+                    self.0.display()
+                );
+            }
+        }
+    }
+    let _neutral = Neutral(&prefs_path);
+
+    // --- the two runs, each from the same starting state ---------------------
+    //
+    // The reset happens before EACH run, not once before both. The Keep run
+    // writes a print preference, and a Cancel run that started from it would be
+    // opening on `match-pages` — the value it is about to click — which is the
+    // vacuous state guarded against inside `one_run`. It would SKIP rather than
+    // mislead, but a check that skips half of itself depending on the order its
+    // own two halves ran in is a check nobody can read.
+    let mut runs: Vec<(Route, Run)> = Vec::new();
+    for route in [Route::Cancel, Route::Keep] {
+        if let Err(why) = crate::sandbox::reset_prefs(&dir) {
+            return Err(Error::new(format!(
+                "could not reset {} to the bare seed before the {} run ({why}), so that run \
+                 would start from whatever that file happens to hold.",
+                prefs_path.display(),
+                route.label()
+            )));
+        }
+        match one_run(ctx, &exe, &pdf, ui_rect, route, report)? {
+            Verdict::Defect(failure) => return Ok(Some(failure)),
+            Verdict::Measured(run) => runs.push((route, *run)),
+        }
+    }
+
+    let Some((cancel, keep)) = runs.first().zip(runs.get(1)) else {
+        return Err(Error::new(
+            "fewer than two runs completed, which cannot happen — every other path out of the \
+             loop above returns.",
+        ));
+    };
+    let cancel = &cancel.1;
+    let keep = &keep.1;
+
+    // The cross-run comparison below assumes the two runs STARTED level,
+    // and this is where that is established rather than hoped for. Each run
+    // resets the preferences to the bare seed, so both windows should open on
+    // the same token; if they did not, one of the resets did not take, and a
+    // difference between the two reopens could be a difference between the two
+    // openings rather than anything a button did.
+    //
+    // SKIP rather than FAIL, for the reason the in-run guard gives: a starting
+    // state this check could not establish is a fact about the check.
+    if cancel.opened_on != keep.opened_on {
+        return Err(Error::new(format!(
+            "the two runs did not start level — the Cancel run's window opened on \
+             `paper={}` and the Keep run's on `paper={}`. Both are launched from a \
+             freshly reset preferences file, so one of the resets did not take, and a \
+             difference between what the two windows REOPEN on could then be a \
+             difference between what they opened on. Reported as SKIPPED: nothing here \
+             is a claim about the application.",
+            cancel.opened_on, keep.opened_on
+        )));
+    }
+
+    // --- 1. they are not the same button ---------------------------------
+    //
+    // **First, because it is the coarsest true thing and the one the request is
+    // about.** A build in which the two routes are wired identically is the
+    // regression O185 exists to prevent, and it is invisible to a photograph:
+    // two buttons, both close the window, and which one you press changes
+    // nothing.
+    //
+    // It is first for a second reason, and it is the one worth reading. When
+    // this check was written the order was 2, 3, then this — and in that order
+    // **this assertion could never fire**. The per-run guard establishes
+    // `opened_on != CHOSEN_TOKEN`; assertion 2 passing means the Cancel run
+    // reopened on `opened_on`; assertion 3 passing means the Keep run reopened
+    // on `CHOSEN_TOKEN`; so by the time control reached here the two values
+    // were already known to differ. It was three lines of `if` that read as the
+    // load-bearing claim of the file and could not, by construction, be
+    // reached — the exact shape of `a check that cannot fail is not evidence`,
+    // committed by the person who wrote that lesson down, inside the check
+    // written to demonstrate the principle.
+    //
+    // Both falsification runs still went red, which is precisely why it
+    // survived the falsification: 2 and 3 caught the two planted builds and
+    // reported them well. **A falsification proves the check as a whole
+    // discriminates. It says nothing about whether every assertion in it can
+    // fire.**
+    //
+    // Moving it first fixes it. Now a degenerate build lands here, and the
+    // three below stay live for the asymmetric cases — a route that produces
+    // some THIRD value reaches them with the two reopens differing.
+    if cancel.reopened_on == keep.reopened_on {
+        // Which degenerate wiring it is, named rather than left to the reader.
+        // The agreed value says it: the changed token means both routes wrote,
+        // the opening token means neither did.
+        let which = if cancel.reopened_on == CHOSEN_TOKEN {
+            "Both routes KEPT the change. Cancel is not undoing anything — whichever arm it \
+             takes, it ends in the same writer Keep uses."
+        } else if cancel.reopened_on == cancel.opened_on {
+            "Neither route kept the change. Keep and close is not writing — whichever arm it \
+             takes, it ends where Cancel ends, and the operator's original complaint is \
+             unfixed with a button on it."
+        } else {
+            "Both routes produced a THIRD value, which is neither what the window opened with \
+             nor what was chosen in it. Something other than these two arms is writing the \
+             paper policy."
+        };
+        return Ok(Some(format!(
+            "★★★ CANCEL AND KEEP AND CLOSE ARE THE SAME BUTTON.\n\n\
+             Both runs opened the window on `paper={}`, changed the paper policy to \
+             `{CHOSEN_TOKEN}`, left by different buttons, and reopened on the same value — \
+             `paper={}`.\n\n\
+             {which}\n\n\
+             cancel: `{}`\n   keep: `{}`\n\n\
+             Two buttons in the footer that do the same thing is worse than one button, \
+             because the operator now believes there is a way to leave without keeping, and \
+             there is not.\n\n\
+             The `match` in `PrintDialog::dismiss` is where the two arms diverge. If the \
+             `reason=` words above differ while the outcome does not, the routing is right \
+             and the two arms are calling the same writer.",
+            cancel.opened_on, cancel.reopened_on, cancel.dismissed, keep.dismissed
+        )));
+    }
+
+    // --- 2. Cancel put it back ----------------------------------------------
+    //
+    // Reachable past assertion 1, and here is the input that reaches it: the
+    // **swapped** wiring, where Cancel remembers and Keep restores. The two
+    // reopens then differ — so assertion 1 passes — and this one fires, which
+    // is the right outcome, because "the buttons are transposed" deserves a
+    // different sentence from "the buttons are the same".
+    if cancel.reopened_on != cancel.opened_on {
+        return Ok(Some(format!(
+            "★★★ CANCEL KEPT THE CHANGE.\n\n\
+             The window opened on `paper={}`, the paper policy was changed to `{CHOSEN_TOKEN}`, \
+             Cancel was pressed, and the window reopened on `paper={}`.\n\n\
+             `{}`\n\n\
+             Cancel means *put the settings back to what this window opened with* — the \
+             operator's own words, `OPERATOR_REQUESTS.md` O185. A Cancel that keeps is the \
+             defect that request exists to fix, one route along: the operator abandons a \
+             configuration and inherits it anyway on the next print.\n\n\
+             `PrintDialog::dismiss`'s `Dismissal::Revert` arm is what runs here, and \
+             `remembered.rs`'s `restore` is the only writer it may call.",
+            cancel.opened_on, cancel.reopened_on, cancel.dismissed
+        )));
+    }
+
+    // --- 3. Keep kept it ----------------------------------------------------
+    //
+    // ⚠⚠ **This one is UNREACHABLE today, and saying so is the point of the
+    // comment.** The gesture's whole domain is two tokens — `paper_key` spells
+    // every hand-picked form and the device default alike as `device`, and
+    // pdfcer's own policy as `match-pages`, and there is no third answer. Both
+    // runs open on `device`. So once assertion 1 has established that the two
+    // reopens differ and assertion 2 that the Cancel run's is `device`, the
+    // Keep run's can only be `match-pages`, which is what this tests.
+    //
+    // It is kept, and it is **not evidence** — the claim it names is carried by
+    // 1 and 2 together. It is a guard against the domain widening, which is a
+    // live possibility rather than a hypothetical: the design for this check
+    // records that remembering a form *as itself* was considered and rejected
+    // as a loss, and the day `paper_key` grows a third token this is the only
+    // line that would catch a Keep which wrote the wrong one.
+    //
+    // The distinction worth carrying away: an assertion that cannot fire
+    // because of how the check is ORDERED is a defect — that was assertion 1
+    // before it was moved. An assertion that cannot fire because the system's
+    // domain is currently too small is a guard, and the honest thing is to
+    // label it rather than to delete it or to let it read as a measurement.
+    if keep.reopened_on != CHOSEN_TOKEN {
+        return Ok(Some(format!(
+            "★★★ KEEP AND CLOSE DID NOT KEEP.\n\n\
+             The window opened on `paper={}`, the paper policy was changed to `{CHOSEN_TOKEN}`, \
+             Keep and close was pressed, and the window reopened on `paper={}`.\n\n\
+             `{}`\n\n\
+             That is the operator's original report — *\"I set the printer up, close the window \
+             to go check something, and it's all gone\"* — unfixed. The button exists, it \
+             closes the window, and the setup is gone anyway.\n\n\
+             `PrintDialog::dismiss`'s `Dismissal::Keep` arm calls `remember`, which is the same \
+             writer the Print press uses; if this fails while \
+             `the_print_window_opens_on_the_settings_you_last_used` passes, the fault is in the \
+             arm rather than in the preferences file.",
+            keep.opened_on, keep.reopened_on, keep.dismissed
+        )));
+    }
+
+    report.note(format!(
+        "★★★ Cancel reopened on `{}` — what the window opened with — and Keep and close \
+         reopened on `{}`. Two buttons, two outcomes.",
+        cancel.reopened_on, keep.reopened_on
+    ));
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **The two routes name different regions and different reasons.**
+    #[test]
+    fn the_two_routes_are_actually_two() {
+        assert_ne!(Route::Cancel.region(), Route::Keep.region());
+        assert_ne!(Route::Cancel.reason(), Route::Keep.reason());
+        assert_ne!(Route::Cancel.label(), Route::Keep.label());
+    }
+
+    /// **Both regions are under the host's footer namespace.**
+    #[test]
+    fn both_buttons_are_in_the_footer_namespace() {
+        for route in [Route::Cancel, Route::Keep] {
+            assert!(
+                route.region().starts_with("dialog.buttons."),
+                "{} publishes at `{}`, which is outside the namespace this check's failure \
+                 messages enumerate",
+                route.label(),
+                route.region()
+            );
+        }
+    }
+
+    /// **The token the gesture produces is a single file token.**
+    #[test]
+    fn the_chosen_token_survives_a_whitespace_split() {
+        assert!(!CHOSEN_TOKEN.is_empty());
+        assert!(!CHOSEN_TOKEN.contains(char::is_whitespace));
+        assert_eq!(CHOSEN_TOKEN.to_ascii_lowercase(), CHOSEN_TOKEN);
+        assert!(!CHOSEN_PICK.contains(char::is_whitespace));
+    }
+}

@@ -5449,12 +5449,15 @@ version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
  "ui-verify-core",
+ "ui-verify-files",
  "ui-verify-fonts",
  "ui-verify-measure",
  "ui-verify-model3d",
  "ui-verify-ocr",
  "ui-verify-pixels",
+ "ui-verify-print",
  "ui-verify-security",
+ "ui-verify-view",
 ]
 
 [[package]]
@@ -5464,6 +5467,13 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "ui-verify-pixels",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ui-verify-files"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
 ]
 
 [[package]]
@@ -5501,7 +5511,21 @@ name = "ui-verify-pixels"
 version = "0.1.0"
 
 [[package]]
+name = "ui-verify-print"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-security"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
+name = "ui-verify-view"
 version = "0.1.0"
 dependencies = [
  "ui-verify-core",

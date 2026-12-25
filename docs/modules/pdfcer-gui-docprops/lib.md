@@ -172,7 +172,7 @@ this constant to raise an alarm: it will not raise one.** Two instruments
 do. `tools/gates/check-engine-api-drift.sh` enumerates every public item in
 the pinned engine and fails on one this repository names nowhere, which is
 exactly what a new variant is. And
-`tools/ui-verify/src/checks/properties_metadata.rs` counts the boxes the
+`tools/ui-verify-files/src/checks/properties_metadata.rs` counts the boxes the
 panel actually draws against `InfoField::all()` in a running window, which
 is the only oracle that can tell a field that was added from a field that
 was added *and drawn*.

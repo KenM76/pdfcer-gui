@@ -5,7 +5,7 @@
 ### `const REGION_PROPERTIES`
 
 Published for `ui-verify`, which is the only oracle this project trusts
-for a layout claim. See `tools/ui-verify/src/checks/print_paper.rs` for
+for a layout claim. See `tools/ui-verify-print/src/checks/print_paper.rs` for
 what it asserts, and for why a driven check reads this rect without ever
 clicking it.
 
@@ -51,7 +51,7 @@ The dialog opens on **Fit**, which scales a page down to the printable area
 and therefore clips nothing. Every claim about what gets cropped — the
 hatch, the ink verdict, the whole Position group — is unreachable from that
 state, so a driven check that cannot choose **Actual size** cannot assert
-any of it. `tools/ui-verify/src/checks/print_clip_claim.rs` skipped on this
+any of it. `tools/ui-verify-print/src/checks/print_clip_claim.rs` skipped on this
 machine for exactly that reason and said so in its own header.
 
 A word and not an index, unlike [`REGION_PAPER_ITEM_PREFIX`]: an index here

@@ -7,8 +7,8 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/page_labels_follow.md`.
 
 use super::dimdrive::{launch_path, launch_with, press_on_tab};
-use super::info_entries::SHEETS;
 use super::multiselect::{after, save, step};
+use crate::checks::fixtures::DRAWING_SHEETS as SHEETS;
 use crate::checks::{Check, CheckContext};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;

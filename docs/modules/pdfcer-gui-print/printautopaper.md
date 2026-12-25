@@ -17,7 +17,7 @@ print. That is on purpose: this is the half of the feature a unit test can
 drive, and this project's standing lesson is that a verb's unit test cannot
 see the chain in front of it — so the arithmetic is asserted here and the
 chain from the combo entry to the spooled `dmPaperSize` is asserted by
-driving the binary (`tools/ui-verify/src/checks/print_paper.rs`).
+driving the binary (`tools/ui-verify-print/src/checks/print_paper.rs`).
 
 ## The rule, stated once
 

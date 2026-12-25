@@ -15,5 +15,5 @@ subset was cut from, outlining `A` to `E`, an acute and a composite `Eacute`,
 with the same hinting programs. The outlines are polygons, not letterforms,
 and the face is generated, so it carries no third-party licence.
 
-Used by `tools/ui-verify/src/checks/augment_subset.rs`. Typing `D` must add
+Used by `tools/ui-verify-files/src/checks/augment_subset.rs`. Typing `D` must add
 the glyph to the subset from `face.ttf` and commit in the line's own font.

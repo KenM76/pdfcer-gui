@@ -4,10 +4,10 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/weblink_prompt.md`.
 
-use super::dimdrive::{Fixture, click_on, press, run_on_with, ui_rect_event};
+use super::dimdrive::{click_on, press, run_on_with, ui_rect_event};
 use crate::checks::driving::declared_in;
+use crate::checks::fixtures::NON_NAVIGATION_LINKS as LINKS;
 use crate::checks::{Check, CheckContext};
-use crate::coords::PageGeometry;
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -26,15 +26,6 @@ const URI_LINK: (f64, f64) = (118.0, 715.0);
 const MENU_LEAVE: &str = "menu.item.canvas.empty.view.exit_read_mode";
 const TARGET: &str = "https://example.invalid/spec";
 const SITE: &str = "example.invalid";
-pub(super) const LINKS: Fixture = Fixture {
-    file: "non-navigation-links.pdf",
-    method: "Checked in; its four links are listed by `pdfcer list-links`.",
-    page: PageGeometry {
-        width_pt: 612.0,
-        height_pt: 792.0,
-    },
-};
-
 /// See the module documentation.
 pub struct AWebLinkAsksBeforeItOpens;
 

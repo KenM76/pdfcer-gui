@@ -65,7 +65,7 @@ pub const PASTEBOARD_FRACTION: f32 = 1.0;
 ///
 /// `OPERATOR_REQUESTS.md` **O186**: *"the canvas will just stop zooming in."*
 /// Driven on 2026-09-13 by
-/// `tools/ui-verify/src/checks/off_sheet.rs` against `fixtures/four-pages.pdf`
+/// `tools/ui-verify-view/src/checks/off_sheet.rs` against `fixtures/four-pages.pdf`
 /// — an A1 landscape sheet — in a 970 × 1158 pt canvas, Ctrl+wheeling **in**
 /// with the pointer 84 pt above the sheet's top edge:
 ///

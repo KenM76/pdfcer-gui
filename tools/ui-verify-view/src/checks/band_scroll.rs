@@ -1,0 +1,204 @@
+//! `band_scroll` — **a ribbon command past the fold is still reachable**, and
+//! the harness proves it by walking the band to it.
+//!
+//! Design and rationale: `docs/modules/ui-verify-view/checks/band_scroll.md`.
+
+use crate::checks::driving::{
+    OVERFLOW, SHELL_DIAG_ENV, declared, declared_names, frame_of, list, search_the_band,
+};
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// The subject. Chosen because it is in the File tab's **last** group, so it is
+/// the furthest thing on that tab from the band's start — and because it opens
+/// a window whose appearance is unambiguous proof the rect was live.
+const ITEM: &str = "ribbon.item.file.about";
+
+/// The window pressing it opens.
+const BODY: &str = "dialog:about";
+
+/// The scroll count that on its own puts a run beyond the old search's reach.
+/// One stop plus a collapsed group does too; see the assertion and the module
+/// header.
+const MIN_SCROLLS: usize = 2;
+
+/// See the module documentation.
+pub struct ACommandTwoScrollStopsAwayIsStillReachable;
+
+impl Check for ACommandTwoScrollStopsAwayIsStillReachable {
+    fn name(&self) -> &'static str {
+        "a_command_two_scroll_stops_away_is_still_reachable"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the harness's ribbon search clicks the overflow arrow ONCE, which was the whole search \
+         when the overflow was a dropdown and moves the band by a single group now that it is a \
+         scroll arrow, and then looks at the band bare — so any command needing a collapsed group \
+         opened past the first stop is reported as a lost command, which is what happened to \
+         three checks in one sweep"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check clicks ribbon controls. Reported as \
+             SKIPPED rather than passed.",
+        ));
+    }
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+
+    // --- A: launch NARROW, and do not widen it -----------------------------
+    //
+    // The one thing this check must not do is `session.maximize()`. Its
+    // whole subject is the band at a width that cannot show every group, and a
+    // maximised window is a window where the search has nothing to search.
+    //
+    // No `--pdf` either: About draws above the no-document guard, and every
+    // ribbon group this walks past is on the File tab, which is present with
+    // nothing loaded. Launching empty removes a whole class of fixture
+    // dependence from a check about geometry.
+    let mut spec = LaunchSpec::new(&exe, ctx.out("band-scroll.trace.txt"));
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.env
+        .push((SHELL_DIAG_ENV.0.to_owned(), SHELL_DIAG_ENV.1.to_owned()));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+
+    let session = Session::launch(&spec, ctx.profile.trace_prefix)?;
+    report.note(format!(
+        "launched {} as pid {} at the harness's default width, deliberately NOT maximised",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(40);
+    let driver = Driver::new(session.window());
+
+    let trace = session.trace()?;
+    if declared(&trace, ui_rect, OVERFLOW).is_none() {
+        return Err(Error::new(format!(
+            "the File tab declares no `{OVERFLOW}` region, so this window is wide enough to show \
+             every group on the band and there is nothing to scroll. That is a correct ribbon and \
+             a check with no subject. Groups seen: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.group."))
+        )));
+    }
+    report.note("the band is short of width: the right scroll arrow is on screen");
+
+    // --- B: the subject is genuinely off the band --------------------------
+    if declared(&trace, ui_rect, ITEM).is_some() {
+        return Err(Error::new(format!(
+            "`{ITEM}` is already on the band at this width, so the case under test — a command \
+             the search has to WALK to — cannot occur in this run. Recalibrate this check against \
+             whichever File-tab command is furthest right; the items on the band are: {}.",
+            list(&declared_names(&trace, ui_rect, "ribbon.item.file."))
+        )));
+    }
+    report.note(format!(
+        "`{ITEM}` is not on the band as it stands, as required"
+    ));
+
+    // --- C: walk to it, and count the steps --------------------------------
+    let (found, seen) = search_the_band(&session, &driver, ui_rect, ITEM)?;
+    let Some(rect) = found else {
+        return Ok(Some(format!(
+            "the search walked the whole File band — {} scroll(s), {} rewind click(s), {} \
+             collapsed group(s) opened — and never found `{ITEM}`. Either the command is genuinely \
+             not registered in this build, or the walk stops early. Items it did see: {}.",
+            seen.scrolls,
+            seen.rewinds,
+            seen.popups,
+            list(&declared_names(
+                &session.trace().unwrap_or_default(),
+                ui_rect,
+                "ribbon.item.file."
+            ))
+        )));
+    };
+    report.note(format!(
+        "found `{ITEM}` at {rect:?} after {} scroll(s), {} rewind click(s) and {} collapsed \
+         group(s) opened",
+        seen.scrolls, seen.rewinds, seen.popups
+    ));
+
+    // THE assertion, and it is a PAIR. See the module header: the old
+    // search looked inside collapsed groups at the band's starting position,
+    // then scrolled once, then looked at the band **bare**. So a run only
+    // distinguishes the fix from the bug if it needed either a second scroll,
+    // or a collapsed group opened at a stop past the first.
+    let beyond_the_old_search =
+        seen.scrolls >= MIN_SCROLLS || (seen.scrolls >= 1 && seen.found_in_popup);
+    if !beyond_the_old_search {
+        return Err(Error::new(format!(
+            "`{ITEM}` was reached in {} scroll stop(s){}, which the single-click search this \
+             check exists to catch could have completed too. The application is fine; this check \
+             has lost its power because the File tab's layout moved. Recalibrate it against \
+             whichever command now needs either {MIN_SCROLLS} scrolls or a collapsed group opened \
+             after scrolling, and read this module's header before softening the condition.",
+            seen.scrolls,
+            if seen.found_in_popup {
+                " inside a collapsed group"
+            } else {
+                " on the band"
+            }
+        )));
+    }
+    report.note(format!(
+        "that walk is beyond the old single-click search: {} scroll(s){}",
+        seen.scrolls,
+        if seen.found_in_popup {
+            ", and the command was inside a collapsed group at that stop — the old code looked \
+             at the band bare after its one click"
+        } else {
+            ", where the old code clicked exactly once"
+        }
+    ));
+
+    // --- D: the rect was live ----------------------------------------------
+    //
+    // Not decoration. `ui-rect` is a change log, so a search that returned a
+    // FOSSIL — the rect a control had before it scrolled away — would satisfy
+    // every assertion above and aim a click at empty band. Pressing it and
+    // watching the window open is the only thing that distinguishes the two.
+    driver.click_at(frame_of(&session, &session.trace()?, ui_rect, ITEM)?.declared_center(rect))?;
+    session.settle(24);
+    let trace = session.trace()?;
+    if declared(&trace, ui_rect, BODY).is_none() {
+        return Ok(Some(format!(
+            "the search returned a rect for `{ITEM}` and clicking it declared no `{BODY}` region, \
+             so the coordinate was a fossil rather than the control's live position — the click \
+             landed on empty band. Regions declared this run: {}.",
+            list(&declared_names(&trace, ui_rect, "dialog:"))
+        )));
+    }
+    report.note("pressing the rect the search returned opened the About window: it was live");
+
+    let shot = ctx.out("band-scroll.png");
+    match crate::capture::window_to_png(&session, &shot) {
+        Ok(_) => {
+            report.artifact(shot);
+        }
+        Err(e) => {
+            report.note(format!(
+                "the window could not be captured ({e}); the trace assertions above still hold"
+            ));
+        }
+    }
+    Ok(None)
+}

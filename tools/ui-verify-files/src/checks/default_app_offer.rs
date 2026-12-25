@@ -1,0 +1,229 @@
+//! `default_app_offer` — **the ask-once offer reaches the screen, both its
+//! answers are reachable, and it does not come back once it has been answered.**
+//!
+//! Design and rationale: `docs/modules/ui-verify-files/checks/default_app_offer.md`.
+
+use crate::checks::driving::{declared, declared_names, frame_of, list};
+use crate::checks::{Check, CheckContext};
+use crate::error::{Error, Result};
+use crate::input::Driver;
+use crate::launch::{LaunchSpec, Session};
+use crate::report::CheckReport;
+
+/// `dialogs::defaultapp::REGION_BODY`, spelled as a literal because ui-verify
+/// deliberately does not link the shell.
+const BODY: &str = "defaultapp.body";
+/// The affirmative button — asserted, never pressed. See the module header.
+const ACTION: &str = "defaultapp.action";
+/// The checkbox O173 asks for by name.
+const DONT_ASK: &str = "defaultapp.dont-ask";
+/// *Not now* — the one route out that changes nothing outside pdfcer.
+const LATER: &str = "defaultapp.later";
+/// The line the dialog traces as it writes the answer down.
+const SETTLED: &str = "default-app-settled"; // ui-text-exempt: a trace event name, never displayed
+
+/// The file the sandbox's seed writes, relative to the executable.
+const SEEDED_PREFS: &str = "preferences.txt";
+
+/// See the module documentation.
+pub struct TheDefaultAppOfferIsAskedOnce;
+
+impl Check for TheDefaultAppOfferIsAskedOnce {
+    fn name(&self) -> &'static str {
+        "default_app_offer_is_asked_once"
+    }
+
+    fn defect(&self) -> &'static str {
+        "the offer to make pdfcer the default PDF program never appears, appears with its \
+         answer row off the bottom of the window, or comes back on the next launch after it \
+         has been answered — which turns a one-time question into the nagging this project \
+         refuses"
+    }
+
+    fn run(&self, ctx: &CheckContext) -> CheckReport {
+        CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
+    }
+}
+
+/// **Remove the sandbox's declined-in-advance preference.**
+fn clear_seed(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    let prefs = exe.parent()?.join("userdata").join(SEEDED_PREFS);
+    std::fs::remove_file(&prefs).ok().map(|()| prefs)
+}
+
+/// Launch the binary with the diagnostic trace on and **no document open**.
+fn launch(ctx: &CheckContext, exe: &std::path::Path, trace: &str) -> Result<Session> {
+    let mut spec = LaunchSpec::new(exe, ctx.out(trace));
+    spec.env.push((
+        ctx.profile.diag_env.0.to_owned(),
+        ctx.profile.diag_env.1.to_owned(),
+    ));
+    spec.allow_stale = ctx.allow_stale;
+    spec.source_root = ctx.source_root.clone();
+    Session::launch(&spec, ctx.profile.trace_prefix)
+}
+
+fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    let exe = crate::checks::shared::resolve_exe(ctx)?;
+    if !ctx.allow_input {
+        return Err(Error::new(
+            "input is disabled (--no-input). This check clicks a checkbox and a button inside a \
+             dialog. Reported as SKIPPED rather than passed.",
+        ));
+    }
+    let ui_rect = ctx
+        .profile
+        .vocab
+        .ui_rect_event
+        .ok_or_else(|| Error::new("the profile declares no ui-rect trace event."))?;
+
+    // --- A: plant the starting state, then launch --------------------------
+    match clear_seed(&exe) {
+        Some(path) => report.note(format!(
+            "removed {}, the preference every sandbox seeds to decline this offer in advance. \
+             Without this deletion the rest of this check would assert against a profile that \
+             has already answered the question.",
+            path.display()
+        )),
+        None => report.note(
+            "no seeded preference to remove — this profile had never been asked. That is the \
+             other legitimate starting state and the check proceeds unchanged.",
+        ),
+    };
+
+    let session = launch(ctx, &exe, "default-app-offer.trace.txt")?;
+    report.note(format!(
+        "launched {} as pid {} with NO document",
+        exe.display(),
+        session.pid()
+    ));
+    report.artifact(session.trace_path().to_path_buf());
+    session.settle(60);
+
+    // --- B: the regions ----------------------------------------------------
+    let trace = session.trace()?;
+    if declared(&trace, ui_rect, BODY).is_none() {
+        // One legitimate reason for this, and it is worth distinguishing
+        // from a defect: the machine running the sweep may ALREADY open PDFs
+        // with pdfcer, in which case the shell correctly answers no and there
+        // is nothing to drive. Reported as a skip, because a check that went
+        // red on a correctly-behaving build would be edited away inside a week
+        // — and the edit would take the real assertions with it.
+        return Err(Error::new(format!(
+            "no `{BODY}` region — the offer did not open. If this machine ALREADY opens PDFs \
+             with pdfcer then that is correct behaviour and there is nothing here to drive; the \
+             deciding value is Explorer's per-user `UserChoice` for `.pdf`. Regions declared \
+             this run: {}.",
+            list(&declared_names(&trace, ui_rect, "defaultapp"))
+        )));
+    }
+    report.note("the offer opened and declared its body");
+
+    // These three are published through `diag::ui_rect_visible`, which
+    // stays silent when the rect has been clipped out of its own viewport — so
+    // a declaration IS the visibility assertion, and no size has to be guessed
+    // at anywhere in this file. That is the whole of the operator's rule of
+    // 2026-09-10 — *"those buttons should always be available"* — expressed as
+    // something a harness can read.
+    for (region, what) in [
+        (ACTION, "the button that performs the changeover"),
+        (LATER, "the button that declines this time"),
+        (
+            DONT_ASK,
+            "the don't-ask-again checkbox O173 asks for by name",
+        ),
+    ] {
+        if declared(&trace, ui_rect, region).is_none() {
+            return Ok(Some(format!(
+                "the offer opened but did NOT declare `{region}` ({what}). That region is only \
+                 published when the control is inside its own clip rect, so the control is on \
+                 the window and off the screen. This is O171's defect in a second window: the \
+                 answer row must be allocated out of the window's rectangle BEFORE the body, \
+                 never after it. Regions declared: {}.",
+                list(&declared_names(&trace, ui_rect, "defaultapp"))
+            )));
+        }
+    }
+    report.note("the action, the decline and the checkbox are all declared, so none is clipped");
+
+    // --- C: the picture ----------------------------------------------------
+    // Layout and legibility have exactly one oracle and it is a rendered
+    // pixel. The trace above proves the rects exist; only this shows whether
+    // the window reads as a question.
+    let shot = ctx.out("default-app-offer.png");
+    match crate::capture::window_to_png(&session, &shot) {
+        Ok(_) => report.artifact(shot),
+        Err(e) => report.note(format!(
+            "the window could not be captured ({e}); the trace assertions above still hold"
+        )),
+    };
+
+    // --- D: answer it, by the route that changes nothing outside pdfcer ----
+    // `frame_of` rather than `session.frame()`: this dialog is a real OS
+    // viewport and its rectangles are relative to ITS origin. The numbers stay
+    // perfectly plausible when that conversion is skipped, which is why six
+    // checks once clicked hundreds of pixels from the control they named.
+    let box_rect =
+        declared(&trace, ui_rect, DONT_ASK).ok_or_else(|| Error::new("the checkbox vanished"))?;
+    let driver = Driver::new(session.window());
+    driver.click_at(frame_of(&session, &trace, ui_rect, DONT_ASK)?.declared_center(box_rect))?;
+    session.settle(15);
+
+    // Re-read: ticking the box may have re-laid the row out, and a coordinate
+    // read before an act that moves it is a stale number rather than an error.
+    let trace = session.trace()?;
+    let later_rect = declared(&trace, ui_rect, LATER).ok_or_else(|| {
+        Error::new(format!(
+            "`{LATER}` stopped being declared after the box was ticked"
+        ))
+    })?;
+    driver.click_at(frame_of(&session, &trace, ui_rect, LATER)?.declared_center(later_rect))?;
+    session.settle(30);
+
+    let trace = session.trace()?;
+    let Some(line) = trace.events(SETTLED).last() else {
+        return Ok(Some(format!(
+            "the offer was answered — the box ticked and *Not now* pressed — and traced no \
+             `{SETTLED}` line, so nothing was written. The next launch will ask again, which is \
+             the nagging the checkbox exists to stop."
+        )));
+    };
+    if line.get("dont_ask") != Some("true") {
+        return Ok(Some(format!(
+            "the checkbox was clicked and `{SETTLED}` reports dont_ask={}. Either the click \
+             missed the box, or the box's state is not the state the dialog writes down.",
+            line.get("dont_ask").unwrap_or_default()
+        )));
+    }
+    if line.get("saved") != Some("true") {
+        return Ok(Some(format!(
+            "`{SETTLED}` reports saved=false, so the answer was computed and never reached the \
+             preferences file. The offer will come back on the next launch. The preference store \
+             resolves beside the executable; a read-only directory does exactly this."
+        )));
+    }
+    report.note("the answer was written to the profile's preferences file");
+
+    // The session must DIE before the next one starts, or two copies of the
+    // program race for the same preferences file and phase E measures which of
+    // them wrote last. `Session`'s `Drop` kills the child.
+    drop(session);
+
+    // --- E: ask once means once --------------------------------------------
+    let second = launch(ctx, &exe, "default-app-offer.second.trace.txt")?;
+    report.artifact(second.trace_path().to_path_buf());
+    second.settle(60);
+    let trace = second.trace()?;
+    if declared(&trace, ui_rect, BODY).is_some() {
+        return Ok(Some(
+            "the offer was answered with the box ticked and it opened AGAIN on the next launch \
+             of the same profile. The preference WAS written — phase D read the trace that says \
+             so — therefore what failed is the READ: the shell's should-we-ask decision is not \
+             seeing what the dialog wrote. Check that both ends name the same key, and that the \
+             reader resolves this profile's own `userdata/` rather than a shared one."
+                .to_owned(),
+        ));
+    }
+    report.note("the second launch did not ask, which is the whole of \"ask once\"");
+    Ok(None)
+}

@@ -14,8 +14,9 @@ use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV};
-use crate::checks::save_copy::{FILE_TAB, SAVE, click_command, click_tab};
+use crate::checks::savedrive::{FILE_TAB, SAVE, click_tab};
 use crate::checks::scripteddrive::{aim, offscreen};
+use crate::checks::shared::click_command;
 
 /// The mode this check has to be in.
 const MODE: &str = "edit";

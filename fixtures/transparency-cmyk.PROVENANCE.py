@@ -5,7 +5,7 @@ renderer allocates a colorant (CMYK) compositing buffer for it.
 
 ## Why this fixture exists
 
-`tools/ui-verify/src/checks/blend_space.rs` —
+`tools/ui-verify-print/src/checks/blend_space.rs` —
 `BlendSpaceFallbackIsDisclosed`, the driven assertion for the operator's report
 of 2026-08-26 (*"seems I get different results depending on Zoom level … up to
 474% they are mismatched, but at 579% they match"*) — **SKIPPED on the full

@@ -34,6 +34,8 @@ pub mod region_press;
 pub mod ribbonpress;
 /// The annotations a saved file finally lists on its pages.
 pub mod savedannots;
+/// The File tab, its Save a copy command, and a tab click for any driver.
+pub mod savedrive;
 /// The zoom ladder and the closed-loop aim `scale_sweep` drives its battery
 /// with. Separate from it under R2; its header carries the seam.
 pub mod scale_aim;

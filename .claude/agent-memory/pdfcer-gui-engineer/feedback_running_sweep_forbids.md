@@ -59,7 +59,7 @@ about.**
 
 **Why:** 2026-09-13, mid-release. A 221-check driven sweep was an hour and a
 half in. To fill the wait I repaired a stale sentence in a **module header
-comment** in `tools/ui-verify/src/checks/raster_wall.rs` — a harness file, not
+comment** in `tools/ui-verify-view/src/checks/raster_wall.rs` — a harness file, not
 application code, and a comment at that, so it could not change a single byte of
 the binary under test. Chunk 161 then returned **rc=2** and the sweep **aborted**
 with 61 checks unrun:

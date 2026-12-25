@@ -8,7 +8,7 @@ multi-select has something to gather; noise, so scaling down really shrinks.
 Deterministic: the noise is a fixed linear congruential sequence; no
 timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/shrink_pictures.rs`.
+Driven by `tools/ui-verify-files/src/checks/shrink_pictures.rs`.
 
     page 0  /MediaBox [0 0 400 200]
             object 0  image /Im0 (object 5), 400 x 400 DeviceGray, FlateDecode,

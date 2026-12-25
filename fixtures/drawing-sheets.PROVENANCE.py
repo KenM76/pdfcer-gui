@@ -6,7 +6,7 @@ XMP packet, for the title-block properties and page-label checks.
 
 Deterministic: no timestamps, no randomness, no producer string.
 
-Driven by `tools/ui-verify/src/checks/info_entries.rs` (an added custom entry
+Driven by `tools/ui-verify-files/src/checks/info_entries.rs` (an added custom entry
 must reach both `/Info` and the XMP packet of the saved file) and
 `tools/ui-verify/src/checks/page_labels_follow.rs` (a moved or deleted sheet
 keeps its own label). `labelled-pages.pdf` will not do for the second: its

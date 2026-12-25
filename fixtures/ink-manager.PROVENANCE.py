@@ -5,7 +5,7 @@ File > Print > Ink Manager.
 
 Deterministic: no timestamps, no producer string.
 
-Driven by `tools/ui-verify/src/checks/ink_manager.rs`.
+Driven by `tools/ui-verify-print/src/checks/ink_manager.rs`.
 
 - A page group whose blending space is DeviceCMYK, so Output Preview
   composites in ink and lists one plate per spot.

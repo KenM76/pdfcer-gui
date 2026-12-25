@@ -3,10 +3,11 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/links.md`.
 
-use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
+use super::dimdrive::{click_on, press, run_on, ui_rect_event};
 use crate::checks::dimdrive::{into_view, type_into};
+use crate::checks::fixtures::{LINK_EDIT as FIXTURE, LINK_EDIT_ON_LINK as ON_LINK};
 use crate::checks::{Check, CheckContext};
-use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::coords::{CanvasMapping, DocPoint};
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -16,14 +17,6 @@ const ADD_INVOKE: &str = "mode.edit,edit.insert_link";
 const EDIT_INVOKE: &str = "mode.edit,file.properties";
 const REVIEW_INVOKE: &str = "mode.review,file.properties";
 const FOLLOWED: &str = "link-click"; // ui-text-exempt: a trace event name, never displayed
-pub(super) const FIXTURE: Fixture = Fixture {
-    file: "link-edit.pdf",
-    method: "Rebuild it with `python fixtures/link-edit.PROVENANCE.py`.",
-    page: PageGeometry {
-        width_pt: 400.0,
-        height_pt: 400.0,
-    },
-};
 const ADDED: &str = "add-link-applied"; // ui-text-exempt: a trace event name, never displayed
 const SELECTED: &str = "annot-select"; // ui-text-exempt: a trace event name, never displayed
 const RETARGETED: &str = "set-link-target-applied"; // ui-text-exempt: a trace event name, never displayed
@@ -46,8 +39,6 @@ const ADDRESS_WORD: &str = "target=uri:https://example.com/drawings";
 /// link at `[100 180 300 220]`.
 const DRAG_FROM: (f64, f64) = (100.0, 300.0);
 const DRAG_TO: (f64, f64) = (260.0, 340.0);
-/// Inside the fixture's link.
-pub(super) const ON_LINK: (f64, f64) = (200.0, 200.0);
 /// The fixture link's top-right corner, where its grip is centred, and where
 /// the drag lands.
 const LINK_CORNER: (f64, f64) = (300.0, 220.0);

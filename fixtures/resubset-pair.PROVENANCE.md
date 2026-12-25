@@ -13,6 +13,6 @@ program. Cutting the fonts with merging leaves one program holding `.notdef`,
 `A` and `C`.
 
 Used by `dialogs::recompress`'s tests and by
-`tools/ui-verify/src/checks/compact_fonts.rs`: switching on "Cut embedded
+`tools/ui-verify-files/src/checks/compact_fonts.rs`: switching on "Cut embedded
 fonts down to the characters used" must cut one program, merge the other copy
 into it, say so, and save that copy.

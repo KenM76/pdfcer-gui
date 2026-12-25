@@ -2,6 +2,50 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
 
+/// The files family's checks, from `ui-verify-files`, where the roster names them.
+pub use ui_verify_files::checks::{
+    augment_subset, compact_brotli, compact_classes, compact_closeness, compact_compare,
+    compact_content, compact_fonts, compact_pictures, compact_profile, compact_profile_fonts,
+    compact_reach, compact_round, compact_save, compact_target, compact_version, compact_web,
+    compare_documents, default_app_offer, dropped_file, dropped_pdf, dropped_text, embed_bundled,
+    embed_fonts, export_dxf, export_dxf_options, export_dxf_pages, export_form_data,
+    export_image_emf, export_image_jxl, export_image_plates, export_image_standard,
+    export_keep_text, export_remembered, export_tables_choices, export_tables_scripted,
+    export_text, export_word_scripted, import_text, info_entries, load_anomalies, new_document,
+    new_document_size, object_disagreements, open_in_acrobat, open_many, pagetree_guard,
+    properties_metadata, quit_unsaved, recovery_losses, repair_form_fonts, save_after_edit,
+    save_as, save_copy, save_in_place, shrink_pictures, smooth_pictures, store_appearances,
+    subset_glyph, title_build_stamp, unembed_fonts,
+};
+
+/// The view family's checks, from `ui-verify-view`, where the roster names them.
+pub use ui_verify_view::checks::{
+    band_scroll, box_sizes, canvas_user_unit, card_navigation, card_pages, card_switches, deep_pan,
+    deep_zoom, display_two_rows, edit_never_blanks, first_frame, fit_left_by_a_pan,
+    fit_places_the_view, max_zoom, off_page_blank_overhang, off_page_ceiling, off_page_census,
+    off_page_marquee, off_page_press, off_page_toggle, off_page_visible, off_page_wall,
+    off_page_zoom, off_sheet, page_cache, page_display_pref, page_display_recentres, page_prefetch,
+    page_previews_default, page_previews_pref, pan_refresh, progressive, raster_wall, read_mode,
+    read_mode_chrome, read_mode_exit, redraw_layout, render_diagnostics, scroll_input,
+    small_first_page, thumbnail_zoom, touch_fling, turned_region, wheel_flips_pages, zoom_burst,
+    zoom_gallery, zoom_keeps_place, zoom_notch_walk, zoom_out_keeps_place,
+};
+
+/// The print family's checks, from `ui-verify-print`, where the roster names them.
+pub use ui_verify_print::checks::{
+    band_cmyk, bilevel_pictures, blend_space, calibrated_cmyk_setting, field_text_cmyk,
+    graphics_pressure, ink_manager, link_cmyk, netprint_scripted, output_preview_press,
+    overprint_default, pdfx_claim, pen_cmyk, preflight_files, preflight_panel, prepress,
+    preview_fallback, preview_popout, preview_width, print_auto_paper, print_batch,
+    print_clip_claim, print_colour, print_dialog, print_direct, print_direct_compose,
+    print_dismissal, print_edges, print_icc, print_impose, print_impose_bands, print_impose_save,
+    print_ink, print_layout, print_paper, print_position, print_poster, print_presets,
+    print_preview_detail, print_preview_fit, print_preview_plates, print_preview_plates_answer,
+    print_preview_rule, print_remembered, print_route, print_running, print_saved_presets,
+    print_separations, print_service, print_shop, print_slow_printer, print_text, print_user_unit,
+    spots_flattened, widget_bg_cmyk,
+};
+
 /// The measure family's checks, from `ui-verify-measure`, where the roster names them.
 pub use ui_verify_measure::checks::{
     centre_line, centre_line_anchor, centre_line_ends, centre_mark, centre_mark_after,
@@ -72,37 +116,24 @@ pub mod annot_facts;
 /// handle, and it turns.
 pub mod annot_rotate;
 
-pub mod blend_space;
 /// View ▸ Display ▸ Highlight fields tints every fillable field, canvas only.
 pub mod button_looks;
-pub mod calibrated_cmyk_setting;
-pub mod card_navigation;
-pub mod card_pages;
-pub mod export_keep_text;
 /// The in-place field editor sets text in the field's own layout.
 pub mod field_carets;
 pub mod field_highlight;
 pub mod field_outline;
 pub mod fields_redrawn;
-pub mod off_page_blank_overhang;
-/// Output Preview says whether the page uses overprint.
-pub mod output_preview_press;
-pub mod overprint_default;
 pub mod paragraph_on_drawing;
 pub use ui_verify_core::checks::planted;
-pub mod repair_form_fonts;
 pub mod rich_copy;
 pub mod rich_fill;
 /// A selection dropped on another window is pasted there; Shift moves it.
 pub mod selection_drop;
-pub mod smooth_pictures;
 pub mod snapshot_picture;
 /// One text object split into one per line, and a split the engine refuses.
 pub mod split_lines;
-pub mod spots_flattened;
 /// A document tab dragged off the strip moves or tears off, keeping its page.
 pub mod tab_drag;
-pub mod touch_fling;
 pub mod undrawn_fields;
 
 pub mod checkbox_resize;
@@ -111,37 +142,15 @@ pub mod comment_popup;
 
 pub use ui_verify_core::checks::comments_census;
 
-pub mod band_cmyk;
-pub mod bilevel_pictures;
-pub mod compact_brotli;
-pub mod compact_classes;
-pub mod compact_closeness;
-pub mod compact_compare;
-pub mod compact_content;
-pub mod compact_fonts;
-pub mod compact_pictures;
-pub mod compact_profile;
-pub mod compact_profile_fonts;
-pub mod compact_reach;
-pub mod compact_round;
-pub mod compact_target;
-pub mod compact_version;
-pub mod compact_web;
 pub mod filelink_prompt;
 pub mod freehand_arrowheads;
 pub mod freehand_detail;
 pub mod ink_stroke_edit;
 pub mod line_end_shape;
-pub mod link_cmyk;
 pub mod objects_multiselect;
 pub mod panels_follow;
-pub mod pen_cmyk;
 pub mod point_click_delete;
-pub mod shrink_pictures;
-pub mod store_appearances;
 pub mod weblink_prompt;
-
-pub mod compact_save;
 
 /// Doc-only: how a check is written and what makes one admissible.
 pub mod conventions;
@@ -153,12 +162,8 @@ pub mod bates_scripted;
 /// Double-clicking a text box edits the text (O70).
 pub mod double_click_text;
 pub mod double_click_text_scripted;
-pub mod export_tables_choices;
-pub mod export_tables_scripted;
-pub mod export_word_scripted;
 pub mod extract_pages_labels;
 pub mod labels_scripted;
-pub mod netprint_scripted;
 pub mod pagestamps_scripted;
 /// Pages ▸ Split… writes the files its preview listed, by each rule.
 pub mod split_pages;
@@ -170,7 +175,7 @@ pub use ui_verify_core::checks::region_press;
 pub use ui_verify_core::checks::shared;
 pub use ui_verify_core::checks::worddrive;
 pub use ui_verify_core::checks::{
-    addtextdrive, chunks, clipdrive, docpropsdrive, dropdrive, fixtures, passworddrive,
+    addtextdrive, chunks, clipdrive, docpropsdrive, dropdrive, fixtures, passworddrive, savedrive,
 };
 
 pub use ui_verify_core::checks::ribbonpress;
@@ -182,28 +187,13 @@ pub use ui_verify_core::checks::scriptedmarks;
 
 pub mod drop_onto_thumbnails;
 
-pub mod embed_bundled;
-
-pub mod embed_fonts;
-
-/// Export to DXF: the file reaches disk, and its contents agree with the
-/// counts the shell reported.
-pub mod export_dxf;
-pub mod export_dxf_options;
-pub mod export_dxf_pages;
-pub mod export_image_standard;
-pub mod small_first_page;
 pub mod system_theme;
 pub mod tab_glyphs;
 pub mod tab_keeps_mode;
 pub mod tab_keeps_position;
 pub mod tabs_look;
 
-pub mod export_form_data;
-
 pub mod foreign_icon_name;
-
-pub mod import_text;
 
 /// **Insert blank pages** — several sheets land as separate page objects, of
 /// the chosen size, and one undo removes them.
@@ -211,13 +201,9 @@ pub mod insert_blank_pages;
 
 pub mod line_weights;
 
-pub mod load_anomalies;
-
 pub use ui_verify_core::checks::picking;
 
 pub use ui_verify_core::checks::reaching;
-
-pub mod recovery_losses;
 
 pub mod copy_as_vector;
 pub mod copy_as_vector_scripted;
@@ -230,11 +216,6 @@ pub mod vector_paste_cut;
 // so a radio that draws and does not bind hands the operator a file those
 // programs open as an empty frame. ⬜ NOT RUN — see the module header, which
 // says so in its own words rather than leaving an absent result to imply it.
-pub mod export_image_emf;
-/// File ▸ Export image writes JPEG XL.
-pub mod export_image_jxl;
-/// File > Export image writes one EMF per separation plate.
-pub mod export_image_plates;
 pub mod highlight_shapes;
 pub mod page_crop_boxes;
 pub mod page_crop_even;
@@ -242,10 +223,6 @@ pub mod page_crop_white;
 pub mod region_commands;
 /// The Region tool's right-click menu offers every region verb.
 pub mod region_menu;
-
-pub mod export_remembered;
-
-pub mod export_text;
 
 pub mod field_menu;
 
@@ -301,8 +278,6 @@ pub mod typedturn;
 /// three checks that author a field and then try to select it.
 pub mod formaim;
 
-pub mod graphics_pressure;
-
 /// Insert an image: the picture reaches the page, and the resolution the
 /// window promised is the one the document reports.
 pub mod insert_image;
@@ -330,13 +305,9 @@ pub mod markup_shapes;
 /// An open dock's hide arrow sits on its inner edge, clear of every tab.
 pub mod hide_arrow;
 
-pub mod progressive;
-
 pub mod read_image_copy;
 
 pub mod smart_select;
-
-pub mod unembed_fonts;
 
 pub mod widget_dash;
 pub mod widget_move;
@@ -368,74 +339,26 @@ pub mod menu_icons;
 /// O222.
 pub mod navigate_commits_text;
 
-pub mod new_document;
-
-pub mod new_document_size;
-
 /// The text pen's CMYK and opacity reaching the saved run.
 pub mod add_text_ink_scripted;
 /// A clicked text object's opacity, read, set and saved.
 pub mod text_opacity_scripted;
 
-/// **The operator can FIND OUT a sheet has content beside it** — the off-page census.
-pub mod off_page_census;
-
-/// Off-page content never costs the operator his zoom (O218, O221).
-pub mod off_page_ceiling;
-
-/// **A band dragged into the grey margin reaches an object off the page** (O92).
-pub mod off_page_marquee;
-
-pub mod off_page_press;
-
-pub mod off_page_toggle;
-
-pub mod off_page_visible;
-
-pub mod off_page_wall;
-
-pub mod off_page_zoom;
-
-pub mod off_sheet;
-
-pub mod turned_region;
-
-pub mod page_cache;
-
 pub mod page_clipboard;
 
-pub mod page_display_pref;
-
-pub mod page_display_recentres;
-
-pub mod info_entries;
 pub mod page_labels_follow;
 pub mod page_ops;
-
-pub mod page_prefetch;
-
-/// A fresh profile draws page previews with no time limit.
-pub mod page_previews_default;
-pub mod page_previews_pref;
 
 /// Fit onto a new sheet scales the drawing by the factor the window quoted.
 pub mod page_scale;
 
 pub mod page_size;
 
-pub mod pagetree_guard;
-
-pub mod quit_unsaved;
-
-pub mod save_as;
-
 pub mod tab_navigation;
 
 pub mod tab_object_ring;
 
 pub mod unshare_form;
-
-pub mod display_two_rows;
 
 pub mod field_shading;
 
@@ -448,7 +371,6 @@ pub mod annot_flags;
 pub mod attach_file;
 /// Attach a WAV recording to a page from Markup.
 pub mod attach_sound;
-pub mod box_sizes;
 /// Choose a check box's mark from Properties.
 pub mod check_mark;
 /// Give a multi-select list several default choices from Properties.
@@ -459,14 +381,10 @@ pub mod clear_pixels;
 pub mod cross_window_comment;
 /// A selection copied in one window pastes as objects in another.
 pub mod cross_window_paste;
-/// Document properties says which page boxes were not used as written.
-/// One edit re-renders only its page, never blanks a picture and never blocks.
-pub mod edit_never_blanks;
 pub mod field_extras;
 pub mod field_notes;
 /// A text field calculated from others and given a range, from Properties.
 pub mod field_scripts;
-pub mod field_text_cmyk;
 pub mod form_by_name;
 pub mod form_fill;
 pub mod form_fillable;
@@ -479,8 +397,6 @@ pub mod forms_spotlight;
 pub mod forms_style;
 /// A field's alignment chosen, then handed back to what the form states.
 pub mod inherited_alignment;
-/// File ▸ Print ▸ Ink Manager: alias and convert spot inks.
-pub mod ink_manager;
 /// Mark an insertion with a caret from Markup.
 pub mod insert_text;
 /// Put a selected object or annotation on a layer.
@@ -498,54 +414,13 @@ pub mod markup_flatten;
 /// Markup ▸ Media clip: a dragged region carries the clip, its type and its choices.
 pub mod media_clip;
 pub mod new_radio_mark;
-/// The Objects panel says where its list and the page disagree.
-pub mod object_disagreements;
-/// Open several documents from one Open.
-pub mod open_many;
 pub mod page_boxes;
 /// The colour render notes and View ▸ Display ▸ Skip tiny details.
 pub mod page_boxes_view;
 pub mod page_print_boxes;
-pub mod pdfx_claim;
 /// The Objects panel says where each placed drawing on the page is drawn.
 pub mod placed_drawings;
-/// The Preflight panel's report and profile files.
-pub mod preflight_files;
-/// The Preflight panel: run, jump to a finding, fix.
-pub mod preflight_panel;
-/// File ▸ Print's Fix hairlines, Flatten transparency and Convert colours.
-pub mod prepress;
-/// Batch print sends each picked file as its own job.
-pub mod print_batch;
-/// Print in grey or black only.
-pub mod print_colour;
-/// Hard edges on printed sheets at print resolution, and Edge smoothing.
-pub mod print_edges;
-/// Print through an ICC printer profile, or proof a press.
-pub mod print_icc;
-/// Several pages per sheet, and booklets.
-pub mod print_impose;
-/// Several booklets per printed sheet: bands, cut marks, sides, steps.
-pub mod print_impose_bands;
-/// Imposition… saves the laid-out sheets as a new PDF.
-pub mod print_impose_save;
-/// An oversized printed sheet composites in ink, in row bands.
-pub mod print_ink;
-pub mod print_presets;
-/// Print obeys paper's annotation flags and the file's Print layer usage.
-pub mod print_preview_rule;
-/// Plain pages go as vector graphics; Print as image sends pictures.
-pub mod print_route;
-/// A print-only header or footer reaches the printed copy.
-pub mod print_running;
-pub mod print_saved_presets;
-pub mod print_shop;
-pub mod print_slow_printer;
-/// Text as text sends characters in the document's own fonts.
-pub mod print_text;
 pub use ui_verify_core::checks::properties_pane;
-/// A redraw says what it did to a field's text.
-pub mod redraw_layout;
 /// Propose replacement words for selected text from Markup.
 pub mod replace_text;
 /// The ribbon's words: page display, Find, Selection and the collapsed groups.
@@ -554,9 +429,6 @@ pub mod static_xfa_fill;
 pub mod tab_tips;
 /// The Tags panel: the tree, picking, the outline.
 pub mod tags_pick;
-/// The page thumbnails zoom without a blank tile.
-pub mod thumbnail_zoom;
-pub mod widget_bg_cmyk;
 
 pub mod layers_membership;
 
@@ -569,59 +441,16 @@ pub mod dock_drop;
 pub mod panel_carry;
 pub mod panel_float;
 
-pub mod preview_popout;
-/// Operator request O238: poster printing.
-pub mod print_poster;
-pub mod print_preview_detail;
-
-/// `/UserUnit` pages printed at their physical size.
-pub mod canvas_user_unit;
-pub mod print_auto_paper;
-/// Send the PDF itself reaching a printer that reads PDF.
-pub mod print_direct;
-/// Send the PDF itself handing a printer sheets the engine composed.
-pub mod print_direct_compose;
-/// Colour ▸ Separations printing one sheet per ink.
-pub mod print_separations;
-pub mod print_service;
-pub mod print_user_unit;
-
-pub mod print_clip_claim;
-pub mod print_position;
-
-pub mod print_dialog;
-
-pub mod print_dismissal;
-
-pub mod print_layout;
-
-pub mod print_preview_fit;
-pub mod print_preview_plates;
-pub mod print_preview_plates_answer;
-
-pub mod print_paper;
-
-pub mod print_remembered;
-
-/// The Properties panel's document-metadata half: a title typed into it
-/// reaches the file, and an undo takes it back out of the box too.
-pub mod properties_metadata;
-
 /// `OPERATOR_REQUESTS.md` O123 part 2, driven — every control the Tool
 /// panel held is on screen in Properties, its new home.
 pub mod properties_tool;
 
 pub mod qat_icons;
 
-pub mod read_mode;
-
 pub mod tab_order_drag;
 
 pub mod page_tabs_chooser;
 
-pub mod title_build_stamp;
-
-pub mod render_diagnostics;
 pub mod reopen_where_left;
 
 pub mod bezier_handle;
@@ -635,25 +464,12 @@ pub mod clipboard_mode;
 
 pub mod clipboard_text;
 
-/// **The operator's own MAX_PIXMAP_EDGE failure, driven** — zoom past the
-/// ceiling and assert the page still renders.
-pub mod deep_pan;
-
-pub mod deep_zoom;
-
 pub mod deeper_rung_delete;
 
 /// What another program copied becomes a new PDF, or pages after this one.
 pub mod clip_pages;
 /// In Review a dropped picture or drawing becomes a stamp; Read places nothing.
 pub mod drop_stamp;
-/// A picture dropped on a page lands where it was dropped, through the
-/// scripted pointer's `drop` step.
-pub mod dropped_file;
-/// A PDF dropped on an open document asks whether to open, insert or place it.
-pub mod dropped_pdf;
-/// A text file dropped on the window becomes pages after the one on screen.
-pub mod dropped_text;
 /// A form's pages inserted into a plain document bring their fields.
 pub mod insert_fields;
 /// Pages inserted from a file bring their bookmarks and named destinations.
@@ -671,18 +487,8 @@ pub mod enter_newline;
 pub mod escape_commits_text;
 pub mod escape_finishes_a_run;
 
-pub mod first_frame;
-
-pub mod fit_left_by_a_pan;
-
-pub mod fit_places_the_view;
-
 /// The **typed** route to a resize — the Properties panel's X/Y/W/H fields.
 pub mod geometry_fields;
-
-/// **The zoom readout is a button now, and buttons must be proved to do
-/// something** — O24.
-pub mod max_zoom;
 
 pub mod move_line_of_text;
 
@@ -690,15 +496,7 @@ pub mod multi_node;
 
 pub mod object_clipboard;
 
-pub mod pan_refresh;
-
-pub mod raster_wall;
-
 pub mod reach_out;
-
-pub mod read_mode_chrome;
-
-pub mod read_mode_exit;
 
 pub use ui_verify_core::checks::redact_menu;
 
@@ -737,8 +535,6 @@ pub use ui_verify_core::checks::scale_aim;
 
 pub mod scripted_keys;
 
-pub mod preview_width;
-
 // The band's PROPORTIONS against `mockups/pdfcer-shell.html`, and the two
 // claims about it that only a rendered screenshot can settle: a resting
 // control drawn with no frame, and a control drawn with no glyph. UNRUN --
@@ -750,13 +546,6 @@ pub mod rotate;
 pub mod shape_preview;
 
 pub mod autosize_overflow;
-
-pub mod save_copy;
-
-pub mod save_in_place;
-
-/// **Does scrolling a long way cost the canvas its pointer input?**
-pub mod scroll_input;
 
 /// **The selection filter is load-bearing, not decorative** — switching a
 /// class off changes what the next click on the same pixel selects.
@@ -774,10 +563,6 @@ pub mod tool_row;
 /// O232: the coloured-icons option is off by default and reaches the icons when on.
 pub mod colour_icons;
 
-pub mod wheel_flips_pages;
-
-/// A letter a subset lacks is added from its installed face.
-pub mod augment_subset;
 /// Arrow keys in a text draft move neither focus nor the page.
 pub mod draft_arrows;
 /// Undo, redo, word delete, Tab, paste, select-all and save inside a draft.
@@ -796,12 +581,8 @@ pub mod hand_breaks;
 pub mod ime;
 /// A key typed mid-line is previewed where the commit puts it.
 pub mod mid_line_preview;
-/// Open in Acrobat asks, cancels cleanly, and hands the file to the configured viewer.
-pub mod open_in_acrobat;
 /// Edge keys and multi-line paste open a line's paragraph; recognised Enter declines.
 pub mod paragraph_joins;
-/// A stand-in preview is the text's size, and the status bar says why.
-pub mod preview_fallback;
 /// The Find bar's Replace and Replace all, and Replace all as one undo.
 pub mod replace_all;
 /// A comment stored as formatted text names its formatting in the panel.
@@ -810,8 +591,6 @@ pub mod rich_comment;
 pub mod selection_gestures;
 /// A strikethrough says where its line's height came from.
 pub mod strike_source;
-/// A letter an embedded subset outlines but never showed can be typed.
-pub mod subset_glyph;
 /// Part of a tagged paragraph underlined: the structure tree's gap is said.
 pub mod tagged_underline;
 /// Text-tool clicks reach a note, a field or a scan's remedy.
@@ -826,14 +605,6 @@ pub mod window_move;
 /// A document moved to another window keeps its undo history.
 pub mod window_undo;
 pub mod word_styles;
-
-pub mod zoom_burst;
-pub mod zoom_gallery;
-pub mod zoom_notch_walk;
-
-pub mod zoom_keeps_place;
-
-pub mod zoom_out_keeps_place;
 
 /// **Opening a second PDF adds a tab, and the tab switches to it** — the
 /// registration half of multi-document, which no unit test can observe.
@@ -871,8 +642,6 @@ pub mod paste_text;
 /// Every kind of form field loses its border through Properties' No border.
 pub mod widget_no_border;
 
-pub mod band_scroll;
-
 pub mod block_nav;
 pub mod table_nav;
 
@@ -883,8 +652,6 @@ pub mod bookmark_dest;
 
 pub mod bookmark_edit;
 
-/// Every graphics-card switch is in one window beside its status.
-pub mod card_switches;
 pub mod settings_minify;
 pub mod settings_nav;
 /// A shortcut changed in Settings reaches the keys and survives a restart.
@@ -914,17 +681,11 @@ pub mod comment_note;
 
 pub mod custom_stamp;
 
-/// **O173's ask-once offer**, and the only check in the suite that has to
-/// UNDO the sandbox's own seed before it can measure anything — see its header.
-pub mod default_app_offer;
-
 pub mod dialog_windows;
 
 pub mod draft_selection;
 
 pub mod marquee_table;
-
-pub mod save_after_edit;
 
 pub mod settings_sun_disc;
 pub mod settings_text_size;
@@ -938,10 +699,6 @@ pub mod stamp_collection;
 pub mod stamp_dialog_reopen;
 
 pub mod stamp_size;
-
-/// **O326** — Tools > Compare lists an older version's changes, jumps to one
-/// and marks them as comments.
-pub mod compare_documents;
 
 pub mod stamp_size_properties;
 
