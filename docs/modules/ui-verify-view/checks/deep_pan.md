@@ -45,6 +45,12 @@ broken.**
 The wheel is unconditional — no tool, no modifier, no button — so a view
 that does not move under it is unambiguously the application's fault.
 
+# In brief
+
+Every piece of the region tier has unit tests, and all of them pass with
+nothing calling the strategy. A complete unreachable mechanism is indistinguishable from a
+working one from inside a test suite.
+
 ## Item notes
 
 ### `const CELLS_PT`

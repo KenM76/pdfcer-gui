@@ -91,6 +91,16 @@ flip to PDF space with `page.height_pt - y` before handing a point to
 `CanvasMapping::doc_to_window`, exactly as they did before this module
 existed.
 
+# In brief
+
+Its header carries the rule in full: authoring a field leaves it
+SELECTED (`OPERATOR_REQUESTS.md` O53) and `canvas::forms::select_click`
+traces only on a CHANGE, so clicking the field just placed asks the program
+to announce a selection that has not moved — a silence that looks exactly
+like a broken hit test and is not one. Every such check clears the
+selection on blank paper first, which also makes it assert both halves of
+`select_click`'s own table rather than one.
+
 ## Item notes
 
 ### `const TARGET_LINE`

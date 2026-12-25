@@ -83,3 +83,14 @@ could plausibly be what committed the draft.
   unasserted.
 * **The Edit-mode caret only.** A form field's editor carries text too and
   settles by its own path; `checks::form_field` drives that one.
+
+# In brief
+
+Typed text that shows only after another click on the page is not a
+rendering fault: the draft was never committed, and the sheet correctly
+draws a document that does not contain it. Its
+oracle is the engine's own commit line, because the broken build produces
+the tool change and no commit at all.
+
+⚠ It types at the real keyboard, so it cannot share the desktop with
+anyone: a driven run needs the machine to itself.

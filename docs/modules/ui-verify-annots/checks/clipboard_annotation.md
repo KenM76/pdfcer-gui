@@ -74,6 +74,16 @@ key by key in `canvas::clipboard::tests`, where the dictionary is readable.
 From out here the trace carries no dictionary and inventing an oracle for
 one would be a proxy.
 
+# In brief
+
+The failure it guards (O18) is not in any function's return value: it is
+in WHICH OF TWO HANDLERS reaches the OS last. A trace cannot see that either — `text-copy source=selection` can be
+emitted truthfully by a frame whose clipboard is then overwritten.
+**The annotation clipboard** — a sticky note, a stamp, a text box, a
+link or a file attachment carried to another drawing with its baked
+appearance intact. ⬜ **NOT RUN**; its module header says so in its own
+words rather than leaving an absent result to imply it.
+
 ## Item notes
 
 ### `const MODE`

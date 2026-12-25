@@ -59,3 +59,13 @@ appears on the correct build and on the wrong one alike.
 * **A draft orphaned by a document-tab switch.** A canvas draft is context
   global, so switching documents mid-draft is a separate and unaddressed
   question; nothing here exercises it.
+
+# In brief
+
+Both halves are the assertion. The operator's case for committing is that
+the mistake it can cause is the cheap one, so a build that committed and
+could not undo would have swapped an unrecoverable loss for an
+unrecoverable gain.
+
+⚠ It types at the real keyboard, so it cannot share the desktop with
+anyone: a driven run needs the machine to itself.

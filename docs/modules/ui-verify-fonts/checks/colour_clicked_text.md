@@ -87,6 +87,13 @@ and that is this check's calibration point: a 5 pt title-block run at PDF
 
 # THE FALSIFICATION TABLE — what to break, and what must go red
 
+# In brief
+
+⚠ The swatch it aims at sits below the fold of a Properties panel whose
+first section is three always-on switches, so the check must scroll before
+it can click. Its falsification table is unexercised: driven-and-green
+is not the same as known-to-notice.
+
 ## Item notes
 
 ### `const STYLE_ROWS`

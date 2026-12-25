@@ -101,6 +101,15 @@ filled rather than being silent about it.
 
 Measured on this machine: 2560 × 1000 → **3440 × 1440** → 2560 × 1000.
 
+# In brief
+
+Named `read_mode_chrome` rather than `read_mode` because [`read_mode`]
+holds that name, and the two are about genuinely
+different things: that one is `mode.read`'s **capability** gate (a click in
+Read must not select), this one is `view.read_mode`'s **chrome** toggle (the
+ribbon and the docks stop being drawn). `app::window` §1 carries the
+argument for why those are two commands rather than a duplicate.
+
 ## Item notes
 
 ### `const FULLSCREEN_EVENT`

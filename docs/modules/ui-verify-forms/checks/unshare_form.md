@@ -204,6 +204,27 @@ that `other=0`, **and** that the `unshare-form` funnel line — which
 say: the press arrived, the document was measured, the verb chose not to
 act, and nothing was written. No one of them says it alone.
 
+# In brief
+
+Two things set it apart from its neighbours. It **presses a
+context-menu row**, which is possible only because pdfcer's menus publish a
+`ui_rect` per row — without one there is no coordinate to aim at and the
+whole "does the row do the thing" question cannot be asked. And its subject
+is a command whose SUCCESS is invisible: the copy `unshare_form` makes is
+byte-identical to the original, so a page that was unshared renders
+pixel-for-pixel as one that was not, and *"nothing appeared to happen"* is
+what a pass and every possible failure look like alike.
+
+**A pair rather than one check, and the pairing is the point.** The
+command's two outcomes are decided by a property of the *file* — is this
+form drawn on any other page — so each case needs its own fixture, and a
+single check could only ever exercise one of them. ⚠ A check named for the
+shared case but pinned to a document with exactly one invocation asserts
+that "every other invocation site" is byte-identical about an EMPTY set,
+and passes for that reason; each fixture is pinned so that cannot happen. Whenever a behaviour is selected by the
+input document rather than by the gesture, the fixture IS the test, and one
+fixture is half of it.
+
 ## Item notes
 
 ### `const SHARED_FIXTURE`

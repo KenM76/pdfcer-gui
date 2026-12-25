@@ -188,6 +188,15 @@ control after it. What expired is the justification's tense, not the choice.
 > right of a run's box and 99 pt below it both resolved that same run. Filed
 > rather than worked around.
 
+# In brief
+
+The only check in the suite that takes its **negative control through the
+same instrument in the same process**: it commits an edit the engine refuses
+and asserts the `⊗` slot drew, then commits one that succeeds and asserts it
+did **not**. Its header carries why a one-sided reading of that region is not
+a verdict, and why the tempting `Identity-H` forecast is falsified by
+`pdfcer-core`'s own fixture.
+
 ## Item notes
 
 ### `const INVOKE`

@@ -116,6 +116,15 @@ the ladder's shape: in Edit the annotation rung below is reachable too, so
 the check reads the decline's `reason=` key rather than settling for *"a
 decline happened"*.
 
+# In brief
+
+The form-field sibling of [`annot_delete_gate`]. A field's delete is gated
+on three surfaces of its own — the condition's guard, the `canvas.field`
+menu's `visible_when` and the Delete key's field rung — so the annotation
+gate passing says nothing about them. This
+aims at the merged signature widget in the SAME fixture pair that check
+steers away from, and asserts the branch it avoids.
+
 ## Item notes
 
 ### `const INVOKE`

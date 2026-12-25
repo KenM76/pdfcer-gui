@@ -181,6 +181,16 @@ and on a fixed build the clamp prevents the blank frame — so it is only
 reachable on a deliberately broken binary, and it is left uncovered and said
 so here instead of being asserted vacuously.
 
+# In brief
+
+Its header carries the sign flip that made the measured anchor `(1199.50,
+−0.54)` look like it was on the page when it was half a point off the top of
+it, why the initial aim's magnitude is deliberately not load-bearing, and
+why `DESIGNS.md`'s own obligation to *"confirm a page-flip gesture does
+nothing"* is wrong — that gesture is gated on a non-default preference, so it
+does nothing on any build and would have been recorded as evidence about the
+clamp.
+
 ## Item notes
 
 ### `const VK_CONTROL`

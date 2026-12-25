@@ -71,6 +71,13 @@ the wording, the harness owns the reachability.
 with `pdfcer dump-object` and an independent page-tree walk, and it is
 recorded in the engine request. Nothing in this repository can drive Acrobat.
 
+# In brief
+
+Its header carries the two things a reader has to know before touching it:
+the fixture is **pinned** and nested, because on a flat page tree the defect
+cannot occur and this check would pass against a build carrying it in full;
+and it has ⬜ **NOT BEEN RUN**.
+
 ## Item notes
 
 ### `const INVOKE`

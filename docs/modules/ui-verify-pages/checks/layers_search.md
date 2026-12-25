@@ -69,3 +69,12 @@ Every one of those was falsified by planting the inverted behaviour. What
 **no** unit test can say is whether the field is on screen — and that is
 precisely what this check is for. The division is deliberate: the pure
 rule to the sweep, the existence of the control to the driven run.
+
+# In brief
+
+A unit test that asserts an adapter's calls **refuse** is correct while
+the backing crate is unlinked and holds the defect in place once it is
+linked: a green suite defending the absence of the feature. Only driving
+shows the field reachable.
+**The Layers panel's search field is on screen and reachable** — O126.
+Its header carries why the check refuses to pass on an absence.

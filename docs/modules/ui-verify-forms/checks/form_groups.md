@@ -117,6 +117,12 @@ either the panel stopped listing an interior the engine can see or the
 fixture was regenerated wrong. Both are red, and a silent pass is the one
 outcome this phase must never produce again.
 
+# In brief
+
+Its subject is the shape a unit test cannot see: the correct behaviour is an
+**absence**, and a test asserting "the query returns Some" passes on a build
+where nothing calls the query. Its header carries both fixtures' arguments.
+
 ## Item notes
 
 ### `const CERTIFIED`

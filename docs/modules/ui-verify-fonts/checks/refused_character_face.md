@@ -183,6 +183,20 @@ that the block drew, and that the character it drew about is the one that was
 refused. The wording is held by unit tests in `crate::text::panels::face` and
 by `check-ui-strings.sh`.
 
+# In brief
+
+A chooser built from `preview_font_resources`, which enumerates the
+*page's own* `/Font` resources, cannot offer a face the page lacks, so the
+capability would be absent from every surface in the program. Its header carries the six
+links and names the fourth as the one worth writing the check for on its own
+— pdfcer embeds nothing, so the text is drawn with the READER'S copy of the
+face, and a disclosure that is catalogued, unit-tested and never painted has
+discharged nothing.
+**A refused character offers the face that can type it** — the engine
+refuses by name when a run's font carries no code for a character, and
+this joins that refusal to the chooser one panel away, which offers faces
+that do carry it (O141).
+
 ## Item notes
 
 ### `const INVOKE`

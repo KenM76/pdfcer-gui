@@ -108,6 +108,12 @@ the document scrolls and the page does, so a fixed aim point drifts off the
 sheet as the very thing under test happens — which is the same mistake in a
 smaller form.
 
+# In brief
+
+The experiment that decides whether O23's pasteboard failure is a feature
+problem or a defect the operator already meets. It reproduces from an
+ordinary wheel scroll with no pasteboard in the build, or it does not.
+
 ## Item notes
 
 ### `const UNAVAILABLE_EVENT`

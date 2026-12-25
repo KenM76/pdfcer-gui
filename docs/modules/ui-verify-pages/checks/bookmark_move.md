@@ -86,6 +86,13 @@ see [`visible_rows`] and the incident it carries.
 
 [`OutlinePlacement::LastChild`]: https://docs.rs/pdfcer-core
 
+# In brief
+
+Its header carries the two oracles no unit test can reach: the moved row's
+**level**, which a reorder cannot produce however wrong it is, and the
+**disagreement** between the panel's item count and the number of rows it
+draws after a collapse — which is the whole of *"the sign is honoured"*.
+
 ## Item notes
 
 ### `const PARENT_KEYS`

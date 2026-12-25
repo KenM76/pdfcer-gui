@@ -120,6 +120,21 @@ them works is a different question with its own check, and O198's sentence is
 about the first one — *"that entire area is always greyed out"* is a
 complaint about a surface, not about an outcome.
 
+# In brief
+
+Its twin, [`font_group`], pins `fixtures/paragraph.pdf` on purpose, because its subject
+is a discoverability route and a route has to be asserted on a page whose
+contents are known. This one honours `--pdf` and `--doc-point` and has no
+fallback, because its subject is the opposite question: does the route
+survive a 36-sheet export whose faces are subset, whose labels are 5 pt and
+whose first page carries 5,899 paths against 4 text objects.
+
+Read as a PAIR. Green here and red there is a fixture problem; red here
+and green there is something about real drawings; both red is a regression.
+That diagnosis is why there are two checks rather than one parameterised
+one — `OPERATOR_REQUESTS.md` O198 is an operator reporting a feature that
+was green on a fixture and unusable on his file.
+
 ## Item notes
 
 ### `const PROPERTIES_TAB`

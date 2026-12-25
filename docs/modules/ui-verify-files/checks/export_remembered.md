@@ -158,6 +158,14 @@ two runs disagreeing about `suggestion=`, which would mean the control and
 the seeded measurement were taken against different pages. Each says which,
 and none of them is reported as a pass.
 
+# In brief
+
+Two launches: a CONTROL over a reset preferences file, to MEASURE this
+build's shipped export defaults, then a seeded one. Any seeded value
+that turns out to equal its measured default is reported as a SKIP
+naming it, because that field would read back correctly whether the
+file was consulted or ignored.
+
 ## Item notes
 
 ### `const INVOKE_LIST`

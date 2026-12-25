@@ -52,6 +52,13 @@ out the two answers that are wrong by a whole document (the start and the
 end). It does not verify the *content* of the inserted sheets; that is
 `pdfcer-core`'s `insert_pages` and it has its own corpus.
 
+# In brief
+
+Two registrations, one implementation: the unmodified drag must **copy** and
+the Shift-held drag must **move**. Running only one would pass against a
+build that always did the same thing, which is exactly what a modifier read
+at the wrong moment produces.
+
 ## Item notes
 
 ### `const DWELL`

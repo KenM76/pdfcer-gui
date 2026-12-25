@@ -68,6 +68,15 @@ It also does not assert that a raster **completed** — only that one was
 ordered. A check needing a finished raster waits for the application's own
 `render-async-done`.
 
+# In brief
+
+Its header carries why it never counts `spelled=yes` lines: the seam runs
+before the collector and emitted one for a rung whose effect was overwritten
+later in the same frame — and the broken run and the sound one finish at the
+same zoom, so an end-state assertion passes on both. One entry in its chord
+list is deliberately unspellable, which is what shows `spelled=` to vary and
+doubles as the negative control for the zoom reading.
+
 ## Item notes
 
 ### `const FIXTURE`

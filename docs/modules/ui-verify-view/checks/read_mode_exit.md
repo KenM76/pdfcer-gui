@@ -113,6 +113,14 @@ the keymap holds arrives*. Neither alone is enough and neither is redundant.
 * **`line=` and the title quote the chord with different spellings** would be
   a real failure and is the one this check is most likely to catch first.
 
+# In brief
+
+Read mode hides the chrome that would say how to leave it — *"I didn't
+see a way to get back out of read mode"* — so the answer is a statement on the
+window title and on the status bar naming the chord the **keymap** holds.
+This reads that statement from a trace: no pointer, no keystroke, so unlike
+its neighbour it can run beside somebody working.
+
 ## Item notes
 
 ### `const VIEWPORT`

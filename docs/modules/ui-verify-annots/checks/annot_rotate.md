@@ -92,6 +92,20 @@ aims at its declared centre. That removes the last mirrored number from the
 aiming path, and it makes step 4 below a *direct* observation of link 1
 rather than an inference from a failed press.
 
+# In brief
+
+The sibling of [`rotate`], which drives the same handle over page content.
+It is a separate check rather than a parameter on that one because the two
+exercise different verbs behind an identical gesture — `rotate_annotation`
+here, `transform_objects` there — and the whole risk this check exists for
+is a build that reaches the *other* one. It asserts which trace line
+appeared **and** that the other's did not.
+
+It also asserts the affordance BEFORE pressing, through the
+`canvas.rotate-handle` region, which [`rotate`] could not: a build with no
+ninth handle and a build with a mis-routed one produce the same silence
+otherwise.
+
 ## Item notes
 
 ### `const INVOKE`

@@ -79,6 +79,12 @@ covers the conversion either side of it. That gap is named here rather than
 papered over: the honest description of this check is *"the Style group is
 drawn and its state is live"*, not *"colour picking works"*.
 
+# In brief
+
+A **third** shape of invisible wiring, and the quietest: the manifest test
+asserts the item is *declared*, which holds either way, and the reachability
+check cannot see it at all because a `Custom` item carries no command id.
+
 ## Item notes
 
 ### `fn egui_point`

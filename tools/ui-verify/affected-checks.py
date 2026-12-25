@@ -29,13 +29,25 @@ The roster comes from the built harness, not from parsing source:
 path names its module, so a check whose name is a constant or a built string
 is seen too. A check's files are its module's file and every file of the
 module's submodules, in any `tools/ui-verify*` crate whose role is `bin` or
-`family`. Any other file there is harness plumbing: it reaches every check,
-not one, and selects nothing by itself. A listed check no source file reaches,
-or a SMOKE name the harness does not list, is exit 1: a selection that cannot
-see a check would run without it and say nothing.
+`family`. Any other source or manifest of a `tools/ui-verify*` crate is
+harness plumbing, and its reach is its crate's role
+(`[package.metadata.ui-verify] role`):
+
+- `core`, `pixels`, `bin` (the roster and wiring): every check;
+- `family`: every check of that family;
+- a file under a crate's `tests/`: no check (`cargo test` runs it).
+
+A `tools/ui-verify*` file no crate with a role owns is exit 1, as is a listed
+check no source file reaches or a SMOKE name the harness does not list: a
+selection that cannot see a check would run without it and say nothing.
 
 Usage:
     python tools/ui-verify/affected-checks.py [--since REF] [--why] [--all] [--exe PATH]
+    python tools/ui-verify/affected-checks.py --self-test [--exe PATH]
+
+`--self-test` feeds the selection planted change sets (a core file, a bin
+roster file, a family check, a family's plumbing, a harness test, an unowned
+crate) and exits 1 when any selects the wrong set.
 
 REF defaults to the newest release tag (`git describe --tags --abbrev=0`).
 Uncommitted changes count. Prints one check name per line; `--why` prints the
@@ -54,6 +66,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXE = ROOT / "target" / "release" / ("ui-verify.exe" if sys.platform == "win32" else "ui-verify")
 CHECK_ROLES = {"bin", "family"}
+# Plumbing of these reaches every check: the harness itself, the pixel oracle,
+# and the bin's roster and wiring.
+EVERY_CHECK_ROLES = {"core", "pixels", "bin"}
 # Launch, title, open and the off-screen pointer: what every release must do.
 SMOKE = [
     "the_title_bar_carries_the_build_time",
@@ -126,7 +141,12 @@ def engine_callers(crates):
 def changed_files(since):
     names = set(git("diff", "--name-only", f"{since}..HEAD").split())
     names |= set(git("diff", "--name-only", "HEAD").split())
-    return sorted(n for n in names if n.endswith(".rs"))
+    names |= set(git("ls-files", "--others", "--exclude-standard").split())
+    return sorted(n for n in names if n.endswith(".rs") or HARNESS_MANIFEST.match(n))
+
+
+# A harness crate's manifest: its dependencies reach what its sources do.
+HARNESS_MANIFEST = re.compile(r"^tools/ui-verify[a-z0-9\-]*/Cargo\.toml$")
 
 
 # A file name is a fixture, shared by checks of unrelated subjects.
@@ -152,17 +172,39 @@ def listed(exe):
     return [tuple(line.split("\t", 1)) for line in out.stdout.splitlines() if "\t" in line]
 
 
-def check_crates():
-    """`(lib ident, src dir)` of every `tools/ui-verify*` crate holding checks."""
+def harness_crates():
+    """`(lib ident, crate dir, role)` of every `tools/ui-verify*` crate. Exit 1
+    on one without a role: its files could be given no reach."""
     found = []
     for manifest in sorted((ROOT / "tools").glob("ui-verify*/Cargo.toml")):
         meta = tomllib.loads(manifest.read_text(encoding="utf-8"))
         package = meta.get("package", {})
         role = package.get("metadata", {}).get("ui-verify", {}).get("role")
-        if role in CHECK_ROLES:
-            ident = meta.get("lib", {}).get("name") or package["name"].replace("-", "_")
-            found.append((ident, manifest.parent / "src"))
+        if role not in CHECK_ROLES | EVERY_CHECK_ROLES:
+            sys.exit(f"affected-checks: {manifest.relative_to(ROOT).as_posix()} has role "
+                     f"{role!r}; expected one of "
+                     f"{sorted(CHECK_ROLES | EVERY_CHECK_ROLES)}")
+        ident = meta.get("lib", {}).get("name") or package["name"].replace("-", "_")
+        found.append((ident, manifest.parent, role))
     return found
+
+
+def check_crates():
+    """`(lib ident, src dir)` of every `tools/ui-verify*` crate holding checks."""
+    return [(i, d / "src") for i, d, role in harness_crates() if role in CHECK_ROLES]
+
+
+def owner(rel, crates):
+    """`(ident, crate dir, role)` of the harness crate holding `rel`, `None`
+    outside `tools/ui-verify*`. Exit 1 on a harness path no crate owns."""
+    if not rel.startswith("tools/ui-verify"):
+        return None
+    path = ROOT / rel
+    for crate in crates:
+        if path.is_relative_to(crate[1]):
+            return crate
+    sys.exit(f"affected-checks: {rel} is under tools/ui-verify* but in no crate with a "
+             "role; give its crate `[package.metadata.ui-verify] role`")
 
 
 def module_of(src, path):
@@ -194,50 +236,44 @@ def check_files(roster):
     return files
 
 
-def main():
-    argv = sys.argv[1:]
-    why = "--why" in argv
-    exe = Path(argv[argv.index("--exe") + 1]) if "--exe" in argv else EXE
-    roster = listed(exe)
-    missing = [n for n in SMOKE if n not in {name for name, _ in roster}]
-    if missing:
-        sys.exit(f"affected-checks: SMOKE names {', '.join(missing)}, which the harness "
-                 "does not list")
-    by_file = check_files(roster)
-    since = argv[argv.index("--since") + 1] if "--since" in argv else \
-        git("describe", "--tags", "--abbrev=0").strip()
-    changed = changed_files(since)
-    touched = engine_touched(since)
-    if touched is None or "--all" in argv:
-        for name, _ in roster:
-            print(name)
-        print(f"affected-checks: every check, {len(roster)} (the engine's reach cannot be "
-              "bounded, or --all)", file=sys.stderr)
-        return
-    via_engine = engine_callers(touched)
-    changed = sorted(set(changed) | via_engine.keys())
-
+def select(changed, roster, by_file):
+    """name -> reason for every check `changed` (repo-relative paths) reaches."""
+    crates = harness_crates()
     checks = {}  # path -> (names, idents)
     for path, names in by_file.items():
         checks[path] = (names, idents(path.read_text(encoding="utf-8", errors="replace")))
+    family = {}  # lib ident -> its checks' names
+    for name, ty in roster:
+        family.setdefault(ty.split("::", 1)[0], []).append(name)
 
+    picked = {name: "always driven" for name in SMOKE}
     reach = {}  # ident -> changed file that quotes it
     own = set()
     for rel in changed:
         path = ROOT / rel
-        if not path.is_file():
-            continue
         if path in checks:
             own.add(path)
             continue
-        if rel.startswith("tools/ui-verify"):
-            continue  # harness plumbing: reaches every check, not one
-        for ident in idents(path.read_text(encoding="utf-8", errors="replace")):
-            reach.setdefault(ident, rel)
+        crate = owner(rel, crates)  # a deleted harness file still has a reach
+        if crate is None:
+            if path.is_file():
+                for ident in idents(path.read_text(encoding="utf-8", errors="replace")):
+                    reach.setdefault(ident, rel)
+            continue
+        ident, root, role = crate
+        if path.is_relative_to(root / "tests"):
+            continue  # a harness test: `cargo test` runs it, no check drives it
+        if role in EVERY_CHECK_ROLES:
+            for name, _ in roster:
+                picked.setdefault(name, f"{rel} is {role} plumbing, which every check runs")
+        else:
+            names = family.get(ident)
+            if not names:
+                sys.exit(f"affected-checks: {rel} is plumbing of family {ident}, which the "
+                         "harness lists no check of")
+            for name in names:
+                picked.setdefault(name, f"{rel} is plumbing of family {ident}")
 
-    picked = {}
-    for name in SMOKE:
-        picked[name] = "always driven"
     for path, (names, ids) in checks.items():
         rel = path.relative_to(ROOT).as_posix()
         reason = None
@@ -250,13 +286,92 @@ def main():
         if reason:
             for name in names:
                 picked.setdefault(name, reason)
+    return picked
 
+
+def self_test(roster, by_file):
+    """Plant change sets on the real crates; exit 1 when one selects wrongly."""
+    crates = harness_crates()
+    total = {name for name, _ in roster}
+    smoke = set(SMOKE)
+    by_role = {}
+    for ident, root, role in crates:
+        by_role.setdefault(role, []).append((ident, root))
+    first_rs = lambda root: next(p for p in sorted((root / "src").rglob("*.rs"))
+                                 if p not in by_file)
+    rel = lambda p: p.relative_to(ROOT).as_posix()
+    core = rel(first_rs(by_role["core"][0][1]))
+    bin_root = by_role["bin"][0][1]
+    roster_file = rel(bin_root / "src" / "checks" / "roster.rs")
+    fam_ident, fam_root = by_role["family"][0]
+    fam_plumbing = rel(fam_root / "src" / "lib.rs")
+    fam_names = {n for n, ty in roster if ty.split("::", 1)[0] == fam_ident}
+    check_path, check_names = next((p, set(ns)) for p, ns in sorted(by_file.items())
+                                   if p.is_relative_to(fam_root))
+    cases = [
+        ("a core file", [core], lambda s: s == total),
+        ("the core manifest", [rel(by_role["core"][0][1] / "Cargo.toml")],
+         lambda s: s == total),
+        ("the bin's roster", [roster_file], lambda s: s == total),
+        ("the bin's wiring", [rel(bin_root / "src" / "main.rs")], lambda s: s == total),
+        ("a pixels file", [rel(first_rs(by_role["pixels"][0][1]))], lambda s: s == total),
+        ("a family's plumbing", [fam_plumbing], lambda s: s == fam_names | smoke),
+        (f"one check file ({rel(check_path)})", [rel(check_path)],
+         lambda s: check_names <= s and s < total and len(s) < len(fam_names) + len(smoke)),
+        ("a harness test", [rel(bin_root / "tests" / "every_check_is_registered.rs")],
+         lambda s: s == smoke),
+        ("nothing", [], lambda s: s == smoke),
+    ]
+    failed = 0
+    for label, changed, ok in cases:
+        got = set(select(changed, roster, by_file))
+        good = ok(got)
+        failed += not good
+        print(f"{'ok  ' if good else 'FAIL'} {label}: {len(got)} of {len(total)}")
+    try:
+        select(["tools/ui-verify-unowned/src/lib.rs"], roster, by_file)
+        print("FAIL an unowned harness path selected instead of refusing")
+        failed += 1
+    except SystemExit as e:
+        good = e.code not in (0, None)
+        print(f"{'ok  ' if good else 'FAIL'} an unowned harness path refuses")
+        failed += not good
+    print(f"affected-checks: self-test {'FAILED' if failed else 'passed'}, "
+          f"{failed} wrong", file=sys.stderr)
+    sys.exit(1 if failed else 0)
+
+
+def main():
+    argv = sys.argv[1:]
+    why = "--why" in argv
+    exe = Path(argv[argv.index("--exe") + 1]) if "--exe" in argv else EXE
+    roster = listed(exe)
+    missing = [n for n in SMOKE if n not in {name for name, _ in roster}]
+    if missing:
+        sys.exit(f"affected-checks: SMOKE names {', '.join(missing)}, which the harness "
+                 "does not list")
+    by_file = check_files(roster)
+    if "--self-test" in argv:
+        self_test(roster, by_file)
+    since = argv[argv.index("--since") + 1] if "--since" in argv else \
+        git("describe", "--tags", "--abbrev=0").strip()
+    changed = changed_files(since)
+    touched = engine_touched(since)
+    if touched is None or "--all" in argv:
+        for name, _ in roster:
+            print(name)
+        print(f"affected-checks: every check, {len(roster)} (the engine's reach cannot be "
+              "bounded, or --all)", file=sys.stderr)
+        return
+    via_engine = engine_callers(touched)
+    changed = sorted(set(changed) | via_engine.keys())
+    picked = select(changed, roster, by_file)
     for name in sorted(picked):
         print(name)
         if why:
             print(f"{name}: {picked[name]}", file=sys.stderr)
     print(f"affected-checks: {len(picked)} of {len(roster)} "
-          f"checks, {len(changed)} changed .rs files since {since} "
+          f"checks, {len(changed)} changed files since {since} "
           f"({len(via_engine)} calling the changed engine crates {', '.join(touched) or 'none'})",
           file=sys.stderr)
 

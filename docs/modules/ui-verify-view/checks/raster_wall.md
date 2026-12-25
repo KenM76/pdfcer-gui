@@ -188,6 +188,13 @@ card reached 8,053,069). That the neighbour is ever drawn again on the way
 back down. That anything holds on a facing-continuous layout, which lays out
 two pages per row and is not exercised here.
 
+# In brief
+
+Runs immediately after [`deep_zoom`] in the roster and is deliberately NOT
+folded into it. That one asserts the ACTING page still renders past the
+ceiling; this one asserts nothing is ordered for the pages AROUND it. One
+check red for two causes would have said much less about either.
+
 ## Item notes
 
 ### `const FIXTURE`

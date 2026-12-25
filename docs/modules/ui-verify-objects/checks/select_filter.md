@@ -49,6 +49,13 @@ Content selection needs `edit_content`, which only Edit has. Driving this in
 Read would assert nothing about the filter — nothing would select in either
 state, and the check would pass while measuring the mode gate.
 
+# In brief
+
+Deliberately NOT "the popup opens", which is a unit test and is also the
+one claim that stays true of an INERT control: a double toggle leaves the
+button drawing, hit-testing and reporting its rect while doing nothing, and
+every observation of the button's presence passes against it.
+
 ## Item notes
 
 ### `const SELECTION_EVENT`

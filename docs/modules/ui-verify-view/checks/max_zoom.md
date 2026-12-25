@@ -32,3 +32,10 @@ unit tests assert every preset is a value the preference accepts and that
 the default is one of the rows, and `app::prefs` asserts the round trip
 through the file. What no unit test can see is whether the popup opens at
 all — and that is exactly what this check is for.
+
+# In brief
+
+A double toggle makes a button inert while every unit test and every
+smoke launch stays green, because all of them observe the button's
+PRESENCE — which was never the broken part. This check observes the
+readout the press is supposed to move.
