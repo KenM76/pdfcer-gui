@@ -22,7 +22,7 @@ bool** — `integrity`, `coverage` and `trust` — and every surface built on
 this module reports them **separately**. There is no composite badge, no
 green tick, and no arithmetic that turns three answers into one.
 
-In particular [`pdfcer_core::signature::Trust::NotChecked`] renders **as
+In particular [`pdfcer_sign::signature::Trust::NotChecked`] renders **as
 itself**: *"not checked"*, never as a soft "no", never as a grey tick, and
 never omitted. A shell that hid `NotChecked` would be indistinguishable, on
 screen, from a shell that had checked and found nothing wrong — which is the
@@ -31,7 +31,7 @@ exact inversion this feature exists to prevent.
 ## 1. What "importing" means here, and why nothing is copied
 
 Adobe's own downloaded trust list lives in `addressbook.acrodata`, a
-`%PPKLITE-` COS file that `pdfcer_core::trust_store` parses with pdfcer's own
+`%PPKLITE-` COS file that `pdfcer_pkix::trust_store` parses with pdfcer's own
 COS + X.509 code. No Acrobat automation, no network, read-only.
 
 **pdfcer never copies it.** There is no pdfcer-side anchor file, no snapshot,
@@ -45,7 +45,7 @@ is at that moment. That is a decision and the argument is
 
 ## 2. Off by default, and the opt-in is the engine's own setting
 
-[`pdfcer_core::settings::AcrobatTrustStore`] is `Off` by default and this
+[`pdfcer_settings::AcrobatTrustStore`] is `Off` by default and this
 shell does not second-guess it. `AtOwnRisk` is the operator's explicit,
 disclosed opt-in, and the engine's own reasoning is why it is a setting
 rather than a default: reading Adobe's downloaded file is a local read, and

@@ -193,7 +193,7 @@ three on-disk states and why *an empty file* must never be collapsed into
 
 ### `mod reachout`
 
-A separate store from `pdfcer_core::settings` on purpose: that one exists
+A separate store from `pdfcer_settings` on purpose: that one exists
 because a **standard declines to have an opinion**, and every entry cites
 the clause that is silent. How sharply a page is rasterised cites nothing.
 Its header also records which five of the seven commissioned View ▸ Render

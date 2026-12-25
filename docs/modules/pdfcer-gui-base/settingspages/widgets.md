@@ -135,7 +135,7 @@ crash — the engine allocates fallibly and refuses down its ordinary disclosed
 path — so this states the cost and does not prevent the choice.
 
 `format` and `parse` are the CALLER's, and in the one use they are
-`pdfcer_core::settings::format_byte_size` / `parse_byte_size` — the same pair
+`pdfcer_settings::format_byte_size` / `parse_byte_size` — the same pair
 `settings.txt` itself uses. That is the point: the window and the file accept
 and show identical strings, so an operator who reads one and types into the
 other is never surprised. Writing a second parser here would have been the

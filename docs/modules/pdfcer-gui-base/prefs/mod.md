@@ -1,6 +1,6 @@
 # `prefs` — the shell's own preferences, as distinct from the engine's settings
 
-## Why this is not `pdfcer_core::settings`
+## Why this is not `pdfcer_settings`
 
 That store has a stated purpose and this is not it. Its own window says so
 in its first paragraph: *"The PDF standard leaves some things genuinely
@@ -20,7 +20,7 @@ Persisting it belongs with the ribbon layout and the keymap, under the same
 
 ## Same roof, same shape, same fail-soft contract
 
-It sits in the directory `pdfcer_core::settings::resolve_store` resolves,
+It sits in the directory `pdfcer_settings::resolve_store` resolves,
 beside `settings.txt` and `layout.ron`, so the update instructions —
 *"replace the program files, keep your `userdata` folder"* — cover it
 without being reworded.
@@ -162,14 +162,14 @@ clamps every value that enters the struct.
 
 ### `enum PrefNote`
 
-The same shape as `pdfcer_core::settings::SettingNote` and for the same
+The same shape as `pdfcer_settings::SettingNote` and for the same
 reason: the file is hand-editable, so a mistake in it must be findable, and
 **at its line number**. A message saying only "something was wrong" sends
 the operator to read the whole file.
 
 ### `fn path`
 
-Derived from the same `pdfcer_core::settings::resolve_store()` the
+Derived from the same `pdfcer_settings::resolve_store()` the
 settings and the layout use, so the three cannot drift apart — which is
 the failure this project already found once, when two callers in one
 process disagreed about which home was live and put two files that

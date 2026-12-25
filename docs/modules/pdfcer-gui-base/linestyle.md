@@ -162,7 +162,7 @@ the **first**, and here is the decision written down:
 * Where the `Option` still has to be handled at run time, [`Self::dash`] and
   [`Self::style_edit`] are the only places, and their callers **park
   nothing** on a `None`: no substitution, no `unwrap`, no undo entry for a
-  refusal. Substituting [`pdfcer_core::annot_author::BorderDash::table_166_default`]
+  refusal. Substituting [`pdfcer_forms::annot_author::BorderDash::table_166_default`]
   would be this shell writing a pattern the operator did not pick, which is
   the sneaky half of R8b.
 

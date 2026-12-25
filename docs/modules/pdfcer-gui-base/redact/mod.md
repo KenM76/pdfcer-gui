@@ -5,7 +5,7 @@ cannot be shipped unverified
 proof lives in [`proof`]; the call-site monopoly that makes it unskippable
 lives in `redact::sealed`.
 
-The engine supplies no verdict. [`pdfcer_core::redact::apply_redactions`]
+The engine supplies no verdict. [`pdfcer_redact::apply_redactions`]
 returns `Result<(Vec<u8>, RedactionReport), RedactError>` — a **report**, not
 a verdict — and neither `RedactionVerdict` nor `verify_redaction` exists
 anywhere in `pdfcer-core`. ⇒ **A shell that calls
@@ -125,7 +125,7 @@ two writers, deliberately, and neither can inherit the other's default.
 
 ## 1.2 Why the session must be materialised first (the un-saved-mark trap)
 
-[`pdfcer_core::redact::apply_redactions`] takes a `&Document` — a parsed file
+[`pdfcer_redact::apply_redactions`] takes a `&Document` — a parsed file
 — not an [`EditSession`]. The shell's marks, however, may exist only in the
 session overlay: an operator can open a document, mark three regions and
 press Apply without ever having saved. Handing `session.document()` (the
@@ -231,7 +231,7 @@ removal verb onto a type would otherwise slip the monopoly silently.
 
 It reads the abstract syntax tree rather than the text, for
 `crate::shell::commands::reach`'s reasons applied to a different question: a
-doc comment quoting `[`pdfcer_core::redact::apply_redactions`]` is not a call
+doc comment quoting `[`pdfcer_redact::apply_redactions`]` is not a call
 and a grep cannot tell (this very header contains several). And it **fails
 closed** — a sweep that finds *zero* call sites fails, because "the proof is
 nowhere" and "the sweep read nothing" print the same thing otherwise, which
@@ -239,7 +239,7 @@ is `run-all.sh`'s three-state lesson arriving inside a test.
 
 ## 2.5 What is deliberately NOT claimed
 
-None of this stops a future author writing `pdfcer_core::redact` calls in a
+None of this stops a future author writing `pdfcer_redact` calls in a
 *different crate*, and none of it stops a determined edit to this module. It
 is not a sandbox. What it does is make the unverified path **impossible to
 reach by accident and impossible to add quietly** — which is the failure
@@ -252,7 +252,7 @@ know*.
 
 It does not implement any part of the removal. The surgery, the carrier
 sweep, the object-stream decomposition and the forced full rewrite all live
-in [`pdfcer_core::redact`] and are called, never re-derived — the GUI/core
+in [`pdfcer_redact`] and are called, never re-derived — the GUI/core
 separation rule, plus the plain fact that a second implementation of
 security-critical byte surgery is how the two quietly diverge.
 
@@ -501,7 +501,7 @@ first, and what the absence proof does with each class of survivor.
 [`PreparedRedaction::write_to`] after the operator confirms, and that method
 proves the bytes again on the way past.
 
-# This is the one call site of [`pdfcer_core::redact::apply_redactions_with`]
+# This is the one call site of [`pdfcer_redact::apply_redactions_with`]
 in this crate
 
 Asserted, not asked for: `redact::sealed` parses every `.rs` file in the crate and
@@ -720,7 +720,7 @@ deferred route has no such buffer at staging time — the bytes are built by
 edits, possibly by a different save verb — so the check has to be made
 available *to* that module rather than owned by this one.
 
-`claims` is [`pdfcer_core::redact::RedactionReport::redacted_text`]. **Which
+`claims` is [`pdfcer_redact::RedactionReport::redacted_text`]. **Which
 report it comes from depends on which writer produced the bytes**, and the
 rule is one sentence: *the claims that are true of a set of bytes are the
 ones made by the removal that produced them.*

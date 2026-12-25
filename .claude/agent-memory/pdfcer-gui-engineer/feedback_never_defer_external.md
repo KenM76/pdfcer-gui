@@ -38,7 +38,7 @@ GUI's concept happen to coincide.
   describe the same thing. Twice they did not, and the mismatch sat unnoticed
   for weeks.
 - Write every external blocker as a **dated, falsifiable citation naming a
-  SYMBOL** (`pdfcer_core::annot_author::MarkupSpec` has no variant for X,
+  SYMBOL** (`pdfcer_forms::annot_author::MarkupSpec` has no variant for X,
   checked <date>), never as a verdict and **never as a line number**. The
   engine is a branch pin with no `rev`, so its source moves with no local
   event and a line citation rots into prose about a different function. A

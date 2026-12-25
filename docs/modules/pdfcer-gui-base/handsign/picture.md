@@ -6,7 +6,7 @@ operator's signature, PNG, JPEG, BMP or TIFF, placed in the box.
 ## What is carried
 
 `SigPicture` holds the file's bytes unchanged and the clear-white choice.
-`SigPicture::image` imports through `pdfcer_core::image_import::import` each
+`SigPicture::image` imports through `pdfcer_import::image_import::import` each
 time it is asked, so what the preview shows and what is placed are the
 engine's decoding of the same bytes; nothing is re-encoded here.
 

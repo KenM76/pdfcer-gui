@@ -39,7 +39,7 @@ Putting it on `OpenDoc` would reset it on every open, which is the
 behaviour of a program that has forgotten what you told it.
 
 It is deliberately **not persisted** to the settings file, and that is a
-narrower statement than it sounds. `pdfcer_core::settings` is for choices the
+narrower statement than it sounds. `pdfcer_settings` is for choices the
 *standard* leaves open — its window says so in its own first paragraph —
 and a pen colour is not an ambiguity, it is a preference. Persisting it
 belongs with the ribbon layout and the keymap, under the same `userdata/`

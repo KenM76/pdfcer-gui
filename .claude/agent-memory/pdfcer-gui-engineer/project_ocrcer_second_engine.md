@@ -11,7 +11,7 @@ OCRcer is a from-scratch OCR engine at `D:\dev\OCRcer` — a separate project,
 might be a few versions behind."*
 
 **State at 2026-09-24:** integrated (O230). The engine vendors OCRcer's newest
-local commit into `pdfcer_core::ocr::engine_ocrcer` (feature `ocrcer`,
+local commit into `pdfcer_ocr::engine_ocrcer` (feature `ocrcer`,
 default on); this shell forwards the feature and offers a Recogniser choice
 when both are linked, ocrs default. The model `ocrcer.ocrw` is NOT in either
 git tree — `tools/package-portable.py` copies it from

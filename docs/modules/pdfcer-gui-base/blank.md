@@ -8,7 +8,7 @@ decisions behind them, and nothing else — the lifetime transition itself is
 
 ## 1. The engine cannot create a document, and that is deliberate
 
-Every constructor on `pdfcer_core::document::Document` — `load`,
+Every constructor on `pdfcer_model::document::Document` — `load`,
 `from_bytes`, and their password and options variants — **parses existing
 PDF bytes**. `EditSession` can rotate, delete and reorder pages
 (`rotate_pages`, `delete_pages`, `reorder_pages`) and has no verb that
@@ -109,7 +109,7 @@ needs 900 × 600 is not served by twenty assets.
 ⇒ **A half-capability that forecloses the real fix is worse than no
 capability**, and that is the reusable half of this argument. The answer is
 an engine verb: `EditSession::set_media_box` and `set_media_boxes`, with
-`pdfcer_core::paper` for the named sizes, which buys one asset and one
+`pdfcer_model::paper` for the named sizes, which buys one asset and one
 dialog — every size, both orientations, custom included, with [`TEMPLATE`]
 unchanged. [`document_sized`] is that implementation.
 

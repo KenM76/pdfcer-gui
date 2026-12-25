@@ -31,7 +31,7 @@ that shows it. The list of things that have to be right —
 a second, GUI-only ordering rule could disagree with the CLI's, and an
 operator comparing a panel against a command's output on the same file
 would have no way to tell which of the two had drifted. `/Annots` order is
-whatever [`pdfcer_core::annot::page_annotations`] returns, which is the
+whatever [`pdfcer_annot::annot::page_annotations`] returns, which is the
 array order the file itself carries — not a sort pdfcer imposes.
 
 There is deliberately **no sort by date**. `/M` is stored raw because
@@ -111,7 +111,7 @@ the mislabelling would look like a document fact.
 Asserted as a monotonic page index rather than against a hard-coded
 list, because the second half — `/Annots` order — is the file's own
 array order and pinning it would be pinning
-[`pdfcer_core::annot::page_annotations`]' contract rather than this
+[`pdfcer_annot::annot::page_annotations`]' contract rather than this
 module's. What this module owns is the outer loop, and the failure it
 would produce is a list that jumps between sheets.
 
@@ -209,7 +209,7 @@ Owned strings rather than borrows of the annotation. The annotations are
 modelled fresh from the graph inside [`collect`] and dropped when it
 returns, so borrowing would tie the listing's lifetime to a temporary; and
 the whole listing is a few hundred short strings at most, bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE` per page.
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE` per page.
 
 ### `enum Note`
 
@@ -229,7 +229,7 @@ accepting that job.
 
 A **ce dimension** is a `/Line` annotation carrying `/IT /LineDimension`, a
 baked `/AP` and a record in the document's `/PieceInfo` sidecar — and
-`pdfcer_core::annot::Annotation` models **none** of those three: `/IT` is
+`pdfcer_annot::annot::Annotation` models **none** of those three: `/IT` is
 among the per-subtype keys it deliberately does not carry, and the sidecar
 is a different structure entirely.
 The authoritative answer is the sidecar's own model, whose

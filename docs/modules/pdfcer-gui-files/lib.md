@@ -609,7 +609,7 @@ from memory, and somebody who already knows it should not have to navigate.
 The filter names `.acrodata` first and everything second. First because
 that is what the file is called and a picker showing every file in a
 `Security` directory is one the operator has to fight. Second because pdfcer
-does **not** require the extension — `pdfcer_core::trust_store` sniffs the
+does **not** require the extension — `pdfcer_pkix::trust_store` sniffs the
 `%PPKLITE-` header rather than the name, and an administrator who handed
 somebody a copy called `trust.dat` has given them a perfectly readable store
 — so a filter that could not be widened would be this shell overruling the

@@ -2,7 +2,7 @@
 
 One control for every ce dimension stroke that takes a line type: a group's
 style, a member's dimension lines, and its circle, centre-line and centre-mark
-parts. It edits a `pdfcer_core::dimension::LineTypeRef`: one of the six named
+parts. It edits a `pdfcer_dimension::LineTypeRef`: one of the six named
 `LineType`s (continuous, hidden, phantom, chain, center, stitch), listed from
 `LineType::ALL` so a type the engine adds appears without a change here, or
 *Custom*, which keeps a `DimDash` pattern.

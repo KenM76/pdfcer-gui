@@ -5,7 +5,7 @@ that edits text.**
 
 # What this is, in one sentence
 
-`pdfcer_core::text_extract::extract_page_view` with
+`pdfcer_text::text_extract::extract_page_view` with
 `ExtractOptions::with_provenance(true)`, run **at most once per
 `(page, edit epoch)`**, so that the six places in this shell that need to
 know *which show operator a glyph came from* pay for that answer once

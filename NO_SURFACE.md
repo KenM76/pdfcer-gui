@@ -109,7 +109,7 @@ operator's range. A `const` cannot follow anything.
 
 ### The dash can be written and cannot be read back publicly
 
-`pdfcer_core::annot_author::read_border_dash` is `pub(crate)`, and
+`pdfcer_forms::annot_author::read_border_dash` is `pub(crate)`, and
 `spec_from_dict` carries no dash: a dash cuts across `MarkupSpec`'s variants, so
 the engine travels it in `AppearanceOptions` beside the spec rather than inside
 it. There is therefore no public route from an annotation dictionary to *is

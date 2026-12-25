@@ -187,7 +187,7 @@ clause that survives, and it now names where the rest went.
 
 **CORRECTED AGAIN 2026-09-06, and the last surviving clause is gone
 too.** It read *"It cannot sign a document; that is still being built in the
-engine."* Both halves were false by then: `pdfcer_core::sign` shipped on
+engine."* Both halves were false by then: `pdfcer_sign::sign` shipped on
 2026-09-05 — 101 public items, written in answer to this shell's own
 request — and `file.sign` is now registered, dispatched and drawn on the
 same File > Security band as its two neighbours.

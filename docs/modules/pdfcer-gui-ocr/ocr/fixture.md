@@ -38,7 +38,7 @@ The **plumbing**, which is most of what the shell was asked to build:
    result;
 3. the models resolve, the recogniser loads and runs;
 4. words come back positioned, survive the y-flip into page space, and reach
-   `pdfcer_core::ocr::layer::add_ocr_layer`;
+   `pdfcer_ocr::layer::add_ocr_layer`;
 5. the invisible layer is written at text rendering mode **3**;
 6. and the result is a document whose text pdfcer can extract — which is the
    property the whole feature exists to produce.

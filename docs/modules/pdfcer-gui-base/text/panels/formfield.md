@@ -105,7 +105,7 @@ named a rule about periods the operator had not broken, which reads as the
 program having misunderstood what he typed rather than as a blank field.
 
 Since `pdfcer-core` `7a0a9c2` the rule is askable —
-[`pdfcer_core::forms_author::validate_partial_name`] — so the panel asks it
+[`pdfcer_forms::forms_author::validate_partial_name`] — so the panel asks it
 and hands the answer here. The wording is then chosen by the variant the
 engine raised, which means this function cannot describe a refusal
 different from the one about to happen.

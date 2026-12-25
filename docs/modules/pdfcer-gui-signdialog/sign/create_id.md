@@ -12,7 +12,7 @@ default 5), the password twice.
 1. *Create and save…* compares the two passwords. A difference is refused
    here (`digital-id-refused kind=mismatch`); it is the one check the engine
    cannot make, because it is given one password.
-2. `pdfcer_core::sign::digital_id::create_self_signed_id` runs on a worker
+2. `pdfcer_sign::sign::digital_id::create_self_signed_id` runs on a worker
    thread. RSA generation takes seconds; the form shows a spinner and stays
    greyed. The start instant is `app::clock::unix_now` — the engine reads no
    clock.

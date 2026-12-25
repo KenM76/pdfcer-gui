@@ -39,7 +39,7 @@ with a second way of going stale.
 
 Takes `&mut Prefs` rather than the settings draft, like
 `appearance::ui_scale`: this is a **shell preference**, not a
-`pdfcer_core::settings` entry, and the window's own header explains that the
+`pdfcer_settings` entry, and the window's own header explains that the
 two live side by side in one dialog because an operator does not care which
 file a setting lands in.
 

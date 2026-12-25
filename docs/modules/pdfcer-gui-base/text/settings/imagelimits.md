@@ -7,5 +7,5 @@ labels and notes for the engine's image-decode memory budget
 
 The title names the symptom that sends the operator looking — a picture that
 is not on the page — rather than the mechanism. The notes accept exactly the
-spellings `pdfcer_core::settings::parse_image_memory` and `parse_pixel_cap`
+spellings `pdfcer_settings::parse_image_memory` and `parse_pixel_cap`
 accept, since the fields parse through them.

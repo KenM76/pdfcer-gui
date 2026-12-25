@@ -13,7 +13,7 @@ named for.
 
 **Why:** 2026-09-05. `tools/verb-coverage.py` scored an engine verb "consumed"
 on `\bname\b` anywhere under `crates/pdfcer-gui/src`. `pdfcer-core` shipped
-`pdfcer_core::sign` — 101 public items, a whole signing subsystem, built in
+`pdfcer_sign::sign` — 101 public items, a whole signing subsystem, built in
 answer to *this project's own* request — and the gate marked
 `EditSession::sign` consumed because the word `sign` appears in a doc table
 about **the arithmetic sign of `/Count`**. A capability the operator asked for

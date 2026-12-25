@@ -141,7 +141,7 @@ list below stays on screen in a dock pane opened at its default height.
 
 ### `const REGION_HEADER`
 
-`pdfcer_core::forms::MAX_FORM_FIELDS` is 500,000, so an uncapped per-row
+`pdfcer_forms::forms::MAX_FORM_FIELDS` is 500,000, so an uncapped per-row
 census on a pathological form would bury every other line in the capture —
 the same failure `crate::canvas::forms` caps its `form-box` census for. The
 summary lines are never capped, so the *counts* stay provable even when the

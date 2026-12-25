@@ -19,7 +19,7 @@ the band whose commands produce a new document.
    signature covers. This is the same policy Encrypt follows.
 2. **Serialize as Save would** (`to_incremental_bytes` with the settings'
    save options), so that unsaved edits are included.
-3. **Scan every version** with `pdfcer_core::password_history::scan_stored_password_values`.
+3. **Scan every version** with `pdfcer_attach::password_history::scan_stored_password_values`.
    If nothing is found, report that and write nothing. Unreadable versions are
    counted and disclosed; the rewrite drops them regardless.
 4. **Purge a fresh session** built from those bytes through

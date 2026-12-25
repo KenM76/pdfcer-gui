@@ -179,7 +179,7 @@ WHICH VERB the other five are reachable through.
 
 # Why it is read through `spec_from_dict` and not from `annot::Annotation`
 
-`pdfcer_core::annot::Annotation` is the **reader's** view — id, subtype,
+`pdfcer_annot::annot::Annotation` is the **reader's** view — id, subtype,
 rect, flags, `/CA`, appearance — and it deliberately carries no `/C` and no
 `/BS /W`, because nothing that renders a page needs them: the picture comes
 from the baked `/AP`.

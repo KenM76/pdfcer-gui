@@ -1,6 +1,6 @@
 # `pdfcer_gui_docprops::structure` — Export for hand editing… and Compile hand edits…
 
-The PDF-internals round trip qpdf calls QDF, on `pdfcer_core::editable`. Both
+The PDF-internals round trip qpdf calls QDF, on `pdfcer_model::editable`. Both
 commands sit on File ▸ Export. The export writes a new file; the compile
 changes the open document as one undo entry, and Save writes it.
 

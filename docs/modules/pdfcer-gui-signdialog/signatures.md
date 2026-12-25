@@ -17,7 +17,7 @@ arithmetic anywhere in this file that combines two of the facts into a
 third. The order is also the order of increasing uncertainty: integrity is
 arithmetic, coverage is arithmetic, trust is a judgement about the world.
 
-And [`pdfcer_core::signature::Trust::NotChecked`] renders **as itself**.
+And [`pdfcer_sign::signature::Trust::NotChecked`] renders **as itself**.
 Not as a soft "no", not as a grey tick, not omitted. Hiding it would make
 this panel indistinguishable, on screen, from one that had checked and found
 nothing wrong — which is the inversion the whole feature exists to prevent.
@@ -45,7 +45,7 @@ SHAPE of the report rather than the limits of a build.
 
 `/ByteRange` is a claim about bytes, so it can only be checked against
 bytes — which is why
-[`pdfcer_core::signature::byte_range_coverage`] takes the length as a
+[`pdfcer_sign::signature::byte_range_coverage`] takes the length as a
 parameter rather than reading it from the object graph: *"the object model
 cannot check a claim about bytes against itself."* Verification needs the
 same thing one step further: the real file, digested.

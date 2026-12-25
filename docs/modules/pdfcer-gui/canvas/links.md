@@ -10,7 +10,7 @@ drawing package whose entire navigation is a hyperlinked contents sheet
 behaved like a stack of loose pages.
 
 
-A link's destination **could not be read**. `pdfcer_core::annot::Annotation`
+A link's destination **could not be read**. `pdfcer_annot::annot::Annotation`
 carries `action_type` — the `/S` name, so the string `GoTo` — by an explicit
 and well-reasoned engine decision: *"the `/S` NAME only, deliberately — not
 the action dictionary"*. That is right for `list-annotations`, whose job is

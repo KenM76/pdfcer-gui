@@ -48,7 +48,7 @@ specifying whether the annotation shall initially be displayed open"*, and
 A note authored open must therefore **open on load**, with no click.
 
 **The workaround that was here is GONE — 2026-09-06.** This paragraph
-read: *"`pdfcer_core::annot::Annotation` does not model `/Open`. Confirmed
+read: *"`pdfcer_annot::annot::Annotation` does not model `/Open`. Confirmed
 by audit on 2026-09-05: `b"Open"` appears exactly twice in the whole crate,
 both write sites in `annot_author.rs`. So this module reads the raw
 dictionary through `ObjectGraph::value`."* It was reported as a workaround
@@ -56,7 +56,7 @@ under pdfcer decision 058 — *anything the GUI has to work around is a place
 the crate boundary was drawn wrong* — and filed as
 `request_popup_open_state_cannot_be_read.md`.
 
-`Pass 253.3` shipped [`pdfcer_core::annot::Annotation::open`], and
+`Pass 253.3` shipped [`pdfcer_annot::annot::Annotation::open`], and
 [`read_open`] is now two field reads. ⇒ **The shell's copy was deleted the
 day the engine's existed**, which is the whole point of having reported it:
 the request's own words were *"the day `Annotation` grows the field, two
@@ -98,7 +98,7 @@ says and [`super`] captions it; this module does not filter on it.
 ## Cost, stated rather than discovered
 
 [`notes_on`] walks one page's `/Annots` — one array read plus one
-dictionary per entry, bounded by `pdfcer_core::annot::MAX_ANNOTS_PER_PAGE`,
+dictionary per entry, bounded by `pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`,
 decomposing nothing. It is the same walk
 `crate::canvas::selection::annot::under_pointer` already pays per click.
 
@@ -119,7 +119,7 @@ GUI has to work around is a place the crate boundary was drawn wrong*) and
 filed as `request_popup_open_state_cannot_be_read.md`. Its own docs said
 *"the day the engine models `/Open` this function becomes two field reads."*
 
-`Pass 253.3` shipped [`pdfcer_core::annot::Annotation::open`] and this is
+`Pass 253.3` shipped [`pdfcer_annot::annot::Annotation::open`] and this is
 that day: two field reads, the workaround deleted rather than left beside
 the real thing. The prediction that mattered was in the request itself —
 *"the day `Annotation` grows the field, two places will answer the same
@@ -259,7 +259,7 @@ where the annotation's own `/Open` is the entire answer.
 
 ### `struct NoteView`
 
-Deliberately **not** `pdfcer_core::annot::Annotation` passed through: that
+Deliberately **not** `pdfcer_annot::annot::Annotation` passed through: that
 type carries sixteen fields of which four matter here, its `/Rect` is in
 PDF user space rather than canvas space, and it cannot answer the `/Open`
 question at all. A projection with a name is what lets [`under`] and
@@ -295,7 +295,7 @@ restyle*.
 is a finding
 
 `crate::canvas::selection::annot::selectable_on` excludes `flags.hidden()`
-alone. `pdfcer_core::annot::AnnotFlags::suppressed_on_screen` — used here —
+alone. `pdfcer_annot::annot::AnnotFlags::suppressed_on_screen` — used here —
 is `hidden() || no_view()`, and §12.5.3 Table 165 bit 6 (`NoView`) means
 *"do not display on screen, but do print"*. So a `/NoView` annotation is
 **selectable on the canvas today with nothing drawn under the pointer**:

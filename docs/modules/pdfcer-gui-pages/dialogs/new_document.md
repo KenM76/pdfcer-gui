@@ -16,7 +16,7 @@ custom size impossible at any count*. That half-capability was refused
 rather than built, because a surface that answers twelve of thirteen cases
 forecloses the fix for the thirteenth.
 
-`EditSession::set_media_box` and `pdfcer_core::paper` shipped, so the whole
+`EditSession::set_media_box` and `pdfcer_model::paper` shipped, so the whole
 thing is one asset, one dialog, every size, both orientations, custom
 included.
 
@@ -107,7 +107,7 @@ therefore 1.7-era portability advice pdfcer is choosing to honour.
 
 ### `enum Choice`
 
-A separate type from `pdfcer_core::paper::PaperSize` rather than
+A separate type from `pdfcer_model::paper::PaperSize` rather than
 `Option<PaperSize>`, because "custom" is a *state of the dialog* — it opens
 two fields and changes what the summary line reads — and not a missing
 size. `Option` would have made the two fields' relevance depend on a `None`

@@ -169,7 +169,7 @@ different.*
 That argument is about a **round trip**, and this is not one. Nothing here
 is written back; the value is a tint on a transient overlay that is gone
 the moment the edit commits. And the conversion is
-[`pdfcer_core::color::cmyk_to_srgb`] — the engine's own calibrated one, the
+[`pdfcer_color::color::cmyk_to_srgb`] — the engine's own calibrated one, the
 same conversion that produced **the raster pixels immediately around the
 box**. Refusing it would not avoid a conversion; it would make the editor
 disagree with the page it is sitting on.
@@ -218,7 +218,7 @@ annotation that page's `/Annots` lists, with its `/Rect` already normalised.
 
 # Which page a widget is on is answered by `/Annots`, never by `/P`
 
-The obvious implementation reads `pdfcer_core::forms::Widget::page` — the
+The obvious implementation reads `pdfcer_forms::forms::Widget::page` — the
 widget's `/P` entry — and looks the page object up by id. It is
 **silently wrong on a large class of real files**.
 

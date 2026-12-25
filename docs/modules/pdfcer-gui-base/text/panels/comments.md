@@ -17,7 +17,7 @@ The two that carry the most reasoning:
 
 - [`comments_all_without_notes`] exists because pdfcer's own markup
   authoring cannot write `/Contents` on a geometric shape —
-  `pdfcer_core::annot_author::MarkupSpec` has no text-bearing variant on
+  `pdfcer_forms::annot_author::MarkupSpec` has no text-bearing variant on
   purpose — so a document whose annotations pdfcer drew shows a column of
   identical "no note" captions. `docs/core-api/03-capabilities.md` §3.4
   makes saying so **mandatory copy**: *"A bare 'No note text' column reads
@@ -222,7 +222,7 @@ the count without the fact that makes it actionable.
 Salvaged verbatim, and it is **mandatory copy** rather than a nicety —
 `docs/core-api/03-capabilities.md` §3.4 requires it in these words, and
 records why: pdfcer's own markup tools cannot attach a note to a shape
-(`pdfcer_core::annot_author::MarkupSpec` has no text-bearing variant, on
+(`pdfcer_forms::annot_author::MarkupSpec` has no text-bearing variant, on
 purpose), so a document whose annotations pdfcer authored shows a column
 of identical "no note" captions. Said once at the top rather than left to
 be inferred from the repetition.
@@ -236,7 +236,7 @@ the day the verb lands.
 ### `fn comment_row_heading`
 
 Salvaged verbatim. `subtype` is
-`pdfcer_core::annot::Annotation::subtype_label`, which is the `/Subtype`
+`pdfcer_annot::annot::Annotation::subtype_label`, which is the `/Subtype`
 name decoded lossily or `(no Subtype)` when the key is absent — a
 malformed annotation, surfaced rather than repaired.
 

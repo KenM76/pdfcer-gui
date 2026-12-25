@@ -36,7 +36,7 @@ What stood here, verbatim, written at about midday:
 > *"⚠ What this deliberately does NOT do, and why. He asked for the write to
 > be deferred — applied into the session, saved later by Save or Save As
 > like any other edit. **The engine cannot express that**, and this dialog
-> does not fake it. [`pdfcer_core::redact::apply_redactions`] takes a
+> does not fake it. [`pdfcer_redact::apply_redactions`] takes a
 > `&Document` and returns `Vec<u8>`; `EditSession`'s only constructor is
 > `new(Document)` and it has no `replace_document`, no `rebase` and no
 > `reload`."*

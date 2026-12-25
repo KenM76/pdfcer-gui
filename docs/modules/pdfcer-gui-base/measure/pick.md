@@ -36,8 +36,8 @@ already-shipped `pdfcer-core::dimension` / `pdfcer-core::vector`:
   identical additive `/Line`+`/Measure`+`/PieceInfo`+`/OCG` bytes (rule:
   same engine path).
 
-The scale half of that list — [`pdfcer_core::dimension::preview_group_scale`]
-and [`pdfcer_core::dimension::parse_length`] — is stated in full on
+The scale half of that list — [`pdfcer_dimension::preview_group_scale`]
+and [`pdfcer_dimension::parse_length`] — is stated in full on
 [`super::scale`], which is where the only callers of either now live.
 
 ## The three tools' state
@@ -148,7 +148,7 @@ angle it makes an angle dimension."*
 This struct holds two picks and a checkbox. Every geometric question — are
 these parallel, which of the four angles did the operator mean, is the apex
 virtual, is the pair collinear — is answered by
-[`pdfcer_core::dimension::author_from_two_lines`], which is the same
+[`pdfcer_dimension::author_from_two_lines`], which is the same
 function `pdfcer`'s `dimension-add --kind two-lines` calls.
 
 That is deliberate and load-bearing. A second classifier living at the

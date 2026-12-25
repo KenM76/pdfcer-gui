@@ -62,7 +62,7 @@ nothing at all.
 `copy_selection` takes **two index lists** and the engine's own doc comment
 says why they cannot be merged: *"an annotation is not content, so it has
 no paint-order index."* The shell holds annotations by
-[`ObjId`](pdfcer_core::object::ObjId) and content by paint-order index, so
+[`ObjId`](pdfcer_model::object::ObjId) and content by paint-order index, so
 [`selected`] is the one place that converts the first into the position
 `page_annotations` would return it at. It is deliberately the **only** such
 conversion: an index taken from anywhere else is an index whose numbering
@@ -146,7 +146,7 @@ that `/Annots` position. Copy, Cut and Duplicate all lift through
 
 ### `struct Selected`
 
-The `index` is the position in `pdfcer_core::annot::page_annotations`'
+The `index` is the position in `pdfcer_annot::annot::page_annotations`'
 output for the page — which is `/Annots` in document order, and is the
 numbering `EditSession::copy_annotations` documents itself as addressing.
 The `id` travels beside it because the **cut** half needs it: a delete is

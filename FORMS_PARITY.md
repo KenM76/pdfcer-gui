@@ -400,7 +400,7 @@ tab; **every CAD input on his desktop goes further and parses the unit inline.**
 
 | Piece | State | Citation |
 |---|---|---|
-| The parser | ✅ **already exists in the engine** — `pdfcer_core::dimension::parse_length(input: &str, default_unit: Unit)` | ENGINE:`length_parse.rs` |
+| The parser | ✅ **already exists in the engine** — `pdfcer_dimension::parse_length(input: &str, default_unit: Unit)` | ENGINE:`length_parse.rs` |
 | Its grammar | ✅ accepts `12 mm`, `1/2"`, bare numbers against a default unit | ENGINE:`length_parse.rs` |
 | The shell's helper module | ⚠ `crates/pdfcer-gui/src/units.rs` has ten public functions and **all of them convert; none parse** | `src/units.rs` |
 | The entry sites | ❌ ~68 `DragValue` sites take a bare number as points | — |
@@ -472,7 +472,7 @@ Owner tags as defined in §1. `GUI` rows are ours and need no one's permission.
 | 16 | Border width row when `border` is `None` | `widgetedit.rs:504-532` | ENGINE:`WidgetEdit::border`, applied by `EditSession::edit_widget` |
 | 17 | Border style at placement | `author.rs:77-80` | ENGINE:`NewTextField::border`, a `BorderSpec` |
 | 18 | Resize options — scale stroke width, keep `/RD` | resize path | ENGINE:`ResizeOptions::with_scale_stroke_width`/`with_keep_rect_differences` |
-| 19 | **Units typed beside numbers** (O207), product-wide | `src/units.rs` + ~68 sites | ENGINE:`pdfcer_core::dimension::parse_length` |
+| 19 | **Units typed beside numbers** (O207), product-wide | `src/units.rs` + ~68 sites | ENGINE:`pdfcer_dimension::parse_length` |
 | 20 | Tab order by buttons / numeric entry / keyboard | asserted absent `tab_order/mod.rs:991-1006` | ENGINE:`EditSession::reorder_annotations` |
 | 21 | Per-field flatten / reset / regenerate / recompute | `pdfcer-gui-forms/src/panel/edit.rs:381-405` | verbs take a name list |
 | 22 | Group create / rename by naming | `pdfcer-gui-forms/src/panel/groups.rs` | naming consequence |

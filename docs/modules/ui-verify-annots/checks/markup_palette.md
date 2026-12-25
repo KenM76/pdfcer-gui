@@ -45,7 +45,7 @@ test in the workspace observes more than one of them at a time:
 
 `canvas::markup::pen`'s header is explicit — the pen *"is deliberately **not
 persisted** to the settings file"*, because a pen colour is a preference
-rather than one of the ambiguities `pdfcer_core::settings` exists for, and
+rather than one of the ambiguities `pdfcer_settings` exists for, and
 persisting it *"belongs with the ribbon layout and the keymap ... in their own
 file"*, which is not built. So every launch starts from
 `PenSlot::Shape`'s constant, and what this check measures is exactly what an

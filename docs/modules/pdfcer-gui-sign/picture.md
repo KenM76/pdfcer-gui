@@ -5,7 +5,7 @@ The picture a visible digital signature is drawn with, read once and shared.
 # Contract
 
 - `AppearancePicture::read(path)` reads the file and imports it with
-  `pdfcer_core::image_import::import`. The error is the engine's sentence, or
+  `pdfcer_import::image_import::import`. The error is the engine's sentence, or
   the file system's.
 - `image()` is the imported picture that `sign::prepare` copies into
   `SignRequest::appearance_image`. The engine ignores it for an invisible

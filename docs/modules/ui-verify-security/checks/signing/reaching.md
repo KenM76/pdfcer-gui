@@ -106,7 +106,7 @@ never wrote and cannot read back: the document still open is the unsigned
 one. Rule 4 therefore owes it a sentence, and the shell composes that
 sentence from `SignReport::appearance_lines`.
 
-⇒ `pdfcer_core::sign::apply::SignReport` is `#[non_exhaustive]`, so no test
+⇒ `pdfcer_sign::sign::apply::SignReport` is `#[non_exhaustive]`, so no test
 outside the engine crate can build one. Every unit test of the composing
 function passes over a build whose call site hands it an empty slice, and
 the operator sees a report with the page's own text missing from it. This

@@ -47,7 +47,7 @@ shows, and [`date_tooltip`] is where an operator finds out why — the same
 decision, in the same words, that [`super::comments::comment_row_byline`]
 made for `/M` on an annotation.
 
-[`DeclaredSizeCheck::is_contradicted`]: pdfcer_core::attachments::DeclaredSizeCheck::is_contradicted
+[`DeclaredSizeCheck::is_contradicted`]: pdfcer_attach::DeclaredSizeCheck::is_contradicted
 
 ## Item notes
 
@@ -154,7 +154,7 @@ fault.
 
 ### `fn where_document`
 
-The distinction this states is the one `pdfcer_core::attachments`' module
+The distinction this states is the one `pdfcer_attach`' module
 docs say *"bites hardest at save time and at page-delete time"*: this kind
 belongs to the document and survives the deletion of every page.
 

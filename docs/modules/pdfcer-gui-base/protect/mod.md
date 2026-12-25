@@ -231,7 +231,7 @@ written result — a promise the program cannot keep.
 
 ### `fn always_granted`
 
-`pdfcer_core::crypto::encrypt::assemble_permissions` implements the engine's
+`pdfcer_model::crypto::encrypt::assemble_permissions` implements the engine's
 write-path rule **W19**, and its own doc states the clause verbatim:
 
 > bit **10** — writers `shall` always set it to 1 for 1.7-reader

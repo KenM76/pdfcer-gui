@@ -38,7 +38,7 @@ A damaged file is ignored whole (`from_text` returns `None`), never partly used.
 ## Which boxes are signed
 
 Every placement wraps what it writes in the engine's hand-signature tag
-(`/pdfc_HandSig <</Field (name)>> BDC … EMC`, `pdfcer_core::hand_sig`), so the
+(`/pdfc_HandSig <</Field (name)>> BDC … EMC`, `pdfcer_vector::hand_sig`), so the
 document itself records which field a mark signs. `HandSigned` holds the marks
 `hand_sig::hand_signatures` last found (`SignedMark`: field, page, bounds in
 PDF user space; the page's canvas overlay selects and adjusts them), the field

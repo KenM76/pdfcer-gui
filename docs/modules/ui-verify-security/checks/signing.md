@@ -25,7 +25,7 @@ months earlier for a different purpose — and requires:
 signature-row field="Signature1" covered=… pairs=1 well_formed=1 integrity=verified …
 ```
 
-`integrity=verified` is `pdfcer_core::signature_verify` re-parsing the file
+`integrity=verified` is `pdfcer_sign::signature_verify` re-parsing the file
 from disk, recomputing the digest over the byte ranges, and checking the CMS
 against the embedded certificate. A build that wrote a plausible-looking
 file would produce `digest-mismatch` or `unverifiable`, and a build that

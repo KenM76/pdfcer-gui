@@ -35,7 +35,7 @@ one (O321).
   - Narrowing CMYK to RGB for display would make the first edit rewrite the
     colour as RGB — a silent change of colour space.
 - **Switching tabs keeps the colour pdfcer draws.**
-  - Into CMYK by `pdfcer_core::color::srgb_to_cmyk`, the inverse of the
+  - Into CMYK by `pdfcer_color::color::srgb_to_cmyk`, the inverse of the
     renderer's CMYK table; out of CMYK by `cmyk_to_srgb`; grey takes the
     §10.4.2 luminance of the drawn RGB.
   - §10.4.2's plain formulas are not used: they invert the naive forward

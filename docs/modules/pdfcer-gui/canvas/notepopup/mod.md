@@ -132,7 +132,7 @@ enable is not an affordance, it is a promise.
 `EditSession::set_annotation_open` writes the window state **into the
 document**, and `controls`' `open_default` is the control for it. The read
 half is `model`'s `read_open`, over
-`pdfcer_core::annot::Annotation::open`.
+`pdfcer_annot::annot::Annotation::open`.
 
 ⚠ **Opening and closing a bubble on screen still writes nothing**, and that
 is a decision rather than a leftover. [`open_default`]'s doc comment carries
@@ -627,6 +627,6 @@ for its surface. This one is a *reading* question and the other is a
 # Cost
 
 One `/Annots` walk per click — not per frame — bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE` and decomposing nothing. It is
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE` and decomposing nothing. It is
 the same walk the annotation hit test beside it already pays, so a click on
 the 129,758-object benchmark sheet costs what it did.

@@ -7,26 +7,19 @@ them in.**
 
 ## The seam, and the argument for it
 
-`checks/mod.rs` holds **the index**: the module declarations that make the
-tree, each carrying the argument for why that check exists.
-`harness.rs` holds **the contract** — the [`Check`] trait and the
-[`CheckContext`]. This file holds **the roster**: one `Box::new(..)` per
-check, in run order, each with the note explaining why it sits where it
-does.
+The checks live in family crates (`tools/ui-verify-<family>`, built on
+`ui-verify-core`); the bin is wiring only. Three things stay in the bin's
+`checks` module, and each changes for a different reason:
 
-Those are genuinely three subjects, and the tell is who edits them:
-
-| | `harness.rs` | `mod.rs` | `roster.rs` |
+| | `ui-verify-core` `check.rs` | `checks/mod.rs` | `roster.rs` |
 |---|---|---|---|
-| changes when | the harness gains a capability every check can use | a check is added or removed | **any** check is added, removed or re-ordered |
-| how often | rarely | every landing that ships a driven check | the same, plus re-orderings |
-| reviewed for | is the contract still right? | does this check exist, and why? | is it in the right place, and does its note say why? |
+| holds | the `Check` trait and the `CheckContext` | one `pub use` per family crate, re-exporting its check modules under `checks::<name>` | one `Box::new(..)` per check, in run order, each with the note explaining why it sits where it does |
+| changes when | the harness gains a capability every check can use | a check module is added to or removed from a family | **any** check is added, removed or re-ordered |
+| reviewed for | is the contract still right? | does this check exist, and in which family? | is it in the right place, and does its note say why? |
 
-The second row is the whole argument. This list grows with every feature
-the project ships; the trait beside it barely moves. Keeping an unboundedly
-growing list in the same file as a stable contract makes every landing touch
-the contract's file, and makes the file's size somebody's problem at random
-rather than the problem of whoever owns the growth.
+The roster grows with every feature the project ships; the trait barely
+moves. Keeping an unboundedly growing list apart from a stable contract means
+a landing never touches the contract's file.
 
 ## Two files, one order
 
@@ -36,13 +29,13 @@ checks up to and including the descent into placed drawings, and
 order is unchanged across the join. A new check goes in whichever half its
 neighbours are in.
 
-## The `pub mod` declarations stayed behind, deliberately
+## The module declarations live in the family crates
 
-They look like roster material and they are not: a `mod` declaration
-*defines the module path*, so moving `pub mod layers_search;` here would
-rename the check to `checks::roster::layers_search` and break every
-reference in the crate. They stay in `mod.rs`, which is also where a
-reader looking for "does a check for X exist?" will look first.
+A `mod` declaration defines the module path, so a check's path is
+`ui_verify_<family>::checks::<name>`, fixed by the family crate that declares
+it. `checks/mod.rs` re-exports each under `checks::<name>`, which is the path
+the roster names; a reader asking "does a check for X exist?" looks in
+`checks/mod.rs` first, then in the family crate it names.
 
 ## The ordering notes are content, not decoration
 

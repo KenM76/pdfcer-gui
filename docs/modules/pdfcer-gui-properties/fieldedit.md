@@ -281,7 +281,7 @@ and a field with no `Tf` is one §12.7.3.3 already calls malformed.
 
 # Why this table is here and not a call into the engine
 
-`pdfcer_core::fontdata::std14_by_base_font` takes a **`BaseFont` name** —
+`pdfcer_fonts::fontdata::std14_by_base_font` takes a **`BaseFont` name** —
 `Helvetica`, `Times-Roman` — and a `/DA` carries a **resource key**, which by
 Acrobat's long-standing convention is a four-letter abbreviation: `Helv`,
 `TiRo`, `Cour`, `Symb`, `ZaDb`. The engine's own resolver for those is

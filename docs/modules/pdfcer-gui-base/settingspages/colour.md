@@ -141,7 +141,7 @@ and the engine built its side to match: the allocation is fallible, so a
 ceiling this machine cannot honour refuses down the ordinary disclosed path
 rather than aborting. **State the cost; do not prevent the choice.**
 
-It parses with `pdfcer_core::settings::parse_byte_size` and displays with
+It parses with `pdfcer_settings::parse_byte_size` and displays with
 `format_byte_size` — the engine's own pair, which is what `settings.txt`
 uses. So the window and the file accept and show identical strings, and
 `256mb` and `256mib` both mean 1,048,576 × 256 here, deliberately: every

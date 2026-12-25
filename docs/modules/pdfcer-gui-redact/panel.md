@@ -27,7 +27,7 @@ a dialog.
 
 It holds no document state of its own: the marks are `/Redact` annotations
 **in the document**, so the list below is rebuilt from
-`pdfcer_core::redact::redaction_marks` every frame and there is nothing to
+`pdfcer_redact::redaction_marks` every frame and there is nothing to
 keep in step. What [`RedactUi`] holds is the operator's half-typed search —
 their state, not the document's.
 

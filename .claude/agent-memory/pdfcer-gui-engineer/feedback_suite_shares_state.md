@@ -26,7 +26,7 @@ different, real reason.
 
 **How to apply:**
 
-- `tools/ui-verify/src/sandbox.rs` gives every check its own hard-linked copy of
+- `tools/ui-verify-core/src/sandbox.rs` gives every check its own hard-linked copy of
   the binary. `--shared-profile` restores the old behaviour with a warning.
   Keep it that way; a suite is not a suite if its checks can talk to each other.
 - ⚠ **Expect isolation to turn long-green checks red, and expect each one to

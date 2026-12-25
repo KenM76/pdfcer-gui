@@ -28,7 +28,7 @@ way it is:
 "confidence pending" — its output type is a character and a rectangle, and
 there is no score on a character, a word, a line or the page.
 `OcrsEngine::reports_confidence()` returns `false` and
-`pdfcer_core::ocr::engine_ocrs`'s header is explicit that this is *"a fact
+`pdfcer_ocr::engine_ocrs`'s header is explicit that this is *"a fact
 about the world"* rather than a stub awaiting improvement.
 
 The consequence for copy is sharp, and it is the reason [`no_confidence`]

@@ -45,7 +45,7 @@ Object 4 is the picture and the visible stamp; object 6 is the OCR layer;
 object 9 is the rendering-mode ladder. `/Contents [4 0 R 6 0 R 9 0 R]`, in that
 order.
 
-Object 6 copies `pdfcer_core::ocr::layer::build_layer_content`'s emission shape
+Object 6 copies `pdfcer_ocr::layer::build_layer_content`'s emission shape
 exactly — `q` `BT` `3 Tr`, then one `Tf`/`Tz`/`Tm`/`Tj` group per word, then
 `ET` `Q` — and the font it names is `/pdfceF1`, which is what
 `text_edit::addtext::pick_font_name` yields on a page whose `/Font` has no such
@@ -62,7 +62,7 @@ state and must not leak into the stream that follows.
 
 The second and third are the ones the overlay turns on. A shell that
 reimplements the mode judgement from the content stream — rather than reading
-the flag `pdfcer_core::text_extract::ExtractedGlyph::invisible` already carries
+the flag `pdfcer_text::text_extract::ExtractedGlyph::invisible` already carries
 — gets the ladder wrong, and the ladder is the only place on this page where
 getting it wrong is visible.
 

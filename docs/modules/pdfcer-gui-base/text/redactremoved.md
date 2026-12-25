@@ -23,7 +23,7 @@ him is the text.
 
 ## The claim these sentences are allowed to make
 
-[`pdfcer_core::redact::RedactionReport::redacted_text`] is not a prediction.
+[`pdfcer_redact::RedactionReport::redacted_text`] is not a prediction.
 [`crate::redact::prepare_redaction_apply`] performs the whole removal into
 memory before this dialog draws, and the engine keeps the strings *because
 the interpreter decoded the codes while removing them* — its own field doc

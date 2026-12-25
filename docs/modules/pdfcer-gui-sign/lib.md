@@ -1,6 +1,6 @@
 # `sign` — putting the operator's own digital signature on a document
 
-The engine's `pdfcer_core::sign` (PKCS#12 identity loading, the CAdES
+The engine's `pdfcer_sign::sign` (PKCS#12 identity loading, the CAdES
 `SignedData` for PAdES B-B, `EditSession::sign`) is the signing capability.
 
 The window is `pdfcer_gui_signdialog::sign`; this module is everything that can
@@ -294,7 +294,7 @@ seeded from it.
 `Pass 10.13`. Everything on this type is read out of the document and
 nothing is inferred; see [`read_empty_signature_fields`] for where each
 value comes from and for the two keys the engine models and
-`pdfcer_core::forms::Field` does not.
+`pdfcer_forms::forms::Field` does not.
 
 ### `const rained`
 
@@ -317,7 +317,7 @@ signature field, which is a different refusal
 # Two of the five values are read from the raw dictionary, and that is
 not a shortcut
 
-`pdfcer_core::forms::Field` models `/FT`, `/T`, `/V`, `/Kids` and the
+`pdfcer_forms::forms::Field` models `/FT`, `/T`, `/V`, `/Kids` and the
 widgets' rectangles, and it models **neither `/Lock` nor `/SV`** — the engine
 reads both directly off the field dictionary inside its own signing path
 (`EditSession::reusable_sig_field`), where they are consumed rather than

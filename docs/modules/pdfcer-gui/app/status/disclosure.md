@@ -253,7 +253,7 @@ they describe something the operator just did. This describes **what the file
 was before they touched it**, which stays true through every edit, undo and
 save — so keying it on [`OpenDoc::edit_epoch`] would un-tell the operator the
 first time he nudged a line. It reads
-[`pdfcer_core::document::Document::load_anomalies`] live from the open
+[`pdfcer_model::document::Document::load_anomalies`] live from the open
 document instead, exactly as [`recovered_disclosure`] reads `recovery()`:
 there is no cached state, so there is nothing to clear and no way for one
 file's anomalies to be shown against another's.

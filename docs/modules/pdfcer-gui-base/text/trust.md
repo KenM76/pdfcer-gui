@@ -143,7 +143,7 @@ left edge is one an operator scans instead of reads.
 ### `fn integrity_verified`
 
 It names the algorithms rather than saying "yes", and that is
-[`pdfcer_core::signature::Integrity::Verified`]'s own instruction: the two
+[`pdfcer_sign::signature::Integrity::Verified`]'s own instruction: the two
 fields are carried *"so a shell can disclose a SHA-1 signature as
 verified-with-a-weak-digest rather than hide it"*. A shell that printed
 "verified" alone would be discarding the one field that distinguishes a
@@ -253,7 +253,7 @@ inexplicable *"does not chain"* with nothing to look at.
 
 ### `fn at_own_risk`
 
-Translated from `pdfcer_core::settings::AcrobatTrustStore`'s own type
+Translated from `pdfcer_settings::AcrobatTrustStore`'s own type
 documentation and from the CLI's identical warning, deliberately: two front
 ends wording one legal limitation differently is worse than either wording,
 and this is the sentence a person would quote back at us.

@@ -31,7 +31,7 @@ text search, still copied by any text export, and still there when the file
 is emailed.
 
 ⇒ So the sentences below lead with **what is still readable**, never with a
-count. `pdfcer_core::offpage::OffPageObject::text` carries the recovered
+count. `pdfcer_redact::offpage::OffPageObject::text` carries the recovered
 string precisely so this module can say it, and the engine's own doc comment
 makes the argument: *"there are 4 off-page objects"* invites a shrug, and
 *"one of them reads `SUPERSEDED — DO NOT BUILD`"* does not.
@@ -51,7 +51,7 @@ fourth member of that family that skipped its middle step.
 
 ## Why every function here takes primitives rather than the engine's types
 
-`pdfcer_core::offpage::PageScan` and `OffPageObject` are `#[non_exhaustive]`,
+`pdfcer_redact::offpage::PageScan` and `OffPageObject` are `#[non_exhaustive]`,
 so nothing outside `pdfcer-core` can build one — which would make every test
 below impossible to write, and a copy module whose sentences cannot be
 asserted is a copy module that drifts. The one engine type that IS passed

@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-A new upscale row opened `pdfcer_core::ocr::upscale`; the engine's FEATURES row
+A new upscale row opened `pdfcer_ocr::upscale`; the engine's FEATURES row
 says `ocr::upscale`, so the gate reported the row unaccounted although it was
 there. Renaming the opening to the engine's own words fixed it.
 

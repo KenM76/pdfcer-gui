@@ -31,7 +31,7 @@
 1. `canvas::present` (≈`present.rs:949`) → `forms::overlay(ui, doc, &page_views, &drawn, active_tool, caps.edit_content, actions)`
 2. `forms::overlay` `forms.rs:742` → clears the Escape flag (`forms.rs:756`)
 3. `forms::offer` `forms.rs:881–883` — three document-wide gates
-4. `forms::placed` `forms.rs:586–691` — cached on `(PathBuf, edit_epoch)`; calls `pdfcer_core::forms::parse_acroform` (`forms.rs:597`), `doc.session.widget_rects(page)` (`forms.rs:601`), then `boxes::place` (`forms.rs:602`)
+4. `forms::placed` `forms.rs:586–691` — cached on `(PathBuf, edit_epoch)`; calls `pdfcer_forms::forms::parse_acroform` (`forms.rs:597`), `doc.session.widget_rects(page)` (`forms.rs:601`), then `boxes::place` (`forms.rs:602`)
 5. `boxes::place` `boxes/mod.rs:524–648` — one walk producing **two** sets:
    - `targets.push(...)` at `boxes/mod.rs:572–580` — **selectable**
    - `boxes::classify` at `boxes/mod.rs:596` → `WidgetBox` pushed at `boxes/mod.rs:604–617` — **fillable**
@@ -174,7 +174,7 @@ Caret seating: exactly once, at the **end** of the text (`forms.rs:1127–1136`)
 
 ## 5. The field-kind enums and every match site
 
-### The engine's enum — `pdfcer_core::forms::FieldType`
+### The engine's enum — `pdfcer_forms::forms::FieldType`
 `D:\Dev\pdfcer\crates\pdfcer-core\src\forms.rs:228–238` — four variants: `Button` (`/Btn`, refined by `ButtonKind`), `Text` (`/Tx`), `Choice` (`/Ch` — *"list box or combo box"*), `Signature` (`/Sig`).
 `ButtonKind`: `D:\Dev\pdfcer\crates\pdfcer-core\src\forms.rs:281–290` — `Push`, `Check`, `Radio`.
 

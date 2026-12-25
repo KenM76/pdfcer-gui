@@ -159,7 +159,7 @@ uncapped one would grow forever across the life of an installation.
 
 ### `fn default_path`
 
-Derived from the same `pdfcer_core::settings::resolve_store()` call that
+Derived from the same `pdfcer_settings::resolve_store()` call that
 decides where `settings.txt`, `layout.ron` and `recent.txt` go — never a
 directory computed here. `persistence.rs`'s header carries the three
 reasons in full; the short one is that a second resolution is how two of an
@@ -200,6 +200,6 @@ way, and the only loss is that it will not be there on the next open.
 
 ### `fn recall_at`
 
-The twin of `pdfcer_core::settings::store_in` and of
+The twin of `pdfcer_settings::store_in` and of
 `LayoutStore::load_in`, and it exists for the same two reasons: tests, and
 a future `--user-data-dir` override.

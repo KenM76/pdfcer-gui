@@ -86,7 +86,7 @@ joined by nothing.
 
 ### `fn scale_phrase`
 
-The `NeverSet` arm renders `pdfcer_core::dimension::NO_SCALE_DISCLOSURE`
+The `NeverSet` arm renders `pdfcer_dimension::NO_SCALE_DISCLOSURE`
 **verbatim**. That string lives in the engine precisely so shells cannot
 invent their own wording for it, and
 `docs/core-api/03-capabilities.md` §1.5 obligation 2 requires it be shown

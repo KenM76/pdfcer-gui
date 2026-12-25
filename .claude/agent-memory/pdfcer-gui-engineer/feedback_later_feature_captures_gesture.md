@@ -19,7 +19,7 @@ falsify scripts drove only the new feature's checks. It was found only
 because item 15's regression list happened to include that neighbour.
 
 **How to apply:** when a change touches a gesture's routing (place, widen,
-promote, a click handler), grep `tools/ui-verify/src/checks` for the trace
+promote, a click handler), grep `tools/ui-verify-*/src/checks` for the trace
 lines that gesture emits (`text-edit-shaped`, `text-edit-caret`, ...) and put
 every check that waits on them into the regression set of the falsify script.
 Run the control (the last published exe) alongside, so a red neighbour is

@@ -5,7 +5,7 @@ about failure**, which is the shape of the problem rather than pessimism.
 
 ## Why a link that works says nothing at all
 
-Because it navigates. `pdfcer_core::outline::Destination::Page` is the only
+Because it navigates. `pdfcer_annot::outline::Destination::Page` is the only
 variant this program can perform, and performing it *is* the feedback — the
 page turns, the zoom changes, the operator arrives. A status line reading
 *"followed a link"* over a view that has visibly moved is noise, and R9's

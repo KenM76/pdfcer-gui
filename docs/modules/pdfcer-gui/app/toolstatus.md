@@ -113,7 +113,7 @@ collapses back to the instruction when the run ends.
 ### `fn perimeter_stage`
 
 This function is not two lines of arithmetic because
-[`pdfcer_core::dimension::format_measurement_on`] is the ENGINE's own
+[`pdfcer_dimension::format_measurement_on`] is the ENGINE's own
 formatter, applying the measuring page's `/UserUnit` — the same one the committed label goes through — so the running
 total and the final label cannot disagree about scale, unit, precision,
 fraction style or decimal marker. The operator's ask was that the tool

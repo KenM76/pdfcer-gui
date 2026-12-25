@@ -2,7 +2,7 @@
 
 Three files that pdfcer-gui redistributes in its portable folder as
 `models/paddle/`, where the PaddleOCR recogniser
-(`pdfcer_core::ocr::engine_paddle`) loads them. They are not a Cargo dependency,
+(`pdfcer_ocr::engine_paddle`) loads them. They are not a Cargo dependency,
 so `package-portable.py` copies this directory and the attribution is written
 by hand in `about.hbs` and in the About dialog.
 

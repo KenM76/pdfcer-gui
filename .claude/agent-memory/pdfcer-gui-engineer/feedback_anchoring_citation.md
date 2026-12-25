@@ -34,7 +34,7 @@ claim it supports is true.**
 > ★ **There is no `Unit::Point`, and that is correct.** `units.rs:495-498`:
 > *"points are what a measurement is before a unit is chosen."*
 
-The **claim** is true: `pdfcer_core::dimension::Unit` has no `Point` variant,
+The **claim** is true: `pdfcer_dimension::Unit` has no `Point` variant,
 deliberately, and every bare ` pt` in the GUI is therefore the *absence* of a
 unit rather than a unit an operator chose. That argument is load-bearing for a
 whole operator request (O194, *"in some places only have points as a dimension

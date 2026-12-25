@@ -58,7 +58,7 @@ code is reduced to wiring.
 [`ViewState`] carries three things:
 
 - `page_index` — 0-based into the flattened page vector from
-  [`pdfcer_core::page_tree::pages`]. The UI displays it 1-based; the
+  [`pdfcer_model::page_tree::pages`]. The UI displays it 1-based; the
   conversion happens once, in the string catalog.
 - `zoom` — the **effective** scale in device pixels per PDF user-space
   unit, which is precisely the `scale` argument

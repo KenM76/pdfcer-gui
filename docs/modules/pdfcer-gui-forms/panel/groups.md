@@ -146,7 +146,7 @@ An object number is stable across the session, unique, and safe in a trace.
 
 ### `const MAX_TRACED_ROWS`
 
-`pdfcer_core::forms::MAX_FORM_FIELDS` is 500,000 and a pathological form
+`pdfcer_forms::forms::MAX_FORM_FIELDS` is 500,000 and a pathological form
 could carry grouping nodes in proportion, so an uncapped per-row census
 would bury every other line in a capture. The summary line is never capped,
 so the *count* stays provable even when the enumeration stops — the same

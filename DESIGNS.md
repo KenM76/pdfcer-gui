@@ -597,7 +597,7 @@ signature below comes from the source.
 - Unresolvable destinations are kept as the most specific variant the file
   supports: `Destination::UnmappedPage`, `::Named`, `::Remote`, `::NonNavigation`.
 
-It takes any `&dyn ObjectGraph`, and `pdfcer_core::view::DocumentView`
+It takes any `&dyn ObjectGraph`, and `pdfcer_model::view::DocumentView`
 implements `ObjectGraph` and exposes `graph()`. The parked source document the
 cross-document arm holds **is** a `DocumentView`, so the source outline is
 readable from exactly the borrow the drag already has — no new borrow shape, no
@@ -869,7 +869,7 @@ fn carried_outline(
 
 Algorithm, mirroring `pageops::outline::prune` at the logical level:
 
-1. `let outline = pdfcer_core::outline::read_outline(source.graph());` Check
+1. `let outline = pdfcer_annot::outline::read_outline(source.graph());` Check
    `outline.diagnostics.is_faithful()` — a truncated tree must not be carried as
    if it were the document's own.
 2. Build `remap: HashMap<usize, usize>` from `moved`: source page index to

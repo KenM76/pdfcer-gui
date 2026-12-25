@@ -199,7 +199,7 @@ which is the rule page content already follows.
 # Cost
 
 One `/Annots` walk and one dictionary read per entry, bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE`. No decomposition, no content
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`. No decomposition, no content
 stream, no cache — see the module header's table.
 
 ### `fn hit`

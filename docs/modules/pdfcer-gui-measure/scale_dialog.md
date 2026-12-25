@@ -61,7 +61,7 @@ where they find it.
 ## Why the real-length field still accepts `4'-7 1/2"`
 
 It is not offered here yet, and the parsing belongs to
-`pdfcer_core::dimension::parse_length` either way — the grammar lives in core
+`pdfcer_dimension::parse_length` either way — the grammar lives in core
 once, so the GUI and the CLI cannot come to disagree about what `55 5/8"`
 means. That is the same rule the print dialog follows about range parsers,
 and it is why the field is text rather than a numeric spinner: a spinner

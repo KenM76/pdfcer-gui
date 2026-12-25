@@ -16,7 +16,7 @@ negative height, which draws nothing.
 
 ## What it runs
 
-`pdfcer_core::table_detect::detect_tables_in_pages` finds both ruled tables
+`pdfcer_structure::table_detect::detect_tables_in_pages` finds both ruled tables
 (from drawn lines) and aligned tables (from how the words line up) on the
 plan's pages only, so the page-level counts (`pages_over_limit`,
 `pages_unreadable`) are about the pages chosen.

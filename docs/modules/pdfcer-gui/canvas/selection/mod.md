@@ -672,7 +672,7 @@ different behaviours for one event depending on which ran first.
 # Cost
 
 One `/Annots` walk of the current page, bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE`, on the frames after an edit
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`, on the frames after an edit
 only. No decomposition, no content stream, no raster.
 
 ### `fn needs_resolve`

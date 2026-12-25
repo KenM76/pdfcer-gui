@@ -107,7 +107,7 @@ intact.
 ### ★ `redact_apply.rs` is load-bearing in a way the table understates
 
 **The redaction true-removal proof is not in `pdfcer-core`.** It lives in the
-shell. `pdfcer_core::redact::apply_redactions` returns
+shell. `pdfcer_redact::apply_redactions` returns
 `Result<(Vec<u8>, RedactionReport), RedactError>` — a **report**, not a
 verdict — and `RedactionVerdict` and `verify_redaction` appear nowhere in
 `D:\Dev\pdfcer`. **A shell calling `apply_redactions` directly and writing the

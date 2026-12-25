@@ -226,7 +226,7 @@ silence.
 
 `None` on a mixed pick — the ordinary state of a drawing set with a
 detail sheet in it, which is why the window has a sentence for it.
-Compared to [`pdfcer_core::paper::PaperSize::CLASSIFY_TOLERANCE`], for
+Compared to [`pdfcer_model::paper::PaperSize::CLASSIFY_TOLERANCE`], for
 the reason that constant exists: producers round A4 to 595.276, 595.28
 and 595.32, and exact equality would call an obviously uniform set
 mixed.

@@ -46,7 +46,7 @@ what makes a page texture stale.
 
 The operator's override if there is one, and otherwise the
 **document's own** answer from
-`pdfcer_core::annot::optional_content_default_off` — which is the
+`pdfcer_annot::annot::optional_content_default_off` — which is the
 print/export-correct `/D`-initial OFF set (§8.11.4.3), and the same
 resolution `pdfcer_core::layers::read_layers` reports per layer as
 `visible_by_default`.

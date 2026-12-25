@@ -2,7 +2,7 @@
 pdfcer decided"*
 
 The catalog behind the two surfaces that disclose
-[`pdfcer_core::document::Document::load_anomalies`]: the status bar's one
+[`pdfcer_model::document::Document::load_anomalies`]: the status bar's one
 elided line ([`crate::app::status::disclosure`]) and the Document-properties
 detail beneath it ([`crate::panels::docprops`]). Both read the **same**
 derivation in [`crate::app::status::anomalies`], so the words here are
@@ -57,7 +57,7 @@ them does.
 ## Contract with the rest of the crate
 
 Pure functions over already-derived values. Nothing here reads a
-[`pdfcer_core::document::Document`], counts anything, or decides what to
+[`pdfcer_model::document::Document`], counts anything, or decides what to
 show; that is [`crate::app::status::anomalies`]' job. This file only turns
 decided facts into English, which is what makes **R4** (`check-ui-strings`)
 satisfiable: the two drawing sites contain no literal an operator can read.
@@ -86,7 +86,7 @@ an encoding technicality the operator did not create and cannot fix.
 
 ### `fn value`
 
-[`pdfcer_core::object::Object`] had no `Display`, only `Debug`, and `Debug`
+[`pdfcer_model::object::Object`] had no `Display`, only `Debug`, and `Debug`
 on a `Dict` is a whole object graph. So this shell wrote the sentence-sized
 rendering itself: scalars shown exactly, containers named rather than
 expanded. That asymmetry is still the design — it is just no longer ours.
@@ -129,7 +129,7 @@ one.
 ### `fn subject`
 
 `None` is a real answer, not a missing one:
-[`pdfcer_core::document::LoadAnomaly::DuplicateDictKey`] carries
+[`pdfcer_model::document::LoadAnomaly::DuplicateDictKey`] carries
 `object: None` when the contradicting dictionary is the **trailer**, which is
 not an indirect object and therefore has no id. Saying "the file's trailer"
 is more useful than any placeholder id, and it is the only case where a
@@ -237,7 +237,7 @@ the protection, and an operator who never hovers still keeps their work.
 # The row the whole feature is for
 
 `kept` and `discarded` are both carried out of the engine — see
-[`pdfcer_core::document::LoadAnomaly::DuplicateDictKey`], whose own comment
+[`pdfcer_model::document::LoadAnomaly::DuplicateDictKey`], whose own comment
 says a count *"makes the intervention theoretical"*. This sentence is where
 that pair becomes readable, and it answers the operator's exact question —
 *"what if it is the wrong one?"* — as far as this build can: he can see both
@@ -284,9 +284,9 @@ distinguishes one unreadable object from another.
 ### `fn unknown_row`
 
 It prints the engine's own stable token from
-[`pdfcer_core::document::LoadAnomaly::kind`], which is exactly what that
+[`pdfcer_model::document::LoadAnomaly::kind`], which is exactly what that
 method is documented for — *"a short stable token for machine-readable
-output"*. That token plus [`pdfcer_core::document::LoadAnomaly::object`] are
+output"*. That token plus [`pdfcer_model::document::LoadAnomaly::object`] are
 the **only** two things reachable through a wildcard arm, and between them
 they still answer *which object* and *what class*, which is enough for the
 operator to report it and enough for a maintainer to recognise which variant

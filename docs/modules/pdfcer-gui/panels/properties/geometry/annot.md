@@ -71,7 +71,7 @@ says so; the two agree because both are reading §7.9.5 rather than a habit.
 # Cost
 
 One `/Annots` walk per frame, bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE`. The same price the clipboard's
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`. The same price the clipboard's
 deleted `carried_options` paid for the same reason —
 there is no public verb that models one annotation dictionary — and the same
 order as the content arm's `doc.page_objects()`, which is also per frame.

@@ -97,7 +97,7 @@ both.
 blocking. *"Annotation authoring does not exist yet, so neither does the
 panel that lists comments"* is false on its merits: listing what a document
 already carries needs no authoring, and the Comments panel works against
-`pdfcer_core::annot` while this shell still cannot place a single markup.
+`pdfcer_annot::annot` while this shell still cannot place a single markup.
 An **id** recorded the same way is the same failure — `view.panel_comments`
 is a guess, while `RIBBON_IA.md` §7's migration map puts the control on
 Markup ▸ Comments, and an id no code has ever resolved is a guess by

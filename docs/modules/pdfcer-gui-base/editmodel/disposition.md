@@ -237,7 +237,7 @@ that looked only at `Tm` would pass every glyph on a rotated sheet — which
 is exactly the SolidWorks landscape-plot case this fix is for.
 
 `f32` in, because that is what
-[`GlyphProvenance`](pdfcer_core::text_extract::GlyphProvenance) publishes;
+[`GlyphProvenance`](pdfcer_text::text_extract::GlyphProvenance) publishes;
 widened to `f64` for the comparison so the tolerance is compared in the same
 type the engine compares it in.
 

@@ -56,7 +56,7 @@ competes with it does the same thing. So:
   write. The row says that too.
 - **Open.** Acrobat opens an attachment in its host application; that is a
   process launch on bytes that came from inside a file that arrived from
-  somewhere, and `pdfcer_core::attachments`' module docs are explicit that
+  somewhere, and `pdfcer_attach`' module docs are explicit that
   pdfcer *"does not execute, open, or interpret them, and neither should a
   caller without its own gate."* Saving a copy is the whole of what this
   shell offers, and the operator's own file manager is the gate.

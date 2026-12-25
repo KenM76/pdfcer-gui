@@ -16,7 +16,7 @@ It exists for the staged-redaction route, and it is an enum rather
 than `(SaveReport, Option<RedactionReport>)` because the two writers do not
 both run: `EditSession::save_applying_redaction` produces no
 [`SaveReport`] at all — it returns bytes and a
-[`pdfcer_core::redact::RedactionReport`] — so a struct with both would have
+[`pdfcer_redact::RedactionReport`] — so a struct with both would have
 to carry a fabricated one, and every field of a fabricated `SaveReport`
 (`bytes_appended`, `byte_identical`, `promoted`) is a claim about a save
 that did not happen in that shape.

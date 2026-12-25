@@ -1,7 +1,7 @@
 # `pdfcer-gui-ocr/ocr/catalog`
 
 **The models Recognise text can offer, and whether this build can run each.**
-Discovery is the engine's: `pdfcer_core::ocr::addons::discover_ocr_models`
+Discovery is the engine's: `pdfcer_ocr::addons::discover_ocr_models`
 (decision 182) walks the roots for `pdfcer-ocr-model.txt` manifests and bare
 `ocrs`/`ocrcer`/`paddle` folders. This module adds runnability and the
 starting choice; it does not walk folders itself.

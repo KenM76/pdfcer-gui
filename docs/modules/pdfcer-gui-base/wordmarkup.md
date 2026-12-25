@@ -217,7 +217,7 @@ list.
 
 # The ENGINE's set, enumerated from the engine's own enum
 
-`pdfcer_core::annot_author::StickyIcon` models seven standard names —
+`pdfcer_forms::annot_author::StickyIcon` models seven standard names —
 `Comment`, `Key`, `Note`, `Help`, `NewParagraph`, `Paragraph`, `Insert` —
 and that is exactly §12.5.6.4 Table 172's standard set, which is exactly
 the seven Acrobat's note tool offers. Its eighth variant, `Other(Vec<u8>)`,

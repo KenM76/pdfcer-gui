@@ -78,7 +78,7 @@ that.
 
 ### `fn triples`
 
-The list held exactly the thirteen `pdfcer_core::settings` entries and
+The list held exactly the thirteen `pdfcer_settings` entries and
 had never grown: the *Drawing the page* group's two preferences were
 added on 2026-08-17 and neither reached it, so the window's own stated
 contract — *"a setting cannot be added without answering all three,

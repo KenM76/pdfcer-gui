@@ -8,7 +8,7 @@ See the module header for what makes them a family: every one of them names
 its operand by `ObjId`, because an outline is a tree that every edit to it
 renumbers.
 **`PartialEq` and not `Eq`**, and the bound cannot be restored.
-`pdfcer_core::outline::OutlineClip`, which [`BookmarkAction::Paste`]
+`pdfcer_annot::outline::OutlineClip`, which [`BookmarkAction::Paste`]
 carries, is `PartialEq` only — a bookmark's colour is three `f64`s and
 floats have no total equality — and an enum holding one cannot be `Eq`.
 Nothing needs it: `Eq` over `PartialEq` buys a `HashMap` key, and no action

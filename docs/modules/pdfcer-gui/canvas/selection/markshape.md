@@ -15,5 +15,5 @@ Unshaped, so the `/Rect` stands: anything filled, a cloudy square, a revision
 cloud (its scallops bulge past the vertices by an amount the standard does
 not fix), and every other subtype.
 
-The spec is read with `pdfcer_core::annot_author::spec_from_dict`; a
+The spec is read with `pdfcer_forms::annot_author::spec_from_dict`; a
 dictionary it cannot read keeps the rectangle.

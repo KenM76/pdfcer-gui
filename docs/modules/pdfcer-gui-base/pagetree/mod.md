@@ -26,7 +26,7 @@ two disagree:
 
 | reader | what it builds the page list from | what it saw after `delete-pages --pages 2,3` on a 36-page nested document |
 |---|---|---|
-| `pdfcer_core::page_tree::pages` — and therefore this whole shell | `/Kids`, walked | **34 pages. A healthy document.** |
+| `pdfcer_model::page_tree::pages` — and therefore this whole shell | `/Kids`, walked | **34 pages. A healthy document.** |
 | Acrobat | the root `/Count` | **36 pages, the last two blank** |
 
 ⇒ Every unit test this project could have written about page deletion, every
@@ -155,7 +155,7 @@ document `pages_in` accepts is one this accepts:
 
 * **cycles** — a `visited` set of [`ObjId`]; a node reached twice
   contributes zero and is counted in [`Audit::cycles`].
-* **depth** — [`pdfcer_core::page_tree::MAX_TREE_DEPTH`], the engine's own
+* **depth** — [`pdfcer_model::page_tree::MAX_TREE_DEPTH`], the engine's own
   constant rather than a second number that could drift from it.
 * **recursion** — the walk is recursive, exactly as the engine's is, and the
   depth bound is what makes that safe. `pdfcer-core`'s panic-free policy

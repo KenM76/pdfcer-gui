@@ -124,7 +124,7 @@ scanning once.
 
 # Exhaustive, deliberately — and this is the one place that is safe
 
-`pdfcer_core::dimension::Unit` is **not** `#[non_exhaustive]`, unlike most
+`pdfcer_dimension::Unit` is **not** `#[non_exhaustive]`, unlike most
 of the engine's public enums, so a variant added there is a compile error
 here rather than a silently unnamed row in a picker.
 
@@ -200,7 +200,7 @@ known.
 
 ### `fn real_length_hint_long`
 
-The grammar lives in `pdfcer_core::dimension::parse_length` and is shared
+The grammar lives in `pdfcer_dimension::parse_length` and is shared
 with the CLI, so this describes it rather than defining it — two
 descriptions of one grammar is how the GUI and the CLI come to disagree
 about what `55 5/8"` means.

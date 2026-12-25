@@ -407,7 +407,7 @@ of.
 
 ### `fn default_path`
 
-Derived from the same `pdfcer_core::settings::resolve_store()` call that
+Derived from the same `pdfcer_settings::resolve_store()` call that
 decides where `settings.txt`, `layout.ron`, `recent.txt` and
 `page-display.txt` go — never a directory computed here.
 `persistence.rs`'s header carries the reasons in full; the short one is
@@ -434,7 +434,7 @@ only loss is that it will not be there on the next open.
 ### `fn recall_at`
 
 The twin of `viewer::remembered::recall_at` and of
-`pdfcer_core::settings::store_in`, and it exists for the same two reasons:
+`pdfcer_settings::store_in`, and it exists for the same two reasons:
 tests, and a future `--user-data-dir` override.
 
 ### `fn plant_drag_for_test`

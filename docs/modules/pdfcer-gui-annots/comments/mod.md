@@ -180,7 +180,7 @@ shape and `crate::canvas::forms` draws what it carries. Named as a
 
 [`body`] walks **every page's `/Annots`** every frame, and lays out every
 row it finds. Both are bounded —
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE` caps the walk, and the walk reads
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE` caps the walk, and the walk reads
 one array plus one dictionary per annotation rather than decomposing any
 content — so on the documents this project measures against
 (`SW41177.pdf`, 36 sheets) it is nothing beside a raster.

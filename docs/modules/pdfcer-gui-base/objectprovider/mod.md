@@ -37,7 +37,7 @@ wiring change above.
 `unseen.rs`: `OpenDoc::page_objects` hands the provider the current layer
 state once per `layers.generation`, and every hit test (`hit_test_all`,
 `hit_test`, `hit_test_rect`) drops the objects and form leaves whose `/OC`
-is hidden, asked through `pdfcer_core::annot::oc_is_hidden` so it agrees
+is hidden, asked through `pdfcer_annot::annot::oc_is_hidden` so it agrees
 with the painter. A leaf is hidden when its own `/OC` is or the page object
 it is painted through is. The engine reports only the innermost `/OC`, so
 content in a visible inner group nested in a hidden outer group stays
@@ -407,7 +407,7 @@ drawing and tell the operator they had selected the whole thing again
 
 A path object contributes every anchor of every subpath, in **PDF
 user / page space** (the frame [`Self::page_objects`] stores and
-[`fit_circle_taubin`](pdfcer_core::dimension::fit_circle_taubin)
+[`fit_circle_taubin`](pdfcer_dimension::fit_circle_taubin)
 consumes); a text/image/form object (or an out-of-range index)
 contributes nothing — they carry no snap/fit node geometry, the same
 exclusion the snap engine applies. Reuses the ONE decomposition this

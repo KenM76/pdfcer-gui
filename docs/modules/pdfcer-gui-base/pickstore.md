@@ -36,7 +36,7 @@ canvas.
 than computing it here:
 
 ```text
-pdfcer_core::settings::resolve_store()      →  StoreLocation { path, kind }
+pdfcer_settings::resolve_store()      →  StoreLocation { path, kind }
                        .directory()        →  <exe dir>/userdata      (Portable)
                                            or the platform config dir (PlatformFallback)
                                            or None                    (None)

@@ -37,7 +37,7 @@ anything. `text::import_text`'s header carries that argument in full.
 | size | 11 pt | the engine's is 12; 11 fits a 66-character line on A4 at one-inch margins, which is the classic measure for readable prose |
 | position | **after the current page** | `insert_pages`' default, and for its stated reason: it is what *"insert here"* means to somebody who navigated to a sheet first |
 
-**The sheet list is `pdfcer_core::paper::PaperSize::ALL`**, rendered by
+**The sheet list is `pdfcer_model::paper::PaperSize::ALL`**, rendered by
 `text::new_document::size_name` — the same list and the same labels the New
 Document and Page Size windows use. Three surfaces, one answer to *"what is
 A1?"*, and an operator who learned the list in one meets it unchanged in the

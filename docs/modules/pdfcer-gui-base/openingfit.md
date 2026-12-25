@@ -142,7 +142,7 @@ added later changes one signature instead of every call site.
 
 # These are file-format `bool`s, and they are the first in the project
 
-`pdfcer_core::settings` has **no boolean settings at all** — every one of its
+`pdfcer_settings` has **no boolean settings at all** — every one of its
 thirteen is a named enum, because a named enum states what each side means
 and `true`/`false` does not. That is a good rule and it is deliberately not
 followed here, for a reason that is about the *control* rather than the

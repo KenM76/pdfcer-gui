@@ -107,7 +107,7 @@ A standing project rule, not an unfinished feature. Script-driven fields
 are **recognised** (`Field::has_additional_actions`, surfaced as a
 disclosure above the list) and a whitelisted subset of Acrobat's built-in
 calculations is **recomputed natively** by
-`pdfcer_core::form_script::recompute` — arithmetic pdfcer reproduces itself,
+`pdfcer_forms::form_script::recompute` — arithmetic pdfcer reproduces itself,
 never a script it ran.
 
 The Calculated Fields section carries two rule-4 disclosures: a **derived
@@ -134,7 +134,7 @@ They land with the commands that name them.
 
 ## A note on very large forms
 
-`pdfcer_core::forms::MAX_FORM_FIELDS` is 500,000, and this panel lays out
+`pdfcer_forms::forms::MAX_FORM_FIELDS` is 500,000, and this panel lays out
 every row inside one `ScrollArea` — so a pathological form would lay out
 half a million rows per frame. Not addressed, and stated rather than
 discovered: the fix is `ScrollArea::show_rows`, which needs a uniform row

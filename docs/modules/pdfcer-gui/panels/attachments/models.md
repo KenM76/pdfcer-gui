@@ -1,7 +1,7 @@
 # `panels::attachments::models` — the 3D models section of the Attachments panel
 
 Lists every U3D, PRC or STEP model in `/3D` and `/RichMedia` annotations
-(`pdfcer_core::threed::list_3d_with_notes`), one row each: page, format, saved
+(`pdfcer_threed::list_3d_with_notes`), one row each: page, format, saved
 views, whether it has a preview picture, and where it is kept when that is
 not its own annotation. Each row has a *Save model…* button, which pushes
 `AttachmentAction::SaveModel`; a PRC row also has *Save as mesh…*

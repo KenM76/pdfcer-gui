@@ -50,7 +50,7 @@ that a one-file change.
 ## The default, and why it is the engine's default rather than a choice
 ## made here
 
-[`pdfcer_core::annot_author::StampFit::GrowToText`]. Not because it is
+[`pdfcer_forms::annot_author::StampFit::GrowToText`]. Not because it is
 first in the enum but because it is the only one of the three that **cannot
 be quietly wrong** (R8b rule 4): the box widens, the operator sees a wider
 stamp, and the inference discloses itself by being visible. The other two

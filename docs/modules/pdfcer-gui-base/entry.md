@@ -42,7 +42,7 @@ all of it by naming its kind.
 
 `pt`, `px` (the CSS pixel, 1/96 in — a screen pixel changes size with zoom and
 so cannot be a document unit), `in`/`"`, `ft`/`'`, `mm`, `cm`, `m`, `km`, with
-plurals and both spellings of metre, then anything `pdfcer_core::dimension::Unit::parse`
+plurals and both spellings of metre, then anything `pdfcer_dimension::Unit::parse`
 accepts. The synonyms the engine's parser lacks are listed here rather than
 there; that duplication is reported to the engine as a boundary finding.
 

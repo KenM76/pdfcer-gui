@@ -31,7 +31,7 @@ view.
   Isometric, Front, Right, Top, Back, as `pdfcer_3d::NamedView` gives them
   to `Orbit::named`. Top looks down at `PITCH_LIMIT`. *Fit* resets zoom and
   pan, drops the file's framing and keeps the side.
-- The file's opening view (`pdfcer_core::threed::default_3d_view`: the
+- The file's opening view (`pdfcer_threed::default_3d_view`: the
   annotation's `/3DV`, else the stream's `/DV`, else its first `/VA`) opens
   as `Orbit::saved` when it carries a `/C2W` camera. `fileview::saved_aim`
   reads it into a `SavedAim`: direction and up from

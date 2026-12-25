@@ -188,7 +188,7 @@ show a history the engine will refuse to extend.
 
 ### `struct StateAnnot`
 
-# Why the walk does not run over `pdfcer_core::annot::Annotation`
+# Why the walk does not run over `pdfcer_annot::annot::Annotation`
 
 Two reasons, and the second is the one that matters.
 

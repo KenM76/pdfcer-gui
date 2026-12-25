@@ -4,7 +4,7 @@ Which signature boxes carry a hand signature, read from the document.
 
 `refresh` runs once a frame, beside `OpenDoc::refresh_content_generation`. It
 does nothing while `OpenDoc::hand_signed` was measured at the current
-`edit_epoch`. Otherwise it reads `pdfcer_core::hand_sig::hand_signatures` on
+`edit_epoch`. Otherwise it reads `pdfcer_vector::hand_sig::hand_signatures` on
 each page holding a box in `canvas::forms::placed(..).unsigned` and stores the
 field names found. Every edit, undo and redo bumps the epoch, so a signature
 undone or redone is measured rather than tracked, and a file opened with one

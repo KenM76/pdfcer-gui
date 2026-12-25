@@ -461,7 +461,7 @@ single button that always offers the reading currently *not* in effect —
 read off [`crate::app::state::OpenDoc::load_options`], which is carried for
 this purpose and for the password retry.
 
-# ⚠ [`pdfcer_core::parser::DuplicateKeyPolicy::Refuse`] is never offered
+# ⚠ [`pdfcer_model::parser::DuplicateKeyPolicy::Refuse`] is never offered
 
 It is that enum's own `Default` and it is the behaviour that refused the
 operator's 46 KB drawing whole over one repeated `/PageMode` — the exact

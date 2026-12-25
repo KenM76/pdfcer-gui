@@ -846,7 +846,7 @@ His words, relayed by the engine: *"Can we add 360 degree capability to our scre
 
 His words: *"If there are 3D measuring tools in pdfcer we need to add support for them in pdfcer-gui as well."*
 
-**What exists.** The engine reads and writes measurements on a saved 3D view: `pdfcer_core::threed::measure`, kinds linear, perpendicular, angular, radial and comment, read through `ThreeDSavedView.measurements` and written with `ThreeDSavedView::with_measurement` and `EditSession::set_3d_views`. Its `pdfcer_3d::pick` gives the picked points. The viewer calls none of the measuring half: a measurement in a file is not shown and none can be made.
+**What exists.** The engine reads and writes measurements on a saved 3D view: `pdfcer_threed::measure`, kinds linear, perpendicular, angular, radial and comment, read through `ThreeDSavedView.measurements` and written with `ThreeDSavedView::with_measurement` and `EditSession::set_3d_views`. Its `pdfcer_3d::pick` gives the picked points. The viewer calls none of the measuring half: a measurement in a file is not shown and none can be made.
 
 **Scope, whole behaviour.** A measure tool in the viewer: every kind the engine writes, from points picked on the model, with the value shown as it is measured; a saved view's measurements listed and shown; a new one kept on a saved view; the PDF 2.0 disclosure off the canvas. Anything the engine lacks goes to it as a request.
 
@@ -8439,7 +8439,7 @@ Filed on 2026-12-01. Preferred fix: launch the app under test in its own window 
 
 Ken, 2026-12-02: *"for the next version the Override dimension box should show <DIM>"*.
 
-The label-override box on a ce dimension's properties is empty when there is no override. It is to show `<DIM>` instead, as SolidWorks's dimension text box does, so typing around it (`2X <DIM> TYP`) keeps the measurement. The engine already substitutes `<DIM>` (`pdfcer_core::dimension::DIM_PLACEHOLDER`; `EditSession::set_dimension_label`). A box left at exactly `<DIM>`, or emptied, means no override (`None`), so showing the token never writes one. GUI-only.
+The label-override box on a ce dimension's properties is empty when there is no override. It is to show `<DIM>` instead, as SolidWorks's dimension text box does, so typing around it (`2X <DIM> TYP`) keeps the measurement. The engine already substitutes `<DIM>` (`pdfcer_dimension::DIM_PLACEHOLDER`; `EditSession::set_dimension_label`). A box left at exactly `<DIM>`, or emptied, means no override (`None`), so showing the token never writes one. GUI-only.
 
 **Built:** the box shows `<DIM>` with no override set. **Driven:** `a_dimensions_override_box_takes_lines_and_symbols` (Home, `2X`, then a symbol sends `2X⌀<DIM>`, which only a box starting at `<DIM>` can produce).
 

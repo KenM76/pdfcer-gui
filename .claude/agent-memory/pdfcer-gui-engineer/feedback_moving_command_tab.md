@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-When a command moves to a different ribbon tab, grep `tools/ui-verify/src/checks/` for `ribbon.tab.<old>` beside its `ribbon.item.<id>`, then fix and drive every check that turns up. Checks that dispatch through `INVOKE` (`mode.edit,edit.form_…`) are unaffected.
+When a command moves to a different ribbon tab, grep `tools/ui-verify-*/src/checks/` for `ribbon.tab.<old>` beside its `ribbon.item.<id>`, then fix and drive every check that turns up. Checks that dispatch through `INVOKE` (`mode.edit,edit.form_…`) are unaffected.
 
 **Why:** in O324, Forms moved from Edit to its own tab. `radio_group` and `repair_form_fonts` were still looking for the item on `ribbon.tab.edit`. Tests, clippy and gates do not run ui-verify, so the chain would have been green while both checks were broken. I caught it only because the doc rename sent me to re-drive `repair_form_fonts`.
 

@@ -377,7 +377,7 @@ than re-wrapped in a `page_tree::Rect`, because converting through a second
 rectangle type would be a place for the normalisation to be undone.
 
 **Corner order is not assumed.** §7.9.5 permits `/Rect` either way round.
-`widget_rects` normalises; `pdfcer_core::annot::Annotation::rect` reports
+`widget_rects` normalises; `pdfcer_annot::annot::Annotation::rect` reports
 what the file says. So a caller can hand this either, and the four-corner
 bound below is what makes both work — a two-corner version would produce an
 inside-out rectangle for one of them and silently never hit anything.

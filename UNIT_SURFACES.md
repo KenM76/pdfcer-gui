@@ -28,7 +28,7 @@ is offered.
 ### 1a. Follows the operator's chosen unit — 3
 
 These are correct and are the model the rest should reach. All three route
-through `pdfcer_core::dimension::format_measurement`.
+through `pdfcer_dimension::format_measurement`.
 
 | # | Surface | Where | Unit behaviour |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 
 ## 2. The unit model
 
-### `pdfcer_core::dimension::Unit`
+### `pdfcer_dimension::Unit`
 
 Nine variants, and **not** `#[non_exhaustive]` — that is load-bearing, see
 below.

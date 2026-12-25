@@ -36,7 +36,7 @@ this is a modelled answer with a sentence per value rather than a footnote.
 
 ### `fn page_tabs`
 
-`slot` is `pdfcer_core::page_tree::PageSlot`, whose `ancestors` are **root
+`slot` is `pdfcer_model::page_tree::PageSlot`, whose `ancestors` are **root
 first** and exclude the page itself — so the nearest ancestor is the *last*
 element, and this walks them in reverse.
 

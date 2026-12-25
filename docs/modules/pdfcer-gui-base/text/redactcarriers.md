@@ -1,7 +1,7 @@
 # `text::redactcarriers` — the places a copy of the removed text can hide
 
 
-[cc]: pdfcer_core::redact::CarrierAction::CheckedClean
+[cc]: pdfcer_redact::CarrierAction::CheckedClean
 
 ## What a *carrier* is, in one paragraph, because the word is doing work
 
@@ -14,7 +14,7 @@ those a **carrier**, sweeps every one of them, and records a verdict per
 carrier in [`RedactionReport::carriers`][cs]. This module is where those
 verdicts become English.
 
-[cs]: pdfcer_core::redact::RedactionReport::carriers
+[cs]: pdfcer_redact::RedactionReport::carriers
 
 ## The defect this module was written to close
 
@@ -40,7 +40,7 @@ consequences, and each is worse than the last:
    > 'checked, clean' has taken away the one thing that distinguishes a
    > diligence sweep from a no-op."*
 
-   And this is not a theoretical variant. `pdfcer_core::redact`'s
+   And this is not a theoretical variant. `pdfcer_redact`'s
    `carrier_info` reports `CheckedClean` from its own final `else`, and so
    does `carrier_residual_sweep` — the two commonest carriers on the
    operator's own files.
@@ -72,8 +72,8 @@ place.
 ### `fn carrier_name`
 
 The fourteen keys are the **union** of two sets that do not coincide: the
-ten `pdfcer_core::redact::CarrierStatus::carrier` documents, and the twelve
-`pdfcer_core::redact`'s own `add_carrier` calls actually emit. `thumbnails`
+ten `pdfcer_redact::CarrierStatus::carrier` documents, and the twelve
+`pdfcer_redact`'s own `add_carrier` calls actually emit. `thumbnails`
 and `overlapping_annotations` are documented and never produced;
 `residual_sweep`, `images`, `vector_paths` and `shadings` are produced and
 never documented. Both halves are matched anyway, because the cost of an

@@ -176,7 +176,7 @@ that has not happened (`RIBBON_IA.md` P3 — an unavailable capability
 renders nothing).
 
 "Differs" is computed by comparing [`pdfcer_gui_base::opendoc::OpenDoc::hidden_layers`]
-against `pdfcer_core::annot::optional_content_default_off`, **not** by
+against `pdfcer_annot::annot::optional_content_default_off`, **not** by
 counting clicks the way the old shell did. That is a deliberate
 improvement: a layer switched off and back on again agrees with the
 document, and an operator asked "how many did you change?" would say

@@ -49,7 +49,7 @@ around all three:
 2. **A delete's count comes from the engine, not from the tree we drew.**
    See [`BookmarkAction::Delete`].
 3. **`open` is the only reason a disclosure about visibility can be
-   written at all.** `pdfcer_core::outline::OutlineItem::open` is the shell's
+   written at all.** `pdfcer_annot::outline::OutlineItem::open` is the shell's
    read of that sign, and §12.3.3 defines no `/Open` key, so the sign is the
    only carrier there is.
 

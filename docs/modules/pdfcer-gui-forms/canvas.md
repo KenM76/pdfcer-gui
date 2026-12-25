@@ -125,7 +125,7 @@ whatever font draws the run. So `/Q` is read, through
 left of a centred field to its middle at the moment they tab away.
 
 The **background colour** half passes the same test, and the engine models
-it: `pdfcer_core::forms::Widget` carries `/BG` and `/BC`, so this shell can
+it: `pdfcer_forms::forms::Widget` carries `/BG` and `/BC`, so this shell can
 ask the question — and it answers it. `boxes::editor_fill` resolves `/MK`
 `/BG` onto the cached
 [`boxes::WidgetBox`], and the editor below pairs it through

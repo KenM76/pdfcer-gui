@@ -2,7 +2,7 @@
 
 Recognise text's output choice: *Searchable image* (default, invisible words
 over the untouched scan) or *Editable text and images*
-(`pdfcer_core::ocr::editable::OcrOutput::EditableText` with the engine's
+(`pdfcer_ocr::editable::OcrOutput::EditableText` with the engine's
 default options). The choice rides `Action::ApplyOcr::output` into
 `pdfcer_gui_ocrdialog::ocrlayers::apply`, whose `options` pass it to
 `OcrLayerOptions::with_output`. Trace: `ocr-started … output=searchable|editable`;

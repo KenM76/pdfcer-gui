@@ -11,7 +11,7 @@ word stays in the code and the doc comments.
 
 # Why the tree is read fresh each frame rather than cached
 
-[`pdfcer_core::outline::read_outline`] takes an object graph, not `&mut
+[`pdfcer_annot::outline::read_outline`] takes an object graph, not `&mut
 self`, so it can run inside the draw closure — and the outline is a
 property of the document that page edits can change (deleting a page can
 leave a bookmark pointing nowhere). A cache would need invalidating on
@@ -57,7 +57,7 @@ Neither unnavigable kind is a navigation *affordance*. Both are still drawn,
 because a heading's children hang off it and omitting the parent would show
 them at the wrong depth, silently misrepresenting the document's structure.
 
-[`pdfcer_core::outline::Destination`] is `#[non_exhaustive]` with six
+[`pdfcer_annot::outline::Destination`] is `#[non_exhaustive]` with six
 variants; only `Page { page_index, .. }` is navigable and the match below
 says so by naming it and treating everything else as unresolved. That is
 deliberate: a variant added to core must default to *"pdfcer could not
@@ -119,7 +119,7 @@ footer's unconditional part, because the gesture has no widget to discover.
 [`rows`] is recursive, so every output it collects is threaded through every
 level. Five out-parameters would be five places to transpose two of the same
 type — and two of these *are* the same type
-(`Option<pdfcer_core::object::ObjId>`: the row that was clicked and the row a
+(`Option<pdfcer_model::object::ObjId>`: the row that was clicked and the row a
 drag began on), which is exactly the pair a reader cannot check by eye at a
 call site.
 

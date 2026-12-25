@@ -35,7 +35,7 @@ the other.
 [`super::PreparedRedaction`]'s private `bytes` field stops anybody
 **exfiltrating the proven buffer**. It says nothing about a module that
 bypasses the type entirely: `let (bytes, _report) =
-pdfcer_core::redact::apply_redactions(&doc, &opts)?; std::fs::write(p,
+pdfcer_redact::apply_redactions(&doc, &opts)?; std::fs::write(p,
 &bytes)?;` is four lines, needs nothing from this module, and produces
 exactly the artefact this module exists to prevent: **a shell that calls
 `redact::apply_redactions` directly and writes the bytes ships an

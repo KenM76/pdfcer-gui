@@ -65,7 +65,7 @@ unarmed through Phase 7.
 
 ## This module owns no geometry either
 
-The fit is [`pdfcer_core::dimension::fit_circle_taubin`], reached through
+The fit is [`pdfcer_dimension::fit_circle_taubin`], reached through
 [`super::pick::CircularPick`]; the authored value is `pdfcer-core`'s own
 `DimensionKind`. Nothing here computes a centre, a radius or a residual.
 What it owns is *composition and lifetime*: which objects are in the set,

@@ -43,7 +43,7 @@ shell's own preferences begin.
 
 [`super::widgets::toggle`]'s own note says the sub-parts of ONE setting
 share a header. These are two settings: a **permission**, persisted in
-`pdfcer_core::settings` where the CLI reads the same answer, and a
+`pdfcer_settings` where the CLI reads the same answer, and a
 **location**, persisted in `crate::app::prefs` because the engine has no
 field for it and deliberately does not — its module header says *"locating
 the file is the shell's job"*.

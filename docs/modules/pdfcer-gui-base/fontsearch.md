@@ -5,7 +5,7 @@ One preference — an ordered list of folders — and it is the input
 
 ## Why embedding needs this, and why it is a PREFERENCE
 
-`pdfcer_core::font_embed_missing::EmbedRequest::supplied` is a `/BaseFont` →
+`pdfcer_fontsub::font_embed_missing::EmbedRequest::supplied` is a `/BaseFont` →
 donor-file map **the shell resolves**; a selected font with no entry in it
 comes back as `EmbedBlocker::NoSourceFont`. The engine never searches a disk
 for a donor. So an Embed command has nothing to send until an operator has
@@ -19,7 +19,7 @@ input nothing produces. "Does the verb exist" is a different question from
 ## It lives in `userdata/preferences.txt`, not in `settings.txt`
 
 `crate::app::prefs`' header states the rule and it decides this cleanly:
-`pdfcer_core::settings` is for entries that **cite a clause the standard
+`pdfcer_settings` is for entries that **cite a clause the standard
 leaves silent** — an ambiguity pdfcer has to resolve one way or another.
 *Where this operator keeps their font files* cites nothing. It is a fact
 about a machine, and filing it there would make the settings window's own

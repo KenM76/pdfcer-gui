@@ -5,7 +5,7 @@ order it ran in.
 
 # The defect this module exists for
 
-`pdfcer-gui` is **portable**: `pdfcer_core::settings::resolve_store()` looks
+`pdfcer-gui` is **portable**: `pdfcer_settings::resolve_store()` looks
 for a writable `userdata/` *beside the executable* first, and only falls back
 to a platform config directory. `app::persistence`, `app::prefs`,
 `app::recent`, `app::pickstore` and the shell's `userdata/shell.ron` all live

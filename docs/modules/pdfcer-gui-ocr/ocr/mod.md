@@ -3,7 +3,7 @@
 This module is the **shell's half** of OCR: it decides *what image the
 recogniser sees*, runs the job off the UI thread, and hands back either a
 finished document and a disclosure report, or a named refusal. It authors
-no PDF syntax of any kind — `pdfcer_core::ocr::layer` does all of that, and
+no PDF syntax of any kind — `pdfcer_ocr::layer` does all of that, and
 this module exists partly to make sure nobody re-implements it here.
 
 ## The pipeline, and which crate owns each step
@@ -13,9 +13,9 @@ this module exists partly to make sure nobody re-implements it here.
 | 1 | refuse early — no engine, no models, unsaved edits, no such page | **this module** |
 | 2 | rasterize the page at [`fitted_dpi`] | `pdfcer-render` |
 | 3 | RGBA → 8-bit greyscale | **this module** ([`greyscale`]) |
-| 4 | detect words, group into lines, recognise | `pdfcer_core::ocr::engine_ocrs` |
-| 5 | image pixels (y-down) → PDF user space (y-up), **including `/Rotate`** | `pdfcer_core::ocr::words_to_page_space_on` |
-| 6 | write the mode-3 sandwich and save incrementally | `pdfcer_core::ocr::layer::add_ocr_layer` |
+| 4 | detect words, group into lines, recognise | `pdfcer_ocr::engine_ocrs` |
+| 5 | image pixels (y-down) → PDF user space (y-up), **including `/Rotate`** | `pdfcer_ocr::words_to_page_space_on` |
+| 6 | write the mode-3 sandwich and save incrementally | `pdfcer_ocr::layer::add_ocr_layer` |
 | 7 | put the bytes somewhere the operator named | `pdfcer-gui`'s `dialogs::ocr` |
 
 Steps 4, 5 and 6 are deliberately not touched here. In particular **the

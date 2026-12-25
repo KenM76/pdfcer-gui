@@ -11,7 +11,7 @@ correctly reports it as unaccounted. Fix it by writing a real type-annotated
 binding — not by mentioning the name in prose.**
 
 **Why:** on 2026-09-13 the gate failed with three unaccounted items:
-`pdfcer_core::recover::DroppedObject` and both of its fields. Every line that
+`pdfcer_model::recover::DroppedObject` and both of its fields. Every line that
 read them looked like `for d in &report.objects_dropped { … d.number … }`, so
 the struct's name was never written. The gate's accounting rule
 (`tools/gates/check-engine-api-drift.py`) is *"accounted if `leaf in rust_words`
@@ -26,7 +26,7 @@ compiling against a renamed type as long as the field names survive.
 The repair was one line inside the test that already read the field:
 
 ```rust
-let dropped: &[pdfcer_core::recover::DroppedObject] = &report.objects_dropped;
+let dropped: &[pdfcer_model::recover::DroppedObject] = &report.objects_dropped;
 ```
 
 **How to apply:**

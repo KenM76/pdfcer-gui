@@ -2,7 +2,7 @@
 
 ## Why this module exists, and it is not "to hold a struct"
 
-`pdfcer_core::settings::Settings` is the operator's answers to questions
+`pdfcer_settings::Settings` is the operator's answers to questions
 the PDF standard declines to answer. Loading them is easy; **honouring**
 them is where the old shell failed, and it failed silently.
 

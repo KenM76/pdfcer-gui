@@ -14,7 +14,7 @@ anything; it only reports.
 
 ## Why detection is a security-shaped question rather than an inventory
 
-`pdfcer_core::forms::scan_javascript` answers *"what would this document run
+`pdfcer_forms::forms::scan_javascript` answers *"what would this document run
 in Acrobat/Reader?"*, and two properties of the answer decide how a shell may
 present it:
 

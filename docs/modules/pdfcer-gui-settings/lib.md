@@ -7,7 +7,7 @@
 > can choose direction one, with the initial installed default as the best
 > guess of what is usually followed.
 
-`pdfcer_core::settings` is the store that makes such a choice survive a
+`pdfcer_settings` is the store that makes such a choice survive a
 restart. This module is the only place an operator can *make* one without
 opening a text editor — and the no-affordance-without-capability rule cuts
 both ways here: **a setting the program honours but offers nowhere is just

@@ -390,7 +390,7 @@ only when the number is non-zero, so the pair reads as one statement:
 
 **"Differ from the document", not "you changed"**, because the panel
 computes it by comparing the effective hidden set against
-`pdfcer_core::annot::optional_content_default_off` rather than by counting
+`pdfcer_annot::annot::optional_content_default_off` rather than by counting
 clicks. A layer switched off and on again is back to agreeing with the
 document and is not counted — which is the answer the operator would give
 if asked, and the one a click-counter gets wrong.
@@ -446,7 +446,7 @@ of the engine rather than of this panel:
 returns **the override verbatim** — no `/Intent` filtering, no `/AS`
 usage application (`interpret.rs`, and `annot.rs` for annotation `/OC`).
 Intent filtering happens only inside
-`pdfcer_core::annot::optional_content_default_off`, which is what builds
+`pdfcer_annot::annot::optional_content_default_off`, which is what builds
 the *document's* answer. So:
 
 | state | is a design-intent group's `/OFF` membership honoured? |

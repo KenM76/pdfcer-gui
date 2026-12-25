@@ -34,7 +34,7 @@ the directory is resolved by asking `pdfcer-core` rather than by
 computing it here:
 
 ```text
-pdfcer_core::settings::resolve_store()      →  StoreLocation { path, kind }
+pdfcer_settings::resolve_store()      →  StoreLocation { path, kind }
                        .directory()        →  <exe dir>/userdata      (Portable)
                                            or the platform config dir (PlatformFallback)
                                            or None                    (None)
@@ -267,7 +267,7 @@ rather than an empty compartment.
 
 ### `fn load_in`
 
-The twin of `pdfcer_core::settings::store_in`, and it exists for the
+The twin of `pdfcer_settings::store_in`, and it exists for the
 same two reasons: tests, and a future `--user-data-dir` override.
 It reports [`StoreKind::Portable`] because an explicitly named
 directory is portable by definition — it travels with whatever the
@@ -276,7 +276,7 @@ operator pointed at.
 ### `fn default_path`
 
 Exists so the location convention is assertable: it is derived from
-the same `pdfcer_core::settings::resolve_store()` call that decides
+the same `pdfcer_settings::resolve_store()` call that decides
 where `settings.txt` goes, so the two cannot drift.
 
 ### `fn can_save`

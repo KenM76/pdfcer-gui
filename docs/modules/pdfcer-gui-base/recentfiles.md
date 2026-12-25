@@ -18,7 +18,7 @@ a blocking stat per frame.
 exactly as [`crate::app::persistence::LayoutStore`] resolves it:
 
 ```text
-pdfcer_core::settings::resolve_store()      →  StoreLocation { path, kind }
+pdfcer_settings::resolve_store()      →  StoreLocation { path, kind }
                        .directory()        →  <exe dir>/userdata      (Portable)
                                            or the platform config dir (PlatformFallback)
                                            or None                    (None)
@@ -237,7 +237,7 @@ document.
 
 ### `fn load_in`
 
-The twin of `pdfcer_core::settings::store_in` and of
+The twin of `pdfcer_settings::store_in` and of
 [`crate::app::persistence::LayoutStore::load_in`], and it exists for
 the same two reasons: tests, and a future `--user-data-dir` override.
 

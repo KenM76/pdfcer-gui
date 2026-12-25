@@ -16,7 +16,7 @@ front of O219 and O221, which until now nobody stood in front of.
 Both were written for the operator's most-reported symptom — O219, *"the
 view goes blank and when I zoom in a little more I get the error"* — and
 before this file **neither was consumed by any check in this harness**. A
-`grep` for either name across `tools/ui-verify/src/` returned nothing. They
+`grep` for either name across `tools/ui-verify*/src/` returned nothing. They
 were documented, gated by `check-trace-names`, emitted every frame, and read
 by nobody. Emitting a measurement and making a measurement are different
 acts, and only one of them can be gated from the emitting side.

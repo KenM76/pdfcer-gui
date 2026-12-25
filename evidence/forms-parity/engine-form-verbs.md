@@ -26,7 +26,7 @@ that is GUI work, and O205 is about exactly those rows.
 
 # 1. The read surface
 
-All in `pdfcer_core::forms` unless noted. **Nothing is re-exported at the crate
+All in `pdfcer_forms::forms` unless noted. **Nothing is re-exported at the crate
 root — spell the full path.**
 
 | What it reads | Verb / type | `file:line` | Verdict |

@@ -143,7 +143,7 @@ malformation worth being able to see.
 
 # `fillable` is what THIS PANEL offers, not what the model calls fillable
 
-The obvious implementation counts `pdfcer_core::forms::Field::is_fillable`,
+The obvious implementation counts `pdfcer_forms::forms::Field::is_fillable`,
 and it is wrong in a way the operator can see. `is_fillable` answers *"could
 a fill edit change this field's value"* — it excludes read-only, signature
 and pushbutton fields and nothing else. The panel additionally declines to
@@ -165,7 +165,7 @@ from what the panel will actually draw.
 
 # The count line understates the file, by exactly this many
 
-`pdfcer_core::forms::AcroForm::inline_field_roots` counts `/Fields` entries
+`pdfcer_forms::forms::AcroForm::inline_field_roots` counts `/Fields` entries
 that are **direct dictionaries rather than indirect references**. Table 218
 admits only references, so such an entry is malformed — and
 `parse_acroform` skips it, because a field with no object identity has
@@ -217,7 +217,7 @@ The old shell surfaced this as `fill_xfa_may_disagree`, a status note
 produced from `FillOutcome::xfa_may_disagree` **after** a value was
 committed. That is a faithful reading of the engine's outcome and the wrong
 moment for the operator: whether the document carries an XFA packet is a
-property of the FILE (`pdfcer_core::forms::AcroForm::xfa`), knowable before
+property of the FILE (`pdfcer_forms::forms::AcroForm::xfa`), knowable before
 anything is typed, and identical for every field.
 
 Saying it once, before the list, means the operator learns that their
@@ -334,7 +334,7 @@ what the old shell's equivalent tried to say, and it is **false against
 this engine**. `EditSession::set_button_state` refuses any state other than
 `Off` that no widget defines, by name:
 `EditError::FieldStateUnknown { name, state, available }`.
-`pdfcer_core::forms::Widget::on_states` lists the states the widget's `/AP`
+`pdfcer_forms::forms::Widget::on_states` lists the states the widget's `/AP`
 `/N` sub-dictionary defines, **excluding `Off`** — so an empty list means
 there is no state pdfcer may select, and a tick here would be an affordance
 for a call that always errors (R83).
@@ -425,7 +425,7 @@ of the inputs pdfcer had to read as zero — are read together.
 
 ### `fn recompute_skip_row`
 
-`reason` is `pdfcer_core::form_script::recompute::Skip`'s own `Display`,
+`reason` is `pdfcer_forms::form_script::recompute::Skip`'s own `Display`,
 passed through rather than rewritten: core writes each as a complete clause
 and replacing one with a shell paraphrase throws away the only part of the
 sentence that helps.
@@ -496,7 +496,7 @@ cosmetic one.
 Flatten works by invoking each widget's **existing** `/AP` as a page
 XObject. A field with no normal appearance — which is exactly what
 `/NeedAppearances` announces, and what
-`pdfcer_core::forms::Field::has_appearance` reports per field — has nothing
+`pdfcer_forms::forms::Field::has_appearance` reports per field — has nothing
 to invoke, so flattening burns **nothing** for it and then removes the
 field. The typed value disappears from the visible page.
 

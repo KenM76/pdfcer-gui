@@ -3,7 +3,7 @@
 **Installing and removing OCR models in `<exe>/models`.** The operator's
 Manage OCR models… window (`dialogs::ocr_models`) calls these off the UI
 thread. Discovery stays the engine's
-(`pdfcer_core::ocr::addons::discover_ocr_models`); this module never decides
+(`pdfcer_ocr::addons::discover_ocr_models`); this module never decides
 what a model is by looking at files itself.
 
 # Supported recognisers

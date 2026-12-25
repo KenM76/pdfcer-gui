@@ -115,7 +115,7 @@ So: two tokens, owned here, changed only deliberately. They are **not**
 operator copy and never reach a surface — `crate::text::anomalies` owns the
 sentences a person reads.
 
-⚠ The `_` arm is not laziness. [`pdfcer_core::parser::DuplicateKeyPolicy`]
+⚠ The `_` arm is not laziness. [`pdfcer_model::parser::DuplicateKeyPolicy`]
 is `#[non_exhaustive]`, and `Refuse` — which this shell must never send to a
 loader, see `crate::panels::docprops` — is a third variant today.
 

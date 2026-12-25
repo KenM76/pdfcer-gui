@@ -10,7 +10,7 @@ reading of it.
 
 The gesture is also what makes the text-marking annotations reachable.
 Underline, strikeout and squiggly mark *text*, and
-`pdfcer_core::annot_author::MarkupSpec::TextMarkup` takes a `Vec<Quad>` —
+`pdfcer_forms::annot_author::MarkupSpec::TextMarkup` takes a `Vec<Quad>` —
 which is [`TextSelection::page_quads`], produced by the same pass over the
 same glyphs as the canvas boxes (§5.1). Nothing here authors anything; the
 authoring lives in [`crate::canvas::markup::text`], and §6 says why.

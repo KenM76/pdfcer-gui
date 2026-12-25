@@ -52,7 +52,7 @@ it against the ruler is entitled to the same number, in the same unit, with
 the same decimal marker and the same number of places.
 
 The only way to guarantee that is to call the same function, so [`Scale`]
-calls [`pdfcer_core::dimension::format_measurement_on`] with the anchor
+calls [`pdfcer_dimension::format_measurement_on`] with the anchor
 page — the function that renders every ce dimension label and every live
 measurement readout, after multiplying by the page's `/UserUnit` — and this
 module never formats a length itself. That has a second, quieter payoff:

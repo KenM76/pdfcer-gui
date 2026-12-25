@@ -198,7 +198,7 @@ order and it transfers here without amendment.
 # The intent is `Reread`, not `Close`, and that is load-bearing
 
 [`PendingIntent::Reread`] carries the operator's chosen
-[`pdfcer_core::document::LoadOptions`] **across the dialog**. Resuming
+[`pdfcer_model::document::LoadOptions`] **across the dialog**. Resuming
 through `PendingIntent::Close` would close the tab and stop — the
 operator would answer a question about their edits and watch their
 document vanish instead of coming back read the way they asked. Every
@@ -207,7 +207,7 @@ would be easiest to drop.
 
 # It does not validate `policy`, and one value must never reach it
 
-[`pdfcer_core::parser::DuplicateKeyPolicy::Refuse`] is representable in
+[`pdfcer_model::parser::DuplicateKeyPolicy::Refuse`] is representable in
 the action and is that enum's own `Default`. Sent to a loader it is the
 behaviour that **refuses a 46 KB drawing whole over one repeated
 `/PageMode`** — the failure this whole offer exists to end.

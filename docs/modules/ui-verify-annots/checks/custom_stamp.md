@@ -51,7 +51,7 @@ the environment on every call, so a child process with a redirected
 * `stamps::folder::user_stamps_dir` — the point of the exercise.
 * `trust::…` — Acrobat's address book, which becomes empty. Nothing this
   check drives reads it.
-* `pdfcer_core::settings::resolve_store`'s **fallback** only. Its first
+* `pdfcer_settings::resolve_store`'s **fallback** only. Its first
   choice is `<directory of the running executable>/userdata`, which exists
   and is writable for every way this suite launches a binary, so the
   preferences, the layout and the recent-file list do **not** move. That is

@@ -4,7 +4,7 @@ outline, in the one place they can be tested
 
 ## Generic over the tree, because `OutlineItem` is `#[non_exhaustive]`
 
-This crate **cannot construct a `pdfcer_core::outline::OutlineItem`**. A
+This crate **cannot construct a `pdfcer_annot::outline::OutlineItem`**. A
 recursion written directly over one is therefore a recursion no unit test in
 this crate can reach — and the recursion is the only part of this module
 with anything to get wrong.

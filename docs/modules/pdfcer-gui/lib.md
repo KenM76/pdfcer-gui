@@ -128,7 +128,7 @@ asserted once, by hand, and then drifts.
 expressed by registering its command, and by nothing else* — no `#[cfg]` in
 the ribbon, no panel asking whether signing exists. A module declaration is
 not the ribbon: it is the boundary the capability is compiled in or out at,
-and the engine draws the same one (`pdfcer_core::sign` does not exist
+and the engine draws the same one (`pdfcer_sign::sign` does not exist
 without the feature, so nothing here could reference it if it wanted to).
 The ribbon item naming `file.sign` is unconditional and is dropped by the
 ordinary merge, with a `CapabilityAbsent` skip reason.

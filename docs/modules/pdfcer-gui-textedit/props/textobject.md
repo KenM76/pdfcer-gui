@@ -91,7 +91,7 @@ screen in any frame.
 
 ## The spot-ink guard survives the object route
 
-`pdfcer_core::text_extract::TextColor::Other` means *"set in a colour space
+`pdfcer_text::text_extract::TextColor::Other` means *"set in a colour space
 this extraction does not decode"* — a `/Separation`, a `/DeviceN`, an
 `/ICCBased`. O89's ruling for paths applies here word for word: *"a colour
 picker that opened on black over a spot ink would be one click from

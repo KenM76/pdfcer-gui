@@ -33,7 +33,7 @@ is unit-tested without a live frame.
 It owns *composition* and *lifetime*: which pick machine exists, which page
 it targets, and when each is thrown away. Every number still comes from
 `pdfcer-core` by way of [`super::pick`] / [`super::scale`], and the one
-engine value named directly is [`pdfcer_core::dimension::DEFAULT_GROUP_ID`] —
+engine value named directly is [`pdfcer_dimension::DEFAULT_GROUP_ID`] —
 the always-present default group a fresh state seeds itself with, which is
 core's constant rather than a literal `0` written here.
 

@@ -32,7 +32,7 @@ route changes.
 
 `crate::text::paint`'s header states it for a path and it is if anything
 sharper here, because **a text run's unmodelled colour cannot even be
-named**: `pdfcer_core::text_extract::TextColor::Other` is a fieldless
+named**: `pdfcer_text::text_extract::TextColor::Other` is a fieldless
 variant — the extraction records *"set in a space this pass does not
 decode"* and carries no `/Separation` name with it, where
 `pdfcer_core::vector::PathPaint::Other` carries `space`.

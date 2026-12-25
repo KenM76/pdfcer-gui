@@ -101,7 +101,7 @@ been translated rather than written.
 ### `fn a_named_size_reads_back_as_its_own_millimetres`
 
 Not a tautology: [`size_entry`] and [`sheet_summary`] each convert
-points to millimetres, and `pdfcer_core::paper` builds its points *from*
+points to millimetres, and `pdfcer_model::paper` builds its points *from*
 millimetres by the inverse constant. A rounding or a transposed
 constant here would show A1 as "593 × 840" beside a file that really is
 A1 — a discrepancy an operator would read as pdfcer getting the standard
@@ -152,7 +152,7 @@ common case scroll.
 
 # Why this is here and not in the engine
 
-`pdfcer_core::paper::PaperSize::id` is `"a1"`, `"ansi-d"`, `"letter"` —
+`pdfcer_model::paper::PaperSize::id` is `"a1"`, `"ansi-d"`, `"letter"` —
 ASCII, lowercase, hyphenated, and explicitly *"what a CLI flag value and a
 settings file spell"*. It is an identifier, not a label, and the engine is
 right not to carry operator copy. This crate's `text` module is where a
@@ -175,7 +175,7 @@ has a proper name, so the fallback cannot quietly become the normal path.
 ### `fn orientation_landscape`
 
 **The normal orientation for a drawing sheet** — a CAD sheet called "A1"
-is A1 landscape in every practical case, which is `pdfcer_core::paper`'s own
+is A1 landscape in every practical case, which is `pdfcer_model::paper`'s own
 observation. It is not made the default here: `file.new`'s A4 portrait is
 the shipped default and this dialog opens on it, so the operator's first
 sight of the window matches the command beside it rather than second-

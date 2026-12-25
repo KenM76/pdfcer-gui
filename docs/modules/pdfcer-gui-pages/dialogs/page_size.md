@@ -7,7 +7,7 @@ operator which of two very different things he is about to get.
 ## Why this window exists, and why it is mostly a sentence
 
 The engine resizes a page box (`EditSession::set_media_box`,
-`set_media_boxes`, and the `pdfcer_core::paper` table), so the window is the
+`set_media_boxes`, and the `pdfcer_model::paper` table), so the window is the
 operator's route to it; what it adds is the measurement below.
 
 ## THE DESIGN DECISION: this window's real product is a MEASUREMENT
@@ -137,7 +137,7 @@ not about frame time.
 
 ### `enum Choice`
 
-A separate type from `pdfcer_core::paper::PaperSize` rather than
+A separate type from `pdfcer_model::paper::PaperSize` rather than
 `Option<PaperSize>`, for [`crate::dialogs::new_document`]'s reason: "custom"
 is a *state of the window* — it opens two fields and changes what the
 summary reads — and not a missing size.

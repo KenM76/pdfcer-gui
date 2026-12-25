@@ -76,7 +76,7 @@ written with `permissions = [Print]`, and it **failed**, reporting
 `[Print, AccessibilityExtract]`.
 
 That is not a defect in [`Standing::preserved_grants`]. It is
-`pdfcer_core::crypto::encrypt::assemble_permissions`'s rule **W19**, stated
+`pdfcer_model::crypto::encrypt::assemble_permissions`'s rule **W19**, stated
 in its own doc: *"bit 10 — writers `shall` always set it to 1 for
 1.7-reader compatibility, regardless of whether accessibility extraction is
 granted (at `/R` 6 the bit no longer gates it)."* The engine sets bit 10

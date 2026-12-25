@@ -1,17 +1,17 @@
 # `redact::proof` — the absence proof, read through the engine's verb
 
-The proof is `pdfcer_core::redact::verify_absence`. This module adapts it to
+The proof is `pdfcer_redact::verify_absence`. This module adapts it to
 the two questions the redaction pipeline asks, and keeps the shell's own
 tests of it as a contract test against the engine.
 
 ## What a proof is for, here
 
-[`pdfcer_core::redact::apply_redactions`] returns a **[`RedactionReport`]** —
+[`pdfcer_redact::apply_redactions`] returns a **[`RedactionReport`]** —
 what the surgery believes it did. `verify_absence` is the independent
 reader: it takes the finished bytes and the strings the surgery says it
 removed, and goes and looks.
 
-[`RedactionReport`]: pdfcer_core::redact::RedactionReport
+[`RedactionReport`]: pdfcer_redact::RedactionReport
 
 ## What this module adds
 
@@ -41,7 +41,7 @@ unparsed=<0|1>`.
 
 ## The three verdicts, and why the middle one is not a refusal
 
-[`pdfcer_core::redact::RedactionReport::redacted_text`] carries the distinct
+[`pdfcer_redact::RedactionReport::redacted_text`] carries the distinct
 strings the surgery decoded while removing them — kept, in core's own words,
 *"for the absence-proof gate to grep"*. Each one is looked for in three
 places, and **where** it turns up decides everything:

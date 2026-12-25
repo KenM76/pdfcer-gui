@@ -22,7 +22,7 @@ the useful one.
 
 ## A check box with no ON state is disabled, never offered and refused
 
-`pdfcer_core::forms::Widget::on_states` lists the button on-state names a
+`pdfcer_forms::forms::Widget::on_states` lists the button on-state names a
 widget's `/AP` `/N` subdictionary defines, **excluding `Off`** (§12.7.4.2.3).
 Two rules follow from that exclusion:
 

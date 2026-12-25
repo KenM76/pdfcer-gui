@@ -80,7 +80,7 @@ at all** for a large class of real forms: no error, no refusal, no trace.
 No test written against the fixture corpus can catch that, because all
 eleven form fixtures in `D:\Dev\pdfcer\fixtures\synthetic\forms\` write `/P`
 on every widget. The direction is therefore inverted here as it is there:
-each **page** is asked which widgets it lists. `pdfcer_core::forms::Widget`'s
+each **page** is asked which widgets it lists. `pdfcer_forms::forms::Widget`'s
 `page` field is not read anywhere in this module, and
 [`tests::a_widget_with_no_p_entry_is_still_listed`] builds a form that omits
 it so that every other assertion doubles as proof the key is unread.
@@ -187,7 +187,7 @@ is what stops an operator concluding the numbering is wrong.
 
 ### `inline_field_roots` is NOT re-counted here
 
-`pdfcer_core::forms::AcroForm::inline_field_roots` counts `/Fields` entries
+`pdfcer_forms::forms::AcroForm::inline_field_roots` counts `/Fields` entries
 written as direct dictionaries, which `parse_acroform` skips and which
 `crate::panels::forms::header` already discloses above this section. Their
 widgets, if any, would land in [`PageTabs::unclaimed`] — a count of
@@ -407,7 +407,7 @@ page index every row carries and whose `ancestors` [`page_tabs`] reads.
 # Cost
 
 One `/Annots` walk per page, bounded by
-`pdfcer_core::annot::MAX_ANNOTS_PER_PAGE`, plus one `HashMap` of widget ids
+`pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`, plus one `HashMap` of widget ids
 built once for the whole document rather than once per page. That is the
 Comments panel's cost exactly, and its header's measurement applies:
 negligible beside a raster on anything this project measures against.

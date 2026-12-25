@@ -307,7 +307,7 @@ Two kinds, and the distinction is the whole model:
 * [`Choice::Recommended`] — pdfcer's own shipped answers. **We** are the
   authority, so it can say what it does without qualification.
 * [`Choice::Standard`] — a published standard's answers, from
-  `pdfcer_core::settings::presets`. **We are not the authority**, so every
+  `pdfcer_settings::presets`. **We are not the authority**, so every
   value carries the engine's own evidence grade and the row shows it.
 
 ### `fn choices`

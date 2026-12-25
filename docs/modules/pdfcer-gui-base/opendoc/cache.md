@@ -255,7 +255,7 @@ expensive one page-scoped:
 | [`Self::reader`] | the **edit epoch** | **O(document)** | any edit |
 | [`Self::links`] | `(page, epoch)` | O(annots on the page) | the page changes, or any edit |
 
-`pdfcer_core::outline::DestinationReader` has to flatten two document-wide
+`pdfcer_annot::outline::DestinationReader` has to flatten two document-wide
 tables before it can answer anything: the page-object → index map, and both
 §12.3.2.3 named-destination namespaces. The engine's own reply on shipping
 it put the point plainly — a proposed per-call signature *"would have
@@ -290,7 +290,7 @@ and those two want opposite sentences from the program.
 ### `struct FontCache`
 
 Cached for the same reason [`PageObjectCache`] is, and the sweep is more
-expensive: `pdfcer_core::fontinfo::inventory` **decodes every embedded font
+expensive: `pdfcer_fonts::fontinfo::inventory` **decodes every embedded font
 program**, because that is where the `OS/2` table lives. On a document
 carrying a megabyte of CJK outlines that is not a per-frame cost.
 
@@ -493,7 +493,7 @@ and it is read by two panels (Fonts lists it; Properties joins one
 object's `/BaseFont` against it). Two inventories over one document
 would be two sweeps and two chances to disagree.
 
-`pdfcer_core::fontinfo::inventory` is **infallible** — it reports
+`pdfcer_fonts::fontinfo::inventory` is **infallible** — it reports
 problems in its `diagnostics` rather than in a `Result` (core API trap
 T-9.8) — so there is no error path here, and an empty inventory does
 not mean a clean document. The Fonts panel reads the diagnostics.
