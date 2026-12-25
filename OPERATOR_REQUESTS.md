@@ -8686,3 +8686,15 @@ Decides GUI_ROADMAP's open question "Phone scope": Ken chose to carry everything
 **Verify:** on a phone, insert an image into a page; then use one pick from each family above (single file, folder, multi-file) and each re-enabled capability.
 
 **Awaiting:** the build, then Ken on a phone. Only Ken closes this row.
+
+## O488 — **OPEN, in progress** — The automated test tool is split into crates too
+
+Ken, 2026-12-24: *"Yes please fix the automated test tool as well."*
+
+Expected behaviour (engineering reading): `tools/ui-verify`, the automated test tool, is 162,691 code lines in one crate. It is split like the GUI core was: a small harness core plus one crate per family of checks, with the `ui-verify` binary and its command line unchanged and every check still listed and runnable by name. A completeness test finds every family crate and every check in it, so a check that is left out fails the build. Plan: 14 family crates and a core of about 7.9k lines, in 17 stages.
+
+**Status:** OPEN, in progress. Planned; the first stage is under way.
+
+**Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
+
+**Awaiting:** the build. Only Ken closes this row.

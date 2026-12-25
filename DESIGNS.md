@@ -2963,14 +2963,15 @@ panel modules.
 | Text edit (commit, reface, replace, add text, block text) | `pdfcer-gui-textedit` | ~860 | moved (`pdfcer_gui_textedit::actions::{replace, textcommit, reface, addtext, blocktext}`; wiring in `app::actions::textedits`); `textstyle` stays because its tests need app fixtures |
 | Vector and object verbs (vector and its submodules, group, groupform, delete parts, restack, run split, page content, picture, xobject, stroke style) | `pdfcer-gui-objects` | ~2,700 | moved (`pdfcer_gui_objects::actions`, behind `actions::Host`: three funnels, the erased-footprint preview, the align part filter, the draw layer and the stamp note; wiring in `app::actions::geometry`; the `svg-import` feature is forwarded by the app) |
 | Layers (OCG) | `pdfcer-gui-layers` (new): the Layers panel with `layers`, `layerassign` and `layerorder`; `drawlayer` stays | 452 | moved (the panel moved with the verbs, since a verbs-only crate would have no UI; the tree-drop geometry is `pdfcer_gui_treedrop` (64 lines, below both), which layers re-exports as `pdfcer_gui_layers::treedrop`; the app's wiring is `app::actions::layering`) |
+| Base wording and modules with one consuming feature crate | each feature crate (`wording`, or the module itself) | | moved: markupswatch, commentnote, measurehover, layersearch, widgetread, redactdestination and the single-consumer `text::*` modules (`pages`, `printdialog`, `export`, `forms`, `redact`, `optimize`, `shelldialogs`, `ocrdialog`, `textedit`, `3d`, `annots`, `objects`, `properties`); stays in base: `text::screenannot`, `soundannot`, `model3d`, `model3dshot`, `cardstatus`, `bates_batch`, `split_pages`, `import_text` (two consumers with no dependency between them), `text::panels` (7,048, many crates; round 2), `ribbontabs`, `xcut`, `settingspages`, `prefs`, `icons` |
 | Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
 
-The app crate is at 39,670 production lines, under its 40,000 goal. The biggest crate is now `pdfcer-gui-base` at its 71,750 ratchet ceiling; the next split takes its modules into the feature crates that consume them, starting with a census of which crate uses each module (`python tools/module-graph.py`).
+The app crate is at 39,670 production lines, under its 40,000 goal. The biggest crate after `ui-verify` is `pdfcer-gui-base` at 67,320 code lines. Its single-feature wording and ten small modules have moved to the feature crates that consume them. Round 2: the 7,048-line `text::panels` wording by feature, then the feature-only parts of `prefs` and `settingspages`, then the measure wording; `python tools/module-graph.py` gives the census.
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all
-share needs a crate they all depend on, and `pdfcer-gui-base` is at its ratchet
+share needs a crate they all depend on, and `pdfcer-gui-base` was at its ratchet
 (71,750 code lines), so the type has a crate of its own. The five pointers are required, not `Option`, because the
 app fills all of them from one generic constructor. Measure, ocrdialog,
 printdialog, pages, forms, annots and textedit use it; the old measure and
