@@ -24,21 +24,36 @@ is `bounds::Bounds`), so a caller need not name the module it reaches. A crate
 the program never names (`pdfcer_cli`) reaches nothing. A pin this cannot read
 selects every check, as `--all` does.
 
+The roster comes from the built harness, not from parsing source:
+`ui-verify --list-types` gives each check's name and type path, and the type
+path names its module, so a check whose name is a constant or a built string
+is seen too. A check's files are its module's file and every file of the
+module's submodules, in any `tools/ui-verify*` crate whose role is `bin` or
+`family`. Any other file there is harness plumbing: it reaches every check,
+not one, and selects nothing by itself. A listed check no source file reaches,
+or a SMOKE name the harness does not list, is exit 1: a selection that cannot
+see a check would run without it and say nothing.
+
 Usage:
-    python tools/ui-verify/affected-checks.py [--since REF] [--why]
+    python tools/ui-verify/affected-checks.py [--since REF] [--why] [--all] [--exe PATH]
 
 REF defaults to the newest release tag (`git describe --tags --abbrev=0`).
 Uncommitted changes count. Prints one check name per line; `--why` prints the
-reason for each to stderr. Exit 0 always when git answers; 2 when it does not.
+reason for each to stderr. `--exe` is the harness to ask (default
+`target/release/ui-verify.exe`); it must be built from the current tree, or it
+refuses. Exit 0 on a selection, 1 when the roster and the source disagree, 2
+when git or the harness does not answer.
 """
 
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECKS = ROOT / "tools" / "ui-verify" / "src" / "checks"
+EXE = ROOT / "target" / "release" / ("ui-verify.exe" if sys.platform == "win32" else "ui-verify")
+CHECK_ROLES = {"bin", "family"}
 # Launch, title, open and the off-screen pointer: what every release must do.
 SMOKE = [
     "the_title_bar_carries_the_build_time",
@@ -51,7 +66,6 @@ IDENT = re.compile(r'"([a-z][a-z0-9]*(?:[.\-][a-z0-9_]+)+|PDFCER_[A-Z0-9_]+)"')
 # Literals so common that sharing one says nothing about reach.
 COMMON = {"ui-rect", "ui-rect-visible", "frame-phase", "PDFCER_DIAG",
           "PDFCER_DIAG_VIEWPORT", "PDFCER_DIAG_INVOKE", "pdfcer-diag"}
-NAME = re.compile(r'fn name\(&self\)[^{]*\{\s*"([a-z0-9_]+)"')
 
 
 def git(*args):
@@ -123,29 +137,89 @@ def idents(text):
     return {m for m in IDENT.findall(text) if m not in COMMON and not FILE.search(m)}
 
 
+def listed(exe):
+    """`(name, type path)` per check, in roster order, from the harness."""
+    try:
+        out = subprocess.run([str(exe), "--list-types"], cwd=ROOT, capture_output=True,
+                             text=True, encoding="utf-8")
+    except OSError as e:
+        print(f"affected-checks: cannot run {exe}: {e}", file=sys.stderr)
+        sys.exit(2)
+    if out.returncode != 0:
+        print(f"affected-checks: {exe} --list-types exited {out.returncode}:\n"
+              f"{out.stderr.strip()}", file=sys.stderr)
+        sys.exit(2)
+    return [tuple(line.split("\t", 1)) for line in out.stdout.splitlines() if "\t" in line]
+
+
+def check_crates():
+    """`(lib ident, src dir)` of every `tools/ui-verify*` crate holding checks."""
+    found = []
+    for manifest in sorted((ROOT / "tools").glob("ui-verify*/Cargo.toml")):
+        meta = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        package = meta.get("package", {})
+        role = package.get("metadata", {}).get("ui-verify", {}).get("role")
+        if role in CHECK_ROLES:
+            ident = meta.get("lib", {}).get("name") or package["name"].replace("-", "_")
+            found.append((ident, manifest.parent / "src"))
+    return found
+
+
+def module_of(src, path):
+    """`src/checks/signing/archive.rs` -> `checks::signing::archive`."""
+    parts = list(path.relative_to(src).with_suffix("").parts)
+    if parts and parts[-1] in ("lib", "main", "mod"):
+        parts.pop()
+    return "::".join(parts)
+
+
+def check_files(roster):
+    """path -> names of the checks whose module is that file's or an ancestor's.
+    Exit 1 when a listed check has no file."""
+    modules = {}  # (ident, module) -> [path]
+    for ident, src in check_crates():
+        for path in sorted(src.rglob("*.rs")):
+            modules.setdefault((ident, module_of(src, path)), []).append(path)
+    files = {}
+    for name, ty in roster:
+        ident, *module, _ = ty.split("::")
+        prefix = "::".join(module)
+        paths = [p for (i, m), ps in modules.items() if i == ident
+                 and (m == prefix or m.startswith(prefix + "::")) for p in ps]
+        if not paths:
+            sys.exit(f"affected-checks: `{name}` ({ty}) has no source file under any "
+                     "tools/ui-verify* crate with a check role")
+        for path in paths:
+            files.setdefault(path, []).append(name)
+    return files
+
+
 def main():
     argv = sys.argv[1:]
     why = "--why" in argv
+    exe = Path(argv[argv.index("--exe") + 1]) if "--exe" in argv else EXE
+    roster = listed(exe)
+    missing = [n for n in SMOKE if n not in {name for name, _ in roster}]
+    if missing:
+        sys.exit(f"affected-checks: SMOKE names {', '.join(missing)}, which the harness "
+                 "does not list")
+    by_file = check_files(roster)
     since = argv[argv.index("--since") + 1] if "--since" in argv else \
         git("describe", "--tags", "--abbrev=0").strip()
     changed = changed_files(since)
     touched = engine_touched(since)
     if touched is None or "--all" in argv:
-        for path in sorted(CHECKS.rglob("*.rs")):
-            for name in NAME.findall(path.read_text(encoding="utf-8", errors="replace")):
-                print(name)
-        print("affected-checks: every check (the engine's reach cannot be bounded)",
-              file=sys.stderr)
+        for name, _ in roster:
+            print(name)
+        print(f"affected-checks: every check, {len(roster)} (the engine's reach cannot be "
+              "bounded, or --all)", file=sys.stderr)
         return
     via_engine = engine_callers(touched)
     changed = sorted(set(changed) | via_engine.keys())
 
     checks = {}  # path -> (names, idents)
-    for path in CHECKS.rglob("*.rs"):
-        text = path.read_text(encoding="utf-8", errors="replace")
-        names = NAME.findall(text)
-        if names:
-            checks[path] = (names, idents(text))
+    for path, names in by_file.items():
+        checks[path] = (names, idents(path.read_text(encoding="utf-8", errors="replace")))
 
     reach = {}  # ident -> changed file that quotes it
     own = set()
@@ -156,7 +230,7 @@ def main():
         if path in checks:
             own.add(path)
             continue
-        if "tools/ui-verify" in rel:
+        if rel.startswith("tools/ui-verify"):
             continue  # harness plumbing: reaches every check, not one
         for ident in idents(path.read_text(encoding="utf-8", errors="replace")):
             reach.setdefault(ident, rel)
@@ -181,7 +255,7 @@ def main():
         print(name)
         if why:
             print(f"{name}: {picked[name]}", file=sys.stderr)
-    print(f"affected-checks: {len(picked)} of {sum(len(n) for n, _ in checks.values())} "
+    print(f"affected-checks: {len(picked)} of {len(roster)} "
           f"checks, {len(changed)} changed .rs files since {since} "
           f"({len(via_engine)} calling the changed engine crates {', '.join(touched) or 'none'})",
           file=sys.stderr)

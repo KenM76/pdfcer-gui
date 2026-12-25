@@ -19,7 +19,9 @@ ceiling. The baseline is DEBT, not an allowlist:
   lowered (`--write-baseline`), so every split ratchets the ceiling down;
 * `--write-baseline` only lowers a ceiling or drops an entry; it never adds
   one or raises one;
-* an entry for a crate now under the cap, or for no crate, fails until deleted.
+* an entry for a crate now under the cap, or for no crate, fails until deleted;
+* a workspace member not directly under `crates/` or `tools/` fails: this gate
+  would never measure it.
 
 Usage: check-crate-size.py [--root DIR] [--write-baseline | --self-test]
 Exit 0 clean, 1 otherwise.
@@ -33,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rustlines import code_line_count  # noqa: E402
 from rustlines import self_test as counter_self_test  # noqa: E402
+from workspace import outside  # noqa: E402
 
 MAX_CRATE_LINES = 40_000
 SLACK = 2_000
@@ -110,6 +113,11 @@ def violations(sizes: dict[str, int], baseline: dict[str, int], cap: int, slack:
     return bad
 
 
+def unmeasured(root: Path) -> list[str]:
+    return [f"{m}: a workspace member this gate never measures; put the crate directly "
+            f"under {' or '.join(CRATE_PARENTS)}" for m in outside(root, CRATE_PARENTS)]
+
+
 def self_test() -> int:
     """Plant one crate per failure mode in a scratch tree; each must be named.
 
@@ -135,13 +143,19 @@ def self_test() -> int:
         written.write_text("grown | 18\nshrunk | 19\nunder | 12\ngone | 30\n", encoding="utf-8")
         write_baseline(written, sizes, cap)
         rewritten = read_baseline(written)
+        (root / "Cargo.toml").write_text(
+            '[workspace]\nmembers = ["crates/fine", "tools/fine", "tools/x/crates/deep"]\n')
+        hidden = unmeasured(root)
     want = {"grown", "shrunk", "under", "nocap", "gone"}
     want_written = {"grown": 18, "shrunk": 15}
     counter = counter_self_test()
-    ok = found == want and sizes["fine"] == 18 and rewritten == want_written and not counter
+    deep = [h.split(":")[0] for h in hidden] == ["tools/x/crates/deep"]
+    ok = (found == want and sizes["fine"] == 18 and rewritten == want_written
+          and not counter and deep)
     if not ok:
         print(f"self-test: wanted {sorted(want)}, found {sorted(found)}; "
-              f"fine={sizes['fine']}; written {rewritten}; counter {counter}")
+              f"fine={sizes['fine']}; written {rewritten}; counter {counter}; "
+              f"unmeasured {hidden}")
     print("crate-size self-test:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -161,7 +175,7 @@ def main() -> int:
         print(f"crate-size: baseline written to {BASELINE}")
         return 0
     baseline = read_baseline(base_path)
-    bad = violations(sizes, baseline, MAX_CRATE_LINES, SLACK)
+    bad = violations(sizes, baseline, MAX_CRATE_LINES, SLACK) + unmeasured(args.root)
     if bad:
         print("crate-size: FAIL")
         for b in bad:

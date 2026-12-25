@@ -354,6 +354,11 @@ run "check-code-structure" python "$HERE/check-code-structure.py"
 # shrinks.
 run "check-crate-size --self-test" python "$HERE/check-crate-size.py" --self-test
 run "check-crate-size" python "$HERE/check-crate-size.py"
+# `check-design-pointers` fails on a `Design and rationale:` header in a
+# tools/ crate naming a document that does not exist (a module moved without
+# its doc).
+run "check-design-pointers --self-test" python "$HERE/check-design-pointers.py" --self-test
+run "check-design-pointers" python "$HERE/check-design-pointers.py"
 # `check-core-placement` refuses net feature code in pdfcer-gui and
 # pdfcer-gui-base outside the wiring list (O482): against HEAD for the commit
 # being made, and since the last release tag so a committed one stays red.

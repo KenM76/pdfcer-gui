@@ -2,8 +2,6 @@
 //! Save as… writes a `.pdfcerprint` file to the settings folder's
 //! `print-presets`, and choosing a preset from the list puts its settings into
 //! the window.
-//!
-//! Design and rationale: `docs/modules/ui-verify/checks/print_saved_presets.md`.
 
 use std::path::{Path, PathBuf};
 

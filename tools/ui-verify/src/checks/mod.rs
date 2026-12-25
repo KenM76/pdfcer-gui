@@ -47,7 +47,7 @@ pub mod one_decompose;
 pub mod output_preview_press;
 pub mod overprint_default;
 pub mod paragraph_on_drawing;
-pub mod planted;
+pub use ui_verify_core::checks::planted;
 pub mod properties_restyle_word;
 pub mod remove_ocr;
 pub mod repair_form_fonts;
@@ -75,7 +75,7 @@ pub mod checkbox_resize;
 
 pub mod comment_popup;
 
-pub mod comments_census;
+pub use ui_verify_core::checks::comments_census;
 
 pub mod band_cmyk;
 pub mod bilevel_pictures;
@@ -141,18 +141,16 @@ pub mod split_pages;
 /// File ▸ Export ▸ the QDF round trip, and its stale-base refusal.
 pub mod structure_round_trip;
 
-pub mod driving;
-pub mod region_press;
-pub mod shared;
+pub use ui_verify_core::checks::driving;
+pub use ui_verify_core::checks::region_press;
+pub use ui_verify_core::checks::shared;
 
-/// Press a region, opening a collapsed ribbon group that holds it.
-pub mod ribbonpress;
+pub use ui_verify_core::checks::ribbonpress;
 
 /// Off-screen driving of the run's own `--pdf` through the scripted pointer.
 pub mod ctxdrive;
-/// Helpers shared by checks that press through the scripted pointer.
-pub mod scripteddrive;
-pub mod scriptedmarks;
+pub use ui_verify_core::checks::scripteddrive;
+pub use ui_verify_core::checks::scriptedmarks;
 
 pub mod drop_onto_thumbnails;
 
@@ -190,9 +188,9 @@ pub mod line_weights;
 
 pub mod load_anomalies;
 
-pub mod picking;
+pub use ui_verify_core::checks::picking;
 
-pub mod reaching;
+pub use ui_verify_core::checks::reaching;
 
 pub mod recovery_losses;
 
@@ -244,8 +242,7 @@ pub mod form_leaf_descend;
 pub mod alignmixed;
 pub mod annot_restyle;
 pub mod callout_live;
-/// Shared driving for the ce dimension checks on `dimension-scaled.pdf`.
-mod dimdrive;
+use ui_verify_core::checks::dimdrive;
 pub mod dimension_colour_cmyk;
 pub mod dimension_like;
 pub mod dimension_override_box;
@@ -278,8 +275,7 @@ pub mod nudgecontent;
 pub mod path_extend_open;
 pub mod replaceimage;
 pub mod restack;
-/// The annotations a saved file finally lists on its pages.
-mod savedannots;
+use ui_verify_core::checks::savedannots;
 pub mod scale_user_unit;
 pub mod scaled_size;
 pub mod snap_image;
@@ -625,7 +621,7 @@ pub mod print_shop;
 pub mod print_slow_printer;
 /// Text as text sends characters in the document's own fonts.
 pub mod print_text;
-pub mod properties_pane;
+pub use ui_verify_core::checks::properties_pane;
 /// Edits to an RC4 file wait for the operator, and a save says what they cost.
 pub mod rc4_append;
 /// A redraw says what it did to a field's text.
@@ -827,7 +823,7 @@ pub mod redact_preview;
 
 pub mod redact_chunk;
 
-pub mod redact_menu;
+pub use ui_verify_core::checks::redact_menu;
 
 pub mod redact_plural;
 
@@ -876,9 +872,7 @@ pub mod ribbon_captions;
 
 pub mod run_menu_route;
 
-/// The zoom ladder and the closed-loop aim `scale_sweep` drives its battery
-/// with. Separate from it under R2; its header carries the seam.
-pub mod scale_aim;
+pub use ui_verify_core::checks::scale_aim;
 
 pub mod scale_sweep;
 
@@ -1286,8 +1280,7 @@ pub mod link_quads;
 pub mod links;
 /// Nudging, duplicating, re-stacking and typing the size of a markup shape.
 pub mod markup_place;
-/// Shift-click, marquee, save and saved-edge steps shared by the multi-select checks.
-pub mod multiselect;
+pub use ui_verify_core::checks::multiselect;
 /// A radio button joining a group by paste, by its group row and by rename.
 pub mod radio_group;
 /// Copy, Cut and Duplicate over several annotations, a page object, a drawing part.
@@ -1306,9 +1299,7 @@ use crate::report::CheckReport;
 
 /// **The contract** — the [`Check`] trait and the [`CheckContext`] every check
 /// is handed.
-mod harness;
-
-pub use harness::{Check, CheckContext};
+pub use ui_verify_core::check::{Check, CheckContext};
 
 /// **The roster** — every check, in the order the suite runs them.
 mod roster;

@@ -151,6 +151,7 @@ members = [
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",
+    "tools/ui-verify-core",
     # ui-verify-pixels — the harness's pixel oracle, std only.
     "tools/ui-verify-pixels",
 ]

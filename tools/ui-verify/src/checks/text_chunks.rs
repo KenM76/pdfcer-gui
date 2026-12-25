@@ -9,6 +9,9 @@ use crate::checks::driving::{
     declared_names, declared_or_in_overflow, list, shell_trace,
 };
 use crate::checks::scripteddrive::offscreen;
+pub(crate) use crate::checks::scriptedmarks::{
+    SWITCH_EVENT, TOGGLE_ID, TOGGLE_REGION, toggle_invokes,
+};
 use crate::checks::text_selection::aim_window;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
@@ -32,18 +35,9 @@ pub(crate) const DRAWN_EVENT: &str = "canvas-chunks"; // ui-text-exempt: a trace
 /// `canvas-chunks-declined reason=…` — written when none were.
 pub(crate) const DECLINED_EVENT: &str = "canvas-chunks-declined"; // ui-text-exempt: a trace event name, never displayed
 
-/// `text-chunks enabled=…` — written by `canvas::chunks::set_enabled`, whose
-/// only caller is the dispatch arm an operator's press runs.
-pub(crate) const SWITCH_EVENT: &str = "text-chunks"; // ui-text-exempt: a trace event name, never displayed
-
 /// `canvas-selection … first=` — read only to tell *the click missed* from
 /// *the boxes are broken* when the painter says nothing.
 pub(crate) const SELECTION_EVENT: &str = "canvas-selection"; // ui-text-exempt: a trace event name, never displayed
-
-/// The ribbon item that carries the toggle.
-pub(crate) const TOGGLE_REGION: &str = "ribbon.item.view.text_chunks";
-/// The command id the shell reports for it.
-pub(crate) const TOGGLE_ID: &str = "view.text_chunks";
 
 /// How many chunks `fixtures/paragraph.pdf`'s one text object holds.
 ///
@@ -112,17 +106,6 @@ impl Check for TheChunkBoxesShowWhatATextBlockIsMadeOf {
     fn run(&self, ctx: &CheckContext) -> CheckReport {
         CheckReport::conclude(self.name(), self.defect(), |report| drive(ctx, report))
     }
-}
-
-/// How many times the **shell** has reported [`TOGGLE_ID`] invoked.
-///
-/// Read from [`shell_trace`]: `ribbon-command-invoked` is `egui-shell`'s line,
-/// and `Session::trace` parses only the application's vocabulary.
-pub(crate) fn toggle_invokes(session: &Session) -> Result<usize> {
-    Ok(shell_trace(session)?
-        .events(INVOKE_EVENT)
-        .filter(|l| l.get("id") == Some(TOGGLE_ID))
-        .count())
 }
 
 /// Press the ribbon toggle once, and answer whether two of the three

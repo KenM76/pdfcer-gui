@@ -3,25 +3,23 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/save_copy.md`.
 
-use crate::checks::shared::invokes;
+pub(crate) use crate::checks::shared::click_command;
 use std::path::Path;
 
 use crate::checks::comments_census::Census;
 use crate::checks::driving::{
-    INVOKE_EVENT, ITEM_PREFIX, SHELL_DIAG_ENV, TAB_EVENT, UNIMPLEMENTED_EVENT, declared,
-    declared_names, list, list_str, shell_trace,
+    INVOKE_EVENT, SHELL_DIAG_ENV, TAB_EVENT, UNIMPLEMENTED_EVENT, declared, declared_names, list,
+    shell_trace,
 };
 use crate::checks::scripteddrive::{aim, census_baseline, census_refresh, offscreen};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{DocPoint, PageGeometry};
 use crate::error::{Error, Result};
 use crate::fixture::digest;
-use crate::geom::LRect;
 use crate::input::Click;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
-use crate::trace::Trace;
 
 /// **Review**, whose tab list contains Markup and which mounts the Comments
 /// panel by default.
@@ -134,54 +132,6 @@ pub(crate) fn click_tab(
              DID land, so pointer input works and this is not the input channel; the likely cause \
              is that the tab moved between the frame that declared its rect and the frame that \
              received the click."
-        )));
-    }
-    Ok(())
-}
-
-/// Locate a declared control and refuse a degenerate rectangle.
-fn control(trace: &Trace, ui_rect: &str, name: &str) -> Result<LRect> {
-    let rect = declared(trace, ui_rect, name).ok_or_else(|| {
-        Error::new(format!(
-            "the active tab publishes its controls' rects and none of them is `{name}`. This \
-             build does not have that command on that tab — check `shell::manifest` and \
-             `shell::commands`. Controls declared: {}.",
-            list(&declared_names(trace, ui_rect, ITEM_PREFIX))
-        ))
-    })?;
-    if !rect.is_substantial() {
-        return Err(Error::new(format!(
-            "`{name}` was declared at {rect:?}, which has no usable area. A click aimed at a \
-             degenerate rectangle proves nothing."
-        )));
-    }
-    Ok(rect)
-}
-
-/// Click a band control and confirm the **shell** reported the invoke.
-pub(crate) fn click_command(
-    session: &Session,
-    driver: &impl Click,
-    ui_rect: &str,
-    (region, id): (&str, &str),
-    settle: u32,
-) -> Result<()> {
-    let rect = control(&session.trace()?, ui_rect, region)?;
-    let before = invokes(session, id)?;
-    driver.click_rect(session, rect)?;
-    session.settle(settle);
-    if invokes(session, id)? <= before {
-        return Err(Error::new(format!(
-            "`{region}` DID NOT TAKE THE CLICK: it was declared at {rect:?} and the click produced \
-             no `{INVOKE_EVENT} id={id}`. A document with pages is open, so a greyed control is \
-             the wrong reading for a `doc.open`/`doc.pages` gate. Commands the shell reported \
-             invoked this run: {}.",
-            list_str(
-                &shell_trace(session)?
-                    .events(INVOKE_EVENT)
-                    .filter_map(|l| l.get("id"))
-                    .collect::<Vec<&str>>()
-            )
         )));
     }
     Ok(())
@@ -639,6 +589,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::checks::driving::ITEM_PREFIX;
+    use crate::trace::Trace;
 
     /// The names this check greps for are the ones `egui-shell` builds, and the
     /// ids are the ones the application registers.

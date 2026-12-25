@@ -10,7 +10,11 @@ file, which this repository only ever includes under `#[cfg(test)]`) for:
 * a function longer than MAX_FN_LINES lines;
 * a file whose production part is longer than MAX_FILE_LINES lines;
 * a private free `fn` with the same name AND body (whitespace ignored) in two
-  or more files of one crate -- the copy-paste signature.
+  or more files of one crate -- the copy-paste signature. A crate GROUP counts
+  as one crate here: every `tools/ui-verify*` crate is `tools/ui-verify`, so a
+  helper copied between the harness's crates is still found;
+* a workspace member not under `crates/` or directly under `tools/`, which this
+  gate would never read.
 
 `code-structure-baseline.txt` beside this script is DEBT, not an allowlist: a
 new violation fails, and so does a baseline line that no longer occurs
@@ -29,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rustlines import FN_HEAD, blank_spans, covered_lines, test_item_spans  # noqa: E402
+from workspace import members  # noqa: E402
 
 MAX_FN_LINES = 80
 MAX_FILE_LINES = 800
@@ -71,11 +76,22 @@ def functions(lines: list[str]):
         i = j + 1
 
 
+# Crates whose private helpers are one duplicate scope: pattern -> scope name.
+DUP_GROUPS = {re.compile(r"^tools/ui-verify(-[\w-]+)?$"): "tools/ui-verify"}
+
+
 def crate_of(path: Path, root: Path) -> str:
     for parent in path.parents:
         if (parent / "Cargo.toml").exists():
-            return parent.relative_to(root).as_posix() or "."
+            crate = parent.relative_to(root).as_posix() or "."
+            return next((g for p, g in DUP_GROUPS.items() if p.match(crate)), crate)
     return "."
+
+
+def unscanned(root: Path) -> list[str]:
+    """Workspace members `sources` never reads."""
+    return [m for m in members(root)
+            if not (m.startswith("crates/") or Path(m).parent.as_posix() == "tools")]
 
 
 def sources(root: Path):
@@ -143,13 +159,21 @@ def self_test() -> int:
         }
         forms = "".join(long_fn.replace("fn long", f"{h}{n}") for n, h in heads.items())
         (src / "forms.rs").write_text(forms, newline="")
-        found = measure(root)
+        for tool in ("ui-verify", "ui-verify-x", "other"):
+            (root / "tools" / tool / "src").mkdir(parents=True)
+            (root / "tools" / tool / "Cargo.toml").write_text("[package]\n")
+            (root / "tools" / tool / "src" / "h.rs").write_text(helper.replace("twin", "kin"))
+        (root / "Cargo.toml").write_text(
+            '[workspace]\nmembers = ["crates/c", "tools/other", "tools/a/crates/deep"]\n')
+        found = measure(root) | {f"unscanned {m}" for m in unscanned(root)}
     want = {f"fn crates/c/src/forms.rs::{n}" for n in heads} | {
         "fn crates/c/src/a.rs::long",
         "fn crates/c/src/early.rs::late",
         "file crates/c/src/earlybig.rs",
         "file crates/c/src/big.rs",
         "dup crates/c::twin in crates/c/src/a.rs, crates/c/src/b.rs",
+        "dup tools/ui-verify::kin in tools/ui-verify-x/src/h.rs, tools/ui-verify/src/h.rs",
+        "unscanned tools/a/crates/deep",
     }
     ok = found == want
     if not ok:
@@ -165,7 +189,13 @@ def main() -> int:
     args = ap.parse_args()
     if args.self_test:
         return self_test()
-    found = measure(Path(__file__).resolve().parents[2])
+    root = Path(__file__).resolve().parents[2]
+    hidden = unscanned(root)
+    for m in hidden:
+        print(f"UNSCANNED {m}  (a workspace member this gate never reads)")
+    if hidden:
+        return 1
+    found = measure(root)
     if args.write_baseline:
         BASELINE.write_bytes(("\n".join(sorted(found)) + "\n").encode())
         print(f"code-structure: baseline written, {len(found)} entr(ies)")

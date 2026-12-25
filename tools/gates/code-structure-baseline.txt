@@ -75,8 +75,8 @@ file tools/ui-verify/src/checks/refused_character_face.rs
 file tools/ui-verify/src/checks/roster/from_the_text_rung.rs
 file tools/ui-verify/src/checks/scale_sweep.rs
 file tools/ui-verify/src/checks/signing.rs
-file tools/ui-verify/src/input.rs
-file tools/ui-verify/src/sys/win32.rs
+file tools/ui-verify-core/src/input.rs
+file tools/ui-verify-core/src/sys/win32.rs
 fn crates/egui-shell/src/dock/apply.rs::apply
 fn crates/egui-shell/src/dock/floatwin.rs::show_floating
 fn crates/egui-shell/src/dock/rail.rs::build
@@ -639,8 +639,8 @@ fn tools/ui-verify/src/checks/zoom_gallery.rs::photograph
 fn tools/ui-verify/src/checks/zoom_keeps_place.rs::drive
 fn tools/ui-verify/src/checks/zoom_notch_walk.rs::drive
 fn tools/ui-verify/src/checks/zoom_out_keeps_place.rs::drive
-fn tools/ui-verify/src/coords.rs::from_trace
-fn tools/ui-verify/src/input.rs::type_ascii
-fn tools/ui-verify/src/launch.rs::launch_once
+fn tools/ui-verify-core/src/coords.rs::from_trace
+fn tools/ui-verify-core/src/input.rs::type_ascii
+fn tools/ui-verify-core/src/launch.rs::launch_once
 fn tools/ui-verify/src/main.rs::run
-fn tools/ui-verify/src/sys/win32.rs::capture_screen
+fn tools/ui-verify-core/src/sys/win32.rs::capture_screen

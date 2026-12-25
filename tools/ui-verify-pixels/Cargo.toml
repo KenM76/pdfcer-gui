@@ -10,3 +10,8 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 description = "ui-verify's pixel oracle: the screenshot buffer, PNG in and out, contrast and ink measures, and their geometry and error types."
+
+# Read by ui-verify's registration test, which fails on a ui-verify crate
+# that declares no role.
+[package.metadata.ui-verify]
+role = "pixels"

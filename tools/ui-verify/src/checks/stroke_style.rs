@@ -5,9 +5,10 @@
 //! Design and rationale: `docs/modules/ui-verify/checks/stroke_style.md`.
 
 use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
+pub(super) use super::dimdrive::{into_view, into_view_of};
 use crate::checks::driving::declared_in;
 use crate::checks::{Check, CheckContext};
-use crate::coords::{PageGeometry, WindowPoint};
+use crate::coords::PageGeometry;
 use crate::error::Result;
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -23,10 +24,6 @@ const DASH: &str = "properties.stroke.dash";
 const LONG_DASH: &str = "properties.stroke.dash.2";
 const LINE_ALPHA: &str = "properties.stroke.line-opacity";
 const PICTURE_ALPHA: &str = "properties.stroke.picture-opacity";
-/// The Properties tab's body, where the wheel is aimed.
-const PANEL_BODY: &str = "dock.body.file.properties";
-/// How many wheel steps to spend bringing a row into view.
-const SCROLL_NOTCHES: usize = 12;
 
 const HALF_SCALE_LINE: Fixture = Fixture {
     file: "half-scale-line.pdf",
@@ -213,40 +210,6 @@ pub(super) fn type_into(
     pointer.type_text(session, vp.as_deref(), text)?;
     pointer.key(session, vp.as_deref(), "Enter", None)?;
     session.settle(40);
-    Ok(())
-}
-
-/// Wheel the Properties panel until `region` is on screen; the section sits
-/// below the object's geometry rows, under the fold of an off-screen window.
-pub(super) fn into_view(
-    ctx: &CheckContext,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    region: &str,
-) -> Result<()> {
-    into_view_of(ctx, session, pointer, region, PANEL_BODY)
-}
-
-/// Wheel over the scrolling region `body` until `region` is on screen.
-pub(super) fn into_view_of(
-    ctx: &CheckContext,
-    session: &Session,
-    pointer: &ScriptedPointer,
-    region: &str,
-    body: &str,
-) -> Result<()> {
-    let ui_rect = ui_rect_event(ctx)?;
-    for _ in 0..SCROLL_NOTCHES {
-        let trace = session.trace()?;
-        if declared_in(&trace, ui_rect, region).is_some() {
-            return Ok(());
-        }
-        let Some((under, vp)) = declared_in(&trace, ui_rect, body) else {
-            break;
-        };
-        pointer.wheel_in(session, vp.as_deref(), WindowPoint::centre_of(under), -3.0)?;
-        session.settle(15);
-    }
     Ok(())
 }
 

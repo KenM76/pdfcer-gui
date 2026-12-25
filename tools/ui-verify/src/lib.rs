@@ -6,16 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/lib.md`.
 
-pub mod capture;
 pub mod checks;
-pub mod coords;
-/// The pixel oracle and its value types, from `ui-verify-pixels`.
-pub use ui_verify_pixels::{bail, error, geom, image, pixels, png};
-pub mod fixture;
-pub mod input;
-pub mod launch;
-pub mod profile;
-pub mod report;
-pub mod sandbox;
-pub mod sys;
-pub mod trace;
+/// The harness, from `ui-verify-core`, at the paths every check names.
+pub use ui_verify_core::{
+    bail, capture, coords, error, fixture, geom, image, input, launch, pixels, png, profile,
+    report, sandbox, sys, trace,
+};

@@ -57,14 +57,17 @@ fn refuse_if_self_is_stale(args: &[String]) -> Result<(), String> {
     if args.iter().any(|a| a == "--allow-stale") {
         return Ok(());
     }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    if !root.exists() {
+    let roots: Vec<PathBuf> = harness_source_roots()
+        .into_iter()
+        .filter(|root| root.exists())
+        .collect();
+    if roots.is_empty() {
         return Ok(());
     }
     let Ok(me) = std::env::current_exe() else {
         return Ok(());
     };
-    match ui_verify::launch::staleness_complaint(&me, &root) {
+    match ui_verify::launch::staleness_complaint_among(&me, &roots) {
         Some(complaint) => Err(format!(
             "{complaint}
 
@@ -76,15 +79,63 @@ fn refuse_if_self_is_stale(args: &[String]) -> Result<(), String> {
     }
 }
 
+/// Every source tree this binary is compiled from. The staleness guard walks
+/// each one; `tests/every_check_is_registered.rs` fails when a `tools/ui-verify*`
+/// crate is missing here.
+fn harness_source_roots() -> Vec<PathBuf> {
+    [
+        env!("CARGO_MANIFEST_DIR"),
+        ui_verify_core::SOURCE_DIR,
+        ui_verify_pixels::SOURCE_DIR,
+    ]
+    .into_iter()
+    .map(PathBuf::from)
+    .collect()
+}
+
+/// The first check name registered twice. `--check NAME` selects by name, so
+/// a second check under one name would run whenever the first is asked for.
+fn first_duplicate(all: &[Box<dyn checks::Check>]) -> Option<&'static str> {
+    let mut seen = std::collections::HashSet::new();
+    all.iter()
+        .map(|c| c.name())
+        .find(|name| !seen.insert(*name))
+}
+
+/// The flags that answer from the roster without driving anything. `None`
+/// when `args` holds none of them.
+fn answer_from_roster(args: &[String], all: &[Box<dyn checks::Check>]) -> Option<ExitCode> {
+    let has = |flag: &str| args.iter().any(|a| a == flag);
+    if has("--list") {
+        list(all);
+    } else if has("--list-types") {
+        for c in all {
+            println!("{}\t{}", c.name(), c.type_name());
+        }
+    } else if has("--list-sources") {
+        for root in harness_source_roots() {
+            println!("{}", root.display());
+        }
+    } else {
+        return None;
+    }
+    Some(ExitCode::SUCCESS)
+}
+
 fn run(args: &[String]) -> Result<ExitCode, String> {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!("{USAGE}");
         return Ok(ExitCode::SUCCESS);
     }
     refuse_if_self_is_stale(args)?;
-    if args.iter().any(|a| a == "--list") {
-        list();
-        return Ok(ExitCode::SUCCESS);
+    let all = checks::all();
+    if let Some(name) = first_duplicate(&all) {
+        return Err(format!(
+            "two checks are registered as `{name}`; a name must select one check"
+        ));
+    }
+    if let Some(code) = answer_from_roster(args, &all) {
+        return Ok(code);
     }
 
     let mut profile_name = profile::PDFCER_GUI.name.to_owned();
@@ -178,7 +229,6 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         .then(ClipWatch::isolate)
         .transpose()?;
 
-    let all = checks::all();
     if !selected.is_empty() {
         for want in &selected {
             if !all.iter().any(|c| c.name() == want) {
@@ -319,9 +369,9 @@ impl ClipWatch {
     }
 }
 
-fn list() {
+fn list(all: &[Box<dyn checks::Check>]) {
     println!("Checks:");
-    for c in checks::all() {
+    for c in all {
         println!("  {}", c.name());
         println!("      {}", c.defect());
     }
@@ -425,6 +475,9 @@ OPTIONS
                      crates).
   --no-staleness-check   disable it entirely.
   --list             list checks and profiles.
+  --list-types       one `NAME<TAB>TYPE` line per check, for the registration
+                     test and affected-checks.py.
+  --list-sources     the source trees the staleness check walks.
   -h, --help         this text.
 
 EXIT CODES
@@ -446,3 +499,19 @@ EXAMPLES
   ui-verify --exe target/release/pdfcer-gui.exe --pdf fixture.pdf \\
             --doc-point 0,300,500 --check delete_key_after_canvas_click
 ";
+
+#[cfg(test)]
+mod tests {
+    use super::{checks, first_duplicate};
+
+    #[test]
+    fn a_name_registered_twice_is_found() {
+        let mut all = checks::all();
+        assert_eq!(first_duplicate(&all), None);
+        let twin = all.remove(0);
+        let name = twin.name();
+        all.push(twin);
+        all.push(checks::all().remove(0));
+        assert_eq!(first_duplicate(&all), Some(name));
+    }
+}

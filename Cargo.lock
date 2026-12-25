@@ -5448,6 +5448,14 @@ name = "ui-verify"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
+ "ui-verify-core",
+ "ui-verify-pixels",
+]
+
+[[package]]
+name = "ui-verify-core"
+version = "0.1.0"
+dependencies = [
  "ui-verify-pixels",
  "windows-sys 0.61.2",
 ]

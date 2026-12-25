@@ -11,24 +11,18 @@
 #
 # A compiled crate gets three things a script cannot: a pixel oracle that is a
 # tested function rather than an eyeball, a coordinate seam the type system
-# enforces (see src/coords.rs), and a check suite that returns an exit code CI
+# enforces (see ui-verify-core/src/coords.rs), and a check suite that returns an exit code CI
 # can read.
 #
 # DEPENDENCIES
 # ============
-# Two, and both are already in D:\Dev\pdfcer's Cargo.lock at this version.
-# The workspace root warns that a dependency this workspace adds which is NOT
-# already in pdfcer's lockfile is an operator decision; `windows-sys 0.61` is in
-# it (pulled in transitively by winit/eframe), so this adds nothing new to the
-# dependency posture.
-#
-# Everything else is hand-rolled on purpose:
-#   * the PNG writer (src/png.rs)   — ~120 lines using stored deflate blocks,
-#                                     versus pulling in png + a compressor;
-#   * the error type (src/error.rs) — ~40 lines, versus thiserror;
-#   * the argument parser (main.rs) — ~80 lines, versus clap.
-# A verification harness with a large dependency tree is a harness that fails
-# to build for reasons unrelated to the thing under test, on the day it is most
+# ui-verify-core (the harness: launch, input, trace, the Check contract and the
+# shared drive helpers; it holds the windows-sys dependency), ui-verify-pixels
+# (the pixel oracle) and miniz_oxide, all already in D:\Dev\pdfcer's
+# Cargo.lock. A dependency this workspace adds which is NOT already in pdfcer's
+# lockfile is an operator decision. The argument parser (main.rs) is
+# hand-rolled: a verification harness with a large dependency tree fails to
+# build for reasons unrelated to the thing under test, on the day it is most
 # needed.
 [package]
 name = "ui-verify"
@@ -39,6 +33,13 @@ license.workspace = true
 publish = false
 description = "Drives the built pdfcer GUI through the OS and asserts on its diagnostic trace and its pixels."
 
+# Read by tests/every_check_is_registered.rs. Every `tools/ui-verify*` crate
+# declares one: "bin" (this crate: the command line, and the checks until they
+# move to family crates), "family" (a crate of checks the bin registers),
+# "core" or "pixels" (harness libraries).
+[package.metadata.ui-verify]
+role = "bin"
+
 [lib]
 name = "ui_verify"
 path = "src/lib.rs"
@@ -47,31 +48,11 @@ path = "src/lib.rs"
 name = "ui-verify"
 path = "src/main.rs"
 
-# Target-gated so `cargo check` on a non-Windows machine still resolves. The
-# crate itself compiles everywhere — src/sys/unsupported.rs supplies the same
-# API returning a clear "this platform cannot drive a window" error — because a
-# harness that breaks the workspace build on a developer's Linux box is a
-# harness that gets removed from the members list.
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
-    "Win32_Foundation",
-    "Win32_Graphics_Gdi",
-    "Win32_System_Threading",
-    "Win32_UI_HiDpi",
-    "Win32_UI_Input_KeyboardAndMouse",
-    "Win32_UI_WindowsAndMessaging",
-    # ★ Added 2026-08-21 for the clipboard oracle (defect O18). FEATURES of a
-    # dependency already present and already linked - not a new dependency, so
-    # the posture the header describes is unchanged.
-    "Win32_System_DataExchange",
-    "Win32_System_Memory",
-    "Win32_System_StationsAndDesktops",
-    "Win32_Security",
-] }
-
 # Inflates a Word export's main part for the OCR export checks. Already in
 # pdfcer's Cargo.lock at this version; pure Rust, one dependency of its own.
 [dependencies]
 # The pixel oracle and the geometry and error types every check speaks in.
 ui-verify-pixels = { path = "../ui-verify-pixels" }
+# The harness: launching, input, trace, the Check contract and shared drive helpers.
+ui-verify-core = { path = "../ui-verify-core" }
 miniz_oxide = "0.8"

@@ -9,3 +9,6 @@ pub mod geom;
 pub mod image;
 pub mod pixels;
 pub mod png;
+
+/// This crate's source tree, for the harness's staleness guard.
+pub const SOURCE_DIR: &str = env!("CARGO_MANIFEST_DIR");

@@ -144,4 +144,4 @@ gesture the operator's hand makes.
 Written here rather than on `Driver` because `Driver::drag_via` already
 takes a single `Option<Key>` modifier and this needs two; widening that
 signature is a change to a shared instrument, and the session that wrote
-this check did not own `tools/ui-verify/src/input.rs`.
+this check did not own `tools/ui-verify-core/src/input.rs`.
