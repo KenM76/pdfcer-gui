@@ -192,7 +192,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **22 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `declined` — deliberately no surface — **21 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -211,7 +211,6 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, declined) | Why |
 |---|---|
-| **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **shipped — `pdfcer_gui_textedit::freetext::paint` lays the draft's lines, selection and caret out from `layout_box` (G350, consumed at v0.200.0).** The outline stays on the authored rectangle. Not driven at this pin. O475 (double-click an existing box to retype it in place) is still unbuilt; this was its engine blocker. |
 | Note text on markup at author time — `/Contents`, `/T` and `/M` … | **declined on the engine's own argument, which this shell reached independently.** A geometric markup has no text-entry moment — it is authored on mouse-release from geometry alone — and a dialog on every shape a reviewer draws is the interaction nobody ships. Author-time note text is the wrong verb for this shell; `set_markup_note` on a finished shape is the right one, and it ships. |
 | `CLIP_VERSION_PRE_MARKUP_CARRY`, `CLIP_VERSION_PRE_REPLY_COUNT`, `encode_carry`, `decode_carry` — the clip format's own markup-carry machinery | **declined, deliberately: these are the FORMAT, and the shell must never touch them.** They are the serialisation of the `MarkupCarry` this shell consumes. `encode_carry`/`decode_carry` are how the clip's bytes are written and read, and `CLIP_VERSION_PRE_MARKUP_CARRY` exists so the operator can run two builds side by side out of two folders and copy in one to paste in the other — the engine picks the **lowest version that fully represents the clip's annotations**, so a blanket bump would break every paste between his two builds in exchange for protecting a case that does not arise. This shell calls `to_bytes`/`from_bytes` and nothing else: a shell that encoded its own carry would be a second implementation of a format with one owner, and the version negotiation would then have two places to be wrong. Named here so the drift gate records that they were read and understood. |
 | `pdfcer_core::edit::CommandKind::SetAnnotationFlags` | **declined — the undo entry, and nothing here reads `CommandKind`.** Its value is that the gesture is one `Ctrl+Z`, which this shell gets by the verb existing, not by naming the variant. Same standing as `ReshapeAnnotation` below. |
@@ -240,7 +239,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **638 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **639 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -489,6 +488,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **shipped — `pdfcer_gui_textedit::freetext::paint` lays the draft's lines, selection and caret out from `layout_box` (G350, consumed at v0.200.0).** The outline stays on the authored rectangle. Not driven at this pin. O475 (double-click an existing box to retype it in place) is still unbuilt; this was its engine blocker. |
 | **Edit verbs on the `AnnotationsMut` handle** — `add_emf_stamp`, `add_svg_stamp`, `delete_annotations`, `group_annotations`, `merge_annotation_groups`, `move_annotations_each`, `resize_annotations`, `resize_annotations_preview`, `respan_text_markup`, `rotate_annotations`, `rotate_annotations_preview`, `set_annot_opacity`, `set_marker_style`, `ungroup_annotations` | **shipped — every call site reaches them through `session.annotations_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **A callout is redrawn with its line and arrowhead when restyled** | **shipped — no change here, and its one disclosure is wired.** Restyling a `/FreeText` from Properties goes through `restyle_text_annot`, so a callout keeps its line and `/LE` at the pin. What the redraw still does not depict, `TextAnnotStyleChange::keys_not_drawn`, is appended to the restyle's status line; `border_style_added` is not, because adding `/BS` for a width the operator chose changes nothing he can see. |
 | **Copy, cut, paste and duplicate a ce dimension, carrying the whole annotation** | **shipped through the annotation clipboard, with no driven check of this kind yet.** A selected ce dimension is an annotation in the selection, so `canvas::annotclip` hands it to the engine's copy like any other; the group, `/AP` and anchors travel by the engine's encoder, and paste's disclosures are shown verbatim. |
