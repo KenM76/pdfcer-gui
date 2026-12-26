@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/keys` and `keyscatalog`
+# `pdfcer-gui-settings/keys` and `keyscatalog`
 
 **Settings ▸ Keyboard shortcuts: every registered command, its keys, and
 Change / Off / Reset.** Operator request O274.

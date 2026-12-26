@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/images`
+# `pdfcer-gui-settings/images`
 
 ## Item notes
 

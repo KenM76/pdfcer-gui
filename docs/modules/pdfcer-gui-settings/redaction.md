@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/redaction`
+# `pdfcer-gui-settings/redaction`
 
 ## Item notes
 

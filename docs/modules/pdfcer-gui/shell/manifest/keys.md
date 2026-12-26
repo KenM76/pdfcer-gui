@@ -10,7 +10,7 @@ line moved `Ctrl+F` to another command, the program's own binding would exist
 nowhere.
 
 `catalog` builds what the Keyboard shortcuts page lists (see
-`pdfcer-gui-base/settingspages/keys`). Its `kept` list names the keys bound
+`pdfcer-gui-settings/keys`). Its `kept` list names the keys bound
 outside the keymap — `app::keyboard::OWNED` and the canvas keys in
 `canvas::keys` and `canvas::moving::nudge`. A test asserts no kept key is also
 a built-in binding, so the page never refuses the program's own key.

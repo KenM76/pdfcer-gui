@@ -1,4 +1,4 @@
-# `settingspages::saving` — four settings nobody can see
+# `pdfcer-gui-settings::saving` — four settings nobody can see
 
 All four change the **bytes pdfcer writes** and none of them changes
 anything visible. That is stated in every radius line in nearly the same

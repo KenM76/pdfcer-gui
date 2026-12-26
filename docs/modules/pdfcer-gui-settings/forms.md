@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/forms`
+# `pdfcer-gui-settings/forms`
 
 ## Item notes
 

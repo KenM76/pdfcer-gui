@@ -92,7 +92,7 @@ at now, then settings that affect what happens next.
 
 ### `fn zoom_settle`
 
-The settings block now lives in `pdfcer_gui_base::settingspages::moving`, beside *How far a flick glides* (O483).
+The settings block now lives in `pdfcer_gui_settings::moving`, beside *How far a flick glides* (O483).
 
 # A slider, and linear
 

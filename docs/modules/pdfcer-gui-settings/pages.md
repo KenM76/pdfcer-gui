@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/pages`
+# `pdfcer-gui-settings/pages`
 
 ## Item notes
 

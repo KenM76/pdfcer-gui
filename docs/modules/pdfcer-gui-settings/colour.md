@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/settingspages/colour`
+# `pdfcer-gui-settings/colour`
 
 ## Item notes
 
