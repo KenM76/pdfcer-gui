@@ -9,7 +9,7 @@
 use pdfcer_core::edit::FieldScriptChange;
 use pdfcer_forms::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, ScriptClass, SimpleOp};
 
-use pdfcer_gui_base::fieldscript::{DraftError, FormatKind};
+use crate::scriptdrafts::{DraftError, FormatKind};
 
 /// The section heading.
 #[must_use]

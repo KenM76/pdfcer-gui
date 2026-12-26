@@ -9,10 +9,10 @@
 
 mod locate;
 
+use crate::text::replace::{self as t, ReplaceRefusal};
 use pdfcer_core::edit::{CommandKind, EditSession};
 use pdfcer_core::text_edit::{EditOptions, EditRequest};
 use pdfcer_gui_base::find::{FindRequest, FindState};
-use pdfcer_gui_base::text::replace::{self as t, ReplaceRefusal};
 
 use self::locate::{Located, Rewrite, Skip, Wanted};
 use pdfcer_gui_base::declined::Declined;

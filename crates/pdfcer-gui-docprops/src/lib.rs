@@ -36,9 +36,9 @@
 use egui::Ui;
 use pdfcer_core::edit::{InfoField, InfoText};
 
+use crate::text::anomalies as t_anomalies;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::anomalies as t_anomalies;
 use pdfcer_gui_base::text::panels::docprops as t;
 
 /// Page boxes the file wrote and pdfcer did not use as written.

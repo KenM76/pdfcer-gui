@@ -461,9 +461,6 @@ pub use pdfcer_gui_print::printautopaper;
 /// Where the page sits on the print paper.
 pub use pdfcer_gui_print::printposition;
 
-/// Narrowing and ordering the Comments panel's work list.
-pub mod commentfilter;
-
 /// A comment's review status.
 pub mod commentreviewstate;
 
@@ -519,7 +516,7 @@ pub mod formedit;
 
 /// The verbs whose subject is a form field.
 pub mod fieldaction;
-/// A form field's format, validate and calculate scripts, as drafts.
+/// The script edit a form field's Apply carries.
 pub mod fieldscript;
 /// The form fields selected beside the primary one.
 pub mod fieldset;
@@ -591,9 +588,6 @@ pub mod rasteroffpage;
 
 /// Searching the page text, and bringing a hit onto the screen.
 pub mod find;
-
-/// What a redaction looks like once applied: its fill and caption.
-pub mod redactlook;
 
 /// One reader for everything typed into a value box: units, arithmetic, relative entry.
 pub mod entry;

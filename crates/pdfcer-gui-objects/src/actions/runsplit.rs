@@ -11,9 +11,9 @@
 use pdfcer_core::edit::EditError;
 use pdfcer_core::vector::SplitGranularity;
 
+use crate::text::runsplit::{RunSplitRefusal, split_into};
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::runsplit::{RunSplitRefusal, split_into};
 
 /// Split the text object `target` on `page` into one text object per line.
 pub(super) fn apply(host: &crate::actions::Host, doc: &mut OpenDoc, page: usize, target: TargetId) {

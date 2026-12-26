@@ -13,9 +13,9 @@
 
 use pdfcer_attach::doc_metadata::{MetadataItem, MetadataKind};
 
+use crate::text::metadata as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::text::metadata as t;
 use pdfcer_gui_base::writeaction::WriteAction;
 
 /// The window body.

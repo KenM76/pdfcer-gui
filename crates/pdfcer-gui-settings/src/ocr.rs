@@ -10,10 +10,10 @@ use std::path::PathBuf;
 
 use egui::Ui;
 
+use crate::text::settings::ocrmodels as t;
 use pdfcer_gui_base::ocr::catalog;
 use pdfcer_gui_base::prefs::{OcrModelPrefs, Prefs};
 use pdfcer_gui_base::text::ocrmodels as tm;
-use pdfcer_gui_base::text::settings::ocrmodels as t;
 
 use super::widgets;
 
@@ -36,8 +36,8 @@ pub fn folders(ui: &mut Ui, prefs: &mut Prefs) {
     for (index, folder) in models.folders().iter().enumerate() {
         ui.horizontal(|ui| {
             if ui
-                .small_button(pdfcer_gui_base::text::settings::font_folder_remove())
-                .on_hover_text(pdfcer_gui_base::text::settings::font_folder_remove_hover())
+                .small_button(crate::text::settings::font_folder_remove())
+                .on_hover_text(crate::text::settings::font_folder_remove_hover())
                 .clicked()
             {
                 remove = Some(index);
@@ -58,11 +58,11 @@ pub fn folders(ui: &mut Ui, prefs: &mut Prefs) {
     let full = models.folders().len() >= OcrModelPrefs::MAX_FOLDERS;
     let add = ui.add_enabled(
         !full,
-        egui::Button::new(pdfcer_gui_base::text::settings::font_folder_add()),
+        egui::Button::new(crate::text::settings::font_folder_add()),
     );
     pdfcer_gui_base::diag::ui_rect_visible(ADD_REGION, add.rect, ui.clip_rect());
     let add = if full {
-        add.on_disabled_hover_text(pdfcer_gui_base::text::settings::font_folders_full(
+        add.on_disabled_hover_text(crate::text::settings::font_folders_full(
             OcrModelPrefs::MAX_FOLDERS,
         ))
     } else {

@@ -384,7 +384,10 @@ pub fn edit_widget(
                     ));
                 }
                 if outcome.opacity_disclosure.is_some() {
-                    lines.push(crate::text::panels::widgetturn::opacity_disclosed().to_owned());
+                    lines.push(
+                        pdfcer_gui_properties::text::panels::widgetturn::opacity_disclosed()
+                            .to_owned(),
+                    );
                 }
                 if outcome.foreign_appearance_replaced {
                     lines.push(crate::text::forms::field_foreign_appearance_replaced().to_owned());

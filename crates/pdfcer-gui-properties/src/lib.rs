@@ -70,6 +70,8 @@ pub mod paint;
 pub mod radiogroup;
 /// One text run's width, typed in points (`G038`).
 pub mod runwidth;
+/// A form field's format, validate and calculate scripts, as drafts.
+pub mod scriptdrafts;
 /// Line width, dash and opacity of selected page objects.
 pub mod strokestyle;
 /// Tracking, word spacing, width and baseline of the selected text.

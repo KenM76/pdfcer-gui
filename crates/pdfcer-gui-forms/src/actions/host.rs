@@ -122,7 +122,7 @@ impl From<EditError> for Refused {
 
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        use crate::text::panels::widgetturn as t;
+        use pdfcer_gui_properties::text::panels::widgetturn as t;
         if !self.worded {
             return self.error.fmt(f);
         }

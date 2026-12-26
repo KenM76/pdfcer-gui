@@ -20,7 +20,7 @@ use crate::AnnotDoc;
 use crate::host::{EditResult, vector_edit};
 // The stamp-fit sentences, shared verbatim with the properties panel's
 // restyle route, so the two surfaces cannot drift apart.
-use crate::text::panels::textannotstyle as ts;
+use pdfcer_gui_properties::text::panels::textannotstyle as ts;
 
 /// **What the operator placed**: the values that come off the action.
 pub struct Placement {

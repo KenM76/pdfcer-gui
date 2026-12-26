@@ -13,10 +13,10 @@ use pdfcer_core::edit::{AnnotationGroupError, EditError, GroupNesting};
 use pdfcer_core::vector::{GroupError, RestackLimitReason};
 use pdfcer_model::object::ObjId;
 
+use crate::text::grouping::{self as words, GroupRefusal};
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::diag::index_list as list;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::grouping::{self as words, GroupRefusal};
 
 pub use pdfcer_gui_base::groupaction::GroupAction;
 

@@ -19,7 +19,7 @@ use crate::app::state::OpenDoc;
 use crate::canvas::inkhover::{Hover, Tints};
 use crate::canvas::inkpick::Found;
 use crate::panels::PanelsState;
-use crate::text::panels::output_preview as t;
+use pdfcer_gui_printdialog::text::panels::output_preview as t;
 
 /// The panel body.
 pub const REGION_BODY: &str = "panel:output-preview"; // ui-text-exempt: trace region name, never displayed

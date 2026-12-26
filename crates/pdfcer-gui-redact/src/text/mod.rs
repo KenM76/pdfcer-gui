@@ -9,3 +9,7 @@ pub use pdfcer_gui_base::text::*;
 /// count. Consumed by `pdfcer_gui::dialogs::offpage` and
 /// `pdfcer_gui::app::actions::offpage`.
 pub mod offpage;
+/// This crate's share of the `redact` wording.
+pub mod redact;
+/// This crate's share of the `region` wording.
+pub mod region;

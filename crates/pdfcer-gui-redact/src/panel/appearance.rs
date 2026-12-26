@@ -13,7 +13,7 @@ pub const REGION_FILL: &str = "redact.appearance.fill"; // ui-text-exempt: trace
 /// The region the overlay-text field publishes.
 pub const REGION_OVERLAY: &str = "redact.appearance.overlay"; // ui-text-exempt: trace region name, never displayed
 
-pub use pdfcer_gui_base::redactlook::{Appearance, Fill, MAX_OVERLAY_CHARS};
+pub use crate::redactlook::{Appearance, Fill, MAX_OVERLAY_CHARS};
 
 /// **Draw the appearance controls**, editing the panel's own state in place.
 pub fn show(ui: &mut egui::Ui, state: &mut super::RedactUi) {

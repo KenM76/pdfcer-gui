@@ -11,10 +11,10 @@
 
 use pdfcer_core::edit::EditError;
 
+use crate::text::grouping as words;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::diag::index_list as list;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::grouping as words;
 
 /// Group `leaves` on `page` inside the form that holds them.
 pub(super) fn group(host: &crate::actions::Host, doc: &mut OpenDoc, page: usize, leaves: &[usize]) {

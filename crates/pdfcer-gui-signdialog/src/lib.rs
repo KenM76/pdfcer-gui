@@ -9,9 +9,11 @@
 
 #![forbid(unsafe_code)]
 
+pub(crate) use pdfcer_gui_base::diag;
 #[cfg(feature = "signing")]
 pub(crate) use pdfcer_gui_base::secret;
-pub(crate) use pdfcer_gui_base::{diag, text};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod host;
 

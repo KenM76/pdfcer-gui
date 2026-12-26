@@ -15,12 +15,6 @@ pub fn window_title() -> &'static str {
     "Add link"
 }
 
-/// Which page the new link sits on.
-#[must_use]
-pub fn sits_on(page_number: usize) -> String {
-    format!("On page {page_number}.")
-}
-
 /// The "Goes to" heading.
 #[must_use]
 pub fn goes_to() -> &'static str {
@@ -165,45 +159,11 @@ pub fn cancel_button() -> &'static str {
     "Cancel"
 }
 
-/// The Properties section's heading.
-#[must_use]
-pub fn section_heading() -> &'static str {
-    "Link"
-}
-
-/// The Properties button that writes the destination.
-#[must_use]
-pub fn apply_target() -> &'static str {
-    "Apply destination"
-}
-
-/// The Properties button that writes the border.
-#[must_use]
-pub fn apply_border() -> &'static str {
-    "Apply border"
-}
-
 /// A locked link.
 #[must_use]
 pub fn locked() -> &'static str {
     "This link is locked by the file, so its destination and border cannot be \
      changed."
-}
-
-/// A link whose action this shell does not author, said before the
-/// operator replaces it.
-#[must_use]
-pub fn other_action(kind: &str) -> String {
-    if kind.is_empty() {
-        "This link runs an action pdfcer does not edit. Applying a destination \
-         below replaces it."
-            .to_owned()
-    } else {
-        format!(
-            "This link runs a {kind} action, which pdfcer does not edit. Applying \
-             a destination below replaces it."
-        )
-    }
 }
 
 /// A link that goes nowhere.
@@ -224,12 +184,6 @@ pub fn retargeted() -> &'static str {
     "Changed where the link goes."
 }
 
-/// The disclosure when re-pointing removed an action.
-#[must_use]
-pub fn replaced_action(kind: &str) -> String {
-    format!("Its previous {kind} action was removed.")
-}
-
 /// The status line after a border change.
 #[must_use]
 pub fn bordered(visible: bool) -> &'static str {
@@ -245,24 +199,6 @@ pub fn bordered(visible: bool) -> &'static str {
 pub fn appearance_replaced() -> &'static str {
     "The link's previous drawn appearance, made by another program, was \
      replaced."
-}
-
-/// `EditError::NamedDestinationNotFound`, worded.
-#[must_use]
-pub fn name_not_found(name: &str) -> String {
-    format!("This document defines no destination named “{name}”.")
-}
-
-/// `EditError::LinkUriInvalid`, worded around the engine's reason.
-#[must_use]
-pub fn uri_invalid(reason: &str) -> String {
-    format!("That web address cannot be used: {reason}.")
-}
-
-/// `EditError::LinkBorderWidthInvalid`, worded.
-#[must_use]
-pub fn width_invalid() -> &'static str {
-    "A visible border needs a width above zero."
 }
 
 /// `EditError::EmptyGeometry`, worded for a link.

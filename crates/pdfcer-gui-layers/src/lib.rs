@@ -14,7 +14,9 @@
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, icons, text};
+pub(crate) use pdfcer_gui_base::{diag, icons};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 /// Only [`settle`] and the tests below need a set type of their own.
 #[cfg(test)]

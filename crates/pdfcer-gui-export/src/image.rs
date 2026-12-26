@@ -11,12 +11,12 @@ mod writers;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 
+use crate::text::export_image as t;
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::imageexport::{self, ImageFormat, ImagePlan};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
-use pdfcer_gui_base::text::export_image as t;
 use pdfcer_settings::Settings;
 use pdfcer_settings::presets::{PresetKey, RenderPreset, RenderStandard};
 

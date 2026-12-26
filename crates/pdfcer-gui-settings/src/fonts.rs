@@ -8,8 +8,8 @@
 use egui::Ui;
 use pdfcer_settings::StylePolicy;
 
+use crate::text::settings as t;
 use pdfcer_gui_base::prefs::{Prefs, fonts};
-use pdfcer_gui_base::text::settings as t;
 
 use super::{Draft, widgets};
 

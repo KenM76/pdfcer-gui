@@ -19,18 +19,6 @@ pub const fn intro() -> &'static str {
     "One blank page, at the size you choose."
 }
 
-/// Heading over the size list.
-#[must_use]
-pub const fn size_heading() -> &'static str {
-    "Page size"
-}
-
-/// The entry that opens the two width/height fields.
-#[must_use]
-pub const fn size_custom() -> &'static str {
-    "Custom…"
-}
-
 /// The presentable name of a standard size — `"A1"`, `"Letter"`, `"ANSI D"`.
 #[must_use]
 pub fn size_name(size: pdfcer_model::paper::PaperSize) -> String {
@@ -147,12 +135,6 @@ pub const fn custom_width() -> &'static str {
     "Width"
 }
 
-/// Label for the custom height field.
-#[must_use]
-pub const fn custom_height() -> &'static str {
-    "Height"
-}
-
 /// The resulting sheet, echoed under the controls in both units.
 ///
 /// # Why it is echoed at all when the list entry already says it
@@ -181,22 +163,10 @@ pub fn sheet_summary(width_pt: f64, height_pt: f64) -> String {
     )
 }
 
-/// Why a custom size is being refused, shown in place of [`sheet_summary`].
-#[must_use]
-pub fn custom_refused(min_mm: i64, max_mm: i64) -> String {
-    format!("Each side must be between {min_mm} and {max_mm} mm. Nothing is made until both are.")
-}
-
 /// The Create button.
 #[must_use]
 pub const fn create() -> &'static str {
     "Create"
-}
-
-/// Hover text for [`create`], stating the consequence.
-#[must_use]
-pub const fn create_tooltip() -> &'static str {
-    "Makes the document and replaces what is open."
 }
 
 /// The Cancel button.
@@ -273,14 +243,6 @@ mod tests {
             summary.contains("595"),
             "the summary must state points: {summary}"
         );
-    }
-
-    /// The refusal names the ceiling.
-    #[test]
-    fn the_custom_refusal_states_the_limits() {
-        let message = custom_refused(1, 5080);
-        assert!(message.contains("5080"), "no upper limit in {message}");
-        assert!(message.contains('1'), "no lower limit in {message}");
     }
 
     /// No size in the list reads like an identifier.

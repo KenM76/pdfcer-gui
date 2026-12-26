@@ -21,8 +21,8 @@ use pdfcer_core::edit::{CommandKind, EditError, EditSession};
 use pdfcer_core::vector::{FormLeaf, Matrix};
 use pdfcer_model::object::ObjId;
 
+use crate::text::deleting as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::deleting as t;
 use pdfcer_gui_foundation::foldeach::{OnRefusal, fold_each};
 
 /// The selected parts of one form, addressed so a renumbering cannot move them.

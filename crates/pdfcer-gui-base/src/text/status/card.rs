@@ -2,19 +2,6 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/status/card.md`.
 
-/// The render notes `rest`, led by saying the card drew the page.
-#[must_use]
-pub fn card_drew(rest: &str) -> String {
-    format!("Drawn on the graphics card. {rest}")
-}
-
-/// The render notes `rest`, led by saying the processor drew the page with
-/// the switch on; `why` is one of the reasons below.
-#[must_use]
-pub fn card_processor(why: &str, rest: &str) -> String {
-    format!("Drawn on the processor: {why}. {rest}")
-}
-
 /// No graphics context to draw with.
 #[must_use]
 pub const fn card_no_context() -> &'static str {

@@ -22,8 +22,8 @@ use pdfcer_core::edit::EditError;
 use pdfcer_model::document::Document;
 use pdfcer_model::editable::{self, EditableError, ExportBase, ImportReport};
 
+use crate::text::structure as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::structure as t;
 use pdfcer_gui_funnel::Funnel;
 
 pub fn export(doc: &mut OpenDoc) {

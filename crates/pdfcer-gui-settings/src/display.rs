@@ -9,10 +9,10 @@
 use egui::Ui;
 
 use super::widgets;
+use crate::text::settings as t;
 use pdfcer_gui_base::prefs::{
     OpeningFit, OverprintDefault, PageCache, PasteChords, Prefs, RenderQuality, WheelPaging,
 };
-use pdfcer_gui_base::text::settings as t;
 
 /// How sharply a page is rasterised.
 pub fn render_quality(ui: &mut Ui, prefs: &mut Prefs) {

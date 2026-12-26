@@ -4,4 +4,12 @@ pub use pdfcer_gui_base::text::*;
 
 /// What a text edit says when some of its characters were set in another face.
 pub mod reface;
+/// The notice naming every key a run's font refused.
+pub mod refusedkeys;
+/// This crate's share of the `replace` wording.
+pub mod replace;
+/// This crate's share of the `status` wording.
+pub mod status;
+/// This crate's share of the `textedit` wording.
+pub mod textedit;
 pub mod workaround;

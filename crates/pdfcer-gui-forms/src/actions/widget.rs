@@ -12,7 +12,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/widget.md`.
 
 use super::host::{FieldDoc, vector_edit};
-use crate::text::panels::widgetturn as t;
+use pdfcer_gui_properties::text::panels::widgetturn as t;
 
 /// **Turn one of a field's boxes.**
 pub fn rotate(doc: &mut FieldDoc<'_>, fqn: &str, index: usize, degrees: i64) {

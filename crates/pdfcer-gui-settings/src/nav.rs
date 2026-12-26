@@ -12,7 +12,7 @@ use std::sync::Arc;
 use egui::{RichText, Ui};
 
 use super::{Draft, widgets};
-use pdfcer_gui_base::text::settings as t;
+use crate::text::settings as t;
 
 /// The search box, published so a driven check can type into it.
 pub const REGION_SEARCH: &str = "settings.search"; // ui-text-exempt: trace region name, never displayed
@@ -91,7 +91,8 @@ fn heading(key: &str) -> String {
         "shortcuts" => t::keys::title().to_owned(),
         "acrobat" => pdfcer_gui_base::text::acrobat::group_acrobat(),
         "remote" => t::group_remote().to_owned(),
-        "model3d" => pdfcer_gui_base::text::model3dshot::PAGE_TITLE.to_owned(),
+        #[cfg(feature = "3d")]
+        "model3d" => pdfcer_gui_3d::text::model3dshot::PAGE_TITLE.to_owned(),
         "colour" => t::group_colour().to_owned(),
         "fonts" => t::group_fonts().to_owned(),
         "images" => t::group_images().to_owned(),

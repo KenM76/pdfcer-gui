@@ -59,14 +59,6 @@ second half is the part an operator will not predict: **no text moves.**
 keeps its advance — what changes is which face draws inside those advances.
 An operator who expected reflow and got none would think it had not worked.
 
-### `fn remove_row`
-
-The **shared-program** case is disclosed on the row and is the one an
-operator cannot possibly infer: two fonts may point at the same stream, and
-when the other one is not part of this operation the key comes out of this
-descriptor while the **bytes stay in the file**. So the font is unembedded
-and nothing is recovered, which looks exactly like a bug from outside.
-
 ### `fn blocked_row`
 
 It delegates to `UnembedBlocker::reason`, which is a deliberate

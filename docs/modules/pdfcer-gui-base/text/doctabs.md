@@ -283,17 +283,6 @@ pages vanish, and believe the source still has them.
 This is why the drag defaults to a copy and the move is the modified
 gesture rather than the other way round.
 
-### `fn move_left_the_source_alone`
-
-Its own sentence rather than silence, and rather than the engine's raw
-refusal, because the operator is now looking at a state neither of the two
-things they asked for: the pages are in both documents. Saying which half
-happened is the only way they can finish the job by hand.
-
-It names the **remedy**, because the operator's next act is not guessable
-from the refusal: the sheets they wanted moved are sitting in the document
-they came from and have to be deleted there, in that document, by hand.
-
 ### `fn drag_over_nothing`
 
 Distinct from "it would change nothing", which

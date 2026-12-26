@@ -44,7 +44,6 @@ file crates/pdfcer-gui-base/src/subactions.rs
 file crates/pdfcer-gui-base/src/subactions/vector.rs
 file crates/pdfcer-gui-base/src/text/commands/mod.rs
 file crates/pdfcer-gui-base/src/text/panels/formfield.rs
-file crates/pdfcer-gui-base/src/text/redact/mod.rs
 file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs

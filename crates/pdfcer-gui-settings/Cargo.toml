@@ -21,6 +21,8 @@ license.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
+pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
+pdfcer-forms.workspace = true
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
@@ -30,4 +32,4 @@ pdfcer-settings.workspace = true
 [dev-dependencies]
 # syn — parses the settings sources for the control-coverage test; the
 # version every other crate here pins.
-syn = { version = "2.0.119", features = ["full"] }
+syn = { version = "2.0.119", features = ["full", "visit"] }

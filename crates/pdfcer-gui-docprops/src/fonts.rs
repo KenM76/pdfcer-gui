@@ -5,12 +5,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-docprops/fonts.md`.
 
+use crate::text::panels::fonts as t;
 use pdfcer_fonts::fontinfo::{
     FontInventory, FontRecord, Program, Removability, RemovabilityUnknown, Surface,
 };
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::byte_size;
-use pdfcer_gui_base::text::panels::fonts as t;
 
 /// Draw the Fonts panel.
 pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
@@ -386,7 +386,7 @@ mod tests {
     /// go", without opening anything.**
     #[test]
     fn every_font_gets_a_verdict_word_in_its_collapsed_header() {
-        use pdfcer_gui_base::text::panels::fonts as t;
+        use crate::text::panels::fonts as t;
         let inv = inventory("vector/mixed.pdf");
         for f in &inv.fonts {
             let verdict = match &f.removability {

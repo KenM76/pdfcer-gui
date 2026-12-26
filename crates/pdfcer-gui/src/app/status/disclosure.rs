@@ -373,7 +373,7 @@ fn output_preview_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
     let Some(preview) = doc.separations.as_ref() else {
         return;
     };
-    let line = crate::text::panels::output_preview::status_line(
+    let line = pdfcer_gui_printdialog::text::panels::output_preview::status_line(
         preview.hidden.len(),
         preview.soft_proof.is_some(),
         crate::canvas::coverage::warnings(ui.ctx()).any(),

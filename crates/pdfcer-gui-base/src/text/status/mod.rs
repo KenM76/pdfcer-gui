@@ -11,21 +11,12 @@
 /// **The Render-notes vocabulary** — every sentence the renderer's honesty
 /// report can produce.
 mod diagnostics;
-pub use diagnostics::{
-    diagnostics_annots_drawn_from_shape, diagnostics_annots_no_appearance, diagnostics_clean,
-    diagnostics_contents_missing, diagnostics_fonts_skipped, diagnostics_glyphs_notdef,
-    diagnostics_glyphs_substituted, diagnostics_glyphs_supplied, diagnostics_images_jxl,
-    diagnostics_images_over_limit, diagnostics_images_skipped, diagnostics_join,
-    diagnostics_layers_hidden, diagnostics_ops_deferred, diagnostics_ops_unknown,
-    diagnostics_resources_defaulted, diagnostics_toggle, diagnostics_tooltip,
-};
+pub use diagnostics::{diagnostics_clean, diagnostics_join, diagnostics_toggle};
 
 /// Which way the page on screen was drawn.
 mod card;
 pub use card::*;
 mod formdelete;
-mod inknotes;
-pub use inknotes::*;
 mod refused;
 mod selection;
 
@@ -76,8 +67,6 @@ pub use selection::{
     selection_part_of_text,
     selection_part_of_text_hint,
     selection_with_depth,
-    text_render_mode_invisible,
-    text_run_width_held,
     // The six ladder sentences, one per outcome the engine can report
     // (`StyleLadder::rung`, split at rung 1 by `StyleLadder::same_family`),
     // plus the `Warn`-posture one.
@@ -86,18 +75,6 @@ pub use selection::{
     // substitution within the family and one across families are different
     // outcomes, the engine distinguishes them, and one sentence covering both
     // would tell the operator less than the engine already knows.
-    text_style_already_that_way,
-    text_style_already_without,
-    text_style_faked,
-    text_style_faked_warning,
-    text_style_in_steps,
-    text_style_multi,
-    text_style_off_face,
-    text_style_off_unsynthesised,
-    text_style_used_other_family,
-    text_style_used_sibling_face,
-    text_style_used_standard_face,
-    text_style_used_supplied_face,
     // O69's sibling of `too_many_anchors` below. It lives in `selection`
     // rather than in this file because this file is at 1,482 lines against
     // R2's 1,500, and it is re-exported here so a caller says
@@ -658,52 +635,6 @@ mod tests {
             "the sentence has to date its claim to the gesture rather than \
              assert a standing fact about a selection the operator may \
              already have made: {line}"
-        );
-    }
-
-    /// Every counted note in this module, so a new one cannot be added
-    /// without inheriting the checks below.
-    const COUNTERS: [fn(usize) -> String; 10] = [
-        diagnostics_contents_missing,
-        diagnostics_fonts_skipped,
-        diagnostics_images_skipped,
-        diagnostics_images_jxl,
-        diagnostics_glyphs_notdef,
-        diagnostics_glyphs_substituted,
-        diagnostics_glyphs_supplied,
-        diagnostics_layers_hidden,
-        diagnostics_ops_deferred,
-        diagnostics_ops_unknown,
-    ];
-
-    /// **One is singular everywhere it can be.**
-    #[test]
-    fn every_counted_note_is_singular_at_one() {
-        for f in COUNTERS {
-            let one = f(1);
-            let two = f(2);
-            assert!(one.contains('1'), "a count must show its number: {one}");
-            assert!(two.contains('2'), "a count must show its number: {two}");
-            assert_ne!(
-                one,
-                two.replacen('2', "1", 1),
-                "the singular form is missing — this note reads as a plural at \
-                 a count of one: {one}"
-            );
-        }
-    }
-
-    /// The join is what makes several notes one line.
-    #[test]
-    fn notes_join_into_one_line() {
-        let joined = diagnostics_join(&[
-            diagnostics_glyphs_substituted(3),
-            diagnostics_images_skipped(1),
-        ]);
-        assert!(joined.contains('·'));
-        assert!(
-            !joined.contains('\n'),
-            "the bar has exactly one row: {joined}"
         );
     }
 

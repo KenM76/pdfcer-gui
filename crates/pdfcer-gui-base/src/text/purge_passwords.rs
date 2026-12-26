@@ -23,17 +23,6 @@ pub const fn save_dialog_title() -> &'static str {
     "Save a copy without the stored passwords"
 }
 
-/// Nothing to remove.
-#[must_use]
-pub fn none_found(revisions: usize) -> String {
-    let versions = if revisions == 1 {
-        "its one saved version".to_owned()
-    } else {
-        format!("any of its {revisions} saved versions")
-    };
-    format!("No password field holds a stored value in {versions}. Nothing was written.")
-}
-
 /// Versions of the file that could not be read, so were not checked.
 #[must_use]
 pub fn unreadable(count: usize) -> String {
@@ -61,25 +50,6 @@ pub fn wrote(path: &str, earlier: usize, current: usize) -> String {
     format!(
         "Copy written to {path} with {total} stored password {word} removed ({found}). \
          The open document is unchanged."
-    )
-}
-
-/// Read-only fields that were cleared anyway.
-#[must_use]
-pub fn read_only_cleared(names: &[String]) -> String {
-    format!(
-        "Cleared although marked read-only: {}. Read-only stops typing, not removal.",
-        names.join(", ")
-    )
-}
-
-/// Values inherited from a parent field, which the engine leaves in place.
-#[must_use]
-pub fn inherited_left(names: &[String]) -> String {
-    format!(
-        "Not removed, because the value belongs to a parent field shared with others: {}. \
-         It is still in the new copy.",
-        names.join(", ")
     )
 }
 

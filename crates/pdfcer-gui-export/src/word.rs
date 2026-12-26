@@ -43,7 +43,7 @@ pub fn word(doc: &mut ExportDoc<'_>, plan: &WordExportPlan) {
     if plan.pages.is_empty() {
         editdisclosure::record_note(
             doc.edit_epoch,
-            pdfcer_gui_base::text::export_text::no_pages().to_owned(),
+            crate::text::export_text::no_pages().to_owned(),
         );
         return;
     }
@@ -161,9 +161,7 @@ fn write(
         Ok(report) => {
             trace_report(&report, found.aligned, structured, &options, target);
             let mut notes = receipt(&report, target);
-            notes.extend(pdfcer_gui_base::text::export_text::recognised_receipt(
-                plan.ocr_layer,
-            ));
+            notes.extend(crate::text::export_text::recognised_receipt(plan.ocr_layer));
             notes.extend(pdfcer_gui_base::taggedexport::notes(&structured.report));
             if plan.structure == StructureSource::Tags
                 && structured.report.fallback == Some(FallbackReason::NoStructureTree)

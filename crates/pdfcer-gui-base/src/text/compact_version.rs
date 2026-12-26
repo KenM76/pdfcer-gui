@@ -41,12 +41,6 @@ pub fn lowered(from: &PdfVersion, to: &PdfVersion) -> String {
     format!("The copy is marked PDF {to} instead of PDF {from}; nothing in it needs more.")
 }
 
-/// A catalog version was removed with the header change.
-#[must_use]
-pub const fn catalog_removed() -> &'static str {
-    "A second version mark inside the file was removed, so readers see only the new one."
-}
-
 /// The copy was rewritten with a plain index.
 #[must_use]
 pub const fn rebuilt() -> &'static str {
@@ -58,23 +52,6 @@ pub const fn rebuilt() -> &'static str {
 #[must_use]
 pub fn needs(version: &PdfVersion, construct: &str, objects: usize) -> String {
     format!("Needs PDF {version}: {construct}, in {objects} part(s).")
-}
-
-/// The content needs more than the version chosen.
-#[must_use]
-pub fn below_floor(target: &PdfVersion, floor: &PdfVersion) -> String {
-    format!(
-        "Not marked PDF {target}: the copy uses things that arrived in PDF {floor}, so it is \
-         saved at its own version."
-    )
-}
-
-/// The version chosen is not older than the copy's.
-#[must_use]
-pub fn not_lower(target: &PdfVersion, declared: &PdfVersion) -> String {
-    format!(
-        "The copy is already PDF {declared}, which is not newer than PDF {target}; it is saved as it is."
-    )
 }
 
 /// Some streams could not be read, so the floor is not proven.
@@ -102,24 +79,6 @@ pub fn failed(detail: &str) -> String {
 #[must_use]
 pub const fn stopped() -> &'static str {
     "Not lowered: the check stopped without an answer. The copy is saved at its own version."
-}
-
-/// The fold listing the features the copy uses.
-#[must_use]
-pub fn features_heading(count: usize, above: usize) -> String {
-    if above == 0 {
-        format!("What the copy uses ({count}), none newer than the version chosen")
-    } else {
-        format!("What the copy uses ({count}), {above} newer than the version chosen")
-    }
-}
-
-/// Hover on the fold.
-#[must_use]
-pub const fn features_tooltip() -> &'static str {
-    "Each feature of the PDF format the copy uses that an older version does not have, with \
-     the version it arrived in, how many parts use it and the first of them. A feature newer \
-     than the version chosen is why the copy cannot be lowered, or why a step was left out."
 }
 
 /// One feature the copy uses: `objects` parts, the first `example`

@@ -21,8 +21,8 @@ use pdfcer_attach::doc_metadata::{MetadataItemId, MetadataRemoval, MetadataRemov
 use pdfcer_core::edit::EditSession;
 use pdfcer_model::document::Document;
 
+use crate::text::metadata as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::metadata as t;
 
 /// The id whose removal writes a fresh value rather than none, so the copy
 /// still lists it (`MetadataItemId`'s documented text form).

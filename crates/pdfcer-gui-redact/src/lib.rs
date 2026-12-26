@@ -11,6 +11,8 @@
 pub(crate) use pdfcer_gui_base::{diag, redact, viewer};
 /// Where the redacted document goes.
 pub mod redactdestination;
+/// What a redaction looks like once applied: its fill and caption.
+pub mod redactlook;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 

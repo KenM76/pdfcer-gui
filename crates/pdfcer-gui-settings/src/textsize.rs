@@ -6,7 +6,7 @@
 use egui::{Slider, Ui};
 use pdfcer_gui_base::prefs::settingstext::{MAX, MIN, STEP, normalise};
 
-use pdfcer_gui_base::text::settings as t;
+use crate::text::settings as t;
 
 /// The slider, published so a driven check can press it.
 pub const REGION_TEXT_SIZE: &str = "settings.text_size"; // ui-text-exempt: trace region name, never displayed

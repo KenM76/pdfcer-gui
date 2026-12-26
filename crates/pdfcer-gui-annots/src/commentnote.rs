@@ -134,7 +134,7 @@ pub struct CommentsUi {
     /// that the filtered list **says so** on every frame — see
     /// [`crate::text::panels::comments::comments_filtered`] — so a filter
     /// nobody remembers setting can never be a filter nobody can see.
-    pub filter: pdfcer_gui_base::commentfilter::Filter,
+    pub filter: crate::comments::filter::Filter,
     /// **The annotation this panel last scrolled to**, so it scrolls once
     /// per selection *change* rather than once per frame.
     ///

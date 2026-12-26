@@ -5,21 +5,8 @@
 //! (Acrobat, fonts, display, navigation, signatures) are the app's
 //! `dialogs::settings`, which re-exports these under their old names.
 
-pub mod appearance;
-pub mod colour;
-pub mod comments;
-pub mod forms;
-pub mod images;
-pub mod keys;
 pub mod keyscatalog;
-pub mod measuring;
-pub mod moving;
-pub mod pages;
 pub mod preset;
-pub mod redaction;
-pub mod remote;
-pub mod saving;
-pub mod snapshot;
 pub mod text;
 pub mod widgets;
 

@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn the_long_side_names_match_the_sizes() {
         for (i, long) in LONG_SIDES.into_iter().enumerate() {
-            let name = pdfcer_gui_base::text::model3dshot::sphere_size(i);
+            let name = crate::text::model3dshot::sphere_size(i);
             assert!(name.starts_with(&long.to_string()), "{name}");
         }
     }

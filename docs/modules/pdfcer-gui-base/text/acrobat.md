@@ -147,12 +147,6 @@ confirm-and-proceed control, which this is; what "OK" would cost is the
 sentence that says the document is closing being the only place that fact
 appears, and a dismissed dialog is one nobody read.
 
-### `fn launch_failed`
-
-A real state and the one worth wording most carefully: the operator's work
-is safe on disk, and the only thing that did not happen is the handover.
-Saying that plainly is the difference between a nuisance and a panic.
-
 ### `fn save_failed`
 
 Nothing else follows a failed save. The document is not closed and

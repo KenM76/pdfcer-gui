@@ -199,15 +199,6 @@ pub fn moved_out_of(moving: usize, source: &str) -> String {
     )
 }
 
-/// A move inserted its pages and could not remove them from the source.
-#[must_use]
-pub fn move_left_the_source_alone(source: &str) -> String {
-    format!(
-        "The sheets were placed here and could NOT be removed from {source}, so they are in \
-         both documents now. Switch to {source} and delete them there if you meant to move them."
-    )
-}
-
 /// The status-row sentence for a page drag in flight.
 ///
 /// The copy case carries its hint from one catalogue function, because how two

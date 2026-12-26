@@ -10,7 +10,7 @@ use pdfcer_gui_base::picture::Picture;
 use pdfcer_gui_files::{Picked, pick_image_source};
 
 use super::FieldDoc;
-use crate::text::panels::buttonicon as t;
+use pdfcer_gui_properties::text::panels::buttonicon as t;
 
 /// Ask for a picture and set it as `field`'s icon on placement `widget`. A
 /// cancelled picker changes nothing; an unreadable file or a drawing changes

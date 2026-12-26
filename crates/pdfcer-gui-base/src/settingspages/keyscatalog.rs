@@ -5,7 +5,7 @@
 //! the program's own keymap, and the keys the program keeps for itself. The
 //! page reads only this, so it needs no shell and no registry.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/keys.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-settings/keys.md`.
 
 use std::collections::BTreeMap;
 

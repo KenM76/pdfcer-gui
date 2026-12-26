@@ -27,39 +27,6 @@ pub const fn nothing_removable() -> &'static str {
     "There is no embedded font in this document that pdfcer can safely remove."
 }
 
-/// How many fonts will be removed.
-#[must_use]
-pub fn will_remove(count: usize) -> String {
-    format!("{count} embedded font(s) will be removed:")
-}
-
-/// One font that will lose its program.
-#[must_use]
-pub fn remove_row(face: &str, bytes: usize, freed: bool, renamed: Option<&str>) -> String {
-    let mut line = format!("{face} — {}", bytes_phrase(bytes as u64));
-    if !freed {
-        line.push_str(
-            ", which stay in the file: another font that is not being changed uses the same \
-             outlines",
-        );
-    }
-    if let Some(new_name) = renamed {
-        // The rename is the third of the four invisible consequences. A
-        // §9.6.4 subset tag says *"this is part of a face"*, and once the
-        // program is gone the claim is false — so the tag comes off and the
-        // font's name in the file changes. Nothing on the page shows it, and a
-        // tool comparing font names across two revisions will see it.
-        line.push_str(&format!(", and it will be renamed to {new_name}"));
-    }
-    line
-}
-
-/// The heading over the fonts that will not be removed.
-#[must_use]
-pub fn cannot_remove(count: usize) -> String {
-    format!("{count} embedded font(s) will be left alone:")
-}
-
 /// One blocked font, with the engine's reason.
 #[must_use]
 pub fn blocked_row(face: &str, blocker: &UnembedBlocker) -> String {
@@ -88,7 +55,8 @@ pub fn size_note(bytes: u64) -> String {
 }
 
 /// A byte count in the units an operator thinks in.
-fn bytes_phrase(bytes: u64) -> String {
+#[must_use]
+pub fn bytes_phrase(bytes: u64) -> String {
     let mib = bytes as f64 / (1024.0 * 1024.0);
     if mib >= 0.1 {
         format!("{mib:.1} MB")
@@ -147,12 +115,6 @@ pub const fn cancel_button() -> &'static str {
     "Cancel"
 }
 
-/// Why the Remove button is dead.
-#[must_use]
-pub const fn nothing_to_remove() -> &'static str {
-    "None of these fonts can be removed. Each one below says why."
-}
-
 /// The disclosure after a removal, one sentence per fact worth stating.
 #[must_use]
 pub fn removed_disclosure(removed: usize, bytes: u64, renamed: bool) -> Vec<String> {
@@ -198,27 +160,6 @@ mod tests {
                 "the remedy is unnamed: {line}"
             );
         }
-    }
-
-    /// **A shared program is disclosed on the row.**
-    ///
-    /// The case an operator cannot infer: the font is unembedded, the bytes
-    /// stay, and from outside that looks like the removal not working.
-    #[test]
-    fn a_shared_program_says_the_bytes_stay() {
-        let freed = remove_row("ArialMT", 400_000, true, None);
-        let shared = remove_row("ArialMT", 400_000, false, None);
-        assert!(!freed.contains("stay in the file"), "{freed}");
-        assert!(shared.contains("stay in the file"), "{shared}");
-    }
-
-    /// **A rename is disclosed and only when there is one.**
-    #[test]
-    fn a_rename_is_named() {
-        let plain = remove_row("ABCDEF+ArialMT", 1000, true, None);
-        let renamed = remove_row("ABCDEF+ArialMT", 1000, true, Some("ArialMT"));
-        assert!(!plain.contains("renamed"), "{plain}");
-        assert!(renamed.contains("renamed to ArialMT"), "{renamed}");
     }
 
     /// **A PDF/A claim gets the sentence that says removal BREAKS it.**

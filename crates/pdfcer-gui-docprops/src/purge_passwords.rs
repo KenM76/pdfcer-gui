@@ -23,8 +23,8 @@ use pdfcer_core::edit::{ContainerDecomposition, PasswordPurgeOutcome};
 use pdfcer_model::document::Document;
 use pdfcer_password_history::{PasswordValueScan, scan_stored_password_values};
 
+use crate::text::purge_passwords as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::purge_passwords as t;
 
 pub fn purge(doc: &mut OpenDoc) {
     use pdfcer_gui_base::settings::SettingsExt;

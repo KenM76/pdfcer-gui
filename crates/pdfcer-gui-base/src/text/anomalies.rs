@@ -110,28 +110,6 @@ pub const fn tooltip() -> &'static str {
     "A PDF can say two different things in the same place — the same dictionary key twice with different values, a stream whose stated length does not match its contents, an object with no end marker. pdfcer used to refuse a file like that outright. It now reads it the way other PDF programs do and lists every place it had to decide, so that if something looks wrong on the page you know where the file was ambiguous."
 }
 
-/// **The button that reads the file again, taking the FIRST of each pair.**
-#[must_use]
-pub const fn reread_first_button() -> &'static str {
-    "Read this file again, using the first value at every one of these"
-}
-
-/// **The same button when the file is already open under the first values** —
-/// it offers pdfcer's ordinary reading back.
-#[must_use]
-pub const fn reread_last_button() -> &'static str {
-    "Read this file again, using pdfcer's usual choice (the last value)"
-}
-
-/// The hover sentence on either re-read button.
-#[must_use]
-pub const fn reread_tooltip() -> &'static str {
-    "pdfcer reads the file from disk again, so anything you have edited in this \
-     document since opening it is not carried over — you are asked about that \
-     first. Nothing is written to the file either way; this changes only how \
-     pdfcer reads it."
-}
-
 /// *"Object 57 0 named /PageMode twice. pdfcer kept /UseOutlines and left
 /// /UseOC."*
 #[must_use]

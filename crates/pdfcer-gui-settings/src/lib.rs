@@ -17,13 +17,13 @@ mod acrobat;
 /// says what Windows actually opens PDFs with. Its header argues why it is
 /// above even the presets row and why it is not a collapsible group.
 pub use pdfcer_gui_base::defaultappsetting as defaultapp;
+pub mod appearance;
 /// Every graphics-card switch beside its status on this machine.
 pub mod cardswitches;
+pub mod colour;
+mod comments;
 /// The first-run question offering to make pdfcer the default PDF viewer.
 pub mod defaultappask;
-pub use pdfcer_gui_base::settingspages::appearance;
-pub use pdfcer_gui_base::settingspages::colour;
-use pdfcer_gui_base::settingspages::comments;
 use pdfcer_gui_base::settingspages::preset;
 
 /// The eighth group, and the only one not about the PDF standard: how pdfcer
@@ -34,32 +34,36 @@ pub mod display;
 /// one. See its header for why the list lives here rather than on the batch
 /// pane its blocker named.
 mod fonts;
-/// The extra OCR model folders.
-mod ocr;
-mod printpresets;
-mod textsize;
 /// The order Tab visits a page in. Its header carries the filing rule:
 /// both settings answer *"I pressed Tab and it went to the wrong field"*,
 /// and neither is discoverable from anywhere else in the program.
-use pdfcer_gui_base::settingspages::forms;
-pub use pdfcer_gui_base::settingspages::images;
-pub use pdfcer_gui_base::settingspages::measuring;
+mod forms;
+pub mod images;
+pub mod keys;
+pub mod measuring;
+pub mod moving;
 /// The page list, the search box and the page pane.
 pub mod nav;
-pub use pdfcer_gui_base::settingspages::moving;
-pub use pdfcer_gui_base::settingspages::pages;
-pub use pdfcer_gui_base::settingspages::redaction;
-use pdfcer_gui_base::settingspages::remote;
-pub use pdfcer_gui_base::settingspages::saving;
+/// The extra OCR model folders.
+mod ocr;
+pub mod pages;
+mod printpresets;
+pub mod redaction;
+mod remote;
+pub mod saving;
 /// May pdfcer read the trust list Acrobat has downloaded, and where is it.
 pub mod signatures;
-pub use pdfcer_gui_base::settingspages::text;
+pub mod snapshot;
+mod textsize;
+pub use pdfcer_gui_base::settingspages::text as textpage;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 pub use pdfcer_gui_base::settingspages::widgets;
 
 use egui::RichText;
 use pdfcer_settings::StoreLocation;
 
-use pdfcer_gui_base::text::settings as t;
+use crate::text::settings as t;
 
 /// The region the window publishes for its whole body.
 pub const REGION_BODY: &str = "dialog:settings"; // ui-text-exempt: trace region name, never displayed
@@ -298,7 +302,7 @@ fn page_body(
         "acrobat" => acrobat::path(ui, &mut draft.working_prefs, acrobat_viewer),
         "saving" => saving_page(ui, draft),
         "redaction" => redaction::residual_reach(ui, &mut draft.working_prefs),
-        "shortcuts" => pdfcer_gui_base::settingspages::keys::page(ui, draft),
+        "shortcuts" => crate::keys::page(ui, draft),
         "remote" => remote::remote_control(ui, &mut draft.working_prefs),
         _ => {}
     }
@@ -334,22 +338,22 @@ fn images_page(ui: &mut egui::Ui, draft: &mut Draft) {
     ui.add_space(10.0);
     images::limits(ui, draft);
     ui.add_space(10.0);
-    pdfcer_gui_base::settingspages::snapshot::dpi(ui, &mut draft.working_prefs);
+    crate::snapshot::dpi(ui, &mut draft.working_prefs);
     ui.add_space(10.0);
-    pdfcer_gui_base::settingspages::snapshot::form(ui, &mut draft.working_prefs);
+    crate::snapshot::form(ui, &mut draft.working_prefs);
 }
 
 /// The Text page.
 fn text_page(ui: &mut egui::Ui, draft: &mut Draft) {
-    text::word_gap(ui, draft);
+    textpage::word_gap(ui, draft);
     ui.add_space(10.0);
-    text::unmappable(ui, draft);
+    textpage::unmappable(ui, draft);
     ui.add_space(10.0);
-    text::actual_text(ui, draft);
+    textpage::actual_text(ui, draft);
     ui.add_space(10.0);
-    text::find_trim(ui, &mut draft.working_prefs);
+    textpage::find_trim(ui, &mut draft.working_prefs);
     ui.add_space(10.0);
-    text::open_paragraphs(ui, &mut draft.working_prefs);
+    textpage::open_paragraphs(ui, &mut draft.working_prefs);
 }
 
 /// The Display page.
@@ -395,6 +399,9 @@ fn saving_page(ui: &mut egui::Ui, draft: &mut Draft) {
 }
 
 #[cfg(test)]
+mod catalog_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use pdfcer_core::pageops::SeparationPolicy;
@@ -410,19 +417,10 @@ mod tests {
             "settingspages",
             include_str!("../../pdfcer-gui-base/src/settingspages/mod.rs"),
         ),
-        (
-            "appearance",
-            include_str!("../../pdfcer-gui-base/src/settingspages/appearance.rs"),
-        ),
-        (
-            "colour",
-            include_str!("../../pdfcer-gui-base/src/settingspages/colour.rs"),
-        ),
+        ("appearance", include_str!("appearance.rs")),
+        ("colour", include_str!("colour.rs")),
         ("acrobat", include_str!("acrobat.rs")),
-        (
-            "comments",
-            include_str!("../../pdfcer-gui-base/src/settingspages/comments.rs"),
-        ),
+        ("comments", include_str!("comments.rs")),
         // Binds no `Settings` field at all - its one stored value is a
         // `Prefs` field, and the act it performs is outside pdfcer entirely -
         // so listing it changes no verdict today. It is listed anyway: the
@@ -439,48 +437,24 @@ mod tests {
         ("defaultappask", include_str!("defaultappask.rs")),
         ("display", include_str!("display.rs")),
         ("fonts", include_str!("fonts.rs")),
-        (
-            "forms",
-            include_str!("../../pdfcer-gui-base/src/settingspages/forms.rs"),
-        ),
-        (
-            "images",
-            include_str!("../../pdfcer-gui-base/src/settingspages/images.rs"),
-        ),
-        (
-            "measuring",
-            include_str!("../../pdfcer-gui-base/src/settingspages/measuring.rs"),
-        ),
+        ("forms", include_str!("forms.rs")),
+        ("images", include_str!("images.rs")),
+        ("measuring", include_str!("measuring.rs")),
         ("nav", include_str!("nav.rs")),
         ("ocr", include_str!("ocr.rs")),
         ("printpresets", include_str!("printpresets.rs")),
         ("textsize", include_str!("textsize.rs")),
-        (
-            "moving",
-            include_str!("../../pdfcer-gui-base/src/settingspages/moving.rs"),
-        ),
-        (
-            "pages",
-            include_str!("../../pdfcer-gui-base/src/settingspages/pages.rs"),
-        ),
+        ("moving", include_str!("moving.rs")),
+        ("pages", include_str!("pages.rs")),
         (
             "preset",
             include_str!("../../pdfcer-gui-base/src/settingspages/preset.rs"),
         ),
         // Binds no `Settings` field either — its one stored value is a `Prefs`
         // field — and is listed for `defaultapp`'s reason above.
-        (
-            "redaction",
-            include_str!("../../pdfcer-gui-base/src/settingspages/redaction.rs"),
-        ),
-        (
-            "remote",
-            include_str!("../../pdfcer-gui-base/src/settingspages/remote.rs"),
-        ),
-        (
-            "saving",
-            include_str!("../../pdfcer-gui-base/src/settingspages/saving.rs"),
-        ),
+        ("redaction", include_str!("redaction.rs")),
+        ("remote", include_str!("remote.rs")),
+        ("saving", include_str!("saving.rs")),
         // Its absence would make the completeness test report
         // `Settings::acrobat_trust_store` as uncontrolled with the control
         // written and working — the failure that
@@ -488,14 +462,8 @@ mod tests {
         // reason a module is listed in the edit that creates it rather than
         // afterwards.
         ("signatures", include_str!("signatures.rs")),
-        (
-            "keys",
-            include_str!("../../pdfcer-gui-base/src/settingspages/keys.rs"),
-        ),
-        (
-            "snapshot",
-            include_str!("../../pdfcer-gui-base/src/settingspages/snapshot.rs"),
-        ),
+        ("keys", include_str!("keys.rs")),
+        ("snapshot", include_str!("snapshot.rs")),
         (
             "keyscatalog",
             include_str!("../../pdfcer-gui-base/src/settingspages/keyscatalog.rs"),
@@ -520,7 +488,9 @@ mod tests {
         ] {
             let file = syn::parse_file(src).expect("a settings mod.rs did not parse");
             declared.extend(file.items.iter().filter_map(|item| match item {
-                syn::Item::Mod(m) if m.content.is_none() => Some(m.ident.to_string()),
+                syn::Item::Mod(m) if m.content.is_none() && m.ident != "catalog_tests" => {
+                    Some(m.ident.to_string())
+                }
                 _ => None,
             }));
         }

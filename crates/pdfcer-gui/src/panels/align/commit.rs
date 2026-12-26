@@ -9,7 +9,7 @@ use super::measure::on_canvas;
 use super::{Declined, Measured, leftout};
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;
-use crate::text::panels::align as t;
+use pdfcer_gui_moves::text::panels::align as t;
 
 /// Shorter than this, in points, a move shows nowhere.
 const STILL: f64 = 1e-4;

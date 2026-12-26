@@ -10,7 +10,7 @@
 
 use crate::app::state::OpenDoc;
 use crate::canvas::coverage::{self, RICH_COLOUR, Status, TAC_COLOUR};
-use crate::text::panels::output_preview as t;
+use pdfcer_gui_printdialog::text::panels::output_preview as t;
 
 /// The total area coverage switch.
 pub const REGION_TAC: &str = "output-preview.tac"; // ui-text-exempt: trace region name, never displayed

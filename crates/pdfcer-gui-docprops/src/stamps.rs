@@ -11,9 +11,9 @@
 
 use egui::Ui;
 
+use crate::text::stamps as t;
 use pdfcer_core::stamp_file::StampCollection;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::stamps as t;
 
 /// **The section's own region**, published only when the open document really
 /// is a stamp collection.

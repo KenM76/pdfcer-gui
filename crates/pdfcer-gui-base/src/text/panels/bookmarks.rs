@@ -152,23 +152,6 @@ mod tests {
         assert!(bookmark_move_took_hidden(1).contains("1 bookmark hidden"));
     }
 
-    /// **The collapsed-destination sentence names the remedy and does not
-    /// read as a failure.**
-    #[test]
-    fn the_collapsed_destination_sentence_matches_the_add_rows_posture() {
-        let said = bookmark_move_into_collapsed();
-        assert!(said.contains("collapsed"), "{said}");
-        assert!(said.contains("triangle"), "the remedy is named: {said}");
-        assert!(
-            said.contains("in the document"),
-            "the move WORKED, and the sentence must not read as a failure: {said}"
-        );
-        // The add row's sentence, on the same two counts.
-        let add = super::super::bookmark_add_under_collapsed();
-        assert!(add.contains("collapsed"), "{add}");
-        assert!(add.contains("still be in the file"), "{add}");
-    }
-
     /// **Neither decline names a bookmark**, which is what keeps
     /// `Declined` `Copy`.
     #[test]

@@ -8,3 +8,33 @@ pub mod attachannot;
 pub mod bakeappear;
 /// Words of the highlighter's Tool Options block.
 pub mod highlight;
+
+/// Every word the review-status control says.
+pub mod reviewstate;
+
+/// This crate's `markup` wording, over the shared catalog's.
+pub mod markup;
+
+/// This crate's `textannot` wording, over the shared catalog's.
+pub mod textannot;
+
+/// This crate's `flattenannot` wording, over the shared catalog's.
+pub mod flattenannot;
+
+/// This crate's `stamps` wording, over the shared catalog's.
+pub mod stamps;
+
+/// This crate's `rotating` wording, over the shared catalog's.
+pub mod rotating;
+
+/// This crate's `annotpopup` wording, over the shared catalog's.
+pub mod annotpopup;
+
+/// This crate's `linkedit` wording, over the shared catalog's.
+pub mod linkedit;
+
+/// This crate's `screenannot` wording, over the shared catalog's.
+pub mod screenannot;
+
+/// This crate's `soundannot` wording, over the shared catalog's.
+pub mod soundannot;

@@ -13,6 +13,9 @@
 
 #![forbid(unsafe_code)]
 
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
+
 use std::collections::HashSet;
 
 use pdfcer_gui_base::tagtree::{TagPick, TagRead, element_at, no_box_reason};
@@ -20,10 +23,10 @@ use pdfcer_model::page_tree::Rect;
 use pdfcer_text::structure_bounds::read_painted_bounds;
 use pdfcer_text::structure_tree::{StructElement, StructKid, StructureTree};
 
+use crate::text::panels::tags as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::diag;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::panels::tags as t;
 use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 /// Rows at a depth below this start open, which shows a table's cells.

@@ -117,12 +117,6 @@ pub fn kept(reasons: impl IntoIterator<Item = AnnotFlattenRefusalReason>) -> Opt
     Some(format!("Left as they were: {}.", parts.join(", ")))
 }
 
-/// The sentence when there was nothing to burn.
-#[must_use]
-pub const fn nothing_flattened() -> &'static str {
-    "Nothing was made part of the page."
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

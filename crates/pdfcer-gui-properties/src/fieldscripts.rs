@@ -2,7 +2,7 @@
 //! validate and calculate scripts
 //!
 //! Three tabs, each a draft of one engine helper
-//! (`pdfcer_gui_base::fieldscript`), read from what the field holds and
+//! (`crate::scriptdrafts`), read from what the field holds and
 //! applied by `FieldAction::SetScript`. The drafts live in egui memory keyed
 //! by field and are re-read whenever the document's edit epoch moves, so an
 //! Apply, an Undo or another edit shows what the document now holds.
@@ -10,15 +10,15 @@
 //! Drawn only for the kinds the engine writes scripts for: a text field and
 //! a combo box (`EditError::FieldScriptWrongFieldType` names the rest).
 
+use crate::scriptdrafts::{
+    CalcDraft, DraftError, FORMAT_KINDS, FormatDraft, FormatKind, MAX_DECIMALS, OPS, RangeDraft,
+};
 use egui::Ui;
 use pdfcer_forms::form_script::datetime::{DATE_FORMATS, TIME_FORMATS};
 use pdfcer_forms::form_script::format::{FormatOutcome, render};
 use pdfcer_forms::form_script::{ScriptClass, Trigger};
 use pdfcer_forms::forms::{AcroForm, Field, FieldFlags, FieldType};
-use pdfcer_gui_base::fieldscript::{
-    CalcDraft, DraftError, FORMAT_KINDS, FormatDraft, FormatKind, MAX_DECIMALS, OPS, RangeDraft,
-    ScriptEdit,
-};
+use pdfcer_gui_base::fieldscript::ScriptEdit;
 
 use crate::text::fieldscripts as t;
 use pdfcer_gui_base::appaction::Action;

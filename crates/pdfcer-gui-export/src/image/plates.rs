@@ -33,7 +33,7 @@ pub(super) fn page(
         .with_raster_dpi(plan.dpi)
         .with_background(plan.flatten_colour());
     let plates = pdfcer_emf::export_emf_plates_view(view, page, options, &emf)
-        .map_err(|e| pdfcer_gui_base::text::export_image::render_failed(number, &e.to_string()))?;
+        .map_err(|e| crate::text::export_image::render_failed(number, &e.to_string()))?;
     let mut done = Separated {
         files: Vec::new(),
         notes: Vec::new(),
@@ -72,13 +72,12 @@ pub(super) fn page(
                 format!("export-image-plates page={} composite=1", target.page_index)
             }); // ui-text-exempt: diagnostic trace
             let counts = imageexport::EmfCounts::from(&export.outcome);
-            done.notes
-                .push(pdfcer_gui_base::text::export_image::wrote_emf(
-                    &path.display().to_string(),
-                    number,
-                    counts.ops,
-                    counts.rasters_embedded,
-                ));
+            done.notes.push(crate::text::export_image::wrote_emf(
+                &path.display().to_string(),
+                number,
+                counts.ops,
+                counts.rasters_embedded,
+            ));
             done.notes.push(t::composite(number));
             done.files.push(path);
         }
@@ -88,8 +87,7 @@ pub(super) fn page(
 }
 
 fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    std::fs::write(path, bytes)
-        .map_err(|e| pdfcer_gui_base::text::export_image::write_failed(&e.to_string()))
+    std::fs::write(path, bytes).map_err(|e| crate::text::export_image::write_failed(&e.to_string()))
 }
 
 fn trace_plate(

@@ -54,11 +54,11 @@ mod plates;
 use egui::Ui;
 use pdfcer_gui_base::entry;
 
+use crate::text::export_image as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::imageexport::{ImageFormat, ImagePlan, PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
-use pdfcer_gui_base::text::export_image as t;
 use pdfcer_render::export::Rgb;
 use pdfcer_settings::presets::RenderStandard;
 
@@ -77,7 +77,7 @@ pub const fn region_for_format(format: ImageFormat) -> &'static str {
     match format {
         // ui-text-exempt: trace region names, matched by tools/ui-verify and
         // never displayed. The DISPLAY name of a format is
-        // `pdfcer_gui_base::text::export_image::format_name`.
+        // `crate::text::export_image::format_name`.
         ImageFormat::Png => "export-image.format.png",
         ImageFormat::Jpeg => "export-image.format.jpeg",
         ImageFormat::Svg => "export-image.format.svg",

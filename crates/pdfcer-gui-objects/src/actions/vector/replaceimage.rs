@@ -7,8 +7,8 @@ use pdfcer_core::edit::{EditError, ImageFit};
 use pdfcer_core::vector::VectorObject;
 use pdfcer_import::image_import::ImportedImage;
 
+use crate::text::images as words;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::images as words;
 
 /// Replace the image at `object` on `page` with `image`.
 pub(super) fn apply(

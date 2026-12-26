@@ -21,8 +21,8 @@ use pdfcer_forms::forms::FormJavaScript;
 use pdfcer_model::document::Document;
 use pdfcer_password_history::{PasswordValueScan, scan_stored_password_values};
 
+use crate::text::securitynotes as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::securitynotes as t;
 
 /// The section's region, for the harness.
 pub const REGION: &str = "docprops.security-notes"; // ui-text-exempt: trace region name, never displayed
@@ -125,8 +125,7 @@ fn stored_passwords(ui: &mut Ui, p: &Passwords) {
                     .iter()
                     .map(|s| t::stored_password_at(&s.field, s.revision + 1, scan.revisions))
                     .collect();
-                let remedy =
-                    pdfcer_gui_base::text::purge_passwords::file_purge_password_values().label;
+                let remedy = crate::text::purge_passwords::file_purge_password_values().label;
                 ui.colored_label(
                     ui.visuals().warn_fg_color,
                     t::stored_passwords(

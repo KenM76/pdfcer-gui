@@ -103,12 +103,6 @@ impl RunMergeRefusal {
     }
 }
 
-/// The disclosure for a width change, when the engine's report states none.
-#[must_use]
-pub fn width_changed(before: f64, after: f64) -> String {
-    format!("The merged text was stretched from {before:.0}% to {after:.0}% of its normal width.")
-}
-
 #[cfg(test)]
 mod tests {
     use super::RunMergeRefusal as R;

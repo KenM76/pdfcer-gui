@@ -8,11 +8,11 @@
 use egui::Ui;
 
 use crate::text::export_tables as t;
+use crate::text::export_text as tt;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
-use pdfcer_gui_base::text::export_text as tt;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-tables"; // ui-text-exempt: trace region name, never displayed

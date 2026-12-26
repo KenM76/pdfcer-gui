@@ -2,10 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::text::export_form as t;
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::export_form as t;
 
 use crate::ExportDoc;
 

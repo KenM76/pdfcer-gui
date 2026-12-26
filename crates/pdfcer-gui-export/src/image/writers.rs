@@ -5,11 +5,11 @@ use pdfcer_gui_base::imageexport::ImagePlan;
 /// The receipt's background sentence: kept clear, or the colour flattened onto.
 fn background_note(plan: &ImagePlan) -> String {
     match plan.flatten_colour() {
-        None => pdfcer_gui_base::text::export_image::transparency_kept().to_owned(),
+        None => crate::text::export_image::transparency_kept().to_owned(),
         Some(pdfcer_render::export::Rgb::WHITE) => {
-            pdfcer_gui_base::text::export_image::flattened_to_white().to_owned()
+            crate::text::export_image::flattened_to_white().to_owned()
         }
-        Some(colour) => pdfcer_gui_base::text::export_image::flattened_to(&colour.to_hex()),
+        Some(colour) => crate::text::export_image::flattened_to(&colour.to_hex()),
     }
 }
 
@@ -44,7 +44,7 @@ pub(super) enum Produced {
     /// receipt has a second number to give: `ops` is only the part that
     /// stayed lines, and a metafile that is half `EMR_ALPHABLEND` would
     /// otherwise be described in exactly the same words as one that is all
-    /// geometry. See `pdfcer_gui_base::text::export_image::wrote_emf`.
+    /// geometry. See `crate::text::export_image::wrote_emf`.
     Metafile { ops: usize, rasters: usize },
 }
 
@@ -174,14 +174,14 @@ pub(super) fn svg_bytes(
     let mut notes = vec![background_note(plan)];
     // Rule 4's content. The text sentences lead — outlines, or what keep-text
     // kept and why the rest fell back — then every counter the recording had
-    // to raise. See `pdfcer_gui_base::text::export_image` and `export_keeptext`.
+    // to raise. See `crate::text::export_image` and `export_keeptext`.
     let text = if plan.keep_text {
         trace_svg_text(&export.outcome.text);
         pdfcer_gui_base::text::export_keeptext::svg_kept(&export.outcome.text)
     } else {
-        vec![pdfcer_gui_base::text::export_image::svg_text_is_outlines().to_owned()]
+        vec![crate::text::export_image::svg_text_is_outlines().to_owned()]
     };
-    notes.extend(pdfcer_gui_base::text::export_image::svg_fidelity_with(
+    notes.extend(crate::text::export_image::svg_fidelity_with(
         text,
         &export.outcome.tally,
         export.outcome.dashed_strokes_pre_applied,
@@ -225,11 +225,9 @@ pub(super) fn emf_bytes(
         trace_emf_text(&export.outcome.text);
         pdfcer_gui_base::text::export_keeptext::emf_kept(&export.outcome.text)
     } else {
-        vec![pdfcer_gui_base::text::export_image::emf_text_is_outlines().to_owned()]
+        vec![crate::text::export_image::emf_text_is_outlines().to_owned()]
     };
-    notes.extend(pdfcer_gui_base::text::export_image::emf_fidelity_with(
-        text, &counts,
-    ));
+    notes.extend(crate::text::export_image::emf_fidelity_with(text, &counts));
     Ok(Output {
         bytes: export.emf,
         kind: Produced::Metafile {

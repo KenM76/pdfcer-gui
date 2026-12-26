@@ -1,11 +1,11 @@
 //! # `text` — the words on one or more pages written out as a plain text file
 
+use crate::text::export_text as t;
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::exporttext::{self, Assembled, TextExportPlan};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
-use pdfcer_gui_base::text::export_text as t;
 use pdfcer_text::block_layout::LayoutDiagnostics;
 use pdfcer_text::text_extract::ExtractedText;
 
@@ -257,7 +257,7 @@ fn running_left_out(diagnostics: &pdfcer_text::block_layout::LayoutDiagnostics) 
 /// The four counters from `TextDiagnostics` that change what an operator
 /// should do next, worded — or nothing, when all four are zero.
 pub fn honesty_notes(diagnostics: &pdfcer_text::text_extract::TextDiagnostics) -> Vec<String> {
-    use pdfcer_gui_base::text::export_text as t;
+    use crate::text::export_text as t;
 
     let mut notes = Vec::new();
     let unreadable_fonts = diagnostics

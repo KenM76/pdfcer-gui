@@ -8,8 +8,8 @@ use pdfcer_gui_base::annotflagswitch::FlagSwitch;
 
 use super::RowSink;
 use super::model::CommentRow;
-use crate::text::panels::annotflags as t;
 use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_properties::text::panels::annotflags as t;
 
 /// The control's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed

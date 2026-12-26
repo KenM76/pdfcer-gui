@@ -6,3 +6,6 @@ pub use pdfcer_gui_base::text::*;
 pub mod inks;
 /// File ▸ Print's prepress windows and Convert to PDF/X.
 pub mod prepress;
+
+/// This crate's panel wording, over the shared panel catalog.
+pub mod panels;

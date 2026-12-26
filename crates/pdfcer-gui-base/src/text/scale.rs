@@ -22,7 +22,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/scale.md`.
 
-use pdfcer_dimension::{FractionMode, Unit};
+use pdfcer_dimension::Unit;
 
 /// The window's title.
 #[must_use]
@@ -37,12 +37,6 @@ pub const fn intro() -> &'static str {
      own units — the size on paper, not the size of the thing drawn. Setting a \
      scale here converts every dimension in this group, including ones you have \
      already placed."
-}
-
-/// Why the ratio path is what a cold-opened dialog offers.
-#[must_use]
-pub const fn ratio_only_note() -> &'static str {
-    "With no line drawn yet, the scale is given as a ratio. To set it by pointing at a dimension the drawing already states, measure it first."
 }
 
 /// The ratio row's label.
@@ -77,22 +71,10 @@ pub const fn group_label() -> &'static str {
     "Set the scale of"
 }
 
-/// **The current-scale line** -- `OPERATOR_REQUESTS.md` O192.
-#[must_use]
-pub fn current_scale(phrase: &str) -> String {
-    format!("Currently: {phrase}")
-}
-
 /// The display-unit row's label.
 #[must_use]
 pub const fn unit_label() -> &'static str {
     "Show dimensions in"
-}
-
-/// The fraction row's label.
-#[must_use]
-pub const fn fraction_label() -> &'static str {
-    "Number style"
 }
 
 /// A unit's name, spelled out.
@@ -111,27 +93,6 @@ pub fn unit_name(unit: Unit) -> &'static str {
     }
 }
 
-/// A number style's name, including the *"use the unit's own default"* state.
-#[must_use]
-pub fn fraction_name(fraction: Option<FractionMode>) -> &'static str {
-    match fraction {
-        None => "Whatever suits the unit",
-        Some(FractionMode::Decimal { places: 0 }) => "Whole numbers",
-        Some(FractionMode::Decimal { places: 1 }) => "One decimal place",
-        Some(FractionMode::Decimal { places: 2 }) => "Two decimal places",
-        Some(FractionMode::Decimal { places: 3 }) => "Three decimal places",
-        Some(FractionMode::Decimal { .. }) => "Decimal",
-        Some(FractionMode::Fraction { denominator: 8, .. }) => "Eighths (1/8)",
-        Some(FractionMode::Fraction {
-            denominator: 16, ..
-        }) => "Sixteenths (1/16)",
-        Some(FractionMode::Fraction {
-            denominator: 32, ..
-        }) => "Thirty-seconds (1/32)",
-        Some(FractionMode::Fraction { .. }) => "Fractions",
-    }
-}
-
 /// The live preview of what the entry back-calculates to.
 #[must_use]
 pub fn preview(ratio_label: &str, unit: Unit) -> String {
@@ -147,22 +108,10 @@ pub const fn degenerate() -> &'static str {
     "Both sides of the scale have to be more than zero."
 }
 
-/// A length the parser could not read.
-#[must_use]
-pub fn parse_failed(detail: &str) -> String {
-    format!("pdfcer could not read that length: {detail}")
-}
-
 /// The commit control.
 #[must_use]
 pub const fn accept() -> &'static str {
     "Set scale"
-}
-
-/// Why the commit control is greyed.
-#[must_use]
-pub const fn accept_disabled_tooltip() -> &'static str {
-    "Enter a scale with both sides above zero first."
 }
 
 /// The abort control.
@@ -182,62 +131,6 @@ pub const fn cancel_tooltip() -> &'static str {
 // Calibrating by picking two points on the drawing
 // ===========================================================================
 //
-
-/// The button that starts the two-point pick.
-#[must_use]
-pub const fn calibrate_button() -> &'static str {
-    "Measure it on the drawing..."
-}
-
-/// What the button will do, on hover.
-#[must_use]
-pub const fn calibrate_tooltip() -> &'static str {
-    "Close this window and click two points on the page. pdfcer measures the distance between them, then asks what that distance is on the real thing."
-}
-
-/// Why the button is worth pressing, under it.
-#[must_use]
-pub const fn calibrate_note() -> &'static str {
-    "Easier than a ratio if the drawing already states a dimension: point at it, type what it says, and pdfcer works the scale out."
-}
-
-/// What pdfcer measured, once the two points are picked.
-#[must_use]
-pub fn calibrated_note(measured_pt: f64) -> String {
-    format!(
-        "You picked a line {measured_pt:.2} points long on the page. What is that distance on the real thing?"
-    )
-}
-
-/// The real-length field's label.
-#[must_use]
-pub const fn real_length_label() -> &'static str {
-    "That distance is"
-}
-
-/// The real-length field's placeholder.
-///
-/// An example rather than a unit name, because the grammar accepts several
-/// shapes and the fastest way to say so is to show one that is not obvious.
-#[must_use]
-pub const fn real_length_hint() -> &'static str {
-    "e.g. 4'-7 1/2\" or 2500mm"
-}
-
-/// What the field accepts, under it.
-#[must_use]
-pub const fn real_length_hint_long() -> &'static str {
-    "Feet and inches, fractions, or a plain number with a unit. Leave the unit off and pdfcer uses the one selected below."
-}
-
-/// A length pdfcer could not read.
-///
-/// Quotes the engine's own message rather than replacing it: the parser knows
-/// which character it stopped at and this module does not.
-#[must_use]
-pub fn length_parse_error(engine_message: &str) -> String {
-    format!("pdfcer could not read that length: {engine_message}")
-}
 
 #[cfg(test)]
 mod tests {
@@ -269,29 +162,6 @@ mod tests {
                     units[j]
                 );
             }
-        }
-    }
-
-    /// The default number style reads as a choice, not as an absence.
-    #[test]
-    fn the_default_number_style_is_worded_as_a_choice() {
-        let name = fraction_name(None);
-        assert!(!name.is_empty());
-        assert!(
-            !name.eq_ignore_ascii_case("default") && !name.eq_ignore_ascii_case("none"),
-            "the default number style reads as an absence: {name:?}"
-        );
-    }
-
-    /// The fraction entries write the fraction the way a drawing does.
-    #[test]
-    fn the_fraction_styles_show_the_fraction() {
-        for (denominator, needle) in [(8_u32, "1/8"), (16, "1/16"), (32, "1/32")] {
-            let name = fraction_name(Some(FractionMode::Fraction {
-                denominator,
-                reduce: false,
-            }));
-            assert!(name.contains(needle), "{name:?} does not show {needle}");
         }
     }
 

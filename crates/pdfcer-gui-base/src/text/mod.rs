@@ -141,7 +141,6 @@ pub mod metadata;
 pub mod model3d;
 /// The 3D viewer's render mode, shadow and highlight choices.
 pub mod model3dlook;
-pub mod model3dshot;
 /// The sized-New dialog's copy — the size list, the orientation pair, the
 /// custom fields and the one refusal. Consumed by
 /// `pdfcer_gui::dialogs::new_document`.
@@ -187,11 +186,6 @@ pub mod purge_passwords;
 pub mod rail;
 /// Words of the snapshot region and its commands.
 pub mod region;
-/// Every word the **review-status** control says — `/State` and
-/// `/StateModel` (§12.5.6.3, Table 171), consumed by
-/// `crate::commentreviewstate` and by
-/// `pdfcer_gui_annots::reviewstate`.
-pub mod reviewstate;
 /// The ribbon's structural strings: tab labels and questions, group
 /// captions, mode labels. Consumed by `pdfcer_gui::shell::manifest`.
 pub mod ribbon;
@@ -284,8 +278,6 @@ pub mod editrefusal;
 pub mod previewfallback;
 /// Every sentence about edits to a document kept under RC4.
 pub mod rc4;
-/// The notice naming every key a run's font refused.
-pub mod refusedkeys;
 /// Every string the Find bar's Replace row shows or causes.
 pub mod replace;
 /// Every sentence the text-editing tool shows: the refusals a caret can meet,
@@ -582,7 +574,7 @@ pub mod formlook;
 
 /// `1 field` / `4 fields`: a count with its noun, without a `{n} field(s)`
 /// in operator copy.
-pub(crate) fn plural(n: usize, one: &str, many: &str) -> String {
+pub fn plural(n: usize, one: &str, many: &str) -> String {
     if n == 1 {
         format!("1 {one}")
     } else {

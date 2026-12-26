@@ -276,14 +276,6 @@ It is a legitimate and often the only available pick — see
 *"approximate"* would be pdfcer editorialising about a choice the operator
 made deliberately.
 
-### `fn draw_into_label`
-
-**Read-only here, and the button beside it is a route rather than a
-picker.** A second group picker would be two copies of the one control that
-decides where every ce dimension goes, which is precisely the duplication
-this project has already been bitten by. The panel that owns it is one click
-away and is the only place it can be changed.
-
 ### `fn scale_heading`
 
 *"When you resize something"*, not *"Scaling"* or *"Transform options"*.
@@ -357,12 +349,6 @@ otherwise assume: these set the next run's appearance and change nothing
 already on the page. `Edit text` beside them replaces the words in a run and
 keeps its existing face — pdfcer cannot restyle a placed run at all yet, and
 a control group that stayed silent about that would be read as offering it.
-
-### `fn disclosures_heading`
-
-Rendered only when there is something under it. R9: an unavailable
-capability renders **nothing**, and a heading over an empty region is the
-placeholder that rule exists to forbid.
 
 ### `fn form_instruction`
 

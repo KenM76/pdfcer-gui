@@ -278,7 +278,7 @@ impl ExportDxfDialog {
         ui.horizontal(|ui| {
             let response = ui
                 .add_enabled(pages.is_some(), egui::Button::new(t::export_button()))
-                .on_disabled_hover_text(pdfcer_gui_base::text::export_image::pages_range_invalid(
+                .on_disabled_hover_text(crate::text::export_image::pages_range_invalid(
                     self.page_count,
                 ));
             pdfcer_gui_base::diag::ui_rect(REGION_EXPORT, response.rect);
@@ -370,7 +370,7 @@ impl ExportDxfDialog {
     /// Which pages: this one, every one, or a typed range. The words are the
     /// image export's, so the two windows ask the question the same way.
     fn pages_group(&mut self, ui: &mut Ui) -> Option<Vec<usize>> {
-        use pdfcer_gui_base::text::export_image as words;
+        use crate::text::export_image as words;
         ui.label(words::pages_heading());
         let response = ui.radio_value(
             &mut self.scope,

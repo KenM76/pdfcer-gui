@@ -79,7 +79,7 @@ pub fn tables(doc: &mut ExportDoc<'_>, plan: &TableExportPlan) {
     if plan.pages.is_empty() {
         editdisclosure::record_note(
             doc.edit_epoch,
-            pdfcer_gui_base::text::export_text::no_pages().to_owned(),
+            crate::text::export_text::no_pages().to_owned(),
         );
         return;
     }

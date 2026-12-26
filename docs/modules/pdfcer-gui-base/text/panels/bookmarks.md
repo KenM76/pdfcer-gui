@@ -83,17 +83,6 @@ reports `visible_items = 1` and may hold any number, so the sentence
 pair for a collapsed chapter of forty sections must name **40** and must
 not read as though one thing moved.
 
-### `fn the_collapsed_destination_sentence_matches_the_add_rows_posture`
-
-Its whole purpose is that the operator watched a row leave and did not
-see it arrive. A sentence that only stated the fact would leave them
-where they started; the triangle is the way out and it is on screen
-beside them.
-
-Deliberately pinned against `bookmark_add_under_collapsed`'s two
-properties, because the two sentences are the same disclosure for two
-verbs and must not drift apart.
-
 ### `fn the_declines_carry_no_title`
 
 The field-group pair made this rule: a `String` payload on that enum

@@ -3795,9 +3795,11 @@ dependencies = [
  "egui",
  "egui-shell",
  "pdfcer-core",
+ "pdfcer-forms",
  "pdfcer-gui-3d",
  "pdfcer-gui-base",
  "pdfcer-gui-files",
+ "pdfcer-gui-touch",
  "pdfcer-settings",
  "syn 2.0.119",
 ]

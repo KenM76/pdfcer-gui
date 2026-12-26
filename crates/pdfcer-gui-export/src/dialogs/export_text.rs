@@ -5,13 +5,13 @@
 
 use egui::Ui;
 
+use crate::text::export_text as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::exporttext::{
     LineEndings, OcrLayerFilter, PageSeparator, TextExportPlan, TextOrder, ocr_layer_key,
 };
 use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::text::export_text as t;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-text"; // ui-text-exempt: trace region name, never displayed

@@ -3,7 +3,7 @@
 //! No chord and no command name is written here: both come from the live
 //! keymap and the command registry.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/settingspages/keys.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-settings/keys.md`.
 
 /// The page's name in the list and its heading.
 #[must_use]

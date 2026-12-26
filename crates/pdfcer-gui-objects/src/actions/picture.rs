@@ -9,8 +9,8 @@ use pdfcer_core::edit::ImageFit;
 use pdfcer_gui_base::picture::Picture;
 use pdfcer_model::page_tree::Rect;
 
+use crate::text::images;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::images;
 
 /// Place `picture` in `rect` on `page`, then select it. `fit` applies to a
 /// raster only: the engine always stretches a drawing to the box, and says so

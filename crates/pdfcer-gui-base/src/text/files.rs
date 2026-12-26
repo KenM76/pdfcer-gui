@@ -84,12 +84,6 @@ pub fn save_copy_suffix() -> &'static str {
     "-copy"
 }
 
-/// The title bar of the dialog `pages.extract` opens.
-#[must_use]
-pub fn extract_pages_dialog_title() -> &'static str {
-    "Save the extracted pages as a new document"
-}
-
 /// The heading on the picker that chooses what to combine —
 /// `OPERATOR_REQUESTS.md` O68.
 #[must_use]
@@ -107,12 +101,6 @@ pub fn merge_target_dialog_title() -> &'static str {
 #[must_use]
 pub fn merge_target_name() -> &'static str {
     "Combined.pdf"
-}
-
-/// The suffix `pages.extract` appends to suggest a name for the new document.
-#[must_use]
-pub fn extract_pages_suffix() -> &'static str {
-    "-pages"
 }
 
 // ---------------------------------------------------------------------------

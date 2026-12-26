@@ -124,7 +124,7 @@ pub fn guides(ui: &mut Ui, shape: &Shape, i: usize, folded: bool) -> bool {
             ui.id().with(("part-fold", i)),
             Sense::click(),
         )
-        .on_hover_text(pdfcer_gui_base::text::model3d::part_fold_tooltip());
+        .on_hover_text(crate::text::model3d::part_fold_tooltip());
     // ui-text-exempt: trace region name, never displayed
     let region = format!("{REGION_FOLD_PREFIX}{i}");
     pdfcer_gui_base::diag::ui_rect_visible(&region, at, ui.clip_rect());

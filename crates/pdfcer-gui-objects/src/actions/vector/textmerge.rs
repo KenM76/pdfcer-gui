@@ -9,9 +9,9 @@
 
 use pdfcer_core::text_edit::{FormatError, MergeOptions, MergeReport};
 
+use crate::text::runmerge::{RunMergeRefusal, width_changed};
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::runmerge::{RunMergeRefusal, width_changed};
 
 /// Merge `runs` (ascending, consecutive) of the text object `target` on `page`.
 pub(super) fn apply(

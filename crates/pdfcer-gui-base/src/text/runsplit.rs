@@ -94,12 +94,6 @@ impl RunSplitRefusal {
     }
 }
 
-/// The success sentence: how many objects the one became.
-#[must_use]
-pub fn split_into(pieces: usize) -> String {
-    format!("The text was split into {pieces} separate objects, one per line. Undo rejoins them.")
-}
-
 #[cfg(test)]
 mod tests {
     use super::RunSplitRefusal as R;

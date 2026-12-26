@@ -92,7 +92,7 @@ fn decompose_all(doc: &OpenDoc, pages: &[usize]) -> Option<Vec<pdfcer_core::vect
         pdfcer_gui_base::diag::trace(|| "export-dxf-declined reason=no-pages".to_owned());
         editdisclosure::record_note(
             doc.edit_epoch,
-            pdfcer_gui_base::text::export_image::no_pages().to_owned(),
+            crate::text::export_image::no_pages().to_owned(),
         );
         return None;
     }

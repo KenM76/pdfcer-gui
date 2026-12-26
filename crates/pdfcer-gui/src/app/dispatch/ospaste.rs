@@ -260,7 +260,7 @@ fn button_icon(
             field,
             widget,
             edit: pdfcer_core::edit::WidgetEdit::new().with_button_icon(image),
-            touched: crate::text::panels::buttonicon::touched_icon(),
+            touched: pdfcer_gui_properties::text::panels::buttonicon::touched_icon(),
         }
         .into(),
     );

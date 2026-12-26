@@ -17,3 +17,9 @@ pub use pdfcer_gui_base::text::*;
 
 /// The question asked before a document with an open 3D window closes.
 pub mod model3dclose;
+
+/// This crate's panel wording, over the shared panel catalog.
+pub mod panels;
+
+/// The 3D viewer's options tabs and its Picture tab.
+pub mod model3dshot;

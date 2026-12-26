@@ -8,7 +8,7 @@ use egui::{Color32, Pos2, Rect, Stroke, Vec2};
 use pdfcer_3d::Camera;
 use pdfcer_3d::vec3::{cross, dot, normalize, span};
 
-use pdfcer_gui_base::text::panels::modelnav as t;
+use crate::text::panels::modelnav as t;
 
 /// The gimbal's side, in points, on a picture wide enough for it.
 const SIDE: f32 = 112.0;

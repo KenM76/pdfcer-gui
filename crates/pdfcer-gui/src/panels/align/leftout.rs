@@ -10,7 +10,7 @@ use pdfcer_core::vector::PageObjects;
 
 use crate::app::state::OpenDoc;
 use crate::canvas::selection::SelectionLevel;
-use crate::text::panels::align as t;
+use pdfcer_gui_moves::text::panels::align as t;
 
 /// The selected things an Align or Distribute leaves where they are.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

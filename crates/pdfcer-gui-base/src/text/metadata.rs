@@ -50,23 +50,10 @@ pub const fn kind(kind: MetadataKind) -> &'static str {
     }
 }
 
-/// What happens to a ticked file identifier.
-#[must_use]
-pub const fn document_id_note() -> &'static str {
-    "A new random identifier is written in its place, so nothing links the copy \
-     to earlier copies."
-}
-
 /// The list stopped short.
 #[must_use]
 pub const fn truncated() -> &'static str {
     "The file is too large to search completely; this list may be missing items."
-}
-
-/// When the document carries nothing to list.
-#[must_use]
-pub const fn none_present() -> &'static str {
-    "This document carries no metadata or hidden information."
 }
 
 /// Ticks every item.
@@ -113,16 +100,6 @@ pub fn wrote(path: &str, removed: usize) -> String {
         "Copy written to {path} with {removed} {word} removed. It holds one version \
          of the file. The open document is unchanged."
     )
-}
-
-/// Items the engine found but did not remove, each with its reason.
-#[must_use]
-pub fn not_removed(items: &[(String, String)]) -> String {
-    let list: Vec<String> = items
-        .iter()
-        .map(|(id, why)| format!("{id} ({why})"))
-        .collect();
-    format!("Not removed, and still in the copy: {}.", list.join("; "))
 }
 
 /// Items that no longer exist by the time the copy was made.

@@ -148,18 +148,6 @@ just did.
 Asserted as an absence of imperatives rather than against a fixed
 string, so the copy can be rewritten and the property survives.
 
-### `fn every_counted_note_is_singular_at_one`
-
-Not pedantry: these lines are read in a small weak font at the edge
-of the window, and "1 glyphs" is the kind of thing a reader notices
-*instead of* the number, which is the part that matters.
-
-The property is asserted structurally rather than against a table of
-expected sentences: **the singular must not be the plural with the
-digit swapped.** That catches a missing branch on every entry,
-including the ones whose noun is not the first word ("text from 1
-font not drawn"), and it keeps working when the copy is edited.
-
 ### `fn the_clamp_note_names_what_was_asked_and_what_was_given`
 
 The whole value of the note is that it distinguishes "your number was

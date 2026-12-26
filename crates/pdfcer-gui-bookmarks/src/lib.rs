@@ -29,7 +29,9 @@ pub mod reorder;
 /// tested.
 pub mod tree;
 
-pub(crate) use pdfcer_gui_base::{diag, text};
+pub(crate) use pdfcer_gui_base::diag;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 /// One copied branch, as the app's clipboard holds it.
 pub struct OutlineClipped {

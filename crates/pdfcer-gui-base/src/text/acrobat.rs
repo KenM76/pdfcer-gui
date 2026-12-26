@@ -128,15 +128,6 @@ pub fn handed_over(viewer: &Viewer) -> String {
     )
 }
 
-/// The status line when the launch failed **after** the save succeeded.
-#[must_use]
-pub fn launch_failed(detail: &str) -> String {
-    format!(
-        "Your document was saved, and is still open here. Acrobat would not start: {detail}. The \
-         path pdfcer is using is in Settings, under Acrobat."
-    )
-}
-
 /// The decline when the save the operator asked for did not happen.
 #[must_use]
 pub fn save_failed() -> String {

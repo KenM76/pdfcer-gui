@@ -5,9 +5,9 @@
 
 use egui::Ui;
 
+use crate::text::export_text as t;
 use pdfcer_gui_base::exporttext::{OcrLayerFilter, RECOGNISED_CHOICES};
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::export_text as t;
 
 /// How many pages of `doc` carry an OCR layer pdfcer wrote — the same
 /// layers File ▸ Recognise ▸ Remove OCR text finds. Zero when the page tree

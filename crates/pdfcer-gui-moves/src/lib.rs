@@ -26,17 +26,19 @@
 
 #![forbid(unsafe_code)]
 
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
+
 use pdfcer_core::edit::{AnnotationBatchMove, CommandKind, EditError, EditSession};
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::docidentity::SelectedField;
 use pdfcer_model::object::ObjId;
 
+use crate::text::panels::align as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::diag;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::subactions::VectorAction;
-use pdfcer_gui_base::text;
-use pdfcer_gui_base::text::panels::align as t;
 use pdfcer_gui_foundation::foldeach::{OnRefusal, Run, each};
 use pdfcer_gui_funnel::Funnel;
 
