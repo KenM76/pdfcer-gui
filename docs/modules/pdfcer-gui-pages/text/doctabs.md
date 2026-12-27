@@ -1,6 +1,6 @@
 # `text::doctabs` — pages's share of the wording
 
-Source: `crates/pdfcer-gui-pages/src/text/doctabs.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-base/text/doctabs.md`.
+Source: `crates/pdfcer-gui-pages/src/text/doctabs.rs`. The posture these strings share follows below.
 
 ## Item notes
 
@@ -15,7 +15,7 @@ It names the **remedy**, because the operator's next act is not guessable
 from the refusal: the sheets they wanted moved are sitting in the document
 they came from and have to be deleted there, in that document, by hand.
 
-# `pdfcer-gui-base/text/doctabs`
+# `pdfcer-gui-pages/text/doctabs`
 
 ## Item notes
 

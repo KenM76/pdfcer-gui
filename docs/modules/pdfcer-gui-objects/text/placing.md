@@ -1,6 +1,6 @@
 # `text::placing` — pdfcer-gui-objects's part
 
-Source: `crates/pdfcer-gui-objects/src/text/placing.rs`. The rest of this module, and the posture its strings share, are in `docs/modules/pdfcer-gui-base/text/placing.md`.
+Source: `crates/pdfcer-gui-objects/src/text/placing.rs`. The rest of this module, and the posture its strings share, follow below.
 
 ## Item notes
 
@@ -31,7 +31,7 @@ It ends by saying the numbers are still editable, because the button
 otherwise reads as a mode you commit to. Both routes stay live and neither
 is the real one.
 
-# `pdfcer-gui-base/text/placing`
+# `pdfcer-gui-objects/text/placing`
 
 ## Item notes
 

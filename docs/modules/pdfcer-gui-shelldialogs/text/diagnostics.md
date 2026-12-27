@@ -1,6 +1,6 @@
 # `text::diagnostics` — shelldialogs's share of the wording
 
-Source: `crates/pdfcer-gui-shelldialogs/src/text/diagnostics.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-base/text/diagnostics.md`.
+Source: `crates/pdfcer-gui-shelldialogs/src/text/diagnostics.rs`. The posture these strings share follows below.
 
 ## Item notes
 

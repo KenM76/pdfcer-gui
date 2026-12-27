@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/text/dropped`
+# `pdfcer-gui-pages/text/dropped`
 
 ## Item notes
 

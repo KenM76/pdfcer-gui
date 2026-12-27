@@ -1,6 +1,6 @@
 # `text::export_image` — export's share of the wording
 
-Source: `crates/pdfcer-gui-export/src/text/export_image.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-base/text/export_image.md`.
+Source: `crates/pdfcer-gui-export/src/text/export_image.rs`. The posture these strings share follows below.
 
 ## Item notes
 

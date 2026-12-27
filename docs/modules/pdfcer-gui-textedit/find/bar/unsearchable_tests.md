@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/find/bar/unsearchable_tests`
+# `pdfcer-gui-textedit/find/bar/unsearchable_tests`
 
 ## Item notes
 

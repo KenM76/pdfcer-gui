@@ -1,6 +1,6 @@
 # `text::paint` — pdfcer-gui-properties's part
 
-Source: `crates/pdfcer-gui-properties/src/text/paint.rs`. The rest of this module, and the posture its strings share, are in `docs/modules/pdfcer-gui-base/text/paint.md`.
+Source: `crates/pdfcer-gui-properties/src/text/paint.rs`. The rest of this module, and the posture its strings share, follow below.
 
 ## Item notes
 
@@ -31,7 +31,7 @@ an operator who selects one spot-inked line and then selects five reads the
 same explanation rather than wondering whether the second one is a different
 state.
 
-# `pdfcer-gui-base/text/paint`
+# `pdfcer-gui-properties/text/paint`
 
 ## Item notes
 

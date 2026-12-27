@@ -1,6 +1,6 @@
 # `text::annotpopup` — pdfcer-gui-annots's part
 
-Source: `crates/pdfcer-gui-annots/src/text/annotpopup.rs`. The rest of this module, and the posture its strings share, are in `docs/modules/pdfcer-gui-base/text/annotpopup.md`.
+Source: `crates/pdfcer-gui-annots/src/text/annotpopup.rs`. The rest of this module, and the posture its strings share, follow below.
 
 ## Item notes
 
