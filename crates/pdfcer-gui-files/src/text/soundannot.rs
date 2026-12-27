@@ -7,7 +7,7 @@ use pdfcer_3d_annot::sound::{SoundConversion, SoundData};
 pub fn file_line(name: &str, bytes: u64) -> String {
     format!(
         "Recording: {name} ({})",
-        super::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
+        pdfcer_gui_base::text::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
     )
 }
 

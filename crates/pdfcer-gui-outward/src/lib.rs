@@ -11,8 +11,12 @@ pub(crate) use pdfcer_gui_base::diag;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 
+/// The prompt before handing the document to Acrobat.
+pub mod acrobatprompt;
 pub mod handover;
 pub mod launch;
 pub mod links;
+/// A link's target and border, read from the file.
+pub mod outward;
 pub mod trust_sites;
 pub mod weblink;

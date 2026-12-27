@@ -3,7 +3,7 @@
 //! One subject: **the open/closed state of every note pop-up**, and the rule
 //! that the file gets the first word and the operator gets the last.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/notepopupopen.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/notepopupopen.md`.
 
 use std::collections::BTreeMap;
 use std::path::Path;

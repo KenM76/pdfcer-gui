@@ -2,14 +2,14 @@
 
 use std::path::Path;
 
-use crate::ocr::addonzip::ZipError;
-use crate::ocr::manage::{InstallError, RemoveError};
-use crate::text::commands::CommandText;
+use pdfcer_gui_base::ocr::addonzip::ZipError;
+use pdfcer_gui_base::ocr::manage::{InstallError, RemoveError};
+use pdfcer_gui_base::text::commands::CommandText;
 
 /// A byte count in the units an operator thinks in.
 #[must_use]
 pub fn size(n: u64) -> String {
-    super::compact::bytes(n)
+    pdfcer_gui_base::text::compact::bytes(n)
 }
 
 /// `file.ocr_models` — the label and the hover.

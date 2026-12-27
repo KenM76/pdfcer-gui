@@ -156,7 +156,7 @@ fn sentence(
                     crate::text::placing::armed_instruction()
                 }
                 crate::canvas::placing::PlaceKind::Link => {
-                    crate::text::linkedit::armed_instruction()
+                    pdfcer_gui_properties::text::linkedit::armed_instruction()
                 }
             }
             .to_owned(),

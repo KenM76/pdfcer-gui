@@ -32,7 +32,7 @@
 
 use egui::{Pos2, Ui};
 
-use pdfcer_gui_base::text::previewfallback::PreviewFallback;
+use crate::text::previewfallback::PreviewFallback;
 
 use super::{Anchor, Draft, Preview, read};
 use pdfcer_gui_base::opendoc::OpenDoc;

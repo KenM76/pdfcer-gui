@@ -21,10 +21,10 @@
 
 use std::sync::Arc;
 
+use crate::text::previewfallback::PreviewFallback;
 use egui::{Color32, Pos2, Vec2};
 use pdfcer_core::text_edit::{PreviewColour, TextEditPreview};
 use pdfcer_gui_base::editmodel::fallbackface;
-use pdfcer_gui_base::text::previewfallback::PreviewFallback;
 use pdfcer_render::tiny_skia::{self, Path};
 
 use super::{Anchor, Draft, Preview};

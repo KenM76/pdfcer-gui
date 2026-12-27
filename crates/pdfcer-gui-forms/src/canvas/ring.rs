@@ -98,7 +98,7 @@ pub struct TabRings {
     /// `(page index, stops)`, ascending by page, with no empty entries.
     ///
     /// Empty rings are dropped rather than carried because
-    /// [`pdfcer_gui_base::tabnav::step`] takes the table as the definition of
+    /// [`crate::tabnav::step`] takes the table as the definition of
     /// where a press can land, and a page with nothing to focus is a page a
     /// press must walk past rather than onto.
     pub rings: Vec<(usize, Vec<usize>)>,
@@ -114,7 +114,7 @@ pub struct TabRings {
 }
 
 impl TabRings {
-    /// The `(page, length)` table [`pdfcer_gui_base::tabnav::step`] walks.
+    /// The `(page, length)` table [`crate::tabnav::step`] walks.
     #[must_use]
     pub fn lens(&self) -> Vec<(usize, usize)> {
         self.rings

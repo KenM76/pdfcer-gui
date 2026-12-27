@@ -116,7 +116,7 @@ impl ImposerDialog {
         let name = |s: Option<PaperSize>| {
             s.map_or_else(
                 || ti::imposer_first_page(w, h),
-                crate::text::new_document::size_name,
+                pdfcer_gui_files::text::new_document::size_name,
             )
         };
         ui.horizontal_wrapped(|ui| {

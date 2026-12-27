@@ -7,14 +7,14 @@
 //! a **disclosure obligation**, which is easier to review when it is not
 //! interleaved with a comb-cell checkbox.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/buttonactionpicker.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/buttonactionpicker.md`.
 
 use egui::Ui;
 
-use crate::pushbutton::{
+use crate::text::buttonaction as t;
+use pdfcer_gui_base::pushbutton::{
     ButtonDoes, ButtonDoesKind, NamedChoice, PageViewChoice, url_is_unencrypted,
 };
-use crate::text::buttonaction as t;
 
 /// The trace event the chooser writes when the operator changes it.
 const CHOSE: &str = "button-action-chose"; // ui-text-exempt: a trace event name, never displayed
@@ -51,16 +51,16 @@ pub fn rows(ui: &mut Ui, does: &mut ButtonDoes) {
                 // Named per KIND rather than by index. An index-named region
                 // would keep passing after the order of `ALL` changed, aiming a
                 // check at whatever now sits third.
-                crate::diag::ui_rect(&format!("{ROW_REGION}.{kind:?}"), row.rect);
+                pdfcer_gui_base::diag::ui_rect(&format!("{ROW_REGION}.{kind:?}"), row.rect);
             }
         });
     // The closed control's own rectangle, published unconditionally, because
     // a check has to click it to open the popup in the first place. `response`
     // is the button; `inner` is `Some` only while the popup is open.
-    crate::diag::ui_rect(COMBO_REGION, combo.response.rect);
+    pdfcer_gui_base::diag::ui_rect(COMBO_REGION, combo.response.rect);
     if does.kind != before {
         let kind = does.kind;
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
                 "{CHOSE} kind={kind:?} reaches_outside={}",

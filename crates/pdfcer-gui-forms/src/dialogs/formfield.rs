@@ -579,7 +579,7 @@ impl FormFieldDialog {
         // every field in this window: the first press leaves the box, the second
         // cancels.
         ui.add(egui::TextEdit::singleline(&mut self.draft.caption).desired_width(f32::INFINITY));
-        pdfcer_gui_base::buttonactionpicker::rows(ui, &mut self.draft.action);
+        crate::buttonactionpicker::rows(ui, &mut self.draft.action);
         // THE INERT NOTE IS GONE, and its deletion is the feature.
         //
         // Until 2026-09-01 this row ended with a sentence saying pdfcer *"can

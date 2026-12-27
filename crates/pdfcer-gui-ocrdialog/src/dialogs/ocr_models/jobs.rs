@@ -6,7 +6,7 @@ use std::sync::mpsc;
 
 use crate::ocr::catalog::Choice;
 use crate::ocr::manage::{self, InstallError, Installed, RemoveError, Source};
-use crate::text::ocrmanage as t;
+use pdfcer_gui_files::text::ocrmanage as t;
 
 use super::listing::Listing;
 

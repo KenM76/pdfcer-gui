@@ -1,6 +1,6 @@
 //! # `text::handsign` — what the *Sign here* window says
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/handsign.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/text/handsign.md`.
 
 /// The window's title bar.
 #[must_use]

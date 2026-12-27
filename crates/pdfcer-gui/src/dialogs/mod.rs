@@ -16,7 +16,7 @@ pub mod about;
 /// The *What pressing it does* chooser, drawn into the form-field placement
 /// dialog for a push button. Its own module because it is the only row group
 /// there that carries a disclosure obligation.
-pub use pdfcer_gui_base::buttonactionpicker as buttonaction;
+pub use pdfcer_gui_forms::buttonactionpicker as buttonaction;
 /// The Embed-fonts confirmation - everything `embed_fonts` would do to the
 /// document, computed by the verb's own planner and shown before any of it
 /// happens.
@@ -99,6 +99,10 @@ mod ocrhost;
 pub mod open;
 mod open_pages;
 mod open_region;
+/// Security ▸ Remove metadata: the description entries, ticked to remove.
+pub use pdfcer_gui_docprops::dialogs::remove_metadata;
+/// File ▸ Remove OCR text: which pages, and which recogniser's text.
+pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 /// **The question that comes before pdfcer lets go of the file** —
 /// `OPERATOR_REQUESTS.md` O122. Three shapes of one window: save-then-hand-over,
 /// confirm-and-hand-over, and the refusal for a document that has never been
@@ -106,11 +110,7 @@ mod open_region;
 ///
 /// Its header carries why there is no third *"open without saving"* button,
 /// which is the one place it deliberately departs from [`unsaved`]'s shape.
-pub use pdfcer_gui_base::acrobatprompt as open_in_acrobat;
-/// Security ▸ Remove metadata: the description entries, ticked to remove.
-pub use pdfcer_gui_docprops::dialogs::remove_metadata;
-/// File ▸ Remove OCR text: which pages, and which recogniser's text.
-pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
+pub use pdfcer_gui_outward::acrobatprompt as open_in_acrobat;
 pub use pdfcer_gui_outward::trust_sites;
 pub use pdfcer_gui_outward::weblink;
 /// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and

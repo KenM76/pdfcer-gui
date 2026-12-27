@@ -57,6 +57,8 @@ pub mod fieldscripts;
 pub mod formfield;
 /// A selected link's target and border.
 pub mod link;
+/// The controls a link is made and changed with.
+pub mod linkform;
 /// Restyling a markup that is already on the page — colour, line width and
 /// opacity, through `EditSession::set_markup_style`.
 pub mod markup;
@@ -72,6 +74,8 @@ pub mod radiogroup;
 pub mod runwidth;
 /// A form field's format, validate and calculate scripts, as drafts.
 pub mod scriptdrafts;
+/// How a placed stamp is sized to its box.
+pub mod stampfit;
 /// Line width, dash and opacity of selected page objects.
 pub mod strokestyle;
 /// Tracking, word spacing, width and baseline of the selected text.

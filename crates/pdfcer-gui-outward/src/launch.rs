@@ -73,7 +73,7 @@ impl LaunchDialog {
 
     fn body(&mut self, ui: &mut egui::Ui) {
         ui.label(t::launch_question(&self.file.display().to_string()));
-        if pdfcer_gui_base::outward::is_pdf(&self.file) {
+        if crate::outward::is_pdf(&self.file) {
             ui.label(t::launch_is_pdf());
         }
         ui.add_space(6.0);

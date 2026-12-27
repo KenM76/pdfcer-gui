@@ -14,8 +14,12 @@ pub mod text;
 pub mod widgetread;
 
 pub mod actions;
+/// The picker for what a push button does.
+pub mod buttonactionpicker;
 pub mod canvas;
 pub mod dialogs;
 /// Cut, copy and paste of form fields through the app's clipboard slot.
 pub mod fieldclip;
 pub mod panel;
+/// Tab moves through what the operator clicked on.
+pub mod tabnav;

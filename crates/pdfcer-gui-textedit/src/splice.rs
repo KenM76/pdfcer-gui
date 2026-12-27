@@ -9,9 +9,9 @@
 //! they are, visible in the page render beneath, which is where the commit
 //! will leave them.
 
+use crate::text::previewfallback::PreviewFallback;
 use egui::{Pos2, Vec2};
 use pdfcer_core::text_edit::TextEditPreview;
-use pdfcer_gui_base::text::previewfallback::PreviewFallback;
 use pdfcer_render::tiny_skia::Path;
 use pdfcer_text::text_extract::{ExtractedGlyph, TextRun};
 

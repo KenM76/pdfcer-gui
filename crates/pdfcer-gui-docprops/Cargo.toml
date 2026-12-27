@@ -17,6 +17,7 @@ license.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
 # files: the save-as picker the copy-writing verbs ask for a target with.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 # egui-shell: the condition set rc4 publishes its condition into.

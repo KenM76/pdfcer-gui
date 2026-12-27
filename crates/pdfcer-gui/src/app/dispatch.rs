@@ -741,7 +741,9 @@ impl PdfcerApp {
                 if let Status::Open(doc) = &self.status {
                     self.dialogs.link.request(crate::dialogs::link::LinkAsk {
                         page_count: doc.pages.len(),
-                        names: pdfcer_gui_base::linkform::named_destinations(&doc.session.view()),
+                        names: pdfcer_gui_properties::linkform::named_destinations(
+                            &doc.session.view(),
+                        ),
                     });
                 }
             }

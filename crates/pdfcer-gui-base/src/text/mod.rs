@@ -9,6 +9,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/mod.md`.
 
 pub mod about;
+/// The graphics-card window's words.
+pub mod cardstatus;
 /// What the clipboard verbs say on the status row.
 pub mod clipboard;
 
@@ -28,12 +30,6 @@ pub mod acrobat;
 /// that works in Read mode. Its header carries the two capabilities that are
 /// deliberately WORDLESS here, under R9, because the engine cannot reach them.
 pub mod annotpopup;
-/// **What the file said twice, and which reading pdfcer used** — every
-/// word of the load-anomaly disclosure that engine `Pass 283.0` made owed.
-/// Consumed by `pdfcer_gui::app::status::disclosure` for the status bar's census
-/// line and by `pdfcer_gui::panels::docprops` for the per-object detail. Its header
-/// argues why there is deliberately no "this file opened cleanly" string.
-pub mod anomalies;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
 /// Consumed by `pdfcer_gui::canvas::moving::nudge` and
@@ -49,13 +45,6 @@ pub mod arrange;
 /// header carries the platform fact every word is shaped by: no program can
 /// make itself the default PDF viewer, so the offer must never claim it did.
 pub mod assoc;
-/// The attachment clipboard's words, including the one question a paste must
-/// ask before the press: the engine REPLACES a same-named attachment.
-pub mod attachclip;
-/// Tools ▸ Batch ▸ Bates number files…: its window.
-pub mod bates_batch;
-/// The graphics-card window's words.
-pub mod cardstatus;
 /// What a page copy did with the ce dimensions on its pages.
 pub mod cedimcopy;
 /// Every word of the compact window's picture options and their report.
@@ -74,9 +63,6 @@ pub mod compact;
 pub mod compact_images;
 /// The compact window's *Make compatible with* list.
 pub mod compact_version;
-/// Every word File ▸ Straighten scans says. Consumed by
-/// `pdfcer_gui::dialogs::deskew`.
-pub mod deskew;
 /// Every word the Render-diagnostics dialog adds around the findings — the
 /// title, the three measurements of the render itself, and the two states in
 /// which there is nothing to report. The findings themselves stay in
@@ -90,7 +76,6 @@ pub mod doctabs;
 pub mod dropped;
 /// What a value box says when it cannot read what was typed.
 pub mod entry;
-pub mod export_form;
 /// What the Word and table exports add when they follow a tagged PDF's own structure.
 pub mod export_tagged;
 /// Every word the Export-text window shows, and every sentence a text
@@ -108,17 +93,8 @@ pub mod formfonts;
 pub mod forms;
 /// Every sentence Group and Ungroup can owe.
 pub mod grouping;
-/// The *Sign here* window.
-pub mod handsign;
 pub mod images;
-/// **The words of the Import-text window** — the return journey's chooser.
-/// Its header carries the one way it departs from `export_text`'s shape:
-/// exporting names LOSSES and importing names INVENTIONS, so this window is a
-/// chooser rather than a warning.
-pub mod import_text;
 pub mod inkpick;
-/// Every word of adding and editing a link.
-pub mod linkedit;
 /// Every word the Recognise-text surface says — the dialog that runs OCR and
 /// discloses what it inferred, and the offer the Find bar makes on a page with
 /// no text on it. Consumed by `pdfcer_gui::dialogs::ocr` and `find::bar`.
@@ -141,14 +117,9 @@ pub mod metadata;
 pub mod model3d;
 /// The 3D viewer's render mode, shadow and highlight choices.
 pub mod model3dlook;
-/// The sized-New dialog's copy — the size list, the orientation pair, the
-/// custom fields and the one refusal. Consumed by
-/// `pdfcer_gui::dialogs::new_document`.
-pub mod new_document;
 /// Recognise text's wording, with its logic in `pdfcer-gui-ocr`, under the
 /// paths callers have always used.
 pub use pdfcer_gui_ocr::text::{ocr, ocrfetch, ocrmodels, ocroutput, ocrupscale};
-pub mod ocrmanage;
 /// What pasting another program's copy says.
 pub mod ospaste;
 pub mod outward;
@@ -202,14 +173,6 @@ pub mod runsplit;
 /// explaining what a ratio is measured *against*, when the honest answer for a
 /// PDF is 1/72 inch and nobody's intuition is in those.
 pub mod scale;
-/// Markup ▸ Media clip: a video or audio clip played from a page region.
-pub mod screenannot;
-/// Markup ▸ Attach sound: a recording stored in the PDF behind an icon.
-pub mod soundannot;
-/// Every word Pages ▸ Split… shows, its preview and its receipt.
-pub mod split_pages;
-/// The line-width, dash and opacity rows of Properties.
-pub mod strokestyle;
 /// Every word the hand-editing round trip (QDF) shows.
 pub mod structlinks;
 pub mod structure;
@@ -218,10 +181,6 @@ pub mod structure;
 pub mod tool;
 /// The Undo and Redo buttons' name for each kind of edit.
 pub mod undosteps;
-/// What the Remove-fonts window says before it takes something out - the
-/// destructive twin of `embed`, and the four consequences an operator cannot
-/// see on the canvas.
-pub mod unembed;
 /// A dynamic XFA form: its open-time sentence and the form preview window.
 pub mod xfapreview;
 
@@ -242,12 +201,6 @@ pub mod snapshot;
 /// re-exported here, so callers keep spelling it `text::sign`.
 #[cfg(feature = "signing")]
 pub use pdfcer_gui_sign::text::{archive, digital_id, evidence, sign, sign_picture};
-/// **What this shell says about a digital signature before and after it
-/// writes.** The claim-bearing area of the catalog: every sentence is a
-/// translation of a distinction `pdfcer-core`'s `signature` module draws, and
-/// its header carries the three things no string in it is allowed to say.
-/// Consumed by `pdfcer_gui_signdialog::signature` and `pdfcer_gui::app::save`.
-pub mod signature;
 
 pub mod settings;
 
@@ -274,8 +227,6 @@ pub mod editcause;
 /// already drawn. Everything in it is re-exported from [`textedit`], so no call
 /// site moved.
 pub mod editrefusal;
-/// Why a text edit's live preview is in a stand-in font, for the status bar.
-pub mod previewfallback;
 /// Every sentence about edits to a document kept under RC4.
 pub mod rc4;
 /// Every string the Find bar's Replace row shows or causes.
@@ -314,11 +265,6 @@ pub mod redactremoved;
 /// How each redaction's overlay mark was drawn.
 pub mod redactoverlay;
 
-/// **What a push button DOES** — every word the placement dialog's action
-/// chooser says, including the submit disclosure. Its own module because two of
-/// the seven choices write an address into the document that some other program
-/// may act on, and the operator cannot see that by looking at the page.
-pub mod buttonaction;
 /// The three sentences a held Shift puts on the status row while it is
 /// constraining a drag. Consumed by `crate::canvas::constrain::caption`.
 pub mod constrain;
@@ -326,7 +272,6 @@ pub mod constrain;
 /// `crate::canvas::deleting`, the module that routes a Delete to the verb for
 /// the rung the operator is on.
 pub mod deleting;
-pub mod embed;
 /// Every word the Export-image window shows, and every sentence an image
 /// export owes afterwards. `OPERATOR_REQUESTS.md` O120.
 pub mod export_image;

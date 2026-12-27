@@ -261,8 +261,7 @@ fn with_layer(doc: &OpenDoc, line: &str) -> String {
     let name = membership
         .highlighted()
         .and_then(|id| crate::panels::layers::layer_name_for(&read, id));
-    let Some(clause) = crate::text::panels::layers::layer_clause(membership, name.as_deref())
-    else {
+    let Some(clause) = crate::layer_text::layer_clause(membership, name.as_deref()) else {
         return line.to_owned();
     };
     crate::diag::trace(|| {
@@ -285,5 +284,5 @@ fn with_layer(doc: &OpenDoc, line: &str) -> String {
             page = doc.view.page_index,
         )
     });
-    crate::text::panels::layers::selection_with_layer(line, &clause)
+    crate::layer_text::selection_with_layer(line, &clause)
 }

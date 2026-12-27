@@ -1,7 +1,7 @@
 //! `text::panels::layers` — **every sentence pdfcer says about which layer a
 //! selection is on**, in one module.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/layers.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-layers/text/panels/layers.md`.
 
 use crate::layermembership::{Membership, Unresolved};
 

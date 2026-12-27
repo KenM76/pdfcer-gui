@@ -13,3 +13,6 @@ pub mod status;
 /// This crate's share of the `textedit` wording.
 pub mod textedit;
 pub mod workaround;
+
+/// Why a text edit's live preview is in a stand-in font, for the status bar.
+pub mod previewfallback;

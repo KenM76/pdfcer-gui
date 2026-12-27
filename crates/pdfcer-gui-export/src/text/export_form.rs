@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-export/text/export_form.md`.
 
-pub use pdfcer_gui_base::text::export_form::*;
+pub use pdfcer_gui_files::text::export_form::*;
 
 /// The field names, bounded.
 fn name_list(fields: &[String]) -> String {

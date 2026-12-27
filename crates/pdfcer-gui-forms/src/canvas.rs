@@ -472,7 +472,7 @@ pub fn editor(
     // `Focus::begin_pass` can latch it. Published every frame the editor is
     // drawn, because the identity test that reads it is also its freshness
     // test: see `canvas::tabnav`'s header.
-    pdfcer_gui_base::tabnav::publish(&ctx, pdfcer_gui_base::tabnav::Scope::Field, id);
+    crate::tabnav::publish(&ctx, crate::tabnav::Scope::Field, id);
     if !focus.seated {
         response.request_focus();
     }
@@ -651,7 +651,7 @@ fn focus_button(ctx: &egui::Context, doc: &OpenDoc, page: usize, widget_box: &Wi
 /// left the space bar.
 #[must_use]
 pub fn ring_takes_space(ctx: &egui::Context) -> bool {
-    pdfcer_gui_base::tabnav::owns_focus(ctx, pdfcer_gui_base::tabnav::Scope::Field)
+    crate::tabnav::owns_focus(ctx, crate::tabnav::Scope::Field)
 }
 
 /// Push one button-state change.

@@ -41,6 +41,8 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::docprops as t;
 
+/// One reading of the load anomalies, for the status bar.
+pub mod anomalycensus;
 /// Page boxes the file wrote and pdfcer did not use as written.
 mod box_sizes;
 mod boxes;
@@ -80,7 +82,7 @@ pub const REGION_FIELD_PREFIX: &str = "properties.info."; // ui-text-exempt: tra
 pub const REGION_ANOMALIES: &str = "properties.load-anomalies"; // ui-text-exempt: trace region name, never displayed
 
 /// The prefix of the per-anomaly row regions; the row's index in
-/// [`pdfcer_gui_base::anomalycensus::rows`]' output is appended.
+/// [`crate::anomalycensus::rows`]' output is appended.
 pub const REGION_ANOMALY_ROW_PREFIX: &str = "properties.load-anomalies."; // ui-text-exempt: trace region name, never displayed
 
 /// **The region the re-read button publishes**, so a driven check can assert
@@ -449,7 +451,7 @@ fn dropped_objects_note(ui: &mut Ui, report: &pdfcer_model::recover::RecoveryRep
 /// `Pass 283.0`, decision 145, wired 2026-09-09.
 fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let anomalies = doc.session.document().load_anomalies();
-    let rows = pdfcer_gui_base::anomalycensus::rows(anomalies);
+    let rows = crate::anomalycensus::rows(anomalies);
     if rows.is_empty() {
         return;
     }
@@ -458,7 +460,7 @@ fn load_anomalies_note(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // census is the same one both status lines use — one definition of "how
     // many duplicate keys", not a second `iter().filter()` that could disagree
     // with the sentence the operator read in the bar two seconds ago.
-    let census = pdfcer_gui_base::anomalycensus::census(anomalies);
+    let census = crate::anomalycensus::census(anomalies);
     // The whole block is scoped so that its union rect is a value rather
     // than something reconstructed from two cursor readings. `ui.cursor()`
     // before and after would give a rect that is right today and wrong the

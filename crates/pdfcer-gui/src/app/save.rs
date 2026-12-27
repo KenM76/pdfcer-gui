@@ -19,8 +19,8 @@ fn signature_note(doc: &OpenDoc) -> Option<String> {
     let (disclosure, count) = impact_of_saving(doc);
     match disclosure {
         Disclosure::Silent => None,
-        Disclosure::NoteAfterSaving => Some(crate::text::signature::preserved_note(count)),
-        Disclosure::WarnBeforeSaving(_) => Some(crate::text::signature::invalidated_note(count)),
+        Disclosure::NoteAfterSaving => Some(crate::signature_text::preserved_note(count)),
+        Disclosure::WarnBeforeSaving(_) => Some(crate::signature_text::invalidated_note(count)),
     }
 }
 

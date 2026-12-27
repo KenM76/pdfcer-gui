@@ -367,7 +367,7 @@ fn finish(
         // costs one lookup.
         if let Some(id) = id {
             let root = model::thread_root(&listing.rows, id);
-            pdfcer_gui_base::notepopupopen::set(ui.ctx(), &doc.path, root, true);
+            crate::notepopupopen::set(ui.ctx(), &doc.path, root, true);
         }
     }
     // Raised as its own `Action` rather than through `AnnotAction`, and the

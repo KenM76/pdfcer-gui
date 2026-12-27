@@ -21,6 +21,7 @@ pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

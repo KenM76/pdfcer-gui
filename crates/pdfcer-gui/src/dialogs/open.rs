@@ -471,7 +471,7 @@ impl DialogsState {
         // declines change under it. This one would have kept telling operators
         // to configure a folder they no longer need, at the exact moment they
         // were most likely to believe it.
-        Some(crate::text::embed::nothing_missing().to_owned())
+        Some(pdfcer_gui_optimize::text::embed::nothing_missing().to_owned())
     }
 
     /// Open the Graphics card switches window. Needs no document.
@@ -533,7 +533,7 @@ impl DialogsState {
         if self.unembed.is_some() {
             return None;
         }
-        Some(crate::text::unembed::nothing_removable().to_owned())
+        Some(pdfcer_gui_optimize::text::unembed::nothing_removable().to_owned())
     }
 
     /// Open Security ▸ Trust ▸ Web sites… over `trust`, unless it is already up.

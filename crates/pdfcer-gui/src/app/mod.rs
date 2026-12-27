@@ -32,7 +32,7 @@ pub mod dispatch;
 /// accept drops, which is a conclusion they will not revisit.
 pub mod dropped;
 /// **Where on the window a file was dropped**, which the toolkit discards.
-pub use pdfcer_gui_base::filedrag;
+pub use pdfcer_gui_pages::filedrag;
 /// Title bars in the effective light or dark mode.
 pub(crate) mod caption;
 pub use pdfcer_gui_files as files;
@@ -125,7 +125,7 @@ mod recent_tests;
 /// `OpenDoc` moves when one succeeds, and why the picker runs in the apply
 /// phase rather than in the dispatcher.
 pub mod save;
-pub use pdfcer_gui_base::spinnerdraft;
+pub use pdfcer_gui_pages::spinnerdraft;
 
 /// The operator's configuration, and the **funnel** that makes it reach the
 /// engine.

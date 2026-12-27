@@ -140,7 +140,7 @@ fn preview_fallback(ui: &mut egui::Ui) {
     disclosure_line(
         ui,
         REGION_PREVIEW_FALLBACK,
-        crate::text::previewfallback::line(why),
+        pdfcer_gui_textedit::text::previewfallback::line(why),
     );
 }
 

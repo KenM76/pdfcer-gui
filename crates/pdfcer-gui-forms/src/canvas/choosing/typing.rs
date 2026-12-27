@@ -11,9 +11,9 @@ use super::{ListState, forget, list, load, pointer_in_list, store, wanted};
 use crate::canvas::boxes::WidgetBox;
 use crate::canvas::{Focus, note_escape, store_focus, textbox};
 use crate::panel::edit::FormEdit;
+use crate::tabnav;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
-use pdfcer_gui_base::tabnav;
 
 /// The drop button's width, from a rectangle in whichever space it is in.
 pub(super) fn arrow_strip(rect: Rect) -> f32 {

@@ -6,7 +6,7 @@
 //! > *"I should be able to drag and drop documents into the thumbnails section
 //! > of another pdf to import the pages."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/filedrag.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/filedrag.md`.
 
 use std::path::PathBuf;
 
@@ -76,13 +76,13 @@ pub fn poll(ctx: &egui::Context) {
 
     // A scripted drop lands at the scripted pointer; the OS cursor is
     // elsewhere while a harness drives the window.
-    let at = if crate::pointerscripted::scripted() {
+    let at = if pdfcer_gui_base::pointerscripted::scripted() {
         ctx.input(|i| i.pointer.latest_pos())
     } else {
         aim(ctx)
     };
     let alt = ctx.input(|i| i.modifiers.alt) || native_window::alt_held();
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "file-dropped n={} first={:?} at={} alt={alt}",
@@ -191,7 +191,7 @@ fn diag_drop() -> Option<PathBuf> {
     }
     DROPPED_ONCE.with(|c| c.set(true));
     let path = PathBuf::from(path);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("dropped source=env path={path:?} after_ms={after}")
     });

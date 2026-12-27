@@ -745,7 +745,7 @@ pub(super) fn band() -> Vec<Command> {
         // add-on that runs through the host, need no compiled-in recogniser.
         command(
             "file.ocr_models",
-            crate::text::ocrmanage::file_ocr_models(),
+            pdfcer_gui_files::text::ocrmanage::file_ocr_models(),
             163,
         ),
     ]

@@ -1,6 +1,6 @@
 //! # `text::split_pages` — this crate's share of the `split_pages` wording, over the shared catalog.
 
-pub use pdfcer_gui_base::text::split_pages::*;
+pub use pdfcer_gui_files::text::split_pages::*;
 
 /// The every-N rule's radio, before its number box.
 #[must_use]

@@ -2,7 +2,7 @@
 //!
 //! `OPERATOR_REQUESTS.md` O204:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/tabnav.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/tabnav.md`.
 
 use egui::Id;
 
@@ -103,12 +103,12 @@ pub fn claim(ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         previous
     });
     if let Some(previous) = stale {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("tab-claim-unconsumed backwards={}", previous.backwards)
         });
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "tab-claim scope={} backwards={backwards}",

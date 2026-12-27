@@ -2,7 +2,7 @@
 //!
 //! Consumed by `pdfcer_gui::dialogs::deskew`.
 
-use super::panels::byte_size;
+use pdfcer_gui_base::text::panels::byte_size;
 
 /// The window's title.
 #[must_use]

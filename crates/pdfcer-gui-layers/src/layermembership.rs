@@ -91,7 +91,7 @@ pub enum Membership {
     /// either, and the engine reports membership without expanding. An OCMD's
     /// id will not match any row, and the panel says so in words rather than
     /// letting the silence read as "no layer" — see
-    /// `crate::text::panels::layers::layer_selection_report`'s off-list arm.
+    /// `pdfcer_gui_base::text::panels::layers::layer_selection_report`'s off-list arm.
     /// Resolving it to "the first group it mentions" would highlight a layer
     /// that does not by itself decide whether the mark is drawn.
     Group(ObjId),

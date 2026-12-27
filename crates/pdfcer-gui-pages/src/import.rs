@@ -58,7 +58,7 @@ pub fn claim(
     page_count: usize,
     actions: &mut Vec<Action>,
 ) -> bool {
-    let Some(landing) = pdfcer_gui_base::filedrag::landed(ctx) else {
+    let Some(landing) = crate::filedrag::landed(ctx) else {
         return false;
     };
     // No position means no claim. The operating system declines to give one on
@@ -92,7 +92,7 @@ pub fn claim(
         inserted += source.pages;
     }
 
-    pdfcer_gui_base::filedrag::claim(ctx);
+    crate::filedrag::claim(ctx);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
@@ -158,9 +158,9 @@ mod tests {
     #[test]
     fn a_landing_with_no_position_is_not_claimed() {
         let ctx = egui::Context::default();
-        pdfcer_gui_base::filedrag::test_land(
+        crate::filedrag::test_land(
             &ctx,
-            pdfcer_gui_base::filedrag::Landed {
+            crate::filedrag::Landed {
                 paths: vec![PathBuf::from("a.pdf")],
                 at: None,
                 alt: false,
@@ -176,7 +176,7 @@ mod tests {
         ));
         assert!(actions.is_empty());
         assert!(
-            pdfcer_gui_base::filedrag::landed(&ctx).is_some(),
+            crate::filedrag::landed(&ctx).is_some(),
             "and it is left for the fallback, which is what opens the file"
         );
     }
@@ -185,9 +185,9 @@ mod tests {
     #[test]
     fn an_unreadable_document_is_left_for_the_parser_to_explain() {
         let ctx = egui::Context::default();
-        pdfcer_gui_base::filedrag::test_land(
+        crate::filedrag::test_land(
             &ctx,
-            pdfcer_gui_base::filedrag::Landed {
+            crate::filedrag::Landed {
                 paths: vec![PathBuf::from("no-such-file-anywhere.pdf")],
                 at: Some(egui::pos2(10.0, 10.0)),
                 alt: false,
@@ -202,7 +202,7 @@ mod tests {
             &mut actions
         ));
         assert!(actions.is_empty());
-        assert!(pdfcer_gui_base::filedrag::landed(&ctx).is_some());
+        assert!(crate::filedrag::landed(&ctx).is_some());
     }
 
     /// An image dropped on the thumbnails is not a page import.

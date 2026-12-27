@@ -62,6 +62,8 @@ pub mod newcomment;
 pub mod nodeplan;
 /// The note, its replies and its window's `/Open`.
 mod note;
+/// Which note pop-ups are showing, and who decided.
+pub mod notepopupopen;
 /// Re-span a text markup over other words.
 mod respan;
 /// Append a review status to an annotation.

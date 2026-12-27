@@ -12,7 +12,7 @@ use pdfcer_core::edit::{EditError, PaintRefusalReason};
 use pdfcer_core::vector::{StrokeStyle, StrokeUnits};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::strokestyle as t;
+use pdfcer_gui_properties::text::strokestyle as t;
 
 use super::Host;
 

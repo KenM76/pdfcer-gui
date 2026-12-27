@@ -215,7 +215,7 @@ fn resolve(doc: &OpenDoc, spec: &[u8]) -> std::path::PathBuf {
     let folder = (doc.origin == crate::app::state::Origin::Opened)
         .then(|| doc.path.parent())
         .flatten();
-    pdfcer_gui_base::outward::resolve_file(&String::from_utf8_lossy(spec), folder)
+    pdfcer_gui_outward::outward::resolve_file(&String::from_utf8_lossy(spec), folder)
 }
 
 /// Where a `/GoToR` arrives. A `/D` that names no page (absent, negative,

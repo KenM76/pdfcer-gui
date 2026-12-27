@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/text/screenannot.md`.
 
-pub use pdfcer_gui_base::text::screenannot::*;
+pub use pdfcer_gui_files::text::screenannot::*;
 
 use pdfcer_forms::annot_author::ScreenTrigger;
 

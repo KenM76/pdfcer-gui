@@ -74,7 +74,7 @@ fn budget_box(ui: &mut egui::Ui, pages: &mut PagesUi, actions: &mut Vec<Action>)
     // previews are off (R9). See `docs/modules/pdfcer-gui-pages/previews.md`.
     let id = ui.id().with("pages-previews-budget.draft");
     let was = thumbnails::millis_from_budget(pages.cache.budget()) as f32 / 1000.0;
-    let mut seconds = pdfcer_gui_base::spinnerdraft::drafted(ui, id, was);
+    let mut seconds = crate::spinnerdraft::drafted(ui, id, was);
     let (widget, refusal) = entry::drag_value(ui, &mut seconds, entry::Kind::Number(&["s"]));
     let budget = refusal
         .show(
@@ -98,7 +98,7 @@ fn budget_box(ui: &mut egui::Ui, pages: &mut PagesUi, actions: &mut Vec<Action>)
             ),
         )
         .on_hover_text(t::previews_budget_tooltip());
-    let ended = pdfcer_gui_base::spinnerdraft::keep_draft(ui, id, &budget, seconds);
+    let ended = crate::spinnerdraft::keep_draft(ui, id, &budget, seconds);
     if ended && (seconds - was).abs() > f32::EPSILON {
         // `budget_from_millis` decides what the number MEANS — including
         // that `0` is an instruction rather than an out-of-range value —

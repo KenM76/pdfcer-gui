@@ -116,14 +116,22 @@ mod tests {
         let started = std::time::Instant::now();
         let authority = HttpAuthority::new(&format!("http://127.0.0.1:{port}/"))
             .with_timeout(Duration::from_millis(300));
-        let answer = authority.time_stamp(b"\x30\x00");
-        assert!(answer.is_err(), "{answer:?}");
+        // The call runs off-thread so a bound that is not kept fails here
+        // instead of hanging the suite.
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(authority.time_stamp(b"\x30\x00").is_err());
+        });
+        let refused = rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("the bound was not kept");
+        assert!(refused);
         assert!(
             started.elapsed() < Duration::from_secs(2),
             "{:?}",
             started.elapsed()
         );
-        let _ = hold.join();
+        drop(hold);
     }
 
     #[cfg(feature = "timestamp")]

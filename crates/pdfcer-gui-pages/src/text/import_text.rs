@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/text/import_text.md`.
 
-pub use pdfcer_gui_base::text::import_text::*;
+pub use pdfcer_gui_files::text::import_text::*;
 
 /// The standing sentence at the top of the window.
 ///

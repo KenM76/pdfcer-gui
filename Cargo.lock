@@ -3486,6 +3486,7 @@ dependencies = [
  "pdfcer-gui-files",
  "pdfcer-gui-forms",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-optimize",
  "pdfcer-model",
  "pdfcer-password-history",
 ]
@@ -3500,6 +3501,7 @@ dependencies = [
  "pdfcer-emf",
  "pdfcer-forms",
  "pdfcer-gui-base",
+ "pdfcer-gui-files",
  "pdfcer-model",
  "pdfcer-render",
  "pdfcer-settings",
@@ -3519,8 +3521,12 @@ dependencies = [
 name = "pdfcer-gui-files"
 version = "0.1.0"
 dependencies = [
+ "pdfcer-3d-annot",
+ "pdfcer-fonts",
+ "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
+ "pdfcer-model",
 ]
 
 [[package]]
@@ -3619,6 +3625,7 @@ dependencies = [
  "pdfcer-gui-funnel",
  "pdfcer-gui-moves",
  "pdfcer-gui-optimize",
+ "pdfcer-gui-properties",
  "pdfcer-import",
  "pdfcer-model",
  "pdfcer-render",
@@ -3683,6 +3690,7 @@ dependencies = [
  "pdfcer-core",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
+ "pdfcer-gui-foundation",
  "pdfcer-gui-shelldialogs",
  "pdfcer-model",
 ]
@@ -3693,10 +3701,12 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "egui-shell",
+ "native-window",
  "pdfcer-core",
  "pdfcer-dimension",
  "pdfcer-fonts",
  "pdfcer-gui-base",
+ "pdfcer-gui-files",
  "pdfcer-gui-funnel",
  "pdfcer-model",
  "pdfcer-pagemarks",

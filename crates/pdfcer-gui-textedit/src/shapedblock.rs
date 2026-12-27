@@ -13,9 +13,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/shapedblock.md`.
 
+use crate::text::previewfallback::PreviewFallback;
 use egui::{Color32, Pos2, Vec2};
 use pdfcer_core::text_edit::{BlockEditLine, TextEditPreview};
-use pdfcer_gui_base::text::previewfallback::PreviewFallback;
 use pdfcer_model::page_tree::Rect;
 use pdfcer_render::tiny_skia::Path;
 

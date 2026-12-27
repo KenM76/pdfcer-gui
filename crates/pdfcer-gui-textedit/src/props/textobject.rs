@@ -228,7 +228,7 @@ fn opacity_row(ui: &mut Ui, page: usize, object: usize, read: &Reading, actions:
         });
         if let Some(a) = opacityrow::row(
             ui,
-            crate::text::strokestyle::text_opacity_label(),
+            pdfcer_gui_properties::text::strokestyle::text_opacity_label(),
             alpha,
             OPACITY_REGION,
         ) {

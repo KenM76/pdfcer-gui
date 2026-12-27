@@ -3,7 +3,7 @@
 //! Copy, Cut and Paste for an embedded file, and the one question that has to
 //! be asked **before** the paste rather than reported after it.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/attachclip.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-attachments/text/attachclip.md`.
 
 /// The Copy control on an attachment row.
 #[must_use]

@@ -16,8 +16,8 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::outward;
 use pdfcer_annot::outline::{Destination, DestinationReader};
-use pdfcer_gui_base::outward;
 use pdfcer_gui_base::outwardaction::{ModelTrust, OutwardAction, RemoteGoTo};
 use pdfcer_gui_base::prefs::trust::WebDecision;
 use pdfcer_model::object::{Dict, Name, Object};

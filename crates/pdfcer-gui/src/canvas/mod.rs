@@ -332,14 +332,14 @@ mod backdrop;
 /// not fit its box?"* — one preference, shared by the placing dialog and the
 /// properties panel, because nothing in the file records an author's fit
 /// intent and a per-stamp control would be showing a value it invented.
-pub use pdfcer_gui_base::stampfit;
+pub use pdfcer_gui_properties::stampfit;
 pub mod strip;
 pub use pdfcer_gui_base::canvastarget as target;
 /// **Tab moves through what the operator clicked on, not through the
 /// ribbon** — `OPERATOR_REQUESTS.md` O204. The seam that takes the press
 /// off `egui` before its focus walk latches, and the pure ring step both
 /// canvas rings share. Its header carries why no other seam can work.
-pub use pdfcer_gui_base::tabnav;
+pub use pdfcer_gui_forms::tabnav;
 /// A target provider assembled from plain rectangles, for the tests.
 #[cfg(test)]
 pub mod targetstub;

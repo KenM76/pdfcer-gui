@@ -26,8 +26,8 @@ use egui::Ui;
 
 use crate::ocr::catalog::Choice;
 use crate::ocr::manage;
-use crate::text::ocrmanage as t;
 use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_files::text::ocrmanage as t;
 
 use jobs::{Finished, Job};
 use listing::Listing;

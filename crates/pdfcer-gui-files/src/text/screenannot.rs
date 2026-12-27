@@ -38,7 +38,7 @@ pub fn media_type(file_name: &str) -> Option<&'static str> {
 pub fn file_line(name: &str, bytes: u64) -> String {
     format!(
         "Clip: {name} ({})",
-        super::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
+        pdfcer_gui_base::text::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
     )
 }
 

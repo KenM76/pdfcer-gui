@@ -4,7 +4,7 @@
 //! section, so a link is made and changed with the same controls and the
 //! same validation.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/linkform.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-properties/linkform.md`.
 
 use egui::Ui;
 use pdfcer_annot::outline::{DestView, Destination, DestinationReader};
@@ -12,8 +12,8 @@ use pdfcer_core::edit::{LinkBorder, LinkReading, LinkTarget};
 use pdfcer_forms::annot_author::{BorderDash, Color};
 use pdfcer_model::graph::ObjectGraph;
 
-use crate::colourpick;
 use crate::text::linkedit as t;
+use pdfcer_gui_base::colourpick;
 
 /// The narrowest border offered, in points.
 pub const MIN_WIDTH_PT: f64 = 0.25;
@@ -230,7 +230,7 @@ impl LinkForm {
             (Choice::Named, t::choice_named(), regions.named),
         ] {
             let r = ui.radio_value(&mut self.choice, choice, label);
-            crate::diag::ui_rect(region, r.rect);
+            pdfcer_gui_base::diag::ui_rect(region, r.rect);
         }
         ui.add_space(4.0);
         match self.choice {
@@ -242,7 +242,7 @@ impl LinkForm {
                             .range(1..=page_count.max(1))
                             .speed(0.1),
                     );
-                    crate::diag::ui_rect(regions.field, r.rect);
+                    pdfcer_gui_base::diag::ui_rect(regions.field, r.rect);
                 });
                 ui.label(egui::RichText::new(t::page_note(page_count)).small().weak());
             }
@@ -254,7 +254,7 @@ impl LinkForm {
                         .hint_text(t::web_hint())
                         .desired_width(f32::INFINITY),
                 );
-                crate::diag::ui_rect(regions.field, r.rect);
+                pdfcer_gui_base::diag::ui_rect(regions.field, r.rect);
             }
             Choice::Named => self.named_ui(ui, names, regions),
         }
@@ -269,7 +269,7 @@ impl LinkForm {
                 .hint_text(t::named_hint())
                 .desired_width(f32::INFINITY),
         );
-        crate::diag::ui_rect(regions.field, r.rect);
+        pdfcer_gui_base::diag::ui_rect(regions.field, r.rect);
         if names.is_empty() {
             ui.label(egui::RichText::new(t::named_none()).small().weak());
         } else {
@@ -280,7 +280,7 @@ impl LinkForm {
                     for (i, dest) in names.iter().enumerate() {
                         let on = self.name == dest.label;
                         let r = ui.selectable_label(on, t::named_row(&dest.label, dest.page));
-                        crate::diag::ui_rect(&format!("{}.{i}", regions.names), r.rect);
+                        pdfcer_gui_base::diag::ui_rect(&format!("{}.{i}", regions.names), r.rect);
                         if r.clicked() {
                             self.name.clone_from(&dest.label);
                             self.picked = Some(dest.key.clone());
@@ -298,7 +298,7 @@ impl LinkForm {
         let r = ui
             .checkbox(&mut self.border_on, t::border_visible())
             .on_hover_text(t::border_visible_tip());
-        crate::diag::ui_rect(regions.border, r.rect);
+        pdfcer_gui_base::diag::ui_rect(regions.border, r.rect);
         if self.border_on {
             ui.horizontal(|ui| {
                 ui.label(t::border_width());

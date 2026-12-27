@@ -4,9 +4,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-outward/handover.md`.
 
+use crate::acrobatprompt::Outcome;
 use crate::text::acrobat as t;
 use pdfcer_gui_base::acrobat::{self, Prompt, Viewer};
-use pdfcer_gui_base::acrobatprompt::Outcome;
 use pdfcer_gui_base::editdisclosure::record_note;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_shelldialogs::dirty;

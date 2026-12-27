@@ -405,7 +405,7 @@ fn size_row(
     let read_size = label.size;
     let mut size = read_size;
     let ctx = ui.ctx().clone();
-    let mut fit = pdfcer_gui_base::stampfit::read(&ctx);
+    let mut fit = crate::stampfit::read(&ctx);
 
     // The row's own reading, before anything is pressed. `trace_changed`
     // rather than `trace`, so a panel drawn at sixty frames a second writes one
@@ -419,7 +419,7 @@ fn size_row(
             // the reason is invisible to it.
             "{ROW_SLOT} size={read_size} source={} fit={}",
             source_token(label.size_source),
-            pdfcer_gui_base::stampfit::trace_token(fit)
+            crate::stampfit::trace_token(fit)
         )
     });
 
@@ -477,21 +477,18 @@ fn size_row(
                 // completeness test keys on that constant, and a second list
                 // written out at a call site is invisible to it — the exact
                 // shape of defect this project has a standing rule about.
-                for policy in pdfcer_gui_base::stampfit::FITS.iter().copied() {
+                for policy in crate::stampfit::FITS.iter().copied() {
                     ui.selectable_value(&mut fit, policy, ts::stamp_fit_option(policy));
                 }
             });
         crate::diag::ui_rect_visible(FIT_REGION, combo.response.rect, ui.clip_rect());
     });
-    if fit != pdfcer_gui_base::stampfit::read(&ctx) {
+    if fit != crate::stampfit::read(&ctx) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
-            format!(
-                "stamp-fit-chosen {}",
-                pdfcer_gui_base::stampfit::trace_token(fit)
-            )
+            format!("stamp-fit-chosen {}", crate::stampfit::trace_token(fit))
         });
-        pdfcer_gui_base::stampfit::store(&ctx, fit);
+        crate::stampfit::store(&ctx, fit);
     }
 
     // ⚠ **One source of the three owes a sentence, and it is not the one a

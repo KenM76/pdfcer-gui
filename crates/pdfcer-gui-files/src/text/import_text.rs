@@ -4,7 +4,7 @@
 //! > *"also the engine can export PDFs as text. we should have export/import
 //! > for that."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/import_text.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-files/text/import_text.md`.
 
 /// The window's title.
 #[must_use]

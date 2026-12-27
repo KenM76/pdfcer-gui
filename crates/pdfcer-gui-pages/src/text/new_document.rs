@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/text/new_document.md`.
 
-pub use pdfcer_gui_base::text::new_document::*;
+pub use pdfcer_gui_files::text::new_document::*;
 
 /// Heading over the size list.
 #[must_use]

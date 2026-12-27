@@ -418,7 +418,7 @@ pub fn import_data(doc: &mut FieldDoc<'_>, path: &std::path::Path) {
             });
             pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch(),
-                crate::text::export_form::import_unreadable(&error.to_string()),
+                pdfcer_gui_files::text::export_form::import_unreadable(&error.to_string()),
             );
             return;
         }
@@ -447,7 +447,7 @@ pub fn import_data(doc: &mut FieldDoc<'_>, path: &std::path::Path) {
             });
             pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch(),
-                crate::text::export_form::import_unparseable(&detail),
+                pdfcer_gui_files::text::export_form::import_unparseable(&detail),
             );
             return;
         }
@@ -477,14 +477,16 @@ pub fn import_data(doc: &mut FieldDoc<'_>, path: &std::path::Path) {
                     outcome.applied, outcome.skipped
                 )
             });
-            let mut lines = vec![crate::text::export_form::imported(
+            let mut lines = vec![pdfcer_gui_files::text::export_form::imported(
                 outcome.applied,
                 outcome.skipped,
             )];
             if outcome.password_values_withheld > 0 {
-                lines.push(crate::text::export_form::import_passwords_withheld(
-                    outcome.password_values_withheld,
-                ));
+                lines.push(
+                    pdfcer_gui_files::text::export_form::import_passwords_withheld(
+                        outcome.password_values_withheld,
+                    ),
+                );
             }
             lines
         })

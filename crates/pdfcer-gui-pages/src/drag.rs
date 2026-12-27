@@ -229,7 +229,7 @@ fn pointer(ui: &egui::Ui) -> Option<(egui::Pos2, Option<crate::pagedrag::PageDra
     // not differ in what a gap *is*, so they share this code rather than
     // growing a second copy of the nearer-edge rule.
     //
-    // The file drag's pointer comes from `pdfcer_gui_base::filedrag` because the
+    // The file drag's pointer comes from `crate::filedrag` because the
     // toolkit does not have one: `winit` discards the OLE drop point and no
     // mouse-move message arrives during a drag, so `pointer_latest_pos` is
     // stale from before the drag began. Its header carries the citation.
@@ -238,9 +238,9 @@ fn pointer(ui: &egui::Ui) -> Option<(egui::Pos2, Option<crate::pagedrag::PageDra
         // A file drag: still hovering, or landed this frame and not yet
         // claimed. Both use the same point, which is what stops the caret
         // an operator watched from being a promise the drop does not keep.
-        None => (pdfcer_gui_base::filedrag::hovering(ui.ctx())
-            || pdfcer_gui_base::filedrag::landed(ui.ctx()).is_some())
-        .then(|| pdfcer_gui_base::filedrag::aim(ui.ctx()))
+        None => (crate::filedrag::hovering(ui.ctx())
+            || crate::filedrag::landed(ui.ctx()).is_some())
+        .then(|| crate::filedrag::aim(ui.ctx()))
         .flatten()
         .map(|p| (p, None)),
     }

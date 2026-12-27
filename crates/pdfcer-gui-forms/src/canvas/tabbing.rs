@@ -11,9 +11,9 @@ use egui::Ui;
 use super::ring;
 use super::{Focus, load_focus, note_escape, raise_button, store_focus, stored_value};
 use crate::canvas::boxes::{BoxKind, WidgetBox};
+use crate::tabnav;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::tabnav;
 use pdfcer_gui_foundation::pagefracs::PageFracs;
 
 /// How the canvas scrolls a rectangle into view: the page fractions of a

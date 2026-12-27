@@ -35,17 +35,8 @@ pub mod compare;
 /// The Objects panel, and the wording of every object fact.
 pub mod objects;
 
-/// **Every sentence pdfcer says about which layer a selection is on** — the
-/// panel's long form and the status bar's short clause, generated from one
-/// `crate::layermembership::Membership` so the two surfaces cannot
-/// drift. Its own module under R2 and under `DEFECTS.md` D5; the module header
-/// argues the seam.
-pub mod layers;
-
 /// What the Layers panel says when it creates, edits or deletes a layer.
 pub mod layeredit;
-
-pub use layers::layer_selection_unlayered;
 
 /// **The Forms panel and the form-field half of Properties** — a placed
 /// field's flags, its tooltip, its maximum length, its default value and its

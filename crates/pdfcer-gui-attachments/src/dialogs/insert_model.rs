@@ -6,10 +6,10 @@ use egui::Ui;
 use pdfcer_gui_base::editactions::ModelPlacement;
 use pdfcer_threed::{ThreeDActivation, ThreeDLighting};
 
-use crate::text::model3d as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::editactions::AttachmentAction;
 use pdfcer_gui_base::opendoc::Status;
+use pdfcer_gui_base::text::model3d as t;
 
 /// The window body's rect, for `ui-verify`.
 // ui-text-exempt: trace region name, never displayed

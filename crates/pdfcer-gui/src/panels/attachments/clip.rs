@@ -13,7 +13,7 @@ use crate::app::actions::Action;
 use crate::app::actions::attachments::AttachmentAction;
 use crate::app::state::OpenDoc;
 use crate::canvas::clipboard::{Clipped, read, store};
-use crate::text::attachclip as t;
+use pdfcer_gui_attachments::text::attachclip as t;
 
 /// The Copy control's rectangle, for a driven check.
 const REGION_COPY: &str = "attachments.copy"; // ui-text-exempt: a trace region name, never displayed

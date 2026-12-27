@@ -16,7 +16,7 @@ use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
 use crate::canvas::forms::boxes::FieldTarget;
-use crate::text::handsign as t;
+use pdfcer_gui_signdialog::text::handsign as t;
 
 /// The strip's height, in points; fixed so the page fit never follows it.
 pub const HEIGHT_PTS: f32 = 26.0;

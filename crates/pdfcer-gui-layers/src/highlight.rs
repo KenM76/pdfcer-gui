@@ -7,7 +7,7 @@ use pdfcer_core::vector::PageObjects;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
-pub use pdfcer_gui_base::layermembership::{Membership, Unresolved, for_leaf, for_object};
+pub use crate::layermembership::{Membership, Unresolved, for_leaf, for_object};
 
 /// The answer for one selected target, resolved against a page's model.
 fn for_target(model: &PageObjects, target: TargetId) -> Membership {

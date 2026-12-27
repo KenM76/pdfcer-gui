@@ -1,7 +1,7 @@
 //! # `text::signature` — what this shell says about a digital signature before
 //! and after it writes
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/signature.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-signdialog/text/signature.md`.
 
 /// The title bar of the window that asks before an invalidating save.
 #[must_use]

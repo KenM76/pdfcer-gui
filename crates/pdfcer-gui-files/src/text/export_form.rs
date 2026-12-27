@@ -28,7 +28,7 @@
 //! the number is the only thing that distinguishes "it worked" from "it worked
 //! on nothing". `export_dxf`'s own outcome sentences make the same argument.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/export_form.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-files/text/export_form.md`.
 
 /// The save dialog's title bar.
 #[must_use]

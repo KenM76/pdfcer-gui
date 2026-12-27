@@ -23,3 +23,7 @@ signing = ["pdfcer-gui-base/signing"]
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+pdfcer-3d-annot.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true

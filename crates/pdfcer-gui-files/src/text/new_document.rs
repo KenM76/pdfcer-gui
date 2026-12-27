@@ -1,11 +1,11 @@
 //! # `text::new_document` — the copy of the sized-New dialog
 //!
 //! Every operator-facing string `pdfcer_gui::dialogs::new_document` draws. One
-//! function per string, per `crate::text`'s contract: the gate
+//! function per string, per `pdfcer_gui_base::text`'s contract: the gate
 //! `tools/gates/check-ui-strings.sh` fails the build for a literal that
 //! reaches a widget from anywhere else.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/new_document.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-files/text/new_document.md`.
 
 /// The dialog's window title.
 #[must_use]
@@ -55,7 +55,7 @@ pub fn size_entry(name: &str, size_pt: (f64, f64)) -> String {
     if imperial(name) {
         return format!("{name} — {} × {} in", inches(size_pt.0), inches(size_pt.1));
     }
-    use crate::units::whole_mm_from_points as mm;
+    use pdfcer_gui_base::units::whole_mm_from_points as mm;
     format!("{name} — {} × {} mm", mm(size_pt.0), mm(size_pt.1))
 }
 
@@ -85,7 +85,8 @@ fn inches(pt: f64) -> String {
     // Rounding the sixteenth COUNT puts the carry inside the rounding: 159.888
     // rounds to 160, and 160 / 16 is 10 with no remainder, so the same input
     // now prints "10".
-    let sixteenths_total = crate::units::whole(crate::units::inches_from_points(pt) * 16.0);
+    let sixteenths_total =
+        pdfcer_gui_base::units::whole(pdfcer_gui_base::units::inches_from_points(pt) * 16.0);
     debug_assert!(
         sixteenths_total >= 0,
         "sheet sizes are positive; a negative length would make the / and % below \
@@ -151,15 +152,15 @@ pub const fn custom_width() -> &'static str {
 /// unit the decision was made in.
 #[must_use]
 pub fn sheet_summary(width_pt: f64, height_pt: f64) -> String {
-    use crate::units::whole_mm_from_points as mm;
+    use pdfcer_gui_base::units::whole_mm_from_points as mm;
     format!(
         "Sheet: {} × {} mm  ·  {} × {} in  ·  {} × {} pt",
         mm(width_pt),
         mm(height_pt),
         inches(width_pt),
         inches(height_pt),
-        crate::units::whole(width_pt),
-        crate::units::whole(height_pt),
+        pdfcer_gui_base::units::whole(width_pt),
+        pdfcer_gui_base::units::whole(height_pt),
     )
 }
 

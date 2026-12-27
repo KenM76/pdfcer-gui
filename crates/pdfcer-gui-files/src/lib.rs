@@ -10,6 +10,8 @@ use std::path::PathBuf;
 
 /// The `PDFCER_DIAG_*` variables a harness answers each picker through.
 mod seams;
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 pub use seams::*;
 /// The pickers that ask where to write a file.
 mod targets;
@@ -272,7 +274,7 @@ pub fn pick_form_data_source() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::export_form::import_dialog_title())
+        .set_title(crate::text::export_form::import_dialog_title())
         .add_filter(
             pdfcer_gui_base::text::files::filter_form_data(),
             &["fdf", "xfdf", "csv"],
@@ -298,7 +300,7 @@ pub fn pick_text_source() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::import_text::window_title())
+        .set_title(crate::text::import_text::window_title())
         .add_filter(pdfcer_gui_base::text::files::filter_text(), &["txt"])
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])
         .pick_file()
@@ -343,8 +345,8 @@ pub fn pick_sound_source() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::soundannot::pick_title())
-        .add_filter(pdfcer_gui_base::text::soundannot::filter_wav(), &["wav"])
+        .set_title(crate::text::soundannot::pick_title())
+        .add_filter(crate::text::soundannot::filter_wav(), &["wav"])
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])
         .pick_file()
         .map_or(Picked::Cancelled, Picked::Path);
@@ -366,10 +368,10 @@ pub fn pick_media_source() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::screenannot::pick_title())
+        .set_title(crate::text::screenannot::pick_title())
         .add_filter(
-            pdfcer_gui_base::text::screenannot::filter_media(),
-            &pdfcer_gui_base::text::screenannot::media_extensions(),
+            crate::text::screenannot::filter_media(),
+            &crate::text::screenannot::media_extensions(),
         )
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])
         .pick_file()
@@ -487,8 +489,8 @@ pub fn pick_ocr_addon_zip() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::ocrmanage::pick_zip_title())
-        .add_filter(pdfcer_gui_base::text::ocrmanage::zip_filter(), &["zip"])
+        .set_title(crate::text::ocrmanage::pick_zip_title())
+        .add_filter(crate::text::ocrmanage::zip_filter(), &["zip"])
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])
         .pick_file()
         .map_or(Picked::Cancelled, Picked::Path);
@@ -504,7 +506,7 @@ pub fn pick_ocr_addon_zip() -> Picked {
 pub fn pick_ocr_addon_folder() -> Picked {
     pick_folder_traced(
         DIAG_OCR_ADDON_FOLDER,
-        pdfcer_gui_base::text::ocrmanage::pick_folder_title(),
+        crate::text::ocrmanage::pick_folder_title(),
         "ocr-addon-folder-picked", // ui-text-exempt: a trace event name, never displayed
     )
 }
@@ -514,7 +516,7 @@ pub fn pick_ocr_addon_folder() -> Picked {
 pub fn pick_split_folder() -> Picked {
     pick_folder_traced(
         DIAG_SPLIT_FOLDER_PATH,
-        pdfcer_gui_base::text::split_pages::folder_dialog_title(),
+        crate::text::split_pages::folder_dialog_title(),
         "split-folder-picked", // ui-text-exempt: a trace event name, never displayed
     )
 }
@@ -659,7 +661,7 @@ pub fn pick_merge_sources() -> Vec<PathBuf> {
 pub fn pick_bates_sources() -> Vec<PathBuf> {
     pick_pdfs_traced(
         DIAG_BATES_SOURCES,
-        pdfcer_gui_base::text::bates_batch::pick_title(),
+        crate::text::bates_batch::pick_title(),
         "bates-batch-picked", // ui-text-exempt: a trace event name, never displayed
     )
 }
@@ -679,7 +681,7 @@ pub fn pick_batch_print_sources() -> Vec<PathBuf> {
 pub fn pick_bates_folder() -> Picked {
     pick_folder_traced(
         DIAG_BATES_FOLDER,
-        pdfcer_gui_base::text::bates_batch::folder_title(),
+        crate::text::bates_batch::folder_title(),
         "bates-batch-folder-picked", // ui-text-exempt: a trace event name, never displayed
     )
 }

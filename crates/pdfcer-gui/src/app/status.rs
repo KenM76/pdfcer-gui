@@ -9,7 +9,7 @@
 /// `Document::load_anomalies()` that both the bar's census line and the
 /// Document-properties list are drawn from. See its header for why the
 /// derivation is shared and why it carries no `edit_epoch` key.
-pub use pdfcer_gui_base::anomalycensus as anomalies;
+pub use pdfcer_gui_docprops::anomalycensus as anomalies;
 #[cfg(test)]
 mod anomalies_tests;
 mod disclosure;

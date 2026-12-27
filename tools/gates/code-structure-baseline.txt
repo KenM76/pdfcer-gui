@@ -1,4 +1,3 @@
-dup crates/pdfcer-gui-base::id in crates/pdfcer-gui-base/src/filedrag.rs, crates/pdfcer-gui-base/src/smartselect.rs
 dup crates/pdfcer-gui::id in crates/pdfcer-gui/src/canvas/chunks.rs, crates/pdfcer-gui/src/canvas/placing.rs
 dup crates/pdfcer-gui-textedit::id in crates/pdfcer-gui-textedit/src/history.rs, crates/pdfcer-gui-textedit/src/note.rs
 dup tools/ui-verify::about_centre in tools/ui-verify-measure/src/checks/dimension_circular_label_drag.rs, tools/ui-verify-measure/src/checks/dimension_display_menu.rs

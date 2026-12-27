@@ -9,7 +9,7 @@
 
 use egui::Ui;
 use pdfcer_gui_base::linkaction::LinkAction;
-use pdfcer_gui_base::linkform::{LinkForm, NamedDest, Regions};
+use pdfcer_gui_properties::linkform::{LinkForm, NamedDest, Regions};
 use pdfcer_model::page_tree::Rect;
 
 use crate::text::linkedit as t;

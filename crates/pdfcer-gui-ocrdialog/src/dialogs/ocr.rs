@@ -380,7 +380,7 @@ impl OcrDialog {
             // the search looked.
             let none = self.models.is_empty() && matches!(refusal, Refusal::ModelsMissing(_));
             let line = ui.label(if none {
-                crate::text::ocrmanage::no_engine_installed().to_owned()
+                pdfcer_gui_files::text::ocrmanage::no_engine_installed().to_owned()
             } else {
                 sentence(&refusal)
             });
@@ -390,8 +390,8 @@ impl OcrDialog {
                 crate::diag::trace(|| format!("ocr-no-engine none-installed={none}"));
             }
             let manage = ui
-                .button(crate::text::ocrmanage::open_manager_button())
-                .on_hover_text(crate::text::ocrmanage::open_manager_hover());
+                .button(pdfcer_gui_files::text::ocrmanage::open_manager_button())
+                .on_hover_text(pdfcer_gui_files::text::ocrmanage::open_manager_hover());
             crate::diag::ui_rect(REGION_OPEN_MANAGER, manage.rect);
             if manage.clicked() {
                 self.open_manager = true;

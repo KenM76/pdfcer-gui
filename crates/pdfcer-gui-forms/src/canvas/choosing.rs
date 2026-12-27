@@ -11,10 +11,10 @@ use egui::{Align2, Id, Key, Rect, Ui};
 use super::{Focus, note_escape, store_focus, stored_value};
 use crate::canvas::boxes::{BoxKind, WidgetBox};
 use crate::panel::edit::FormEdit;
+use crate::tabnav;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::tabnav;
 
 /// The **editable** combo box, `/Ff` bit 19 — a drop-down whose value need
 /// not be one of its options, and therefore a live text box rather than a

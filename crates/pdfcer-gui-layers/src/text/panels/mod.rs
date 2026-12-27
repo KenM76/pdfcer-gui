@@ -206,3 +206,10 @@ mod tests {
         assert!(layers_auto_managed(3).starts_with("3 layers switch"));
     }
 }
+
+/// **Every sentence pdfcer says about which layer a selection is on** — the
+/// panel's long form and the status bar's short clause, generated from one
+/// `crate::layermembership::Membership` so the two surfaces cannot
+/// drift. Its own module under R2 and under `DEFECTS.md` D5; the module header
+/// argues the seam.
+pub mod layers;

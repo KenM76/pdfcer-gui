@@ -7,7 +7,7 @@
 //! draft reads `None` without anyone clearing the slot. The reason changing is
 //! traced once as `text-edit-preview-fallback`.
 
-use pdfcer_gui_base::text::previewfallback::PreviewFallback;
+use crate::text::previewfallback::PreviewFallback;
 
 use super::{Anchor, Draft};
 

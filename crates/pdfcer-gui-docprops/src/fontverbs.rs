@@ -61,7 +61,7 @@ pub fn embed(
                     plan.substitutes_any()
                 )
             });
-            pdfcer_gui_base::text::embed::embedded_disclosure(
+            pdfcer_gui_optimize::text::embed::embedded_disclosure(
                 plan.targets.len(),
                 plan.missing_after(),
                 plan.substitutes_any(),
@@ -93,7 +93,7 @@ pub fn unembed(
                     plan.renames_any()
                 )
             });
-            pdfcer_gui_base::text::unembed::removed_disclosure(
+            pdfcer_gui_optimize::text::unembed::removed_disclosure(
                 plan.targets.len(),
                 plan.bytes_reclaimable(),
                 plan.renames_any(),

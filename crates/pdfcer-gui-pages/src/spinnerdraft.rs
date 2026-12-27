@@ -8,7 +8,7 @@
 //! reachable only from there leaves every sibling control free to reinvent the
 //! same dead drag.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/spinnerdraft.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/spinnerdraft.md`.
 /// **Hold a spinner's value across frames while it is being dragged.**
 ///
 /// # The defect this exists to stop

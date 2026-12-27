@@ -81,11 +81,11 @@ pub fn handable(target: &str) -> bool {
 /// over, or the program could not be started.
 pub fn open(kind: &str, target: &str) -> Result<Opened, String> {
     if !handable(target) {
-        return Err(crate::text::outward::not_handable().to_owned());
+        return Err(pdfcer_gui_base::text::outward::not_handable().to_owned());
     }
     // ui-text-exempt: an environment variable name, never displayed.
     if std::env::var_os("PDFCER_DIAG_NO_LAUNCH").is_some() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("external-open kind={kind} target={target}")
         });
@@ -146,8 +146,8 @@ fn launch(target: &str) -> Result<(), String> {
 fn launch(target: &str) -> Result<(), String> {
     match pdfcer_gui_foundation::opener::open(target) {
         Some(true) => Ok(()),
-        Some(false) => Err(crate::text::outward::no_app_for_it().to_owned()),
-        None => Err(crate::text::outward::no_launcher().to_owned()),
+        Some(false) => Err(pdfcer_gui_base::text::outward::no_app_for_it().to_owned()),
+        None => Err(pdfcer_gui_base::text::outward::no_launcher().to_owned()),
     }
 }
 

@@ -68,6 +68,8 @@ pub use pdfcer_gui_treedrop as treedrop;
 
 /// The layer verbs every control here raises.
 pub mod actions;
+/// Which layer a selection belongs to.
+pub mod layermembership;
 /// The Properties panel's Layer row, and the Move to layer window.
 pub mod properties;
 

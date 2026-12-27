@@ -17,10 +17,12 @@ use pdfcer_core::edit::{EditError, MarkupOptions};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 
+pub(crate) use pdfcer_gui_base::diag;
 pub(crate) use pdfcer_gui_base::editdisclosure::{
     EditDisclosure, record_edit_disclosure, record_note,
 };
-pub(crate) use pdfcer_gui_base::{diag, text};
+/// This crate's wording, over the shared catalog it extends.
+pub mod text;
 
 pub mod attachments;
 pub mod dialogs;

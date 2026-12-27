@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/text/soundannot.md`.
 
-pub use pdfcer_gui_base::text::soundannot::*;
+pub use pdfcer_gui_files::text::soundannot::*;
 
 use pdfcer_forms::annot_author::SoundIcon;
 

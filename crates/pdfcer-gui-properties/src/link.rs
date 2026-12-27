@@ -7,10 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/link.md`.
 
+use crate::linkform::{LinkForm, NamedDest, Regions};
 use egui::Ui;
 use pdfcer_core::edit::LinkReading;
 use pdfcer_gui_base::linkaction::LinkAction;
-use pdfcer_gui_base::linkform::{LinkForm, NamedDest, Regions};
 use pdfcer_model::object::ObjId;
 
 use crate::text::linkedit as t;
@@ -84,7 +84,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
         .unwrap_or_else(|| Draft {
             form: LinkForm::from_reading(&reading),
             seed: reading.clone(),
-            names: pdfcer_gui_base::linkform::named_destinations(&doc.session.view()),
+            names: crate::linkform::named_destinations(&doc.session.view()),
         });
 
     draft.form.goes_ui(ui, pages.len(), &draft.names, REGIONS);

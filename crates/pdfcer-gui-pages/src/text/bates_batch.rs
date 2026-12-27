@@ -1,6 +1,6 @@
 //! # `text::bates_batch` — this crate's share of the `bates_batch` wording, over the shared catalog.
 
-pub use pdfcer_gui_base::text::bates_batch::*;
+pub use pdfcer_gui_files::text::bates_batch::*;
 use std::path::Path;
 
 /// Heading above the file list.

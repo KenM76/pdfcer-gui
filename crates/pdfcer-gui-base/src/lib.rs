@@ -167,17 +167,12 @@ pub mod callout;
 /// The three markup kinds that carry words: text box, sticky note, stamp.
 pub mod wordmarkup;
 
-/// A link's target and border, read from the file.
-pub mod outward;
 pub mod outwardaction;
 
 /// Group and Ungroup as actions.
 pub mod groupaction;
 /// The link verbs as actions.
 pub mod linkaction;
-
-/// The controls a link is made and changed with.
-pub mod linkform;
 
 /// Where and when the dock layout is written to disk.
 pub mod dockpersist;
@@ -213,12 +208,6 @@ pub mod redrawoffer;
 /// Drawing the left rail.
 pub mod rail;
 
-/// Where on the window a file was dropped.
-pub mod filedrag;
-
-/// Tab moves through what the operator clicked on.
-pub mod tabnav;
-
 /// The verbs that re-shape a page's own text.
 pub mod textverbs;
 
@@ -233,12 +222,6 @@ pub mod clipimage;
 
 /// What another program copied, read as a picture or text a page can take.
 pub mod clippaste;
-
-/// How a placed stamp is sized to its box.
-pub mod stampfit;
-
-/// Keeping a spinner's value alive between frames.
-pub mod spinnerdraft;
 
 /// How big the program's own controls are drawn.
 pub mod chromescale;
@@ -292,9 +275,6 @@ pub mod scaling;
 /// From glyph cells to the boxes a text selection shows.
 pub mod textselbands;
 
-/// Which note pop-ups are showing, and who decided.
-pub mod notepopupopen;
-
 /// The pure arithmetic behind panning and zooming.
 pub mod viewgeometry;
 
@@ -309,9 +289,6 @@ pub mod stripschedule;
 
 /// The colour recognised text is drawn in.
 pub use pdfcer_gui_ocr::ocrlayerpref;
-
-/// One reading of the load anomalies, for the status bar.
-pub mod anomalycensus;
 
 /// Which pages the operator has picked.
 pub mod pageselection;
@@ -386,17 +363,8 @@ pub mod wordexport;
 /// Attaching the context menus to the command registry.
 pub mod menus_wiring;
 
-/// The picker for what a push button does.
-pub mod buttonactionpicker;
-
-/// Which layer a selection belongs to.
-pub mod layermembership;
-
 /// The keyboard-shortcuts reference window.
 pub mod shortcutsdialog;
-
-/// The prompt before handing the document to Acrobat.
-pub mod acrobatprompt;
 
 /// The Settings row for the default PDF application.
 pub mod defaultappsetting;

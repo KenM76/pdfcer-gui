@@ -207,8 +207,17 @@ mod tests {
         let mut first = PipeServer::new(&name);
         let path = first.name().to_owned();
         let t = std::thread::spawn(move || first.accept().map(|_| ()));
-        // The first instance must exist before the second claim.
-        std::thread::sleep(Duration::from_millis(150));
+        // The first instance must exist before the second claim; were the
+        // second to win, it would be the first and wait forever.
+        let mut seen = false;
+        for _ in 0..1000 {
+            if exists(&name) {
+                seen = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(seen, "the first instance never appeared");
         assert!(
             PipeServer::new(&name).accept().is_err(),
             "a second first-instance must be refused"

@@ -1,7 +1,7 @@
 //! # `anomalycensus` — one reading of `load_anomalies()`, for two
 //! surfaces
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/anomalycensus.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-docprops/anomalycensus.md`.
 
 use pdfcer_model::document::LoadAnomaly;
 

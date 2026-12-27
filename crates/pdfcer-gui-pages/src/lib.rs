@@ -29,8 +29,12 @@ pub mod import;
 pub mod ops;
 pub mod previews;
 pub use pdfcer_gui_base::pageselection as select;
+/// Where on the window a file was dropped.
+pub mod filedrag;
 #[cfg(test)]
 mod select_tests;
+/// Keeping a spinner's value alive between frames.
+pub mod spinnerdraft;
 pub mod thumbnails;
 mod tile;
 pub mod zoom;

@@ -73,8 +73,8 @@ impl WebLinkDialog {
 
     fn body(&mut self, ui: &mut egui::Ui) {
         ui.label(t::web_question(&self.uri));
-        if !pdfcer_gui_base::outward::is_web(&self.uri) {
-            let scheme = pdfcer_gui_base::outward::scheme(&self.uri).unwrap_or_default();
+        if !crate::outward::is_web(&self.uri) {
+            let scheme = crate::outward::scheme(&self.uri).unwrap_or_default();
             ui.label(t::web_not_a_site(&scheme));
         }
         ui.add_space(6.0);

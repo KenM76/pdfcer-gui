@@ -1,7 +1,7 @@
 //! # `acrobatprompt` — the question that comes before pdfcer lets
 //! go of the file
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/acrobatprompt.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-outward/acrobatprompt.md`.
 //!
 //! ## conventions: dialogs
 //!
@@ -45,7 +45,7 @@
 //!   and open in Acrobat*, never *OK* — even though the operator's own words
 //!   were *"with and ok button to continue"*. The unsaved sentence names the
 //!   **file**; the heading names what is about to happen to it. See
-//!   [`crate::text::acrobat`] for the argument, and for why there is no third
+//!   [`pdfcer_gui_base::text::acrobat`] for the argument, and for why there is no third
 //!   button.
 //! - G8 cancel-is-silent: **YES.** A cancel writes one trace line and nothing
 //!   else — no status sentence, no warning, no error. That line exists only
@@ -55,12 +55,12 @@
 //! - G9 nothing-blocks-silently: **YES.** Nothing runs behind this window: it
 //!   parks an answer and returns, and the save, the launch and the close all
 //!   happen after it has closed. The launch is a `spawn` rather than a wait —
-//!   see [`crate::acrobat::windows`] — so pdfcer never stops repainting.
+//!   see [`pdfcer_gui_base::acrobat::windows`] — so pdfcer never stops repainting.
 
 use egui::Ui;
 
-use crate::acrobat::{Prompt, Viewer};
-use crate::text::acrobat as t;
+use pdfcer_gui_base::acrobat::{Prompt, Viewer};
+use pdfcer_gui_base::text::acrobat as t;
 
 /// The region the dialog body publishes.
 pub const REGION_BODY: &str = "dialog:open-in-acrobat"; // ui-text-exempt: trace region name, never displayed
@@ -159,14 +159,14 @@ impl OpenInAcrobatDialog {
         // crate — and this one needs the entry: it appears in answer to a
         // click on a control at the extreme right of the ribbon, which is
         // where an operator's pointer is on its way somewhere else.
-        let (frame, ()) = crate::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "open-in-acrobat", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(460.0, 200.0),
             egui::vec2(460.0, 200.0),
         )
         .show(ctx, |ui| {
-            crate::diag::ui_rect(REGION_BODY, ui.max_rect());
+            pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
             self.body(ui);
         });
         let open = !frame.closed;
@@ -214,7 +214,7 @@ impl OpenInAcrobatDialog {
                 // decision. The two states have almost the same screenshot,
                 // which is exactly when a region name has to be exact.
                 let button = ui.button(t::dismiss_button());
-                crate::diag::ui_rect_visible(REGION_NO_FILE, button.rect, ui.clip_rect());
+                pdfcer_gui_base::diag::ui_rect_visible(REGION_NO_FILE, button.rect, ui.clip_rect());
                 if button.clicked() {
                     // Recorded as a cancellation because that is what it is to
                     // everything downstream: nothing was saved, nothing closed,
@@ -227,8 +227,16 @@ impl OpenInAcrobatDialog {
             }
             Prompt::SaveFirst => {
                 let proceed = ui.button(t::save_and_open_button());
-                crate::diag::ui_rect_visible(REGION_PROCEED, proceed.rect, ui.clip_rect());
-                crate::diag::ui_rect_visible(REGION_SAVE_FIRST, proceed.rect, ui.clip_rect());
+                pdfcer_gui_base::diag::ui_rect_visible(
+                    REGION_PROCEED,
+                    proceed.rect,
+                    ui.clip_rect(),
+                );
+                pdfcer_gui_base::diag::ui_rect_visible(
+                    REGION_SAVE_FIRST,
+                    proceed.rect,
+                    ui.clip_rect(),
+                );
                 if proceed.clicked() {
                     self.outcome = Some(Outcome::Proceed);
                 }
@@ -236,7 +244,11 @@ impl OpenInAcrobatDialog {
             }
             Prompt::ConfirmClose => {
                 let proceed = ui.button(t::close_and_open_button());
-                crate::diag::ui_rect_visible(REGION_PROCEED, proceed.rect, ui.clip_rect());
+                pdfcer_gui_base::diag::ui_rect_visible(
+                    REGION_PROCEED,
+                    proceed.rect,
+                    ui.clip_rect(),
+                );
                 if proceed.clicked() {
                     self.outcome = Some(Outcome::Proceed);
                 }
@@ -248,7 +260,7 @@ impl OpenInAcrobatDialog {
     /// The Cancel button, on the two shapes that have one.
     fn cancel(&mut self, ui: &mut Ui) {
         let button = ui.button(t::cancel_button());
-        crate::diag::ui_rect_visible(REGION_CANCEL, button.rect, ui.clip_rect());
+        pdfcer_gui_base::diag::ui_rect_visible(REGION_CANCEL, button.rect, ui.clip_rect());
         if button.clicked() {
             self.cancelled = true;
         }
