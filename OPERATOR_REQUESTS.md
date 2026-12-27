@@ -8698,3 +8698,17 @@ Expected behaviour (engineering reading): `tools/ui-verify`, the automated test 
 **Verify:** `ui-verify --list` names the same checks as before the split; `python tools/gates/check-crate-size.py` shows no crate named `ui-verify` over the cap; the full sweep passes.
 
 **Awaiting:** Ken's go for the driven sweep, then his verdict. Only Ken closes this row.
+
+## O489 — **OPEN, not started** — Enter pdfcer's renderer in PDF Arena
+
+Ken, 2026-12-27: *"We should try this test at some point if we can. https://pdf-arena.com/en/"*
+
+Expected behaviour (engineering reading): pdfcer's renderer (`pdfcer-render`) is entered in PDF Arena, a rendering benchmark for PDF readers, and a score is obtained. Entering means an adapter that opens a PDF once, renders the requested pages to PPM and prints one JSON line per step, submitted by pull request to `github.com/devruso-php-caca/pdf-arena`, where the maintainers review it by hand and measure it on an M1 Pro. The generator `generar.py` in that repo builds the test files locally from a seed, so a local run is possible before submitting. Their rules forbid special-casing their files. The score is (average of the hard axes) x (average of the basics) over seven axes: Everyday pages (320 pages), Real PDFs (3,224 pages judged against MuPDF, PDFium, Poppler and PDFKit), Performance (16 monster tests, 90 s and 24 GB each), Interactivity (latencies), Fidelity, Stability (152 hostile PDFs plus 150 mutations, never crash) and Conformance (101 ISO 32000 features). Reference scores in the round of 2026-12-26: MuPDF 62.7%, PDFium 50.8%, Poppler 48.4%, pdf.js 40.8%; the top entry 99.4%.
+
+**Engine-side work.** The adapter is a headless render CLI that renders pages to PPM; the GUI adds nothing to it, and the thing under test is `pdfcer-render`, not the GUI. It belongs with the engine CLI or a render tool. Filed with the engine as G357 (`D:\Dev\FeatureRequests\pdfce_FeatureRequests\open\request_G357_enter_pdfcer_render_in_pdf_arena.md`), asking whether the engine runs the generator locally and whether it builds the adapter. The licence of the test files is unknown; the engine checks the repo's licence before vendoring anything.
+
+**Status:** OPEN, not started. Blocked on the engine's answer to G357.
+
+**Verify:** a local `generar.py` run against the adapter produces a per-axis score; the pull request is submitted and the arena lists pdfcer.
+
+**Awaiting:** the engine's reply to G357. Only Ken closes this row.
