@@ -1959,8 +1959,8 @@ wording, when the engine splits the matching capability into its own crate
 - **Built: `ui-verify-pixels`**, the harness's counterpart cut: the pixel
   oracle (`image`, `png`, `pixels`) and the `geom` and `error` types it
   speaks in, std only. `ui-verify` re-exports each at its old path.
-- **`text::ocrmanage` stays in base**: it formats sizes with `text::compact`,
-  a general module no feature crate should own.
+- **`text::ocrmanage` is in `pdfcer-gui-files`** with the other single-feature
+  wording that moved out of base.
 - **Ready when the engine reaches them:** `redact` and `stamps` read only
   `diag`, `units` and `prefs`, plus the wording that names their refusal
   types. The `prefs` types join the foundation first.
@@ -2962,7 +2962,7 @@ panel modules.
 | Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
 
-The app crate is at 39,663 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 55,270 code lines (its ceiling in `tools/gates/crate-size-baseline.txt`). Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. Left in base: `text::commands`, `prefs`, the shared wording (it needs a crate below base), and the app-consumed `attachclip`, `handsign`, `signature`, `deskew` and `ocrmanage`; `python tools/module-graph.py` gives the census.
+The app crate is at 39,666 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 52,102 code lines (its ceiling in `tools/gates/crate-size-baseline.txt`). Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. The app reaches the moved signature and layer wording through the `crate::signature_text` and `crate::layer_text` re-exports in `crates/pdfcer-gui/src/lib.rs`. Left in base: `text::commands`, `prefs`, `commentmodel` and `panelfooter` (tangled), and the shared wording (it needs a crate below base). `text::model3d` and `text::cardstatus` stay because `pdfcer-gui-3d` is an optional dependency of attachments and settings, and Insert 3D model and the graphics-card settings need that wording in builds without it; `python tools/module-graph.py` gives the census.
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all

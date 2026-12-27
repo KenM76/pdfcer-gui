@@ -1,6 +1,6 @@
 # `text::new_document` — pages's share of the wording
 
-Source: `crates/pdfcer-gui-pages/src/text/new_document.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-base/text/new_document.md`.
+Source: `crates/pdfcer-gui-pages/src/text/new_document.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-files/text/new_document.md`.
 
 ## Item notes
 

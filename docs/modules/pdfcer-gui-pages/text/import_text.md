@@ -1,6 +1,6 @@
 # `text::import_text` — pages's share of the wording
 
-Source: `crates/pdfcer-gui-pages/src/text/import_text.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-base/text/import_text.md`.
+Source: `crates/pdfcer-gui-pages/src/text/import_text.rs`. The posture these strings share is in `docs/modules/pdfcer-gui-files/text/import_text.md`.
 
 ## Item notes
 
