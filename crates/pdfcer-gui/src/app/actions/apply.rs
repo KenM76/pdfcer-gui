@@ -1397,9 +1397,9 @@ impl PdfcerApp {
                     } = paint;
                     let (changed, refused) = (changed.len(), refused.len());
                     let mut notes = vec![if refused == 0 {
-                        crate::text::paint::recoloured(changed)
+                        pdfcer_gui_properties::text::paint::recoloured(changed)
                     } else {
-                        crate::text::paint::recoloured_partly(changed, refused)
+                        pdfcer_gui_properties::text::paint::recoloured_partly(changed, refused)
                     }];
                     notes.extend(disclosures);
                     notes.extend(reach.into_iter().flatten());

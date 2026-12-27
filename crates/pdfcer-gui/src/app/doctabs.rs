@@ -183,7 +183,7 @@ impl PdfcerApp {
 
     /// One tab, built from one slot's [`Status`].
     fn tab_item(&self, slot: usize) -> egui_shell::tabstrip::TabItem {
-        use crate::text::doctabs as t;
+        use pdfcer_gui_pages::text::doctabs as t;
         match self.slot(slot) {
             Some(Status::Open(doc)) => {
                 // `EditSession::is_modified` rather than an epoch counter kept
@@ -328,14 +328,19 @@ mod tests {
     /// **The unsaved marker leads the label.**
     #[test]
     fn the_unsaved_marker_is_where_truncation_cannot_reach_it() {
-        let label = crate::text::doctabs::tab_label(std::path::Path::new("D:/j/SW41177.pdf"), true);
+        let label = pdfcer_gui_pages::text::doctabs::tab_label(
+            std::path::Path::new("D:/j/SW41177.pdf"),
+            true,
+        );
         assert!(
             label.starts_with('*'),
             "the marker must lead, or a crowded strip eats it: {label}"
         );
         assert!(label.ends_with("SW41177.pdf"));
-        let clean =
-            crate::text::doctabs::tab_label(std::path::Path::new("D:/j/SW41177.pdf"), false);
+        let clean = pdfcer_gui_pages::text::doctabs::tab_label(
+            std::path::Path::new("D:/j/SW41177.pdf"),
+            false,
+        );
         assert_eq!(
             clean, "SW41177.pdf",
             "an unmodified document carries no marker"
@@ -346,7 +351,7 @@ mod tests {
     /// tab is indistinguishable from a rendering failure.
     #[test]
     fn a_nameless_path_does_not_produce_an_empty_tab() {
-        let label = crate::text::doctabs::tab_label(std::path::Path::new("D:/"), false);
+        let label = pdfcer_gui_pages::text::doctabs::tab_label(std::path::Path::new("D:/"), false);
         assert!(!label.is_empty(), "a root path produced a blank tab");
     }
 }

@@ -77,7 +77,7 @@ pub fn land(app: &mut PdfcerApp, ctx: &egui::Context, landing: &Landed, actions:
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("drop-refused ext={ext}")
         });
-        crate::app::actions::record_note(0, crate::text::dropped::not_accepted(ext));
+        crate::app::actions::record_note(0, pdfcer_gui_pages::text::dropped::not_accepted(ext));
     }
     documents(app, ctx, landing.at, &sorted, actions);
     pages(app, &sorted.texts, actions);
@@ -89,7 +89,7 @@ pub fn land(app: &mut PdfcerApp, ctx: &egui::Context, landing: &Landed, actions:
         // guessable from "cannot insert".
         crate::app::actions::record_note(
             0,
-            crate::text::dropped::image_needs_a_document().to_owned(),
+            pdfcer_gui_pages::text::dropped::image_needs_a_document().to_owned(),
         );
         return;
     }
@@ -97,7 +97,7 @@ pub fn land(app: &mut PdfcerApp, ctx: &egui::Context, landing: &Landed, actions:
         if sorted.images.len() > 1 {
             crate::app::actions::record_note(
                 0,
-                crate::text::dropped::alt_takes_the_first(sorted.images.len()),
+                pdfcer_gui_pages::text::dropped::alt_takes_the_first(sorted.images.len()),
             );
         }
         crate::app::dispatch::images::insert_path(&mut app.dialogs, &app.status, &sorted.images[0]);
@@ -153,7 +153,7 @@ fn pages(app: &PdfcerApp, texts: &[PathBuf], actions: &mut Vec<Action>) {
     let Status::Open(doc) = &app.status else {
         crate::app::actions::record_note(
             0,
-            crate::text::dropped::text_needs_a_document().to_owned(),
+            pdfcer_gui_pages::text::dropped::text_needs_a_document().to_owned(),
         );
         return;
     };

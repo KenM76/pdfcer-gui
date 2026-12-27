@@ -7,7 +7,7 @@
 use pdfcer_emf::EmfTextOutcome;
 use pdfcer_render::svg::SvgTextOutcome;
 
-use crate::imageexport::ImageFormat;
+use pdfcer_gui_base::imageexport::ImageFormat;
 
 /// The heading over the checkbox.
 #[must_use]

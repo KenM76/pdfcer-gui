@@ -69,7 +69,7 @@ mod security;
 mod stamps;
 /// **Export structure** and **compile hand edits** — the editable dump.
 pub mod structure;
-mod text;
+pub mod text;
 
 /// The region this panel publishes.
 pub const REGION: &str = "properties.info"; // ui-text-exempt: trace region name, never displayed

@@ -46,7 +46,7 @@ use crate::app::actions::Action;
 use crate::app::state::Status;
 use crate::canvas::pick::PickFilter;
 use crate::find::FindState;
-use crate::text::find as t_find;
+use pdfcer_gui_textedit::text::find as t_find;
 
 /// The **Select** popup — what a click on the page may land on (O17).
 pub(super) mod filter;

@@ -5,7 +5,7 @@
 //! draft is open, replaced by the next edit and dropped with the draft. Each
 //! raise is traced as `text-edit-note`.
 
-use pdfcer_gui_base::text::draftnote::DraftNote;
+use crate::text::draftnote::DraftNote;
 
 const KEY: &str = "textedit-draft-note"; // ui-text-exempt: a memory key, never displayed.
 

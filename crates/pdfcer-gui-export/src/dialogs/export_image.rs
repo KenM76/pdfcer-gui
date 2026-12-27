@@ -655,13 +655,13 @@ impl ExportImageDialog {
 
     /// The SVG/EMF text choice: outlines (default) or text kept as text.
     fn text_group(&mut self, ui: &mut Ui) {
-        ui.label(pdfcer_gui_base::text::export_keeptext::heading());
+        ui.label(crate::text::export_keeptext::heading());
         let response = ui.checkbox(
             &mut self.keep_text,
-            pdfcer_gui_base::text::export_keeptext::checkbox(),
+            crate::text::export_keeptext::checkbox(),
         );
         pdfcer_gui_base::diag::ui_rect_visible(REGION_KEEP_TEXT, response.rect, ui.clip_rect());
-        ui.weak(pdfcer_gui_base::text::export_keeptext::hint(
+        ui.weak(crate::text::export_keeptext::hint(
             self.format,
             self.keep_text,
         ));

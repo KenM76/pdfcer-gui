@@ -2,7 +2,7 @@
 //!
 //! The whole of Find, across three files:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/find/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/find/mod.md`.
 
 /// The Find overlay's widgets and the keys they own.
 pub mod bar;
@@ -33,7 +33,7 @@ use std::time::Instant;
 use egui::Rect;
 use pdfcer_core::edit::{TextSearchOptions, WordBoundary};
 
-use crate::opendoc::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// One search hit, ready to paint.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -117,7 +117,7 @@ pub struct Hit {
     /// [`pdfcer_forms::annot_author::Quad`] in *unrotated PDF user space*
     /// (Y-**up**, origin at the un-rotated CropBox's lower-left), which is a
     /// different frame from the one the canvas paints in. The conversion is
-    /// [`crate::viewer::pdf_space_to_canvas`], the single bridge that works
+    /// [`pdfcer_gui_base::viewer::pdf_space_to_canvas`], the single bridge that works
     /// by inverting the renderer's **own** device transform so the geometry
     /// and the picture agree by construction.
     ///
@@ -213,7 +213,7 @@ pub enum Readout {
 
 /// Everything Find remembers.
 ///
-/// Lives on [`crate::app::PdfcerApp`]; see this module's header for why the
+/// Lives on [`pdfcer_gui_base::app::PdfcerApp`]; see this module's header for why the
 /// query outlives a document and the hits do not.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FindState {
@@ -263,7 +263,7 @@ pub struct FindState {
     /// for what the intervention is and why a **fit** is the thing being held
     /// off.
     ///
-    /// The **persisted** half lives in [`crate::prefs::Prefs`]
+    /// The **persisted** half lives in [`pdfcer_gui_base::prefs::Prefs`]
     /// (`find_zoom_on_jump`) and is mirrored into here once, at startup — the
     /// same two-homes design `view.smart_select` documents, minus the
     /// `egui::Memory` hop, because this value is only ever read from a place
@@ -287,7 +287,7 @@ pub struct FindState {
     /// does, so the operator searches again. That is honest rather than
     /// awkward: a settings change is a deliberate act, not a keystroke.
     ///
-    /// The **persisted** half is [`crate::prefs::Prefs::find_trim_query`],
+    /// The **persisted** half is [`pdfcer_gui_base::prefs::Prefs::find_trim_query`],
     /// mirrored in once at startup, exactly as [`Self::zoom_on_jump`] is.
     trim_query: bool,
     /// Whether the Replace row is showing.
@@ -367,7 +367,7 @@ impl FindState {
     ///
     /// Handed straight to `egui::TextEdit`, which needs `&mut String`. This
     /// is the one place the bar writes state directly rather than raising an
-    /// action, and it is the same exemption `crate::app::status`'s page box
+    /// action, and it is the same exemption `pdfcer_gui_base::app::status`'s page box
     /// takes for the same reason: a text buffer is *widget* state, it
     /// describes the control rather than the document, and deferring a
     /// keystroke to after the frame would make typing lag by a frame.
@@ -514,9 +514,9 @@ impl FindState {
 // The request, and applying it
 // ===========================================================================
 
-pub use crate::findrequest::Step;
+pub use pdfcer_gui_base::findrequest::Step;
 
-pub use crate::findrequest::FindRequest;
+pub use pdfcer_gui_base::findrequest::FindRequest;
 
 /// A 10-point square at the origin, for test hits whose box nobody reads.
 #[cfg(any(test, feature = "test-fixtures"))]
@@ -567,7 +567,7 @@ pub fn apply(state: &mut FindState, doc: &mut OpenDoc, request: FindRequest) {
         FindRequest::Step(step) => step_to(state, doc, step),
         // The app carries out a Replace before this is reached; one that gets
         // here was pressed where content may not be edited.
-        FindRequest::Replace { all } => crate::diag::trace(|| {
+        FindRequest::Replace { all } => pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("find-replace-declined all={all} reason=not-editable")
         }),
@@ -592,7 +592,7 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
     let query = query::for_search(&state.query, state.trim_query).to_owned();
     if query.is_empty() {
         state.results = None;
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-declined reason=empty-query".to_owned()
         });
@@ -605,7 +605,7 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
         // bug in this caller's ordering rather than in the operator's
         // document. Declining leaves the previous results in place, and the
         // bar's readout still describes them honestly.
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-refused reason=session-borrowed".to_owned()
         });
@@ -648,6 +648,22 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
         current: 0,
     });
 
+    trace_search(&query, total, first_page, elapsed, options);
+
+    // Land on the first hit. Doing it here rather than leaving the view where
+    // it was is the difference between a search and a report: the operator
+    // asked where the text is, and the answer is the page it is on.
+    reveal::reveal_current(state, doc);
+}
+
+/// The `find` trace line for one search.
+fn trace_search(
+    query: &str,
+    total: usize,
+    first_page: Option<usize>,
+    elapsed: std::time::Duration,
+    options: FindOptions,
+) {
     // The line the cost claim in this module's header is made from, and the
     // line a harness reads to know a search ran at all.
     //
@@ -659,7 +675,7 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
     // NOT de-duplicated through `trace_changed`: two identical searches are
     // two events, and a gate that silenced the second would make a harness
     // unable to tell a search that ran twice from one that ran once.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find needle={query:?} hits={total} current={} page={} ms={} \
@@ -678,17 +694,12 @@ fn search(state: &mut FindState, doc: &mut OpenDoc) {
             options.word_boundary,
         )
     });
-
-    // Land on the first hit. Doing it here rather than leaving the view where
-    // it was is the difference between a search and a report: the operator
-    // asked where the text is, and the answer is the page it is on.
-    reveal::reveal_current(state, doc);
 }
 
 /// Move to the adjacent hit and bring it into view.
 fn step_to(state: &mut FindState, doc: &mut OpenDoc, step: Step) {
     if !matches!(state.readout(doc.edit_epoch), Readout::At { .. }) {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-step-declined reason=no-current-results".to_owned()
         });

@@ -24,7 +24,7 @@ impl PdfcerApp {
     pub(super) fn phone_heading(&self) -> Heading {
         let title = self
             .active_path()
-            .map(|path| crate::text::doctabs::tab_label(path, false))
+            .map(|path| pdfcer_gui_pages::text::doctabs::tab_label(path, false))
             .unwrap_or_else(|| t::NO_DOCUMENT.to_owned());
         let subtitle = match &self.status {
             Status::Open(doc) if !doc.pages.is_empty() => {

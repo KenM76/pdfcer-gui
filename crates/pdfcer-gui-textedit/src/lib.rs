@@ -54,8 +54,12 @@
 
 #![forbid(unsafe_code)]
 
-/// The verbs that commit text to the page, through the application's funnel.
 pub mod actions;
+/// The verbs that commit text to the page, through the application's funnel.
+/// Searching the page text, and bringing a hit onto the screen.
+pub mod find;
+/// Preparing a typed query for the engine.
+pub mod findquery;
 
 /// **The page's lines, reassembled into paragraphs** — and the arrow keys
 /// that walk between them. Its header carries the four lines the behaviour is

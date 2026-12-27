@@ -9,8 +9,8 @@
 //! Recognised paragraphs are numbered among the page's recognised text only,
 //! so the anchor says so.
 
+use crate::text::draftnote::DraftNote;
 use pdfcer_core::text_edit::LineEndSource;
-use pdfcer_gui_base::text::draftnote::DraftNote;
 
 use super::{Anchor, Declined, Draft, here};
 use pdfcer_gui_base::opendoc::OpenDoc;

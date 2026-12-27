@@ -14,5 +14,7 @@ pub mod status;
 pub mod textedit;
 pub mod workaround;
 
+pub mod draftnote;
+pub mod find;
 /// Why a text edit's live preview is in a stand-in font, for the status bar.
 pub mod previewfallback;

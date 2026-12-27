@@ -177,7 +177,7 @@ pub(super) fn svg_bytes(
     // to raise. See `crate::text::export_image` and `export_keeptext`.
     let text = if plan.keep_text {
         trace_svg_text(&export.outcome.text);
-        pdfcer_gui_base::text::export_keeptext::svg_kept(&export.outcome.text)
+        crate::text::export_keeptext::svg_kept(&export.outcome.text)
     } else {
         vec![crate::text::export_image::svg_text_is_outlines().to_owned()]
     };
@@ -223,7 +223,7 @@ pub(super) fn emf_bytes(
     let counts = pdfcer_gui_base::imageexport::EmfCounts::from(&export.outcome);
     let text = if plan.keep_text {
         trace_emf_text(&export.outcome.text);
-        pdfcer_gui_base::text::export_keeptext::emf_kept(&export.outcome.text)
+        crate::text::export_keeptext::emf_kept(&export.outcome.text)
     } else {
         vec![crate::text::export_image::emf_text_is_outlines().to_owned()]
     };

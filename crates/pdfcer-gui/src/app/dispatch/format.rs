@@ -647,7 +647,7 @@ fn delete_the_selection(doc: &crate::app::state::OpenDoc, actions: &mut Vec<Acti
     match outcome {
         Ok(subject) => actions.push(crate::canvas::deleting::action(subject).into()),
         // The identical channel the key uses, epoch and all — see
-        // `crate::text::deleting::refusal` for which refusals speak and why the
+        // `pdfcer_gui_objects::text::deleting::refusal` for which refusals speak and why the
         // rest are silent on purpose. Routing an empty operand list to the
         // inside-a-form decline instead leaves a Part or Node rung with no
         // trace line at all, and the command ends up quieter than the key.

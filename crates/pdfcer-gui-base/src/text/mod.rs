@@ -21,15 +21,6 @@ pub mod clipboard;
 /// Consumed by `pdfcer_gui::shell::commands`, `pdfcer_gui::dialogs::open_in_acrobat` and
 /// `pdfcer_gui::dialogs::settings::acrobat`.
 pub mod acrobat;
-/// Every word the About dialog shows, plus the structured attribution catalog
-/// naming the third-party material this binary redistributes. Consumed by
-/// `pdfcer_gui::dialogs::about`.
-/// **Reading a comment where the comment is** — every word the canvas
-/// note pop-up and its hover tooltip show. Consumed by
-/// `pdfcer_gui::canvas::notepopup`, which is the only route to a note's `/Contents`
-/// that works in Read mode. Its header carries the two capabilities that are
-/// deliberately WORDLESS here, under R9, because the engine cannot reach them.
-pub mod annotpopup;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
 /// Consumed by `pdfcer_gui::canvas::moving::nudge` and
@@ -63,17 +54,8 @@ pub mod compact;
 pub mod compact_images;
 /// The compact window's *Make compatible with* list.
 pub mod compact_version;
-/// Every word the Render-diagnostics dialog adds around the findings — the
-/// title, the three measurements of the render itself, and the two states in
-/// which there is nothing to report. The findings themselves stay in
-/// [`status`]. Consumed by `pdfcer_gui::dialogs::diagnostics`.
-pub mod diagnostics;
 /// Every word the Manage-dimension-groups window shows.
 pub mod dimension_groups;
-/// **The document tab strip, and the page drag between documents.** What a tab
-/// says, and what a drag says it is about to do.
-pub mod doctabs;
-pub mod dropped;
 /// What a value box says when it cannot read what was typed.
 pub mod entry;
 /// What the Word and table exports add when they follow a tagged PDF's own structure.
@@ -85,9 +67,6 @@ pub mod export_text;
 /// filter names, and every string the Recent control draws. Consumed by
 /// `pdfcer_gui::app::files` and `pdfcer_gui::app::recent`.
 pub mod files;
-/// Every string the Find bar shows, plus the status bar's Find toggle.
-/// Consumed by `find::bar` and `pdfcer_gui::app::status`.
-pub mod find;
 pub mod flattenannot;
 pub mod formfonts;
 pub mod forms;
@@ -111,8 +90,6 @@ pub mod maxzoom;
 /// gesture's refusals, the angle an override overrode, and an apex that is
 /// only real if the lines are extended.
 pub mod measure;
-/// Security ▸ Remove metadata….
-pub mod metadata;
 /// Insert 3D model's options, a written view's lighting, part visibility.
 pub mod model3d;
 /// The 3D viewer's render mode, shadow and highlight choices.
@@ -135,28 +112,16 @@ pub mod pages;
 /// name the symptom the **other** reader will show, because pdfcer's own
 /// reader cannot see anything wrong.
 pub mod pagetree;
-/// Every string the Pages panel shows — the counts, the tile tooltip, the
-/// four sentences an *undrawn* thumbnail can say, and the preview control.
-/// Consumed by `pdfcer_gui::panels::pages`.
-/// The object-colour control's words, including the sentence that stands where
-/// a swatch cannot honestly go.
-pub mod paint;
 /// Every string the dock's panel bodies show. Consumed by `pdfcer_gui::panels`.
 pub mod panels;
 /// Format ▸ Nodes ▸ Continue path and Open path here: refusals and the run prompt.
 pub mod pathedit;
 pub mod phone;
-/// Every word the Markup ▸ Style group shows — three tooltips and a unit.
-pub mod placing;
 /// Printing's wording — the print dialog's and Printer's marks…' — lives with
 /// its logic in `pdfcer-gui-print` and is re-exported here.
 pub use pdfcer_gui_print::text::{print, printmarks, running};
-/// Every word Security ▸ Remove old passwords… shows, and its receipt.
-pub mod purge_passwords;
 /// The left rail's own words — O123 part 7.
 pub mod rail;
-/// Words of the snapshot region and its commands.
-pub mod region;
 /// The ribbon's structural strings: tab labels and questions, group
 /// captions, mode labels. Consumed by `pdfcer_gui::shell::manifest`.
 pub mod ribbon;
@@ -175,7 +140,6 @@ pub mod runsplit;
 pub mod scale;
 /// Every word the hand-editing round trip (QDF) shows.
 pub mod structlinks;
-pub mod structure;
 /// Every word the tools say: the one-line status strip, the Properties
 /// panel's armed-tool section, and the canvas refusals.
 pub mod tool;
@@ -187,8 +151,6 @@ pub mod xfapreview;
 /// Every word the Settings window shows — the thirteen spec-ambiguity choices,
 /// what each leaves open, and what each costs.
 pub mod security;
-/// Document properties ▸ Security notes and the open-time wrapper warning.
-pub mod securitynotes;
 pub mod shortcuts;
 /// What moving a document to another pdfcer-gui window says, and the
 /// picker that asks which window. Consumed by `pdfcer_gui::app::siblings`.
@@ -217,8 +179,6 @@ pub mod stamps;
 /// Every string the status bar shows. Consumed by `pdfcer_gui::app::status`.
 pub mod status;
 
-/// What a keystroke changed on its way into a draft, for the status bar.
-pub mod draftnote;
 /// Why the engine will not edit a run, in the classes the operator is told
 /// apart.
 pub mod editcause;
@@ -268,15 +228,6 @@ pub mod redactoverlay;
 /// The three sentences a held Shift puts on the status row while it is
 /// constraining a drag. Consumed by `crate::canvas::constrain::caption`.
 pub mod constrain;
-/// **The three sentences a Delete that removed nothing shows** — for
-/// `crate::canvas::deleting`, the module that routes a Delete to the verb for
-/// the rung the operator is on.
-pub mod deleting;
-/// Every word the Export-image window shows, and every sentence an image
-/// export owes afterwards. `OPERATOR_REQUESTS.md` O120.
-pub mod export_image;
-/// The SVG/EMF keep-text choice and what an export that kept text owes afterwards.
-pub mod export_keeptext;
 /// The FORM-FIELD clipboard's sentences — five refusals and the paste's
 /// off-canvas loss note. Separate from [`clipboard`] because the loss note is
 /// not a refusal: the paste worked, and the sentence exists because part of the

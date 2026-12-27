@@ -30,5 +30,9 @@ pdfcer-settings.workspace = true
 pdfcer-text.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 
+[features]
+# `test-fixtures` — `find`'s test constructors, for `pdfcer-gui`'s tests.
+test-fixtures = ["pdfcer-gui-base/test-fixtures"]
+
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

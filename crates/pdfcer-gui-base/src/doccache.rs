@@ -56,14 +56,14 @@ pub struct SessionModel {
 ///
 /// # Why this cache exists
 ///
-/// `crate::find`'s header records the trap in its own words:
+/// `pdfcer_gui_textedit::find`'s header records the trap in its own words:
 ///
 /// > `EditSession::find_text_with` runs `text_extract::extract_document_view`
 /// > over the **whole document** on every call […] There is no cache in
 /// > `pdfcer-core` and none here.
 ///
 /// That costs a measurable fraction of a second on the project's benchmark
-/// sheet — `crate::find`'s own `find … ms=` trace line is how it is measured
+/// sheet — `pdfcer_gui_textedit::find`'s own `find … ms=` trace line is how it is measured
 /// — which is why Find never searches on a keystroke. Canvas text selection
 /// cannot pay that: a drag is sixty frames a second, and each frame has to
 /// know which glyphs the pointer has swept over.

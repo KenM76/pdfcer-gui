@@ -153,7 +153,7 @@ fn sentence(
         CanvasTool::Place(kind) => (
             match kind {
                 crate::canvas::placing::PlaceKind::Image => {
-                    crate::text::placing::armed_instruction()
+                    pdfcer_gui_objects::text::placing::armed_instruction()
                 }
                 crate::canvas::placing::PlaceKind::Link => {
                     pdfcer_gui_properties::text::linkedit::armed_instruction()

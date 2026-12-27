@@ -9,9 +9,9 @@
 use egui::{Align, Layout, Vec2};
 
 use super::{FIELD_WIDTH_PTS, ROW_HEIGHT_PTS};
-use crate::appaction::Action;
 use crate::find::{FindRequest, FindState, Readout};
 use crate::text::replace as t;
+use pdfcer_gui_base::appaction::Action;
 
 /// The toggle that shows the row.
 const REGION_TOGGLE: &str = "find-replace-toggle"; // ui-text-exempt: trace region name, never displayed
@@ -38,12 +38,12 @@ pub(super) fn toggle(ui: &mut egui::Ui, state: &mut FindState) {
         .on_hover_text(t::toggle_tooltip());
     if response.clicked() {
         state.toggle_replace();
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("find-replace-toggled open={}", state.replace_open())
         });
     }
-    crate::diag::ui_rect(REGION_TOGGLE, response.rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_TOGGLE, response.rect);
 }
 
 /// The second row: the replacement field and the two buttons.
@@ -66,7 +66,7 @@ pub(super) fn row(ui: &mut egui::Ui, state: &mut FindState, epoch: u64, actions:
                         .hint_text(t::field_label()),
                 )
                 .on_hover_text(t::field_tooltip());
-            crate::diag::ui_rect(REGION_FIELD, field.rect);
+            pdfcer_gui_base::diag::ui_rect(REGION_FIELD, field.rect);
             if field.lost_focus() && enter && live {
                 field.request_focus();
                 actions.push(Action::Find(FindRequest::Replace { all: false }));
@@ -90,7 +90,7 @@ pub(super) fn row(ui: &mut egui::Ui, state: &mut FindState, epoch: u64, actions:
         })
         .response
         .rect;
-    crate::diag::ui_rect(REGION_ROW, rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_ROW, rect);
 }
 
 fn button(
@@ -105,7 +105,7 @@ fn button(
         .add_enabled(live, egui::Button::new(label))
         .on_hover_text(tooltip)
         .on_disabled_hover_text(t::unavailable_tooltip());
-    crate::diag::ui_rect(region, response.rect);
+    pdfcer_gui_base::diag::ui_rect(region, response.rect);
     if response.clicked() {
         actions.push(Action::Find(FindRequest::Replace { all }));
     }

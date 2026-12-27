@@ -265,7 +265,7 @@ impl OpenDoc {
     /// A cache **hit** writes nothing, so the number of these lines in a run is
     /// the number of extractions the session actually paid for — which is the
     /// measurement that matters, and the one a prose claim in this file would
-    /// otherwise drift from. `crate::find`'s `find … ms=` line is the
+    /// otherwise drift from. `pdfcer_gui_textedit::find`'s `find … ms=` line is the
     /// whole-document comparison to read it against.
     ///
     /// # Holding the `Ref`

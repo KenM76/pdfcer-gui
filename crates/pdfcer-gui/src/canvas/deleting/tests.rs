@@ -445,7 +445,7 @@ fn nothing_selected_is_its_own_refusal() {
     let selection = SelectionState::default();
     assert_eq!(subject(&selection, 0, None), Err(Refusal::NothingSelected));
     assert!(
-        crate::text::deleting::refusal(Refusal::NothingSelected).is_none(),
+        pdfcer_gui_objects::text::deleting::refusal(Refusal::NothingSelected).is_none(),
         "a state the operator can see must not be narrated"
     );
 }

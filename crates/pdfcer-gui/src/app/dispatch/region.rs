@@ -63,7 +63,7 @@ fn delete(doc: &OpenDoc, touching: bool, actions: &mut Vec<Action>) {
         return;
     };
     if region.page != doc.view.page_index {
-        crate::app::actions::record_note(epoch, crate::text::region::other_page(region.page));
+        crate::app::actions::record_note(epoch, crate::region_text::other_page(region.page));
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
@@ -89,7 +89,7 @@ fn delete(doc: &OpenDoc, touching: bool, actions: &mut Vec<Action>) {
     if deleted == 0 {
         crate::app::actions::record_note(
             epoch,
-            crate::text::region::nothing_to_delete(crossing_kept),
+            crate::region_text::nothing_to_delete(crossing_kept),
         );
         return;
     }

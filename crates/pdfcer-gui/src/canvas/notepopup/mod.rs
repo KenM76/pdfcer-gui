@@ -26,8 +26,8 @@ use crate::canvas::mapping::PageMapping;
 use crate::panels::comments::note::NoteDraft;
 
 use self::controls::{controls, save_draft};
-use crate::text::annotpopup as t;
 use crate::text::panels::comments as tp;
+use pdfcer_gui_annots::text::annotpopup as t;
 
 use self::model::NoteView;
 

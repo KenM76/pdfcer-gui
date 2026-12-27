@@ -13,6 +13,8 @@ pub mod canvas;
 // The OS clipboard: the formats other programs read. Not `canvas::clipboard`,
 // which carries page objects within pdfcer only.
 pub use pdfcer_gui_base::clipboard;
+/// The region tool's wording, kept in its feature crate.
+pub use pdfcer_gui_redact::text::region as region_text;
 // Screen-anchored dialogs: one transaction each, with a start and an end.
 pub mod dialogs;
 // The system file pickers: rfd on the desktop, the platform's picker on Android.

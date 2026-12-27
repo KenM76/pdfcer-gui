@@ -27,7 +27,7 @@ pub fn disclose(doc: &OpenDoc) -> bool {
     let mut notes = Vec::new();
     let wrapper = pdfcer_attach::wrapper::detect(&doc.session.view());
     if let Some(engine) = wrapper.message() {
-        let sentence = crate::text::securitynotes::wrapper_status(&engine);
+        let sentence = pdfcer_gui_docprops::text::securitynotes::wrapper_status(&engine);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(

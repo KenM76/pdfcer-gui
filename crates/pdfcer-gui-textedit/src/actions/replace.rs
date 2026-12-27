@@ -9,10 +9,10 @@
 
 mod locate;
 
+use crate::find::{FindRequest, FindState};
 use crate::text::replace::{self as t, ReplaceRefusal};
 use pdfcer_core::edit::{CommandKind, EditSession};
 use pdfcer_core::text_edit::{EditOptions, EditRequest};
-use pdfcer_gui_base::find::{FindRequest, FindState};
 
 use self::locate::{Located, Rewrite, Skip, Wanted};
 use pdfcer_gui_base::declined::Declined;
@@ -54,7 +54,7 @@ pub fn apply(host: Host, find: &mut FindState, doc: &mut OpenDoc, all: bool) {
     trace(all, found, &tally, &located);
     // The hits moved; search again and stay at the same position in the list,
     // which after a single replace is the hit that followed it.
-    pdfcer_gui_base::find::apply(find, doc, FindRequest::Search);
+    crate::find::apply(find, doc, FindRequest::Search);
     find.land_on(doc, ask.current);
 }
 

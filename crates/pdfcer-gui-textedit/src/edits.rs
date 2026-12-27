@@ -9,9 +9,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/keys.md`.
 
+use crate::text::draftnote::DraftNote;
 use egui::{Event, Key, Modifiers};
 use pdfcer_gui_base::editmodel::history::{EditKind, tab_spaces};
-use pdfcer_gui_base::text::draftnote::DraftNote;
 
 use super::caret::{self, backspace, delete_forward, insert, word_left, word_right};
 use super::history::{self, Step};

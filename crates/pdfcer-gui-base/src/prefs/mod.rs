@@ -460,7 +460,7 @@ pub struct Prefs {
     /// jump to the page and highlight the found item as before but don't
     /// change the zoom."*
     ///
-    /// The persisted half of [`crate::find::FindState::zoom_on_jump`]. The
+    /// The persisted half of `pdfcer_gui_textedit::find::FindState::zoom_on_jump`. The
     /// live value lives on the find state because the bar reads and writes it
     /// every frame and `Prefs` is not reachable from a widget; this is where
     /// it survives a restart. Written by
@@ -480,7 +480,7 @@ pub struct Prefs {
     /// doesn't have these symbols … copy pasting from excel seems to give
     /// a trailing space that I have to remove to search.”*
     ///
-    /// The persisted half of [`crate::find::FindState::trim_query`]; the
+    /// The persisted half of `pdfcer_gui_textedit::find::FindState::trim_query`; the
     /// live value lives on the find state for the same reason
     /// [`Self::find_zoom_on_jump`]'s does, and this is where it survives a
     /// restart. Written by `Action::SetFindTrim`, read back into the find

@@ -4,7 +4,7 @@
 //! consumers, and the split between them is the same one
 //! [`crate::text::status`] draws:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/find.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/find.md`.
 
 // ---------------------------------------------------------------------------
 // The bar's own identity

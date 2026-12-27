@@ -65,7 +65,7 @@ impl OpenDoc {
             //
             // The tokens are IDENTIFIERS, not sentences. Nothing here is shown
             // to an operator - the sentences he reads are this shell's, in
-            // `crate::text::diagnostics`, and they are deliberately different
+            // `pdfcer_gui_shelldialogs::text::diagnostics`, and they are deliberately different
             // words.
             format!(
                 "ink-asked page={page} ink={} source={}",

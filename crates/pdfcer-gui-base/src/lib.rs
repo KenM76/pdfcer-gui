@@ -229,9 +229,6 @@ pub mod chromescale;
 /// The sentences one edit owed, kept until they are said.
 pub mod editdisclosure;
 
-/// Preparing a typed query for the engine.
-pub mod findquery;
-
 /// The region names the print dialog publishes for the driving harness.
 pub use pdfcer_gui_print::printregions;
 
@@ -553,9 +550,6 @@ pub mod protect;
 
 /// **Tests only** — the engine properties a render past the page edge stands on.
 pub mod rasteroffpage;
-
-/// Searching the page text, and bringing a hit onto the screen.
-pub mod find;
 
 /// One reader for everything typed into a value box: units, arithmetic, relative entry.
 pub mod entry;

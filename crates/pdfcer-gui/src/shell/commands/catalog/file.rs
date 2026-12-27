@@ -394,14 +394,14 @@ pub(super) fn band() -> Vec<Command> {
         // reason. Both read the document and write a new file.
         command(
             "file.export_structure",
-            crate::text::structure::file_export_structure(),
+            pdfcer_gui_docprops::text::structure::file_export_structure(),
             108,
         )
         .with_icon("export")
         .enabled_when("doc.pages"),
         command(
             "file.import_structure",
-            crate::text::structure::file_import_structure(),
+            pdfcer_gui_docprops::text::structure::file_import_structure(),
             109,
         )
         .with_icon("import-form-data")
@@ -425,7 +425,7 @@ pub(super) fn band() -> Vec<Command> {
         // Tokens 126/127; 125 belongs to `file.export_text`.
         command(
             "file.purge_password_values",
-            crate::text::purge_passwords::file_purge_password_values(),
+            pdfcer_gui_docprops::text::purge_passwords::file_purge_password_values(),
             131,
         )
         .with_icon("encrypt")
@@ -433,7 +433,7 @@ pub(super) fn band() -> Vec<Command> {
         // Token 136. Lists and removes the description entries.
         command(
             "file.remove_metadata",
-            crate::text::metadata::file_remove_metadata(),
+            pdfcer_gui_docprops::text::metadata::file_remove_metadata(),
             136,
         )
         .with_icon("delete")

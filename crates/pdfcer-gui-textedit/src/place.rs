@@ -103,17 +103,16 @@ pub fn click(
     let in_place = in_place.filter(|_| matches!(draft.anchor, Anchor::Run { .. }));
     store(ctx, draft);
     match widened {
-        Ok(pdfcer_core::text_edit::LineEndSource::Inferred) => super::note::raise(
-            ctx,
-            pdfcer_gui_base::text::draftnote::DraftNote::BreaksInferred,
-        ),
+        Ok(pdfcer_core::text_edit::LineEndSource::Inferred) => {
+            super::note::raise(ctx, crate::text::draftnote::DraftNote::BreaksInferred)
+        }
         Err(Some(note)) => super::note::raise(ctx, note),
         _ => {}
     }
     if let Some(cause) = in_place {
         super::note::raise(
             ctx,
-            pdfcer_gui_base::text::draftnote::DraftNote::CannotEditInPlace(cause),
+            crate::text::draftnote::DraftNote::CannotEditInPlace(cause),
         );
     }
     trace_caret(ctx, click);

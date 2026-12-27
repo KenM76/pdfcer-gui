@@ -422,7 +422,7 @@ pub enum Action {
         /// without letting go.
         ///
         /// It is TWO edits in two documents and the operator is told so.
-        /// One `Ctrl+Z` reverses one half. `crate::text::doctabs::moved_out_of`
+        /// One `Ctrl+Z` reverses one half. `pdfcer_gui_pages::text::doctabs::moved_out_of`
         /// is the sentence that says it, and it is the reason this is the
         /// modified gesture rather than the default.
         take: bool,
@@ -1178,7 +1178,7 @@ pub enum Action {
     /// The operand is carried, exactly as [`Self::DeleteSelection`] carries
     /// its index list, because an action is a complete statement of intent:
     /// *which* way to step cannot be re-derived after the frame that asked.
-    /// See `crate::find` for what happens on the other end.
+    /// See `pdfcer_gui_textedit::find` for what happens on the other end.
     Find(crate::findrequest::FindRequest),
     /// **Everything the operator sets that is NOT part of a
     /// document** — [`super::prefs`].

@@ -6,7 +6,7 @@
 //! agree with both, and three things that must agree are three things that
 //! drift when they live in three files.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/findquery.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/findquery.md`.
 
 /// **Does the raw query have whitespace at either end?**
 #[must_use]

@@ -153,7 +153,7 @@ fn draft_note(ui: &mut egui::Ui) {
     disclosure_line(
         ui,
         REGION_DRAFT_NOTE,
-        &pdfcer_gui_base::text::draftnote::line(note),
+        &pdfcer_gui_textedit::text::draftnote::line(note),
     );
 }
 

@@ -328,7 +328,7 @@ pub fn action(subject: DeleteSubject) -> crate::app::actions::VectorAction {
 /// **Say why nothing was deleted** — on the trace always, on screen when the
 /// operator could not have known.
 pub fn decline(selection: &SelectionState, reason: Refusal, epoch: u64, model_attempted: bool) {
-    if let Some(sentence) = crate::text::deleting::refusal(reason) {
+    if let Some(sentence) = pdfcer_gui_objects::text::deleting::refusal(reason) {
         crate::app::actions::record_note(epoch, sentence.to_owned());
     }
     crate::diag::trace(|| {

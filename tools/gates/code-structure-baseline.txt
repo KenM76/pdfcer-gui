@@ -104,9 +104,6 @@ fn crates/pdfcer-gui-base/src/declined/line.rs::line
 fn crates/pdfcer-gui-base/src/dialoghost.rs::footer
 fn crates/pdfcer-gui-base/src/dialoghost.rs::show
 fn crates/pdfcer-gui-properties/src/dimensionoverrides.rs::show
-fn crates/pdfcer-gui-base/src/find/bar.rs::show
-fn crates/pdfcer-gui-base/src/find/mod.rs::search
-fn crates/pdfcer-gui-base/src/find/reveal.rs::reveal_current
 fn crates/pdfcer-gui-base/src/icons/accent.rs::accent
 fn crates/pdfcer-gui-base/src/icons/catalog/mapping.rs::name
 fn crates/pdfcer-gui-base/src/icons/catalog/mapping.rs::source
@@ -145,8 +142,6 @@ fn crates/pdfcer-gui-forms/src/panel/tab_order/model.rs::collect
 fn crates/pdfcer-gui-base/src/text/about.rs::attributions
 fn crates/pdfcer-gui-base/src/text/clipboard.rs::refusal
 fn crates/pdfcer-gui-base/src/text/editrefusal.rs::line
-fn crates/pdfcer-gui-base/src/text/export_image.rs::emf_fidelity_with
-fn crates/pdfcer-gui-base/src/text/export_image.rs::svg_fidelity_with
 fn crates/pdfcer-gui-base/src/text/panels/objects.rs::object_note
 fn crates/pdfcer-gui-base/src/text/status/selection.rs::line
 fn crates/pdfcer-gui-base/src/text/textedit.rs::refusal

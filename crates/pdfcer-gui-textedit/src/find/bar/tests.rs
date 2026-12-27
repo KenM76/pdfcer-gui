@@ -13,7 +13,7 @@
 //! in `ui_text` — exclusion 2b in that gate. Every split test file in this
 //! crate carries the same line, for the same reason.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/find/bar/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/find/bar/tests.md`.
 #![cfg(test)]
 
 use super::*;

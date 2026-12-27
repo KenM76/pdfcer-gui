@@ -5,8 +5,8 @@
 #![cfg(test)]
 
 use super::bar::OCR_COMMAND;
-use crate::text::find as t;
 use egui::{Context, RawInput};
+use pdfcer_gui_textedit::text::find as t;
 
 /// The offer raises the command the ribbon registers, not a spelling of it.
 #[test]

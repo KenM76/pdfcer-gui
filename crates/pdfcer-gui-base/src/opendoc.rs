@@ -575,7 +575,7 @@ pub struct OpenDoc {
     /// thing for the same reason: per-document **view** bookkeeping that has
     /// to span two frames, because the page it targets has not been navigated
     /// to yet on the frame the request is made. Written by
-    /// `crate::find::apply` during the apply phase, consumed by
+    /// `pdfcer_gui_textedit::find::apply` during the apply phase, consumed by
     /// `crate::canvas::show` on the first frame that is actually showing the
     /// hit's page, and abandoned if that frame never comes — the same
     /// hold/solve/drop shape `zoom::anchor_step` documents, minus the zoom.

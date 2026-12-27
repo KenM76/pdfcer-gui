@@ -36,7 +36,7 @@ pub enum ImageFormat {
     /// an SVG their copy of LibreOffice will not open has been handed
     /// nothing.
     ///
-    /// # What it costs, which is why [`crate::text::export_image`] has a
+    /// # What it costs, which is why `pdfcer_gui_export::text::export_image` has a
     /// whole disclosure for it
     ///
     /// EMF has **no per-primitive alpha**. Opaque geometry goes out as real
@@ -86,7 +86,7 @@ impl ImageFormat {
         match self {
             // ui-text-exempt: file extensions, written to disk and matched, never
             // displayed as prose. The format's DISPLAY name is
-            // `crate::text::export_image::format_name`.
+            // `pdfcer_gui_export::text::export_image::format_name`.
             Self::Png => "png",
             // `jpg` rather than `jpeg`: it is what every camera, every Windows
             // dialog and every operator on this desktop writes, and the

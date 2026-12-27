@@ -24,7 +24,7 @@
 //! The label is the file name because that is what fits; the tooltip is the
 //! location because that is what disambiguates. Neither on its own is enough.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/doctabs.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pages/text/doctabs.md`.
 
 use std::path::Path;
 
@@ -204,8 +204,8 @@ pub fn moved_out_of(moving: usize, source: &str) -> String {
 /// The copy case carries its hint from one catalogue function, because how two
 /// operator-visible sentences meet is itself operator-visible.
 #[must_use]
-pub fn drag_caption(phase: &crate::pagedrag::DragPhase) -> String {
-    use crate::pagedrag::DragPhase as P;
+pub fn drag_caption(phase: &pdfcer_gui_base::pagedrag::DragPhase) -> String {
+    use pdfcer_gui_base::pagedrag::DragPhase as P;
     match phase {
         P::OverNothing => drag_over_nothing().to_owned(),
         P::LandsNowhere => crate::text::pages::drag_lands_nowhere().to_owned(),
@@ -257,7 +257,7 @@ pub fn drag_target_refused(reason: &str) -> String {
 #[cfg(test)]
 mod drag_caption_tests {
     use super::drag_caption;
-    use crate::pagedrag::DragPhase;
+    use pdfcer_gui_base::pagedrag::DragPhase;
 
     /// **The caption says copy only when the documents differ**, and names
     /// the document the pages came from.
@@ -383,4 +383,13 @@ mod title_read_mode_tests {
         assert!(title.starts_with(&exit), "{title}");
         assert!(title.contains(crate::text::window_title()), "{title}");
     }
+}
+
+/// A move inserted its pages and could not remove them from the source.
+#[must_use]
+pub fn move_left_the_source_alone(source: &str) -> String {
+    format!(
+        "The sheets were placed here and could NOT be removed from {source}, so they are in \
+         both documents now. Switch to {source} and delete them there if you meant to move them."
+    )
 }

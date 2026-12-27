@@ -3,15 +3,15 @@
 //! One compact box **floating over the top-right of the page**, which is
 //! where Acrobat Reader, Chrome's PDF viewer and Edge's all put theirs:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/find/bar.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/find/bar.md`.
 
 use egui::{Align, Align2, Layout, Pos2, Rect, Vec2};
 
-use crate::appaction::Action;
 use crate::find::{FindOptions, FindRequest, FindState, Readout, Step};
-use crate::opendoc::Status;
 use crate::text::find as t;
 use pdfcer_core::edit::WordBoundary;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::Status;
 
 // ---------------------------------------------------------------------------
 // Geometry — see the "the width is fixed" section of the module docs
@@ -33,7 +33,7 @@ const FIELD_WIDTH_PTS: f32 = 190.0;
 const READOUT_WIDTH_PTS: f32 = 110.0;
 
 // ---------------------------------------------------------------------------
-// Named regions — see `crate::diag::ui_rect` for the contract and the naming
+// Named regions — see `pdfcer_gui_base::diag::ui_rect` for the contract and the naming
 // rule. These names are matched literally by `tools/ui-verify`, so renaming
 // one silently un-aims whatever check was measuring it.
 // ---------------------------------------------------------------------------
@@ -96,35 +96,7 @@ pub fn show(
     let epoch = doc.edit_epoch;
     let ctx = ui.ctx().clone();
 
-    let area = egui::Area::new(egui::Id::new(AREA_ID))
-        // `Middle` rather than `Foreground`: the box floats over the page and
-        // the docks, and is floated over in turn by its own options menu, by
-        // tooltips and by a modal — all of which egui puts in higher orders.
-        // Claiming `Foreground` here would put the Find bar over its own popup.
-        .order(egui::Order::Middle)
-        // Anchored by its RIGHT-top corner, and that is a fix rather than a
-        // preference — found by driving the binary and reading the trace.
-        //
-        // With a LEFT-top pivot the position is `right − width`, and egui does
-        // not know an `Area`'s width until it has laid it out once. So on the
-        // frame Ctrl+F was first pressed the box appeared **108 points to the
-        // left** of where it belonged and snapped into place on the next
-        // frame: two `ui-rect name=find-bar` lines back to back, same size,
-        // different origin. Visible as a flinch every time the bar opened.
-        //
-        // A right-top pivot makes the corner this design actually cares about
-        // — the one MARGIN_PTS inside the canvas's top-right — the thing egui
-        // is given, so it is exact from the first frame whatever the measured
-        // width turns out to be. `default_width` closes the same gap for the
-        // constraint below, which would otherwise solve against a width of
-        // zero on that first frame.
-        .pivot(Align2::RIGHT_TOP)
-        .fixed_pos(anchor_right_top(host))
-        .default_width(BAR_WIDTH_PTS)
-        // A canvas viewport narrower than the box — reachable with both docks
-        // open on a minimum-size window — must not push the close button off
-        // the edge the operator is reaching for.
-        .constrain_to(host);
+    let area = bar_area(host);
 
     // The OCR offer's condition, evaluated HERE and nowhere else.
     //
@@ -170,46 +142,91 @@ pub fn show(
         0
     };
 
+    let notes = (unsearchable, offer_ocr);
+    let flags = (epoch, replace_offered);
     let response = area
-        .show(&ctx, |ui| {
-            // `Frame::popup` is the theme's own floating-surface frame — fill,
-            // stroke, rounding and shadow all read from `Style`. A hand-built
-            // frame here would be a second set of colours outside the theme
-            // module, which is exactly what `check-theme-colors.sh` exists to
-            // prevent.
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                body(ui, state, (epoch, replace_offered), actions);
-                if replace_offered && state.replace_open() {
-                    replace::row(ui, state, epoch, actions);
-                }
-                // FIRST of the second-row notes, and above the
-                // unsearchable one deliberately: this is a statement about
-                // what the OPERATOR typed, and the other two are statements
-                // about the document. The one they can act on immediately
-                // - by deleting a character - goes first.
-                //
-                // Unconditional on the readout, unlike its neighbour.
-                // `unsearchable_note` draws only on an empty result because
-                // a caveat under a successful search is the nagging he
-                // objected to. This one is owed even when the search
-                // SUCCEEDED: a trimmed query that finds things has still
-                // silently searched for something other than what was
-                // typed, and hits are exactly when the operator has no
-                // reason to suspect it.
-                if crate::find::query::has_edge_whitespace(state.query()) {
-                    blanks_note(ui, state.trim_query());
-                }
-                if unsearchable > 0 {
-                    unsearchable_note(ui, unsearchable);
-                }
-                if offer_ocr {
-                    ocr_offer(ui, actions);
-                }
-            });
-        })
+        .show(&ctx, |ui| contents(ui, state, flags, notes, actions))
         .response;
 
-    crate::diag::ui_rect(REGION_BAR, response.rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_BAR, response.rect);
+}
+
+/// The bar's rows inside its popup frame: the find row, the replace row
+/// when offered and open, then the notes.
+fn contents(
+    ui: &mut egui::Ui,
+    state: &mut FindState,
+    (epoch, replace_offered): (u64, bool),
+    (unsearchable, offer_ocr): (u64, bool),
+    actions: &mut Vec<Action>,
+) {
+    // `Frame::popup` is the theme's own floating-surface frame — fill,
+    // stroke, rounding and shadow all read from `Style`. A hand-built
+    // frame here would be a second set of colours outside the theme
+    // module, which is exactly what `check-theme-colors.sh` exists to
+    // prevent.
+    egui::Frame::popup(ui.style()).show(ui, |ui| {
+        body(ui, state, (epoch, replace_offered), actions);
+        if replace_offered && state.replace_open() {
+            replace::row(ui, state, epoch, actions);
+        }
+        // FIRST of the second-row notes, and above the
+        // unsearchable one deliberately: this is a statement about
+        // what the OPERATOR typed, and the other two are statements
+        // about the document. The one they can act on immediately
+        // - by deleting a character - goes first.
+        //
+        // Unconditional on the readout, unlike its neighbour.
+        // `unsearchable_note` draws only on an empty result because
+        // a caveat under a successful search is the nagging he
+        // objected to. This one is owed even when the search
+        // SUCCEEDED: a trimmed query that finds things has still
+        // silently searched for something other than what was
+        // typed, and hits are exactly when the operator has no
+        // reason to suspect it.
+        if crate::find::query::has_edge_whitespace(state.query()) {
+            blanks_note(ui, state.trim_query());
+        }
+        if unsearchable > 0 {
+            unsearchable_note(ui, unsearchable);
+        }
+        if offer_ocr {
+            ocr_offer(ui, actions);
+        }
+    });
+}
+
+/// The floating `Area` the bar draws in, pinned inside `host`.
+fn bar_area(host: Rect) -> egui::Area {
+    egui::Area::new(egui::Id::new(AREA_ID))
+        // `Middle` rather than `Foreground`: the box floats over the page and
+        // the docks, and is floated over in turn by its own options menu, by
+        // tooltips and by a modal — all of which egui puts in higher orders.
+        // Claiming `Foreground` here would put the Find bar over its own popup.
+        .order(egui::Order::Middle)
+        // Anchored by its RIGHT-top corner, and that is a fix rather than a
+        // preference — found by driving the binary and reading the trace.
+        //
+        // With a LEFT-top pivot the position is `right − width`, and egui does
+        // not know an `Area`'s width until it has laid it out once. So on the
+        // frame Ctrl+F was first pressed the box appeared **108 points to the
+        // left** of where it belonged and snapped into place on the next
+        // frame: two `ui-rect name=find-bar` lines back to back, same size,
+        // different origin. Visible as a flinch every time the bar opened.
+        //
+        // A right-top pivot makes the corner this design actually cares about
+        // — the one MARGIN_PTS inside the canvas's top-right — the thing egui
+        // is given, so it is exact from the first frame whatever the measured
+        // width turns out to be. `default_width` closes the same gap for the
+        // constraint below, which would otherwise solve against a width of
+        // zero on that first frame.
+        .pivot(Align2::RIGHT_TOP)
+        .fixed_pos(anchor_right_top(host))
+        .default_width(BAR_WIDTH_PTS)
+        // A canvas viewport narrower than the box — reachable with both docks
+        // open on a minimum-size window — must not push the close button off
+        // the edge the operator is reaching for.
+        .constrain_to(host)
 }
 
 /// **The point the overlay's right-top corner is pinned to** — [`MARGIN_PTS`]
@@ -230,7 +247,7 @@ fn find_button(ui: &mut egui::Ui, state: &mut FindState, epoch: u64, actions: &m
     let button = ui
         .button(t::find_button())
         .on_hover_text(t::find_button_tooltip());
-    crate::diag::ui_rect(REGION_FIND_BUTTON, button.rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_FIND_BUTTON, button.rect);
     if button.clicked() {
         let request = enter_intent(state.readout(epoch), false).unwrap_or(FindRequest::Search);
         actions.push(Action::Find(request));
@@ -272,7 +289,7 @@ fn body(
                 .clicked()
             {
                 state.close();
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "find-closed by=button".to_owned()
                 });
@@ -288,7 +305,7 @@ fn body(
     // row may have closed the bar during the frame — the close button does,
     // and so does Escape — and a line reading `open=true` on the frame the bar
     // closed would be the last thing in the trace and would be false.
-    crate::diag::trace_changed(FIND_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(FIND_SLOT, || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             //
@@ -357,7 +374,7 @@ fn field(ui: &mut egui::Ui, state: &mut FindState, epoch: u64, actions: &mut Vec
                 // field has focus, which is exactly the condition under which
                 // `canvas::interact` has already declined it.
                 state.close();
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "find-closed by=escape".to_owned()
                 });
@@ -375,7 +392,7 @@ fn field(ui: &mut egui::Ui, state: &mut FindState, epoch: u64, actions: &mut Vec
         })
         .response
         .rect;
-    crate::diag::ui_rect(REGION_FIELD, rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_FIELD, rect);
 }
 
 /// **What Enter means**, as a pure function of the readout and the shift
@@ -426,7 +443,7 @@ fn ocr_offer(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
                     let accept = ui
                         .button(crate::text::ocr::offer_action())
                         .on_hover_text(crate::text::ocr::offer_tooltip());
-                    crate::diag::ui_rect(REGION_OCR_OFFER_ACCEPT, accept.rect);
+                    pdfcer_gui_base::diag::ui_rect(REGION_OCR_OFFER_ACCEPT, accept.rect);
                     if accept.clicked() {
                         // Raised as a COMMAND, not as a new action variant.
                         //
@@ -437,7 +454,7 @@ fn ocr_offer(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
                         // of guards. `app/mod.rs`'s rule that dispatch arms
                         // route rather than compute is what makes that free.
                         actions.push(Action::Command(OCR_COMMAND.to_owned()));
-                        crate::diag::trace(|| {
+                        pdfcer_gui_base::diag::trace(|| {
                             // ui-text-exempt: diagnostic trace, never displayed in the UI
                             "find-ocr-offer accepted=true".to_owned()
                         });
@@ -447,7 +464,7 @@ fn ocr_offer(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
         })
         .response
         .rect;
-    crate::diag::ui_rect(REGION_OCR_OFFER, rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_OCR_OFFER, rect);
 }
 
 /// The command the offer raises.
@@ -496,7 +513,7 @@ fn position(ui: &mut egui::Ui, state: &FindState, epoch: u64, actions: &mut Vec<
         })
         .response
         .rect;
-    crate::diag::ui_rect(REGION_POSITION, rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_POSITION, rect);
 }
 
 /// The readout's text and its hover text, or two empty strings for
@@ -531,7 +548,7 @@ fn options(ui: &mut egui::Ui, state: &mut FindState, actions: &mut Vec<Action>) 
         .response
         .on_hover_text(t::options_tooltip())
         .rect;
-    crate::diag::ui_rect(REGION_OPTIONS, rect);
+    pdfcer_gui_base::diag::ui_rect(REGION_OPTIONS, rect);
 
     // The Zoom control is handled FIRST and SEPARATELY, and the separation is
     // the whole reason it is not a `FindOptions` field: the block below re-runs
@@ -545,10 +562,10 @@ fn options(ui: &mut egui::Ui, state: &mut FindState, actions: &mut Vec<Action>) 
     // raising only the action makes the control lag by one frame.
     if zoom_on_jump != zoom_before {
         state.set_zoom_on_jump(zoom_on_jump);
-        actions.push(Action::Pref(crate::subactions::PrefAction::FindZoom(
-            zoom_on_jump,
-        )));
-        crate::diag::trace(|| {
+        actions.push(Action::Pref(
+            pdfcer_gui_base::subactions::PrefAction::FindZoom(zoom_on_jump),
+        ));
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 "find-zoom-option on={zoom_on_jump}"
@@ -567,7 +584,7 @@ fn options(ui: &mut egui::Ui, state: &mut FindState, actions: &mut Vec<Action>) 
     if was_showing_an_answer && !state.query().is_empty() {
         actions.push(Action::Find(FindRequest::Search));
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-options case={} whole={} wildcards={} boundary={:?} research={was_showing_an_answer}",

@@ -14,7 +14,7 @@ use pdfcer_gui_base::snapshotbox::SnapshotBox;
 use crate::app::actions::Action;
 use crate::app::dispatch::region::{CROP, DELETE, REDACT, REDACT_OUTSIDE};
 use crate::app::state::OpenDoc;
-use crate::text::region as t;
+use pdfcer_gui_redact::text::region as t;
 
 /// The block.
 pub const REGION_BLOCK: &str = "properties.tool.region"; // ui-text-exempt: trace region name, never displayed

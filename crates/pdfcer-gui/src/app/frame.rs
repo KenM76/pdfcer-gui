@@ -403,7 +403,7 @@ impl eframe::App for PdfcerApp {
             _ => {
                 let label = self
                     .active_path()
-                    .map(|p| crate::text::doctabs::tab_label(p, false))
+                    .map(|p| pdfcer_gui_pages::text::doctabs::tab_label(p, false))
                     .unwrap_or_default();
                 crate::pagedrag::publish_active(&ctx, self.active_slot, label);
             }
@@ -423,7 +423,7 @@ impl eframe::App for PdfcerApp {
         // The only surface that reaches an operator who is not looking at the
         // application: Alt-Tab, the taskbar and the accessibility window list
         // all read it, and none of them can see the tab strip. See
-        // `crate::text::doctabs::window_title` for the three forms and for why
+        // `pdfcer_gui_pages::text::doctabs::window_title` for the three forms and for why
         // the count is in it.
         //
         // Step 0f′ — **the way out of read mode, resolved once**, before
@@ -452,7 +452,7 @@ impl eframe::App for PdfcerApp {
         // Sent only when it changes — see `last_window_title`.
         //
         // The read-mode statement is threaded in rather than appended by this
-        // caller: `crate::text::doctabs::window_title` owns where it goes (the
+        // caller: `pdfcer_gui_pages::text::doctabs::window_title` owns where it goes (the
         // front, so the taskbar's ellipsis cannot eat it) and R1 puts the joined
         // string an operator reads in the catalog, not in a `format!` here.
         let read_mode_exit = crate::app::window::read_mode(&ctx).then(|| {
@@ -461,11 +461,11 @@ impl eframe::App for PdfcerApp {
                 |chord| crate::text::window::title_read_mode(&chord),
             )
         });
-        let title = crate::text::doctabs::window_title(
+        let title = pdfcer_gui_pages::text::doctabs::window_title(
             self.active_path(),
             self.document_count(),
             read_mode_exit.as_deref(),
-            crate::text::doctabs::stamp_for_title(env!("PDFCER_BUILD_TIME")),
+            pdfcer_gui_pages::text::doctabs::stamp_for_title(env!("PDFCER_BUILD_TIME")),
         );
         if title != self.last_window_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

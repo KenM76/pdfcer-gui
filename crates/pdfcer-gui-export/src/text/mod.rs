@@ -8,6 +8,7 @@ pub mod export_dxf;
 pub mod export_form;
 /// This crate's share of the `export_image` wording.
 pub mod export_image;
+pub mod export_keeptext;
 /// The EMF separation-plates choice and its receipt.
 pub mod export_plates;
 /// Every word File ▸ Export ▸ Tables… shows, and its receipt.

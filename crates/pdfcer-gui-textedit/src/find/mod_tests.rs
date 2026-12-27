@@ -1,4 +1,4 @@
-//! Design and rationale: `docs/modules/pdfcer-gui-base/find/mod_tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/find/mod_tests.md`.
 #![cfg(test)]
 //! # `find::mod_tests` - what the find state machine promises, proved headlessly
 //!
@@ -22,7 +22,7 @@
 //! `#![cfg(test)]` is the FIRST line of the file, so nothing here reaches a
 //! release build and the module costs the shipped binary nothing.
 use super::*;
-use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
 
 /// A state with `hits` hits on page `page`, already searched for `query`.
 fn searched(query: &str, page: usize, hits: usize) -> FindState {

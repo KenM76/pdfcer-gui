@@ -4,7 +4,7 @@
 
 use pdfcer_attach::doc_metadata::MetadataKind;
 
-use super::commands::CommandText;
+use pdfcer_gui_base::text::commands::CommandText;
 
 /// `file.remove_metadata`.
 #[must_use]
@@ -89,7 +89,7 @@ pub const fn save_dialog_title() -> &'static str {
 /// An item's size, for its row.
 #[must_use]
 pub fn size(bytes: u64) -> String {
-    super::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
+    pdfcer_gui_base::text::panels::byte_size(usize::try_from(bytes).unwrap_or(usize::MAX))
 }
 
 /// The receipt's first line.
@@ -140,4 +140,27 @@ pub fn refused_signed(signatures: usize) -> String {
 #[must_use]
 pub fn failed(detail: &str) -> String {
     format!("Could not remove the metadata: {detail}")
+}
+
+/// What happens to a ticked file identifier.
+#[must_use]
+pub const fn document_id_note() -> &'static str {
+    "A new random identifier is written in its place, so nothing links the copy \
+     to earlier copies."
+}
+
+/// When the document carries nothing to list.
+#[must_use]
+pub const fn none_present() -> &'static str {
+    "This document carries no metadata or hidden information."
+}
+
+/// Items the engine found but did not remove, each with its reason.
+#[must_use]
+pub fn not_removed(items: &[(String, String)]) -> String {
+    let list: Vec<String> = items
+        .iter()
+        .map(|(id, why)| format!("{id} ({why})"))
+        .collect();
+    format!("Not removed, and still in the copy: {}.", list.join("; "))
 }

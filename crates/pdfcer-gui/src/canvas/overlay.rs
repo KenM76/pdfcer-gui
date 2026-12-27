@@ -614,7 +614,7 @@ pub fn draw_resize_ghost(
 // Find highlights
 // ---------------------------------------------------------------------------
 
-pub use pdfcer_gui_base::find::FindHighlight;
+pub use pdfcer_gui_textedit::find::FindHighlight;
 
 /// How opaque a non-current hit's wash is, out of 255.
 const HIT_ALPHA: u8 = 40;

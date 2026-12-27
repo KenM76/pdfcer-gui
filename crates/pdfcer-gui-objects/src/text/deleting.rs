@@ -3,9 +3,9 @@
 //! Four of them, for `pdfcer_gui::canvas::deleting`, plus the rule that decides
 //! which refusals get one at all.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/deleting.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-objects/text/deleting.md`.
 
-use crate::refusals::delete::Refusal;
+use pdfcer_gui_base::refusals::delete::Refusal;
 
 /// The sentence for a refusal to delete, or `None` when the state is one the
 /// operator can already see.
@@ -68,10 +68,16 @@ pub const fn refusal(reason: Refusal) -> Option<&'static str> {
     }
 }
 
+/// A delete over several verbs where some were applied and one refused.
+#[must_use]
+pub fn partly_deleted(reason: &str) -> String {
+    format!("Some of the selection was deleted; the rest was refused: {reason}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::refusal;
-    use crate::refusals::delete::Refusal;
+    use pdfcer_gui_base::refusals::delete::Refusal;
 
     /// Every sentence this catalogue offers is finished English prose.
     #[test]

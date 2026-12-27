@@ -2,25 +2,25 @@
 //!
 //! The second half of what "go to this hit" means. The first half is a page
 //! change, which [`super::apply`] performs directly through
-//! [`crate::viewer::ViewState::go_to_page`]; this module is everything after
+//! [`pdfcer_gui_base::viewer::ViewState::go_to_page`]; this module is everything after
 //! that — the pending intent, the gate that decides when to spend it, the
 //! scroll solve, and the projection from PDF geometry into the space the
 //! canvas paints in.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/find/reveal.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/find/reveal.md`.
 
 use egui::{Rect, Vec2};
 
 use crate::find::FindState;
-use crate::opendoc::OpenDoc;
-use crate::viewer::FitMode;
-use crate::viewgeometry as geometry;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer::FitMode;
+use pdfcer_gui_base::viewgeometry as geometry;
 
 /// How many frames a pending [`Reveal`] waits for its page to arrive before
 /// it is abandoned.
 const REVEAL_GRACE_FRAMES: u8 = 4;
 
-pub use crate::scrolltarget::Reveal;
+pub use pdfcer_gui_base::scrolltarget::Reveal;
 
 /// Navigate to the current hit: the page, then the scroll position.
 pub fn reveal_current(state: &FindState, doc: &mut OpenDoc) {
@@ -68,20 +68,25 @@ pub fn reveal_current(state: &FindState, doc: &mut OpenDoc) {
     // exactly.
     if !state.zoom_on_jump() {
         doc.find_reveal = None;
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("find-reveal page={page} declined=zoom-off")
         });
         return;
     }
+    arm_reveal(doc, page, centre);
+}
 
+/// Record the centring scroll for `page`, spent by `canvas::offset` on a
+/// later frame.
+fn arm_reveal(doc: &mut OpenDoc, page: usize, centre: Option<egui::Pos2>) {
     // A hit whose page would not project has no centre to scroll to. The page
     // change still happened, which is the half of the answer that is
     // available, and scrolling to a guess would be worse than leaving the
     // view where the page change put it.
     let Some(centre) = centre else {
         doc.find_reveal = None;
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("find-reveal page={page} declined=no-geometry")
         });
@@ -91,18 +96,18 @@ pub fn reveal_current(state: &FindState, doc: &mut OpenDoc) {
     let extent = doc
         .pages
         .get(page)
-        .map_or((0.0, 0.0), crate::viewer::page_extent_pts);
+        .map_or((0.0, 0.0), pdfcer_gui_base::viewer::page_extent_pts);
     // `frac_of` — `canvas::zoom`'s own conversion, not a second one. It
     // divides by the page EXTENT rather than by its drawn size, which is
     // exactly what makes the value independent of the zoom and therefore
     // recordable now and spendable on a later frame.
-    let frac = crate::viewgeometry::frac_of(centre, extent);
+    let frac = pdfcer_gui_base::viewgeometry::frac_of(centre, extent);
     doc.find_reveal = Some(Reveal {
         page,
         frac,
         waited: 0,
     });
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-reveal page={page} frac=({:.4},{:.4})",
@@ -131,7 +136,7 @@ fn hold_the_zoom_if_asked(state: &FindState, doc: &mut OpenDoc, target: usize) -
         FitMode::Height => "height",
     };
     doc.view.set_fit(FitMode::None);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-zoom-held zoom={held:.4} was-fit={dropped} from={} to={target}",
@@ -152,7 +157,7 @@ pub fn take_reveal_offset(
     if reveal.page != doc.view.page_index {
         if reveal.waited >= REVEAL_GRACE_FRAMES {
             doc.find_reveal = None;
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "find-reveal-dropped page={} showing={}",
@@ -175,7 +180,7 @@ pub fn take_reveal_offset(
         display,
         viewport,
     );
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "find-reveal-solved page={} offset=({x:.1},{y:.1})",
@@ -199,7 +204,7 @@ pub fn quad_to_canvas(
             reason = "page coordinates are bounded by the media box; f32 is the canvas's own precision" // ui-text-exempt: clippy lint justification, never displayed
         )]
         let point = egui::pos2(x as f32, y as f32);
-        let canvas = crate::viewer::pdf_space_to_canvas(point, page)?;
+        let canvas = pdfcer_gui_base::viewer::pdf_space_to_canvas(point, page)?;
         bounds = Some(match bounds {
             None => Rect::from_min_max(canvas, canvas),
             Some(r) => r.union(Rect::from_min_max(canvas, canvas)),
@@ -211,7 +216,7 @@ pub fn quad_to_canvas(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
 
     // =======================================================================
     // Projecting a quad
@@ -224,7 +229,7 @@ mod tests {
 
         let doc = open_fixture(FOUR_PAGES);
         let page = doc.pages.first().expect("the fixture has pages");
-        let (_, height) = crate::viewer::page_extent_pts(page);
+        let (_, height) = pdfcer_gui_base::viewer::page_extent_pts(page);
 
         // A band near the TOP of the page in PDF terms: high Y.
         let high = Quad {
@@ -312,15 +317,15 @@ mod tests {
         let extent = doc
             .pages
             .get(page)
-            .map_or((0.0, 0.0), crate::viewer::page_extent_pts);
+            .map_or((0.0, 0.0), pdfcer_gui_base::viewer::page_extent_pts);
         doc.view
-            .apply_fit(extent, VIEWPORT, crate::viewer::MAX_ZOOM);
+            .apply_fit(extent, VIEWPORT, pdfcer_gui_base::viewer::MAX_ZOOM);
     }
 
     /// The local four-page fixture, already settled on page 1 under `fit`,
     /// with a find state whose *Zoom* control is at `zoom_on_jump`.
     fn settled(fit: FitMode, zoom_on_jump: bool) -> (FindState, OpenDoc) {
-        let mut doc = crate::opendoc::fixtures::open_local_fixture("four-pages.pdf");
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("four-pages.pdf");
         doc.view.set_fit(fit);
         land_on(&mut doc, 0);
         let mut state = FindState::default();

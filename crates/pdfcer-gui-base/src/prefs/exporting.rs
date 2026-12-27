@@ -202,7 +202,7 @@ pub const fn image_format_key(value: ImageFormat) -> &'static str {
     match value {
         // ui-text-exempt: file VALUES, written into preferences.txt and parsed
         // back out of it. Never displayed — the display name of a format is
-        // `crate::text::export_image::format_name`.
+        // `pdfcer_gui_export::text::export_image::format_name`.
         ImageFormat::Png => "png",
         ImageFormat::Jpeg => "jpeg",
         ImageFormat::Svg => "svg",
