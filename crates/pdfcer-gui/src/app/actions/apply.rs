@@ -524,6 +524,7 @@ impl PdfcerApp {
             Action::SetInfoField { field, value } => {
                 vector_edit(doc, "set-info-field", 0, 1, |session| {
                     session
+                        .output_mut()
                         .set_info_field(field, value.as_deref())
                         .map(|outcome| match outcome.xmp {
                             pdfcer_core::edit::XmpSync::Skipped { reason, .. } => {

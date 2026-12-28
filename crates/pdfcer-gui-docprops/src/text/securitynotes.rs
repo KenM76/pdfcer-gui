@@ -118,8 +118,9 @@ pub fn stored_passwords(found: &[String], earlier: usize, current: usize, remedy
     )
 }
 
-/// Saved versions of a form that could not be opened on their own, so were
-/// not checked for stored passwords.
+/// Saved versions of a form the scan could not read in full (a version that
+/// will not open, or a form, field or value in it that will not load), so
+/// were not fully checked for stored passwords.
 #[must_use]
 pub fn stored_passwords_unchecked(count: usize) -> String {
     let (word, verb) = if count == 1 {
@@ -128,8 +129,8 @@ pub fn stored_passwords_unchecked(count: usize) -> String {
         ("versions", "were")
     };
     format!(
-        "{count} saved {word} of this form could not be opened on its own and {verb} not checked \
-         for stored passwords."
+        "{count} saved {word} of this form could not be read in full and {verb} not fully \
+         checked for stored passwords."
     )
 }
 

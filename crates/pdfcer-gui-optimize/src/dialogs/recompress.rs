@@ -244,6 +244,8 @@ fn run(
 ) -> Result<Ran, String> {
     if let Some(max) = budget {
         let fit = session
+            .output_mut()
+            .optimize()
             .optimize_to_budget(preset, max, options)
             .map_err(|e| e.to_string())?;
         let chosen = fit
@@ -260,9 +262,19 @@ fn run(
         };
         return Ok((fit.plan, fit.file, fit.structure, Some(budget)));
     }
-    let plan = session.plan_optimize(preset).map_err(|e| e.to_string())?;
-    session.apply_optimize(&plan).map_err(|e| e.to_string())?;
+    let plan = session
+        .output()
+        .optimize()
+        .plan_optimize(preset)
+        .map_err(|e| e.to_string())?;
+    session
+        .output_mut()
+        .optimize()
+        .apply_optimize(&plan)
+        .map_err(|e| e.to_string())?;
     let (file, report) = session
+        .output()
+        .optimize()
         .save_optimized(&plan, options, &preset.structure)
         .map_err(|e| e.to_string())?;
     Ok((plan, file, report, None))

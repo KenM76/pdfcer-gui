@@ -99,7 +99,9 @@ impl Standing {
         let base = session.document();
         let census = session.signing().signature_census();
         Self {
-            encrypted: session.encryption_refusal(&[PermissionBit::ModifyContents]),
+            encrypted: session
+                .output()
+                .encryption_refusal(&[PermissionBit::ModifyContents]),
             redaction_pending: session.redaction().has_pending_redaction(),
             recovered: base.loaded_via_recovery(),
             prior_signatures: census.signatures,

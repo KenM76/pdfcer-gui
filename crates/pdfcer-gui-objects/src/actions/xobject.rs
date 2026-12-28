@@ -30,6 +30,7 @@ fn unshare(host: &crate::actions::Host, doc: &mut OpenDoc, page: usize, form: Ob
     };
     host.edit.run(doc, "unshare-form", page, 1, |session| {
         session
+            .objects_mut()
             .unshare_form(page, form)
             .inspect_err(|error| {
                 host.decline(pdfcer_gui_base::declined::Declined::Unshare(refusal_for(

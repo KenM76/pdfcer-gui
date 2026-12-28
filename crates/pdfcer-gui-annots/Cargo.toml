@@ -33,6 +33,8 @@ pdfcer-annot.workspace = true
 pdfcer-attach.workspace = true
 pdfcer-dimension.workspace = true
 pdfcer-forms.workspace = true
+# import: `StampedPage`, what `ImportMut::place_page_artwork` returns.
+pdfcer-import.workspace = true
 pdfcer-model.workspace = true
 
 [dev-dependencies]

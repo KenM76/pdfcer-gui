@@ -71,7 +71,7 @@ fn mark(
             .map(|r| (r.annotations, r.unmarked.len()))
             .map_err(|e| (e, false)),
     };
-    let top = match session.undo_kinds().next() {
+    let top = match session.revision().undo_kinds().next() {
         Some(CommandKind::MarkComparison) => "mark-comparison", // ui-text-exempt: a trace token
         Some(_) => "other",                                     // ui-text-exempt: a trace token
         None => "none",                                         // ui-text-exempt: a trace token

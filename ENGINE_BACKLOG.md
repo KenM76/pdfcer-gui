@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **38 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `wanted` — a real gap — **38 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -164,7 +164,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `blocked` — waiting on something named — **1 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -181,7 +181,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -192,7 +192,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `declined` — deliberately no surface — **21 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -239,7 +239,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **639 of 699** <!-- counted by tools/walk-engine-backlog.py, 2026-12-25; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **640 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -248,6 +248,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
 | **Page scaling keeps measurement scales true** — `ScaleReport::measures_copied`, `measures_reused`, `viewports_copied`, `annotations_copied` | **shipped — Scale pages… scales with the engine's default (`SharedMeasure::NewCopy`), so a scale shared with unscaled pages stays true for them. The page-scale trace carries every copy counter, and the status says what was copied or reused (`pdfcer_gui_pages::text::page_scale`).** Not yet offered: the reuse-a-matching-scale choice. The shell cannot tell whether a selection shares a scale, so it is waiting on G355 (`PageOps::shared_measures`). |
+| **Ask which measurement scales a page scaling would share** — `PageOps::shared_measures`, `SharedMeasureFinding`, `matching_measures`, `ScaleRequest::with_shared_measure` (our G355) | **shipped — Scale pages… asks, before it scales, for every measurement scale the scaled pages share with pages outside the selection: per scale it offers a new copy for the scaled pages (the engine's default) or reusing an existing scale that already reads true at the new size, and the commit applies the choice through `ScaleRequest::with_shared_measure`. Empty findings draw nothing.** The dialog's `page-size-shared` trace carries the finding count, the pages outside, the factor and the reuse candidates. Not driven at this pin. |
 | **Page scaling never leaves a redaction mark behind its content** — `ScaleRefusal::Redaction` | **shipped — Scale pages… shows the engine's refusal sentence (`EditError::ScaleRefused` is transparent and numbers pages from 1), and nothing is written.** Not driven at this pin. |
 | **Edit verbs on the `LinksMut` handle** — `add_link`, `set_link_border`, `set_link_target` | **shipped — every call site reaches them through `session.links_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **Edit verbs on the `PageOpsMut` handle** — `set_page_boxes` | **shipped — every call site reaches them through `session.page_ops_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |

@@ -131,7 +131,7 @@ pub(super) fn rows(ui: &mut egui::Ui, doc: &OpenDoc, listing: &Listing, actions:
             // It is asked with what the operator has typed **so far**, not with
             // `None`, so a name that is already taken says so while they are
             // still looking at the box they typed it into.
-            let preview = doc.session.adopt_preview(
+            let preview = doc.session.forms().adopt_preview(
                 widget.id,
                 (!typed_now.is_empty()).then_some(typed_now.as_str()),
             );
@@ -436,7 +436,7 @@ mod tests {
         // far, not with `None`.
         let refusal = doc
             .session
-            .adopt_preview(widget, Some("Text.2"))
+            .forms().adopt_preview(widget, Some("Text.2"))
             .expect_err("the preview must refuse a dotted partial name. Passing here means the guard is no longer inside `adopt_plan`, so this button is live and the operator can author a field nobody can address");
 
         assert_eq!(
@@ -449,7 +449,7 @@ mod tests {
         // would be green on a fixture that can never be adopted for some other
         // reason entirely, and would then be measuring nothing about periods.
         doc.session
-            .adopt_preview(widget, Some("Claimed"))
+            .forms().adopt_preview(widget, Some("Claimed"))
             .expect("an undotted name must be offered on this fixture; a refusal here means the widget is unadoptable for an unrelated reason and the dotted assertion above proves nothing");
     }
 
@@ -463,7 +463,7 @@ mod tests {
 
         let refusal = doc
             .session
-            .adopt_preview(widget, Some("a..b"))
+            .forms().adopt_preview(widget, Some("a..b"))
             .expect_err("a doubled period leaves a segment with nothing in it, which no viewer can address. Passing here is the pre-2026-09-12 engine behaviour, where this verb took the period rule and the rename verb took the segment rule");
 
         assert_eq!(
@@ -476,7 +476,7 @@ mod tests {
     /// The fixture's single unclaimed `/Widget`, by object id.
     fn only_unclaimed_widget(doc: &OpenDoc) -> ObjId {
         let view = doc.session.view();
-        let slots = doc.session.page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
+        let slots = doc.session.revision().page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
         let form = pdfcer_forms::forms::parse_acroform(&view);
         let listing = super::super::model::collect(&view, &slots, form.as_ref());
         let found = &listing.pages[0].unclaimed;

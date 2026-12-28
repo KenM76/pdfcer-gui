@@ -43,11 +43,11 @@ pub fn insert(
             Picture::Raster(_) => Vec::new(),
             #[cfg(feature = "svg-import")]
             Picture::Svg(svg) => {
-                let p = session.add_svg_on_layer(page, rect, svg, on)?;
+                let p = session.import_mut().add_svg_on_layer(page, rect, svg, on)?;
                 drawing_notes(p.distorted, &p.notes.summary())
             }
             Picture::Emf(emf) => {
-                let p = session.add_emf_on_layer(page, rect, emf, on)?;
+                let p = session.import_mut().add_emf_on_layer(page, rect, emf, on)?;
                 drawing_notes(p.distorted, &p.notes.summary())
             }
         };
@@ -163,7 +163,7 @@ fn raster(
             // which never distorts a picture the operator did not ask to.
             _ => spec,
         };
-        session.add_image(&spec).map(|outcome| {
+        session.import_mut().add_image(&spec).map(|outcome| {
             let d = &outcome.disclosures;
             let mut notes = images::placement_disclosures(
                 d.effective_dpi,

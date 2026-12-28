@@ -130,6 +130,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // field and still say the same thing (R83 — know before you offer).
     let fill_refusal: Option<&'static str> = doc
         .session
+        .forms()
         .fill_refusal()
         .map(|_| t::form_field_certification_disabled_tooltip());
     // FLATTEN ASKS A DIFFERENT GATE, and the difference is not academic.
@@ -150,6 +151,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     // would over-report and disable a Delete control that would have worked.
     let structural_refusal: Option<&'static str> = doc
         .session
+        .forms()
         .flatten_refusal()
         .map(|_| t::forms_structural_certification_disabled_tooltip());
 
@@ -473,7 +475,7 @@ fn reset_section(
         .show(ui, |ui| {
             ui.colored_label(ui.visuals().warn_fg_color, t::reset_explainer());
 
-            let preview = doc.session.reset_preview(None);
+            let preview = doc.session.forms().reset_preview(None);
             let mut clearing = 0usize;
             let mut ineligible = 0usize;
             let mut already = 0usize;
@@ -735,6 +737,7 @@ mod tests {
             flags: FieldFlags(0),
             value: FieldValue::Absent,
             default_value: FieldValue::Absent,
+            raw_value: None,
             default_appearance: None,
             quadding: Quadding::Left,
             own_quadding: None,
@@ -854,6 +857,7 @@ mod tests {
     fn a_draft_for_a_departed_field_is_dropped() {
         let form = AcroForm {
             fields: Vec::new(),
+            cut_short: false,
             groups: Vec::new(),
             need_appearances: false,
             sig_flags: 0,

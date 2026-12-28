@@ -206,7 +206,7 @@ fn commit(
     } else {
         CommandKind::MoveAnnotation
     };
-    let folded = session.coalesce_last(pushed, kind);
+    let folded = session.history_mut().coalesce_last(pushed, kind);
     for told in [&runs.drawings.told, &runs.widgets.told, &runs.annots.told] {
         said.extend(told.iter().cloned());
     }

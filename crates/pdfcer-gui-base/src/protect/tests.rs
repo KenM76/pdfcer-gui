@@ -67,6 +67,7 @@ fn encrypted_doc_on_disk(tag: &str, granted: &[PermissionBit]) -> OpenDoc {
     settings.permissions = granted.to_vec();
     let (bytes, _) = source
         .session
+        .output()
         .set_encryption(&settings, &SaveOptions::default())
         .expect("the plain fixture encrypts");
     let path = scratch(tag);

@@ -53,7 +53,7 @@ pub(super) fn flatten(app: &PdfcerApp, id: &str, actions: &mut Vec<Action>) {
     // operator on a certified form meets a live control that must refuse — and
     // `dispatch::forms`' own header carries the ruling: *greying is a hint; the
     // worded decline is the answer.*
-    if doc.session.flatten_refusal().is_some() {
+    if doc.session.forms().flatten_refusal().is_some() {
         crate::app::status::decline::record_flatten_certified();
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI

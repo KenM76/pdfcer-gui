@@ -279,7 +279,7 @@ fn a_saved_document_is_not_dirty_and_an_undone_edit_is_not_either() {
     // line the whole row exists for.
     open.saved_epoch = open.edit_epoch;
     assert!(
-        open.session.is_modified(),
+        open.session.history().is_modified(),
         "the engine still says the session differs from its BASE revision — \
          that is correct and is exactly why it cannot be the shell's answer"
     );
@@ -397,12 +397,15 @@ fn an_armed_removal_alone_is_enough_to_make_a_document_dirty() {
     {
         let session = std::sync::Arc::get_mut(&mut open.session)
             .expect("the session is not shared in a test");
-        session.undo().expect("the mark must be undoable");
+        session
+            .history_mut()
+            .undo()
+            .expect("the mark must be undoable");
     }
     open.edit_epoch += 1;
 
     assert!(
-        !open.session.is_modified(),
+        !open.session.history().is_modified(),
         "★ the premise: with the mark undone the session no longer differs \
          from its base. If this stops being true the assertion below stops \
          being interesting, and a reader should know which one moved."
@@ -506,6 +509,7 @@ fn undoing_the_marks_under_an_armed_removal_refuses_the_save_by_name() {
         let session = std::sync::Arc::get_mut(&mut open.session)
             .expect("the session is not shared in a test");
         session
+            .history_mut()
             .undo()
             .expect("★ the marks must be undoable — that is the whole pass");
         assert!(

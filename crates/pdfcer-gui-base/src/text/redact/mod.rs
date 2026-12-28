@@ -130,7 +130,7 @@ pub use crate::text::redactproof::{
 };
 pub use carriers::{
     carrier_name, checked_clean_line, engine_notes_heading, engine_notes_lead, left_by_choice_line,
-    residual_carrier_line, residual_sweep_line, sweep_scrubbed_line,
+    sweep_scrubbed_line,
 };
 
 /// **One residual line for a removed string that still occurs somewhere in

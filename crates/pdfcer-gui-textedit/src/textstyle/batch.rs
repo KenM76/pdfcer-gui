@@ -108,7 +108,11 @@ fn apply_all(
         if call(session, (page, policy, decline), &options, chunk, out).is_err() {
             return;
         }
-        if out.calls > 1 && !session.coalesce_last(2, CommandKind::FormatText) {
+        if out.calls > 1
+            && !session
+                .history_mut()
+                .coalesce_last(2, CommandKind::FormatText)
+        {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 "text-style-fold-failed".to_owned()

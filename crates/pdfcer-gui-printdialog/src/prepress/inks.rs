@@ -61,7 +61,7 @@ impl InkForm {
             return;
         }
         self.listed_at = Some(doc.edit_epoch);
-        let listed = doc.session.inks();
+        let listed = doc.session.output().inks();
         self.inks = listed.inks;
         self.complete = listed.complete;
         let names: Vec<&str> = self.inks.iter().map(|i| i.name.as_str()).collect();

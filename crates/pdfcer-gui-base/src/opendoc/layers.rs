@@ -29,6 +29,7 @@ impl OpenDoc {
         &self,
     ) -> Result<pdfcer_core::edit::PrintReadyCopy, pdfcer_core::edit::PrintReadyError> {
         self.session
+            .output()
             .to_print_ready_bytes_with_layers(self.settings.free_text_c, &self.hidden_layers())
     }
 

@@ -140,12 +140,13 @@ fn place(
     };
     host.edit.run(doc, "add-3d", page, 1, |session| {
         let outcome = session
-            .three_d_mut()
+            .annotations_mut()
+            .three_d()
             .add_3d_annotation(page, spec, &options)?;
         let mut notes = vec![t::inserted(&format, page)];
         notes.extend(converted);
         notes.extend(poster_note(&outcome.poster));
-        let opened = session.three_d_mut().set_3d_opening_view(
+        let opened = session.annotations_mut().three_d().set_3d_opening_view(
             page,
             outcome.annot_id,
             spec,

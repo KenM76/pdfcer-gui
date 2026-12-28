@@ -117,7 +117,10 @@ fn page_turn(
     let mut done = None;
     let mut refusal = None;
     funnel.run_on_page(doc, "deskew", page, 1, |session| {
-        match session.deskew_image_with(page, index, degrees, encoding) {
+        match session
+            .deskew_mut()
+            .deskew_image_with(page, index, degrees, encoding)
+        {
             Ok(d) => {
                 let notes = d.notes.clone();
                 done = Some(d);
@@ -160,7 +163,7 @@ fn enlarge(
     let mut done = None;
     let mut refusal = None;
     funnel.run_on_page(doc, "upscale", page, 1, |session| {
-        match session.upscale_image(page, index, up) {
+        match session.deskew_mut().upscale_image(page, index, up) {
             Ok(u) => {
                 let notes = u.notes.clone();
                 done = Some(u);
@@ -191,7 +194,7 @@ fn picture(
 ) -> Result<usize, Outcome> {
     match object {
         Some(i) => Ok(i),
-        None => match session.page_scan_image(page) {
+        None => match session.deskew_mut().page_scan_image(page) {
             Ok(Some(i)) => Ok(i),
             Ok(None) => Err(Outcome::NoPicture),
             Err(e) => Err(Outcome::Refused(e.to_string())),
@@ -210,7 +213,7 @@ fn measure(
         return Err(Outcome::Busy);
     };
     let index = picture(session, page, object)?;
-    match session.detect_image_skew(page, index) {
+    match session.deskew_mut().detect_image_skew(page, index) {
         Ok(Some(estimate)) => Ok((index, estimate)),
         Ok(None) => Err(Outcome::Unmeasurable),
         Err(e) => Err(Outcome::Refused(e.to_string())),
@@ -277,7 +280,7 @@ fn finish(doc: &mut OpenDoc, run: u64) {
 
 /// Fold the newest `n` entries into one, only when every one is `kind`.
 fn folds(session: &mut EditSession, n: usize, kind: CommandKind) -> bool {
-    session.undo_depth() >= n
-        && session.undo_kinds().take(n).all(|k| k == kind)
-        && session.coalesce_last(n, kind)
+    session.history().undo_depth() >= n
+        && session.revision().undo_kinds().take(n).all(|k| k == kind)
+        && session.history_mut().coalesce_last(n, kind)
 }

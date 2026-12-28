@@ -113,7 +113,7 @@ fn add_group(
     });
     let mut created = None;
     vector_edit(doc, "add-dimension-group", 0, 1, |session| {
-        let before = session.undo_depth();
+        let before = session.history().undo_depth();
         let id = match source {
             Some((scale, from)) => {
                 let scale = scale.in_unit(from, unit);
@@ -126,7 +126,7 @@ fn add_group(
                         "dimension-group-scale-copied group={} unit={unit:?} scale={scale:?} \
                          undo_steps={}",
                         id.0,
-                        session.undo_depth().saturating_sub(before)
+                        session.history().undo_depth().saturating_sub(before)
                     )
                 });
                 id
@@ -142,7 +142,7 @@ fn add_group(
                 "dimension-group-added group={} unit={unit:?} numbers={} undo_depth={}",
                 id.0,
                 fraction_key(format.fraction),
-                session.undo_depth()
+                session.history().undo_depth()
             )
         });
         Ok::<_, pdfcer_core::edit::EditError>(Vec::new())
@@ -173,7 +173,7 @@ fn add_group_like(doc: &mut DimDoc<'_>, name: &str, template: pdfcer_dimension::
                     u8::from(new.format == like.format),
                     u8::from(new.standard == like.standard),
                     u8::from(new.style == like.style),
-                    session.undo_depth()
+                    session.history().undo_depth()
                 )
             });
         }

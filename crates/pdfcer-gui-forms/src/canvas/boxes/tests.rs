@@ -72,6 +72,7 @@ fn text_field() -> Field {
         flags: FieldFlags(0),
         value: FieldValue::Absent,
         default_value: FieldValue::Absent,
+        raw_value: None,
         default_appearance: None,
         quadding: Quadding::Left,
         own_quadding: None,
@@ -138,6 +139,7 @@ fn annots_listing(widget: &Widget) -> Vec<Vec<(ObjId, [f64; 4])>> {
 fn form_of(field: Field) -> AcroForm {
     AcroForm {
         fields: vec![field],
+        cut_short: false,
         groups: Vec::new(),
         need_appearances: false,
         sig_flags: 0,

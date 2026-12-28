@@ -88,6 +88,6 @@ pub fn fold_each<T, E>(
 ) -> Result<Folded<E>, EditError> {
     within_undo_depth(items.len())?;
     let run = each(session, items, on_refusal, step);
-    let folded = session.coalesce_last(run.pushed, kind);
+    let folded = session.history_mut().coalesce_last(run.pushed, kind);
     Ok(Folded { run, folded })
 }

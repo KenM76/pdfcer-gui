@@ -44,6 +44,46 @@ pub fn disclosure_measures_reused(n: usize) -> String {
     )
 }
 
+/// The Scale pages question, shown when the scaled sheets share `scales`
+/// measurement scales with `outside` sheets left alone.
+#[must_use]
+pub fn shared_question(scales: usize, outside: usize) -> String {
+    format!(
+        "The sheets being scaled share {} with {} that will not be scaled. Those keep it as it is; the scaled sheets need:",
+        plural(scales, "measurement scale", "measurement scales"),
+        plural(outside, "other sheet", "other sheets"),
+    )
+}
+
+/// The default answer: a rescaled copy for the scaled sheets.
+#[must_use]
+pub const fn shared_new_copy() -> &'static str {
+    "Their own copy of the scale, rescaled (default)"
+}
+
+/// Reuse an existing scale whose factor already matches, used on `pages`
+/// (1-based).
+#[must_use]
+pub fn shared_reuse(unit: Option<&str>, pages: &[usize]) -> String {
+    let unit = unit.map_or_else(String::new, |u| format!(" ({u})"));
+    let pages: Vec<String> = pages.iter().map(ToString::to_string).collect();
+    if pages.is_empty() {
+        format!("The matching scale{unit} already in the file")
+    } else {
+        format!(
+            "The matching scale{unit} already used on {} {}",
+            if pages.len() == 1 { "sheet" } else { "sheets" },
+            pages.join(", ")
+        )
+    }
+}
+
+/// Why no reuse choice is offered.
+#[must_use]
+pub const fn shared_no_match() -> &'static str {
+    "No scale already in the file has the factor the scaled sheets need, so they get their own copy."
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

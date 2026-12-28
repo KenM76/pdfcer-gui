@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 59d5bf3c667e60cebfdb413b2c34974e3393d090
+# baseline: 3eab0450de1511715836f5089fd09b0b7638bc34
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 15528
+# items: 14828
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_3d::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -73,6 +73,17 @@ exempt pdfcer-3d variant pdfcer_3d::error::PrcError::TooManyElements -- the read
 exempt pdfcer-3d variant pdfcer_3d::model::AssembleError::Damaged -- the refusal of a model with nothing drawable left once its damaged data is dropped; `pdfcer_gui_3d::assembly::assemble_as` passes it, as every AssembleError it does not map, to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence with its reasons.
 exempt pdfcer-3d variant pdfcer_3d::model::AssembleError::PlacedTooLarge -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_3d::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
 exempt pdfcer-3d variant pdfcer_3d::render::RenderError::TooMuchWork -- the raster work ceiling; `pdfcer_gui_3d::model3d::picture` shows every RenderError through `view_render_failed(&error.to_string())`, so the operator reads the engine's own sentence naming the limit, and there is nothing to choose.
+exempt pdfcer-annot module pdfcer_annot::annot::flags -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::annot::links -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::annot::methods -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::annot::page -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::annot::stamp_label -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::annot::text -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::outline::clip -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::outline::dest_reader -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::outline::destination -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::outline::diagnostics -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::outline::read -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-core const pdfcer_core::ocr::engine_paddle::DETECTION_CONFIG -- PaddleOCR detection post-processing tuning read by the engine from the model's own det.yml; nothing here chooses it, and a recognised page arrives through OcrRunner.
 exempt pdfcer-core const pdfcer_core::ocr::vl_decode::MAX_PERIOD -- the engine's periodic-loop stop tuning inside PaddleOCR-VL decoding; nothing here chooses it, and a stopped decode arrives in `OcrRunner::disclosure`, shown verbatim.
 exempt pdfcer-core const pdfcer_core::ocr::vl_decode::MAX_VARYING_PREFIX -- the engine's loop-stop tuning inside PaddleOCR-VL decoding; nothing here chooses it, and a stopped decode arrives as the engine's own warning, shown verbatim.
@@ -134,6 +145,15 @@ exempt pdfcer-core method pdfcer_core::document::Document::hybrid_partition -- t
 exempt pdfcer-core method pdfcer_core::edit::EditSession::search_and_mark_redactions_by_pattern -- the UNSTYLED convenience spelling of a verb this shell already calls. `Pass 296.3` (`90576a8`) made `search_and_mark_redactions_by_pattern_styled` the single implementation and left this one delegating to it with `RedactAppearance::default()`; `app::actions::redact` calls the styled form because the shell always HAS an appearance -- the operator's redaction fill and overlay text are a control, not a default -- and because the styled form is the one whose return this shell reads BOTH fields of (`created` and `diagnostics`). Calling the unstyled one would silently paint the engine's default black and would throw away nothing, since both return the same `RedactionMarking`; it is the appearance that makes it wrong. Exempted as an ALTERNATE SPELLING this shell will never hold, not as a capability it declined. DELETE THIS LINE if the styled verb is ever narrowed such that the plain one stops being a strict subset of it.
 exempt pdfcer-core method pdfcer_core::edit::PasswordPurgeOutcome::changed -- whether the purge verb changed anything. The shell decides from the before-and-after scan instead, because a value only in an earlier revision is removed by the rewrite while this reads false.
 exempt pdfcer-core method pdfcer_core::edit::Visibility::apply_to -- the bit arithmetic under `WidgetEdit` visibility, which this shell sets by `Visibility` variant through the builder; it never holds a raw `/F` word to apply one to.
+exempt pdfcer-core method pdfcer_core::edit::checkpoint::RevisionMut::rollback -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::history_transfer::RevisionMut::import_history -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::optimize::EditSession::optimize_mut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::pdfa_convert::EditSession::pdfa_mut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::pdfua_fix::OutputMut::set_document_language -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::pdfua_fix::OutputMut::set_pdfua_tab_order -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::pdfua_title::OutputMut::set_display_doc_title -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::pdfua_title::OutputMut::write_pdfua_identification -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core method pdfcer_core::edit::undo_fold::HistoryMut::coalesce_last_same -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
 exempt pdfcer-core method pdfcer_core::font_embed::FontEmbedPlan::to_unicode_cmap -- the CMap text an embed plan writes into the file. The shell never builds or inspects an embed plan's streams; it hands the plan's owner a font and reads the report.
 exempt pdfcer-core method pdfcer_core::ocr::engine_paddle::PaddleEngine::detection_params -- PaddleOCR detection post-processing tuning read by the engine from the model's own det.yml; nothing here chooses it, and a recognised page arrives through OcrRunner.
 exempt pdfcer-core method pdfcer_core::ocr::vl_page::RegionRead::edges_from_gutters -- how the engine placed an OCR table's cell boxes; the engine words it itself in `paddle_vl_layout_disclosure`, which reaches the operator verbatim through `OcrRunner::disclosure`, and this shell never holds a `LayoutReading`.
@@ -173,6 +193,7 @@ exempt pdfcer-core module pdfcer_core::edit::node_handle -- the feature handle t
 exempt pdfcer-core module pdfcer_core::edit::object_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
 exempt pdfcer-core module pdfcer_core::edit::ocr_bates -- one of the per-topic impl files `EditSession` was split into; every method in it was reviewed at `pdfcer_core::edit::EditSession::<name>` and the shell calls it on `EditSession` unchanged, so the module adds no API.
 exempt pdfcer-core module pdfcer_core::edit::outline_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
+exempt pdfcer-core module pdfcer_core::edit::output -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-core module pdfcer_core::edit::page_artwork -- a private module whose `PlacedPageContent` the engine re-exports from `pdfcer_core::edit`; `pdfcer_gui_objects::actions::pagecontent` reads it through that path after `place_page_content`, and the private path cannot be named from here.
 exempt pdfcer-core module pdfcer_core::edit::page_content -- one of the per-topic impl files `EditSession` was split into; every method in it was reviewed at `pdfcer_core::edit::EditSession::<name>` and the shell calls it on `EditSession` unchanged, so the module adds no API.
 exempt pdfcer-core module pdfcer_core::edit::page_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
@@ -181,7 +202,9 @@ exempt pdfcer-core module pdfcer_core::edit::read -- one of the per-topic impl f
 exempt pdfcer-core module pdfcer_core::edit::redact_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
 exempt pdfcer-core module pdfcer_core::edit::refusals -- one of the per-topic impl files `EditSession` was split into; every method in it was reviewed at `pdfcer_core::edit::EditSession::<name>` and the shell calls it on `EditSession` unchanged, so the module adds no API.
 exempt pdfcer-core module pdfcer_core::edit::region -- the region verbs moved out of the engine's vector module: the same items were reviewed at their previous path, and the shell reaches them as session methods and through the old re-exports.
+exempt pdfcer-core module pdfcer_core::edit::revision -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-core module pdfcer_core::edit::save -- one of the per-topic impl files `EditSession` was split into; every method in it was reviewed at `pdfcer_core::edit::EditSession::<name>` and the shell calls it on `EditSession` unchanged, so the module adds no API.
+exempt pdfcer-core module pdfcer_core::edit::settings -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-core module pdfcer_core::edit::sign_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
 exempt pdfcer-core module pdfcer_core::edit::text_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
 exempt pdfcer-core module pdfcer_core::edit::three_d_handle -- the feature handle the shell is migrating its EditSession calls onto (X166); reached as an accessor on the session, so the file's module path is the engine's layout, never named here.
@@ -193,6 +216,12 @@ exempt pdfcer-core struct pdfcer_core::ocr::vl_page::TableEdges -- how the engin
 exempt pdfcer-core struct pdfcer_core::outline::OutlineClipLoss -- the loss report of the bookmark clip's byte codec; this shell carries an `OutlineClip` live in `canvas::clipboard::Clipped::Outline` and never serialises one, so nothing it does can cut or skip a bookmark.
 exempt pdfcer-core struct pdfcer_core::parser::DuplicateKeyRecord -- the parser's own untagged record of one duplicate-key decision (key, kept, discarded). This shell wants all three facts and already has them, one layer up and better: `document::LoadAnomaly::DuplicateDictKey` carries the same three PLUS the `ObjId` they came from, and `app::status::anomalies` reads it live at draw time to say which object contradicted itself. The record cannot answer that -- the engine tags it with the object as it carries it out of the parser -- so a shell that reached for `DuplicateKeyRecord` would be trading down to the version with the object number missing. Exempted as a TYPE this shell should not name, not as a fact it does not want.
 exempt pdfcer-core struct pdfcer_core::xref::HybridPartition -- xref-internal plumbing that is public only because `pub mod xref;` publishes the whole module. It exists to answer ONE question, and the writer is the only thing that asks it: `is_reproducible()` gates `writer::save`'s full rewrite, and `Document`'s own field holding it is PRIVATE, read at writer/save.rs and nowhere else. The single public accessor `Document::hybrid_partition()` hands out a reference to it, so this shell COULD hold one -- and would learn nothing an operator can act on, because the only outcome that reaches him is already carried by `WriteError::HybridFullRewrite`, which this shell renders today (O157). Its two fields are a set of hidden object numbers and a did-the-XRefStm-parse flag: file-structure facts about SS 7.5.8.4, not document facts. DELETE THIS LINE if a surface ever needs to say WHICH objects a hybrid file hides -- that is the one thing in here the refusal variant does not carry.
+exempt pdfcer-core type pdfcer_core::edit::apply_fixup::PreflightMut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core type pdfcer_core::edit::deskew::DeskewMut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core type pdfcer_core::edit::emf::ImportMut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core type pdfcer_core::edit::optimize::OptimizeMut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core type pdfcer_core::edit::optimize::OptimizeView -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-core type pdfcer_core::edit::pdfa_convert::PdfaMut -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
 exempt pdfcer-core variant pdfcer_core::edit::CommandKind::ClearPageContent -- the undo-history kind of `clear_page_content`; the print dialog calls it only on its own throwaway copy, whose history nobody reads or words.
 exempt pdfcer-core variant pdfcer_core::edit::CommandKind::ImportEditable -- the undo entry a compile records. `app::actions::history` traces every undo kind by its Debug name and words no kind, so no table here needs a row for it.
 exempt pdfcer-core variant pdfcer_core::edit::CommandKind::PurgePasswordValues -- the undo entry the purge records. The purge runs on a throwaway session whose bytes become a separate file, so this entry never reaches the open document's undo stack or its history labels.
@@ -210,14 +239,58 @@ exempt pdfcer-core variant pdfcer_core::page_tree::PageTreeError::BadResources -
 exempt pdfcer-core variant pdfcer_core::vector::edit::VectorEditError::DuplicateObjectInMove -- the panel builds its move list from a selection, which holds each object once, so it never names an index twice; were it to, the funnel shows the engine's own Display sentence, and matching the variant would only re-word it.
 exempt pdfcer-core variant pdfcer_core::vector::edit::VectorEditError::EmptyTextRunMove -- `move_text_runs` handed no runs. Unreachable from here by construction: `canvas::moving::run_move` returns before building the move when no line is selected, so there is no sentence for the operator to read.
 exempt pdfcer-core variant pdfcer_core::vector::edit::VectorEditError::TransformInsideTextObject -- a transform asked to act inside a text object. The shell transforms whole objects only; this reaches the operator through `EditRefusal`'s generic arm if the engine ever answers it, and it names no act the operator can take differently.
+exempt pdfcer-dimension module pdfcer_dimension::group::kind -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-dimension module pdfcer_dimension::group::measure -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-dimension module pdfcer_dimension::group::model -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-dimension module pdfcer_dimension::group::placement -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-dimension module pdfcer_dimension::group::transform -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-dimension module pdfcer_dimension::sidecar::values -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-emf field pdfcer_emf::vector_census::EmfNotFlat::soft_mask_image -- a cause in the EMF writer's not-flat census, which this shell never reads; export and print word the outcome through `EmfCounts` and the engine's own sentences.
 exempt pdfcer-emf module pdfcer_emf::text -- the planner under EMF export with text kept as text; the shell sets EmfOptions and words the export's outcome, and never plans a run itself.
+exempt pdfcer-fontsub module pdfcer_fontsub::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms method pdfcer_forms::verbs::form_handle::FormsHost::plan_adopt_preview -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::field_set -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::guards -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::maintain -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::regroup -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::rich_runs -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::widget_angle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-image-codec module pdfcer_image_codec::codec -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-image-codec module pdfcer_image_codec::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-import method pdfcer_import::verbs::place::PlaceHost::on_layer_if -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
+exempt pdfcer-import module pdfcer_import::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-model method pdfcer_model::graph::ObjectGraph::unreadable_in_chain -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
+exempt pdfcer-model method pdfcer_model::graph::ObjectGraph::unreadable_object -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
+exempt pdfcer-model module pdfcer_model::document::access -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model module pdfcer_model::document::encryption -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model module pdfcer_model::document::load_options -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model module pdfcer_model::document::open -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model module pdfcer_model::writer::dirty -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model module pdfcer_model::writer::options -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-optimize module pdfcer_optimize::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-optimize module pdfcer_optimize::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-password-history const pdfcer_password_history::MAX_VALUE_BYTES -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
+exempt pdfcer-password-history const pdfcer_password_history::MAX_VALUE_ELEMENTS -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
+exempt pdfcer-preflight module pdfcer_preflight::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-print const pdfcer_print::imposition::POSTER_MARK_GAP_PT -- the gap the engine leaves between a poster tile's image and its cut marks. The shell draws the marks from the tile's own `marks` and `label_rect`, which already include it; restating the gap here would be a second copy of the geometry.
 exempt pdfcer-print method pdfcer_print::compose::raster::RasterSheet::image_rect_pt -- reads back the placement `service::raster_pdf` itself passed to `placed`; the shell never needs it returned.
 exempt pdfcer-print method pdfcer_print::finishing::print_schema::Bin::feature -- the Print Schema feature a finishing choice is asked under. The engine picks it, writes it into the delta ticket and refuses a driver that drops it; the print dialog offers the choice and shows the refusal, and has no use for the driver's feature name.
 exempt pdfcer-print method pdfcer_print::finishing::print_schema::Capabilities::lists -- the Print Schema feature a finishing choice is asked under. The engine picks it, writes it into the delta ticket and refuses a driver that drops it; the print dialog offers the choice and shows the refusal, and has no use for the driver's feature name.
 exempt pdfcer-print method pdfcer_print::finishing::print_schema::Capabilities::punch_feature -- the Print Schema feature a finishing choice is asked under. The engine picks it, writes it into the delta ticket and refuses a driver that drops it; the print dialog offers the choice and shows the refusal, and has no use for the driver's feature name.
 exempt pdfcer-print method pdfcer_print::finishing::print_schema::Capabilities::staple_feature -- the Print Schema feature a finishing choice is asked under. The engine picks it, writes it into the delta ticket and refuses a driver that drops it; the print dialog offers the choice and shows the refusal, and has no use for the driver's feature name.
+exempt pdfcer-print module pdfcer_print::caps -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::configuration -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::device -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::features -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::imposition::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::imposition::poster -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::job -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::placement -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-print module pdfcer_print::spool -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-redact fn pdfcer_redact::offpage::grow_to_drawn -- X191's widening of a band to cover content drawn off the page, inside the redaction surgery; the result reaches this shell only as `RedactionReport::unplaced_removed`, which the redact-prepared trace prints.
+exempt pdfcer-redact module pdfcer_redact::outside -- X191's census of content a region cut cannot place (soft masks, pattern cells, Type 3 procedures); its counts reach this shell as `RedactionReport` and `RegionReport` fields, which the redact-prepared and snapshot-save-pdf traces print and `has_residuals` gates on.
+exempt pdfcer-redact module pdfcer_redact::uses -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render const pdfcer_render::page_budget::BLENDED_PAINT_WEIGHT -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
 exempt pdfcer-render const pdfcer_render::page_budget::COVERAGE_PER_CANVAS -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
 exempt pdfcer-render const pdfcer_render::page_budget::MESH_PIXEL_WEIGHT -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
@@ -248,11 +321,18 @@ exempt pdfcer-render field pdfcer_render::shading::GradientSpec::cmyk -- a field
 exempt pdfcer-render field pdfcer_render::shading::GradientSpec::overprint -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::shading::GradientSpec::spot -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::shading::GradientSpec::spots -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
+exempt pdfcer-render field pdfcer_render::shading::Shading::background_rgb -- a shading pattern's /Background inside the rasterizer (G357); this shell holds no Shading and sees the fill only as rendered pixels.
 exempt pdfcer-render fn pdfcer_render::svg_text::uniform_paint_edges -- an internal test the SVG text writer applies to a run's paint; the shell hands pages to the SVG export verb and never inspects a run's paint.
 exempt pdfcer-render method pdfcer_render::text::TextState::clips -- whether the current text rendering mode (Tr 4-7) adds glyphs to the clip. The rasteriser consumes it while painting; the shell holds no TextState and draws only what the renderer returns.
 exempt pdfcer-render method pdfcer_render::text::TextState::text_space_params -- the interpreter's §9.4.4 text-space matrix, shared by its glyph placement and the Type 3 glyph CTM. This shell never interprets a text state; it reads glyph boxes from extraction and pixels from the renderer.
+exempt pdfcer-render module pdfcer_render::canvas::brush -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-render module pdfcer_render::cid_cmap -- the rasterizer's embedded CID CMap and vertical-writing reader (G357 conformance fixes); this shell constructs no CMap and sees vertical text only as rendered pixels.
+exempt pdfcer-render module pdfcer_render::entry -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-render module pdfcer_render::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::gouraud::bands -- the rasterizer's banding of Gouraud shadings into flat quads; this shell holds no shading and sees the result only as rendered pixels.
+exempt pdfcer-render module pdfcer_render::limits -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::print_face -- the font rebuild under pdfcer_emf::print_text; the print route reaches it only through that module, which ENGINE_BACKLOG.md carries as wanted.
+exempt pdfcer-render module pdfcer_render::region -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::shading::spot_ramp -- the shading interpreter's spot-colour ramp sampling; this shell holds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render variant pdfcer_render::font::subset::SubsetError::Cff2NotSupported -- a refusal this shell words through the engine's own Display text: `app::actions::textstyle::donor_plan` and `handsign::typed` both map every `plan_subset` error with `to_string()`, so no variant is matched here and none needs a sentence of ours.
 exempt pdfcer-render variant pdfcer_render::icc::IccUnmodelled::DestinationUnparsed -- a reason for one refused embedded colour profile; this shell reads the four per-reason `Diagnostics` counts the engine folds from it (`pdfcer_gui_printdialog::print::route::profile_reasons`), never the enum itself.
@@ -263,6 +343,34 @@ exempt pdfcer-render variant pdfcer_render::image::ImageError::AllocationFailed 
 exempt pdfcer-render variant pdfcer_render::image::ImageError::Cancelled -- used only inside the interpreter's image route; a cancelled render reaches this shell as `RenderError::Cancelled`, which the render worker already treats as no result.
 exempt pdfcer-render variant pdfcer_render::mask::MaskRefusal::AllocationFailed -- an image refused because the allocator declined its buffer; the engine counts it in `Diagnostics::images_unsupported`, which the status line already reports as an image not drawn.
 exempt pdfcer-render variant pdfcer_render::mesh::Shade::Spot -- a mesh vertex colour inside the rasterizer: the shading-mesh interpreter builds and interpolates Shade values and composites them; this shell holds no mesh, constructs no Shade, and sees the result only as rendered pixels.
+exempt pdfcer-settings module pdfcer_settings::byte_size -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-settings module pdfcer_settings::parse -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-settings module pdfcer_settings::report -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-settings module pdfcer_settings::store -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-settings module pdfcer_settings::write -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-sign module pdfcer_sign::signing_read -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector method pdfcer_vector::verbs::host::ObjectHost::page_generation -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
+exempt pdfcer-vector method pdfcer_vector::verbs::objects_handle::ObjectsHost::paste_on_layer -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
+exempt pdfcer-vector method pdfcer_vector::verbs::objects_handle::ObjectsMut::nodes -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::bake -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::group -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::preview -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::respan -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::restyle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::annot_handle::snap -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::form_copy -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::form_group -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::form_paint -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::form_transform -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::group -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::marks -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::paste -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::restack -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::snap -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::stroke_style -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::objects_handle::unshare -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector module pdfcer_vector::verbs::paste_dimension -- `paste_clip_dimension` was a paste helper in `pdfcer_core::edit` at v0.200.0; the shell pastes ce dimensions through `session.objects_mut().paste_objects`, which calls it, and has no reason to call the helper directly.
+exempt pdfcer-xfa module pdfcer_xfa::layout::types -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 
 pdfcer-3d const pdfcer_3d::illuminance::MAX_ILLUMINANCE_RAYS
 pdfcer-3d const pdfcer_3d::illuminance::MAX_ILLUMINANCE_SAMPLES
@@ -1000,12 +1108,8 @@ pdfcer-3d-nav variant pdfcer_3d_nav::saved::NotInside::NoStandingPoint
 pdfcer-3d-nav variant pdfcer_3d_nav::saved::NotInside::Outside
 pdfcer-annot const pdfcer_annot::outline::MAX_OUTLINE_DEPTH
 pdfcer-annot const pdfcer_annot::outline::MAX_OUTLINE_ITEMS
-pdfcer-annot const pdfcer_annot::outline::OUTLINE_CLIP_MAGIC
 pdfcer-annot const pdfcer_annot::widget_frame::ANGLE_EPS
 pdfcer-annot enum pdfcer_annot::annot::Appearance
-pdfcer-annot enum pdfcer_annot::annot::ReplyType
-pdfcer-annot enum pdfcer_annot::annot::RichText
-pdfcer-annot enum pdfcer_annot::annot::StampSizeSource
 pdfcer-annot enum pdfcer_annot::annot::appearance_kind::AppearanceKind
 pdfcer-annot enum pdfcer_annot::annot_change::AnnotationDeletionRoute
 pdfcer-annot enum pdfcer_annot::annot_change::ArrayOrderGoverns
@@ -1016,10 +1120,6 @@ pdfcer-annot enum pdfcer_annot::options::FreeTextC
 pdfcer-annot enum pdfcer_annot::options::MissingAppearanceState
 pdfcer-annot enum pdfcer_annot::options::QuadPointOrder
 pdfcer-annot enum pdfcer_annot::options::RichStylePrecedence
-pdfcer-annot enum pdfcer_annot::outline::DestView
-pdfcer-annot enum pdfcer_annot::outline::Destination
-pdfcer-annot enum pdfcer_annot::outline::OutlineClipError
-pdfcer-annot enum pdfcer_annot::outline::RemoteTarget
 pdfcer-annot enum pdfcer_annot::outline_change::OutlinePlacement
 pdfcer-annot enum pdfcer_annot::region_mark::RegionKind
 pdfcer-annot enum pdfcer_annot::style::BorderStyle
@@ -1058,15 +1158,6 @@ pdfcer-annot field pdfcer_annot::annot::Annotation::state_model
 pdfcer-annot field pdfcer_annot::annot::Annotation::subtype
 pdfcer-annot field pdfcer_annot::annot::Annotation::title
 pdfcer-annot field pdfcer_annot::annot::Annotation::vertices
-pdfcer-annot field pdfcer_annot::annot::LinkDestination::annots_index
-pdfcer-annot field pdfcer_annot::annot::LinkDestination::destination
-pdfcer-annot field pdfcer_annot::annot::LinkDestination::id
-pdfcer-annot field pdfcer_annot::annot::LinkDestination::rect
-pdfcer-annot field pdfcer_annot::annot::PageLinks::links
-pdfcer-annot field pdfcer_annot::annot::PageLinks::links_without_destination
-pdfcer-annot field pdfcer_annot::annot::StampLabelParameters::label
-pdfcer-annot field pdfcer_annot::annot::StampLabelParameters::size
-pdfcer-annot field pdfcer_annot::annot::StampLabelParameters::size_source
 pdfcer-annot field pdfcer_annot::annot::appearance_kind::SelectedAppearance::appearance
 pdfcer-annot field pdfcer_annot::annot::appearance_kind::SelectedAppearance::fell_back_to_normal
 pdfcer-annot field pdfcer_annot::annot::appearance_kind::SelectedAppearance::highlight_overrides_down
@@ -1126,37 +1217,6 @@ pdfcer-annot field pdfcer_annot::markup_note::MarkupStyleSupport::takes_endings
 pdfcer-annot field pdfcer_annot::markup_note::MarkupStyleSupport::takes_interior
 pdfcer-annot field pdfcer_annot::outline::Outline::diagnostics
 pdfcer-annot field pdfcer_annot::outline::Outline::items
-pdfcer-annot field pdfcer_annot::outline::OutlineClip::items
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::children
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::color
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::destination
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::open
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::style_flags
-pdfcer-annot field pdfcer_annot::outline::OutlineClipItem::title
-pdfcer-annot field pdfcer_annot::outline::OutlineClipLoss::cut_at_depth
-pdfcer-annot field pdfcer_annot::outline::OutlineClipLoss::skipped_malformed
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::count_disagreements
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::cross_namespace_resolutions
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::cycles_broken
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::declared_root_count
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::depth_truncations
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::dest_and_action_both_present
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::item_budget_exhausted
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::items
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::malformed_views
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::max_depth
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::named_destinations_defined
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::non_reference_links
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::open_state_defaulted
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::page_tree_error
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::root_count_disagreement
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::titles_inexact
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::titles_unreadable
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::unknown_views
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::unmapped_pages
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::unreadable_actions
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::unreadable_items
-pdfcer-annot field pdfcer_annot::outline::OutlineDiagnostics::unresolved_names
 pdfcer-annot field pdfcer_annot::outline::OutlineItem::children
 pdfcer-annot field pdfcer_annot::outline::OutlineItem::color
 pdfcer-annot field pdfcer_annot::outline::OutlineItem::declared_count
@@ -1206,18 +1266,6 @@ pdfcer-annot field pdfcer_annot::widget_frame::FreeTurn::degrees
 pdfcer-annot field pdfcer_annot::widget_frame::FreeTurn::h
 pdfcer-annot field pdfcer_annot::widget_frame::FreeTurn::w
 pdfcer-annot fn pdfcer_annot::annot::appearance_kind::select_appearance
-pdfcer-annot fn pdfcer_annot::annot::need_appearances
-pdfcer-annot fn pdfcer_annot::annot::page_annotations
-pdfcer-annot fn pdfcer_annot::annot::page_annotations_with
-pdfcer-annot fn pdfcer_annot::annot::page_link_destinations
-pdfcer-annot fn pdfcer_annot::annot::rich_text_in
-pdfcer-annot fn pdfcer_annot::annot::rotation_degrees
-pdfcer-annot fn pdfcer_annot::annot::stamp_label_parameters_in
-pdfcer-annot fn pdfcer_annot::outline::dest_array
-pdfcer-annot fn pdfcer_annot::outline::file_spec_bytes
-pdfcer-annot fn pdfcer_annot::outline::parse_outline
-pdfcer-annot fn pdfcer_annot::outline::read_launch_file
-pdfcer-annot fn pdfcer_annot::outline::read_outline
 pdfcer-annot fn pdfcer_annot::stamp_file::plan_stamp_names
 pdfcer-annot fn pdfcer_annot::stamp_file::read
 pdfcer-annot fn pdfcer_annot::stamp_file::stamp_name_string
@@ -1270,22 +1318,6 @@ pdfcer-annot fn pdfcer_annot::widget_frame::is_rotation
 pdfcer-annot fn pdfcer_annot::widget_frame::normalise
 pdfcer-annot fn pdfcer_annot::widget_frame::read_matrix
 pdfcer-annot fn pdfcer_annot::widget_frame::read_rect_array
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::hidden
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::invisible
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::locked
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::locked_contents
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::no_rotate
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::no_view
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::no_zoom
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::print
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::suppressed_on_screen
-pdfcer-annot method pdfcer_annot::annot::AnnotFlags::toggle_no_view
-pdfcer-annot method pdfcer_annot::annot::Annotation::appearance_rotation_degrees
-pdfcer-annot method pdfcer_annot::annot::Annotation::destination
-pdfcer-annot method pdfcer_annot::annot::Annotation::effective_reply_type
-pdfcer-annot method pdfcer_annot::annot::Annotation::is_group_subordinate
-pdfcer-annot method pdfcer_annot::annot::Annotation::is_widget
-pdfcer-annot method pdfcer_annot::annot::Annotation::subtype_label
 pdfcer-annot method pdfcer_annot::annot::appearance_kind::AppearanceKind::ap_key
 pdfcer-annot method pdfcer_annot::annot::prints::Annotation::prints
 pdfcer-annot method pdfcer_annot::annot_change::AnnotationDeletion::delegated
@@ -1300,35 +1332,11 @@ pdfcer-annot method pdfcer_annot::options::FreeTextC::settings_token
 pdfcer-annot method pdfcer_annot::options::MissingAppearanceState::settings_token
 pdfcer-annot method pdfcer_annot::options::QuadPointOrder::settings_token
 pdfcer-annot method pdfcer_annot::options::RichStylePrecedence::settings_token
-pdfcer-annot method pdfcer_annot::outline::DestView::rect
-pdfcer-annot method pdfcer_annot::outline::DestView::zoom_is_retain
-pdfcer-annot method pdfcer_annot::outline::Destination::kind_token
-pdfcer-annot method pdfcer_annot::outline::Destination::name_lossy
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::destination
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::destination_with_diagnostics
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::named
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::named_destination_count
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::named_destinations
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::new
-pdfcer-annot method pdfcer_annot::outline::DestinationReader::page_tree_error
 pdfcer-annot method pdfcer_annot::outline::Outline::flatten
 pdfcer-annot method pdfcer_annot::outline::Outline::visible_item_count
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::deepest_page
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::empty
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::from_bytes
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::from_bytes_with_loss
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::is_empty
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::len
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::new
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::to_bytes
-pdfcer-annot method pdfcer_annot::outline::OutlineClip::to_bytes_with_loss
-pdfcer-annot method pdfcer_annot::outline::OutlineClipItem::from_item
-pdfcer-annot method pdfcer_annot::outline::OutlineClipLoss::is_empty
-pdfcer-annot method pdfcer_annot::outline::OutlineDiagnostics::is_faithful
 pdfcer-annot method pdfcer_annot::outline::OutlineItem::is_bold
 pdfcer-annot method pdfcer_annot::outline::OutlineItem::is_italic
 pdfcer-annot method pdfcer_annot::outline::OutlineItem::page_index
-pdfcer-annot method pdfcer_annot::outline::RemoteTarget::page_index
 pdfcer-annot method pdfcer_annot::region_mark::RegionMark::changed
 pdfcer-annot method pdfcer_annot::region_mark::RegionMark::inserted_page
 pdfcer-annot method pdfcer_annot::stamp_file::StampCollection::is_stamp_file
@@ -1368,11 +1376,7 @@ pdfcer-annot method pdfcer_annot::verbs::outline::scratch::Scratch::new
 pdfcer-annot method pdfcer_annot::verbs::outline::scratch::Scratch::put
 pdfcer-annot method pdfcer_annot::verbs::outline::scratch::Scratch::splice
 pdfcer-annot method pdfcer_annot::verbs::outline::scratch::Scratch::unlink
-pdfcer-annot struct pdfcer_annot::annot::AnnotFlags
 pdfcer-annot struct pdfcer_annot::annot::Annotation
-pdfcer-annot struct pdfcer_annot::annot::LinkDestination
-pdfcer-annot struct pdfcer_annot::annot::PageLinks
-pdfcer-annot struct pdfcer_annot::annot::StampLabelParameters
 pdfcer-annot struct pdfcer_annot::annot::appearance_kind::SelectedAppearance
 pdfcer-annot struct pdfcer_annot::annot_change::AnnotationDeletion
 pdfcer-annot struct pdfcer_annot::annot_change::AnnotationFlagsChange
@@ -1384,12 +1388,7 @@ pdfcer-annot struct pdfcer_annot::annot_change::AnnotsReorder
 pdfcer-annot struct pdfcer_annot::markup_note::MarkupDateError
 pdfcer-annot struct pdfcer_annot::markup_note::MarkupNote
 pdfcer-annot struct pdfcer_annot::markup_note::MarkupStyleSupport
-pdfcer-annot struct pdfcer_annot::outline::DestinationReader
 pdfcer-annot struct pdfcer_annot::outline::Outline
-pdfcer-annot struct pdfcer_annot::outline::OutlineClip
-pdfcer-annot struct pdfcer_annot::outline::OutlineClipItem
-pdfcer-annot struct pdfcer_annot::outline::OutlineClipLoss
-pdfcer-annot struct pdfcer_annot::outline::OutlineDiagnostics
 pdfcer-annot struct pdfcer_annot::outline::OutlineItem
 pdfcer-annot struct pdfcer_annot::outline_change::OutlineMove
 pdfcer-annot struct pdfcer_annot::outline_change::OutlinePasteOutcome
@@ -1410,14 +1409,6 @@ pdfcer-annot type pdfcer_annot::verbs::group::IsDimension
 pdfcer-annot variant pdfcer_annot::annot::Appearance::None
 pdfcer-annot variant pdfcer_annot::annot::Appearance::Normal
 pdfcer-annot variant pdfcer_annot::annot::Appearance::StateUnresolved
-pdfcer-annot variant pdfcer_annot::annot::ReplyType::Group
-pdfcer-annot variant pdfcer_annot::annot::ReplyType::Other
-pdfcer-annot variant pdfcer_annot::annot::ReplyType::Reply
-pdfcer-annot variant pdfcer_annot::annot::RichText::Inline
-pdfcer-annot variant pdfcer_annot::annot::RichText::Stream
-pdfcer-annot variant pdfcer_annot::annot::StampSizeSource::DaUnreadable
-pdfcer-annot variant pdfcer_annot::annot::StampSizeSource::DeclaredInDa
-pdfcer-annot variant pdfcer_annot::annot::StampSizeSource::RecoveredFromAppearance
 pdfcer-annot variant pdfcer_annot::annot::appearance_kind::AppearanceKind::Down
 pdfcer-annot variant pdfcer_annot::annot::appearance_kind::AppearanceKind::Normal
 pdfcer-annot variant pdfcer_annot::annot::appearance_kind::AppearanceKind::Rollover
@@ -1461,26 +1452,6 @@ pdfcer-annot variant pdfcer_annot::options::QuadPointOrder::Counterclockwise
 pdfcer-annot variant pdfcer_annot::options::QuadPointOrder::ReadingOrder
 pdfcer-annot variant pdfcer_annot::options::RichStylePrecedence::DefaultAppearanceFirst
 pdfcer-annot variant pdfcer_annot::options::RichStylePrecedence::RichStyleFirst
-pdfcer-annot variant pdfcer_annot::outline::DestView::Absent
-pdfcer-annot variant pdfcer_annot::outline::DestView::Fit
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitB
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitBH
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitBV
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitH
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitR
-pdfcer-annot variant pdfcer_annot::outline::DestView::FitV
-pdfcer-annot variant pdfcer_annot::outline::DestView::Unknown
-pdfcer-annot variant pdfcer_annot::outline::DestView::Xyz
-pdfcer-annot variant pdfcer_annot::outline::Destination::Named
-pdfcer-annot variant pdfcer_annot::outline::Destination::NonNavigation
-pdfcer-annot variant pdfcer_annot::outline::Destination::Page
-pdfcer-annot variant pdfcer_annot::outline::Destination::Remote
-pdfcer-annot variant pdfcer_annot::outline::Destination::UnmappedPage
-pdfcer-annot variant pdfcer_annot::outline::OutlineClipError::Content
-pdfcer-annot variant pdfcer_annot::outline::OutlineClipError::NotAClip
-pdfcer-annot variant pdfcer_annot::outline::RemoteTarget::Named
-pdfcer-annot variant pdfcer_annot::outline::RemoteTarget::PageNumber
-pdfcer-annot variant pdfcer_annot::outline::RemoteTarget::Unknown
 pdfcer-annot variant pdfcer_annot::outline_change::OutlinePlacement::After
 pdfcer-annot variant pdfcer_annot::outline_change::OutlinePlacement::Before
 pdfcer-annot variant pdfcer_annot::outline_change::OutlinePlacement::FirstChild
@@ -1806,11 +1777,6 @@ pdfcer-core field pdfcer_core::build::BuildInfo::built_at
 pdfcer-core field pdfcer_core::build::BuildInfo::committed_at
 pdfcer-core field pdfcer_core::build::BuildInfo::revision
 pdfcer-core field pdfcer_core::build::BuildInfo::version
-pdfcer-core field pdfcer_core::edit::OcrPageLayer::page_index
-pdfcer-core field pdfcer_core::edit::OcrPageLayer::recognised
-pdfcer-core field pdfcer_core::edit::UnshareFormReport::copy
-pdfcer-core field pdfcer_core::edit::UnshareFormReport::original
-pdfcer-core field pdfcer_core::edit::UnshareFormReport::references_moved
 pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::changed
 pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::packet_created
 pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::source
@@ -1829,58 +1795,42 @@ pdfcer-core fn pdfcer_core::stamp_file::name_stamp_pages
 pdfcer-core method pdfcer_core::build::BuildInfo::current
 pdfcer-core method pdfcer_core::build::BuildInfo::is_complete
 pdfcer-core method pdfcer_core::build::BuildInfo::is_dirty
-pdfcer-core method pdfcer_core::edit::annot_group::AnnotationsMut::group_annotations
-pdfcer-core method pdfcer_core::edit::annot_group::AnnotationsMut::merge_annotation_groups
-pdfcer-core method pdfcer_core::edit::annot_group::AnnotationsMut::ungroup_annotations
-pdfcer-core method pdfcer_core::edit::annot_restyle::Annotations::marker_color
-pdfcer-core method pdfcer_core::edit::annot_restyle::AnnotationsMut::set_annot_opacity
-pdfcer-core method pdfcer_core::edit::annot_restyle::AnnotationsMut::set_marker_style
 pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::apply_fixup
 pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::apply_profile_fixups
+pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::preflight
+pdfcer-core method pdfcer_core::edit::apply_fixup::EditSession::preflight_mut
 pdfcer-core method pdfcer_core::edit::bake_appearances::EditSession::bake_missing_appearances
-pdfcer-core method pdfcer_core::edit::block_text::TextEdits::block_at_point
-pdfcer-core method pdfcer_core::edit::block_text::TextEdits::edit_block_text_preview
-pdfcer-core method pdfcer_core::edit::block_text::TextEditsMut::edit_block_text
-pdfcer-core method pdfcer_core::edit::checkpoint::EditSession::checkpoint
-pdfcer-core method pdfcer_core::edit::checkpoint::EditSession::rollback
+pdfcer-core method pdfcer_core::edit::checkpoint::Revision::checkpoint
 pdfcer-core method pdfcer_core::edit::content_mark::EditSession::hand_signatures
 pdfcer-core method pdfcer_core::edit::convert_colours::EditSession::convert_colours
+pdfcer-core method pdfcer_core::edit::convert_colours::super::convert_colours
 pdfcer-core method pdfcer_core::edit::deskew::EditSession::deskew_image
 pdfcer-core method pdfcer_core::edit::deskew::EditSession::deskew_image_with
+pdfcer-core method pdfcer_core::edit::deskew::EditSession::deskew_mut
 pdfcer-core method pdfcer_core::edit::deskew::EditSession::detect_image_skew
 pdfcer-core method pdfcer_core::edit::deskew::EditSession::page_scan_image
 pdfcer-core method pdfcer_core::edit::emf::AnnotationsMut::add_emf_stamp
 pdfcer-core method pdfcer_core::edit::emf::EditSession::add_emf
 pdfcer-core method pdfcer_core::edit::emf::EditSession::add_emf_on_layer
-pdfcer-core method pdfcer_core::edit::field_set::Forms::copy_fields
-pdfcer-core method pdfcer_core::edit::field_set::FormsMut::paste_fields
-pdfcer-core method pdfcer_core::edit::field_set::FormsMut::paste_fields_each
+pdfcer-core method pdfcer_core::edit::emf::EditSession::add_image
+pdfcer-core method pdfcer_core::edit::emf::EditSession::import_mut
 pdfcer-core method pdfcer_core::edit::flatten_transparency::EditSession::flatten_transparency
-pdfcer-core method pdfcer_core::edit::form_copy::ObjectsMut::copy_objects_in_form
-pdfcer-core method pdfcer_core::edit::form_group::ObjectsMut::group_objects_in_form
-pdfcer-core method pdfcer_core::edit::form_group::ObjectsMut::ungroup_form_in_form
-pdfcer-core method pdfcer_core::edit::form_paint::ObjectsMut::set_object_paint_in_form
-pdfcer-core method pdfcer_core::edit::form_paint::ObjectsMut::set_object_stroke_style_in_form
-pdfcer-core method pdfcer_core::edit::form_transform::ObjectsMut::transform_objects_each_in_form
-pdfcer-core method pdfcer_core::edit::form_transform::ObjectsMut::transform_objects_in_form
-pdfcer-core method pdfcer_core::edit::format_batch::TextEditsMut::format_texts
-pdfcer-core method pdfcer_core::edit::free_text_preview::Annotations::free_text_note_preview
-pdfcer-core method pdfcer_core::edit::group::ObjectsMut::group_objects
-pdfcer-core method pdfcer_core::edit::group::ObjectsMut::ungroup_form
+pdfcer-core method pdfcer_core::edit::flatten_transparency::super::flatten_transparency
 pdfcer-core method pdfcer_core::edit::hairlines::EditSession::fix_hairlines
-pdfcer-core method pdfcer_core::edit::history_transfer::EditSession::export_history
-pdfcer-core method pdfcer_core::edit::history_transfer::EditSession::import_history
+pdfcer-core method pdfcer_core::edit::history_transfer::Revision::export_history
 pdfcer-core method pdfcer_core::edit::image_replace::EditSession::replace_image
 pdfcer-core method pdfcer_core::edit::image_stamp::AnnotationsMut::add_image_stamp
 pdfcer-core method pdfcer_core::edit::ink_manager::EditSession::alias_ink
 pdfcer-core method pdfcer_core::edit::ink_manager::EditSession::inks
 pdfcer-core method pdfcer_core::edit::ink_manager::EditSession::spot_to_process
-pdfcer-core method pdfcer_core::edit::markup_respan::AnnotationsMut::respan_text_markup
-pdfcer-core method pdfcer_core::edit::markup_snap::Annotations::markup_snap_geometry
+pdfcer-core method pdfcer_core::edit::ink_manager::super::alias_ink
+pdfcer-core method pdfcer_core::edit::ink_manager::super::inks
+pdfcer-core method pdfcer_core::edit::ink_manager::super::spot_to_process
 pdfcer-core method pdfcer_core::edit::markup_snap::EditSession::page_snap_geometry
 pdfcer-core method pdfcer_core::edit::metadata_remove::Redactions::metadata_inventory
 pdfcer-core method pdfcer_core::edit::metadata_remove::RedactionsMut::remove_metadata
 pdfcer-core method pdfcer_core::edit::optimize::EditSession::apply_optimize
+pdfcer-core method pdfcer_core::edit::optimize::EditSession::optimize
 pdfcer-core method pdfcer_core::edit::optimize::EditSession::plan_optimize
 pdfcer-core method pdfcer_core::edit::optimize::EditSession::save_optimized
 pdfcer-core method pdfcer_core::edit::optimize_budget::EditSession::optimize_to_budget
@@ -1889,44 +1839,35 @@ pdfcer-core method pdfcer_core::edit::pdfa_convert::EditSession::convert_to_pdfa
 pdfcer-core method pdfcer_core::edit::pdfua_artifacts::EditSession::mark_untagged_as_artifacts
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::document_language
 pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::fix_pdfua
-pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::set_document_language
-pdfcer-core method pdfcer_core::edit::pdfua_fix::EditSession::set_pdfua_tab_order
-pdfcer-core method pdfcer_core::edit::pdfua_title::EditSession::set_display_doc_title
 pdfcer-core method pdfcer_core::edit::pdfua_title::EditSession::validate_pdfua
-pdfcer-core method pdfcer_core::edit::pdfua_title::EditSession::write_pdfua_identification
 pdfcer-core method pdfcer_core::edit::pdfx_convert::EditSession::convert_to_pdfx
 pdfcer-core method pdfcer_core::edit::print_decoration::EditSession::decorate_for_print
 pdfcer-core method pdfcer_core::edit::print_decoration::EditSession::decorated_for_print
 pdfcer-core method pdfcer_core::edit::print_decoration::EditSession::fork_for_print
 pdfcer-core method pdfcer_core::edit::print_decoration::PrintDecoration::is_empty
+pdfcer-core method pdfcer_core::edit::print_decoration::super::decorate_for_print
+pdfcer-core method pdfcer_core::edit::print_decoration::super::decorated_for_print
+pdfcer-core method pdfcer_core::edit::print_decoration::super::fork_for_print
 pdfcer-core method pdfcer_core::edit::print_ready::EditSession::to_print_ready_bytes
 pdfcer-core method pdfcer_core::edit::print_ready::EditSession::to_print_ready_bytes_with_layers
+pdfcer-core method pdfcer_core::edit::print_ready::super::to_print_ready_bytes
+pdfcer-core method pdfcer_core::edit::print_ready::super::to_print_ready_bytes_with_layers
 pdfcer-core method pdfcer_core::edit::printer_marks::EditSession::add_printer_marks
 pdfcer-core method pdfcer_core::edit::rc4_append::EditSession::encryption_refusal
 pdfcer-core method pdfcer_core::edit::rc4_append::EditSession::encryption_refusal_cause
 pdfcer-core method pdfcer_core::edit::rc4_append::EditSession::rc4_append
 pdfcer-core method pdfcer_core::edit::rc4_append::EditSession::set_rc4_append
-pdfcer-core method pdfcer_core::edit::recognised_block::TextEdits::edit_recognised_block_text_preview
-pdfcer-core method pdfcer_core::edit::recognised_block::TextEdits::recognised_block_at_point
-pdfcer-core method pdfcer_core::edit::recognised_block::TextEditsMut::edit_recognised_block_text
+pdfcer-core method pdfcer_core::edit::rc4_append::super::encryption_refusal
+pdfcer-core method pdfcer_core::edit::rc4_append::super::encryption_refusal_cause
+pdfcer-core method pdfcer_core::edit::rc4_append::super::rc4_append
+pdfcer-core method pdfcer_core::edit::rc4_append::super::set_rc4_append
 pdfcer-core method pdfcer_core::edit::redact_outside::RedactionsMut::mark_redaction_outside
-pdfcer-core method pdfcer_core::edit::regroup::FormsMut::move_widget_to_field
-pdfcer-core method pdfcer_core::edit::restack::ObjectsMut::restack_objects
-pdfcer-core method pdfcer_core::edit::rich_runs::FormsMut::fill_rich_text_field_runs
 pdfcer-core method pdfcer_core::edit::running_text::EditSession::stamp_running_text
-pdfcer-core method pdfcer_core::edit::snapshot::EditSession::snapshot
-pdfcer-core method pdfcer_core::edit::stroke_style::ObjectsMut::set_object_stroke_style
+pdfcer-core method pdfcer_core::edit::snapshot::Revision::snapshot
 pdfcer-core method pdfcer_core::edit::svg::AnnotationsMut::add_svg_stamp
 pdfcer-core method pdfcer_core::edit::svg::EditSession::add_svg
 pdfcer-core method pdfcer_core::edit::svg::EditSession::add_svg_on_layer
-pdfcer-core method pdfcer_core::edit::text_capability::TextEdits::edit_capability_for
-pdfcer-core method pdfcer_core::edit::text_form_reshape::TextEditsMut::merge_text_runs_in_form
-pdfcer-core method pdfcer_core::edit::text_form_reshape::TextEditsMut::set_text_run_width_in_form
-pdfcer-core method pdfcer_core::edit::text_form_reshape::TextEditsMut::split_text_object_in_form
-pdfcer-core method pdfcer_core::edit::text_form_reshape::TextEditsMut::text_object_split_plan_in_form
-pdfcer-core method pdfcer_core::edit::undo_fold::EditSession::coalesce_last_same
 pdfcer-core method pdfcer_core::edit::upscale_image::EditSession::upscale_image
-pdfcer-core method pdfcer_core::edit::widget_angle::FormsMut::turn_widget
 pdfcer-core method pdfcer_core::edit::xfa_fill::FormsMut::fill_xfa_field
 pdfcer-core method pdfcer_core::edit::xfa_fill::FormsMut::fill_xfa_field_at
 pdfcer-core method pdfcer_core::edit::xfa_materialize::FormsMut::materialize_merged_xfa
@@ -1935,9 +1876,7 @@ pdfcer-core method pdfcer_core::prepress::OverprintUse::asks
 pdfcer-core method pdfcer_core::prepress::OverprintUse::is_complete
 pdfcer-core struct pdfcer_core::build::BuildInfo
 pdfcer-core struct pdfcer_core::edit::EditSession
-pdfcer-core struct pdfcer_core::edit::OcrPageLayer
 pdfcer-core struct pdfcer_core::edit::SessionGraph
-pdfcer-core struct pdfcer_core::edit::UnshareFormReport
 pdfcer-core struct pdfcer_core::edit::pdfua_title::DocTitleOutcome
 pdfcer-core struct pdfcer_core::edit::print_decoration::PrintDecoration
 pdfcer-core struct pdfcer_core::edit::print_decoration::PrintDecorationReport
@@ -1946,6 +1885,7 @@ pdfcer-core type pdfcer_core::edit::AnnotationBatchOutcome
 pdfcer-core type pdfcer_core::edit::ButtonOutcome
 pdfcer-core type pdfcer_core::edit::FillOutcome
 pdfcer-core type pdfcer_core::edit::RichFillOutcome
+pdfcer-core type pdfcer_core::edit::apply_fixup::Preflight
 pdfcer-core type pdfcer_core::edit::print_ready::PrintReadyError
 pdfcer-core variant pdfcer_core::edit::pdfua_title::DocTitleSource::CopiedFromInfo
 pdfcer-core variant pdfcer_core::edit::pdfua_title::DocTitleSource::Existing
@@ -1963,7 +1903,6 @@ pdfcer-dimension const pdfcer_dimension::format_bounds::MAX_PLACES
 pdfcer-dimension const pdfcer_dimension::group::DEFAULT_GROUP_ID
 pdfcer-dimension const pdfcer_dimension::length_parse::MAX_LENGTH_INPUT_CHARS
 pdfcer-dimension const pdfcer_dimension::length_parse::MAX_LENGTH_VALUE
-pdfcer-dimension const pdfcer_dimension::sidecar::MAX_PAGE_VALUE
 pdfcer-dimension const pdfcer_dimension::sidecar::PIECE_KEYS
 pdfcer-dimension const pdfcer_dimension::sidecar::SIDECAR_VERSION
 pdfcer-dimension const pdfcer_dimension::units::NO_SCALE_DISCLOSURE
@@ -1978,7 +1917,6 @@ pdfcer-dimension enum pdfcer_dimension::centre::CentreMarkSize
 pdfcer-dimension enum pdfcer_dimension::centre::CentreSnapRole
 pdfcer-dimension enum pdfcer_dimension::centre_style::DashFit
 pdfcer-dimension enum pdfcer_dimension::group::DimStandard
-pdfcer-dimension enum pdfcer_dimension::group::DimensionKind
 pdfcer-dimension enum pdfcer_dimension::ids::ModelError
 pdfcer-dimension enum pdfcer_dimension::length_parse::LengthParseError
 pdfcer-dimension enum pdfcer_dimension::line_type::LineType
@@ -2060,14 +1998,6 @@ pdfcer-dimension field pdfcer_dimension::combine::Combined::retired_layers
 pdfcer-dimension field pdfcer_dimension::fit::FitCircle::center
 pdfcer-dimension field pdfcer_dimension::fit::FitCircle::radius
 pdfcer-dimension field pdfcer_dimension::fit::FitCircle::residual
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::anchors
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::annot
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::ap
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::group
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::id
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::kind
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::label_override
-pdfcer-dimension field pdfcer_dimension::group::DimensionRecord::style
 pdfcer-dimension field pdfcer_dimension::group::Group::format
 pdfcer-dimension field pdfcer_dimension::group::Group::id
 pdfcer-dimension field pdfcer_dimension::group::Group::name
@@ -2214,7 +2144,6 @@ pdfcer-dimension fn pdfcer_dimension::combine::combine
 pdfcer-dimension fn pdfcer_dimension::dash::opacity_in_range
 pdfcer-dimension fn pdfcer_dimension::fit::fit_circle_taubin
 pdfcer-dimension fn pdfcer_dimension::fit::fit_circle_taubin_refined
-pdfcer-dimension fn pdfcer_dimension::group::transform_kind
 pdfcer-dimension fn pdfcer_dimension::length_parse::parse_length
 pdfcer-dimension fn pdfcer_dimension::line_type::line_type_scale_in_range
 pdfcer-dimension fn pdfcer_dimension::measure_dict::build_measure_dict
@@ -2237,7 +2166,6 @@ pdfcer-dimension fn pdfcer_dimension::sidecar::serialize_kind
 pdfcer-dimension fn pdfcer_dimension::sidecar::serialize_model
 pdfcer-dimension fn pdfcer_dimension::sidecar::serialize_overrides
 pdfcer-dimension fn pdfcer_dimension::sidecar::sidecar_version
-pdfcer-dimension fn pdfcer_dimension::sidecar::usable_page_value
 pdfcer-dimension fn pdfcer_dimension::style::resolve_style
 pdfcer-dimension fn pdfcer_dimension::style::style_provenance
 pdfcer-dimension fn pdfcer_dimension::two_lines::author_from_two_lines
@@ -2348,40 +2276,6 @@ pdfcer-dimension method pdfcer_dimension::dash::DimDash::is_solid
 pdfcer-dimension method pdfcer_dimension::dash::DimDash::new
 pdfcer-dimension method pdfcer_dimension::dash::DimDash::pattern
 pdfcer-dimension method pdfcer_dimension::format_bounds::FractionMode::is_storable
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::axis_frame
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::caption_prefix
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::circular_text_distance
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::display_on
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::display_with
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::extension_reach
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::extension_segments
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::is_angular
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::is_area
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::label_anchor
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::linear_geometry
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::measured_points
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::placement_from_point
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::polyline
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::polyline_centroid
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::rotated
-pdfcer-dimension method pdfcer_dimension::group::DimensionKind::translated
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::delete_group
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::dimension
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::dimension_mut
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::dimensions
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::display
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::empty
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::group
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::group_mut
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::groups
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::label_override
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::member_count
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::members
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::new
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::remove_dimension
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::remove_group
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::set_group_scale
-pdfcer-dimension method pdfcer_dimension::group::DimensionModel::set_group_visible
 pdfcer-dimension method pdfcer_dimension::group::Group::new
 pdfcer-dimension method pdfcer_dimension::group::Group::unit
 pdfcer-dimension method pdfcer_dimension::ids::DimensionModel::add_dimension
@@ -2509,8 +2403,6 @@ pdfcer-dimension struct pdfcer_dimension::combine::Combined
 pdfcer-dimension struct pdfcer_dimension::dash::DimDash
 pdfcer-dimension struct pdfcer_dimension::fit::FitCircle
 pdfcer-dimension struct pdfcer_dimension::group::DimensionId
-pdfcer-dimension struct pdfcer_dimension::group::DimensionModel
-pdfcer-dimension struct pdfcer_dimension::group::DimensionRecord
 pdfcer-dimension struct pdfcer_dimension::group::Group
 pdfcer-dimension struct pdfcer_dimension::group::GroupId
 pdfcer-dimension struct pdfcer_dimension::length_parse::ParsedLength
@@ -2565,12 +2457,6 @@ pdfcer-dimension variant pdfcer_dimension::centre_style::DashFit::SolidTooShort
 pdfcer-dimension variant pdfcer_dimension::centre_style::DashFit::Stretched
 pdfcer-dimension variant pdfcer_dimension::group::DimStandard::Ansi
 pdfcer-dimension variant pdfcer_dimension::group::DimStandard::Iso
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::Angular
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::CentreLine
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::CentreMark
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::Circular
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::Linear
-pdfcer-dimension variant pdfcer_dimension::group::DimensionKind::Perimeter
 pdfcer-dimension variant pdfcer_dimension::ids::ModelError::DimensionIdsExhausted
 pdfcer-dimension variant pdfcer_dimension::ids::ModelError::GroupIdsExhausted
 pdfcer-dimension variant pdfcer_dimension::length_parse::LengthParseError::Empty
@@ -3891,6 +3777,7 @@ pdfcer-forms field pdfcer_forms::formcsv::CsvExport::neutralised_fields
 pdfcer-forms field pdfcer_forms::forms::AcroForm::append_only
 pdfcer-forms field pdfcer_forms::forms::AcroForm::calc_order
 pdfcer-forms field pdfcer_forms::forms::AcroForm::calc_order_count
+pdfcer-forms field pdfcer_forms::forms::AcroForm::cut_short
 pdfcer-forms field pdfcer_forms::forms::AcroForm::default_appearance
 pdfcer-forms field pdfcer_forms::forms::AcroForm::fields
 pdfcer-forms field pdfcer_forms::forms::AcroForm::groups
@@ -3922,6 +3809,7 @@ pdfcer-forms field pdfcer_forms::forms::Field::own_quadding
 pdfcer-forms field pdfcer_forms::forms::Field::parent
 pdfcer-forms field pdfcer_forms::forms::Field::partial_name
 pdfcer-forms field pdfcer_forms::forms::Field::quadding
+pdfcer-forms field pdfcer_forms::forms::Field::raw_value
 pdfcer-forms field pdfcer_forms::forms::Field::rich_value
 pdfcer-forms field pdfcer_forms::forms::Field::selected_indices
 pdfcer-forms field pdfcer_forms::forms::Field::shares_parent_name
@@ -4152,7 +4040,6 @@ pdfcer-forms field pdfcer_forms::verbs::field_paste::AcroFormJobs::calculation
 pdfcer-forms field pdfcer_forms::verbs::field_paste::AcroFormJobs::dr_fonts
 pdfcer-forms field pdfcer_forms::verbs::field_paste::AcroFormJobs::register_root
 pdfcer-forms field pdfcer_forms::verbs::field_paste::AcroFormJobs::sig_flag
-pdfcer-forms field pdfcer_forms::verbs::form_handle::Forms::session
 pdfcer-forms field pdfcer_forms::verbs::form_handle::FormsMut::session
 pdfcer-forms field pdfcer_forms::verbs::form_handle::delete::FieldCut::clip
 pdfcer-forms field pdfcer_forms::verbs::form_handle::delete::FieldCut::deletion
@@ -5651,31 +5538,11 @@ pdfcer-image-codec const pdfcer_image_codec::fixtures_jxl::JXL_RGBA_2X2_SAMPLES
 pdfcer-image-codec const pdfcer_image_codec::fixtures_jxl::JXL_RGB_2X2
 pdfcer-image-codec const pdfcer_image_codec::fixtures_jxl::JXL_RGB_2X2_SAMPLES
 pdfcer-image-codec enum pdfcer_image_codec::CmykJpegPolarity
-pdfcer-image-codec enum pdfcer_image_codec::Codec
-pdfcer-image-codec enum pdfcer_image_codec::CodecColorModel
-pdfcer-image-codec enum pdfcer_image_codec::ImageCodecError
 pdfcer-image-codec enum pdfcer_image_codec::evidence::DeclaredGeometry
 pdfcer-image-codec enum pdfcer_image_codec::limits::SizeLimit
 pdfcer-image-codec enum pdfcer_image_codec::sampling::MagnifyFilter
 pdfcer-image-codec enum pdfcer_image_codec::sampling::MaskResample
 pdfcer-image-codec enum pdfcer_image_codec::sampling::MinifyFilter
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::cmyk_image
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::cmyk_polarity_unverifiable
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::geometry_mismatch
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::jpx_palette_left_to_pdf
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::jpx_smask_in_data_preblended
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::jxl_nonstandard
-pdfcer-image-codec field pdfcer_image_codec::CodecNotes::lzw_framing_anomalies
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::bits_per_component
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::codec
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::color_model
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::components
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::embedded_alpha
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::height
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::icc_profile
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::notes
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::samples
-pdfcer-image-codec field pdfcer_image_codec::CodedImage::width
 pdfcer-image-codec field pdfcer_image_codec::jxl::JxlPixels::alpha
 pdfcer-image-codec field pdfcer_image_codec::jxl::JxlPixels::colour
 pdfcer-image-codec field pdfcer_image_codec::jxl::JxlPixels::colour_channels
@@ -5702,9 +5569,6 @@ pdfcer-image-codec fn pdfcer_image_codec::peak::codec_working_bytes
 pdfcer-image-codec fn pdfcer_image_codec::peak::predict_peak
 pdfcer-image-codec fn pdfcer_image_codec::row_bytes
 pdfcer-image-codec fn pdfcer_image_codec::terminal_codec
-pdfcer-image-codec method pdfcer_image_codec::Codec::allowed_inline
-pdfcer-image-codec method pdfcer_image_codec::Codec::is_self_describing
-pdfcer-image-codec method pdfcer_image_codec::Codec::name
 pdfcer-image-codec method pdfcer_image_codec::evidence::ImageCodecError::refusal_key
 pdfcer-image-codec method pdfcer_image_codec::limits::DecodeOptions::with_cmyk_jpeg_polarity
 pdfcer-image-codec method pdfcer_image_codec::limits::DecodeOptions::with_limits
@@ -5717,38 +5581,12 @@ pdfcer-image-codec method pdfcer_image_codec::peak::DecodeLimits::with_max_pixel
 pdfcer-image-codec method pdfcer_image_codec::sampling::MagnifyFilter::token
 pdfcer-image-codec method pdfcer_image_codec::sampling::MaskResample::settings_token
 pdfcer-image-codec method pdfcer_image_codec::sampling::MinifyFilter::settings_token
-pdfcer-image-codec struct pdfcer_image_codec::CodecNotes
-pdfcer-image-codec struct pdfcer_image_codec::CodedImage
 pdfcer-image-codec struct pdfcer_image_codec::jxl::JxlPixels
 pdfcer-image-codec struct pdfcer_image_codec::limits::DecodeOptions
 pdfcer-image-codec struct pdfcer_image_codec::peak::DecodeLimits
 pdfcer-image-codec struct pdfcer_image_codec::sampling::UnknownMagnifyFilter
 pdfcer-image-codec variant pdfcer_image_codec::CmykJpegPolarity::InvertOnApp14
 pdfcer-image-codec variant pdfcer_image_codec::CmykJpegPolarity::NeverInvert
-pdfcer-image-codec variant pdfcer_image_codec::Codec::Ccitt
-pdfcer-image-codec variant pdfcer_image_codec::Codec::Dct
-pdfcer-image-codec variant pdfcer_image_codec::Codec::Jbig2
-pdfcer-image-codec variant pdfcer_image_codec::Codec::Jpx
-pdfcer-image-codec variant pdfcer_image_codec::Codec::Jxl
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Bilevel
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Cmyk
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Gray
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Rgb
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Unknown
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Unspecified
-pdfcer-image-codec variant pdfcer_image_codec::CodecColorModel::Untransformed3
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::AllocationFailed
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::BrotliNotAllowedInline
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::Cancelled
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::CodecNotTerminal
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::Corrupt
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::DeclaredGeometryExceedsData
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::DeclaredSizeExceedsStream
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::FeatureUnsupported
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::Filter
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::LimitExceeded
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::NotAllowedInline
-pdfcer-image-codec variant pdfcer_image_codec::ImageCodecError::Unsupported
 pdfcer-image-codec variant pdfcer_image_codec::evidence::DeclaredGeometry::Pixels
 pdfcer-image-codec variant pdfcer_image_codec::evidence::DeclaredGeometry::Rows
 pdfcer-image-codec variant pdfcer_image_codec::evidence::DeclaredGeometry::Tiles
@@ -6196,8 +6034,6 @@ pdfcer-model enum pdfcer_model::crypto::standard::EncryptionUnsupported
 pdfcer-model enum pdfcer_model::crypto::standard::PermissionBit
 pdfcer-model enum pdfcer_model::device_color::Color
 pdfcer-model enum pdfcer_model::document::DocError
-pdfcer-model enum pdfcer_model::document::LoadAnomaly
-pdfcer-model enum pdfcer_model::document::UnreadableObjectPolicy
 pdfcer-model enum pdfcer_model::document::encryption_refusal::EncryptedRefusal
 pdfcer-model enum pdfcer_model::editable::EditableError
 pdfcer-model enum pdfcer_model::editable::ExportBase
@@ -6224,12 +6060,7 @@ pdfcer-model enum pdfcer_model::recover::TrailerSource
 pdfcer-model enum pdfcer_model::source::ResourceCategory
 pdfcer-model enum pdfcer_model::source::SourceError
 pdfcer-model enum pdfcer_model::view::StreamSource
-pdfcer-model enum pdfcer_model::writer::EditedStreamCompression
-pdfcer-model enum pdfcer_model::writer::ProducerPolicy
-pdfcer-model enum pdfcer_model::writer::Rc4Append
-pdfcer-model enum pdfcer_model::writer::TrailingEol
 pdfcer-model enum pdfcer_model::writer::WriteError
-pdfcer-model enum pdfcer_model::writer::XrefEntryEol
 pdfcer-model enum pdfcer_model::writer::content::LineCap
 pdfcer-model enum pdfcer_model::writer::content::LineJoin
 pdfcer-model enum pdfcer_model::writer::content::Paint
@@ -6268,13 +6099,6 @@ pdfcer-model field pdfcer_model::crypto::standard::EncryptionConfig::u
 pdfcer-model field pdfcer_model::crypto::standard::EncryptionConfig::version
 pdfcer-model field pdfcer_model::crypto::standard::Permissions::raw
 pdfcer-model field pdfcer_model::crypto::standard::Permissions::revision
-pdfcer-model field pdfcer_model::document::DocumentEncryption::auth
-pdfcer-model field pdfcer_model::document::DocumentEncryption::config
-pdfcer-model field pdfcer_model::document::DocumentEncryption::perms
-pdfcer-model field pdfcer_model::document::LoadOptions::duplicate_keys
-pdfcer-model field pdfcer_model::document::LoadOptions::stream_lengths
-pdfcer-model field pdfcer_model::document::LoadOptions::terminators
-pdfcer-model field pdfcer_model::document::LoadOptions::unreadable_objects
 pdfcer-model field pdfcer_model::editable::Diff::report
 pdfcer-model field pdfcer_model::editable::ImportReport::added
 pdfcer-model field pdfcer_model::editable::ImportReport::base
@@ -6357,10 +6181,6 @@ pdfcer-model field pdfcer_model::recover::RecoveryReport::stream_lengths_recover
 pdfcer-model field pdfcer_model::recover::RecoveryReport::trailer_source
 pdfcer-model field pdfcer_model::span::ByteSpan::len
 pdfcer-model field pdfcer_model::span::ByteSpan::start
-pdfcer-model field pdfcer_model::writer::SaveOptions::edited_stream_compression
-pdfcer-model field pdfcer_model::writer::SaveOptions::producer
-pdfcer-model field pdfcer_model::writer::SaveOptions::trailing_eol
-pdfcer-model field pdfcer_model::writer::SaveOptions::xref_entry_eol
 pdfcer-model field pdfcer_model::writer::rebuild::RebuildOptions::level
 pdfcer-model field pdfcer_model::writer::rebuild::RebuildOptions::linearize
 pdfcer-model field pdfcer_model::writer::rebuild::RebuildOptions::merge_duplicates
@@ -6494,7 +6314,6 @@ pdfcer-model fn pdfcer_model::writer::content::number_divergence_reason
 pdfcer-model fn pdfcer_model::writer::content::reemit_canonical
 pdfcer-model fn pdfcer_model::writer::fileid::changing_identifier
 pdfcer-model fn pdfcer_model::writer::incremental::save_incremental
-pdfcer-model fn pdfcer_model::writer::producer_string
 pdfcer-model fn pdfcer_model::writer::rebuild::rebuild
 pdfcer-model fn pdfcer_model::writer::rebuild::rebuild_declaring
 pdfcer-model fn pdfcer_model::writer::save::save_full
@@ -6596,48 +6415,6 @@ pdfcer-model method pdfcer_model::device_color::Color::apply_fill
 pdfcer-model method pdfcer_model::device_color::Color::apply_stroke
 pdfcer-model method pdfcer_model::device_color::Color::to_array
 pdfcer-model method pdfcer_model::device_color::Color::to_device_rgb
-pdfcer-model method pdfcer_model::document::Document::base_startxref
-pdfcer-model method pdfcer_model::document::Document::bytes
-pdfcer-model method pdfcer_model::document::Document::catalog
-pdfcer-model method pdfcer_model::document::Document::clear_encryption
-pdfcer-model method pdfcer_model::document::Document::encryption
-pdfcer-model method pdfcer_model::document::Document::from_bytes
-pdfcer-model method pdfcer_model::document::Document::from_bytes_with_options
-pdfcer-model method pdfcer_model::document::Document::from_bytes_with_password
-pdfcer-model method pdfcer_model::document::Document::from_cos_bytes
-pdfcer-model method pdfcer_model::document::Document::get
-pdfcer-model method pdfcer_model::document::Document::hybrid_partition
-pdfcer-model method pdfcer_model::document::Document::is_hybrid
-pdfcer-model method pdfcer_model::document::Document::linearization
-pdfcer-model method pdfcer_model::document::Document::load
-pdfcer-model method pdfcer_model::document::Document::load_anomalies
-pdfcer-model method pdfcer_model::document::Document::load_with_options
-pdfcer-model method pdfcer_model::document::Document::load_with_password
-pdfcer-model method pdfcer_model::document::Document::loaded_via_recovery
-pdfcer-model method pdfcer_model::document::Document::next_object_number
-pdfcer-model method pdfcer_model::document::Document::object_count
-pdfcer-model method pdfcer_model::document::Document::objects
-pdfcer-model method pdfcer_model::document::Document::recovery
-pdfcer-model method pdfcer_model::document::Document::reopen_appended
-pdfcer-model method pdfcer_model::document::Document::resolve
-pdfcer-model method pdfcer_model::document::Document::save_full
-pdfcer-model method pdfcer_model::document::Document::save_incremental
-pdfcer-model method pdfcer_model::document::Document::section_shape
-pdfcer-model method pdfcer_model::document::Document::set_rc4_append
-pdfcer-model method pdfcer_model::document::Document::suppressed_object_count
-pdfcer-model method pdfcer_model::document::Document::trailer
-pdfcer-model method pdfcer_model::document::Document::version
-pdfcer-model method pdfcer_model::document::Document::view
-pdfcer-model method pdfcer_model::document::Document::xref
-pdfcer-model method pdfcer_model::document::DocumentEncryption::appendable
-pdfcer-model method pdfcer_model::document::DocumentEncryption::grants
-pdfcer-model method pdfcer_model::document::DocumentEncryption::rc4_append
-pdfcer-model method pdfcer_model::document::DocumentEncryption::uses_rc4
-pdfcer-model method pdfcer_model::document::LoadAnomaly::kind
-pdfcer-model method pdfcer_model::document::LoadAnomaly::object
-pdfcer-model method pdfcer_model::document::LoadOptions::new
-pdfcer-model method pdfcer_model::document::LoadOptions::strict
-pdfcer-model method pdfcer_model::document::LoadOptions::with_duplicate_keys
 pdfcer-model method pdfcer_model::document::encryption_refusal::DocumentEncryption::edit_refusal
 pdfcer-model method pdfcer_model::document::encryption_refusal::DocumentEncryption::refusal_cause
 pdfcer-model method pdfcer_model::editable::Diff::writes
@@ -6741,32 +6518,6 @@ pdfcer-model method pdfcer_model::view::DocumentView::with_source
 pdfcer-model method pdfcer_model::view::StreamSource::is_empty
 pdfcer-model method pdfcer_model::view::StreamSource::len
 pdfcer-model method pdfcer_model::view::StreamSource::slice
-pdfcer-model method pdfcer_model::writer::DirtySet::changes_content
-pdfcer-model method pdfcer_model::writer::DirtySet::combined_source
-pdfcer-model method pdfcer_model::writer::DirtySet::contains
-pdfcer-model method pdfcer_model::writer::DirtySet::delete
-pdfcer-model method pdfcer_model::writer::DirtySet::deletions
-pdfcer-model method pdfcer_model::writer::DirtySet::empty
-pdfcer-model method pdfcer_model::writer::DirtySet::identity_reemission
-pdfcer-model method pdfcer_model::writer::DirtySet::is_deleted
-pdfcer-model method pdfcer_model::writer::DirtySet::is_empty
-pdfcer-model method pdfcer_model::writer::DirtySet::iter
-pdfcer-model method pdfcer_model::writer::DirtySet::len
-pdfcer-model method pdfcer_model::writer::DirtySet::patch_trailer
-pdfcer-model method pdfcer_model::writer::DirtySet::remove_trailer_key
-pdfcer-model method pdfcer_model::writer::DirtySet::replace
-pdfcer-model method pdfcer_model::writer::DirtySet::replacement
-pdfcer-model method pdfcer_model::writer::DirtySet::set_staging
-pdfcer-model method pdfcer_model::writer::DirtySet::staging
-pdfcer-model method pdfcer_model::writer::DirtySet::trailer_patch
-pdfcer-model method pdfcer_model::writer::DirtySet::trailer_removals
-pdfcer-model method pdfcer_model::writer::SaveOptions::identity
-pdfcer-model method pdfcer_model::writer::SaveOptions::with_edited_stream_compression
-pdfcer-model method pdfcer_model::writer::SaveOptions::with_producer
-pdfcer-model method pdfcer_model::writer::SaveOptions::with_trailing_eol
-pdfcer-model method pdfcer_model::writer::SaveOptions::with_xref_entry_eol
-pdfcer-model method pdfcer_model::writer::XrefEntryEol::bytes
-pdfcer-model method pdfcer_model::writer::XrefEntryEol::resolve
 pdfcer-model method pdfcer_model::writer::content::ContentBuilder::append_raw
 pdfcer-model method pdfcer_model::writer::content::ContentBuilder::as_bytes
 pdfcer-model method pdfcer_model::writer::content::ContentBuilder::begin_marked_content
@@ -6839,8 +6590,6 @@ pdfcer-model struct pdfcer_model::crypto::standard::EncryptionConfig
 pdfcer-model struct pdfcer_model::crypto::standard::FileKey
 pdfcer-model struct pdfcer_model::crypto::standard::Permissions
 pdfcer-model struct pdfcer_model::document::Document
-pdfcer-model struct pdfcer_model::document::DocumentEncryption
-pdfcer-model struct pdfcer_model::document::LoadOptions
 pdfcer-model struct pdfcer_model::editable::Diff
 pdfcer-model struct pdfcer_model::editable::ImportReport
 pdfcer-model struct pdfcer_model::filters::FilterNotes
@@ -6870,8 +6619,6 @@ pdfcer-model struct pdfcer_model::recover::RecoveredXref
 pdfcer-model struct pdfcer_model::recover::RecoveryReport
 pdfcer-model struct pdfcer_model::span::ByteSpan
 pdfcer-model struct pdfcer_model::view::DocumentView
-pdfcer-model struct pdfcer_model::writer::DirtySet
-pdfcer-model struct pdfcer_model::writer::SaveOptions
 pdfcer-model struct pdfcer_model::writer::content::ContentBuilder
 pdfcer-model struct pdfcer_model::writer::encoder::EncryptingEncoder
 pdfcer-model struct pdfcer_model::writer::encoder::IdentityEncoder
@@ -6964,12 +6711,6 @@ pdfcer-model variant pdfcer_model::document::DocError::PasswordRequiredR6
 pdfcer-model variant pdfcer_model::document::DocError::PasswordRequiresNormalisation
 pdfcer-model variant pdfcer_model::document::DocError::Recovery
 pdfcer-model variant pdfcer_model::document::DocError::Xref
-pdfcer-model variant pdfcer_model::document::LoadAnomaly::DuplicateDictKey
-pdfcer-model variant pdfcer_model::document::LoadAnomaly::MissingEndobjRecovered
-pdfcer-model variant pdfcer_model::document::LoadAnomaly::ObjectUnreadable
-pdfcer-model variant pdfcer_model::document::LoadAnomaly::StreamLengthRecovered
-pdfcer-model variant pdfcer_model::document::UnreadableObjectPolicy::Refuse
-pdfcer-model variant pdfcer_model::document::UnreadableObjectPolicy::TreatAsUndefined
 pdfcer-model variant pdfcer_model::document::encryption_refusal::EncryptedRefusal::PermissionDenied
 pdfcer-model variant pdfcer_model::document::encryption_refusal::EncryptedRefusal::Rc4NotAllowed
 pdfcer-model variant pdfcer_model::editable::EditableError::Encrypted
@@ -7123,14 +6864,6 @@ pdfcer-model variant pdfcer_model::source::SourceError::MissingData
 pdfcer-model variant pdfcer_model::source::SourceError::NotAStream
 pdfcer-model variant pdfcer_model::view::StreamSource::Contiguous
 pdfcer-model variant pdfcer_model::view::StreamSource::Split
-pdfcer-model variant pdfcer_model::writer::EditedStreamCompression::AsAuthored
-pdfcer-model variant pdfcer_model::writer::EditedStreamCompression::KeepSourceFilter
-pdfcer-model variant pdfcer_model::writer::ProducerPolicy::Preserve
-pdfcer-model variant pdfcer_model::writer::ProducerPolicy::Set
-pdfcer-model variant pdfcer_model::writer::Rc4Append::Preserve
-pdfcer-model variant pdfcer_model::writer::Rc4Append::Refuse
-pdfcer-model variant pdfcer_model::writer::TrailingEol::Lf
-pdfcer-model variant pdfcer_model::writer::TrailingEol::None
 pdfcer-model variant pdfcer_model::writer::WriteError::EncryptedSaveUnsupported
 pdfcer-model variant pdfcer_model::writer::WriteError::EntropyUnavailable
 pdfcer-model variant pdfcer_model::writer::WriteError::HybridFullRewrite
@@ -7145,10 +6878,6 @@ pdfcer-model variant pdfcer_model::writer::WriteError::RewriteReload
 pdfcer-model variant pdfcer_model::writer::WriteError::SpanOutOfRange
 pdfcer-model variant pdfcer_model::writer::WriteError::UnknownDirtyObject
 pdfcer-model variant pdfcer_model::writer::WriteError::Xref
-pdfcer-model variant pdfcer_model::writer::XrefEntryEol::CrLf
-pdfcer-model variant pdfcer_model::writer::XrefEntryEol::MatchSource
-pdfcer-model variant pdfcer_model::writer::XrefEntryEol::SpaceCr
-pdfcer-model variant pdfcer_model::writer::XrefEntryEol::SpaceLf
 pdfcer-model variant pdfcer_model::writer::content::LineCap::Butt
 pdfcer-model variant pdfcer_model::writer::content::LineCap::ProjectingSquare
 pdfcer-model variant pdfcer_model::writer::content::LineCap::Round
@@ -7343,6 +7072,8 @@ pdfcer-ocr field pdfcer_ocr::layer_report::OcrLayerReport::words_suspect
 pdfcer-ocr field pdfcer_ocr::layer_report::OcrLayerReport::words_unscored_visible
 pdfcer-ocr field pdfcer_ocr::layer_report::OcrLayerReport::words_visible
 pdfcer-ocr field pdfcer_ocr::layer_report::OcrLayerReport::words_written
+pdfcer-ocr field pdfcer_ocr::layer_report::OcrPageLayer::page_index
+pdfcer-ocr field pdfcer_ocr::layer_report::OcrPageLayer::recognised
 pdfcer-ocr field pdfcer_ocr::layout::LayoutRegion::bbox
 pdfcer-ocr field pdfcer_ocr::layout::LayoutRegion::class
 pdfcer-ocr field pdfcer_ocr::layout::LayoutRegion::order
@@ -7571,6 +7302,7 @@ pdfcer-ocr struct pdfcer_ocr::layer::OcrLayerPrep
 pdfcer-ocr struct pdfcer_ocr::layer_removal::OcrLayerRemoval
 pdfcer-ocr struct pdfcer_ocr::layer_removal::RegionLayerRemoval
 pdfcer-ocr struct pdfcer_ocr::layer_report::OcrLayerReport
+pdfcer-ocr struct pdfcer_ocr::layer_report::OcrPageLayer
 pdfcer-ocr struct pdfcer_ocr::layout::LayoutRegion
 pdfcer-ocr struct pdfcer_ocr::marker::LayerStrip
 pdfcer-ocr struct pdfcer_ocr::marker::OcrLayerRef
@@ -7829,9 +7561,7 @@ pdfcer-optimize const pdfcer_optimize::profile::MAX_EXTENDS_DEPTH
 pdfcer-optimize const pdfcer_optimize::profile::MAX_PROFILE_BYTES
 pdfcer-optimize const pdfcer_optimize::streams::GENERIC
 pdfcer-optimize const pdfcer_optimize::verbs::catalog::BROTLI_NOTE
-pdfcer-optimize enum pdfcer_optimize::OptimizeError
 pdfcer-optimize enum pdfcer_optimize::OptimizedFile
-pdfcer-optimize enum pdfcer_optimize::Refusal
 pdfcer-optimize enum pdfcer_optimize::SkipReason
 pdfcer-optimize enum pdfcer_optimize::StreamAction
 pdfcer-optimize enum pdfcer_optimize::budget::BudgetError
@@ -8516,18 +8246,9 @@ pdfcer-optimize struct pdfcer_optimize::version_floor::icc::IccProfile
 pdfcer-optimize trait pdfcer_optimize::verbs::merge_fragments::FragmentHost
 pdfcer-optimize trait pdfcer_optimize::verbs::run::OptimizeHost
 pdfcer-optimize type pdfcer_optimize::fragments::Referrers
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::CleanupFailed
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::DiscardFailed
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::ObjectDiscardFailed
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::Refused
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::ResubsetFailed
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::StalePlan
-pdfcer-optimize variant pdfcer_optimize::OptimizeError::UnembedFailed
 pdfcer-optimize variant pdfcer_optimize::OptimizedFile::KeptOriginal
 pdfcer-optimize variant pdfcer_optimize::OptimizedFile::NotSmaller
 pdfcer-optimize variant pdfcer_optimize::OptimizedFile::Smaller
-pdfcer-optimize variant pdfcer_optimize::Refusal::Encrypted
-pdfcer-optimize variant pdfcer_optimize::Refusal::Signed
 pdfcer-optimize variant pdfcer_optimize::SkipReason::AboveCompatibility
 pdfcer-optimize variant pdfcer_optimize::SkipReason::BelowMinSaving
 pdfcer-optimize variant pdfcer_optimize::SkipReason::BrotliUnderPdfa
@@ -9816,7 +9537,6 @@ pdfcer-preflight variant pdfcer_preflight::verbs::ua_title::TitleFault::ObjectCr
 pdfcer-preflight variant pdfcer_preflight::verbs::ua_title::TitleFault::ObjectNumbersExhausted
 pdfcer-preflight variant pdfcer_preflight::verbs::ua_title::TitleFault::PdfuaIdentificationWithheld
 pdfcer-preflight variant pdfcer_preflight::verbs::ua_title::TitleFault::XmpPacketUnwritable
-pdfcer-print const pdfcer_print::US_LETTER_PORTRAIT_PT
 pdfcer-print const pdfcer_print::devmode::MAX_CUSTOM_SHEET_TENTHS_MM
 pdfcer-print const pdfcer_print::finishing::print_schema::PSF
 pdfcer-print const pdfcer_print::finishing::print_schema::PSK
@@ -9824,7 +9544,6 @@ pdfcer-print const pdfcer_print::icc_output::MAX_PROFILE_BYTES
 pdfcer-print const pdfcer_print::icc_profiles::MAX_FILES
 pdfcer-print const pdfcer_print::imposition::DEFAULT_MAX_TILES
 pdfcer-print const pdfcer_print::imposition::MAX_CELLS_PER_SHEET
-pdfcer-print const pdfcer_print::imposition::POSTER_MARK_BAND_PT
 pdfcer-print const pdfcer_print::imposition::booklet::MAX_BOOKLET_SHEETS
 pdfcer-print const pdfcer_print::imposition::booklet_bands::MAX_BOOKLETS_PER_SHEET
 pdfcer-print const pdfcer_print::imposition::booklet_bands::instructions::INSTRUCTION_STRIP_PT
@@ -9837,15 +9556,6 @@ pdfcer-print const pdfcer_print::ipp::http::MAX_HTTP_RESPONSE_BYTES
 pdfcer-print const pdfcer_print::service::DEFAULT_DPI
 pdfcer-print const pdfcer_print::service::DEFAULT_FORM
 pdfcer-print const pdfcer_print::service::PRINTER_NAME
-pdfcer-print enum pdfcer_print::Collate
-pdfcer-print enum pdfcer_print::DryRun
-pdfcer-print enum pdfcer_print::Duplex
-pdfcer-print enum pdfcer_print::FormSourceSupport
-pdfcer-print enum pdfcer_print::Orientation
-pdfcer-print enum pdfcer_print::PageSubset
-pdfcer-print enum pdfcer_print::PrintError
-pdfcer-print enum pdfcer_print::ScaleMode
-pdfcer-print enum pdfcer_print::SettingsSource
 pdfcer-print enum pdfcer_print::compose::ComposeError
 pdfcer-print enum pdfcer_print::compose::Shape
 pdfcer-print enum pdfcer_print::compose::impose::ImposeError
@@ -9860,7 +9570,6 @@ pdfcer-print enum pdfcer_print::finishing::Staple
 pdfcer-print enum pdfcer_print::icc_output::ProfileError
 pdfcer-print enum pdfcer_print::icc_output::ProfileSpace
 pdfcer-print enum pdfcer_print::icc_output::RenderingIntent
-pdfcer-print enum pdfcer_print::imposition::ImpositionError
 pdfcer-print enum pdfcer_print::imposition::NUpGrid
 pdfcer-print enum pdfcer_print::imposition::PageOrder
 pdfcer-print enum pdfcer_print::imposition::booklet::Binding
@@ -9880,60 +9589,10 @@ pdfcer-print enum pdfcer_print::ipp::send::IppSendError
 pdfcer-print enum pdfcer_print::output_color::OutputColor
 pdfcer-print enum pdfcer_print::pdf_direct::FallbackReason
 pdfcer-print enum pdfcer_print::service::ServiceError
-pdfcer-print field pdfcer_print::DeviceFeatures::form_source_bin
-pdfcer-print field pdfcer_print::DeviceFeatures::max_copies
-pdfcer-print field pdfcer_print::DeviceFeatures::supports_duplex
-pdfcer-print field pdfcer_print::DeviceGeometry::dpi
-pdfcer-print field pdfcer_print::DeviceGeometry::offset_pt
-pdfcer-print field pdfcer_print::DeviceGeometry::physical_pt
-pdfcer-print field pdfcer_print::DeviceGeometry::printable_pt
-pdfcer-print field pdfcer_print::DeviceSettings::duplex
-pdfcer-print field pdfcer_print::DeviceSettings::orientation
-pdfcer-print field pdfcer_print::DeviceSettings::paper
-pdfcer-print field pdfcer_print::DeviceSettings::pick_tray_by_page_size
-pdfcer-print field pdfcer_print::JobResolution::capped
-pdfcer-print field pdfcer_print::JobResolution::device_dpi
-pdfcer-print field pdfcer_print::JobResolution::dpi
-pdfcer-print field pdfcer_print::JobSpec::collate
-pdfcer-print field pdfcer_print::JobSpec::copies
-pdfcer-print field pdfcer_print::JobSpec::max_dpi
-pdfcer-print field pdfcer_print::JobSpec::mode
-pdfcer-print field pdfcer_print::JobSpec::pages
-pdfcer-print field pdfcer_print::JobSpec::reverse
-pdfcer-print field pdfcer_print::JobSpec::subset
-pdfcer-print field pdfcer_print::PageBitmap::height
-pdfcer-print field pdfcer_print::PageBitmap::page_pt
-pdfcer-print field pdfcer_print::PageBitmap::placement
-pdfcer-print field pdfcer_print::PageBitmap::rgba
-pdfcer-print field pdfcer_print::PageBitmap::width
-pdfcer-print field pdfcer_print::PagePlan::index
-pdfcer-print field pdfcer_print::PagePlan::placement
-pdfcer-print field pdfcer_print::PagePlan::render_scale
-pdfcer-print field pdfcer_print::Placement::clipped
-pdfcer-print field pdfcer_print::Placement::offset_x_pt
-pdfcer-print field pdfcer_print::Placement::offset_y_pt
-pdfcer-print field pdfcer_print::Placement::scale
 pdfcer-print field pdfcer_print::Printer::driver
 pdfcer-print field pdfcer_print::Printer::is_default
 pdfcer-print field pdfcer_print::Printer::name
 pdfcer-print field pdfcer_print::Printer::port
-pdfcer-print field pdfcer_print::PrinterCaps::dpi_x
-pdfcer-print field pdfcer_print::PrinterCaps::dpi_y
-pdfcer-print field pdfcer_print::PrinterCaps::offset_pt
-pdfcer-print field pdfcer_print::PrinterCaps::physical_pt
-pdfcer-print field pdfcer_print::PrinterCaps::printable_pt
-pdfcer-print field pdfcer_print::Sheet::bitmap
-pdfcer-print field pdfcer_print::Sheet::metafile
-pdfcer-print field pdfcer_print::Sheet::setup
-pdfcer-print field pdfcer_print::SheetSetup::orientation
-pdfcer-print field pdfcer_print::SheetSetup::paper
-pdfcer-print field pdfcer_print::SpoolReport::clipped_pages
-pdfcer-print field pdfcer_print::SpoolReport::dpi
-pdfcer-print field pdfcer_print::SpoolReport::job_id
-pdfcer-print field pdfcer_print::SpoolReport::pages
-pdfcer-print field pdfcer_print::SpoolReport::printed
-pdfcer-print field pdfcer_print::SpoolReport::settings_source
-pdfcer-print field pdfcer_print::SpoolReport::sheet_setups
 pdfcer-print field pdfcer_print::compose::Composed::notes
 pdfcer-print field pdfcer_print::compose::Composed::pages
 pdfcer-print field pdfcer_print::compose::Composed::pdf
@@ -9989,8 +9648,6 @@ pdfcer-print field pdfcer_print::icc_proof::ProofColour::simulate_paper
 pdfcer-print field pdfcer_print::imposition::CellFit::rect
 pdfcer-print field pdfcer_print::imposition::CellFit::rotated
 pdfcer-print field pdfcer_print::imposition::CellFit::scale
-pdfcer-print field pdfcer_print::imposition::MarkSegment::from
-pdfcer-print field pdfcer_print::imposition::MarkSegment::to
 pdfcer-print field pdfcer_print::imposition::NUpLayout::columns
 pdfcer-print field pdfcer_print::imposition::NUpLayout::rows
 pdfcer-print field pdfcer_print::imposition::NUpLayout::sheets
@@ -10006,24 +9663,6 @@ pdfcer-print field pdfcer_print::imposition::NUpSpec::auto_rotate
 pdfcer-print field pdfcer_print::imposition::NUpSpec::border
 pdfcer-print field pdfcer_print::imposition::NUpSpec::grid
 pdfcer-print field pdfcer_print::imposition::NUpSpec::order
-pdfcer-print field pdfcer_print::imposition::PosterLayout::columns
-pdfcer-print field pdfcer_print::imposition::PosterLayout::cut_marks
-pdfcer-print field pdfcer_print::imposition::PosterLayout::labels
-pdfcer-print field pdfcer_print::imposition::PosterLayout::overlap_pt
-pdfcer-print field pdfcer_print::imposition::PosterLayout::poster_pt
-pdfcer-print field pdfcer_print::imposition::PosterLayout::rows
-pdfcer-print field pdfcer_print::imposition::PosterLayout::tiles
-pdfcer-print field pdfcer_print::imposition::PosterSpec::cut_marks
-pdfcer-print field pdfcer_print::imposition::PosterSpec::labels
-pdfcer-print field pdfcer_print::imposition::PosterSpec::max_tiles
-pdfcer-print field pdfcer_print::imposition::PosterSpec::overlap_pt
-pdfcer-print field pdfcer_print::imposition::PosterSpec::tile_only_large_pages
-pdfcer-print field pdfcer_print::imposition::PosterSpec::tile_scale
-pdfcer-print field pdfcer_print::imposition::PosterTile::column
-pdfcer-print field pdfcer_print::imposition::PosterTile::row
-pdfcer-print field pdfcer_print::imposition::PosterTile::sheet_pt
-pdfcer-print field pdfcer_print::imposition::PosterTile::source_pt
-pdfcer-print field pdfcer_print::imposition::PosterTile::trim_pt
 pdfcer-print field pdfcer_print::imposition::Rect::height
 pdfcer-print field pdfcer_print::imposition::Rect::width
 pdfcer-print field pdfcer_print::imposition::Rect::x
@@ -10126,9 +9765,6 @@ pdfcer-print fn pdfcer_print::compose::impose::drop_annotations
 pdfcer-print fn pdfcer_print::compose::impose::impose
 pdfcer-print fn pdfcer_print::compose::impose::parse_sheet_size
 pdfcer-print fn pdfcer_print::compose::raster::raster_sheets
-pdfcer-print fn pdfcer_print::device_features
-pdfcer-print fn pdfcer_print::displayed_page_size
-pdfcer-print fn pdfcer_print::edit_printer_configuration
 pdfcer-print fn pdfcer_print::finishing::driver::apply_finishing
 pdfcer-print fn pdfcer_print::finishing::driver::printer_finishing
 pdfcer-print fn pdfcer_print::finishing::finishing_name
@@ -10147,8 +9783,6 @@ pdfcer-print fn pdfcer_print::imposition::booklet::leaves::leaf_pairing
 pdfcer-print fn pdfcer_print::imposition::booklet::plan_booklet
 pdfcer-print fn pdfcer_print::imposition::fit_into_cell
 pdfcer-print fn pdfcer_print::imposition::plan_n_up
-pdfcer-print fn pdfcer_print::imposition::plan_poster
-pdfcer-print fn pdfcer_print::imposition::poster_tile_label
 pdfcer-print fn pdfcer_print::ipp::encode_request
 pdfcer-print fn pdfcer_print::ipp::get_printer_attributes
 pdfcer-print fn pdfcer_print::ipp::http::post_ipp_http
@@ -10162,32 +9796,14 @@ pdfcer-print fn pdfcer_print::ipp::send::plan_ipp_job
 pdfcer-print fn pdfcer_print::ipp::send::query_printer
 pdfcer-print fn pdfcer_print::ipp::send::send_ipp
 pdfcer-print fn pdfcer_print::ipp::send::send_ipp_job
-pdfcer-print fn pdfcer_print::job_resolution
 pdfcer-print fn pdfcer_print::listing::list_printer_names
 pdfcer-print fn pdfcer_print::listing::list_printers
 pdfcer-print fn pdfcer_print::listing::printer_detail
 pdfcer-print fn pdfcer_print::output_color::apply_output_color
-pdfcer-print fn pdfcer_print::place_page
-pdfcer-print fn pdfcer_print::plan_job
-pdfcer-print fn pdfcer_print::printer_caps
-pdfcer-print fn pdfcer_print::printer_caps_for
-pdfcer-print fn pdfcer_print::printer_configuration
-pdfcer-print fn pdfcer_print::printer_forms
 pdfcer-print fn pdfcer_print::private_fonts::installed_font_families
 pdfcer-print fn pdfcer_print::queue_port::queue_port
-pdfcer-print fn pdfcer_print::resolve_orientation
 pdfcer-print fn pdfcer_print::service::caps
 pdfcer-print fn pdfcer_print::service::forms
-pdfcer-print fn pdfcer_print::sheet_orientation
-pdfcer-print fn pdfcer_print::spool
-pdfcer-print fn pdfcer_print::spool_sheets
-pdfcer-print fn pdfcer_print::spool_with_config
-pdfcer-print method pdfcer_print::DeviceGeometry::default_orientation
-pdfcer-print method pdfcer_print::DeviceGeometry::for_orientation
-pdfcer-print method pdfcer_print::DeviceGeometry::from_caps
-pdfcer-print method pdfcer_print::JobResolution::uncapped_page_mb
-pdfcer-print method pdfcer_print::JobSpec::first_page_pt
-pdfcer-print method pdfcer_print::JobSpec::sequence
 pdfcer-print method pdfcer_print::compose::Paper::frame
 pdfcer-print method pdfcer_print::compose::Paper::portrait
 pdfcer-print method pdfcer_print::compose::Shape::for_job
@@ -10234,11 +9850,6 @@ pdfcer-print method pdfcer_print::icc_proof::ProofProfile::name
 pdfcer-print method pdfcer_print::icc_proof::ProofProfile::read
 pdfcer-print method pdfcer_print::icc_proof::ProofProfile::space
 pdfcer-print method pdfcer_print::imposition::PageOrder::cell
-pdfcer-print method pdfcer_print::imposition::PosterLayout::cut_mark_segments
-pdfcer-print method pdfcer_print::imposition::PosterLayout::label_rect
-pdfcer-print method pdfcer_print::imposition::PosterLayout::mark_band_pt
-pdfcer-print method pdfcer_print::imposition::PosterLayout::tile_label
-pdfcer-print method pdfcer_print::imposition::PosterSpec::tiles_page
 pdfcer-print method pdfcer_print::imposition::Rect::bottom
 pdfcer-print method pdfcer_print::imposition::Rect::is_positive
 pdfcer-print method pdfcer_print::imposition::Rect::new
@@ -10293,19 +9904,7 @@ pdfcer-print method pdfcer_print::probe::PrinterProbe::start
 pdfcer-print method pdfcer_print::probe::PrinterProbe::start_with
 pdfcer-print method pdfcer_print::probe::PrinterReport::read
 pdfcer-print method pdfcer_print::service::ServiceOptions::caps
-pdfcer-print struct pdfcer_print::DeviceFeatures
-pdfcer-print struct pdfcer_print::DeviceGeometry
-pdfcer-print struct pdfcer_print::DeviceSettings
-pdfcer-print struct pdfcer_print::JobResolution
-pdfcer-print struct pdfcer_print::JobSpec
-pdfcer-print struct pdfcer_print::PageBitmap
-pdfcer-print struct pdfcer_print::PagePlan
-pdfcer-print struct pdfcer_print::Placement
 pdfcer-print struct pdfcer_print::Printer
-pdfcer-print struct pdfcer_print::PrinterCaps
-pdfcer-print struct pdfcer_print::Sheet
-pdfcer-print struct pdfcer_print::SheetSetup
-pdfcer-print struct pdfcer_print::SpoolReport
 pdfcer-print struct pdfcer_print::compose::Composed
 pdfcer-print struct pdfcer_print::compose::Paper
 pdfcer-print struct pdfcer_print::compose::Request
@@ -10325,13 +9924,9 @@ pdfcer-print struct pdfcer_print::icc_profiles::InstalledProfile
 pdfcer-print struct pdfcer_print::icc_proof::ProofColour
 pdfcer-print struct pdfcer_print::icc_proof::ProofProfile
 pdfcer-print struct pdfcer_print::imposition::CellFit
-pdfcer-print struct pdfcer_print::imposition::MarkSegment
 pdfcer-print struct pdfcer_print::imposition::NUpLayout
 pdfcer-print struct pdfcer_print::imposition::NUpSlot
 pdfcer-print struct pdfcer_print::imposition::NUpSpec
-pdfcer-print struct pdfcer_print::imposition::PosterLayout
-pdfcer-print struct pdfcer_print::imposition::PosterSpec
-pdfcer-print struct pdfcer_print::imposition::PosterTile
 pdfcer-print struct pdfcer_print::imposition::Rect
 pdfcer-print struct pdfcer_print::imposition::booklet::BookletLayout
 pdfcer-print struct pdfcer_print::imposition::booklet::BookletSheet
@@ -10361,47 +9956,6 @@ pdfcer-print struct pdfcer_print::probe::PrinterReport
 pdfcer-print struct pdfcer_print::service::ServiceOptions
 pdfcer-print trait pdfcer_print::ipp::send::IppTransport
 pdfcer-print type pdfcer_print::probe::ReportReader
-pdfcer-print variant pdfcer_print::Collate::Collated
-pdfcer-print variant pdfcer_print::Collate::Uncollated
-pdfcer-print variant pdfcer_print::DryRun::No
-pdfcer-print variant pdfcer_print::DryRun::Yes
-pdfcer-print variant pdfcer_print::Duplex::LongEdge
-pdfcer-print variant pdfcer_print::Duplex::ShortEdge
-pdfcer-print variant pdfcer_print::Duplex::Simplex
-pdfcer-print variant pdfcer_print::FormSourceSupport::Listed
-pdfcer-print variant pdfcer_print::FormSourceSupport::NotListed
-pdfcer-print variant pdfcer_print::FormSourceSupport::Unknown
-pdfcer-print variant pdfcer_print::Orientation::Auto
-pdfcer-print variant pdfcer_print::Orientation::Landscape
-pdfcer-print variant pdfcer_print::Orientation::Portrait
-pdfcer-print variant pdfcer_print::PageSubset::All
-pdfcer-print variant pdfcer_print::PageSubset::Even
-pdfcer-print variant pdfcer_print::PageSubset::Odd
-pdfcer-print variant pdfcer_print::PrintError::Blit
-pdfcer-print variant pdfcer_print::PrintError::Configuration
-pdfcer-print variant pdfcer_print::PrintError::DeviceContext
-pdfcer-print variant pdfcer_print::PrintError::DriverSettings
-pdfcer-print variant pdfcer_print::PrintError::Enumerate
-pdfcer-print variant pdfcer_print::PrintError::FinishingRefused
-pdfcer-print variant pdfcer_print::PrintError::JobEnd
-pdfcer-print variant pdfcer_print::PrintError::JobStart
-pdfcer-print variant pdfcer_print::PrintError::Metafile
-pdfcer-print variant pdfcer_print::PrintError::NoResolution
-pdfcer-print variant pdfcer_print::PrintError::OpenDevice
-pdfcer-print variant pdfcer_print::PrintError::PageEnd
-pdfcer-print variant pdfcer_print::PrintError::PageStart
-pdfcer-print variant pdfcer_print::PrintError::PageTooLarge
-pdfcer-print variant pdfcer_print::PrintError::PrintTicket
-pdfcer-print variant pdfcer_print::PrintError::SheetSetup
-pdfcer-print variant pdfcer_print::PrintError::Unsupported
-pdfcer-print variant pdfcer_print::ScaleMode::ActualSize
-pdfcer-print variant pdfcer_print::ScaleMode::Custom
-pdfcer-print variant pdfcer_print::ScaleMode::Fit
-pdfcer-print variant pdfcer_print::ScaleMode::ShrinkOversized
-pdfcer-print variant pdfcer_print::SettingsSource::CallerSupplied
-pdfcer-print variant pdfcer_print::SettingsSource::DeviceDefault
-pdfcer-print variant pdfcer_print::SettingsSource::DriverSupplied
-pdfcer-print variant pdfcer_print::SettingsSource::Synthesised
 pdfcer-print variant pdfcer_print::compose::ComposeError::Engine
 pdfcer-print variant pdfcer_print::compose::ComposeError::Imposition
 pdfcer-print variant pdfcer_print::compose::ComposeError::MixedRotations
@@ -10477,20 +10031,6 @@ pdfcer-print variant pdfcer_print::icc_output::RenderingIntent::AbsoluteColorime
 pdfcer-print variant pdfcer_print::icc_output::RenderingIntent::Perceptual
 pdfcer-print variant pdfcer_print::icc_output::RenderingIntent::RelativeColorimetric
 pdfcer-print variant pdfcer_print::icc_output::RenderingIntent::Saturation
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::BookletBandsOutOfRange
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::BookletSubsetWithSingleSided
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::BookletTooLarge
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::DegeneratePage
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::EmptySheet
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::InvalidTileScale
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::NegativeOverlap
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::NoPages
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::OverlapExceedsSheet
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::SheetRangeBeyondBooklet
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::SheetRangeEmpty
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::TooManyCells
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::TooManyTiles
-pdfcer-print variant pdfcer_print::imposition::ImpositionError::ZeroCells
 pdfcer-print variant pdfcer_print::imposition::NUpGrid::Count
 pdfcer-print variant pdfcer_print::imposition::NUpGrid::Custom
 pdfcer-print variant pdfcer_print::imposition::PageOrder::Horizontal
@@ -10612,6 +10152,10 @@ pdfcer-redact field pdfcer_redact::RedactionReport::residual_sweep_objects_scrub
 pdfcer-redact field pdfcer_redact::RedactionReport::shadings_cut
 pdfcer-redact field pdfcer_redact::RedactionReport::shadings_intersecting
 pdfcer-redact field pdfcer_redact::RedactionReport::show_operators_edited
+pdfcer-redact field pdfcer_redact::RedactionReport::soft_masks_redacted
+pdfcer-redact field pdfcer_redact::RedactionReport::soft_masks_unredacted
+pdfcer-redact field pdfcer_redact::RedactionReport::unmeasured_text_removed
+pdfcer-redact field pdfcer_redact::RedactionReport::unplaced_removed
 pdfcer-redact field pdfcer_redact::RedactionReport::vector_clips_kept
 pdfcer-redact field pdfcer_redact::RedactionReport::vector_paths_cut
 pdfcer-redact field pdfcer_redact::RedactionReport::vector_paths_dropped
@@ -10676,7 +10220,6 @@ pdfcer-redact fn pdfcer_redact::count_redaction_marks
 pdfcer-redact fn pdfcer_redact::decompose::decompose_object_stream_containers
 pdfcer-redact fn pdfcer_redact::image::colorspace_components
 pdfcer-redact fn pdfcer_redact::image::decode
-pdfcer-redact fn pdfcer_redact::image::image_use_census
 pdfcer-redact fn pdfcer_redact::image::region_is_inkless
 pdfcer-redact fn pdfcer_redact::image::rewrite_dict
 pdfcer-redact fn pdfcer_redact::offpage::offpage_bands
@@ -10778,10 +10321,6 @@ pdfcer-redact variant pdfcer_redact::proof::ResidualSite::RawBytes
 pdfcer-redact variant pdfcer_redact::verbs::MarkError::Annot
 pdfcer-redact variant pdfcer_redact::verbs::MarkError::EmptyGeometry
 pdfcer-redact variant pdfcer_redact::verbs::MarkError::NotARedactionMark
-pdfcer-render const pdfcer_render::CMYK_BYTES_PER_PIXEL
-pdfcer-render const pdfcer_render::DEFAULT_MAX_CMYK_BUFFER_BYTES
-pdfcer-render const pdfcer_render::MAX_GUARANTEED_REGION_SCALE
-pdfcer-render const pdfcer_render::MAX_PIXMAP_EDGE
 pdfcer-render const pdfcer_render::color::MAX_COLOR_SPACE_DEPTH
 pdfcer-render const pdfcer_render::convert_colours::DEFAULT_GAMUT_TOLERANCE
 pdfcer-render const pdfcer_render::display_list::BAND_ROW_LATTICE
@@ -10811,13 +10350,11 @@ pdfcer-render const pdfcer_render::profile::CLIP_REUSE_EDGES
 pdfcer-render const pdfcer_render::profile::CLIP_TOP_N
 pdfcer-render const pdfcer_render::shading::RAMP_SAMPLES
 pdfcer-render const pdfcer_render::visual_compare::notes::INSERTED_PAGE_NOTE
-pdfcer-render enum pdfcer_render::RenderError
 pdfcer-render enum pdfcer_render::annot::AnnotationClass
 pdfcer-render enum pdfcer_render::annot::AnnotationScope
 pdfcer-render enum pdfcer_render::annot::markup::MarkupWithoutAp
 pdfcer-render enum pdfcer_render::annot::widget::NeedAppearances
 pdfcer-render enum pdfcer_render::annot::widget::WidgetsWithoutAp
-pdfcer-render enum pdfcer_render::canvas::Brush
 pdfcer-render enum pdfcer_render::color::ColorSpace
 pdfcer-render enum pdfcer_render::color::Colorant
 pdfcer-render enum pdfcer_render::color::DeviceSpace
@@ -10872,34 +10409,10 @@ pdfcer-render enum pdfcer_render::visual_compare::PageMatch
 pdfcer-render enum pdfcer_render::visual_compare::VisualCompareError
 pdfcer-render enum pdfcer_render::visual_diff::VisualDiffError
 pdfcer-render enum pdfcer_render::white_margins::WhiteMarginError
-pdfcer-render field pdfcer_render::PageInk::composites_in_ink
-pdfcer-render field pdfcer_render::PageInk::source
-pdfcer-render field pdfcer_render::RegionGeometry::ctm
-pdfcer-render field pdfcer_render::RegionGeometry::ctm64
-pdfcer-render field pdfcer_render::RegionGeometry::height
-pdfcer-render field pdfcer_render::RegionGeometry::width
-pdfcer-render field pdfcer_render::RegionGeometry::x0
-pdfcer-render field pdfcer_render::RegionGeometry::y0
-pdfcer-render field pdfcer_render::RenderedPage::diagnostics
-pdfcer-render field pdfcer_render::RenderedPage::pixmap
 pdfcer-render field pdfcer_render::annot::widget::FieldHighlight::fill
 pdfcer-render field pdfcer_render::annot::widget::FieldHighlight::required_border
 pdfcer-render field pdfcer_render::blend_flatten::Flattened::rasterised
 pdfcer-render field pdfcer_render::blend_flatten::Flattened::underlaid
-pdfcer-render field pdfcer_render::canvas::BrushSpec::all_colorants
-pdfcer-render field pdfcer_render::canvas::BrushSpec::anti_alias
-pdfcer-render field pdfcer_render::canvas::BrushSpec::blend
-pdfcer-render field pdfcer_render::canvas::BrushSpec::brush
-pdfcer-render field pdfcer_render::canvas::BrushSpec::cmyk
-pdfcer-render field pdfcer_render::canvas::BrushSpec::overprint_process
-pdfcer-render field pdfcer_render::canvas::BrushSpec::process_tints
-pdfcer-render field pdfcer_render::canvas::BrushSpec::spots
-pdfcer-render field pdfcer_render::canvas::LayerPaint::blend
-pdfcer-render field pdfcer_render::canvas::LayerPaint::nonseparable
-pdfcer-render field pdfcer_render::canvas::LayerPaint::opacity
-pdfcer-render field pdfcer_render::canvas::SpotInk::colorant
-pdfcer-render field pdfcer_render::canvas::SpotInk::own_appearance
-pdfcer-render field pdfcer_render::canvas::SpotInk::tint
 pdfcer-render field pdfcer_render::color::ColorDiagnostics::colors_not_set
 pdfcer-render field pdfcer_render::color::ColorDiagnostics::icc_alternate_used
 pdfcer-render field pdfcer_render::color::ColorDiagnostics::icc_device_fallback_used
@@ -11355,10 +10868,13 @@ pdfcer-render field pdfcer_render::tac::TacRaster::height
 pdfcer-render field pdfcer_render::tac::TacRaster::in_ink
 pdfcer-render field pdfcer_render::tac::TacRaster::tenths
 pdfcer-render field pdfcer_render::tac::TacRaster::width
+pdfcer-render field pdfcer_render::text::Code::selector
 pdfcer-render field pdfcer_render::text::Code::value
 pdfcer-render field pdfcer_render::text::Code::word_spacing_applies
 pdfcer-render field pdfcer_render::text::CompositeFont::cid_to_gid
+pdfcer-render field pdfcer_render::text::CompositeFont::cmap
 pdfcer-render field pdfcer_render::text::CompositeFont::default_width
+pdfcer-render field pdfcer_render::text::CompositeFont::vertical
 pdfcer-render field pdfcer_render::text::CompositeFont::widths
 pdfcer-render field pdfcer_render::text::LoadedFont::base_font
 pdfcer-render field pdfcer_render::text::LoadedFont::data
@@ -11425,7 +10941,6 @@ pdfcer-render fn pdfcer_render::display_list::replay_ops
 pdfcer-render fn pdfcer_render::edit_preview::paint_dimension_preview
 pdfcer-render fn pdfcer_render::edit_preview::paint_text_annotation_preview
 pdfcer-render fn pdfcer_render::edit_preview::preview_outlines
-pdfcer-render fn pdfcer_render::effective_scale
 pdfcer-render fn pdfcer_render::export::encode_jpeg
 pdfcer-render fn pdfcer_render::export::encode_png
 pdfcer-render fn pdfcer_render::export::flatten_over
@@ -11453,7 +10968,6 @@ pdfcer-render fn pdfcer_render::interpret::trace_paths
 pdfcer-render fn pdfcer_render::mask::soft_mask_plane
 pdfcer-render fn pdfcer_render::mask::stencil_plane
 pdfcer-render fn pdfcer_render::mask::undo_matte
-pdfcer-render fn pdfcer_render::max_cmyk_composite_pixels
 pdfcer-render fn pdfcer_render::mesh::parse
 pdfcer-render fn pdfcer_render::overprint::authored_spots
 pdfcer-render fn pdfcer_render::overprint::authored_tints
@@ -11470,8 +10984,6 @@ pdfcer-render fn pdfcer_render::overprint::names_a_process_colorant
 pdfcer-render fn pdfcer_render::overprint::names_a_spot_colorant
 pdfcer-render fn pdfcer_render::overprint::names_process_channel
 pdfcer-render fn pdfcer_render::overprint::names_unplatable_spot
-pdfcer-render fn pdfcer_render::page_composites_in_ink
-pdfcer-render fn pdfcer_render::page_device_geometry
 pdfcer-render fn pdfcer_render::page_overprint::page_overprint
 pdfcer-render fn pdfcer_render::plates::plate_pixmap
 pdfcer-render fn pdfcer_render::plates::probe_inks
@@ -11480,14 +10992,6 @@ pdfcer-render fn pdfcer_render::profile::ablation
 pdfcer-render fn pdfcer_render::profile::reset
 pdfcer-render fn pdfcer_render::profile::set_ablation
 pdfcer-render fn pdfcer_render::profile::snapshot
-pdfcer-render fn pdfcer_render::region_base_geometry
-pdfcer-render fn pdfcer_render::region_base_geometry_of
-pdfcer-render fn pdfcer_render::region_device_geometry
-pdfcer-render fn pdfcer_render::render_page
-pdfcer-render fn pdfcer_render::render_page_region
-pdfcer-render fn pdfcer_render::render_page_view
-pdfcer-render fn pdfcer_render::render_page_with
-pdfcer-render fn pdfcer_render::render_page_with_view
 pdfcer-render fn pdfcer_render::svg::export_svg
 pdfcer-render fn pdfcer_render::svg::export_svg_view
 pdfcer-render fn pdfcer_render::svg_text::family_of
@@ -11501,7 +11005,6 @@ pdfcer-render fn pdfcer_render::visual_diff::diff_heatmap
 pdfcer-render fn pdfcer_render::visual_diff::diff_rendered
 pdfcer-render fn pdfcer_render::visual_diff::visual_diff
 pdfcer-render fn pdfcer_render::white_margins::white_margin_crop
-pdfcer-render fn pdfcer_render::will_composite_in_cmyk
 pdfcer-render fn pdfcer_render::xfa::render_xfa_page
 pdfcer-render fn pdfcer_render::xfa::render_xfa_page_with_images
 pdfcer-render method pdfcer_render::annot::AnnotationClass::of_subtype
@@ -11512,7 +11015,6 @@ pdfcer-render method pdfcer_render::blend_flatten::Flattened::total
 pdfcer-render method pdfcer_render::cancel::RenderCancel::cancel
 pdfcer-render method pdfcer_render::cancel::RenderCancel::is_cancelled
 pdfcer-render method pdfcer_render::cancel::RenderCancel::new
-pdfcer-render method pdfcer_render::canvas::SpotInk::appearance
 pdfcer-render method pdfcer_render::color::ColorDiagnostics::merge
 pdfcer-render method pdfcer_render::color::ColorSpace::component_range
 pdfcer-render method pdfcer_render::color::ColorSpace::components
@@ -11761,15 +11263,9 @@ pdfcer-render method pdfcer_render::visual_compare::notes::VisualCompareReport::
 pdfcer-render method pdfcer_render::visual_diff::VisualDiffOptions::with_scale
 pdfcer-render method pdfcer_render::visual_diff::VisualDiffOptions::with_threshold
 pdfcer-render static pdfcer_render::font::resubset::GLYPH_ZERO_RESUBSETTER
-pdfcer-render struct pdfcer_render::PageInk
-pdfcer-render struct pdfcer_render::RegionGeometry
-pdfcer-render struct pdfcer_render::RenderedPage
 pdfcer-render struct pdfcer_render::annot::widget::FieldHighlight
 pdfcer-render struct pdfcer_render::blend_flatten::Flattened
 pdfcer-render struct pdfcer_render::cancel::RenderCancel
-pdfcer-render struct pdfcer_render::canvas::BrushSpec
-pdfcer-render struct pdfcer_render::canvas::LayerPaint
-pdfcer-render struct pdfcer_render::canvas::SpotInk
 pdfcer-render struct pdfcer_render::color::ColorDiagnostics
 pdfcer-render struct pdfcer_render::color::ColorState
 pdfcer-render struct pdfcer_render::convert_colours::IcccerConverter
@@ -11858,13 +11354,6 @@ pdfcer-render struct pdfcer_render::visual_compare::VisualCompareReport
 pdfcer-render struct pdfcer_render::visual_compare::VisualRegion
 pdfcer-render struct pdfcer_render::visual_diff::VisualDiffOptions
 pdfcer-render struct pdfcer_render::xfa::RenderedXfaPage
-pdfcer-render variant pdfcer_render::RenderError::BadRasterSize
-pdfcer-render variant pdfcer_render::RenderError::BandNotAligned
-pdfcer-render variant pdfcer_render::RenderError::Cancelled
-pdfcer-render variant pdfcer_render::RenderError::Content
-pdfcer-render variant pdfcer_render::RenderError::DisplayListStale
-pdfcer-render variant pdfcer_render::RenderError::PageNotRecordable
-pdfcer-render variant pdfcer_render::RenderError::RasterizerLimit
 pdfcer-render variant pdfcer_render::annot::AnnotationClass::FormField
 pdfcer-render variant pdfcer_render::annot::AnnotationClass::Markup
 pdfcer-render variant pdfcer_render::annot::AnnotationClass::Other
@@ -11880,9 +11369,6 @@ pdfcer-render variant pdfcer_render::annot::widget::NeedAppearances::AsStored
 pdfcer-render variant pdfcer_render::annot::widget::NeedAppearances::Honour
 pdfcer-render variant pdfcer_render::annot::widget::WidgetsWithoutAp::Blank
 pdfcer-render variant pdfcer_render::annot::widget::WidgetsWithoutAp::Draw
-pdfcer-render variant pdfcer_render::canvas::Brush::Gradient
-pdfcer-render variant pdfcer_render::canvas::Brush::Image
-pdfcer-render variant pdfcer_render::canvas::Brush::Solid
 pdfcer-render variant pdfcer_render::color::ColorSpace::CalGray
 pdfcer-render variant pdfcer_render::color::ColorSpace::CalRgb
 pdfcer-render variant pdfcer_render::color::ColorSpace::DeviceCmyk
@@ -12121,9 +11607,6 @@ pdfcer-settings const pdfcer_settings::MIN_WORD_GAP_RATIO
 pdfcer-settings const pdfcer_settings::SETTINGS_FILE
 pdfcer-settings const pdfcer_settings::USER_STATE_DIR
 pdfcer-settings enum pdfcer_settings::AcrobatTrustStore
-pdfcer-settings enum pdfcer_settings::SaveError
-pdfcer-settings enum pdfcer_settings::SettingNote
-pdfcer-settings enum pdfcer_settings::StoreKind
 pdfcer-settings enum pdfcer_settings::StylePolicy
 pdfcer-settings enum pdfcer_settings::WidgetTabTail
 pdfcer-settings enum pdfcer_settings::host_dir::StoreDirError
@@ -12132,11 +11615,6 @@ pdfcer-settings enum pdfcer_settings::presets::PresetAction
 pdfcer-settings enum pdfcer_settings::presets::PresetKey
 pdfcer-settings enum pdfcer_settings::presets::RenderStandard
 pdfcer-settings enum pdfcer_settings::separation::SeparationPolicy
-pdfcer-settings field pdfcer_settings::ByteSizeError::value
-pdfcer-settings field pdfcer_settings::LoadReport::existed
-pdfcer-settings field pdfcer_settings::LoadReport::location
-pdfcer-settings field pdfcer_settings::LoadReport::notes
-pdfcer-settings field pdfcer_settings::LoadReport::stated
 pdfcer-settings field pdfcer_settings::Settings::acrobat_trust_store
 pdfcer-settings field pdfcer_settings::Settings::actual_text
 pdfcer-settings field pdfcer_settings::Settings::black_point_compensation
@@ -12168,30 +11646,17 @@ pdfcer-settings field pdfcer_settings::Settings::widget_tab_tail
 pdfcer-settings field pdfcer_settings::Settings::word_gap_auto
 pdfcer-settings field pdfcer_settings::Settings::word_gap_ratio
 pdfcer-settings field pdfcer_settings::Settings::xref_entry_eol
-pdfcer-settings field pdfcer_settings::StoreLocation::kind
-pdfcer-settings field pdfcer_settings::StoreLocation::path
 pdfcer-settings field pdfcer_settings::image_limits::PixelCapError::value
 pdfcer-settings field pdfcer_settings::presets::PresetEntry::action
 pdfcer-settings field pdfcer_settings::presets::PresetEntry::evidence
 pdfcer-settings field pdfcer_settings::presets::PresetEntry::key
 pdfcer-settings field pdfcer_settings::presets::PresetEntry::why
 pdfcer-settings field pdfcer_settings::presets::RenderPreset::standard
-pdfcer-settings fn pdfcer_settings::format_byte_size
 pdfcer-settings fn pdfcer_settings::host_dir::set_store_dir
 pdfcer-settings fn pdfcer_settings::image_limits::format_image_memory
 pdfcer-settings fn pdfcer_settings::image_limits::format_pixel_cap
 pdfcer-settings fn pdfcer_settings::image_limits::parse_image_memory
 pdfcer-settings fn pdfcer_settings::image_limits::parse_pixel_cap
-pdfcer-settings fn pdfcer_settings::parse_byte_size
-pdfcer-settings fn pdfcer_settings::resolve_store
-pdfcer-settings fn pdfcer_settings::store_in
-pdfcer-settings method pdfcer_settings::LoadReport::is_quiet
-pdfcer-settings method pdfcer_settings::LoadReport::was_stated
-pdfcer-settings method pdfcer_settings::Settings::load
-pdfcer-settings method pdfcer_settings::Settings::parse
-pdfcer-settings method pdfcer_settings::Settings::save
-pdfcer-settings method pdfcer_settings::Settings::write_to_string
-pdfcer-settings method pdfcer_settings::StoreLocation::directory
 pdfcer-settings method pdfcer_settings::presets::Evidence::is_a_claim_about_the_standard
 pdfcer-settings method pdfcer_settings::presets::Evidence::label
 pdfcer-settings method pdfcer_settings::presets::PresetAction::sets_a_value
@@ -12210,27 +11675,12 @@ pdfcer-settings method pdfcer_settings::presets::RenderStandard::is_pdf_x
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::output_intent_is_colorimetric
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::parse
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::title
-pdfcer-settings struct pdfcer_settings::ByteSizeError
-pdfcer-settings struct pdfcer_settings::LoadReport
 pdfcer-settings struct pdfcer_settings::Settings
-pdfcer-settings struct pdfcer_settings::StoreLocation
 pdfcer-settings struct pdfcer_settings::image_limits::PixelCapError
 pdfcer-settings struct pdfcer_settings::presets::PresetEntry
 pdfcer-settings struct pdfcer_settings::presets::RenderPreset
 pdfcer-settings variant pdfcer_settings::AcrobatTrustStore::AtOwnRisk
 pdfcer-settings variant pdfcer_settings::AcrobatTrustStore::Off
-pdfcer-settings variant pdfcer_settings::SaveError::Io
-pdfcer-settings variant pdfcer_settings::SaveError::NoWritableLocation
-pdfcer-settings variant pdfcer_settings::SettingNote::BadValue
-pdfcer-settings variant pdfcer_settings::SettingNote::Clamped
-pdfcer-settings variant pdfcer_settings::SettingNote::Duplicate
-pdfcer-settings variant pdfcer_settings::SettingNote::Malformed
-pdfcer-settings variant pdfcer_settings::SettingNote::UnknownKey
-pdfcer-settings variant pdfcer_settings::SettingNote::Unreadable
-pdfcer-settings variant pdfcer_settings::StoreKind::HostSupplied
-pdfcer-settings variant pdfcer_settings::StoreKind::None
-pdfcer-settings variant pdfcer_settings::StoreKind::PlatformFallback
-pdfcer-settings variant pdfcer_settings::StoreKind::Portable
 pdfcer-settings variant pdfcer_settings::StylePolicy::Auto
 pdfcer-settings variant pdfcer_settings::StylePolicy::Refuse
 pdfcer-settings variant pdfcer_settings::StylePolicy::Warn
@@ -14219,7 +13669,6 @@ pdfcer-vector field pdfcer_vector::style_wrap::merge::Merge::start
 pdfcer-vector field pdfcer_vector::text_inherited::TextInherited::fill
 pdfcer-vector field pdfcer_vector::text_inherited::TextInherited::stroke
 pdfcer-vector field pdfcer_vector::text_inherited::TextInherited::text_state
-pdfcer-vector field pdfcer_vector::verbs::annot_handle::Annotations::session
 pdfcer-vector field pdfcer_vector::verbs::annot_handle::AnnotationsMut::session
 pdfcer-vector field pdfcer_vector::verbs::annot_handle::batch_transform::AnnotationBatchOutcome::results
 pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::annot_id
@@ -14266,8 +13715,6 @@ pdfcer-vector field pdfcer_vector::verbs::markup_respan::TextMarkupRespan::subty
 pdfcer-vector field pdfcer_vector::verbs::markup_style::FreeTextKeysKept::border_style_added
 pdfcer-vector field pdfcer_vector::verbs::markup_style::FreeTextKeysKept::keys_not_drawn
 pdfcer-vector field pdfcer_vector::verbs::node_handle::NodesMut::session
-pdfcer-vector field pdfcer_vector::verbs::objects_handle::Objects::session
-pdfcer-vector field pdfcer_vector::verbs::objects_handle::ObjectsMut::session
 pdfcer-vector field pdfcer_vector::verbs::region::FrameTally::annotations_removed
 pdfcer-vector field pdfcer_vector::verbs::region::FrameTally::boxes_clamped
 pdfcer-vector field pdfcer_vector::verbs::region::InlineTally::forms_dropped
@@ -14295,9 +13742,15 @@ pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::notes
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::paths_cut
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::paths_dropped
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::paths_uncut
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::pattern_cells_kept
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::rect
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::shadings_cut
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::shadings_uncut
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::soft_masks_cut
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::soft_masks_kept
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::type3_procs_kept
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::unmeasured_text_removed
+pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::unplaced_removed
 pdfcer-vector field pdfcer_vector::verbs::region::report::RegionReport::widgets_flattened
 pdfcer-vector field pdfcer_vector::verbs::resize::ResizeHooks::is_dimension
 pdfcer-vector field pdfcer_vector::verbs::resize::ResizeHooks::quad_point_order
@@ -14707,6 +14160,7 @@ pdfcer-vector method pdfcer_vector::verbs::annot_handle::AnnotHost::delete_deleg
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::AnnotHost::on_layer_if
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::AnnotHost::page_rotation_at
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::Annotations::new
+pdfcer-vector method pdfcer_vector::verbs::annot_handle::Annotations::shapes
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::AnnotationsMut::new
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::batch::AnnotationsMut::delete_annotations
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::batch::AnnotationsMut::move_annotations_each
@@ -14721,6 +14175,7 @@ pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut:
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_markup
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_markup_as_content
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_markup_with
+pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_replace_text
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_text_annotation
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_text_annotation_reporting
 pdfcer-vector method pdfcer_vector::verbs::annot_handle::create::AnnotationsMut::add_text_annotation_with
@@ -15216,8 +14671,6 @@ pdfcer-xfa enum pdfcer_xfa::fillable::FillKind
 pdfcer-xfa enum pdfcer_xfa::fillable::FillValue
 pdfcer-xfa enum pdfcer_xfa::fillable::XfaFieldNoteKind
 pdfcer-xfa enum pdfcer_xfa::fonts::FontProgramKind
-pdfcer-xfa enum pdfcer_xfa::layout::LayoutError
-pdfcer-xfa enum pdfcer_xfa::layout::LayoutWarning
 pdfcer-xfa enum pdfcer_xfa::layout::adhere::PageAreaKeep
 pdfcer-xfa enum pdfcer_xfa::layout::options::NegativeCoordinates
 pdfcer-xfa enum pdfcer_xfa::layout::options::NestedOverflow
@@ -15293,31 +14746,6 @@ pdfcer-xfa field pdfcer_xfa::fonts::XfaFace::widths
 pdfcer-xfa field pdfcer_xfa::fonts::XfaFontProgram::bytes
 pdfcer-xfa field pdfcer_xfa::fonts::XfaFontProgram::fs_type
 pdfcer-xfa field pdfcer_xfa::fonts::XfaFontProgram::kind
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::background
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::content_area
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::fragment
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::kind
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::name
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::path
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::rect
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::rotate
-pdfcer-xfa field pdfcer_xfa::layout::LayoutItem::visible
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::content_areas
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::count
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::height
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::instance
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::items
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::name
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::number
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::page_area
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::values
-pdfcer-xfa field pdfcer_xfa::layout::LayoutPage::width
-pdfcer-xfa field pdfcer_xfa::layout::LayoutRect::h
-pdfcer-xfa field pdfcer_xfa::layout::LayoutRect::w
-pdfcer-xfa field pdfcer_xfa::layout::LayoutRect::x
-pdfcer-xfa field pdfcer_xfa::layout::LayoutRect::y
-pdfcer-xfa field pdfcer_xfa::layout::XfaLayout::pages
-pdfcer-xfa field pdfcer_xfa::layout::XfaLayout::warnings
 pdfcer-xfa field pdfcer_xfa::layout::lines::Fragment::height
 pdfcer-xfa field pdfcer_xfa::layout::lines::Fragment::offset
 pdfcer-xfa field pdfcer_xfa::layout::options::LayoutOptions::image_dpi
@@ -15559,10 +14987,6 @@ pdfcer-xfa struct pdfcer_xfa::fonts::XfaFace
 pdfcer-xfa struct pdfcer_xfa::fonts::XfaFontProgram
 pdfcer-xfa struct pdfcer_xfa::fonts::XfaFonts
 pdfcer-xfa struct pdfcer_xfa::images::XfaImages
-pdfcer-xfa struct pdfcer_xfa::layout::LayoutItem
-pdfcer-xfa struct pdfcer_xfa::layout::LayoutPage
-pdfcer-xfa struct pdfcer_xfa::layout::LayoutRect
-pdfcer-xfa struct pdfcer_xfa::layout::XfaLayout
 pdfcer-xfa struct pdfcer_xfa::layout::lines::Fragment
 pdfcer-xfa struct pdfcer_xfa::layout::options::LayoutOptions
 pdfcer-xfa struct pdfcer_xfa::merge::BoundValue
@@ -15606,22 +15030,6 @@ pdfcer-xfa variant pdfcer_xfa::fillable::XfaFieldNoteKind::Script
 pdfcer-xfa variant pdfcer_xfa::fillable::XfaFieldNoteKind::Split
 pdfcer-xfa variant pdfcer_xfa::fonts::FontProgramKind::OpenTypeCff
 pdfcer-xfa variant pdfcer_xfa::fonts::FontProgramKind::TrueType
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutError::NoPageArea
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutError::NoRootSubform
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::ContentDiscarded
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::ContentOverflow
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::InappropriateLayout
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::InvalidBookendTarget
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::InvalidBreakTarget
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::InvalidOverflowTarget
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::ItemLimit
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::MinGreaterThanMax
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::NegativeCoordinate
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::PageAreaKeep
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::PageLimit
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::QualifiedPagination
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::UnboundedBoilerplate
-pdfcer-xfa variant pdfcer_xfa::layout::LayoutWarning::UnresolvedMeasurement
 pdfcer-xfa variant pdfcer_xfa::layout::adhere::PageAreaKeep::Adobe
 pdfcer-xfa variant pdfcer_xfa::layout::adhere::PageAreaKeep::Spec
 pdfcer-xfa variant pdfcer_xfa::layout::options::NegativeCoordinates::Clamp

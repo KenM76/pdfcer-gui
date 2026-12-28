@@ -672,6 +672,7 @@ mod tests {
             })
             .collect();
         let reports = applying
+            .text_mut()
             .add_ocr_layer(&layers, &pdfcer_ocr::layer::OcrLayerOptions::new())
             .expect("the layer must apply to the session");
         for report in &reports {

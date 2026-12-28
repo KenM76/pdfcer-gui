@@ -61,7 +61,7 @@ mod tests {
             let (doc, _pages) = crate::app::blank::document().expect("the template parses");
             let session = settings.open_session(doc);
             assert_eq!(
-                session.quad_point_order(),
+                session.settings().quad_point_order(),
                 order,
                 "the session took the engine's default instead of the operator's choice — \
                  which is what `EditSession::new` at a call site does, and why the funnel check \
@@ -84,7 +84,7 @@ mod tests {
             let (doc, _pages) = crate::app::blank::document().expect("the template parses");
             let session = settings.open_session(doc);
             assert_eq!(
-                session.rich_style_precedence(),
+                session.settings().rich_style_precedence(),
                 precedence,
                 "the session took the engine's default instead of the operator's choice"
             );

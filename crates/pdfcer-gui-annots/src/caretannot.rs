@@ -142,7 +142,10 @@ pub fn replace(
         )
     });
     crate::host::vector_edit(doc, "add-replace-text", page, 1, |session| {
-        let added = session.add_replace_text(page, &spec, replaced.struck, &options)?;
+        let added =
+            session
+                .annotations_mut()
+                .add_replace_text(page, &spec, replaced.struck, &options)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(

@@ -656,7 +656,7 @@ fn the_staged_save_removes_the_text_and_leaves_no_prior_revision() {
 #[test]
 fn staging_preserves_the_undo_log() {
     let mut session = session_with_unsaved_mark();
-    let before = session.undo_depth();
+    let before = session.history().undo_depth();
     assert!(
         before > 0,
         "the fixture must have something in the log, or this test cannot fail"
@@ -666,7 +666,7 @@ fn staging_preserves_the_undo_log() {
         stage_into_session(&mut session, RedactionReach::default()).expect("the fixture stages");
 
     assert_eq!(
-        session.undo_depth(),
+        session.history().undo_depth(),
         before,
         "★★★ the undo log lost a step. That is `Pass 250.1`'s collapsing verb \
          behaving, and this shell must not be calling it — check \
@@ -688,7 +688,10 @@ fn staging_preserves_the_undo_log() {
     );
 
     // (2) the operator-visible form: an undo takes the marks back off.
-    session.undo().expect("the mark must be undoable");
+    session
+        .history_mut()
+        .undo()
+        .expect("the mark must be undoable");
     assert_eq!(
         redact::count_redaction_marks(&session.graph()),
         0,
@@ -820,7 +823,7 @@ fn a_refused_staging_leaves_the_session_untouched() {
 #[test]
 fn the_staging_and_the_undo_log_both_survive_the_save() {
     let mut session = staged_session();
-    let depth = session.undo_depth();
+    let depth = session.history().undo_depth();
 
     let (first, _) = save_applying_pending(&session, &SaveOptions::default()).expect("first save");
     assert!(!proof::contains(&first, SECRET.as_bytes()));
@@ -832,7 +835,7 @@ fn the_staging_and_the_undo_log_both_survive_the_save() {
          save, with no refusal, because the flag it depends on would be off."
     );
     assert_eq!(
-        session.undo_depth(),
+        session.history().undo_depth(),
         depth,
         "★ and undo survived the save, which is what `&self` buys"
     );

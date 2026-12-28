@@ -53,6 +53,7 @@ fn restricted_permissions_dialog(tag: &str, granted: &[PermissionBit]) -> Protec
     settings.permissions = granted.to_vec();
     let (bytes, _) = source
         .session
+        .output()
         .set_encryption(&settings, &SaveOptions::default())
         .expect("the plain fixture encrypts");
 

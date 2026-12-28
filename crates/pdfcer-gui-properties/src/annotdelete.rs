@@ -33,7 +33,7 @@ pub fn gate(
         .annotations()
         .annotation_deletion_refusal()
         .as_ref()
-        .map(|e| refusal_for(e, doc.session.encryption_refusal_cause()))
+        .map(|e| refusal_for(e, doc.session.output().encryption_refusal_cause()))
         .map(Refusal::Document)
 }
 

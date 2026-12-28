@@ -100,7 +100,7 @@ pub(super) fn state_reply(app: &PdfcerApp, message: &str) -> Reply {
         body.push(format!("unsaved={}", has_unsaved_edits(doc)));
         let selected = doc.selection.object_indices_on(doc.view.page_index);
         body.push(format!("selected={}", join(&selected)));
-        body.push(format!("undo_depth={}", doc.session.undo_depth()));
+        body.push(format!("undo_depth={}", doc.session.history().undo_depth()));
     }
     Reply::ok(message).with_body(body)
 }
@@ -198,12 +198,12 @@ fn history(app: &PdfcerApp) -> Result<Reply, Reply> {
     };
     let session = &doc.session;
     Ok(Reply::ok("").with_body(vec![
-        format!("undo_depth={}", session.undo_depth()),
-        format!("undo_top={}", kind(session.undo_kind())),
-        format!("redo_top={}", kind(session.redo_kind())),
-        format!("redo_depth={}", session.redo_depth()),
-        format!("undo_kinds={}", kinds(&mut session.undo_kinds())),
-        format!("redo_kinds={}", kinds(&mut session.redo_kinds())),
+        format!("undo_depth={}", session.history().undo_depth()),
+        format!("undo_top={}", kind(session.revision().undo_kind())),
+        format!("redo_top={}", kind(session.revision().redo_kind())),
+        format!("redo_depth={}", session.revision().redo_depth()),
+        format!("undo_kinds={}", kinds(&mut session.revision().undo_kinds())),
+        format!("redo_kinds={}", kinds(&mut session.revision().redo_kinds())),
     ]))
 }
 

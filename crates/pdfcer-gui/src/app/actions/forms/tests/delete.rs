@@ -32,7 +32,7 @@ fn the_certified_nested_fixture_is_both_certified_and_nested() {
 
     // 2 — the certification refuses restructuring.
     assert!(
-        doc.session.deletion_refusal().is_some(),
+        doc.session.forms().deletion_refusal().is_some(),
         "the fixture is not certified, or its `/Perms /DocMDP` is not enforced: \
          `forbids_structural_change()` is `perms_enforced && signatures > 0`, so a \
          missing catalog `/Perms` entry OR a signature dictionary the census cannot \
@@ -85,7 +85,7 @@ fn the_certified_nested_fixture_is_both_certified_and_nested() {
     // 4 — while FILLING is still permitted, which is what `/P 2` buys and
     //     what makes 2 and 3 a withholding rather than a dead panel.
     assert!(
-        doc.session.fill_refusal().is_none(),
+        doc.session.forms().fill_refusal().is_none(),
         "★ filling is refused too, so the two gates no longer disagree and this fixture \
          cannot tell them apart. `/P 1` is the value that does this — \
          `check_certification_for_fill` refuses only at permission 1 — and a fixture at \
@@ -189,6 +189,7 @@ fn several_boxes_delete_as_one_undo_step() {
     assert!(!after.iter().any(|n| n == "RadioGroup" || n == "TextOne"));
     std::sync::Arc::get_mut(&mut doc.session)
         .expect("sole owner in a test")
+        .history_mut()
         .undo()
         .expect("one undo");
     assert_eq!(

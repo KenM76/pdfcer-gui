@@ -588,7 +588,7 @@ pub fn stage_into_session(
     // afterthought. The route this replaces had to read the depth before,
     // because the call destroyed it; a build that had silently gone back to
     // collapsing would report 0 here, and `tests` would say so.
-    let undo_depth_preserved = session.undo_depth();
+    let undo_depth_preserved = session.history().undo_depth();
 
     trace_staged(&report, undo_depth_preserved);
 

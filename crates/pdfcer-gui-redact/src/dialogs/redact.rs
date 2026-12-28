@@ -222,7 +222,8 @@ impl RedactDialog {
                         // did not confirm" from "the removal never ran". The
                         // two look identical from the file system.
                         "redact-prepared marks={} pages={} glyphs={} streams={} checked={} \
-                         short={} residuals={} verified={} bytes={}",
+                         short={} residuals={} verified={} bytes={} unplaced={} \
+                         unmeasured_text={} masks_cut={} masks_left={}",
                         prepared.report.marks_applied,
                         prepared.report.pages_redacted,
                         prepared.report.glyphs_removed,
@@ -232,6 +233,10 @@ impl RedactDialog {
                         prepared.verification.residuals.len(),
                         prepared.verification.is_clean(),
                         prepared.byte_len(),
+                        prepared.report.unplaced_removed,
+                        prepared.report.unmeasured_text_removed,
+                        prepared.report.soft_masks_redacted,
+                        prepared.report.soft_masks_unredacted,
                     )
                 });
                 Phase::Prepared(Box::new(prepared))

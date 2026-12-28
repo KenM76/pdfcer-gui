@@ -21,6 +21,7 @@ mod form;
 mod host;
 mod image;
 mod plaintext;
+mod region;
 mod tables;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
@@ -31,5 +32,6 @@ pub use form::form_data;
 pub use host::{ExportDoc, Host, SavePathFn};
 pub use image::image;
 pub use plaintext::{honesty_notes, text};
+pub use region::region_counts;
 pub use tables::tables;
 pub use word::word;

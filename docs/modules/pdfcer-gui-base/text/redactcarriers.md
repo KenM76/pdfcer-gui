@@ -92,7 +92,7 @@ subject slot of a sentence it does not control (*"⚠ {name}: present in this
 document…"*, *"pdfcer also checked … — {list} —"*). A phrase that read as a
 clause would break both.
 
-### `fn residual_carrier_line`
+### `fn residual_carrier_line` (in `pdfcer_gui_redact::text::redact`)
 
 Dispatches to [`residual_sweep_line`] for the one carrier the generic
 sentence is **false** about. Selecting the sentence here rather than at the
@@ -100,7 +100,7 @@ call site is deliberate: the call site is a `.map` over the whole carrier
 list and has no business knowing that one member of that list is a different
 kind of thing. The catalog owns the words, and owns which words.
 
-### `fn residual_sweep_line`
+### `fn residual_sweep_line` (in `pdfcer_gui_redact::text::redact`)
 
 The engine reports `residual_sweep` as `DisclosedNotScrubbed` for two
 distinct reasons, and this sentence has to be true of both, because the

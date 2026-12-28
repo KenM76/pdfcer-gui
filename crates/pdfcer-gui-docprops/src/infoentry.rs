@@ -46,12 +46,20 @@ fn set(
     adding: bool,
     name: &str,
 ) -> Result<Vec<String>, EditError> {
-    let replacing = adding && session.info_entries().iter().any(|e| e.key == key);
-    let outcome = session.set_info_entry(key, value).inspect_err(|error| {
-        if let Some(why) = t::InfoKeyRefusal::of(error) {
-            decline(Declined::InfoKey(why));
-        }
-    })?;
+    let replacing = adding
+        && session
+            .revision()
+            .info_entries()
+            .iter()
+            .any(|e| e.key == key);
+    let outcome = session
+        .output_mut()
+        .set_info_entry(key, value)
+        .inspect_err(|error| {
+            if let Some(why) = t::InfoKeyRefusal::of(error) {
+                decline(Declined::InfoKey(why));
+            }
+        })?;
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(

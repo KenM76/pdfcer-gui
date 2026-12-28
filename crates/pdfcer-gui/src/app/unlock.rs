@@ -146,7 +146,7 @@ pub fn record(doc: &OpenDoc, error: &impl Refusal) {
     if !error.encrypted() {
         return;
     }
-    let Some(cause) = doc.session.encryption_refusal_cause() else {
+    let Some(cause) = doc.session.output().encryption_refusal_cause() else {
         return;
     };
     record_cause(cause);

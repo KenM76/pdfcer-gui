@@ -82,7 +82,7 @@ pub(super) fn overlay(
 /// Whether this frame offers form filling at all — the two document-wide
 /// gates, asked once.
 pub(crate) fn offer(doc: &OpenDoc, tool: CanvasTool) -> bool {
-    offered_in(tool) && doc.annotations_visible() && doc.session.fill_refusal().is_none()
+    offered_in(tool) && doc.annotations_visible() && doc.session.forms().fill_refusal().is_none()
 }
 
 /// Whether the canvas draws signature tags this frame — the signing strip's

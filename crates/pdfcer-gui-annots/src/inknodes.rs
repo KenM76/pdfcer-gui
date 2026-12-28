@@ -110,7 +110,8 @@ fn reshape_ink(doc: &mut AnnotDoc<'_>, id: ObjId, edit: &pdfcer_core::edit::InkE
     let modified = crate::clock::pdf_date_utc();
     vector_edit(doc, label, 0, 1, |session| {
         session
-            .annotation_shapes_mut()
+            .annotations_mut()
+            .shapes()
             .reshape_ink(id, edit, modified.as_deref())
             .map(|outcome| {
                 let f = outcome.forecast;

@@ -52,7 +52,7 @@ pub(super) fn section(
     // section has no capability of its own to refuse, only a reading that could
     // not be made. So it renders nothing and says so in the trace, which is the
     // no-placeholders rule applied to a failure rather than to an absence.
-    let Ok(slots) = doc.session.page_slots() else {
+    let Ok(slots) = doc.session.revision().page_slots() else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "forms-tab-order pages=? error=page-tree-unreadable".to_owned()

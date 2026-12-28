@@ -470,6 +470,7 @@ pub fn prepare(
         //    unsaved edits ride along through `dirty_set()`.
         Job::SetPassword => doc
             .session
+            .output()
             .set_encryption(&settings, &options)
             .map(|(bytes, _report)| bytes)
             .map_err(|e| PrepareFailure::Engine(EngineRefusal::from(&e)))?,
@@ -480,9 +481,9 @@ pub fn prepare(
         Job::ChangePassword | Job::SetPermissions | Job::RemovePassword => {
             let mut session = owner_session(&doc.path, &passwords.current_owner)?;
             let result = if job == Job::RemovePassword {
-                session.remove_encryption(&options)
+                session.output_mut().remove_encryption(&options)
             } else {
-                session.set_permissions(&settings, &options)
+                session.output_mut().set_permissions(&settings, &options)
             };
             result
                 .map(|(bytes, _report)| bytes)

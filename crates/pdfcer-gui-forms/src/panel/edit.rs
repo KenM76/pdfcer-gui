@@ -575,7 +575,7 @@ fn recompute(
 
 /// Regenerate every field's appearance and clear `/NeedAppearances`.
 fn regenerate(session: &mut EditSession) -> Result<Applied, EditError> {
-    let out = session.regenerate_appearances()?;
+    let out = session.forms_mut().regenerate_appearances()?;
     // NOT `out.regenerated`. Clearing `/NeedAppearances` is itself a
     // change to the document even when no field's appearance moved —
     // it is the whole point of the control on a form whose values were
@@ -665,7 +665,7 @@ mod tests {
         let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let mut session = EditSession::new(doc);
 
-        let before = session.undo_depth();
+        let before = session.history().undo_depth();
         let applied = run(
             &mut session,
             &FormEdit::Recompute {
@@ -680,7 +680,7 @@ mod tests {
             "a plan that wrote nothing cannot have inferred anything"
         );
         assert_eq!(
-            session.undo_depth(),
+            session.history().undo_depth(),
             before,
             "an empty plan must not push an undo entry the operator did not \
              earn"
@@ -721,7 +721,7 @@ mod tests {
             );
         }
         assert_eq!(
-            session.undo_depth(),
+            session.history().undo_depth(),
             0,
             "a refused verb must leave the undo stack alone"
         );

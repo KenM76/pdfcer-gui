@@ -90,6 +90,7 @@ pub fn probe(settings: &Settings, path: &std::path::Path) -> Result<usize, Strin
         .map_err(|e| t::unreadable(&e.to_string()))?
         .len();
     session
+        .page_ops_mut()
         .stamp_bates(&BatesStamp::default(), 1)
         .map_err(|e| t::engine_refused(&e.to_string()))?;
     Ok(pages)
@@ -239,6 +240,7 @@ fn write_part(
     let doc = Document::load(&job.source).map_err(|e| e.to_string())?;
     let mut session = settings.open_session(doc);
     let outcome = session
+        .page_ops_mut()
         .stamp_bates(stamp, job.first)
         .map_err(|e| e.to_string())?;
     let (bytes, _) = session

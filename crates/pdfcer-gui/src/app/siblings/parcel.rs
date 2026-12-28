@@ -138,7 +138,7 @@ impl PdfcerApp {
             }
             crate::app::save::carry_copy(doc, &file).map_err(WindowMoveRefusal::NotCarried)?;
             let history = file.with_extension(HISTORY_EXT);
-            let history = std::fs::write(&history, doc.session.export_history())
+            let history = std::fs::write(&history, doc.session.revision().export_history())
                 .is_ok()
                 .then_some(history);
             Some(Carry {

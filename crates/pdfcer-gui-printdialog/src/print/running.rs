@@ -201,16 +201,18 @@ fn build(
     for stamp in stamps {
         stamp.check().map_err(|e| tr::problem(&e))?;
     }
-    let mut session = doc.session.fork_for_print();
+    let mut session = doc.session.output().fork_for_print();
     let cleared = !scope.paints_page_content();
     if cleared {
         session
+            .page_ops_mut()
             .clear_page_content(|subtype| scope.paints_class(AnnotationClass::of_subtype(subtype)))
             .map_err(|e| e.to_string())?;
     }
     let mut firsts = Vec::with_capacity(stamps.len());
     for stamp in stamps {
         let out = session
+            .page_ops_mut()
             .stamp_running_text(stamp)
             .map_err(|e| e.to_string())?;
         firsts.push(out.first_label);

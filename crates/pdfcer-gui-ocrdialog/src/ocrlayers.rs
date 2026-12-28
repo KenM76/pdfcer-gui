@@ -117,18 +117,18 @@ fn write(
                 o.on_region_layer(*r, *id)
             })
     };
-    let mut written = session.add_ocr_layer(&layers, &with(group));
+    let mut written = session.text_mut().add_ocr_layer(&layers, &with(group));
     // A same-named group outside `/OCGs` is not a layer the writer accepts.
     if !main_made && matches!(written, Err(OcrLayerError::NotALayerGroup { .. })) {
         group = make_group(session, t::group_name(), &mut made)?;
         main_made = true;
-        written = session.add_ocr_layer(&layers, &with(group));
+        written = session.text_mut().add_ocr_layer(&layers, &with(group));
     }
     let reports = match written {
         Ok(reports) => reports,
         Err(e) => {
             for _ in 0..made {
-                session.undo();
+                session.history_mut().undo();
             }
             word_refusal(&e, decline);
             return Err(WriteError::Layer(e));
@@ -138,7 +138,11 @@ fn write(
     // ui-text-exempt: diagnostic trace, never displayed in the UI
     crate::diag::trace(|| format!("ocr-layer-nested n={nested} of={}", fresh.len()));
     let folded = made + 1 + nested;
-    if folded > 1 && !session.coalesce_last(folded, CommandKind::AddOcrLayer) {
+    if folded > 1
+        && !session
+            .history_mut()
+            .coalesce_last(folded, CommandKind::AddOcrLayer)
+    {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         crate::diag::trace(|| format!("ocr-layer-unfolded n={folded}"));
     }
@@ -199,7 +203,10 @@ fn nest(session: &mut EditSession, main: ObjId, fresh: &[ObjId]) -> usize {
         let order::Resolved::Engine { parent, index } = order::engine_move(&tree, &m) else {
             continue;
         };
-        match session.move_layer_node(&m.from, &parent, index) {
+        match session
+            .layers_mut()
+            .move_layer_node(&m.from, &parent, index)
+        {
             Ok(_) => moved += 1,
             Err(e) => {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -271,6 +278,7 @@ fn make_group(
     made: &mut usize,
 ) -> Result<ObjId, WriteError> {
     let id = session
+        .layers_mut()
         .add_layer(name, &LayerEdit::new())
         .map_err(WriteError::Group)?;
     *made += 1;
@@ -393,7 +401,7 @@ fn remove_in(
     let mut removed = 0usize;
     let mut failure = None;
     for layer in &layers {
-        match session.remove_ocr_layer(layer) {
+        match session.text_mut().remove_ocr_layer(layer) {
             Ok(removal) => {
                 removed += 1;
                 if let Some(group) = removal.optional_content.filter(|_| removal.group_emptied)
@@ -418,7 +426,10 @@ fn remove_in(
     // Committed commands must reach the epoch bump, so a partial run is an
     // `Ok` that says what stayed. The fold is checked; a `false` leaves the
     // removals applied as separate undo steps.
-    if !session.coalesce_last(removed + groups.len(), CommandKind::RemoveOcrLayer) {
+    if !session
+        .history_mut()
+        .coalesce_last(removed + groups.len(), CommandKind::RemoveOcrLayer)
+    {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("remove-ocr-layers-unfolded n={removed}")
@@ -463,6 +474,7 @@ fn select(
     by: Option<&[Option<String>]>,
 ) -> Result<(usize, Vec<OcrLayerRef>), RemoveError> {
     let (editable, layers): (Vec<_>, Vec<_>) = session
+        .text()
         .find_ocr_layers()
         .map_err(RemoveError::PageTree)?
         .into_iter()
@@ -499,7 +511,10 @@ fn delete_empty_regions(session: &mut EditSession) -> Vec<String> {
         .collect();
     let mut deleted = Vec::new();
     for layer in regions {
-        match session.delete_layer(layer.id, LayerContentPolicy::KeepUnlayered) {
+        match session
+            .layers_mut()
+            .delete_layer(layer.id, LayerContentPolicy::KeepUnlayered)
+        {
             Ok(o) if o.sections + o.annotations + o.xobjects == 0 => {
                 if o.changed {
                     deleted.push(layer.name);
@@ -507,7 +522,7 @@ fn delete_empty_regions(session: &mut EditSession) -> Vec<String> {
             }
             Ok(o) => {
                 if o.changed {
-                    session.undo();
+                    session.history_mut().undo();
                 }
             }
             Err(_) => {}
@@ -524,7 +539,10 @@ fn delete_groups(session: &mut EditSession, emptied: &[ObjId]) -> Vec<String> {
             .iter()
             .find(|l| l.id == group)
             .map_or_else(String::new, |l| l.name.clone());
-        match session.delete_layer(group, LayerContentPolicy::KeepUnlayered) {
+        match session
+            .layers_mut()
+            .delete_layer(group, LayerContentPolicy::KeepUnlayered)
+        {
             Ok(_) => deleted.push(name),
             Err(e) => crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI

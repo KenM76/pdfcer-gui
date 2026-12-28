@@ -140,7 +140,7 @@ impl PreflightUi {
                 doc.edit_epoch
             )
         });
-        let fork = doc.session.fork_for_print();
+        let fork = doc.session.output().fork_for_print();
         self.lost = false;
         self.pending = Some(Pending {
             job: Job::spawn(fork, profile.clone(), self.profile, ctx.clone()),

@@ -303,8 +303,8 @@ impl History {
     #[must_use]
     pub fn of(doc: &OpenDoc) -> Self {
         Self {
-            can_undo: doc.session.can_undo(),
-            can_redo: doc.session.can_redo(),
+            can_undo: doc.session.history().can_undo(),
+            can_redo: doc.session.history().can_redo(),
         }
     }
 }

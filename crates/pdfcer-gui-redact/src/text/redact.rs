@@ -474,6 +474,29 @@ pub fn marked_selection(objects: usize) -> String {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The residual lines
+// ---------------------------------------------------------------------------
+
+/// One residual line for a carrier the engine detected and could not scrub.
+#[must_use]
+pub fn residual_carrier_line(carrier: &str) -> String {
+    if carrier == "residual_sweep" {
+        return residual_sweep_line().to_owned();
+    }
+    format!(
+        "⚠  {}: present in this document, and pdfcer cannot scrub it in this build. Whatever it holds will still be in the saved file — check it by hand.",
+        carrier_name(carrier)
+    )
+}
+
+/// **The residual sentence for the whole-file sweep, which is not a carrier
+/// at all.**
+#[must_use]
+pub fn residual_sweep_line() -> &'static str {
+    "⚠  Copies elsewhere in the file: pdfcer searches every object in the document for the text it removed, and this search did not finish. Either no removed piece was long enough to search for without editing on a coincidence, or the text turned up inside objects pdfcer will not blank unread — a font programme, an image, or text drawn one glyph at a time through a subset font. pdfcer's own notes, at the foot of this report, say which. Check or remove them by hand."
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -749,5 +772,112 @@ mod tests {
         assert!(marks_count(0).contains("No redaction marks"));
         assert!(!marks_count(0).contains('0'));
         assert!(marks_count(3).contains("STILL IN THIS FILE"));
+    }
+}
+
+#[cfg(test)]
+mod residual_tests {
+    use super::*;
+
+    /// Every carrier key `pdfcer_redact` can emit or documents.
+    ///
+    /// Hand-written, and it has to be: the engine's keys are `&'static str`
+    /// literals passed to a private `add_carrier`, with no exported list to
+    /// enumerate. That makes this exactly the shape the project's own note warns
+    /// about — *a hand-written list inside a completeness test is the gap* — so it
+    /// is worth saying what actually guards it. **`tools/gates/check-engine-api-drift.sh`
+    /// does.** A new carrier arrives with the engine change that introduces it, and
+    /// that gate fails on any engine item this crate neither consumes nor exempts;
+    /// it is how `CarrierAction::CheckedClean` was found on the day it shipped.
+    /// This list is the assertion, not the alarm.
+    ///
+    /// Every key but `thumbnails` and `overlapping_annotations` is emitted at the
+    /// pin; those two are named by `CarrierStatus::carrier`'s own doc comment and
+    /// are not produced by any current path. Both are here because an arm that is never taken costs
+    /// nothing and a missing one costs an engine key on screen.
+    const EVERY_CARRIER: &[&str] = &[
+        "info",
+        "xmp",
+        "residual_sweep",
+        "images",
+        "xfa",
+        "struct_tree",
+        "attachments",
+        "ocg",
+        "vector_paths",
+        "shadings",
+        "soft_masks",
+        "form_xobjects",
+        "object_streams",
+        "prior_revisions",
+        "thumbnails",
+        "overlapping_annotations",
+    ];
+
+    /// **No residual line ever prints an engine key.**
+    #[test]
+    fn no_residual_line_shows_the_operator_an_engine_key() {
+        for key in EVERY_CARRIER {
+            let line = residual_carrier_line(key);
+            assert!(
+                !line.contains('_'),
+                "a machine identifier reached the operator in the line for `{key}`: {line}"
+            );
+            assert_ne!(
+                carrier_name(key),
+                *key,
+                "★ `{key}` fell through to the identity fallback: its arm has been deleted, and the operator is being shown the engine's own key"
+            );
+            assert!(
+                line.starts_with('⚠'),
+                "a residual line is a warning and is marked as one: {line}"
+            );
+        }
+    }
+
+    /// **An engine key nobody has translated is still disclosed.**
+    #[test]
+    fn a_carrier_this_shell_has_never_heard_of_is_still_named() {
+        let line = residual_carrier_line("some_future_carrier");
+        assert!(
+            line.contains("some_future_carrier"),
+            "an untranslated carrier must still be disclosed, awkwardly and \
+         completely, rather than dropped: {line}"
+        );
+    }
+
+    /// **The whole-file sweep gets its own sentence, because the generic one is
+    /// false about it.**
+    #[test]
+    fn the_whole_file_sweep_does_not_get_the_generic_carrier_sentence() {
+        let sweep = residual_carrier_line("residual_sweep");
+        let generic = residual_carrier_line("xfa");
+        assert_ne!(sweep, generic);
+        assert!(
+            !sweep.contains("cannot scrub it in this build"),
+            "the sweep is not a carrier that holds anything, and must not be \
+         described as one: {sweep}"
+        );
+        assert!(
+            sweep.contains("searches every object"),
+            "…and it must say what it actually is: {sweep}"
+        );
+        assert!(
+            generic.contains("cannot scrub it in this build"),
+            "★ the generic sentence must still exist, or the assertion above is \
+         measuring nothing: {generic}"
+        );
+    }
+
+    /// **The sweep's residual sentence points at the notes, and the notes
+    /// section exists.**
+    #[test]
+    fn the_sweep_sentence_points_somewhere_that_exists() {
+        assert!(residual_sweep_line().contains("notes"));
+        assert!(
+            engine_notes_heading(3).contains('3'),
+            "the count is advertised on the closed header, so the operator can see \
+         there is something in there without opening it"
+        );
     }
 }

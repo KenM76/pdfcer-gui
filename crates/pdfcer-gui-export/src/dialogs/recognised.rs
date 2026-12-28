@@ -14,7 +14,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 /// cannot be read, so the choice is not offered.
 #[must_use]
 pub fn layer_pages(doc: &OpenDoc) -> usize {
-    let Ok(layers) = doc.session.find_ocr_layers() else {
+    let Ok(layers) = doc.session.text().find_ocr_layers() else {
         return 0;
     };
     let mut pages: Vec<usize> = layers.iter().map(|l| l.page_index).collect();

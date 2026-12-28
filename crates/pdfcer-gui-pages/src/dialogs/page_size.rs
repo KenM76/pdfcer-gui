@@ -16,6 +16,8 @@ use crate::text::page_size as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
+mod shared_scale;
+
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "page-size.body";
 
@@ -98,6 +100,9 @@ pub struct PageSizeDialog {
     /// What happens to the drawing: `None` leaves it where it is and changes
     /// only the media box; `Some` scales it onto the new sheet.
     scale: Option<ScaleMode>,
+    /// The shared-measurement-scale question a scale may owe; read live,
+    /// unlike `survey`, because its answer depends on the sheet being chosen.
+    shared: shared_scale::SharedScale,
     /// Set by the commit button, consumed after the window closure returns.
     ///
     /// Deferred by one statement for the reason every other committing dialog
@@ -160,13 +165,21 @@ impl PageSizeDialog {
             custom_w_mm,
             custom_h_mm,
             scale: None,
+            shared: shared_scale::SharedScale::default(),
             apply_requested: false,
             close_requested: false,
         })
     }
 
     /// Draw it. Returns `false` when it should close.
-    pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
+        if let Some(mode) = self.scale
+            && self.is_valid()
+        {
+            let (w, h) = self.sheet_pt();
+            let request = self.survey.scale_request(w, h, mode);
+            self.shared.refresh(doc, &self.survey.pages, &request);
+        }
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "page-size", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
@@ -209,7 +222,7 @@ impl PageSizeDialog {
             None => Action::Page(PageAction::SetPageSize { pages, rect }),
             Some(mode) => Action::Page(PageAction::ScalePages {
                 pages,
-                request: self.survey.scale_request(w, h, mode),
+                request: self.shared.apply(self.survey.scale_request(w, h, mode)),
             }),
         }
     }
@@ -310,6 +323,7 @@ impl PageSizeDialog {
         self.drawing_choice(ui);
         if let Some(mode) = self.scale {
             self.scaled_outcome(ui, mode);
+            self.shared.show(ui);
         } else {
             self.diagram(ui);
             self.outcome(ui);
@@ -732,6 +746,7 @@ mod tests {
             custom_w_mm: 841,
             custom_h_mm: 594,
             scale: None,
+            shared: shared_scale::SharedScale::default(),
             apply_requested: false,
             close_requested: false,
         }

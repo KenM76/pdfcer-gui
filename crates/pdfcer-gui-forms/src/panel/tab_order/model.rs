@@ -366,6 +366,7 @@ mod tests {
     fn empty_form() -> AcroForm {
         AcroForm {
             fields: Vec::new(),
+            cut_short: false,
             groups: Vec::new(),
             need_appearances: false,
             sig_flags: 0,
@@ -386,7 +387,7 @@ mod tests {
         let path = engine_fixture(rel);
         let doc = Document::load(&path).expect("the fixture loads");
         let session = EditSession::new(doc);
-        let slots = session.page_slots().expect("a page tree");
+        let slots = session.revision().page_slots().expect("a page tree");
         let view = session.view();
         let form = pdfcer_forms::forms::parse_acroform(&view).unwrap_or_else(empty_form);
         collect(&view, &slots, Some(&form))
@@ -554,7 +555,7 @@ mod tests {
         let path = engine_fixture("forms/tagged-struct-tabs.pdf");
         let doc = Document::load(&path).expect("the fixture loads");
         let session = EditSession::new(doc);
-        let slots = session.page_slots().expect("a page tree");
+        let slots = session.revision().page_slots().expect("a page tree");
         assert_eq!(slots.len(), 1);
         let view = session.view();
         assert_eq!(
@@ -604,7 +605,7 @@ mod tests {
         let path = engine_fixture("forms/demo-form.pdf");
         let doc = Document::load(&path).expect("the fixture loads");
         let session = EditSession::new(doc);
-        let slots = session.page_slots().expect("a page tree");
+        let slots = session.revision().page_slots().expect("a page tree");
         let view = session.view();
         let form = pdfcer_forms::forms::parse_acroform(&view).expect("the fixture has a form");
         let l = collect(&view, &slots, Some(&form));
@@ -682,7 +683,7 @@ mod tests {
             let path = engine_fixture(f);
             let doc = Document::load(&path).expect("the fixture loads");
             let session = EditSession::new(doc);
-            let slots = session.page_slots().expect("a page tree");
+            let slots = session.revision().page_slots().expect("a page tree");
             let view = session.view();
             let form = pdfcer_forms::forms::parse_acroform(&view).expect("a form");
             let l = collect(&view, &slots, Some(&form));
@@ -728,6 +729,7 @@ mod tests {
             flags: FieldFlags(0),
             value: FieldValue::Absent,
             default_value: FieldValue::Absent,
+            raw_value: None,
             default_appearance: None,
             quadding: Quadding::Left,
             own_quadding: None,

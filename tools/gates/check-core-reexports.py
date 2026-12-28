@@ -14,6 +14,10 @@ Every `.rs` file of every workspace member is scanned, comments included, for
 `pdfcer_core::<name>` where `<name>` is one of them, either directly or as a
 top-level entry of a `pdfcer_core::{…}` group.
 
+The engine has since removed every re-export (reply G356); a `lib.rs` with
+no `pub use pdfcer_` text and its `pub mod` facades intact passes, because
+the compiler now refuses any such use.
+
 Usage: check-core-reexports.py [--root DIR] [--self-test]
 Exit 0 clean, 1 a use found (listed), 2 skipped (no engine clone or no pin).
 """
@@ -121,6 +125,12 @@ def uses(text: str, names: set[str]) -> list[tuple[int, str]]:
     return hits
 
 
+def removed(lib: str) -> bool:
+    """The engine deleted every re-export: no `pub use pdfcer_` text at all,
+    while the `pub mod` facades that remain are still there to be read."""
+    return "pub use pdfcer_" not in lib and "pub mod " in lib
+
+
 def scan(root: pathlib.Path, names: set[str]) -> list[str]:
     out = []
     for member in members(root):
@@ -137,6 +147,9 @@ def self_test() -> int:
         "// pub use pdfcer_gone::commented;\n"
         "pub use pdfcer_model::{\n    object, page_tree,\n};\npub mod edit;\n"
     )
+    if not removed("pub mod edit;\n") or removed(lib) or removed(""):
+        print("FAIL self-test: removal read wrong")
+        return 1
     names = reexports(lib)
     want = {"annot": "pdfcer_annot::annot", "attachments": "pdfcer_attach",
             "object": "pdfcer_model::object", "page_tree": "pdfcer_model::page_tree"}
@@ -182,6 +195,10 @@ def main() -> int:
         print(f"FAIL: cannot read pdfcer-core's lib.rs at {rev[:8]} in {repo}")
         return 1
     names = reexports(lib)
+    if not names and removed(lib):
+        print(f"PASS: pdfcer-core at {rev[:8]} re-exports no engine crate (G356); "
+              "a use of a moved path is a compile error now")
+        return 0
     if not names:
         print(f"FAIL: no `pub use pdfcer_` re-exports parsed at {rev[:8]}; the parser went blind")
         return 1

@@ -311,7 +311,8 @@ pub fn set_poster(
     });
     host.edit.run(doc, "set-3d-poster", page, 1, |session| {
         session
-            .three_d_mut()
+            .annotations_mut()
+            .three_d()
             .set_3d_poster(page, annot, &image)
             .map(|_| vec![t::poster_set(page)])
     });
@@ -339,7 +340,7 @@ pub fn set_view_measurements(
     };
     host.edit.run(doc, "set-3d-view-measures", page, 1, |session| {
         session
-            .three_d_mut().set_3d_view_measurements(page, annot, view_index, measurements)
+            .annotations_mut().three_d().set_3d_view_measurements(page, annot, view_index, measurements)
             .map(|outcome| {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed
@@ -389,7 +390,8 @@ pub fn set_views(
     });
     host.edit.run(doc, "set-3d-views", page, 1, |session| {
         session
-            .three_d_mut()
+            .annotations_mut()
+            .three_d()
             .set_3d_views(page, annot, views, Some(default))
             .map(|outcome| {
                 crate::diag::trace(|| {
@@ -451,7 +453,8 @@ mod tests {
         };
         let spec = ThreeDSpec::new(rect, data.clone()).expect("the PRC magic is recognised");
         session
-            .three_d_mut()
+            .annotations_mut()
+            .three_d()
             .add_3d_annotation(0, &spec, &MarkupOptions::default())
             .expect("a blank page takes a model");
 

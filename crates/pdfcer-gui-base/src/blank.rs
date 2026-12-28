@@ -168,6 +168,7 @@ pub fn picture_page(image: &pdfcer_import::image_import::ImportedImage) -> Resul
         .set_media_box(0, sheet)
         .map_err(|e| e.to_string())?;
     session
+        .import_mut()
         .add_image(&pdfcer_core::edit::NewImage::new(0, sheet, image))
         .map_err(|e| e.to_string())?;
     let (bytes, _report) = session

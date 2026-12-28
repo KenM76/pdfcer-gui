@@ -38,7 +38,7 @@ pub fn refuses_delete(doc: &OpenDoc) -> bool {
 /// [`refuses_delete`] with the selection question taken out of it.
 #[must_use]
 pub fn document_refuses_delete(doc: &OpenDoc) -> bool {
-    doc.session.deletion_refusal().is_some()
+    doc.session.forms().deletion_refusal().is_some()
 }
 
 /// Draw the selected form field's properties, if one is selected.
@@ -108,7 +108,7 @@ pub fn section(
     // asked either the WRONG query or none at all. A sentence derived here
     // while a control is derived elsewhere is how a panel comes to explain a
     // refusal beside a live button that performs it.
-    let rename_refusal = doc.session.rename_refusal();
+    let rename_refusal = doc.session.forms().rename_refusal();
     let delete_refused = refuses_delete(doc);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.

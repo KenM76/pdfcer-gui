@@ -97,7 +97,10 @@ fn delete_part(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             let before = census(doc, object, |p, o| p.subpath_count(o));
             host.edit
                 .run_on_page(doc, "delete-subpath", page, 1, |session| {
-                    session.nodes_mut().delete_subpath(page, object, subpath)
+                    session
+                        .objects_mut()
+                        .nodes()
+                        .delete_subpath(page, object, subpath)
                 });
             let after = census(doc, object, |p, o| p.subpath_count(o));
             trace_part_delete(
@@ -117,7 +120,10 @@ fn delete_part(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             let before = census(doc, object, |p, o| p.object_node_points(o).len());
             host.edit
                 .run_on_page(doc, "delete-node", page, 1, |session| {
-                    session.nodes_mut().delete_node(page, object, node)
+                    session
+                        .objects_mut()
+                        .nodes()
+                        .delete_node(page, object, node)
                 });
             let after = census(doc, object, |p, o| p.object_node_points(o).len());
             trace_part_delete(
@@ -209,7 +215,8 @@ pub(super) fn reshape(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             dy,
         } => e.run_on_page(doc, "move-subpath", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .move_subpath(page, object, subpath, dx, dy)
         }),
         VectorAction::MoveNode {
@@ -218,7 +225,10 @@ pub(super) fn reshape(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             node,
             to,
         } => e.run_on_page(doc, "move-node", page, 1, |session| {
-            session.nodes_mut().move_node(page, object, node, to)
+            session
+                .objects_mut()
+                .nodes()
+                .move_node(page, object, node, to)
         }),
         VectorAction::MoveHandle {
             page,
@@ -228,7 +238,8 @@ pub(super) fn reshape(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             to,
         } => e.run_on_page(doc, "move-handle", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .move_handle(page, object, node, handle, to)
         }),
         VectorAction::MoveNodes {
@@ -236,7 +247,10 @@ pub(super) fn reshape(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             object,
             moves,
         } => e.run_on_page(doc, "move-nodes", page, moves.len(), |session| {
-            session.nodes_mut().move_nodes(page, object, &moves)
+            session
+                .objects_mut()
+                .nodes()
+                .move_nodes(page, object, &moves)
         }),
         a => reshape_in_form(host, doc, a),
     }
@@ -255,7 +269,8 @@ fn reshape_in_form(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             to,
         } => e.run_on_page(doc, "move-handle-in-form", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .move_handle_in_form(page, leaf, node, handle, to)
                 .map(|o| o.disclosures)
         }),
@@ -267,7 +282,8 @@ fn reshape_in_form(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             dy,
         } => e.run_on_page(doc, "move-subpath-in-form", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .move_subpath_in_form(page, leaf, subpath, dx, dy)
                 .map(|o| o.disclosures)
         }),
@@ -278,14 +294,16 @@ fn reshape_in_form(host: &Host, doc: &mut OpenDoc, action: VectorAction) {
             to,
         } => e.run_on_page(doc, "move-node-in-form", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .move_node_in_form(page, leaf, node, to)
                 .map(|o| o.disclosures)
         }),
         VectorAction::MoveNodesInForm { page, leaf, moves } => {
             e.run_on_page(doc, "move-nodes-in-form", page, moves.len(), |session| {
                 session
-                    .nodes_mut()
+                    .objects_mut()
+                    .nodes()
                     .move_nodes_in_form(page, leaf, &moves)
                     .map(|o| o.disclosures)
             });

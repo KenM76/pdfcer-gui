@@ -18,7 +18,7 @@ pub fn carrier_name(carrier: &str) -> &str {
         "info" => "the document properties — title, author, subject, keywords",
         "xmp" => "the document's embedded metadata record (XMP)",
         // The sweep is not a place; it is the search of every other place.
-        // `residual_sweep_line` exists because that difference matters in the
+        // `pdfcer_gui_redact`'s `residual_sweep_line` exists because that difference matters in the
         // residual list. This phrase is for the clean census, where it is one
         // item in a list and reads correctly as one.
         "residual_sweep" => "every other object in the file",
@@ -29,35 +29,14 @@ pub fn carrier_name(carrier: &str) -> &str {
         "ocg" => "the optional-content layers a viewer can switch on and off",
         "vector_paths" => "the drawn lines and filled shapes",
         "shadings" => "gradient fills",
+        "soft_masks" => "the soft masks some drawings are painted through",
+        "form_xobjects" => "drawings stored once and placed on the page (form XObjects)",
         "object_streams" => "the compressed object containers",
         "prior_revisions" => "earlier saved revisions kept inside the file",
         "thumbnails" => "the page thumbnails stored in the file",
         "overlapping_annotations" => "annotations sitting over a marked region",
         other => other,
     }
-}
-
-// ---------------------------------------------------------------------------
-// The residual lines
-// ---------------------------------------------------------------------------
-
-/// One residual line for a carrier the engine detected and could not scrub.
-#[must_use]
-pub fn residual_carrier_line(carrier: &str) -> String {
-    if carrier == "residual_sweep" {
-        return residual_sweep_line().to_owned();
-    }
-    format!(
-        "⚠  {}: present in this document, and pdfcer cannot scrub it in this build. Whatever it holds will still be in the saved file — check it by hand.",
-        carrier_name(carrier)
-    )
-}
-
-/// **The residual sentence for the whole-file sweep, which is not a carrier
-/// at all.**
-#[must_use]
-pub fn residual_sweep_line() -> &'static str {
-    "⚠  Copies elsewhere in the file: pdfcer searches every object in the document for the text it removed, and this search did not finish. Either no removed piece was long enough to search for without editing on a coincidence, or the text turned up inside objects pdfcer will not blank unread — a font programme, an image, or text drawn one glyph at a time through a subset font. pdfcer's own notes, at the foot of this report, say which. Check or remove them by hand."
 }
 
 // ---------------------------------------------------------------------------

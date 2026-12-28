@@ -19,7 +19,7 @@ pub(crate) fn import_history(
     bytes: &[u8],
 ) -> Result<HistoryImport, Option<HistoryError>> {
     let session = super::funnel::session_to_ask(doc).ok_or(None)?;
-    let report = session.import_history(bytes).map_err(Some)?;
+    let report = session.revision_mut().import_history(bytes).map_err(Some)?;
     let steps = u64::try_from(report.undo_steps).unwrap_or(u64::MAX);
     doc.edit_epoch = doc
         .edit_epoch

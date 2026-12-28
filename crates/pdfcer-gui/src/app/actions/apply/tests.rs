@@ -35,7 +35,10 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
     let opened_at = doc.edit_epoch;
 
     // --- an empty log costs nothing ------------------------------------
-    assert!(!doc.session.can_undo(), "the fixture opens with no history");
+    assert!(
+        !doc.session.history().can_undo(),
+        "the fixture opens with no history"
+    );
     crate::app::actions::history::history_step(
         &mut doc,
         crate::app::actions::history::Direction::Undo,
@@ -50,7 +53,10 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
          decomposition, the page-text cache and the operator's selection to record that \
          nothing happened"
     );
-    assert!(!doc.session.is_modified(), "and must change no bytes");
+    assert!(
+        !doc.session.history().is_modified(),
+        "and must change no bytes"
+    );
 
     // --- one real edit, through the funnel every gesture uses -----------
     let spec = crate::canvas::markup::spec_default_pen(
@@ -72,10 +78,13 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
         authored_at, opened_at,
         "the fixture edit did not take, so nothing below is testing what it says"
     );
-    assert!(doc.session.is_modified(), "the document now differs");
-    assert!(doc.session.can_undo());
     assert!(
-        !doc.session.can_redo(),
+        doc.session.history().is_modified(),
+        "the document now differs"
+    );
+    assert!(doc.session.history().can_undo());
+    assert!(
+        !doc.session.history().can_redo(),
         "authoring something is not a reason to offer a redo"
     );
 
@@ -91,12 +100,15 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
          on drawing the rectangle that was just taken back. See `vector_edit` step 3"
     );
     assert!(
-        !doc.session.is_modified(),
+        !doc.session.history().is_modified(),
         "★ the undo did not restore the document: the dirty set a save would write is still \
          non-empty"
     );
-    assert!(!doc.session.can_undo(), "the log's only entry was consumed");
-    assert!(doc.session.can_redo(), "…and is now redoable");
+    assert!(
+        !doc.session.history().can_undo(),
+        "the log's only entry was consumed"
+    );
+    assert!(doc.session.history().can_redo(), "…and is now redoable");
 
     // --- and back again ------------------------------------------------
     let undone_at = doc.edit_epoch;
@@ -106,11 +118,11 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
     );
     assert_ne!(doc.edit_epoch, undone_at, "a redo is an edit too");
     assert!(
-        doc.session.is_modified(),
+        doc.session.history().is_modified(),
         "the redo did not re-apply the annotation"
     );
-    assert!(doc.session.can_undo());
-    assert!(!doc.session.can_redo());
+    assert!(doc.session.history().can_undo());
+    assert!(!doc.session.history().can_redo());
 }
 
 /// **A disclosure a verb returns is live for the revision that verb

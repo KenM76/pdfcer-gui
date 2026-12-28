@@ -72,7 +72,7 @@ fn deleting_a_selected_redaction_mark_unmarks_it() {
         marks_on_page_0(&doc).is_empty(),
         "Delete on a selected mark must take the mark off"
     );
-    assert!(doc.session.can_undo(), "and it is one undo step");
+    assert!(doc.session.history().can_undo(), "and it is one undo step");
 }
 
 fn set_flag(doc: &mut OpenDoc, id: ObjId, switch: FlagSwitch, on: bool) {

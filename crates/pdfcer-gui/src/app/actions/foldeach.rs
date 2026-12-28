@@ -34,7 +34,7 @@ pub(super) fn fold_or_say(
         }
     }
     *said = seen;
-    if !session.coalesce_last(pieces, kind) {
+    if !session.history_mut().coalesce_last(pieces, kind) {
         said.push(crate::text::arrange::line_takes_several_undo_presses(
             pieces,
         ));

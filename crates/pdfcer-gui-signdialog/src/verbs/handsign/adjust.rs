@@ -59,7 +59,7 @@ pub fn adjust(
     if doc.edit_epoch == before {
         return;
     }
-    let depth = doc.session.undo_depth();
+    let depth = doc.session.history().undo_depth();
     let landed = landed(doc, field, page);
     crate::diag::trace(|| {
         let (tagged, at) = match landed {
@@ -106,6 +106,7 @@ fn onto(from: PageRect, to: PageRect) -> Option<Matrix> {
 fn mark_objects(doc: &mut OpenDoc, field: &str, page: usize) -> Option<Vec<usize>> {
     let session = std::sync::Arc::get_mut(&mut doc.session)?;
     let mut objects: Vec<usize> = session
+        .objects_mut()
         .hand_signatures(page)
         .ok()?
         .into_iter()

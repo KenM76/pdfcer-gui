@@ -70,6 +70,7 @@ fn plain_fixture() -> pdfcer_model::document::Document {
 fn a_content_edit_moves_the_generation() {
     let mut session = EditSession::new(plain_fixture());
     let before = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 has a generation");
 
@@ -87,6 +88,7 @@ fn a_content_edit_moves_the_generation() {
         .expect("moving object 0 by one point must succeed");
 
     let after = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 still has a generation");
     assert_ne!(
@@ -140,12 +142,13 @@ fn an_edit_inside_a_form_moves_the_generation() {
     drop(model);
 
     let before = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 has a generation");
 
     // Move one node of the first editable leaf. The coordinates are page
     // space, per the engine's contract for the `*_in_form` verbs.
-    let outcome = session.nodes_mut().move_node_in_form(
+    let outcome = session.objects_mut().nodes().move_node_in_form(
         0,
         0,
         0,
@@ -158,6 +161,7 @@ fn an_edit_inside_a_form_moves_the_generation() {
     );
 
     let after = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 still has a generation");
     assert_ne!(
@@ -182,6 +186,7 @@ fn an_edit_inside_a_form_moves_the_generation() {
 fn an_annotation_edit_does_not_move_the_generation() {
     let mut session = EditSession::new(plain_fixture());
     let before = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 has a generation");
 
@@ -204,6 +209,7 @@ fn an_annotation_edit_does_not_move_the_generation() {
         .expect("adding a square markup must succeed");
 
     let after = session
+        .objects_mut()
         .page_content_generation(0)
         .expect("page 0 still has a generation");
     assert_eq!(

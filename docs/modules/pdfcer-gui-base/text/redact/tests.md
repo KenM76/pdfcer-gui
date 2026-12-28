@@ -158,7 +158,7 @@ wording, which discloses nothing about the other twelve carriers.
 
 ### `fn the_sweep_sentence_points_somewhere_that_exists`
 
-A promise kept across two modules: [`super::residual_sweep_line`] tells the
+A promise kept across two modules: `pdfcer_gui_redact::text::redact::residual_sweep_line` tells the
 operator that pdfcer's own notes *"at the foot of this report"* say which
 objects were left, and `redact::disclosures::engine_notes` is what
 puts them there. Before 2026-09-09 `RedactionReport::notes` was read by

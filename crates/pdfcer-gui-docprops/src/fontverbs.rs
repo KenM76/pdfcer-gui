@@ -43,7 +43,7 @@ pub fn embed(
 ) {
     let supplied = request.supplied.len();
     funnel.run(doc, "embed-fonts", 0, supplied, |session| {
-        session.embed_fonts(request).map(|plan| {
+        session.fonts_mut().embed_fonts(request).map(|plan| {
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(
@@ -78,7 +78,7 @@ pub fn unembed(
     request: &pdfcer_fontsub::font_unembed::UnembedRequest,
 ) {
     funnel.run(doc, "unembed-fonts", 0, 1, |session| {
-        session.unembed_fonts(request).map(|plan| {
+        session.fonts_mut().unembed_fonts(request).map(|plan| {
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!(

@@ -83,6 +83,7 @@ impl StampCollectionDialog {
             .filter(|c| !c.trim().is_empty())
             .or_else(|| {
                 doc.session
+                    .revision()
                     .info_text(pdfcer_core::edit::InfoField::Title)
                     .map(|info| info.text)
                     .filter(|title| !title.trim().is_empty())

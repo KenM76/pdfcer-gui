@@ -66,15 +66,17 @@ pub fn purge(doc: &mut OpenDoc) {
         Err(error) => return fail(doc, "reopen", &error.to_string()),
     };
     let mut session = doc.settings.open_session(base);
-    let outcome = match session.purge_password_values() {
+    let outcome = match session.forms_mut().purge_password_values() {
         Ok(outcome) => outcome,
         Err(error) => return fail(doc, "purge", &error.to_string()),
     };
-    let (bytes, _report, decomposition) =
-        match session.to_full_bytes_decomposing_containers(&options) {
-            Ok(written) => written,
-            Err(error) => return fail(doc, "write", &error.to_string()),
-        };
+    let (bytes, _report, decomposition) = match session
+        .revision()
+        .to_full_bytes_decomposing_containers(&options)
+    {
+        Ok(written) => written,
+        Err(error) => return fail(doc, "write", &error.to_string()),
+    };
     let after = scan_stored_password_values(&bytes, Document::from_bytes);
     if !after.stored.is_empty() {
         pdfcer_gui_base::diag::trace(|| {

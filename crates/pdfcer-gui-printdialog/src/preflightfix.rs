@@ -68,7 +68,12 @@ fn run(session: &mut EditSession, fix: &PreflightFix) -> FixupReport {
         .with_converter(&converter)
         .with_flattener(&flattener);
     let Some(rule_id) = fix.rule.as_deref() else {
-        return session.apply_profile_fixups(&fix.profile, &fix.report, &tools, true);
+        return session.preflight_mut().apply_profile_fixups(
+            &fix.profile,
+            &fix.report,
+            &tools,
+            true,
+        );
     };
     let Some(rule) = fix.profile.rules.iter().find(|r| r.id == rule_id) else {
         return FixupReport::default();
@@ -79,7 +84,7 @@ fn run(session: &mut EditSession, fix: &PreflightFix) -> FixupReport {
             rule_id,
             findings: &fix.report.findings,
         };
-        return session.apply_fixup(only, &scope, &tools);
+        return session.preflight_mut().apply_fixup(only, &scope, &tools);
     }
     // Several fixups on one rule: run them through the profile verb over a
     // one-rule profile, which keeps them one undo step.
@@ -87,5 +92,7 @@ fn run(session: &mut EditSession, fix: &PreflightFix) -> FixupReport {
         rules: vec![rule.clone()],
         ..fix.profile.clone()
     };
-    session.apply_profile_fixups(&one, &fix.report, &tools, true)
+    session
+        .preflight_mut()
+        .apply_profile_fixups(&one, &fix.report, &tools, true)
 }

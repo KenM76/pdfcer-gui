@@ -35,7 +35,7 @@ pub(super) fn apply(
                 select,
                 action: StreamAction::Image(patch),
             });
-            let plan = session.plan_optimize(&settings)?;
+            let plan = session.output().optimize().plan_optimize(&settings)?;
             let tally = Tally::of(&plan);
             let mut notes = tally.lines();
             if tally.lossy {
@@ -55,7 +55,7 @@ pub(super) fn apply(
             notes.extend(plan.notes.iter().cloned());
             let changed = plan.changes.len();
             if changed > 0 {
-                session.apply_optimize(&plan)?;
+                session.output_mut().optimize().apply_optimize(&plan)?;
             } else {
                 notes.insert(
                     0,

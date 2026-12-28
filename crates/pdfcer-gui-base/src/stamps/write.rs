@@ -140,6 +140,7 @@ pub fn build(
     // 3 — the category. This is an ordinary /Info edit and the engine says so:
     //     `name_stamp_pages` deliberately owns the name tree only.
     session
+        .output_mut()
         .set_info_field(InfoField::Title, Some(plan.category.trim()))
         .map_err(|e| WriteFailure::Category(e.to_string()))?;
 

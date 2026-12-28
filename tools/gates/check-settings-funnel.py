@@ -241,6 +241,10 @@ def pinned_revision() -> str | None:
     return None
 
 
+#: The engine crate that owns `Settings`.
+OWNER = "pdfcer-settings"
+
+
 def settings_source(repo: pathlib.Path, rev: str, crate: str) -> str:
     """The pinned `settings` module's text, through one `git show`.
 
@@ -270,6 +274,12 @@ def settings_source(repo: pathlib.Path, rev: str, crate: str) -> str:
             if text is not None:
                 return text
         errors.append(err or f"crates/{crate}/src/lib.rs re-exports no settings crate")
+    # The owning crate itself, once the facade stops re-exporting it (G356):
+    # the GUI names `pdfcer_settings::Settings` directly.
+    text, err = _git_show(repo, rev, f"crates/{OWNER}/src/lib.rs")
+    if text is not None and "pub struct Settings" in text:
+        return text
+    errors.append(err or f"crates/{OWNER}/src/lib.rs holds no `pub struct Settings`")
     raise LookupError("; ".join(errors) or "no settings module at that revision")
 
 

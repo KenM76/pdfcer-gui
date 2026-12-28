@@ -94,7 +94,10 @@ fn a_stamp_on_a_rotated_page_is_authored_upright() {
         (degrees - 90.0).abs() < 0.5 || (degrees - 450.0).abs() < 0.5,
         "the stamp should be pre-turned by the page's rotation, got {degrees}"
     );
-    assert!(doc.session.can_undo(), "author + turn is one undo step");
+    assert!(
+        doc.session.history().can_undo(),
+        "author + turn is one undo step"
+    );
 }
 
 /// **A stamp resizes — proportionally and not — with the default

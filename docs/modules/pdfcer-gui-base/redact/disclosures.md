@@ -205,7 +205,7 @@ not this file.
 
 These were being discarded, and one of them is load-bearing: when the
 residual sweep cannot scrub a stream object, the **object numbers** exist
-only in a note. [`crate::text::redact::residual_sweep_line`] tells the
+only in a note. `pdfcer_gui_redact::text::redact::residual_sweep_line` tells the
 operator to look here for them, which is a promise this function keeps.
 
 **Collapsed by default**, and the reason is `OPERATOR_REQUESTS.md` O160 —

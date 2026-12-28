@@ -133,7 +133,7 @@ fn place_drawn(doc: &mut OpenDoc, host: &Host, at: &Target, mark: &Mark) {
     let Some(objects) = applied else {
         return;
     };
-    let depth = doc.session.undo_depth();
+    let depth = doc.session.history().undo_depth();
     let tagged = u8::from(tagged(doc, field, page));
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed. No field name: it
@@ -279,7 +279,7 @@ fn place_picture(doc: &mut OpenDoc, host: &Host, at: &Target, picture: &SigPictu
                 Some(l) => spec.on_layer(l.id),
                 None => spec,
             };
-            session.add_image(&spec).map(|outcome| {
+            session.import_mut().add_image(&spec).map(|outcome| {
                 let d = &outcome.disclosures;
                 let mut notes = crate::text::images::placement_disclosures(
                     d.effective_dpi,
@@ -310,7 +310,7 @@ fn placed(doc: &OpenDoc, at: &Target, before: u64, line: impl FnOnce(usize, u8) 
     if doc.edit_epoch == before {
         return;
     }
-    let depth = doc.session.undo_depth();
+    let depth = doc.session.history().undo_depth();
     let tagged = u8::from(tagged(doc, at.field, at.page));
     crate::diag::trace(|| line(depth, tagged));
 }

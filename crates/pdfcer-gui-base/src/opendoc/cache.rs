@@ -193,7 +193,7 @@ impl OpenDoc {
         let Some(session) = std::sync::Arc::get_mut(&mut self.session) else {
             return;
         };
-        if let Ok(generation) = session.page_content_generation(page) {
+        if let Ok(generation) = session.objects_mut().page_content_generation(page) {
             self.content_generation.set(Some((page, epoch, generation)));
         }
         self.read_session_model();

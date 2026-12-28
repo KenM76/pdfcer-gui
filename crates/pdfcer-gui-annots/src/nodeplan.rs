@@ -29,11 +29,13 @@ impl Plan {
     pub fn preview(&self, session: &EditSession, id: ObjId) -> Result<(), EditError> {
         match self {
             Self::Vertex(edit) => session
-                .annotation_shapes()
+                .annotations()
+                .shapes()
                 .reshape_annotation_preview(id, *edit)
                 .map(|_| ()),
             Self::Ink(edit) => session
-                .annotation_shapes()
+                .annotations()
+                .shapes()
                 .reshape_ink_preview(id, edit)
                 .map(|_| ()),
         }

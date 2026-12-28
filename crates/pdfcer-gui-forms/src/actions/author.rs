@@ -231,7 +231,9 @@ fn button(
             });
             // Fold now, before anything else can push: two commands, the
             // gesture's label. `false` means only the grouping failed.
-            after.folded = session.coalesce_last(2, pdfcer_core::edit::CommandKind::AddFormField);
+            after.folded = session
+                .history_mut()
+                .coalesce_last(2, pdfcer_core::edit::CommandKind::AddFormField);
         }
         // The button IS placed and the action is not: said, in the engine's
         // words, rather than a button that looks right and does nothing.

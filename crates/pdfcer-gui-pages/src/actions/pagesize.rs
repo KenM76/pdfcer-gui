@@ -392,7 +392,7 @@ pub fn bates(
         last_label,
         next,
         ..
-    } = session.stamp_bates(stamp, first)?;
+    } = session.page_ops_mut().stamp_bates(stamp, first)?;
     crate::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -419,7 +419,7 @@ pub fn remove_bates(
     pages: Option<&[usize]>,
 ) -> Result<Vec<String>, EditError> {
     let pdfcer_pagemarks::bates::BatesRemoval { pages, labels, .. } =
-        session.remove_bates(pages)?;
+        session.page_ops_mut().remove_bates(pages)?;
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
@@ -873,7 +873,7 @@ mod tests {
             "a refused change must leave the page untouched, not half-resized"
         );
         assert!(
-            !session.is_modified(),
+            !session.history().is_modified(),
             "and must record nothing on the undo stack"
         );
     }

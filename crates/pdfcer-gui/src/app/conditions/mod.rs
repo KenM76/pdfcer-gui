@@ -354,10 +354,10 @@ impl PdfcerApp {
             // The same two predicates answer the worded declines
             // (`crate::app::status::decline::History`), so the greyed control and
             // the sentence in the bar cannot come from different questions.
-            if doc.session.can_undo() {
+            if doc.session.history().can_undo() {
                 set.set("undo.available");
             }
-            if doc.session.can_redo() {
+            if doc.session.history().can_redo() {
                 set.set("redo.available");
             }
             // **A live text selection** — the operand the three Text markup

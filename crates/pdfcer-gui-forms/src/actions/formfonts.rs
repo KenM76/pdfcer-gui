@@ -41,7 +41,7 @@ impl std::fmt::Display for RepairError {
 /// Run the repair through the edit funnel.
 pub fn repair(doc: &mut OpenDoc, funnel: Funnel<RepairError>) {
     funnel.run(doc, "form-repair-fonts", 0, 0, |session| {
-        match session.promote_inline_dr_fonts() {
+        match session.forms_mut().promote_inline_dr_fonts() {
             Ok(0) => {
                 (funnel.decline)(Declined::FormFontsNothingToRepair);
                 Err(RepairError::NothingInline)

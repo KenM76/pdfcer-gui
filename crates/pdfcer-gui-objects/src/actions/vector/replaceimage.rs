@@ -22,7 +22,10 @@ pub(super) fn apply(
     let mut new = None;
     host.edit
         .run_on_page(doc, "replace-image", page, 1, |session| {
-            let outcome = session.replace_image(page, object, image, ImageFit::Contain)?;
+            let outcome =
+                session
+                    .deskew_mut()
+                    .replace_image(page, object, image, ImageFit::Contain)?;
             new = Some(outcome.image_id.num);
             Ok::<_, EditError>(notes(&outcome.disclosures))
         });

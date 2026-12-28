@@ -23,7 +23,8 @@ pub const fn save_dialog_title() -> &'static str {
     "Save a copy without the stored passwords"
 }
 
-/// Versions of the file that could not be read, so were not checked.
+/// Versions of the file the scan could not read in full, so were not fully
+/// checked.
 #[must_use]
 pub fn unreadable(count: usize) -> String {
     let (word, verb) = if count == 1 {
@@ -32,7 +33,7 @@ pub fn unreadable(count: usize) -> String {
         ("versions", "were")
     };
     format!(
-        "{count} earlier {word} of the file could not be opened on its own and {verb} not \
+        "{count} earlier {word} of the file could not be read in full and {verb} not fully \
          checked. The new copy has only one version, so nothing from them survives in it."
     )
 }

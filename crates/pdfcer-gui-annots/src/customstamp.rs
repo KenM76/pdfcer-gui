@@ -8,9 +8,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/customstamp.md`.
 
-use pdfcer_core::edit::{EditError, EditSession, PlacedArtwork};
+use pdfcer_core::edit::{EditError, EditSession};
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::stamps::library::CustomStamp;
+use pdfcer_import::verbs::place_artwork::StampedPage;
 use pdfcer_model::document::Document;
 use pdfcer_model::page_tree::Rect;
 
@@ -46,6 +47,7 @@ pub fn place(doc: &mut AnnotDoc<'_>, stamp: &CustomStamp, page: usize, rect: Rec
     });
     vector_edit(doc, "place-custom-stamp", page, 1, move |session| {
         let placed = session
+            .import_mut()
             .place_page_artwork(&view, source_page, page, rect)
             .inspect_err(|error| {
                 // The one refusal with a remedy: the collection no longer has
@@ -87,12 +89,7 @@ fn load(stamp: &CustomStamp, decline: fn(pdfcer_gui_base::declined::Declined)) -
 
 /// Turn the placed mark by `deg` about the rect's centre, so it stays where it
 /// was dragged and the engine derives the upright `/Rect`.
-fn uprighted(
-    session: &mut EditSession,
-    placed: &PlacedArtwork,
-    rect: Rect,
-    deg: f64,
-) -> EditResult {
+fn uprighted(session: &mut EditSession, placed: &StampedPage, rect: Rect, deg: f64) -> EditResult {
     let pivot = ((rect.llx + rect.urx) / 2.0, (rect.lly + rect.ury) / 2.0);
     let turned = session
         .annotations_mut()
@@ -110,12 +107,12 @@ fn uprighted(
 /// The measurement line. Its first token is `custom-stamp-placed`, not the
 /// funnel's `place-custom-stamp`: `Trace::last(name)` matches the first token,
 /// so sharing it would hand a driven check the funnel's line.
-fn trace_placed(placed: &PlacedArtwork) {
+fn trace_placed(placed: &StampedPage) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "custom-stamp-placed id={} form={} scale-x={:.4} scale-y={:.4} \
-             distorted={} imported={} renamed={} annots-ignored={} \
+             distorted={} imported={} annots-ignored={} \
              widgets-ignored={} group={}",
             placed.annot_id.num,
             placed.form_id.num,
@@ -123,7 +120,6 @@ fn trace_placed(placed: &PlacedArtwork) {
             placed.scale_y,
             placed.distorted,
             placed.objects_imported,
-            placed.resources_renamed,
             placed.source_annotations_ignored,
             placed.source_widgets_ignored,
             placed.transparency_group_carried
@@ -132,7 +128,7 @@ fn trace_placed(placed: &PlacedArtwork) {
 }
 
 /// **The words owed for one placement**, in the order they are read.
-fn disclosures(placed: &PlacedArtwork, dynamic: bool) -> Vec<String> {
+fn disclosures(placed: &StampedPage, dynamic: bool) -> Vec<String> {
     let mut said = Vec::new();
     if placed.distorted {
         said.push(t::placed_distorted(placed.scale_x, placed.scale_y));
@@ -161,7 +157,7 @@ mod tests {
     //! These do NOT place anything. The placement itself is the engine's
     //! verb and is tested there; what is this shell's own is the decision
     //! about which facts become sentences, and that decision is a pure
-    //! function of a `PlacedArtwork` and one boolean. A test that opened a
+    //! function of a `StampedPage` and one boolean. A test that opened a
     //! document to reach it would be measuring the engine.
     //!
     //! The rest of the route is measured by DRIVING it, in
@@ -181,7 +177,7 @@ mod tests {
 
     use super::*;
 
-    /// Build a `PlacedArtwork` with the fields these rules read.
+    /// Build a `StampedPage` with the fields these rules read.
     fn said(distorted: bool, dynamic: bool, widgets: usize, annots: usize) -> Vec<String> {
         let mut out = Vec::new();
         if distorted {

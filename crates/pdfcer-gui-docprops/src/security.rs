@@ -70,8 +70,10 @@ struct Passwords {
     /// The base's byte length; a save replaces the base.
     base_len: usize,
     scan: PasswordValueScan,
-    /// Whether the file as loaded is a form. An unopenable version is only
-    /// worth saying on one: a linearized drawing has one by construction.
+    /// Whether the file as loaded names an `/AcroForm`, readable or not. An
+    /// unread version is only worth saying on a form: a linearized drawing
+    /// has an unopenable one by construction. Key presence, not
+    /// `parse_acroform`, so a form that will not load still counts.
     form: bool,
 }
 
@@ -92,7 +94,8 @@ fn passwords(ui: &Ui, doc: &OpenDoc) -> Passwords {
         doc: doc.serial,
         base_len,
         scan: scan_stored_password_values(base.bytes(), Document::from_bytes),
-        form: pdfcer_forms::forms::parse_acroform(base).is_some(),
+        form: pdfcer_model::graph::ObjectGraph::catalog_dict(base)
+            .is_some_and(|catalog| catalog.get(b"AcroForm").is_some()),
     };
     let ms = started.elapsed().as_millis();
     pdfcer_gui_base::diag::trace(|| {

@@ -148,7 +148,10 @@ fn the_engine_sees_the_content_this_session_added() {
         ury: 200.0,
     };
     let spec = pdfcer_core::edit::NewImage::new(0, rect, &image);
-    session.add_image(&spec).expect("add_image must succeed");
+    session
+        .import_mut()
+        .add_image(&spec)
+        .expect("add_image must succeed");
 
     // The shell's view: overlay-aware, and this is exactly the call
     // `crate::app::cache::ensure_page_objects` makes.
@@ -228,7 +231,10 @@ fn a_just_inserted_image_can_be_transformed() {
         ury: 200.0,
     };
     let spec = pdfcer_core::edit::NewImage::new(0, rect, &image);
-    session.add_image(&spec).expect("add_image must succeed");
+    session
+        .import_mut()
+        .add_image(&spec)
+        .expect("add_image must succeed");
 
     // `before` is the paint-order index the shell computes for the new image:
     // it selects `objects.len() - 1` of its own (N+1)-object model.

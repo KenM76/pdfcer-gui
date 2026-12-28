@@ -75,6 +75,7 @@ impl CustomDrafts {
         let standard: Vec<&[u8]> = InfoField::all().iter().map(|f| f.key()).collect();
         self.entries = doc
             .session
+            .revision()
             .info_entries()
             .into_iter()
             .filter(|e| !standard.contains(&e.key.as_slice()))

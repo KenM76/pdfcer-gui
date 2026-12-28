@@ -1071,14 +1071,11 @@ impl DialogsState {
         {
             self.scale = None;
         }
-        // Beside `scale`, below the no-document guard, and taking no `doc` —
-        // for `scale`'s own reason. Everything this window says about the
-        // document was read when it opened (`PageSizeDialog::open`), so its
-        // controls need nothing from the open document per frame. What it DOES
-        // need from the document is the guard above: a snapshot of sheets that
-        // are no longer open would draw a measurement of a document nobody can
-        // see.
-        if self.page_size.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
+        // Below the no-document guard: a snapshot of sheets that are no longer
+        // open would draw a measurement of a document nobody can see. It takes
+        // `doc` for the shared-scale question, whose answer depends on the
+        // sheet being chosen (`PageOps::shared_measures`).
+        if self.page_size.as_mut().map(|d| d.show(ctx, doc, actions)) == Some(false) {
             self.page_size = None;
         }
         if self.page_crop.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {

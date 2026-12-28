@@ -17,7 +17,8 @@ pub fn has_a_file(doc: &OpenDoc) -> bool {
 #[must_use]
 pub fn has_unsaved_edits(doc: &OpenDoc) -> bool {
     doc.carried_edits > 0
-        || ((doc.session.is_modified() || doc.session.redaction().has_pending_redaction())
+        || ((doc.session.history().is_modified()
+            || doc.session.redaction().has_pending_redaction())
             && doc.edit_epoch != doc.saved_epoch)
 }
 

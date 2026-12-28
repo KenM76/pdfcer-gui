@@ -145,7 +145,7 @@ impl InfoDrafts {
         let stored: [Option<InfoText>; FIELDS] = core::array::from_fn(|index| {
             InfoField::all()
                 .get(index)
-                .and_then(|field| doc.session.info_text(*field))
+                .and_then(|field| doc.session.revision().info_text(*field))
         });
         if self.seeded_at != Some(doc.edit_epoch) {
             self.seeded_at = Some(doc.edit_epoch);
@@ -222,7 +222,7 @@ fn facts(ui: &mut Ui, doc: &OpenDoc) {
         t::size_label(),
         &pdfcer_gui_base::text::panels::byte_size(base.bytes().len()),
     );
-    if doc.session.is_modified() {
+    if doc.session.history().is_modified() {
         ui.weak(t::size_is_base());
     }
     fact(ui, t::version_label(), &base.version().to_string());

@@ -87,7 +87,9 @@ pub(crate) fn flatten_page(doc: &mut AnnotDoc<'_>, page: usize) {
 pub(crate) fn store_appearances(doc: &mut AnnotDoc<'_>, page: usize) {
     let free_text_c = doc.settings.free_text_c;
     vector_edit(doc, "store-appearances", page, 1, |session| {
-        let out = session.bake_missing_appearances(free_text_c)?;
+        let out = session
+            .annotations_mut()
+            .bake_missing_appearances(free_text_c)?;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
@@ -105,7 +107,7 @@ pub(crate) fn store_appearances(doc: &mut AnnotDoc<'_>, page: usize) {
 /// would accept. A document-level refusal (encrypted, certified) counts as a
 /// refusal with no per-annotation reason.
 pub fn refusal(doc: &OpenDoc, page: usize, id: ObjId) -> Option<Option<AnnotFlattenRefusalReason>> {
-    if doc.session.flatten_refusal().is_some() {
+    if doc.session.forms().flatten_refusal().is_some() {
         return Some(None);
     }
     match doc.session.annotations().annotation_flatten_refusals(page) {

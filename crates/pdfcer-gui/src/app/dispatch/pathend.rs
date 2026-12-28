@@ -84,11 +84,12 @@ fn preflight(
     let Some(session) = crate::app::actions::funnel::session_to_ask(doc) else {
         return Ok(());
     };
+    let mut nodes = session.objects_mut().nodes();
     let answer = match (host, open) {
-        (NodeHost::Page(o), false) => session.nodes_mut().can_extend_path(page, o, node),
-        (NodeHost::Page(o), true) => session.nodes_mut().can_open_subpath(page, o, node),
-        (NodeHost::Leaf(l), false) => session.nodes_mut().can_extend_path_in_form(page, l, node),
-        (NodeHost::Leaf(l), true) => session.nodes_mut().can_open_subpath_in_form(page, l, node),
+        (NodeHost::Page(o), false) => nodes.can_extend_path(page, o, node),
+        (NodeHost::Page(o), true) => nodes.can_open_subpath(page, o, node),
+        (NodeHost::Leaf(l), false) => nodes.can_extend_path_in_form(page, l, node),
+        (NodeHost::Leaf(l), true) => nodes.can_open_subpath_in_form(page, l, node),
     };
     answer.map_err(|why| PathEditRefusal::of_edit(&why))
 }

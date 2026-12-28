@@ -34,7 +34,7 @@ pub(super) fn section(
     // is a pure query — it reads the signature census and the trailer and
     // mutates nothing — so it is safe to call every frame from a UI, and core
     // says so in as many words.
-    let refusal = doc.session.deletion_refusal();
+    let refusal = doc.session.forms().deletion_refusal();
 
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -80,7 +80,10 @@ pub(super) fn section(
                     ui.add_space(4.0);
                     ui.colored_label(
                         ui.visuals().warn_fg_color,
-                        t::field_groups_refusal(error, doc.session.encryption_refusal_cause()),
+                        t::field_groups_refusal(
+                            error,
+                            doc.session.output().encryption_refusal_cause(),
+                        ),
                     );
                     ui.add_space(4.0);
                     // The nodes are still LISTED. Knowing what a form is

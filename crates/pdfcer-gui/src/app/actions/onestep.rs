@@ -24,7 +24,7 @@ impl PdfcerApp {
             return None;
         };
         Some(Mark {
-            depth: doc.session.undo_depth(),
+            depth: doc.session.history().undo_depth(),
             epoch: doc.edit_epoch,
         })
     }
@@ -34,7 +34,7 @@ impl PdfcerApp {
         let (Some(mark), Status::Open(doc)) = (mark, &mut self.status) else {
             return;
         };
-        let depth = doc.session.undo_depth();
+        let depth = doc.session.history().undo_depth();
         // A full stack drops its oldest entry per push, so its depth stops
         // counting; every applied edit still bumps the epoch once.
         let pushed = if depth < MAX_UNDO_DEPTH {
@@ -43,10 +43,10 @@ impl PdfcerApp {
             usize::try_from(doc.edit_epoch.wrapping_sub(mark.epoch)).unwrap_or(usize::MAX)
         };
         let folded = pushed < 2 || {
-            let kind = doc.session.undo_kinds().nth(pushed - 1);
+            let kind = doc.session.revision().undo_kinds().nth(pushed - 1);
             doc.render_worker.cancel_and_wait();
             match (kind, std::sync::Arc::get_mut(&mut doc.session)) {
-                (Some(kind), Some(session)) => session.coalesce_last(pushed, kind),
+                (Some(kind), Some(session)) => session.history_mut().coalesce_last(pushed, kind),
                 _ => false,
             }
         };
@@ -54,7 +54,7 @@ impl PdfcerApp {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
                 "one-undo-step pushed={pushed} folded={folded} undo_depth={}",
-                doc.session.undo_depth()
+                doc.session.history().undo_depth()
             )
         });
         if !folded {

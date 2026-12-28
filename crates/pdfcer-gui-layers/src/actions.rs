@@ -55,7 +55,7 @@ pub fn apply(host: Host, doc: &mut OpenDoc, action: LayerAction) {
 fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, EditError> {
     match action {
         LayerAction::Add { name } => {
-            let id = session.add_layer(&name, &LayerEdit::new())?;
+            let id = session.layers_mut().add_layer(&name, &LayerEdit::new())?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("layer-added id={}_{} name={name:?}", id.num, id.generation)
@@ -63,7 +63,7 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
             Ok(vec![t::added(&name)])
         }
         LayerAction::Edit { layer, edit } => {
-            let out: LayerEditOutcome = session.set_layer_properties(layer, &edit)?;
+            let out: LayerEditOutcome = session.layers_mut().set_layer_properties(layer, &edit)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(
@@ -75,7 +75,7 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
         }
         LayerAction::Delete { layer, policy } => {
             let name = name_of(session, layer);
-            let out = session.delete_layer(layer, policy)?;
+            let out = session.layers_mut().delete_layer(layer, policy)?;
             let removed = policy == LayerContentPolicy::RemoveContent;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -89,7 +89,7 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
         LayerAction::Merge { target, merged } => {
             let names: Vec<String> = merged.iter().map(|&l| name_of(session, l)).collect();
             let into = name_of(session, target);
-            let out: LayerMergeOutcome = session.merge_layers(target, &merged)?;
+            let out: LayerMergeOutcome = session.layers_mut().merge_layers(target, &merged)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(
@@ -107,7 +107,7 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
             Ok(vec![t::merged(&names, &into, &out)])
         }
         LayerAction::Flatten { hidden } => {
-            let out: LayerFlattenOutcome = session.flatten_layers(hidden)?;
+            let out: LayerFlattenOutcome = session.layers_mut().flatten_layers(hidden)?;
             let removed = hidden == HiddenLayerPolicy::Remove;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI

@@ -149,8 +149,9 @@ fn run(
     match target {
         Operand::Objects { page, indices } => {
             // Annotated so an engine rename fails the build, not the trace.
-            let out: pdfcer_core::edit::ObjectsLayerChange =
-                session.set_objects_layer(*page, indices, layer)?;
+            let out: pdfcer_core::edit::ObjectsLayerChange = session
+                .layers_mut()
+                .set_objects_layer(*page, indices, layer)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(

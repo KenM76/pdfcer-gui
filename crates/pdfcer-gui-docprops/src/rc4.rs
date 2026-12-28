@@ -40,7 +40,7 @@ pub fn uses_rc4(doc: &OpenDoc) -> bool {
 /// Whether the operator has allowed edits under RC4.
 #[must_use]
 pub fn allowed(doc: &OpenDoc) -> bool {
-    doc.session.rc4_append() == Some(Rc4Append::Preserve)
+    doc.session.output().rc4_append() == Some(Rc4Append::Preserve)
 }
 
 /// Whether the engine will refuse every edit to `doc` for RC4 alone.
@@ -61,7 +61,7 @@ pub fn toggle(doc: &mut OpenDoc) {
         pdfcer_gui_base::diag::trace(|| "rc4-append-refused reason=session-borrowed".to_owned()); // ui-text-exempt: diagnostic trace, never displayed
         return;
     };
-    session.set_rc4_append(next);
+    session.output_mut().set_rc4_append(next);
     let preserve = next == Rc4Append::Preserve;
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.

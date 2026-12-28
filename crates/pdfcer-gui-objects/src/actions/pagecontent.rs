@@ -50,7 +50,9 @@ pub(super) fn place(
     let before = doc.edit_epoch;
     host.edit
         .run(doc, "place-page-content", page, 1, move |session| {
-            let placed = session.place_page_content(&view, source_page, page, rect)?;
+            let placed = session
+                .import_mut()
+                .place_page_content(&view, source_page, page, rect)?;
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(

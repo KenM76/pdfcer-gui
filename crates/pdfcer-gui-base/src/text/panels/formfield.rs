@@ -1164,6 +1164,7 @@ mod tests {
             flags: FieldFlags(0),
             value: FieldValue::Absent,
             default_value: FieldValue::Absent,
+            raw_value: None,
             default_appearance: None,
             quadding: Quadding::Left,
             own_quadding: None,

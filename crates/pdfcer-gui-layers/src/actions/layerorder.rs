@@ -50,13 +50,15 @@ pub(super) fn run(session: &mut EditSession, op: OrderAction) -> Result<Vec<Stri
             index,
             label,
         } => {
-            let out = session.add_layer_folder(&parent, index, &label)?;
+            let out = session
+                .layers_mut()
+                .add_layer_folder(&parent, index, &label)?;
             let line = t::folder_added(&label, &place(session, &out.path));
             ("add-folder", parent, out, vec![line])
         }
         OrderAction::RenameFolder { at, label } => {
             let was = entry_name(session, &at);
-            let out = session.rename_layer_folder(&at, &label)?;
+            let out = session.layers_mut().rename_layer_folder(&at, &label)?;
             let line = t::folder_renamed(&was, &label);
             ("rename-folder", at, out, vec![line])
         }
@@ -64,7 +66,7 @@ pub(super) fn run(session: &mut EditSession, op: OrderAction) -> Result<Vec<Stri
             let tree = current_tree(session);
             let held = order::node_at(&tree, &at).map_or(0, |n| n.children.len());
             let was = entry_name(session, &at);
-            let out = session.delete_layer_folder(&at)?;
+            let out = session.layers_mut().delete_layer_folder(&at)?;
             (
                 "remove-folder",
                 at,
@@ -78,7 +80,9 @@ pub(super) fn run(session: &mut EditSession, op: OrderAction) -> Result<Vec<Stri
                 return Err(EditError::LayerOrderPathNotFound { path: m.from });
             };
             let name = entry_name(session, &m.from);
-            let out = session.move_layer_node(&m.from, &parent, index)?;
+            let out = session
+                .layers_mut()
+                .move_layer_node(&m.from, &parent, index)?;
             let line = t::moved(&name, &place(session, &out.path));
             ("move", m.from, out, vec![line])
         }

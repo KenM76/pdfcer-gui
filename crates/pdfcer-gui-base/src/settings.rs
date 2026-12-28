@@ -58,10 +58,11 @@ impl SettingsExt for Settings {
         doc: pdfcer_model::document::Document,
     ) -> pdfcer_core::edit::EditSession {
         let mut session = pdfcer_core::edit::EditSession::new(doc);
-        session.set_quad_point_order(self.quad_point_order);
-        session.set_widget_tab_tail(self.widget_tab_tail);
-        session.set_tab_row_tolerance(self.tab_row_tolerance);
-        session.set_rich_style_precedence(self.rich_style_precedence);
+        let mut set = session.settings_mut();
+        set.set_quad_point_order(self.quad_point_order);
+        set.set_widget_tab_tail(self.widget_tab_tail);
+        set.set_tab_row_tolerance(self.tab_row_tolerance);
+        set.set_rich_style_precedence(self.rich_style_precedence);
         session
     }
 

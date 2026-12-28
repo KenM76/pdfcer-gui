@@ -221,7 +221,7 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
 /// The fixture's single unclaimed `/Widget`, by object id.
 fn only_widget(doc: &OpenDoc) -> ObjId {
     let view = doc.session.view();
-    let slots = doc.session.page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
+    let slots = doc.session.revision().page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
     let form = pdfcer_forms::forms::parse_acroform(&view);
     let listing = crate::panels::forms::tab_order::model::collect(&view, &slots, form.as_ref());
     let found = &listing.pages[0].unclaimed;

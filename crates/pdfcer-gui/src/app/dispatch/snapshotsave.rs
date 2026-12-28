@@ -53,12 +53,11 @@ pub fn save(app: &PdfcerApp) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!(
-            "snapshot-save-pdf w={:.1} h={:.1} bytes={} glyphs_removed={} residual={} path={}",
+            "snapshot-save-pdf w={:.1} h={:.1} bytes={} {} path={}",
             report.rect.urx - report.rect.llx,
             report.rect.ury - report.rect.lly,
             bytes.len(),
-            report.glyphs_removed,
-            u8::from(report.has_residuals()),
+            pdfcer_gui_export::region_counts(&report),
             target.display()
         )
     });

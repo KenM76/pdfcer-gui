@@ -19,7 +19,7 @@ pub fn running_text(
     session: &mut EditSession,
     stamp: &RunningText,
 ) -> Result<Vec<String>, EditError> {
-    let outcome = session.stamp_running_text(stamp)?;
+    let outcome = session.page_ops_mut().stamp_running_text(stamp)?;
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
@@ -45,7 +45,7 @@ pub fn printer_marks(
     session: &mut EditSession,
     marks: &PrinterMarks,
 ) -> Result<Vec<String>, EditError> {
-    let outcome = session.add_printer_marks(marks)?;
+    let outcome = session.page_ops_mut().add_printer_marks(marks)?;
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(

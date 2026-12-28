@@ -102,20 +102,28 @@ fn call(
     let converter = IcccerConverter::new();
     let (mut done, disclosures) = match &run.verb {
         PrepressVerb::Hairlines { min_width_pt } => {
-            let r = session.fix_hairlines(&run.pages, *min_width_pt)?;
+            let r = session
+                .preflight_mut()
+                .fix_hairlines(&run.pages, *min_width_pt)?;
             (hairlines(&r, *min_width_pt), r.disclosures)
         }
         PrepressVerb::Flatten(options) => {
-            let r = session.flatten_transparency(&run.pages, options, &flattener)?;
+            let r = session
+                .output_mut()
+                .flatten_transparency(&run.pages, options, &flattener)?;
             (flatten(&r), r.disclosures)
         }
         PrepressVerb::ConvertColours(c) => {
             let scope = ConvertScope::Pages(run.pages.clone());
-            let r = session.convert_colours(&scope, c, &converter)?;
+            let r = session
+                .output_mut()
+                .convert_colours(&scope, c, &converter)?;
             (colours(&r), r.disclosures)
         }
         PrepressVerb::Pdfx { level, conversion } => {
-            let r = session.convert_to_pdfx(*level, conversion, &flattener, &converter)?;
+            let r = session
+                .preflight_mut()
+                .convert_to_pdfx(*level, conversion, &flattener, &converter)?;
             (pdfx(&r), r.disclosures)
         }
         PrepressVerb::Inks {
@@ -310,7 +318,7 @@ fn inks(
     let mut tally = InkTally::default();
     let mut stopped = false;
     for (from, to) in aliases {
-        match session.alias_ink(from, to) {
+        match session.output_mut().alias_ink(from, to) {
             Ok(r) => {
                 tally.aliased += usize::from(!r.is_empty());
                 tally.text.push(if r.is_empty() {
@@ -330,7 +338,10 @@ fn inks(
     }
     if !stopped && !to_process.is_empty() {
         let names = to_process.join(", "); // ui-text-exempt: a list separator
-        match session.spot_to_process(&InkSelection::Only(to_process.to_vec())) {
+        match session
+            .output_mut()
+            .spot_to_process(&InkSelection::Only(to_process.to_vec()))
+        {
             Ok(r) => {
                 tally.converted = r.spaces;
                 tally.text.push(if r.is_empty() {

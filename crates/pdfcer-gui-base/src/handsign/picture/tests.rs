@@ -80,9 +80,11 @@ fn centre_over_red(sig: &SigPicture) -> [u8; 4] {
     let mut session = EditSession::new(base);
     let rect = PdfRect::from_corners(100.0, 100.0, 300.0, 200.0);
     session
+        .import_mut()
         .add_image(&NewImage::new(0, rect, &red).stretching())
         .expect("red placed");
     session
+        .import_mut()
         .add_image(&NewImage::new(0, rect, &image).stretching())
         .expect("signature placed");
     let (bytes, _) = session

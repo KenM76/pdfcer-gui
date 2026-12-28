@@ -56,7 +56,7 @@ impl UnembedDialog {
         // correct default rather than a convenience, and `keeping_subset_tag`
         // exists for a caller who is round-tripping rather than publishing.
         let request = pdfcer_fontsub::font_unembed::UnembedRequest::all_removable();
-        let plan = doc.session.unembed_preview(&request);
+        let plan = doc.session.fonts().unembed_preview(&request);
         let shown: Vec<usize> = plan
             .blocked
             .iter()

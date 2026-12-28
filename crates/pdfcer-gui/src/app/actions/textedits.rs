@@ -19,7 +19,7 @@ pub(super) const HOST: Host = Host {
 /// the session's cause when it did.
 fn encryption_refused(session: &EditSession, error: &EditError) -> bool {
     let encrypted = crate::app::unlock::Refusal::encrypted(error);
-    if encrypted && let Some(cause) = session.encryption_refusal_cause() {
+    if encrypted && let Some(cause) = session.output().encryption_refusal_cause() {
         crate::app::unlock::record_cause(cause);
     }
     encrypted

@@ -48,27 +48,27 @@ pub(super) fn picked(shape: &Geometry, pick: NodePick) -> Option<usize> {
 /// it, absent otherwise — on a shape that is not ink, off the shape, and on a
 /// mark's only stroke, which no waiting changes.
 pub(super) fn removal(session: &EditSession, shape: &Geometry, pick: NodePick) -> RowState {
-    let Some(stroke) = picked(shape, pick) else {
-        return RowState::Absent;
-    };
-    match session
-        .annotation_shapes()
-        .reshape_ink_preview(shape.id, &InkEdit::RemoveStroke { stroke })
-    {
-        Ok(_) => RowState::Live,
-        Err(_) => RowState::Absent,
+    match picked(shape, pick).and_then(|stroke| removable(session, shape.id, stroke)) {
+        Some(_) => RowState::Live,
+        None => RowState::Absent,
     }
 }
 
 /// The action *Delete this stroke* raises for `pick`, re-asked of the engine.
 pub(super) fn remove(session: &EditSession, shape: &Geometry, pick: NodePick) -> Option<Action> {
-    let stroke = picked(shape, pick)?;
+    let edit = removable(session, shape.id, picked(shape, pick)?)?;
+    Some(Action::Annot(Plan::Ink(edit).action(shape.id)))
+}
+
+/// The edit removing `stroke` from `id`, when the engine would make it.
+fn removable(session: &EditSession, id: ObjId, stroke: usize) -> Option<InkEdit> {
     let edit = InkEdit::RemoveStroke { stroke };
     session
-        .annotation_shapes()
-        .reshape_ink_preview(shape.id, &edit)
+        .annotations()
+        .shapes()
+        .reshape_ink_preview(id, &edit)
         .ok()?;
-    Some(Action::Annot(Plan::Ink(edit).action(shape.id)))
+    Some(edit)
 }
 
 /// Everything one frame of a whole-stroke move needs.
@@ -103,7 +103,8 @@ pub(super) fn moved(m: Move<'_>) -> NodeDrag {
     let (dx, dy) = (m.target.x - m.old.x, m.target.y - m.old.y);
     let edit = InkEdit::MoveStroke { stroke, dx, dy };
     let id = m.shape.id;
-    if let Err(why) = m.session.annotation_shapes().reshape_ink_preview(id, &edit) {
+    let annotations = m.session.annotations();
+    if let Err(why) = annotations.shapes().reshape_ink_preview(id, &edit) {
         if m.phase == Phase::Complete {
             declined(m.actions, id, stroke, &why);
             return NodeDrag::default();

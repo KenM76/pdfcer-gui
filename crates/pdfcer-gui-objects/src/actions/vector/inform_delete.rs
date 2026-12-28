@@ -23,7 +23,8 @@ pub(super) fn subpath(
     host.edit
         .run_on_page(doc, "delete-subpath-in-form", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .delete_subpath_in_form(page, leaf, subpath)
                 .map(|outcome| outcome.disclosures)
         });
@@ -40,7 +41,8 @@ pub(super) fn node(
     host.edit
         .run_on_page(doc, "delete-node-in-form", page, 1, |session| {
             session
-                .nodes_mut()
+                .objects_mut()
+                .nodes()
                 .delete_node_in_form(page, leaf, node)
                 .map(|outcome| outcome.disclosures)
         });

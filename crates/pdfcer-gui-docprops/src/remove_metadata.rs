@@ -88,6 +88,7 @@ fn write(
     options: &pdfcer_model::writer::SaveOptions,
 ) -> Result<Vec<u8>, String> {
     session
+        .revision()
         .to_full_bytes_decomposing_containers(options)
         .map(|(bytes, _report, _decomposition)| bytes)
         .map_err(|e| e.to_string())

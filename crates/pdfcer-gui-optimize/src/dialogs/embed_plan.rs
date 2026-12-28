@@ -37,7 +37,7 @@ pub(super) struct Planned {
 impl Planned {
     /// Ask the engine what `request` would do, and pick the rows worth showing.
     pub(super) fn of(session: &pdfcer_core::edit::EditSession, request: EmbedRequest) -> Self {
-        let plan = session.embed_preview(&request);
+        let plan = session.fonts().embed_preview(&request);
         let shown: Vec<usize> = plan
             .blocked
             .iter()
@@ -88,7 +88,7 @@ impl Donors {
         // pure query and the request it takes supplies nothing, which makes
         // every missing font come back as `NoSourceFont` — a blocked row naming
         // precisely the string this loop needs.
-        let probe = doc.session.embed_preview(&request);
+        let probe = doc.session.fonts().embed_preview(&request);
         for blocked in &probe.blocked {
             if !blocked.missing_program {
                 continue;

@@ -74,7 +74,7 @@ fn a_restyle_is_one_undoable_command() {
     let mut doc = open_local_fixture(ROTATED_TEXT);
     let (before, _) = style_of(&doc, 0);
     assert!(
-        !doc.session.can_undo(),
+        !doc.session.history().can_undo(),
         "a freshly opened document has no history"
     );
 
@@ -84,10 +84,13 @@ fn a_restyle_is_one_undoable_command() {
         &[0],
         &StyleChange::Size(f64::from(before) * 2.0),
     );
-    assert!(doc.session.can_undo(), "the restyle is in the undo log");
+    assert!(
+        doc.session.history().can_undo(),
+        "the restyle is in the undo log"
+    );
 
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("sole owner in a test");
-    session.undo().expect("undo the restyle");
+    session.history_mut().undo().expect("undo the restyle");
     doc.edit_epoch = doc.edit_epoch.wrapping_add(1);
 
     let (after, _) = style_of(&doc, 0);

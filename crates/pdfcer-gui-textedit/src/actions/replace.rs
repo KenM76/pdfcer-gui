@@ -101,7 +101,11 @@ fn run(
         }));
         return Err(t::nothing_rewritable(found));
     }
-    if steps > 1 && !session.coalesce_last(steps, CommandKind::EditText) {
+    if steps > 1
+        && !session
+            .history_mut()
+            .coalesce_last(steps, CommandKind::EditText)
+    {
         notes.push(crate::text::reface::undo_split(steps));
     }
     let left = found - tally.replaced;

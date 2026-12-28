@@ -46,6 +46,7 @@ fn widgets(doc: &OpenDoc) -> Vec<(String, usize)> {
 fn undo(doc: &mut OpenDoc) {
     std::sync::Arc::get_mut(&mut doc.session)
         .expect("sole owner in a test")
+        .history_mut()
         .undo()
         .expect("one undo");
 }

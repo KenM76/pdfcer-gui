@@ -25,16 +25,16 @@ impl Direction {
     /// What a step **would** move, without moving it.
     fn peek(self, session: &EditSession) -> Option<pdfcer_core::edit::CommandKind> {
         match self {
-            Self::Undo => session.undo_kind(),
-            Self::Redo => session.redo_kind(),
+            Self::Undo => session.revision().undo_kind(),
+            Self::Redo => session.revision().redo_kind(),
         }
     }
 
     /// Move the log by one command.
     fn step(self, session: &mut EditSession) -> Option<pdfcer_core::edit::CommandKind> {
         match self {
-            Self::Undo => session.undo(),
-            Self::Redo => session.redo(),
+            Self::Undo => session.history_mut().undo(),
+            Self::Redo => session.history_mut().redo(),
         }
     }
 
@@ -90,7 +90,7 @@ pub(super) fn history_step(doc: &mut OpenDoc, direction: Direction) {
     // Before the mutation, so the depth is the one the operator is acting on
     // and the kind is the one they asked to move. Both come from `peek`, which
     // reads the same slot `step` is about to pop.
-    let depth = doc.session.undo_depth();
+    let depth = doc.session.history().undo_depth();
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("{event} kind={kind:?} undo_depth={depth}")
@@ -139,11 +139,11 @@ pub(crate) fn label_buttons(
     use pdfcer_gui_base::text::undosteps;
     let session = session.filter(|_| !composing);
     let undo = session
-        .and_then(EditSession::undo_kind)
+        .and_then(|s| s.revision().undo_kind())
         .and_then(undosteps::undo_tip)
         .unwrap_or_else(|| t::edit_undo().tooltip.to_owned());
     let redo = session
-        .and_then(EditSession::redo_kind)
+        .and_then(|s| s.revision().redo_kind())
         .and_then(undosteps::redo_tip)
         .unwrap_or_else(|| t::edit_redo().tooltip.to_owned());
     // ui-text-exempt: registered command ids, never displayed.

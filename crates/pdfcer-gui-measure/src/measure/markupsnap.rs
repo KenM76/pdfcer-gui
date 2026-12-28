@@ -57,6 +57,7 @@ pub fn on_page(doc: &OpenDoc, page: usize, targets: Option<&dyn CanvasTargetProv
         let hidden = doc.hidden_layers();
         let geometry: Rc<[SnapGeometry]> = doc
             .session
+            .objects()
             .page_snap_geometry(page, model, &hidden)
             .unwrap_or_default()
             .into();

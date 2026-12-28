@@ -59,6 +59,7 @@ impl RemoveOcrDialog {
         // are not counted; only those found, the removal refuses with that.
         let layers: Vec<(usize, Option<String>)> = doc
             .session
+            .text()
             .find_ocr_layers()
             .ok()?
             .into_iter()
