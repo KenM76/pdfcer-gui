@@ -338,12 +338,12 @@ impl PdfcerApp {
         // Unconditional in the same sense as the call above: a failed open has
         // no document and the `let else` falls through.
         if let crate::app::state::Status::Open(doc) = &mut self.status {
-            // Cloned rather than borrowed: `seed_view` takes `&self` on the
+            // Cloned rather than borrowed: `seed_from_prefs` takes `&Prefs` on the
             // preferences and `&mut` on the view, and both live on `doc` once
             // `adopt_settings` has copied them across. A four-field `Copy`-able
             // struct is cheaper to clone than the borrow split is to argue.
             let prefs = doc.prefs.clone();
-            prefs.seed_view(&mut doc.view);
+            doc.view.seed_from_prefs(&prefs);
             // Kept in step with the seeded zoom for the reason `assemble` sets
             // it from `view.zoom` in the first place: a document whose
             // `observed_zoom` disagreed with its `zoom` before the first frame

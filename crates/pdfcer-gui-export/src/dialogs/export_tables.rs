@@ -10,7 +10,8 @@ use egui::Ui;
 use crate::text::export_tables as t;
 use crate::text::export_text as tt;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::exportoptions::PageScope;
+use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
 

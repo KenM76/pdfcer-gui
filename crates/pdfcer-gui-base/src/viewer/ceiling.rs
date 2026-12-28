@@ -146,17 +146,6 @@ pub fn deep_position_needed(page_pts: (f32, f32), zoom: f32) -> bool {
         && longest * zoom > SUB_PIXEL_CONTENT_EXTENT
 }
 
-/// The shipped maximum zoom, as a percentage.
-pub const DEFAULT_MAX_ZOOM_PERCENT: f32 = MAX_MAX_ZOOM_PERCENT;
-
-/// The lowest a maximum-zoom setting may be. Below this the operator could
-/// configure a document they cannot magnify at all.
-pub const MIN_MAX_ZOOM_PERCENT: f32 = 10.0;
-
-/// The highest a maximum-zoom setting may be — **a trillion percent**, the
-/// figure the operator named.
-pub const MAX_MAX_ZOOM_PERCENT: f32 = 1e12;
-
 /// # Tests — the three ceilings, and the ladder that has to be able to reach them
 #[cfg(test)]
 #[allow(clippy::float_cmp, reason = "ladder rungs are exact f32 literals")] // ui-text-exempt: clippy lint justification, never displayed
@@ -267,7 +256,7 @@ mod tests {
                         page,
                         ppp,
                         quality,
-                        crate::viewer::ceiling::DEFAULT_MAX_ZOOM_PERCENT,
+                        crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
                         None,
                     );
                     // The default asks for the maximum and now GETS it, on every
@@ -276,7 +265,7 @@ mod tests {
                     // The default asks for the maximum and gets the deepest the
                     // strip can still place a page at — which is what the shell can
                     // actually deliver, on every page size.
-                    let wanted = crate::viewer::ceiling::DEFAULT_MAX_ZOOM_PERCENT / 100.0;
+                    let wanted = crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT / 100.0;
                     assert!(
                         (ceiling - wanted).abs() / wanted < 1e-6,
                         "page {page:?} at {ppp}x: ceiling {ceiling} should be {wanted}"
@@ -392,7 +381,7 @@ mod tests {
                 ] {
                     for percent in [
                         300.0_f32,
-                        crate::viewer::ceiling::DEFAULT_MAX_ZOOM_PERCENT,
+                        crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
                         1e12,
                     ] {
                         let derived = max_zoom_with_regions(percent / 100.0)

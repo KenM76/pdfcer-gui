@@ -7,55 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub use pdfcer_text::text_extract::OcrLayerFilter;
 
-/// How one page is separated from the next in the written file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum PageSeparator {
-    /// U+000C, the form feed.
-    ///
-    /// The engine's own choice, and its `plain_text()` doc gives the reason it
-    /// is the right character rather than merely the traditional one: U+000C is
-    /// Unicode line-break class **BK**, a mandatory break, so a conforming text
-    /// renderer starts a new line at it while a caller that wants page
-    /// boundaries can still split on it unambiguously. *"A newline would be
-    /// indistinguishable from a derived line break; a blank line would be two
-    /// more invented characters."*
-    #[default]
-    FormFeed,
-    /// A visible line naming the page that follows — `crate::text::export_text::page_marker`.
-    ///
-    /// **Text pdfcer wrote, which the document does not contain.** Offered
-    /// because a form feed is invisible in several editors and an operator
-    /// reading a forty-page export needs to know where they are; disclosed in
-    /// the window *and* in the receipt, because the window is gone by the time
-    /// anyone else reads the file.
-    Marker,
-}
-
-/// How lines end in the written file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum LineEndings {
-    /// Exactly as extracted — a bare `\n` wherever the engine derived a line
-    /// break. The clipboard's own bytes.
-    #[default]
-    AsExtracted,
-    /// `\r\n`, for a Windows tool that would otherwise show the file as one
-    /// long line.
-    Windows,
-}
-
-/// In what order a page's words are written.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum TextOrder {
-    /// The engine's `plain_text()`: lines top to bottom as drawn, so two
-    /// columns interleave a line at a time. The clipboard's own bytes.
-    #[default]
-    AsDrawn,
-    /// `pdfcer_text::block_layout` reading order: one block per line, a blank
-    /// line between blocks, columns read one after the other, and running
-    /// headers, footers and page numbers left out. Every kind decision is an
-    /// inference and the receipt counts them.
-    Reading,
-}
+use crate::exportoptions::{LineEndings, PageSeparator, TextOrder};
 
 /// Everything a text export needs, frozen when Export was pressed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,7 +175,8 @@ mod tests {
     /// [`super::imageexport::resolve_pages`].
     #[test]
     fn the_typed_range_is_the_print_dialogs_parser() {
-        use super::super::imageexport::{PageScope, resolve_pages};
+        use super::super::imageexport::resolve_pages;
+        use crate::exportoptions::PageScope;
         let at = |spec: &str| resolve_pages(PageScope::Typed, spec, 10, 0);
         assert_eq!(at("3"), Some(vec![2]));
         assert_eq!(at("1-4"), Some(vec![0, 1, 2, 3]));
@@ -238,7 +191,8 @@ mod tests {
     /// The two non-typed scopes, which need no parser.
     #[test]
     fn the_other_two_scopes_answer_without_a_parse() {
-        use super::super::imageexport::{PageScope, resolve_pages};
+        use super::super::imageexport::resolve_pages;
+        use crate::exportoptions::PageScope;
         assert_eq!(
             resolve_pages(PageScope::CurrentPage, "", 10, 6),
             Some(vec![6])

@@ -5,7 +5,8 @@
 
 use pdfcer_render::display_list::ExportTally;
 
-use pdfcer_gui_base::imageexport::{EmfCounts, ImageFormat, Impossible};
+use pdfcer_gui_base::exportoptions::ImageFormat;
+use pdfcer_gui_base::imageexport::{EmfCounts, Impossible};
 
 // ===========================================================================
 // THE WINDOW

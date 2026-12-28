@@ -7,9 +7,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/formdraft.md`.
 
-use pdfcer_fonts::{fontdata::Std14, vartext::TextColor};
 use pdfcer_forms::forms::MkColor;
 
+use crate::fieldlook::{FieldLook, TextLook};
 use crate::formfieldkind::FormFieldKind;
 
 /// How many characters a field name may run to before the dialog stops
@@ -118,6 +118,27 @@ pub struct Draft {
 }
 
 impl Draft {
+    /// The look this draft carries.
+    #[must_use]
+    pub const fn field_look(&self) -> FieldLook {
+        FieldLook {
+            border_width: self.border_width,
+            border_style: self.border_style,
+            background: self.background,
+            border_color: self.border_color,
+            text: self.text,
+        }
+    }
+
+    /// Write `look` into this draft.
+    pub const fn set_field_look(&mut self, look: &FieldLook) {
+        self.border_width = look.border_width;
+        self.border_style = look.border_style;
+        self.background = look.background;
+        self.border_color = look.border_color;
+        self.text = look.text;
+    }
+
     /// The options, one per line, with blanks discarded and ends trimmed.
     #[must_use]
     pub fn options(&self) -> Vec<String> {
@@ -147,22 +168,18 @@ impl Draft {
     /// a session. Afterwards [`Remembered::next`] supplies the draft.
     #[must_use]
     pub fn fresh(kind: FormFieldKind) -> Self {
+        let look = FieldLook::fresh(matches!(kind, FormFieldKind::Text | FormFieldKind::Choice));
         Self {
             kind,
             name: String::new(),
             tooltip: String::new(),
             required: false,
             read_only: false,
-            border_width: 1.0,
-            border_style: pdfcer_annot::style::BorderStyle::Solid,
-            // No background, so a push button keeps its plate. A text or
-            // choice field gets a black outline: with no `/BC` it draws no
-            // box, and an empty field is then invisible in a reader that
-            // does not highlight fields (O262).
-            background: None,
-            border_color: matches!(kind, FormFieldKind::Text | FormFieldKind::Choice)
-                .then_some(MkColor::Gray(0.0)),
-            text: TextLook::ENGINE,
+            border_width: look.border_width,
+            border_style: look.border_style,
+            background: look.background,
+            border_color: look.border_color,
+            text: look.text,
             value: String::new(),
             multiline: false,
             password: false,
@@ -188,103 +205,6 @@ impl Draft {
         }
     }
 }
-
-/// **How the next field looks**: the three settings every kind shares and the
-/// Forms ▸ Style band edits. Applying one over a draft is the band's whole
-/// effect, so the dialog opens on what the band shows.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct FieldLook {
-    /// [`Draft::border_width`].
-    pub border_width: f64,
-    /// [`Draft::border_style`].
-    pub border_style: pdfcer_annot::style::BorderStyle,
-    /// [`Draft::background`].
-    pub background: Option<MkColor>,
-    /// [`Draft::border_color`].
-    pub border_color: Option<MkColor>,
-    /// [`Draft::text`].
-    pub text: TextLook,
-}
-
-impl FieldLook {
-    /// The look `draft` carries.
-    #[must_use]
-    pub const fn of(draft: &Draft) -> Self {
-        Self {
-            border_width: draft.border_width,
-            border_style: draft.border_style,
-            background: draft.background,
-            border_color: draft.border_color,
-            text: draft.text,
-        }
-    }
-
-    /// Write this look into `draft`.
-    pub const fn apply(&self, draft: &mut Draft) {
-        draft.border_width = self.border_width;
-        draft.border_style = self.border_style;
-        draft.background = self.background;
-        draft.border_color = self.border_color;
-        draft.text = self.text;
-    }
-}
-
-/// **The text a text or choice field's value is drawn in** — its `/DA`
-/// (§12.7.3.3). Only the fourteen built-in faces: a new field has no `/DR`
-/// font of its own to name.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct TextLook {
-    /// The face.
-    pub font: Std14,
-    /// Points; `0.0` is Table 224's auto-size.
-    pub size: f64,
-    /// The ink the glyphs are filled with.
-    pub colour: TextColor,
-}
-
-impl TextLook {
-    /// What the engine writes for a new field on its own: black Helvetica,
-    /// auto-sized. A draft carrying this needs no second verb at placement.
-    pub const ENGINE: Self = Self {
-        font: Std14::Helvetica,
-        size: 0.0,
-        colour: TextColor::Gray(0.0),
-    };
-
-    /// The look a field's `/DA` states, or `None` when it names a face that is
-    /// not one of the fourteen or does not parse. A `/DA` that sets no colour
-    /// draws in black (§12.7.3.3).
-    #[must_use]
-    pub fn from_da(da: &[u8]) -> Option<Self> {
-        let parsed = pdfcer_fonts::vartext::parse_default_appearance(da).ok()?;
-        Some(Self {
-            font: builtin_face(&parsed.font_name)?,
-            size: parsed.font_size,
-            colour: parsed.color.unwrap_or(TextColor::Gray(0.0)),
-        })
-    }
-}
-
-/// The built-in face a `/DA` resource key names: a `BaseFont` spelling, or one
-/// of the short keys Acrobat and pdfcer write into `/DR` (`Helv`, `TiRo`, …).
-#[must_use]
-pub fn builtin_face(key: &[u8]) -> Option<Std14> {
-    let name = std::str::from_utf8(key).ok()?;
-    if let Some(font) = pdfcer_fonts::fontdata::std14_by_base_font(name) {
-        return Some(font);
-    }
-    // ui-text-exempt: /DA resource keys read out of a file, never displayed
-    match name {
-        "Helv" => Some(Std14::Helvetica),
-        "HeBo" => Some(Std14::HelveticaBold),
-        "TiRo" => Some(Std14::TimesRoman),
-        "Cour" => Some(Std14::Courier),
-        "Symb" => Some(Std14::Symbol),
-        "ZaDb" => Some(Std14::ZapfDingbats),
-        _ => None,
-    }
-}
-
 /// The last settings the operator accepted, per session.
 #[derive(Debug, Clone, Default)]
 pub struct Remembered {
@@ -347,7 +267,7 @@ impl Remembered {
         };
         draft.kind = kind;
         if let Some(look) = &self.look {
-            look.apply(&mut draft);
+            draft.set_field_look(look);
         }
 
         if matches!(kind, FormFieldKind::Radio) && !draft.name.trim().is_empty() {
@@ -367,7 +287,7 @@ impl Remembered {
     /// Record what the operator accepted.
     pub fn remember(&mut self, draft: &Draft) {
         self.last = Some(draft.clone());
-        self.look = Some(FieldLook::of(draft));
+        self.look = Some(draft.field_look());
     }
 
     /// The look the next field will be placed with: what was set, or a text
@@ -375,7 +295,7 @@ impl Remembered {
     #[must_use]
     pub fn look(&self) -> FieldLook {
         self.look
-            .unwrap_or_else(|| FieldLook::of(&Draft::fresh(FormFieldKind::Text)))
+            .unwrap_or_else(|| Draft::fresh(FormFieldKind::Text).field_look())
     }
 
     /// Set the look every following placement opens with, whatever its kind.
@@ -408,6 +328,7 @@ fn next_free(prefix: &str, taken: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_fonts::{fontdata::Std14, vartext::TextColor};
 
     /// **The band's look reaches every kind**, including over a remembered
     /// draft of the same kind, and survives the next acceptance only as what
@@ -436,7 +357,7 @@ mod tests {
             FormFieldKind::Choice,
             FormFieldKind::PushButton,
         ] {
-            assert_eq!(FieldLook::of(&mem.next(kind, &[])), look, "{kind:?}");
+            assert_eq!(mem.next(kind, &[]).field_look(), look, "{kind:?}");
         }
         let mut accepted = mem.next(FormFieldKind::Text, &[]);
         accepted.border_width = 0.5;
@@ -453,10 +374,7 @@ mod tests {
             mem.next(FormFieldKind::CheckBox, &[]).border_color,
             Draft::fresh(FormFieldKind::CheckBox).border_color
         );
-        assert_eq!(
-            mem.look(),
-            FieldLook::of(&Draft::fresh(FormFieldKind::Text))
-        );
+        assert_eq!(mem.look(), Draft::fresh(FormFieldKind::Text).field_look());
     }
 
     /// **A second field of the same kind gets a different name**, which is the

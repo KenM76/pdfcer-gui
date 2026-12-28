@@ -18,9 +18,7 @@ use pdfcer_fonts::{fontdata::Std14, vartext::TextColor};
 use pdfcer_forms::forms::MkColor;
 
 use super::printing::KeyOutcome;
-use crate::formdraft::{Draft, FieldLook};
-use crate::formfieldkind::FormFieldKind;
-use crate::formlookband::STYLES;
+use crate::fieldlook::{FieldLook, STYLES};
 
 const WIDTH: &str = "form_style_border_width";
 const STYLE: &str = "form_style_border_style";
@@ -39,7 +37,7 @@ pub struct FormStylePrefs {
 
 /// The look a first key edits: a text field's defaults, as the band shows them.
 fn base() -> FieldLook {
-    FieldLook::of(&Draft::fresh(FormFieldKind::Text))
+    FieldLook::fresh(true)
 }
 
 /// Claim `key = value` if it is this group's.
@@ -163,7 +161,7 @@ pub(super) fn write_block(prefs: &FormStylePrefs, out: &mut String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::formdraft::TextLook;
+    use crate::fieldlook::TextLook;
     use pdfcer_annot::style::BorderStyle;
 
     fn read(text: &str) -> FormStylePrefs {

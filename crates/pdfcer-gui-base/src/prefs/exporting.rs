@@ -10,8 +10,8 @@
 
 use pdfcer_core::export::dxf::{DxfText, DxfUnits, DxfVersion};
 
-use crate::exporttext::{LineEndings, PageSeparator, TextOrder};
-use crate::imageexport::{ImageFormat, PageScope};
+use crate::exportoptions::{ImageFormat, PageScope};
+use crate::exportoptions::{LineEndings, PageSeparator, TextOrder};
 use crate::tableexport::{NumberReading, SheetGrouping, TableFormat};
 use pdfcer_render::export::Rgb;
 

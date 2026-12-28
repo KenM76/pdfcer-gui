@@ -19,9 +19,8 @@ use crate::printspooler::{Duplex, Orientation, PageSubset, PaperChoice, ScaleMod
 // two of which are the engine's, because a DXF's units and its text policy are
 // the engine's vocabulary and mirroring them here is what `exporting`'s header
 // forbids.
-use crate::exporttext::{LineEndings, PageSeparator};
-use crate::imageexport::{ImageFormat, PageScope};
-use crate::viewer::{FitMode, ViewState};
+use crate::exportoptions::{ImageFormat, PageScope};
+use crate::exportoptions::{LineEndings, PageSeparator};
 use pdfcer_core::export::dxf::{DxfText, DxfUnits};
 
 /// Every value round-trips through the file.
@@ -29,12 +28,12 @@ use pdfcer_core::export::dxf::{DxfText, DxfUnits};
 fn odd_form_style() -> crate::prefs::FormStylePrefs {
     use pdfcer_forms::forms::MkColor;
     crate::prefs::FormStylePrefs {
-        look: Some(crate::formdraft::FieldLook {
+        look: Some(crate::fieldlook::FieldLook {
             border_width: 3.0,
             border_style: pdfcer_annot::style::BorderStyle::Inset,
             background: Some(MkColor::Gray(0.75)),
             border_color: Some(MkColor::None),
-            text: crate::formdraft::TextLook {
+            text: crate::fieldlook::TextLook {
                 font: pdfcer_fonts::fontdata::Std14::CourierBold,
                 size: 9.0,
                 colour: pdfcer_fonts::vartext::TextColor::Rgb(0.0, 0.5, 1.0),
@@ -342,7 +341,7 @@ fn every_preference_round_trips_through_the_file() {
                         text: ExportTextPrefs {
                             scope: PageScope::CurrentPage,
                             separator: PageSeparator::Marker,
-                            order: crate::exporttext::TextOrder::Reading,
+                            order: crate::exportoptions::TextOrder::Reading,
                             line_endings: LineEndings::Windows,
                             byte_order_mark: true,
                         },
@@ -418,76 +417,6 @@ fn the_defaults_are_the_constants_they_replaced() {
     assert!((prefs.render_quality.multiplier() - 1.0).abs() < f32::EPSILON);
     assert_eq!(prefs.opening_fit, OpeningFit::Page);
     assert!(prefs.chrome.all_hidden());
-}
-
-/// **The shipped preferences change nothing about a freshly opened view.**
-#[test]
-fn seeding_from_the_shipped_preferences_changes_nothing() {
-    let mut view = ViewState::default();
-    Prefs::default().seed_view(&mut view);
-    assert_eq!(
-        view,
-        ViewState::default(),
-        "the shipped preferences moved a freshly opened view"
-    );
-}
-
-/// Each opening fit reaches the view it names.
-#[test]
-fn the_opening_fit_reaches_the_view() {
-    for (fit, expected) in [
-        (OpeningFit::Page, FitMode::Page),
-        (OpeningFit::Width, FitMode::Width),
-        (OpeningFit::Height, FitMode::Height),
-        (OpeningFit::ActualSize, FitMode::None),
-    ] {
-        let mut view = ViewState::default();
-        Prefs {
-            opening_fit: fit,
-            ..Prefs::default()
-        }
-        .seed_view(&mut view);
-        assert_eq!(view.fit, expected, "{fit:?}");
-        assert!(view.zoom > 0.0, "{fit:?} seeded a zoom of {}", view.zoom);
-    }
-}
-
-/// **A document's remembered guides survive a preference that hides them.**
-#[test]
-fn a_preference_that_hides_guides_does_not_hide_remembered_ones() {
-    // What `OpenDoc::assemble` hands over for a document with saved guides.
-    let mut view = ViewState {
-        guides: true,
-        ..ViewState::default()
-    };
-    Prefs {
-        chrome: PageChrome {
-            guides: false,
-            ..PageChrome::default()
-        },
-        ..Prefs::default()
-    }
-    .seed_view(&mut view);
-    assert!(
-        view.guides,
-        "a document's own remembered guides were hidden by a global default"
-    );
-}
-
-/// …and rulers and grid do NOT get that treatment.
-#[test]
-fn rulers_and_grid_follow_the_preference_in_both_directions() {
-    let mut view = ViewState {
-        rulers: true,
-        grid: true,
-        ..ViewState::default()
-    };
-    Prefs::default().seed_view(&mut view);
-    assert!(
-        !view.rulers,
-        "the rulers preference could not turn them off"
-    );
-    assert!(!view.grid, "the grid preference could not turn it off");
 }
 
 /// One bad line never discards the rest of the file.
@@ -914,7 +843,7 @@ fn the_writer_emits_no_key_the_parser_rejects() {
             text: ExportTextPrefs {
                 scope: PageScope::AllPages,
                 separator: PageSeparator::FormFeed,
-                order: crate::exporttext::TextOrder::AsDrawn,
+                order: crate::exportoptions::TextOrder::AsDrawn,
                 line_endings: LineEndings::AsExtracted,
                 byte_order_mark: true,
             },

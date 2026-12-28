@@ -262,7 +262,7 @@ fn button(
 /// that field's `/DA`), so the engine refuses it; the field is then placed
 /// without one and `refused` says why.
 fn styled<T>(
-    look: pdfcer_gui_base::formdraft::TextLook,
+    look: pdfcer_gui_base::fieldlook::TextLook,
     fqn: &str,
     refused: &mut Option<String>,
     mut place: impl FnMut(
@@ -271,7 +271,7 @@ fn styled<T>(
 ) -> Result<T, pdfcer_edit_error::EditError> {
     use pdfcer_edit_error::EditError;
     use pdfcer_forms::verbs::author_spec::FieldAppearance;
-    if look == pdfcer_gui_base::formdraft::TextLook::ENGINE {
+    if look == pdfcer_gui_base::fieldlook::TextLook::ENGINE {
         return place(None);
     }
     let stated = FieldAppearance::standard(look.font, look.size, look.colour);

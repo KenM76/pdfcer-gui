@@ -53,12 +53,6 @@ pub const fn password_label() -> &'static str {
 // What the document's encryption IS
 // ---------------------------------------------------------------------------
 
-/// The heading over the encryption facts.
-#[must_use]
-pub const fn encryption_heading() -> &'static str {
-    "Encryption"
-}
-
 /// What is said when the document is not encrypted at all.
 #[must_use]
 pub const fn not_encrypted() -> &'static str {

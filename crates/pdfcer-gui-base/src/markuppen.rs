@@ -14,7 +14,7 @@
 use egui::Color32;
 use pdfcer_forms::annot_author::{Color, LineEnding};
 
-use crate::markupkind::MarkupKind;
+use crate::markupkind::{MarkupKind, TextMarkKind};
 use crate::markuppalette as palette;
 
 /// **Which pen** — one variant per default Acrobat keeps a separate key for.
@@ -71,6 +71,19 @@ impl PenSlot {
         PenSlot::Caret,
     ];
 
+    /// **Which pen draws this text-markup kind.** Each of the four takes its
+    /// own pen; a text-following highlight shares the area highlight's
+    /// swatch, so a highlight is one colour whichever gesture drew it.
+    #[must_use]
+    pub const fn of_text(kind: TextMarkKind) -> Self {
+        match kind {
+            TextMarkKind::Highlight => Self::Highlighter,
+            TextMarkKind::Underline => Self::Underline,
+            TextMarkKind::StrikeOut => Self::StrikeOut,
+            TextMarkKind::Squiggly => Self::Squiggly,
+        }
+    }
+
     /// **Which pen draws this kind.**
     ///
     #[must_use]
@@ -91,15 +104,12 @@ impl PenSlot {
     ///
     #[must_use]
     pub const fn of_text_annot(kind: crate::wordmarkup::TextAnnotKind) -> Self {
+        use crate::wordmarkup::TextAnnotKind as K;
         match kind {
-            crate::wordmarkup::TextAnnotKind::TextBox
-            | crate::wordmarkup::TextAnnotKind::Callout => Self::TextBox,
-            crate::wordmarkup::TextAnnotKind::Sticky
-            | crate::wordmarkup::TextAnnotKind::Attachment
-            | crate::wordmarkup::TextAnnotKind::Sound
-            | crate::wordmarkup::TextAnnotKind::Screen => Self::Note,
-            crate::wordmarkup::TextAnnotKind::Stamp => Self::Stamp,
-            crate::wordmarkup::TextAnnotKind::Caret => Self::Caret,
+            K::TextBox | K::Callout => Self::TextBox,
+            K::Sticky | K::Attachment | K::Sound | K::Screen => Self::Note,
+            K::Stamp => Self::Stamp,
+            K::Caret => Self::Caret,
         }
     }
 }
@@ -332,6 +342,12 @@ impl Pen {
         self.colour_of(PenSlot::of(kind))
     }
 
+    /// The colour this text-markup kind is authored in.
+    #[must_use]
+    pub fn colour_for_text(self, kind: TextMarkKind) -> Color {
+        self.colour_of(PenSlot::of_text(kind))
+    }
+
     /// **The colour in one slot**, in the space it will be written in.
     #[must_use]
     pub fn colour_of(self, slot: PenSlot) -> Color {
@@ -422,21 +438,10 @@ impl Pen {
         }
     }
 
-    /// Set the highlighter colour from a screen colour. As [`Self::set_ink`].
-    pub fn set_highlighter(&mut self, colour: Color32) {
-        self.set_colour(PenSlot::Highlighter, colour);
-    }
-
     /// The ink colour as a screen colour, for the swatch that sets it.
     #[must_use]
     pub fn ink_color32(self) -> Color32 {
         self.color32_of(PenSlot::Shape)
-    }
-
-    /// The highlighter colour as a screen colour.
-    #[must_use]
-    pub fn highlighter_color32(self) -> Color32 {
-        self.color32_of(PenSlot::Highlighter)
     }
 }
 

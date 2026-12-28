@@ -13,7 +13,8 @@ use egui::Ui;
 use pdfcer_annot::style::BorderStyle;
 
 use crate::entry;
-use crate::formdraft::{FieldLook, Remembered, TextLook};
+use crate::fieldlook::{FieldLook, STYLES, TextLook};
+use crate::formdraft::Remembered;
 use crate::mkcolour::{self, Pick};
 use crate::text::formfield as dialog_text;
 use crate::text::formlook as t;
@@ -34,15 +35,6 @@ pub const REGION_FONT: &str = "forms.style.text_font"; // ui-text-exempt: trace 
 pub const REGION_SIZE: &str = "forms.style.text_size"; // ui-text-exempt: trace region name, never displayed
 /// The text-colour swatch's trace region.
 pub const REGION_TEXT_COLOUR: &str = "forms.style.text_colour"; // ui-text-exempt: trace region name, never displayed
-
-/// The five border styles the engine authors, in the order offered.
-pub const STYLES: [BorderStyle; 5] = [
-    BorderStyle::Solid,
-    BorderStyle::Dashed,
-    BorderStyle::Beveled,
-    BorderStyle::Inset,
-    BorderStyle::Underline,
-];
 
 /// Where one set of text controls publishes its three regions.
 pub struct TextRegions {

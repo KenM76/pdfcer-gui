@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/displaypiece`
+# `pdfcer-gui-base/viewchrome`
 
 ## Item notes
 
@@ -18,8 +18,8 @@ has a `selected:` condition — the same both-directions check
 to the enum with no registration would draw nothing, and nothing else
 in the suite would notice.
 
-### `fn write`
+### `ViewState::chrome_on` and `ViewState::set_chrome`
 
-The pair with [`Self::read`], so the enum's mapping onto
+The pair lives in `viewer/seed.rs`, so the enum's mapping onto
 [`crate::viewer::ViewState`]'s own fields is stated exactly twice, in
 adjacent functions, instead of once per consumer.

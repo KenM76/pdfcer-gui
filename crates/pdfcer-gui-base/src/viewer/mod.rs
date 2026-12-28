@@ -14,6 +14,8 @@
 // facing ones use, and the per-mode default that makes Read continuous.
 pub mod ceiling;
 pub mod display;
+mod seed;
+pub mod zoomlimit;
 // Where the view is, when the scroll offset can no longer say.
 pub use crate::deepanchor as deep;
 pub mod ladder;
@@ -24,6 +26,8 @@ pub use crate::viewframe as frame;
 // ratio each takes, and which axes each one PLACES the view on. Split out
 // under R2, this project's 1,500-line-per-file ceiling.
 pub mod fit;
+#[cfg(test)]
+mod fit_tests;
 // Where the per-document choice is written down, beside the type it persists.
 pub mod lastview;
 pub mod remembered;

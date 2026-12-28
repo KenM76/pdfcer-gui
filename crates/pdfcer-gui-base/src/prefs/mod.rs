@@ -115,7 +115,7 @@ pub use printing::PrintPrefs;
 pub use quality::{DEFAULT_SETTLE_MS, MAX_SETTLE_MS, MIN_SETTLE_MS, RenderQuality};
 pub use wheel::WheelPaging;
 
-pub use crate::viewer::ceiling::{
+pub use crate::viewer::zoomlimit::{
     DEFAULT_MAX_ZOOM_PERCENT, MAX_MAX_ZOOM_PERCENT, MIN_MAX_ZOOM_PERCENT,
 };
 
@@ -232,7 +232,7 @@ pub struct Prefs {
     pub use_os_fonts: bool,
     /// How the first page of a newly opened document is sized to the window.
     ///
-    /// Read **once**, by [`Self::seed_view`], in the one place a document is
+    /// Read **once**, by `ViewState::seed_from_prefs`, in the one place a document is
     /// adopted. Unlike the two above it is not consulted again — changing it
     /// while a document is open must not resize the page the operator is
     /// looking at, because they may have zoomed it deliberately since.
@@ -1055,17 +1055,6 @@ impl Prefs {
             std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         std::fs::write(&path, self.write_to_string()).map_err(|e| e.to_string())
-    }
-
-    /// **Apply the opening preferences to a freshly assembled view.**
-    pub fn seed_view(&self, view: &mut crate::viewer::ViewState) {
-        let (fit, zoom) = self.opening_fit.to_view();
-        view.fit = fit;
-        view.zoom = zoom;
-        view.rulers = self.chrome.rulers;
-        view.grid = self.chrome.grid;
-        // OR, not assign — see the table in this function's docs.
-        view.guides = view.guides || self.chrome.guides;
     }
 }
 

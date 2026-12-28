@@ -22,7 +22,7 @@
 //!
 //! The [`Prefs`](super::Prefs) struct itself, its `Default`, the nested
 //! preference groups, [`PrefNote`](super::PrefNote), `load`, `save` and
-//! `seed_view`. Those are the *model* and the *lifecycle*; this file is only
+//! `ViewState::seed_from_prefs`. Those are the *model* and the *lifecycle*; this file is only
 //! the transcription between the model and a text file.
 //!
 //! A second inherent `impl Prefs` block here is legal because this module is

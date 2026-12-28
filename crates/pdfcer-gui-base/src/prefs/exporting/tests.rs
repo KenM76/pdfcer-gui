@@ -436,7 +436,7 @@ fn everything_changed() -> ExportPrefs {
         text: ExportTextPrefs {
             scope: PageScope::CurrentPage,
             separator: PageSeparator::Marker,
-            order: crate::exporttext::TextOrder::Reading,
+            order: crate::exportoptions::TextOrder::Reading,
             line_endings: LineEndings::Windows,
             byte_order_mark: true,
         },

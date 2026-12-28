@@ -47,7 +47,7 @@ pub fn spec(kind: TextMarkKind, quads: Vec<Quad>, pen: super::pen::Pen) -> Marku
     MarkupSpec::TextMarkup {
         kind: kind.subtype(),
         quads,
-        color: kind.colour(pen),
+        color: pen.colour_for_text(kind),
     }
 }
 
@@ -294,7 +294,9 @@ mod tests {
             let Color::Rgb(r, g, b) = color else {
                 panic!("{kind:?} authored a non-RGB colour");
             };
-            let Color::Rgb(er, eg, eb) = chosen.colour_of(kind.slot()) else {
+            let Color::Rgb(er, eg, eb) =
+                chosen.colour_of(crate::markup::pen::PenSlot::of_text(kind))
+            else {
                 panic!("{kind:?}'s pen is not RGB");
             };
             let expected = (er, eg, eb);
@@ -325,20 +327,20 @@ mod tests {
         // "distinct from the other three".
         for (kind, slot) in every {
             assert_eq!(
-                kind.slot(),
+                crate::markup::pen::PenSlot::of_text(kind),
                 slot,
                 "{kind:?} is authored from the {:?} pen — Acrobat keeps a \
                  `c{kind:?}` key of its own, and a text mark that moves when the \
                  operator recolours a rectangle is a mark drawn by the wrong tool",
-                kind.slot()
+                crate::markup::pen::PenSlot::of_text(kind)
             );
         }
         // SEPARATION: and no two of them share one.
         for i in 0..every.len() {
             for j in (i + 1)..every.len() {
                 assert_ne!(
-                    every[i].0.slot(),
-                    every[j].0.slot(),
+                    crate::markup::pen::PenSlot::of_text(every[i].0),
+                    crate::markup::pen::PenSlot::of_text(every[j].0),
                     "{:?} and {:?} share a pen slot — Acrobat gives each its own \
                      key, and collapsing two is how a per-kind palette becomes a \
                      single pen again",
@@ -351,7 +353,7 @@ mod tests {
         // text-following highlight and an area highlight must come out of one
         // swatch or the feature changes colour depending on how it was drawn.
         assert_eq!(
-            TextMarkKind::Highlight.slot(),
+            crate::markup::pen::PenSlot::of_text(TextMarkKind::Highlight),
             crate::markup::pen::PenSlot::Highlighter
         );
         assert_eq!(

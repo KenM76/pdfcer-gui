@@ -56,7 +56,8 @@ use pdfcer_gui_base::entry;
 
 use crate::text::export_image as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::imageexport::{ImageFormat, ImagePlan, PageScope, resolve_pages};
+use pdfcer_gui_base::exportoptions::{ImageFormat, PageScope};
+use pdfcer_gui_base::imageexport::{ImagePlan, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
 use pdfcer_render::export::Rgb;

@@ -712,7 +712,7 @@ fn current_appearance(field: &Field) -> Appearance {
 
 /// A `/DA` resource key, as one of the fourteen when it names one.
 fn face_of(key: &[u8]) -> Face {
-    pdfcer_gui_base::formdraft::builtin_face(key)
+    pdfcer_gui_base::fieldlook::builtin_face(key)
         .map_or_else(|| Face::Embedded(key.to_vec()), Face::Builtin)
 }
 

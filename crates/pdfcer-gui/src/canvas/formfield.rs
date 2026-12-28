@@ -12,7 +12,8 @@ pub use pdfcer_gui_base::formdraft as draft;
 pub use pdfcer_gui_base::pushbutton as action;
 pub use pdfcer_gui_forms::canvas::ghost;
 
-pub use draft::{Draft, FieldLook, Remembered, TextLook};
+pub use draft::{Draft, Remembered};
+pub use pdfcer_gui_base::fieldlook::{FieldLook, TextLook};
 
 pub use pdfcer_gui_base::formfieldkind::FormFieldKind;
 

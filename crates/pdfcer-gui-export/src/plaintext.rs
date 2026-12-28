@@ -96,7 +96,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
         }
     };
     Some(match plan.order {
-        exporttext::TextOrder::AsDrawn => Ordered {
+        pdfcer_gui_base::exportoptions::TextOrder::AsDrawn => Ordered {
             pages: extracted
                 .pages
                 .iter()
@@ -105,7 +105,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
             extracted,
             layout: None,
         },
-        exporttext::TextOrder::Reading => {
+        pdfcer_gui_base::exportoptions::TextOrder::Reading => {
             let (pages, layout) = reading_order(&doc.pages, extracted);
             let pdfcer_text::block_layout::DocumentLayout {
                 text, diagnostics, ..
@@ -172,7 +172,10 @@ fn receipt(
     let mut notes = vec![t::wrote(shown, ordered.pages.len(), assembled.characters)];
     notes.extend(t::wrote_with(
         plan.byte_order_mark,
-        matches!(plan.line_endings, exporttext::LineEndings::Windows),
+        matches!(
+            plan.line_endings,
+            pdfcer_gui_base::exportoptions::LineEndings::Windows
+        ),
     ));
     notes.extend(t::recognised_receipt(plan.ocr_layer));
     if assembled.markers_added > 0 {

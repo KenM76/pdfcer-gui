@@ -12,7 +12,8 @@ use pdfcer_gui_base::entry;
 
 use crate::text::export_dxf as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::exportoptions::PageScope;
+use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
 /// The region this dialog publishes for its body.

@@ -567,7 +567,9 @@ pub fn disclosures(
     outcome: &pdfcer_forms::verbs::author_spec::FieldAuthorOutcome,
     kind: pdfcer_gui_base::formfieldkind::FormFieldKind,
 ) -> Vec<String> {
-    let mut lines = vec![crate::text::forms::form_field_added(&kind.noun())];
+    let mut lines = vec![crate::text::forms::form_field_added(
+        &crate::text::forms::form_noun(kind),
+    )];
     if outcome.merged {
         lines.push(crate::text::forms::form_field_merged());
     }

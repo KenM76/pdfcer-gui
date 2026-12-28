@@ -137,13 +137,6 @@ impl TrustPrefs {
         }
     }
 
-    /// Forget the site at `index`, if there is one.
-    pub fn forget_site(&mut self, index: usize) {
-        if index < self.sites.len() {
-            self.sites.remove(index);
-        }
-    }
-
     /// What a click on a link to `host` does. A remembered site answers only
     /// while the mode is `Ask`; `Allow` and `Block` are the operator's blanket word.
     #[must_use]
@@ -178,13 +171,6 @@ impl TrustPrefs {
             self.trusted_3d.remove(0);
         }
         self.trusted_3d.push(doc.to_path_buf());
-    }
-
-    /// Stop trusting the document at `index`, if there is one.
-    pub fn forget_3d(&mut self, index: usize) {
-        if index < self.trusted_3d.len() {
-            self.trusted_3d.remove(index);
-        }
     }
 
     /// Whether `doc`'s 3D content plays without asking.

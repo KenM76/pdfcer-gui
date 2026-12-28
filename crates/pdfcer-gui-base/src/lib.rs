@@ -236,7 +236,7 @@ pub use pdfcer_gui_print::printregions;
 pub mod reachregister;
 
 /// Which piece of View > Display an action is about.
-pub mod displaypiece;
+pub mod viewchrome;
 
 /// How much memory the page cache may spend.
 pub mod prefscache;
@@ -337,6 +337,7 @@ pub mod refusals;
 /// Exporting pages as images: formats, resolution and page scope.
 pub mod imageexport;
 
+pub mod exportoptions;
 /// Exporting a document as plain text.
 pub mod exporttext;
 
@@ -491,6 +492,7 @@ pub mod layeraction;
 /// The Layers panel's tree, and where a move in it puts an entry.
 pub mod layerorder;
 
+pub mod fieldlook;
 /// What the form-field placement dialog collects and remembers.
 pub mod formdraft;
 

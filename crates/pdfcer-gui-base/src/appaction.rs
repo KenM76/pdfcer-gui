@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/appaction.md`.
 
-use crate::displaypiece::ViewChrome;
+use crate::viewchrome::ViewChrome;
 use crate::viewer::FitMode;
 
 /// One operator intent, applied after the frame that raised it.

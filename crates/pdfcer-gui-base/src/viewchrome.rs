@@ -1,31 +1,11 @@
-//! # `displaypiece` — which piece of View ▸ Display an action is about
+//! # `viewchrome` — the pieces of View ▸ Display chrome, as plain data
 //!
-//! One enum and its two methods, held here rather than in [`super`] so that
-//! the action vocabulary stays inside R2's 1,500-line ceiling.
+//! Reading and writing one against a view state is
+//! `ViewState::chrome_on` / `ViewState::set_chrome`.
 //!
-//! ## Why this is the seam
-//!
-//! [`super`] is the **action vocabulary** — one enum, and the argument for
-//! every variant in it. `ViewChrome` is not an action; it is an *operand* of
-//! one, and it is the only operand in that file that has its own type, its own
-//! `ALL`, and its own id mapping. Everything else a variant carries is a
-//! `usize`, a `Point` or a type from `pdfcer-core`.
-//!
-//! That makes it separable in the way `tools/gates/check-file-size.sh` asks
-//! for — *one subject per file* — and it is separable **without** the enum
-//! itself moving, which nothing could do.
-//!
-//! ## Why it is here and not in `canvas`
-//!
-//! It is the operand of an **action**, and `shell::commands` maps a command id
-//! to one. Putting it in `canvas` would
-//! make the shell's id map reach into the canvas to name a value, which is a
-//! dependency in the wrong direction for a type that is about *what the
-//! operator asked for* rather than about *what draws it*.
-//!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/displaypiece.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-base/viewchrome.md`.
 
-/// Which piece of View ▸ Display chrome a [`Action::ToggleViewChrome`] is
+/// Which piece of View ▸ Display chrome a `Action::ToggleViewChrome` is
 /// about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViewChrome {
@@ -154,50 +134,4 @@ impl ViewChrome {
         ViewChrome::OffPage,
         ViewChrome::OcrLayer,
     ];
-
-    /// Read this toggle out of a view state.
-    #[must_use]
-    pub fn read(self, view: &crate::viewer::ViewState) -> bool {
-        match self {
-            ViewChrome::Rulers => view.rulers,
-            ViewChrome::Grid => view.grid,
-            ViewChrome::Guides => view.guides,
-            ViewChrome::ShowPoints => view.show_points,
-            ViewChrome::LineWeights => view.line_weights,
-            ViewChrome::SkipTinyDetails => view.skip_tiny_details,
-            ViewChrome::HighlightFields => view.highlight_fields,
-            ViewChrome::OverprintPreview => view.overprint_preview,
-            ViewChrome::PageBoxes => view.page_boxes,
-            ViewChrome::OffPage => view.off_page,
-            // The one variant whose field is not a `bool`. *Is the mode on?*
-            // is `.is_some()`, and where the slider sits inside the mode is a
-            // question this enum does not ask — `None` and `Some(0.0)` are
-            // genuinely different states and the field's own note says why.
-            ViewChrome::OcrLayer => view.ocr_overlay.is_some(),
-        }
-    }
-
-    /// Write this toggle into a view state.
-    pub fn write(self, view: &mut crate::viewer::ViewState, on: bool) {
-        match self {
-            ViewChrome::Rulers => view.rulers = on,
-            ViewChrome::Grid => view.grid = on,
-            ViewChrome::Guides => view.guides = on,
-            ViewChrome::ShowPoints => view.show_points = on,
-            ViewChrome::LineWeights => view.line_weights = on,
-            ViewChrome::SkipTinyDetails => view.skip_tiny_details = on,
-            ViewChrome::HighlightFields => view.highlight_fields = on,
-            ViewChrome::OverprintPreview => view.overprint_preview = on,
-            ViewChrome::PageBoxes => view.page_boxes = on,
-            ViewChrome::OffPage => view.off_page = on,
-            // Turning it on lands the slider at the default rather than at
-            // the position it last held, and that is deliberate: the previous
-            // position may have been either stop, and arriving at a stop makes
-            // the first gesture *find the slider* instead of *read the page*.
-            // See `viewer::OCR_OVERLAY_DEFAULT`.
-            ViewChrome::OcrLayer => {
-                view.ocr_overlay = on.then_some(crate::viewer::OCR_OVERLAY_DEFAULT);
-            }
-        }
-    }
 }

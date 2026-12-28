@@ -70,18 +70,6 @@ impl FormFieldKind {
         }
     }
 
-    /// What to call this kind in a sentence to the operator.
-    #[must_use]
-    pub fn noun(self) -> String {
-        match self {
-            Self::Text => crate::text::forms::form_noun_text(),
-            Self::CheckBox => crate::text::forms::form_noun_check_box(),
-            Self::Radio => crate::text::forms::form_noun_radio(),
-            Self::Choice => crate::text::forms::form_noun_choice(),
-            Self::PushButton => crate::text::forms::form_noun_push_button(),
-        }
-    }
-
     /// The stem an auto-generated field name is built from.
     #[must_use]
     pub const fn name_prefix(self) -> &'static str {

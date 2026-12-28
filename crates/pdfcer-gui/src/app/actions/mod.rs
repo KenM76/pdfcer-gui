@@ -69,7 +69,6 @@ use pdfcer_gui_annots::customstamp;
 /// and the stamp.
 use pdfcer_gui_annots::textannot;
 /// `ViewChrome` — which piece of View ▸ Display an action is about.
-use pdfcer_gui_base::displaypiece as chrome;
 /// Combine several PDFs into a new file — `OPERATOR_REQUESTS.md` O68.
 pub(crate) use pdfcer_gui_pages::actions::merge;
 #[cfg(test)]
@@ -100,9 +99,9 @@ mod history;
 mod historymove;
 /// The signing verbs' host: sign, hand signatures, evidence, archive.
 mod signing;
-pub use chrome::ViewChrome;
 pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
+pub use pdfcer_gui_base::viewchrome::ViewChrome;
 /// The page verbs' host: the funnel, Extract and the same-file test they
 /// reach `pdfcer_gui_pages::actions` through.
 pub mod pages;

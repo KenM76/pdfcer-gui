@@ -10,8 +10,9 @@ use egui::Ui;
 use crate::text::export_text as tt;
 use crate::text::export_word as t;
 use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::exportoptions::PageScope;
 use pdfcer_gui_base::exporttext::{OcrLayerFilter, ocr_layer_key};
-use pdfcer_gui_base::imageexport::{PageScope, resolve_pages};
+use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::wordexport::{StructureSource, WordExportPlan};
 

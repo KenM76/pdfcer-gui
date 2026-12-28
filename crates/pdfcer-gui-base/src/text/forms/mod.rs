@@ -13,7 +13,8 @@ pub mod groups;
 
 pub use authoring::{
     field_widget_property_changed, form_field_actions_orphaned, form_field_actions_retargeted,
-    form_noun_check_box, form_noun_choice, form_noun_push_button, form_noun_radio, form_noun_text,
+    form_noun, form_noun_check_box, form_noun_choice, form_noun_push_button, form_noun_radio,
+    form_noun_text,
 };
 
 pub use groups::*;

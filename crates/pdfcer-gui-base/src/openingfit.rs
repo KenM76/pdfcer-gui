@@ -97,7 +97,7 @@ pub struct PageChrome {
     /// preference**, by a document that has remembered guides: `OpenDoc::assemble`
     /// reads `canvas::guides::opening`, whose rule is *"the presence of the work
     /// is the preference"*. That override still wins — see
-    /// [`super::Prefs::seed_view`].
+    /// `ViewState::seed_from_prefs`.
     pub guides: bool,
 }
 

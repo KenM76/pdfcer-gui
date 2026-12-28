@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use super::printing::KeyOutcome;
-use crate::displaypiece::ViewChrome;
+use crate::viewchrome::ViewChrome;
 
 /// The prefix every key in this family shares: `off_page.<mode>`.
 ///

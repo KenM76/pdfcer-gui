@@ -239,12 +239,6 @@ pub fn group_view_page_display() -> &'static str {
     "Page display"
 }
 
-/// View ▸ Render — how the page is turned into pixels.
-#[must_use]
-pub fn group_view_render() -> &'static str {
-    "Render"
-}
-
 /// View ▸ Navigate — how a drag on the page behaves.
 #[must_use]
 pub fn group_view_navigate() -> &'static str {

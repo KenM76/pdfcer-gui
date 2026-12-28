@@ -637,7 +637,7 @@ impl PdfcerApp {
             // below. Both routes end in the same `selected_condition`, which
             // is what kept a second mechanism from being invented for either.
             for &chrome in crate::app::actions::ViewChrome::ALL {
-                if chrome.read(&doc.view) {
+                if doc.view.chrome_on(chrome) {
                     set.set(egui_shell::ribbon::selected_condition(
                         crate::shell::commands::chrome_command(chrome),
                     ));

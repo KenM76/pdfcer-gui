@@ -1026,8 +1026,8 @@ impl PdfcerApp {
                 doc.separations = preview;
             }
             Action::ToggleViewChrome(chrome) => {
-                let on = !chrome.read(&doc.view);
-                chrome.write(&mut doc.view, on);
+                let on = !doc.view.chrome_on(chrome);
+                doc.view.set_chrome(chrome, on);
                 // One of the six has a REMEMBERED answer, kept per
                 // ribbon mode; `prefs::offpage::remember` owns which one and
                 // is a no-op for the rest, so this arm stays one arm. The
