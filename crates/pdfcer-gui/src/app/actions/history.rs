@@ -136,8 +136,8 @@ pub(crate) fn label_buttons(
     session: Option<&EditSession>,
     composing: bool,
 ) {
-    use pdfcer_gui_base::text::commands as t;
     use pdfcer_gui_base::text::undosteps;
+    use pdfcer_gui_textedit::text::commands as t;
     let session = session.filter(|_| !composing);
     let undo = session
         .and_then(|s| s.revision().undo_kind())

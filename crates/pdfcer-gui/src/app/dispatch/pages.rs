@@ -199,7 +199,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
             // radio and the markup tools: one arm, one mapping, rather than
             // two arms that can come to disagree about which way round the
             // signs go. `-90` is anticlockwise, which is what `rotate-ccw`
-            // draws and what `crate::text::commands::pages_rotate_left`
+            // draws and what `pdfcer_gui_textedit::text::commands::pages_rotate_left`
             // promises.
             let delta = if id == "pages.rotate_left" { -90 } else { 90 };
             if let Some(pages) = app.page_operands() {

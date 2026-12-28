@@ -7,7 +7,7 @@
 //! and every move is a chance for a string to lose its `ui-text-exempt` context
 //! or its place in a gate's scan.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/file.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/file.md`.
 
 use super::CommandText;
 

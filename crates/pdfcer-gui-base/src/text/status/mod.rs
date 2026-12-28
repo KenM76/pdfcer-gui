@@ -708,18 +708,6 @@ mod tests {
         );
     }
 
-    /// **The mirrors say exactly what the ribbon says.**
-    #[test]
-    fn the_fit_mirrors_repeat_the_ribbon_word_for_word() {
-        use crate::text::commands as c;
-        assert_eq!(fit_actual_size(), c::view_zoom_actual().label);
-        assert_eq!(fit_actual_size_tooltip(), c::view_zoom_actual().tooltip);
-        assert_eq!(fit_page(), c::view_zoom_fit_page().label);
-        assert_eq!(fit_page_tooltip(), c::view_zoom_fit_page().tooltip);
-        assert_eq!(fit_width(), c::view_zoom_fit_width().label);
-        assert_eq!(fit_width_tooltip(), c::view_zoom_fit_width().tooltip);
-    }
-
     /// The page-box tooltip must state the commit rule.
     #[test]
     fn the_page_box_tooltip_states_the_commit_rule() {

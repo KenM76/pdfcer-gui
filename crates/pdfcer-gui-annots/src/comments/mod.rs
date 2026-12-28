@@ -14,7 +14,7 @@ pub mod filter;
 
 /// Turning a document into a comment list — the classification, testable
 /// without a `Ui`.
-pub use pdfcer_gui_base::commentmodel as model;
+pub mod model;
 #[cfg(test)]
 mod model_tests;
 

@@ -11,7 +11,7 @@
 //!
 //! `view.zoom_in`, `view.zoom_out`, `view.next_page` and `view.prev_page` have
 //! no arm in this file because **no such command is registered** — no catalog
-//! entry, no manifest item, no `crate::text::commands` copy, no `RIBBON_IA.md`
+//! entry, no manifest item, no `pdfcer_gui_textedit::text::commands` copy, no `RIBBON_IA.md`
 //! row — so no token can reach one and an arm for it would be dead code
 //! wearing a design pattern.
 //!

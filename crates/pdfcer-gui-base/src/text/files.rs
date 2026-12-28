@@ -107,8 +107,8 @@ pub fn merge_target_name() -> &'static str {
 // The Recent control's own LABEL and TOOLTIP are deliberately not here.
 //
 // It is a control for a registered command — `file.recent` — and a command's
-// words live in `crate::text::commands`, whichever surface draws it. The
-// custom item reads `crate::text::commands::file_recent()` for exactly the
+// words live in the command catalog, whichever surface draws it. The
+// custom item reads [`file_recent`] for exactly the
 // reason `pdfcer_gui::shell::menus`' header gives for a context-menu row reading
 // its command's text: "a second copy of 'Delete' is a second copy that can
 // drift". What IS here is everything the command's text cannot cover — the
@@ -140,6 +140,17 @@ pub fn untitled(ordinal: u32) -> String {
 #[must_use]
 pub fn recent_entry_tooltip(path: &Path) -> String {
     path.to_string_lossy().into_owned()
+}
+
+/// `file.recent`
+#[must_use]
+pub const fn file_recent() -> pdfcer_gui_foundation::commandtext::CommandText {
+    pdfcer_gui_foundation::commandtext::CommandText::new(
+        "Recent",
+        "Open one of the last ten documents you had open. A document stored on a drive that \
+         is not connected right now is hidden from the list until it comes back; it is not \
+         forgotten.",
+    )
 }
 
 #[cfg(test)]

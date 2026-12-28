@@ -2,7 +2,7 @@
 //! the picker, the refusals and the receipt. No sentence ever quotes a value:
 //! the engine never reports one, and a receipt that did would leak it.
 
-use pdfcer_gui_base::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.purge_password_values`.
 #[must_use]

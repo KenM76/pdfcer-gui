@@ -17,7 +17,7 @@ use pdfcer_vector::annot_review::ReviewState;
 
 use crate::text::reviewstate as t;
 
-use pdfcer_gui_base::commentmodel::CommentRow;
+use crate::comments::model::CommentRow;
 pub use pdfcer_gui_base::commentreviewstate::StatusChoice;
 
 /// The region the per-row **Record status** control publishes.
@@ -603,7 +603,7 @@ mod tests {
             id: Some(ObjId::new(num, 0)),
             subtype: "Square".to_owned(),
             is_ce_dimension: false,
-            note: pdfcer_gui_base::commentmodel::Note::Absent,
+            note: crate::comments::model::Note::Absent,
             author: None,
             modified: None,
             suppressed: false,

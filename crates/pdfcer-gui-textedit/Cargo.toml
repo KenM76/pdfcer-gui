@@ -16,6 +16,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }

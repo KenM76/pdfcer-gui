@@ -1,11 +1,11 @@
-//! # `commentmodel` — turning a document into a comment list
+//! # `comments::model` — turning a document into a comment list
 //!
 //! The whole of the Comments panel that is not drawing. [`collect`] walks the
 //! session's pages, applies the exclusion rule, classifies what survives, and
 //! hands back a [`Listing`] the body renders row for row. Nothing here touches
 //! `egui`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/commentmodel.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-annots/comments/model.md`.
 
 use std::collections::BTreeSet;
 

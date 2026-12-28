@@ -444,7 +444,7 @@ mod tests {
         assert_eq!(members.len(), 1, "the page-2 ce dimension is in its group");
         let annot = members[0].annot.expect("the record names its annotation");
         assert!(
-            pdfcer_gui_base::commentmodel::ce_dimension_annots(&reopened).contains(&annot),
+            pdfcer_gui_annots::comments::model::ce_dimension_annots(&reopened).contains(&annot),
             "the copy opens it as a ce dimension, not a plain line annotation"
         );
         let _ = std::fs::remove_file(&target);

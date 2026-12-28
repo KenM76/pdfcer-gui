@@ -1,7 +1,7 @@
 //! Every sentence about edits the password a document was opened with does
 //! not permit, and the command that reopens it for its owner password.
 
-use super::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.unlock`.
 #[must_use]

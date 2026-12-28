@@ -40,7 +40,6 @@ pub mod assoc;
 pub mod cedimcopy;
 /// Every word of the compact window's picture options and their report.
 pub mod colourpick;
-pub mod commands;
 /// The words form-data export says — `file.export_form_data`, wired
 /// 2026-08-27. Its one load-bearing sentence is the CSV neutralisation
 /// disclosure; see the module header.

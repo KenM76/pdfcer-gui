@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/shell/commands/catalog.md`.
 
-use crate::text::commands::CommandText;
 use egui_shell::{Command, HandlerToken};
+use pdfcer_gui_textedit::text::commands::CommandText;
 
 /// One command, with its label and tooltip taken from the catalog.
 pub(super) fn command(id: &str, text: CommandText, handler: u64) -> Command {

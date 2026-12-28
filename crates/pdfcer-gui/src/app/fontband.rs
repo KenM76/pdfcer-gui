@@ -79,7 +79,7 @@ pub(super) fn draw(
     // The same tooltip in both states, from the same field, because
     // `render_command` does exactly that for every other control on the band —
     // `on_hover_text` when live and `on_disabled_hover_text` when not. It is
-    // why `crate::text::commands`' Font block writes every one of these five
+    // why `pdfcer_gui_textedit::text::commands`' Font block writes every one of these five
     // tooltips to read correctly with nothing selected.
     if let Some(tip) = command.tooltip.as_ref() {
         if live {
@@ -346,7 +346,7 @@ fn colour(
         // ⇒ `live` is the discriminator and it was already in scope, unused
         // by this arm. When the control is greyed for want of an operand, the
         // hover carries the registry's own tooltip — the one
-        // `crate::text::commands`' Font block writes to read correctly with
+        // `pdfcer_gui_textedit::text::commands`' Font block writes to read correctly with
         // nothing selected, ending *"Sweeping text with the Text tool (T)
         // chooses what it applies to."* — which [`draw`] attaches to the
         // enclosing region. Saying nothing here lets that one through instead

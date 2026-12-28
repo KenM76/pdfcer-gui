@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/comments/filter.md`.
 
-use pdfcer_gui_base::commentmodel::{CommentRow, Note};
+use crate::comments::model::{CommentRow, Note};
 
 /// How the list is ordered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

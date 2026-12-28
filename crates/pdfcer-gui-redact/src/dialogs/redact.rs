@@ -3,7 +3,7 @@
 //! The body of `edit.redact_apply`, and the **irreversible** half of the
 //! redaction feature. Its reversible twin is `pdfcer-gui`'s `panels::redact`,
 //! and the split between them is the distinction
-//! `text::commands::edit_redact`'s shipped tooltip already draws:
+//! `pdfcer_gui_textedit::text::commands::edit_redact`'s shipped tooltip already draws:
 //! *"Marking is reversible; applying is not."*
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/dialogs/redact.md`.

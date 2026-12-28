@@ -4,7 +4,7 @@ use std::path::Path;
 
 use pdfcer_gui_base::ocr::addonzip::ZipError;
 use pdfcer_gui_base::ocr::manage::{InstallError, RemoveError};
-use pdfcer_gui_base::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// A byte count in the units an operator thinks in.
 #[must_use]

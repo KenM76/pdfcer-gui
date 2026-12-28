@@ -619,7 +619,7 @@ fn replace_row(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     {
         return;
     }
-    let words = crate::text::commands::format_replace_image();
+    let words = pdfcer_gui_textedit::text::commands::format_replace_image();
     let button = ui.button(words.label).on_hover_text(words.tooltip);
     crate::diag::ui_rect_visible(REGION_REPLACE, button.rect, ui.clip_rect());
     if button.clicked() {

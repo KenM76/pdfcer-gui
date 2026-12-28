@@ -25,7 +25,7 @@
 //! the build does not have**. See that module's header, which is where those
 //! are argued.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/view.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/view.md`.
 
 use super::CommandText;
 

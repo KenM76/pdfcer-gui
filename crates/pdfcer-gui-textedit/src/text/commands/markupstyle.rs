@@ -1,7 +1,7 @@
 //! # `text::commands::markupstyle` — the labels and tooltips of **Format ▸
 //! Markup**, the six controls that restyle a mark that is already on the page
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/markupstyle.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/markupstyle.md`.
 
 use super::CommandText;
 

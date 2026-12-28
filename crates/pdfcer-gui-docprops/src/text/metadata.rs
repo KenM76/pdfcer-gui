@@ -4,7 +4,7 @@
 
 use pdfcer_attach::doc_metadata::MetadataKind;
 
-use pdfcer_gui_base::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.remove_metadata`.
 #[must_use]

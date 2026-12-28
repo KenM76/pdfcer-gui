@@ -11,7 +11,7 @@ use egui_shell::Command;
 
 use super::super::FILE_RECENT;
 use super::command;
-use crate::text::commands as t;
+use pdfcer_gui_textedit::text::commands as t;
 
 /// This band's commands, in ribbon order.
 pub(super) fn band() -> Vec<Command> {
@@ -116,7 +116,12 @@ pub(super) fn band() -> Vec<Command> {
         // pick. No enable predicate: `app::recent::menu` greys itself on an empty
         // list. The clock glyph must stay apart from `open`'s folder, `undo`'s arc
         // and `info`'s dot-and-stem.
-        command(FILE_RECENT, t::file_recent(), 102).with_icon("recent"),
+        command(
+            FILE_RECENT,
+            pdfcer_gui_base::text::files::file_recent(),
+            102,
+        )
+        .with_icon("recent"),
         //
         // It takes the `save` glyph, and Save-a-copy no longer has to give
         // anything up for it to. Two adjacent controls sharing one key would
@@ -647,7 +652,7 @@ pub(super) fn band() -> Vec<Command> {
         // reserved for.
         command(
             "file.document_properties",
-            t::file_document_properties(),
+            pdfcer_gui_base::text::panels::docprops::file_document_properties(),
             142,
         )
         .with_icon("document")

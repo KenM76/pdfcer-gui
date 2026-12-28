@@ -248,7 +248,7 @@ pub struct ViewState {
     /// disagree: comparing a hairline read of a dense sheet against a faithful
     /// read of the sheet beside it is the actual job. There is deliberately no
     /// persisted default in `pdfcer_gui::app::prefs` — see
-    /// `pdfcer_gui::text::commands::view_line_weights` for that decision and where a
+    /// `pdfcer_gui_textedit::text::commands::view_line_weights` for that decision and where a
     /// preference would go if he asks for one.
     pub line_weights: bool,
     /// **`view.skip_tiny_details`** — skip drawing groups smaller than half a

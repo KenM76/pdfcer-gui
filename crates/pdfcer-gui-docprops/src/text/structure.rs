@@ -1,7 +1,7 @@
 //! The words for **File ▸ Export ▸ Export for hand editing…** and **Compile
 //! hand edits…** — the PDF-internals round trip qpdf calls QDF.
 
-use pdfcer_gui_base::text::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.export_structure`.
 #[must_use]

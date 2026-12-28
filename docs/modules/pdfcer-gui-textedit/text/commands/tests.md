@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/text/commands/tests`
+# `pdfcer-gui-textedit/text/commands/tests`
 
 ## Item notes
 

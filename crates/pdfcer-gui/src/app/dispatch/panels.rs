@@ -128,7 +128,7 @@ impl PdfcerApp {
     /// It takes none deliberately: the state it exists to recover from is one
     /// where the operator cannot point at the window, so a version that needed
     /// them to name a panel would be unusable exactly when it is needed. See
-    /// `crate::text::commands::view_dock_all_panels` for the whole argument,
+    /// `pdfcer_gui_textedit::text::commands::view_dock_all_panels` for the whole argument,
     /// and `egui_shell::dock::float::honour_position` for what the heuristic
     /// half cannot promise and this can.
     fn dock_all_panels(&mut self) -> bool {

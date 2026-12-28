@@ -1,7 +1,7 @@
 //! # `text::commands::annotate` — the labels and tooltips of the **Markup** and
 //! **Measure** tabs
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/annotate.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/annotate.md`.
 
 use super::CommandText;
 

@@ -5,7 +5,7 @@
 //! to what it was, de-indented by one level, so a failure here reads exactly
 //! as it did before the split.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/tests.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/tests.md`.
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn all() -> Vec<CommandText> {
         file_new(),
         file_open(),
         file_close(),
-        file_recent(),
+        pdfcer_gui_base::text::files::file_recent(),
         file_save_copy(),
         edit_reflow_block(),
         edit_paragraphs(),
@@ -273,4 +273,19 @@ fn tooltips_are_sentences_and_labels_are_not() {
 fn the_content_tools_have_real_labels() {
     assert_eq!(edit_text().label, "Edit text");
     assert_eq!(edit_add_text().label, "Add text");
+}
+
+/// **The mirrors say exactly what the ribbon says.**
+#[test]
+fn the_fit_mirrors_repeat_the_ribbon_word_for_word() {
+    use pdfcer_gui_base::text::status::{
+        fit_actual_size, fit_actual_size_tooltip, fit_page, fit_page_tooltip, fit_width,
+        fit_width_tooltip,
+    };
+    assert_eq!(fit_actual_size(), super::view_zoom_actual().label);
+    assert_eq!(fit_actual_size_tooltip(), super::view_zoom_actual().tooltip);
+    assert_eq!(fit_page(), super::view_zoom_fit_page().label);
+    assert_eq!(fit_page_tooltip(), super::view_zoom_fit_page().tooltip);
+    assert_eq!(fit_width(), super::view_zoom_fit_width().label);
+    assert_eq!(fit_width_tooltip(), super::view_zoom_fit_width().tooltip);
 }

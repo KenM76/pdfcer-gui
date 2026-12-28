@@ -13,7 +13,7 @@
 //! sibling modules hold the same contract, which is what keeps the split
 //! internal rather than an API boundary.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/format.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/format.md`.
 
 use super::CommandText;
 

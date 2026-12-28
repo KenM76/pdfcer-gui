@@ -314,9 +314,6 @@ pub mod statusfitting;
 /// The one description of a page object.
 pub mod objectsummary;
 
-/// Turning a document into a comment list.
-pub mod commentmodel;
-
 /// Turning the operator's font folders into donors an embed can use.
 pub mod fontlibrary;
 

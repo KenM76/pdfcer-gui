@@ -301,7 +301,7 @@ impl RecentFiles {
 
 /// **Draw the Recent control, and report the document the operator chose.**
 pub fn menu(ui: &mut egui::Ui, recent: &mut RecentFiles, now: Instant) -> Option<PathBuf> {
-    let text = crate::text::commands::file_recent();
+    let text = crate::text::files::file_recent();
     let mut chosen: Option<PathBuf> = None;
     ui.add_enabled_ui(!recent.is_empty(), |ui| {
         // `icons::image` takes its tint from THIS `Ui`'s `text_color()`, so

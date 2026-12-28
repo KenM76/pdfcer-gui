@@ -1,7 +1,7 @@
 //! # `text::commands::arrange` — the four labels of **Markup ▸ Arrange**, the
 //! controls that decide which mark is on top
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/commands/arrange.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-textedit/text/commands/arrange.md`.
 
 use super::CommandText;
 

@@ -15,6 +15,7 @@ use crate::app::actions::Action;
 use crate::app::dispatch::region::{CROP, DELETE, REDACT, REDACT_OUTSIDE};
 use crate::app::state::OpenDoc;
 use pdfcer_gui_redact::text::region as t;
+use pdfcer_gui_textedit::text::commands as c;
 
 /// The block.
 pub const REGION_BLOCK: &str = "properties.tool.region"; // ui-text-exempt: trace region name, never displayed
@@ -86,7 +87,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     let chip = ui.label(t::chip(region.page, r.urx - r.llx, r.ury - r.lly, count));
     crate::diag::ui_rect_visible(REGION_CHIP, chip.rect, ui.clip_rect());
 
-    let copy = crate::text::commands::edit_copy_snapshot_text();
+    let copy = c::edit_copy_snapshot_text();
     button(
         ui,
         "edit.copy_snapshot_text",
@@ -94,7 +95,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         copy.tooltip,
         actions,
     );
-    let outlines = crate::text::commands::edit_copy_snapshot_outlines();
+    let outlines = c::edit_copy_snapshot_outlines();
     button(
         ui,
         "edit.copy_snapshot_outlines",
@@ -122,12 +123,12 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         crate::diag::trace(|| format!("region-takes touching={touching}"));
     }
     ui.label(egui::RichText::new(t::selects_note()).small().weak());
-    let delete = crate::text::commands::edit_delete_in_region();
+    let delete = c::edit_delete_in_region();
     button(ui, DELETE, delete.label, delete.tooltip, actions);
 
     ui.add_space(4.0);
     redact_row(ui, &ctx, actions);
-    let crop = crate::text::commands::pages_crop_to_region();
+    let crop = c::pages_crop_to_region();
     button(ui, CROP, crop.label, crop.tooltip, actions);
     crate::diag::ui_rect_visible(REGION_BLOCK, ui.min_rect(), ui.clip_rect());
 }
@@ -149,12 +150,9 @@ fn redact_row(ui: &mut Ui, ctx: &egui::Context, actions: &mut Vec<Action>) {
     crate::diag::ui_rect_visible(REGION_REDACT_SIDE, side.rect, ui.clip_rect());
     ctx.data_mut(|d| d.insert_temp(id, outside));
     let (command, words) = if outside {
-        (
-            REDACT_OUTSIDE,
-            crate::text::commands::edit_redact_outside_region(),
-        )
+        (REDACT_OUTSIDE, c::edit_redact_outside_region())
     } else {
-        (REDACT, crate::text::commands::edit_redact_region())
+        (REDACT, c::edit_redact_region())
     };
     button(
         ui,

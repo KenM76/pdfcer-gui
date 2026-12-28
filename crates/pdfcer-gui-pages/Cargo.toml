@@ -33,4 +33,5 @@ pdfcer-pageops.workspace = true
 pdfcer-vector.workspace = true
 
 [dev-dependencies]
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

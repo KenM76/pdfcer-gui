@@ -6,8 +6,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/acrobat.md`.
 
-use super::commands::CommandText;
 use crate::acrobat::{Edition, Source, Viewer};
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 // ---------------------------------------------------------------------------
 // The ribbon control

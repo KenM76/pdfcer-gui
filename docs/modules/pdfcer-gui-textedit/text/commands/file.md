@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/text/commands/file`
+# `pdfcer-gui-textedit/text/commands/file`
 
 ## Item notes
 

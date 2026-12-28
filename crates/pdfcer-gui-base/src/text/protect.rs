@@ -5,7 +5,7 @@
 
 use pdfcer_model::crypto::AuthKind;
 
-use super::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 // ===========================================================================
 // THE RIBBON

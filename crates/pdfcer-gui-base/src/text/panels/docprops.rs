@@ -456,6 +456,16 @@ impl InfoKeyRefusal {
     }
 }
 
+/// `file.document_properties`
+#[must_use]
+pub const fn file_document_properties() -> pdfcer_gui_foundation::commandtext::CommandText {
+    pdfcer_gui_foundation::commandtext::CommandText::new(
+        "Document properties",
+        "This document's metadata — its title, author, subject and keywords, stored in the \
+         file and travelling with it, to read and change — and the facts pdfcer read about it.",
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -522,7 +532,7 @@ mod tests {
     /// **The document heading does not repeat the tab's own label.**
     #[test]
     fn the_heading_is_not_the_tabs_name_again() {
-        let tab = crate::text::commands::file_document_properties().label;
+        let tab = super::file_document_properties().label;
         assert_ne!(
             heading(),
             tab,

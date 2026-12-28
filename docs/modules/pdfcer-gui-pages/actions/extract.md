@@ -101,7 +101,7 @@ A group with a non-default scale (calibrated), format (ft-in in sixteenths,
 unreduced) and standard (ISO), one ce dimension on page 2 and one on page 4;
 page 2 is extracted. The report counts one carried and one left; the reopened
 file holds the group by name with the same scale, format and standard, the one
-member, and its annotation is in `commentmodel::ce_dimension_annots`, so it
+member, and its annotation is in `pdfcer_gui_annots::comments::model::ce_dimension_annots`, so it
 opens as a ce dimension. Driven by `extract_keeps_the_ce_dimension_groups`.
 
 ### `fn the_suggested_extract_name_is_never_the_source_file`

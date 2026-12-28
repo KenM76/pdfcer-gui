@@ -5,7 +5,7 @@
 //! Each names the cost — a changed part is encrypted again with the key
 //! stream its earlier version used — and the strong alternative, Encrypt….
 
-use super::commands::CommandText;
+use pdfcer_gui_foundation::commandtext::CommandText;
 
 /// `file.allow_rc4_edits`.
 #[must_use]
