@@ -8699,7 +8699,7 @@ Expected behaviour (engineering reading): `tools/ui-verify`, the automated test 
 
 **Awaiting:** Ken's go for the driven sweep, then his verdict. Only Ken closes this row.
 
-## O489 — **OPEN, not started** — Enter pdfcer's renderer in PDF Arena
+## O489 — **OPEN, submitted (pull request 158)** — Enter pdfcer's renderer in PDF Arena
 
 Ken, 2026-12-27: *"We should try this test at some point if we can. https://pdf-arena.com/en/"*
 
@@ -8707,8 +8707,8 @@ Expected behaviour (engineering reading): pdfcer's renderer (`pdfcer-render`) is
 
 **Engine-side work.** The adapter is a headless render CLI that renders pages to PPM; the GUI adds nothing to it, and the thing under test is `pdfcer-render`, not the GUI. It belongs with the engine CLI or a render tool. Filed with the engine as G357 (`D:\Dev\FeatureRequests\pdfce_FeatureRequests\open\request_G357_enter_pdfcer_render_in_pdf_arena.md`), asking whether the engine runs the generator locally and whether it builds the adapter. The licence of the test files is unknown; the engine checks the repo's licence before vendoring anything.
 
-**Status:** OPEN, not started. Blocked on the engine's answer to G357.
+**Status:** OPEN. The engine answered G357 and submitted pdfcer to PDF Arena as pull request 158 (`https://github.com/devruso-php-caca/pdf-arena/pull/158`, fork `KenM76/pdf-arena`, branch `add-pdfcer`); the maintainers' review is pending. Local result at v0.204.0: conformance 94/94, all 70 hostile files open without a crash or hang. The GUI has nothing to build.
 
 **Verify:** a local `generar.py` run against the adapter produces a per-axis score; the pull request is submitted and the arena lists pdfcer.
 
-**Awaiting:** the engine's reply to G357. Only Ken closes this row.
+**Awaiting:** the maintainers' review of pull request 158 and the arena's listed score. Only Ken closes this row.
