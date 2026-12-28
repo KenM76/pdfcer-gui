@@ -7,11 +7,11 @@ use egui::Ui;
 
 use crate::text::export_text as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::exportoptions::PageScope;
-use pdfcer_gui_base::exportoptions::{LineEndings, PageSeparator, TextOrder};
 use pdfcer_gui_base::exporttext::{OcrLayerFilter, TextExportPlan, ocr_layer_key};
 use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_prefs::exportoptions::PageScope;
+use pdfcer_gui_prefs::exportoptions::{LineEndings, PageSeparator, TextOrder};
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-text"; // ui-text-exempt: trace region name, never displayed
@@ -85,7 +85,7 @@ pub struct ExportTextDialog {
     /// # Why this window opens on **every page** where the image window
     /// opens on *this page only*
     ///
-    /// The shipped value lives in [`pdfcer_gui_base::prefs::ExportTextPrefs`] as of
+    /// The shipped value lives in [`pdfcer_gui_prefs::prefs::ExportTextPrefs`] as of
     /// **O196** and the operator can now change it by exporting; the *argument*
     /// stays here, because it is an argument about this window's verb and the
     /// preferences file cites this file for it by name.
@@ -111,7 +111,7 @@ pub struct ExportTextDialog {
     /// `PageSeparator::FormFeed`. Defaulting to the marker would make the
     /// departure from the clipboard's bytes the thing an operator has to notice
     /// and undo, and the argument for that is now on
-    /// [`pdfcer_gui_base::prefs::ExportTextPrefs`] with the value it argues for.
+    /// [`pdfcer_gui_prefs::prefs::ExportTextPrefs`] with the value it argues for.
     separator: PageSeparator,
     /// As drawn, or in inferred reading order.
     order: TextOrder,
@@ -135,7 +135,7 @@ impl ExportTextDialog {
     /// Open the window for the document on screen, seeded from what the last
     /// text export asked for.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportTextPrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_prefs::prefs::ExportTextPrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         let dialog = Self {
@@ -168,13 +168,13 @@ impl ExportTextDialog {
                 // standing lesson, and the preferences file's own `*_key`
                 // functions are what produce them, so the token a check reads
                 // here and the token on disk cannot drift.
-                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_prefs::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    pdfcer_gui_base::prefs::ExportTextPrefs::default().scope,
+                    pdfcer_gui_prefs::prefs::ExportTextPrefs::default().scope,
                 ),
-                pdfcer_gui_base::prefs::exporting::separator_key(dialog.separator),
-                pdfcer_gui_base::prefs::exporting::text_order_key(dialog.order),
-                pdfcer_gui_base::prefs::exporting::line_endings_key(dialog.line_endings),
+                pdfcer_gui_prefs::prefs::exporting::separator_key(dialog.separator),
+                pdfcer_gui_prefs::prefs::exporting::text_order_key(dialog.order),
+                pdfcer_gui_prefs::prefs::exporting::line_endings_key(dialog.line_endings),
                 u8::from(dialog.byte_order_mark),
                 dialog.layer_pages,
             )
@@ -184,8 +184,8 @@ impl ExportTextDialog {
 
     /// **This window's state, reduced to what a different document would still
     /// want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> pdfcer_gui_base::prefs::ExportTextPrefs {
-        pdfcer_gui_base::prefs::ExportTextPrefs {
+    fn habits(&self) -> pdfcer_gui_prefs::prefs::ExportTextPrefs {
+        pdfcer_gui_prefs::prefs::ExportTextPrefs {
             scope: self.scope,
             separator: self.separator,
             order: self.order,
@@ -199,7 +199,7 @@ impl ExportTextDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-text", // ui-text-exempt: a viewport key, never displayed.
@@ -241,8 +241,8 @@ impl ExportTextDialog {
                     // payload-carrying variant prints the payload too, and the
                     // failure message then quotes the truth while the assertion
                     // reports the opposite.
-                    pdfcer_gui_base::prefs::exporting::separator_key(plan.separator),
-                    pdfcer_gui_base::prefs::exporting::line_endings_key(plan.line_endings),
+                    pdfcer_gui_prefs::prefs::exporting::separator_key(plan.separator),
+                    pdfcer_gui_prefs::prefs::exporting::line_endings_key(plan.line_endings),
                     u8::from(plan.byte_order_mark),
                     ocr_layer_key(plan.ocr_layer),
                 )
@@ -456,7 +456,7 @@ impl ExportTextDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &pdfcer_gui_base::prefs::ExportTextPrefs,
+    remembered: &pdfcer_gui_prefs::prefs::ExportTextPrefs,
 ) -> Option<ExportTextDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => Some(ExportTextDialog::open(doc, remembered)),

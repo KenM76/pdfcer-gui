@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub use pdfcer_text::text_extract::OcrLayerFilter;
 
-use crate::exportoptions::{LineEndings, PageSeparator, TextOrder};
+use pdfcer_gui_prefs::exportoptions::{LineEndings, PageSeparator, TextOrder};
 
 /// Everything a text export needs, frozen when Export was pressed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -176,7 +176,7 @@ mod tests {
     #[test]
     fn the_typed_range_is_the_print_dialogs_parser() {
         use super::super::imageexport::resolve_pages;
-        use crate::exportoptions::PageScope;
+        use pdfcer_gui_prefs::exportoptions::PageScope;
         let at = |spec: &str| resolve_pages(PageScope::Typed, spec, 10, 0);
         assert_eq!(at("3"), Some(vec![2]));
         assert_eq!(at("1-4"), Some(vec![0, 1, 2, 3]));
@@ -192,7 +192,7 @@ mod tests {
     #[test]
     fn the_other_two_scopes_answer_without_a_parse() {
         use super::super::imageexport::resolve_pages;
-        use crate::exportoptions::PageScope;
+        use pdfcer_gui_prefs::exportoptions::PageScope;
         assert_eq!(
             resolve_pages(PageScope::CurrentPage, "", 10, 6),
             Some(vec![6])

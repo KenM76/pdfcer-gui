@@ -1,7 +1,7 @@
-//! Tests of [`super::fit`] that need a whole view state.
+//! Tests of [`pdfcer_gui_prefs::fit`] that need a whole view state.
 
-use super::fit::*;
 use super::{MAX_ZOOM, ViewState};
+use pdfcer_gui_prefs::fit::*;
 
 // ---- fit scale -----------------------------------------------
 

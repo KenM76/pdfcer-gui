@@ -317,7 +317,7 @@ impl SignDialog {
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         // Read BEFORE the body draws its fields, so a box ticked or a
         // character typed on this frame does not enable the confirm control
@@ -368,7 +368,7 @@ impl SignDialog {
 
     /// Keep the server just signed with for next time, once a signing was
     /// actually sent.
-    fn remember_server(&self, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+    fn remember_server(&self, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
         if !matches!(self.phase, Phase::Signing) || !pdfcer_gui_base::sign::timestamp::available() {
             return;
         }

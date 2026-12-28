@@ -7,8 +7,6 @@
 pub mod disclosures;
 pub mod proof;
 
-mod reach;
-
 /// **The call-site monopoly** — §2.4. Parses every `.rs` file in this crate and
 /// `pdfcer-gui`, and asserts that `apply_redactions` is called in exactly one place.
 #[cfg(test)]
@@ -17,12 +15,11 @@ mod sealed;
 use std::path::Path;
 
 use pdfcer_core::edit::EditSession;
+use pdfcer_gui_prefs::redactreach::RedactionReach;
 use pdfcer_model::document::Document;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::writer::{SaveOptions, WriteError};
 use pdfcer_redact::{self as redact, RedactError, RedactionReport};
-
-pub use reach::RedactionReach;
 
 pub use proof::{AbsenceVerification, Residual, ResidualSite};
 

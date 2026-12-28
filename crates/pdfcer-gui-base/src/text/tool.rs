@@ -12,9 +12,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/tool.md`.
 use crate::editmodel::kind::TextEditKind;
-use crate::markupkind::MarkupKind;
 use crate::measure::kind::MeasureKind;
 use crate::wordmarkup::TextAnnotKind;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 
 // ===========================================================================
 // What the pointer does right now — the resting tool's sentence
@@ -473,8 +473,8 @@ pub const fn form_instruction() -> &'static str {
 
 /// The second line: what happens next, and what this kind needs.
 #[must_use]
-pub const fn form_kind_hint(kind: crate::formfieldkind::FormFieldKind) -> &'static str {
-    use crate::formfieldkind::FormFieldKind as K;
+pub const fn form_kind_hint(kind: pdfcer_gui_prefs::formfieldkind::FormFieldKind) -> &'static str {
+    use pdfcer_gui_prefs::formfieldkind::FormFieldKind as K;
     match kind {
         K::Radio => {
             "Nothing is added until you fill in the box that appears. Give buttons the same group name to make them alternatives."

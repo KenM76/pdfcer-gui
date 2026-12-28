@@ -19,6 +19,7 @@ jxl-write = ["pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write"]
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

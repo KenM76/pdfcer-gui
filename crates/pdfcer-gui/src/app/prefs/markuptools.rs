@@ -34,7 +34,7 @@ pub fn keep(ctx: &egui::Context, prefs: &mut Prefs) {
         });
         return;
     }
-    let live = pdfcer_gui_base::prefs::MarkupToolPrefs {
+    let live = pdfcer_gui_prefs::prefs::MarkupToolPrefs {
         highlight_shape: highlight::shape(ctx),
         region_touching: region::touching(ctx),
     };

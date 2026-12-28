@@ -19,7 +19,7 @@ impl DialogsState {
         if self.print.is_some() {
             return;
         }
-        let presets = pdfcer_gui_base::prefs::printpresets::default_folder();
+        let presets = pdfcer_gui_prefs::prefs::printpresets::default_folder();
         self.print = Some(
             super::print::PrintDialog::open(doc, &prefs.print)
                 .with_presets(presets, prefs.print_presets.search_list()),
@@ -537,7 +537,7 @@ impl DialogsState {
     }
 
     /// Open Security ▸ Trust ▸ Web sites… over `trust`, unless it is already up.
-    pub fn open_trust_sites(&mut self, trust: &pdfcer_gui_base::prefs::trust::TrustPrefs) {
+    pub fn open_trust_sites(&mut self, trust: &pdfcer_gui_prefs::prefs::trust::TrustPrefs) {
         if self.trust_sites.is_none() {
             self.trust_sites = Some(crate::dialogs::trust_sites::TrustSitesDialog::new(trust));
         }

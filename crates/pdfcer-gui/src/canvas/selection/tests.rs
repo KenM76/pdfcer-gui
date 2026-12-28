@@ -151,7 +151,8 @@ fn hit_object(index: u64) -> ClickHit {
 /// **Navigation never alters the selection.**
 #[test]
 fn navigating_the_view_never_alters_the_selection() {
-    use crate::viewer::{FitMode, MAX_ZOOM, ViewState};
+    use crate::viewer::{MAX_ZOOM, ViewState};
+    use pdfcer_gui_prefs::fit::FitMode;
 
     let targets = stub(0);
     let mut sel = SelectionState::default();
@@ -296,7 +297,8 @@ fn navigating_the_view_never_alters_the_selection() {
     // exercised: every arrangement, including the two that put several
     // pages on screen at once, and a full strip laid out for each so the
     // geometry the mode produces is real rather than nominal.
-    use crate::viewer::{PageDisplay, strip::Strip};
+    use crate::viewer::strip::Strip;
+    use pdfcer_gui_prefs::pagedisplay::PageDisplay;
     use pdfcer_model::object::ObjId;
     use pdfcer_model::page_tree::{Page, Rect as PageRect};
 

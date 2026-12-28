@@ -191,8 +191,8 @@ mod tests {
     fn no_string_here_claims_a_button_cannot_be_given_an_action() {
         for s in [
             caption_label(),
-            title(pdfcer_gui_base::formfieldkind::FormFieldKind::PushButton),
-            intro(pdfcer_gui_base::formfieldkind::FormFieldKind::PushButton),
+            title(pdfcer_gui_prefs::formfieldkind::FormFieldKind::PushButton),
+            intro(pdfcer_gui_prefs::formfieldkind::FormFieldKind::PushButton),
         ] {
             let lower = s.to_lowercase();
             assert!(

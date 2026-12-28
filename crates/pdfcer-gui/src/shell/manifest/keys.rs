@@ -13,8 +13,8 @@ use std::sync::OnceLock;
 use egui::{Key, Modifiers};
 use egui_shell::CommandRegistry;
 use egui_shell::manifest::{Item, Keymap, Shell};
-use pdfcer_gui_base::keychord::parse_chord;
 use pdfcer_gui_base::settingspages::keyscatalog::{Catalog, CatalogGroup, Kept, KeptFor};
+use pdfcer_gui_prefs::keychord::parse_chord;
 
 use crate::app::prefs::{PasteChords, ShortcutPrefs};
 

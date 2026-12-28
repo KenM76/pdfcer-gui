@@ -69,7 +69,7 @@ fn no_document_means_no_dialog() {
     assert!(
         open_for(
             &Status::Empty,
-            pdfcer_gui_base::prefs::RedactionReach::default()
+            pdfcer_gui_prefs::prefs::RedactionReach::default()
         )
         .is_none()
     );

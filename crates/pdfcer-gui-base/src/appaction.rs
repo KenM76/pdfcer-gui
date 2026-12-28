@@ -9,8 +9,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/appaction.md`.
 
-use crate::viewchrome::ViewChrome;
-use crate::viewer::FitMode;
+use pdfcer_gui_prefs::fit::FitMode;
+use pdfcer_gui_prefs::viewchrome::ViewChrome;
 
 /// One operator intent, applied after the frame that raised it.
 #[derive(Debug, Clone, PartialEq)]
@@ -587,13 +587,13 @@ pub enum Action {
         page: usize,
         /// Which shape — and therefore which `/Subtype`, pen and normalisation
         /// rule. See [`crate::canvas::markup::spec`].
-        kind: crate::markupkind::MarkupKind,
+        kind: pdfcer_gui_prefs::markupkind::MarkupKind,
         /// The geometry the gesture produced, **in PDF user space**: two raw
         /// drag endpoints, a run of clicked vertices, or one or more freehand
         /// strokes. Which of the three is a property of the kind, and the pairing
         /// is checked by [`crate::canvas::markup::action`] before this is ever
         /// built.
-        geometry: crate::markupkind::Geometry,
+        geometry: pdfcer_gui_prefs::markupkind::Geometry,
         /// **The pen the operator had when the gesture completed**, carried
         /// in the action rather than read at apply time.
         ///
@@ -894,7 +894,7 @@ pub enum Action {
         /// selection was made on.
         page: usize,
         /// Which subtype, and therefore which appearance the engine draws.
-        kind: crate::markupkind::TextMarkKind,
+        kind: pdfcer_gui_prefs::markupkind::TextMarkKind,
         /// The selected lines' boxes, PDF user space, in content order —
         /// `crate::canvas::textsel::TextSelection::page_quads`, which is the
         /// same list the wash was painted from.
@@ -1099,7 +1099,7 @@ pub enum Action {
     ///    one event that makes a *visible* page stop being visible. Leaving
     ///    them would hold GPU memory for pages that cannot be reached until the
     ///    operator switches back.
-    SetPageDisplay(crate::viewer::PageDisplay),
+    SetPageDisplay(pdfcer_gui_prefs::pagedisplay::PageDisplay),
     /// Show or hide annotations as a class.
     ///
     /// Same nature as [`Self::SetLayerVisible`] — a view stance, tracked by

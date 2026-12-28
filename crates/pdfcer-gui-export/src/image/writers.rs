@@ -81,7 +81,7 @@ pub(super) fn raster_bytes(
     options: &pdfcer_render::RenderOptions,
     plan: &ImagePlan,
 ) -> Result<Output, Failed> {
-    use pdfcer_gui_base::exportoptions::ImageFormat;
+    use pdfcer_gui_prefs::exportoptions::ImageFormat;
 
     let rendered = pdfcer_render::render_page_with_view(view, page, scale, options)
         .map_err(|error| Failed::Render(error.to_string()))?;

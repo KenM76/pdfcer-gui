@@ -16,7 +16,7 @@ pub fn actions_for(page_index: usize, view: &DestView, out: &mut Vec<Action>) {
         // Nothing beyond the page. `Fit` is the honest no-op here only because
         // the shell's own fit is what an operator gets by default; a document
         // that asked for `Fit` and a shell that fits are already agreed.
-        DestView::Fit => out.push(Action::Fit(pdfcer_gui_base::viewer::FitMode::Page)),
+        DestView::Fit => out.push(Action::Fit(pdfcer_gui_prefs::fit::FitMode::Page)),
         DestView::Xyz { left, top, zoom } => {
             // `zoom` first, because the scroll is expressed in the zoom that
             // will be in force when it lands. Reversing them scrolls to a point
@@ -37,7 +37,7 @@ pub fn actions_for(page_index: usize, view: &DestView, out: &mut Vec<Action>) {
             }));
         }
         DestView::FitH { top } => {
-            out.push(Action::Fit(pdfcer_gui_base::viewer::FitMode::Width));
+            out.push(Action::Fit(pdfcer_gui_prefs::fit::FitMode::Width));
             out.push(Action::GoToDestination(Point {
                 page: page_index,
                 left: None,
@@ -48,9 +48,9 @@ pub fn actions_for(page_index: usize, view: &DestView, out: &mut Vec<Action>) {
             // `Page`, not a height fit. `/FitV` asks for the page's HEIGHT
             // to fill the window; this arm fits the whole page instead, which
             // is never wrong in the sense of cropping but is wider than the
-            // destination asked for. `pdfcer_gui_base::viewer::FitMode::Height` is the
+            // destination asked for. `pdfcer_gui_prefs::fit::FitMode::Height` is the
             // faithful translation and this arm does not yet reach for it.
-            out.push(Action::Fit(pdfcer_gui_base::viewer::FitMode::Page));
+            out.push(Action::Fit(pdfcer_gui_prefs::fit::FitMode::Page));
             out.push(Action::GoToDestination(Point {
                 page: page_index,
                 left: *left,
@@ -78,7 +78,7 @@ pub fn actions_for(page_index: usize, view: &DestView, out: &mut Vec<Action>) {
                     rect: (*l, *b, *r, *t),
                 }));
             }
-            _ => out.push(Action::Fit(pdfcer_gui_base::viewer::FitMode::Page)),
+            _ => out.push(Action::Fit(pdfcer_gui_prefs::fit::FitMode::Page)),
         },
         // `DestView` is `#[non_exhaustive]`. A view this build has never seen
         // gets the page and nothing else — which is exactly the behaviour every
@@ -98,8 +98,8 @@ mod tests {
         out.iter()
             .map(|a| match a {
                 Action::GoToPage(_) => "page",
-                Action::Fit(pdfcer_gui_base::viewer::FitMode::Page) => "fit-page",
-                Action::Fit(pdfcer_gui_base::viewer::FitMode::Width) => "fit-width",
+                Action::Fit(pdfcer_gui_prefs::fit::FitMode::Page) => "fit-page",
+                Action::Fit(pdfcer_gui_prefs::fit::FitMode::Width) => "fit-width",
                 Action::Fit(_) => "fit-other",
                 Action::GoToDestination(PendingDestination::Rect { .. }) => "fit-rect",
                 Action::ZoomTo(_) => "zoom",

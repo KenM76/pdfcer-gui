@@ -20,6 +20,7 @@ model-download = ["pdfcer-gui-base/model-download"]
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # files: the add-on pickers the OCR models window installs from.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }

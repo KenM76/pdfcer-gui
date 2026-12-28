@@ -110,7 +110,7 @@ pub enum WriteAction {
     /// **Write the detected tables as a workbook or CSV files.**
     Tables {
         /// The pages and format, frozen when Export was pressed.
-        plan: crate::tableexport::TableExportPlan,
+        plan: pdfcer_gui_prefs::tableexport::TableExportPlan,
     },
     /// **Write the form's values out as FDF, XFDF or CSV.**
     ///

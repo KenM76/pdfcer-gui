@@ -359,7 +359,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut draft = Draft::new(
             &pdfcer_settings::Settings::default(),
-            &pdfcer_gui_base::prefs::Prefs::default(),
+            &pdfcer_gui_prefs::prefs::Prefs::default(),
         );
         let mut found = Vec::new();
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {

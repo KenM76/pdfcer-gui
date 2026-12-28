@@ -35,8 +35,6 @@ file crates/pdfcer-gui-base/src/editactions.rs
 file crates/pdfcer-gui-base/src/icons/assets.rs
 file crates/pdfcer-gui-base/src/icons/catalog/mod.rs
 file crates/pdfcer-gui-base/src/opendoc.rs
-file crates/pdfcer-gui-base/src/prefs/file.rs
-file crates/pdfcer-gui-base/src/prefs/mod.rs
 file crates/pdfcer-gui-base/src/renderworker.rs
 file crates/pdfcer-gui-base/src/selectionstate.rs
 file crates/pdfcer-gui-base/src/subactions.rs
@@ -116,12 +114,6 @@ fn crates/pdfcer-gui-base/src/notepopupmodel.rs::notes_on
 fn crates/pdfcer-gui-base/src/objectsummary.rs::describe_object
 fn crates/pdfcer-gui-base/src/opendoc.rs::assemble
 fn crates/pdfcer-gui-base/src/pointerscripted.rs::expand
-fn crates/pdfcer-gui-base/src/prefs/exporting.rs::write_block
-fn crates/pdfcer-gui-base/src/prefs/file.rs::parse
-fn crates/pdfcer-gui-base/src/prefs/file.rs::write_to_string
-fn crates/pdfcer-gui-base/src/prefs/mod.rs::default
-fn crates/pdfcer-gui-base/src/prefs/printing.rs::parse_key
-fn crates/pdfcer-gui-base/src/prefs/printing.rs::write_block
 fn crates/pdfcer-gui-print/src/printink.rs::from_rgba_premultiplied
 fn crates/pdfcer-gui-base/src/rail.rs::entry
 fn crates/pdfcer-gui-base/src/rail.rs::show

@@ -24,7 +24,7 @@ use crate::text::enlarge as e;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::deskewstep::{DeskewStep, ScanJob};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 use super::page_scope::PageScope;
 

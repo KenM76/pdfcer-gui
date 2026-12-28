@@ -8,7 +8,7 @@ use pdfcer_forms::annot_author::{MarkupSpec, Quad};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::textselection::TextSelection;
 
-pub use pdfcer_gui_base::markupkind::TextMarkKind;
+pub use pdfcer_gui_prefs::markupkind::TextMarkKind;
 
 /// Why a text-markup command authored nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -5,10 +5,10 @@ use egui::Ui;
 
 use super::widgets;
 use crate::text::settings as t;
-use pdfcer_gui_base::remotecontrol::RemoteControl;
+use pdfcer_gui_prefs::remotecontrol::RemoteControl;
 
 /// Ask, always allow, or never allow.
-pub fn remote_control(ui: &mut Ui, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+pub fn remote_control(ui: &mut Ui, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
     widgets::header(
         ui,
         t::remote_control_title(),

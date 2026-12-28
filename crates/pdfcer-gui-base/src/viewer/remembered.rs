@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use pdfcer_settings as settings;
 
-use super::display::PageDisplay;
+use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
 /// The file's name, inside the settings directory.
 pub const REMEMBERED_FILE: &str = "page-display.txt"; // ui-text-exempt: a file name, never displayed as copy

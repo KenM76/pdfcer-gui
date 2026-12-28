@@ -1,6 +1,6 @@
 //! # `text::settings::ocrmodels` — the words on the OCR models page
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/ocrmodels.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/ocrmodels.md`.
 
 /// The page's heading.
 #[must_use]

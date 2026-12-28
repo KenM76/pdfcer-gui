@@ -28,7 +28,7 @@ use crate::text::model3dshot as s;
 use crate::text::panels::modelfigure as f;
 use crate::text::panels::modelkeys as n;
 use crate::text::panels::modelnav as t;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// What one key holds.
 enum Kind {
@@ -349,7 +349,7 @@ fn sun_disc_row(
 
 /// Draw `rows` over `map`, writing what changes.
 fn rows_ui(ui: &mut Ui, rows: &[Row], map: &mut Settings, factory: &Settings) {
-    let prefix = pdfcer_gui_base::prefs::modelview::PREFIX;
+    let prefix = pdfcer_gui_prefs::prefs::modelview::PREFIX;
     for row in rows {
         let key = format!("{prefix}{}", row.key);
         if let Kind::SunDisc { height } = row.kind {
@@ -402,7 +402,10 @@ pub fn page(ui: &mut Ui, prefs: &mut Prefs) {
     rows_ui(ui, &card_rows(), map, &factory);
     section(ui, tabs[3]);
     rows_ui(ui, &shot_rows(), map, &factory);
-    let own = format!("{}shot_own_look", pdfcer_gui_base::prefs::modelview::PREFIX);
+    let own = format!(
+        "{}shot_own_look",
+        pdfcer_gui_prefs::prefs::modelview::PREFIX
+    );
     if stored(map, &factory, &own).as_deref() == Some("1") {
         ui.indent("model3d-shot-look", |ui| {
             rows_ui(ui, &look_rows("shot_look_"), map, &factory);
@@ -418,7 +421,7 @@ fn eye_row(ui: &mut Ui, eye_mm: &mut Option<u32>) {
         *eye_mm = None;
         return;
     }
-    let mut mm = eye_mm.unwrap_or(pdfcer_gui_base::prefs::walkeye::DEFAULT_MM);
+    let mut mm = eye_mm.unwrap_or(pdfcer_gui_prefs::prefs::walkeye::DEFAULT_MM);
     ui.horizontal_wrapped(|ui| {
         widgets::label(ui, t::eye_height());
         ui.add(
@@ -437,7 +440,7 @@ mod tests {
 
     #[test]
     fn every_saved_key_has_a_row_but_the_pictures_screen_size() {
-        let prefix = pdfcer_gui_base::prefs::modelview::PREFIX;
+        let prefix = pdfcer_gui_prefs::prefs::modelview::PREFIX;
         let rows: Vec<String> = [
             view_rows(),
             bind_rows(),

@@ -63,7 +63,7 @@ pub(super) fn page(
         pdfcer_emf::EmfPlates::Composite(export) => {
             let path = imageexport::output_path(
                 target.chosen,
-                pdfcer_gui_base::exportoptions::ImageFormat::Emf,
+                pdfcer_gui_prefs::exportoptions::ImageFormat::Emf,
                 target.page_index,
                 target.multi,
             );

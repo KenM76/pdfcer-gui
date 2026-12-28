@@ -122,7 +122,7 @@ pub struct OpenDoc {
     /// which makes it the same kind of value and gives it the same home. A
     /// second mechanism for a second store would be two things to keep in step
     /// with one set of caches.
-    pub prefs: crate::prefs::Prefs,
+    pub prefs: pdfcer_gui_prefs::prefs::Prefs,
     /// Where it came from — or, for a created document, what it is called.
     ///
     /// Read by [`PdfcerApp::open_path`], which hands it to
@@ -262,7 +262,7 @@ pub struct OpenDoc {
     ///
     /// Holds more than the visible set: `crate::render::prefetch` fills the
     /// band around the current page with whatever the operator's
-    /// `crate::prefs::PageCache` budget allows, and
+    /// `pdfcer_gui_prefs::prefs::PageCache` budget allows, and
     /// [`crate::renderstrip::StripRasters::retain`] evicts furthest-first
     /// rather than pruning to what is on screen.
     pub strip_rasters: crate::renderstrip::StripRasters,
@@ -308,7 +308,7 @@ pub struct OpenDoc {
     /// **Wheel travel not yet spent on a page turn**, in logical points —
     /// `OPERATOR_REQUESTS.md` O30.
     ///
-    /// Only ever non-zero while [`crate::prefs::WheelPaging::FlipPages`]
+    /// Only ever non-zero while [`pdfcer_gui_prefs::prefs::WheelPaging::FlipPages`]
     /// is on and the display mode is not continuous.
     ///
     /// An accumulator rather than "one event, one page", because the two
@@ -487,7 +487,7 @@ pub struct OpenDoc {
     /// operator's most recent explicit instruction about the view, and a
     /// wheel anchor armed a frame earlier describes a position the fit has
     /// just superseded. See the offset-decision chain in `canvas::show`.
-    pub fit_placement: Option<crate::viewer::FitMode>,
+    pub fit_placement: Option<pdfcer_gui_prefs::fit::FitMode>,
     /// **The page arrangement just changed, so the view must snap back to
     /// the middle** — `OPERATOR_REQUESTS.md` O177, first half.
     ///
@@ -1111,7 +1111,7 @@ impl OpenDoc {
             // care about. `crate::app::lifecycle::open_path_inner` is the one
             // site that knows, and it assigns this one line later.
             load_options: LoadOptions::new(),
-            prefs: crate::prefs::Prefs::default(),
+            prefs: pdfcer_gui_prefs::prefs::Prefs::default(),
             // Default rather than sized to `pages.len()` here: an empty set
             // answers the same floor for every index (see `PageEpochs::get`),
             // so a document is uniform before `resync` first sizes it — which

@@ -23,7 +23,7 @@ use crate::host::Host;
 use crate::redact::{PreparedRedaction, RedactApplyRefusal, WriteRefusal, prepare_redaction_apply};
 use crate::text::redact as t;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::prefs::RedactionReach;
+use pdfcer_gui_prefs::prefs::RedactionReach;
 
 use crate::redactdestination as destination;
 use destination::{DEFAULT_DESTINATION, Destination};

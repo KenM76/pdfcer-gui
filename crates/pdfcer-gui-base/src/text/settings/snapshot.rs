@@ -1,6 +1,6 @@
 //! # `text::settings::snapshot` — the words on the snapshot settings
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/snapshot.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/snapshot.md`.
 
 /// The setting's name.
 #[must_use]

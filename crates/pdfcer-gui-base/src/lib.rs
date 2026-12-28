@@ -79,8 +79,6 @@ pub mod raster;
 
 pub mod ribbontabs;
 
-pub mod tabface;
-
 /// A string the operator typed that must never reach a log. Lives in
 /// `pdfcer-gui-foundation`, beneath the feature crates that carry one.
 pub use pdfcer_gui_foundation::secret;
@@ -123,9 +121,6 @@ pub mod icons;
 pub mod layeroverride;
 
 pub mod redact;
-
-/// How sharply a page is drawn, and how long zoom waits before drawing it.
-pub mod renderquality;
 
 /// What each graphics-card path last did on this machine.
 pub mod cardstatus;
@@ -192,9 +187,6 @@ pub mod measure;
 /// The eight resize grips plus move, their hit test and their cursors.
 pub mod handles;
 
-/// Where pdfcer looks for a font it has to embed.
-pub mod fontsearch;
-
 /// The planned, directed and tab-scoped command lists the manifest checks against.
 pub mod commandregisters;
 
@@ -223,9 +215,6 @@ pub mod clipimage;
 /// What another program copied, read as a picture or text a page can take.
 pub mod clippaste;
 
-/// How big the program's own controls are drawn.
-pub mod chromescale;
-
 /// The sentences one edit owed, kept until they are said.
 pub mod editdisclosure;
 
@@ -235,24 +224,8 @@ pub use pdfcer_gui_print::printregions;
 /// The reach allow-list.
 pub mod reachregister;
 
-/// Which piece of View > Display an action is about.
-pub mod viewchrome;
-
-/// How much memory the page cache may spend.
-pub mod prefscache;
-
 /// The overprint default's reading of a document, walked off the UI thread.
 pub mod overprintseed;
-
-/// Which chord means which paste.
-pub mod pastechords;
-
-pub mod remotecontrol;
-/// What the mouse wheel does when the document is not a scroll.
-pub mod wheelpaging;
-
-/// What an operator is shown when a page first appears.
-pub mod openingfit;
 
 /// Does this document reach outside itself?
 pub mod reachout;
@@ -337,7 +310,6 @@ pub mod refusals;
 /// Exporting pages as images: formats, resolution and page scope.
 pub mod imageexport;
 
-pub mod exportoptions;
 /// Exporting a document as plain text.
 pub mod exporttext;
 
@@ -350,8 +322,6 @@ pub mod panelfooter;
 /// Which dockable panels exist, and the ribbon command that opens each.
 pub mod panelid;
 
-/// Exporting detected tables as spreadsheet cells.
-pub mod tableexport;
 /// What File ▸ Export ▸ Word document… was asked to write.
 pub mod wordexport;
 
@@ -436,14 +406,8 @@ pub mod tagtree;
 /// A form field's appearance colours, as a picker.
 pub mod mkcolour;
 
-/// Which markup annotation the markup tool draws.
-pub mod markupkind;
-
 /// The markup pen: colour, width, opacity and dash, per kind.
 pub mod markuppen;
-
-/// Spelling a manifest chord into modifiers and a key.
-pub mod keychord;
 
 /// Scripted keystrokes for a window OS input cannot reach.
 pub mod keyscripted;
@@ -471,9 +435,6 @@ pub mod annotflagswitch;
 /// The verbs whose subject is text style, a ce dimension, a redaction or an attachment.
 pub mod editactions;
 
-/// The kind of form field a placement authors.
-pub mod formfieldkind;
-
 /// A form-filling edit the Forms panel raises.
 pub mod formedit;
 
@@ -492,7 +453,6 @@ pub mod layeraction;
 /// The Layers panel's tree, and where a move in it puts an entry.
 pub mod layerorder;
 
-pub mod fieldlook;
 /// What the form-field placement dialog collects and remembers.
 pub mod formdraft;
 
@@ -527,12 +487,6 @@ pub mod textselection;
 
 /// The per-document caches an open document carries: each a cell keyed by page and edit epoch, filled on first read..
 pub mod doccache;
-
-/// The shell's own preferences and their on-disk format.
-pub mod prefs;
-
-/// The page-thumbnail render budget.
-pub mod pagebudget;
 
 /// Where a document's guides live between sessions.
 pub mod guidestore;

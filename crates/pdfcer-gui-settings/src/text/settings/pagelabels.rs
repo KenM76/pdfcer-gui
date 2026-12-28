@@ -1,6 +1,6 @@
 //! Settings text for what page labels do when pages move.
 
-use pdfcer_gui_base::prefs::PageLabelPolicy;
+use pdfcer_gui_prefs::prefs::PageLabelPolicy;
 
 /// The setting's name.
 #[must_use]

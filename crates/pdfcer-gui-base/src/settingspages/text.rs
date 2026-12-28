@@ -26,8 +26,8 @@ use pdfcer_settings::{
 };
 
 use super::{Draft, widgets};
-use crate::prefs::Prefs;
 use crate::text::settings as t;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// How wide a gap between glyphs means a space.
 pub fn word_gap(ui: &mut Ui, draft: &mut Draft) {

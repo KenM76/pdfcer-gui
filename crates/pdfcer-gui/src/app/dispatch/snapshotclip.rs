@@ -23,7 +23,7 @@ pub fn copy(app: &PdfcerApp) {
 }
 
 /// Copy the box in `form`, then say what landed or why nothing did.
-pub fn copy_as(app: &PdfcerApp, form: pdfcer_gui_base::prefs::snapshot::SnapshotForm) {
+pub fn copy_as(app: &PdfcerApp, form: pdfcer_gui_prefs::prefs::snapshot::SnapshotForm) {
     let Status::Open(doc) = &app.status else {
         return;
     };

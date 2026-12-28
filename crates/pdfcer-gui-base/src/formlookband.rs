@@ -13,11 +13,11 @@ use egui::Ui;
 use pdfcer_annot::style::BorderStyle;
 
 use crate::entry;
-use crate::fieldlook::{FieldLook, STYLES, TextLook};
 use crate::formdraft::Remembered;
 use crate::mkcolour::{self, Pick};
 use crate::text::formfield as dialog_text;
 use crate::text::formlook as t;
+use pdfcer_gui_prefs::fieldlook::{FieldLook, STYLES, TextLook};
 
 /// The fill swatch's trace region.
 pub const REGION_FILL: &str = "forms.style.fill"; // ui-text-exempt: trace region name, never displayed

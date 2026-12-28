@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use pdfcer_gui_base::prefs::PageLabelPolicy;
+use pdfcer_gui_prefs::prefs::PageLabelPolicy;
 
 use super::PageDoc;
 use pdfcer_gui_base::opendoc::OpenDoc;

@@ -38,7 +38,7 @@ use super::spooler::{
     Collate, DeviceSettings, Duplex, Job, JobSpec, Orientation, PageBitmap, PagePlan, Placement,
 };
 use crate::text::print::impose as ti;
-use pdfcer_gui_base::prefs::print_impose::{ImposeMode, ImposePrefs, NUP_COUNTS};
+use pdfcer_gui_prefs::prefs::print_impose::{ImposeMode, ImposePrefs, NUP_COUNTS};
 
 /// The published region of the Multiple choice.
 pub(super) const REGION_MULTIPLE: &str = "print.impose.multiple";

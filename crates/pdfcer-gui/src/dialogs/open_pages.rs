@@ -120,7 +120,7 @@ impl DialogsState {
         prefs: &crate::app::prefs::Prefs,
     ) {
         if let Some(dialog) = print::PrintDialog::open_batch(batch, &prefs.print) {
-            let presets = pdfcer_gui_base::prefs::printpresets::default_folder();
+            let presets = pdfcer_gui_prefs::prefs::printpresets::default_folder();
             self.print = Some(dialog.with_presets(presets, prefs.print_presets.search_list()));
         }
     }

@@ -38,7 +38,7 @@ pub fn free_text_c(ui: &mut Ui, draft: &mut super::Draft) {
 }
 
 /// The name written into `/T` on every comment this shell authors.
-pub fn author_name(ui: &mut Ui, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+pub fn author_name(ui: &mut Ui, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
     widgets::header(
         ui,
         t::author_name_title(),

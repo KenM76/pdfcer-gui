@@ -16,7 +16,7 @@ use crate::app::actions::Action;
 use crate::app::state::{OpenDoc, ZoomAnchor};
 use crate::canvas::geometry;
 use crate::canvas::mapping::PageMapping;
-use crate::viewer::{self, FitMode};
+use pdfcer_gui_prefs::fit::{FitMode, fit_scale};
 
 /// `egui::Memory` key for the last drawn frame's canvas geometry.
 const FRAME_MEMORY_KEY: &str = "pdfcer-canvas-frame"; // ui-text-exempt: internal memory id, never displayed
@@ -335,7 +335,7 @@ pub enum ZoomOutcome {
     Zoomed {
         /// The scale that would have fitted the region exactly.
         requested: f32,
-        /// The scale actually pinned, after [`viewer::clamp_zoom`] applied the
+        /// The scale actually pinned, after [`crate::viewer::clamp_zoom`] applied the
         /// per-page raster ceiling. Equal to `requested` unless the ceiling or
         /// the floor bit.
         applied: f32,
@@ -433,14 +433,14 @@ pub fn plan_framing(
         (frame.viewport.0 - margin).max(1.0),
         (frame.viewport.1 - margin).max(1.0),
     );
-    let requested = viewer::fit_scale((region.width(), region.height()), viewport, FitMode::Page);
+    let requested = fit_scale((region.width(), region.height()), viewport, FitMode::Page);
     // The ceiling is recomputed here rather than read from anywhere: it is a
     // function of this page and this display density, both of which are known,
     // and caching it would be a second copy of a number `app::actions` also
     // derives per action.
-    let applied = viewer::clamp_zoom(
+    let applied = crate::viewer::clamp_zoom(
         requested,
-        viewer::zoom_ceiling(
+        crate::viewer::zoom_ceiling(
             frame.extent,
             pixels_per_point,
             quality,
@@ -594,6 +594,7 @@ fn trace_outcome(to: &str, outcome: ZoomOutcome) -> ZoomOutcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::viewer;
     use egui::vec2;
 
     /// A 200×300 page drawn at `zoom`, with its top-left at a non-zero screen

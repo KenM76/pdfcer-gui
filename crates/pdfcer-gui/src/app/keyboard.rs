@@ -15,7 +15,7 @@ use egui_shell::manifest::Keymap;
 
 use crate::app::actions::Action;
 
-use pdfcer_gui_base::keychord::parse_chord;
+use pdfcer_gui_prefs::keychord::parse_chord;
 
 /// **The chords this module binds outright — viewer navigation — and every
 /// spelling a manifest might use for each.**

@@ -15,7 +15,7 @@ use super::PrintDialog;
 /// Until O185 this was a bare `bool` and it could not have been anything else:
 /// a window whose only product is a print job has one way to leave it that
 /// matters and one that does not. The moment O166 gave the window a
-/// **persistent** subset -- [`pdfcer_gui_base::prefs::PrintPrefs`] -- leaving it
+/// **persistent** subset -- [`pdfcer_gui_prefs::prefs::PrintPrefs`] -- leaving it
 /// became a decision about that subset, and a boolean cannot carry a decision.
 ///
 /// # How each variant reaches this type
@@ -57,7 +57,7 @@ impl PrintDialog {
     /// **Decide what this window's closing does to the settings, and say so.**
     pub(super) fn dismiss(
         &mut self,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
         closed: bool,
         saved_on_commit: bool,
     ) -> bool {

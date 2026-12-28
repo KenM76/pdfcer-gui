@@ -12,7 +12,7 @@ pub use pdfcer_gui_base::editactions::RedactAction;
 use pdfcer_core::edit::EditSession;
 use pdfcer_forms::annot_author::RedactAppearance;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::prefs::RedactionReach;
+use pdfcer_gui_prefs::prefs::RedactionReach;
 use pdfcer_model::page_tree::Rect;
 
 use super::Host;

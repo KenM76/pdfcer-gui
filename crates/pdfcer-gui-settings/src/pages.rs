@@ -26,7 +26,7 @@ use pdfcer_settings::MissingAppearanceState;
 
 use super::{Draft, widgets};
 use crate::text::settings as t;
-use pdfcer_gui_base::prefs::PageLabelPolicy;
+use pdfcer_gui_prefs::prefs::PageLabelPolicy;
 
 /// What happens when only some plates of a separated page survive an edit.
 pub fn separations(ui: &mut Ui, draft: &mut Draft) {

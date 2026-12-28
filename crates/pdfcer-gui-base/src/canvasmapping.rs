@@ -363,8 +363,8 @@ mod tests {
     /// interchangeable.**
     #[test]
     fn each_page_of_a_strip_has_its_own_mapping() {
-        use crate::viewer::PageDisplay;
         use crate::viewer::strip::Strip;
+        use pdfcer_gui_prefs::pagedisplay::PageDisplay;
         use pdfcer_model::object::ObjId;
         use pdfcer_model::page_tree::{Page, Rect as PageRect};
 

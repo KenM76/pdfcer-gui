@@ -1,14 +1,14 @@
 //! # `viewer::seed` — what the opening preferences and View ▸ Display set on a view
 //!
-//! Design and rationale for the chrome toggles: `docs/modules/pdfcer-gui-base/viewchrome.md`.
+//! Design and rationale for the chrome toggles: `docs/modules/pdfcer-gui-prefs/viewchrome.md`.
 
-use crate::viewchrome::ViewChrome;
+use pdfcer_gui_prefs::viewchrome::ViewChrome;
 
 impl super::ViewState {
     /// **Apply the opening preferences to a freshly assembled self.** Rulers
     /// and grid follow the preference; guides are OR-ed so a document's
     /// remembered guides survive a preference that hides them.
-    pub fn seed_from_prefs(&mut self, prefs: &crate::prefs::Prefs) {
+    pub fn seed_from_prefs(&mut self, prefs: &pdfcer_gui_prefs::prefs::Prefs) {
         let (fit, zoom) = prefs.opening_fit.to_view();
         self.fit = fit;
         self.zoom = zoom;
@@ -66,8 +66,9 @@ impl super::ViewState {
 
 #[cfg(test)]
 mod tests {
-    use crate::prefs::{OpeningFit, PageChrome, Prefs};
-    use crate::viewer::{FitMode, ViewState};
+    use crate::viewer::ViewState;
+    use pdfcer_gui_prefs::fit::FitMode;
+    use pdfcer_gui_prefs::prefs::{OpeningFit, PageChrome, Prefs};
 
     /// **The shipped preferences change nothing about a freshly opened view.**
     #[test]

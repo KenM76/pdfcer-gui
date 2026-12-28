@@ -562,7 +562,7 @@ mod tests {
     fn the_sweep_is_scoped_to_the_engines_store_on_purpose() {
         let draft = Draft::new(
             &Settings::default(),
-            &pdfcer_gui_base::prefs::Prefs::default(),
+            &pdfcer_gui_prefs::prefs::Prefs::default(),
         );
         // Both halves exist and are distinct fields; the assertion is that this
         // test's premise is still true, so its doc comment is not describing a
@@ -576,7 +576,7 @@ mod tests {
     fn a_fresh_draft_is_not_dirty() {
         let draft = Draft::new(
             &Settings::default(),
-            &pdfcer_gui_base::prefs::Prefs::default(),
+            &pdfcer_gui_prefs::prefs::Prefs::default(),
         );
         assert!(!draft.is_dirty());
         assert!(draft.is_all_default());
@@ -587,7 +587,7 @@ mod tests {
     fn changing_a_value_makes_the_draft_dirty() {
         let mut draft = Draft::new(
             &Settings::default(),
-            &pdfcer_gui_base::prefs::Prefs::default(),
+            &pdfcer_gui_prefs::prefs::Prefs::default(),
         );
         // ⇒ **A test that names a specific value to prove "something changed"
         // is coupled to what the default is.** Assign the value that is
@@ -611,7 +611,7 @@ mod tests {
     fn changing_a_value_back_makes_it_clean_again() {
         let mut draft = Draft::new(
             &Settings::default(),
-            &pdfcer_gui_base::prefs::Prefs::default(),
+            &pdfcer_gui_prefs::prefs::Prefs::default(),
         );
         let was = draft.working.cmyk_intent;
         // Any value other than the default works here — the test is about the
@@ -632,7 +632,7 @@ mod tests {
         // assign, which is what this seeds through.
         let mut seed = Settings::default();
         seed.separations = SeparationPolicy::Refuse;
-        let draft = Draft::new(&seed, &pdfcer_gui_base::prefs::Prefs::default());
+        let draft = Draft::new(&seed, &pdfcer_gui_prefs::prefs::Prefs::default());
         assert!(!draft.is_dirty(), "loading is not editing");
         assert!(
             !draft.is_all_default(),
@@ -645,7 +645,7 @@ mod tests {
     fn restoring_defaults_is_a_draft_edit_and_nothing_else() {
         let mut seed = Settings::default();
         seed.separations = SeparationPolicy::Refuse;
-        let mut draft = Draft::new(&seed, &pdfcer_gui_base::prefs::Prefs::default());
+        let mut draft = Draft::new(&seed, &pdfcer_gui_prefs::prefs::Prefs::default());
         draft.working = Settings::default();
         assert!(draft.is_all_default());
         // …and it is an *edit*, so Save is offered. The operator must confirm.

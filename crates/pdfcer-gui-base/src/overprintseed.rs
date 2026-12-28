@@ -2,7 +2,7 @@
 //!
 //! Settings ▸ Display ▸ *Use overprint preview* decides
 //! `view.overprint_preview` as a document opens
-//! ([`crate::prefs::overprint`]). *Only for PDF/X files* reads the file's
+//! ([`pdfcer_gui_prefs::prefs::overprint`]). *Only for PDF/X files* reads the file's
 //! claim, which is cheap and is read at once. *Automatic* asks whether
 //! anything drawn selects an overprinting graphics state
 //! (`pdfcer_core::prepress::overprint_use`), and a "no" parses every content
@@ -27,8 +27,8 @@ use pdfcer_core::prepress::{OverprintUse, overprint_use, pdfx_claim, pdfx_output
 use pdfcer_model::document::{Document, LoadOptions};
 use pdfcer_model::view::DocumentView;
 
-use crate::prefs::overprint::PrintClaims;
 use crate::secret::Secret;
+use pdfcer_gui_prefs::prefs::overprint::PrintClaims;
 
 /// What the overprint walk found.
 #[derive(Debug, Clone, PartialEq, Eq)]

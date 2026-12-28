@@ -11,7 +11,7 @@ use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::AnnotDoc;
 use crate::text::textannot as t;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// The caret's width, in PDF points.
 const CARET_W_PT: f64 = 8.0;

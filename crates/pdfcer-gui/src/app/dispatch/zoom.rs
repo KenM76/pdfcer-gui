@@ -29,7 +29,7 @@
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::viewer::FitMode;
+use pdfcer_gui_prefs::fit::FitMode;
 
 /// Whether this file owns `id`.
 #[must_use]

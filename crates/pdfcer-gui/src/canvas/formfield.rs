@@ -13,9 +13,9 @@ pub use pdfcer_gui_base::pushbutton as action;
 pub use pdfcer_gui_forms::canvas::ghost;
 
 pub use draft::{Draft, Remembered};
-pub use pdfcer_gui_base::fieldlook::{FieldLook, TextLook};
+pub use pdfcer_gui_prefs::fieldlook::{FieldLook, TextLook};
 
-pub use pdfcer_gui_base::formfieldkind::FormFieldKind;
+pub use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 #[cfg(test)]
 mod tests {

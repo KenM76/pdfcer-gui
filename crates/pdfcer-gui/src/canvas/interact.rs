@@ -48,7 +48,7 @@ pub(super) struct Frame<'a> {
     /// land on the pages they are on.
     ///
     /// Exactly one entry under
-    /// [`viewer::PageDisplay::Single`](crate::viewer::PageDisplay::Single), and
+    /// [`PageDisplay::Single`](pdfcer_gui_prefs::pagedisplay::PageDisplay::Single), and
     /// it is the same page `map` describes.
     pub(super) pages: &'a [strip::PageView],
     /// The scroll viewport, which is both the painter's clip rect and the

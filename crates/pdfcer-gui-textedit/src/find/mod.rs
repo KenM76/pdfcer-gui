@@ -263,7 +263,7 @@ pub struct FindState {
     /// for what the intervention is and why a **fit** is the thing being held
     /// off.
     ///
-    /// The **persisted** half lives in [`pdfcer_gui_base::prefs::Prefs`]
+    /// The **persisted** half lives in [`pdfcer_gui_prefs::prefs::Prefs`]
     /// (`find_zoom_on_jump`) and is mirrored into here once, at startup — the
     /// same two-homes design `view.smart_select` documents, minus the
     /// `egui::Memory` hop, because this value is only ever read from a place
@@ -287,7 +287,7 @@ pub struct FindState {
     /// does, so the operator searches again. That is honest rather than
     /// awkward: a settings change is a deliberate act, not a keystroke.
     ///
-    /// The **persisted** half is [`pdfcer_gui_base::prefs::Prefs::find_trim_query`],
+    /// The **persisted** half is [`pdfcer_gui_prefs::prefs::Prefs::find_trim_query`],
     /// mirrored in once at startup, exactly as [`Self::zoom_on_jump`] is.
     trim_query: bool,
     /// Whether the Replace row is showing.

@@ -89,7 +89,7 @@ impl Put<'_> {
         self.0.insert(
             format!(
                 "{}{}{key}",
-                pdfcer_gui_base::prefs::modelview::PREFIX,
+                pdfcer_gui_prefs::prefs::modelview::PREFIX,
                 self.1
             ),
             value.to_string(),
@@ -112,7 +112,7 @@ impl Get<'_> {
     fn value<T: FromStr>(&self, key: &str) -> Option<T> {
         let key = format!(
             "{}{}{key}",
-            pdfcer_gui_base::prefs::modelview::PREFIX,
+            pdfcer_gui_prefs::prefs::modelview::PREFIX,
             self.1
         );
         self.0.get(&key)?.parse().ok()
@@ -480,7 +480,7 @@ impl ModelView {
 
     /// The settings written as they change: [`KEPT_AS_THEY_CHANGE`]'s.
     fn kept_as_they_change(&self) -> Settings {
-        let prefix = pdfcer_gui_base::prefs::modelview::PREFIX;
+        let prefix = pdfcer_gui_prefs::prefs::modelview::PREFIX;
         let mut map = self.remember();
         map.retain(|key, _| {
             key.strip_prefix(prefix)

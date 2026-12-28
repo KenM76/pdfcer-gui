@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::ocr::catalog::{self, Catalog, Choice, Start};
 use crate::ocr::manage;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// One discovery, with what the window shows beside it.
 #[derive(Debug)]

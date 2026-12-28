@@ -563,7 +563,7 @@ fn resolution(ui: &mut Ui, dialog: &mut PrintDialog, resolution: Option<JobResol
 /// Smoothed or hard edges on the printed sheets, on the resolution row it
 /// depends on.
 fn edge_combo(ui: &mut Ui, dialog: &mut PrintDialog) {
-    use pdfcer_gui_base::prefs::print_edges::{EDGE_CHOICES, EdgeChoice};
+    use pdfcer_gui_prefs::prefs::print_edges::{EDGE_CHOICES, EdgeChoice};
     let name = |c: EdgeChoice| match c {
         EdgeChoice::Auto => t::edges_auto(),
         EdgeChoice::On => t::edges_on(),

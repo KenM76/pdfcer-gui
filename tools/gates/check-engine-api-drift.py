@@ -449,6 +449,7 @@ MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui-compare" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-tags" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-settings" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-prefs" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-outward" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-shelldialogs" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-siblings" / "Cargo.toml",

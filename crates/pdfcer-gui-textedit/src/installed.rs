@@ -14,7 +14,7 @@ use pdfcer_gui_base::editmodel::replacementfaces;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -58,14 +58,14 @@ pub fn search(prefs: &Prefs, os: bool) -> Vec<PathBuf> {
     // already listed by hand is not added twice -- so an operator who typed
     // `C:\Windows\Fonts` into the list and then ticked the box does not spend
     // two of their `prefs::fonts::MAX_FOLDERS` slots saying one thing.
-    let mut out = pdfcer_gui_base::prefs::fonts::search_path(&prefs.font_folders, os);
+    let mut out = pdfcer_gui_prefs::prefs::fonts::search_path(&prefs.font_folders, os);
     if let Ok(extra) = std::env::var(FONT_DIR_ENV) {
         // Semicolon-separated, matching the platform's own `PATH` convention
         // rather than inventing one. A colon would be ambiguous with a drive
         // letter on the platform this ships on.
         for part in extra.split(';') {
-            if let Some(path) = pdfcer_gui_base::prefs::fonts::parse_one(part) {
-                pdfcer_gui_base::prefs::fonts::add(&mut out, &path);
+            if let Some(path) = pdfcer_gui_prefs::prefs::fonts::parse_one(part) {
+                pdfcer_gui_prefs::prefs::fonts::add(&mut out, &path);
             }
         }
     }

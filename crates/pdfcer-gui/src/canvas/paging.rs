@@ -64,7 +64,7 @@ pub(super) fn flip(ui: &egui::Ui, doc: &mut OpenDoc, hovered: bool, actions: &mu
 mod tests {
     use super::*;
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::viewer::PageDisplay;
+    use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
     /// A document with four pages, in single-page display, with flipping on.
     fn ready() -> OpenDoc {

@@ -11,7 +11,7 @@
 use std::time::Duration;
 
 use pdfcer_gui_base::overprintseed::{self as seed, OverprintSeed, Walked};
-use pdfcer_gui_base::prefs::overprint::PrintClaims;
+use pdfcer_gui_prefs::prefs::overprint::PrintClaims;
 
 use crate::app::prefs::OverprintDefault;
 use crate::app::state::OpenDoc;

@@ -8,7 +8,7 @@
 //! Design and rationale: `DESIGNS.md` § O320.
 
 use pdfcer_gui_base::outwardaction::OutwardAction;
-use pdfcer_gui_base::prefs::trust::{SiteAnswer, TrustPrefs, WebLinks};
+use pdfcer_gui_prefs::prefs::trust::{SiteAnswer, TrustPrefs, WebLinks};
 
 use crate::text::outward as t;
 use pdfcer_gui_base::appaction::Action;

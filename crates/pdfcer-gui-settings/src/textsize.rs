@@ -4,7 +4,7 @@
 //! the program's `ui_scale` and nowhere else. See `prefs::settingstext`.
 
 use egui::{Slider, Ui};
-use pdfcer_gui_base::prefs::settingstext::{MAX, MIN, STEP, normalise};
+use pdfcer_gui_prefs::prefs::settingstext::{MAX, MIN, STEP, normalise};
 
 use crate::text::settings as t;
 

@@ -52,13 +52,13 @@ pub fn dispatch(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mu
         "edit.copy_snapshot_outlines" => {
             super::snapshotclip::copy_as(
                 app,
-                pdfcer_gui_base::prefs::snapshot::SnapshotForm::Outlines,
+                pdfcer_gui_prefs::prefs::snapshot::SnapshotForm::Outlines,
             );
         }
         "edit.copy_snapshot_text" => {
             super::snapshotclip::copy_as(
                 app,
-                pdfcer_gui_base::prefs::snapshot::SnapshotForm::KeepText,
+                pdfcer_gui_prefs::prefs::snapshot::SnapshotForm::KeepText,
             );
         }
         "edit.paste" => {

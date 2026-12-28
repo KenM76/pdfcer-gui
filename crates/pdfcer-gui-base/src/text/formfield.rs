@@ -6,8 +6,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/formfield.md`.
 
-use crate::formfieldkind::FormFieldKind;
 use pdfcer_forms::annot_author::CheckStyle;
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// The window title, which names the kind being placed.
 #[must_use]

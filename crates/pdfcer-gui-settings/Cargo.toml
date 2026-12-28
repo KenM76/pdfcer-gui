@@ -19,6 +19,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }

@@ -14,10 +14,10 @@ use std::path::{Path, PathBuf};
 use crate::text::export_image as t;
 use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
-use pdfcer_gui_base::exportoptions::ImageFormat;
 use pdfcer_gui_base::imageexport::{self, ImagePlan};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_gui_prefs::exportoptions::ImageFormat;
 use pdfcer_settings::Settings;
 use pdfcer_settings::presets::{PresetKey, RenderPreset, RenderStandard};
 
@@ -260,7 +260,7 @@ fn trace_written(page_index: usize, plan: &ImagePlan, bytes: usize) {
              background={} standard={}",
             // The token, not `{:?}`: the window's `export-image-requested`
             // line and `preferences.txt` spell the format the same way.
-            pdfcer_gui_base::prefs::exporting::image_format_key(plan.format),
+            pdfcer_gui_prefs::prefs::exporting::image_format_key(plan.format),
             plan.dpi,
             u8::from(plan.transparent),
             plan.flatten_colour()

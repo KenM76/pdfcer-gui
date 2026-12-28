@@ -1043,7 +1043,7 @@ impl PdfcerApp {
             // One arm for the whole radio, because the id *is* the operand:
             // `crate::shell::commands::page_display_for_command` is the single
             // binding between a command id and a
-            // `crate::viewer::PageDisplay`, and its inverse is what publishes
+            // `pdfcer_gui_prefs::pagedisplay::PageDisplay`, and its inverse is what publishes
             // the `selected:` condition that renders the active position
             // pressed. Four arms would be four places for that mapping to be
             // spelled, and the fifth mode would be added to three of them.

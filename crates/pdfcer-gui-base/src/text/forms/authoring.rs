@@ -94,13 +94,13 @@ pub fn field_widget_property_changed(touched: &str, regenerated: bool) -> String
 
 /// What to call this kind in a sentence to the operator.
 #[must_use]
-pub fn form_noun(kind: crate::formfieldkind::FormFieldKind) -> String {
+pub fn form_noun(kind: pdfcer_gui_prefs::formfieldkind::FormFieldKind) -> String {
     match kind {
-        crate::formfieldkind::FormFieldKind::Text => form_noun_text(),
-        crate::formfieldkind::FormFieldKind::CheckBox => form_noun_check_box(),
-        crate::formfieldkind::FormFieldKind::Radio => form_noun_radio(),
-        crate::formfieldkind::FormFieldKind::Choice => form_noun_choice(),
-        crate::formfieldkind::FormFieldKind::PushButton => form_noun_push_button(),
+        pdfcer_gui_prefs::formfieldkind::FormFieldKind::Text => form_noun_text(),
+        pdfcer_gui_prefs::formfieldkind::FormFieldKind::CheckBox => form_noun_check_box(),
+        pdfcer_gui_prefs::formfieldkind::FormFieldKind::Radio => form_noun_radio(),
+        pdfcer_gui_prefs::formfieldkind::FormFieldKind::Choice => form_noun_choice(),
+        pdfcer_gui_prefs::formfieldkind::FormFieldKind::PushButton => form_noun_push_button(),
     }
 }
 

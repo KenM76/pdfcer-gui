@@ -160,7 +160,7 @@ impl OcrDialog {
     pub(super) fn open(
         doc: &OpenDoc,
         picked: Vec<usize>,
-        prefs: &pdfcer_gui_base::prefs::Prefs,
+        prefs: &pdfcer_gui_prefs::prefs::Prefs,
         host: Host,
     ) -> Self {
         let models = super::ocr_model::ModelPicker::open(prefs);
@@ -194,7 +194,7 @@ impl OcrDialog {
         ctx: &egui::Context,
         doc: &OpenDoc,
         actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         self.poll_worker(actions);
         // The manager added or removed a model while this window was open.
@@ -576,7 +576,7 @@ pub fn suggested_path(source: &Path) -> PathBuf {
 pub fn open_for(
     status: &Status,
     picked: Vec<usize>,
-    prefs: &pdfcer_gui_base::prefs::Prefs,
+    prefs: &pdfcer_gui_prefs::prefs::Prefs,
     host: Host,
 ) -> Option<OcrDialog> {
     let Status::Open(doc) = status else {
@@ -663,7 +663,7 @@ mod tests {
             open_for(
                 &Status::Empty,
                 Vec::new(),
-                &pdfcer_gui_base::prefs::Prefs::default(),
+                &pdfcer_gui_prefs::prefs::Prefs::default(),
                 crate::host::Host {
                     words_answered: || false,
                     pick_words: || None,

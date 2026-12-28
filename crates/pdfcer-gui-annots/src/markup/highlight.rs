@@ -20,7 +20,7 @@ use super::pen::Pen;
 
 const SHAPE_MEMORY_KEY: &str = "pdfcer-highlight-shape"; // ui-text-exempt: internal memory id, never displayed
 
-pub use pdfcer_gui_base::prefs::markuptools::HighlightShape as Shape;
+pub use pdfcer_gui_prefs::prefs::markuptools::HighlightShape as Shape;
 
 /// The chosen shape.
 #[must_use]

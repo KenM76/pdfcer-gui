@@ -42,7 +42,7 @@ impl ArchiveDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "archive-timestamp", // ui-text-exempt: a viewport key, never displayed.

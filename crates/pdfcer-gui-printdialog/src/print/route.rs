@@ -13,9 +13,9 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use pdfcer_emf::{EmfOptions, EmfText};
-use pdfcer_gui_base::prefs::print_impose::ImposeMode;
-use pdfcer_gui_base::prefs::print_route::VectorRoute;
 use pdfcer_gui_base::printregions;
+use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
+use pdfcer_gui_prefs::prefs::print_route::VectorRoute;
 use pdfcer_print::output_color::OutputColor;
 use pdfcer_print::private_fonts::{PrivateFonts, installed_font_families};
 

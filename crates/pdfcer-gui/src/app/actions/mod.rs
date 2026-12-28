@@ -101,7 +101,7 @@ mod historymove;
 mod signing;
 pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
-pub use pdfcer_gui_base::viewchrome::ViewChrome;
+pub use pdfcer_gui_prefs::viewchrome::ViewChrome;
 /// The page verbs' host: the funnel, Extract and the same-file test they
 /// reach `pdfcer_gui_pages::actions` through.
 pub mod pages;
@@ -235,12 +235,12 @@ pub use pdfcer_gui_base::imageexport;
 /// **What a TEXT export is** — which pages, what goes between them, and how
 /// the bytes are encoded — plus the pure parts of making one.
 pub use pdfcer_gui_base::exporttext;
-/// **What a TABLE export is** — the plan, the cell grid, number recognition
-/// and CSV encoding.
-pub use pdfcer_gui_base::tableexport;
 pub use pdfcer_gui_base::wordexport;
 /// **A text file becomes pages**, in `pdfcer-gui-pages`.
 pub use pdfcer_gui_pages::actions::importtext;
+/// **What a TABLE export is** — the plan, the cell grid, number recognition
+/// and CSV encoding.
+pub use pdfcer_gui_prefs::tableexport;
 /// **The two actions that change what is SELECTED and nothing else.** Its
 /// header records why that is a real boundary rather than a size cut — every
 /// other `Action` variant asks the document to

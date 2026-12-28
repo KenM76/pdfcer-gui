@@ -11,8 +11,8 @@
 use egui::{Pos2, Rect, Vec2, pos2, vec2};
 use pdfcer_model::page_tree::Page;
 
-use super::display::PageDisplay;
 use super::{max_zoom_for_page, page_extent_pts};
+use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
 /// The gap between two rows of the strip, in points at zoom 1.0.
 pub const ROW_GAP: f32 = 12.0;
@@ -38,7 +38,7 @@ pub fn row_metrics(
     display: PageDisplay,
     current: usize,
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> RowMetrics {
     let current = super::clamp_page_index(current, pages.len());
     let range = display.pages_in_row(display.row_of(current), pages.len());
@@ -119,7 +119,7 @@ pub fn fit_metrics(
     display: PageDisplay,
     current: usize,
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> RowMetrics {
     if !display.is_continuous() {
         return row_metrics(pages, display, current, pixels_per_point, quality);
@@ -381,7 +381,7 @@ impl Strip {
     pub fn row_max_zoom(
         &self,
         pixels_per_point: f32,
-        quality: crate::renderquality::RenderQuality,
+        quality: pdfcer_gui_prefs::renderquality::RenderQuality,
     ) -> f32 {
         let Some(row) = self.rows.get(self.current_row) else {
             return super::MAX_ZOOM;
@@ -419,7 +419,8 @@ mod tests {
     /// The quality whose multiplier is one, so every test that is not ABOUT the
     /// render quality asserts the same number it did before the factor entered
     /// the ceiling arithmetic.
-    const NORMAL: crate::renderquality::RenderQuality = crate::renderquality::RenderQuality::Normal;
+    const NORMAL: pdfcer_gui_prefs::renderquality::RenderQuality =
+        pdfcer_gui_prefs::renderquality::RenderQuality::Normal;
 
     use super::*;
     use pdfcer_model::object::ObjId;
@@ -702,8 +703,8 @@ mod tests {
             for current in 0..pages.len() {
                 for &ppp in &[1.0_f32, 2.0] {
                     for quality in [
-                        crate::renderquality::RenderQuality::Normal,
-                        crate::renderquality::RenderQuality::Sharper,
+                        pdfcer_gui_prefs::renderquality::RenderQuality::Normal,
+                        pdfcer_gui_prefs::renderquality::RenderQuality::Sharper,
                     ] {
                         let strip = Strip::new(&pages, mode, current, 1.0);
                         let cheap = row_metrics(&pages, mode, current, ppp, quality);

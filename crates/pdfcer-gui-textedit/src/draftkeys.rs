@@ -12,8 +12,8 @@ use std::sync::Arc;
 
 use egui::{Context, Id, Key, Modifiers};
 use egui_shell::manifest::Keymap;
-use pdfcer_gui_base::keychord::parse_chord;
 use pdfcer_gui_base::settingspages::keyscatalog::same_modifiers;
+use pdfcer_gui_prefs::keychord::parse_chord;
 
 /// The commands a draft answers, by registered id.
 // ui-text-exempt: registered command ids, never displayed.

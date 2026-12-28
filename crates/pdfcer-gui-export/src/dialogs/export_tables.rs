@@ -10,10 +10,10 @@ use egui::Ui;
 use crate::text::export_tables as t;
 use crate::text::export_text as tt;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::exportoptions::PageScope;
 use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
+use pdfcer_gui_prefs::exportoptions::PageScope;
+use pdfcer_gui_prefs::tableexport::{NumberReading, SheetGrouping, TableExportPlan, TableFormat};
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-tables"; // ui-text-exempt: trace region name, never displayed
@@ -92,7 +92,7 @@ pub struct ExportTablesDialog {
 impl ExportTablesDialog {
     /// Open for the document on screen, seeded from the last table export.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportTablePrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_prefs::prefs::ExportTablePrefs) -> Self {
         let dialog = Self {
             page_index: doc.view.page_index,
             page_count: doc.pages.len(),
@@ -110,9 +110,9 @@ impl ExportTablesDialog {
                 "export-tables-open page={} pages={} scope={} format={} sheets={} numbers={}",
                 dialog.page_index,
                 dialog.page_count,
-                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_prefs::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    pdfcer_gui_base::prefs::ExportTablePrefs::default().scope,
+                    pdfcer_gui_prefs::prefs::ExportTablePrefs::default().scope,
                 ),
                 dialog.format.extension(),
                 dialog.sheets.key(),
@@ -127,7 +127,7 @@ impl ExportTablesDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-tables", // ui-text-exempt: a viewport key, never displayed.
@@ -162,10 +162,10 @@ impl ExportTablesDialog {
         &self,
         pages: Vec<usize>,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) {
         crate::exportremembered::remember_tables(
-            pdfcer_gui_base::prefs::ExportTablePrefs {
+            pdfcer_gui_prefs::prefs::ExportTablePrefs {
                 scope: self.scope,
                 format: self.format,
                 sheets: self.sheets,
@@ -292,7 +292,7 @@ impl ExportTablesDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &pdfcer_gui_base::prefs::ExportTablePrefs,
+    remembered: &pdfcer_gui_prefs::prefs::ExportTablePrefs,
 ) -> Option<ExportTablesDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => {

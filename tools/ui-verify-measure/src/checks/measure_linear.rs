@@ -542,7 +542,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     //
     // Rebuilt here rather than earlier, because the mode switch and the tab
     // activation both relaid the canvas out: Read defaults to a continuous
-    // strip and Review to a single page (`viewer::display::default_for_mode`),
+    // strip and Review to a single page (`pagedisplay::PageDisplay::default_for_mode`),
     // so a mapping taken before step 1 would describe a canvas that no longer
     // exists. The application re-declares its `canvas` line on every layout
     // change, so the freshest one is the right one — `CanvasMapping::from_trace`

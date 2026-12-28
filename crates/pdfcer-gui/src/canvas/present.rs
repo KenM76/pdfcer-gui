@@ -170,7 +170,7 @@ fn show_in(
     // sentence would hide thirty-nine sheets that drew perfectly because one
     // did not — so every other mode draws the refusal **in the failing page's
     // own rectangle** instead. See [`crate::render::strip::draw_page_state`].
-    if doc.view.display == viewer::PageDisplay::Single
+    if doc.view.display == pdfcer_gui_prefs::pagedisplay::PageDisplay::Single
         && let Some(message) = &doc.render_error
     {
         let text = crate::text::canvas_render_failed(message);

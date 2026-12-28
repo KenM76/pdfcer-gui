@@ -13,7 +13,7 @@ pub fn insert_blank(
     size_pt: (f64, f64),
     count: usize,
     position: InsertPosition,
-    labels: pdfcer_gui_base::prefs::PageLabelPolicy,
+    labels: pdfcer_gui_prefs::prefs::PageLabelPolicy,
 ) {
     let rect = pdfcer_model::page_tree::Rect::from_corners(0.0, 0.0, size_pt.0, size_pt.1);
     let blank = match pdfcer_gui_base::blank::document_sized(rect) {

@@ -19,13 +19,13 @@ use std::path::{Path, PathBuf};
 use crate::outward;
 use pdfcer_annot::outline::{Destination, DestinationReader};
 use pdfcer_gui_base::outwardaction::{ModelTrust, OutwardAction, RemoteGoTo};
-use pdfcer_gui_base::prefs::trust::WebDecision;
+use pdfcer_gui_prefs::prefs::trust::WebDecision;
 use pdfcer_model::object::{Dict, Name, Object};
 
 use crate::text::outward as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// What deciding a link needs from the app.
 pub trait LinkHost {

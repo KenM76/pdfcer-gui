@@ -22,11 +22,11 @@ use egui::{Event, Id, Key, Modifiers, RichText, Ui};
 
 use super::{Draft, widgets};
 use crate::text::settings::keys as t;
-use pdfcer_gui_base::keychord::{format_chord, parse_chord};
-use pdfcer_gui_base::prefs::shortcuts::{ShortcutPrefs, effective};
 use pdfcer_gui_base::settingspages::keyscatalog::{
     Catalog, CatalogGroup, KeptFor, chords_of, holder,
 };
+use pdfcer_gui_prefs::keychord::{format_chord, parse_chord};
+use pdfcer_gui_prefs::prefs::shortcuts::{ShortcutPrefs, effective};
 
 // ui-text-exempt: an egui memory key, never displayed.
 const STATE: &str = "settings.keys.state";

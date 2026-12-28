@@ -56,10 +56,10 @@ use pdfcer_gui_base::entry;
 
 use crate::text::export_image as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::exportoptions::{ImageFormat, PageScope};
 use pdfcer_gui_base::imageexport::{ImagePlan, resolve_pages};
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
-use pdfcer_gui_base::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
+use pdfcer_gui_prefs::exportoptions::{ImageFormat, PageScope};
+use pdfcer_gui_prefs::prefs::{MAX_EXPORT_DPI, MAX_JPEG_QUALITY, MIN_EXPORT_DPI, MIN_JPEG_QUALITY};
 use pdfcer_render::export::Rgb;
 use pdfcer_settings::presets::RenderStandard;
 
@@ -180,7 +180,7 @@ impl ExportImageDialog {
     /// Open the window for the document on screen, seeded from what the last
     /// export asked for.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportImagePrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_prefs::prefs::ExportImagePrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         // The same measurement the canvas and the print preview take, so the
@@ -230,10 +230,10 @@ impl ExportImageDialog {
                 // standing lesson, and the preferences file's own `*_key`
                 // functions are what produce them, so the token a check reads
                 // here and the token on disk cannot drift.
-                pdfcer_gui_base::prefs::exporting::image_format_key(dialog.format),
-                pdfcer_gui_base::prefs::exporting::page_scope_key_or(
+                pdfcer_gui_prefs::prefs::exporting::image_format_key(dialog.format),
+                pdfcer_gui_prefs::prefs::exporting::page_scope_key_or(
                     dialog.scope,
-                    pdfcer_gui_base::prefs::ExportImagePrefs::default().scope,
+                    pdfcer_gui_prefs::prefs::ExportImagePrefs::default().scope,
                 ),
                 dialog.dpi,
                 u8::from(dialog.transparent),
@@ -247,8 +247,8 @@ impl ExportImageDialog {
 
     /// **This window's state, reduced to what a different document would
     /// still want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> pdfcer_gui_base::prefs::ExportImagePrefs {
-        pdfcer_gui_base::prefs::ExportImagePrefs {
+    fn habits(&self) -> pdfcer_gui_prefs::prefs::ExportImagePrefs {
+        pdfcer_gui_prefs::prefs::ExportImagePrefs {
             format: self.format,
             scope: self.scope,
             dpi: self.dpi,
@@ -275,7 +275,7 @@ impl ExportImageDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-image", // ui-text-exempt: a viewport key, never displayed.
@@ -314,7 +314,7 @@ impl ExportImageDialog {
                     // A token, never `{:?}`: the same reduction the
                     // preferences file performs, so a check reading this line
                     // and a check reading the file cannot disagree.
-                    pdfcer_gui_base::prefs::exporting::image_format_key(plan.format),
+                    pdfcer_gui_prefs::prefs::exporting::image_format_key(plan.format),
                     plan.pages.len(),
                     plan.dpi,
                     u8::from(plan.transparent),
@@ -694,7 +694,7 @@ impl ExportImageDialog {
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &pdfcer_gui_base::prefs::ExportImagePrefs,
+    remembered: &pdfcer_gui_prefs::prefs::ExportImagePrefs,
 ) -> Option<ExportImageDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => {

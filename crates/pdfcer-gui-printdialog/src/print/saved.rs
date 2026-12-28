@@ -2,19 +2,19 @@
 //! the top of the window, which puts a saved set of settings into it, saves the
 //! window's settings under a name, and deletes a saved one.
 //!
-//! A preset is [`pdfcer_gui_base::prefs::PrintPrefs`], the same value the window
+//! A preset is [`pdfcer_gui_prefs::prefs::PrintPrefs`], the same value the window
 //! remembers between jobs, so it holds exactly what a different document would
 //! still want and never the page range. Files and folders:
-//! `pdfcer_gui_base::prefs::printpresets`.
+//! `pdfcer_gui_prefs::prefs::printpresets`.
 
 use std::path::PathBuf;
 
-use pdfcer_gui_base::prefs::printpresets::{self as store, PresetFile};
 use pdfcer_gui_base::printspooler::ScaleMode;
+use pdfcer_gui_prefs::prefs::printpresets::{self as store, PresetFile};
 
 use super::PrintDialog;
 use crate::text::print::saved as t;
-use pdfcer_gui_base::prefs::PrintPrefs;
+use pdfcer_gui_prefs::prefs::PrintPrefs;
 
 /// The dropdown.
 pub const REGION_COMBO: &str = "print.preset.combo"; // ui-text-exempt: trace region name
@@ -278,7 +278,7 @@ impl PrintDialog {
                 "print-preset-applied name={:?} copies={} scale={} printer_found={} unread={unread}",
                 preset.name,
                 self.copies,
-                pdfcer_gui_base::prefs::printing::scale_key(self.scale),
+                pdfcer_gui_prefs::prefs::printing::scale_key(self.scale),
                 missing.is_none(),
             )
         });

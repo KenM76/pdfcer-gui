@@ -17,8 +17,8 @@ use pdfcer_gui_base::diag::trace;
 use pdfcer_gui_base::editdisclosure;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
-use pdfcer_gui_base::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
 use pdfcer_gui_base::taggedexport::{self as tagged, Structured};
+use pdfcer_gui_prefs::tableexport::{self, CellSpec, Grid, TableExportPlan, TableFormat};
 use pdfcer_structure::table_detect::{
     self, BoundarySource, HeaderEvidence, Table, TableCell, TableOptions,
 };

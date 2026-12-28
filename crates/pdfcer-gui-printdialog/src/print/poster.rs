@@ -27,8 +27,8 @@ use pdfcer_gui_base::poster::{self as base, Imposed, Options, Tile};
 use super::PrintDialog;
 use super::spooler::{Job, PagePlan, Placement};
 use crate::text::print as t;
-use pdfcer_gui_base::prefs::print_impose::ImposeMode;
-use pdfcer_gui_base::prefs::printing::{
+use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
+use pdfcer_gui_prefs::prefs::printing::{
     POSTER_OVERLAP_MM_RANGE, POSTER_PERCENT_RANGE, PosterPrefs,
 };
 

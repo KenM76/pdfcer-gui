@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use crate::prefs::trust::{SiteAnswer, WebLinks};
+use pdfcer_gui_prefs::prefs::trust::{SiteAnswer, WebLinks};
 
 /// A link reaching outside the document, or the operator's answer about one.
 #[derive(Debug, Clone, PartialEq, Eq)]

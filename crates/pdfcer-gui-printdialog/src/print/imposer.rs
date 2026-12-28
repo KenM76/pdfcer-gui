@@ -28,8 +28,8 @@ use super::spooler::{DeviceSettings, Orientation};
 use crate::text::print as t;
 use crate::text::print::impose as ti;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::prefs::print_impose::ImposeMode;
-use pdfcer_gui_base::prefs::printing::{PosterPrefs, PrintPrefs};
+use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
+use pdfcer_gui_prefs::prefs::printing::{PosterPrefs, PrintPrefs};
 
 /// The published region of the Save as PDF button.
 const REGION_SAVE: &str = "impose.save";

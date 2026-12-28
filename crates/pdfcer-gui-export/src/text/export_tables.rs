@@ -23,8 +23,8 @@ pub const fn format_heading() -> &'static str {
 
 /// A format's radio label.
 #[must_use]
-pub const fn format_name(format: pdfcer_gui_base::tableexport::TableFormat) -> &'static str {
-    use pdfcer_gui_base::tableexport::TableFormat;
+pub const fn format_name(format: pdfcer_gui_prefs::tableexport::TableFormat) -> &'static str {
+    use pdfcer_gui_prefs::tableexport::TableFormat;
     match format {
         TableFormat::Csv => "CSV (.csv)",
         TableFormat::Xlsx => "Excel workbook (.xlsx)",
@@ -34,8 +34,8 @@ pub const fn format_name(format: pdfcer_gui_base::tableexport::TableFormat) -> &
 
 /// What the chosen format produces.
 #[must_use]
-pub const fn format_hint(format: pdfcer_gui_base::tableexport::TableFormat) -> &'static str {
-    use pdfcer_gui_base::tableexport::TableFormat;
+pub const fn format_hint(format: pdfcer_gui_prefs::tableexport::TableFormat) -> &'static str {
+    use pdfcer_gui_prefs::tableexport::TableFormat;
     match format {
         TableFormat::Csv => {
             "One file per table, UTF-8 with a byte-order mark so Excel reads symbols \
@@ -56,8 +56,8 @@ pub const fn sheets_heading() -> &'static str {
 
 /// One sheet grouping.
 #[must_use]
-pub const fn sheets_name(sheets: pdfcer_gui_base::tableexport::SheetGrouping) -> &'static str {
-    use pdfcer_gui_base::tableexport::SheetGrouping;
+pub const fn sheets_name(sheets: pdfcer_gui_prefs::tableexport::SheetGrouping) -> &'static str {
+    use pdfcer_gui_prefs::tableexport::SheetGrouping;
     match sheets {
         SheetGrouping::PerTable => "A sheet for each table",
         SheetGrouping::PerPage => "A sheet for each page, its tables one under another",
@@ -73,8 +73,8 @@ pub const fn numbers_heading() -> &'static str {
 
 /// One number reading.
 #[must_use]
-pub const fn numbers_name(numbers: pdfcer_gui_base::tableexport::NumberReading) -> &'static str {
-    use pdfcer_gui_base::tableexport::NumberReading;
+pub const fn numbers_name(numbers: pdfcer_gui_prefs::tableexport::NumberReading) -> &'static str {
+    use pdfcer_gui_prefs::tableexport::NumberReading;
     match numbers {
         NumberReading::Auto => "Only where every country reads them the same",
         NumberReading::Us => "Reading 1,234.5 — comma for thousands, point for decimals",
@@ -85,8 +85,8 @@ pub const fn numbers_name(numbers: pdfcer_gui_base::tableexport::NumberReading) 
 
 /// The line under the number reading, for the one chosen.
 #[must_use]
-pub const fn numbers_hint(numbers: pdfcer_gui_base::tableexport::NumberReading) -> &'static str {
-    use pdfcer_gui_base::tableexport::NumberReading;
+pub const fn numbers_hint(numbers: pdfcer_gui_prefs::tableexport::NumberReading) -> &'static str {
+    use pdfcer_gui_prefs::tableexport::NumberReading;
     match numbers {
         NumberReading::Auto => {
             "1.234 stays text, because it is a thousand and more in Germany and just \

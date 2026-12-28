@@ -144,8 +144,8 @@ pub const fn quality_radius() -> &'static str {
 
 /// One quality's description.
 #[must_use]
-pub const fn quality_note(quality: pdfcer_gui_base::prefs::RenderQuality) -> &'static str {
-    use pdfcer_gui_base::prefs::RenderQuality as Q;
+pub const fn quality_note(quality: pdfcer_gui_prefs::prefs::RenderQuality) -> &'static str {
+    use pdfcer_gui_prefs::prefs::RenderQuality as Q;
     match quality {
         Q::Faster => {
             "Three quarters of the detail, and quicker on a large sheet. Thin \
@@ -227,8 +227,8 @@ pub const fn opening_fit_radius() -> &'static str {
 
 /// One opening fit's name.
 #[must_use]
-pub const fn opening_fit_label(fit: pdfcer_gui_base::prefs::OpeningFit) -> &'static str {
-    use pdfcer_gui_base::prefs::OpeningFit as F;
+pub const fn opening_fit_label(fit: pdfcer_gui_prefs::prefs::OpeningFit) -> &'static str {
+    use pdfcer_gui_prefs::prefs::OpeningFit as F;
     match fit {
         F::Page => "The whole page (pdfcer's default)",
         F::Width => "The full width",
@@ -239,8 +239,8 @@ pub const fn opening_fit_label(fit: pdfcer_gui_base::prefs::OpeningFit) -> &'sta
 
 /// One opening fit's description.
 #[must_use]
-pub const fn opening_fit_note(fit: pdfcer_gui_base::prefs::OpeningFit) -> &'static str {
-    use pdfcer_gui_base::prefs::OpeningFit as F;
+pub const fn opening_fit_note(fit: pdfcer_gui_prefs::prefs::OpeningFit) -> &'static str {
+    use pdfcer_gui_prefs::prefs::OpeningFit as F;
     match fit {
         F::Page => {
             "Always shows you the thing you just opened, whatever size it is. \
@@ -282,8 +282,8 @@ pub const fn wheel_paging_radius() -> &'static str {
 
 /// One wheel-paging option's name.
 #[must_use]
-pub const fn wheel_paging_label(paging: pdfcer_gui_base::prefs::WheelPaging) -> &'static str {
-    use pdfcer_gui_base::prefs::WheelPaging as W;
+pub const fn wheel_paging_label(paging: pdfcer_gui_prefs::prefs::WheelPaging) -> &'static str {
+    use pdfcer_gui_prefs::prefs::WheelPaging as W;
     match paging {
         W::Scroll => "Scroll within the page (pdfcer's default)",
         W::FlipPages => "Turn to the next or previous page",
@@ -292,8 +292,8 @@ pub const fn wheel_paging_label(paging: pdfcer_gui_base::prefs::WheelPaging) -> 
 
 /// One wheel-paging option's description.
 #[must_use]
-pub const fn wheel_paging_note(paging: pdfcer_gui_base::prefs::WheelPaging) -> &'static str {
-    use pdfcer_gui_base::prefs::WheelPaging as W;
+pub const fn wheel_paging_note(paging: pdfcer_gui_prefs::prefs::WheelPaging) -> &'static str {
+    use pdfcer_gui_prefs::prefs::WheelPaging as W;
     match paging {
         W::Scroll => {
             "Moves around inside the sheet. On a page that already fits the window there is nothing to move, so the wheel does nothing."
@@ -324,8 +324,8 @@ pub const fn paste_chords_radius() -> &'static str {
 
 /// One paste-order option's name.
 #[must_use]
-pub const fn paste_chords_label(order: pdfcer_gui_base::prefs::PasteChords) -> &'static str {
-    use pdfcer_gui_base::prefs::PasteChords as P;
+pub const fn paste_chords_label(order: pdfcer_gui_prefs::prefs::PasteChords) -> &'static str {
+    use pdfcer_gui_prefs::prefs::PasteChords as P;
     match order {
         P::PdfcerOrder => "Ctrl+V makes a separate field (pdfcer's default)",
         P::AcrobatOrder => "Ctrl+V makes another box for the same field (matches Acrobat)",
@@ -334,8 +334,8 @@ pub const fn paste_chords_label(order: pdfcer_gui_base::prefs::PasteChords) -> &
 
 /// One paste-order option's description.
 #[must_use]
-pub const fn paste_chords_note(order: pdfcer_gui_base::prefs::PasteChords) -> &'static str {
-    use pdfcer_gui_base::prefs::PasteChords as P;
+pub const fn paste_chords_note(order: pdfcer_gui_prefs::prefs::PasteChords) -> &'static str {
+    use pdfcer_gui_prefs::prefs::PasteChords as P;
     match order {
         P::PdfcerOrder => {
             "The copy is its own field: filling one leaves the other alone. Usually what you want going down a column of a title block. Hold Shift to link them instead."
@@ -440,8 +440,8 @@ pub const fn page_cache_radius() -> &'static str {
 
 /// One cache size's name — the step, and what it actually costs.
 #[must_use]
-pub fn page_cache_label(cache: pdfcer_gui_base::prefs::PageCache) -> String {
-    use pdfcer_gui_base::prefs::PageCache as C;
+pub fn page_cache_label(cache: pdfcer_gui_prefs::prefs::PageCache) -> String {
+    use pdfcer_gui_prefs::prefs::PageCache as C;
     let mb = cache.megabytes();
     match cache {
         C::Small => format!("Small — about {mb} MB"),
@@ -453,8 +453,8 @@ pub fn page_cache_label(cache: pdfcer_gui_base::prefs::PageCache) -> String {
 
 /// One cache size's description.
 #[must_use]
-pub const fn page_cache_note(cache: pdfcer_gui_base::prefs::PageCache) -> &'static str {
-    use pdfcer_gui_base::prefs::PageCache as C;
+pub const fn page_cache_note(cache: pdfcer_gui_prefs::prefs::PageCache) -> &'static str {
+    use pdfcer_gui_prefs::prefs::PageCache as C;
     match cache {
         C::Small => {
             "What pdfcer used before this release. Enough for a few large sheets; \

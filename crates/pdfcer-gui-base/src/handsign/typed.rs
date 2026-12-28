@@ -42,7 +42,7 @@ pub struct Face {
 pub fn faces() -> &'static [Face] {
     static FACES: OnceLock<Vec<Face>> = OnceLock::new();
     FACES.get_or_init(|| {
-        let dirs = crate::fontsearch::os_font_dirs();
+        let dirs = pdfcer_gui_prefs::fontsearch::os_font_dirs();
         CANDIDATES
             .iter()
             .filter_map(|(label, file)| {

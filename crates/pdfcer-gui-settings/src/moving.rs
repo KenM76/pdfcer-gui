@@ -5,7 +5,7 @@ use pdfcer_gui_touch::text as touch;
 
 use super::widgets;
 use crate::text::settings as t;
-use pdfcer_gui_base::prefs::{MAX_SETTLE_MS, MIN_SETTLE_MS, Prefs};
+use pdfcer_gui_prefs::prefs::{MAX_SETTLE_MS, MIN_SETTLE_MS, Prefs};
 
 /// The glide slider, published so a driven check can find it.
 pub const GLIDE_REGION: &str = "settings.display.flick_glide"; // ui-text-exempt: trace region name, never displayed

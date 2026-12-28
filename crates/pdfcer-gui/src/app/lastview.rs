@@ -9,8 +9,8 @@
 
 use crate::app::PdfcerApp;
 use crate::app::state::{OpenDoc, Status};
-use crate::viewer::FitMode;
 use crate::viewer::lastview::{self, LastView};
+use pdfcer_gui_prefs::fit::FitMode;
 
 /// The view `doc` is showing, if it has a file and its canvas has drawn.
 fn showing(doc: &OpenDoc) -> Option<(&std::path::Path, LastView)> {

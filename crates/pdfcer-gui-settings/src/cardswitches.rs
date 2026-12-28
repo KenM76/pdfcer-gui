@@ -24,10 +24,10 @@ use pdfcer_gui_base::cardstatus::{self, Outcome, Path};
 #[cfg(feature = "3d")]
 use pdfcer_gui_3d::model3d::{self, CardParts};
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::prefs::Prefs;
 use pdfcer_gui_base::text::cardstatus as t;
 #[cfg(feature = "3d")]
 use pdfcer_gui_base::text::model3dlook as k;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// The open 3D viewer the 3D rows also apply to.
 #[cfg(feature = "3d")]

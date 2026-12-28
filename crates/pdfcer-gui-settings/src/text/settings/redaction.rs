@@ -48,8 +48,8 @@ pub const fn reach_radius() -> &'static str {
 
 /// One sweep setting's name.
 #[must_use]
-pub const fn reach_label(reach: pdfcer_gui_base::redact::RedactionReach) -> &'static str {
-    use pdfcer_gui_base::redact::RedactionReach as S;
+pub const fn reach_label(reach: pdfcer_gui_prefs::redactreach::RedactionReach) -> &'static str {
+    use pdfcer_gui_prefs::redactreach::RedactionReach as S;
     match reach {
         S::MarkedOnly => "Only what I marked",
         S::HiddenCarriers => "What I marked, and the parts I cannot see (pdfcer's default)",
@@ -59,8 +59,8 @@ pub const fn reach_label(reach: pdfcer_gui_base::redact::RedactionReach) -> &'st
 
 /// One sweep setting's description.
 #[must_use]
-pub const fn reach_note(reach: pdfcer_gui_base::redact::RedactionReach) -> &'static str {
-    use pdfcer_gui_base::redact::RedactionReach as S;
+pub const fn reach_note(reach: pdfcer_gui_prefs::redactreach::RedactionReach) -> &'static str {
+    use pdfcer_gui_prefs::redactreach::RedactionReach as S;
     match reach {
         S::MarkedOnly => {
             "The literal reading: the content under your marks goes, and nothing \

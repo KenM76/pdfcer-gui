@@ -96,7 +96,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
         }
     };
     Some(match plan.order {
-        pdfcer_gui_base::exportoptions::TextOrder::AsDrawn => Ordered {
+        pdfcer_gui_prefs::exportoptions::TextOrder::AsDrawn => Ordered {
             pages: extracted
                 .pages
                 .iter()
@@ -105,7 +105,7 @@ fn extract(doc: &OpenDoc, plan: &TextExportPlan) -> Option<Ordered> {
             extracted,
             layout: None,
         },
-        pdfcer_gui_base::exportoptions::TextOrder::Reading => {
+        pdfcer_gui_prefs::exportoptions::TextOrder::Reading => {
             let (pages, layout) = reading_order(&doc.pages, extracted);
             let pdfcer_text::block_layout::DocumentLayout {
                 text, diagnostics, ..
@@ -152,7 +152,7 @@ fn trace_written(plan: &TextExportPlan, ordered: &Ordered, assembled: &Assembled
             plan.separator,
             u8::from(plan.byte_order_mark),
             plan.line_endings,
-            pdfcer_gui_base::prefs::exporting::text_order_key(plan.order),
+            pdfcer_gui_prefs::prefs::exporting::text_order_key(plan.order),
             layout.map_or(0, |d| d.inferred()),
             layout.map_or(0, running_left_out),
             exporttext::ocr_layer_key(plan.ocr_layer),
@@ -174,7 +174,7 @@ fn receipt(
         plan.byte_order_mark,
         matches!(
             plan.line_endings,
-            pdfcer_gui_base::exportoptions::LineEndings::Windows
+            pdfcer_gui_prefs::exportoptions::LineEndings::Windows
         ),
     ));
     notes.extend(t::recognised_receipt(plan.ocr_layer));

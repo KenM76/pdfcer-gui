@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use pdfcer_render::export::Rgb;
 use pdfcer_settings::presets::RenderStandard;
 
-use crate::exportoptions::{ImageFormat, PageScope};
+use pdfcer_gui_prefs::exportoptions::{ImageFormat, PageScope};
 
 /// A combination the operator can ask for and pdfcer will not perform.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -565,7 +565,7 @@ pub fn rename(doc: &mut FieldDoc<'_>, from: &str, to: &str) {
 /// The status lines one authoring outcome owes the operator.
 pub fn disclosures(
     outcome: &pdfcer_forms::verbs::author_spec::FieldAuthorOutcome,
-    kind: pdfcer_gui_base::formfieldkind::FormFieldKind,
+    kind: pdfcer_gui_prefs::formfieldkind::FormFieldKind,
 ) -> Vec<String> {
     let mut lines = vec![crate::text::forms::form_field_added(
         &crate::text::forms::form_noun(kind),

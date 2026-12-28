@@ -33,8 +33,8 @@
 
 /// One quality's name.
 #[must_use]
-pub const fn quality_label(quality: crate::prefs::RenderQuality) -> &'static str {
-    use crate::prefs::RenderQuality as Q;
+pub const fn quality_label(quality: pdfcer_gui_prefs::prefs::RenderQuality) -> &'static str {
+    use pdfcer_gui_prefs::prefs::RenderQuality as Q;
     match quality {
         Q::Faster => "Faster",
         Q::Normal => "Normal (pdfcer's default)",

@@ -2,7 +2,7 @@
 //!
 //! The extra folders Recognise text searches for models, after the bundled
 //! `models` folder, and the models they hold. The list is
-//! [`pdfcer_gui_base::prefs::OcrModelPrefs`]; the dialog reads it when it opens.
+//! [`pdfcer_gui_prefs::prefs::OcrModelPrefs`]; the dialog reads it when it opens.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-settings/ocr.md`.
 
@@ -12,8 +12,8 @@ use egui::Ui;
 
 use crate::text::settings::ocrmodels as t;
 use pdfcer_gui_base::ocr::catalog;
-use pdfcer_gui_base::prefs::{OcrModelPrefs, Prefs};
 use pdfcer_gui_base::text::ocrmodels as tm;
+use pdfcer_gui_prefs::prefs::{OcrModelPrefs, Prefs};
 
 use super::widgets;
 

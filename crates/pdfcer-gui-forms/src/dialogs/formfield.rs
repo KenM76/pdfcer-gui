@@ -15,7 +15,7 @@ use crate::text::formfield as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::formdraft::Draft;
 use pdfcer_gui_base::formdraft::NAME_MAX;
-use pdfcer_gui_base::formfieldkind::FormFieldKind;
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// The dialog body's rect, for `ui-verify`.
 const REGION_BODY: &str = "dialog.form_field.body";

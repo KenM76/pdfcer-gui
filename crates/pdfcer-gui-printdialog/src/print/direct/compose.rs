@@ -25,8 +25,8 @@ use pdfcer_print::imposition::PosterSpec;
 
 use super::super::PrintDialog;
 use crate::print::spooler::Job;
-use pdfcer_gui_base::prefs::print_impose::ImposeMode;
 use pdfcer_gui_base::printspooler::{Orientation, PaperChoice, ScaleMode};
+use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
 
 /// How this job reaches a printer that reads PDF.
 #[derive(Debug, Clone, PartialEq)]
@@ -86,7 +86,7 @@ impl PrintDialog {
 /// The engine shape of the chosen layout: the dialog's own n-up, booklet and
 /// poster specs.
 pub(in crate::print) fn shape(
-    poster: pdfcer_gui_base::prefs::printing::PosterPrefs,
+    poster: pdfcer_gui_prefs::prefs::printing::PosterPrefs,
     impose: &crate::print::impose::State,
 ) -> Shape {
     if poster.on {

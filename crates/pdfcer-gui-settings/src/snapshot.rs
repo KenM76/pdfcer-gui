@@ -1,19 +1,19 @@
 //! # `settingspages::snapshot` — how a snapshot is copied
 //!
-//! Two controls over [`pdfcer_gui_base::prefs::SnapshotPrefs`]: the resolution, declared
+//! Two controls over [`pdfcer_gui_prefs::prefs::SnapshotPrefs`]: the resolution, declared
 //! to the trace as `settings.snapshot.dpi` and traced as
 //! `snapshot-dpi-setting dpi=`, and the forms copied, declared as
 //! `settings.snapshot.form` and traced as `snapshot-form-setting form=`. Each
 //! traces when the page on show draws a new value.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/snapshot.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/snapshot.md`.
 
 use egui::Ui;
 
 use super::widgets;
 use crate::text::settings::snapshot as t;
-use pdfcer_gui_base::prefs::snapshot::SnapshotForm;
-use pdfcer_gui_base::prefs::{Prefs, SnapshotPrefs};
+use pdfcer_gui_prefs::prefs::snapshot::SnapshotForm;
+use pdfcer_gui_prefs::prefs::{Prefs, SnapshotPrefs};
 
 /// The resolution box.
 // ui-text-exempt: trace region name, never displayed

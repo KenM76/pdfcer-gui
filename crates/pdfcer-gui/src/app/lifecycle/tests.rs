@@ -60,9 +60,12 @@ fn opening_a_document_forgets_the_panels_focus_and_expansion() {
 #[test]
 fn read_mode_opens_a_document_continuous_and_the_others_paged() {
     for (mode, expected) in [
-        ("read", viewer::PageDisplay::Continuous),
-        ("review", viewer::PageDisplay::Single),
-        ("edit", viewer::PageDisplay::Single),
+        (
+            "read",
+            pdfcer_gui_prefs::pagedisplay::PageDisplay::Continuous,
+        ),
+        ("review", pdfcer_gui_prefs::pagedisplay::PageDisplay::Single),
+        ("edit", pdfcer_gui_prefs::pagedisplay::PageDisplay::Single),
     ] {
         let mut app = PdfcerApp::new();
         app.ribbon.set_mode(mode.to_owned());
@@ -219,9 +222,12 @@ fn only_a_document_with_a_file_has_somewhere_to_store_its_preferences() {
 #[test]
 fn a_new_document_takes_the_modes_default_arrangement() {
     for (mode, expected) in [
-        ("read", viewer::PageDisplay::Continuous),
-        ("review", viewer::PageDisplay::Single),
-        ("edit", viewer::PageDisplay::Single),
+        (
+            "read",
+            pdfcer_gui_prefs::pagedisplay::PageDisplay::Continuous,
+        ),
+        ("review", pdfcer_gui_prefs::pagedisplay::PageDisplay::Single),
+        ("edit", pdfcer_gui_prefs::pagedisplay::PageDisplay::Single),
     ] {
         let mut app = PdfcerApp::new();
         app.ribbon.set_mode(mode.to_owned());

@@ -57,7 +57,7 @@ pub fn max_zoom_with_regions(limit: f32) -> f32 {
 pub fn zoom_ceiling(
     page_pts: (f32, f32),
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
     limit_percent: f32,
     learned_raster_scale: Option<f32>,
 ) -> f32 {
@@ -160,7 +160,7 @@ mod tests {
     // whose multiplier is 1.0 — so each of their assertions is the same number
     // it was before the quality factor entered the arithmetic, and a failure
     // here is a failure of the thing the test names.
-    use crate::renderquality::RenderQuality;
+    use pdfcer_gui_prefs::renderquality::RenderQuality;
 
     /// **The ladder can actually REACH a configured maximum**, stepping.
     #[test]
@@ -256,7 +256,7 @@ mod tests {
                         page,
                         ppp,
                         quality,
-                        crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
+                        pdfcer_gui_prefs::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
                         None,
                     );
                     // The default asks for the maximum and now GETS it, on every
@@ -265,7 +265,7 @@ mod tests {
                     // The default asks for the maximum and gets the deepest the
                     // strip can still place a page at — which is what the shell can
                     // actually deliver, on every page size.
-                    let wanted = crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT / 100.0;
+                    let wanted = pdfcer_gui_prefs::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT / 100.0;
                     assert!(
                         (ceiling - wanted).abs() / wanted < 1e-6,
                         "page {page:?} at {ppp}x: ceiling {ceiling} should be {wanted}"
@@ -381,7 +381,7 @@ mod tests {
                 ] {
                     for percent in [
                         300.0_f32,
-                        crate::viewer::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
+                        pdfcer_gui_prefs::zoomlimit::DEFAULT_MAX_ZOOM_PERCENT,
                         1e12,
                     ] {
                         let derived = max_zoom_with_regions(percent / 100.0)

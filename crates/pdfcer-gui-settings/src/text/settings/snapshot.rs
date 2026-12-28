@@ -1,10 +1,10 @@
 //! # `text::settings::snapshot` — the words on the snapshot settings
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/snapshot.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/snapshot.md`.
 
 pub use pdfcer_gui_base::text::settings::snapshot::*;
 
-use pdfcer_gui_base::prefs::snapshot::SnapshotForm;
+use pdfcer_gui_prefs::prefs::snapshot::SnapshotForm;
 
 /// The copy-form setting's name.
 #[must_use]

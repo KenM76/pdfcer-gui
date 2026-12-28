@@ -1116,7 +1116,7 @@ fn trace_render(
             data.len() / 4,
             key.plate()
                 .map_or_else(|| "none".to_owned(), |i| i.to_string()),
-            pdfcer_gui_base::prefs::printing::scope_key(options.annotation_scope)
+            pdfcer_gui_prefs::prefs::printing::scope_key(options.annotation_scope)
         )
     });
 }

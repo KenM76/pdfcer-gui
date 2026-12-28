@@ -12,8 +12,8 @@
 
 use pdfcer_core::edit::EditSession;
 use pdfcer_forms::annot_author::{Color, StampLabelFit, TextAnnotSpec};
-use pdfcer_gui_base::prefs::Prefs;
 use pdfcer_gui_base::wordmarkup::{self as wm, TextAnnotKind};
+use pdfcer_gui_prefs::prefs::Prefs;
 use pdfcer_model::page_tree::Rect;
 use pdfcer_vector::markup_options::MarkupOptions;
 

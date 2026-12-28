@@ -15,7 +15,7 @@ use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::AnnotDoc;
 use crate::text::attachannot as t;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 /// What the dialog accepted.
 pub struct Placed<'a> {

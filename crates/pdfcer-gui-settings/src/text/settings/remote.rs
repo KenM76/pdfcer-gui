@@ -1,7 +1,7 @@
 //! The copy for the Remote control settings page: whether another program on
 //! this computer may drive the window.
 
-use pdfcer_gui_base::remotecontrol::RemoteControl;
+use pdfcer_gui_prefs::remotecontrol::RemoteControl;
 
 /// The page's heading.
 #[must_use]

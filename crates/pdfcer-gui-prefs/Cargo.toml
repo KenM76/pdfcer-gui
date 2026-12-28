@@ -1,0 +1,41 @@
+# pdfcer-gui-prefs: the operator's display preferences (`preferences.txt`) and
+# every type they store or name.
+#
+# Below base, never on it: base depends on this. A type a preference names lives
+# here with the preference; behaviour that reads it stays in base or above.
+[package]
+name = "pdfcer-gui-prefs"
+description = "The pdfcer-gui display preferences, their file format and the types they store."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+egui-shell.workspace = true
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
+pdfcer-gui-print = { path = "../pdfcer-gui-print" }
+# pdfcer-gui-touch: the flick glide preference's type.
+pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
+
+# Same git/branch/feature spec as `pdfcer-gui-base`, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-annot.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-pageops.workspace = true
+pdfcer-redact.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-structure.workspace = true
+pdfcer-text.workspace = true
+
+[features]
+# Consumers take this crate with `default-features = false` and forward their
+# own `jxl-write`; a default here only so the crate builds alone as it ships.
+default = ["jxl-write"]
+# `jxl-write` — Export as image may offer JPEG XL (`exportoptions`).
+jxl-write = []

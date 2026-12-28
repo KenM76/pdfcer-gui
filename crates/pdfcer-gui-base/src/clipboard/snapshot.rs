@@ -17,7 +17,7 @@ use super::CopyPayload;
 use super::place::{
     Refusal, emf_options, place, place_withheld, raster_at, render_options, svg_options,
 };
-use crate::prefs::snapshot::SnapshotForm;
+use pdfcer_gui_prefs::prefs::snapshot::SnapshotForm;
 
 /// The largest picture a snapshot makes, in pixels.
 pub const MAX_PIXELS: f64 = 50_000_000.0;

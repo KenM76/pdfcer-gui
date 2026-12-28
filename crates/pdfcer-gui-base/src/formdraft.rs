@@ -9,8 +9,8 @@
 
 use pdfcer_forms::forms::MkColor;
 
-use crate::fieldlook::{FieldLook, TextLook};
-use crate::formfieldkind::FormFieldKind;
+use pdfcer_gui_prefs::fieldlook::{FieldLook, TextLook};
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// How many characters a field name may run to before the dialog stops
 /// accepting more.

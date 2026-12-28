@@ -1,6 +1,6 @@
 //! Settings text for what the ribbon's and the dock's tabs show (O299).
 
-use pdfcer_gui_base::tabface::TabLabel;
+use pdfcer_gui_prefs::tabface::TabLabel;
 
 /// The setting's name.
 #[must_use]

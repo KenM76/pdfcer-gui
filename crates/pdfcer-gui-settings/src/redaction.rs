@@ -22,7 +22,7 @@ use egui::Ui;
 
 use super::widgets;
 use crate::text::settings as t;
-use pdfcer_gui_base::prefs::{Prefs, RedactionReach};
+use pdfcer_gui_prefs::prefs::{Prefs, RedactionReach};
 
 /// How far a redaction reaches beyond the marked regions.
 pub fn residual_reach(ui: &mut Ui, prefs: &mut Prefs) {

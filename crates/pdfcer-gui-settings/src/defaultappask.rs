@@ -43,13 +43,13 @@ pub const REGION_LATER: &str = "defaultapp.later";
 ///    is the commonest state after somebody presses the button and then closes
 ///    the Windows page without picking.
 ///
-/// [`ask_default_app`]: pdfcer_gui_base::prefs::Prefs::ask_default_app
+/// [`ask_default_app`]: pdfcer_gui_prefs::prefs::Prefs::ask_default_app
 ///
 /// ⚠ Costs two `reg.exe` processes, so it is called **once per launch**, from
 /// `pdfcer-gui`'s `DialogsState` one-shot arm — never from a paint. The
 /// same rule [`pdfcer_gui_base::assoc::Status`] states at length.
 #[must_use]
-pub fn should_offer(prefs: &pdfcer_gui_base::prefs::Prefs) -> bool {
+pub fn should_offer(prefs: &pdfcer_gui_prefs::prefs::Prefs) -> bool {
     cfg!(windows) && prefs.ask_default_app && !assoc::probe().is_default()
 }
 
@@ -92,7 +92,11 @@ impl DefaultAppDialog {
     ///
     /// `prefs` is written and saved when the window settles — see
     /// [`Self::settle`].
-    pub fn show(&mut self, ctx: &egui::Context, prefs: &mut pdfcer_gui_base::prefs::Prefs) -> bool {
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
+    ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "default-app", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
@@ -122,7 +126,7 @@ impl DefaultAppDialog {
     }
 
     /// **Write the operator's answer, and save it.**
-    fn settle(&self, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+    fn settle(&self, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
         if !self.dont_ask && !self.acted {
             return;
         }
@@ -199,7 +203,7 @@ fn act_now() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_gui_base::prefs::Prefs;
+    use pdfcer_gui_prefs::prefs::Prefs;
 
     /// **Dismissing without ticking leaves the question alive.**
     ///

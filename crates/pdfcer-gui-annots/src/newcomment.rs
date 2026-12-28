@@ -2,8 +2,8 @@
 
 use pdfcer_gui_base::markuppen::Pen;
 use pdfcer_gui_base::newcomment::NewComment;
-use pdfcer_gui_base::prefs::Prefs;
 use pdfcer_gui_base::wordmarkup::TextAnnotKind;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 use crate::AnnotDoc;
 use crate::{attachannot, caretannot, screenannot, soundannot};

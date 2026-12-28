@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use egui::{Key, Modifiers};
 
-use crate::keychord::parse_chord;
+use pdfcer_gui_prefs::keychord::parse_chord;
 
 /// One titled run of commands, each `(command id, label)`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

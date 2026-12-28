@@ -193,7 +193,7 @@ impl PrintDialog {
         &mut self,
         ctx: &egui::Context,
         outcome: Result<Press, String>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
         closed: bool,
     ) -> bool {
         match outcome {
@@ -216,7 +216,7 @@ impl PrintDialog {
     /// no file could be opened.
     pub fn open_batch(
         batch: Batch,
-        remembered: &pdfcer_gui_base::prefs::PrintPrefs,
+        remembered: &pdfcer_gui_prefs::prefs::PrintPrefs,
     ) -> Option<Self> {
         let first = batch.first()?;
         let mut dialog = Self::open(&first, remembered);

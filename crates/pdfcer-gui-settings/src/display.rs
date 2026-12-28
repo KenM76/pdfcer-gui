@@ -10,7 +10,7 @@ use egui::Ui;
 
 use super::widgets;
 use crate::text::settings as t;
-use pdfcer_gui_base::prefs::{
+use pdfcer_gui_prefs::prefs::{
     OpeningFit, OverprintDefault, PageCache, PasteChords, Prefs, RenderQuality, WheelPaging,
 };
 
@@ -263,7 +263,7 @@ pub fn tab_faces(ui: &mut Ui, prefs: &mut Prefs) {
         (t::tab_face_dock(), &mut prefs.dock_tab_face),
     ] {
         ui.label(heading);
-        for face in pdfcer_gui_base::tabface::ALL {
+        for face in pdfcer_gui_prefs::tabface::ALL {
             widgets::option(ui, pref, face, t::tab_face_label(face), None);
         }
     }
@@ -320,7 +320,7 @@ pub fn page_chrome(ui: &mut Ui, prefs: &mut Prefs) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_gui_base::prefs::{MAX_SETTLE_MS, MIN_SETTLE_MS};
+    use pdfcer_gui_prefs::prefs::{MAX_SETTLE_MS, MIN_SETTLE_MS};
 
     /// The shipped quality is the identity multiplier.
     #[test]

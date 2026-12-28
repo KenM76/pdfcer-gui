@@ -19,7 +19,7 @@
 
 use std::path::Path;
 
-use pdfcer_gui_base::prefs::print_colour::{INTENTS, PrintColourPrefs, intent_key};
+use pdfcer_gui_prefs::prefs::print_colour::{INTENTS, PrintColourPrefs, intent_key};
 use pdfcer_print::icc_output::{PrinterColour, PrinterProfile, PrinterTransform};
 use pdfcer_print::icc_profiles::{InstalledProfile, installed_profiles};
 use pdfcer_print::icc_proof::{ProofColour, ProofProfile};

@@ -1,6 +1,6 @@
 //! # `text::settings::printpresets` — the words on the Print presets page
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/printpresets.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/printpresets.md`.
 
 /// The page's heading.
 #[must_use]

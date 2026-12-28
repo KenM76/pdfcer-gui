@@ -75,13 +75,13 @@ pub mod text;
 pub mod vertex;
 
 /// Which markup annotation the markup tool is currently drawing.
-pub use pdfcer_gui_base::markupkind::MarkupKind;
+pub use pdfcer_gui_prefs::markupkind::MarkupKind;
 
 /// The default border/stroke width, in PDF points, every geometric markup is
 /// authored with.
 pub const PEN_WIDTH_PTS: f64 = 2.0;
 
-pub use pdfcer_gui_base::markupkind::Geometry;
+pub use pdfcer_gui_prefs::markupkind::Geometry;
 
 /// Why a markup gesture committed nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

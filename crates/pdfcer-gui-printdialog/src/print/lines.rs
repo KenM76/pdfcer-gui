@@ -23,7 +23,7 @@ use pdfcer_gui_base::entry;
 
 use super::PrintDialog;
 use crate::text::print as t;
-use pdfcer_gui_base::prefs::printing::{LINE_WIDTH_MM_RANGE, LineWidthPrefs};
+use pdfcer_gui_prefs::prefs::printing::{LINE_WIDTH_MM_RANGE, LineWidthPrefs};
 
 /// The published region of the fixed-line-width checkbox.
 pub(super) const REGION_LINES_FIXED: &str = "print.lines.fixed";

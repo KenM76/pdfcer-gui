@@ -1,8 +1,8 @@
 //! # `text::settings::overprintdefault` — the words of the Display page's overprint default
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/prefs/overprint.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/overprint.md`.
 
-use pdfcer_gui_base::prefs::OverprintDefault;
+use pdfcer_gui_prefs::prefs::OverprintDefault;
 
 /// What it is.
 #[must_use]

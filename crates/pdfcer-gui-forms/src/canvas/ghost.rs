@@ -28,7 +28,7 @@ use egui::{Pos2, Ui};
 use pdfcer_model::page_tree::{Page, Rect as PdfRect};
 
 use pdfcer_gui_base::canvasmapping::{self as mapping, PageMapping};
-use pdfcer_gui_base::formfieldkind::FormFieldKind;
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// How wide the ghost's outline is drawn, in screen pixels.
 const GHOST_PX: f32 = 1.5;

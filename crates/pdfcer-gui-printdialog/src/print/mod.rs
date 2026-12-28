@@ -36,7 +36,7 @@ mod popout;
 /// sign, and why Reset and Centre are different commands.
 mod position;
 pub(crate) mod preview;
-/// `pub(crate)` because `pdfcer_gui_base::prefs::printing` stores these types.
+/// `pub(crate)` because `pdfcer_gui_prefs::prefs::printing` stores these types.
 pub(crate) use pdfcer_gui_base::printspooler as spooler;
 pub(crate) mod tabs;
 
@@ -230,11 +230,11 @@ pub struct PrintDialog {
     /// the disclosure is worth more as a control than as a warning.
     max_dpi: u32,
     /// Smoothed or hard edges on the printed sheets.
-    edges: pdfcer_gui_base::prefs::print_edges::EdgeChoice,
+    edges: pdfcer_gui_prefs::prefs::print_edges::EdgeChoice,
     /// Send every page as an image; see [`route`].
     print_as_image: bool,
     /// What the vector route may keep as vector graphics.
-    vector_route: pdfcer_gui_base::prefs::print_route::VectorRoute,
+    vector_route: pdfcer_gui_prefs::prefs::print_route::VectorRoute,
     /// What the password that opened the document allows; set by each plan.
     permission: permission::Permission,
     /// Driver-level settings: orientation, duplex, tray choice, paper.
@@ -265,7 +265,7 @@ pub struct PrintDialog {
     /// Print back to front.
     reverse: bool,
     /// Poster mode and its settings; see [`poster`].
-    poster: pdfcer_gui_base::prefs::printing::PosterPrefs,
+    poster: pdfcer_gui_prefs::prefs::printing::PosterPrefs,
     /// What poster mode made of the sheet on the preview, this frame.
     poster_caption: Option<String>,
     /// Multiple and Booklet; see [`impose`].
@@ -275,7 +275,7 @@ pub struct PrintDialog {
     /// The files a batch print is working through; `None` for one document.
     batch: Option<batch::Batch>,
     /// One fixed line width; see [`lines`].
-    lines: pdfcer_gui_base::prefs::printing::LineWidthPrefs,
+    lines: pdfcer_gui_prefs::prefs::printing::LineWidthPrefs,
     /// Copy count.
     copies: u16,
     /// Copy ordering, as the checkbox holds it.
@@ -459,7 +459,7 @@ pub struct PrintDialog {
     /// reference into `Prefs` — would borrow the preferences file for the life
     /// of the dialog, which is the same object [`Self::remember`] needs
     /// mutably.
-    opened_with: pdfcer_gui_base::prefs::PrintPrefs,
+    opened_with: pdfcer_gui_prefs::prefs::PrintPrefs,
     /// The document's own print settings this dialog opened on.
     presets: presets::Applied,
     /// The Preset row: saved settings, by name (O418).
@@ -476,10 +476,10 @@ pub struct PrintDialog {
 
 impl PrintDialog {
     /// Build the dialog for the document `doc`.
-    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::PrintPrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_prefs::prefs::PrintPrefs) -> Self {
         // The preferences file's own token functions, aliased so the trace
         // below spells every remembered value exactly as the file spells it.
-        use pdfcer_gui_base::prefs::printing as p;
+        use pdfcer_gui_prefs::prefs::printing as p;
 
         let (unavailable, printers) = match spooler::probe::printers() {
             Ok(printers) => (None, printers),
@@ -712,7 +712,7 @@ impl PrintDialog {
                 p::orientation_key(dialog.device.orientation),
                 p::duplex_key(dialog.device.duplex),
                 p::paper_key(dialog.device.paper),
-                pdfcer_gui_base::prefs::opening::bool_key(dialog.device.pick_tray_by_page_size),
+                pdfcer_gui_prefs::prefs::opening::bool_key(dialog.device.pick_tray_by_page_size),
                 // `dialog.scale`, not `remembered.scale`, and the two are
                 // deliberately NOT the same value: the constructor rebuilds
                 // `Custom`'s multiplier from the percentage. `scale_key`
@@ -728,9 +728,9 @@ impl PrintDialog {
                 // way here is what lets a check compare the two directly —
                 // and an inversion that got lost on one side of the pair is a
                 // defect this line can now catch.
-                pdfcer_gui_base::prefs::opening::bool_key(!dialog.uncollated),
+                pdfcer_gui_prefs::prefs::opening::bool_key(!dialog.uncollated),
                 p::subset_key(dialog.subset),
-                pdfcer_gui_base::prefs::opening::bool_key(dialog.reverse),
+                pdfcer_gui_prefs::prefs::opening::bool_key(dialog.reverse),
             )
         });
         dialog
@@ -755,7 +755,7 @@ impl PrintDialog {
         ctx: &egui::Context,
         doc: &OpenDoc,
         window: Option<isize>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         self.refresh_device();
 

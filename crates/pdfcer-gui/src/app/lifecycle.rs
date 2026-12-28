@@ -484,9 +484,9 @@ impl PdfcerApp {
         let overprint_default = self.prefs.overprint_default;
         if let Status::Open(doc) = &mut self.status {
             let remembered = doc.stored_under().and_then(viewer::remembered::recall);
-            let display = remembered
-                .or(default_display)
-                .unwrap_or_else(|| viewer::PageDisplay::default_for_mode(&ribbon_mode));
+            let display = remembered.or(default_display).unwrap_or_else(|| {
+                pdfcer_gui_prefs::pagedisplay::PageDisplay::default_for_mode(&ribbon_mode)
+            });
             doc.view.display = display;
             crate::diag::trace(|| {
                 format!(

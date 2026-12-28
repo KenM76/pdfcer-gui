@@ -13,8 +13,8 @@ use egui::{Rect, Vec2};
 
 use crate::find::FindState;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::viewer::FitMode;
 use pdfcer_gui_base::viewgeometry as geometry;
+use pdfcer_gui_prefs::fit::FitMode;
 
 /// How many frames a pending [`Reveal`] waits for its page to arrive before
 /// it is abandoned.

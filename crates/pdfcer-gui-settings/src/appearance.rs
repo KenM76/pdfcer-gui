@@ -49,8 +49,8 @@ pub fn theme(ui: &mut Ui, draft: &mut Draft) {
 }
 
 /// **How big pdfcer's own controls are drawn.**
-pub fn ui_scale(ui: &mut Ui, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
-    use pdfcer_gui_base::prefs::{MAX_UI_SCALE, MIN_UI_SCALE, UI_SCALE_STEP};
+pub fn ui_scale(ui: &mut Ui, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
+    use pdfcer_gui_prefs::prefs::{MAX_UI_SCALE, MIN_UI_SCALE, UI_SCALE_STEP};
 
     widgets::header(
         ui,
@@ -74,7 +74,7 @@ pub fn ui_scale(ui: &mut Ui, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
 
 /// The coloured-icons switch, `OPERATOR_REQUESTS.md` O232. Edits the draft,
 /// which the frame previews live, as [`ui_scale`] does.
-pub fn colour_icons(ui: &mut Ui, prefs: &mut pdfcer_gui_base::prefs::Prefs) {
+pub fn colour_icons(ui: &mut Ui, prefs: &mut pdfcer_gui_prefs::prefs::Prefs) {
     widgets::header(
         ui,
         t::colour_icons_title(),
@@ -119,7 +119,7 @@ mod tests {
     fn an_unknown_token_is_not_silently_replaced() {
         let mut settings = Settings::default();
         settings.theme = "midnight".to_owned();
-        let draft = Draft::new(&settings, &pdfcer_gui_base::prefs::Prefs::default());
+        let draft = Draft::new(&settings, &pdfcer_gui_prefs::prefs::Prefs::default());
         assert_eq!(draft.working.theme, "midnight");
         assert!(Preset::from_key(&draft.working.theme).is_none());
     }

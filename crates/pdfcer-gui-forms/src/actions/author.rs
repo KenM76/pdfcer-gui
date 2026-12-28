@@ -24,7 +24,7 @@ use pdfcer_forms::verbs::author_spec::{
     NewTextField, TooltipChoice,
 };
 use pdfcer_gui_base::formdraft::Draft;
-use pdfcer_gui_base::formfieldkind::FormFieldKind as K;
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind as K;
 use pdfcer_model::page_tree::Rect;
 
 use super::host::{FieldDoc, vector_edit};
@@ -262,7 +262,7 @@ fn button(
 /// that field's `/DA`), so the engine refuses it; the field is then placed
 /// without one and `refused` says why.
 fn styled<T>(
-    look: pdfcer_gui_base::fieldlook::TextLook,
+    look: pdfcer_gui_prefs::fieldlook::TextLook,
     fqn: &str,
     refused: &mut Option<String>,
     mut place: impl FnMut(
@@ -271,7 +271,7 @@ fn styled<T>(
 ) -> Result<T, pdfcer_edit_error::EditError> {
     use pdfcer_edit_error::EditError;
     use pdfcer_forms::verbs::author_spec::FieldAppearance;
-    if look == pdfcer_gui_base::fieldlook::TextLook::ENGINE {
+    if look == pdfcer_gui_prefs::fieldlook::TextLook::ENGINE {
         return place(None);
     }
     let stated = FieldAppearance::standard(look.font, look.size, look.colour);

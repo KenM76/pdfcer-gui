@@ -272,8 +272,8 @@ pub(super) fn track_current_page(
 mod tests {
     use super::*;
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::viewer::PageDisplay;
     use crate::viewer::strip::Strip;
+    use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
     /// **The renderer is pointed at the middle of the viewport first.**
     #[test]

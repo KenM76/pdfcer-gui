@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn the_top_preset_reads_as_what_is_actually_stored() {
         assert_eq!(
-            preset(crate::viewer::zoomlimit::MAX_MAX_ZOOM_PERCENT),
+            preset(pdfcer_gui_prefs::zoomlimit::MAX_MAX_ZOOM_PERCENT),
             "999,999,995,904%"
         );
     }

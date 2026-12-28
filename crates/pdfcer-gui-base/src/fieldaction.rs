@@ -405,7 +405,7 @@ pub enum FieldAction {
         /// The 0-based page the control will be authored onto.
         page: usize,
         /// Which of the five kinds is being placed.
-        kind: crate::formfieldkind::FormFieldKind,
+        kind: pdfcer_gui_prefs::formfieldkind::FormFieldKind,
         /// The rectangle, in PDF user space, already normalised.
         rect: pdfcer_model::page_tree::Rect,
     },

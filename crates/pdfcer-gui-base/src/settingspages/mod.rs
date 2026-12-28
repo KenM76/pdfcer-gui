@@ -69,7 +69,7 @@ pub struct Draft {
     ///   `preset::matching` finds first: choose PDF/X-4, come back, read
     ///   PDF/X-1a.
     ///
-    /// **It is persisted**, in [`crate::prefs::Prefs::chosen_standard`],
+    /// **It is persisted**, in [`pdfcer_gui_prefs::prefs::Prefs::chosen_standard`],
     /// whose docs carry the operator report and the full argument; this field
     /// is the in-window working copy. Persisting it makes a choice a change,
     /// which makes Save live, and lets the window say next week what was asked
@@ -78,17 +78,17 @@ pub struct Draft {
     /// The shell's own preferences, in progress.
     ///
     /// **A second pair, not a second draft.** The window edits two stores —
-    /// `pdfcer_settings` and `crate::prefs` — and the operator must
+    /// `pdfcer_settings` and `pdfcer_gui_prefs::prefs` — and the operator must
     /// not be able to tell: one Cancel discards both, one Save writes both, and
     /// `is_dirty` is true if *either* moved. A separate draft per store would
     /// give the window two Save buttons or one that lied.
     ///
     /// They are two stores because they answer different questions — see
-    /// `crate::prefs`' header — and that is an implementation fact the
+    /// `pdfcer_gui_prefs::prefs`' header — and that is an implementation fact the
     /// operator has no business meeting.
-    pub working_prefs: crate::prefs::Prefs,
+    pub working_prefs: pdfcer_gui_prefs::prefs::Prefs,
     /// What the preferences were when the window opened.
-    pub original_prefs: crate::prefs::Prefs,
+    pub original_prefs: pdfcer_gui_prefs::prefs::Prefs,
     /// What the Keyboard shortcuts page lists, built by the app when the
     /// window opens; empty when the program has no keymap.
     pub shortcuts: std::sync::Arc<keyscatalog::Catalog>,
@@ -100,7 +100,7 @@ pub struct Draft {
 impl Draft {
     /// Start editing from the **live** configuration.
     #[must_use]
-    pub fn new(current: &Settings, prefs: &crate::prefs::Prefs) -> Self {
+    pub fn new(current: &Settings, prefs: &pdfcer_gui_prefs::prefs::Prefs) -> Self {
         Self::focused_on(current, prefs, None)
     }
 
@@ -108,7 +108,7 @@ impl Draft {
     #[must_use]
     pub fn focused_on(
         current: &Settings,
-        prefs: &crate::prefs::Prefs,
+        prefs: &pdfcer_gui_prefs::prefs::Prefs,
         focus: Option<&'static str>,
     ) -> Self {
         Self {
@@ -148,6 +148,7 @@ impl Draft {
     /// Whether every value is still pdfcer's own answer.
     #[must_use]
     pub fn is_all_default(&self) -> bool {
-        self.working == Settings::default() && self.working_prefs == crate::prefs::Prefs::default()
+        self.working == Settings::default()
+            && self.working_prefs == pdfcer_gui_prefs::prefs::Prefs::default()
     }
 }

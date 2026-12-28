@@ -2,14 +2,14 @@
 //!
 //! `OPERATOR_REQUESTS.md` **O418**: the default `print-presets` folder first,
 //! fixed, then the extra folders, which are added and removed here. The list
-//! is [`pdfcer_gui_base::prefs::printpresets::PrintPresetFolders`]; the Print window
+//! is [`pdfcer_gui_prefs::prefs::printpresets::PrintPresetFolders`]; the Print window
 //! reads it when it opens.
 
 use egui::Ui;
-use pdfcer_gui_base::prefs::printpresets::{self as store, PrintPresetFolders};
+use pdfcer_gui_prefs::prefs::printpresets::{self as store, PrintPresetFolders};
 
 use crate::text::settings::printpresets as t;
-use pdfcer_gui_base::prefs::Prefs;
+use pdfcer_gui_prefs::prefs::Prefs;
 
 use super::widgets;
 

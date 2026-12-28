@@ -5,8 +5,8 @@
 
 /// **The command id that names a page-display mode**, and its inverse.
 #[must_use]
-pub fn page_display_command(display: crate::viewer::PageDisplay) -> &'static str {
-    use crate::viewer::PageDisplay as D;
+pub fn page_display_command(display: pdfcer_gui_prefs::pagedisplay::PageDisplay) -> &'static str {
+    use pdfcer_gui_prefs::pagedisplay::PageDisplay as D;
     match display {
         // ui-text-exempt: command ids, never displayed
         D::Single => "view.page_single",
@@ -24,8 +24,8 @@ pub fn page_display_command(display: crate::viewer::PageDisplay) -> &'static str
 /// The inverse of [`page_display_command`], derived from it rather than
 /// written out a second time — so the two cannot disagree even in principle.
 #[must_use]
-pub fn page_display_for_command(id: &str) -> Option<crate::viewer::PageDisplay> {
-    crate::viewer::PageDisplay::ALL
+pub fn page_display_for_command(id: &str) -> Option<pdfcer_gui_prefs::pagedisplay::PageDisplay> {
+    pdfcer_gui_prefs::pagedisplay::PageDisplay::ALL
         .iter()
         .copied()
         .find(|&m| page_display_command(m) == id)
@@ -447,7 +447,7 @@ mod tests {
     #[test]
     fn every_page_display_mode_has_a_registered_command() {
         let reg = registry();
-        for &mode in crate::viewer::PageDisplay::ALL {
+        for &mode in pdfcer_gui_prefs::pagedisplay::PageDisplay::ALL {
             let id = page_display_command(mode);
             assert!(
                 reg.get(id).is_some(),
@@ -457,13 +457,16 @@ mod tests {
         }
         // …and the ids are distinct, which the round trip alone would not
         // prove if two modes shared one command.
-        let mut ids: Vec<&str> = crate::viewer::PageDisplay::ALL
+        let mut ids: Vec<&str> = pdfcer_gui_prefs::pagedisplay::PageDisplay::ALL
             .iter()
             .map(|&m| page_display_command(m))
             .collect();
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids.len(), crate::viewer::PageDisplay::ALL.len());
+        assert_eq!(
+            ids.len(),
+            pdfcer_gui_prefs::pagedisplay::PageDisplay::ALL.len()
+        );
         assert_eq!(page_display_for_command("view.zoom_actual"), None);
     }
 }

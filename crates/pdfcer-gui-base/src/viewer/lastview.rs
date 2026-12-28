@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 
 use pdfcer_settings as settings;
 
-use super::fit::FitMode;
 use super::remembered::absolute;
+use pdfcer_gui_prefs::fit::FitMode;
 
 /// The file's name, inside the settings directory.
 pub const LAST_VIEW_FILE: &str = "last-view.txt"; // ui-text-exempt: a file name, never displayed as copy

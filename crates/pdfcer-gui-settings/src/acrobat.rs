@@ -17,7 +17,7 @@ pub const REGION_BROWSE: &str = "settings:acrobat.browse"; // ui-text-exempt: tr
 /// what pdfcer currently resolves.
 pub fn path(
     ui: &mut Ui,
-    prefs: &mut pdfcer_gui_base::prefs::Prefs,
+    prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     resolved: Option<&pdfcer_gui_base::acrobat::Viewer>,
 ) {
     super::widgets::header(ui, t::path_title(), t::path_silence(), t::path_radius());

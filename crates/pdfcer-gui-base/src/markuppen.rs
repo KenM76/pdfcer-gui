@@ -14,8 +14,8 @@
 use egui::Color32;
 use pdfcer_forms::annot_author::{Color, LineEnding};
 
-use crate::markupkind::{MarkupKind, TextMarkKind};
 use crate::markuppalette as palette;
+use pdfcer_gui_prefs::markupkind::{MarkupKind, TextMarkKind};
 
 /// **Which pen** — one variant per default Acrobat keeps a separate key for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

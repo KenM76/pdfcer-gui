@@ -1,6 +1,6 @@
 //! # `keyscripted` — a keystroke for a window OS input cannot reach
 //!
-//! `PDFCER_DIAG_KEYS` names chords in [`crate::keychord::parse_chord`]'s grammar and this
+//! `PDFCER_DIAG_KEYS` names chords in [`pdfcer_gui_prefs::keychord::parse_chord`]'s grammar and this
 //! module delivers them into the frame's event stream, so that a window placed
 //! off the desktop — which takes no OS input at all — can still be driven
 //! through the *viewer* verbs.
@@ -71,7 +71,7 @@ pub fn scripted_press(ctx: &Context) {
     // rather than wedging the list on it forever.
     SENT.store(n.saturating_add(1), Ordering::Relaxed);
 
-    let Some((modifiers, key)) = crate::keychord::parse_chord(spelling) else {
+    let Some((modifiers, key)) = pdfcer_gui_prefs::keychord::parse_chord(spelling) else {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("diag-keys index={n} chord={spelling} spelled=no")

@@ -10,22 +10,14 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/viewer/mod.md`.
 
-// Which of the four page-display arrangements is active, the spread rule the
-// facing ones use, and the per-mode default that makes Read continuous.
 pub mod ceiling;
-pub mod display;
 mod seed;
-pub mod zoomlimit;
 // Where the view is, when the scroll offset can no longer say.
 pub use crate::deepanchor as deep;
 pub mod ladder;
 // What one canvas observed about itself on the previous frame. `ViewState`
 // holds the choices; `ViewFrame` holds the measurements, one per canvas.
 pub use crate::viewframe as frame;
-// How the zoom is decided from the viewport: the three fitting modes, the
-// ratio each takes, and which axes each one PLACES the view on. Split out
-// under R2, this project's 1,500-line-per-file ceiling.
-pub mod fit;
 #[cfg(test)]
 mod fit_tests;
 // Where the per-document choice is written down, beside the type it persists.
@@ -38,7 +30,6 @@ pub mod strip;
 // Split out under R2 for the same reason `ceiling`, `ladder` and `fit` were.
 pub mod space;
 
-pub use display::PageDisplay;
 // Re-exported so every existing `viewer::max_zoom_for_page` /
 // `viewer::zoom_ceiling` call site is untouched by the R2 split — the
 // module boundary is about file size, not about the vocabulary callers use.
@@ -46,10 +37,6 @@ pub use ceiling::{deep_position_needed, max_zoom_with_regions, zoom_ceiling};
 // Re-exported for the same reason `ceiling`'s are: the split is about file
 // size, not about the vocabulary callers use.
 pub use ladder::{ZOOM_LADDER, ladder_step_down, ladder_step_up};
-// Re-exported for the same reason `ceiling`'s and `ladder`'s are: the split is
-// about file size, not about the vocabulary callers use. Every
-// `viewer::FitMode` and `viewer::fit_scale` in the crate is untouched by it.
-pub use fit::{FitMode, fit_scale};
 // Re-exported for the same reason the three above are. Every
 // `viewer::screen_to_page` and `viewer::canvas_to_pdf_space` in the crate — and
 // every `ui-verify` check that names one — is untouched by the split.
@@ -57,6 +44,8 @@ pub use space::{
     canvas_geometry, canvas_to_pdf_space, page_to_screen, pdf_space_to_canvas, screen_to_page,
 };
 
+use pdfcer_gui_prefs::fit::{FitMode, fit_scale};
+use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 use pdfcer_model::page_tree::Page;
 
 /// Lowest zoom the UI offers: 10%, enough to see a poster-sized page
@@ -539,7 +528,7 @@ pub fn clamp_zoom(zoom: f32, max: f32) -> f32 {
 pub fn max_zoom_for_page(
     page_pts: (f32, f32),
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> f32 {
     let longest = page_pts.0.max(page_pts.1);
     let density = raster_density(pixels_per_point, quality);
@@ -573,7 +562,7 @@ pub fn sane_pixels_per_point(pixels_per_point: f32) -> f32 {
 pub fn raster_scale(
     zoom: f32,
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> f32 {
     zoom * raster_density(pixels_per_point, quality)
 }
@@ -581,7 +570,10 @@ pub fn raster_scale(
 /// The factor between a **zoom** and a **raster scale**, in device pixels per
 /// logical unit.
 #[must_use]
-pub fn raster_density(pixels_per_point: f32, quality: crate::renderquality::RenderQuality) -> f32 {
+pub fn raster_density(
+    pixels_per_point: f32,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
+) -> f32 {
     sane_pixels_per_point(pixels_per_point) * quality.multiplier()
 }
 
@@ -591,7 +583,7 @@ pub fn raster_density(pixels_per_point: f32, quality: crate::renderquality::Rend
 pub fn zoom_for_raster_scale(
     scale: f32,
     pixels_per_point: f32,
-    quality: crate::renderquality::RenderQuality,
+    quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> f32 {
     scale / raster_density(pixels_per_point, quality)
 }
@@ -726,7 +718,7 @@ mod tests {
     /// Shorthand for the quality that multiplies by one, so every test below
     /// that is not ABOUT the quality asserts the same number it did before the
     /// factor entered the arithmetic.
-    use crate::renderquality::RenderQuality;
+    use pdfcer_gui_prefs::renderquality::RenderQuality;
     const NORMAL: RenderQuality = RenderQuality::Normal;
 
     #[test]

@@ -12,9 +12,9 @@ use crate::actions::PageAction;
 use crate::text::export_text as tt;
 use crate::text::extract_pages as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::exportoptions::PageScope;
 use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_prefs::exportoptions::PageScope;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:extract-pages"; // ui-text-exempt: trace region name, never displayed

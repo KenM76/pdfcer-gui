@@ -1,8 +1,8 @@
 //! # `app::prefs::offpage` — applying the remembered off-page answer to open documents
 //!
-//! The answer and its file format are `pdfcer_gui_base::prefs::offpage`.
+//! The answer and its file format are `pdfcer_gui_prefs::prefs::offpage`.
 
-pub use pdfcer_gui_base::prefs::offpage::*;
+pub use pdfcer_gui_prefs::prefs::offpage::*;
 
 use crate::app::state::Status;
 

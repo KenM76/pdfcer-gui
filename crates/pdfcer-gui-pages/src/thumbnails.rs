@@ -30,7 +30,7 @@ use pdfcer_gui_base::renderworker::{BackgroundResult, RenderRequest};
 /// How wide a thumbnail is rasterized, in PDF points.
 pub const THUMBNAIL_WIDTH_PTS: f32 = 140.0;
 
-pub use pdfcer_gui_base::pagebudget::{
+pub use pdfcer_gui_prefs::pagebudget::{
     MAX_PAGE_BUDGET, MIN_PAGE_BUDGET, PAGE_BUDGET_DEFAULT, budget_from_millis, millis_from_budget,
 };
 
@@ -715,7 +715,7 @@ pub fn raster_scale_for(page: &Page, pixels_per_point: f32) -> f32 {
 /// The raster scale that draws `page` `width_pts` wide on screen.
 #[must_use]
 pub fn raster_scale_at(page: &Page, width_pts: f32, pixels_per_point: f32) -> f32 {
-    use pdfcer_gui_base::prefs::RenderQuality;
+    use pdfcer_gui_prefs::prefs::RenderQuality;
     let (width, _) = crate::viewer::page_extent_pts(page);
     if width > 0.0 {
         crate::viewer::raster_scale(width_pts / width, pixels_per_point, RenderQuality::Normal)

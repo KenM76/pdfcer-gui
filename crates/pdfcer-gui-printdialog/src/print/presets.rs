@@ -98,8 +98,8 @@ pub(super) fn apply(dialog: &mut PrintDialog, presets: &PrintPresets, page_count
 /// and the operator left alone.
 pub(super) fn keep_own_habits(
     applied: &Applied,
-    habits: &mut pdfcer_gui_base::prefs::PrintPrefs,
-    before: &pdfcer_gui_base::prefs::PrintPrefs,
+    habits: &mut pdfcer_gui_prefs::prefs::PrintPrefs,
+    before: &pdfcer_gui_prefs::prefs::PrintPrefs,
 ) {
     if applied.scale == Some(habits.scale) {
         habits.scale = before.scale;
@@ -149,8 +149,8 @@ pub(super) fn notes(ui: &mut egui::Ui, applied: &Applied) {
 #[cfg(test)]
 mod tests {
     use super::{Applied, keep_own_habits, ranges};
-    use pdfcer_gui_base::prefs::PrintPrefs;
     use pdfcer_gui_base::printspooler::{Duplex, ScaleMode};
+    use pdfcer_gui_prefs::prefs::PrintPrefs;
 
     #[test]
     fn a_document_preset_left_alone_is_not_remembered_as_a_habit() {

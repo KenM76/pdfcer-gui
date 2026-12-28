@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-export/exportremembered.md`.
 
-use pdfcer_gui_base::prefs::exporting;
-use pdfcer_gui_base::prefs::{
+use pdfcer_gui_prefs::prefs::exporting;
+use pdfcer_gui_prefs::prefs::{
     ExportDxfPrefs, ExportImagePrefs, ExportTablePrefs, ExportTextPrefs, Prefs,
 };
 

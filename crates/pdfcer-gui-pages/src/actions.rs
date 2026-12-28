@@ -24,7 +24,7 @@ mod whitemargins;
 use pdfcer_core::edit::EditSession;
 use pdfcer_gui_base::editdisclosure::record_note;
 use pdfcer_gui_base::pageselection::PageSelection;
-use pdfcer_gui_base::prefs::PageLabelPolicy;
+use pdfcer_gui_prefs::prefs::PageLabelPolicy;
 
 pub(crate) use host::vector_edit;
 pub use host::{Host, PageDoc, Pick, Refused, SavePick};

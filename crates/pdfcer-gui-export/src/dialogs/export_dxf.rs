@@ -12,9 +12,9 @@ use pdfcer_gui_base::entry;
 
 use crate::text::export_dxf as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::exportoptions::PageScope;
 use pdfcer_gui_base::imageexport::resolve_pages;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
+use pdfcer_gui_prefs::exportoptions::PageScope;
 
 /// The region this dialog publishes for its body.
 pub const REGION_BODY: &str = "dialog:export-dxf"; // ui-text-exempt: trace region name, never displayed
@@ -127,7 +127,7 @@ pub struct ExportDxfDialog {
 impl ExportDxfDialog {
     /// Open the window for the page on screen.
     #[must_use]
-    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs) -> Self {
+    pub fn open(doc: &OpenDoc, remembered: &pdfcer_gui_prefs::prefs::ExportDxfPrefs) -> Self {
         let page_index = doc.view.page_index;
         let page_count = doc.pages.len();
         let model = doc.session.dimensions().dimension_model();
@@ -174,9 +174,9 @@ impl ExportDxfDialog {
                 // `{suggestion:?}` could not be asserted on.
                 suggestion_key(&dialog.suggestion),
                 dialog.options.scale,
-                pdfcer_gui_base::prefs::exporting::dxf_units_key(dialog.options.units),
+                pdfcer_gui_prefs::prefs::exporting::dxf_units_key(dialog.options.units),
                 u8::from(dialog.options.fit_arcs),
-                pdfcer_gui_base::prefs::exporting::dxf_text_key(dialog.options.text),
+                pdfcer_gui_prefs::prefs::exporting::dxf_text_key(dialog.options.text),
                 dialog.options.version.acadver(),
             )
         });
@@ -185,8 +185,8 @@ impl ExportDxfDialog {
 
     /// **This window's state, reduced to what a different document would still
     /// want** — the producing half of `OPERATOR_REQUESTS.md` **O196**.
-    fn habits(&self) -> pdfcer_gui_base::prefs::ExportDxfPrefs {
-        pdfcer_gui_base::prefs::ExportDxfPrefs {
+    fn habits(&self) -> pdfcer_gui_prefs::prefs::ExportDxfPrefs {
+        pdfcer_gui_prefs::prefs::ExportDxfPrefs {
             units: self.options.units,
             fit_arcs: self.options.fit_arcs,
             text: self.options.text,
@@ -199,7 +199,7 @@ impl ExportDxfDialog {
         &mut self,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-        prefs: &mut pdfcer_gui_base::prefs::Prefs,
+        prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
         let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
             "export-dxf", // ui-text-exempt: a viewport key, never displayed.
@@ -233,9 +233,9 @@ impl ExportDxfDialog {
                     // Tokens, never `{:?}`: the same reduction the preferences
                     // file performs, so a check reading this line and a check
                     // reading the file cannot disagree.
-                    pdfcer_gui_base::prefs::exporting::dxf_units_key(self.options.units),
+                    pdfcer_gui_prefs::prefs::exporting::dxf_units_key(self.options.units),
                     u8::from(self.options.fit_arcs),
-                    pdfcer_gui_base::prefs::exporting::dxf_text_key(self.options.text),
+                    pdfcer_gui_prefs::prefs::exporting::dxf_text_key(self.options.text),
                     self.options.version.acadver(),
                 )
             });
@@ -683,7 +683,7 @@ impl Ratio {
 /// first, the page's own calibration second**.
 #[must_use]
 pub fn seeded_options(
-    remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs,
+    remembered: &pdfcer_gui_prefs::prefs::ExportDxfPrefs,
     suggestion: &DxfScaleSuggestion,
 ) -> DxfOptions {
     // ① The operator's habit. Every field `ExportDxfPrefs` carries, and no
@@ -721,7 +721,7 @@ pub fn seeded_options(
 #[must_use]
 pub fn open_for(
     status: &Status,
-    remembered: &pdfcer_gui_base::prefs::ExportDxfPrefs,
+    remembered: &pdfcer_gui_prefs::prefs::ExportDxfPrefs,
 ) -> Option<ExportDxfDialog> {
     match status {
         Status::Open(doc) if !doc.pages.is_empty() => Some(ExportDxfDialog::open(doc, remembered)),
@@ -736,7 +736,7 @@ pub fn open_for(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_gui_base::prefs::ExportDxfPrefs;
+    use pdfcer_gui_prefs::prefs::ExportDxfPrefs;
 
     /// **A title-block ratio becomes the engine's dimensionless scale**, and
     /// back. 1 in = 20 ft is 240 inches per inch; 1 mm = 100 mm is 100.

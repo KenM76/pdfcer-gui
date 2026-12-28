@@ -297,6 +297,7 @@ SRCS = [
     ROOT / "crates" / "pdfcer-gui-compare" / "src",
     ROOT / "crates" / "pdfcer-gui-tags" / "src",
     ROOT / "crates" / "pdfcer-gui-settings" / "src",
+    ROOT / "crates" / "pdfcer-gui-prefs" / "src",
     ROOT / "crates" / "pdfcer-gui-outward" / "src",
     ROOT / "crates" / "pdfcer-gui-shelldialogs" / "src",
     ROOT / "crates" / "pdfcer-gui-siblings" / "src",
