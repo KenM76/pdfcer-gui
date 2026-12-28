@@ -9,7 +9,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannotstyle.md`.
 
-use pdfcer_core::edit::{EditError, MarkerStyle, StyleEdit, TextAnnotStyle};
+use pdfcer_core::edit::MarkerStyle;
+use pdfcer_edit_error::EditError;
+use pdfcer_forms::annot_author::restyle::{StyleEdit, TextAnnotStyle};
 use pdfcer_forms::annot_author::{Color, StampLabelFit};
 use pdfcer_gui_base::redrawoffer::{RedrawOffer, Refused};
 use pdfcer_model::object::ObjId;
@@ -63,7 +65,7 @@ pub fn set_text_annot_style(doc: &mut AnnotDoc<'_>, id: ObjId, style: &TextAnnot
 /// engine chose for a stamp's words, a look that was not pdfcer's and was
 /// replaced, rich-text formatting dropped by a plain redraw, and keys kept that
 /// the new appearance does not draw.
-fn disclosures(change: &pdfcer_core::edit::TextAnnotStyleChange) -> Vec<String> {
+fn disclosures(change: &pdfcer_vector::annot_review::TextAnnotStyleChange) -> Vec<String> {
     let mut out = Vec::new();
     // `is_inference()` is the engine's own test: a label drawn at the size
     // asked for decided nothing and is not reported back.

@@ -404,7 +404,7 @@ mod catalog_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::pageops::SeparationPolicy;
+    use pdfcer_pageops::SeparationPolicy;
     use pdfcer_settings::{CmykIntent, Settings};
 
     /// Every settings-page source, here and in the base crate's

@@ -6,7 +6,7 @@
 //! never the stored value, and a range is written for other readers to
 //! enforce.
 
-use pdfcer_core::edit::FieldScriptChange;
+use pdfcer_forms::field_action::FieldScriptChange;
 use pdfcer_forms::form_script::{AdvisoryHelper, CalcHelper, FormatHelper, ScriptClass, SimpleOp};
 
 use crate::scriptdrafts::{DraftError, FormatKind};

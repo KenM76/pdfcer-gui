@@ -287,12 +287,12 @@ fn no_two_declines_share_a_sentence() {
         Declined::Layer(crate::text::panels::layeredit::LayerRefusal::AssignTangled),
         Declined::Layer(crate::text::panels::layeredit::LayerRefusal::AssignLocked),
         Declined::Layer(crate::text::panels::layeredit::LayerRefusal::DrawLayerHidden),
-        Declined::MarkupFlatten(pdfcer_core::edit::AnnotFlattenRefusalReason::Locked),
+        Declined::MarkupFlatten(pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::Locked),
         Declined::InfoKey(crate::text::panels::docprops::InfoKeyRefusal::Reserved(
-            pdfcer_core::edit::ReservedInfoKey::ModDate,
+            pdfcer_metadata::ReservedInfoKey::ModDate,
         )),
         Declined::InfoKey(crate::text::panels::docprops::InfoKeyRefusal::Invalid(
-            pdfcer_core::edit::InfoKeyProblem::TooLong,
+            pdfcer_metadata::InfoKeyProblem::TooLong,
         )),
         Declined::FormFontsNothingToRepair,
         Declined::FormPages(crate::text::xfapreview::FormPagesRefusal::NotDynamic),

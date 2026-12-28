@@ -14,8 +14,7 @@
 
 use std::fmt::Write as _;
 
-use pdfcer_fonts::fontdata::Std14;
-use pdfcer_fonts::vartext::TextColor;
+use pdfcer_fonts::{fontdata::Std14, vartext::TextColor};
 use pdfcer_forms::forms::MkColor;
 
 use super::printing::KeyOutcome;
@@ -165,7 +164,7 @@ pub(super) fn write_block(prefs: &FormStylePrefs, out: &mut String) {
 mod tests {
     use super::*;
     use crate::formdraft::TextLook;
-    use pdfcer_core::edit::BorderStyle;
+    use pdfcer_annot::style::BorderStyle;
 
     fn read(text: &str) -> FormStylePrefs {
         let mut prefs = FormStylePrefs::default();

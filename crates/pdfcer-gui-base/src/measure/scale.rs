@@ -8,12 +8,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/scale.md`.
 
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::{
     FractionMode, LengthParseError, NumberFormat, ScaleEntry, ScalePreview, ScaleState, Unit,
     parse_length, preview_group_scale,
 };
 use pdfcer_model::page_tree::Page;
+use pdfcer_vector::Point;
 
 use super::pick::LinearPick;
 

@@ -10,10 +10,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use pdfcer_annot::annot::page_annotations;
-use pdfcer_core::edit::ReviewState;
 use pdfcer_model::graph::ObjectGraph;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Page;
+use pdfcer_vector::annot_review::ReviewState;
 
 use crate::text::reviewstate as t;
 
@@ -175,7 +175,7 @@ pub struct Recorded {
     /// **How many statuses this reviewer has recorded on this comment**, the
     /// tip included. `1` for a first status.
     ///
-    /// The number [`pdfcer_core::edit::ReviewStateAdded::chain_depth`] reports
+    /// The number [`pdfcer_vector::annot_review::ReviewStateAdded::chain_depth`] reports
     /// after a write, computed here for what is already in the file. Printed
     /// whenever it exceeds one — see the module header's point 2.
     pub depth: usize,

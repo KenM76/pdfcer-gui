@@ -125,8 +125,8 @@ fn fanout(
 }
 
 /// Which sentence an `EditError` from `unshare_form` earns.
-fn refusal_for(error: &pdfcer_core::edit::EditError) -> UnshareRefusal {
-    use pdfcer_core::edit::EditError;
+fn refusal_for(error: &pdfcer_edit_error::EditError) -> UnshareRefusal {
+    use pdfcer_edit_error::EditError;
     match error {
         EditError::CertificationForbidsChange { .. } => UnshareRefusal::Certified,
         EditError::ObjectCreationWouldExposeHiddenObjects { .. } => {
@@ -142,7 +142,7 @@ fn refusal_for(error: &pdfcer_core::edit::EditError) -> UnshareRefusal {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::edit::EditError;
+    use pdfcer_edit_error::EditError;
 
     /// **Every refusal the verb documents maps to its own sentence**, and
     /// none of them falls through to the catch-all.

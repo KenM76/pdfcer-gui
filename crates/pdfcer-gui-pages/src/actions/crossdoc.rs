@@ -49,7 +49,7 @@ pub fn insert_from_open_document(
     policy: PagePolicy,
     source_slot: usize,
     pages: &[usize],
-    position: pdfcer_core::pageops::InsertPosition,
+    position: pdfcer_pageops::InsertPosition,
     take: bool,
 ) {
     if source_slot == docs.active_slot {

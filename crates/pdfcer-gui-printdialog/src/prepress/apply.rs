@@ -11,15 +11,17 @@
 //! Traces `prepress-applied verb= run= pages= changed= ms=` plus the verb's
 //! own counts, or `prepress-refused-run verb= run= why=`.
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
+use pdfcer_core::edit::EditSession;
 use pdfcer_core::prepress::{
     ConvertColoursReport, ConvertScope, InkEditReport, InkSelection, OutputIntentChange,
     PdfxConversionReport,
 };
+use pdfcer_edit_error::EditError;
 use pdfcer_emf::RecordingFlattener;
 use pdfcer_gui_base::prepress::{PrepressNote, PrepressRun, PrepressVerb};
 use pdfcer_preflight::transparency::{FlattenMode, FlattenTransparencyReport};
 use pdfcer_render::convert_colours::IcccerConverter;
+use pdfcer_session::kind::CommandKind;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;

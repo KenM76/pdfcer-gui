@@ -5,7 +5,7 @@
 //! the engine did beyond the ask: a displaced script, the paired keystroke
 //! filter, and the calculation-order entry.
 
-use pdfcer_core::edit::FieldScriptChange;
+use pdfcer_forms::field_action::FieldScriptChange;
 use pdfcer_gui_base::fieldscript::ScriptEdit;
 
 use super::host::{FieldDoc, vector_edit};
@@ -19,7 +19,7 @@ pub fn set(doc: &mut FieldDoc<'_>, field: &str, edit: ScriptEdit) {
             ScriptEdit::Calculate(h) => session.forms_mut().set_field_calculation(field, h),
         }?;
         trace(&change);
-        Ok::<_, pdfcer_core::edit::EditError>(pdfcer_gui_properties::text::fieldscripts::changed(
+        Ok::<_, pdfcer_edit_error::EditError>(pdfcer_gui_properties::text::fieldscripts::changed(
             &change,
         ))
     });

@@ -4,10 +4,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measurehover.md`.
 
 use egui::{Pos2, Shape, Stroke};
-use pdfcer_core::vector::PageObjects;
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::hit::{HitTarget, hit_test_point_deep};
-use pdfcer_core::vector::linepick::pick_line_of;
+use pdfcer_vector::PageObjects;
+use pdfcer_vector::Point;
+use pdfcer_vector::hit::{HitTarget, hit_test_point_deep};
+use pdfcer_vector::linepick::pick_line_of;
 
 /// What the pointer is over, resolved while the decomposition is borrowed.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -56,7 +56,7 @@ pub fn resolve(model: &PageObjects, query: Point, tolerance: f64) -> Option<Enti
     // did"* — and the provenance is this caller's knowledge, so this caller
     // states it.
     let segment = match object {
-        pdfcer_core::vector::VectorObject::Path(path) => {
+        pdfcer_vector::VectorObject::Path(path) => {
             pick_line_of(path, target, query, tolerance).map(|l| (l.start, l.end))
         }
         _ => None,

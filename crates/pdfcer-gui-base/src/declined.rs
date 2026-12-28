@@ -1027,7 +1027,7 @@ pub enum Declined {
     Layer(crate::text::panels::layeredit::LayerRefusal),
     /// Making a markup part of the page was refused; worded in
     /// [`crate::text::flattenannot::refused`].
-    MarkupFlatten(pdfcer_core::edit::AnnotFlattenRefusalReason),
+    MarkupFlatten(pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason),
     /// A document information entry was not written because of its name.
     /// Worded in [`crate::text::panels::docprops::InfoKeyRefusal`].
     InfoKey(crate::text::panels::docprops::InfoKeyRefusal),

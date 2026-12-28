@@ -7,9 +7,9 @@
 
 use std::path::Path;
 
-use pdfcer_core::edit::InfoField;
 use pdfcer_core::stamp_file;
 use pdfcer_model::document::Document;
+use pdfcer_session::kind::InfoField;
 use pdfcer_settings::Settings;
 
 use super::Plan;
@@ -128,8 +128,8 @@ pub fn build(
     let pages = plan.pages_to_extract();
 
     // 1 — carry the wanted pages into a document of their own.
-    let (extracted, report) = pdfcer_core::pageops::extract(view, &pages)
-        .map_err(|e| WriteFailure::Extract(e.to_string()))?;
+    let (extracted, report) =
+        pdfcer_pageops::extract(view, &pages).map_err(|e| WriteFailure::Extract(e.to_string()))?;
 
     // 2 — reopen them, because the names must be positional against THESE
     //     pages and no others. See the module header.

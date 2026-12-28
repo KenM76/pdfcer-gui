@@ -3,8 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/vertexroute.md`.
 
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_vector::{Point, snap::SnapCandidate};
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;

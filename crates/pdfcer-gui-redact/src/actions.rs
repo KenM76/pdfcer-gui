@@ -5,7 +5,7 @@
 //! funnel, reached through [`Host`]; the application keeps only the routing
 //! from its `Action` and a `const` [`Host`].
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::subactions::VectorAction;
 use pdfcer_gui_funnel::Funnel;

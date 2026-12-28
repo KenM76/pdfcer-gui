@@ -7,10 +7,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-redact/actions/redactimg.md`.
 
-use pdfcer_core::vector::{FormMarquee, MarqueeMode};
 use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::PickClass;
+use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 /// How many of `targets` on `page_index` are raster images.
 fn image_count(doc: &OpenDoc, page_index: usize, targets: &[TargetId]) -> usize {

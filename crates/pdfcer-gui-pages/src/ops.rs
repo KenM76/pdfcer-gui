@@ -89,7 +89,7 @@ pub fn operands(selected: &BTreeSet<usize>, current: usize, page_count: usize) -
 /// [`MoveDirection::Down`] is the mirror image: descending, a `floor` counting
 /// the pages pinned against the bottom, and `swap(p, p + 1)`.
 ///
-/// [`EditError::NotAPermutation`]: pdfcer_core::edit::EditError::NotAPermutation
+/// [`EditError::NotAPermutation`]: pdfcer_edit_error::EditError::NotAPermutation
 pub fn move_order(
     pages: &[usize],
     page_count: usize,
@@ -165,7 +165,7 @@ pub fn move_order(
 /// ```
 ///
 /// `gap == 0` is before the first page; `gap == page_count` is after the last.
-/// This is the same distinction `pdfcer_core::pageops::InsertPosition` draws
+/// This is the same distinction `pdfcer_pageops::InsertPosition` draws
 /// with `Before(n)` / `After(n)` / `Start` / `End`, and the mapping is exact:
 /// `Before(n)` is gap `n`, `After(n)` is gap `n + 1`, `Start` is gap 0, `End`
 /// is gap `page_count`. The Insert-from-file dialog names its destination in

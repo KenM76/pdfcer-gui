@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use pdfcer_core::vector::ObjectClip;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::ObjectClip;
 
 use super::annotclip::{self, Plan};
 use super::clipboard::{Clipped, Refusal, anchor_of};

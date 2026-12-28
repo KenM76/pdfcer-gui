@@ -136,7 +136,7 @@ fn a_verbs_disclosure_is_live_for_the_revision_the_edit_produced() {
     vector_edit(&mut doc, "move-node", 0, 1, |_session| {
         // The turbofish is `vector_edit`'s generic error type, named as the
         // engine's own for the reason the undo caller's is — see there.
-        Ok::<_, pdfcer_core::edit::EditError>(vec![
+        Ok::<_, pdfcer_edit_error::EditError>(vec![
             "This shape was stored as a rectangle.".to_owned(),
         ])
     });
@@ -168,7 +168,7 @@ fn a_verbs_disclosure_is_live_for_the_revision_the_edit_produced() {
     // A second edit that discloses nothing retires the first sentence —
     // both by the epoch and by clearing the slot outright.
     vector_edit(&mut doc, "move-node", 0, 1, |_session| {
-        Ok::<_, pdfcer_core::edit::EditError>(Vec::new())
+        Ok::<_, pdfcer_edit_error::EditError>(Vec::new())
     });
     assert!(
         last_edit_disclosure(doc.edit_epoch).is_none(),

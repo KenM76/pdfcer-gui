@@ -7,8 +7,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/state.md`.
 
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::GroupId;
+use pdfcer_vector::Point;
 
 use super::MeasureKind;
 use super::pick::{CircularPick, LinearPick, LinearPickMode, TwoLinePick};
@@ -332,7 +332,7 @@ impl MeasureState {
 )]
 mod tests {
     use super::*;
-    use pdfcer_core::vector::linepick::PickedLine;
+    use pdfcer_vector::linepick::PickedLine;
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)
@@ -341,7 +341,7 @@ mod tests {
     /// A picked line with its pick point at the midpoint.
     fn picked(sx: f64, sy: f64, ex: f64, ey: f64) -> PickedLine {
         PickedLine {
-            target: pdfcer_core::vector::hit::HitTarget::Object(0),
+            target: pdfcer_vector::hit::HitTarget::Object(0),
             subpath: 0,
             segment: 0,
             start: p(sx, sy),
@@ -511,7 +511,7 @@ mod tests {
             kind: pdfcer_dimension::DimensionKind::Linear {
                 a: p(0.0, 0.0),
                 b: p(1.0, 0.0),
-                constraint: pdfcer_core::vector::AxisConstraint::Aligned,
+                constraint: pdfcer_vector::AxisConstraint::Aligned,
                 offset: 0.0,
                 text_along: 0.0,
                 extension_gap: [None; 2],

@@ -37,15 +37,17 @@
 //! - [`WriteError`] and [`RemoveError`] are the refusals; the application
 //!   implements its encryption test on them.
 
-use pdfcer_core::edit::{
-    CommandKind, EditError, EditSession, LayerContentPolicy, LayerEdit, OcrPageLayer,
-};
+use pdfcer_attach::layer_edit::{LayerContentPolicy, LayerEdit};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
 use pdfcer_ocr::editable::OcrOutput;
+use pdfcer_ocr::layer::OcrPageLayer;
 use pdfcer_ocr::layer::{ExistingLayers, OcrLayerError, OcrLayerOptions, OcrLayerReport};
 use pdfcer_ocr::layout::{LayoutClass, RegionGroup};
 use pdfcer_ocr::marker::OcrLayerRef;
 use pdfcer_ocr::{OcrPage, OcrStructureSource};
+use pdfcer_session::kind::CommandKind;
 
 use crate::funnel::Funnel;
 use crate::text::ocr::{self as t, OcrLayerRefusal};

@@ -262,7 +262,7 @@ mod tests {
 
     fn fit() -> FitCircle {
         FitCircle {
-            center: pdfcer_core::vector::Point::new(0.0, 0.0),
+            center: pdfcer_vector::Point::new(0.0, 0.0),
             radius: 10.0,
             residual: 0.0,
         }

@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/fieldclip.md`.
 
-use pdfcer_core::formclip::{
+use pdfcer_forms::formclip::{
     FieldClip, FieldClipSet, FieldCopyNaming, FieldPastePolicy, FieldSetPastePolicy, PasteTooltip,
 };
 use pdfcer_model::page_tree::Rect;

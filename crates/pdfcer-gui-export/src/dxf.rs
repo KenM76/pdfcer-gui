@@ -86,7 +86,7 @@ pub fn dxf(
 
 /// Every page in `pages` decomposed from the session's view (unsaved edits
 /// included), or `None` with the refusal recorded.
-fn decompose_all(doc: &OpenDoc, pages: &[usize]) -> Option<Vec<pdfcer_core::vector::PageObjects>> {
+fn decompose_all(doc: &OpenDoc, pages: &[usize]) -> Option<Vec<pdfcer_vector::PageObjects>> {
     if pages.is_empty() {
         // ui-text-exempt: diagnostic trace, never displayed
         pdfcer_gui_base::diag::trace(|| "export-dxf-declined reason=no-pages".to_owned());
@@ -100,12 +100,7 @@ fn decompose_all(doc: &OpenDoc, pages: &[usize]) -> Option<Vec<pdfcer_core::vect
     let mut models = Vec::with_capacity(pages.len());
     for &page in pages {
         let decomposed = doc.pages.get(page).and_then(|target| {
-            pdfcer_core::vector::decompose_page(
-                &view,
-                target,
-                pdfcer_core::vector::Matrix::IDENTITY,
-            )
-            .ok()
+            pdfcer_vector::decompose_page(&view, target, pdfcer_vector::Matrix::IDENTITY).ok()
         });
         let Some(model) = decomposed else {
             pdfcer_gui_base::diag::trace(|| {

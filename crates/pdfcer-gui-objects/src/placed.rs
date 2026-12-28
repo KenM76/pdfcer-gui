@@ -6,8 +6,8 @@
 //! it is built once per document revision and kept in egui temp data.
 
 use crate::text::panels::placed as t;
-use pdfcer_core::vector::{ImageSource, VectorObject};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_vector::{ImageSource, VectorObject};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

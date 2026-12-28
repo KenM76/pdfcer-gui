@@ -31,7 +31,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-docprops/fontverbs.md`.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 

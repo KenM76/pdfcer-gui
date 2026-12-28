@@ -8,10 +8,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/customstamp.md`.
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::stamps::library::CustomStamp;
-use pdfcer_import::verbs::place_artwork::StampedPage;
+use pdfcer_import::StampedPage;
 use pdfcer_model::document::Document;
 use pdfcer_model::page_tree::Rect;
 

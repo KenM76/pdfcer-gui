@@ -3,7 +3,8 @@
 //! The status-bar sentence after `EditSession::flatten_annotations` burns a
 //! markup, and the decline when it refuses one.
 
-use pdfcer_core::edit::{AnnotFlattenOutcome, AnnotFlattenRefusalReason};
+use pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason;
+use pdfcer_vector::annot_outcome::AnnotFlattenOutcome;
 
 /// Why a markup could not be made part of the page, one sentence per reason.
 #[must_use]

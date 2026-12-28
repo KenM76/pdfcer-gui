@@ -5,7 +5,9 @@
 //! things the operator is owed off-canvas — a skipped XMP copy, a replaced
 //! value on an Add, and a worded decline for a key the engine will not write.
 
-use pdfcer_core::edit::{EditError, EditSession, XmpSync};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_metadata::XmpSync;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

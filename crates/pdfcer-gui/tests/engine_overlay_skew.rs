@@ -147,7 +147,7 @@ fn the_engine_sees_the_content_this_session_added() {
         urx: 200.0,
         ury: 200.0,
     };
-    let spec = pdfcer_core::edit::NewImage::new(0, rect, &image);
+    let spec = pdfcer_import::image_author::NewImage::new(0, rect, &image);
     session
         .import_mut()
         .add_image(&spec)
@@ -159,10 +159,10 @@ fn the_engine_sees_the_content_this_session_added() {
         let overlay_pages = session.pages().expect("the overlay page tree walks");
         let page = overlay_pages.first().expect("page 0 exists in the overlay");
         let view = session.view();
-        pdfcer_core::vector::decompose_page(
+        pdfcer_vector::decompose_page(
             &view,
             page,
-            pdfcer_core::vector::Matrix::new(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+            pdfcer_vector::Matrix::new(1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
         )
         .expect("the overlay page decomposes")
         .objects
@@ -230,7 +230,7 @@ fn a_just_inserted_image_can_be_transformed() {
         urx: 200.0,
         ury: 200.0,
     };
-    let spec = pdfcer_core::edit::NewImage::new(0, rect, &image);
+    let spec = pdfcer_import::image_author::NewImage::new(0, rect, &image);
     session
         .import_mut()
         .add_image(&spec)
@@ -241,8 +241,8 @@ fn a_just_inserted_image_can_be_transformed() {
     let outcome = session.objects_mut().transform_objects(
         0,
         &[before],
-        pdfcer_core::vector::Matrix::translate(10.0, 0.0),
-        pdfcer_core::vector::TransformOptions::default(),
+        pdfcer_vector::Matrix::translate(10.0, 0.0),
+        pdfcer_vector::TransformOptions::default(),
     );
 
     let outcome = outcome.expect(
@@ -415,7 +415,7 @@ fn a_foreign_icon_name_survives_a_colour_only_restyle() {
         .annotations_mut()
         .set_text_annot_style(
             sticky,
-            &pdfcer_core::edit::TextAnnotStyle {
+            &pdfcer_forms::annot_author::restyle::TextAnnotStyle {
                 icon: None,
                 color: Some(pdfcer_forms::annot_author::Color::Rgb(0.0, 1.0, 0.0)),
                 // Both added by `Pass 292.0` and both `None` HERE for the same

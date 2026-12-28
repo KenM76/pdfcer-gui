@@ -8,8 +8,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/comparemark.md`.
 
 use pdfcer_core::compare::{ResultError, ResultOptions, mark_comparison, mark_regions};
-use pdfcer_core::edit::{CommandKind, EditSession};
+use pdfcer_core::edit::EditSession;
 use pdfcer_gui_base::newcomment::ComparisonMarks;
+use pdfcer_session::kind::CommandKind;
 
 use crate::text::panels::compare as t;
 use pdfcer_gui_base::opendoc::OpenDoc;

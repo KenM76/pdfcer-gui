@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use pdfcer_core::pageops::{
+use pdfcer_pageops::{
     DocumentView, ExtractedPageLabels, PageOpError, SeparationPolicy, SplitCriterion, SplitPart,
 };
 
@@ -67,11 +67,11 @@ pub fn plan(
     if !request.folder.is_dir() {
         return Preview::Refused(t::folder_not_found().to_owned());
     }
-    let parts =
-        match pdfcer_core::pageops::plan_split(view, &request.criterion, &request.template, stem) {
-            Ok(parts) => parts,
-            Err(error) => return Preview::Refused(refusal(&error)),
-        };
+    let parts = match pdfcer_pageops::plan_split(view, &request.criterion, &request.template, stem)
+    {
+        Ok(parts) => parts,
+        Err(error) => return Preview::Refused(refusal(&error)),
+    };
     let mut existing = 0;
     for part in &parts {
         let target = request.folder.join(&part.name);
@@ -165,7 +165,7 @@ fn write(
         trace_failed(0, &why);
         return Err((0, why));
     }
-    let parts = pdfcer_core::pageops::split_with_labels(
+    let parts = pdfcer_pageops::split_with_labels(
         &view,
         &request.criterion,
         &request.template,

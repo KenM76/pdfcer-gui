@@ -1,7 +1,7 @@
 //! # `objectprovider` — front-to-back page object decomposition
 //!
 //! The thin `pdfcer-gui` adapter that plugs `pdfcer-core`'s read-only vector
-//! object model (`pdfcer_core::vector`) into the shell. The shape is fixed:
+//! object model (`pdfcer_vector`) into the shell. The shape is fixed:
 //! this adapter CALLS INTO the object model, which stays GUI-free; the adapter
 //! owns the trait impl and the object model owns none of it.
 //!
@@ -35,12 +35,11 @@ mod alpha;
 use std::sync::Arc;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{
+use pdfcer_model::{page_tree::Page, view::DocumentView};
+use pdfcer_vector::{
     Bounds, FormMarquee, HitTarget, MarqueeMode, Matrix, PageObjects, Point, VectorObject,
     decompose_page, hit_test_rect_deep,
 };
-use pdfcer_model::page_tree::Page;
-use pdfcer_model::view::DocumentView;
 
 use crate::objectsummary::{ObjectSummary, describe_object};
 use pdfcer_render::tiny_skia::{Point as SkPoint, Transform};
@@ -335,7 +334,7 @@ impl ObjectModelProvider {
         let Some(pdf) = self.canvas_to_pdf(point) else {
             return Vec::new();
         };
-        pdfcer_core::vector::hit_test_subpaths(&self.objects, object, pdf, resolve(tolerance))
+        pdfcer_vector::hit_test_subpaths(&self.objects, object, pdf, resolve(tolerance))
     }
 
     /// What kind of part the object at `index` is decomposed into, or `None`
@@ -394,7 +393,7 @@ impl ObjectModelProvider {
         let Some(pdf) = self.canvas_to_pdf(point) else {
             return Vec::new();
         };
-        pdfcer_core::vector::hit_test_text_runs(&self.objects, object, pdf, resolve(tolerance))
+        pdfcer_vector::hit_test_text_runs(&self.objects, object, pdf, resolve(tolerance))
     }
 
     /// How many runs the text object at `object` has, or `0` for anything
@@ -429,15 +428,15 @@ impl ObjectModelProvider {
         // And a single-run object deletes the whole text object, which the
         // core verb allows unconditionally.
         t.runs.len() > 1
-            && t.runs.get(run + 1).is_some_and(|next| {
-                next.positioned_by == pdfcer_core::vector::RunPositioning::Inherited
-            })
+            && t.runs
+                .get(run + 1)
+                .is_some_and(|next| next.positioned_by == pdfcer_vector::RunPositioning::Inherited)
     }
 
     /// A subpath's bounds in **canvas** space, for drawing its outline.
     #[must_use]
     pub fn subpath_bounds_canvas(&self, object: usize, subpath: usize) -> Option<Rect> {
-        let b = pdfcer_core::vector::subpath_bounds(&self.objects, object, subpath)?;
+        let b = pdfcer_vector::subpath_bounds(&self.objects, object, subpath)?;
         self.pdf_bounds_to_canvas(b)
     }
 

@@ -17,9 +17,10 @@ fn colour_key(colour: pdfcer_forms::annot_author::Color) -> String {
 use std::ops::{Deref, DerefMut};
 
 use crate::funnel::Funnel;
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
 #[cfg(test)]
 use pdfcer_dimension::{DimStandard, DimensionId, ScaleState, Unit};
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -145,7 +146,7 @@ fn add_group(
                 session.history().undo_depth()
             )
         });
-        Ok::<_, pdfcer_core::edit::EditError>(Vec::new())
+        Ok::<_, pdfcer_edit_error::EditError>(Vec::new())
     });
     if let (true, Some(id)) = (author_into, created) {
         crate::measure::queue_active_group(id);
@@ -177,7 +178,7 @@ fn add_group_like(doc: &mut DimDoc<'_>, name: &str, template: pdfcer_dimension::
                 )
             });
         }
-        Ok::<_, pdfcer_core::edit::EditError>(Vec::new())
+        Ok::<_, pdfcer_edit_error::EditError>(Vec::new())
     });
 }
 
@@ -310,8 +311,8 @@ pub fn apply(doc: &mut OpenDoc, funnel: Funnel<EditError>, action: DimensionActi
 }
 
 /// The trace token for a linear ce dimension's direction.
-const fn constraint_token(c: pdfcer_core::vector::AxisConstraint) -> &'static str {
-    use pdfcer_core::vector::AxisConstraint as A;
+const fn constraint_token(c: pdfcer_vector::AxisConstraint) -> &'static str {
+    use pdfcer_vector::AxisConstraint as A;
     match c {
         A::Aligned => "aligned",
         A::Horizontal => "horizontal",

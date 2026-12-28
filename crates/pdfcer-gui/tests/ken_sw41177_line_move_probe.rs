@@ -62,8 +62,8 @@
 //! ```
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::vector::{Point, SplitGranularity, TextObject, TextPreview, VectorObject};
 use pdfcer_model::document::Document;
+use pdfcer_vector::{Point, SplitGranularity, TextObject, TextPreview, VectorObject};
 
 /// The pick tolerance, in page units. The shell derives its own from the
 /// zoom; on a 1,584 pt sheet fitted to about a thousand pixels one pixel is
@@ -155,11 +155,11 @@ fn aim(session: &EditSession) -> Option<(usize, Point)> {
 fn locate(session: &mut EditSession) -> Option<(usize, usize, usize, Point)> {
     let (page, point) = aim(session)?;
     let model = session.objects_mut().page_objects(page).ok()?;
-    for object in pdfcer_core::vector::hit_test_point_all(&model, point, TOLERANCE) {
+    for object in pdfcer_vector::hit_test_point_all(&model, point, TOLERANCE) {
         if !matches!(model.objects.get(object), Some(VectorObject::Text(_))) {
             continue;
         }
-        let runs = pdfcer_core::vector::hit_test_text_runs(&model, object, point, TOLERANCE);
+        let runs = pdfcer_vector::hit_test_text_runs(&model, object, point, TOLERANCE);
         if let Some(&run) = runs.first() {
             return Some((page, object, run, point));
         }
@@ -204,7 +204,7 @@ fn how_his_line_is_positioned_and_where_a_line_split_would_cut() {
     let hi = (first + 7).min(text.runs.len());
     println!("\n  run | positioned_by | move refusal | llx      | lly      | text");
     for r in lo..hi {
-        let refusal = pdfcer_core::vector::edit::text_run_move_refusal(text, r)
+        let refusal = pdfcer_vector::edit::text_run_move_refusal(text, r)
             .map_or_else(|| "—  (would be planned)".to_owned(), |e| format!("{e:?}"));
         let b = text.runs[r].bounds;
         let mark = if r == run { '*' } else { ' ' };
@@ -559,8 +559,8 @@ fn whether_the_escape_remedy_reaches_a_verb_that_moves_a_whole_text_object() {
     match session.objects_mut().transform_objects(
         page,
         &[object],
-        pdfcer_core::vector::Matrix::IDENTITY,
-        pdfcer_core::vector::TransformOptions::default(),
+        pdfcer_vector::Matrix::IDENTITY,
+        pdfcer_vector::TransformOptions::default(),
     ) {
         Ok(_) => println!("transform_objects on text object {object}: OK"),
         Err(e) => println!("transform_objects on text object {object}: REFUSED — {e}"),
@@ -596,8 +596,7 @@ fn how_many_lines_weld_pieces_that_are_separated_by_clear_space() {
             let VectorObject::Text(text) = object else {
                 continue;
             };
-            let cuts =
-                pdfcer_core::vector::edit::text_object_split_points(text, SplitGranularity::Line);
+            let cuts = pdfcer_vector::edit::text_object_split_points(text, SplitGranularity::Line);
             let mut starts = vec![0usize];
             starts.extend_from_slice(&cuts);
             let mut multi = 0usize;

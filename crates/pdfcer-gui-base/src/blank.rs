@@ -9,8 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/blank.md`.
 
-use pdfcer_model::document::Document;
-use pdfcer_model::page_tree::Page;
+use pdfcer_model::{document::Document, page_tree::Page};
 
 /// **The blank document, as bytes.**
 pub const TEMPLATE: &[u8] = include_bytes!("assets/blank-a4.pdf");
@@ -169,7 +168,7 @@ pub fn picture_page(image: &pdfcer_import::image_import::ImportedImage) -> Resul
         .map_err(|e| e.to_string())?;
     session
         .import_mut()
-        .add_image(&pdfcer_core::edit::NewImage::new(0, sheet, image))
+        .add_image(&pdfcer_import::image_author::NewImage::new(0, sheet, image))
         .map_err(|e| e.to_string())?;
     let (bytes, _report) = session
         .to_full_bytes(&pdfcer_model::writer::SaveOptions::identity())
@@ -209,7 +208,7 @@ pub fn text_pages(
     // that page, and it goes once the text's pages follow it.
     let report = session
         .text_mut()
-        .place_text(text, template, pdfcer_core::pageops::InsertPosition::End)
+        .place_text(text, template, pdfcer_pageops::InsertPosition::End)
         .map_err(TextPagesError::Refused)?;
     session
         .page_ops_mut()

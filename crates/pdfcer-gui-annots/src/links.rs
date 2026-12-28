@@ -6,7 +6,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/links.md`.
 
-use pdfcer_core::edit::{EditError, LinkBorder, LinkTarget};
+use pdfcer_core::edit::{LinkBorder, LinkTarget};
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::linkaction::LinkAction;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Rect;

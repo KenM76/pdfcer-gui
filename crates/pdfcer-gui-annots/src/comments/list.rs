@@ -41,7 +41,7 @@ pub(crate) struct Outcome {
     /// future reader to queue two edits that would each bump the epoch under the
     /// other. Kept beside `verb` rather than inside `RowSink` so this feature
     /// adds nothing to that struct — see `reviewstate::RowStatusCtx`.
-    pub(crate) status_verb: Option<(ObjId, pdfcer_core::edit::ReviewState)>,
+    pub(crate) status_verb: Option<(ObjId, pdfcer_vector::annot_review::ReviewState)>,
     pub(crate) status_published: bool,
     /// The same, for the *Reply* control. See `RowSink::reply_published` for
     /// why it is a second flag rather than a second use of the first.

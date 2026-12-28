@@ -83,12 +83,12 @@ pub(crate) fn rotate(doc: &mut AnnotDoc<'_>, id: ObjId, pivot: (f64, f64), degre
 }
 
 /// **The engine's rectangle rule as a stable single-word token**, for the trace.
-const fn rect_rule_token(rule: pdfcer_core::edit::RectDerivation) -> &'static str {
+const fn rect_rule_token(rule: pdfcer_annot::annot_change::RectDerivation) -> &'static str {
     // ui-text-exempt: trace tokens, never displayed in the UI.
     match rule {
-        pdfcer_core::edit::RectDerivation::Artwork => "artwork",
-        pdfcer_core::edit::RectDerivation::Geometry => "geometry",
-        pdfcer_core::edit::RectDerivation::PreviousRect => "previous-rect",
+        pdfcer_annot::annot_change::RectDerivation::Artwork => "artwork",
+        pdfcer_annot::annot_change::RectDerivation::Geometry => "geometry",
+        pdfcer_annot::annot_change::RectDerivation::PreviousRect => "previous-rect",
         _ => "other",
     }
 }
@@ -195,7 +195,7 @@ pub(crate) fn rotate_dimension(
 
 /// Which worded refusal an `EditError` from either rotation verb becomes.
 pub(crate) fn refusal_for(
-    error: &pdfcer_core::edit::EditError,
+    error: &pdfcer_edit_error::EditError,
 ) -> crate::text::rotating::RotateRefusal {
     use crate::text::rotating::RotateRefusal;
     match error {
@@ -204,10 +204,10 @@ pub(crate) fn refusal_for(
         // keeps excluding `/Widget` — which is exactly why it is worded: if
         // this sentence ever appears, the routing has broken, and a broken
         // route with a sentence is a bug report rather than a dead handle.
-        pdfcer_core::edit::EditError::AnnotationMoveWrongVerb { .. } => RotateRefusal::WrongVerb,
+        pdfcer_edit_error::EditError::AnnotationMoveWrongVerb { .. } => RotateRefusal::WrongVerb,
         // The one an operator meets on an ordinary file and cannot guess at:
         // a signed drawing looks exactly like an unsigned one on the canvas.
-        pdfcer_core::edit::EditError::CertificationForbidsChange { .. } => RotateRefusal::Certified,
+        pdfcer_edit_error::EditError::CertificationForbidsChange { .. } => RotateRefusal::Certified,
         _ => RotateRefusal::Other,
     }
 }

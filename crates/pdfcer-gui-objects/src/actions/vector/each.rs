@@ -20,7 +20,7 @@ pub(super) fn move_each(
     host.edit.run_on_page(doc, "move-each", page, n, |session| {
         let said = session.objects_mut().move_objects_each(page, moves)?;
         moved = n;
-        Ok::<_, pdfcer_core::edit::EditError>(said)
+        Ok::<_, pdfcer_edit_error::EditError>(said)
     });
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -52,7 +52,7 @@ pub(super) fn move_each_in_form(
                 .objects_mut()
                 .move_objects_each_in_form(page, moves)?;
             moved = n;
-            Ok::<_, pdfcer_core::edit::EditError>(outcome.disclosures)
+            Ok::<_, pdfcer_edit_error::EditError>(outcome.disclosures)
         });
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -66,7 +66,7 @@ pub(super) fn transform_each(
     host: &crate::actions::Host,
     doc: &mut pdfcer_gui_base::opendoc::OpenDoc,
     page: usize,
-    transforms: &[(usize, pdfcer_core::vector::Matrix)],
+    transforms: &[(usize, pdfcer_vector::Matrix)],
     gesture: &'static str,
 ) {
     let n = transforms.len();
@@ -78,7 +78,7 @@ pub(super) fn transform_each(
                 .transform_objects_each(
                     page,
                     transforms,
-                    pdfcer_core::vector::TransformOptions::default(),
+                    pdfcer_vector::TransformOptions::default(),
                 )
                 .map(|outcome| {
                     transformed = outcome.objects_transformed;

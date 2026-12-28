@@ -5,8 +5,8 @@
 
 use egui::Pos2;
 
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::DimensionKind;
+use pdfcer_vector::Point;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::measure::place::Placing;
@@ -135,7 +135,7 @@ impl PerimeterPick {
     pub fn area_points(&self, pointer: Option<Point>) -> f64 {
         let mut points = self.points.clone();
         points.extend(pointer);
-        pdfcer_core::vector::polygon_area(&points)
+        pdfcer_vector::polygon_area(&points)
     }
 
     /// The total length of the picked segments in **page points**, including

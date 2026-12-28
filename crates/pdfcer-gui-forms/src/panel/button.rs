@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/panel/button.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::{ButtonAction, ButtonActionState, NamedAction, ResetScope};
+use pdfcer_forms::field_action::{ButtonAction, ButtonActionState, NamedAction, ResetScope};
 use pdfcer_forms::forms::Field;
 
 use crate::text::buttonaction as t;
@@ -218,7 +218,7 @@ mod tests {
     fn a_goto_seeds_the_box_one_based() {
         let does = from_core(&ButtonAction::GoToPage {
             page_index: 4,
-            view: pdfcer_core::edit::PageView::WholePage,
+            view: pdfcer_forms::field_action::PageView::WholePage,
         });
         assert_eq!(does.kind, ButtonDoesKind::GoToPage);
         assert_eq!(does.page_number, "5");

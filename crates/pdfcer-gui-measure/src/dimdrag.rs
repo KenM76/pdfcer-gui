@@ -70,8 +70,8 @@
 //!   wrong.
 
 use egui::Rect;
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::{DimensionId, DimensionKind};
+use pdfcer_vector::Point;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -368,7 +368,7 @@ pub struct VertexDrag {
     /// is the **same candidate** the release commits — one derivation, which is
     /// the rule `measure::Resolved` exists to enforce and the reason a snap
     /// marker once sat away from the point it described for four days.
-    pub snap: Option<pdfcer_core::vector::snap::SnapCandidate>,
+    pub snap: Option<pdfcer_vector::snap::SnapCandidate>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -545,7 +545,7 @@ struct CountEdit<'a> {
     session: &'a pdfcer_core::edit::EditSession,
     /// What the new corner is snapping to, if anything. Carried through for an
     /// insert and dropped for a remove, which has no destination to snap.
-    snap: Option<pdfcer_core::vector::snap::SnapCandidate>,
+    snap: Option<pdfcer_vector::snap::SnapCandidate>,
     /// Where the release's one action goes.
     actions: &'a mut Vec<Action>,
 }
@@ -562,9 +562,9 @@ fn preview_of(points: &[Point], closed: bool) -> Vec<(Point, Point)> {
 }
 
 /// Which of the shell's three sentences an engine refusal is.
-fn refusal_for(error: &pdfcer_core::edit::EditError) -> crate::text::measure::VertexEditRefusal {
+fn refusal_for(error: &pdfcer_edit_error::EditError) -> crate::text::measure::VertexEditRefusal {
     use crate::text::measure::VertexEditRefusal as R;
-    use pdfcer_core::edit::EditError as E;
+    use pdfcer_edit_error::EditError as E;
     match error {
         E::PerimeterWouldBeDegenerate { .. } => R::WouldLeaveTooFew,
         E::DimensionVertexCountFixed { .. } => R::CountFixed,
@@ -593,11 +593,11 @@ fn count_edit(edit: CountEdit<'_>) -> Option<VertexDrag> {
         // is recoverable, and a panic here would take the window with it during
         // a drag.
         VertexIntent::Move => return None,
-        VertexIntent::Insert => pdfcer_core::edit::VertexEdit::Insert {
+        VertexIntent::Insert => pdfcer_dimension::verbs::VertexEdit::Insert {
             after: index,
             at: target,
         },
-        VertexIntent::Remove => pdfcer_core::edit::VertexEdit::Remove { index },
+        VertexIntent::Remove => pdfcer_dimension::verbs::VertexEdit::Remove { index },
     };
     if let Err(why) = session.dimensions().vertex_edit_preview(id, planned) {
         if complete {

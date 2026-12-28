@@ -9,10 +9,10 @@
 //! mark's last stroke; the row is then absent and the mark's own Delete is the
 //! route.
 
-use pdfcer_core::edit::{EditError, EditSession, InkEdit};
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::{Point, annot_outcome::InkEdit, snap::SnapCandidate};
 
 use super::menu::{NodePick, RowState};
 use super::{Geometry, NodeDrag, Plan, TRACE_DECLINED, refusal_for};

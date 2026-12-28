@@ -7,12 +7,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/pick.md`.
 
-use pdfcer_core::vector::linepick::{ParallelPolicy, PickedLine};
-use pdfcer_core::vector::{AxisConstraint, Point, constrained_second_point, measured_length};
 use pdfcer_dimension::{
     CentreLineAuthoring, CentreLineRefusal, DEFAULT_CENTRE_LINE_OVERSHOOT, DimensionKind,
     TwoLineAuthoring, TwoLinePlacement, TwoLineRefusal, author_centre_line, author_from_two_lines,
 };
+use pdfcer_vector::linepick::{ParallelPolicy, PickedLine};
+use pdfcer_vector::{AxisConstraint, Point, constrained_second_point, measured_length};
 
 /// The circular pick set lives in [`super::circpick`] and is re-exported
 /// here.
@@ -664,7 +664,7 @@ mod tests {
     /// A picked line with its pick point at the midpoint.
     fn picked(sx: f64, sy: f64, ex: f64, ey: f64) -> PickedLine {
         PickedLine {
-            target: pdfcer_core::vector::hit::HitTarget::Object(0),
+            target: pdfcer_vector::hit::HitTarget::Object(0),
             subpath: 0,
             segment: 0,
             start: p(sx, sy),

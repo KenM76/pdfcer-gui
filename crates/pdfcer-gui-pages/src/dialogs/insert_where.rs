@@ -5,7 +5,7 @@
 //! different things in the two dialogs.
 
 use egui::Ui;
-use pdfcer_core::pageops::InsertPosition;
+use pdfcer_pageops::InsertPosition;
 
 use crate::text::pages as t;
 

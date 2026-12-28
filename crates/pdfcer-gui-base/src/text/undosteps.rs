@@ -2,7 +2,7 @@
 //! *Undo move comment (Ctrl+Z)*. The engine reports the kind
 //! ([`CommandKind`]); the wording is the shell's.
 
-use pdfcer_core::edit::CommandKind;
+use pdfcer_session::kind::CommandKind;
 
 /// The step's name in lower case, or `None` for a kind this table has not
 /// worded (the engine's enum is `#[non_exhaustive]`).

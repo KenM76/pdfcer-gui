@@ -73,10 +73,10 @@ pub fn of(
         .into_iter()
         .filter_map(|run| model.provenance(GlyphRef::new(run, 0)))
         .filter_map(
-            |p| match pdfcer_core::vector::text_locate::locate_text_run(objects, p) {
-                Some(pdfcer_core::vector::text_locate::TextRunRef::Page {
-                    object_index, ..
-                }) => Some(object_index),
+            |p| match pdfcer_vector::text_locate::locate_text_run(objects, p) {
+                Some(pdfcer_vector::text_locate::TextRunRef::Page { object_index, .. }) => {
+                    Some(object_index)
+                }
                 _ => None,
             },
         )

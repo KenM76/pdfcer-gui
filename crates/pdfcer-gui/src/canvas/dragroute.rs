@@ -47,7 +47,7 @@ pub struct Previews {
     /// [`Self::shape`] is `None` on that frame, so the two never both speak.
     pub hold: Option<crate::canvas::shapes::ShapePreview>,
     /// A ce dimension redrawn at its new placement, in page space.
-    pub dimension: Option<Vec<(pdfcer_core::vector::Point, pdfcer_core::vector::Point)>>,
+    pub dimension: Option<Vec<(pdfcer_vector::Point, pdfcer_vector::Point)>>,
     /// The engine's bake of that dimension, drawn in place of
     /// [`Self::dimension`] whenever it can be.
     pub dimension_baked: Option<crate::canvas::dimpreview::Baked>,

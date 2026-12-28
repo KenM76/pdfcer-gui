@@ -38,8 +38,8 @@
 //!   reconstruct by looking.
 
 use egui::{Pos2, Vec2};
-use pdfcer_core::vector::Point;
 use pdfcer_model::page_tree::Page;
+use pdfcer_vector::Point;
 
 use crate::app::actions::Action;
 use crate::canvas::gesture::Phase;
@@ -422,7 +422,7 @@ fn context(
                 .page_objects()
                 .objects
                 .get(i)
-                .is_none_or(|o| pdfcer_core::vector::edit::object_move_refusal(o, i).is_some())
+                .is_none_or(|o| pdfcer_vector::edit::object_move_refusal(o, i).is_some())
         }),
         part_kind: entered.and_then(|target| provider.part_kind_of(target)),
         run_move: run_move(selection, page, provider),

@@ -413,7 +413,7 @@ pub enum AnnotAction {
         /// # The guard is THIS SHELL's, not the engine's, and the difference
         /// was measured
         ///
-        /// `add_reply`'s own doc comment lists *"[`pdfcer_core::edit::EditError::MarkupNoteEmpty`]
+        /// `add_reply`'s own doc comment lists *"[`pdfcer_edit_error::EditError::MarkupNoteEmpty`]
         /// and the note's own validation"* among its errors. **That variant
         /// does not exist.** Measured 2026-09-06 against the pinned engine at
         /// `d2ea5de`: `MarkupNoteEmpty` occurs exactly once in the whole crate
@@ -489,7 +489,7 @@ pub enum AnnotAction {
     // reason is `canvas::dimdrag::VertexIntent`'s: the three reach **three
     // different engine wrappers**, and the one thing that must never happen on
     // this canvas is a gesture aimed at the wrong verb. A single variant
-    // carrying `pdfcer_core::edit::VertexEdit` would compile, would be shorter,
+    // carrying `pdfcer_dimension::verbs::VertexEdit` would compile, would be shorter,
     // and would put the engine's own enum on this shell's action bus — where a
     // future `VertexEdit` variant would arrive as a silent `..` match rather
     // than as a compile error.
@@ -539,7 +539,7 @@ pub enum AnnotAction {
         /// The node the new one goes after.
         after: usize,
         /// Where it goes, in page space (PDF user space, y-up).
-        at: pdfcer_core::vector::Point,
+        at: pdfcer_vector::Point,
     },
     /// **Take a node away.** `EditSession::remove_annotation_vertex`.
     ///
@@ -624,7 +624,7 @@ pub enum AnnotAction {
         /// The point the new one goes after, within that stroke.
         after: usize,
         /// Where it goes, in page space (PDF user space, y-up).
-        at: pdfcer_core::vector::Point,
+        at: pdfcer_vector::Point,
     },
     /// **Take one point out of one stroke.** `EditSession::remove_ink_point`.
     ///
@@ -753,7 +753,7 @@ pub enum AnnotAction {
         /// engine's own words are *"an override set, not a replacement"*.
         ///
         /// Boxed: the engine's override set outweighs every other variant.
-        style: Box<pdfcer_core::edit::TextAnnotStyle>,
+        style: Box<pdfcer_forms::annot_author::restyle::TextAnnotStyle>,
     },
     /// **Set or remove any annotation's `/CA`** through
     /// `EditSession::set_annot_opacity`, which writes the dictionary only.
@@ -761,7 +761,7 @@ pub enum AnnotAction {
         /// The annotation, by stable object id.
         id: pdfcer_model::object::ObjId,
         /// The new opacity in 0..=1, or `Clear` to remove `/CA`.
-        opacity: pdfcer_core::edit::StyleEdit<f64>,
+        opacity: pdfcer_forms::annot_author::restyle::StyleEdit<f64>,
     },
     /// **Recolour a caret, attachment, sound or screen mark's icon** through
     /// `EditSession::set_marker_style`. `redraw_as_plain` replaces an icon

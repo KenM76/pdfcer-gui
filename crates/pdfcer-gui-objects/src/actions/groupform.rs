@@ -9,7 +9,7 @@
 //! are found again by the group they are now inside; after Ungroup the
 //! selection is cleared.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 
 use crate::text::grouping as words;
 use pdfcer_gui_base::canvastarget::TargetId;

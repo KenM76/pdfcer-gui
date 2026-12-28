@@ -251,8 +251,8 @@ pub(super) fn rows(ui: &mut egui::Ui, doc: &OpenDoc, listing: &Listing, actions:
 const REGION_PREFIX: &str = "tab-order.register."; // ui-text-exempt: trace region name, never displayed
 
 /// A one-word name for a refusal, for the trace only.
-fn refusal_kind(error: &pdfcer_core::edit::EditError) -> &'static str {
-    use pdfcer_core::edit::EditError as E;
+fn refusal_kind(error: &pdfcer_edit_error::EditError) -> &'static str {
+    use pdfcer_edit_error::EditError as E;
     match error {
         // ui-text-exempt: trace field values, never displayed
         E::WidgetHasNoFieldIdentity { .. } => "no-identity",
@@ -262,8 +262,8 @@ fn refusal_kind(error: &pdfcer_core::edit::EditError) -> &'static str {
 }
 
 /// The hover on a Register control the preview says would refuse.
-fn refusal_hint(error: &pdfcer_core::edit::EditError) -> &'static str {
-    use pdfcer_core::edit::EditError as E;
+fn refusal_hint(error: &pdfcer_edit_error::EditError) -> &'static str {
+    use pdfcer_edit_error::EditError as E;
     use pdfcer_forms::forms_author::FormAuthorError as A;
     match error {
         E::WidgetHasNoFieldIdentity { .. } => t::tab_order_register_needs_a_name(),
@@ -363,7 +363,7 @@ mod tests {
     /// The catch-all refusal does not invent a reason.
     #[test]
     fn an_unexpected_refusal_says_so_rather_than_guessing() {
-        use pdfcer_core::edit::EditError as E;
+        use pdfcer_edit_error::EditError as E;
         assert_eq!(
             refusal_hint(&E::WidgetHasNoFieldIdentity { id: 3 }),
             t::tab_order_register_needs_a_name()

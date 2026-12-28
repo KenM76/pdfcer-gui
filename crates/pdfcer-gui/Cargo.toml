@@ -506,6 +506,10 @@ pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main", optional = true }
 # saved-view aim and fitting reach, GUI-free (feature `3d`). Its one dependency
 # is `pdfcer-3d`.
 pdfcer-3d-nav = { git = "file:///D:/Dev/pdfcer", branch = "main", optional = true }
+pdfcer-edit-error.workspace = true
+pdfcer-metadata.workspace = true
+pdfcer-pageops.workspace = true
+pdfcer-session.workspace = true
 
 [build-dependencies]
 # embed-resource — puts the application icon inside the executable.

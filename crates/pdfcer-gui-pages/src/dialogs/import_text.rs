@@ -115,7 +115,7 @@ impl ImportTextDialog {
     }
 
     /// The engine's position for the selected radio.
-    const fn insert_position(&self) -> pdfcer_core::pageops::InsertPosition {
+    const fn insert_position(&self) -> pdfcer_pageops::InsertPosition {
         self.position.position(self.current_page)
     }
 

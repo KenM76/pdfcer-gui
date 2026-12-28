@@ -7,8 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/formdraft.md`.
 
-use pdfcer_fonts::fontdata::Std14;
-use pdfcer_fonts::vartext::TextColor;
+use pdfcer_fonts::{fontdata::Std14, vartext::TextColor};
 use pdfcer_forms::forms::MkColor;
 
 use crate::formfieldkind::FormFieldKind;
@@ -44,7 +43,7 @@ pub struct Draft {
     /// The border width in points; `0.0` for no border.
     pub border_width: f64,
     /// The border's `/BS` `/S`: solid, dashed, raised, sunken or underline.
-    pub border_style: pdfcer_core::edit::BorderStyle,
+    pub border_style: pdfcer_annot::style::BorderStyle,
     /// `/MK` `/BG` — what is painted behind the box, or `None` to state
     /// nothing and let the kind's own default stand.
     ///
@@ -155,7 +154,7 @@ impl Draft {
             required: false,
             read_only: false,
             border_width: 1.0,
-            border_style: pdfcer_core::edit::BorderStyle::Solid,
+            border_style: pdfcer_annot::style::BorderStyle::Solid,
             // No background, so a push button keeps its plate. A text or
             // choice field gets a black outline: with no `/BC` it draws no
             // box, and an empty field is then invisible in a reader that
@@ -198,7 +197,7 @@ pub struct FieldLook {
     /// [`Draft::border_width`].
     pub border_width: f64,
     /// [`Draft::border_style`].
-    pub border_style: pdfcer_core::edit::BorderStyle,
+    pub border_style: pdfcer_annot::style::BorderStyle,
     /// [`Draft::background`].
     pub background: Option<MkColor>,
     /// [`Draft::border_color`].
@@ -420,7 +419,7 @@ mod tests {
         mem.remember(&first);
         let look = FieldLook {
             border_width: 3.0,
-            border_style: pdfcer_core::edit::BorderStyle::Dashed,
+            border_style: pdfcer_annot::style::BorderStyle::Dashed,
             background: Some(MkColor::Gray(0.5)),
             border_color: Some(MkColor::Rgb(1.0, 0.0, 0.0)),
             text: TextLook {

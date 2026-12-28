@@ -4,7 +4,7 @@
 
 pub use pdfcer_gui_base::text::images::*;
 
-use pdfcer_core::edit::ImageFit;
+use pdfcer_import::image_author::ImageFit;
 
 use pdfcer_import::image_import::ImageFormat;
 

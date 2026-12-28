@@ -17,8 +17,10 @@
 use std::sync::Arc;
 
 use pdfcer_core::deskew::SkewEstimate;
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_ocr::upscale::Upscale;
+use pdfcer_session::kind::CommandKind;
 
 use pdfcer_gui_base::deskewstep::{DeskewStep, ScanJob};
 use pdfcer_gui_base::opendoc::OpenDoc;

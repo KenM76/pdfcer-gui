@@ -12,9 +12,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/strokestyle.md`.
 
 use egui::Ui;
-use pdfcer_core::vector::{Dash, StrokeStyle, VectorObject};
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::linestyle::{DashReading, LineStyle};
+use pdfcer_vector::{Dash, StrokeStyle, VectorObject};
 
 use super::opacityrow::{self, Alpha};
 use crate::text::strokestyle as t;
@@ -318,10 +318,10 @@ fn trace(subjects: &Subjects, leaves: bool) {
 
 /// Object `index` of `model`'s page list, or of its leaves when `leaves`.
 pub(crate) fn object_of(
-    model: &pdfcer_core::vector::PageObjects,
+    model: &pdfcer_vector::PageObjects,
     index: usize,
     leaves: bool,
-) -> Option<&pdfcer_core::vector::VectorObject> {
+) -> Option<&pdfcer_vector::VectorObject> {
     if leaves {
         model.leaves.get(index).map(|leaf| &leaf.object)
     } else {

@@ -1,12 +1,12 @@
 //! # `objectsummary` — the ONE description of a page object
 //!
-//! Turns a `pdfcer_core::vector::VectorObject` into a small, GUI-shaped
+//! Turns a `pdfcer_vector::VectorObject` into a small, GUI-shaped
 //! **fact record** ([`ObjectSummary`]) that every surface which has to say
 //! *"what is this thing?"* reads.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectsummary.md`.
 
-use pdfcer_core::vector::{
+use pdfcer_vector::{
     Bounds, ImageSource, PaintStyle, Rgb, TextBoundsBasis, TextFont, TextPreview, VectorObject,
 };
 
@@ -138,7 +138,7 @@ pub struct ObjectSummary {
     /// The object's decoded text preview — text objects only, and only when
     /// something was actually recovered (module docs' table).
     ///
-    /// Already capped at `pdfcer_core::vector::MAX_TEXT_PREVIEW_CHARS` by the
+    /// Already capped at `pdfcer_vector::MAX_TEXT_PREVIEW_CHARS` by the
     /// decomposition, which is the MEMORY bound; a display applies its own,
     /// shorter, LINE-LENGTH bound on top (see
     /// [`crate::text::panels::objects::object_row`]). Two caps because they

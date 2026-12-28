@@ -5,7 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/reorder.md`.
 
-use pdfcer_core::edit::{EditError, PageTabs};
+use pdfcer_annot::annot_change::PageTabs;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_forms::actions::reorder as verbs;
 pub use pdfcer_gui_forms::actions::reorder::ArrangeTo;
 use pdfcer_gui_funnel::Funnel;

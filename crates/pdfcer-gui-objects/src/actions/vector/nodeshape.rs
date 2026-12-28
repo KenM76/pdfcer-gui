@@ -3,8 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/vector/nodeshape.md`.
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
-use pdfcer_core::vector::{NodeKind, SegmentKind, VectorEditError};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_session::kind::CommandKind;
+use pdfcer_vector::{NodeKind, SegmentKind, VectorEditError};
 
 use crate::text::nodeshape as words;
 use pdfcer_gui_base::canvastarget::TargetId;

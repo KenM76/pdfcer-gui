@@ -6,9 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/annotnodes/menu.md`.
 
-use pdfcer_core::edit::EditError;
-use pdfcer_core::vector::Point;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::Point;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;

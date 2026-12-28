@@ -38,7 +38,7 @@
 //!   pdfcer authored.
 
 use egui::{Pos2, Vec2};
-use pdfcer_core::vector::{Handle, Point};
+use pdfcer_vector::{Handle, Point};
 
 use crate::app::actions::{Action, VectorAction};
 use crate::canvas::gesture::Phase;

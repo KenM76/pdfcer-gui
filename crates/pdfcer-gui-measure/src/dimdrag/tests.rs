@@ -36,7 +36,7 @@
 #![cfg(test)]
 
 use super::*;
-use pdfcer_core::vector::AxisConstraint;
+use pdfcer_vector::AxisConstraint;
 
 fn horizontal() -> DimensionKind {
     DimensionKind::Linear {
@@ -372,8 +372,8 @@ fn the_closing_segment_can_take_a_corner_too() {
 /// point, and the leader turns to face it.
 #[test]
 fn a_circular_label_drag_lands_where_it_is_dropped() {
-    use pdfcer_core::vector::Point;
     use pdfcer_dimension::FitCircle;
+    use pdfcer_vector::Point;
     let fit = FitCircle {
         center: Point::new(100.0, 100.0),
         radius: 20.0,

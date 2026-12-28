@@ -97,7 +97,7 @@ pub fn replace_placed(page: usize) -> String {
 /// engine's `appearance_rebaked` — so the question is asked in one place
 /// rather than two. `subtype` is `pdfcer-core`'s own `Annotation::subtype_label`
 /// output, reaching this shell as
-/// [`pdfcer_core::edit::MarkupNoteChange::subtype`]: the raw `/Subtype` name,
+/// [`pdfcer_forms::verbs::markup_author::MarkupNoteChange::subtype`]: the raw `/Subtype` name,
 /// not a label of ours.
 ///
 /// # Why the answer is `FreeText` and NOT the other two note-bearing kinds

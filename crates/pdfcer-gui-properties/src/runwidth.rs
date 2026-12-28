@@ -8,8 +8,8 @@
 //! missing metrics) comes back as a refusal on the status line.
 
 use egui::Ui;
-use pdfcer_core::vector::{VectorEditError, VectorObject, text_run_width_refusal};
 use pdfcer_gui_base::entry;
+use pdfcer_vector::{VectorEditError, VectorObject, text_run_width_refusal};
 
 use crate::text::panels::properties as t;
 use pdfcer_gui_base::appaction::Action;

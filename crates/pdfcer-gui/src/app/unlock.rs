@@ -47,7 +47,7 @@ pub trait Refusal {
     fn encrypted(&self) -> bool;
 }
 
-impl Refusal for pdfcer_core::edit::EditError {
+impl Refusal for pdfcer_edit_error::EditError {
     fn encrypted(&self) -> bool {
         matches!(self, Self::DocumentEncrypted)
     }
@@ -111,7 +111,7 @@ impl Refusal for pdfcer_core::text_edit::BlockEditError {
 
 impl Refusal for pdfcer_core::text_edit::SessionError {
     fn encrypted(&self) -> bool {
-        self.downcast_ref::<pdfcer_core::edit::EditError>()
+        self.downcast_ref::<pdfcer_edit_error::EditError>()
             .is_some_and(Refusal::encrypted)
     }
 }

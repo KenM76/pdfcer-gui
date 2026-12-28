@@ -8,8 +8,8 @@
 //! only one factor. The candidates are `PageOps::matching_measures(factor)`.
 
 use egui::Ui;
-use pdfcer_core::pageops::{MatchingMeasure, ScaleRequest, SharedMeasure, SharedMeasureFinding};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_pageops::{MatchingMeasure, ScaleRequest, SharedMeasure, SharedMeasureFinding};
 
 use crate::text::page_scale as t;
 

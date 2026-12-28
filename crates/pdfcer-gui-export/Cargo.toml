@@ -31,3 +31,5 @@ pdfcer-structure.workspace = true
 pdfcer-text.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-vector.workspace = true
+pdfcer-region.workspace = true

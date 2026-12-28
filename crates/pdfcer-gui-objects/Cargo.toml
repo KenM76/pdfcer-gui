@@ -31,6 +31,10 @@ pdfcer-dimension.workspace = true
 pdfcer-import.workspace = true
 pdfcer-model.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-edit-error.workspace = true
+pdfcer-session.workspace = true
+pdfcer-text-edit.workspace = true
+pdfcer-vector.workspace = true
 
 [features]
 # `svg-import`: placing an SVG as vector content (`Picture::Svg`).

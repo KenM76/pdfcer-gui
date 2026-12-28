@@ -9,9 +9,9 @@ use egui::{Align, Align2, Layout, Pos2, Rect, Vec2};
 
 use crate::find::{FindOptions, FindRequest, FindState, Readout, Step};
 use crate::text::find as t;
-use pdfcer_core::edit::WordBoundary;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::Status;
+use pdfcer_text_edit::search::WordBoundary;
 
 // ---------------------------------------------------------------------------
 // Geometry — see the "the width is fixed" section of the module docs

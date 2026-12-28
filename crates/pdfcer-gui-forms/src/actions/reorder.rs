@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/reorder.md`.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 use pdfcer_model::object::ObjId;
@@ -65,7 +65,7 @@ pub fn set_page_tabs(
     doc: &mut OpenDoc,
     funnel: Funnel<EditError>,
     page: usize,
-    tabs: pdfcer_core::edit::PageTabs,
+    tabs: pdfcer_annot::annot_change::PageTabs,
 ) {
     let chosen = crate::panel::tab_order::choice_name(&tabs);
     funnel.run(doc, "set-page-tabs", page, 1, |session| {

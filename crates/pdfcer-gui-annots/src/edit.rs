@@ -111,7 +111,7 @@ pub fn resize(
         doc: &AnnotDoc<'_>,
         id: ObjId,
         modifiers: pdfcer_gui_base::scaling::Modifiers,
-    ) -> (pdfcer_core::edit::ResizeOptions, bool) {
+    ) -> (pdfcer_vector::annot_review::ResizeOptions, bool) {
         let is_stamp = doc.selection.annot().is_some_and(|a| {
             a.target.id == id
                 && doc.pages.get(a.target.page).is_some_and(|page| {
@@ -135,7 +135,7 @@ pub fn resize(
 /// Word a resize refusal that has a remedy; the rest stay trace-only.
 pub(crate) fn record_resize_refusal(
     decline: fn(pdfcer_gui_base::declined::Declined),
-    error: &pdfcer_core::edit::EditError,
+    error: &pdfcer_edit_error::EditError,
 ) {
     // **The refusal is caught here and worded**, rather than
     // being left to `vector_edit`'s generic arm, which traces the
@@ -161,7 +161,7 @@ pub(crate) fn record_resize_refusal(
     // `EditError`'s `Display` would route diagnostic prose into the
     // UI — the thing `check-ui-strings`' exclusion 3 names in as
     // many words.
-    if let pdfcer_core::edit::EditError::ResizeAppearanceNotRebuildable {
+    if let pdfcer_edit_error::EditError::ResizeAppearanceNotRebuildable {
         uniform: was_uniform,
         ..
     } = error
@@ -176,7 +176,7 @@ pub(crate) fn record_resize_refusal(
     // sticky's canvas grips are move-only. `subtype == "Text"` is
     // the engine's own test for which of `resize_annotation`'s two
     // `why` sentences it chose.
-    if let pdfcer_core::edit::EditError::ResizeFixedSizeMarker { subtype, .. } = error {
+    if let pdfcer_edit_error::EditError::ResizeFixedSizeMarker { subtype, .. } = error {
         decline(Declined::ResizeFixedSizeMarker {
             by_flag: subtype != "Text",
         });
@@ -184,14 +184,14 @@ pub(crate) fn record_resize_refusal(
 }
 
 /// What a resize owes the status line besides itself.
-pub(crate) fn resize_notes(outcome: &pdfcer_core::edit::AnnotationResize) -> Vec<String> {
+pub(crate) fn resize_notes(outcome: &pdfcer_vector::annot_review::AnnotationResize) -> Vec<String> {
     let mut notes = Vec::new();
     if outcome.stroke_width.is_none() {
         notes.push(crate::text::markup::stroke_width_unchanged());
     }
     if matches!(
         outcome.appearance,
-        pdfcer_core::edit::ResizedAppearance::CarriedDistorted
+        pdfcer_vector::annot_review::ResizedAppearance::CarriedDistorted
     ) {
         notes.push(crate::text::markup::appearance_distorted());
     }

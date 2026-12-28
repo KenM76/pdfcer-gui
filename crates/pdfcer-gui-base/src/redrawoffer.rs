@@ -10,8 +10,7 @@
 //! An offer belongs to one annotation: the panel shows it only while that
 //! annotation is selected, and a later successful restyle of it clears it.
 
-use pdfcer_core::edit::TextAnnotStyle;
-use pdfcer_forms::annot_author::Color;
+use pdfcer_forms::{annot_author::Color, annot_author::restyle::TextAnnotStyle};
 use pdfcer_model::object::ObjId;
 
 use crate::annotaction::AnnotAction;
@@ -63,8 +62,8 @@ impl RedrawOffer {
     /// The offer for an engine refusal, or `None` when the refusal is not one
     /// a redraw answers.
     #[must_use]
-    pub fn of(error: &pdfcer_core::edit::EditError, id: ObjId, refused: Refused) -> Option<Self> {
-        use pdfcer_core::edit::EditError as E;
+    pub fn of(error: &pdfcer_edit_error::EditError, id: ObjId, refused: Refused) -> Option<Self> {
+        use pdfcer_edit_error::EditError as E;
         let why = match error {
             E::FreeTextAppearanceForeign { .. } => Why::TextBoxForeign,
             E::FreeTextIsRichText { .. } => Why::TextBoxRich,
@@ -97,7 +96,7 @@ impl RedrawOffer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::edit::EditError;
+    use pdfcer_edit_error::EditError;
 
     const ID: ObjId = ObjId {
         num: 7,

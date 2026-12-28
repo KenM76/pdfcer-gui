@@ -24,7 +24,7 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::pageops::{AssembleReport, ExtractedPageLabels, SeparationPolicy};
+use pdfcer_pageops::{AssembleReport, ExtractedPageLabels, SeparationPolicy};
 
 use pdfcer_gui_base::editdisclosure::record_note;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -35,7 +35,7 @@ use crate::text::extract_pages as t;
 /// **Write the operand pages out as a new standalone document.**
 ///
 /// The whole of [`Action::ExtractPages`], and the one page verb that does not
-/// go anywhere near `vector_edit`: `pdfcer_core::pageops::extract` reads a
+/// go anywhere near `vector_edit`: `pdfcer_pageops::extract` reads a
 /// `DocumentView` and returns bytes. Nothing is mutated, so there is no worker
 /// to cancel, no `Arc::get_mut` to fail, no epoch to bump and no texture to
 /// drop — which is `crate::app::save`'s §2 argument for `file.save_copy`,
@@ -151,7 +151,7 @@ fn write_extract(
     separations: SeparationPolicy,
 ) -> Result<AssembleReport, String> {
     let assembled =
-        pdfcer_core::pageops::extract_with_labels(&doc.session.view(), pages, separations, labels);
+        pdfcer_pageops::extract_with_labels(&doc.session.view(), pages, separations, labels);
     let (bytes, report) = assembled.map_err(|error| {
         crate::diag::trace(|| {
             format!(
@@ -359,8 +359,8 @@ mod tests {
         page: usize,
         group: pdfcer_dimension::GroupId,
     ) -> pdfcer_model::object::ObjId {
-        use pdfcer_core::vector::Point;
         use pdfcer_dimension::DimensionKind;
+        use pdfcer_vector::Point;
         let kind = DimensionKind::Perimeter {
             points: vec![
                 Point::new(100.0, 100.0),

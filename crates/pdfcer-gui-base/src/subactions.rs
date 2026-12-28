@@ -236,14 +236,14 @@ pub enum BookmarkAction {
         clip: Box<pdfcer_annot::outline::OutlineClip>,
         /// Where they go, as an anchor. Never a position — `Move`'s rule, and
         /// its documentation carries why.
-        to: pdfcer_core::edit::OutlinePlacement,
+        to: pdfcer_annot::outline_change::OutlinePlacement,
     },
     /// for two acts.
     Move {
         /// The bookmark being moved, together with everything filed under it.
         item: ObjId,
         /// Where it is going, as an anchor. Never a position.
-        to: pdfcer_core::edit::OutlinePlacement,
+        to: pdfcer_annot::outline_change::OutlinePlacement,
     },
     /// **Expand or collapse a bookmark** — flip the sign on its `/Count`.
     ///
@@ -322,7 +322,7 @@ pub enum FileAction {
         /// Where the new pages land, in the engine's own vocabulary — the same
         /// field `pdfcer_gui::app::actions::pages::PageAction::InsertPagesFromFile`
         /// carries, verbatim and for the same reason.
-        position: pdfcer_core::pageops::InsertPosition,
+        position: pdfcer_pageops::InsertPosition,
     },
 }
 /// Everything the operator can ask of the document's **set of pages**.
@@ -334,7 +334,7 @@ pub enum PageAction {
     ///
     /// # Why this is an editing verb and not an open
     ///
-    /// `pdfcer_core::pageops::insert` also inserts pages, and returns the bytes
+    /// `pdfcer_pageops::insert` also inserts pages, and returns the bytes
     /// of a **new document**. Wiring that would have meant replacing
     /// `OpenDoc::session` wholesale, which discards the undo stack — invisible
     /// in any test that checks page counts, and visible the first time an
@@ -384,12 +384,12 @@ pub enum PageAction {
         pages: Vec<usize>,
         /// Where they land, in the engine's own vocabulary.
         ///
-        /// `pdfcer_core::pageops::InsertPosition` directly rather than a
+        /// `pdfcer_pageops::InsertPosition` directly rather than a
         /// local enum mapped at the boundary. Four choices — `Start`, `End`,
         /// `Before(n)`, `After(n)` — and a second spelling of them would be a
         /// second place for "before" and "after" to drift, where the drift is
         /// silent because both compile and both insert *somewhere*.
-        position: pdfcer_core::pageops::InsertPosition,
+        position: pdfcer_pageops::InsertPosition,
     },
     /// **Insert `count` blank pages of one size**, as one undo step.
     ///
@@ -404,7 +404,7 @@ pub enum PageAction {
         /// How many sheets; at least 1.
         count: usize,
         /// Where they land, as [`Self::InsertPagesFromFile`]'s field.
-        position: pdfcer_core::pageops::InsertPosition,
+        position: pdfcer_pageops::InsertPosition,
     },
     /// **Turn the operand pages by `delta` degrees**, as one undoable command.
     ///
@@ -474,7 +474,7 @@ pub enum PageAction {
         /// 0-based page indices, ascending and unique.
         pages: Vec<usize>,
         /// The displayed sheet size, fit or fill, and the orientation policy.
-        request: pdfcer_core::pageops::ScaleRequest,
+        request: pdfcer_pageops::ScaleRequest,
     },
     /// Bates-number the picked sheets in document order, as one undo step.
     /// `stamp.pages` is the operand set; `first` is the first number.
@@ -516,7 +516,7 @@ pub enum PageAction {
     /// undo step.
     SetPageBoxes {
         /// One edit per page, in page order, no page twice.
-        edits: Vec<pdfcer_core::edit::PageBoxEdit>,
+        edits: Vec<pdfcer_pageops::page_box::PageBoxEdit>,
     },
     /// Crop each page to what it paints, plus `margin_mm` on every side, as
     /// one undo step. A page that paints nothing is left alone and counted.
@@ -627,7 +627,7 @@ pub enum PageAction {
     /// **Write the operand pages out as a new standalone document.**
     ///
     /// Raised by `pages.extract`. The one page verb that changes **no**
-    /// document: `pdfcer_core::pageops::extract` returns the complete bytes of a
+    /// document: `pdfcer_pageops::extract` returns the complete bytes of a
     /// freestanding PDF and the open session is not touched, which is exactly
     /// what the Review mode's stance requires — `crate::panels::pages`' header
     /// quotes the operator: *"an extraction writes a different file."*
@@ -648,7 +648,7 @@ pub enum PageAction {
         /// "extract them in this order"; the panel produces them ascending.
         pages: Vec<usize>,
         /// Whether the new file's pages show the labels they showed here.
-        labels: pdfcer_core::pageops::ExtractedPageLabels,
+        labels: pdfcer_pageops::ExtractedPageLabels,
         /// Delete the pages from this document once the file is written.
         /// Never applied when the write did not happen.
         delete_after: bool,
@@ -663,14 +663,14 @@ pub enum PageAction {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitRequest {
     /// Where each new file starts.
-    pub criterion: pdfcer_core::pageops::SplitCriterion,
+    pub criterion: pdfcer_pageops::SplitCriterion,
     /// The file-name pattern; the engine fills `{stem}`, `{n}`, `{start}` and
     /// `{end}`.
     pub template: String,
     /// The folder every file is written to.
     pub folder: std::path::PathBuf,
     /// Whether each file's pages keep the labels they show here.
-    pub labels: pdfcer_core::pageops::ExtractedPageLabels,
+    pub labels: pdfcer_pageops::ExtractedPageLabels,
 }
 /// **What is selected**, as an action a panel can raise.
 #[derive(Debug, Clone, PartialEq)]

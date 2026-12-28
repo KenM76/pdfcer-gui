@@ -19,9 +19,10 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::edit::{ContainerDecomposition, PasswordPurgeOutcome};
+use pdfcer_forms::verbs::PasswordPurgeOutcome;
 use pdfcer_model::document::Document;
 use pdfcer_password_history::{PasswordValueScan, scan_stored_password_values};
+use pdfcer_redact::ContainerDecomposition;
 
 use crate::text::purge_passwords as t;
 use pdfcer_gui_base::opendoc::OpenDoc;

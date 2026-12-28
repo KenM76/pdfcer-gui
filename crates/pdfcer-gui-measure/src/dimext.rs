@@ -15,8 +15,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimext.md`.
 
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::{DimensionEnd, DimensionId, DimensionKind, resolve_style};
+use pdfcer_vector::Point;
 
 use crate::dimdrag::Placed;
 use pdfcer_gui_base::appaction::Action;
@@ -257,7 +257,7 @@ mod tests {
         DimensionKind::Linear {
             a: Point::new(0.0, 0.0),
             b: Point::new(100.0, 0.0),
-            constraint: pdfcer_core::vector::AxisConstraint::Aligned,
+            constraint: pdfcer_vector::AxisConstraint::Aligned,
             offset: 40.0,
             text_along: 0.0,
             extension_gap: [None; 2],

@@ -634,8 +634,8 @@ mod refusedchar_tests;
 mod tests {
     use super::*;
     use crate::panels::objects::test_support::engine_fixture;
-    use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
     use pdfcer_model::content::ContentStream;
+    use pdfcer_vector::{Matrix, NoXObjects, decompose};
 
     fn describe(src: &[u8]) -> ObjectSummary {
         let cs = ContentStream::parse(src.to_vec()).expect("parse");
@@ -683,7 +683,7 @@ mod tests {
 
         // Geometry is always present, even when there is none to report.
         let mut empty = path.clone();
-        empty.bounds = pdfcer_core::vector::Bounds::EMPTY;
+        empty.bounds = pdfcer_vector::Bounds::EMPTY;
         let rows = property_rows(0, &empty, None);
         assert_eq!(
             value(&rows, t::field_position()),

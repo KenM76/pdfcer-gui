@@ -98,9 +98,8 @@ pub fn bake_new(
 /// The page-space to screen affine, `[a, b, c, d, e, f]` with
 /// `x' = a·x + c·y + e`, read off three mapped points.
 pub fn page_to_screen(page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<[f32; 6]> {
-    let at = |x: f64, y: f64| {
-        crate::measure::page_to_screen(pdfcer_core::vector::Point::new(x, y), page, map)
-    };
+    let at =
+        |x: f64, y: f64| crate::measure::page_to_screen(pdfcer_vector::Point::new(x, y), page, map);
     let o = at(0.0, 0.0)?;
     let ex = at(1.0, 0.0)? - o;
     let ey = at(0.0, 1.0)? - o;

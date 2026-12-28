@@ -11,7 +11,10 @@
 //!
 //! Design: `docs/modules/pdfcer-gui-pages/actions/whitemargins.md`.
 
-use pdfcer_core::edit::{CropBoxEdit, PageBox, PageBoxEdit};
+use pdfcer_pageops::{
+    page_box::{PageBox, PageBoxEdit},
+    page_change::CropBoxEdit,
+};
 
 use super::PageDoc;
 use crate::text::page_crop as t;
@@ -64,7 +67,7 @@ pub fn apply(doc: &mut PageDoc<'_>, pages: &[usize], margin_mm: i64) {
     super::vector_edit(doc, "page-crop-changed", first, cropped, |session| {
         let mut notes = vec![t::white_cropped(cropped, blank, failed)];
         notes.extend(super::pagesize::crop(session, &found.edits)?);
-        Ok::<_, pdfcer_core::edit::EditError>(notes)
+        Ok::<_, pdfcer_edit_error::EditError>(notes)
     });
 }
 

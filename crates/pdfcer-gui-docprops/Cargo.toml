@@ -32,6 +32,10 @@ pdfcer-fontsub.workspace = true
 pdfcer-forms.workspace = true
 pdfcer-model.workspace = true
 pdfcer-password-history.workspace = true
+pdfcer-edit-error.workspace = true
+pdfcer-metadata.workspace = true
+pdfcer-redact.workspace = true
+pdfcer-session.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

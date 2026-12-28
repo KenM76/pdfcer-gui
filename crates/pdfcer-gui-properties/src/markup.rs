@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/markup.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::MarkupStyleSupport;
+use pdfcer_annot::markup_note::MarkupStyleSupport;
 use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
 
 use crate::text::panels::properties as t;

@@ -15,7 +15,7 @@
 
 use std::fmt::Write as _;
 
-use pdfcer_core::pageops::{DeletedPageLabels, InsertedPageLabels, ReorderedPageLabels};
+use pdfcer_pageops::{DeletedPageLabels, InsertedPageLabels, ReorderedPageLabels};
 
 use super::printing::KeyOutcome;
 

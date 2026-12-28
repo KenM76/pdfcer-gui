@@ -12,7 +12,7 @@
 use std::path::PathBuf;
 
 use egui::Ui;
-use pdfcer_core::pageops::{ExtractedPageLabels, SplitCriterion};
+use pdfcer_pageops::{ExtractedPageLabels, SplitCriterion};
 
 use crate::actions::PageAction;
 use crate::actions::split::{Preview, SplitRequest, plan, stem_of};
@@ -89,10 +89,10 @@ impl SplitPagesDialog {
             .copied()
             .filter(|p| p + 1 < page_count)
             .collect();
-        let bookmarks_divide = pdfcer_core::pageops::plan_split(
+        let bookmarks_divide = pdfcer_pageops::plan_split(
             &doc.session.view(),
             &SplitCriterion::TopLevelBookmarks,
-            pdfcer_core::pageops::split::DEFAULT_NAME_TEMPLATE,
+            pdfcer_pageops::split::DEFAULT_NAME_TEMPLATE,
             &stem_of(doc),
         )
         .is_ok();
@@ -108,7 +108,7 @@ impl SplitPagesDialog {
             rule: (!breaks.is_empty()).then_some(Rule::AfterPages),
             every_text: String::new(),
             after_text: pdfcer_gui_base::pageselection::format_page_range(&breaks),
-            template: pdfcer_core::pageops::split::DEFAULT_NAME_TEMPLATE.to_owned(),
+            template: pdfcer_pageops::split::DEFAULT_NAME_TEMPLATE.to_owned(),
             folder_text,
             keep_labels: doc.page_labels().is_some().then_some(true),
             preview_key: None,

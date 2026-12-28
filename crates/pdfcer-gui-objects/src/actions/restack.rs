@@ -6,7 +6,7 @@
 //! them so the same objects stay selected and a second press steps them again.
 //! What did not move, or moved only part of the way, is said on the status line.
 
-use pdfcer_core::vector::{RestackLimitReason, RestackOutcome, StackMove};
+use pdfcer_vector::{RestackLimitReason, RestackOutcome, StackMove};
 
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::diag::index_list as list;
@@ -41,7 +41,7 @@ pub(super) fn apply(
             });
             let said = sentences(&outcome, to);
             landed = Some(outcome.indices);
-            Ok::<_, pdfcer_core::edit::EditError>(said)
+            Ok::<_, pdfcer_edit_error::EditError>(said)
         });
     if let Some(indices) = landed {
         let hits: Vec<TargetId> = indices

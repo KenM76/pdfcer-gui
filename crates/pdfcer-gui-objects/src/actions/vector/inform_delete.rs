@@ -8,9 +8,10 @@
 //! part on every one of them; that is the engine's `FormSurgeryOutcome`, and
 //! the funnel line carries its disclosures.
 
-use pdfcer_core::edit::{CommandKind, EditError};
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_session::kind::CommandKind;
 
 /// One subpath of an in-form path object.
 pub(super) fn subpath(

@@ -1,7 +1,7 @@
 //! # `text::snapshot` — what the region says on the status row
 
 use crate::clipboard::snapshot::{KeptText, SnapshotCopy, Vectors};
-use pdfcer_core::pageops::RegionReport;
+use pdfcer_region::RegionReport;
 
 /// The save dialog's title.
 #[must_use]

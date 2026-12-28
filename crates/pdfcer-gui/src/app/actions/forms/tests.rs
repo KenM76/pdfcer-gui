@@ -13,7 +13,7 @@
 
 use super::*;
 use crate::text::status as t;
-use pdfcer_core::edit::EditError as E;
+use pdfcer_edit_error::EditError as E;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_forms::actions::{adopt, correctable, field_names, rename};
 use pdfcer_model::object::ObjId;
@@ -340,9 +340,9 @@ mod authoring_is_available {
         // Without a tooltip: refused, and refused for the ONE stated reason.
         let doc = pdfcer_model::document::Document::load(path).expect("load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
-        let bare = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect);
+        let bare = pdfcer_forms::verbs::author_spec::NewTextField::new(0, "probe".to_owned(), rect);
         match session.forms_mut().add_text_field(&bare) {
-            Err(pdfcer_core::edit::EditError::TooltipDecisionRequired { .. }) => {}
+            Err(pdfcer_edit_error::EditError::TooltipDecisionRequired { .. }) => {}
             other => panic!(
                 "expected the accessibility refusal and got {other:?} — if this is now Ok, the engine defaults a tooltip silently and the dialog no longer has to ask"
             ),
@@ -351,7 +351,7 @@ mod authoring_is_available {
         // With one: authored.
         let doc = pdfcer_model::document::Document::load(path).expect("load");
         let mut session = pdfcer_core::edit::EditSession::new(doc);
-        let spec = pdfcer_core::edit::NewTextField::new(0, "probe".to_owned(), rect)
+        let spec = pdfcer_forms::verbs::author_spec::NewTextField::new(0, "probe".to_owned(), rect)
             .with_tooltip("Probe field");
         assert!(
             session.forms_mut().add_text_field(&spec).is_ok(),

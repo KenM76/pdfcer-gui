@@ -45,9 +45,9 @@
 use std::sync::Arc;
 
 use egui::Ui;
-use pdfcer_core::edit::{ImageFit, NewImage};
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::picture::Picture;
+use pdfcer_import::image_author::{ImageFit, NewImage};
 use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::appaction::Action;

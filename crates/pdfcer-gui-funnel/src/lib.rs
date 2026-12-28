@@ -10,7 +10,9 @@
 
 #![forbid(unsafe_code)]
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_session::kind::CommandKind;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

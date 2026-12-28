@@ -68,7 +68,7 @@ fn regroup(doc: &mut FieldDoc<'_>, from: &SelectedField, to: &str) {
                 done.action_targets_orphaned,
             ));
         }
-        Ok::<_, pdfcer_core::edit::EditError>(lines)
+        Ok::<_, pdfcer_edit_error::EditError>(lines)
     });
     select_last(doc, before, to, page);
 }

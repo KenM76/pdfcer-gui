@@ -34,7 +34,8 @@
 #![forbid(unsafe_code)]
 
 use egui::Ui;
-use pdfcer_core::edit::{InfoField, InfoText};
+use pdfcer_metadata::InfoText;
+use pdfcer_session::kind::InfoField;
 
 use crate::text::anomalies as t_anomalies;
 use pdfcer_gui_base::appaction::Action;

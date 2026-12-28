@@ -5,9 +5,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/paint.md`.
 
 use egui::Ui;
-use pdfcer_core::vector::{DevicePaintSpace, PathPaint};
 use pdfcer_forms::annot_author::Color;
 use pdfcer_gui_base::colourpick::{self, Ink, Pick, Shown, Spaces};
+use pdfcer_vector::{DevicePaintSpace, PathPaint};
 
 use crate::text::paint as t;
 use pdfcer_gui_base::appaction::Action;
@@ -80,7 +80,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
         };
         for &object in &objects {
             match crate::strokestyle::object_of(model, object, leaves) {
-                Some(pdfcer_core::vector::VectorObject::Path(path)) => {
+                Some(pdfcer_vector::VectorObject::Path(path)) => {
                     paints.push((path.fill_paint.clone(), path.stroke_paint.clone()));
                 }
                 // Text has its own colour controls (`super::text` for a swept
@@ -204,7 +204,7 @@ fn path_indices(doc: &OpenDoc, page: usize, objects: &[usize], leaves: bool) -> 
         .filter(|&o| {
             matches!(
                 crate::strokestyle::object_of(model, o, leaves),
-                Some(pdfcer_core::vector::VectorObject::Path(_))
+                Some(pdfcer_vector::VectorObject::Path(_))
             )
         })
         .collect()
@@ -313,7 +313,7 @@ fn ink_name(paint: &PathPaint) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::vector::Rgb;
+    use pdfcer_vector::Rgb;
 
     fn red() -> Option<Shown> {
         Some(Shown::Agreed(Pick {

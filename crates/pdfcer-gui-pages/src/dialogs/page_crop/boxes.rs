@@ -8,7 +8,7 @@
 //! view and draws nothing onto the document.
 
 use egui::{Sense, Stroke, Ui, vec2};
-use pdfcer_core::edit::PageBox;
+use pdfcer_pageops::page_box::PageBox;
 
 use super::{PageCropDialog, REGION_WHOLE};
 use crate::text::page_crop as t;

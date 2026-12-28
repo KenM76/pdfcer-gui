@@ -134,7 +134,7 @@ mod tests {
     #[test]
     fn the_engine_accepts_what_this_module_writes() {
         let stamp = format_pdf_date(1_756_382_400);
-        let note = pdfcer_core::edit::MarkupNote::new("x").at(&stamp);
+        let note = pdfcer_annot::markup_note::MarkupNote::new("x").at(&stamp);
         assert!(
             note.validate().is_ok(),
             "the engine refused a date this shell would write: {stamp}"

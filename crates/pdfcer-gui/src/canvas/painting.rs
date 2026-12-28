@@ -47,7 +47,7 @@ pub(super) struct Frame<'a> {
     /// handle sitting still while the operator dragged it, which is the "the
     /// gesture does nothing" symptom this project keeps finding, in its most
     /// literal form.
-    pub handle_drag: Option<(usize, pdfcer_core::vector::Handle, egui::Pos2)>,
+    pub handle_drag: Option<(usize, pdfcer_vector::Handle, egui::Pos2)>,
     /// Where a dragged markup annotation would land, in canvas space.
     ///
     /// Separate from [`Self::ghost`] even though both are one rectangle's
@@ -73,7 +73,7 @@ pub(super) struct Frame<'a> {
     /// the dimension line runs, where each extension line reaches from) is
     /// defined in the page. Projecting happens once, at the painter, through
     /// the same two-hop bridge `canvas::measure` uses.
-    pub dimension_preview: Option<&'a [(pdfcer_core::vector::Point, pdfcer_core::vector::Point)]>,
+    pub dimension_preview: Option<&'a [(pdfcer_vector::Point, pdfcer_vector::Point)]>,
     /// The engine's bake of the same dragged dimension, drawn in place of
     /// [`Self::dimension_preview`] whenever `canvas::dimpreview` can paint it.
     pub dimension_baked: Option<&'a crate::canvas::dimpreview::Baked>,
@@ -90,7 +90,7 @@ pub(super) struct Frame<'a> {
     /// `annotnodes::preview_of` over the edited nodes — and drawn only when the
     /// engine's own preflight has said the release would be accepted. So the
     /// operator is never shown a shape that will not happen.
-    pub markup_node_preview: Option<&'a [(pdfcer_core::vector::Point, pdfcer_core::vector::Point)]>,
+    pub markup_node_preview: Option<&'a [(pdfcer_vector::Point, pdfcer_vector::Point)]>,
     /// What a perimeter corner being dragged is snapping to, if anything.
     ///
     /// `ui-conventions/drag-moves.md` D6: *"a snap is an inference. It is
@@ -104,7 +104,7 @@ pub(super) struct Frame<'a> {
     /// which is `measure::Resolved`'s founding rule and the reason a snap
     /// marker once described a point four days' worth of clicks did not land
     /// on.
-    pub vertex_snap: Option<pdfcer_core::vector::snap::SnapCandidate>,
+    pub vertex_snap: Option<pdfcer_vector::snap::SnapCandidate>,
     /// The angle a rotate drag has turned through, in **screen** space and
     /// un-negated, or `None`.
     ///
@@ -859,7 +859,7 @@ fn draw_anchors(
     map: &PageMapping,
     selection: &SelectionState,
     page_index: usize,
-    drag: Option<(usize, pdfcer_core::vector::Handle, egui::Pos2)>,
+    drag: Option<(usize, pdfcer_vector::Handle, egui::Pos2)>,
     tool: crate::canvas::tool::CanvasTool,
 ) {
     use crate::canvas::selection::SelectionLevel;

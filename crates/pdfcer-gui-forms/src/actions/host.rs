@@ -11,7 +11,8 @@
 
 use std::sync::Arc;
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::fieldset::FieldSet;
 use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
 use pdfcer_gui_funnel::Funnel;

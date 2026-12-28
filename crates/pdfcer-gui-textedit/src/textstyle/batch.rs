@@ -16,10 +16,11 @@
 
 use std::time::Instant;
 
-use pdfcer_core::edit::{CommandKind, EditSession};
+use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::{
     FormatBatch, FormatBatchError, FormatError, FormatOptions, FormatRequest,
 };
+use pdfcer_session::kind::CommandKind;
 use pdfcer_settings::StylePolicy;
 
 use pdfcer_gui_base::declined::Declined;

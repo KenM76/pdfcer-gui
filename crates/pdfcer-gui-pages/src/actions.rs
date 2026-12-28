@@ -218,7 +218,7 @@ fn paste(doc: &mut PageDoc<'_>, bytes: Vec<u8>, after: usize, labels: PageLabelP
         }
     };
     let pages: Vec<usize> = (0..count).collect();
-    let position = pdfcer_core::pageops::InsertPosition::After(after);
+    let position = pdfcer_pageops::InsertPosition::After(after);
     insert_from_view(doc, &source.view(), &pages, position, labels);
 }
 

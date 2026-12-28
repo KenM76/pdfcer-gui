@@ -32,7 +32,7 @@ fn merging_a_layered_file_names_its_layers() {
     edit(&mut doc, |s| {
         let outcome = s
             .page_ops_mut()
-            .merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
+            .merge_document(&view, pdfcer_pageops::InsertPosition::End)
             .expect("a plain merge succeeds");
         assert!(outcome.layers_merged > 0, "{outcome:?}");
         notes = crate::text::pages::merged(&outcome);
@@ -56,7 +56,7 @@ fn merging_a_tagged_file_says_its_tags_stayed_behind() {
     edit(&mut doc, |s| {
         let outcome = s
             .page_ops_mut()
-            .merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
+            .merge_document(&view, pdfcer_pageops::InsertPosition::End)
             .expect("a plain merge succeeds");
         assert!(outcome.source_tags_dropped, "{outcome:?}");
         notes = crate::text::pages::merged(&outcome);
@@ -186,7 +186,7 @@ fn an_edit_that_changes_no_page_resyncs_nothing() {
 /// something to disclose produces one per fact.
 #[test]
 fn a_delete_discloses_one_sentence_per_broken_thing() {
-    let mut dangling = pdfcer_core::pageops::DanglingReport::default();
+    let mut dangling = pdfcer_pageops::DanglingReport::default();
     assert!(
         delete_disclosures(&dangling, 0).is_empty(),
         "a clean delete owes rule 4 nothing"

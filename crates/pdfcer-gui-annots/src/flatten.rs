@@ -5,8 +5,10 @@
 //! the engine's per-annotation answer the right-click menu asks before it
 //! offers the row, so a row is only drawn where the verb will accept it.
 
-use pdfcer_core::edit::{AnnotFlattenRefusal, AnnotFlattenRefusalReason, EditError};
+use pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::annot_outcome::AnnotFlattenRefusal;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

@@ -8,7 +8,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectprovider/geometry.md`.
 
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{Point, VectorObject};
+use pdfcer_vector::{Point, VectorObject};
 
 use super::{ObjectModelProvider, PartKind, RunMoveBlock, TargetId, resolve};
 
@@ -75,7 +75,7 @@ impl ObjectModelProvider {
         let Some(VectorObject::Text(text)) = self.object_for(target) else {
             return None;
         };
-        pdfcer_core::vector::edit::text_run_move_refusal(text, run).map(run_move_block)
+        pdfcer_vector::edit::text_run_move_refusal(text, run).map(run_move_block)
     }
 
     /// [`Self::text_run_move_refusal_of`] for a SET of runs moved by one
@@ -92,17 +92,17 @@ impl ObjectModelProvider {
         let Some(VectorObject::Text(text)) = self.object_for(target) else {
             return None;
         };
-        pdfcer_core::vector::edit::text_run_move_refusal_of_set(text, runs).map(run_move_block)
+        pdfcer_vector::edit::text_run_move_refusal_of_set(text, runs).map(run_move_block)
     }
 }
 
 /// The shell's reading of an engine run-move refusal.
-fn run_move_block(refusal: pdfcer_core::vector::VectorEditError) -> RunMoveBlock {
+fn run_move_block(refusal: pdfcer_vector::VectorEditError) -> RunMoveBlock {
     match refusal {
-        pdfcer_core::vector::VectorEditError::TextRunHasNoPositionOfItsOwn { .. } => {
+        pdfcer_vector::VectorEditError::TextRunHasNoPositionOfItsOwn { .. } => {
             RunMoveBlock::NoPositionOfItsOwn
         }
-        pdfcer_core::vector::VectorEditError::MoveWouldMoveNextRun { .. } => {
+        pdfcer_vector::VectorEditError::MoveWouldMoveNextRun { .. } => {
             RunMoveBlock::WouldMoveNextRun
         }
         // `TextRunOutOfRange` today, and `VectorEditError` is
@@ -131,7 +131,7 @@ impl ObjectModelProvider {
         // so the path is public and this is a spelling rather than a
         // limitation — worth naming so the next reader does not conclude the
         // function is private and write a second one here.
-        pdfcer_core::vector::hit::hit_test_subpaths_of(path, pdf, resolve(tolerance))
+        pdfcer_vector::hit::hit_test_subpaths_of(path, pdf, resolve(tolerance))
     }
 
     /// [`Self::subpath_node_points`], for either index space.
@@ -199,8 +199,8 @@ impl ObjectModelProvider {
         target: TargetId,
         subpath: usize,
         node: usize,
-    ) -> Vec<(pdfcer_core::vector::Handle, Point)> {
-        use pdfcer_core::vector::{Handle, Segment};
+    ) -> Vec<(pdfcer_vector::Handle, Point)> {
+        use pdfcer_vector::{Handle, Segment};
 
         let Some(VectorObject::Path(path)) = self.object_for(target) else {
             return Vec::new();
@@ -236,14 +236,14 @@ impl ObjectModelProvider {
     #[must_use]
     pub fn subpath_bounds_canvas_of(&self, target: TargetId, subpath: usize) -> Option<Rect> {
         let points = self.subpath_node_points_of(target, subpath);
-        let mut bounds: Option<pdfcer_core::vector::Bounds> = None;
+        let mut bounds: Option<pdfcer_vector::Bounds> = None;
         for (_, p) in points {
             if !p.is_finite() {
                 continue;
             }
             bounds = Some(match bounds {
-                None => pdfcer_core::vector::Bounds { min: p, max: p },
-                Some(b) => pdfcer_core::vector::Bounds {
+                None => pdfcer_vector::Bounds { min: p, max: p },
+                Some(b) => pdfcer_vector::Bounds {
                     min: Point {
                         x: b.min.x.min(p.x),
                         y: b.min.y.min(p.y),

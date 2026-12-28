@@ -36,6 +36,8 @@ pdfcer-settings.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main", features = ["compose"] }
+pdfcer-edit-error.workspace = true
+pdfcer-session.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

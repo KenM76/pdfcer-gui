@@ -6,7 +6,7 @@
 //! (R11). The pages the command was given are the starting range.
 
 use egui::Ui;
-use pdfcer_core::pageops::ExtractedPageLabels;
+use pdfcer_pageops::ExtractedPageLabels;
 
 use crate::actions::PageAction;
 use crate::text::export_text as tt;

@@ -6,8 +6,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/tooldim.md`.
 
 use egui::Ui;
-use pdfcer_core::vector::AxisConstraint;
 use pdfcer_dimension::GroupId;
+use pdfcer_vector::AxisConstraint;
 
 use crate::measure::MeasureKind;
 use crate::text::dimension_groups as gt;

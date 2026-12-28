@@ -13,9 +13,10 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::edit::{EditError, MarkupOptions};
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 pub(crate) use pdfcer_gui_base::diag;
 pub(crate) use pdfcer_gui_base::editdisclosure::{

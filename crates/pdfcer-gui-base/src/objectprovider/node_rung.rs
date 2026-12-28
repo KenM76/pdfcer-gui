@@ -9,7 +9,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectprovider/node_rung.md`.
 
 use egui::Pos2;
-use pdfcer_core::vector::{Handle, Point, Segment, VectorObject};
+use pdfcer_vector::{Handle, Point, Segment, VectorObject};
 
 use super::ObjectModelProvider;
 
@@ -50,8 +50,8 @@ impl ObjectModelProvider {
         index: usize,
         subpath: usize,
         node: usize,
-    ) -> Vec<(pdfcer_core::vector::Handle, Point)> {
-        use pdfcer_core::vector::{Handle, Segment};
+    ) -> Vec<(pdfcer_vector::Handle, Point)> {
+        use pdfcer_vector::{Handle, Segment};
 
         let Some(VectorObject::Path(path)) = self.objects.objects.get(index) else {
             return Vec::new();

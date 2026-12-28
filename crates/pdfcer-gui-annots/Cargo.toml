@@ -36,6 +36,9 @@ pdfcer-forms.workspace = true
 # import: `StampedPage`, what `ImportMut::place_page_artwork` returns.
 pdfcer-import.workspace = true
 pdfcer-model.workspace = true
+pdfcer-edit-error.workspace = true
+pdfcer-session.workspace = true
+pdfcer-vector.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

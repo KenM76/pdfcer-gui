@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/rotating.md`.
 
-use pdfcer_core::edit::RectDerivation;
+use pdfcer_annot::annot_change::RectDerivation;
 
 /// **Why a rotation did not happen**, in the shell's own reading of the cases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

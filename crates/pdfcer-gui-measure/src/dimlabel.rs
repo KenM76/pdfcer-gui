@@ -35,7 +35,7 @@ fn selected(doc: &OpenDoc, selection: &SelectionState) -> Option<(DimensionId, D
 struct Cached {
     id: DimensionId,
     kind: DimensionKind,
-    quad: [pdfcer_core::vector::Point; 4],
+    quad: [pdfcer_vector::Point; 4],
 }
 
 fn cache_id() -> egui::Id {
@@ -47,7 +47,7 @@ fn page_quad(
     ctx: &egui::Context,
     doc: &OpenDoc,
     selection: &SelectionState,
-) -> Option<[pdfcer_core::vector::Point; 4]> {
+) -> Option<[pdfcer_vector::Point; 4]> {
     let (id, kind) = selected(doc, selection)?;
     let hit = ctx.data(|d| d.get_temp::<Cached>(cache_id()));
     if let Some(c) = hit.filter(|c| c.id == id && c.kind == kind) {

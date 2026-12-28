@@ -34,13 +34,15 @@ pub(super) fn apply(
                 (TargetId::Leaf(_), Some(leaf)) => session
                     .text_mut()
                     .merge_text_runs_in_form(page, leaf, runs, &opts)
-                    .map(|o: pdfcer_core::edit::FormTextOutcome<MergeReport>| {
-                        let remedy = pdfcer_gui_base::text::unshare::remedy_if_shared(
-                            o.invocations,
-                            o.pages,
-                        );
-                        (o.report, remedy)
-                    }),
+                    .map(
+                        |o: pdfcer_text_edit::verbs::run_format::FormTextOutcome<MergeReport>| {
+                            let remedy = pdfcer_gui_base::text::unshare::remedy_if_shared(
+                                o.invocations,
+                                o.pages,
+                            );
+                            (o.report, remedy)
+                        },
+                    ),
                 (_, None) => Err(FormatError::PageIndex(page)),
             };
             merged

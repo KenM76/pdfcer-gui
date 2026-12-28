@@ -8,8 +8,8 @@
 //! is set a sentence under the checkbox says so.
 
 use egui::Ui;
-use pdfcer_core::edit::FieldEdit;
 use pdfcer_forms::forms::{Field, FieldFlags};
+use pdfcer_forms::verbs::field_edit_types::FieldEdit;
 
 use crate::drafts::FieldDrafts;
 use crate::text::panels::choiceopts as spell;

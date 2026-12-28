@@ -8,10 +8,10 @@
 
 use std::path::Path;
 
-use pdfcer_core::edit::MarkupOptions;
 use pdfcer_forms::annot_author::{Color, MediaTempAccess, ScreenSpec, ScreenTrigger};
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Rect;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::AnnotDoc;
 use crate::text::screenannot as t;
@@ -101,7 +101,7 @@ pub fn place(doc: &mut AnnotDoc<'_>, placed: &Placed<'_>, ink: Color, opacity: O
             // ui-text-exempt: diagnostic trace, never displayed
             format!("screen-annot-placed page={page} id={}", id.num)
         });
-        Ok::<Vec<String>, pdfcer_core::edit::EditError>(
+        Ok::<Vec<String>, pdfcer_edit_error::EditError>(
             std::iter::once(disclosure).chain(receipt).collect(),
         )
     });

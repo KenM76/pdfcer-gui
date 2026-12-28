@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/widgetedit.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::WidgetEdit;
 use pdfcer_forms::forms::{Field, Widget};
+use pdfcer_forms::verbs::widget_edit_types::WidgetEdit;
 use pdfcer_gui_base::entry;
 use pdfcer_model::page_tree::Rect;
 
@@ -228,7 +228,7 @@ fn border_rows(
     if !borderless(widget.border)
         && widget
             .border
-            .is_some_and(|b| b.style == pdfcer_core::edit::BorderStyle::Dashed)
+            .is_some_and(|b| b.style == pdfcer_annot::style::BorderStyle::Dashed)
     {
         super::widgetdash::row(ui, dash, fqn, widget_index, actions);
     }
@@ -236,7 +236,7 @@ fn border_rows(
 
 /// Whether `border` draws no frame: no stated border reads as the standard's
 /// width of 1, so only a stated width of 0 is none.
-fn borderless(border: Option<pdfcer_core::edit::BorderSpec>) -> bool {
+fn borderless(border: Option<pdfcer_annot::style::BorderSpec>) -> bool {
     border.is_some_and(|b| b.width <= 0.0)
 }
 
@@ -280,7 +280,7 @@ fn border_style_row(
     widget_index: usize,
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_core::edit::{BorderSpec, BorderStyle};
+    use pdfcer_annot::style::{BorderSpec, BorderStyle};
     // The five pdfcer can write. Not `BorderStyle`'s variants enumerated by
     // hand somewhere else: this is the list the engine's own `edit_widget`
     // accepts, and offering a sixth would be a control whose press is refused.
@@ -357,21 +357,21 @@ fn border_style_row(
 /// A border edit. It lets the engine redraw a check box or radio button
 /// another program drew, because otherwise that artwork keeps its old frame
 /// and the change shows nothing; the status line says when it happened.
-fn border_edit(border: pdfcer_core::edit::BorderSpec) -> WidgetEdit {
+fn border_edit(border: pdfcer_annot::style::BorderSpec) -> WidgetEdit {
     WidgetEdit::new()
         .with_border(border)
-        .with_foreign_appearance(pdfcer_core::edit::ForeignAppearance::Replace)
+        .with_foreign_appearance(pdfcer_forms::verbs::widget_edit_types::ForeignAppearance::Replace)
 }
 
 /// The width spinner, for a widget with a stated border.
 fn border_width_row(
     ui: &mut Ui,
-    border: pdfcer_core::edit::BorderSpec,
+    border: pdfcer_annot::style::BorderSpec,
     fqn: &str,
     widget_index: usize,
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_core::edit::BorderSpec;
+    use pdfcer_annot::style::BorderSpec;
     ui.horizontal(|ui| {
         ui.label(t::label_border_width());
         let mut width = border.width;
@@ -404,7 +404,7 @@ fn visibility_row(
     widget_index: usize,
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_core::edit::Visibility;
+    use pdfcer_annot::style::Visibility;
     const SHOWN: [Visibility; 4] = [
         Visibility::VisibleAndPrints,
         Visibility::ScreenOnly,

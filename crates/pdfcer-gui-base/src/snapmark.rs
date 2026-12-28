@@ -2,7 +2,7 @@
 //!
 //! ## What this group of primitives is
 //!
-//! The snap **maths** lives in `pdfcer_core::vector::snap` and is GUI-free: give
+//! The snap **maths** lives in `pdfcer_vector::snap` and is GUI-free: give
 //! it a page, a query point and a page-space `SnapConfig::tolerance` and it
 //! returns a priority-sorted list of [`SnapCandidate`]s. The engine deliberately
 //! does **not** own two things, and those two things are this module:
@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/snapmark.md`.
 
 use egui::{Color32, Pos2, Shape, Stroke};
-use pdfcer_core::vector::{SnapCandidate, SnapKind};
+use pdfcer_vector::{SnapCandidate, SnapKind};
 
 use crate::canvasmapping::screen_tolerance_to_page;
 
@@ -321,11 +321,11 @@ mod tests {
     #[test]
     fn active_candidate_indexes_and_wraps() {
         let c = |k| SnapCandidate {
-            point: pdfcer_core::vector::Point::new(0.0, 0.0),
+            point: pdfcer_vector::Point::new(0.0, 0.0),
             kind: k,
             source_object: None,
             source_annotation: None,
-            source: pdfcer_core::vector::SnapSource::Page,
+            source: pdfcer_vector::SnapSource::Page,
             ce_dimension: None,
         };
         let list = [c(SnapKind::Node), c(SnapKind::Midpoint)];

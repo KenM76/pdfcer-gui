@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-attachments/attachments.md`.
 
 use pdfcer_attach::{self as attachments, Attachment, AttachmentKind};
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 #[cfg(test)]
 use pdfcer_model::object::ObjId;
 
@@ -186,14 +186,14 @@ fn read_attach_source(doc: &OpenDoc, host: &Host) -> Option<(std::path::PathBuf,
 fn attach_options(
     source: &std::path::Path,
     description: Option<&str>,
-) -> (pdfcer_core::edit::AttachFileOptions, Option<String>) {
+) -> (pdfcer_attach::verbs::AttachFileOptions, Option<String>) {
     // The attached file's own modification date, which is what `/ModDate`
     // means (ISO 32000-1 §7.11.4.2); none when the file system reports none.
     let modified = std::fs::metadata(source)
         .and_then(|m| m.modified())
         .ok()
         .and_then(pdfcer_gui_base::clock::pdf_date_of);
-    let mut options = pdfcer_core::edit::AttachFileOptions::default();
+    let mut options = pdfcer_attach::verbs::AttachFileOptions::default();
     if let Some(d) = description {
         options = options.with_description(d);
     }

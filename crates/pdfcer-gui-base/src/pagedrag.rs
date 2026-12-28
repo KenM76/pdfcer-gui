@@ -86,8 +86,8 @@ pub fn active(ctx: &egui::Context) -> Option<ActiveDocument> {
 
 /// **Turn a gap between pages into the engine's own insertion vocabulary.**
 #[must_use]
-pub fn insert_position(gap: usize, page_count: usize) -> pdfcer_core::pageops::InsertPosition {
-    use pdfcer_core::pageops::InsertPosition;
+pub fn insert_position(gap: usize, page_count: usize) -> pdfcer_pageops::InsertPosition {
+    use pdfcer_pageops::InsertPosition;
     if gap == 0 {
         InsertPosition::Start
     } else if gap >= page_count {
@@ -355,7 +355,7 @@ mod tests {
     /// **A gap becomes the engine's vocabulary, with both ends named.**
     #[test]
     fn a_gap_maps_onto_an_insert_position() {
-        use pdfcer_core::pageops::InsertPosition;
+        use pdfcer_pageops::InsertPosition;
         assert_eq!(insert_position(0, 5), InsertPosition::Start);
         assert_eq!(insert_position(1, 5), InsertPosition::Before(1));
         assert_eq!(insert_position(4, 5), InsertPosition::Before(4));

@@ -5,7 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/history.md`.
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 
 use super::apply::vector_edit;
 
@@ -23,7 +24,7 @@ pub(super) enum Direction {
 
 impl Direction {
     /// What a step **would** move, without moving it.
-    fn peek(self, session: &EditSession) -> Option<pdfcer_core::edit::CommandKind> {
+    fn peek(self, session: &EditSession) -> Option<pdfcer_session::kind::CommandKind> {
         match self {
             Self::Undo => session.revision().undo_kind(),
             Self::Redo => session.revision().redo_kind(),
@@ -31,7 +32,7 @@ impl Direction {
     }
 
     /// Move the log by one command.
-    fn step(self, session: &mut EditSession) -> Option<pdfcer_core::edit::CommandKind> {
+    fn step(self, session: &mut EditSession) -> Option<pdfcer_session::kind::CommandKind> {
         match self {
             Self::Undo => session.history_mut().undo(),
             Self::Redo => session.history_mut().redo(),
@@ -118,10 +119,10 @@ pub(super) fn history_step(doc: &mut OpenDoc, direction: Direction) {
     // other objects or nodes.
     if matches!(
         kind,
-        pdfcer_core::edit::CommandKind::RestackObjects
-            | pdfcer_core::edit::CommandKind::InsertNode
-            | pdfcer_core::edit::CommandKind::GroupObjects
-            | pdfcer_core::edit::CommandKind::UngroupForm
+        pdfcer_session::kind::CommandKind::RestackObjects
+            | pdfcer_session::kind::CommandKind::InsertNode
+            | pdfcer_session::kind::CommandKind::GroupObjects
+            | pdfcer_session::kind::CommandKind::UngroupForm
     ) {
         doc.selection.clear();
     }

@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/previews.md`.
 
-use pdfcer_core::vector::{Handle, Point, snap::SnapCandidate};
+use pdfcer_vector::{Handle, Point, snap::SnapCandidate};
 
 use crate::canvas::handles::Grip;
 use crate::canvas::shapes::ShapePreview;

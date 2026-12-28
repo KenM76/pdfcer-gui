@@ -256,7 +256,7 @@ pub use pdfcer_gui_base::refusals::clipboard::Refusal;
 
 /// The clip's centre in page space, from the engine's own bbox over content
 /// items and annotation `/Rect`s; `None` for an empty box.
-pub(crate) fn anchor_of(clip: &pdfcer_core::vector::ObjectClip) -> Option<(f64, f64)> {
+pub(crate) fn anchor_of(clip: &pdfcer_vector::ObjectClip) -> Option<(f64, f64)> {
     (!clip.bbox().is_empty()).then(|| {
         let b = clip.bbox();
         ((b.min.x + b.max.x) / 2.0, (b.min.y + b.max.y) / 2.0)
@@ -267,7 +267,7 @@ pub(crate) fn anchor_of(clip: &pdfcer_core::vector::ObjectClip) -> Option<(f64, 
 /// picture in one transaction, else the sentence alone.
 pub(crate) fn publish(
     ctx: &egui::Context,
-    clip: &pdfcer_core::vector::ObjectClip,
+    clip: &pdfcer_vector::ObjectClip,
     objects: usize,
     annots: usize,
 ) {
@@ -639,7 +639,7 @@ fn paste_clip(
             // worth repeating rather than cross-referencing because getting it
             // backwards produces a paste that goes up-and-right, which looks
             // deliberate and is the kind of thing nobody reports.
-            at: pdfcer_core::vector::Matrix::translate(dx, dy),
+            at: pdfcer_vector::Matrix::translate(dx, dy),
         }
         .into(),
     );

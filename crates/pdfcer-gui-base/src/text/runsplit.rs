@@ -4,8 +4,8 @@
 //! The engine's plan discloses that the line breaks were inferred; this module
 //! words the result and the refusals.
 
-use pdfcer_core::edit::EditError;
-use pdfcer_core::vector::VectorEditError;
+use pdfcer_edit_error::EditError;
+use pdfcer_vector::VectorEditError;
 
 /// Why a text object was not split into its lines.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn the_engine_refusals_classify_by_name() {
-        use pdfcer_core::vector::VectorEditError as E;
+        use pdfcer_vector::VectorEditError as E;
         assert_eq!(R::of_vector(&E::EmptySplit), R::NoLineBreaks);
         assert_eq!(
             R::of_vector(&E::SplitRunInheritsPosition { index: 2 }),

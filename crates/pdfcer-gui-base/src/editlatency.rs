@@ -103,11 +103,8 @@ fn edit_latency_the_commit_half() {
         let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let decompose_ms = median_ms(3, || {
             let view = session.view();
-            let _ = pdfcer_core::vector::decompose_page(
-                &view,
-                &pages[0],
-                pdfcer_core::vector::Matrix::IDENTITY,
-            );
+            let _ =
+                pdfcer_vector::decompose_page(&view, &pages[0], pdfcer_vector::Matrix::IDENTITY);
         });
 
         // THE NUMBER THE WHOLE QUESTION TURNS ON: one real edit.
@@ -119,11 +116,7 @@ fn edit_latency_the_commit_half() {
         // he can feel is downstream of the engine and lives in this shell.
         let model = {
             let view = session.view();
-            pdfcer_core::vector::decompose_page(
-                &view,
-                &pages[0],
-                pdfcer_core::vector::Matrix::IDENTITY,
-            )
+            pdfcer_vector::decompose_page(&view, &pages[0], pdfcer_vector::Matrix::IDENTITY)
         };
         let subject: Vec<usize> = match &model {
             Ok(m) => (0..m.objects.len().min(1)).collect(),

@@ -43,7 +43,7 @@ pub fn escape(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
 mod tests {
     use super::*;
     use crate::canvas::targetstub::StubTargets;
-    use pdfcer_core::vector::Point;
+    use pdfcer_vector::Point;
     use resolve::snapped;
     use state::MeasureState;
 

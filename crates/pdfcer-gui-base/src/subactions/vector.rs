@@ -1,6 +1,6 @@
 //! `VectorAction` — one change to the marks on a page.
 
-use pdfcer_core::vector::{Handle, Matrix, Point};
+use pdfcer_vector::{Handle, Matrix, Point};
 
 /// One change to the marks on a page.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,7 +65,7 @@ pub enum VectorAction {
     /// *inside* existing operators, so no operator is added or removed and the
     /// second decomposition yields the same objects at the same indices. The
     /// `delete_*` family excises byte **spans** and therefore does renumber,
-    /// which is why `pdfcer_core::vector::remap_index_after_delete` exists and
+    /// which is why `pdfcer_vector::remap_index_after_delete` exists and
     /// why nothing like it is needed here. See
     /// `pdfcer_gui::canvas::moving`'s header for the full table.
     ///
@@ -332,9 +332,9 @@ pub enum VectorAction {
         /// The anchor the handle serves, object-scoped.
         node: usize,
         /// Which of the two controls.
-        handle: pdfcer_core::vector::Handle,
+        handle: pdfcer_vector::Handle,
         /// Where it lands, in PDF user space.
-        to: pdfcer_core::vector::Point,
+        to: pdfcer_vector::Point,
     },
     /// Displace one **subpath of an object inside a form XObject** —
     /// `EditSession::move_subpath_in_form`. `OPERATOR_REQUESTS.md` O70.
@@ -365,7 +365,7 @@ pub enum VectorAction {
         /// The anchor, object-scoped.
         node: usize,
         /// Where it lands, in PDF user space.
-        to: pdfcer_core::vector::Point,
+        to: pdfcer_vector::Point,
     },
     /// Move **several anchors** of an object inside a form XObject, as one
     /// command — `EditSession::move_nodes_in_form`.
@@ -375,7 +375,7 @@ pub enum VectorAction {
         /// The enclosing object, by **leaf** index.
         leaf: usize,
         /// Each anchor and where it lands, object-scoped indices.
-        moves: Vec<(usize, pdfcer_core::vector::Point)>,
+        moves: Vec<(usize, pdfcer_vector::Point)>,
     },
     /// Displace every selected object **inside a form XObject** by a
     /// page-space delta — `EditSession::move_objects_in_form`.
@@ -451,7 +451,7 @@ pub enum VectorAction {
     /// `crate::canvas::moving::eligible` asks
     /// `ObjectModelProvider::text_line_move_refusal_of` before a ghost is drawn,
     /// and **that is the engine's own guard rather than a copy of it** —
-    /// `pdfcer_core::vector::edit::text_run_move_refusal`, the function
+    /// `pdfcer_vector::edit::text_run_move_refusal`, the function
     /// `plan_move_text_run` runs first. Compare the note on
     /// [`Self::DeleteTextLine`], whose pre-check IS a hand-rolled copy because
     /// the delete side has no exported twin yet.

@@ -11,7 +11,7 @@
 //! `linestyle::of_widget_dash`.
 
 use egui::Ui;
-use pdfcer_core::edit::{ForeignAppearance, WidgetEdit};
+use pdfcer_forms::verbs::widget_edit_types::{ForeignAppearance, WidgetEdit};
 
 use crate::text::panels::formfield as t;
 use pdfcer_gui_base::appaction::Action;
@@ -88,7 +88,9 @@ pub fn row(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::edit::{BorderSpec, BorderStyle, EditSession, NewTextField, TooltipChoice};
+    use pdfcer_annot::style::{BorderSpec, BorderStyle};
+    use pdfcer_core::edit::EditSession;
+    use pdfcer_forms::verbs::author_spec::{NewTextField, TooltipChoice};
     use pdfcer_model::page_tree::Rect;
 
     /// The edit this row pushes must reach `/BS /D` as the pattern the shell's

@@ -276,7 +276,7 @@ fn an_annotation_with_no_artwork_and_no_geometry_still_grows_and_says_which_rule
         .expect("a `/Square` with no appearance still rotates");
     assert_eq!(
         first.rect_derived_from,
-        pdfcer_core::edit::RectDerivation::PreviousRect,
+        pdfcer_annot::annot_change::RectDerivation::PreviousRect,
         "a `/Square` with no `/AP` and no geometry keys must fall through to the rule that \
          cannot compose. If it did not, this test no longer exercises the case \
          `text::rotating::rect_still_grows` discloses, and that sentence is now unreachable"

@@ -6,7 +6,7 @@ pub use pdfcer_gui_base::text::forms::groups::*;
 
 use crate::text::plural;
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 
 use pdfcer_model::document::EncryptedRefusal;
 

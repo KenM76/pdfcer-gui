@@ -14,8 +14,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use pdfcer_core::vector::SnapGeometry;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::SnapGeometry;
 
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -62,7 +62,7 @@ pub fn on_page(doc: &OpenDoc, page: usize, targets: Option<&dyn CanvasTargetProv
             .unwrap_or_default()
             .into();
         let skip = model.map_or_else(BTreeSet::new, |m| {
-            pdfcer_core::vector::hidden_objects(&doc.session.view(), m, &hidden)
+            pdfcer_vector::hidden_objects(&doc.session.view(), m, &hidden)
         });
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI

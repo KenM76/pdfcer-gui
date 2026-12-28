@@ -29,6 +29,9 @@ pdfcer-forms.workspace = true
 pdfcer-model.workspace = true
 pdfcer-redact.workspace = true
 pdfcer-settings.workspace = true
+pdfcer-edit-error.workspace = true
+pdfcer-text-edit.workspace = true
+pdfcer-vector.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

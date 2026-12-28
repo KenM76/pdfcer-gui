@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/marquee.md`.
 
-use pdfcer_core::vector::{FormMarquee, MarqueeMode};
+use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use crate::app::state::OpenDoc;
 use crate::canvas::selection::{SelectionLevel, SelectionState};

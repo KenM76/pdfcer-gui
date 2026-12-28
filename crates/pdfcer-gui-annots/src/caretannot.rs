@@ -5,9 +5,9 @@
 //! not changed. Replace Text pairs that caret with a `/StrikeOut` over the
 //! selected text through `EditSession::add_replace_text`.
 
-use pdfcer_core::edit::MarkupOptions;
 use pdfcer_forms::annot_author::{CaretSpec, CaretSymbol, Color, Quad};
 use pdfcer_model::page_tree::Rect;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::AnnotDoc;
 use crate::text::textannot as t;
@@ -91,7 +91,7 @@ pub fn place(
             // ui-text-exempt: diagnostic trace, never displayed
             format!("caret-annot-placed page={page} id={}", id.num)
         });
-        Ok::<Vec<String>, pdfcer_core::edit::EditError>(
+        Ok::<Vec<String>, pdfcer_edit_error::EditError>(
             std::iter::once(t::caret_placed(page))
                 .chain(receipt)
                 .collect(),
@@ -153,7 +153,7 @@ pub fn replace(
                 added.caret_id.num, added.strike_out_id.num
             )
         });
-        Ok::<Vec<String>, pdfcer_core::edit::EditError>(
+        Ok::<Vec<String>, pdfcer_edit_error::EditError>(
             std::iter::once(t::replace_placed(page))
                 .chain(receipt)
                 .collect(),

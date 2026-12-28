@@ -156,9 +156,9 @@ fn the_split_writes_every_part_with_or_without_labels() {
 #[test]
 fn each_part_keeps_its_ce_dimensions_in_their_group() {
     use pdfcer_core::edit::EditSession;
-    use pdfcer_core::vector::Point;
     use pdfcer_dimension::{DimensionKind, NumberFormat, ScaleState, Unit};
     use pdfcer_model::document::Document;
+    use pdfcer_vector::Point;
 
     let mut doc = open_fixture(FOUR_PAGES);
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");

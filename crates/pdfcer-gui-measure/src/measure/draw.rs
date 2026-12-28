@@ -30,8 +30,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/draw.md`.
 
 use egui::{Pos2, Ui};
-use pdfcer_core::vector::Point;
 use pdfcer_dimension::DimensionKind;
+use pdfcer_vector::Point;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -177,7 +177,7 @@ fn draw_picks(ink: &Ink<'_>, st: &MeasureState) {
         };
         let kind = match point.origin {
             pick::PickOrigin::Snapped(k) => k,
-            pick::PickOrigin::Free => pdfcer_core::vector::snap::SnapKind::Endpoint,
+            pick::PickOrigin::Free => pdfcer_vector::snap::SnapKind::Endpoint,
         };
         painter.extend(snap::snap_marker_shapes(at, kind, color, SNAP_MARKER_PT));
         // …and a ring around it, which is the ONE thing that distinguishes
@@ -225,12 +225,12 @@ fn draw_hover_entity(ink: &Ink<'_>, hover: Option<Resolved>) {
                 // is a trace that cannot be read back.
                 "measure-hover-entity {}={} segment={}",
                 match entity.target {
-                    pdfcer_core::vector::hit::HitTarget::Object(_) => "object",
-                    pdfcer_core::vector::hit::HitTarget::Leaf(_) => "leaf",
+                    pdfcer_vector::hit::HitTarget::Object(_) => "object",
+                    pdfcer_vector::hit::HitTarget::Leaf(_) => "leaf",
                 },
                 match entity.target {
-                    pdfcer_core::vector::hit::HitTarget::Object(i)
-                    | pdfcer_core::vector::hit::HitTarget::Leaf(i) => i,
+                    pdfcer_vector::hit::HitTarget::Object(i)
+                    | pdfcer_vector::hit::HitTarget::Leaf(i) => i,
                 },
                 u8::from(entity.segment.is_some())
             )

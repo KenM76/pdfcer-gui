@@ -407,7 +407,7 @@ pub enum Action {
         /// Where they land in the target, in the engine's own vocabulary —
         /// [`PageAction::InsertPagesFromFile`]'s field, verbatim and for the
         /// same reason.
-        position: pdfcer_core::pageops::InsertPosition,
+        position: pdfcer_pageops::InsertPosition,
         /// **Remove them from the source afterwards** — the Shift-held move.
         ///
         /// Windows' own drag modifier: Ctrl copies, Shift moves. Two documents
@@ -779,7 +779,7 @@ pub enum Action {
         rect: pdfcer_model::page_tree::Rect,
         /// What happens when the box's shape differs from a raster's; a
         /// drawing always fills the box.
-        fit: pdfcer_core::edit::ImageFit,
+        fit: pdfcer_import::image_author::ImageFit,
         /// The imported picture.
         image: std::sync::Arc<crate::picture::Picture>,
     },
@@ -843,7 +843,7 @@ pub enum Action {
         /// Which field. The engine's own enum, carried unchanged, so a field
         /// added to `pdfcer-core` reaches this variant without a translation
         /// layer that could grow its own opinion.
-        field: pdfcer_core::edit::InfoField,
+        field: pdfcer_session::kind::InfoField,
         /// The new value, or `None` to remove the key entirely.
         value: Option<String>,
     },
@@ -1043,7 +1043,7 @@ pub enum Action {
         /// object's paint-order index.
         id: pdfcer_model::object::ObjId,
         /// What to change. Every field `None` but the one control that moved.
-        style: pdfcer_core::edit::MarkupStyle,
+        style: pdfcer_forms::annot_author::restyle::MarkupStyle,
     },
     /// Show or hide one optional-content group.
     ///
@@ -1426,7 +1426,7 @@ pub enum Action {
         objects: Vec<usize>,
         /// As on [`Self::SetObjectPaint`].
         leaves: bool,
-        style: pdfcer_core::vector::StrokeStyle,
+        style: pdfcer_vector::StrokeStyle,
     },
     /// **Go to a bookmark's destination** — the position half of `/XYZ`,
     /// `/FitH` and `/FitV`, and the whole of `/FitR`.

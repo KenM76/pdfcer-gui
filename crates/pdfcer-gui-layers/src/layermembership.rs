@@ -20,7 +20,7 @@ pub enum Unresolved {
     NestedForm,
     /// The page carries a `BDC /OC` marked-content section whose `/Pn` key did
     /// not resolve to an indirect `/Properties` entry —
-    /// `pdfcer_core::vector::DecomposeDiagnostics::oc_unresolved` is
+    /// `pdfcer_vector::DecomposeDiagnostics::oc_unresolved` is
     /// non-zero.
     ///
     /// **Page-scoped, not object-scoped**, because the counter is. The

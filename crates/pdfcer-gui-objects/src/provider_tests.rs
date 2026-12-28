@@ -9,11 +9,11 @@
 
 use crate::provider::*;
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{FormMarquee, MarqueeMode, Matrix};
 use pdfcer_render::tiny_skia::Transform;
+use pdfcer_vector::{FormMarquee, MarqueeMode, Matrix};
 
-use pdfcer_core::vector::{NoXObjects, decompose};
 use pdfcer_model::content::ContentStream;
+use pdfcer_vector::{NoXObjects, decompose};
 
 /// A provider over a content stream, with an identity canvas transform
 /// (so canvas space == PDF space and the assertions read directly).
@@ -384,7 +384,7 @@ fn page_objects_feeds_the_snap_engine_from_the_one_decomposition() {
     // The shared accessor: a consumer reads the provider's
     // already-decomposed objects (no second `decompose_page`) and
     // resolves a query in the same PDF/page space `PageObjects` stores.
-    use pdfcer_core::vector::{Point, SnapConfig, SnapKind, snap_candidates};
+    use pdfcer_vector::{Point, SnapConfig, SnapKind, snap_candidates};
     let p = provider(b"10 20 m 100 20 l S");
     let model = p.page_objects();
     let cands = snap_candidates(Point::new(11.0, 21.0), &SnapConfig::new(5.0), model);

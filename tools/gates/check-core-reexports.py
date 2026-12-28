@@ -18,6 +18,13 @@ The engine has since removed every re-export (reply G356); a `lib.rs` with
 no `pub use pdfcer_` text and its `pub mod` facades intact passes, because
 the compiler now refuses any such use.
 
+It also refuses every path listed in `core-facades-going.txt`: the
+`pdfcer_core::vector`, `::pageops` and `::formclip` facades, the
+`pdfcer_core::edit` re-exports of other crates' items that the engine deletes
+(note X166), and any other path the engine has announced as going. A source
+path that equals or extends a listed path fails, brace groups expanded, with
+the replacement the list names. This half needs no engine clone.
+
 Usage: check-core-reexports.py [--root DIR] [--self-test]
 Exit 0 clean, 1 a use found (listed), 2 skipped (no engine clone or no pin).
 """
@@ -141,6 +148,112 @@ def scan(root: pathlib.Path, names: set[str]) -> list[str]:
     return out
 
 
+GOING = HERE / "core-facades-going.txt"
+_WORD = re.compile(r"\s*(\w+|\*)")
+_SEP = re.compile(r"\s*::\s*")
+_OPEN = re.compile(r"\s*\{")
+_ROOT = re.compile(r"(?<![\w:])(pdfcer_\w+)")
+
+
+def going(text: str) -> dict[tuple[str, ...], str]:
+    """`{old path segments: replacement}` from the list's `old -> new` lines."""
+    out = {}
+    for line in text.splitlines():
+        if "->" not in line or line.lstrip().startswith("#"):
+            continue
+        old, new = (p.strip().strip("`") for p in line.split("->", 1))
+        segs = tuple(old.split("::"))
+        out[segs[:-1] if segs[-1] == "*" else segs] = new
+    return out
+
+
+def _tree(s: str, i: int) -> tuple[list[list[str]], int]:
+    """Flat paths of the path tree at `s[i:]` (`a::b::{c, d::{e}}`)."""
+    g = _OPEN.match(s, i)
+    if g:
+        return _group(s, g.end())
+    m = _WORD.match(s, i)
+    if not m:
+        return [], i
+    segs, i = [m.group(1)], m.end()
+    while True:
+        sep = _SEP.match(s, i)
+        if not sep:
+            return [segs], i
+        g = _OPEN.match(s, sep.end())
+        if g:
+            subs, i = _group(s, g.end())
+            return [segs + sub for sub in subs] or [segs], i
+        m = _WORD.match(s, sep.end())
+        if not m:
+            return [segs], i
+        segs.append(m.group(1))
+        i = m.end()
+
+
+def _group(s: str, i: int) -> tuple[list[list[str]], int]:
+    out: list[list[str]] = []
+    while True:
+        subs, i = _tree(s, i)
+        out += [p[:-1] if p and p[-1] == "self" else p for p in subs]
+        alias = re.compile(r"\s+as\s+\w+").match(s, i)
+        i = alias.end() if alias else i
+        comma = re.compile(r"\s*,").match(s, i)
+        if comma:
+            i = comma.end()
+            continue
+        close = re.compile(r"\s*\}").match(s, i)
+        return out, close.end() if close else i
+
+
+def facade_uses(text: str, gone: dict[tuple[str, ...], str]) -> list[tuple[int, str, str]]:
+    """`(line, path, replacement)` for each source path on or under a going path."""
+    roots = {k[0] for k in gone}
+    hits = []
+    for m in _ROOT.finditer(text):
+        if m.group(1) not in roots:
+            continue
+        paths, _ = _tree(text, m.start())
+        line = text.count("\n", 0, m.start()) + 1
+        for p in paths:
+            for n in range(len(p), 1, -1):
+                if tuple(p[:n]) in gone:
+                    hits.append((line, "::".join(p), gone[tuple(p[:n])]))
+                    break
+    return hits
+
+
+def facade_scan(root: pathlib.Path, gone: dict[tuple[str, ...], str]) -> list[str]:
+    out = []
+    for member in members(root):
+        for f in sorted((root / member).rglob("*.rs")):
+            text = f.read_text(encoding="utf-8", errors="replace")
+            for line, path, new in facade_uses(text, gone):
+                out.append(f"{f.relative_to(root).as_posix()}:{line}: {path} -> use {new}")
+    return out
+
+
+def facade_self_test() -> str | None:
+    """None when the list parser and path expander see planted uses; else why not."""
+    gone = going("# c\npdfcer_core::vector::* -> pdfcer_vector::*\n"
+                 "| `pdfcer_core::edit::PageBox` | `pdfcer_pageops::page_box::PageBox` |\n"
+                 "pdfcer_core::edit::PageBox -> pdfcer_pageops::page_box::PageBox\n")
+    if set(gone) != {("pdfcer_core", "vector"), ("pdfcer_core", "edit", "PageBox")}:
+        return f"list parsed as {gone}"
+    clean = ("use pdfcer_core::edit::{EditSession, PageBoxChange, region::x};\n"
+             "use pdfcer_vector::hit;\nfn f() { my::pdfcer_core::vector::x(); }\n")
+    if facade_uses(clean, gone):
+        return f"a clean text was flagged: {facade_uses(clean, gone)}"
+    bad = ("use pdfcer_core::edit::{\n    EditSession,\n    PageBox as B,\n};\n"
+           "use pdfcer_core::{edit::{self, PageBox}, vector::geometry::{Vec2}};\n"
+           "// see `pdfcer_core::vector`\nlet b = pdfcer_core :: edit :: PageBox::Media;\n")
+    got = [(ln, p) for ln, p, _ in facade_uses(bad, gone)]
+    want = [(1, "pdfcer_core::edit::PageBox"), (5, "pdfcer_core::edit::PageBox"),
+            (5, "pdfcer_core::vector::geometry::Vec2"), (6, "pdfcer_core::vector"),
+            (7, "pdfcer_core::edit::PageBox::Media")]
+    return None if got == want else f"planted uses read as {got}"
+
+
 def self_test() -> int:
     lib = (
         "pub use pdfcer_annot::annot;\npub use pdfcer_attach as attachments;\n"
@@ -173,6 +286,10 @@ def self_test() -> int:
         if [h.split(": ", 1)[1] for h in hits] != ["pdfcer_core::object", "pdfcer_core::annot"]:
             print(f"FAIL self-test: planted uses read as {hits}")
             return 1
+    why = facade_self_test()
+    if why:
+        print(f"FAIL self-test: facades: {why}")
+        return 1
     print("PASS self-test: parser and scanner see planted uses, pass a clean tree")
     return 0
 
@@ -185,6 +302,16 @@ def main() -> int:
     if args.self_test:
         return self_test()
     root = args.root.resolve()
+    if not GOING.is_file():
+        print(f"FAIL: {GOING.name} is missing; the facade half went blind")
+        return 1
+    gone = going(GOING.read_text(encoding="utf-8"))
+    hits = facade_scan(root, gone)
+    if hits:
+        print(f"FAIL: {len(hits)} use(s) of engine paths that are going:")
+        print("\n".join(hits))
+        return 1
+    print(f"PASS: 0 uses of {len(gone)} going engine paths ({GOING.name})")
     rev = pinned(root)
     repo = engine_path.locate(root)
     if not rev or not repo or not repo.is_dir():

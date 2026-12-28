@@ -11,9 +11,9 @@
 
 /// The seven states pdfcer AUTHORS, as the operator reads them.
 #[must_use]
-pub fn state_name(state: pdfcer_core::edit::ReviewState) -> &'static str {
+pub fn state_name(state: pdfcer_vector::annot_review::ReviewState) -> &'static str {
     match state {
-        pdfcer_core::edit::ReviewState::None => state_none(),
+        pdfcer_vector::annot_review::ReviewState::None => state_none(),
         other => other.as_str(),
     }
 }

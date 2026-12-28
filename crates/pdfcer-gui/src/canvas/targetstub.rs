@@ -6,7 +6,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/targetstub.md`.
 
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{FormMarquee, MarqueeMode};
+use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use crate::canvas::target::{CanvasTargetProvider, TargetId};
 
@@ -52,7 +52,7 @@ pub struct StubTargets {
     /// distinction is precisely what `measure::circular::click` refuses on, and
     /// a stub that manufactured four corners for every object could not
     /// express the refusal at all.
-    pub samples: std::collections::BTreeMap<usize, Vec<pdfcer_core::vector::Point>>,
+    pub samples: std::collections::BTreeMap<usize, Vec<pdfcer_vector::Point>>,
     /// Which page object each leaf is painted inside, as `(leaf, object)`.
     ///
     /// Empty means *"these leaves have no container this stub knows about"*,
@@ -101,7 +101,7 @@ impl StubTargets {
     pub fn with_samples(
         mut self,
         object: usize,
-        samples: impl IntoIterator<Item = pdfcer_core::vector::Point>,
+        samples: impl IntoIterator<Item = pdfcer_vector::Point>,
     ) -> Self {
         self.samples.insert(object, samples.into_iter().collect());
         self
@@ -145,11 +145,7 @@ impl CanvasTargetProvider for StubTargets {
         leaves.chain(objects).collect()
     }
 
-    fn object_sample_points(
-        &self,
-        page_index: usize,
-        index: usize,
-    ) -> Vec<pdfcer_core::vector::Point> {
+    fn object_sample_points(&self, page_index: usize, index: usize) -> Vec<pdfcer_vector::Point> {
         if page_index != self.page {
             return Vec::new();
         }

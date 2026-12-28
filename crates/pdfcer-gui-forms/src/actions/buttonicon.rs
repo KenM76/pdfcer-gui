@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/buttonicon.md`.
 
-use pdfcer_core::edit::WidgetEdit;
+use pdfcer_forms::verbs::widget_edit_types::WidgetEdit;
 use pdfcer_gui_base::picture::Picture;
 
 use pdfcer_gui_files::{Picked, pick_image_source};

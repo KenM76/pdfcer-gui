@@ -31,7 +31,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use egui::Rect;
-use pdfcer_core::edit::{TextSearchOptions, WordBoundary};
+use pdfcer_text_edit::search::{TextSearchOptions, WordBoundary};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

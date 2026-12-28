@@ -13,7 +13,7 @@ pub fn insert_from_file(
     doc: &mut PageDoc<'_>,
     path: &Path,
     pages: &[usize],
-    position: pdfcer_core::pageops::InsertPosition,
+    position: pdfcer_pageops::InsertPosition,
     labels: PageLabelPolicy,
 ) {
     // Loaded OUTSIDE the edit closure and borrowed inside it: `insert_pages`
@@ -43,9 +43,9 @@ pub fn insert_from_file(
 /// the inserted pages. `insert_pages_with_options` rather than the shorter
 /// `insert_pages_with`, which sets the labels alone and would drop the
 /// outline and destination carry.
-fn carry(labels: PageLabelPolicy) -> pdfcer_core::pageops::InsertOptions {
-    pdfcer_core::pageops::InsertOptions::default()
-        .with_outline(pdfcer_core::pageops::InsertedOutline::Append)
+fn carry(labels: PageLabelPolicy) -> pdfcer_pageops::InsertOptions {
+    pdfcer_pageops::InsertOptions::default()
+        .with_outline(pdfcer_pageops::InsertedOutline::Append)
         .with_named_destinations(true)
         .with_labels(labels.inserted())
 }
@@ -55,7 +55,7 @@ pub fn insert_from_view(
     doc: &mut PageDoc<'_>,
     view: &pdfcer_model::view::DocumentView<'_>,
     pages: &[usize],
-    position: pdfcer_core::pageops::InsertPosition,
+    position: pdfcer_pageops::InsertPosition,
     labels: PageLabelPolicy,
 ) -> usize {
     if pages.is_empty() {
@@ -120,7 +120,7 @@ fn go_to_inserted(doc: &mut OpenDoc, landing: usize, before: usize) {
 
 /// The disclosures an insert owes: the pages, then each structure that came
 /// across or was left behind.
-fn notes_for(o: &pdfcer_core::edit::InsertOutcome, landing: usize) -> Vec<String> {
+fn notes_for(o: &pdfcer_pageops::outcome::InsertOutcome, landing: usize) -> Vec<String> {
     let mut notes = vec![crate::text::pages::inserted(
         o.pages_inserted,
         o.orphaned_widgets,
@@ -166,12 +166,12 @@ fn notes_for(o: &pdfcer_core::edit::InsertOutcome, landing: usize) -> Vec<String
 
 /// Where the first inserted sheet will land, read before the edit changes
 /// what `position` names.
-fn landing_of(doc: &OpenDoc, position: pdfcer_core::pageops::InsertPosition) -> usize {
+fn landing_of(doc: &OpenDoc, position: pdfcer_pageops::InsertPosition) -> usize {
     match position {
-        pdfcer_core::pageops::InsertPosition::Start => 0,
-        pdfcer_core::pageops::InsertPosition::End => doc.pages.len(),
-        pdfcer_core::pageops::InsertPosition::Before(n) => n,
-        pdfcer_core::pageops::InsertPosition::After(n) => n.saturating_add(1),
+        pdfcer_pageops::InsertPosition::Start => 0,
+        pdfcer_pageops::InsertPosition::End => doc.pages.len(),
+        pdfcer_pageops::InsertPosition::Before(n) => n,
+        pdfcer_pageops::InsertPosition::After(n) => n.saturating_add(1),
         // `InsertPosition` is `#[non_exhaustive]`: a variant added upstream
         // lands the operator on the page they were already on, which is wrong
         // but harmless, where a panic would lose the insert they just made.

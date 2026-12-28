@@ -18,7 +18,7 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::document::Document;
 use pdfcer_model::editable::{self, EditableError, ExportBase, ImportReport};
 

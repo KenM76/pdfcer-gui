@@ -4,7 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/objects.md`.
 
 use crate::objectsummary::{Degeneracy, ObjectKind, ObjectNote, ObjectSummary, SelectionCensus};
-use pdfcer_core::vector::{FillRule, PaintStyle, Rgb, TextBoundsBasis};
+use pdfcer_vector::{FillRule, PaintStyle, Rgb, TextBoundsBasis};
 
 // ---------------------------------------------------------------------------
 // Panel chrome
@@ -252,7 +252,7 @@ fn without_subset_tag(name: &str) -> &str {
 /// A font as a fragment: the typeface if the file names one, else the
 /// resource name, then the size.
 #[must_use]
-pub fn font_label(font: &pdfcer_core::vector::TextFont) -> String {
+pub fn font_label(font: &pdfcer_vector::TextFont) -> String {
     let name = without_subset_tag(
         font.base_font
             .as_deref()
@@ -533,7 +533,7 @@ pub fn objects_dock_undecoded_colour(n: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::vector::TextFont;
+    use pdfcer_vector::TextFont;
 
     /// **Every note in the catalog has both a short form and a full
     /// sentence, and no two notes share either.**
@@ -791,8 +791,8 @@ mod tests {
     #[test]
     fn a_row_leads_with_its_paint_order_index() {
         use crate::objectsummary::describe_object;
-        use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
         use pdfcer_model::content::ContentStream;
+        use pdfcer_vector::{Matrix, NoXObjects, decompose};
 
         let cs = ContentStream::parse(b"0 0 1 rg 10 10 80 80 re f".to_vec()).expect("parse");
         let objects = decompose(&cs, Matrix::IDENTITY, &NoXObjects);
@@ -813,8 +813,8 @@ mod tests {
     /// Decompose one content stream and describe its first object.
     fn described(content: &[u8]) -> ObjectSummary {
         use crate::objectsummary::describe_object;
-        use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
         use pdfcer_model::content::ContentStream;
+        use pdfcer_vector::{Matrix, NoXObjects, decompose};
 
         let cs = ContentStream::parse(content.to_vec()).expect("parse");
         let objects = decompose(&cs, Matrix::IDENTITY, &NoXObjects);

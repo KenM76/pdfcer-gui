@@ -365,7 +365,7 @@ pub struct Operator {
 //
 // THIS IS NOT AN INFERENCE. It is the one exact join the two models share:
 // a `TextObject` carries the `BT`…`ET` **byte span** in the decoded content
-// buffer (`pdfcer_core::vector::VectorObject::bytes`), and every glyph's
+// buffer (`pdfcer_vector::VectorObject::bytes`), and every glyph's
 // `pdfcer_text::text_extract::GlyphProvenance` carries the byte span of the
 // show operator that produced it, **in the same buffer**, together with the
 // name of that buffer. A run belongs to the object exactly when its operator's
@@ -440,7 +440,7 @@ pub fn object_text(doc: &OpenDoc, page: usize, object: usize) -> Option<ObjectTe
         let provider = doc.page_objects()?;
         let model = provider.page_objects_model(page)?;
         match model.objects.get(object)? {
-            pdfcer_core::vector::VectorObject::Text(t) => {
+            pdfcer_vector::VectorObject::Text(t) => {
                 (t.bytes, t.runs.iter().map(|r| r.fill_alpha).collect())
             }
             // A path has its own colour control (`panels::properties::paint`)
@@ -507,13 +507,13 @@ pub fn object_text(doc: &OpenDoc, page: usize, object: usize) -> Option<ObjectTe
 /// span containment above is a cheap filter; this is the join's authority,
 /// `vector::locate_text_run`, which answers `None` rather than guessing.
 fn engine_places_in(
-    objects: &pdfcer_core::vector::PageObjects,
+    objects: &pdfcer_vector::PageObjects,
     p: &pdfcer_text::text_extract::GlyphProvenance,
     object: usize,
 ) -> bool {
     matches!(
-        pdfcer_core::vector::text_locate::locate_text_run(objects, p),
-        Some(pdfcer_core::vector::text_locate::TextRunRef::Page { object_index, .. })
+        pdfcer_vector::text_locate::locate_text_run(objects, p),
+        Some(pdfcer_vector::text_locate::TextRunRef::Page { object_index, .. })
             if object_index == object
     )
 }

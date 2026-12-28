@@ -1,6 +1,6 @@
 //! The region-export counters the snapshot-save trace reports.
 
-use pdfcer_core::pageops::region::RegionReport;
+use pdfcer_region::RegionReport;
 
 /// `key=value` pairs for what a region export removed, and what it dropped or
 /// kept because it could not place, measure or cut it (`RegionReport`'s

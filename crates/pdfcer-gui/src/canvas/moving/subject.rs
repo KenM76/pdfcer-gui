@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/moving/subject.md`.
 
-use pdfcer_core::vector::Point;
+use pdfcer_vector::Point;
 
 use super::{MoveContext, MoveSubject, PageDelta, Refusal};
 use crate::app::actions::{Action, VectorAction};
@@ -201,7 +201,7 @@ pub fn action(
         MoveSubject::Transform { page, objects } => VectorAction::TransformObjects {
             page,
             objects,
-            matrix: pdfcer_core::vector::Matrix::translate(dx, dy),
+            matrix: pdfcer_vector::Matrix::translate(dx, dy),
             keep_line_weight: false,
         },
         MoveSubject::Objects { page, objects } => VectorAction::MoveSelection {

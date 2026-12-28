@@ -39,7 +39,8 @@ fn plain_password_dialog() -> ProtectDialog {
 /// **A document on disk that really does decline something**, and a
 /// `Permissions…` window over it.
 fn restricted_permissions_dialog(tag: &str, granted: &[PermissionBit]) -> ProtectDialog {
-    use pdfcer_core::edit::{EditSession, EncryptionSettings};
+    use pdfcer_core::edit::EditSession;
+    use pdfcer_encrypt::EncryptionSettings;
     use pdfcer_model::document::Document;
     use pdfcer_model::writer::SaveOptions;
 

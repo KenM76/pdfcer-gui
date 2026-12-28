@@ -22,13 +22,13 @@ pub const fn note() -> &'static str {
 
 /// The label on one document-information field.
 #[must_use]
-pub fn info_label(field: pdfcer_core::edit::InfoField) -> &'static str {
+pub fn info_label(field: pdfcer_session::kind::InfoField) -> &'static str {
     match field {
-        pdfcer_core::edit::InfoField::Title => "Title",
-        pdfcer_core::edit::InfoField::Author => "Author",
-        pdfcer_core::edit::InfoField::Subject => "Subject",
-        pdfcer_core::edit::InfoField::Keywords => "Keywords",
-        pdfcer_core::edit::InfoField::Creator => "Application",
+        pdfcer_session::kind::InfoField::Title => "Title",
+        pdfcer_session::kind::InfoField::Author => "Author",
+        pdfcer_session::kind::InfoField::Subject => "Subject",
+        pdfcer_session::kind::InfoField::Keywords => "Keywords",
+        pdfcer_session::kind::InfoField::Creator => "Application",
         // A field this build does not know a word for. `key()` is
         // `&'static [u8]` of ASCII, so the decode cannot fail — and it is
         // spelled `unwrap_or` rather than `expect` because a panic in a label
@@ -41,8 +41,8 @@ pub fn info_label(field: pdfcer_core::edit::InfoField) -> &'static str {
 /// **A field was changed but the file's XMP copy of it was not**, so the two
 /// now disagree; readers that prefer XMP keep showing the old value.
 #[must_use]
-pub fn xmp_skipped(field: &str, reason: pdfcer_core::edit::XmpSkip) -> String {
-    use pdfcer_core::edit::XmpSkip;
+pub fn xmp_skipped(field: &str, reason: pdfcer_metadata::XmpSkip) -> String {
+    use pdfcer_metadata::XmpSkip;
     let why = match reason {
         XmpSkip::Off => "keeping that copy in step is switched off",
         XmpSkip::Signed => "the document is signed and rewriting it would break the signature",
@@ -414,18 +414,18 @@ pub fn custom_replaced(key: &str) -> String {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InfoKeyRefusal {
     /// A key pdfcer keeps itself.
-    Reserved(pdfcer_core::edit::ReservedInfoKey),
+    Reserved(pdfcer_metadata::ReservedInfoKey),
     /// What is wrong with the name itself.
-    Invalid(pdfcer_core::edit::InfoKeyProblem),
+    Invalid(pdfcer_metadata::InfoKeyProblem),
 }
 
 impl InfoKeyRefusal {
     /// The refusal an engine error is, if it is one.
     #[must_use]
-    pub const fn of(error: &pdfcer_core::edit::EditError) -> Option<Self> {
+    pub const fn of(error: &pdfcer_edit_error::EditError) -> Option<Self> {
         match error {
-            pdfcer_core::edit::EditError::InfoKeyReserved { key } => Some(Self::Reserved(*key)),
-            pdfcer_core::edit::EditError::InvalidInfoKey { problem } => {
+            pdfcer_edit_error::EditError::InfoKeyReserved { key } => Some(Self::Reserved(*key)),
+            pdfcer_edit_error::EditError::InvalidInfoKey { problem } => {
                 Some(Self::Invalid(*problem))
             }
             _ => None,
@@ -435,7 +435,7 @@ impl InfoKeyRefusal {
     /// The decline, in one sentence.
     #[must_use]
     pub const fn line(self) -> &'static str {
-        use pdfcer_core::edit::{InfoKeyProblem as P, ReservedInfoKey as R};
+        use pdfcer_metadata::{InfoKeyProblem as P, ReservedInfoKey as R};
         match self {
             Self::Reserved(R::Producer) => {
                 "Not changed: Producer names the program that wrote the file, and pdfcer sets it when it saves."
@@ -514,7 +514,7 @@ mod tests {
     #[test]
     fn the_creator_is_labelled_application() {
         assert_eq!(
-            info_label(pdfcer_core::edit::InfoField::Creator),
+            info_label(pdfcer_session::kind::InfoField::Creator),
             "Application"
         );
     }
@@ -534,7 +534,7 @@ mod tests {
     /// the field that now disagrees.
     #[test]
     fn the_five_known_xmp_skip_reasons_read_differently() {
-        use pdfcer_core::edit::XmpSkip;
+        use pdfcer_metadata::XmpSkip;
         let reasons = [
             XmpSkip::Off,
             XmpSkip::Signed,
@@ -564,7 +564,8 @@ mod tests {
     /// the catch-all.
     #[test]
     fn the_listed_info_key_refusals_are_worded() {
-        use pdfcer_core::edit::{EditError, InfoKeyProblem as P, ReservedInfoKey as R};
+        use pdfcer_edit_error::EditError;
+        use pdfcer_metadata::{InfoKeyProblem as P, ReservedInfoKey as R};
         let fallback = "Not changed: pdfcer cannot write an entry of that name.";
         let errors = [
             EditError::InfoKeyReserved { key: R::Producer },

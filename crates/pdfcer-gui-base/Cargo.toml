@@ -125,6 +125,13 @@ pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # pdfcer-host — this machine's physical memory, for the image-decode budget the
 # renderer is handed; the engine never queries the machine itself.
 pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-edit-error.workspace = true
+pdfcer-encrypt.workspace = true
+pdfcer-metadata.workspace = true
+pdfcer-pageops.workspace = true
+pdfcer-session.workspace = true
+pdfcer-vector.workspace = true
+pdfcer-region.workspace = true
 
 [dev-dependencies]
 # `redact::sealed` reads Rust source as a syntax tree; see pdfcer-gui's entry.

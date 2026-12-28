@@ -12,9 +12,9 @@
 //! `vertexroute::dragged` hands the drag here whenever [`ends`] answers, so
 //! the two families never both claim one selection.
 
-use pdfcer_core::vector::Point;
 use pdfcer_forms::annot_author::{MarkupSpec, Quad};
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::Point;
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;

@@ -5,8 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/picture.md`.
 
-use pdfcer_core::edit::ImageFit;
 use pdfcer_gui_base::picture::Picture;
+use pdfcer_import::image_author::ImageFit;
 use pdfcer_model::page_tree::Rect;
 
 use crate::text::images;
@@ -51,7 +51,7 @@ pub fn insert(
                 drawing_notes(p.distorted, &p.notes.summary())
             }
         };
-        Ok::<_, pdfcer_core::edit::EditError>(notes.into_iter().chain(receipt.clone()).collect())
+        Ok::<_, pdfcer_edit_error::EditError>(notes.into_iter().chain(receipt.clone()).collect())
     });
     select_newest(doc, page);
 }
@@ -73,7 +73,7 @@ pub fn stamp(
     let Ok(layer) = (host.draw_layer)(doc, "stamp-image") else {
         return;
     };
-    let options = pdfcer_core::edit::MarkupOptions {
+    let options = pdfcer_vector::markup_options::MarkupOptions {
         note: Some((host.signed_note)("", Some(author))),
         opacity,
         layer: super::layer_id(layer.as_ref()),
@@ -128,7 +128,7 @@ pub fn stamp(
                 !author.is_empty()
             )
         });
-        Ok::<_, pdfcer_core::edit::EditError>(notes)
+        Ok::<_, pdfcer_edit_error::EditError>(notes)
     });
 }
 
@@ -152,7 +152,7 @@ fn raster(
     };
     host.edit.run(doc, "add-image", page, 1, |session| {
         // The constructor, because `NewImage` is `#[non_exhaustive]`.
-        let spec = pdfcer_core::edit::NewImage::new(page, rect, image);
+        let spec = pdfcer_import::image_author::NewImage::new(page, rect, image);
         let spec = match &layer {
             Some(l) => spec.on_layer(l.id),
             None => spec,

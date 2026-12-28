@@ -9,7 +9,12 @@ use pdfcer_model::object::ObjId;
 use crate::host::{AnnotDoc, vector_edit};
 
 /// The one body behind [`move_node`], [`insert_node`] and [`remove_node`].
-fn reshape(doc: &mut AnnotDoc<'_>, id: ObjId, edit: pdfcer_core::edit::VertexEdit, label: &str) {
+fn reshape(
+    doc: &mut AnnotDoc<'_>,
+    id: ObjId,
+    edit: pdfcer_dimension::verbs::VertexEdit,
+    label: &str,
+) {
     let modified = crate::clock::pdf_date_utc();
     vector_edit(doc, label, 0, 1, |session| {
         session
@@ -92,7 +97,7 @@ pub(crate) fn move_node(doc: &mut AnnotDoc<'_>, id: ObjId, index: usize, dx: f64
     reshape(
         doc,
         id,
-        pdfcer_core::edit::VertexEdit::Move { index, dx, dy },
+        pdfcer_dimension::verbs::VertexEdit::Move { index, dx, dy },
         "move-annotation-vertex",
     );
 }
@@ -103,12 +108,12 @@ pub(crate) fn insert_node(
     doc: &mut AnnotDoc<'_>,
     id: ObjId,
     after: usize,
-    at: pdfcer_core::vector::Point,
+    at: pdfcer_vector::Point,
 ) {
     reshape(
         doc,
         id,
-        pdfcer_core::edit::VertexEdit::Insert { after, at },
+        pdfcer_dimension::verbs::VertexEdit::Insert { after, at },
         "insert-annotation-vertex",
     );
 }
@@ -118,7 +123,7 @@ pub(crate) fn remove_node(doc: &mut AnnotDoc<'_>, id: ObjId, index: usize) {
     reshape(
         doc,
         id,
-        pdfcer_core::edit::VertexEdit::Remove { index },
+        pdfcer_dimension::verbs::VertexEdit::Remove { index },
         "remove-annotation-vertex",
     );
 }

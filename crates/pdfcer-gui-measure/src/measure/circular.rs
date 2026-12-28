@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/circular.md`.
 
-use pdfcer_core::vector::snap::SnapKind;
+use pdfcer_vector::snap::SnapKind;
 
 use super::circpick::CircularOutputs;
 use super::pick::PickOrigin;
@@ -127,8 +127,8 @@ pub(super) fn double_click(st: &mut MeasureState, page_index: usize, actions: &m
 /// **Take one point for the radius/diameter tool** — add it, or take it out.
 pub(super) fn take_point(
     st: &mut MeasureState,
-    at: pdfcer_core::vector::Point,
-    candidate: Option<pdfcer_core::vector::snap::SnapCandidate>,
+    at: pdfcer_vector::Point,
+    candidate: Option<pdfcer_vector::snap::SnapCandidate>,
     tolerance: f64,
 ) -> bool {
     let origin = candidate.map_or(PickOrigin::Free, |c| PickOrigin::Snapped(c.kind));
@@ -220,8 +220,8 @@ pub fn plant_pick_for_test(ctx: &egui::Context, page_index: usize) {
 /// four-point set that fits **exactly**, so the residual is 0 and any drift in
 /// the authored geometry shows up rather than being absorbed by the fit.
 #[cfg(any(test, feature = "test-hooks"))]
-fn samples_on_a_circle() -> Vec<pdfcer_core::vector::Point> {
-    use pdfcer_core::vector::Point;
+fn samples_on_a_circle() -> Vec<pdfcer_vector::Point> {
+    use pdfcer_vector::Point;
     vec![
         Point::new(40.0, 40.0),
         Point::new(30.0, 50.0),
@@ -234,7 +234,7 @@ fn samples_on_a_circle() -> Vec<pdfcer_core::vector::Point> {
 #[allow(clippy::panic, reason = "a test that cannot destructure has failed")] // ui-text-exempt: clippy lint justification, never displayed
 mod tests {
     use super::*;
-    use pdfcer_core::vector::Point;
+    use pdfcer_vector::Point;
 
     /// The armed tool these tests finish under.
     const CIRCULAR: Option<MeasureKind> = Some(MeasureKind::Circular);

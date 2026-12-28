@@ -10,8 +10,8 @@
 //! what was typed, so its wording is about the value; a redraw changes only
 //! the picture, so this wording says the stored value keeps every character.
 
-use pdfcer_core::edit::LayoutDisclosure;
 use pdfcer_fonts::vartext::AutoFitBound;
+use pdfcer_forms::verbs::LayoutDisclosure;
 
 /// Who the sentences are about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

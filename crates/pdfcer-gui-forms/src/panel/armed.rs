@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use pdfcer_core::edit::FieldGroupDeletion;
+use pdfcer_forms::verbs::FieldGroupDeletion;
 
 /// A grouping-node deletion the operator has asked about and not yet confirmed.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-bookmarks/actions.md`.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::declined::Declined;
@@ -67,7 +67,7 @@ fn paste(
     host: Host,
     doc: &mut OpenDoc,
     clip: &pdfcer_annot::outline::OutlineClip,
-    to: pdfcer_core::edit::OutlinePlacement,
+    to: pdfcer_annot::outline_change::OutlinePlacement,
 ) {
     // Page 0: an outline is a document-level structure reached from the
     // catalogue's `/Outlines` and never from a page, so there is no page this
@@ -120,7 +120,12 @@ fn delete(host: Host, doc: &mut OpenDoc, item: ObjId) {
 
 /// **Move one bookmark and its whole subtree**, as one undoable command,
 /// disclosing what the operator could not watch.
-fn move_to(host: Host, doc: &mut OpenDoc, item: ObjId, to: pdfcer_core::edit::OutlinePlacement) {
+fn move_to(
+    host: Host,
+    doc: &mut OpenDoc,
+    item: ObjId,
+    to: pdfcer_annot::outline_change::OutlinePlacement,
+) {
     host.edit.run(doc, "move-bookmark", 0, 1, |session| {
         // Read BEFORE the move: after it, the item is somewhere else and its
         // own `/Count` sign has been carried along with it, which is fine — but

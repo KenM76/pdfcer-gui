@@ -6,7 +6,7 @@
 //! answer. An answer is used only for the page, object, cuts and edit epoch it
 //! was measured at.
 
-use pdfcer_core::vector::VectorEditError;
+use pdfcer_vector::VectorEditError;
 
 /// One measured preflight.
 #[derive(Debug, Clone, PartialEq)]

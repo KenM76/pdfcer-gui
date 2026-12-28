@@ -1,9 +1,9 @@
 //! Tests for `crate::summary`, kept in the gui because they reach gui modules.
 
 use crate::summary::*;
-use pdfcer_core::vector::{Bounds, TextBoundsBasis};
-use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
 use pdfcer_model::content::ContentStream;
+use pdfcer_vector::{Bounds, TextBoundsBasis};
+use pdfcer_vector::{Matrix, NoXObjects, decompose};
 
 /// Decompose a content stream and describe every object in paint order —
 /// the seam these tests share, so each case is a content-stream literal
@@ -27,7 +27,7 @@ fn describe_fixture(rel: &str) -> Vec<ObjectSummary> {
     let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture(rel);
     let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
     let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
-    let model = pdfcer_core::vector::decompose_page(&doc.view(), &pages[0], Matrix::IDENTITY)
+    let model = pdfcer_vector::decompose_page(&doc.view(), &pages[0], Matrix::IDENTITY)
         .expect("the page decomposes");
     model.objects.iter().map(describe_object).collect()
 }

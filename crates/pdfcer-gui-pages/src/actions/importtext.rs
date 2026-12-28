@@ -33,7 +33,7 @@ fn import(
     doc: &mut OpenDoc,
     path: &std::path::Path,
     template: &pdfcer_core::text_edit::PageTemplate,
-    position: pdfcer_core::pageops::InsertPosition,
+    position: pdfcer_pageops::InsertPosition,
 ) {
     let Some(text) = read_text(doc.edit_epoch, path) else {
         return;

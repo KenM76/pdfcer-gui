@@ -4,9 +4,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/resolve.md`.
 
 use egui::Pos2;
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::{SnapCandidate, SnapConfig};
-use pdfcer_core::vector::snap_candidates_skipping;
+use pdfcer_vector::Point;
+use pdfcer_vector::snap::{SnapCandidate, SnapConfig};
+use pdfcer_vector::snap_candidates_skipping;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
@@ -53,7 +53,7 @@ pub fn snap_point(
     targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     map: &PageMapping,
     page: &PageSnap,
-) -> (Point, Option<pdfcer_core::vector::snap::SnapCandidate>) {
+) -> (Point, Option<pdfcer_vector::snap::SnapCandidate>) {
     let st = super::read(ctx)
         .filter(|s| s.page_index == page_index)
         .unwrap_or_else(|| MeasureState::new(page_index));
@@ -238,8 +238,8 @@ fn trace_resolved(model: bool, map: &PageMapping, entity: bool, candidate: Optio
 }
 
 /// The trace's name for what a snap landed on.
-fn source_name(source: pdfcer_core::vector::SnapSource) -> &'static str {
-    use pdfcer_core::vector::SnapSource as S;
+fn source_name(source: pdfcer_vector::SnapSource) -> &'static str {
+    use pdfcer_vector::SnapSource as S;
     match source {
         S::Page => "page",
         S::Path => "path",

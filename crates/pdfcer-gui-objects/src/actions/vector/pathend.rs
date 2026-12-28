@@ -2,8 +2,9 @@
 //! open a closed subpath at a node, as one undo entry, then select the node
 //! the operator would act on next.
 
-use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::vector::{Point, Segment, VectorObject};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_vector::{Point, Segment, VectorObject};
 
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;

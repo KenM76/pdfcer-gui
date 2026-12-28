@@ -31,7 +31,7 @@ fn odd_form_style() -> crate::prefs::FormStylePrefs {
     crate::prefs::FormStylePrefs {
         look: Some(crate::formdraft::FieldLook {
             border_width: 3.0,
-            border_style: pdfcer_core::edit::BorderStyle::Inset,
+            border_style: pdfcer_annot::style::BorderStyle::Inset,
             background: Some(MkColor::Gray(0.75)),
             border_color: Some(MkColor::None),
             text: crate::formdraft::TextLook {

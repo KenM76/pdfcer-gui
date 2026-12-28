@@ -17,9 +17,11 @@
 //! A refusal does not roll the others back: what was deleted stays deleted,
 //! folded into one undo step, and the status line says the rest was refused.
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
-use pdfcer_core::vector::{FormLeaf, Matrix};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_session::kind::CommandKind;
+use pdfcer_vector::{FormLeaf, Matrix};
 
 use crate::text::deleting as t;
 use pdfcer_gui_base::opendoc::OpenDoc;

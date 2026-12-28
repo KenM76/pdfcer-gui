@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/vector/leaftransform.md`.
 
-use pdfcer_core::vector::{Matrix, TransformOptions};
+use pdfcer_vector::{Matrix, TransformOptions};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

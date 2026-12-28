@@ -4,9 +4,8 @@
 //! the entered object's anchors. Anchors selected on other paths stay put and
 //! are counted.
 
-use pdfcer_core::vector::Point;
-use pdfcer_gui_align::PanelAction;
-use pdfcer_gui_align::pdfcer_align::Point as CanvasPoint;
+use pdfcer_gui_align::{PanelAction, pdfcer_align::Point as CanvasPoint};
+use pdfcer_vector::Point;
 
 use super::commit::page_move;
 use super::measure::on_canvas;

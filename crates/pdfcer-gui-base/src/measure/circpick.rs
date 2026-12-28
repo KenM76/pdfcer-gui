@@ -28,9 +28,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/measure/circpick.md`.
 
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::SnapKind;
 use pdfcer_dimension::{CentreMarkSpec, DimensionKind, FitCircle, fit_circle_taubin};
+use pdfcer_vector::{Point, snap::SnapKind};
 
 /// **Where one picked point came from** — the disclosure that makes a free
 /// position honest.

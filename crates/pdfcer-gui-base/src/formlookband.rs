@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/formlookband.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::BorderStyle;
+use pdfcer_annot::style::BorderStyle;
 
 use crate::entry;
 use crate::formdraft::{FieldLook, Remembered, TextLook};

@@ -9,7 +9,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use pdfcer_core::edit::{EditError, EditSession, FillOutcome, XfaSync};
+use pdfcer_core::edit::{EditSession, FillOutcome, XfaSync};
+use pdfcer_edit_error::EditError;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -354,7 +355,7 @@ impl Applied {
     fn redrawn(
         commands: usize,
         subject: crate::text::forms::RedrawSubject<'_>,
-        layout: &pdfcer_core::edit::LayoutDisclosure,
+        layout: &pdfcer_forms::verbs::LayoutDisclosure,
     ) -> Self {
         Self {
             redrawn: crate::text::forms::redraw_notes(subject, layout),
@@ -582,7 +583,7 @@ fn regenerate(session: &mut EditSession) -> Result<Applied, EditError> {
     // already drawn — so a run that regenerated nothing and cleared
     // the flag must still count as having done something.
     // `RegenOutcome` carries the same four facts unbundled.
-    let mut layout = pdfcer_core::edit::LayoutDisclosure::default();
+    let mut layout = pdfcer_forms::verbs::LayoutDisclosure::default();
     layout.applied_autosize = out.applied_autosize;
     layout.applied_autosize_bound = out.applied_autosize_bound;
     layout.da_colour_unmodelled = out.da_colour_unmodelled;
@@ -829,7 +830,7 @@ mod tests {
             .forms_mut()
             .edit_field(
                 &target,
-                &pdfcer_core::edit::FieldEdit::new().with_max_len(Some(3)),
+                &pdfcer_forms::verbs::field_edit_types::FieldEdit::new().with_max_len(Some(3)),
             )
             .expect("a limit can be set");
         let fill = |session: &mut EditSession, value: &str| {

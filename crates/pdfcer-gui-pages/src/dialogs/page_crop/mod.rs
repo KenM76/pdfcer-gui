@@ -14,9 +14,12 @@
 //! Design: `docs/modules/pdfcer-gui-pages/dialogs/page_crop.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::{CropBoxEdit, PageBox, PageBoxEdit};
 use pdfcer_gui_base::entry;
 use pdfcer_model::page_tree::Rect;
+use pdfcer_pageops::{
+    page_box::{PageBox, PageBoxEdit},
+    page_change::CropBoxEdit,
+};
 
 use crate::actions::PageAction;
 use crate::text::page_crop as t;

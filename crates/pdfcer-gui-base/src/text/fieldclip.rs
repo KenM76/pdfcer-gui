@@ -2,7 +2,7 @@
 //!
 //!
 //!
-//! `Pass 167.0` shipped `pdfcer_core::formclip` and every one of those
+//! `Pass 167.0` shipped `pdfcer_forms::formclip` and every one of those
 //! properties now travels. The loss note is **deleted**, not softened, on the
 //! engine's own instruction: *"you should not be maintaining a hand-written map
 //! of which properties survive, because it rots silently every time we add an

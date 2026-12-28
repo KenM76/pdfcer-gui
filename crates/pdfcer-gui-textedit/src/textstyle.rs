@@ -8,8 +8,8 @@
 use pdfcer_core::text_edit::{
     FormatError, FormatOptions, FormatReport, FormatRequest, StyleLadder, StyleRung, TextRenderMode,
 };
-use pdfcer_core::vector::VectorEditError;
 use pdfcer_settings::StylePolicy;
+use pdfcer_vector::VectorEditError;
 
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;

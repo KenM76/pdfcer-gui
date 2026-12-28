@@ -3,7 +3,7 @@
 //! Drawn only when the mode edits content, like `authoring`. Each window
 //! raises one [`LayerAction`] and holds its draft in egui temp memory.
 
-use pdfcer_core::edit::HiddenLayerPolicy;
+use pdfcer_attach::layer_edit::HiddenLayerPolicy;
 use pdfcer_core::layers::{Layer, Layers};
 use pdfcer_gui_base::layeraction::LayerAction;
 use pdfcer_model::object::ObjId;

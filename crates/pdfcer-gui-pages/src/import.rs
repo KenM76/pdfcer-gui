@@ -240,7 +240,7 @@ mod tests {
             position_index += source.pages;
             inserted += source.pages;
         }
-        use pdfcer_core::pageops::InsertPosition;
+        use pdfcer_pageops::InsertPosition;
         assert_eq!(
             positions,
             vec![InsertPosition::Before(5), InsertPosition::Before(8)]

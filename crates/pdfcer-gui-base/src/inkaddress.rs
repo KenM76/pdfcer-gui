@@ -3,8 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/inkaddress.md`.
 
-use pdfcer_core::edit::InkEdit;
-use pdfcer_core::vector::Point;
+use pdfcer_vector::{Point, annot_outcome::InkEdit};
 
 use crate::vertexintent::VertexIntent;
 

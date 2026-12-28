@@ -38,9 +38,9 @@ pub fn paste(
     page: usize,
     rect: pdfcer_model::page_tree::Rect,
     clip: &[u8],
-    policy: &pdfcer_core::formclip::FieldPastePolicy,
+    policy: &pdfcer_forms::formclip::FieldPastePolicy,
 ) {
-    use pdfcer_core::formclip::{FieldClip, FieldPastePolicy};
+    use pdfcer_forms::formclip::{FieldClip, FieldPastePolicy};
 
     let clip = match FieldClip::from_bytes(clip) {
         Ok(c) => c,
@@ -175,8 +175,8 @@ fn widget_index_after_paste(doc: &FieldDoc<'_>, fqn: &str) -> usize {
 struct Step {
     page: usize,
     rect: pdfcer_model::page_tree::Rect,
-    clip: pdfcer_core::formclip::FieldClip,
-    policy: pdfcer_core::formclip::FieldPastePolicy,
+    clip: pdfcer_forms::formclip::FieldClip,
+    policy: pdfcer_forms::formclip::FieldPastePolicy,
 }
 
 /// **Paste several copied fields as one undo step**, leaving them selected.
@@ -225,9 +225,9 @@ pub fn set(
     page: usize,
     origin: (f64, f64),
     bytes: &[u8],
-    policy: &pdfcer_core::formclip::FieldSetPastePolicy,
+    policy: &pdfcer_forms::formclip::FieldSetPastePolicy,
 ) {
-    let set = match pdfcer_core::formclip::FieldClipSet::from_bytes(bytes) {
+    let set = match pdfcer_forms::formclip::FieldClipSet::from_bytes(bytes) {
         Ok(s) => s,
         Err(e) => {
             pdfcer_gui_base::editdisclosure::record_note(
@@ -245,7 +245,7 @@ pub fn set(
         session
             .forms_mut()
             .paste_fields(&set, page, origin, policy)
-            .map(|outcome: pdfcer_core::formclip::FieldSetPasteOutcome| {
+            .map(|outcome: pdfcer_forms::formclip::FieldSetPasteOutcome| {
                 let mut said = vec![crate::text::fieldclip::fields_pasted(outcome.names.len())];
                 said.extend(outcome.disclosures);
                 *names.borrow_mut() = outcome.names;
@@ -286,7 +286,7 @@ fn decode(
     doc: &FieldDoc<'_>,
     items: &[pdfcer_gui_base::fieldaction::FieldPaste],
 ) -> Option<(Vec<Step>, Vec<Placed>)> {
-    use pdfcer_core::formclip::{FieldClip, FieldPastePolicy};
+    use pdfcer_forms::formclip::{FieldClip, FieldPastePolicy};
     let (mut steps, mut names) = (Vec::new(), Vec::new());
     for item in items {
         let name = match item.policy.as_ref() {
@@ -324,12 +324,12 @@ fn decode(
 fn commit(
     session: &mut pdfcer_core::edit::EditSession,
     steps: &[Step],
-    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_edit_error::EditError>,
     report: &mut (usize, bool),
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
-    use pdfcer_core::edit::CommandKind;
-    use pdfcer_core::formclip::FieldPastePolicy;
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
+    use pdfcer_forms::formclip::FieldPastePolicy;
     use pdfcer_gui_foundation::foldeach::{OnRefusal, fold_each};
+    use pdfcer_session::kind::CommandKind;
     let done = fold_each(
         session,
         steps.iter(),

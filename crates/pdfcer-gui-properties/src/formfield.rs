@@ -222,7 +222,7 @@ fn widget_dash(
     let dashed = w
         .border
         .as_ref()
-        .is_some_and(|b| b.style == pdfcer_core::edit::BorderStyle::Dashed);
+        .is_some_and(|b| b.style == pdfcer_annot::style::BorderStyle::Dashed);
     of_widget_dash(w.border_dash.as_ref(), dashed)
 }
 

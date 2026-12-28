@@ -9,8 +9,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/clipimage.md`.
 
 use native_clipboard::{CF_DIBV5, CF_UNICODETEXT, Entry, Slot};
-use pdfcer_core::vector::ObjectClip;
 use pdfcer_render::tiny_skia::{IntSize, Pixmap};
+use pdfcer_vector::ObjectClip;
 
 /// How many pixels the longer edge of the picture aims for.
 const TARGET_EDGE_PX: f32 = 1600.0;

@@ -9,9 +9,9 @@
 //! `/MK /CA` is drawn with the kind's default: a tick, or a radio's dot.
 
 use egui::Ui;
-use pdfcer_core::edit::{ForeignAppearance, WidgetEdit};
 use pdfcer_forms::annot_author::CheckStyle;
 use pdfcer_forms::forms::{ButtonKind, Field, FieldType, Widget};
+use pdfcer_forms::verbs::widget_edit_types::{ForeignAppearance, WidgetEdit};
 
 use crate::text::formfield as t;
 use crate::text::panels::formfield as tp;
@@ -97,7 +97,8 @@ pub fn row(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::edit::{EditSession, NewCheckBox, TooltipChoice};
+    use pdfcer_core::edit::EditSession;
+    use pdfcer_forms::verbs::author_spec::{NewCheckBox, TooltipChoice};
     use pdfcer_model::page_tree::Rect;
 
     /// The edit this row pushes must redraw the box, not only record the

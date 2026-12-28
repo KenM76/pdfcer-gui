@@ -93,7 +93,7 @@ impl InsertPagesDialog {
     }
 
     /// The engine's position for the selected radio.
-    const fn position(&self) -> pdfcer_core::pageops::InsertPosition {
+    const fn position(&self) -> pdfcer_pageops::InsertPosition {
         self.position.position(self.current_page)
     }
 
@@ -217,7 +217,7 @@ impl InsertPagesDialog {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::pageops::InsertPosition;
+    use pdfcer_pageops::InsertPosition;
 
     fn dialog() -> InsertPagesDialog {
         InsertPagesDialog::open(std::path::PathBuf::from("x.pdf"), 4, 6)

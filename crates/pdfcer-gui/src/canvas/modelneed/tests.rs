@@ -252,7 +252,7 @@ fn the_gestures_that_read_the_page_ask_for_it() {
         },
         GestureOutcome::Handle {
             node: 0,
-            handle: pdfcer_core::vector::Handle::Outgoing,
+            handle: pdfcer_vector::Handle::Outgoing,
             at: Pos2::ZERO,
             phase: Phase::Complete,
         },

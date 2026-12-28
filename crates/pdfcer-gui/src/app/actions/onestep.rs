@@ -6,7 +6,7 @@
 //! engine refuses pushes nothing and is not counted; what was applied stays
 //! applied and is still folded.
 
-use pdfcer_core::edit::MAX_UNDO_DEPTH;
+use pdfcer_session::apply::MAX_UNDO_DEPTH;
 
 use crate::app::PdfcerApp;
 use crate::app::state::Status;

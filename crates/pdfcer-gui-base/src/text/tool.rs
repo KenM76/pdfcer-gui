@@ -277,7 +277,7 @@ pub const fn measure_points_empty() -> &'static str {
 /// The operator-facing name for where a picked point came from.
 #[must_use]
 pub const fn measure_point_origin(origin: crate::measure::pick::PickOrigin) -> &'static str {
-    use pdfcer_core::vector::snap::SnapKind;
+    use pdfcer_vector::snap::SnapKind;
 
     use crate::measure::pick::PickOrigin;
     match origin {

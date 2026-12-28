@@ -6,7 +6,7 @@
 //! drawing), and a selection made at the Part rung. Parts of different placed
 //! drawings are grouped here so each drawing gets one engine verb.
 
-use pdfcer_core::vector::PageObjects;
+use pdfcer_vector::PageObjects;
 
 use crate::app::state::OpenDoc;
 use crate::canvas::selection::SelectionLevel;
@@ -137,7 +137,7 @@ pub fn unmeasured(doc: &OpenDoc) -> (&'static str, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::vector::Matrix;
+    use pdfcer_vector::Matrix;
 
     /// `fixtures/parts-beside-objects.pdf`: a page rectangle, drawing Fm0
     /// holding two parts, drawing Fm1 holding one.
@@ -146,7 +146,7 @@ mod tests {
             .join("../../fixtures/parts-beside-objects.pdf");
         let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
-        pdfcer_core::vector::decompose_page(&doc.view(), &pages[0], Matrix::IDENTITY)
+        pdfcer_vector::decompose_page(&doc.view(), &pages[0], Matrix::IDENTITY)
             .expect("the page decomposes")
     }
 

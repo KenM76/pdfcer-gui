@@ -162,7 +162,7 @@ pub enum CustomStampUnavailable {
     /// no longer a PDF this engine will load.
     Unreadable,
     /// The collection opened, but no longer has the page the gallery offered —
-    /// `pdfcer_core::edit::EditError::SourcePageOutOfRange`.
+    /// `pdfcer_edit_error::EditError::SourcePageOutOfRange`.
     ///
     /// This is the failure the `pdfcer_gui::dialogs::textannot` window's
     /// `library` field predicts in its own doc comment: the list is scanned

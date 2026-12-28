@@ -152,7 +152,7 @@ fn an_edit_inside_a_form_moves_the_generation() {
         0,
         0,
         0,
-        pdfcer_core::vector::Point { x: 60.0, y: 60.0 },
+        pdfcer_vector::Point { x: 60.0, y: 60.0 },
     );
     let outcome = outcome.expect("moving a node inside a form must succeed on Pass 188.0+");
     assert!(

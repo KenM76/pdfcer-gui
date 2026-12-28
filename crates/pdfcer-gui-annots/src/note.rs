@@ -9,9 +9,9 @@ use crate::host::{AnnotDoc, vector_edit};
 /// `text` as a note signed by `author` (none when blank) and dated now in UTC
 /// (none when the clock is before 1970). `/T` and `/M` are reachable only
 /// through a note, so a mark with no words still passes an empty one.
-pub fn signed_note(text: &str, author: Option<&str>) -> pdfcer_core::edit::MarkupNote {
+pub fn signed_note(text: &str, author: Option<&str>) -> pdfcer_annot::markup_note::MarkupNote {
     // Builders, not a struct literal: `MarkupNote` is `#[non_exhaustive]`.
-    let mut note = pdfcer_core::edit::MarkupNote::new(text);
+    let mut note = pdfcer_annot::markup_note::MarkupNote::new(text);
     if let Some(author) = author.map(str::trim).filter(|a| !a.is_empty()) {
         note = note.by(author);
     }
@@ -38,7 +38,11 @@ pub(crate) fn set_note(doc: &mut AnnotDoc<'_>, id: ObjId, text: &str, author: Op
 
 /// The `-applied` line: `keys` is what moved, `rebaked` the half a screenshot
 /// cannot see, `rich_dropped` a count of the keys the engine removed.
-fn trace_note(id: ObjId, text: &str, change: &pdfcer_core::edit::MarkupNoteChange) {
+fn trace_note(
+    id: ObjId,
+    text: &str,
+    change: &pdfcer_forms::verbs::markup_author::MarkupNoteChange,
+) {
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
@@ -57,7 +61,7 @@ fn trace_note(id: ObjId, text: &str, change: &pdfcer_core::edit::MarkupNoteChang
 
 /// The status sentences, in order: the text box that kept its picture, the
 /// words replaced, then the rich text dropped (the only good news, so last).
-fn note_notes(change: &pdfcer_core::edit::MarkupNoteChange) -> Vec<String> {
+fn note_notes(change: &pdfcer_forms::verbs::markup_author::MarkupNoteChange) -> Vec<String> {
     crate::text::textannot::note_edit_disclosure(&change.subtype, change.appearance_rebaked)
         .map(str::to_owned)
         .into_iter()

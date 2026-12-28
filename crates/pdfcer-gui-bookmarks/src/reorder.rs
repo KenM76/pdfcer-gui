@@ -5,7 +5,7 @@
 
 use egui::{Pos2, Rect, Ui};
 use pdfcer_annot::outline::OutlineItem;
-use pdfcer_core::edit::OutlinePlacement;
+use pdfcer_annot::outline_change::OutlinePlacement;
 use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::appaction::Action;

@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use pdfcer_core::edit::PlacedPageContent;
+use pdfcer_import::PlacedPageContent;
 use pdfcer_model::page_tree::Rect;
 
 use crate::text::pagecontent as t;
@@ -70,7 +70,7 @@ pub(super) fn place(
                     placed.transparency_group_carried
                 )
             });
-            Ok::<_, pdfcer_core::edit::EditError>(disclosures(&placed))
+            Ok::<_, pdfcer_edit_error::EditError>(disclosures(&placed))
         });
     if doc.edit_epoch != before {
         super::picture::select_newest(doc, page);

@@ -152,7 +152,7 @@ pub fn drag(
     // The SAME two hops every other commit on this canvas takes, in the same
     // order, through the same two functions — screen → canvas → PDF user space.
     let pdf = crate::viewer::canvas_to_pdf_space(map.to_page(centre), page)?;
-    let pivot = pdfcer_core::vector::Point::new(f64::from(pdf.x), f64::from(pdf.y));
+    let pivot = pdfcer_vector::Point::new(f64::from(pdf.x), f64::from(pdf.y));
     // AN ANNOTATION TAKES A DIFFERENT VERB, and the branch is here — after
     // the angle and the pivot, before the content action.
     //
@@ -264,7 +264,7 @@ pub fn drag(
         )
     });
     // NEGATED here, and nowhere else. See this function's header.
-    let matrix = pdfcer_core::vector::Matrix::rotate(f64::from(-theta)).about(pivot);
+    let matrix = pdfcer_vector::Matrix::rotate(f64::from(-theta)).about(pivot);
     let action = if objects.is_empty() {
         crate::app::actions::VectorAction::TransformLeavesInForm {
             page: page_index,
@@ -336,7 +336,7 @@ pub struct Frame<'a> {
 fn commit_annotation(
     annot: &crate::canvas::selection::AnnotSelection,
     dimension: Option<pdfcer_dimension::DimensionId>,
-    pivot: pdfcer_core::vector::Point,
+    pivot: pdfcer_vector::Point,
     theta: f32,
     actions: &mut Vec<crate::app::actions::Action>,
 ) {

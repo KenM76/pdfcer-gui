@@ -1,6 +1,6 @@
 //! Pages ▸ Insert blank…: blank sheets as copies of a one-page blank document.
 
-use pdfcer_core::pageops::InsertPosition;
+use pdfcer_pageops::InsertPosition;
 
 /// Insert `count` blank sheets of `size_pt` (width, height) at `position`.
 ///

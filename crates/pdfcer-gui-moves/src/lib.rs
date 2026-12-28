@@ -29,10 +29,13 @@
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 
-use pdfcer_core::edit::{AnnotationBatchMove, CommandKind, EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::docidentity::SelectedField;
 use pdfcer_model::object::ObjId;
+use pdfcer_session::kind::CommandKind;
+use pdfcer_vector::verbs::annot_handle::AnnotationBatchMove;
 
 use crate::text::panels::align as t;
 use pdfcer_gui_base::appaction::Action;

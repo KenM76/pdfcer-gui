@@ -351,7 +351,7 @@ fn a_preview_with_geometry_in_it() -> crate::canvas::shapes::ShapePreview {
     crate::canvas::shapes::ShapePreview {
         shapes: vec![crate::canvas::shapes::PreviewShape {
             subpaths: Vec::new(),
-            style: pdfcer_core::vector::PaintStyle {
+            style: pdfcer_vector::PaintStyle {
                 fill: None,
                 stroke: true,
             },

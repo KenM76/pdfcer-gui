@@ -2,7 +2,7 @@
 //! which writes the picture pdfcer draws for an appearance-less markup into
 //! the file (`EditSession::bake_missing_appearances`).
 
-use pdfcer_core::edit::{BakeAppearancesOutcome, SkippedAppearance};
+use pdfcer_vector::verbs::bake_appearances::{BakeAppearancesOutcome, SkippedAppearance};
 
 /// The disclosure after a store: what changed, then what pdfcer settled
 /// rather than read, then what it left without a picture.

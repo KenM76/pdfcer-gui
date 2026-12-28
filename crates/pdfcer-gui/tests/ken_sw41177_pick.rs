@@ -30,7 +30,7 @@
 //! Three questions, in order, because each one only makes sense if the one
 //! before it answered the way it did:
 //!
-//! 1. **Is the path hit real ink, or slack?** `pdfcer_core::vector::hit_test_*`
+//! 1. **Is the path hit real ink, or slack?** `pdfcer_vector::hit_test_*`
 //!    treats a path as *fill interior under its winding rule, or stroke
 //!    proximity within half the scaled line width **plus the tolerance***, and
 //!    treats a text object as *its bounding box inflated by the tolerance*. So
@@ -65,9 +65,8 @@
 //! cargo test --test ken_sw41177_pick -- --ignored --nocapture
 //! ```
 
-use pdfcer_core::vector::{HitTarget, Matrix, PageObjects, Point, decompose_page};
-use pdfcer_model::document::Document;
-use pdfcer_model::page_tree;
+use pdfcer_model::{document::Document, page_tree};
+use pdfcer_vector::{HitTarget, Matrix, PageObjects, Point, decompose_page};
 
 /// His drawing, copied out of `D:\dev\pdfTests\SW41177\` by hand.
 ///
@@ -158,9 +157,9 @@ fn class_of(model: &PageObjects, hit: HitTarget) -> String {
         HitTarget::Leaf(i) => model.leaves.get(i).map(|leaf| &leaf.object),
     };
     let name = match object {
-        Some(pdfcer_core::vector::VectorObject::Text(_)) => "Text",
-        Some(pdfcer_core::vector::VectorObject::Path(_)) => "Path",
-        Some(pdfcer_core::vector::VectorObject::Image(_)) => "Image",
+        Some(pdfcer_vector::VectorObject::Text(_)) => "Text",
+        Some(pdfcer_vector::VectorObject::Path(_)) => "Path",
+        Some(pdfcer_vector::VectorObject::Image(_)) => "Image",
         // No catch-all arm, and its absence is deliberate. `VectorObject`
         // has exactly these three variants as of engine 0.53.0, so `Some(_)`
         // here is unreachable and clippy says so. Leaving it out turns the
@@ -182,7 +181,7 @@ fn is_text(model: &PageObjects, hit: HitTarget) -> bool {
         HitTarget::Object(i) => model.objects.get(i),
         HitTarget::Leaf(i) => model.leaves.get(i).map(|leaf| &leaf.object),
     };
-    matches!(object, Some(pdfcer_core::vector::VectorObject::Text(_)))
+    matches!(object, Some(pdfcer_vector::VectorObject::Text(_)))
 }
 
 /// **Question 1 and 2 together: what is under each aim, at four tolerances.**
@@ -202,7 +201,7 @@ fn what_is_under_his_text_at_each_tolerance() {
         let point = Point::new(x + NUDGE, y + NUDGE);
         println!("\n=== {label}  at ({:.1}, {:.1})", point.x, point.y);
         for tolerance in TOLERANCES {
-            let hits = pdfcer_core::vector::hit_test_point_deep(&model, point, tolerance);
+            let hits = pdfcer_vector::hit_test_point_deep(&model, point, tolerance);
             let rendered: Vec<String> = hits.iter().map(|h| class_of(&model, *h)).collect();
             println!(
                 "  tol {tolerance:>4.1}: {} candidate(s)  [{}]",
@@ -254,7 +253,7 @@ fn how_deep_is_his_text_in_the_candidate_list() {
 
     for (label, x, y) in AIMS {
         let point = Point::new(x + NUDGE, y + NUDGE);
-        let hits = pdfcer_core::vector::hit_test_point_deep(&model, point, tolerance);
+        let hits = pdfcer_vector::hit_test_point_deep(&model, point, tolerance);
         match hits.iter().position(|h| is_text(&model, *h)) {
             Some(depth) => {
                 reachable += 1;

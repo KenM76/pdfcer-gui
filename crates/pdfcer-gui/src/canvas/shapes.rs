@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/shapes.md`.
 
 use egui::{Painter, Pos2, Stroke};
-use pdfcer_core::vector::{Matrix, Point, Segment, Subpath, VectorObject};
+use pdfcer_vector::{Matrix, Point, Segment, Subpath, VectorObject};
 
 use crate::canvas::mapping::PageMapping;
 use crate::panels::objects::provider::{ObjectModelProvider, TargetId};

@@ -43,7 +43,7 @@
 //!   authored, and the new size is visible.
 
 use egui::{Pos2, Rect, Vec2};
-use pdfcer_core::vector::Point;
+use pdfcer_vector::Point;
 
 use crate::app::actions::{Action, VectorAction};
 use crate::canvas::gesture::Phase;
@@ -188,7 +188,7 @@ pub fn action(
     // Page space, not the object's. See the module header: the engine
     // conjugates by each object's own CTM, and a caller that "helpfully"
     // pre-multiplied would be right only where that CTM is the identity.
-    let matrix = pdfcer_core::vector::Matrix::scale(f64::from(sx), f64::from(sy)).about(anchor);
+    let matrix = pdfcer_vector::Matrix::scale(f64::from(sx), f64::from(sy)).about(anchor);
     if objects.is_empty() {
         return Ok(VectorAction::TransformLeavesInForm {
             page,
@@ -506,7 +506,7 @@ pub fn drag(
                 // Deriving them separately is exactly how the two paths would
                 // drift, and `canvas::scaling`'s header records what that cost
                 // the last time it happened.
-                edit: pdfcer_core::edit::WidgetEdit::new()
+                edit: pdfcer_forms::verbs::widget_edit_types::WidgetEdit::new()
                     .with_rect(pdf_rect)
                     .with_resize(modifiers.to_options()),
                 // ui-text-exempt: a control name carried for a refusal message.

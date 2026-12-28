@@ -6,7 +6,8 @@
 //! id, skips one a cascade already took (a pop-up going with its parent), and
 //! is all-or-nothing: a refusal deletes nothing, a success is one undo entry.
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
@@ -38,7 +39,7 @@ pub(crate) fn delete_many(doc: &mut AnnotDoc<'_>, page: usize, ids: &[ObjId], ke
 /// name. `Err` with nothing deleted.
 fn commit(
     session: &mut EditSession,
-    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_edit_error::EditError>,
     ids: &[ObjId],
     kept_locked: usize,
     deleted: &mut usize,

@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-layers/highlight.md`.
 
-use pdfcer_core::vector::PageObjects;
+use pdfcer_vector::PageObjects;
 
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -24,7 +24,7 @@ fn for_target(model: &PageObjects, target: TargetId) -> Membership {
                 model
                     .objects
                     .get(leaf.paint_order)
-                    .and_then(pdfcer_core::vector::VectorObject::oc),
+                    .and_then(pdfcer_vector::VectorObject::oc),
                 page_malformed,
             ),
             None => Membership::Unknown(Unresolved::Stale),
@@ -126,9 +126,7 @@ pub fn parts_in_selected_object(doc: &OpenDoc) -> Option<usize> {
         TargetId::Leaf(i) => &model.leaves.get(usize::try_from(i).ok()?)?.object,
     };
     match object {
-        pdfcer_core::vector::VectorObject::Path(p) if p.subpaths.len() > 1 => {
-            Some(p.subpaths.len())
-        }
+        pdfcer_vector::VectorObject::Path(p) if p.subpaths.len() > 1 => Some(p.subpaths.len()),
         _ => None,
     }
 }
@@ -262,15 +260,12 @@ mod tests {
         let read = pdfcer_core::layers::read_layers(&open.session.view());
 
         let layer_at = |x: f64, y: f64| -> Option<String> {
-            let hits = pdfcer_core::vector::hit_test_point_deep(
-                model,
-                pdfcer_core::vector::Point::new(x, y),
-                3.0,
-            );
+            let hits =
+                pdfcer_vector::hit_test_point_deep(model, pdfcer_vector::Point::new(x, y), 3.0);
             let first = hits.first().copied().expect("the point must hit something");
             let i = match first {
-                pdfcer_core::vector::HitTarget::Object(i) => i,
-                pdfcer_core::vector::HitTarget::Leaf(_) => {
+                pdfcer_vector::HitTarget::Object(i) => i,
+                pdfcer_vector::HitTarget::Leaf(_) => {
                     panic!("this fixture has no forms, so a leaf hit means the fixture changed")
                 }
             };

@@ -10,8 +10,8 @@
 //! with no ce dimensions. `AssembleReport::ce_dimensions_left` is not said: a
 //! ce dimension whose page was not taken is the copy doing what was asked.
 
-use pdfcer_core::edit::{InsertOutcome, MergeOutcome};
-use pdfcer_core::pageops::AssembleReport;
+use pdfcer_pageops::AssembleReport;
+use pdfcer_pageops::outcome::{InsertOutcome, MergeOutcome};
 
 /// What one page copy did with ce dimensions and their groups.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

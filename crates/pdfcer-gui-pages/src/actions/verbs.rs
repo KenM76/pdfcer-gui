@@ -16,7 +16,7 @@ use crate::text::pages as t;
 
 /// **What removing these pages broke, as operator-facing sentences.**
 pub(super) fn delete_disclosures(
-    dangling: &pdfcer_core::pageops::DanglingReport,
+    dangling: &pdfcer_pageops::DanglingReport,
     sets_split: usize,
 ) -> Vec<String> {
     let mut notes = Vec::new();
@@ -66,7 +66,7 @@ pub fn merge_into(doc: &mut PageDoc<'_>, path: &Path) {
     let view = source.view();
     super::vector_edit(doc, "merge-document", 0, 1, move |session| {
         session
-            .page_ops_mut().merge_document(&view, pdfcer_core::pageops::InsertPosition::End)
+            .page_ops_mut().merge_document(&view, pdfcer_pageops::InsertPosition::End)
             .map(|outcome| {
                 crate::diag::trace(|| {
                     // `-applied`, not the bare `merge-document` `vector_edit`
@@ -112,7 +112,7 @@ pub fn rotate(
     session: &mut EditSession,
     pages: &[usize],
     delta: i32,
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
     session
         .page_ops_mut()
         .rotate_pages(pages, delta)
@@ -129,7 +129,7 @@ pub fn delete(
     session: &mut EditSession,
     pages: &[usize],
     policy: PagePolicy,
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
     // `delete_pages_with_labels`, not `delete_pages` — the latter is what makes
     // the operator's separation policy a broken promise.
     //
@@ -185,7 +185,7 @@ pub fn reorder(
     session: &mut EditSession,
     order: &[usize],
     labels: PageLabelPolicy,
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
     session
         .page_ops_mut()
         .reorder_pages_with_labels(order, labels.reordered())
@@ -197,7 +197,7 @@ pub fn reorder(
 #[derive(Debug, Clone, Copy)]
 pub struct PagePolicy {
     /// What happens to a separated set an edit splits.
-    pub separations: pdfcer_core::pageops::SeparationPolicy,
+    pub separations: pdfcer_pageops::SeparationPolicy,
     /// What page labels do when pages move.
     pub labels: PageLabelPolicy,
 }

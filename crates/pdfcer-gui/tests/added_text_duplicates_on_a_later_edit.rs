@@ -82,9 +82,8 @@
 //! standing between it and this failure. Both orderings are driven here, in one
 //! file, for that reason.
 
-use pdfcer_core::edit::EditSession;
-use pdfcer_core::text_edit::AddTextRequest;
-use pdfcer_core::vector::{Matrix, TransformOptions};
+use pdfcer_core::{edit::EditSession, text_edit::AddTextRequest};
+use pdfcer_vector::{Matrix, TransformOptions};
 
 /// A real one-page drawing that already ships with this repository.
 ///

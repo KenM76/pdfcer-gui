@@ -199,7 +199,7 @@ fn a_stamp_already_on_the_page_takes_a_new_label_size_and_reads_it_back() {
     pdfcer_gui_annots::set_text_annot_style(
         &mut super::annots::annot_doc(&mut doc),
         id,
-        &pdfcer_core::edit::TextAnnotStyle {
+        &pdfcer_forms::annot_author::restyle::TextAnnotStyle {
             font_size: Some(30.0),
             stamp_fit: Some(pdfcer_forms::annot_author::StampFit::GrowToText),
             color: None,

@@ -6,7 +6,7 @@
 //! saved that way. The count goes to the status row; zero is a worded decline,
 //! so a press on a sound form says so and changes nothing.
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;

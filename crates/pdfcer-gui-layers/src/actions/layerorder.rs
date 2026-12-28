@@ -9,7 +9,9 @@
 //! engine is asked. Every receipt says where the entry now is, read back from
 //! the document after the edit.
 
-use pdfcer_core::edit::{EditError, EditSession, LayerOrderOutcome};
+use pdfcer_attach::layer_edit::LayerOrderOutcome;
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::layeraction::OrderAction;
 use pdfcer_gui_base::layerorder::{self as order, Kind, Move, Resolved};
 

@@ -3,9 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/vector/replaceimage.md`.
 
-use pdfcer_core::edit::{EditError, ImageFit};
-use pdfcer_core::vector::VectorObject;
+use pdfcer_edit_error::EditError;
+use pdfcer_import::image_author::ImageFit;
 use pdfcer_import::image_import::ImportedImage;
+use pdfcer_vector::VectorObject;
 
 use crate::text::images as words;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -55,7 +56,7 @@ fn xobject_of(doc: &OpenDoc, object: usize) -> Option<pdfcer_model::object::ObjI
 
 /// The off-canvas report: the replacement's resolution, shape and encoding,
 /// what decoding its file left out, and that the old image's data stays.
-fn notes(d: &pdfcer_core::edit::ImageAuthorDisclosures) -> Vec<String> {
+fn notes(d: &pdfcer_import::image_author::ImageAuthorDisclosures) -> Vec<String> {
     let mut said = Vec::new();
     if d.letterboxed && !d.aspect_distorted {
         said.push(words::replace_letterboxed().to_owned());

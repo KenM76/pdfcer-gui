@@ -3,8 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use pdfcer_annot::annot::PageLinks;
-use pdfcer_annot::outline::DestinationReader;
+use pdfcer_annot::{annot::PageLinks, outline::DestinationReader};
 use pdfcer_fonts::fontinfo::FontInventory;
 use pdfcer_text::text_extract::PageText;
 
@@ -46,7 +45,7 @@ pub struct SessionModel {
     /// The `(page index, revision)` it describes.
     pub key: (usize, u64),
     /// The model, shared with the session's memo.
-    pub objects: std::sync::Arc<pdfcer_core::vector::PageObjects>,
+    pub objects: std::sync::Arc<pdfcer_vector::PageObjects>,
     /// The time the session's call took (near zero on a memo hit).
     pub took: std::time::Duration,
 }

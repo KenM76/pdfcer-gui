@@ -4,7 +4,9 @@
 //! application: [`within_undo_depth`] records a decline, and [`fold_or_say`]
 //! words an unfolded run; the edit funnel hands both to every crate.
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession, MAX_UNDO_DEPTH};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_session::{apply::MAX_UNDO_DEPTH, kind::CommandKind};
 
 /// Refuses a gesture of `commands` engine commands that the undo stack
 /// cannot hold, so cannot fold, and puts the reason on the status line.

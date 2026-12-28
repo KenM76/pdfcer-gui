@@ -5,7 +5,8 @@
 
 use egui::Ui;
 use egui_shell::commands::{CommandRegistry, ConditionSet, HandlerToken};
-use pdfcer_core::edit::{MarkupStyle, MarkupStyleSupport, StyleEdit};
+use pdfcer_annot::markup_note::MarkupStyleSupport;
+use pdfcer_forms::annot_author::restyle::{MarkupStyle, StyleEdit};
 use pdfcer_forms::annot_author::{Color, LineEnding};
 use pdfcer_gui_base::entry;
 

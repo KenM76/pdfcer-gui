@@ -1,8 +1,8 @@
 //! # `editactions` — the verbs whose subject is text style, a ce dimension, a redaction or an attachment
 
 use crate::subactions::AttachmentRef;
-use pdfcer_core::edit::GroupDeletion;
 use pdfcer_core::text_edit::{FormatRequest, MetricSpec, NewFill, ScriptPosition, StyleTarget};
+use pdfcer_dimension::verbs::GroupDeletion;
 use pdfcer_dimension::{
     Anchor, DimStandard, DimensionId, DimensionKind, GroupId, GroupStyle, NumberFormat, ScaleState,
     StyleOverrides, Unit,
@@ -577,7 +577,7 @@ pub enum DimensionAction {
         after: usize,
         /// Where the new corner goes, page space, points — the snapped
         /// position the preview showed, so what commits is what was on screen.
-        at: pdfcer_core::vector::Point,
+        at: pdfcer_vector::Point,
     },
 
     /// **Take a corner off a perimeter ce dimension** — the other half of *"or

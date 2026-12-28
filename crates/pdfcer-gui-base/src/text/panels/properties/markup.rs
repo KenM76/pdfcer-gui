@@ -222,8 +222,10 @@ pub const fn markup_endings_clear_hint() -> &'static str {
 
 /// What regenerating an appearance LOST, in the operator's terms.
 #[must_use]
-pub const fn markup_dropped(dropped: pdfcer_core::edit::DroppedProperty) -> &'static str {
-    use pdfcer_core::edit::DroppedProperty as D;
+pub const fn markup_dropped(
+    dropped: pdfcer_vector::annot_outcome::DroppedProperty,
+) -> &'static str {
+    use pdfcer_vector::annot_outcome::DroppedProperty as D;
     match dropped {
         D::BorderEffect => {
             "This mark had a cloudy or hand-drawn edge that pdfcer does not redraw. It is now a plain outline."

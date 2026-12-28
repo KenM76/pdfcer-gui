@@ -32,7 +32,7 @@ pub fn duplicate(doc: &mut OpenDoc, actions: &mut Vec<Action>) -> Result<Clipped
         VectorAction::PasteObjects {
             page: taken.page,
             clip: taken.clip.to_bytes(),
-            at: pdfcer_core::vector::Matrix::translate(dx, dy),
+            at: pdfcer_vector::Matrix::translate(dx, dy),
         }
         .into(),
     );
@@ -46,7 +46,7 @@ mod tests {
 
     /// The one `PasteObjects` a duplicate must raise, or a panic naming what
     /// it raised instead.
-    fn the_paste(actions: &[Action]) -> (usize, pdfcer_core::vector::Matrix) {
+    fn the_paste(actions: &[Action]) -> (usize, pdfcer_vector::Matrix) {
         let [Action::Vector(VectorAction::PasteObjects { page, at, .. })] = actions else {
             panic!("a duplicate raises exactly one PasteObjects: {actions:?}");
         };
@@ -63,7 +63,7 @@ mod tests {
         assert_eq!(page, 0);
         assert_eq!(
             at,
-            pdfcer_core::vector::Matrix::translate(PASTE_OFFSET_PT, -PASTE_OFFSET_PT),
+            pdfcer_vector::Matrix::translate(PASTE_OFFSET_PT, -PASTE_OFFSET_PT),
             "right and down the page, as a paste onto the same page lands"
         );
         assert!(matches!(clipped, Clipped::Selection { count: 1, .. }));

@@ -96,7 +96,7 @@ fn a_sheet_index_past_the_end_of_the_engines_list_clamps_rather_than_panicking()
 /// them carry the page the dialog froze.
 #[test]
 fn the_radios_carry_the_frozen_page_into_the_engines_position() {
-    use pdfcer_core::pageops::InsertPosition;
+    use pdfcer_pageops::InsertPosition;
     let mut dialog = ImportTextDialog::open(std::path::PathBuf::from("register.txt"), 7);
 
     dialog.position = Where::BeforeCurrent;

@@ -1,9 +1,8 @@
 //! Wiring for the prepress and Preflight-fix verbs, which live in
 //! `pdfcer_gui_printdialog::{prepress::apply, preflightfix}`.
 
-use pdfcer_core::edit::EditError;
-use pdfcer_gui_base::preflightfix::PreflightFix;
-use pdfcer_gui_base::prepress::PrepressRun;
+use pdfcer_edit_error::EditError;
+use pdfcer_gui_base::{preflightfix::PreflightFix, prepress::PrepressRun};
 use pdfcer_gui_funnel::Funnel;
 
 use crate::app::state::OpenDoc;

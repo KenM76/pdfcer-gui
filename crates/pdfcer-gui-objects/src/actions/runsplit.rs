@@ -8,8 +8,8 @@
 //! status line in the engine's words with the piece count. One undo entry,
 //! `CommandKind::SplitTextObject`.
 
-use pdfcer_core::edit::EditError;
-use pdfcer_core::vector::SplitGranularity;
+use pdfcer_edit_error::EditError;
+use pdfcer_vector::SplitGranularity;
 
 use crate::text::runsplit::{RunSplitRefusal, split_into};
 use pdfcer_gui_base::canvastarget::TargetId;

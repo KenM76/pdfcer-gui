@@ -21,7 +21,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-settings/pages.md`.
 
 use egui::Ui;
-use pdfcer_core::pageops::SeparationPolicy;
+use pdfcer_pageops::SeparationPolicy;
 use pdfcer_settings::MissingAppearanceState;
 
 use super::{Draft, widgets};

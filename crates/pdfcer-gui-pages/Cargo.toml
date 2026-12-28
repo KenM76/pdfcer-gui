@@ -28,6 +28,9 @@ pdfcer-model.workspace = true
 pdfcer-pagemarks.workspace = true
 pdfcer-settings.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-edit-error.workspace = true
+pdfcer-pageops.workspace = true
+pdfcer-vector.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

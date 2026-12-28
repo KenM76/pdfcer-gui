@@ -30,13 +30,13 @@ pub(crate) fn apply(doc: &mut AnnotDoc<'_>, action: AnnotAction) {
         AnnotAction::MoveInkStroke { id, stroke, dx, dy } => reshape_ink(
             doc,
             id,
-            &pdfcer_core::edit::InkEdit::MoveStroke { stroke, dx, dy },
+            &pdfcer_vector::annot_outcome::InkEdit::MoveStroke { stroke, dx, dy },
             "move-ink-stroke",
         ),
         AnnotAction::RemoveInkStroke { id, stroke } => reshape_ink(
             doc,
             id,
-            &pdfcer_core::edit::InkEdit::RemoveStroke { stroke },
+            &pdfcer_vector::annot_outcome::InkEdit::RemoveStroke { stroke },
             "remove-ink-stroke",
         ),
         other => crate::diag::trace(|| {
@@ -106,7 +106,12 @@ pub(crate) fn apply(doc: &mut AnnotDoc<'_>, action: AnnotAction) {
 /// one number a driven check can compare against pixels — an ink `/Rect` is
 /// **derived** by the engine from the new geometry, so a run where the points
 /// changed and this pair did not is the shape of a half-written edit.
-fn reshape_ink(doc: &mut AnnotDoc<'_>, id: ObjId, edit: &pdfcer_core::edit::InkEdit, label: &str) {
+fn reshape_ink(
+    doc: &mut AnnotDoc<'_>,
+    id: ObjId,
+    edit: &pdfcer_vector::annot_outcome::InkEdit,
+    label: &str,
+) {
     let modified = crate::clock::pdf_date_utc();
     vector_edit(doc, label, 0, 1, |session| {
         session
@@ -181,7 +186,7 @@ pub(crate) fn move_ink_point(
     reshape_ink(
         doc,
         id,
-        &pdfcer_core::edit::InkEdit::MovePoint {
+        &pdfcer_vector::annot_outcome::InkEdit::MovePoint {
             stroke,
             point,
             dx,
@@ -199,12 +204,12 @@ pub(crate) fn insert_ink_point(
     id: ObjId,
     stroke: usize,
     after: usize,
-    at: pdfcer_core::vector::Point,
+    at: pdfcer_vector::Point,
 ) {
     reshape_ink(
         doc,
         id,
-        &pdfcer_core::edit::InkEdit::InsertPoint { stroke, after, at },
+        &pdfcer_vector::annot_outcome::InkEdit::InsertPoint { stroke, after, at },
         "insert-ink-point",
     );
 }
@@ -215,7 +220,7 @@ pub(crate) fn remove_ink_point(doc: &mut AnnotDoc<'_>, id: ObjId, stroke: usize,
     reshape_ink(
         doc,
         id,
-        &pdfcer_core::edit::InkEdit::RemovePoint { stroke, point },
+        &pdfcer_vector::annot_outcome::InkEdit::RemovePoint { stroke, point },
         "remove-ink-point",
     );
 }

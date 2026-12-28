@@ -9,8 +9,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/choiceopts.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::FieldEdit;
 use pdfcer_forms::forms::{Field, FieldFlags};
+use pdfcer_forms::verbs::field_edit_types::FieldEdit;
 
 use crate::drafts::FieldDrafts;
 use crate::text::panels::choiceopts as t;
@@ -97,7 +97,7 @@ pub struct OptionRow {
 /// Reorder the panel's rows into the engine's own `/Opt` order.
 fn sort_by_display(list: &mut [OptionRow]) {
     let mut engine = to_engine(list);
-    pdfcer_core::edit::sort_choice_options(&mut engine);
+    pdfcer_forms::verbs::author_spec::sort_choice_options(&mut engine);
     for (row, opt) in list.iter_mut().zip(engine) {
         row.display = opt.display;
         row.export = opt.export;
@@ -105,9 +105,9 @@ fn sort_by_display(list: &mut [OptionRow]) {
 }
 
 /// The panel's rows, as the engine's writer takes them.
-fn to_engine(list: &[OptionRow]) -> Vec<pdfcer_core::edit::ChoiceOption> {
+fn to_engine(list: &[OptionRow]) -> Vec<pdfcer_forms::verbs::author_spec::ChoiceOption> {
     list.iter()
-        .map(|r| pdfcer_core::edit::ChoiceOption::new(&r.export, &r.display))
+        .map(|r| pdfcer_forms::verbs::author_spec::ChoiceOption::new(&r.export, &r.display))
         .collect()
 }
 
@@ -349,7 +349,7 @@ const fn touched_for(op: &Op) -> &'static str {
 /// The first repeated **sent** value, if any.
 fn refuse_duplicate(list: &[OptionRow]) -> Option<String> {
     let engine = to_engine(list);
-    pdfcer_core::edit::duplicate_choice_export(&engine).map(ToOwned::to_owned)
+    pdfcer_forms::verbs::author_spec::duplicate_choice_export(&engine).map(ToOwned::to_owned)
 }
 
 /// The two column headings, once, above the rows.

@@ -28,6 +28,9 @@ pdfcer-model.workspace = true
 pdfcer-sign.workspace = true
 pdfcer-vector.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-edit-error.workspace = true
+pdfcer-encrypt.workspace = true
+pdfcer-import.workspace = true
 
 [features]
 # The Sign, evidence and archive windows exist only in a build that signs.

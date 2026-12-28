@@ -1,8 +1,8 @@
 //! Copy for Format ▸ Nodes ▸ Continue path and Open path here: why the
 //! command did nothing, and what a finished run says.
 
-use pdfcer_core::edit::EditError;
-use pdfcer_core::vector::VectorEditError;
+use pdfcer_edit_error::EditError;
+use pdfcer_vector::VectorEditError;
 
 /// Why Continue path or Open path here changed nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn the_engine_refusals_classify_by_name() {
-        use pdfcer_core::vector::VectorEditError as E;
+        use pdfcer_vector::VectorEditError as E;
         assert_eq!(R::of_vector(&E::NotAnEndNode { index: 1 }), R::NotAnEnd);
         assert_eq!(R::of_vector(&E::SubpathClosed { index: 0 }), R::Closed);
         assert_eq!(

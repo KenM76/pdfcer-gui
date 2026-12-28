@@ -101,9 +101,9 @@ pub fn widgets(doc: &mut FieldDoc<'_>, widgets: &[pdfcer_gui_base::opendoc::Sele
 fn commit(
     session: &mut pdfcer_core::edit::EditSession,
     order: &[(&str, usize)],
-    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_edit_error::EditError>,
     report: &mut (usize, bool),
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
     within_undo_depth(order.len())?;
     let gone = session.forms_mut().delete_widgets(order)?;
     let fields_removed = gone.iter().filter(|d| d.field_removed).count();
@@ -151,11 +151,12 @@ pub fn fields(doc: &mut FieldDoc<'_>, fields: &[String], page: usize) {
 fn commit_fields(
     session: &mut pdfcer_core::edit::EditSession,
     fields: &[String],
-    within_undo_depth: fn(usize) -> Result<(), pdfcer_core::edit::EditError>,
+    within_undo_depth: fn(usize) -> Result<(), pdfcer_edit_error::EditError>,
     report: &mut (usize, bool),
-) -> Result<Vec<String>, pdfcer_core::edit::EditError> {
-    use pdfcer_core::edit::{CommandKind, EditError};
+) -> Result<Vec<String>, pdfcer_edit_error::EditError> {
+    use pdfcer_edit_error::EditError;
     use pdfcer_gui_foundation::foldeach::{OnRefusal, fold_each};
+    use pdfcer_session::kind::CommandKind;
     let (mut boxes, mut orphaned) = (0_usize, 0_usize);
     let done = fold_each(
         session,

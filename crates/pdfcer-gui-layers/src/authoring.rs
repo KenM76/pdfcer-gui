@@ -9,7 +9,10 @@
 //! pdfcer cannot name (`None` from `read_layers`) shows as "Leave as it is"
 //! and is written back only if the operator picks something else.
 
-use pdfcer_core::edit::{LayerContentPolicy, LayerEdit, LayerIntent, LayerOutputState};
+use pdfcer_attach::{
+    layer_edit::{LayerContentPolicy, LayerEdit},
+    layers::{LayerIntent, LayerOutputState},
+};
 use pdfcer_core::layers::{Layer, Layers};
 use pdfcer_gui_base::layeraction::LayerAction;
 use pdfcer_model::object::ObjId;

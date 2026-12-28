@@ -302,13 +302,13 @@ pub struct Press {
     /// anywhere inside the (possibly inflated) selection box.
     pub grip: Option<Grip>,
     /// The Bézier handle under the press origin, as `(anchor, side)`.
-    pub handle: Option<(usize, pdfcer_core::vector::Handle)>,
+    pub handle: Option<(usize, pdfcer_vector::Handle)>,
     /// Every drawn handle of the selected anchors, in canvas space.
     ///
     /// Carried out as well as used here, because the paint pass wants the same
     /// list and re-deriving it would mean a second `page_objects()` borrow and
     /// a second answer that could differ from this one.
-    pub visible_handles: Vec<(usize, pdfcer_core::vector::Handle, Pos2)>,
+    pub visible_handles: Vec<(usize, pdfcer_vector::Handle, Pos2)>,
     /// What a press means — the drag it would start, and whether a click has a
     /// meaning at all.
     pub meaning: PressMeaning,

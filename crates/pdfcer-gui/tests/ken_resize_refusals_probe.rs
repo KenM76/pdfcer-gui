@@ -62,8 +62,8 @@ fn rect() -> pdfcer_model::page_tree::Rect {
 #[test]
 #[ignore = "a measurement, not an assertion — run it and read the output"]
 fn which_markup_kinds_does_a_corner_drag_actually_resize() {
-    use pdfcer_core::edit::ResizeOptions;
     use pdfcer_forms::annot_author::TextAnnotSpec;
+    use pdfcer_vector::annot_review::ResizeOptions;
 
     // The three kinds his question names, plus a shape as the control: a
     // `/Square` is pdfcer's own artwork end to end and must resize, so a

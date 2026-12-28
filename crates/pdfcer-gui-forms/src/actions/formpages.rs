@@ -17,7 +17,8 @@
 //! the preview redrawn after it shows the value where it was given. A field
 //! under its page's `pageArea` is written for that page's instance only.
 
-use pdfcer_core::edit::{EditError, XfaMaterializeOutcome, XfaSignatures};
+use pdfcer_core::edit::{XfaMaterializeOutcome, XfaSignatures};
+use pdfcer_edit_error::EditError;
 use pdfcer_xfa::{
     FieldOutput, FontEmbedding, PaintNoteKind, Template, XfaFieldNoteKind, XfaFieldRef,
     XfaFillError, XfaFonts,

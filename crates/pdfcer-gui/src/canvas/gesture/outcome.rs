@@ -200,7 +200,7 @@ pub enum GestureOutcome {
         /// The anchor, object-scoped.
         node: usize,
         /// Arriving or leaving.
-        handle: pdfcer_core::vector::Handle,
+        handle: pdfcer_vector::Handle,
         /// Where the pointer is now, in canvas space.
         at: egui::Pos2,
         /// Draw, or commit.

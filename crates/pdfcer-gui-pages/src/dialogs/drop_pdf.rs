@@ -12,8 +12,8 @@
 use std::path::PathBuf;
 
 use egui::Ui;
-use pdfcer_core::pageops::InsertPosition;
 use pdfcer_model::page_tree::Rect;
+use pdfcer_pageops::InsertPosition;
 
 use crate::actions::PageAction;
 use crate::text::dropped as t;

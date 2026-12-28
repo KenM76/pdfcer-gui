@@ -5,7 +5,7 @@
 
 use egui::Ui;
 use pdfcer_annot::annot::{StampLabelParameters, StampSizeSource};
-use pdfcer_core::edit::{StyleEdit, TextAnnotStyle};
+use pdfcer_forms::annot_author::restyle::{StyleEdit, TextAnnotStyle};
 use pdfcer_forms::annot_author::{Color, StickyIcon, TextAnnotSpec};
 use pdfcer_gui_base::entry;
 

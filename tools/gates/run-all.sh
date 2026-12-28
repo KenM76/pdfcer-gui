@@ -368,7 +368,8 @@ run "check-core-placement --since-release" python "$HERE/check-core-placement.py
 
 # `check-core-reexports` refuses a path through one of pdfcer-core's
 # compatibility re-exports (its `pub use pdfcer_*` lines at the pinned engine
-# revision): name the owning engine crate instead.
+# revision): name the owning engine crate instead. It also refuses every path
+# in core-facades-going.txt (the X166 facades and other announced removals).
 run "check-core-reexports --self-test" python "$HERE/check-core-reexports.py" --self-test
 run "check-core-reexports" python "$HERE/check-core-reexports.py"
 run "check-shell-purity" bash "$HERE/check-shell-purity.sh"

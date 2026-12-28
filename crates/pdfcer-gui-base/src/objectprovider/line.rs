@@ -6,7 +6,7 @@
 use std::ops::Range;
 
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{Bounds, RunPositioning, SplitGranularity, TextObject, VectorObject};
+use pdfcer_vector::{Bounds, RunPositioning, SplitGranularity, TextObject, VectorObject};
 
 use super::{ObjectModelProvider, RunMoveBlock, TargetId};
 
@@ -17,7 +17,7 @@ fn lines_of(text: &TextObject) -> Vec<Range<usize>> {
     if count == 0 {
         return Vec::new();
     }
-    let cuts = pdfcer_core::vector::edit::text_object_split_points(text, SplitGranularity::Line);
+    let cuts = pdfcer_vector::edit::text_object_split_points(text, SplitGranularity::Line);
     let mut out = Vec::with_capacity(cuts.len() + 1);
     let mut start = 0usize;
     for cut in cuts {
@@ -114,7 +114,7 @@ impl ObjectModelProvider {
         let (Some(text), Some(pdf)) = (self.text_of(target), self.canvas_to_pdf(point)) else {
             return Vec::new();
         };
-        let runs = pdfcer_core::vector::hit_test_text_runs_of(text, pdf, super::resolve(tolerance));
+        let runs = pdfcer_vector::hit_test_text_runs_of(text, pdf, super::resolve(tolerance));
         let lines = lines_of(text);
         let mut out: Vec<usize> = Vec::new();
         for run in runs {
@@ -192,12 +192,12 @@ impl ObjectModelProvider {
 mod tests {
     use super::*;
     use crate::objectprovider::PartKind;
-    use pdfcer_core::vector::{
+    use pdfcer_model::span::ByteSpan;
+    use pdfcer_render::tiny_skia::Transform;
+    use pdfcer_vector::{
         DecomposeDiagnostics, Matrix, PageObjects, Point, TextBoundsBasis, TextPreview, TextRun,
         TokenRange,
     };
-    use pdfcer_model::span::ByteSpan;
-    use pdfcer_render::tiny_skia::Transform;
 
     /// The fixture is built by hand, because `decompose` over a content
     /// stream produces NO runs: [`TextObject::runs`] is empty when no run
@@ -279,7 +279,7 @@ mod tests {
     /// text: the two arms of [`ObjectModelProvider::text_line_hits_of`] agree.
     #[test]
     fn a_leaf_text_object_hits_its_lines_as_a_page_object_does() {
-        use pdfcer_core::vector::FormLeaf;
+        use pdfcer_vector::FormLeaf;
         let page = two_lines();
         let mut leaf = two_lines();
         let object = std::sync::Arc::make_mut(&mut leaf.objects)
@@ -432,7 +432,7 @@ mod tests {
             .expect("parse");
         let p = ObjectModelProvider::from_parts(
             0,
-            pdfcer_core::vector::decompose(&cs, Matrix::IDENTITY, &pdfcer_core::vector::NoXObjects),
+            pdfcer_vector::decompose(&cs, Matrix::IDENTITY, &pdfcer_vector::NoXObjects),
             Transform::identity(),
         );
         assert_eq!(p.text_line_count(0), 0);

@@ -18,7 +18,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/actions/selecting.md`.
 
 use crate::app::state::OpenDoc;
-use pdfcer_core::vector::{FormMarquee, MarqueeMode};
+use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 pub use pdfcer_gui_base::subactions::SelectionAction;
 

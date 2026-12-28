@@ -113,7 +113,7 @@ pub(super) fn insert_vertex(
     doc: &mut DimDoc<'_>,
     dimension: DimensionId,
     after: usize,
-    at: pdfcer_core::vector::Point,
+    at: pdfcer_vector::Point,
 ) {
     vector_edit(doc, "insert-dimension-vertex", 0, 1, |session| {
         session

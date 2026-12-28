@@ -10,7 +10,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/clipshared.md`.
 
-use pdfcer_core::vector::ObjectClip;
+use pdfcer_vector::ObjectClip;
 
 use crate::canvas::clipboard::Clipped;
 

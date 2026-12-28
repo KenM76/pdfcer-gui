@@ -11,7 +11,8 @@
 //! with, so the two cannot disagree.
 
 use egui::Ui;
-use pdfcer_core::edit::{InfoField, InfoValue, ReservedInfoKey};
+use pdfcer_metadata::{InfoValue, ReservedInfoKey};
+use pdfcer_session::kind::InfoField;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;

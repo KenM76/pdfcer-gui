@@ -12,13 +12,14 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
-use pdfcer_core::edit::{MarkupOptions, NewImage};
 use pdfcer_core::text_edit::{AddTextRequest, FontProvenance, NewTextColor};
 use pdfcer_forms::annot_author::{Color, MarkupSpec};
 use pdfcer_gui_base::handsign::picture::SigPicture;
 use pdfcer_gui_base::handsign::place::{self, Placement};
 use pdfcer_gui_base::handsign::typed::{self, Typed};
 use pdfcer_gui_base::handsign::{self, Mark, Signature};
+use pdfcer_import::image_author::NewImage;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewer::canvas_to_pdf_space;

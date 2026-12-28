@@ -10,11 +10,13 @@
 
 use std::ops::{Deref, DerefMut};
 
-use pdfcer_core::edit::{EditError, EditSession, MarkupOptions};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_forms::annot_author::TextAnnotSpec;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 /// What one edit returns: its disclosures, or the engine's refusal.
 pub type EditResult = pdfcer_gui_funnel::EditResult<EditError>;

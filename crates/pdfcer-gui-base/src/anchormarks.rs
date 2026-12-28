@@ -209,7 +209,7 @@ pub const HANDLE_PX: f32 = 7.0;
 pub fn draw_handles(
     painter: &Painter,
     mapping: &PageMapping,
-    handles: &[(usize, pdfcer_core::vector::Handle, egui::Pos2)],
+    handles: &[(usize, pdfcer_vector::Handle, egui::Pos2)],
     anchors: &[(usize, egui::Pos2)],
 ) {
     if handles.is_empty() {

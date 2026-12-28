@@ -93,7 +93,7 @@ pub enum FieldAction {
         /// The partial update. Built with `FieldEdit`'s `with_*` builders —
         /// the struct is `#[non_exhaustive]`, so a literal will not compile
         /// outside `pdfcer-core` and would break on every property it gains.
-        edit: pdfcer_core::edit::FieldEdit,
+        edit: pdfcer_forms::verbs::field_edit_types::FieldEdit,
         /// What the operator touched, for the refusal.
         ///
         /// The engine's §6: *"the gates are checked against the RESULT, not
@@ -149,7 +149,7 @@ pub enum FieldAction {
         /// Which placement, indexing `Field::widgets`.
         widget: usize,
         /// The partial update, built with `WidgetEdit`'s `with_*` builders.
-        edit: pdfcer_core::edit::WidgetEdit,
+        edit: pdfcer_forms::verbs::widget_edit_types::WidgetEdit,
         /// What the operator touched, for the refusal. See
         /// [`Self::EditProperties`]'s field of the same name.
         touched: &'static str,
@@ -208,7 +208,7 @@ pub enum FieldAction {
         /// The button's fully-qualified name.
         field: String,
         /// What it should do, or `None` to make it inert.
-        action: Box<Option<pdfcer_core::edit::ButtonAction>>,
+        action: Box<Option<pdfcer_forms::field_action::ButtonAction>>,
     },
     /// **Ask for a picture and make it a push button's icon**, `/MK /I`.
     ///
@@ -274,7 +274,7 @@ pub enum FieldAction {
         /// The page, 0-based.
         page: usize,
         /// What to write; `PageTabs::Absent` removes the entry.
-        tabs: pdfcer_core::edit::PageTabs,
+        tabs: pdfcer_annot::annot_change::PageTabs,
     },
     /// **Put a page's annotations in a new order** — `OPERATOR_REQUESTS.md` O99.
     ///
@@ -526,7 +526,7 @@ pub enum FieldAction {
         /// Boxed: `FieldPastePolicy::NewField` carries a `String` name and a
         /// `PasteTooltip` that may carry another, and this enum has thirty-odd
         /// variants that would all grow to match.
-        policy: Box<pdfcer_core::formclip::FieldPastePolicy>,
+        policy: Box<pdfcer_forms::formclip::FieldPastePolicy>,
     },
     /// **Duplicate several fields spread over more than one page** as one
     /// undo step. `paste_fields` lands a set on one page, so each item goes by
@@ -547,7 +547,7 @@ pub enum FieldAction {
         /// `FieldClipSet::to_bytes`.
         set: Vec<u8>,
         /// New fields, or more widgets of the fields copied.
-        policy: Box<pdfcer_core::formclip::FieldSetPastePolicy>,
+        policy: Box<pdfcer_forms::formclip::FieldSetPastePolicy>,
     },
     /// **Register a form control the document draws but no field claims.**
     ///
@@ -602,7 +602,7 @@ pub struct FieldPaste {
     /// `FieldClip::to_bytes`.
     pub clip: Vec<u8>,
     /// New independent field, or another widget of the existing one.
-    pub policy: Box<pdfcer_core::formclip::FieldPastePolicy>,
+    pub policy: Box<pdfcer_forms::formclip::FieldPastePolicy>,
 }
 
 impl FieldAction {

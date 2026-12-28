@@ -1,9 +1,9 @@
 //! The verbs on part of one object: delete a selection, form parts, a
 //! subpath, a text line or a node, and move a node, handle or subpath.
 
-use pdfcer_core::edit::CommandKind;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_foundation::foldeach::{OnRefusal, each};
+use pdfcer_session::kind::CommandKind;
 
 use super::{VectorAction, inform_delete};
 use crate::actions::Host;

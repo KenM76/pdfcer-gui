@@ -487,9 +487,9 @@ fn object_rows(
 mod tests {
     use super::*;
     use crate::elide::text_width;
-    use pdfcer_core::vector::{Matrix, NoXObjects, decompose};
     use pdfcer_model::content::ContentStream;
     use pdfcer_render::tiny_skia::Transform;
+    use pdfcer_vector::{Matrix, NoXObjects, decompose};
     use std::collections::BTreeSet;
 
     fn provider(src: &[u8]) -> ObjectModelProvider {

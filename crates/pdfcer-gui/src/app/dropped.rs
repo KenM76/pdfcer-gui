@@ -220,7 +220,7 @@ fn place(
             Action::InsertImage {
                 page,
                 rect,
-                fit: pdfcer_core::edit::ImageFit::Contain,
+                fit: pdfcer_import::image_author::ImageFit::Contain,
                 image,
             }
         } else {

@@ -61,10 +61,14 @@ impl LineStyle {
     #[must_use]
     pub fn style_edit(
         self,
-    ) -> Option<pdfcer_core::edit::StyleEdit<pdfcer_forms::annot_author::BorderDash>> {
+    ) -> Option<
+        pdfcer_forms::annot_author::restyle::StyleEdit<pdfcer_forms::annot_author::BorderDash>,
+    > {
         match self {
-            Self::Solid => Some(pdfcer_core::edit::StyleEdit::Clear),
-            _ => self.dash().map(pdfcer_core::edit::StyleEdit::Set),
+            Self::Solid => Some(pdfcer_forms::annot_author::restyle::StyleEdit::Clear),
+            _ => self
+                .dash()
+                .map(pdfcer_forms::annot_author::restyle::StyleEdit::Set),
         }
     }
 
@@ -311,7 +315,7 @@ mod tests {
     /// **Solid clears, a dash sets** — the engine's two arms, not one.
     #[test]
     fn solid_clears_the_dash_and_a_dash_sets_one() {
-        use pdfcer_core::edit::StyleEdit;
+        use pdfcer_forms::annot_author::restyle::StyleEdit;
         assert!(
             matches!(LineStyle::Solid.style_edit(), Some(StyleEdit::Clear)),
             "solid must CLEAR; `None` would leave the mark's existing dash alone"

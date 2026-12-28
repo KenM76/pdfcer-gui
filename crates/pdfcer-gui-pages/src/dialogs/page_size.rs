@@ -7,8 +7,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/dialogs/page_size.md`.
 
 use egui::Ui;
-use pdfcer_core::pageops::ScaleMode;
 use pdfcer_gui_base::entry;
+use pdfcer_pageops::ScaleMode;
 
 use crate::actions::PageAction;
 use crate::actions::pagesize::{SheetSurvey, survey};

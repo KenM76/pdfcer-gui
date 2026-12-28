@@ -111,7 +111,7 @@ fn vector(
         actions.push(Action::InsertImage {
             page,
             rect,
-            fit: pdfcer_core::edit::ImageFit::Contain,
+            fit: pdfcer_import::image_author::ImageFit::Contain,
             image,
         });
         return;
@@ -186,7 +186,7 @@ fn picture(
     actions.push(Action::InsertImage {
         page,
         rect,
-        fit: pdfcer_core::edit::ImageFit::Contain,
+        fit: pdfcer_import::image_author::ImageFit::Contain,
         image: std::sync::Arc::new(pdfcer_gui_base::picture::Picture::Raster(image)),
     });
 }
@@ -259,7 +259,7 @@ fn button_icon(
         pdfcer_gui_base::fieldaction::FieldAction::EditWidget {
             field,
             widget,
-            edit: pdfcer_core::edit::WidgetEdit::new().with_button_icon(image),
+            edit: pdfcer_forms::verbs::widget_edit_types::WidgetEdit::new().with_button_icon(image),
             touched: pdfcer_gui_properties::text::panels::buttonicon::touched_icon(),
         }
         .into(),

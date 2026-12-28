@@ -209,7 +209,7 @@ fn paste_objects(
     doc: &mut OpenDoc,
     page: usize,
     clip: &[u8],
-    at: pdfcer_core::vector::Matrix,
+    at: pdfcer_vector::Matrix,
 ) {
     let mut added = 0_u64;
     let mut pasted = 0_u64;
@@ -225,7 +225,7 @@ fn paste_objects(
     let on = super::layer_id(layer.as_ref());
     host.edit
         .run_on_page(doc, "paste-objects", page, clip.len(), |session| {
-            let clip = pdfcer_core::vector::ObjectClip::from_bytes(clip)?;
+            let clip = pdfcer_vector::ObjectClip::from_bytes(clip)?;
             session
                 .objects_mut()
                 .paste_objects_on_layer(page, &clip, at, on)
@@ -234,7 +234,7 @@ fn paste_objects(
                     pasted = outcome.objects_pasted;
                     annots = outcome.annotations_pasted;
                     unthreaded = outcome.replies_unthreaded;
-                    let pdfcer_core::edit::PasteOutcome { dropped_keys, .. } = &outcome;
+                    let pdfcer_vector::annot_outcome::PasteOutcome { dropped_keys, .. } = &outcome;
                     dropped = dropped_keys.values().sum();
                     let mut notes = outcome.disclosures;
                     notes.extend(layer.map(|l| l.receipt));
@@ -260,7 +260,7 @@ fn transform_objects(
     doc: &mut OpenDoc,
     page: usize,
     objects: &[usize],
-    matrix: pdfcer_core::vector::Matrix,
+    matrix: pdfcer_vector::Matrix,
     keep_line_weight: bool,
 ) {
     let mut transformed = None;
@@ -273,7 +273,7 @@ fn transform_objects(
                     page,
                     objects,
                     matrix,
-                    pdfcer_core::vector::TransformOptions::default()
+                    pdfcer_vector::TransformOptions::default()
                         .with_scale_stroke_width(!keep_line_weight),
                 )
                 .map(|outcome| {

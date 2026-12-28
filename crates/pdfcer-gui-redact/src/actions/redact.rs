@@ -199,7 +199,7 @@ fn search_and_mark(
     query: &str,
     pattern: bool,
     appearance: &RedactAppearance,
-) -> Result<u64, pdfcer_core::edit::EditError> {
+) -> Result<u64, pdfcer_edit_error::EditError> {
     let marked = if pattern {
         session
             .redaction_mut()
@@ -210,7 +210,7 @@ fn search_and_mark(
             .redaction_mut()
             .search_and_mark_redactions_styled(
                 query,
-                &pdfcer_core::edit::TextSearchOptions::default().with_case_insensitive(true),
+                &pdfcer_text_edit::search::TextSearchOptions::default().with_case_insensitive(true),
                 appearance,
             )
             .map(|m| (m.created, Some(m.diagnostics)))

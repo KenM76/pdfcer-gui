@@ -1,6 +1,6 @@
 //! # `shapepreview` — The live geometry preview a gesture draws, in page space, and the hold that keeps it on screen until the raster catches up.
 
-use pdfcer_core::vector::{PaintStyle, Subpath};
+use pdfcer_vector::{PaintStyle, Subpath};
 
 /// One object's geometry, in **page space**, ready to be mapped and painted.
 #[derive(Debug, Clone, PartialEq)]

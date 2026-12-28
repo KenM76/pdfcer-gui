@@ -8,8 +8,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/actions/strokestyle.md`.
 
-use pdfcer_core::edit::{EditError, PaintRefusalReason};
-use pdfcer_core::vector::{StrokeStyle, StrokeUnits};
+use pdfcer_edit_error::EditError;
+use pdfcer_vector::outcome::PaintRefusalReason;
+use pdfcer_vector::{StrokeStyle, StrokeUnits};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_properties::text::strokestyle as t;
@@ -90,7 +91,7 @@ fn in_points(style: &StrokeStyle) -> StrokeStyle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::vector::Dash;
+    use pdfcer_vector::Dash;
 
     /// The values typed reach the engine unchanged, marked as points.
     #[test]

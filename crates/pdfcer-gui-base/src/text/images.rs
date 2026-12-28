@@ -149,7 +149,9 @@ pub fn placement_disclosures(
 /// What decoding a GIF, TIFF or BMP left out, reinterpreted or repaired, one
 /// sentence each.
 #[must_use]
-pub fn source_decoding_notes(d: &pdfcer_core::edit::ImageAuthorDisclosures) -> Vec<String> {
+pub fn source_decoding_notes(
+    d: &pdfcer_import::image_author::ImageAuthorDisclosures,
+) -> Vec<String> {
     let mut out = Vec::new();
     if d.gif_frames_ignored > 0 {
         out.push(format!(

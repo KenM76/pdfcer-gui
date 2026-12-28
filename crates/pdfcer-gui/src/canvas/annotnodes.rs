@@ -50,10 +50,11 @@
 //!   [`crate::text::markup::measure_stale`] and
 //!   [`crate::text::markup::ink_redrawn_straight`].
 
-use pdfcer_core::edit::{EditError, EditSession, VertexEdit};
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::SnapCandidate;
+use pdfcer_core::edit::EditSession;
+use pdfcer_dimension::verbs::VertexEdit;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::{Point, snap::SnapCandidate};
 
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;

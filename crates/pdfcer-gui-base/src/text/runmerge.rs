@@ -5,7 +5,7 @@
 //! what the operator could not otherwise see.
 
 use pdfcer_core::text_edit::FormatError;
-use pdfcer_core::vector::VectorEditError;
+use pdfcer_vector::VectorEditError;
 
 /// Why the selected runs were not merged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,7 +132,7 @@ mod tests {
 
     #[test]
     fn the_preflight_refusals_classify_by_name() {
-        use pdfcer_core::vector::VectorEditError as E;
+        use pdfcer_vector::VectorEditError as E;
         assert_eq!(
             R::of_vector(&E::MergeNeedsTwoRuns { count: 1 }),
             R::NeedsTwoRuns

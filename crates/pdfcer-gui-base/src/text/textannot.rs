@@ -194,7 +194,7 @@ pub const fn cancel() -> &'static str {
 // `EditSession::set_markup_note` closes that itself, opt-out-free. On a
 // `/FreeText` whose appearance pdfcer would have drawn, the command carries
 // **two** `ObjectWrite`s — the dictionary and the `/AP` stream — and
-// [`pdfcer_core::edit::MarkupNoteChange::appearance_rebaked`] reports whether
+// [`pdfcer_forms::verbs::markup_author::MarkupNoteChange::appearance_rebaked`] reports whether
 // the second happened. `rebake_free_text_appearance` is what reads the
 // ORIGINAL dictionary back into a spec, re-bakes and commits, so the two
 // halves share one undo entry and can never be undone apart.
@@ -208,7 +208,7 @@ pub const fn cancel() -> &'static str {
 // # Which `appearance_rebaked == false` owes a sentence, and why the
 // subtype test is not enough
 //
-// [`pdfcer_core::edit::MarkupNoteChange::appearance_rebaked`] is `false` on
+// [`pdfcer_forms::verbs::markup_author::MarkupNoteChange::appearance_rebaked`] is `false` on
 // three quite different occasions and **only one of them owes an operator a
 // sentence**:
 //

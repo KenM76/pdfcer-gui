@@ -53,7 +53,7 @@ pub enum Refusal {
     /// [`crate::app::status::decline`] gives it.
     ///
     ///
-    /// It said: *"[`pdfcer_core::vector::FormLeaf::is_editable`] is `false` for
+    /// It said: *"[`pdfcer_vector::FormLeaf::is_editable`] is `false` for
     /// every leaf the engine produces"*, dated 2026-08-27 against
     /// `pdfcer-core` v0.14.0, and ended *"when editing-through-recursion
     /// lands, the remedy is to route to the form-scoped verb"*.

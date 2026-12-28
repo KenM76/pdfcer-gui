@@ -7,10 +7,12 @@
 //! [`crate::text::panels::layeredit::LayerRefusal`]. Every edit and refusal
 //! goes through the app's funnel, handed in as a [`Host`].
 
-use pdfcer_core::edit::{
-    EditError, EditSession, HiddenLayerPolicy, LayerContentPolicy, LayerEdit, LayerEditOutcome,
-    LayerFlattenOutcome, LayerMergeOutcome,
+use pdfcer_attach::layer_edit::{
+    HiddenLayerPolicy, LayerContentPolicy, LayerEdit, LayerEditOutcome, LayerFlattenOutcome,
+    LayerMergeOutcome,
 };
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::layeraction::{LayerAction, OrderAction};
 use pdfcer_model::object::ObjId;
 

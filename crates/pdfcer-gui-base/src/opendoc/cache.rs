@@ -12,8 +12,7 @@ mod sessionmodel;
 use std::cell::Ref;
 use std::time::Instant;
 
-use pdfcer_annot::annot::PageLinks;
-use pdfcer_annot::outline::DestinationReader;
+use pdfcer_annot::{annot::PageLinks, outline::DestinationReader};
 use pdfcer_fonts::fontinfo::FontInventory;
 use pdfcer_text::text_extract::PageText;
 
@@ -816,7 +815,7 @@ mod tests {
     /// page, and comes back when its layer is shown.
     #[test]
     fn a_band_does_not_take_what_a_hidden_layer_holds() {
-        use pdfcer_core::vector::{FormMarquee, MarqueeMode};
+        use pdfcer_vector::{FormMarquee, MarqueeMode};
         let mut doc = open_fixture(PAINTED_LAYERS);
         doc.refresh_content_generation();
         let everything = |doc: &crate::opendoc::OpenDoc| {

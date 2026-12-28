@@ -9,9 +9,10 @@
 //! page-object edit renumbers the page, so the selection is moved onto the
 //! indices the engine answers; a markup keeps its id, so it stays selected.
 
-use pdfcer_core::edit::{AnnotationGroupError, EditError, GroupNesting};
-use pdfcer_core::vector::{GroupError, RestackLimitReason};
+use pdfcer_core::edit::{AnnotationGroupError, GroupNesting};
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::{GroupError, RestackLimitReason};
 
 use crate::text::grouping::{self as words, GroupRefusal};
 use pdfcer_gui_base::canvastarget::TargetId;

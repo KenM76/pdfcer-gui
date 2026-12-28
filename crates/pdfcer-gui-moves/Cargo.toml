@@ -21,3 +21,6 @@ pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-model.workspace = true
+pdfcer-edit-error.workspace = true
+pdfcer-session.workspace = true
+pdfcer-vector.workspace = true

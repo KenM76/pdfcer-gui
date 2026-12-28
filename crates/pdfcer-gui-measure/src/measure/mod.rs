@@ -40,9 +40,9 @@ pub mod state;
 // ===========================================================================
 
 use egui::Pos2;
-use pdfcer_core::vector::Point;
-use pdfcer_core::vector::snap::SnapCandidate;
 use pdfcer_gui_base::measure::place::Placing;
+use pdfcer_vector::Point;
+use pdfcer_vector::snap::SnapCandidate;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -155,15 +155,15 @@ pub fn set_active_group(ctx: &egui::Context, group: pdfcer_dimension::GroupId) {
 
 /// The direction the linear tool's next ce dimension measures along.
 #[must_use]
-pub fn linear_constraint(ctx: &egui::Context) -> pdfcer_core::vector::AxisConstraint {
-    read(ctx).map_or(pdfcer_core::vector::AxisConstraint::Aligned, |st| {
+pub fn linear_constraint(ctx: &egui::Context) -> pdfcer_vector::AxisConstraint {
+    read(ctx).map_or(pdfcer_vector::AxisConstraint::Aligned, |st| {
         st.linear.constraint
     })
 }
 
 /// **Choose the direction the linear tool measures along.** A pick in
 /// progress keeps its points; its preview and commit take the new direction.
-pub fn set_linear_constraint(ctx: &egui::Context, constraint: pdfcer_core::vector::AxisConstraint) {
+pub fn set_linear_constraint(ctx: &egui::Context, constraint: pdfcer_vector::AxisConstraint) {
     let mut st = read(ctx).unwrap_or_else(|| MeasureState::new(0));
     if st.linear.constraint == constraint {
         return;

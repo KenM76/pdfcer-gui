@@ -8,8 +8,8 @@ use super::super::PdfcerApp;
 use super::super::actions::Action;
 use super::super::state::Status;
 use crate::app::save::has_unsaved_edits;
-use pdfcer_core::vector::VectorObject;
 use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_vector::VectorObject;
 
 const HELP: &str = include_str!("help.txt");
 const MAX_REPEAT: usize = 100;

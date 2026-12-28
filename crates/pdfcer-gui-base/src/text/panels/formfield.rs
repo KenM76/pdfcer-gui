@@ -833,8 +833,8 @@ pub const fn border_none_hover(keeps_mark: bool) -> &'static str {
 
 /// One border style, in the operator's words.
 #[must_use]
-pub fn border_style_label(style: pdfcer_core::edit::BorderStyle) -> &'static str {
-    use pdfcer_core::edit::BorderStyle;
+pub fn border_style_label(style: pdfcer_annot::style::BorderStyle) -> &'static str {
+    use pdfcer_annot::style::BorderStyle;
     match style {
         BorderStyle::Solid => "Solid",
         BorderStyle::Dashed => "Dashed",
@@ -878,8 +878,8 @@ pub const fn label_visibility() -> &'static str {
 
 /// One visibility, in the operator's words.
 #[must_use]
-pub fn visibility_label(visibility: pdfcer_core::edit::Visibility) -> &'static str {
-    use pdfcer_core::edit::Visibility;
+pub fn visibility_label(visibility: pdfcer_annot::style::Visibility) -> &'static str {
+    use pdfcer_annot::style::Visibility;
     match visibility {
         Visibility::VisibleAndPrints => "On screen and on paper",
         Visibility::ScreenOnly => "On screen only",

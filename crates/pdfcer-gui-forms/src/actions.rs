@@ -243,7 +243,7 @@ pub fn field_names(session: &pdfcer_core::edit::EditSession) -> Vec<String> {
 pub fn edit_properties(
     doc: &mut FieldDoc<'_>,
     field: &str,
-    edit: &pdfcer_core::edit::FieldEdit,
+    edit: &pdfcer_forms::verbs::field_edit_types::FieldEdit,
     touched: &'static str,
 ) {
     let edit = edit.clone();
@@ -298,7 +298,7 @@ pub fn edit_widget(
     doc: &mut FieldDoc<'_>,
     field: &str,
     widget: usize,
-    edit: &pdfcer_core::edit::WidgetEdit,
+    edit: &pdfcer_forms::verbs::widget_edit_types::WidgetEdit,
     touched: &'static str,
 ) {
     let edit = edit.clone();
@@ -329,7 +329,7 @@ pub fn edit_widget(
                         outcome.resized,
                         if matches!(
                             outcome.appearance,
-                            pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(_)
+                            pdfcer_forms::verbs::widget_edit_types::AppearanceOutcome::RecordedNotPainted(_)
                         ) {
                             "no"
                         } else {
@@ -354,7 +354,7 @@ pub fn edit_widget(
                 // did and pdfcer could not* — and this crate read the ambiguous
                 // pair for the whole of the time `with_background` existed. An enum
                 // cannot silently acquire a fourth meaning for an existing value.
-                if let pdfcer_core::edit::AppearanceOutcome::RecordedNotPainted(why) =
+                if let pdfcer_forms::verbs::widget_edit_types::AppearanceOutcome::RecordedNotPainted(why) =
                     &outcome.appearance
                 {
                     lines.push(crate::text::forms::field_appearance_not_repainted(
@@ -497,7 +497,7 @@ pub fn import_data(doc: &mut FieldDoc<'_>, path: &std::path::Path) {
 fn set_button_action(
     doc: &mut FieldDoc<'_>,
     field: &str,
-    action: Option<pdfcer_core::edit::ButtonAction>,
+    action: Option<pdfcer_forms::field_action::ButtonAction>,
 ) {
     let name = field.to_owned();
     vector_edit(doc, "set-button-action", 0, 1, |session| {
@@ -564,7 +564,7 @@ pub fn rename(doc: &mut FieldDoc<'_>, from: &str, to: &str) {
 
 /// The status lines one authoring outcome owes the operator.
 pub fn disclosures(
-    outcome: &pdfcer_core::edit::FieldAuthorOutcome,
+    outcome: &pdfcer_forms::verbs::author_spec::FieldAuthorOutcome,
     kind: pdfcer_gui_base::formfieldkind::FormFieldKind,
 ) -> Vec<String> {
     let mut lines = vec![crate::text::forms::form_field_added(&kind.noun())];
@@ -584,8 +584,8 @@ pub fn disclosures(
 }
 
 /// Which refusals the operator can do something about.
-pub fn correctable(error: &pdfcer_core::edit::EditError) -> Option<Declined> {
-    use pdfcer_core::edit::EditError as E;
+pub fn correctable(error: &pdfcer_edit_error::EditError) -> Option<Declined> {
+    use pdfcer_edit_error::EditError as E;
     use pdfcer_forms::forms_author::FormAuthorError as A;
     match error {
         E::FieldNameTaken { .. } => Some(Declined::FieldNameTaken),

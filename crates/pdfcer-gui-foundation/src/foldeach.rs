@@ -13,7 +13,9 @@
 //! it on the Redo stack, where Redo would re-apply a partial edit the operator
 //! never saw. The caller words the partial result and an unfolded run.
 
-use pdfcer_core::edit::{CommandKind, EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_session::kind::CommandKind;
 
 /// What [`each`] does at an item the engine refuses.
 #[derive(Clone, Copy)]

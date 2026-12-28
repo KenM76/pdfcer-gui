@@ -216,7 +216,7 @@ pub fn inserted(
 
 /// What a merge brought across, and what it had to rename to do it.
 #[must_use]
-pub fn merged(outcome: &pdfcer_core::edit::MergeOutcome) -> Vec<String> {
+pub fn merged(outcome: &pdfcer_pageops::outcome::MergeOutcome) -> Vec<String> {
     let mut notes = vec![format!(
         "Merged {} page(s) into this document.",
         outcome.pages_merged

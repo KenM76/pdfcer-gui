@@ -4,10 +4,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/fieldedit.md`.
 
 use egui::Ui;
-use pdfcer_core::edit::{FieldAppearance, FieldEdit};
 use pdfcer_fonts::fontdata::Std14;
 use pdfcer_fonts::vartext::{Quadding, TextColor};
 use pdfcer_forms::forms::{Field, FieldFlags, FieldType};
+use pdfcer_forms::{verbs::author_spec::FieldAppearance, verbs::field_edit_types::FieldEdit};
 use pdfcer_gui_base::entry;
 
 use crate::drafts::FieldDrafts;
@@ -365,9 +365,9 @@ fn tooltip_row(ui: &mut Ui, fqn: &str, state: &mut FieldDrafts, actions: &mut Ve
     let lost = response.lost_focus();
     if lost && typed != stored {
         let choice = if typed.is_empty() {
-            pdfcer_core::edit::TooltipChoice::Declined
+            pdfcer_forms::verbs::author_spec::TooltipChoice::Declined
         } else {
-            pdfcer_core::edit::TooltipChoice::Text(typed)
+            pdfcer_forms::verbs::author_spec::TooltipChoice::Text(typed)
         };
         actions.push(
             FieldAction::EditProperties {

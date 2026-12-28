@@ -289,8 +289,8 @@ pub(super) fn point_box(
 )] // ui-text-exempt: lint justification, never displayed
 mod tests {
     use super::*;
-    use pdfcer_core::vector::{AxisConstraint, Point};
     use pdfcer_dimension::{DEFAULT_GROUP_ID, DimensionKind, StyleOverrides, Unit};
+    use pdfcer_vector::{AxisConstraint, Point};
 
     fn a_linear() -> DimensionKind {
         DimensionKind::Linear {

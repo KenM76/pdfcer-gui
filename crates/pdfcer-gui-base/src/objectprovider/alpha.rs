@@ -12,12 +12,11 @@
 //! provider is rebuilt whenever the page's content changes, which is the
 //! cache's validity contract.
 
-use pdfcer_core::vector::{
+use pdfcer_model::{document::Document, view::DocumentView};
+use pdfcer_vector::{
     HitTarget, ImageAlpha, ImageAlphaCache, ImageSource, PageObjects, Point, VectorObject,
     hit_test_point_deep_with,
 };
-use pdfcer_model::document::Document;
-use pdfcer_model::view::DocumentView;
 
 /// A document with no objects: the view queries borrow. Every image the page
 /// draws is in the cache, so it is read only for an image the build missed,
@@ -82,13 +81,13 @@ impl PageAlpha {
         tolerance: f64,
     ) -> Vec<HitTarget> {
         let Some(empty) = &self.empty else {
-            return pdfcer_core::vector::hit_test_point_deep(objects, point, tolerance);
+            return pdfcer_vector::hit_test_point_deep(objects, point, tolerance);
         };
         let view = empty.view();
         let resolver = self.cache.with_view(&view);
         let through = hit_test_point_deep_with(objects, point, tolerance, &resolver);
         if through.is_empty() {
-            return pdfcer_core::vector::hit_test_point_deep(objects, point, tolerance);
+            return pdfcer_vector::hit_test_point_deep(objects, point, tolerance);
         }
         through
     }

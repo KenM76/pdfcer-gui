@@ -13,7 +13,7 @@
 
 use std::path::PathBuf;
 
-use pdfcer_core::edit::EditError;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::sign::evidence::{self, Unreadable};
 use pdfcer_sign::sign::ltv::{MaterialKind, ValidationMaterial};
 

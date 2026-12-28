@@ -174,13 +174,12 @@ fn a_modelled_markup_keeps_what_a_spec_cannot_say() {
     // The four facts, read off whichever carrier was used.
     let (opacity, contents, author) = match &clipped {
         Clipped::Selection { bytes, .. } => {
-            let clip =
-                pdfcer_core::vector::ObjectClip::from_bytes(bytes).expect("the clip round-trips");
+            let clip = pdfcer_vector::ObjectClip::from_bytes(bytes).expect("the clip round-trips");
             let raw = clip
                 .annotations
                 .iter()
                 .find_map(|a| match a {
-                    pdfcer_core::vector::ClipAnnotation::Raw(raw) => {
+                    pdfcer_vector::ClipAnnotation::Raw(raw) => {
                         assert_eq!(raw.subtype, "Square", "the clip carries the /Square");
                         Some(raw)
                     }
@@ -271,8 +270,7 @@ fn the_annotation_survives_the_clips_own_serialisation() {
     else {
         panic!("an annotation clip pastes through paste_objects, got {actions:?}");
     };
-    let round_tripped =
-        pdfcer_core::vector::ObjectClip::from_bytes(clip).expect("the clip round-trips");
+    let round_tripped = pdfcer_vector::ObjectClip::from_bytes(clip).expect("the clip round-trips");
     assert_eq!(
         round_tripped.annotations.len(),
         1,

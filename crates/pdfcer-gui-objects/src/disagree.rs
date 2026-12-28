@@ -8,7 +8,7 @@
 //! separately".
 
 use crate::text::panels::objects as t;
-use pdfcer_core::vector::DecomposeDiagnostics;
+use pdfcer_vector::DecomposeDiagnostics;
 
 /// The block of disagreement lines, published only when one is drawn.
 pub const REGION: &str = "panel.objects.disagree"; // ui-text-exempt: trace region name, never displayed

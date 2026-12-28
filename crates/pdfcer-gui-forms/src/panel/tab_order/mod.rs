@@ -12,7 +12,7 @@ mod register;
 /// What the file states about tab order.
 pub mod tabs;
 
-use pdfcer_core::edit::PageTabs as EngineTabs;
+use pdfcer_annot::annot_change::PageTabs as EngineTabs;
 use pdfcer_forms::forms::AcroForm;
 use pdfcer_model::view::DocumentView;
 

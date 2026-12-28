@@ -11,7 +11,8 @@
 //! [`AnnotAction::ResizeMany`]: pdfcer_gui_base::annotaction::AnnotAction::ResizeMany
 //! [`AnnotAction::RotateMany`]: pdfcer_gui_base::annotaction::AnnotAction::RotateMany
 
-use pdfcer_core::edit::{AnnotationBatchOutcome, EditError};
+use pdfcer_core::edit::AnnotationBatchOutcome;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::annotmany::{ResizeMany, RotateMany};
 use pdfcer_model::object::ObjId;
 
@@ -123,7 +124,7 @@ fn stamps_on(doc: &OpenDoc, page: usize) -> Vec<ObjId> {
 fn options(
     modifiers: pdfcer_gui_base::scaling::Modifiers,
     stamp: bool,
-) -> pdfcer_core::edit::ResizeOptions {
+) -> pdfcer_vector::annot_review::ResizeOptions {
     let opts = modifiers.to_options();
     if stamp {
         opts.with_scale_stroke_width(true)

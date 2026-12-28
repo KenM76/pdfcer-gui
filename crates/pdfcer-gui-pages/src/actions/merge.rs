@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::pageops::AssembleReport;
 use pdfcer_gui_base::opendoc::Status;
+use pdfcer_pageops::AssembleReport;
 
 /// **Combine `sources`, in order, into a new document at `target`.**
 pub fn write_merge(status: &Status, sources: &[PathBuf], target: &Path) {
@@ -49,7 +49,7 @@ pub fn write_merge(status: &Status, sources: &[PathBuf], target: &Path) {
     let (titles, files) = titles_and_files(sources);
 
     // 3. The merge itself.
-    let (bytes, report) = match pdfcer_core::pageops::merge(&views, &titles, &files) {
+    let (bytes, report) = match pdfcer_pageops::merge(&views, &titles, &files) {
         Ok(pair) => pair,
         Err(error) => {
             crate::diag::trace(|| {

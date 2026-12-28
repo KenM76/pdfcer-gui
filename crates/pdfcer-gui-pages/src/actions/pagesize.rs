@@ -6,12 +6,14 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/actions/pagesize.md`.
 
-use pdfcer_core::edit::{
-    CropBoxEntry, CropFollow, EditError, EditSession, MediaBoxChange, MediaBoxEntry, PageBox,
-    PageBoxChange, PageBoxEdit, PageResize,
-};
-use pdfcer_core::pageops::{OrientationPolicy, ScaleMode, ScaleReport, ScaleRequest};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::page_tree::Rect;
+use pdfcer_pageops::{OrientationPolicy, ScaleMode, ScaleReport, ScaleRequest};
+use pdfcer_pageops::{
+    page_box::{PageBox, PageBoxChange, PageBoxEdit},
+    page_change::{CropBoxEntry, CropFollow, MediaBoxChange, MediaBoxEntry, PageResize},
+};
 
 use crate::text::page_scale as ts;
 use crate::text::page_size as t;
@@ -154,7 +156,7 @@ impl SheetSurvey {
     pub fn scale_span(&self, request: &ScaleRequest) -> Option<(f64, f64)> {
         self.sources
             .iter()
-            .filter_map(|&(r, rot)| pdfcer_core::pageops::scale::plan_placement(r, rot, request))
+            .filter_map(|&(r, rot)| pdfcer_pageops::scale::plan_placement(r, rot, request))
             .map(|p| p.scale)
             .fold(None, |span, s| {
                 Some(span.map_or((s, s), |(lo, hi): (f64, f64)| (lo.min(s), hi.max(s))))

@@ -663,10 +663,10 @@ mod tests {
         let mut applying = pdfcer_core::edit::EditSession::new(
             pdfcer_model::document::Document::from_bytes(bytes).unwrap(),
         );
-        let layers: Vec<pdfcer_core::edit::OcrPageLayer<'_>> = recognised
+        let layers: Vec<pdfcer_ocr::layer::OcrPageLayer<'_>> = recognised
             .pages
             .iter()
-            .map(|(index, page)| pdfcer_core::edit::OcrPageLayer {
+            .map(|(index, page)| pdfcer_ocr::layer::OcrPageLayer {
                 page_index: *index,
                 recognised: page,
             })

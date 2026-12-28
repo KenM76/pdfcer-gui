@@ -7,11 +7,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/clipboard/snapshot.md`.
 
-use pdfcer_core::pageops::{RegionExport, RegionReport, extract_region};
+use pdfcer_core::edit::EditSession;
 use pdfcer_model::document::Document;
 use pdfcer_model::page_tree::{Page, Rect};
-use pdfcer_render::RenderOptions;
-use pdfcer_render::tiny_skia::Pixmap;
+use pdfcer_region::{RegionExport, RegionReport, extract_region};
+use pdfcer_render::{RenderOptions, tiny_skia::Pixmap};
 
 use super::CopyPayload;
 use super::place::{
@@ -128,7 +128,7 @@ pub fn copy_snapshot_as(
         (picture(rendered, dpi_f)?, Vectors::PictureOnly)
     } else {
         let keep_text = form == SnapshotForm::KeepText;
-        match extract_region(&view, laid.page, region.crop_box, &state) {
+        match extract_region::<EditSession>(&view, laid.page, region.crop_box, &state) {
             Ok((bytes, report)) => cut_payload(bytes, &report, &options, dpi_f, keep_text)?,
             Err(error) => {
                 let rendered = render_region(&view, &region, &options, dpi_f)?;
@@ -165,7 +165,7 @@ pub fn snapshot_pdf(doc: &crate::opendoc::OpenDoc) -> Result<(Vec<u8>, RegionRep
     let page = doc.pages.get(laid.page).ok_or(Refusal::NoPage)?;
     let region = cropped(page, laid.rect).ok_or(Refusal::NoPage)?;
     let state = region_state(doc, &render_options(doc));
-    extract_region(&doc.session.view(), laid.page, region.crop_box, &state)
+    extract_region::<EditSession>(&doc.session.view(), laid.page, region.crop_box, &state)
         .map_err(|error| Refusal::Render(error.to_string()))
 }
 
@@ -364,7 +364,7 @@ mod tests {
             paths(&clipped.svg) > 0,
             "the uncut page still carries its drawing"
         );
-        let (bytes, report) = extract_region(
+        let (bytes, report) = extract_region::<EditSession>(
             &pdfcer_model::view::DocumentView::new(&doc, doc.bytes(), doc.version()),
             0,
             region.crop_box,

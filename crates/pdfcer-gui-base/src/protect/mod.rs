@@ -5,7 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
-use pdfcer_core::edit::{EditSession, EncryptError, EncryptionSettings};
+use pdfcer_core::edit::EditSession;
+use pdfcer_encrypt::{EncryptError, EncryptionSettings};
 use pdfcer_model::crypto::{AuthKind, Cipher, PermissionBit};
 use pdfcer_model::document::Document;
 
@@ -247,7 +248,7 @@ pub enum Refusal {
 // The engine's refusals, restated as something a sentence can be written about
 // ---------------------------------------------------------------------------
 
-/// `pdfcer_core::edit::EncryptError`, flattened to something this crate owns.
+/// `pdfcer_encrypt::EncryptError`, flattened to something this crate owns.
 ///
 /// A private mirror rather than the engine's own type, for one reason:
 /// `EncryptError` is `#[non_exhaustive]`, is not `Clone`, and carries an

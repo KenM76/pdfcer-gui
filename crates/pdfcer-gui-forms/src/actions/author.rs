@@ -16,9 +16,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/author.md`.
 
-use pdfcer_core::edit::{
-    BorderSpec, ChoiceOption, EditError, EditSession, FieldAuthorOutcome, NewCheckBox,
-    NewChoiceField, NewPushButton, NewRadioButton, NewTextField, TooltipChoice,
+use pdfcer_annot::style::BorderSpec;
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
+use pdfcer_forms::verbs::author_spec::{
+    ChoiceOption, FieldAuthorOutcome, NewCheckBox, NewChoiceField, NewPushButton, NewRadioButton,
+    NewTextField, TooltipChoice,
 };
 use pdfcer_gui_base::formdraft::Draft;
 use pdfcer_gui_base::formfieldkind::FormFieldKind as K;
@@ -233,7 +236,7 @@ fn button(
             // gesture's label. `false` means only the grouping failed.
             after.folded = session
                 .history_mut()
-                .coalesce_last(2, pdfcer_core::edit::CommandKind::AddFormField);
+                .coalesce_last(2, pdfcer_session::kind::CommandKind::AddFormField);
         }
         // The button IS placed and the action is not: said, in the engine's
         // words, rather than a button that looks right and does nothing.
@@ -263,10 +266,11 @@ fn styled<T>(
     fqn: &str,
     refused: &mut Option<String>,
     mut place: impl FnMut(
-        Option<pdfcer_core::edit::FieldAppearance>,
-    ) -> Result<T, pdfcer_core::edit::EditError>,
-) -> Result<T, pdfcer_core::edit::EditError> {
-    use pdfcer_core::edit::{EditError, FieldAppearance};
+        Option<pdfcer_forms::verbs::author_spec::FieldAppearance>,
+    ) -> Result<T, pdfcer_edit_error::EditError>,
+) -> Result<T, pdfcer_edit_error::EditError> {
+    use pdfcer_edit_error::EditError;
+    use pdfcer_forms::verbs::author_spec::FieldAppearance;
     if look == pdfcer_gui_base::formdraft::TextLook::ENGINE {
         return place(None);
     }

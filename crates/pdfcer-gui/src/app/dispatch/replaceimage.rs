@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/replaceimage.md`.
 
-use pdfcer_core::vector::{ImageSource, VectorObject};
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_vector::{ImageSource, VectorObject};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};

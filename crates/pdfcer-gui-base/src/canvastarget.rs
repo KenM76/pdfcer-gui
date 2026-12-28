@@ -10,7 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/canvastarget.md`.
 
 use egui::{Pos2, Rect};
-use pdfcer_core::vector::{FormMarquee, MarqueeMode};
+use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use crate::objectprovider::ObjectModelProvider;
 pub use crate::objectprovider::TargetId;
@@ -65,7 +65,7 @@ pub trait CanvasTargetProvider {
     /// Which **part** of `object` a canvas-space click lands on — subpaths
     /// for a path object, show-operator runs for a text object — nearest
     /// first.
-    fn page_objects_model(&self, page_index: usize) -> Option<&pdfcer_core::vector::PageObjects> {
+    fn page_objects_model(&self, page_index: usize) -> Option<&pdfcer_vector::PageObjects> {
         let _ = page_index;
         None
     }
@@ -94,11 +94,7 @@ pub trait CanvasTargetProvider {
     /// **A provided method returning nothing**, so a future provider over
     /// annotations or placed dimensions does not have to invent anchors for
     /// objects that have none in order to compile.
-    fn object_sample_points(
-        &self,
-        page_index: usize,
-        index: usize,
-    ) -> Vec<pdfcer_core::vector::Point> {
+    fn object_sample_points(&self, page_index: usize, index: usize) -> Vec<pdfcer_vector::Point> {
         let _ = (page_index, index);
         Vec::new()
     }
@@ -235,7 +231,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
     /// The real model. Guarded on the page, because this provider decomposes
     /// exactly one page and answering for another would hand the measure tool
     /// geometry from a different sheet.
-    fn page_objects_model(&self, page_index: usize) -> Option<&pdfcer_core::vector::PageObjects> {
+    fn page_objects_model(&self, page_index: usize) -> Option<&pdfcer_vector::PageObjects> {
         (page_index == self.page_index()).then(|| self.page_objects())
     }
 
@@ -246,11 +242,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
     /// The real samples, guarded on the page for the reason the block's own
     /// docs give: the provider decomposes exactly one page, and answering for
     /// another would fit a circle to a different sheet's geometry.
-    fn object_sample_points(
-        &self,
-        page_index: usize,
-        index: usize,
-    ) -> Vec<pdfcer_core::vector::Point> {
+    fn object_sample_points(&self, page_index: usize, index: usize) -> Vec<pdfcer_vector::Point> {
         if page_index != self.page_index() {
             return Vec::new();
         }

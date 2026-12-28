@@ -8,9 +8,10 @@
 //! `EditSession::set_annotation_layer`. Each is one undo entry, and a move
 //! that changes nothing records none.
 
-use pdfcer_core::edit::{EditError, EditSession};
-use pdfcer_core::vector::VectorEditError;
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::VectorEditError;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
@@ -149,7 +150,7 @@ fn run(
     match target {
         Operand::Objects { page, indices } => {
             // Annotated so an engine rename fails the build, not the trace.
-            let out: pdfcer_core::edit::ObjectsLayerChange = session
+            let out: pdfcer_attach::layer_edit::ObjectsLayerChange = session
                 .layers_mut()
                 .set_objects_layer(*page, indices, layer)?;
             crate::diag::trace(|| {
@@ -169,7 +170,7 @@ fn run(
         }
         Operand::Annotation { id, .. } => {
             // Annotated so an engine rename fails the build, not the trace.
-            let out: pdfcer_core::edit::AnnotationLayerChange =
+            let out: pdfcer_annot::annot_change::AnnotationLayerChange =
                 session.annotations_mut().set_annotation_layer(*id, layer)?;
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI

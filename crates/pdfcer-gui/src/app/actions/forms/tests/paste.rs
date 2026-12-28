@@ -1,7 +1,7 @@
 use super::*;
 use crate::app::state::OpenDoc;
 use crate::app::state::open_local_fixture;
-use pdfcer_core::formclip::{FieldPastePolicy, PasteTooltip};
+use pdfcer_forms::formclip::{FieldPastePolicy, PasteTooltip};
 use pdfcer_gui_base::fieldaction::FieldPaste;
 use pdfcer_gui_forms::actions::paste::*;
 use pdfcer_model::page_tree::Rect;
@@ -103,7 +103,7 @@ fn another_box_of_a_radio_and_a_text_field_is_one_undo_step() {
 /// names, stay selected, and one Undo removes both.
 #[test]
 fn a_set_of_fields_pastes_through_paste_fields_as_one_step() {
-    use pdfcer_core::formclip::{FieldCopyNaming, FieldSetPastePolicy};
+    use pdfcer_forms::formclip::{FieldCopyNaming, FieldSetPastePolicy};
     let mut doc = open_local_fixture("all-field-kinds.pdf");
     let before = widgets(&doc);
     let bytes = doc

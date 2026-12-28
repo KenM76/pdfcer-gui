@@ -2,7 +2,7 @@
 //! page or inside a placed drawing, whose runs the engine would cut into two
 //! or more lines, and whether the engine would refuse the cut.
 //!
-//! The cuts come from `pdfcer_core::vector::text_object_split_points` with
+//! The cuts come from `pdfcer_vector::text_object_split_points` with
 //! `SplitGranularity::Line`, the function `EditSession::text_object_split_plan`
 //! calls, so the menu offers exactly the objects the press would cut. The
 //! refusal is `EditSession::text_object_split_refusal`, asked once per
@@ -13,7 +13,7 @@
 //! other refusal on the status line. The engine's preflight takes a page
 //! object index, so a form leaf is greyed only by what the model can see.
 
-use pdfcer_core::vector::{
+use pdfcer_vector::{
     RunPositioning, SplitGranularity, VectorEditError, VectorObject, text_object_split_points,
 };
 

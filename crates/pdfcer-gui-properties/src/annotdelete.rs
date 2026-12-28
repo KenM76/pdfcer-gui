@@ -119,10 +119,10 @@ pub fn refuses(doc: &OpenDoc, selection: &pdfcer_gui_base::selectionstate::Selec
 
 /// Which sentence an `EditError` from `annotation_deletion_refusal` earns.
 fn refusal_for(
-    error: &pdfcer_core::edit::EditError,
+    error: &pdfcer_edit_error::EditError,
     cause: Option<pdfcer_model::document::EncryptedRefusal>,
 ) -> AnnotDeleteRefusal {
-    use pdfcer_core::edit::EditError;
+    use pdfcer_edit_error::EditError;
     use pdfcer_model::document::EncryptedRefusal;
     match error {
         EditError::DocumentEncrypted if cause == Some(EncryptedRefusal::Rc4NotAllowed) => {
@@ -243,7 +243,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, memo: &mut DeletionPreview) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_core::edit::EditError;
+    use pdfcer_edit_error::EditError;
 
     /// **Every refusal the query documents earns its own sentence**, and
     /// none of them falls through to the catch-all.

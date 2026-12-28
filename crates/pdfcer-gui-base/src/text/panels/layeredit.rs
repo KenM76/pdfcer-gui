@@ -1,8 +1,9 @@
 //! # `text::panels::layeredit` — what the Layers panel says when it creates,
 //! renames, changes or deletes a layer
 
-use pdfcer_core::edit::{
-    LayerDeleteOutcome, LayerFlattenOutcome, LayerIntent, LayerMergeOutcome, LayerOutputState,
+use pdfcer_attach::{
+    layer_edit::{LayerDeleteOutcome, LayerFlattenOutcome, LayerMergeOutcome},
+    layers::{LayerIntent, LayerOutputState},
 };
 
 /// The name field beside the New layer button, when empty.

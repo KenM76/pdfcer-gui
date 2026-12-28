@@ -12,7 +12,8 @@
 use std::ops::{Deref, DerefMut};
 use std::path::Path;
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
+use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 

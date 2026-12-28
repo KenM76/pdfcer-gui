@@ -123,7 +123,7 @@ pub fn paste_row(
         // `LastChild` of the selection, or of the root when nothing is
         // selected — `add`'s placement rule verbatim, so an operator who knows
         // where a new bookmark appears knows where a pasted one will.
-        let to = pdfcer_core::edit::OutlinePlacement::LastChild {
+        let to = pdfcer_annot::outline_change::OutlinePlacement::LastChild {
             parent: selected.map(|item| item.id),
         };
         crate::diag::trace(|| {

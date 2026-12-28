@@ -239,7 +239,7 @@ mod tests {
         assert_eq!(d.count, 1);
         assert_eq!(
             d.position.position(d.current_page),
-            pdfcer_core::pageops::InsertPosition::After(3)
+            pdfcer_pageops::InsertPosition::After(3)
         );
     }
 

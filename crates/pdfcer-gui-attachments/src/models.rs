@@ -434,9 +434,10 @@ fn still_listed(doc: &OpenDoc, artwork: &ThreeDArtwork) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use pdfcer_core::edit::{EditSession, MarkupOptions};
+    use pdfcer_core::edit::EditSession;
     use pdfcer_model::page_tree::Rect;
     use pdfcer_threed::{ThreeDFormat, ThreeDSpec, extract_3d, list_3d_with_notes};
+    use pdfcer_vector::markup_options::MarkupOptions;
 
     /// **A model put in is listed once and reads back byte for byte** — the
     /// pair the section and the save verb rely on.

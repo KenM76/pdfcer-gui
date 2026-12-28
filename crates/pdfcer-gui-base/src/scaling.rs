@@ -47,12 +47,12 @@ pub fn store(ctx: &egui::Context, modifiers: Modifiers) {
 impl Modifiers {
     /// The engine request these describe.
     #[must_use]
-    pub fn to_options(self) -> pdfcer_core::edit::ResizeOptions {
+    pub fn to_options(self) -> pdfcer_vector::annot_review::ResizeOptions {
         // Builders, not a struct literal: `ResizeOptions` is
         // `#[non_exhaustive]`, so the struct form — including
         // `..Default::default()` — is a compile error outside `pdfcer-core`, and
         // the fields being `pub` makes that look like a mistake at this end.
-        pdfcer_core::edit::ResizeOptions::new()
+        pdfcer_vector::annot_review::ResizeOptions::new()
             .with_scale_stroke_width(self.scale_stroke_width)
             .with_keep_rect_differences(self.keep_rect_differences)
             .with_allow_appearance_distortion(self.allow_distortion)

@@ -527,7 +527,7 @@ impl PdfcerApp {
                         .output_mut()
                         .set_info_field(field, value.as_deref())
                         .map(|outcome| match outcome.xmp {
-                            pdfcer_core::edit::XmpSync::Skipped { reason, .. } => {
+                            pdfcer_metadata::XmpSync::Skipped { reason, .. } => {
                                 vec![crate::text::panels::docprops::xmp_skipped(
                                     crate::text::panels::docprops::info_label(field),
                                     reason,
@@ -607,7 +607,7 @@ impl PdfcerApp {
                     // `CommitTextMarkup` below, because a text markup draws no
                     // `/BS` border and the engine documents the field as ignored
                     // for all four of them.
-                    let options = pdfcer_core::edit::MarkupOptions {
+                    let options = pdfcer_vector::markup_options::MarkupOptions {
                         opacity: pen.opacity_option(),
                         dash: pen.dash_option(),
                         // A highlighter shape multiplies into the page rather
@@ -826,7 +826,7 @@ impl PdfcerApp {
                 // whose whole job is to sit over text and let it show through,
                 // and `/CA` is the only key that does that — a highlighter's
                 // yellow is otherwise a solid band over the words.
-                let options = pdfcer_core::edit::MarkupOptions {
+                let options = pdfcer_vector::markup_options::MarkupOptions {
                     opacity: pen.opacity_option(),
                     ..Default::default()
                 };
@@ -1390,7 +1390,7 @@ impl PdfcerApp {
                             None,
                         )
                     };
-                    let pdfcer_core::edit::PaintOutcome {
+                    let pdfcer_vector::outcome::PaintOutcome {
                         changed,
                         refused,
                         disclosures,
@@ -1404,7 +1404,7 @@ impl PdfcerApp {
                     }];
                     notes.extend(disclosures);
                     notes.extend(reach.into_iter().flatten());
-                    Ok::<_, pdfcer_core::edit::EditError>(notes)
+                    Ok::<_, pdfcer_edit_error::EditError>(notes)
                 });
             }
             Action::SetObjectStrokeStyle {

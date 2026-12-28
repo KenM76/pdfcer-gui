@@ -6,10 +6,10 @@
 //! no view for any other; a chosen scheme always writes one, framed as the
 //! poster frames the model where the engine can mesh it.
 
-use pdfcer_core::edit::MarkupOptions;
 use pdfcer_gui_base::editactions::ModelPlacement;
 use pdfcer_model::page_tree::Rect;
 use pdfcer_threed::{PlaceholderReason, ThreeDLighting, ThreeDPoster, ThreeDSpec};
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -172,7 +172,7 @@ fn place(
             ));
         }
         notes.extend(receipt);
-        Ok::<_, pdfcer_core::edit::EditError>(notes)
+        Ok::<_, pdfcer_edit_error::EditError>(notes)
     });
 }
 

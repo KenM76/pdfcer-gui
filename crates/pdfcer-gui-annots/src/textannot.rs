@@ -10,11 +10,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannot.md`.
 
-use pdfcer_core::edit::{EditSession, MarkupOptions};
+use pdfcer_core::edit::EditSession;
 use pdfcer_forms::annot_author::{Color, StampLabelFit, TextAnnotSpec};
 use pdfcer_gui_base::prefs::Prefs;
 use pdfcer_gui_base::wordmarkup::{self as wm, TextAnnotKind};
 use pdfcer_model::page_tree::Rect;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::AnnotDoc;
 use crate::host::{EditResult, vector_edit};
@@ -42,7 +43,7 @@ pub struct Placement {
 }
 
 /// **What the placing act tells the operator afterwards** — the owed half of
-/// R8b rule 4, read off `pdfcer_core::edit::TextAnnotOutcome`.
+/// R8b rule 4, read off `pdfcer_vector::annot_outcome::TextAnnotOutcome`.
 fn disclosures(unencodable_chars: usize, fit: Option<&StampLabelFit>) -> Vec<String> {
     let mut said = Vec::new();
     if let Some(line) = crate::text::textannot::placed_unencodable(unencodable_chars) {

@@ -83,7 +83,7 @@ pub(super) fn from_open_document(
     app: &mut crate::app::PdfcerApp,
     source_slot: usize,
     pages: &[usize],
-    position: pdfcer_core::pageops::InsertPosition,
+    position: pdfcer_pageops::InsertPosition,
     take: bool,
 ) {
     let policy = PagePolicy {

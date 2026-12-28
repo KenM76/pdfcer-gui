@@ -15,8 +15,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use pdfcer_core::edit::DeskewEncoding;
-use pdfcer_core::vector::{ImageSource, VectorObject};
 use pdfcer_ocr::upscale::UpscaleFilter;
+use pdfcer_vector::{ImageSource, VectorObject};
 
 use crate::runlog::{self as step, Folded, Logged, Outcome};
 use crate::text::deskew as t;

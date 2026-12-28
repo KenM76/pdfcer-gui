@@ -1,11 +1,11 @@
 //! # `pushbutton` — what a push button does when it is pressed
 //!
-//! The shell's model of `pdfcer_core::edit::ButtonAction`, and the one place it
+//! The shell's model of `pdfcer_forms::field_action::ButtonAction`, and the one place it
 //! is translated into the engine's type.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/pushbutton.md`.
 
-use pdfcer_core::edit::{ButtonAction, NamedAction, PageView, ResetScope};
+use pdfcer_forms::field_action::{ButtonAction, NamedAction, PageView, ResetScope};
 
 /// What a button is set to do — one variant per `/A` subtype this shell
 /// writes, plus `Nothing` for no `/A` at all.
@@ -252,7 +252,7 @@ impl ButtonDoes {
                 // `SubmitSpec` is `#[non_exhaustive]`: built by `new`, then
                 // assigned. The default format is FDF with `/Flags 0`, which is
                 // the baseline the engine's disclosure describes.
-                let spec = pdfcer_core::edit::SubmitSpec::new(self.url.trim());
+                let spec = pdfcer_forms::field_action::SubmitSpec::new(self.url.trim());
                 Some(ButtonAction::SubmitForm(spec))
             }
         }

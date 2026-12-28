@@ -1,6 +1,6 @@
 //! Dimension-group verbs: each changes one group record and every member it draws.
 
-use pdfcer_core::edit::GroupDeletion;
+use pdfcer_dimension::verbs::GroupDeletion;
 use pdfcer_dimension::{DimStandard, GroupId, GroupStyle, NumberFormat, ScaleState, Unit};
 
 use super::{DimDoc, vector_edit};

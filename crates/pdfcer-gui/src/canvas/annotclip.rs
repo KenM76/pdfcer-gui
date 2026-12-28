@@ -5,8 +5,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/annotclip.md`.
 
-use pdfcer_core::vector::{ClipAnnotation, ObjectClip};
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::{ClipAnnotation, ObjectClip};
 
 use super::clipboard::Refusal;
 use crate::app::state::OpenDoc;
@@ -213,7 +213,7 @@ mod tests {
             .copy_annotations(0, &[0])
             .expect("the square copies");
         let carried = clip.annotations.iter().any(|a| {
-            matches!(a, pdfcer_core::vector::ClipAnnotation::Raw(raw)
+            matches!(a, pdfcer_vector::ClipAnnotation::Raw(raw)
                 if [&b"CA"[..], b"Contents", b"T"].iter().all(|k| raw.dict.contains_key(k)))
         });
         assert!(
@@ -271,13 +271,13 @@ mod tests {
         // codec that dropped a key would otherwise pass here and fail in the
         // running program.
         let bytes = clip.to_bytes();
-        let clip = pdfcer_core::vector::ObjectClip::from_bytes(&bytes).expect("it round-trips");
+        let clip = pdfcer_vector::ObjectClip::from_bytes(&bytes).expect("it round-trips");
 
         let session =
             std::sync::Arc::get_mut(&mut doc.session).expect("the test holds the only handle");
         session
             .objects_mut()
-            .paste_objects(0, &clip, pdfcer_core::vector::Matrix::IDENTITY)
+            .paste_objects(0, &clip, pdfcer_vector::Matrix::IDENTITY)
             .expect("it pastes");
 
         let after = pdfcer_annot::annot::page_annotations(&session.graph(), page);

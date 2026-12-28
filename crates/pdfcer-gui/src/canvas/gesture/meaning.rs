@@ -148,7 +148,7 @@ pub enum DragKind {
         /// The anchor the handle belongs to, object-scoped.
         node: usize,
         /// Arriving or leaving.
-        handle: pdfcer_core::vector::Handle,
+        handle: pdfcer_vector::Handle,
     },
     /// The press was on a **vertex of a selected perimeter ce dimension**:
     /// drag that corner and re-measure the shape.
@@ -374,7 +374,7 @@ pub struct Press {
     /// The resize/move/rotate grip under the pointer, if any.
     pub grip: Option<Grip>,
     /// The Bézier handle under the pointer, if any.
-    pub handle: Option<(usize, pdfcer_core::vector::Handle)>,
+    pub handle: Option<(usize, pdfcer_vector::Handle)>,
     /// What a press on a selected ce dimension landed on.
     pub dimension: Option<DimensionPress>,
     /// **The selected annotation whose rotate handle this press is on**, if it

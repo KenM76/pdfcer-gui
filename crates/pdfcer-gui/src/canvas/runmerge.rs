@@ -6,7 +6,7 @@
 //! is one line offers all of its runs. The text object may be a page object or
 //! a leaf inside a placed drawing; the engine has a merge for each.
 
-use pdfcer_core::vector::{VectorEditError, VectorObject};
+use pdfcer_vector::{VectorEditError, VectorObject};
 
 use crate::canvas::selection::{SelectionLevel, SelectionState};
 use crate::panels::objects::provider::{ObjectModelProvider, TargetId};
@@ -78,7 +78,7 @@ pub fn operand(
     let VectorObject::Text(text) = targets.object_for(target)? else {
         return None;
     };
-    let refusal = pdfcer_core::vector::text_merge_refusal(text, &runs);
+    let refusal = pdfcer_vector::text_merge_refusal(text, &runs);
     Some(MergeOperand {
         target,
         runs,

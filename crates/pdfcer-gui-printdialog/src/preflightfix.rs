@@ -2,8 +2,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-printdialog/preflightfix.md`.
 
-use pdfcer_core::edit::{EditError, EditSession};
+use pdfcer_core::edit::EditSession;
 use pdfcer_core::preflight::{FixupReport, FixupScope, FixupTools, Profile};
+use pdfcer_edit_error::EditError;
 use pdfcer_emf::RecordingFlattener;
 use pdfcer_gui_base::preflightfix::{FixNote, PreflightFix};
 use pdfcer_render::convert_colours::IcccerConverter;

@@ -12,8 +12,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-signdialog/verbs/handsign.md`.
 
-use pdfcer_core::vector::{Matrix, TransformOptions};
 use pdfcer_model::page_tree::Rect as PageRect;
+use pdfcer_vector::{Matrix, TransformOptions};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 

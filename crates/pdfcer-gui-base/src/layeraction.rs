@@ -5,7 +5,7 @@
 //! `EditSession` verb through the edit funnel. Each is one undo entry.
 //! [`OrderAction`] arranges the panel's list (`/D /Order`) and nothing else.
 
-use pdfcer_core::edit::{HiddenLayerPolicy, LayerContentPolicy, LayerEdit};
+use pdfcer_attach::layer_edit::{HiddenLayerPolicy, LayerContentPolicy, LayerEdit};
 use pdfcer_model::object::ObjId;
 
 use crate::layerorder::Move;

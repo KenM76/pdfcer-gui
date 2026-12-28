@@ -1,7 +1,7 @@
 use super::*;
-use pdfcer_core::edit::{EditSession, NewImage};
-use pdfcer_model::document::Document;
-use pdfcer_model::page_tree::Rect as PdfRect;
+use pdfcer_core::edit::EditSession;
+use pdfcer_import::image_author::NewImage;
+use pdfcer_model::{document::Document, page_tree::Rect as PdfRect};
 
 /// A 24-bit BMP, `w` x `h`, every pixel `rgb`.
 fn bmp(w: u32, h: u32, rgb: [u8; 3]) -> Vec<u8> {

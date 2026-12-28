@@ -8,8 +8,8 @@
 //!
 //! Design: `DESIGNS.md`, "Row 74 — a current layer that new content goes on".
 
-use pdfcer_core::edit::MarkupOptions;
 use pdfcer_model::object::ObjId;
+use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::app::state::OpenDoc;
 use crate::app::status::decline;

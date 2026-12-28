@@ -18,8 +18,8 @@ pub const fn measure_direction_label() -> &'static str {
 
 /// One direction a linear dimension can measure along.
 #[must_use]
-pub const fn measure_direction_name(c: pdfcer_core::vector::AxisConstraint) -> &'static str {
-    use pdfcer_core::vector::AxisConstraint as A;
+pub const fn measure_direction_name(c: pdfcer_vector::AxisConstraint) -> &'static str {
+    use pdfcer_vector::AxisConstraint as A;
     match c {
         A::Aligned => "Aligned",
         A::Horizontal => "Horizontal",

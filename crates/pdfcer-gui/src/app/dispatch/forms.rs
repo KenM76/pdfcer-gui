@@ -99,7 +99,7 @@ pub(super) fn use_as_default(app: &mut PdfcerApp, id: &str) {
         border_width: widget.border.map_or(1.0, |b| b.width),
         border_style: widget
             .border
-            .map_or(pdfcer_core::edit::BorderStyle::Solid, |b| b.style),
+            .map_or(pdfcer_annot::style::BorderStyle::Solid, |b| b.style),
         background: widget.background,
         border_color: widget.border_color,
         // A face outside the fourteen keeps the band's own text look: a new
