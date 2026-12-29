@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 1bafedc9084e0e8aff5634ce99aa3ddd8d732fd7
+# baseline: 227c8834ac048fbd72b12ca46739eda9e44ff2d7
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-edit-error pdfcer-encrypt pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-metadata pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-pageops pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-region pdfcer-session pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-text-edit pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 17640
+# items: 17625
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_3d::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -277,6 +277,7 @@ exempt pdfcer-optimize method pdfcer_optimize::verbs::run::OptimizeHost::smooth_
 exempt pdfcer-optimize method pdfcer_optimize::verbs::run::OptimizeHost::unembed_fonts -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-optimize module pdfcer_optimize::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-optimize module pdfcer_optimize::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-pagemarks module pdfcer_pagemarks::print_decoration -- `PrintDecoration` and `PrintDecorationReport` relocated leaf-for-leaf from `pdfcer_core::edit::print_decoration` (Pass 964.0), which re-exports them unchanged beside `OutputMut::decorate_for_print`; this shell calls neither, and that verb's absence is the G238 row in RESUME.md, not a new arrival.
 exempt pdfcer-password-history const pdfcer_password_history::MAX_VALUE_BYTES -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
 exempt pdfcer-password-history const pdfcer_password_history::MAX_VALUE_ELEMENTS -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
 exempt pdfcer-preflight module pdfcer_preflight::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
@@ -1780,18 +1781,10 @@ pdfcer-color variant pdfcer_color::policy::PageBlendSpaceSource::OutputIntentAlw
 pdfcer-color variant pdfcer_color::policy::PageBlendSpaceSource::OutputIntentIfSubtractive
 pdfcer-color variant pdfcer_color::policy::SpotColorantDeviceModel::AlternateSpaceSubstitution
 pdfcer-color variant pdfcer_color::policy::SpotColorantDeviceModel::SimulateSeparations
-pdfcer-core enum pdfcer_core::edit::pdfua_title::DocTitleSource
 pdfcer-core field pdfcer_core::build::BuildInfo::built_at
 pdfcer-core field pdfcer_core::build::BuildInfo::committed_at
 pdfcer-core field pdfcer_core::build::BuildInfo::revision
 pdfcer-core field pdfcer_core::build::BuildInfo::version
-pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::changed
-pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::packet_created
-pdfcer-core field pdfcer_core::edit::pdfua_title::DocTitleOutcome::source
-pdfcer-core field pdfcer_core::edit::print_decoration::PrintDecoration::marks
-pdfcer-core field pdfcer_core::edit::print_decoration::PrintDecoration::running_text
-pdfcer-core field pdfcer_core::edit::print_decoration::PrintDecorationReport::marks
-pdfcer-core field pdfcer_core::edit::print_decoration::PrintDecorationReport::running_text
 pdfcer-core field pdfcer_core::prepress::OverprintUse::first
 pdfcer-core field pdfcer_core::prepress::OverprintUse::unwalked
 pdfcer-core fn pdfcer_core::edit::decode_text_string
@@ -1818,7 +1811,6 @@ pdfcer-core method pdfcer_core::edit::ink_manager::super::inks
 pdfcer-core method pdfcer_core::edit::ink_manager::super::spot_to_process
 pdfcer-core method pdfcer_core::edit::metadata_remove::Redactions::metadata_inventory
 pdfcer-core method pdfcer_core::edit::metadata_remove::RedactionsMut::remove_metadata
-pdfcer-core method pdfcer_core::edit::print_decoration::PrintDecoration::is_empty
 pdfcer-core method pdfcer_core::edit::print_decoration::super::decorate_for_print
 pdfcer-core method pdfcer_core::edit::print_decoration::super::decorated_for_print
 pdfcer-core method pdfcer_core::edit::print_decoration::super::fork_for_print
@@ -1840,9 +1832,6 @@ pdfcer-core method pdfcer_core::prepress::OverprintUse::is_complete
 pdfcer-core struct pdfcer_core::build::BuildInfo
 pdfcer-core struct pdfcer_core::edit::EditSession
 pdfcer-core struct pdfcer_core::edit::SessionGraph
-pdfcer-core struct pdfcer_core::edit::pdfua_title::DocTitleOutcome
-pdfcer-core struct pdfcer_core::edit::print_decoration::PrintDecoration
-pdfcer-core struct pdfcer_core::edit::print_decoration::PrintDecorationReport
 pdfcer-core struct pdfcer_core::prepress::OverprintUse
 pdfcer-core type pdfcer_core::edit::AnnotationBatchOutcome
 pdfcer-core type pdfcer_core::edit::ButtonOutcome
@@ -1850,9 +1839,6 @@ pdfcer-core type pdfcer_core::edit::FillOutcome
 pdfcer-core type pdfcer_core::edit::RichFillOutcome
 pdfcer-core type pdfcer_core::edit::apply_fixup::Preflight
 pdfcer-core type pdfcer_core::edit::print_ready::PrintReadyError
-pdfcer-core variant pdfcer_core::edit::pdfua_title::DocTitleSource::CopiedFromInfo
-pdfcer-core variant pdfcer_core::edit::pdfua_title::DocTitleSource::Existing
-pdfcer-core variant pdfcer_core::edit::pdfua_title::DocTitleSource::Supplied
 pdfcer-dimension const pdfcer_dimension::annot_form::ANGLE
 pdfcer-dimension const pdfcer_dimension::author::AUTHORED_ANNOT_KEYS
 pdfcer-dimension const pdfcer_dimension::author::AUTHORED_MEASURE_KEY
