@@ -116,9 +116,9 @@ than the number it produced last.
 | **Gates** | `bash tools/gates/run-all.sh` — exit 0 pass, 1 fail, 3 skipped. A skip is not a pass. Every grep-over-source gate carries a `--self-test` that plants a violation |
 | **Source** | `git ls-files '*.rs'` through `xargs` with a newline delimiter, then `cat`, then `wc -l`. The `cat` matters: without it `xargs` splits into two `wc` invocations and emits two `total` lines. A `find crates -name '*.rs'` count answers a different question |
 | **Commands** | read from the build's own trace line `pdfcer-diag shell commands=… planned=… directed=…` on an off-screen smoke launch under `PDFCER_DIAG_VIEWPORT` |
-| **Engine** | `pdfcer-core` v0.100.0, pinned as above |
-| **Panels** | 16 — `Panel::ALL` is `[Self; 16]` in `crates/pdfcer-gui-base/src/panelid.rs`, pinned by `tests::the_panel_catalog_is_complete` |
-| **Ribbon surface** | 48 captioned groups — `grep -c 'caption:' crates/pdfcer-gui/src/shell/ron/built_in.ron` |
+| **Engine** | `grep -m1 -oE 'pdfcer\?branch=main#[0-9a-f]+' Cargo.lock` — `pdfcer-core` v0.205.0 at `227c8834`, as the paragraph above says |
+| **Panels** | 18 — `Panel::ALL` is `[Self; 18]` in `crates/pdfcer-gui-base/src/panelid.rs`, pinned by `tests::the_panel_catalog_is_complete` |
+| **Ribbon surface** | 50 captioned groups — `grep -c 'caption:' crates/pdfcer-gui/src/shell/ron/built_in.ron` |
 
 ---
 
@@ -140,7 +140,7 @@ than the number it produced last.
 - ✅ **Copying is not authoring**, so the text-copy verbs live on File ▸ Export: `file.copy_page_text` and `file.copy_document_text`, with the chord following the command in the manifest keymap, which is the only place a chord is bound to a meaning. `both_text_copy_commands_are_offered_by_every_mode` asserts it
 - ✅ **Every ribbon control that can be ON renders pressed**, including the hand tool and marquee zoom, whose armed flag lives in `egui::Memory`
 - ✅ **Every ribbon control is a glyph or a recorded refusal**, each refusal argued at its own registration, so a band cannot draw pictures and bare words side by side
-- ✅ **Icons** — 72 glyphs, rasterized at physical pixel size, tinted from the theme, every key named by a command asserted to resolve against the live registry. An unknown key draws a **visible slashed mark**, never a blank, and the label fallback is decided upstream of the painter
+- ✅ **Icons** — 222 glyphs (`sed -n '/pub const ALL/,/^    \];/p' crates/pdfcer-gui-base/src/icons/catalog/mapping.rs | grep -c 'Icon::'`), rasterized at physical pixel size, tinted from the theme, every key named by a command asserted to resolve against the live registry. An unknown key draws a **visible slashed mark**, never a blank, and the label fallback is decided upstream of the painter
 - ✅ **Group captions, enforced by construction** — one closure draws every group, so a caption cannot be omitted
 - ✅ **Band overflow** — reserved-space `⏷ N more`, proven hit-testable at a width narrow enough to hide groups. Sections re-wrap onto a third row before anything is hidden, and the band then **scrolls sideways** rather than hiding commands in a menu
 - ✅ **A tab with nothing left to show is not shown either**
@@ -153,7 +153,7 @@ than the number it produced last.
 - ✅ **A dialog is a real OS window**, all fourteen of them, and each is **owned** by the window it belongs to, so it stays above its parent and minimises with it
 - ⬜ **Title bars follow the theme — built and driven (O281).** Every window's title bar, the main window's and each dialog's, is dark under the Dark preset (and under Match the system when Windows is dark) and light under Quiet and Airy, changing the moment the theme does and holding when Windows' own setting changes. Set through the documented `DWMWA_USE_IMMERSIVE_DARK_MODE` attribute. Driven off-screen: `title_bars_follow_the_theme`, which reads each window's mode back from Windows
 - ✅ **Three themes** with a rendered-pair contrast gate over all five widget states
-- ✅ **Settings dialog**, and **every setting the engine carries has a control**, on sixteen pages, with a gate that reads `pdfcer_settings` and fails when a new one arrives with no surface
+- ✅ **Settings dialog**, and **every setting the engine carries has a control**, on 21 pages (`PAGES` in `crates/pdfcer-gui-settings/src/nav.rs`; 20 without the `3d` feature), with a gate that reads `pdfcer_settings` and fails when a new one arrives with no surface
 - ⬜ **Settings shows one page at a time, SolidWorks-style — operator request O259. Built and driven.** A page list on the left under Program / Document / Authoring / Output, the selected page on the right, and a search box that keeps only the pages holding an option whose name matches and underlines the match on the page. The search index is read from the pages themselves, so a new setting is searchable without anyone listing it
 - ✅ **The Settings window reads larger than the program, at its own size (O408).** It opens at 1.25 times the program's text, on top of *Interface size*. A *Text size* slider at the far right of its search row, or Ctrl+wheel over the window, moves that size from 0.8 to 2.5 in steps of 0.05, one step per wheel notch, without touching the main window. The size is kept the moment it changes, so Cancel leaves it; *Restore defaults* puts it back. Driven by `settings_text_size`.
 - ✅ **Coloured icons, optional** (O232). Settings › Appearance › *Coloured icons*, on by default (O265) and previewed live. On, 127 of 178 icons draw one part in a muted green, red, blue or amber, with a separate set for the dark theme. A disabled button stays grey either way. Off draws the same pixels as before. Driven: `icons_are_coloured_only_when_asked`

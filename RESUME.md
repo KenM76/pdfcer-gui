@@ -113,6 +113,7 @@ State at the last local commit: `pdfcer-gui` 39,668 production code lines, under
 ## Traps
 
 - **Adding a workspace crate means regenerating `THIRD_PARTY_LICENSES.md`, never hand-adding a line.** Run `cargo about generate about.hbs -o THIRD_PARTY_LICENSES.md`; `check-third-party-licences` compares the generated body, and a hand-added line failed it.
+- **`check-core-reexports`' second PASS line (*re-exports no engine crate*) reads only `lib.rs`'s top level.** The engine's `pdfcer_core::vector`, `::pageops` and `::formclip` facade modules are still exported at v0.205.0 and are covered by the first half, the 383-path list in `tools/gates/core-facades-going.txt`, not by that line. A green second line says nothing about the facades.
 - **sccache's server times out at startup, so a build run plain stalls.** Start cargo with `CARGO_BUILD_RUSTC_WRAPPER=` (empty) to bypass the shared wrapper from `D:\Dev\.cargo\config.toml`; builds then compile uncached.
 - **Rewriting a `pdfcer_core` re-export to its owning crate binds the crate's name, not the old module name.** `use pdfcer_core::forms::{self, …}` becomes `use pdfcer_forms::forms::{self, …}` to keep `forms::` paths valid; `use pdfcer_forms::{self, …}` binds `pdfcer_forms` and breaks them.
 - **Under full CPU load, every smoke check failing at startup is starvation.**
