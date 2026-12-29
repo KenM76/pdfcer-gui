@@ -83,6 +83,8 @@ pub fn image(doc: &mut ExportDoc<'_>, plan: &ImagePlan) {
 /// canvas. The annotation stance and layer overrides come from the document:
 /// an operator who has hidden a layer asked for a picture of the drawing they
 /// see. Neither is a control of the export window; both are on the ribbon.
+/// Letters are filled from their outlines (`GlyphRaster::Exact`): a written
+/// picture is kept, so it does not take the screen's quarter-pixel placement.
 fn render_options(
     doc: &OpenDoc,
     settings: &Settings,
@@ -90,6 +92,7 @@ fn render_options(
 ) -> pdfcer_render::RenderOptions {
     let mut options = settings
         .render_options()
+        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
         .with_backdrop(if plan.renders_transparent() {
             pdfcer_render::PageBackdrop::Transparent
         } else {

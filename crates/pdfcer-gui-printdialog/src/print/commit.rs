@@ -381,7 +381,9 @@ pub(super) fn trace_ink(d: &pdfcer_render::Diagnostics) {
 /// The options of every print render, preview and spool alike: `scope`, paper's
 /// annotation rule (`Print` set, `Hidden` clear, `NoView` ignored), and the layers
 /// hidden on screen with the file's `Print` usage applied over them. The usage
-/// lasts for the print, so it goes on a copy of the hidden set.
+/// lasts for the print, so it goes on a copy of the hidden set. Letters are
+/// filled from their outlines (`GlyphRaster::Exact`), not placed to the
+/// screen's quarter pixel.
 pub(super) fn render_options(
     scope: pdfcer_render::AnnotationScope,
     doc: &OpenDoc,
@@ -393,7 +395,8 @@ pub(super) fn render_options(
         .settings
         .render_options()
         .with_annotation_scope(scope)
-        .with_print_intent(true);
+        .with_print_intent(true)
+        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact);
     options.layers = Some(pdfcer_render::LayerVisibility::hiding(off));
     options
 }
@@ -420,6 +423,8 @@ mod tests {
         let layers = options.layers.expect("a print always states its layers");
         assert!(layers.is_hidden(hidden));
         assert_eq!(doc.hidden_layers().len(), 1);
+        // Paper takes letters filled from their outlines, not the screen's cache.
+        assert_eq!(options.glyph_raster, pdfcer_render::GlyphRaster::Exact);
     }
 
     /// A spool report with the given page count and settings source.

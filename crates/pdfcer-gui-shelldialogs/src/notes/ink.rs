@@ -26,6 +26,7 @@ fn phrase(key: &str) -> Option<fn(usize) -> String> {
         "color.patterns_unpainted" => t::ink_patterns_unpainted,
         "shading.refused" => t::ink_shadings_refused,
         "content_truncated" => t::ink_content_truncated,
+        "content_approximated" => t::ink_content_approximated,
         _ => return None,
     };
     Some(say)
@@ -56,6 +57,16 @@ mod tests {
     fn a_clean_render_has_no_colour_findings() {
         let d = pdfcer_render::Diagnostics::default();
         assert_eq!(findings(&d).count(), 0);
+    }
+
+    #[test]
+    fn roughly_drawn_content_is_reported_in_words() {
+        let d = pdfcer_render::Diagnostics {
+            content_approximated: 2,
+            ..Default::default()
+        };
+        let found: Vec<String> = findings(&d).collect();
+        assert_eq!(found, vec![t::ink_content_approximated(2)]);
     }
 
     #[test]

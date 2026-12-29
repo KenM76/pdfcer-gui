@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 227c8834ac048fbd72b12ca46739eda9e44ff2d7
+# baseline: 086b173eec0b942f1c5bd0cd712921f886c04f41
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-edit-error pdfcer-encrypt pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-metadata pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-pageops pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-region pdfcer-session pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-text-edit pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 17625
+# items: 17617
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_3d::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -267,6 +267,7 @@ exempt pdfcer-model module pdfcer_model::document::load_options -- relocated who
 exempt pdfcer-model module pdfcer_model::document::open -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-model module pdfcer_model::writer::dirty -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-model module pdfcer_model::writer::options -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-model variant pdfcer_model::page_tree::PageTreeError::ContentsTooLarge -- the page tree's refusal of a `/Contents` array that fans out past the engine's entry ceiling; the shell words no `PageTreeError` variant of its own and shows the engine's sentence through the open failure, as it does `BadContents`.
 exempt pdfcer-optimize method pdfcer_optimize::verbs::run::OptimizeHost::catalog_id -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-optimize method pdfcer_optimize::verbs::run::OptimizeHost::delete_bookmark -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-optimize method pdfcer_optimize::verbs::run::OptimizeHost::delete_link -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
@@ -305,6 +306,7 @@ exempt pdfcer-render const pdfcer_render::page_budget::COVERAGE_PER_CANVAS -- th
 exempt pdfcer-render const pdfcer_render::page_budget::MESH_PIXEL_WEIGHT -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
 exempt pdfcer-render const pdfcer_render::page_budget::MESH_TRIANGLE_COST -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
 exempt pdfcer-render const pdfcer_render::page_budget::MIN_COVERAGE -- the engine's per-page drawing-work budget weights; nothing here chooses them, and a page cut by the budget arrives as the engine's own colour note, shown verbatim.
+exempt pdfcer-render const pdfcer_render::page_budget::REDUCED_COVERAGE_FACTOR -- the engine's own multiple between drawing roughly and leaving out; the shell never computes with it and reads the two outcomes as the `content_approximated` and `content_truncated` counters, both worded in `pdfcer_gui_shelldialogs::notes::ink`.
 exempt pdfcer-render const pdfcer_render::shading::GRADIENT_SAMPLES -- the shading interpreter's internal sample count for a gradient ramp; nothing here chooses or compares against it.
 exempt pdfcer-render field pdfcer_render::display_list::ExportRecording::clips -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
 exempt pdfcer-render field pdfcer_render::display_list::ExportRecording::masks -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
@@ -319,11 +321,13 @@ exempt pdfcer-render field pdfcer_render::display_list::TextGlyph::unicode -- a 
 exempt pdfcer-render field pdfcer_render::display_list::TextRunInfo::upem -- a field of the display-list recording that the pdfcer-emf writer reads from pdfcer-render; this shell calls the writer and never holds a recording.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::decode_limits -- the interpreter's derived mirror of RenderOptions' decode limits, which this shell sets through `with_decode_limits` in `Settings::render_options`; it constructs no RenderPolicy. Per field, as for stroke_display.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::edge_antialiasing -- the policy half of `RenderOptions::edge_antialiasing`; this shell builds `RenderOptions` and never holds a `RenderPolicy`, and print sets edges through `RenderOptions::with_edge_antialiasing`.
+exempt pdfcer-render field pdfcer_render::font::RenderPolicy::glyph_raster -- the per-render copy of `RenderOptions::glyph_raster` inside the interpreter's policy; the shell sets the mode through `RenderOptions::with_glyph_raster` in export, print and OCR rasters and never builds a `RenderPolicy`.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::omit_annotations -- the interpreter's derived mirror of RenderOptions::omit_annotations, which this shell sets through `with_omit_annotations` in `canvas::dimpreview::underlay`; it constructs no RenderPolicy. Per field, as for stroke_display.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::stroke_display -- RenderPolicy is the interpreter's INTERNAL derived bundle, not a shell-facing type: every one of its fields' own doc comments reads "See RenderOptions::<the same name>", and the engine builds a RenderPolicy from the RenderOptions a caller hands it. This shell sets RenderOptions::stroke_display (View > Display > Line weights, O137) and constructs no RenderPolicy anywhere in the workspace. Exempted PER FIELD rather than wildcarded for the whole type, deliberately: every future RenderPolicy field mirrors a RenderOptions field this shell probably DOES want, so each one should cost one line and one look.
 exempt pdfcer-render field pdfcer_render::gouraud::ShadingSource::blend -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::gouraud::ShadingSource::overprint -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::gouraud::ShadingSource::spots -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
+exempt pdfcer-render field pdfcer_render::interpret::Diagnostics::glyphs_from_mask_cache -- a speed counter (letters composited from the glyph mask cache), not a divergence; it changes nothing the operator reads, and the trace line prints divergences only.
 exempt pdfcer-render field pdfcer_render::interpret::Diagnostics::strokes_width_fixed -- how many strokes a render drew at the fixed print width. The width is the operator's own setting on the Print dialog's Pages tab and the caption under it states it; a count of strokes that obeyed it says nothing he can act on.
 exempt pdfcer-render field pdfcer_render::shading::GradientSpec::blend -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::shading::GradientSpec::cmyk -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
@@ -338,11 +342,14 @@ exempt pdfcer-render module pdfcer_render::canvas::brush -- relocated whole in t
 exempt pdfcer-render module pdfcer_render::cid_cmap -- the rasterizer's embedded CID CMap and vertical-writing reader (G357 conformance fixes); this shell constructs no CMap and sees vertical text only as rendered pixels.
 exempt pdfcer-render module pdfcer_render::entry -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-render module pdfcer_render::font::raster_knobs -- `StrokeDisplay`, `EdgeAntialiasing` and `SUPERSAMPLE_FACTOR` relocated here from `pdfcer_render::font` and are named through the crate's unchanged re-exports; the one new item, `GlyphRaster`, is consumed as `pdfcer_render::GlyphRaster` by export, print and OCR rasters.
+exempt pdfcer-render module pdfcer_render::glyph_mask -- the fast glyph path's cached coverage stamp (`GlyphStamp`), carried inside a recorded `display_list::Op::Fill`; the shell neither builds nor matches that op and hands a recorded list straight to the GPU card.
 exempt pdfcer-render module pdfcer_render::gouraud::bands -- the rasterizer's banding of Gouraud shadings into flat quads; this shell holds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render module pdfcer_render::limits -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::print_face -- the font rebuild under pdfcer_emf::print_text; the print route reaches it only through that module, which ENGINE_BACKLOG.md carries as wanted.
 exempt pdfcer-render module pdfcer_render::region -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-render module pdfcer_render::shading::spot_ramp -- the shading interpreter's spot-colour ramp sampling; this shell holds no shading and sees the result only as rendered pixels.
+exempt pdfcer-render variant pdfcer_render::font::program::ProgramError::OverBudget -- a glyph past its charstring ceiling; the interpreter draws `.notdef` and counts it in `Diagnostics::content_approximated`, which `pdfcer_gui_shelldialogs::notes::ink` words, so the error value never reaches the shell.
 exempt pdfcer-render variant pdfcer_render::font::subset::SubsetError::Cff2NotSupported -- a refusal this shell words through the engine's own Display text: `app::actions::textstyle::donor_plan` and `handsign::typed` both map every `plan_subset` error with `to_string()`, so no variant is matched here and none needs a sentence of ours.
 exempt pdfcer-render variant pdfcer_render::icc::IccUnmodelled::DestinationUnparsed -- a reason for one refused embedded colour profile; this shell reads the four per-reason `Diagnostics` counts the engine folds from it (`pdfcer_gui_printdialog::print::route::profile_reasons`), never the enum itself.
 exempt pdfcer-render variant pdfcer_render::icc::IccUnmodelled::NoChain -- a reason for one refused embedded colour profile; this shell reads the four per-reason `Diagnostics` counts the engine folds from it (`pdfcer_gui_printdialog::print::route::profile_reasons`), never the enum itself.
@@ -11248,7 +11255,6 @@ pdfcer-render const pdfcer_render::convert_colours::DEFAULT_GAMUT_TOLERANCE
 pdfcer-render const pdfcer_render::display_list::BAND_ROW_LATTICE
 pdfcer-render const pdfcer_render::export::xmp::MAX_JPEG_XMP_PACKET
 pdfcer-render const pdfcer_render::export_sites::UNKNOWN
-pdfcer-render const pdfcer_render::font::SUPERSAMPLE_FACTOR
 pdfcer-render const pdfcer_render::font::subset::MAX_DONOR_BYTES
 pdfcer-render const pdfcer_render::gouraud::COLOUR_TOL
 pdfcer-render const pdfcer_render::gouraud::MIN_BAND_PX
@@ -11287,13 +11293,11 @@ pdfcer-render enum pdfcer_render::display_list::PoisonReason
 pdfcer-render enum pdfcer_render::edit_preview::OutlineSkip
 pdfcer-render enum pdfcer_render::export::ExportError
 pdfcer-render enum pdfcer_render::export_sites::SiteCause
-pdfcer-render enum pdfcer_render::font::EdgeAntialiasing
 pdfcer-render enum pdfcer_render::font::EmbedMatch
 pdfcer-render enum pdfcer_render::font::FallbackKey
 pdfcer-render enum pdfcer_render::font::GlyphSource
 pdfcer-render enum pdfcer_render::font::InkProbeSource
 pdfcer-render enum pdfcer_render::font::PageBackdrop
-pdfcer-render enum pdfcer_render::font::StrokeDisplay
 pdfcer-render enum pdfcer_render::font::augment::AugmentError
 pdfcer-render enum pdfcer_render::font::program::FontProgram
 pdfcer-render enum pdfcer_render::font::program::ProgramError
@@ -11412,6 +11416,7 @@ pdfcer-render field pdfcer_render::font::RenderOptions::edge_antialiasing
 pdfcer-render field pdfcer_render::font::RenderOptions::field_highlight
 pdfcer-render field pdfcer_render::font::RenderOptions::fonts
 pdfcer-render field pdfcer_render::font::RenderOptions::free_text_c
+pdfcer-render field pdfcer_render::font::RenderOptions::glyph_raster
 pdfcer-render field pdfcer_render::font::RenderOptions::image_magnify
 pdfcer-render field pdfcer_render::font::RenderOptions::image_minify
 pdfcer-render field pdfcer_render::font::RenderOptions::image_texel_dpi
@@ -11582,6 +11587,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::codec_feature_unsuppo
 pdfcer-render field pdfcer_render::interpret::Diagnostics::codec_geometry_mismatch
 pdfcer-render field pdfcer_render::interpret::Diagnostics::color
 pdfcer-render field pdfcer_render::interpret::Diagnostics::compat_skipped
+pdfcer-render field pdfcer_render::interpret::Diagnostics::content_approximated
 pdfcer-render field pdfcer_render::interpret::Diagnostics::content_truncated
 pdfcer-render field pdfcer_render::interpret::Diagnostics::contents_streams_unresolved
 pdfcer-render field pdfcer_render::interpret::Diagnostics::dct_cmyk_images
@@ -11980,8 +11986,6 @@ pdfcer-render method pdfcer_render::export::Rgb::parse_hex
 pdfcer-render method pdfcer_render::export::Rgb::to_hex
 pdfcer-render method pdfcer_render::export::jxl::JxlOptions::with_background
 pdfcer-render method pdfcer_render::export::jxl::JxlOptions::with_distance
-pdfcer-render method pdfcer_render::font::EdgeAntialiasing::is_on
-pdfcer-render method pdfcer_render::font::EdgeAntialiasing::pixel_factor
 pdfcer-render method pdfcer_render::font::FontData::bytes
 pdfcer-render method pdfcer_render::font::FontData::from_static
 pdfcer-render method pdfcer_render::font::FontData::new
@@ -12010,6 +12014,7 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_decode_limits
 pdfcer-render method pdfcer_render::font::RenderOptions::with_edge_antialiasing
 pdfcer-render method pdfcer_render::font::RenderOptions::with_field_highlight
 pdfcer-render method pdfcer_render::font::RenderOptions::with_free_text_c
+pdfcer-render method pdfcer_render::font::RenderOptions::with_glyph_raster
 pdfcer-render method pdfcer_render::font::RenderOptions::with_image_magnify
 pdfcer-render method pdfcer_render::font::RenderOptions::with_image_minify
 pdfcer-render method pdfcer_render::font::RenderOptions::with_image_texel_dpi
@@ -12339,9 +12344,6 @@ pdfcer-render variant pdfcer_render::export_sites::SiteCause::Blend
 pdfcer-render variant pdfcer_render::export_sites::SiteCause::BlendingSpace
 pdfcer-render variant pdfcer_render::export_sites::SiteCause::NonIsolatedGroup
 pdfcer-render variant pdfcer_render::export_sites::SiteCause::Overprint
-pdfcer-render variant pdfcer_render::font::EdgeAntialiasing::Off
-pdfcer-render variant pdfcer_render::font::EdgeAntialiasing::On
-pdfcer-render variant pdfcer_render::font::EdgeAntialiasing::Supersampled
 pdfcer-render variant pdfcer_render::font::EmbedMatch::Alias
 pdfcer-render variant pdfcer_render::font::EmbedMatch::Bundled
 pdfcer-render variant pdfcer_render::font::EmbedMatch::Exact
@@ -12367,9 +12369,6 @@ pdfcer-render variant pdfcer_render::font::InkProbeSource::OutOfRange
 pdfcer-render variant pdfcer_render::font::InkProbeSource::ScreenSrgb
 pdfcer-render variant pdfcer_render::font::PageBackdrop::Transparent
 pdfcer-render variant pdfcer_render::font::PageBackdrop::White
-pdfcer-render variant pdfcer_render::font::StrokeDisplay::Actual
-pdfcer-render variant pdfcer_render::font::StrokeDisplay::Fixed
-pdfcer-render variant pdfcer_render::font::StrokeDisplay::Hairline
 pdfcer-render variant pdfcer_render::font::augment::AugmentError::AdvanceMismatch
 pdfcer-render variant pdfcer_render::font::augment::AugmentError::EmbeddingNotPermitted
 pdfcer-render variant pdfcer_render::font::augment::AugmentError::FaceLacksCharacter

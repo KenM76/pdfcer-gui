@@ -171,6 +171,18 @@ pub fn ink_content_truncated(n: usize) -> String {
     )
 }
 
+/// Paints drawn roughly instead of left out because the page passed a work
+/// limit (`Diagnostics::content_approximated`): edges without smoothing, or a
+/// letter whose outline was too heavy shown as the font's missing-glyph box.
+#[must_use]
+pub fn ink_content_approximated(n: usize) -> String {
+    counted(
+        n,
+        "part of the page was drawn roughly because it was too heavy to draw exactly",
+        "parts of the page were drawn roughly because they were too heavy to draw exactly",
+    )
+}
+
 /// A divergence counter this build has no sentence for, named by its engine
 /// key so a counter added upstream is still disclosed.
 #[must_use]

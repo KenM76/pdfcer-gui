@@ -29,12 +29,16 @@ pub fn magnify(model: &pdfcer_ocr::addons::OcrModel) -> MagnifyFilter {
 }
 
 /// `configured` (the settings funnel's options) as `model`'s raster draws them.
+/// Letters are filled from their outlines (`GlyphRaster::Exact`), so what a
+/// model reads does not depend on the screen's glyph cache.
 #[must_use]
 pub fn raster_options(
     configured: RenderOptions,
     model: &pdfcer_ocr::addons::OcrModel,
 ) -> RenderOptions {
-    configured.with_image_magnify(magnify(model))
+    configured
+        .with_image_magnify(magnify(model))
+        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
 }
 
 /// The pixel size `page` is rasterised at for recognition, `(width, height)`;
