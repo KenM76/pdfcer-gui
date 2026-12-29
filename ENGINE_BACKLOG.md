@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **38 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
+## `wanted` — a real gap — **38 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -164,7 +164,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
+## `blocked` — waiting on something named — **1 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -181,7 +181,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -192,7 +192,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **21 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
+## `declined` — deliberately no surface — **23 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -221,6 +221,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, declined) | Why |
 |---|---|
+| **Render work limits — a hostile page ends, it does not hang or exhaust memory.** Soft-mask recursion bounded … | **declined — a limit has no control and should not have one.** The caps (`/Contents` flattening, charstring work, stitching-function nodes, soft-mask recursion) act inside the render calls the shell already makes, and what is left out is disclosed through `Diagnostics`, which the notes dialog words (see the row below it in the shipped list, *A page past its work limits*). A switch to raise a cap would let a hostile file exhaust memory in the viewer. Exempted in the snapshot: `PageTreeError::ContentsTooLarge`, `page_budget::REDUCED_COVERAGE_FACTOR`, `ProgramError::OverBudget`. |
+| **JBIG2 decode stops on a symbol dictionary whose export runs never advance** (was a 60 s hang) | **declined — a decoder guard, not a surface.** The file still opens and the page draws without the stuck symbols; nothing for an operator to choose. Reached through every image render. |
 | The graphics state's unreadable-opacity flags — `ExtGStateParams::fill_alpha_unreadable`, `ExtGStateParams::stroke_alpha_unreadable` (our `G225`, Pass 617.9) | **declined as a surface.** The shell reads opacity per object, through `PathObject::fill_alpha_known` and its siblings and `TextRun::fill_alpha`, which already fold these flags in; an `/ExtGState` dictionary has no surface of its own to show them on. |
 | **A run's own embedded program sets the characters its font dictionary cannot encode** — the module `pdfcer_core::text_edit::same_program` (`CidFontProgram`, `CidProgramUse`), `EditOptions::cid_font_program`, `EditOptions::with_cid_font_program` (Pass 430.3, 430.4) | **declined as a setting — the default is taken.** The engine's default, `CidFontProgram::StripCmap`, already sets such characters through a new CID font over the run's own program and stays within §9.9 in every case, and every text edit here takes it without asking. `ShareStream` would knowingly break §9.9 to save bytes and `Off` brings back the refusal; neither is a choice the operator should have to make. When the engine is forced to share a program that keeps its `cmap`, it says so in `TextEditOutcome::disclosures`, which `pdfcer_gui_textedit::actions::textcommit` shows verbatim. |
 | Upgrade a below-opset-13 OCR model on load — `pdfcer_core::ocr::onnx_upgrade` | **declined as a surface.** `PaddleEngine::from_model_dir` applies it inside the load; the shell benefits by calling the loader and has no choice to offer. The consequence for packaging — the official PP-OCRv5 `inference.onnx` now loads unconverted — is the package's business, not a control's. |
@@ -239,7 +241,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **640 of 700** <!-- counted by tools/walk-engine-backlog.py, 2026-12-27; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **642 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -694,6 +696,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **Glyph raster mode (fast / exact)** — `GlyphRaster { Fast, Exact }`, Fast is the default (engine decision 238) | **shipped — `pdfcer_render::GlyphRaster`, through `RenderOptions::with_glyph_raster`.** The screen keeps the default Fast (the engine's figure for a page turn, 92 ms to 27 ms, is its measurement, not ours). Image export (`pdfcer_gui_export` `image.rs`), every print render (`pdfcer_gui_printdialog` `print/commit.rs`; test `a_print_leaves_out_the_layers_hidden_on_screen`) and the OCR input raster (`pdfcer_gui_ocr` `ocr/raster.rs`) ask for `GlyphRaster::Exact`, byte-identical to v0.205.0. No operator control: the mode follows where the pixels go, and a switch would let a print come out Fast. The GPU card's `record_page` call keeps Fast (see *Engine arrivals at v0.206.0*). Engine note X190 (`note_X190_glyph_raster_fast_default.md`), consumed. |
+| **A page past its work limits is finished at reduced quality, not cut short** — a repeated identical paint is checked once … | **shipped — the notes dialog and the ink report.** `Diagnostics::content_approximated` is worded by `pdfcer_gui_shelldialogs::text::status::ink_content_approximated`, keyed `"content_approximated"` in `pdfcer_gui_shelldialogs::notes::ink`; unit test `roughly_drawn_content_is_reported_in_words` (before this pin the count was disclosed under its raw key by the unworded fallback). Not driven: no ui-verify check draws a page past the ceiling. |
 | **Soft-mask backdrop colour in the group's colour space** — a luminosity mask's `/BC` read in the group's `/CS` | **shipped — every page view.** A render fix; the canvas draws through `pdfcer_render`, so no control is owed. |
 | **Soft proof against a CMYK output profile** — module `pdfcer_render::soft_proof`, `SeparationPreview::soft_proof`, `SeparationPreview::with_soft_proof` | **shipped — View ▸ Output Preview ▸ *Simulate*; X079, O421 §1.** `panels::output_preview::proof` offers the document's output intent and installed CMYK output profiles, with *Simulate paper colour* and *Simulate black ink*, and sets `SeparationPreview::with_soft_proof`; the render key hashes the profile (`renderworker::key`). `RenderPolicy::proof_destination` is the engine's own plumbing of the same choice and is never set here. |
 | **Page uses overprint** — says whether a page sets overprint and whether it takes effect; module `pdfcer_render::page_overprint` | **shipped — View ▸ Output Preview, the overprint line; X080, O421 §2.** A line in Output Preview, read with `PageOverprint::from_diagnostics` from the render already drawn under the separation preview. |
@@ -1090,6 +1094,14 @@ authoring is not among them: `EditSession::add_text_annotation` with
 - **G258** — no ambient occlusion: the ambient term is constant, and glTF `occlusionTexture` is not read. Asked for SSAO or baked per-vertex occlusion, and a switch beside G257's.
 - **G259** — shadows move as the eye moves (O368). In `LightFrame::Camera` the caster is a camera-frame light, so a shadow keeps its place on the screen and swings round the model. In `LightFrame::World` Table 310's directions are model axes, so a Z-up model casts no floor shadow, and `Caster::choose` still prefers the light on the viewer's side. Asked for a shadow light fixed in model space, chosen from the model's up axis, apart from `light_frame`. Answered at v0.118.0 by `ShadowLight::Sun` and consumed by `pdfcer_gui_3d::model3d::effects`. Its `UpAxis` is unsigned, so a negative Up puts the sun beneath the model: G260.
 - **G268** — SHIPPED in v0.129.0: `Projection::Fisheye { fov, mapping }` with `FisheyeMapping::Equidistant` and `::Stereographic`, drawn on the CPU and through `FrameLens` on the GPU (O391). The blend asked for Auto (item 6) did not come: Auto switches at an angle. Verdict on its modules: `pdfcer_3d::lens` and `pdfcer_3d::gpu_lens` are **consumed** — the GPU picture draws a fisheye as `FrameLens` faces resampled through the lens shaders (`gpu_lens`); `pdfcer_3d::projection` and `pdfcer_3d::render_error` are where `Projection` and `RenderError` now live, re-exported at the crate root the shell already names, so nothing new to wire.
+
+## Engine arrivals at v0.206.0 — not verdict rows
+
+Consumed at this pin: the engine's glyph-raster note (`note_X190_glyph_raster_fast_default.md`, done note `done_X190_glyph_raster_fast_default_CONSUMED.md`, in `D:\Dev\FeatureRequests\pdfcer-gui\`) and `Diagnostics::content_approximated`. Verdict rows: *Glyph raster mode* and *A page past its work limits* under shipped, *Render work limits* and *JBIG2 decode stops* under declined (all Fonts & rendering).
+
+- **Exempted in `tools/gates/engine-api-snapshot.txt`, each with its reason** — `PageTreeError::ContentsTooLarge`, `page_budget::REDUCED_COVERAGE_FACTOR`, `RenderPolicy::glyph_raster`, `Diagnostics::glyphs_from_mask_cache`, `ProgramError::OverBudget`, modules `pdfcer_render::font::raster_knobs` and `pdfcer_render::glyph_mask`.
+- **Recorded pages** — `display_list::Op::Fill` gained a `glyph` field. The shell neither builds nor matches it; its one `record_page` call (`pdfcer_gui_base` `rendercard.rs`, `pack_page`) keeps the settings funnel's options (Fast) because the GPU card draws letter outlines itself.
+- **Still asked** — `pdfcer_core::edit::region` is `pub(crate)` at this tag; `extract_region` stays on `pdfcer_region` (see the v0.204.0 workaround below). The `pdfcer_core::vector`, `::pageops` and `::formclip` facades are still exported at this tag; the shell uses 0 of the 383 paths in `tools/gates/core-facades-going.txt`.
 
 ## Engine arrivals at v0.205.0 — not verdict rows
 
