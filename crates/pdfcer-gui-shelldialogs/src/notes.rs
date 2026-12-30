@@ -147,7 +147,7 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
         out.push(t::diagnostics_resources_defaulted().to_owned());
     }
 
-    let entries: [NoteEntry; 12] = [
+    let entries: [NoteEntry; 13] = [
         (
             d.contents_streams_unresolved,
             t::diagnostics_contents_missing,
@@ -168,6 +168,10 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
         (d.fonts_unsupported, t::diagnostics_fonts_skipped),
         (d.images_unsupported, t::diagnostics_images_skipped),
         (d.glyphs_notdef, t::diagnostics_glyphs_notdef),
+        (
+            d.glyphs_missing_from_substitute,
+            t::diagnostics_glyphs_missing_from_substitute,
+        ),
         (d.glyphs_substituted, t::diagnostics_glyphs_substituted),
         (d.glyphs_supplied, t::diagnostics_glyphs_supplied),
         (d.oc_sections_hidden, t::diagnostics_layers_hidden),
@@ -234,6 +238,20 @@ mod tests {
             ..Default::default()
         };
         assert!(notes_line(&d).contains(&t::diagnostics_images_jxl(2)));
+    }
+
+    /// Glyphs a substitute font lacks follow the shapeless count they are part of.
+    #[test]
+    fn glyphs_missing_from_the_substitute_follow_the_shapeless_count() {
+        let d = pdfcer_render::Diagnostics {
+            glyphs_notdef: 5,
+            glyphs_missing_from_substitute: 3,
+            ..Default::default()
+        };
+        let f = findings(&d);
+        let at = f.iter().position(|l| *l == t::diagnostics_glyphs_notdef(5));
+        let missing = t::diagnostics_glyphs_missing_from_substitute(3);
+        assert_eq!(at.map(|i| &f[i + 1]), Some(&missing), "{f:?}");
     }
 
     /// A clean render still says something.

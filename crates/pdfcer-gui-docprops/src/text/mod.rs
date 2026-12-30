@@ -14,6 +14,8 @@ pub const fn font_reason_unknown_malformed_differences() -> &'static str {
 
 /// This crate's share of the `anomalies` wording.
 pub mod anomalies;
+/// The keyless-open and keyless-save notes.
+pub mod keyless;
 /// This crate's share of the `metadata` wording.
 pub mod metadata;
 /// This crate's panel wording.

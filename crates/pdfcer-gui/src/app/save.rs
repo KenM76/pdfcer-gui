@@ -163,7 +163,7 @@ pub fn save_in_place(doc: &OpenDoc) -> bool {
     let mut notes = vec![crate::text::files::saved_in_place(&target)];
     notes.extend(signature);
     if let Written::Ordinary(report) = &written {
-        notes.extend(crate::app::rc4::after_save(report.rc4_keystream_reused));
+        notes.extend(pdfcer_gui_docprops::keyless::after_save(report));
     }
     crate::app::actions::record_notes(doc.edit_epoch, notes);
     // …and, when the save performed a staged redaction, the sentence that
@@ -259,7 +259,7 @@ fn write_and_report(doc: &OpenDoc, target: &Path) -> bool {
             // fact: what the save cost the file's protection.
             let notes: Vec<String> = signature
                 .into_iter()
-                .chain(crate::app::rc4::after_save(report.rc4_keystream_reused))
+                .chain(pdfcer_gui_docprops::keyless::after_save(&report))
                 .collect();
             if !notes.is_empty() {
                 crate::app::actions::record_notes(doc.edit_epoch, notes);

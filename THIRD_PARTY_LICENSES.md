@@ -73,13 +73,13 @@ alongside the other licences harvested from `Cargo.lock`.
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
 - **Boost Software License 1.0** — used by 2 crate(s)
+- **zlib License** — used by 2 crate(s)
 - **BSD Zero Clause License** — used by 1 crate(s)
 - **BSD 2-Clause &quot;Simplified&quot; License** — used by 1 crate(s)
 - **Community Data License Agreement Permissive 2.0** — used by 1 crate(s)
 - **Independent JPEG Group License** — used by 1 crate(s)
 - **SIL Open Font License 1.1** — used by 1 crate(s)
 - **Ubuntu Font Licence v1.0** — used by 1 crate(s)
-- **zlib License** — used by 1 crate(s)
 
 ## Full licence texts
 
@@ -7590,6 +7590,34 @@ SPDX-License-Identifier: Unicode-3.0
 
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+
+```
+
+### zlib License
+
+Used by:
+- [zlib-rs 0.6.10](https://github.com/trifectatechfoundation/zlib-rs)
+
+```
+(C) 2024 Trifecta Tech Foundation 
+
+This software is provided &#x27;as-is&#x27;, without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
 
 ```
 

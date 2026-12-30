@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **38 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
+## `wanted` — a real gap — **41 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -69,6 +69,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | **Set Crop, Bleed, Trim or Art box, each with its own rect, in one undo step** … | **consumed — O405 §4.** The crop window uses `EditSession::set_page_boxes` (module `pdfcer_core::edit::page_boxes`, `PageBoxEdit`, `CommandKind::SetPageBoxes`) so each page in scope gets its own rect, one undo step; the refusals `EditError::PageBoxEmpty` and `EditError::PageBoxRepeated` reach the status line verbatim. **Bleed, Trim and Art consumed — O421 §4:** the window's *Box* choice sends the chosen `PageBox`; `CropBoxEdit::Reset` on those removes the entry (*Remove*). |
 | **Crop odd or even pages only** — `set-crop-box --odd` / `--even` … | **consumed — O405 §4: the crop window's page choice offers This page, All, Odd, Even and a range, with the page count shown.** |
 | **Name a destination while inserting pages** — `add_named_destination` (`pdfcer-core`'s `edit` module) … | **wanted: no gesture names a destination yet.** <!--namesake:add_named_destination--> Carrying what the source already names shipped as G319: `app::actions::pages::insert_from_view` calls `EditSession::insert_pages_with_options` with `InsertedOutline::Append` and `with_named_destinations(true)`, so a file insert, a page paste and a page dragged from another document bring the bookmarks reaching the inserted pages after this document's own, and the named destinations naming them, in one undo; `text::insertoutline::carried` says the counts and renames, and the trace is `insert-pages-carried outline_items= dests= dests_renamed= outline_dropped=`. `add_named_destination` keeps no call site: naming a new destination is a Destinations-panel gesture this shell has not built. |
+| **Damaged structure is read tolerantly and disclosed** — an under-reported trailer `/Size` … | **wanted — the loader half is reached, the page-tree half is not.** The `/Size` policy (`pdfcer_model::xref::size`), bounded recovery and the encrypted-object-stream count happen inside the open the GUI already makes. The recovery block does not yet word `RecoveryReport::candidates_unexamined` or `objstm_encrypted_skipped`, and `RecoverError::WorkLimit` reaches the open failure as the engine's sentence. A bad page-tree kid skipped and named is `pages_tolerant` (module `pdfcer_model::page_tree::tolerant`, `PageTreeRepair`), which the shell does not call; the session keeps the strict walk (`MAX_TREE_NODES`, `PageTreeError::TooManyNodes`). |
 
 ### Text
 
@@ -133,6 +134,8 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
 | Reusable parsed page handle (display list) — record a page … | **wanted — the largest single felt improvement available to a CAD sheet, and the engine has already paid for it.** No display list exists anywhere in this crate, so every frame re-interprets the page and a pan at fixed zoom pays full interpretation over and over. A recorded page replays in a small fraction of a first interpretation on the engine's own benchmark; re-measure there rather than quoting a figure. The key is `(page, epoch, scale)`, and this shell already tracks all three. |
+| **An image over the decode memory budget is drawn from a reduced decode, disclosed** … | **wanted — drawn, not disclosed.** The GUI passes `decode_limits` (`pdfcer_gui_base::settings::render_options`), so an over-budget image is drawn from a reduced decode (`pdfcer_image_codec::reduced`, `ReducedDecode` in `pdfcer_render::image::over_budget`). `ImageNotes::reduced_decode` reaches `Diagnostics` only as an `image_notes` sentence, which is neither a count nor complete, so the notes dialog says nothing; asked as G359. |
+| **Render several pages at once** — Cargo feature `parallel` … | **wanted — not wired.** The feature is off in this build and nothing calls `pdfcer_render::parallel` or `with_threads` (`VisualDiffOptions`, `VisualCompareOptions`). Its natural homes are image export, visual compare and remove-white-margins. Each worker holds its own page raster, so memory grows with the thread count; that needs measuring on the benchmark site plan before it is turned on. |
 
 ### Export
 
@@ -164,7 +167,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
+## `blocked` — waiting on something named — **2 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -181,7 +184,13 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 ---
 
-## `unknown` — no opinion formed yet — **0 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
+### Fonts & rendering
+
+| Row (`FEATURES.md`, blocked) | Why |
+|---|---|
+| **Non-embedded CJK text draws through a system or supplied face, disclosed** … | **blocked — on G358.** The engine takes a face (`pdfcer_render::font::cjk`, `FontEnvironment::insert_cjk`, `set_cjk_loader`) and never looks for one; the search (the `fonts/cjk/` add-in folder, then the Windows system faces) is in `pdfcer-cli` only. A copy in the GUI would be a second implementation, so G358 asks for it in a library. Until then such text draws as it did at v0.206.0; the glyphs a substitute lacks are counted in the notes dialog. |
+
+## `unknown` — no opinion formed yet — **0 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -192,7 +201,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **23 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
+## `declined` — deliberately no surface — **23 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -241,7 +250,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **642 of 704** <!-- counted by tools/walk-engine-backlog.py, 2026-12-29; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **660 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -345,6 +354,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | **`/CropBox`/`/BleedBox`/`/TrimBox`/`/ArtBox` now resolve as their INTERSECTION with `/MediaBox`** — `Page::crop_box` is the effective box; `BoxResolution` per box | **shipped.** <!--namesake:crop_box--> `Page::crop_box` is the effective box everywhere, so the shell does not intersect it itself. <!--namesake:BoxResolution--> Document properties names every `Clipped` and `Unusable` crop, bleed, trim or art box with its pages (`pdfcer_gui_docprops::boxes::lines`), off-canvas, and says the file is not changed. The renderer's per-render `Diagnostics::page_crop_box` stays unread: it repeats the page's own field. Test fixtures still construct `BoxResolution::Defaulted` by hand because `Page` has no constructor (our request `G060`). Driven: `document_properties_say_which_page_boxes_were_not_used_as_written` on `fixtures/page-boxes.pdf`. |
 | **Saved compaction profiles and per-stream rules** — `pdfcer_core::optimize::profile::{parse, parse_rule, parse_object, to_profile}`; CLI `optimize --profile --rule --object --write-profile` | **shipped — Save a compacted copy ▸ Load settings… / Save settings….** A loaded file runs in place of the window's switches, its `resubset-fonts` / `merge-font-subsets` included. Per-stream `--rule`/`--object` are reachable only through a loaded file. |
 | **Insert pages in an open session, carrying bookmarks and named destinations** — `EditSession::insert_pages_with_options` with `InsertOptions` … | **shipped — G319.** Every insert (from file, page paste, cross-document drag, blank) carries the bookmarks after this document's own and the named destinations, renaming a clash, and says so in the status line (`app::actions::pageinsert`). Driven by `inserted_pages_bring_their_bookmarks`, undo included. Module `pdfcer_core::pageops::insert_carry`. |
+| **More damaged files open, each with load notes** … | **shipped — the loader, no shell call.** Such a file opens in the GUI as in the CLI; its new load notes (`LoadAnomaly::EncryptUndefined`, `SizeUnderReported` and the MediaBox fallback) are counted in Document properties as unclassified anomalies (`pdfcer_gui_docprops::anomalycensus`), not worded one by one. `RecoveryReason::EntryOutsideFile` reaches the recovery block's dropped count. |
+| **Load notes of a recovered file are printed by edit verbs** … | **shipped — the CLI's catch-up to the GUI.** Document properties has always shown the recovery report and load anomalies for an open file, whatever is done to it next. |
 
 ### Text
 
@@ -691,6 +702,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | Encode `/BrotliDecode` streams (write side), shipped … | **shipped — File ▸ Save a compacted copy ▸ *Compress with Brotli instead of Flate*** (needs recompressing on) sets `StreamAction::Brotli` at the engine's smallest quality (`dialogs::recompress`, `dialogs::compact_streams`); the hover says few readers draw it, and the plan's own notes reach the result. An older *Make compatible with* target leaves Brotli out and says so. Driven by `a_compacted_copy_is_packed_with_brotli`. |
 | **Reduce File Size by compatibility target (PDF version)** — `pdfcer_core::optimize::compat`, `SkipReason::AboveCompatibility`, `ImageSkip::AboveCompatibility` | **shipped — File ▸ Save a compacted copy ▸ *Make compatible with*** sets `OptimizeSettings::compatibility` on every run, a loaded settings file's included (`dialogs::recompress`); a step the version forbids is skipped, and `SkipReason::AboveCompatibility` / `ImageSkip::AboveCompatibility` are said with the version as the reason (`text::compact_version`). Driven by `an_older_target_leaves_brotli_out_and_lists_what_the_copy_uses`. |
 | **Features used versus the target (report)** — lists … | **shipped — File ▸ Save a compacted copy, beside *Make compatible with***: the fold *What the copy uses* lists each `FeatureUse` of `features_used` on the copy with the version it arrived in, its object count and first object, marking those newer than the target (`dialogs::compact_version`, trace `compact-features`). Driven by `an_older_target_leaves_brotli_out_and_lists_what_the_copy_uses`. |
+| **A file encrypted only on its attachments opens without the password and shows its pages; the attachments stay locked** … | **shipped — opens without a prompt; `pdfcer_gui_docprops::keyless::on_open` says how many attached files stay encrypted** (`DocumentEncryption::has_key`, `locked_streams`; trace `keyless-open locked= key=`). Saving a locked attachment out shows the engine's own `AttachmentError::Locked` sentence. Gap: no surface lets the operator give the password to such a file afterwards (`file.unlock` shows only when edit permissions are withheld). |
+| **Edit and save a file encrypted only on its attachments, without the password** … | **shipped — edits and the ordinary incremental save work; `pdfcer_gui_docprops::keyless::after_save` reads `SaveReport::keyless`** (`KeylessSave`): every save that writes a new attachment unencrypted says so, and a removed locked attachment says its encrypted bytes stay in the earlier revision (trace `keyless-save carried= removed= unencrypted=`). `set_unencrypted_attachments` keeps the default (see `EDITABLE_SURFACES.md`). A refusal for want of the key (`EncryptedRefusal::KeyUnavailable`, `EditError::AttachmentKey`) gets the password-refused decline, whose remedy names the owner password. |
 
 ### Fonts & rendering
 
@@ -738,6 +751,20 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | **Black point compensation for ICC conversions** — a profile-to-profile ICC conversion … | **Reachable — Settings ▸ Colour ▸ *Black point compensation*, on by default**, passed through `Settings::render_options` (G249, O340). |
 | **A reusable pick index over a 3D model** — `pdfcer_3d::PickIndex::new(&meshes)` … | **Consumed — the 3D walkthrough's walls, floors and double-click go-to** pick through one index per model (G251). |
 | **Area-averaged image minification** — a downscaled scan … | **shipped — Settings ▸ Images ▸ *Average every pixel in each area*** is the third `MinifyFilter` choice and the default (`settingspages::images::minify`, key `image_minify`). Driven by `every_minify_filter_is_offered`. |
+| **Damaged page content is drawn up to the damage; text outside `BT` is drawn** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. `ContentChunks::damage`, `keep_damaged_prefix` and `keywords_skipped` are the engine's own bookkeeping; the shell reads none of them. |
+| **Font and glyph mapping repairs** — `/Differences` names win … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. `CompositeFont::cid_map_out_of_place`, `LoadedFont::glyphs_reordered`, `SimpleFont::advances_inferred` and `glyph_x_scale` are font-level facts the notes dialog does not word. |
+| **An image blends through Hue, Saturation, Color and Luminosity** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **An inline image ends at its `/L` (or `/Length`), or at a RunLength EOD** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **JBIG2 symbol dictionaries past 65,535 symbols decode** … | **shipped — the decoder, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **Text set through the ExtGState `/Font` entry draws** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **A non-embedded composite (Type0/CID) font with a `/ToUnicode` draws through a substitute face** … | **shipped — the renderer, disclosed in the render notes dialog.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. The substituted glyphs are counted by the existing `glyphs_substituted` line, and the glyphs the substitute lacks by `Diagnostics::glyphs_missing_from_substitute`, worded by `pdfcer_gui_shelldialogs::text::status::diagnostics_glyphs_missing_from_substitute` under the shapeless-glyph line (unit test `glyphs_missing_from_the_substitute_follow_the_shapeless_count`). A CJK face is the blocked row *Non-embedded CJK text*. |
+| **The predefined CMaps resolve** — the 116 Adobe CMaps … | **shipped — compiled into the engine (`pdfcer-cmap-data`, in the lock and in `THIRD_PARTY_LICENSES.md`), no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **Sampled functions with up to 32 inputs interpolate** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. |
+| **Shadings and patterns draw the whole area under a work budget, disclosed** … | **shipped — drawn, the disclosure partly.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. A coarser draw is a sentence in the engine's notes; `Mesh::decimated` and the "sampled coarser" note are not counted in `Diagnostics`, so the notes dialog says nothing about them. |
+| **Pages that took minutes to draw now draw whole, with a note where a limit bites** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. A limit that bites reaches the existing `content_approximated` line. `Diagnostics::images_reused` (a cache-hit count) has nothing to tell the operator. |
+| **Faster single-core rendering of pages with large images** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. Not measured in the GUI. |
+| **FlateDecode inflates faster, and falls back automatically on a damaged stream** … | **shipped — `pdfcer-model` feature `fast-inflate` is on in this build (`cargo tree -e features -i pdfcer-model`), no shell call.** `flate::decode_miniz_only` is the engine's fallback; the shell never calls a filter directly. Not measured in the GUI. |
+| **A non-embedded font is drawn at the file's own widths, disclosed** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. The substitution is already counted by the `glyphs_substituted` line; the per-font width scale is not worded. |
 
 ### Preflight & prepress (O458)
 

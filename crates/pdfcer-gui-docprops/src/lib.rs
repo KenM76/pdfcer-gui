@@ -55,6 +55,8 @@ pub mod fonts;
 pub mod fontverbs;
 /// One `/Info` entry written through the funnel, its key refusals worded.
 pub mod infoentry;
+/// The notes for a file opened without the password its attachments need.
+pub mod keyless;
 /// The PDF/X level the file claims.
 mod pdfx;
 /// **File ▸ Purge stored passwords** — written as a copy.

@@ -227,6 +227,17 @@ pub fn diagnostics_glyphs_notdef(n: usize) -> String {
     }
 }
 
+/// The part of the shapeless glyphs drawn in a substitute font that lacks the
+/// character.
+#[must_use]
+pub fn diagnostics_glyphs_missing_from_substitute(n: usize) -> String {
+    if n == 1 {
+        "of those, 1 missing from the substitute font".to_owned()
+    } else {
+        format!("of those, {n} missing from the substitute font")
+    }
+}
+
 /// Whole fonts whose machinery this build does not implement; their text was
 /// **skipped**, not approximated.
 #[must_use]
