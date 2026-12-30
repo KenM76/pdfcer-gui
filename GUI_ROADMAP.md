@@ -417,6 +417,16 @@ multi-megabyte pixmap across a pipe per render.
 
 ---
 
+## Reached at engine v0.207.0 and not wired
+
+None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order of reach:
+
+1. **Supplying the password to a file that opened keyless** — shell side. `file.unlock` appears only when edit rights are withheld, so a file whose password protects only its attachments has no way to be unlocked after opening.
+2. **A count of reduced-resolution image draws** — waits on G359.
+3. **Non-embedded CJK text through a system or supplied face** — waits on G358; the face search is in the engine's CLI only and is not copied here.
+4. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
+5. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
+
 ## Explicitly not on this roadmap
 
 Named so the omissions read as decisions rather than oversights.
