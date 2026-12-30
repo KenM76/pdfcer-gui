@@ -8597,7 +8597,7 @@ Remedy (to be built):
 
 Expected behaviour (engineering reading, the librarian's wording of the dispatcher's reading): the crate-split work no longer stops at the 40,000-line cap. It continues until what remains in the app crate and the base crate is wiring or genuinely shared, and each remaining unsplit piece has a written reason (recorded where the crate-size baseline lives or in `DESIGNS.md`).
 
-**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 39,669 production lines (baseline entry deleted; 68 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut` and the measure models moved out. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays.
+**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 36,657 production lines (baseline entry deleted; 69 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut`, the measure models and `pdfcer-gui-icons` (the icon set, above base) moved out; rail, recent files and menu wiring are in chrome. The canvas move has a plan in `DESIGNS.md` "Stage 4 end point" (stages 1-4 preparation under way, uncommitted). Verify: `python tools/gates/check-crate-size.py`. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays.
 
 **Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason (`DESIGNS.md` "Stage 4 end point").
 

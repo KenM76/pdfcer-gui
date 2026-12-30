@@ -5,7 +5,7 @@ This document is the spec for the mobile layouts; where the mockup and this
 document disagree, this document wins. Building starts after engine v0.103.0.
 
 **Glyphs.** Every command draws its shipped glyph from
-`crates/pdfcer-gui-base/src/icons/assets/`, resolved through the same role keys
+`crates/pdfcer-gui-icons/src/assets/`, resolved through the same role keys
 as the desktop, in the bottom bar, the tool sheet, the context menu and the
 app bar alike. The mockup's icons are hand-drawn stand-ins. The icon-adoption
 rule in `RIBBON_IA.md` applies unchanged: a phone surface adopts no glyph the
