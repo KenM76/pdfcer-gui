@@ -584,7 +584,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     // add nothing a word does not."* Both halves are false, and they were
     // false when written:
     //
-    //   · **There is close art.** `close.svg` / `crate::icons::Icon::Close`
+    //   · **There is close art.** `close.svg` / `pdfcer_gui_icons::Icon::Close`
     //     has been in the set since it landed and is worn by `file.close`.
     //     A supply claim is the one kind of claim in this file that anyone
     //     can check in ten seconds, which is exactly why an unchecked one
@@ -690,7 +690,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
     //   the SIXTH instance of this ledger's own rule — *verify an absence
     //   against the source, never against the document that asserts it* —
     //   and it was written four lines under that sentence. `document.svg`
-    //   shipped, [`crate::icons::Icon::Document`] carried it, and that
+    //   shipped, [`pdfcer_gui_icons::Icon::Document`] carried it, and that
     //   variant's doc said in bold that no command named it. So *"ask him
     //   for one"* was asking for a drawing this repository already held.
     //   Two further checkable clauses failed with it: `catalog/edit.rs`
@@ -1065,7 +1065,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
         //
         //   `ContextMenu::with_icon_painter` had existed since the menu
         //   engine landed. Nothing called it. `shell::menus_wiring::attach`
-        //   now does — one builder call, `crate::icons::paint_ribbon_icon`,
+        //   now does — one builder call, `pdfcer_gui_icons::paint_ribbon_icon`,
         //   the ribbon's own painter — and **25 menu rows across all nine
         //   context menus began drawing glyphs they were already carrying**,
         //   with no per-row work, because their commands had named a key all
@@ -1077,7 +1077,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
         //   decision — which is the exact failure this ledger keeps
         //   catching, arriving this time in the STRUCTURAL half rather than
         //   the supply half. The operator's test (quoted in
-        //   `crate::icons::Icon::Back`) discriminates them: *"there is no
+        //   `pdfcer_gui_icons::Icon::Back`) discriminates them: *"there is no
         //   icon SLOT on this surface"* is a valid refusal only if adding
         //   one would be **wrong**, not merely if it would be **work**.
         //   Here it was one line of work.
@@ -1088,7 +1088,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
         //   than a column of pictures that mean nothing — but because the
         //   picture is right and is already in the set:
         //
-        //     · `close.svg` / `crate::icons::Icon::Close` is an X, which is
+        //     · `close.svg` / `pdfcer_gui_icons::Icon::Close` is an X, which is
         //       what "close the thing this row is about" looks like in
         //       every application anyone has used. It says nothing this
         //       command does not do, which is the whole wrong-picture test.

@@ -120,12 +120,12 @@ fn pencil(ui: &mut egui::Ui) {
     let side = ui.spacing().interact_size.y;
     let (rect, response) = ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::hover());
     let color = ui.visuals().text_color();
-    crate::icons::paint_icon(
+    pdfcer_gui_icons::paint_icon(
         ui.painter(),
-        crate::icons::Icon::EditText,
+        pdfcer_gui_icons::Icon::EditText,
         rect.shrink(2.0),
         color,
-        crate::icons::IconWeight::Regular,
+        pdfcer_gui_icons::IconWeight::Regular,
     );
     response.on_hover_text(tdl::current_hover());
 }
@@ -155,12 +155,12 @@ fn check_box(ui: &mut egui::Ui, l: &Layer, effective: bool) -> Option<(ObjId, bo
             egui::Vec2::splat(ui.spacing().icon_width),
             egui::Sense::hover(),
         );
-        crate::icons::paint_icon(
+        pdfcer_gui_icons::paint_icon(
             ui.painter(),
-            crate::icons::Icon::Locked,
+            pdfcer_gui_icons::Icon::Locked,
             rect,
             egui_shell::Theme::of(ui.ctx()).palette.text_muted,
-            crate::icons::IconWeight::Regular,
+            pdfcer_gui_icons::IconWeight::Regular,
         );
     }
     let mut want = effective;

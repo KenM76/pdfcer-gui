@@ -50,7 +50,7 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.pages"),
         // These two REUSE existing keys rather than gaining art, and the
         // reuse is the catalogue's own documented meaning rather than a
-        // near-enough substitution. `crate::icons::Icon::ChevronUp`'s doc
+        // near-enough substitution. `pdfcer_gui_icons::Icon::ChevronUp`'s doc
         // comment already reads: *"'Move selection up' in the page rail and
         // the Combine-files list"* — it was authored 2026-08-03 for exactly
         // this verb, because `▲` (U+25B2) was VERIFIED tofu in the shipped
@@ -70,7 +70,7 @@ pub(super) fn band() -> Vec<Command> {
             .with_icon("chevron-down")
             .enabled_when("doc.pages"),
         //
-        // `combine` is [`crate::icons::Icon::Combine`] — `link.svg`, two closed
+        // `combine` is [`pdfcer_gui_icons::Icon::Combine`] — `link.svg`, two closed
         // interlocking rings — and its documented owner is a DIFFERENT command:
         // `tools.merge_files`, labelled *"Combine files…"*. So the two commands
         // an operator is most likely to confuse drew one identical picture, on
@@ -93,7 +93,7 @@ pub(super) fn band() -> Vec<Command> {
         // third thing. Two tails in and one line out says which one survives —
         // right for "Merge into this document".
         //
-        // Distinct from [`crate::icons::Icon::ShapeArrow`] because that
+        // Distinct from [`pdfcer_gui_icons::Icon::ShapeArrow`] because that
         // arrowhead terminates a single straight shaft (a `/Line` annotation is
         // a straight drag); here the head terminates a junction and the two
         // curved tails carry the whole meaning. Distinct from

@@ -303,7 +303,7 @@ impl eframe::App for PdfcerApp {
             .settings_draft
             .as_ref()
             .map_or(self.prefs.colour_icons, |d| d.working_prefs.colour_icons);
-        crate::icons::accent::sync(&ctx, colour_icons);
+        pdfcer_gui_icons::accent::sync(&ctx, colour_icons);
 
         // Step 0b² bis — **measure the page's content digest**, on the one
         // frame-level `&mut` this shell has.

@@ -111,13 +111,13 @@ pub mod prefs;
 /// unsaved document still unsaved. Its header carries why the cycle is derived
 /// from the document set each frame rather than remembered as a queue.
 pub mod quitting;
-/// The left rail — the permanent strip down the left dock's outer edge.
-/// `OPERATOR_REQUESTS.md` O123 part 7.
-pub use pdfcer_gui_base::rail;
 /// The shell's OWN preferences — how pdfcer draws, as distinct from how it
 /// reads and writes PDFs.
 pub use pdfcer_gui_base::reachout;
-pub use pdfcer_gui_base::recentfiles as recent;
+/// The left rail — the permanent strip down the left dock's outer edge.
+/// `OPERATOR_REQUESTS.md` O123 part 7.
+pub use pdfcer_gui_chrome::rail;
+pub use pdfcer_gui_chrome::recentfiles as recent;
 #[cfg(test)]
 mod recent_tests;
 /// Writing a copy of the open document to a file the operator names — the body

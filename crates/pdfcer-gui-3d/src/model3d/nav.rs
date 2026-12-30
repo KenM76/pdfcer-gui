@@ -9,7 +9,7 @@
 use egui::{Pos2, Rect, Response, Ui};
 use pdfcer_3d::{Camera, Hit, Ray, RenderError};
 use pdfcer_3d_nav::{Axes, Lens, Orbit, Rules, Solids, Walk, radius};
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 use super::drone::Drone;
 use super::gimbal::Gimbal;

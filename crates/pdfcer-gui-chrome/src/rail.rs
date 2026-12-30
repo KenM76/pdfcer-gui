@@ -47,7 +47,7 @@ pub fn show(
     let budget = ui.available_height();
     let plan = egui_shell::dock::rail::plan(rail, conditions, budget);
 
-    crate::diag::trace_changed("rail-plan", || {
+    pdfcer_gui_base::diag::trace_changed("rail-plan", || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed.
             "rail-plan rung={:?} rows={} folded={} wants={:.0} budget={:.0}",
@@ -195,7 +195,7 @@ fn entry(
         Vec2::splat(icon_size),
     );
     if let Some(key) = &command.icon {
-        crate::icons::paint_ribbon_icon(
+        pdfcer_gui_icons::paint_ribbon_icon(
             ui.painter(),
             &IconRequest {
                 key,
@@ -219,7 +219,7 @@ fn entry(
     // `ui_rect_visible`, never `ui_rect`. See the module header: a rail entry
     // that is laid out but unreachable is the defect this channel exists to
     // make visible, and permanent chrome is where it hides longest.
-    crate::diag::ui_rect_visible(&region(group, &command.id), rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(&region(group, &command.id), rect, ui.clip_rect());
 
     // The hover sentence is composed in `crate::text::rail`, not here. R1
     // (`tools/gates/check-ui-strings.sh`): every operator-visible string lives
@@ -233,7 +233,7 @@ fn entry(
     ));
 
     (enabled && response.clicked()).then(|| {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("rail-command-invoked id={} group={group}", command.id)
         });
@@ -265,7 +265,7 @@ fn chevron(
         egui::TextStyle::Small.resolve(ui.style()),
         visuals.fg_stroke.color,
     );
-    crate::diag::ui_rect_visible(REGION_CHEVRON, rect, ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_CHEVRON, rect, ui.clip_rect());
 
     // The hover names what went, in the order it went, so the operator can see
     // what the strip gave up without opening the menu.
@@ -286,7 +286,11 @@ fn chevron(
                 enabled,
                 egui::Button::new(&command.label).selected(selected),
             );
-            crate::diag::ui_rect_visible(&region("chevron", id), row.rect, ui.clip_rect());
+            pdfcer_gui_base::diag::ui_rect_visible(
+                &region("chevron", id),
+                row.rect,
+                ui.clip_rect(),
+            );
             if row.clicked() {
                 tokens.push(command.handler);
                 ui.close();

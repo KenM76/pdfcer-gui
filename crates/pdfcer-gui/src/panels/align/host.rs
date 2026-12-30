@@ -3,7 +3,7 @@
 use egui::{Button, Rect, Response, Ui, Vec2, WidgetInfo, WidgetType};
 use pdfcer_gui_align::{AlignIcon, Host};
 
-use crate::icons::{Icon, paint_icon_accented};
+use pdfcer_gui_icons::{Icon, paint_icon_accented};
 
 /// Side of a button, and of the drawing in it, in points.
 const BUTTON: f32 = 32.0;

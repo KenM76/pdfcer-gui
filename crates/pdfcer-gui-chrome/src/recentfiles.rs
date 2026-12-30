@@ -85,7 +85,7 @@ impl RecentFiles {
             .and_then(|p| std::fs::read_to_string(p).ok())
             .map(|text| Self::parse(&text))
             .unwrap_or_default();
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed.
                 "recent-load path={path:?} n={}",
@@ -242,7 +242,7 @@ impl RecentFiles {
             Ok(()) => {
                 self.saves += 1;
                 self.save_error = None;
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
                         "recent-save path={path:?} n={} saves={}",
@@ -253,7 +253,7 @@ impl RecentFiles {
             }
             Err(error) => {
                 let rendered = error.to_string();
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
                         "recent-save-failed path={path:?} error={rendered}"
@@ -272,7 +272,7 @@ impl RecentFiles {
         if stale {
             self.present = self.entries.iter().map(|p| p.is_file()).collect();
             self.checked_at = Some(now);
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed.
                     "recent-presence n={} present={}",
@@ -301,26 +301,29 @@ impl RecentFiles {
 
 /// **Draw the Recent control, and report the document the operator chose.**
 pub fn menu(ui: &mut egui::Ui, recent: &mut RecentFiles, now: Instant) -> Option<PathBuf> {
-    let text = crate::text::files::file_recent();
+    let text = pdfcer_gui_base::text::files::file_recent();
     let mut chosen: Option<PathBuf> = None;
     ui.add_enabled_ui(!recent.is_empty(), |ui| {
         // `icons::image` takes its tint from THIS `Ui`'s `text_color()`, so
         // inside `add_enabled_ui(false, …)` the glyph fades in lockstep with
         // the word beside it and no disabled-state branch is needed here.
-        let glyph = crate::icons::image(ui, crate::icons::Icon::Recent);
+        let glyph = pdfcer_gui_icons::image(ui, pdfcer_gui_icons::Icon::Recent);
         let button = ui.menu_image_text_button(glyph, text.label, |ui| {
             // Inside the popup body, which `egui` runs only while the menu is
             // OPEN — the first half of what keeps the presence sweep off the
             // per-frame path. See the module header.
             let entries = recent.present_at(now);
             if entries.is_empty() {
-                ui.add_enabled(false, egui::Button::new(crate::text::files::recent_empty()));
+                ui.add_enabled(
+                    false,
+                    egui::Button::new(pdfcer_gui_base::text::files::recent_empty()),
+                );
                 return;
             }
             for path in entries {
                 let row = ui
-                    .button(crate::text::files::recent_entry_label(&path))
-                    .on_hover_text(crate::text::files::recent_entry_tooltip(&path));
+                    .button(pdfcer_gui_base::text::files::recent_entry_label(&path))
+                    .on_hover_text(pdfcer_gui_base::text::files::recent_entry_tooltip(&path));
                 if row.clicked() {
                     chosen = Some(path);
                     ui.close();

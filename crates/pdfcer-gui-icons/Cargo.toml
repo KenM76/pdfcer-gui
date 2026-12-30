@@ -1,0 +1,22 @@
+# pdfcer-gui-icons: the icon set and its painter — SVG path data, the subset
+# parser, the tiny-skia rasterizer and the texture cache the ribbon, menus and
+# hand-drawn controls paint from.
+#
+# Depends on base (`diag`, `pressure`), never on `pdfcer-gui`.
+[package]
+name = "pdfcer-gui-icons"
+description = "The pdfcer-gui icon set, its SVG rasterizer and the ribbon icon painter."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
+# egui-shell: the ribbon icon request and theme accents the painter answers.
+egui-shell.workspace = true
+# pdfcer-gui-align: the Align panel's glyphs the catalog maps.
+pdfcer-gui-align = { path = "../pdfcer-gui-align" }
+# pdfcer-render: tiny-skia, which rasterizes the paths.
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }

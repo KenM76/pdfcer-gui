@@ -33,7 +33,7 @@ pub(super) fn band() -> Vec<Command> {
         // nothing. Its reason is in `manifest::PLANNED`.
         command("tools.font_folders", t::tools_font_folders(), 710).with_icon("font-folders"),
         //
-        // What the borrow was costing: [`crate::icons::Icon::Fonts`] belongs to
+        // What the borrow was costing: [`pdfcer_gui_icons::Icon::Fonts`] belongs to
         // the Fonts PANEL, which reports and writes nothing, and both font
         // commands named it. So a read-only report and two commands that rewrite
         // the document's font programs were one picture drawn three times,
@@ -60,9 +60,9 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.open"),
         //
         // A folded page carrying a measurement trace across it. Distinct from
-        // [`crate::icons::Icon::Text`]'s folded page by the trace, which is the
+        // [`pdfcer_gui_icons::Icon::Text`]'s folded page by the trace, which is the
         // only thing on it that is not typography; distinct from
-        // [`crate::icons::Icon::Properties`] because Properties answers *what
+        // [`pdfcer_gui_icons::Icon::Properties`] because Properties answers *what
         // the document records* and this answers *what the drawing cost*.
         command(
             "tools.render_diagnostics",

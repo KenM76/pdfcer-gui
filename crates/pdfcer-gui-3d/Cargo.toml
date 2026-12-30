@@ -14,6 +14,8 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# pdfcer-gui-icons: the icon set and its painter.
+pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 native-mesh = { path = "../native-mesh" }
 native-window = { path = "../native-window" }

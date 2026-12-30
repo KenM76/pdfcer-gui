@@ -169,7 +169,7 @@ impl PdfcerApp {
             }
             // Forms ▸ Style: the next field's look, a tool setting like the pen.
             if item.kind == crate::shell::manifest::FORM_LOOK {
-                pdfcer_gui_base::formlookband::show(ui, form_defaults);
+                pdfcer_gui_forms::formlookband::show(ui, form_defaults);
                 return None;
             }
             // The View ▸ Display blend slider. Returns `None` for the same
@@ -272,7 +272,7 @@ impl PdfcerApp {
         // closure and no captured state — which is the property worth
         // keeping: a painter with no state cannot be the thing that goes
         // stale.
-        let mut icons = crate::icons::paint_ribbon_icon;
+        let mut icons = pdfcer_gui_icons::paint_ribbon_icon;
 
         // AUTO-HIDE, pushed from the preference once per frame.
         // `sync_auto_hide` and not `set_auto_hide`: the second clears the
@@ -610,7 +610,7 @@ impl PdfcerApp {
         // The rail's own auto-hide, from the preference, for the ribbon's
         // reason above.
         dock.sync_rail_auto_hide(crate::app::prefs::auto_hide(rail_auto_hide));
-        let mut tab_icons = crate::icons::paint_ribbon_icon;
+        let mut tab_icons = pdfcer_gui_icons::paint_ribbon_icon;
         let report = egui_shell::dock::Dock::new()
             .with_registry(panel_registry)
             .with_icon_painter(&mut tab_icons)

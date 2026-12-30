@@ -3,7 +3,7 @@
 //! and the notes. `MOBILE_DESIGN.md` section 3 sets the phone width.
 
 use egui::Ui;
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 use super::ModelView;
 use crate::text::panels::modelphone as t;

@@ -32,12 +32,11 @@ const REGION_BORDER_COLOR: &str = "dialog.form_field.border_color";
 /// The border-style picker; its rows are `<region>.<index>`.
 const REGION_BORDER_STYLE: &str = "dialog.form_field.border_style"; // ui-text-exempt: trace region name, never displayed
 /// The text font, size and colour, shown for text and choice fields only.
-const TEXT_REGIONS: pdfcer_gui_base::formlookband::TextRegions =
-    pdfcer_gui_base::formlookband::TextRegions {
-        font: "dialog.form_field.text_font", // ui-text-exempt: trace region name, never displayed
-        size: "dialog.form_field.text_size", // ui-text-exempt: trace region name, never displayed
-        colour: "dialog.form_field.text_colour", // ui-text-exempt: trace region name, never displayed
-    };
+const TEXT_REGIONS: crate::formlookband::TextRegions = crate::formlookband::TextRegions {
+    font: "dialog.form_field.text_font", // ui-text-exempt: trace region name, never displayed
+    size: "dialog.form_field.text_size", // ui-text-exempt: trace region name, never displayed
+    colour: "dialog.form_field.text_colour", // ui-text-exempt: trace region name, never displayed
+};
 
 /// How many characters a tooltip may run to.
 const TOOLTIP_MAX: usize = 240;
@@ -615,7 +614,7 @@ impl FormFieldDialog {
             refusal
                 .show(ui.add(widget.range(0.0..=12.0).speed(0.1)))
                 .on_hover_text(t::border_hover());
-            pdfcer_gui_base::formlookband::style_picker(
+            crate::formlookband::style_picker(
                 ui,
                 &mut self.draft.border_style,
                 REGION_BORDER_STYLE,
@@ -624,11 +623,7 @@ impl FormFieldDialog {
         if has_text(self.draft.kind) {
             ui.horizontal(|ui| {
                 ui.label(crate::text::panels::formfield::label_text_font());
-                pdfcer_gui_base::formlookband::text_controls(
-                    ui,
-                    &mut self.draft.text,
-                    &TEXT_REGIONS,
-                );
+                crate::formlookband::text_controls(ui, &mut self.draft.text, &TEXT_REGIONS);
             });
         }
         self.chrome_rows(ui);

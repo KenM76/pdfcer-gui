@@ -36,7 +36,7 @@ pub(super) fn band() -> Vec<Command> {
         // it reads. The four glyphs are drawn as a set for the same reason:
         // left-to-right says how many pages are across, a cut bottom edge
         // says whether they keep coming, and those two axes are the whole
-        // control (see `crate::icons::Icon::PageSingle`).
+        // control (see `pdfcer_gui_icons::Icon::PageSingle`).
         command("view.page_single", t::view_page_single(), 200)
             .with_icon("page-single")
             .enabled_when("doc.pages"),
@@ -497,7 +497,7 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.open"),
         // **This carried a recorded "no icon" decision, and the decision
         // has expired.** It read: "There is no `document` (or `pages`) key in
-        // `crate::icons::catalog`, and naming one would draw the catalogue's
+        // `pdfcer_gui_icons::catalog`, and naming one would draw the catalogue's
         // deliberate visible slashed mark for an unknown key on a control an
         // operator uses constantly. A command with no icon renders as its
         // label, which is a real answer and the right one here — the panel's
@@ -684,7 +684,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // A page with a shafted arrow beside it. **The PAGE says what moves** —
         // a whole document, not a position within one — **and the SHAFT says how
-        // far.** Distinct from [`crate::icons::Icon::Back`], the set's other
+        // far.** Distinct from [`pdfcer_gui_icons::Icon::Back`], the set's other
         // shafted left arrow, by that page: Back leaves a surface with nothing
         // else in frame, this one carries the thing being switched to.
         //
@@ -749,13 +749,13 @@ pub(super) fn band() -> Vec<Command> {
         // and the glyph says only "this one stays, those go", which is true from
         // both, exactly as the tooltip's *"the one you opened this on"* is.
         //
-        // **The distinction from [`crate::icons::Icon::Close`] is load-bearing
+        // **The distinction from [`pdfcer_gui_icons::Icon::Close`] is load-bearing
         // and getting it backwards closes the wrong documents.** `close` is a
         // bare full-frame ✕ and means *dismiss the thing in front of you*; this
         // means the opposite — the thing in front of you is the survivor. Scale
         // and placement carry that entirely: small mark, on the sheet BEHIND.
-        // Distinct from [`crate::icons::Icon::Copy`], also two offset rects, by
-        // the ✕, and from [`crate::icons::Icon::SaveCopy`] by having no shutter.
+        // Distinct from [`pdfcer_gui_icons::Icon::Copy`], also two offset rects, by
+        // the ✕, and from [`pdfcer_gui_icons::Icon::SaveCopy`] by having no shutter.
         command(
             "view.close_other_documents",
             t::view_close_other_documents(),

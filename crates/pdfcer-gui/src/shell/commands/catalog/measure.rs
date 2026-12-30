@@ -18,7 +18,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // Until now `measure.linear`, `measure.radius_diameter`,
         // `measure.perimeter`, `measure.length` and `measure.two_line` all drew
-        // [`crate::icons::Icon::Measure`]'s ruler. Five commands, one ribbon
+        // [`pdfcer_gui_icons::Icon::Measure`]'s ruler. Five commands, one ribbon
         // group, drawn side by side, all one picture: an operator scanning the
         // Measure tab saw a row of identical tiles and had to READ five labels
         // to tell a radius from a pipe run. That is precisely the failure the
@@ -44,7 +44,7 @@ pub(super) fn band() -> Vec<Command> {
         // now four visibly different figures rather than four attempts at the
         // same one. The old note's fear was of near-identical art, and the way
         // to honour it is to check the art is not near-identical, which the
-        // variant docs in `crate::icons::catalog` do pairwise and in writing.
+        // variant docs in `pdfcer_gui_icons::catalog` do pairwise and in writing.
         //
         // ⇒ Same shape this project keeps finding, recorded rather than quietly
         // reversed: **a reason that was true when written, is checked by nobody,
@@ -66,7 +66,7 @@ pub(super) fn band() -> Vec<Command> {
         // measurements.
         //
         // The variant doc names the neighbour it must survive and it is not on
-        // this tab: [`crate::icons::Icon::ShapeEllipse`], whose bare circle is
+        // this tab: [`pdfcer_gui_icons::Icon::ShapeEllipse`], whose bare circle is
         // this one's outer ring to within a unit. The ring therefore carries no
         // difference at all and both cues are interior — the centre dot, which a
         // markup ellipse has no reason to draw, and the spoke, which is the
@@ -83,7 +83,7 @@ pub(super) fn band() -> Vec<Command> {
         // ring — so closure is what separates it from Length's open run, which
         // sits directly beside it and is meant to be read as the contrast.
         //
-        // Dashed separates it from [`crate::icons::Icon::ShapePolygon`], the
+        // Dashed separates it from [`pdfcer_gui_icons::Icon::ShapePolygon`], the
         // solid irregular closed outline on the Markup tab. Solid means "an
         // annotation you author by clicking corners"; dashed means "a route
         // traced round something already on the page". A measurement path is not
@@ -102,10 +102,10 @@ pub(super) fn band() -> Vec<Command> {
         // tooltip makes about a pipe, a cable or a kerb line. Open where
         // Perimeter closes, and the two sit adjacent so that contrast is the
         // first thing an operator sees; curved where
-        // [`crate::icons::Icon::ShapePolyline`] is angular, because vertices are
+        // [`pdfcer_gui_icons::Icon::ShapePolyline`] is angular, because vertices are
         // what that glyph is about and a cable run has none.
         //
-        // Its dangerous neighbour is [`crate::icons::Icon::ShapeInk`] — one
+        // Its dangerous neighbour is [`pdfcer_gui_icons::Icon::ShapeInk`] — one
         // irregular flowing stroke spanning the tile, no baseline, no
         // periodicity, which describes both glyphs exactly. **The entire
         // difference is the two terminator ticks.** Freehand ink has no ends
@@ -132,7 +132,7 @@ pub(super) fn band() -> Vec<Command> {
         // doc says so deliberately.** The tool is linear between parallels and
         // angular between lines that meet. Drawing the parallel case would mean
         // two parallels with a dimension across them, which is
-        // [`crate::icons::Icon::Measure`]'s job and would put a near-identical
+        // [`pdfcer_gui_icons::Icon::Measure`]'s job and would put a near-identical
         // band back into this group — the exact outcome the share above was
         // dissolved to escape. The angled case is the one with a shape of its
         // own and the one nothing else on the tab can express, so it is the one
@@ -140,10 +140,10 @@ pub(super) fn band() -> Vec<Command> {
         // both: covering both is how the group became one picture in the first
         // place.
         //
-        // Apart from [`crate::icons::Icon::ShapePolyline`], the other
+        // Apart from [`pdfcer_gui_icons::Icon::ShapePolyline`], the other
         // bare-strokes-at-vertices glyph, by the arc (nothing in the shapes
         // family draws one) and by having ONE vertex where that one needs three
-        // to read as a chain. Apart from [`crate::icons::Icon::ShapeArrow`], the
+        // to read as a chain. Apart from [`pdfcer_gui_icons::Icon::ShapeArrow`], the
         // other single-vertex glyph, because its second mark is a chevron head
         // and this one's is a curve.
         command("measure.two_line", t::measure_two_line(), 602)
@@ -182,7 +182,7 @@ pub(super) fn band() -> Vec<Command> {
         // this gesture'."* That was a true statement about the catalogue and it
         // is no longer true — `check` was adopted from the outside review of
         // 2026-09-03 — so the refusal is **spent rather than overturned**, the
-        // same way [`crate::icons::Icon::Pages`] and the Attachments paperclip
+        // same way [`pdfcer_gui_icons::Icon::Pages`] and the Attachments paperclip
         // record. The note is rewritten rather than deleted because the reader
         // who finds a bare `.with_icon("check")` here with no history will
         // eventually re-derive the wrong lesson from it.
@@ -225,7 +225,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // The tick's two limbs are deliberately UNEQUAL — a short down-stroke
         // and a long up-stroke — because evened out it reads as
-        // [`crate::icons::Icon::ChevronRight`] or a bare `>` at 16 px. The
+        // [`pdfcer_gui_icons::Icon::ChevronRight`] or a bare `>` at 16 px. The
         // asymmetry is the cue, not styling. And it could not have been a text
         // glyph in any case: `text::glyphs` measures `✓` U+2713 **absent** from
         // the shipped font stack, so this concept had no character fallback —
@@ -244,7 +244,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // **The borrow of `list` ended**, and what it was costing is worth
         // stating because the borrow was defensible right up until it was not.
-        // `list` — [`crate::icons::Icon::ManageList`], three equal rules — is a
+        // `list` — [`pdfcer_gui_icons::Icon::ManageList`], three equal rules — is a
         // glyph of ACTION rather than of SUBJECT: it says "here is a set of
         // named things to manage", and it was shared with
         // `edit.form_manage_fields` on exactly that footing. The cost was that
@@ -262,7 +262,7 @@ pub(super) fn band() -> Vec<Command> {
         // drafting standard is exactly what a dimension group is.
         //
         // Three separations the variant doc names, all worth keeping:
-        // from [`crate::icons::Icon::Measure`] by having NO enclosing band and
+        // from [`pdfcer_gui_icons::Icon::Measure`] by having NO enclosing band and
         // NO graduated ladder (a ruler is subdivided where a dimension is
         // terminated); from `list`'s three equal rules by the UNEQUAL row
         // lengths, with the stub past the lower tick doing the "and more" work

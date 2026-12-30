@@ -6,7 +6,7 @@
 
 use egui_shell::manifest::{Item, RailFold, RailGroup};
 
-use crate::text::ribbon as t;
+use pdfcer_gui_base::text::ribbon as t;
 
 /// The rail's groups, top to bottom.
 #[must_use]

@@ -44,6 +44,6 @@ pub(super) fn text(heading: &Heading) -> PhoneText<'_> {
         subtitle: &heading.subtitle,
         more: t::MORE,
         all_tools: t::ALL_TOOLS,
-        all_tools_icon: Some(pdfcer_gui_base::icons::Icon::Grid.name()),
+        all_tools_icon: Some(pdfcer_gui_icons::Icon::Grid.name()),
     }
 }

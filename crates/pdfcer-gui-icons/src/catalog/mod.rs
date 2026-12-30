@@ -435,7 +435,7 @@ pub enum Icon {
     /// This variant **retires a recorded decision**. `view.panel_pages`
     /// carried a note reading "No icon, and that is a decision rather than
     /// an omission — there is no `document` (or `pages`) key in
-    /// `crate::icons::catalog`, and naming one would draw the catalogue's
+    /// `crate::catalog`, and naming one would draw the catalogue's
     /// deliberate visible slashed mark". That was true and is now spent: the
     /// key exists. The note has been rewritten at the registration rather
     /// than left standing as though its premise still held.

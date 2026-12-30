@@ -119,8 +119,6 @@ pub mod phone;
 /// Printing's wording — the print dialog's and Printer's marks…' — lives with
 /// its logic in `pdfcer-gui-print` and is re-exported here.
 pub use pdfcer_gui_print::text::{print, printmarks, running};
-/// The left rail's own words — O123 part 7.
-pub mod rail;
 /// The ribbon's structural strings: tab labels and questions, group
 /// captions, mode labels. Consumed by `pdfcer_gui::shell::manifest`.
 pub mod ribbon;
@@ -464,8 +462,6 @@ pub mod protect;
 
 /// Every string the form-field pop-up shows.
 pub mod formfield;
-/// The Forms ▸ Style band's words.
-pub mod formlook;
 
 /// `1 field` / `4 fields`: a count with its noun, without a `{n} field(s)`
 /// in operator copy.

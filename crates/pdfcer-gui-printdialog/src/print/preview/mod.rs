@@ -19,8 +19,8 @@ use crate::print::ink;
 use crate::print::position;
 use crate::print::spooler::Job;
 use crate::text::print as t;
-use pdfcer_gui_base::icons::{self, Icon};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_icons::{self as icons, Icon};
 
 pub(super) use pdfcer_gui_base::printpreviewkey::{Overhang, PreviewKey};
 

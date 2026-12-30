@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 69 crate(s)
+- **MIT License** — used by 70 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7091,6 +7091,7 @@ Used by:
 - [pdfcer-gui-forms 0.1.0](https://crates.io/crates/pdfcer-gui-forms)
 - [pdfcer-gui-foundation 0.1.0](https://crates.io/crates/pdfcer-gui-foundation)
 - [pdfcer-gui-funnel 0.1.0](https://crates.io/crates/pdfcer-gui-funnel)
+- [pdfcer-gui-icons 0.1.0](https://crates.io/crates/pdfcer-gui-icons)
 - [pdfcer-gui-layers 0.1.0](https://crates.io/crates/pdfcer-gui-layers)
 - [pdfcer-gui-measure 0.1.0](https://crates.io/crates/pdfcer-gui-measure)
 - [pdfcer-gui-moves 0.1.0](https://crates.io/crates/pdfcer-gui-moves)
@@ -7653,7 +7654,7 @@ the following restrictions:
   ONE DIRECTORY IS DELIBERATELY ABSENT FROM THIS EPILOGUE, and the absence is
   not an oversight:
 
-  * `crates/pdfcer-gui-base/src/icons/assets/` — the operator's OWN art, under the
+  * `crates/pdfcer-gui-icons/src/assets/` — the operator's OWN art, under the
     project's own MIT licence, which the shipped `LICENSE` file already
     covers. Reproducing pdfcer's own grant under a heading saying "third party"
     would make this file say something untrue. The gate exempts a directory

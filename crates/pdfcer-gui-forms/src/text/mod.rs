@@ -14,7 +14,7 @@ pub mod formfield;
 /// This crate's `buttonaction` wording, over the shared catalog's.
 pub mod buttonaction;
 
-/// This crate's `formlook` wording, over the shared catalog's.
+/// The Forms ▸ Style band's words.
 pub mod formlook;
 
 /// This crate's `arrange` wording, over the shared catalog's.

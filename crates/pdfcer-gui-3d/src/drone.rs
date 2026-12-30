@@ -8,7 +8,7 @@
 //! back and its left and right strafes. `navwalk` reads them.
 
 use egui::{Painter, Pos2, Rect, Ui, Vec2};
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 /// The left stick's index in [`Drone::centres`].
 pub const LEFT: usize = 0;

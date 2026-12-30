@@ -98,7 +98,7 @@ fn popup(ui: &mut egui::Ui, filter: &mut PickFilter) {
                 // and miss — convention C7's "visible control, silently inert",
                 // in miniature.
                 let hit = ui.checkbox(&mut on, t_pick::class_label(class));
-                ui.add(crate::icons::image(ui, class_icon(class)));
+                ui.add(pdfcer_gui_icons::image(ui, class_icon(class)));
                 hit
             })
             .inner
@@ -125,8 +125,8 @@ fn popup(ui: &mut egui::Ui, filter: &mut PickFilter) {
 }
 
 /// The glyph for one class's row.
-const fn class_icon(class: PickClass) -> crate::icons::Icon {
-    use crate::icons::Icon;
+const fn class_icon(class: PickClass) -> pdfcer_gui_icons::Icon {
+    use pdfcer_gui_icons::Icon;
     match class {
         PickClass::Text => Icon::PickText,
         PickClass::Path => Icon::PickPath,

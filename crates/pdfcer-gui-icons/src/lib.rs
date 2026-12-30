@@ -1,4 +1,4 @@
-//! # icons — the SVG-path → tiny-skia → egui-texture icon pipeline
+//! # `pdfcer-gui-icons` — the SVG-path → tiny-skia → egui-texture icon pipeline
 //!
 //! Turns a set of hand-authored outline SVGs into tinted, DPI-correct egui
 //! images for the ribbon, the menus and any hand-drawn control. Nothing in
@@ -8,6 +8,8 @@
 //! report the one thing it cannot draw.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/icons/mod.md`.
+
+#![forbid(unsafe_code)]
 
 /// The optional two-colour icon set: which part of which glyph takes which
 /// accent, and the switch.

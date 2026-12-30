@@ -13,7 +13,7 @@
 
 use egui::{Sense, TextureHandle, Ui};
 use pdfcer_3d::Bounds;
-use pdfcer_gui_base::icons::Icon;
+use pdfcer_gui_icons::Icon;
 
 use crate::assembly::Assembled;
 use crate::text::panels::models as t;

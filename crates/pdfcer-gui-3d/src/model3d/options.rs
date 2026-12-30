@@ -15,7 +15,7 @@
 //! with the graphics card's switches (see [`super::card`]).
 
 use egui::{Rect, Ui, UiBuilder, Vec2};
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 use super::controls::INSET;
 use super::{ModelView, REGION_FIT, REGION_VIEW_PREFIX, phone};

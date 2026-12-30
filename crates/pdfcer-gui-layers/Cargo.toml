@@ -15,6 +15,8 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# pdfcer-gui-icons: the icon set and its painter.
+pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
 pdfcer-gui-treedrop = { path = "../pdfcer-gui-treedrop" }

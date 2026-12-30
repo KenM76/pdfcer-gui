@@ -16,7 +16,7 @@ use egui::Vec2;
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
 use crate::text::status as t;
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 use super::{ROW_HEIGHT_PTS, ZOOM_READOUT_WIDTH_PTS};
 

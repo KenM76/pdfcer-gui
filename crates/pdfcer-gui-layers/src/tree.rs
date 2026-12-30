@@ -223,12 +223,12 @@ impl Walker<'_> {
             egui::Vec2::splat(ui.spacing().icon_width),
             egui::Sense::hover(),
         );
-        crate::icons::paint_icon(
+        pdfcer_gui_icons::paint_icon(
             ui.painter(),
-            crate::icons::Icon::FontFolders,
+            pdfcer_gui_icons::Icon::FontFolders,
             rect,
             egui_shell::Theme::of(ui.ctx()).palette.text_muted,
-            crate::icons::IconWeight::Regular,
+            pdfcer_gui_icons::IconWeight::Regular,
         );
         let name = ui
             .add(

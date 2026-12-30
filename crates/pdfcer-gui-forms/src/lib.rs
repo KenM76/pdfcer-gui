@@ -20,6 +20,8 @@ pub mod canvas;
 pub mod dialogs;
 /// Cut, copy and paste of form fields through the app's clipboard slot.
 pub mod fieldclip;
+/// The Forms ▸ Style band: how the next placed field looks.
+pub mod formlookband;
 pub mod panel;
 /// Tab moves through what the operator clicked on.
 pub mod tabnav;

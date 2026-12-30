@@ -130,9 +130,9 @@ impl IconCache {
         // a zoom-dependent failure, and that is precisely why it is counted:
         // an unrecorded upload makes a two-upload frame look like a one-upload
         // frame, and the page raster left standing gets blamed for this.
-        crate::pressure::record_other(
+        pdfcer_gui_base::pressure::record_other(
             ctx,
-            crate::pressure::Surface::Icon,
+            pdfcer_gui_base::pressure::Surface::Icon,
             u32::try_from(image.width()).unwrap_or(u32::MAX),
             u32::try_from(image.height()).unwrap_or(u32::MAX),
         );

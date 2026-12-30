@@ -19,7 +19,7 @@ use crate::app::actions::Action;
 use crate::app::prefs::WheelPaging;
 use crate::app::state::OpenDoc;
 use crate::text::status as t;
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 
 /// How wide the editable page box is.
 const PAGE_BOX_WIDTH_PTS: f32 = 44.0;

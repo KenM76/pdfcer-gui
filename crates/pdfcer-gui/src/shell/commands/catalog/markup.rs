@@ -49,7 +49,7 @@ pub(super) fn band() -> Vec<Command> {
         // `text-squiggly` — that one is a periodic wave in a band under two text
         // lines and means "mark these words"; this one is an aperiodic full-tile
         // stroke and means "the path your hand took". See
-        // `crate::icons::Icon::ShapePolyline` and its two siblings.
+        // `pdfcer_gui_icons::Icon::ShapePolyline` and its two siblings.
         command("markup.polyline", t::markup_polyline(), 503)
             .with_icon("shape-polyline")
             .enabled_when("doc.pages"),
@@ -104,7 +104,7 @@ pub(super) fn band() -> Vec<Command> {
         // catalogue and it is no longer true — `finish-shape` and `check` were
         // both adopted from the outside review of 2026-09-03 — so the refusal is
         // **spent rather than overturned**, the same way
-        // [`crate::icons::Icon::Pages`] and the Attachments paperclip record.
+        // [`pdfcer_gui_icons::Icon::Pages`] and the Attachments paperclip record.
         // The note is rewritten rather than deleted, because a reader who finds
         // a bare `.with_icon("finish-shape")` here with no history will
         // eventually re-derive the wrong lesson from it.
@@ -116,7 +116,7 @@ pub(super) fn band() -> Vec<Command> {
         //   this band for a command that draws nothing — it *ends* the drawing —
         //   and would undermine the pairing argument the polyline and polygon
         //   glyphs above rest on. The new asset is deliberately close to
-        //   [`crate::icons::Icon::ShapePolyline`] and deliberately not it; see
+        //   [`pdfcer_gui_icons::Icon::ShapePolyline`] and deliberately not it; see
         //   the count cue below.
         // * **Naming a key that does not exist draws a visible slashed mark**, a
         //   placeholder arriving through the back door. Every key added in this
@@ -155,7 +155,7 @@ pub(super) fn band() -> Vec<Command> {
         // shorter and pushed up-left only to make room for the tick. **At 16 px
         // the surviving cue is the COUNT: one mark in the tile is Polyline, two
         // marks is Finish.** Do not enlarge the run to fill the tile. And it is
-        // not [`crate::icons::Icon::ShowPoints`], which puts square node boxes
+        // not [`pdfcer_gui_icons::Icon::ShowPoints`], which puts square node boxes
         // ON its run to mean "these points are aimable"; this run is bare,
         // because Finish is about the run being over and not about its vertices
         // being targets.

@@ -14,7 +14,7 @@
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
 use crate::text::status as t;
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 use pdfcer_gui_prefs::fit::FitMode;
 
 use super::REGION_FIT;

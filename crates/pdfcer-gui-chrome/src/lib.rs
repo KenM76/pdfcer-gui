@@ -17,3 +17,18 @@ pub mod commandregisters;
 
 /// Nine of the ribbon's tabs, as `egui_shell` values.
 pub mod ribbontabs;
+
+/// Drawing the left rail.
+pub mod rail;
+
+/// What is in the left rail.
+pub mod railmanifest;
+
+/// The documents this operator had open, on disk.
+pub mod recentfiles;
+
+/// Attaching the context menus to the command registry.
+pub mod menus_wiring;
+
+/// The chrome's own wording.
+pub mod text;

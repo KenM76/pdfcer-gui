@@ -201,7 +201,7 @@ pub fn baked(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::icons::{IconArt, IconWeight};
+    use crate::{IconArt, IconWeight};
 
     #[test]
     fn every_accent_names_shapes_the_asset_has() {
@@ -235,7 +235,7 @@ mod tests {
                 continue;
             };
             let art = IconArt::parse(icon.source()).expect("parses");
-            let whole = crate::icons::cache::plain(&art, icon, 32, IconWeight::Regular);
+            let whole = crate::cache::plain(&art, icon, 32, IconWeight::Regular);
             let wash_only = !coloured_only(icon).is_empty();
             let coloured = art.rasterize_with(32, IconWeight::Regular, |i| {
                 Some(if shapes.contains(&i) || art.marked(i) {
@@ -265,7 +265,7 @@ mod tests {
     fn the_highlight_band_is_washed_only_when_coloured() {
         let icon = Icon::ShapeHighlight;
         let art = IconArt::parse(icon.source()).expect("parses");
-        let plain = crate::icons::cache::plain(&art, icon, 48, IconWeight::Regular);
+        let plain = crate::cache::plain(&art, icon, 48, IconWeight::Regular);
         // NOT A THEME COLOUR: a test colour.
         let wash = egui::Color32::from_rgb(255, 255, 0);
         let coloured = art.rasterize_with(48, IconWeight::Regular, |i| {

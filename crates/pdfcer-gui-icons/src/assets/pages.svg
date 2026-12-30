@@ -10,7 +10,7 @@
        ★ This retires a recorded decision rather than merely filling a gap.
        `shell::commands`' registration of `view.panel_pages` carried a note reading
        "No icon, and that is a decision rather than an omission — there is no
-       `document` (or `pages`) key in `crate::icons::catalog`, and naming one would
+       `document` (or `pages`) key in `crate::catalog`, and naming one would
        draw the catalogue's deliberate visible slashed mark". That reasoning was
        sound and is now spent: the key exists, so the note has been rewritten to say
        so. A decision whose premise has been removed must not be left standing as

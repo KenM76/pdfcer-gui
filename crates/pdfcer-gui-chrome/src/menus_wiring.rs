@@ -16,8 +16,8 @@ pub fn attach(
     context_id: &str,
     conditions: &ConditionSet,
 ) -> Vec<HandlerToken> {
-    let mut sink = |name: &str, rect: egui::Rect| crate::diag::ui_rect(name, rect);
-    let mut icons = crate::icons::paint_ribbon_icon;
+    let mut sink = |name: &str, rect: egui::Rect| pdfcer_gui_base::diag::ui_rect(name, rect);
+    let mut icons = pdfcer_gui_icons::paint_ribbon_icon;
     ContextMenu::new()
         .reporting_rects_to(&mut sink)
         .with_icon_painter(&mut icons)
@@ -33,8 +33,8 @@ pub fn attach_custom(
     conditions: &ConditionSet,
     custom: &mut dyn FnMut(&mut egui::Ui, &str) -> Option<HandlerToken>,
 ) -> Vec<HandlerToken> {
-    let mut sink = |name: &str, rect: egui::Rect| crate::diag::ui_rect(name, rect);
-    let mut icons = crate::icons::paint_ribbon_icon;
+    let mut sink = |name: &str, rect: egui::Rect| pdfcer_gui_base::diag::ui_rect(name, rect);
+    let mut icons = pdfcer_gui_icons::paint_ribbon_icon;
     let mut rows =
         |ui: &mut egui::Ui, item: &egui_shell::menu::MenuCustomItem<'_>| custom(ui, item.kind);
     ContextMenu::new()

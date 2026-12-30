@@ -456,7 +456,7 @@ fn every_icon_key_a_command_names_resolves_to_real_art() {
             continue;
         };
         checked += 1;
-        if crate::icons::Icon::from_key(key).is_none() {
+        if pdfcer_gui_icons::Icon::from_key(key).is_none() {
             broken.push((command.id.as_str(), key));
         }
     }
@@ -483,13 +483,13 @@ fn every_icon_key_a_command_names_resolves_to_real_art() {
 #[test]
 fn a_plausible_but_absent_icon_key_does_not_resolve() {
     assert!(
-        crate::icons::Icon::from_key("new-documnet").is_none(),
+        pdfcer_gui_icons::Icon::from_key("new-documnet").is_none(),
         "`Icon::from_key` resolved a misspelling of a real key, so \
          `every_icon_key_a_command_names_resolves_to_real_art` would pass over \
          exactly the defect it exists to catch"
     );
     assert!(
-        crate::icons::Icon::from_key("new-document").is_some(),
+        pdfcer_gui_icons::Icon::from_key("new-document").is_some(),
         "…and the correctly-spelled key must resolve, or the assertion above is \
          satisfied by an `Icon::from_key` that resolves nothing at all"
     );

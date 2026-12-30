@@ -614,7 +614,7 @@ pub(super) fn band() -> Vec<Command> {
         // **Both clauses were checkable and both were false.**
         //
         // 1. **The art already exists and is an ORPHAN.** `document.svg` ships,
-        //    [`crate::icons::Icon::Document`] carries it, and that variant's own
+        //    [`pdfcer_gui_icons::Icon::Document`] carries it, and that variant's own
         //    doc says in as many words that *"no command names this key today,
         //    and the variant exists anyway"* — it is kept so
         //    `every_icon_parses` and its three siblings keep walking the art.
@@ -639,7 +639,7 @@ pub(super) fn band() -> Vec<Command> {
         //    pair as `properties properties fonts` against the mock's
         //    `document properties fonts` on the first run of its item phase.
         //
-        // The two glyphs separate the way [`crate::icons::Icon::Document`]'s
+        // The two glyphs separate the way [`pdfcer_gui_icons::Icon::Document`]'s
         // own doc says they do: `properties` is three slider rules, because it
         // is about the VALUES of what is selected; `document` is the page
         // itself, because this command's subject *is* the page.

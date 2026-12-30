@@ -9,7 +9,7 @@
 //! does its own job: centre on, or go to, the surface tapped.
 
 use egui::{Pos2, Rect, Ui, UiBuilder, Vec2};
-use pdfcer_gui_base::icons::Icon;
+use pdfcer_gui_icons::Icon;
 
 use super::ModelView;
 use crate::text::panels::modelnav as t;

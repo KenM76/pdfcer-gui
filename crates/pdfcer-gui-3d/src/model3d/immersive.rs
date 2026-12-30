@@ -9,8 +9,8 @@
 //! application's whole screen.
 
 use egui::{Rect, Ui, UiBuilder, Vec2};
-use pdfcer_gui_base::icons::{self, Icon};
 use pdfcer_gui_base::windowshape;
+use pdfcer_gui_icons::{self as icons, Icon};
 
 use super::ModelView;
 use super::nav::{REGION_GIMBAL, REGION_IMMERSIVE, REGION_WALK};

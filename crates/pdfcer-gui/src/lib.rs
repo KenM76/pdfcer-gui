@@ -46,8 +46,8 @@ pub use pdfcer_gui_base::viewer;
 #[cfg(feature = "signing")]
 pub use pdfcer_gui_base::sign;
 pub use pdfcer_gui_base::{
-    acrobat, diag, icons, ocr, ocrwidgets, pagedrag, pagetree, poster, redact, secret, stamps,
-    trust, units,
+    acrobat, diag, ocr, ocrwidgets, pagedrag, pagetree, poster, redact, secret, stamps, trust,
+    units,
 };
 /// The layer panel's wording, from the layers crate.
 pub use pdfcer_gui_layers::text::panels::layers as layer_text;

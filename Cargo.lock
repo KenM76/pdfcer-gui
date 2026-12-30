@@ -3299,6 +3299,7 @@ dependencies = [
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-icons",
  "pdfcer-gui-layers",
  "pdfcer-gui-measure",
  "pdfcer-gui-moves",
@@ -3352,6 +3353,7 @@ dependencies = [
  "pdfcer-annot",
  "pdfcer-core",
  "pdfcer-gui-base",
+ "pdfcer-gui-icons",
  "pdfcer-gui-prefs",
  "pdfcer-render",
  "pdfcer-threed",
@@ -3486,6 +3488,7 @@ dependencies = [
  "egui",
  "egui-shell",
  "pdfcer-gui-base",
+ "pdfcer-gui-icons",
  "pdfcer-settings",
 ]
 
@@ -3618,6 +3621,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-icons"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-gui-align",
+ "pdfcer-gui-base",
+ "pdfcer-render",
+]
+
+[[package]]
 name = "pdfcer-gui-layers"
 version = "0.1.0"
 dependencies = [
@@ -3630,6 +3644,7 @@ dependencies = [
  "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-icons",
  "pdfcer-gui-objects",
  "pdfcer-gui-treedrop",
  "pdfcer-model",
@@ -3842,6 +3857,7 @@ dependencies = [
  "pdfcer-gui-files",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-icons",
  "pdfcer-gui-ocrdialog",
  "pdfcer-gui-prefs",
  "pdfcer-gui-print",

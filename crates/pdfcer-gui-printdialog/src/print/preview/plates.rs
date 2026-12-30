@@ -26,9 +26,9 @@ use std::collections::VecDeque;
 use std::sync::{Arc, mpsc};
 
 use egui::Ui;
-use pdfcer_gui_base::icons::{self, Icon};
 use pdfcer_gui_base::printpreviewkey::PreviewKey;
 use pdfcer_gui_base::text::print as t;
+use pdfcer_gui_icons::{self as icons, Icon};
 use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::plates::Plates;
 use pdfcer_render::tiny_skia::Pixmap;

@@ -110,11 +110,6 @@ pub use pdfcer_gui_print::imposition;
 
 pub mod pressure;
 
-/// The icon set: SVG path data, a subset parser, a tiny-skia rasterizer and
-/// the painter `egui-shell`'s ribbon calls back into. Supplying that painter
-/// is what stops the ribbon falling back to text labels — see `icons::paint`.
-pub mod icons;
-
 /// Which optional-content groups the operator has hidden.
 pub mod layeroverride;
 
@@ -182,9 +177,6 @@ pub mod swatch;
 
 /// A restyle refused for a look pdfcer did not draw, held for the redraw offer.
 pub mod redrawoffer;
-
-/// Drawing the left rail.
-pub mod rail;
 
 /// The verbs that re-shape a page's own text.
 pub mod textverbs;
@@ -255,17 +247,11 @@ pub mod markuppalette;
 /// What a mode lets the canvas do.
 pub mod modecapability;
 
-/// The documents this operator had open, on disk.
-pub mod recentfiles;
-
 /// The View > Window verbs that change the shape of the window.
 pub use pdfcer_gui_readmode::shape as windowshape;
 
 /// Which ribbon groups give up their rows first.
 pub mod ribbonladder;
-
-/// What is in the left rail.
-pub mod railmanifest;
 
 /// What the status bar can afford to show when the window is narrow.
 pub mod statusfitting;
@@ -310,9 +296,6 @@ pub mod panelid;
 
 /// What File ▸ Export ▸ Word document… was asked to write.
 pub mod wordexport;
-
-/// Attaching the context menus to the command registry.
-pub mod menus_wiring;
 
 /// The keyboard-shortcuts reference window.
 pub mod shortcutsdialog;
@@ -441,9 +424,6 @@ pub mod layerorder;
 
 /// What the form-field placement dialog collects and remembers.
 pub mod formdraft;
-
-/// The Forms ▸ Style band: how the next placed field looks.
-pub mod formlookband;
 
 /// The ruler guides a document carries, and their on-disk spelling.
 pub mod guidemodel;

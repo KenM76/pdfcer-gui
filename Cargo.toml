@@ -140,6 +140,8 @@ members = [
     "crates/pdfcer-gui-xcut",
     # pdfcer-gui-chrome — the ribbon tabs, the dock file and the canvas cursor; above base.
     "crates/pdfcer-gui-chrome",
+    # pdfcer-gui-icons — the icon set and its painter; above base, below chrome.
+    "crates/pdfcer-gui-icons",
     # pdfcer-gui-settings — the Settings window; above base and files.
     "crates/pdfcer-gui-settings",
     # pdfcer-gui-shelldialogs — password, unsaved, diagnostics; above base.

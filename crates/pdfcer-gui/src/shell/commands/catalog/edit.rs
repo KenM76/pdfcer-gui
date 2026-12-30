@@ -33,7 +33,7 @@ pub(super) fn band() -> Vec<Command> {
         // picture — so the two failure modes are inventing a symbol nobody has
         // been taught, and drifting into a neighbour's.
         //
-        // 1. *It must not be a pilcrow-with-arrows.* [`crate::icons::Icon::Reflow`]
+        // 1. *It must not be a pilcrow-with-arrows.* [`pdfcer_gui_icons::Icon::Reflow`]
         //    carries the argument: `reflow.svg` is three naked rules, the third
         //    stopping short, with the wrap arrow hooking down from the right
         //    margin and back to the left — the carriage return every text
@@ -47,11 +47,11 @@ pub(super) fn band() -> Vec<Command> {
         // **A glyph of bare horizontal rules sits one small edit away from
         // two others**, and both near misses are named by the variant:
         //
-        // * [`crate::icons::Icon::ManageList`] — `list`, which this very band
+        // * [`pdfcer_gui_icons::Icon::ManageList`] — `list`, which this very band
         //   uses two registrations below — puts a small square beside each
         //   rule, because a list is an inventory of NAMED things. These rules
         //   must keep nothing beside them: they are prose.
-        // * [`crate::icons::Icon::Properties`] and [`crate::icons::Icon::Text`]
+        // * [`pdfcer_gui_icons::Icon::Properties`] and [`pdfcer_gui_icons::Icon::Text`]
         //   wrap their rules in a page frame, because they mean "a document".
         //   This one must stay UNFRAMED: what it acts on is a paragraph, not a
         //   file.
@@ -254,9 +254,9 @@ pub(super) fn band() -> Vec<Command> {
         // three concentric arcs with two free ends.
         //
         // **Two neighbours this glyph must never be redrawn toward**, both
-        // named by [`crate::icons::Icon::Attachment`]:
+        // named by [`pdfcer_gui_icons::Icon::Attachment`]:
         //
-        // * [`crate::icons::Icon::Combine`] — `link.svg`, the chain, and the
+        // * [`pdfcer_gui_icons::Icon::Combine`] — `link.svg`, the chain, and the
         //   near miss that actually matters, because both pictures mean *a
         //   thing fastened to a thing*. The chain is two CLOSED interlocking
         //   rings, symmetric, with no free ends: two files becoming one. The
@@ -265,7 +265,7 @@ pub(super) fn band() -> Vec<Command> {
         //   is exactly what the panel behind this button offers (attach one,
         //   save one out, remove one). Closing the curve for optical balance
         //   would make the picture say the opposite of what the command does.
-        // * [`crate::icons::Icon::ShapeInk`] — the set's other single unbroken
+        // * [`pdfcer_gui_icons::Icon::ShapeInk`] — the set's other single unbroken
         //   stroke, told apart by REGULARITY rather than by shape:
         //   `shape-ink.svg` is deliberately aperiodic with no baseline because
         //   it means "the path your hand took"; these arcs are concentric and
@@ -351,7 +351,7 @@ pub(super) fn band() -> Vec<Command> {
         // `shape-highlight`. That pass was right; this group was the
         // counter-example nobody went back for.
         //
-        // `form-field` is NOT re-pointed. [`crate::icons::Icon::FormField`]
+        // `form-field` is NOT re-pointed. [`pdfcer_gui_icons::Icon::FormField`]
         // belongs to `edit.form_text_field`, which keeps it; what changed is
         // that the other four stopped naming another command's glyph.
         //
@@ -367,20 +367,20 @@ pub(super) fn band() -> Vec<Command> {
         //   and `markup.finish` refusals are eventually settled — those are
         //   other registrations' to settle, and the same batch carries a
         //   separate `check` glyph for them. Its other near miss is
-        //   [`crate::icons::Icon::Signatures`], which is forbidden from being
+        //   [`pdfcer_gui_icons::Icon::Signatures`], which is forbidden from being
         //   a checkmark at all (a checkmark reads as VALIDATED, and pdfcer
         //   verifies nothing); that one is the mark itself on a rule, with no
         //   frame, where this is a box first and a mark second.
         // * `radio-button` — two circles about one centre and nothing else,
         //   which is what separates it from the set's other circles
-        //   ([`crate::icons::Icon::Search`] and the two zooms), each of which
+        //   ([`pdfcer_gui_icons::Icon::Search`] and the two zooms), each of which
         //   is a circle with a stem running off it. The inner mark is a
         //   RING, not a filled disc, even though a real radio button's
-        //   selected state is filled: [`crate::icons::Icon::Redact`]'s fill is
+        //   selected state is filled: [`pdfcer_gui_icons::Icon::Redact`]'s fill is
         //   the set's one semantic exception AND the icon pipeline's only
         //   coverage of the fill path, so borrowing it here would cost both.
         // * `drop-down` — the delicate pair is
-        //   [`crate::icons::Icon::ChevronDown`], which is not another
+        //   [`pdfcer_gui_icons::Icon::ChevronDown`], which is not another
         //   command's art but the ribbon's own split-button disclosure marker,
         //   so it can appear on the chrome of a neighbouring control in this
         //   very band. The FRAME is the whole cue: a bare chevron means "this
@@ -393,7 +393,7 @@ pub(super) fn band() -> Vec<Command> {
         //   line, against the square-cornered `form-field` and `drop-down`,
         //   because a field is a hole in the page and a button is an object on
         //   top of it. Its other collision is
-        //   [`crate::icons::Icon::Stamp`], which shares a base line at the
+        //   [`pdfcer_gui_icons::Icon::Stamp`], which shares a base line at the
         //   same height and separates on proportion alone: stamp is a tall
         //   stack read vertically, this is a wide slab.
         //
@@ -535,12 +535,12 @@ pub(super) fn band() -> Vec<Command> {
         //   for "a selection" and the detail that resolves first at 16 px. It
         //   carries none of `redact`'s two text rules above and below, because
         //   a selection need not be text. The dash is not decoration:
-        //   [`crate::icons::svg`] says in its own words that without it this
+        //   [`pdfcer_gui_icons::svg`] says in its own words that without it this
         //   glyph *is* `redact`, which is why `stroke-dasharray` stopped being
         //   an ignored attribute.
         // * `apply-redactions` is the bar with a tick struck against it — the
         //   mark is no longer a proposal, it has been carried out — and is
-        //   deliberately UNFRAMED where [`crate::icons::Icon::Redact`] wraps
+        //   deliberately UNFRAMED where [`pdfcer_gui_icons::Icon::Redact`] wraps
         //   its bar in a page outline. Arming puts a mark ON a page; applying
         //   is done to the whole document, so the bar floats free.
         //

@@ -4,7 +4,7 @@
 //! refusal, an undo or a redo shows here as in the file.
 
 use egui::{Rect, RichText, Ui, Vec2};
-use pdfcer_gui_base::icons::{self, Icon};
+use pdfcer_gui_icons::{self as icons, Icon};
 use pdfcer_threed::{ThreeDMeasureKind, ThreeDMeasurement, ThreeDSavedView};
 
 use super::ModelView;
