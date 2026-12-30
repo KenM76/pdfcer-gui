@@ -97,7 +97,7 @@ fn on_image(r: &Routed<'_>) -> bool {
             r.point,
             r.map,
             PickFilter::none().with(PickClass::Image, true),
-            pdfcer_gui_base::smartselect::scope(r.ctx, r.page_index),
+            crate::smartselect::scope(r.ctx, r.page_index),
         )
         .is_some()
     })

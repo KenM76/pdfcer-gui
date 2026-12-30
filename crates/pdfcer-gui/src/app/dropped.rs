@@ -186,7 +186,7 @@ fn place(
             // ui-text-exempt: diagnostic trace, never displayed.
             "drop-declined reason=mode-cannot-place-here".to_owned()
         });
-        crate::app::status::decline::record_mode_refusal(
+        pdfcer_gui_statusbar::decline::record_mode_refusal(
             crate::text::clipboard::ModeRefusal::DropPicture,
         );
         return;

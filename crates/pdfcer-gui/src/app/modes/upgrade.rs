@@ -9,7 +9,7 @@
 use egui_shell::dock::{DockLayout, PanelId};
 use egui_shell::layout::LayoutDocument;
 
-use crate::panels::Panel;
+use pdfcer_gui_base::panelid::Panel;
 
 /// O301: the right side's object list shares the inspector's tab bar.
 const ONE_INSPECTOR_BAR: &str = "one-inspector-bar";

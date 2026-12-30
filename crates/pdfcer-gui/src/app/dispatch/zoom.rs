@@ -84,7 +84,7 @@ pub(crate) fn dispatch(
                     app.prefs.max_zoom_percent,
                     actions,
                 );
-                crate::app::status::decline::record(outcome);
+                pdfcer_gui_statusbar::decline::record(outcome);
             }
         }
         // Arms; does not act. The canvas disarms it when the drag ends,

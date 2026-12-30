@@ -1,7 +1,7 @@
 //! # `text::panels::attachments` — every string the Attachments panel shows
 //!
 //! One area of the catalog described in [`crate::text`]'s header, covering
-//! `pdfcer_gui::panels::attachments` and the three apply arms in
+//! `pdfcer_gui_panels::attachments` and the three apply arms in
 //! `pdfcer_gui_attachments::attachments` that report what those verbs did.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/attachments.md`.

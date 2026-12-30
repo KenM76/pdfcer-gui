@@ -1,0 +1,56 @@
+# pdfcer-gui-panels: the dock's panel bodies, the one entry point a dock
+# calls, and the state the panels keep between frames.
+#
+# Sits above the canvas and the feature crates whose panels it orders, never
+# on `pdfcer-gui`.
+[package]
+name = "pdfcer-gui-panels"
+description = "The pdfcer-gui dock panels: Properties, Align, Attachments, Comments and the panel host."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The Models list offers View and Save as mesh; forwarded from `pdfcer-gui/3d`.
+3d = []
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
+pdfcer-gui-align = { path = "../pdfcer-gui-align" }
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-attachments = { path = "../pdfcer-gui-attachments" }
+pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
+pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
+pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
+pdfcer-gui-docprops = { path = "../pdfcer-gui-docprops" }
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
+pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
+pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
+pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
+pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
+pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
+pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
+pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+egui-shell.workspace = true
+egui.workspace = true
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-annot.workspace = true
+pdfcer-attach.workspace = true
+pdfcer-dimension.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-model.workspace = true
+pdfcer-threed.workspace = true
+pdfcer-vector.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }

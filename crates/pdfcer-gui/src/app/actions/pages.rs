@@ -60,7 +60,7 @@ pub(crate) fn page_doc(doc: &mut OpenDoc) -> PageDoc<'_> {
 /// Apply one page verb; the Pages panel's picks follow the edit.
 pub(super) fn apply(
     doc: &mut OpenDoc,
-    panels: &mut crate::panels::PanelsState,
+    panels: &mut pdfcer_gui_panels::PanelsState,
     action: PageAction,
     policy: PagePolicy,
 ) {

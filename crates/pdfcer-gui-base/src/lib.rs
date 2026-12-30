@@ -64,10 +64,6 @@ pub mod pagetree;
 /// so zoom stops there instead of showing an error.
 pub mod rasterceiling;
 
-/// The ground outside the sheet: the box to rasterize so an object past the
-/// page edge is painted.
-pub mod rasterhalo;
-
 /// The window's rectangle in PDF user space: the region tier's one conversion.
 pub mod rasterregion;
 
@@ -199,14 +195,8 @@ pub mod editdisclosure;
 /// The region names the print dialog publishes for the driving harness.
 pub use pdfcer_gui_print::printregions;
 
-/// The reach allow-list.
-pub mod reachregister;
-
 /// The overprint default's reading of a document, walked off the UI thread.
 pub mod overprintseed;
-
-/// Does this document reach outside itself?
-pub mod reachout;
 
 /// Making pdfcer the program Windows opens a PDF with.
 pub mod assoc;
@@ -214,14 +204,8 @@ pub mod assoc;
 /// Where an annotation's artwork actually sits.
 pub mod annotquad;
 
-/// Which surface this frame's gesture belongs to.
-pub mod pasteboard;
-
 /// What rides along when a resize scales something.
 pub mod scaling;
-
-/// From glyph cells to the boxes a text selection shows.
-pub mod textselbands;
 
 /// The pure arithmetic behind panning and zooming.
 pub mod viewgeometry;
@@ -250,12 +234,6 @@ pub mod modecapability;
 /// The View > Window verbs that change the shape of the window.
 pub use pdfcer_gui_readmode::shape as windowshape;
 
-/// Which ribbon groups give up their rows first.
-pub mod ribbonladder;
-
-/// What the status bar can afford to show when the window is narrow.
-pub mod statusfitting;
-
 /// The one description of a page object.
 pub mod objectsummary;
 
@@ -270,9 +248,6 @@ pub mod annotkind;
 
 /// What a click is allowed to land on.
 pub mod pick;
-
-/// Where the pick filter is kept between runs.
-pub mod pickstore;
 
 /// The worded decline: a refused command's sentence and its lifetime.
 pub mod declined;
@@ -297,9 +272,6 @@ pub mod panelid;
 /// What File ▸ Export ▸ Word document… was asked to write.
 pub mod wordexport;
 
-/// The keyboard-shortcuts reference window.
-pub mod shortcutsdialog;
-
 /// The Settings row for the default PDF application.
 pub mod defaultappsetting;
 
@@ -318,14 +290,8 @@ pub mod snapshotbox;
 /// What the snapshot region's commands raise for the action layer.
 pub mod regionaction;
 
-/// The overlay colour roles the canvas registers with the theme.
-pub mod overlayroles;
-
 /// Where a note popup sits and what it holds, as values.
 pub mod notepopupmodel;
-
-/// The node marks drawn over a selected path.
-pub mod anchormarks;
 
 /// One page decomposed into selectable objects, parts and nodes.
 pub mod objectprovider;
@@ -333,17 +299,8 @@ pub mod objectprovider;
 /// The seam a hit-testable content model plugs into.
 pub mod canvastarget;
 
-/// How deep the last click reached, and how deep it could have.
-pub mod pickdepth;
-
 /// A selection as four integers, never a position.
 pub mod selectionidentity;
-
-/// Click selects the whole thing; double-click goes inside it.
-pub mod smartselect;
-
-/// The right-click route to one line of a text block.
-pub mod runmenu;
 
 /// The one module that knows `pdfcer-print` exists.
 pub use pdfcer_gui_print::printspooler;
@@ -473,9 +430,6 @@ pub mod entry;
 
 /// What a corner drag on a ce dimension or ink mark asks for.
 pub mod vertexintent;
-
-/// A freehand mark's points, addressed per stroke and flat at once.
-pub mod inkaddress;
 
 /// A file chosen for the page: a raster picture or a vector drawing.
 pub mod picture;

@@ -7,7 +7,7 @@
 
 use egui_shell::theme::Theme;
 
-use crate::text::about as t;
+use pdfcer_gui_chrome::text::about as t;
 
 /// The region this window's body publishes, so a driven check can find it.
 pub const REGION_BODY: &str = "dialog:about"; // ui-text-exempt: trace region name, never displayed
@@ -229,7 +229,7 @@ fn component(ui: &mut egui::Ui, name: &str, version: &str, rev: &str, committed:
 
 /// Draw one attribution: what it is, who made it, where from, and on what
 /// terms.
-fn attribution(ui: &mut egui::Ui, theme: &Theme, a: &crate::text::about::Attribution) {
+fn attribution(ui: &mut egui::Ui, theme: &Theme, a: &pdfcer_gui_chrome::text::about::Attribution) {
     ui.label(a.component);
     ui.label(egui::RichText::new(a.creator).color(theme.palette.text_muted));
     ui.label(egui::RichText::new(a.origin).color(theme.palette.text_muted));
@@ -389,7 +389,7 @@ mod tests {
     #[test]
     fn the_dialog_has_something_to_attribute() {
         assert!(
-            !crate::text::about::attributions().is_empty(),
+            !pdfcer_gui_chrome::text::about::attributions().is_empty(),
             "About is on the ribbon with an empty attribution list"
         );
     }

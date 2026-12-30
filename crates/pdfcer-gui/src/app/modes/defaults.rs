@@ -10,7 +10,7 @@
 
 use egui_shell::dock::{Column, DockLayout, PanelCatalog, PanelId, SideLayout, Stack};
 
-use crate::panels::Panel;
+use pdfcer_gui_base::panelid::Panel;
 
 /// **Panel ids the defaults name that this build does not register, and
 /// why.**
@@ -27,7 +27,7 @@ pub const ABSENT_PANELS: &[(&str, &str)] = &[
     // an entry here — it belongs in `crate::shell::manifest::PLANNED`, and
     // `crate::app::PdfcerApp::new`'s panel registry will not accept the id
     // until a `View ▸ Panels` control references a registered command. See
-    // `crate::panels::pages`' header for the exact lines.
+    // `pdfcer_gui_pages`' header for the exact lines.
     //
     // **A reason recorded from the wrong end is worse than no entry at
     // all.** *"Annotation authoring does not exist yet, so neither does the
@@ -223,7 +223,7 @@ fn spec(mode_id: &str) -> ModeSpec {
                 // it cannot be closed at all.
                 //
                 // The panel's live controls did not go with it. They are in
-                // `crate::panels::properties::tool`, one stack down, which is
+                // `pdfcer_gui_panels::properties::tool`, one stack down, which is
                 // the whole of the operator's *"everything can be in object
                 // and properties."*
                 vec![
@@ -312,7 +312,7 @@ fn spec(mode_id: &str) -> ModeSpec {
                     // is `edit.redact`, in Security ▸ Protect, which Read and
                     // Review do not show. A mode that mounted this panel could
                     // not reopen it after closing it — the trap
-                    // `crate::panels::Panel::Forms` had to be moved off Edit to
+                    // `pdfcer_gui_base::panelid::Panel::Forms` had to be moved off Edit to
                     // escape, arriving here from the other direction.
                     Panel::Redact.command_id(),
                     // Dimension groups, after Redact, and the ordering is not
@@ -332,7 +332,7 @@ fn spec(mode_id: &str) -> ModeSpec {
                     // *Only here* — its toggle is `edit.attachments`, on the
                     // Edit tab, and Read and Review are not shown that tab. A
                     // mode that mounted this panel could not reopen it after
-                    // closing it, which is the trap `crate::panels::Panel::Forms`
+                    // closing it, which is the trap `pdfcer_gui_base::panelid::Panel::Forms`
                     // had to move off Edit to escape.
                     Panel::Attachments.command_id(),
                     // Document properties, last of the detail stack.

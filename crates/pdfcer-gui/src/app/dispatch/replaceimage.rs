@@ -3,36 +3,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/replaceimage.md`.
 
-use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
-use pdfcer_vector::{ImageSource, VectorObject};
+use pdfcer_gui_objects::replaceable::{ID, replaceable_image};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};
-use crate::app::state::{OpenDoc, Status};
-use pdfcer_gui_base::selectionidentity::SelectionLevel;
-
-/// The command id.
-pub(crate) const ID: &str = "format.replace_image";
-
-/// The page and page object a Replace acts on: the Object rung, exactly one
-/// page object selected, and that object an image the engine can replace — an
-/// image XObject or an inline image, never a form XObject.
-#[must_use]
-pub(crate) fn replaceable_image(doc: &OpenDoc) -> Option<(usize, usize)> {
-    if doc.selection.level() != SelectionLevel::Object || doc.selection.entries().len() != 1 {
-        return None;
-    }
-    let page = doc.selection.entries().first()?.page;
-    let [object] = doc.selection.object_indices_on(page)[..] else {
-        return None;
-    };
-    let provider = doc.page_objects()?;
-    let model = provider.page_objects_model(page)?;
-    match model.objects.get(object)? {
-        VectorObject::Image(img) if img.source != ImageSource::Form => Some((page, object)),
-        _ => None,
-    }
-}
+use crate::app::state::Status;
 
 /// Pick a file, import it, and queue the replacement; a drawing is refused
 /// with a status sentence, a failed import with the importer's.

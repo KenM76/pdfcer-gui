@@ -406,7 +406,7 @@ pub const fn text_unreadable() -> &'static str {
 // faces the document does NOT contain, which turned one combo box into a
 // two-group control with a disclosure of its own — and the strings for it were
 // then the largest single subject in this file, on a surface that is drawn by
-// `pdfcer_gui::panels::properties::face` and consumed by two separate callers.
+// `pdfcer_gui_properties::face` and consumed by two separate callers.
 //
 // Moved rather than duplicated, and the doc comments moved with them. This
 // project's salvage rule is that a doc comment is usually the record of a
@@ -532,7 +532,7 @@ pub const fn text_colour_not_plain() -> &'static str {
 // `pdfcer-core`, verbatim and unchanged: *"Do not grey out a bold button. Offer
 // it, and surface the disclosure when synthesis fires."*
 //
-// `pdfcer_gui::panels::properties::text`'s header carries the fuller argument and it
+// `pdfcer_gui_textedit::props::text`'s header carries the fuller argument and it
 // survives this work intact. What changes is only **which sentence the hover
 // carries**, and that is exactly the right size of change: R83 asks that the
 // operator be able to know before the gesture, not that every foreseeable

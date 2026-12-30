@@ -1,7 +1,7 @@
 //! # `text::forms` — every string the Forms panel shows
 //!
 //! One area of the catalog described in [`crate::text`]'s header, covering
-//! `pdfcer_gui::panels::forms` — the panel that lists an `/AcroForm`'s fields
+//! `pdfcer_gui_forms::panel` — the panel that lists an `/AcroForm`'s fields
 //! and lets an operator **fill** them.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/forms/mod.md`.

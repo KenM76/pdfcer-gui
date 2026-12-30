@@ -269,7 +269,7 @@ pub fn apply(doc: &mut OpenDoc, funnel: Funnel<EditError>, action: DimensionActi
             dy,
         } => verbs::move_vertex(doc, dimension, index, dx, dy),
         // The one arm in this file that touches no document. See the variant:
-        // it exists because the canvas cannot reach `app::status::decline`, and
+        // it exists because the canvas cannot reach `pdfcer_gui_statusbar::decline`, and
         // a corner drag that is refused with no sentence is the founding defect
         // of this project wearing a new grip.
         A::DeclineVertexEdit { why } => (funnel.decline)(Declined::VertexEditRefused(why)),

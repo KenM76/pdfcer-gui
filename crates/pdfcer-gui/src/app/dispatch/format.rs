@@ -122,11 +122,8 @@ pub(crate) fn dispatch(
                     author_markup: caps.author_markup,
                     selected_field: doc.selected_field.as_ref(),
                     field_set: &doc.field_set,
-                    field_refused: crate::panels::properties::formfield::refuses_delete(doc),
-                    annot_refused: crate::panels::properties::annotdelete::refuses(
-                        doc,
-                        &doc.selection,
-                    ),
+                    field_refused: pdfcer_gui_properties::formfield::refuses_delete(doc),
+                    annot_refused: pdfcer_gui_properties::annotdelete::refuses(doc, &doc.selection),
                     selection: &doc.selection,
                 };
                 match pdfcer_gui_canvas::deleting::route(&ask) {
@@ -220,7 +217,7 @@ pub(crate) fn dispatch(
                     // this arm runs, so the decline would be discarded on the
                     // frame it was written. `InsideFormRefusal`'s own doc
                     // carries the variant-per-fact rule.
-                    None => crate::app::status::decline::record_inside_form(
+                    None => pdfcer_gui_statusbar::decline::record_inside_form(
                         crate::text::status::InsideFormRefusal::NoContainingForm,
                     ),
                 }
@@ -299,7 +296,7 @@ pub(crate) fn dispatch(
                 // never pointed.
                 let resolved = {
                     let targets = doc.page_objects();
-                    pdfcer_gui_base::runmenu::resolve(ctx, targets.as_deref(), page)
+                    pdfcer_gui_canvas::runmenu::resolve(ctx, targets.as_deref(), page)
                 };
                 if let Some((object, run)) = resolved {
                     doc.selection
@@ -388,13 +385,13 @@ pub(crate) fn dispatch(
                                 runs: merge.runs,
                             },
                         )),
-                        Some(why) => crate::app::status::decline::record_run_merge(
+                        Some(why) => pdfcer_gui_statusbar::decline::record_run_merge(
                             RunMergeRefusal::of_vector(&why),
                         ),
                     },
-                    None => {
-                        crate::app::status::decline::record_run_merge(RunMergeRefusal::NeedsTwoRuns)
-                    }
+                    None => pdfcer_gui_statusbar::decline::record_run_merge(
+                        RunMergeRefusal::NeedsTwoRuns,
+                    ),
                 }
             }
         }
@@ -409,7 +406,7 @@ pub(crate) fn dispatch(
             if let Status::Open(doc) = &app.status {
                 match pdfcer_gui_canvas::runsplit::press(doc) {
                     Ok(split) => actions.push(split),
-                    Err(why) => crate::app::status::decline::record_run_split(why),
+                    Err(why) => pdfcer_gui_statusbar::decline::record_run_split(why),
                 }
             }
         }
@@ -424,8 +421,8 @@ pub(crate) fn dispatch(
         "format.move_to_layer" => {
             if let Status::Open(doc) = &app.status {
                 match crate::app::actions::layerassign::operand(doc) {
-                    Ok(_) => crate::panels::properties::layer::open_window(ctx),
-                    Err(why) => crate::app::status::decline::record_layer(why),
+                    Ok(_) => pdfcer_gui_layers::properties::open_window(ctx),
+                    Err(why) => pdfcer_gui_statusbar::decline::record_layer(why),
                 }
             }
         }
@@ -455,7 +452,7 @@ pub(crate) fn dispatch(
                     // the engine documents as impossible). All three mean the
                     // same thing to the operator — this verb had no operand —
                     // and the sentence tells them where to click to make one.
-                    None => crate::app::status::decline::record_unshare(
+                    None => pdfcer_gui_statusbar::decline::record_unshare(
                         crate::text::unshare::UnshareRefusal::NothingInAForm,
                     ),
                 }

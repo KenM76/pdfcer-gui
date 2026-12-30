@@ -314,6 +314,37 @@ pub mod vertexroute;
 // paths that route through it.
 pub mod zoom;
 
+/// The right-click route to one line of a text block.
+pub mod runmenu;
+
+/// The node marks drawn over a selected path.
+pub mod anchormarks;
+
+/// Click selects the whole thing; double-click goes inside it.
+pub mod smartselect;
+
+/// A freehand mark's points, addressed per stroke and flat at once.
+pub mod inkaddress;
+
+/// From glyph cells to the boxes a text selection shows.
+pub mod textselbands;
+
+/// Where the pick filter is kept between runs.
+pub mod pickstore;
+
+/// How deep the last click reached, and how deep it could have.
+pub mod pickdepth;
+
+/// The overlay colour roles the canvas registers with the theme.
+pub mod overlayroles;
+
+/// The ground outside the sheet: the box to rasterize so an object past the
+/// page edge is painted.
+pub mod rasterhalo;
+
+/// Which surface this frame's gesture belongs to.
+pub mod pasteboard;
+
 /// **Drawing the canvas** — the scroll area, the pages in it and the
 /// geometry a frame hands back. Split out on 2026-08-29 when this file hit
 /// R2's ceiling for the second time in one day; its header carries why the

@@ -701,7 +701,7 @@ impl PdfcerApp {
                 0.0, 0.0, width_pt, height_pt,
             )),
             // The reading travels the whole way. It was chosen in
-            // `crate::panels::docprops`, carried through `Action`, parked in
+            // `pdfcer_gui_docprops`, carried through `Action`, parked in
             // the intent while the operator answered about their edits, and is
             // handed to the loader here — with no step in between able to
             // supply a default. That chain is the feature; a

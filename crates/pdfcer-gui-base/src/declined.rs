@@ -4,7 +4,7 @@
 //! owes that sentence ([`Declined::still_true`]). The store, the recorders and
 //! the status-bar slot are `pdfcer_gui::app::status::decline`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/status/decline.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-statusbar/decline.md`.
 
 mod fresh;
 mod line;

@@ -50,7 +50,7 @@ pub enum Refusal {
     /// whole point: something *is* selected, the operator can see its outline,
     /// and answering "nothing selected" would be a flat contradiction of what
     /// is on screen. This is the refusal that has an explanation to give, and
-    /// `app::status::decline` gives it.
+    /// `pdfcer_gui_statusbar::decline` gives it.
     ///
     ///
     /// It said: *"[`pdfcer_vector::FormLeaf::is_editable`] is `false` for

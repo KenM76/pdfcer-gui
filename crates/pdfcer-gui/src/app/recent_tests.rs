@@ -256,7 +256,7 @@ fn a_default_store_points_nowhere_and_writes_nothing() {
 /// **Opening a document records it; failing to open one does not.**
 #[test]
 fn opening_a_document_records_it_and_a_failed_open_does_not() {
-    use crate::panels::objects::test_support::engine_fixture;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     let mut app = crate::app::PdfcerApp::new();
     assert!(
@@ -298,7 +298,7 @@ fn the_recent_command_opens_the_parked_choice_or_the_newest_reachable() {
     // is where per-frame UI state lives.
     let ctx = egui::Context::default();
     use crate::app::actions::Action;
-    use crate::panels::objects::test_support::engine_fixture;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     let mut app = crate::app::PdfcerApp::new();
     let four = engine_fixture("pageops/four-pages.pdf");

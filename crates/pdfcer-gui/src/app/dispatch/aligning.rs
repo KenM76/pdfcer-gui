@@ -9,7 +9,7 @@ use pdfcer_gui_align::pdfcer_align::Place;
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::panels::align;
+use pdfcer_gui_panels::align;
 
 /// Where each command lines the selection up, across and down.
 fn places(id: &str) -> Option<(Option<Place>, Option<Place>)> {

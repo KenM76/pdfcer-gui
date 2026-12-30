@@ -7,7 +7,7 @@ pub use pdfcer_gui_base::text::panels::*;
 // THERE IS NO "pdfcer cannot check whether these signatures are valid"
 // SENTENCE HERE, AND ONE MUST NOT BE ADDED BACK.
 //
-// `signature::verify_all_with_trust` is wired into `pdfcer_gui::panels::signatures`
+// `signature::verify_all_with_trust` is wired into `pdfcer_gui_signdialog::signatures`
 // (`crate::trust::examine`), so any such sentence is false. ⚠ **A denial of an
 // engine capability is the most expensive shape of prose this project has: it
 // is true when written, it has a shelf life measured in hours, and it sits

@@ -202,7 +202,7 @@ mod tests {
     /// The fixture is built by hand, because `decompose` over a content
     /// stream produces NO runs: [`TextObject::runs`] is empty when no run
     /// could be laid out, and the resolver-only entry points have no `/Font`
-    /// resources to lay one out with. That is why `pdfcer_gui::panels::objects::provider_tests`'s two
+    /// resources to lay one out with. That is why `pdfcer_gui_objects::provider_tests`'s two
     /// text fixtures assert `part_count(0) == text_run_count(0)` without ever
     /// naming a number.
     fn text_object(runs: Vec<TextRun>) -> ObjectModelProvider {

@@ -272,7 +272,7 @@ pub(super) fn band() -> Vec<Command> {
         // rather than measurements LISTED. That last one is the near pair to
         // watch, since both now live on this tab.
         //
-        // The panel this opens (`crate::panels::Panel::DimensionGroups`) wears
+        // The panel this opens (`pdfcer_gui_base::panelid::Panel::DimensionGroups`) wears
         // the same key, so the tab and the button that raises it agree.
         command("measure.manage_groups", t::measure_manage_groups(), 611)
             .with_icon("dimension-groups")

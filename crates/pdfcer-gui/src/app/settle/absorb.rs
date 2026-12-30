@@ -295,7 +295,7 @@ impl Absorb for OpenDoc {
                         //
                         // * the sentence is the thing he asked us to stop
                         //   painting across his drawing, and its replacement is
-                        //   `crate::app::status::rasterstop` on the bottom bar
+                        //   `pdfcer_gui_statusbar::rasterstop` on the bottom bar
                         //   — his fourth clause;
                         // * the texture on screen is a picture of this page at
                         //   a zoom under the ceiling — either because the clamp

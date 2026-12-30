@@ -1,6 +1,6 @@
 //! # `text::panels::models` — every string the 3D models section shows
 //!
-//! Covers `pdfcer_gui::panels::attachments::models` and the insert and save verbs in
+//! Covers `pdfcer_gui_panels::attachments::models` and the insert and save verbs in
 //! `pdfcer_gui_attachments::models`.
 
 use pdfcer_threed::{

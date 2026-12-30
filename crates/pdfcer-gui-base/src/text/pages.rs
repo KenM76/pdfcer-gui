@@ -1,7 +1,7 @@
 //! # `text::pages` — every string the Pages panel shows
 //!
 //! One area of the catalog described in [`crate::text`]'s header, consumed by
-//! `pdfcer_gui::panels::pages` — the grid, its captions and its tile states — and
+//! `pdfcer_gui_pages` — the grid, its captions and its tile states — and
 //! by `pdfcer_gui::app::actions::pages`, which words what a page **delete** broke.
 //! Those are the only two readers.
 //!
@@ -57,7 +57,7 @@ pub fn page_number(page_index: usize) -> String {
 // THE PAGE VERBS' DISCLOSURES — what a delete broke, in words
 //
 // A second audience for this module, and the header's *"consumed by
-// `pdfcer_gui::panels::pages` and by nothing else"* is now *"and by
+// `pdfcer_gui_pages` and by nothing else"* is now *"and by
 // `pdfcer_gui::app::actions::pages`, which words what a page delete broke"*. The
 // two belong together rather than in `crate::text::status`: they are sentences
 // about **pages**, they use the same vocabulary as the panel above them

@@ -5,7 +5,7 @@
 //! `EditSession::adopt_widget` shipped, the sentence about widgets no field
 //! claims stopped being a report and became the heading over a remedy — see
 //! [`tab_order_unclaimed`], [`tab_order_register`] and
-//! `pdfcer_gui::panels::forms::tab_order::register`.
+//! `pdfcer_gui_forms::panel::tab_order::register`.
 //!
 //! Re-exported wholesale by [`super`], so every call site still spells these
 //! `crate::text::forms::tab_order_*`. The split is a change to where the words

@@ -28,11 +28,12 @@ use pdfcer_gui_base::stripschedule::StripOrders;
 // rather than called as `interact::interact(…)` so the one call site below
 // reads exactly as it did before the split.
 use crate::interact::{Frame, interact};
+use crate::pasteboard;
 use crate::rulers::CanvasGeometry;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::viewer;
-use pdfcer_gui_base::{pasteboard, viewgeometry};
+use pdfcer_gui_base::viewgeometry;
 use pdfcer_gui_chrome::menuhost::MenuHost;
 
 /// Padding, in points, left around the page inside the canvas so the page
@@ -358,7 +359,7 @@ fn show_in(
         // allocated would steal clicks aimed at its neighbours.
         //
         // Which of the two responses a frame's gesture belongs to is decided
-        // by [`pdfcer_gui_base::pasteboard::surface`], at the `interact` call site near
+        // by [`crate::pasteboard::surface`], at the `interact` call site near
         // the end of `show`.
         let (outer_rect, content_response) = ui.allocate_exact_size(outer, Sense::click_and_drag());
         // The strip's own rect on screen. Every page's rect is this origin

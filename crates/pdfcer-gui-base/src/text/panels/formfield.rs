@@ -1,6 +1,6 @@
 //! # `text::panels::formfield` — the words in the form-field properties section
 //!
-//! Covers `pdfcer_gui::panels::properties::formfield`, the section that appears
+//! Covers `pdfcer_gui_properties::formfield`, the section that appears
 //! when an operator clicks a form field on the page in Edit mode.
 //!
 //! ## The sentence this file exists for

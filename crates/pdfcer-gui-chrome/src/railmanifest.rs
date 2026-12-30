@@ -79,7 +79,7 @@ pub fn groups() -> Vec<RailGroup> {
                 Item::command("markup.comments"),
                 // `file.fonts`, NOT `view.panel_fonts` — the Fonts panel's command
                 // is registered on the File tab and there is no second id for
-                // it. `pdfcer_gui::panels::Panel::command_id` is the source of
+                // it. `pdfcer_gui_base::panelid::Panel::command_id` is the source of
                 // truth, and inventing a symmetric-looking id here would give
                 // the rail a tab that opens nothing.
                 Item::command("file.fonts"),

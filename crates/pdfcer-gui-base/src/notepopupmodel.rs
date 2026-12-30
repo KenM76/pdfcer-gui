@@ -25,7 +25,7 @@ pub struct NoteView {
     /// because [`notes_on`] **drops** an annotation with no id: a dictionary
     /// written directly into `/Annots` is a malformed file (§12.5.2 Table 164
     /// requires an indirect object) and there would be nothing for a pop-up's
-    /// Edit or Delete to name. `pdfcer_gui::panels::comments` lists one and says
+    /// Edit or Delete to name. `pdfcer_gui_panels::comments` lists one and says
     /// why it cannot be acted on; the canvas cannot say that about a window it
     /// would have to draw first.
     pub id: ObjId,

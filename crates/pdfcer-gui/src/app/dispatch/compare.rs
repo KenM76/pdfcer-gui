@@ -9,8 +9,8 @@
 use crate::app::PdfcerApp;
 use crate::app::files::Picked;
 use crate::app::state::Status;
-use crate::panels::Panel;
-use crate::panels::compare::COMMAND_ID;
+use pdfcer_gui_base::panelid::Panel;
+use pdfcer_gui_compare::COMMAND_ID;
 
 /// Whether this module owns `id`.
 pub(crate) fn handles(id: &str) -> bool {
@@ -31,5 +31,5 @@ pub(crate) fn dispatch(app: &mut PdfcerApp, ctx: &egui::Context) {
     };
     let state = app.panels.compare_mut();
     state.older = Some(older);
-    state.start(doc, crate::panels::COMPARE_HOST, ctx);
+    state.start(doc, pdfcer_gui_panels::COMPARE_HOST, ctx);
 }

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::panels::objects::test_support::engine_fixture;
+use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
 /// A four-page fixture that really opens.
 fn fixture() -> PathBuf {

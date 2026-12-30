@@ -147,7 +147,7 @@ pub(super) fn at_press(
                 point,
                 map,
                 pick,
-                pdfcer_gui_base::smartselect::scope(ctx, page_index),
+                crate::smartselect::scope(ctx, page_index),
             )
         });
         let Some(object) = hit else {
@@ -304,6 +304,6 @@ fn covers(
             point,
             pdfcer_gui_base::pick::PickFilter::all(),
             // As in `pressing::look`: the same scope the click resolves in.
-            pdfcer_gui_base::smartselect::scope(ctx, page_index),
+            crate::smartselect::scope(ctx, page_index),
         )
 }

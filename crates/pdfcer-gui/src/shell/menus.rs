@@ -10,6 +10,9 @@
 use egui_shell::manifest::Item;
 use egui_shell::menu::{Menu, Menus};
 
+use pdfcer_gui_objects::OBJECTS_ROW;
+use pdfcer_gui_pages::PAGES_ROW;
+
 use pdfcer_gui_canvas::menuids::{
     CANVAS_DIMENSION, CANVAS_EMPTY, CANVAS_FIELD, CANVAS_MARKUP, CANVAS_OBJECT, CANVAS_READ_OBJECT,
     CANVAS_SNAPSHOT, CANVAS_TEXT, DIMENSION_AREA_OFFERED, DIMENSION_DIAMETER_OFFERED,
@@ -70,12 +73,6 @@ pub const PANEL_DOCKED: &str = "panel.docked";
 /// docked back. The complement of [`PANEL_DOCKED`]; exactly one of the two
 /// holds for any panel that is being drawn at all.
 pub const PANEL_FLOATING: &str = "panel.floating";
-
-/// Right-click on an object row in the Objects panel.
-pub const OBJECTS_ROW: &str = "objects.row";
-
-/// Right-click on a page tile in the Pages panel.
-pub const PAGES_ROW: &str = "pages.row";
 
 /// **A document tab in the strip under the ribbon** — not a dock tab.
 pub const DOCUMENT_TAB: &str = "document.tab";
@@ -159,7 +156,7 @@ pub fn built_in() -> Menus {
         // This also gives the command a **second reachable route**, which it
         // needed for a reason worth recording: its ribbon control is
         // `enabled_when("selection.bounds")`, so it is greyed exactly when it
-        // would decline — see `app::status::decline`. The menu does not change
+        // would decline — see `pdfcer_gui_statusbar::decline`. The menu does not change
         // that (a menu on an object implies a selection), so the decline stays
         // reachable only by the race in which bounds evaporate between the
         // frame that drew the enabled control and the frame that applied it.
@@ -227,7 +224,7 @@ pub fn built_in() -> Menus {
             // On `RUN_SELECT_OFFERED`, which is one condition rather than the
             // offered/enabled pair the node rows carry, for the reason stated
             // at the constant: there is no recoverable state here. See also
-            // `pdfcer_gui_base::runmenu`'s `of > 1` gate — on a single-run text
+            // `pdfcer_gui_canvas::runmenu`'s `of > 1` gate — on a single-run text
             // object this row would descend to a place indistinguishable from
             // where the operator already stands, which is a row that appears to
             // do nothing.

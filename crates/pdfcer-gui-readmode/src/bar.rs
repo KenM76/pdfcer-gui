@@ -1,6 +1,6 @@
 //! The status bar's read-mode row: the way out, on screen.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/app/status/readmode.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-statusbar/readmode.md`.
 
 use egui::{Align, Layout, Vec2};
 

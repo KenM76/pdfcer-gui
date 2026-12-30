@@ -127,7 +127,7 @@ impl crate::app::PdfcerApp {
         // about a file. The command is gated on `mode.edit_content`, so with
         // nothing open it renders greyed and pressed — which is exactly right
         // for *"this is how selection behaves, and there is nothing to select"*.
-        if pdfcer_gui_base::smartselect::enabled(ctx) {
+        if pdfcer_gui_canvas::smartselect::enabled(ctx) {
             set.set(egui_shell::ribbon::selected_condition("view.smart_select"));
         }
         // Security ▸ Trust's switches: preferences, so outside any document.

@@ -67,7 +67,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
             // *"the groups editor popup is too long for some screens so can't
             // close it"*. A window whose content outgrows the screen can carry
             // its own title bar — and its only ✕ — off the desktop.
-            // `crate::panels::dimension_groups`' header has the whole account.
+            // `pdfcer_gui_measure::dimension_groups`' header has the whole account.
             //
             // **No authoring group is resolved here**, unlike
             // `measure.set_scale` above, and the asymmetry is the point: a
@@ -76,7 +76,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
             // until a row is picked. A one-shot seed computed at open time
             // would freeze the panel on whichever group was active when the
             // operator pressed the button.
-            app.toggle_panel(crate::panels::Panel::DimensionGroups);
+            app.toggle_panel(pdfcer_gui_base::panelid::Panel::DimensionGroups);
         }
         // **Finish** — the ribbon half of the radius/diameter tool's ending.
         //

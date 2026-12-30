@@ -199,12 +199,20 @@ impl PdfcerApp {
                     // ui-text-exempt: diagnostic region name, never displayed.
                     crate::diag::ui_rect(&format!("float.body.{panel_id}"), ui.max_rect());
                 }
-                match crate::panels::Panel::from_command_id(panel_id.as_str()) {
+                match pdfcer_gui_base::panelid::Panel::from_command_id(panel_id.as_str()) {
                     Some(panel) => {
                         tokens.extend(
-                            crate::panels::show(panel, ui, doc, panels, host.as_ref(), actions)
-                                .into_iter()
-                                .map(|t| (panel_id.clone(), t)),
+                            pdfcer_gui_panels::show(
+                                panel,
+                                ui,
+                                doc,
+                                panels,
+                                host.as_ref(),
+                                crate::app::dispatch::textformat::TEXT_HOST,
+                                actions,
+                            )
+                            .into_iter()
+                            .map(|t| (panel_id.clone(), t)),
                         );
                     }
                     None => {

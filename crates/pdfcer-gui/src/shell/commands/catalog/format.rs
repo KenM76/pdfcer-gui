@@ -82,7 +82,7 @@ pub(super) fn band() -> Vec<Command> {
         // > tells him Delete works, but only after he has tried to drag.
         // > **A route he can find *before* failing is owed.**
         //
-        // `pdfcer_gui_base::runmenu`'s header carries the measurement behind
+        // `pdfcer_gui_canvas::runmenu`'s header carries the measurement behind
         // that: every other gesture on this canvas lands at the Object rung or
         // opens the caret, so the Part rung on a text object had exactly one
         // entrance and no surface named it.

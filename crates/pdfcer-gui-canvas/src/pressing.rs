@@ -218,7 +218,7 @@ pub fn grabbable(
         if at_object_rung {
             b
         } else {
-            b.expand(pdfcer_gui_base::anchormarks::ANCHOR_PX)
+            b.expand(crate::anchormarks::ANCHOR_PX)
         }
     });
     // **…AND NOT IN A MODE THAT CANNOT EDIT CONTENT** — O71.
@@ -268,7 +268,7 @@ pub fn body_under(
     page_index: usize,
     point: Pos2,
     pick: pdfcer_gui_base::pick::PickFilter,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> bool {
     let page_point = map.to_page(point);
     let Some(hit) = doc.page_objects().and_then(|provider| {
@@ -420,7 +420,7 @@ pub fn look(
                         // Asking this question outside the operator's current
                         // container would answer about a different object from
                         // the one their next click will select.
-                        pdfcer_gui_base::smartselect::scope(ctx, page_index),
+                        crate::smartselect::scope(ctx, page_index),
                     )
                 }) =>
         {

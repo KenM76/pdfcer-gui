@@ -9,19 +9,11 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/region.md`.
 
 use pdfcer_gui_base::regionaction::RegionAction;
+use pdfcer_gui_canvas::region::{CROP, DELETE, REDACT, REDACT_OUTSIDE};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::{OpenDoc, Status};
-
-/// `edit.delete_in_region`.
-pub const DELETE: &str = "edit.delete_in_region"; // ui-text-exempt: a command id, never displayed
-/// `edit.redact_region`.
-pub const REDACT: &str = "edit.redact_region"; // ui-text-exempt: a command id, never displayed
-/// `edit.redact_outside_region`.
-pub const REDACT_OUTSIDE: &str = "edit.redact_outside_region"; // ui-text-exempt: a command id, never displayed
-/// `pages.crop_to_region`.
-pub const CROP: &str = "pages.crop_to_region"; // ui-text-exempt: a command id, never displayed
 
 /// Whether `id` is one of this module's commands.
 #[must_use]

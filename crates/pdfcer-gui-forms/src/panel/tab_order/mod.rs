@@ -192,7 +192,7 @@ pub(super) fn section(
                     for page in &listing.pages {
                         // `push_id` per page, or two pages' **Go to** buttons
                         // share one egui id and the wrong one responds to a
-                        // hover — the collision `pdfcer_gui::panels::comments` keys
+                        // hover — the collision `pdfcer_gui_panels::comments` keys
                         // its rows against.
                         ui.push_id(page.page_index, |ui| {
                             page_block(ui, doc, page, &mut go, actions);
@@ -306,7 +306,7 @@ fn page_block(
     }
 
     // Where a drag in flight would land, resolved DURING the row loop and
-    // carried out of it — `pdfcer_gui::panels::pages`' shape, for its reason: a gap
+    // carried out of it — `pdfcer_gui_pages`' shape, for its reason: a gap
     // is a rectangle, and a rectangle does not exist until the rows have been
     // laid out. Nothing outside this function is in a position to compute it.
     let mut drop: Option<drag::DropTarget> = None;
@@ -337,7 +337,7 @@ fn page_block(
         // unit test stays green, because the permutation arithmetic is reached
         // only by a gesture.
         //
-        // `pdfcer_gui::panels::pages` — the panel this is deliberately copying — uses
+        // `pdfcer_gui_pages` — the panel this is deliberately copying — uses
         // `ui.interact(rect, id, Sense::click_and_drag())` with a stable id,
         // and that is the shape that works. Copying a panel's *look* without
         // its *mechanism* is the failure this guards against, and only a driven
@@ -393,7 +393,7 @@ fn page_block(
             );
         }
         // The grab cursor is requested EVERY FRAME of the drag, not once at
-        // `drag_started` — `pdfcer_gui::panels::pages` learnt this the hard way and
+        // `drag_started` — `pdfcer_gui_pages` learnt this the hard way and
         // recorded it: egui resolves the cursor per frame from whatever asked
         // most recently, so a request made only at the start is overwritten by
         // the next widget the pointer passes over, which during a drag down a

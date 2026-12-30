@@ -175,6 +175,8 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-chrome/src"),
     pathlib.Path("crates/pdfcer-gui-icons/src"),
     pathlib.Path("crates/pdfcer-gui-canvas/src"),
+    pathlib.Path("crates/pdfcer-gui-panels/src"),
+    pathlib.Path("crates/pdfcer-gui-statusbar/src"),
     pathlib.Path("crates/pdfcer-gui-settings/src"),
     pathlib.Path("crates/pdfcer-gui-prefs/src"),
     pathlib.Path("crates/pdfcer-gui-outward/src"),

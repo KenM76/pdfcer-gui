@@ -34,7 +34,7 @@ pub(super) fn probe(
     map: &PageMapping,
     filter: PickFilter,
     depth: usize,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> ClickHit {
     // ONE tolerance, converted once, in page units. Passing
     // `SELECT_SCREEN_TOLERANCE_PX` here would compile, run, and merely drift
@@ -119,7 +119,7 @@ fn allowed_candidates(
     point: Pos2,
     tolerance: f64,
     filter: PickFilter,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> Vec<TargetId> {
     let mut out: Vec<TargetId> = Vec::new();
     for target in targets.hit_test_all(page_index, point, tolerance) {
@@ -176,7 +176,7 @@ fn direct_hits_first(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
     point: Pos2,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
     candidates: Vec<TargetId>,
 ) -> Vec<TargetId> {
     // Resolved through the SAME Smart-Selector substitution the first query
@@ -248,7 +248,7 @@ fn nth_allowed(
     tolerance: f64,
     filter: PickFilter,
     depth: usize,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> Option<TargetId> {
     let candidates = allowed_candidates(targets, page_index, point, tolerance, filter, scope);
     if candidates.is_empty() {
@@ -265,7 +265,7 @@ pub(super) fn topmost(
     point: Pos2,
     map: &PageMapping,
     filter: PickFilter,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> Option<TargetId> {
     nth_allowed(
         targets,
@@ -285,7 +285,7 @@ pub(super) fn candidate_count(
     point: Pos2,
     tolerance: f64,
     filter: PickFilter,
-    scope: pdfcer_gui_base::smartselect::Scope,
+    scope: crate::smartselect::Scope,
 ) -> usize {
     allowed_candidates(targets, page_index, point, tolerance, filter, scope).len()
 }
@@ -318,8 +318,8 @@ mod tests {
     use egui::{Pos2, Rect, Vec2};
 
     use super::allowed_candidates;
+    use crate::smartselect::Scope;
     use pdfcer_gui_base::pick::PickFilter;
-    use pdfcer_gui_base::smartselect::Scope;
     // `CanvasTargetProvider` is in scope for the PREMISE assertions only: each
     // test asks the stub the raw question first, so a failure below cannot be
     // read as the fixture failing to reproduce the ambiguity it was built to

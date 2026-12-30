@@ -626,7 +626,7 @@ pub enum DimensionAction {
     /// # Why a refusal travels as an ACTION rather than being recorded on
     /// the spot
     ///
-    /// Because of a module boundary that is deliberate. `app::status::decline`
+    /// Because of a module boundary that is deliberate. `pdfcer_gui_statusbar::decline`
     /// is `pub(super)` inside `crate::app`, with its reason written on the
     /// declaration: *"a decline is written by the one dispatcher and read by
     /// the one bar."* The canvas is outside that boundary and cannot reach the
@@ -640,7 +640,7 @@ pub enum DimensionAction {
     /// this file does not. The subject is a ce dimension either way.
     ///
     /// It is deliberately NOT `record_note`. That channel draws
-    /// *"⚑ About your last edit:"*, and `app::status::decline`'s own header
+    /// *"⚑ About your last edit:"*, and `pdfcer_gui_statusbar::decline`'s own header
     /// rules it out for this case in as many words — *"an operator who reads
     /// 'About your last edit' after a gesture that did nothing has been told a
     /// small lie confidently"*. Nothing happened; the slot that says so wears

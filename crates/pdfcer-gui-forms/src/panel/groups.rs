@@ -154,7 +154,7 @@ fn rows(ui: &mut egui::Ui, doc: &OpenDoc, form: &AcroForm, actions: &mut Vec<Act
         let armed_here = live.as_ref().is_some_and(|a| a.preview.group_name == *name);
 
         // `push_id` per node, or two rows' buttons share one egui id and the
-        // wrong one responds to a hover — the collision `pdfcer_gui::panels::comments`
+        // wrong one responds to a hover — the collision `pdfcer_gui_panels::comments`
         // keys its rows against.
         ui.push_id(node.id.num, |ui| {
             // TWO LINES, not one, because this is a DOCK PANEL and not a

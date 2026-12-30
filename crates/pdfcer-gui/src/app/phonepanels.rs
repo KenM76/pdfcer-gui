@@ -8,7 +8,7 @@ use egui_shell::dock::PanelId;
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::text::phone as t;
+use pdfcer_gui_chrome::text::phone as t;
 
 /// Region of the panel row.
 const REGION_ROW: &str = "phone.panels";
@@ -77,7 +77,7 @@ impl PdfcerApp {
 
     /// A panel command in the phone layout: open `panel` as the sheet, closing
     /// the tool sheet, or close it if it is the one open.
-    pub(super) fn toggle_phone_panel(&mut self, panel: crate::panels::Panel) {
+    pub(super) fn toggle_phone_panel(&mut self, panel: pdfcer_gui_base::panelid::Panel) {
         let id = PanelId::new(panel.command_id());
         if self.phone_panel.as_ref() == Some(&id) {
             self.phone_panel = None;
@@ -95,7 +95,7 @@ impl PdfcerApp {
         label: &str,
         actions: &mut Vec<Action>,
     ) {
-        let Some(panel) = crate::panels::Panel::from_command_id(open.as_str()) else {
+        let Some(panel) = pdfcer_gui_base::panelid::Panel::from_command_id(open.as_str()) else {
             return;
         };
         let conditions = self.conditions(ui.ctx());
@@ -136,12 +136,13 @@ impl PdfcerApp {
                 });
                 ui.separator();
                 egui::ScrollArea::vertical().show(ui, |ui| {
-                    tokens.extend(crate::panels::show(
+                    tokens.extend(pdfcer_gui_panels::show(
                         panel,
                         ui,
                         doc,
                         panels,
                         host.as_ref(),
+                        crate::app::dispatch::textformat::TEXT_HOST,
                         actions,
                     ));
                 });

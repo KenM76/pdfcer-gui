@@ -7,7 +7,7 @@
 //!    unencrypted cover in front of a payload pdfcer cannot decrypt; rendered
 //!    silently, it reads as the drawing. `wrapper::detect` is one catalog
 //!    lookup.
-//! 2. **Does the file reach outside itself?** `app::reachout`.
+//! 2. **Does the file reach outside itself?** `pdfcer_gui_outward::reachout`.
 //! 3. **Is the page a dynamic form's stand-in?** A dynamic XFA form's PDF
 //!    pages are written for programs without a form engine; its own pages are
 //!    in `view.form_preview`, which opens by itself, since the stand-in alone
@@ -38,9 +38,9 @@ pub fn disclose(doc: &OpenDoc) -> bool {
         });
         notes.push(sentence);
     }
-    let reach = crate::app::reachout::scan(&doc.session);
+    let reach = pdfcer_gui_outward::reachout::scan(&doc.session);
     if reach.worth_saying() {
-        let sentence = crate::text::reachout::disclosure(reach);
+        let sentence = pdfcer_gui_outward::text::reachout::disclosure(reach);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed. It carries
             // the operator-facing sentence so a check can read it.

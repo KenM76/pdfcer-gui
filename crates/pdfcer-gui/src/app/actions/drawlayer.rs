@@ -12,9 +12,9 @@ use pdfcer_model::object::ObjId;
 use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::app::state::OpenDoc;
-use crate::app::status::decline;
 use crate::text::panels::layeredit::LayerRefusal;
 use pdfcer_gui_layers::text::panels::drawlayer as t;
+use pdfcer_gui_statusbar::decline;
 
 pub(super) use pdfcer_gui_objects::actions::DrawLayer;
 

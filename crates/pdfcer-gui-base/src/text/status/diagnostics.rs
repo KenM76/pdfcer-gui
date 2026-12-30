@@ -4,7 +4,7 @@
 //! ## The seam is a consumer, not an alphabet
 //!
 //! A catalog area in this crate is keyed by **the surface it serves**, and
-//! every function here is read by exactly one: `app::status::notes`, whose
+//! every function here is read by exactly one: `pdfcer_gui_statusbar::notes`, whose
 //! `findings` table pairs a renderer counter with one of these sentences and
 //! whose `notes_line` joins the results. Nothing else in the shell calls any
 //! of them, and the Render-diagnostics dialog reaches them only *through*

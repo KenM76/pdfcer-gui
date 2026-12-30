@@ -226,7 +226,7 @@ pub struct Attach<'a> {
     ///
     ///
     /// `None` when nothing has been decomposed, which is
-    /// [`pdfcer_gui_base::runmenu::RunPick::Elsewhere`] and therefore no row.
+    /// [`crate::runmenu::RunPick::Elsewhere`] and therefore no row.
     pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
     /// Whether this right-click is about a form field.
     pub field_selected: bool,
@@ -385,7 +385,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
         // markup node pick four screens up: this is the only frame on which
         // the pointer is still over the text. `egui` draws the popup on every
         // frame until it is dismissed, and by the second of them the pointer
-        // is on the menu. `pdfcer_gui_base::runmenu`'s header carries the whole
+        // is on the menu. `crate::runmenu`'s header carries the whole
         // argument.
         //
         // Taken from `object` — the hit test `right_clicked_object` already
@@ -402,11 +402,11 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
         // condition override is guarded by `matches!(chosen, Markup)`; this one
         // does not rely on that guard to be correct.
         let run_pick = if matches!(chosen, CanvasMenu::Object) {
-            pdfcer_gui_base::runmenu::pick_at(targets, page, object, map, screen_pos)
+            crate::runmenu::pick_at(targets, page, object, map, screen_pos)
         } else {
-            pdfcer_gui_base::runmenu::RunPick::Elsewhere
+            crate::runmenu::RunPick::Elsewhere
         };
-        pdfcer_gui_base::runmenu::park(&ctx, run_pick);
+        crate::runmenu::park(&ctx, run_pick);
         let merge = matches!(chosen, CanvasMenu::Object)
             .then(|| crate::runmerge::operand(targets, selection, page))
             .flatten();
@@ -415,7 +415,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
             .then(|| crate::runsplit::operand(targets, selection, page))
             .flatten();
         crate::runsplit::park(&ctx, split.as_ref());
-        pdfcer_gui_base::runmenu::trace(run_pick);
+        crate::runmenu::trace(run_pick);
         pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
@@ -556,7 +556,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
     if matches!(chosen, CanvasMenu::Object) {
         overrides.push((
             menuids::RUN_SELECT_OFFERED,
-            pdfcer_gui_base::runmenu::parked(&ctx).offered(),
+            crate::runmenu::parked(&ctx).offered(),
         ));
         // The frame's conditions predate a right-click that moved the
         // selection, and the object model exists only on the click frame, so

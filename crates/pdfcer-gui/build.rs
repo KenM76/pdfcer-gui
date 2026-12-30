@@ -230,7 +230,7 @@ fn provenance() {
 ///
 /// Sets three `cargo:rustc-env` variables, and nothing else. Each is one
 /// *fact*; none of them is a sentence. The words that go around them live in
-/// `crate::text::about`, because every operator-visible string in this program
+/// `pdfcer_gui_chrome::text::about`, because every operator-visible string in this program
 /// does — `tools/gates/check-ui-strings.sh` enforces it — and the decision
 /// about which sentence to draw lives in `crate::dialogs::about`,
 /// where it can be unit-tested. A build script cannot be tested by

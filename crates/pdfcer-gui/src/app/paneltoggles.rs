@@ -6,9 +6,9 @@
 //! A tick means the panel has a tab somewhere in the dock, or floats. The
 //! choice is applied after the dock is drawn, by `PdfcerApp::toggle_tab`.
 
-use crate::panels::Panel;
 use egui_shell::dock::{DockState, PanelId};
 use egui_shell::{CommandRegistry, ConditionSet, HandlerToken};
+use pdfcer_gui_base::panelid::Panel;
 
 /// The menu item kind that draws the checkboxes.
 pub const KIND: &str = "panel_toggles"; // ui-text-exempt: manifest kind, never displayed

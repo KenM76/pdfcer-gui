@@ -467,6 +467,10 @@ mod tests {
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
         let forms = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-forms/src");
         let canvas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-canvas/src");
+        let panels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-panels/src");
+        let statusbar = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-statusbar/src");
+        let chrome = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-chrome/src");
+        let outward = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-outward/src");
         assert!(root.is_dir(), "cannot find src at {}", root.display());
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
@@ -475,6 +479,10 @@ mod tests {
         walk(&print, &mut violations);
         walk(&forms, &mut violations);
         walk(&canvas, &mut violations);
+        walk(&panels, &mut violations);
+        walk(&statusbar, &mut violations);
+        walk(&chrome, &mut violations);
+        walk(&outward, &mut violations);
 
         // Calibrate the exemption before trusting the emptiness below.
         //
@@ -683,11 +691,21 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
+        let canvas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-canvas/src");
+        let panels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-panels/src");
+        let statusbar = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-statusbar/src");
+        let chrome = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-chrome/src");
+        let outward = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-outward/src");
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
         walk(&root, &mut violations);
         walk(&base, &mut violations);
         walk(&print, &mut violations);
+        walk(&canvas, &mut violations);
+        walk(&panels, &mut violations);
+        walk(&statusbar, &mut violations);
+        walk(&chrome, &mut violations);
+        walk(&outward, &mut violations);
         assert!(
             violations.is_empty(),
             "`stroke_display` or `subpixel_culling` is set outside the canvas worker. The \

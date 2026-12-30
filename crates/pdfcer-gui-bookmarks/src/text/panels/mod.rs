@@ -99,7 +99,7 @@ pub const fn bookmark_add_needs_a_title() -> &'static str {
 //
 // The surface for `EditSession::set_outline_title` and
 // `EditSession::delete_outline_item`, both `pdfcer-core` `Pass 156.0`. See
-// `pdfcer_gui::panels::bookmarks::edit` for the interaction; this block is only the
+// `pdfcer_gui_panels::bookmarks::edit` for the interaction; this block is only the
 // words, and two of them are load-bearing in a way the rest of this file's
 // entries are not:
 //

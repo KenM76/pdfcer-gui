@@ -45,7 +45,7 @@ pub(super) fn escape_selection(
         "ClearedField"
     } else if matches!(outcome, EscapeOutcome::ClearedSelection) {
         return;
-    } else if pdfcer_gui_base::smartselect::leave(ctx) {
+    } else if crate::smartselect::leave(ctx) {
         "LeftContainer"
     } else if pdfcer_gui_base::windowshape::leave_page_only(ctx) {
         pdfcer_gui_base::diag::trace(|| "fullscreen asked=false by=escape".to_owned());

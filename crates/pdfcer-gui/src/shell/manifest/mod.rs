@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/shell/manifest/mod.md`.
 
-use pdfcer_gui_base::ribbonladder as ladder;
+use pdfcer_gui_chrome::ribbonladder as ladder;
 #[cfg(test)]
 mod ladder_tests;
 pub use pdfcer_gui_chrome::railmanifest as rail;

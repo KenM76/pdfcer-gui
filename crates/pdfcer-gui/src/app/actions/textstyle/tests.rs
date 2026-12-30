@@ -309,7 +309,7 @@ fn bold_takes_the_covering_real_face_on_a_page_that_has_one() {
         "the page changed, so the epoch must move — it is what re-reads every panel"
     );
     assert_eq!(
-        crate::app::status::decline::recorded_for_test(),
+        pdfcer_gui_statusbar::decline::recorded_for_test(),
         None,
         "nothing refused, so the operator is owed no sentence. A decline here would mean the \
          retry path recorded a refusal it then recovered from, which reads as a failure that \

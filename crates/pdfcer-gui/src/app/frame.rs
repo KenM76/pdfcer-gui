@@ -197,7 +197,7 @@ impl eframe::App for PdfcerApp {
         // Beside `apply` rather than in `configure_context`, for `apply`'s own
         // reason: the operator can change the preset from the Settings window,
         // and a one-time install would mean a restart to see the effect.
-        pdfcer_gui_base::overlayroles::install(&ctx, &theme);
+        pdfcer_gui_canvas::overlayroles::install(&ctx, &theme);
 
         // UI scale, per frame because Settings previews the draft before Save.
         // An epsilon guard, because egui's own test is exact equality and a
@@ -282,7 +282,7 @@ impl eframe::App for PdfcerApp {
         // `sync`, not `set_enabled`: the latter also LEAVES whatever
         // container the operator is inside, which is right for a deliberate
         // press and wrong for a mirror that runs sixty times a second.
-        pdfcer_gui_base::smartselect::sync(&ctx, self.prefs.smart_select);
+        pdfcer_gui_canvas::smartselect::sync(&ctx, self.prefs.smart_select);
 
         // Step 0b³ — **the same mirror for the chunk boxes** —
         // `OPERATOR_REQUESTS.md` O215. One direction, every frame, for the
@@ -718,7 +718,7 @@ impl eframe::App for PdfcerApp {
         // that grew (R128, `D:\dev\rag\egui\bottom_panel_height_...md`).
         if !page_only {
             egui::Panel::bottom("status")
-                .exact_size(crate::app::status::height_for(&theme))
+                .exact_size(pdfcer_gui_statusbar::height_for(&theme))
                 .show(ui, |ui| {
                     // Three disjoint field borrows through `self`, as at the
                     // canvas call site below: the bar reads the status and
@@ -744,7 +744,7 @@ impl eframe::App for PdfcerApp {
                     // save call here would write the file twice on the frame a
                     // future control changed both.
                     let wheel_before = self.prefs.wheel_paging;
-                    crate::app::status::show(
+                    pdfcer_gui_statusbar::show(
                         ui,
                         &self.status,
                         &self.commands,
@@ -752,7 +752,7 @@ impl eframe::App for PdfcerApp {
                         &mut self.pick_filter,
                         &mut self.prefs.max_zoom_percent,
                         &mut self.prefs.wheel_paging,
-                        &mut self.remote,
+                        &mut |ui| self.remote.status_item(ui),
                         &mut actions,
                     );
                     let wheel_now = self.prefs.wheel_paging;
@@ -811,7 +811,7 @@ impl eframe::App for PdfcerApp {
                         // preferences file, raised at the moment the operator
                         // ticked a checkbox, would be worse than what it
                         // reports.
-                        if let Err(err) = crate::app::pickstore::save(self.pick_filter) {
+                        if let Err(err) = pdfcer_gui_canvas::pickstore::save(self.pick_filter) {
                             crate::diag::trace(|| {
                                 format!(
                                     // ui-text-exempt: diagnostic trace, never displayed.
@@ -976,8 +976,8 @@ impl eframe::App for PdfcerApp {
         self.drain_commands(&ctx, &mut actions);
         crate::diag::frame_phase("commands");
         if let Status::Open(doc) = &self.status {
-            crate::panels::align::show_handles(&ctx, doc, &self.panels.align, &mut actions);
-            crate::panels::properties::layer::window(&ctx, doc, &mut actions);
+            pdfcer_gui_panels::align::show_handles(&ctx, doc, &self.panels.align, &mut actions);
+            pdfcer_gui_layers::properties::window(&ctx, doc, &mut actions);
         }
 
         // The unsaved-edits answer, drained IMMEDIATELY after the dialogs

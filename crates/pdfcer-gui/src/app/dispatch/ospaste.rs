@@ -238,7 +238,7 @@ fn selected_push_button(app: &PdfcerApp) -> Option<(String, usize)> {
     form.fields
         .iter()
         .find(|f| f.fully_qualified_name == selected.field)
-        .filter(|f| crate::panels::properties::buttonicon::is_push_button(f))
+        .filter(|f| pdfcer_gui_properties::buttonicon::is_push_button(f))
         .map(|_| (selected.field.clone(), selected.widget))
 }
 
@@ -385,13 +385,13 @@ fn pasted(what: &str, page: usize, rect: Rect) {
 fn refuse(id: &str, why: ModeRefusal) {
     // ui-text-exempt: diagnostic trace, never displayed in the UI
     crate::diag::trace(|| format!("command-declined id={id} reason=mode-cannot-paste-here"));
-    crate::app::status::decline::record_mode_refusal(why);
+    pdfcer_gui_statusbar::decline::record_mode_refusal(why);
 }
 
 fn decline(kind: &str, why: OsPasteRefusal) {
     // ui-text-exempt: diagnostic trace, never displayed in the UI
     crate::diag::trace(|| format!("clip-paste-declined source=os kind={kind}"));
-    crate::app::status::decline::record_os_paste(why);
+    pdfcer_gui_statusbar::decline::record_os_paste(why);
 }
 
 /// The clipboard a unit test sees in place of the OS one.

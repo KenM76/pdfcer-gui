@@ -86,7 +86,7 @@ pub(super) const fn funnel<E: std::fmt::Display + crate::app::unlock::Refusal>()
     pdfcer_gui_funnel::Funnel {
         edit: host_edit::<E>,
         edit_on_page: host_edit_on_page::<E>,
-        decline: crate::app::status::decline::record_declined,
+        decline: pdfcer_gui_statusbar::decline::record_declined,
         within_undo_depth: super::foldeach::within_undo_depth,
         fold_or_say: super::foldeach::fold_or_say,
     }
@@ -161,7 +161,7 @@ fn vector_edit_scoped<E: std::fmt::Display + crate::app::unlock::Refusal>(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("{label}-refused page={page} n={operands} reason=session-borrowed")
         });
-        crate::app::status::decline::record_session_busy();
+        pdfcer_gui_statusbar::decline::record_session_busy();
         return;
     };
     // The floor under the refusal below, taken **before** the verb runs so
@@ -169,7 +169,7 @@ fn vector_edit_scoped<E: std::fmt::Display + crate::app::unlock::Refusal>(
     // earlier gesture. See `decline::BeforeTheVerb`, which carries the whole
     // argument for why this is a take rather than a comparison, and why it is
     // what makes two presses two events.
-    let floor = crate::app::status::decline::before_the_verb();
+    let floor = pdfcer_gui_statusbar::decline::before_the_verb();
     // The commit's own cost on the UI thread, traced as `ms=`.
     let started = std::time::Instant::now();
     match edit(session) {

@@ -43,6 +43,10 @@ mod files_tests;
 /// greying and the tooltips are this crate's job for a custom item and the
 /// shell's for a command.
 mod fontband;
+#[cfg(test)]
+mod panels_tests;
+#[cfg(test)]
+mod status_tests;
 /// Turning the operator's font folders into donors an embed can use — the half
 /// of font embedding the engine says is the shell's. See its header for why
 /// pdfcer never goes looking on its own.
@@ -97,9 +101,6 @@ pub use pdfcer_gui_docprops::rc4;
 pub mod unlock;
 /// The Edit ▸ Content word-gap slider; reports a ratio on release.
 mod wordgapband;
-/// The **selection filter**, on disk — where it lives, and why it is written
-/// immediately where the dock layout is debounced.
-pub use pdfcer_gui_base::pickstore;
 pub use pdfcer_gui_chrome::dockpersist as persistence;
 
 pub mod prefs;
@@ -111,9 +112,6 @@ pub mod prefs;
 /// unsaved document still unsaved. Its header carries why the cycle is derived
 /// from the document set each frame rather than remembered as a queue.
 pub mod quitting;
-/// The shell's OWN preferences — how pdfcer draws, as distinct from how it
-/// reads and writes PDFs.
-pub use pdfcer_gui_base::reachout;
 /// The left rail — the permanent strip down the left dock's outer edge.
 /// `OPERATOR_REQUESTS.md` O123 part 7.
 pub use pdfcer_gui_chrome::rail;
@@ -152,7 +150,6 @@ pub mod remote;
 pub mod siblings;
 
 pub mod state;
-pub mod status;
 
 mod phone;
 mod phonepanels;
@@ -512,7 +509,7 @@ pub struct PdfcerApp {
     /// own lifetime bounds it. What is left here is genuinely panel-view
     /// state: scroll positions, expansion, focus. `open_path` forgets it,
     /// which is why it needs no key of any kind.
-    pub panels: crate::panels::PanelsState,
+    pub panels: pdfcer_gui_panels::PanelsState,
     /// What Properties last had to show and the tab it covers.
     pub forward: forward::Forward,
 

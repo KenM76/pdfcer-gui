@@ -79,7 +79,7 @@ impl PdfcerApp {
         if let Err(why) = reply.result {
             // ui-text-exempt: diagnostic trace, never displayed
             crate::diag::trace(|| format!("window-paste-refused to={} why={why:?}", reply.pid));
-            crate::app::status::decline::record_window_move(WindowMoveRefusal::SelectionNotSent(
+            pdfcer_gui_statusbar::decline::record_window_move(WindowMoveRefusal::SelectionNotSent(
                 why,
             ));
             return;

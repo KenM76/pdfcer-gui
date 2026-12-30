@@ -483,8 +483,8 @@ pub(super) fn band() -> Vec<Command> {
         //
         // The panel it toggled no longer exists: its status is a permanent
         // strip the right dock reserves (`crate::app::toolstatus`), its live
-        // controls are in `crate::panels::properties::tool`, and its
-        // disclosure block is in `crate::panels::properties::disclose`. A
+        // controls are in `pdfcer_gui_panels::properties::tool`, and its
+        // disclosure block is in `pdfcer_gui_panels::properties::disclose`. A
         // toggle for a surface that is always drawn would be a control with
         // nothing to toggle, which R9 forbids.
         //

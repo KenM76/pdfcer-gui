@@ -1,8 +1,8 @@
 //! # `text::panels::comments` — every string the Comments panel shows
 //!
-//! The copy for `pdfcer_gui::panels::comments`, which lists **every annotation
+//! The copy for `pdfcer_gui_panels::comments`, which lists **every annotation
 //! in the document** — the comment list a reviewer works through. One module
-//! per panel surface, as [`super`]'s header lays out; `pdfcer_gui::panels::comments`
+//! per panel surface, as [`super`]'s header lays out; `pdfcer_gui_panels::comments`
 //! is the sole consumer.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/comments.md`.

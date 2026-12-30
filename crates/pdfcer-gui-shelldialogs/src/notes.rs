@@ -1,4 +1,4 @@
-//! # `app::status::notes` — the narrator, demoted behind a disclosure triangle
+//! # `pdfcer_gui_statusbar::notes` — the narrator, demoted behind a disclosure triangle
 //!
 //!
 //! > The left half carries four things, and only the first is the narrator.

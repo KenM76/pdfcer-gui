@@ -226,9 +226,9 @@ impl PdfcerApp {
             // so the drawn control and the arm behind it can never be answering
             // about different objects.
             let delete_refused = if doc.selected_field.is_some() {
-                crate::panels::properties::formfield::refuses_delete(doc)
+                pdfcer_gui_properties::formfield::refuses_delete(doc)
             } else {
-                crate::panels::properties::annotdelete::refuses_selected(doc)
+                pdfcer_gui_properties::annotdelete::refuses_selected(doc)
             };
             //
             // The ladder above asks the ENGINE whether a delete would be
@@ -352,7 +352,7 @@ impl PdfcerApp {
             // this side would know to mirror.
             //
             // The same two predicates answer the worded declines
-            // (`crate::app::status::decline::History`), so the greyed control and
+            // (`pdfcer_gui_base::declined::History`), so the greyed control and
             // the sentence in the bar cannot come from different questions.
             if doc.session.history().can_undo() {
                 set.set("undo.available");
@@ -578,7 +578,7 @@ impl PdfcerApp {
             }
             // Format ▸ Replace image, on the same test the dispatcher routes on.
             if self.capabilities().edit_content
-                && crate::app::dispatch::replaceimage::replaceable_image(doc).is_some()
+                && pdfcer_gui_objects::replaceable::replaceable_image(doc).is_some()
             {
                 set.set(crate::shell::menus::IMAGE_REPLACEABLE);
             }

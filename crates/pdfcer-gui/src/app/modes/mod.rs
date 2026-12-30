@@ -22,7 +22,7 @@ use egui_shell::layout::{ResetScope, Unseen};
 use egui_shell::manifest::Shell;
 
 use crate::app::persistence::LayoutStore;
-use crate::panels::Panel;
+use pdfcer_gui_base::panelid::Panel;
 
 /// The prefix every mode-owned workspace name carries.
 pub const MODE_WORKSPACE_PREFIX: &str = "mode:"; // ui-text-exempt: a key prefix inside a file, never displayed
@@ -719,7 +719,7 @@ mod tests {
 
         let dir = temp_dir("no-loss");
         let mut app = PdfcerApp::new();
-        app.open_path(crate::panels::objects::test_support::engine_fixture(
+        app.open_path(pdfcer_gui_base::opendoc::fixtures::engine_fixture(
             "pageops/four-pages.pdf",
         ));
         let Status::Open(doc) = &mut app.status else {

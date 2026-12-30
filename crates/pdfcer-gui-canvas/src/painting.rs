@@ -1059,18 +1059,18 @@ fn draw_anchors(
     // whether the operator ASKED to see an object's points, which is the right
     // question for the Object rung and the wrong one for the Points tool —
     // arming that tool IS the ask.
-    let capped = anchors.len() > pdfcer_gui_base::anchormarks::MAX_UNSELECTED_ANCHORS;
+    let capped = anchors.len() > crate::anchormarks::MAX_UNSELECTED_ANCHORS;
     let at_object_rung = selection.entered_object().is_none();
     if capped && (doc.view.show_points || !at_object_rung) {
         let note = if at_object_rung {
             pdfcer_gui_base::text::status::too_many_anchors(
                 anchors.len(),
-                pdfcer_gui_base::anchormarks::MAX_UNSELECTED_ANCHORS,
+                crate::anchormarks::MAX_UNSELECTED_ANCHORS,
             )
         } else {
             pdfcer_gui_base::text::status::too_many_anchors_in_part(
                 anchors.len(),
-                pdfcer_gui_base::anchormarks::MAX_UNSELECTED_ANCHORS,
+                crate::anchormarks::MAX_UNSELECTED_ANCHORS,
             )
         };
         pdfcer_gui_base::editdisclosure::record_note(doc.edit_epoch, note);
@@ -1088,7 +1088,7 @@ fn draw_anchors(
         .selected_nodes_on(page_index, entered.object)
         .into_iter()
         .collect();
-    pdfcer_gui_base::anchormarks::draw_anchors(painter, ui.visuals(), map, &points, &selected);
+    crate::anchormarks::draw_anchors(painter, ui.visuals(), map, &points, &selected);
 
     // The handles, and the in-flight one moved to the pointer.
     //
@@ -1107,5 +1107,5 @@ fn draw_anchors(
             }
         }
     }
-    pdfcer_gui_base::anchormarks::draw_handles(painter, map, &handles, &points);
+    crate::anchormarks::draw_handles(painter, map, &handles, &points);
 }

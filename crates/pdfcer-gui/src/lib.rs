@@ -22,8 +22,6 @@ pub use pdfcer_gui_filedialog as filedialog;
 pub mod find;
 // The system bars' insets, which eframe reports only on iOS.
 pub mod insets;
-// The dock's panel bodies.
-pub mod panels;
 pub use pdfcer_gui_base::protect;
 // The documents open last run, reopened on a host that ends the process.
 pub mod reopen;

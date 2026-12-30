@@ -66,7 +66,7 @@ pub(super) fn decide(
         // Between the halo's wall and the sheet's, the whole-page raster still
         // fits but has no pixels off the sheet; the region tier, whose request
         // `halo::reach` widens, is the one that can draw what hangs over.
-        let walled = pdfcer_gui_base::rasterhalo::walled(frame.crop(), content, raster_scale);
+        let walled = crate::rasterhalo::walled(frame.crop(), content, raster_scale);
         let sheet_region =
             pdfcer_gui_base::rasterstrategy::for_page(extent, raster_scale, doc.ink_at(current))
                 == pdfcer_gui_base::rasterstrategy::Strategy::Region;
@@ -95,9 +95,8 @@ pub(super) fn decide(
                 // the halo tier covered every shallow one. `reach` returns
                 // `place` unchanged on an ordinary page, so this line is a
                 // no-op for every document that has no off-page content.
-                let seen = visible_rect.intersect(pdfcer_gui_base::rasterhalo::reach(
-                    place, extent, frame, content,
-                ));
+                let seen =
+                    visible_rect.intersect(crate::rasterhalo::reach(place, extent, frame, content));
                 if seen.width() > 0.0 && seen.height() > 0.0 {
                     let sx = extent.0 / place.width();
                     let sy = extent.1 / place.height();
@@ -145,7 +144,7 @@ pub(super) fn decide(
             // not. Reaching this branch at all means the whole-page
             // raster fits and the halo is not `walled`, so `halo::region`
             // answers `None` here only for a page with nothing off its sheet.
-            let halo = pdfcer_gui_base::rasterhalo::region(frame.crop(), content, raster_scale);
+            let halo = crate::rasterhalo::region(frame.crop(), content, raster_scale);
             if let Some(halo) = halo {
                 doc.raster_region = Some((current, halo));
             }
@@ -174,7 +173,7 @@ pub(super) fn overhang(doc: &OpenDoc, current: usize) -> egui::Vec2 {
         return egui::Vec2::ZERO;
     }
     doc.pages.get(current).map_or(egui::Vec2::ZERO, |page| {
-        let (ox, oy) = pdfcer_gui_base::rasterhalo::overhang(
+        let (ox, oy) = crate::rasterhalo::overhang(
             viewer::page_extent_pts(page),
             pdfcer_gui_base::rasterregion::PageFrame::of(page),
             doc.content_bounds_if_known(),

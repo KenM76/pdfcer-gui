@@ -403,7 +403,7 @@ pub struct OpenDoc {
     /// why the number cannot be derived, why one observation is enough, and why
     /// it is keyed on the page and its epoch. Written in
     /// `crate::app::settle::absorb`'s `absorb_render`, read by
-    /// [`crate::viewer::zoom_ceiling`] and by `crate::app::status::rasterstop`.
+    /// [`crate::viewer::zoom_ceiling`] and by `pdfcer_gui_statusbar::rasterstop`.
     pub raster_ceiling: crate::rasterceiling::RasterCeiling,
     /// **How many fonts the last mark-by-search in this document could not
     /// read**, or 0 — Pass 127.1's disclosure.

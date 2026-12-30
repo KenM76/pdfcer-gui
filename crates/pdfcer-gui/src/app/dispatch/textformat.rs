@@ -25,8 +25,8 @@ use crate::app::actions::Action;
 use crate::app::actions::text::{Decoration, TextAction};
 use crate::app::actions::textstyle::StyleChange;
 use crate::app::state::{OpenDoc, Status};
-use crate::app::status::decline;
 use crate::text::status::TextStyleRefusal;
+use pdfcer_gui_statusbar::decline;
 use pdfcer_gui_textedit::weight::{self, Axis};
 use pdfcer_gui_textedit::{Anchor, Draft, typing};
 
@@ -185,6 +185,10 @@ pub(crate) fn restyle(
         Err(why) => refuse("format.restyle", why),
     }
 }
+
+/// The Properties text section's restyle: it runs through the Format verb.
+pub(crate) const TEXT_HOST: pdfcer_gui_textedit::props::text::Host =
+    pdfcer_gui_textedit::props::text::Host { restyle_or_runs };
 
 /// [`restyle`] when a draft or a live sweep says which characters are meant,
 /// else `change` on `runs` of `page`, the whole runs the caller shows.

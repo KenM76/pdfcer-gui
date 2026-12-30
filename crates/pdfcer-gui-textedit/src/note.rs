@@ -1,7 +1,7 @@
 //! # `canvas::textedit::note` — what the last keystroke changed on its way into
 //! the draft, for the status bar
 //!
-//! Raised by [`super::edits`], shown by `app::status::disclosure` while the
+//! Raised by [`super::edits`], shown by `pdfcer_gui_statusbar::disclosure` while the
 //! draft is open, replaced by the next edit and dropped with the draft. Each
 //! raise is traced as `text-edit-note`.
 

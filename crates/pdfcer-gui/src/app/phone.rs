@@ -11,7 +11,7 @@ use egui_shell::ribbon::phone::PhoneText;
 
 use crate::app::PdfcerApp;
 use crate::app::state::Status;
-use crate::text::phone as t;
+use pdfcer_gui_chrome::text::phone as t;
 
 /// The app bar's title and the page line under it.
 pub(super) struct Heading {

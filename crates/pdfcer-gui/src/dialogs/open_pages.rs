@@ -164,7 +164,7 @@ impl DialogsState {
         walk: bool,
         settings: &std::collections::BTreeMap<String, String>,
     ) {
-        let own_poster = crate::panels::attachments::models::has_own_poster(&artwork);
+        let own_poster = pdfcer_gui_panels::attachments::models::has_own_poster(&artwork);
         let mut view =
             super::model3d::ModelView::open(owner, artwork, own_poster, model, eye_mm, walk);
         view.recall(settings);

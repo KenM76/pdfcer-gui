@@ -7,8 +7,8 @@
 //! |---|---|
 //! | the per-tool instructions and live stages | `pdfcer_gui::app::toolstatus` — the right dock's permanent one-line strip |
 //! | the second sentence of the stages that had one | the same strip, in its hover |
-//! | the text pen's labels, the measure pick list, the resize switches | `pdfcer_gui::panels::properties::tool` |
-//! | the disclosure heading | `pdfcer_gui::panels::properties::disclose` |
+//! | the text pen's labels, the measure pick list, the resize switches | `pdfcer_gui_panels::properties::tool` |
+//! | the disclosure heading | `pdfcer_gui_panels::properties::disclose` |
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/tool.md`.
 use crate::editmodel::kind::TextEditKind;

@@ -1,8 +1,8 @@
-//! Tests for `pdfcer_gui_base::smartselect`, kept in the gui because they reach gui modules.
+//! Tests for `crate::smartselect`, kept in the gui because they reach gui modules.
 
+use crate::smartselect::*;
 use crate::targetstub::StubTargets;
 use pdfcer_gui_base::canvastarget::TargetId;
-use pdfcer_gui_base::smartselect::*;
 
 /// A stub whose leaves all belong to page object 0.
 fn stub() -> StubTargets {

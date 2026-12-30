@@ -13,8 +13,8 @@ use pdfcer_gui_base::selectionidentity::Selection;
 
 use crate::app::PdfcerApp;
 use crate::app::state::Status;
-use crate::panels::Panel;
-use crate::panels::properties::tool::{Slot, block_for, slot_of};
+use pdfcer_gui_base::panelid::Panel;
+use pdfcer_gui_panels::properties::tool::{Slot, block_for, slot_of};
 
 /// What Properties last had to show, and what it covered.
 #[derive(Default)]

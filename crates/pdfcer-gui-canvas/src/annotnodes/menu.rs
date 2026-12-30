@@ -40,7 +40,7 @@ pub enum NodePick {
     /// spelling — `after == len - 1` is the closing segment of a closed shape
     /// and appends, which is what the engine's own doc comment says it means.
     /// For an `/Ink` it is converted to `(stroke, after)` by
-    /// [`pdfcer_gui_base::inkaddress::StrokeTable`] when the plan is built, and because the
+    /// [`crate::inkaddress::StrokeTable`] when the plan is built, and because the
     /// segment list never spans two strokes the new point always lands in the
     /// stroke the operator pointed at.
     Segment {

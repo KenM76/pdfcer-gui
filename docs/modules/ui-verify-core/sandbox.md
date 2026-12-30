@@ -8,7 +8,7 @@ order it ran in.
 `pdfcer-gui` is **portable**: `pdfcer_settings::resolve_store()` looks
 for a writable `userdata/` *beside the executable* first, and only falls back
 to a platform config directory. `app::persistence`, `app::prefs`,
-`app::recent`, `app::pickstore` and the shell's `userdata/shell.ron` all live
+`app::recent`, `pdfcer_gui_canvas::pickstore` and the shell's `userdata/shell.ron` all live
 under that roof. One binary on disk is therefore **one profile**, and a
 sweep that points every check at the same `--exe` points every check at the
 same remembered state.

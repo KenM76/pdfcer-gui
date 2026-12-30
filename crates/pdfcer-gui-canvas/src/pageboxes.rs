@@ -20,7 +20,7 @@ use std::fmt::Write as _;
 use crate::strip::PageView;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
-use pdfcer_gui_base::overlayroles::{
+use crate::overlayroles::{
     PAGE_BOX_ART_ROLE as ART_ROLE, PAGE_BOX_BLEED_ROLE as BLEED_ROLE,
     PAGE_BOX_TRIM_ROLE as TRIM_ROLE,
 };

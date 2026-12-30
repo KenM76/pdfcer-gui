@@ -20,3 +20,6 @@ pub mod links;
 pub mod outward;
 pub mod trust_sites;
 pub mod weblink;
+
+/// Does this document reach outside itself?
+pub mod reachout;

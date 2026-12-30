@@ -53,7 +53,7 @@ pub fn apply(doc: &mut OpenDoc, action: FieldAction) {
             super::reorder::reorder_annotations(doc, page, &order);
         }
         FieldAction::SetPageTabs { page, tabs } => super::reorder::set_page_tabs(doc, page, tabs),
-        FieldAction::Edit(edit) => crate::panels::forms::edit::apply(doc, &edit),
+        FieldAction::Edit(edit) => pdfcer_gui_forms::panel::edit::apply(doc, &edit),
         FieldAction::AdjustHandSign {
             field,
             page,

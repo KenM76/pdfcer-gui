@@ -680,7 +680,7 @@ pub fn after() -> &'static str { "after —" }
     /// cannot draw fails at the gate rather than in front of the operator."*
     ///
     /// The predecessor,
-    /// `app::status::tests::every_glyph_the_status_bar_draws_has_a_glyph`,
+    /// `pdfcer_gui_statusbar::tests::every_glyph_the_status_bar_draws_has_a_glyph`,
     /// enumerated the bar's own labels by hand. Two things were wrong with
     /// that and both are fixed here:
     ///

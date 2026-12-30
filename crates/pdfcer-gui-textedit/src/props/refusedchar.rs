@@ -48,7 +48,7 @@ thread_local! {
 
 /// **Record that an edit was refused because the run's font has no code for one
 /// character** — the one entry point, called from
-/// `pdfcer-gui`'s `app::status::decline::textedit::record_edit_text_refusal`.
+/// `pdfcer-gui`'s `pdfcer_gui_statusbar::decline::textedit::record_edit_text_refusal`.
 pub fn record(
     page: usize,
     run: usize,

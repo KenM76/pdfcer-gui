@@ -10,7 +10,7 @@ pub(super) const HOST: Host = Host {
     text: super::funnel::funnel(),
     add: super::funnel::funnel(),
     block: super::funnel::funnel(),
-    edit_text_refused: crate::app::status::decline::record_edit_text_refusal,
+    edit_text_refused: pdfcer_gui_statusbar::decline::record_edit_text_refusal,
     encryption_refused,
     draw_layer: super::drawlayer::for_add,
 };

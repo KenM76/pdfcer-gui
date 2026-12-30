@@ -7,11 +7,11 @@
 use egui::Ui;
 
 use crate::app::state::OpenDoc;
-use crate::text::{tool as t, toolstatus as ts};
 use pdfcer_gui_canvas::tool::CanvasTool;
 use pdfcer_gui_chrome::menuhost::MenuHost;
 use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_instruction;
+use {crate::text::tool as t, pdfcer_gui_chrome::text::toolstatus as ts};
 
 /// The height the right dock reserves for the strip, in points.
 pub const BANNER_HEIGHT_PTS: f32 = 26.0;
@@ -66,7 +66,7 @@ pub fn banner(ui: &mut Ui, doc: Option<&OpenDoc>, host: Option<&MenuHost<'_>>, s
             // dock has already taken off the side; a second line would be drawn
             // over the first stack's tab bar and clipped away, which reads as a
             // rendering fault. The full text is on hover, which is the same
-            // elide-and-defer discipline [`crate::app::status::disclosure`]
+            // elide-and-defer discipline [`pdfcer_gui_statusbar::disclosure`]
             // applies to the bar's single row and for the same reason.
             let response = ui
                 .add(egui::Label::new(egui::RichText::new(&line).small()).truncate())

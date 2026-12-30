@@ -214,7 +214,7 @@ fn selecting_from_the_objects_panel_produces_an_ordinary_canvas_selection() {
     use pdfcer_gui_base::canvastarget::TargetId;
 
     let mut app = crate::app::PdfcerApp::new();
-    app.open_path(crate::panels::objects::test_support::engine_fixture(
+    app.open_path(pdfcer_gui_base::opendoc::fixtures::engine_fixture(
         FOUR_PAGES,
     ));
     let Status::Open(_) = &app.status else {
@@ -291,7 +291,7 @@ impl crate::app::unlock::Refusal for SymbolicFontRefusal {
 /// `OPERATOR_REQUESTS.md` O116.
 #[test]
 fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
-    use crate::app::status::decline;
+    use pdfcer_gui_statusbar::decline;
 
     decline::retire();
     let mut doc = open_fixture(FOUR_PAGES);
@@ -303,7 +303,7 @@ fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
 
     assert_eq!(
         decline::recorded_for_test(),
-        Some(decline::Declined::EditRefused),
+        Some(pdfcer_gui_base::declined::Declined::EditRefused),
         "the engine refused and the operator was told nothing — the founding defect class, \
          reachable from the one funnel every edit passes through"
     );
@@ -323,7 +323,7 @@ fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
     });
     assert_eq!(
         decline::recorded_for_test(),
-        Some(decline::Declined::ResizeNotRebuildable { uniform: true }),
+        Some(pdfcer_gui_base::declined::Declined::ResizeNotRebuildable { uniform: true }),
         "the funnel overwrote a sentence that names a one-click remedy with one that names \
          nothing at all"
     );
@@ -335,7 +335,7 @@ fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
     });
     assert_eq!(
         decline::recorded_for_test(),
-        Some(decline::Declined::EditRefused),
+        Some(pdfcer_gui_base::declined::Declined::EditRefused),
         "the second commit was swallowed, or answered with the previous gesture's sentence"
     );
 

@@ -183,7 +183,7 @@ pub struct TabRow {
     /// `/TU`, the field's alternate (accessible) name, when it has a non-blank
     /// one.
     ///
-    /// The same preference `pdfcer_gui::panels::forms::rows::row_label` applies, and
+    /// The same preference `pdfcer_gui_forms::panel::rows::row_label` applies, and
     /// for the same reason: `/TU` is what a screen reader announces, so it is
     /// the string the operator should be reading. The raw
     /// [`Self::field`] name is still one hover away, through

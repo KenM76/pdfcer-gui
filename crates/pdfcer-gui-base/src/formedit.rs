@@ -6,7 +6,7 @@ pub enum FormEdit {
     /// Write `value` into the text field named `field`.
     ///
     /// Raised when a text row loses focus with a draft that differs from what
-    /// the document holds — see `pdfcer_gui::panels::forms::rows::commit` for why
+    /// the document holds — see `pdfcer_gui_forms::panel::rows::commit` for why
     /// both halves of that condition are needed.
     FillText {
         /// The field's fully-qualified name (§12.7.3.2).
@@ -93,7 +93,7 @@ pub enum FormEdit {
     ///
     /// # The plan travels with the action rather than being recomputed
     ///
-    /// `pdfcer_gui::panels::forms::edit::apply` could call `form_script::recompute::plan` itself and get the
+    /// `pdfcer_gui_forms::panel::edit::apply` could call `form_script::recompute::plan` itself and get the
     /// same answer — the action is applied in the same frame that raised it,
     /// against the same document. It does not, and the reason is rule 4: what
     /// the operator consented to is **the list of values that was on screen**,

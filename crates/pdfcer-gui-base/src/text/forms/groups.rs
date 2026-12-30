@@ -1,6 +1,6 @@
 //! # `text::forms::groups` — every word the Field-groups section says
 //!
-//! The copy for `pdfcer_gui::panels::forms::groups`, which is the shell's route to
+//! The copy for `pdfcer_gui_forms::panel::groups`, which is the shell's route to
 //! `EditSession::delete_field_group` and its companion
 //! `EditSession::field_group_deletion_preview`.
 //!

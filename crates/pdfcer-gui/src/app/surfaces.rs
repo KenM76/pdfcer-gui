@@ -585,7 +585,7 @@ impl PdfcerApp {
         // argument are on `Dock::with_rail_reach`. The mapping is application
         // knowledge and cannot be anywhere else — R7 — because the rail carries
         // command ids and the dock carries panel ids, and the two agree only by
-        // way of `crate::panels::Panel::command_id` (the Fonts panel is
+        // way of `pdfcer_gui_base::panelid::Panel::command_id` (the Fonts panel is
         // `file.fonts`, the Comments panel `markup.comments`; no `view.panel_*`
         // pattern finds either).
         //
@@ -611,40 +611,40 @@ impl PdfcerApp {
         // reason above.
         dock.sync_rail_auto_hide(crate::app::prefs::auto_hide(rail_auto_hide));
         let mut tab_icons = pdfcer_gui_icons::paint_ribbon_icon;
-        let report = egui_shell::dock::Dock::new()
-            .with_registry(panel_registry)
-            .with_icon_painter(&mut tab_icons)
-            .with_tab_label(dock_tab_face)
-            .with_rail_reach(&mut rail_reach)
-            .with_tab_menu(&mut tab_menu)
-            .with_side_banner(
-                egui_shell::dock::DockSide::Right,
-                crate::app::toolstatus::BANNER_HEIGHT_PTS,
-                &mut tool_banner,
-            )
-            .with_side_rail(egui_shell::dock::DockSide::Left, &mut rail_strip)
-            .reporting_rects_to(&mut report_rect)
-            .show(
-                ui,
-                dock,
-                |panel_id, ui| match crate::panels::Panel::from_command_id(panel_id.as_str()) {
-                    Some(panel) => {
-                        let started = std::time::Instant::now();
-                        tokens.extend(crate::panels::show(
-                            panel,
-                            ui,
-                            doc,
-                            panels,
-                            host.as_ref(),
-                            actions,
-                        ));
-                        trace_panel_cost(panel, started.elapsed());
+        let report =
+            egui_shell::dock::Dock::new()
+                .with_registry(panel_registry)
+                .with_icon_painter(&mut tab_icons)
+                .with_tab_label(dock_tab_face)
+                .with_rail_reach(&mut rail_reach)
+                .with_tab_menu(&mut tab_menu)
+                .with_side_banner(
+                    egui_shell::dock::DockSide::Right,
+                    crate::app::toolstatus::BANNER_HEIGHT_PTS,
+                    &mut tool_banner,
+                )
+                .with_side_rail(egui_shell::dock::DockSide::Left, &mut rail_strip)
+                .reporting_rects_to(&mut report_rect)
+                .show(ui, dock, |panel_id, ui| {
+                    match pdfcer_gui_base::panelid::Panel::from_command_id(panel_id.as_str()) {
+                        Some(panel) => {
+                            let started = std::time::Instant::now();
+                            tokens.extend(pdfcer_gui_panels::show(
+                                panel,
+                                ui,
+                                doc,
+                                panels,
+                                host.as_ref(),
+                                crate::app::dispatch::textformat::TEXT_HOST,
+                                actions,
+                            ));
+                            trace_panel_cost(panel, started.elapsed());
+                        }
+                        None => {
+                            ui.label(crate::text::panels::panel_unknown());
+                        }
                     }
-                    None => {
-                        ui.label(crate::text::panels::panel_unknown());
-                    }
-                },
-            );
+                });
 
         // The Dimension-groups panel's *Set scale…* hand-over.
         //
@@ -911,7 +911,7 @@ impl PdfcerApp {
             Status::Open(_) => unreachable!("handled above, before the borrow ended"),
             Status::Empty => ui.centered_and_justified(|ui| {
                 ui.label(if egui_shell::ribbon::phone::is_phone(ui.ctx()) {
-                    crate::text::phone::CANVAS_NO_DOCUMENT
+                    pdfcer_gui_chrome::text::phone::CANVAS_NO_DOCUMENT
                 } else {
                     crate::text::canvas_no_document()
                 })
@@ -985,7 +985,7 @@ pub(super) fn publish_dock_rect(r: &egui_shell::dock::RectReport<'_>) -> bool {
 /// ```text
 /// pdfcer-diag panel-cost panel=Objects ms=48
 /// ```
-fn trace_panel_cost(panel: crate::panels::Panel, took: std::time::Duration) {
+fn trace_panel_cost(panel: pdfcer_gui_base::panelid::Panel, took: std::time::Duration) {
     if took >= std::time::Duration::from_millis(5) {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         crate::diag::trace(|| format!("panel-cost panel={panel:?} ms={}", took.as_millis()));

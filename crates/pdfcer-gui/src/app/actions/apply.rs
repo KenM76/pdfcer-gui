@@ -373,7 +373,7 @@ impl PdfcerApp {
             // the payload is a two-armed list of this crate's own sentences
             // rather than a `Declined`.
             //
-            Action::DeclineOnCanvas(what) => crate::app::status::decline::record_canvas(what),
+            Action::DeclineOnCanvas(what) => pdfcer_gui_statusbar::decline::record_canvas(what),
             Action::ZoomBy(factor) => doc.view.zoom_by(factor, max_zoom),
             Action::ZoomIn => doc.view.zoom_in(max_zoom, unit),
             Action::ZoomOut => doc.view.zoom_out(max_zoom, unit),
@@ -1161,7 +1161,7 @@ impl PdfcerApp {
             // boundary to the bar — see the variant's own docs for why a
             // keypress needs an `Action` to speak at all.
             Action::Text(super::text::TextAction::EnterCannotSplit(why)) => {
-                crate::app::status::decline::record_enter_cannot_split(why);
+                pdfcer_gui_statusbar::decline::record_enter_cannot_split(why);
             }
             Action::Text(super::text::TextAction::CommitBlock {
                 page,
@@ -1196,7 +1196,7 @@ impl PdfcerApp {
                 two_ways,
                 base_font,
             }) => {
-                crate::app::status::decline::record_key_refused(
+                pdfcer_gui_statusbar::decline::record_key_refused(
                     page, run, character, two_ways, base_font,
                 );
             }

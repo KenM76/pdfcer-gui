@@ -71,7 +71,7 @@ pub fn show(ctx: &egui::Context, doc: &OpenDoc, caps: Capabilities, actions: &mu
         return;
     };
     // Read the SESSION, not the file on disk — the same rule
-    // `pdfcer_gui::panels::comments` states in its header. An operator who has just
+    // `pdfcer_gui_panels::comments` states in its header. An operator who has just
     // typed a note must see it in the window they typed it in, without saving.
     let view = doc.session.view();
     let notes = model::notes_on(&view, page);
@@ -385,7 +385,7 @@ fn thread(ui: &mut egui::Ui, f: &Ctx<'_>, note: &NoteView) {
     );
     for reply in &replies {
         // Indented, because a thread is a hierarchy and the indent is what
-        // says so without a glyph. `pdfcer_gui::panels::bookmarks` indents its
+        // says so without a glyph. `pdfcer_gui_panels::bookmarks` indents its
         // levels the same way and for the same reason.
         ui.indent(("pdfcer-note-reply", reply.id), |ui| {
             // ui-text-exempt: internal widget id, never displayed

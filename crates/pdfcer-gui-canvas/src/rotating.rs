@@ -385,8 +385,8 @@ fn commit_annotation(
             // apply phase.
             //
             // **Through `record_note`, not through
-            // `app::status::decline`,** and the difference is a module boundary
-            // that is deliberate rather than incidental. `app::status::decline`
+            // `pdfcer_gui_statusbar::decline`,** and the difference is a module boundary
+            // that is deliberate rather than incidental. `pdfcer_gui_statusbar::decline`
             // is `pub(super)` inside `pdfcer_gui::app`, with its own argument
             // attached: *"a decline is written by the one dispatcher and read
             // by the one bar."* The canvas is outside that boundary, and

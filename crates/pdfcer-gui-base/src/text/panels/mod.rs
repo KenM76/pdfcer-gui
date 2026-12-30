@@ -1,7 +1,7 @@
 //! # `text::panels` — every string the dock's panels show
 //!
 //! One area of the catalog described in [`crate::text`]'s header. It covers
-//! the panel bodies in `pdfcer_gui::panels`. The three document-structure
+//! the panel bodies in `pdfcer_gui_panels`. The three document-structure
 //! panels are in this file; Comments, Fonts, Objects and Properties each have
 //! their own module, and Forms and Pages have their own areas one level up.
 //!

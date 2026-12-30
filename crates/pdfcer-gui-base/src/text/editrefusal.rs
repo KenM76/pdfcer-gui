@@ -281,7 +281,7 @@ pub enum EditRefusal {
     /// Every other variant classifies an `EditError` the engine returned. This
     /// one is raised by `canvas::textedit::keys` from a measurement taken
     /// *before* any verb ran, and routed through
-    /// `app::status::decline::textedit::record_key_refused`. That is not a dead
+    /// `pdfcer_gui_statusbar::decline::textedit::record_key_refused`. That is not a dead
     /// variant needing a tripwire — it has a producer, a caller and a driven
     /// check; it simply has a different producer, because it answers a question
     /// asked at a different time.

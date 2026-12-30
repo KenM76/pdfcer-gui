@@ -452,6 +452,8 @@ MANIFESTS = [
     ROOT / "crates" / "pdfcer-gui-chrome" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-icons" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-canvas" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-panels" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-statusbar" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-settings" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-prefs" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-outward" / "Cargo.toml",

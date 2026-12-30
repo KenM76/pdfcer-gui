@@ -682,7 +682,7 @@ pub(super) fn band() -> Vec<Command> {
         // in-application half of the attribution surface that shipping
         // CC-BY-SA-4.0 OCR model weights requires, BY needing the notice to
         // reach the RECIPIENT rather than a reader of the repository. The
-        // argument is in `crate::text::about`; the gate that keeps both
+        // argument is in `pdfcer_gui_chrome::text::about`; the gate that keeps both
         // halves true is `tools/gates/check-shipped-assets.py`.
         command("file.about", t::file_about(), 152).with_icon("info"),
         //

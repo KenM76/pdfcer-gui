@@ -11,8 +11,8 @@
 
 use super::*;
 use crate::app::actions::{Action, VectorAction};
-use crate::panels::objects::test_support::engine_fixture;
 use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 use pdfcer_gui_base::selectionidentity::{ClickHit, SelectionLevel};
 
 /// An application with a four-page fixture open, and nothing selected.
@@ -198,11 +198,11 @@ fn select_the_form_with_no_form_selected_says_why() {
     let mut actions = Vec::new();
     app.dispatch_command(&ctx, "format.select_form", &mut actions);
 
-    let expected = crate::app::status::decline::Declined::InsideForm(
+    let expected = pdfcer_gui_base::declined::Declined::InsideForm(
         crate::text::status::InsideFormRefusal::NoContainingForm,
     );
     assert_eq!(
-        crate::app::status::decline::recorded_for_test(),
+        pdfcer_gui_statusbar::decline::recorded_for_test(),
         Some(expected.clone()),
         "the operator pressed something that did nothing; it owes them a reason"
     );
@@ -213,7 +213,7 @@ fn select_the_form_with_no_form_selected_says_why() {
         panic!("the fixture opened a document");
     };
     assert_eq!(
-        crate::app::status::decline::live_for_test(&ctx, doc),
+        pdfcer_gui_statusbar::decline::live_for_test(&ctx, doc),
         Some(expected),
         "recorded is not the same as readable — the bar draws what `live` returns"
     );
@@ -246,7 +246,7 @@ fn delete_on_a_form_interior_selection_removes_it_exactly_as_the_key_does() {
          form's content stream, and in-range-wrong-buffer is silent corruption"
     );
     assert_eq!(
-        crate::app::status::decline::recorded_for_test(),
+        pdfcer_gui_statusbar::decline::recorded_for_test(),
         None,
         "a command that ran owes no explanation for not running"
     );
@@ -471,7 +471,8 @@ fn the_properties_command_puts_the_panel_on_screen_in_every_mode() {
     // is where per-frame UI state lives.
     let ctx = egui::Context::default();
     let mut app = opened();
-    let properties = egui_shell::dock::PanelId::new(crate::panels::Panel::Properties.command_id());
+    let properties =
+        egui_shell::dock::PanelId::new(pdfcer_gui_base::panelid::Panel::Properties.command_id());
     let token = token_for(&app, "file.properties");
 
     for mode in ["read", "review", "edit"] {
@@ -525,7 +526,8 @@ fn the_reset_layout_command_restores_the_modes_default_arrangement() {
 
     // Rearrange — closing a panel is the most likely reason an operator
     // reaches for this — and reset again.
-    let objects = egui_shell::dock::PanelId::new(crate::panels::Panel::Objects.command_id());
+    let objects =
+        egui_shell::dock::PanelId::new(pdfcer_gui_base::panelid::Panel::Objects.command_id());
     assert!(app.dock.layout_mut().close(&objects));
     assert_ne!(app.dock.layout(), &default);
     app.dispatch_token(&ctx, reset, &mut Vec::new());

@@ -22,7 +22,7 @@
 //!
 //! # Why this test exists beside the unit tests, and what it adds
 //!
-//! `app::status::tests` asserts the three sentences are distinct and that only
+//! `pdfcer_gui_statusbar::tests` asserts the three sentences are distinct and that only
 //! one claims overflow. That is a test of the **wording**, and it would pass on
 //! a build where nothing ever reaches the overflow arm.
 //!

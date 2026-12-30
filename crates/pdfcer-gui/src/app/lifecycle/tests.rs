@@ -24,7 +24,7 @@
 
 use super::*;
 use crate::app::state::{FOUR_PAGES, open_fixture};
-use crate::panels::objects::test_support::engine_fixture;
+use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
 // =======================================================================
 // Opening a document is what forgets the panels' state

@@ -52,7 +52,7 @@ mod tests {
         assert!(line.contains("not in this build"));
     }
 
-    use crate::text::about::*;
+    use pdfcer_gui_chrome::text::about::*;
     use std::path::PathBuf;
 
     /// The shipped notice file, read from the repository root.

@@ -335,10 +335,10 @@ fn clipboard_refusal(err: &native_clipboard::PlaceError) -> String {
 //   two-inch move of the mode selector, and the sentence has to say so or the
 //   press looks broken.
 //
-// ⇒ It reaches the operator through `app::status::decline`, which wears `⊗`
+// ⇒ It reaches the operator through `pdfcer_gui_statusbar::decline`, which wears `⊗`
 // and means *nothing happened* — NOT through `app::actions::record_note`,
 // which draws under `⚑ About your last edit:` and would report a press where
-// nothing happened as an edit. `app::status::decline::textedit`'s header
+// nothing happened as an edit. `pdfcer_gui_statusbar::decline::textedit`'s header
 // carries the full argument for that distinction; this is its fourth
 // application.
 

@@ -23,5 +23,6 @@ pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
 egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-forms.workspace = true
 pdfcer-annot.workspace = true
 pdfcer-model.workspace = true

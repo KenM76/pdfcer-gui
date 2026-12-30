@@ -3,7 +3,7 @@
 use egui_shell::commands::CommandRegistry;
 use egui_shell::manifest::Shell;
 
-use super::{PdfcerApp, Status, forward, pickstore, prefs, quitting, remote, siblings};
+use super::{PdfcerApp, Status, forward, prefs, quitting, remote, siblings};
 
 impl PdfcerApp {
     /// Build the application, including its shell definition.
@@ -36,7 +36,7 @@ impl PdfcerApp {
             // The operator's saved selection filter, or everything the shell
             // can pick if they have never set one. Never fails; see
             // `pickstore`'s header for the three on-disk states.
-            pick_filter: pickstore::load(),
+            pick_filter: pdfcer_gui_canvas::pickstore::load(),
             // Nothing is parked because nothing is open. `document_count()`
             // reads this pair as "no documents at all" rather than "one empty
             // document", which is what keeps the tab strip off the screen
@@ -242,7 +242,7 @@ fn registered_panels(commands: &CommandRegistry) -> egui_shell::dock::PanelRegis
     // control (`R8`, `SHELL_FRAMEWORK.md` §5b). The dock's fail-soft
     // loader then drops any saved layout entry naming it, and says so.
     let mut panel_registry = egui_shell::dock::PanelRegistry::new();
-    for panel in crate::panels::Panel::ALL {
+    for panel in pdfcer_gui_base::panelid::Panel::ALL {
         let id = panel.command_id();
         if let Some(command) = commands.get(id) {
             let mut info = egui_shell::dock::PanelInfo::new(id, command.label.clone())
@@ -418,7 +418,7 @@ fn apply_paste_chords(shell: Option<&mut Shell>, prefs: &prefs::Prefs) {
 }
 
 /// The panels, with page previews switched and budgeted as the operator left them.
-fn panels_state(prefs: &prefs::Prefs) -> crate::panels::PanelsState {
+fn panels_state(prefs: &prefs::Prefs) -> pdfcer_gui_panels::PanelsState {
     //
     // ⚠ `force_on` is the ONLY writer of the tick, and this call
     // is one of three, none of which is really an exception to
@@ -428,12 +428,12 @@ fn panels_state(prefs: &prefs::Prefs) -> crate::panels::PanelsState {
     // `ThumbnailCache::on` could go back to a plain `bool`: there is
     // still exactly one party deciding.
     //
-    let mut panels = crate::panels::PanelsState::default();
+    let mut panels = pdfcer_gui_panels::PanelsState::default();
     let pages = panels.pages_mut();
     pages.cache.force_on(prefs.page_previews);
     pages
         .cache
-        .set_budget(crate::panels::pages::thumbnails::budget_from_millis(
+        .set_budget(pdfcer_gui_pages::thumbnails::budget_from_millis(
             prefs.page_preview_budget_ms,
         ));
     panels

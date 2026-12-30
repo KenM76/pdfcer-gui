@@ -35,3 +35,12 @@ pub mod menuhost;
 
 /// The chrome's own wording.
 pub mod text;
+
+/// Which ribbon groups give up their rows first.
+pub mod ribbonladder;
+
+/// The keyboard-shortcuts reference window.
+pub mod shortcutsdialog;
+
+/// The reach allow-list.
+pub mod reachregister;

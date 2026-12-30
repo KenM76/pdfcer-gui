@@ -94,7 +94,7 @@ fn duplicate(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>) {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("command-declined id={id} reason=mode-cannot-add-field")
             });
-            crate::app::status::decline::record_mode_refusal(
+            pdfcer_gui_statusbar::decline::record_mode_refusal(
                 crate::text::clipboard::ModeRefusal::DuplicateField,
             );
         } else if let Err(refusal) = pdfcer_gui_canvas::fieldclip::duplicate(doc, actions) {
@@ -123,7 +123,7 @@ fn duplicate(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>) {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-add-{what}")
         });
-        crate::app::status::decline::record_mode_refusal(why);
+        pdfcer_gui_statusbar::decline::record_mode_refusal(why);
         return;
     }
     let outcome = pdfcer_gui_canvas::duplicate::duplicate(doc, actions);
@@ -164,7 +164,7 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("command-declined id={id} reason=mode-cannot-remove-field")
             });
-            crate::app::status::decline::record_mode_refusal(
+            pdfcer_gui_statusbar::decline::record_mode_refusal(
                 crate::text::clipboard::ModeRefusal::CutField,
             );
             return;
@@ -207,7 +207,7 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
                 if content { "content" } else { "markup" }
             )
         });
-        crate::app::status::decline::record_mode_refusal(if content {
+        pdfcer_gui_statusbar::decline::record_mode_refusal(if content {
             crate::text::clipboard::ModeRefusal::CutContent
         } else {
             crate::text::clipboard::ModeRefusal::CutMarkup
@@ -386,7 +386,7 @@ fn paste(
         // to every mode makes this the path an operator actually takes when
         // they paste a drawing's geometry into Review, and a keypress that does
         // nothing and says nothing is this project's founding defect class.
-        crate::app::status::decline::record_mode_refusal(refusal);
+        pdfcer_gui_statusbar::decline::record_mode_refusal(refusal);
         return;
     }
 
@@ -513,7 +513,7 @@ fn cut_as_vector(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>) {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-remove-content")
         });
-        crate::app::status::decline::record_mode_refusal(
+        pdfcer_gui_statusbar::decline::record_mode_refusal(
             crate::text::clipboard::ModeRefusal::CutContent,
         );
         return;

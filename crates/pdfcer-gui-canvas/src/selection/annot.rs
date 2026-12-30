@@ -85,7 +85,7 @@ pub fn selectable_on(
         // ⚠ A `/NoView` annotation is **not** invisible to the operator
         // altogether, and that is why this is a correction and not a
         // concealment: it still prints, the Comments panel still lists it, and
-        // `app::status::notes` still counts it. R50's rule holds — *"a page
+        // `pdfcer_gui_statusbar::notes` still counts it. R50's rule holds — *"a page
         // carrying content the operator cannot see is a fact they are entitled
         // to know"*. What it must not be is **clickable on a canvas that is not
         // drawing it.**

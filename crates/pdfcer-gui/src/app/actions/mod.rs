@@ -196,19 +196,6 @@ pub use pdfcer_gui_base::appaction::Action;
 // header for why this family became a sub-enum before markup did.
 pub use pdfcer_gui_redact::actions::RedactAction;
 pub use vector::VectorAction;
-// The third payload type, and the only one whose bodies live outside
-// this module — `Action::DeclineOnCanvas`'s two-armed vocabulary, which is
-// declared beside the store it feeds because that is where the argument for
-// keeping it short belongs.
-//
-// It is re-exported here because `crate::app::status::decline` is
-// `pub(super)` and `pdfcer_gui_canvas` therefore cannot name that path, while the
-// canvas is the only surface that raises this action. That is the same
-// relationship `Action` itself has: the store stays shut, the vocabulary for
-// asking it for a sentence does not. Callers outside `crate::app` write
-// `actions::CanvasDecline`, and nothing outside `crate::app` can reach
-// `record_canvas`, which is still `pub(crate)` behind the `pub(super)` path.
-pub use crate::app::status::decline::CanvasDecline;
 
 // ---------------------------------------------------------------------------
 // Everything below this line is test-only.
@@ -217,12 +204,6 @@ pub use crate::app::status::decline::CanvasDecline;
 // `#[cfg(test)]` item and resumes at its closing brace, so a mid-file test
 // module no longer hides the rest of the file from rule R1.
 // ---------------------------------------------------------------------------
-
-/// Plant a disclosure, for tests in other modules that must draw one.
-#[cfg(test)]
-pub(crate) fn plant_edit_disclosure_for_test(disclosure: EditDisclosure) {
-    record_edit_disclosure(Some(disclosure));
-}
 
 /// **What an image export IS** — the format, the pages, the resolution and
 /// whether transparency survives — decided as a value before anything is

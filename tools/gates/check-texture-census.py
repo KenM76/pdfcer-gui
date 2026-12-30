@@ -71,7 +71,7 @@ import os
 import re
 import sys
 
-SRCS = [os.path.join("crates", c, "src") for c in ("pdfcer-gui", "pdfcer-gui-canvas")]
+SRCS = [os.path.join("crates", c, "src") for c in ("pdfcer-gui", "pdfcer-gui-canvas", "pdfcer-gui-panels", "pdfcer-gui-statusbar")]
 SRC = " and ".join(SRCS)
 
 # The upload. `ctx` is the receiver everywhere in this crate; the pattern is

@@ -168,7 +168,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         //
         // # The operand is the panel's multi-select, asked for once
         //
-        // `crate::panels::pages::ops::operands` is the single place that
+        // `pdfcer_gui_pages::ops::operands` is the single place that
         // rule is written down — the picked sheets when there are any, the
         // current page when there are none — and every arm below calls it.
         // That is `SelectionState::deletable_objects_on`'s precedent, and
@@ -176,9 +176,9 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // rule is one too many*.
         //
         // Note which selection is NOT read here.
-        // `crate::panels::PanelsState::selected_pages` is the **page**
+        // `pdfcer_gui_panels::PanelsState::selected_pages` is the **page**
         // selection; `selection.any` and `doc.selection` are the **object**
-        // one. `crate::panels::pages::select`'s header carries the table of
+        // one. `pdfcer_gui_pages::select`'s header carries the table of
         // how they differ, and the consequence at this site is that no
         // `pages.*` command is gated on `selection.any` and none should be:
         // with nothing picked these act on the current page, which is a
@@ -245,7 +245,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         //
         // **These two refusals are traced and not yet worded**, which is a
         // gap rather than a decision: the surface for a worded decline is
-        // `crate::app::status::decline`, and neither refusal has a variant
+        // `pdfcer_gui_statusbar::decline`, and neither refusal has a variant
         // there. They carry *distinct* reason tokens so that closing the gap
         // is a mapping rather than an investigation — `at-the-edge` wants a
         // sentence naming the boundary, `nothing-to-move` one naming the
@@ -258,7 +258,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // is the same rule `measure.finish` and `markup.finish` follow in
         // [`super::measure`] and [`super::markupnodes`].
         "pages.move_up" | "pages.move_down" => {
-            use crate::panels::pages::ops::{MoveDirection, move_order};
+            use pdfcer_gui_pages::ops::{MoveDirection, move_order};
             let direction = if id == "pages.move_up" {
                 MoveDirection::Up
             } else {
@@ -282,9 +282,8 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
                         // ui-text-exempt: diagnostic trace, never displayed.
                         "command-declined id={id} reason={} n={}",
                         match reason {
-                            crate::panels::pages::ops::MoveRefusal::AtTheEdge => "at-the-edge",
-                            crate::panels::pages::ops::MoveRefusal::NothingToMove =>
-                                "nothing-to-move",
+                            pdfcer_gui_pages::ops::MoveRefusal::AtTheEdge => "at-the-edge",
+                            pdfcer_gui_pages::ops::MoveRefusal::NothingToMove => "nothing-to-move",
                         },
                         pages.len()
                     )

@@ -138,7 +138,7 @@ pub use pdfcer_gui_printdialog::print;
 pub use pdfcer_gui_redact::dialogs::offpage;
 /// The Apply-redactions transaction — the report, the two acknowledgements, and
 /// the write. The **irreversible** half of the redaction feature; its
-/// reversible twin is `crate::panels::redact`. See its header for why the
+/// reversible twin is `pdfcer_gui_redact::panel`. See its header for why the
 /// removal runs on open, why confirmation is three gates rather than one click,
 /// and why the destination is asked for every time.
 pub use pdfcer_gui_redact::dialogs::redact;
@@ -182,7 +182,7 @@ pub use pdfcer_gui_annots::dialogs::textannot;
 /// The Set-scale dialog — what a ce dimension's number *means*.
 pub use pdfcer_gui_measure::scale_dialog as scale;
 
-pub use pdfcer_gui_base::shortcutsdialog as shortcuts;
+pub use pdfcer_gui_chrome::shortcutsdialog as shortcuts;
 
 /// The Settings window — the questions the PDF standard declines to answer,
 /// and the operator's answers to them.
@@ -384,7 +384,7 @@ pub struct DialogsState {
     /// The About dialog, when one is open.
     ///
     /// Carries the attribution surface — see [`about`] and
-    /// [`crate::text::about`] for why a shipped `LICENSE` file is not enough
+    /// [`pdfcer_gui_chrome::text::about`] for why a shipped `LICENSE` file is not enough
     /// once a CC-BY-SA-4.0 asset is in the package.
     about: Option<about::AboutDialog>,
 
@@ -1046,13 +1046,13 @@ impl DialogsState {
         }
         self.show_region(ctx, doc, actions, &redact_appearance);
         // Managing dimension groups is a DOCK PANEL and not a window
-        // (`crate::panels::Panel::DimensionGroups`), because a window taller
+        // (`pdfcer_gui_base::panelid::Panel::DimensionGroups`), because a window taller
         // than the screen can push its own title bar off the desktop, leaving
         // the operator no way to close it.
         //
         // The hand-over into this dialog survives that placement: a panel body
         // cannot reach `DialogsState` at all, so the panel's *Set scale…*
-        // button parks a `GroupId` on `crate::panels::PanelsState` and
+        // button parks a `GroupId` on `pdfcer_gui_panels::PanelsState` and
         // `crate::app::PdfcerApp::docks` drains it into [`Self::open_scale`]
         // the moment the dock releases its borrows. One-shot, same guards, one
         // layer out.

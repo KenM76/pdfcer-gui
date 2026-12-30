@@ -610,7 +610,7 @@ pub enum PageAction {
     /// selections get two different answers:
     ///
     /// * the **page** selection follows its sheets, through
-    ///   `pdfcer_gui::panels::pages::select::PageSelection::remap` — the
+    ///   `pdfcer_gui_pages::select::PageSelection::remap` — the
     ///   permutation states exactly where each one went, so clearing would
     ///   throw away information the edit had in hand and make the reorder
     ///   arrows unusable twice in a row;
@@ -866,7 +866,7 @@ pub enum PrefAction {
         on: bool,
         /// The limit in milliseconds, as it now stands — **`0` meaning no
         /// limit**, the operator's own notation. Converted at exactly one
-        /// place, `pdfcer_gui::panels::pages::thumbnails::budget_from_millis`.
+        /// place, `pdfcer_gui_pages::thumbnails::budget_from_millis`.
         budget_ms: u64,
     },
     /// **Persist the 3D walker's eye height** (O356), whole millimetres;

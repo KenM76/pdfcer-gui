@@ -144,6 +144,10 @@ members = [
     "crates/pdfcer-gui-icons",
     # pdfcer-gui-canvas — the page on screen: selection, gestures, tools, overlays; above the feature crates, below the app.
     "crates/pdfcer-gui-canvas",
+    # pdfcer-gui-panels — the dock's panel bodies and the panel host; above the canvas, below the app.
+    "crates/pdfcer-gui-panels",
+    # pdfcer-gui-statusbar — the status bar and the decline narrator; above the canvas, below the app.
+    "crates/pdfcer-gui-statusbar",
     # pdfcer-gui-settings — the Settings window; above base and files.
     "crates/pdfcer-gui-settings",
     # pdfcer-gui-shelldialogs — password, unsaved, diagnostics; above base.

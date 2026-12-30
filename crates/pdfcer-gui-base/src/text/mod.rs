@@ -8,7 +8,6 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/mod.md`.
 
-pub mod about;
 /// The graphics-card window's words.
 pub mod cardstatus;
 /// What the clipboard verbs say on the status row.
@@ -111,11 +110,10 @@ pub mod pages;
 /// name the symptom the **other** reader will show, because pdfcer's own
 /// reader cannot see anything wrong.
 pub mod pagetree;
-/// Every string the dock's panel bodies show. Consumed by `pdfcer_gui::panels`.
+/// Every string the dock's panel bodies show. Consumed by `pdfcer_gui_panels`.
 pub mod panels;
 /// Format ▸ Nodes ▸ Continue path and Open path here: refusals and the run prompt.
 pub mod pathedit;
-pub mod phone;
 /// Printing's wording — the print dialog's and Printer's marks…' — lives with
 /// its logic in `pdfcer-gui-print` and is re-exported here.
 pub use pdfcer_gui_print::text::{print, printmarks, running};
@@ -170,7 +168,7 @@ pub mod settings;
 /// *display name*. ⚠ Carries the sentence the engine's `page_index` defect
 /// makes dangerous to word — see `properties_stamp_no_page`.
 /// Consumed by `crate::stamps`, `pdfcer_gui::dialogs::stamp_collection` and
-/// `pdfcer_gui::panels::docprops`.
+/// `pdfcer_gui_docprops`.
 pub mod stamps;
 
 /// Every string the status bar shows. Consumed by `pdfcer_gui::app::status`.
@@ -191,8 +189,6 @@ pub mod replace;
 /// Every sentence the text-editing tool shows: the refusals a caret can meet,
 /// and the disclosure the engine does not write for a pinned tail.
 pub mod textedit;
-/// The one-line tool status's own two strings — `OPERATOR_REQUESTS.md` O123.
-pub mod toolstatus;
 /// Whether a signature's signer can be trusted — and the four different
 /// sentences for the four ways trust can go unchecked.
 pub mod trust;
@@ -239,10 +235,6 @@ pub mod fonts;
 /// is selectable. Consumed by `crate::app::status` and driven by
 /// `crate::canvas::pick`.
 pub mod pick;
-/// The sentence a document that reaches outside itself earns — a submit
-/// button, a launch action, a script that runs on open. Its header carries the
-/// two opposite ways to word it wrongly.
-pub mod reachout;
 /// Every word the redaction surface says — the marking panel, the apply
 /// report, the two acknowledgements, and the residual lines. Consumed by
 /// `pdfcer_gui_redact::panel` and `pdfcer_gui::dialogs::redact`.

@@ -3309,6 +3309,7 @@ dependencies = [
  "pdfcer-gui-optimize",
  "pdfcer-gui-outward",
  "pdfcer-gui-pages",
+ "pdfcer-gui-panels",
  "pdfcer-gui-prefs",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
@@ -3319,6 +3320,7 @@ dependencies = [
  "pdfcer-gui-shelldialogs",
  "pdfcer-gui-siblings",
  "pdfcer-gui-signdialog",
+ "pdfcer-gui-statusbar",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
  "pdfcer-gui-touch",
@@ -3519,6 +3521,7 @@ dependencies = [
  "pdfcer-gui-touch",
  "pdfcer-model",
  "pdfcer-render",
+ "pdfcer-settings",
  "pdfcer-text",
  "pdfcer-threed",
  "pdfcer-vector",
@@ -3812,6 +3815,7 @@ dependencies = [
  "egui",
  "pdfcer-annot",
  "pdfcer-core",
+ "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
  "pdfcer-gui-foundation",
@@ -3841,6 +3845,46 @@ dependencies = [
  "pdfcer-pageops",
  "pdfcer-render",
  "pdfcer-settings",
+ "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-panels"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-annot",
+ "pdfcer-attach",
+ "pdfcer-core",
+ "pdfcer-dimension",
+ "pdfcer-fonts",
+ "pdfcer-gui-align",
+ "pdfcer-gui-annots",
+ "pdfcer-gui-attachments",
+ "pdfcer-gui-base",
+ "pdfcer-gui-bookmarks",
+ "pdfcer-gui-canvas",
+ "pdfcer-gui-chrome",
+ "pdfcer-gui-compare",
+ "pdfcer-gui-docprops",
+ "pdfcer-gui-forms",
+ "pdfcer-gui-icons",
+ "pdfcer-gui-layers",
+ "pdfcer-gui-measure",
+ "pdfcer-gui-moves",
+ "pdfcer-gui-objects",
+ "pdfcer-gui-pages",
+ "pdfcer-gui-printdialog",
+ "pdfcer-gui-properties",
+ "pdfcer-gui-redact",
+ "pdfcer-gui-shelldialogs",
+ "pdfcer-gui-signdialog",
+ "pdfcer-gui-tags",
+ "pdfcer-gui-textedit",
+ "pdfcer-model",
+ "pdfcer-render",
+ "pdfcer-threed",
  "pdfcer-vector",
 ]
 
@@ -4036,6 +4080,32 @@ dependencies = [
  "pdfcer-render",
  "pdfcer-sign",
  "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-statusbar"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-annot",
+ "pdfcer-core",
+ "pdfcer-fonts",
+ "pdfcer-gui-base",
+ "pdfcer-gui-canvas",
+ "pdfcer-gui-docprops",
+ "pdfcer-gui-forms",
+ "pdfcer-gui-icons",
+ "pdfcer-gui-layers",
+ "pdfcer-gui-objects",
+ "pdfcer-gui-pages",
+ "pdfcer-gui-prefs",
+ "pdfcer-gui-printdialog",
+ "pdfcer-gui-readmode",
+ "pdfcer-gui-shelldialogs",
+ "pdfcer-gui-textedit",
+ "pdfcer-metadata",
+ "pdfcer-model",
 ]
 
 [[package]]

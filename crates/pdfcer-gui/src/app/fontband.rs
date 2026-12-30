@@ -10,8 +10,8 @@ use pdfcer_gui_base::entry;
 use crate::app::actions::textstyle::StyleChange;
 use crate::app::fontlook::{Look, Shown};
 use crate::app::state::OpenDoc;
-use crate::panels::properties::text::TextStyleDraft;
 use crate::text::panels::properties as t;
+use pdfcer_gui_textedit::props::text::TextStyleDraft;
 
 /// The width of the face chooser, in points.
 const FACE_WIDTH: f32 = 78.0;
@@ -134,7 +134,7 @@ fn resolved(doc: Option<&OpenDoc>, draft: &mut TextStyleDraft) -> Option<(usize,
 /// different rectangles under one name in one frame. A driven check reading the
 /// later one would aim at whichever the paint order happened to leave last.
 ///
-/// It is a **prefix**: [`crate::panels::properties::face::popup_body`] hangs
+/// It is a **prefix**: [`pdfcer_gui_properties::face::popup_body`] hangs
 /// `.addable`, `.disclosure` and `.new` off it, and the Properties panel's copy
 /// hangs the same three off `properties.text.face`. Two namespaces for one body
 /// so a check can say which surface it is looking at — which matters precisely
@@ -170,7 +170,7 @@ fn face(
     } else if current.is_empty() {
         t::text_value_absent()
     } else {
-        crate::panels::properties::text::shorten(&current)
+        pdfcer_gui_textedit::props::text::shorten(&current)
     };
     let mut invoked = false;
     egui::ComboBox::from_id_salt("ribbon-format-font-face")
@@ -185,11 +185,11 @@ fn face(
             let (Some(_doc), Some(_ready)) = (doc, ready) else {
                 return;
             };
-            if let Some(selector) = crate::panels::properties::face::popup_body(
+            if let Some(selector) = pdfcer_gui_properties::face::popup_body(
                 ui,
                 FACE_POPUP_REGION,
                 draft.faces(),
-                crate::panels::properties::text::shorten(&current),
+                pdfcer_gui_textedit::props::text::shorten(&current),
             ) {
                 // Parked, not dispatched. `egui-shell`'s contract is *"the
                 // shell reports, the application dispatches"*, and it is also

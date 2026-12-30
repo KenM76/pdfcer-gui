@@ -114,6 +114,16 @@ pub fn fill_selection(ctx: &egui::Context, doc: &mut OpenDoc) {
     });
 }
 
+// The region's four commands.
+/// `edit.delete_in_region`.
+pub const DELETE: &str = "edit.delete_in_region"; // ui-text-exempt: a command id, never displayed
+/// `edit.redact_region`.
+pub const REDACT: &str = "edit.redact_region"; // ui-text-exempt: a command id, never displayed
+/// `edit.redact_outside_region`.
+pub const REDACT_OUTSIDE: &str = "edit.redact_outside_region"; // ui-text-exempt: a command id, never displayed
+/// `pages.crop_to_region`.
+pub const CROP: &str = "pages.crop_to_region"; // ui-text-exempt: a command id, never displayed
+
 /// The region the outside hatching publishes while Redact outside is open.
 pub const HATCH_REGION: &str = "canvas.region.outside_hatch"; // ui-text-exempt: trace region name, never displayed
 

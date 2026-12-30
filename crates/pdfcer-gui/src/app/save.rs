@@ -118,7 +118,7 @@ pub fn save_in_place(doc: &OpenDoc) -> bool {
             // The operator-visible half, and the same sentence Save-a-copy
             // uses: a write that produced no file and no sentence is
             // indistinguishable from a control that does nothing.
-            crate::app::status::decline::record_save_failure();
+            pdfcer_gui_statusbar::decline::record_save_failure();
             redaction_refusal_note(doc, &error);
             return false;
         }
@@ -129,7 +129,7 @@ pub fn save_in_place(doc: &OpenDoc) -> bool {
     // a truncating write does not give.
     if let Err(error) = std::fs::rename(&temporary, &target) {
         let _ = std::fs::remove_file(&temporary);
-        crate::app::status::decline::record_save_failure();
+        pdfcer_gui_statusbar::decline::record_save_failure();
         let _ = error;
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
@@ -274,7 +274,7 @@ fn write_and_report(doc: &OpenDoc, target: &Path) -> bool {
             // The operator-visible half. See §5: a write that produced no file
             // and no sentence is indistinguishable from a control that does
             // nothing.
-            crate::app::status::decline::record_save_failure();
+            pdfcer_gui_statusbar::decline::record_save_failure();
             redaction_refusal_note(doc, &error);
             // Mutually exclusive with the line above — one `SaveError` value
             // reaches both, and each is silent for the other's variant. See

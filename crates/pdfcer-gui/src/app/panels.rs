@@ -9,7 +9,7 @@ use crate::app::PdfcerApp;
 
 impl PdfcerApp {
     /// **Show `panel`, or close it if it is already on screen.**
-    pub(super) fn toggle_panel(&mut self, panel: crate::panels::Panel) {
+    pub(super) fn toggle_panel(&mut self, panel: pdfcer_gui_base::panelid::Panel) {
         let id = egui_shell::dock::PanelId::new(panel.command_id());
         if !self.dock.is_on_screen(&id) {
             self.show_panel(panel);
@@ -20,7 +20,7 @@ impl PdfcerApp {
 
     /// Give `panel` a tab when it has none, else take its tab away: the dock
     /// right-click list ticks a panel whose tab is anywhere in the dock.
-    pub(super) fn toggle_tab(&mut self, panel: crate::panels::Panel) {
+    pub(super) fn toggle_tab(&mut self, panel: pdfcer_gui_base::panelid::Panel) {
         let id = egui_shell::dock::PanelId::new(panel.command_id());
         if self.dock.layout().contains(&id) {
             self.hide_panel(panel);
@@ -30,7 +30,7 @@ impl PdfcerApp {
     }
 
     /// Take `panel` out of the arrangement.
-    fn hide_panel(&mut self, panel: crate::panels::Panel) {
+    fn hide_panel(&mut self, panel: pdfcer_gui_base::panelid::Panel) {
         let id = egui_shell::dock::PanelId::new(panel.command_id());
         let closed = self.dock.layout_mut().close(&id);
         self.dock.normalize();
@@ -47,7 +47,7 @@ impl PdfcerApp {
 
     /// **Put `panel` on screen, mounting it first if the operator's
     /// arrangement no longer holds it.**
-    pub(super) fn show_panel(&mut self, panel: crate::panels::Panel) {
+    pub(super) fn show_panel(&mut self, panel: pdfcer_gui_base::panelid::Panel) {
         let id = egui_shell::dock::PanelId::new(panel.command_id());
 
         if self.dock.activate(&id) {

@@ -25,6 +25,8 @@ pub mod insert_image;
 /// What a layer is called, on every surface that names one.
 pub mod layername;
 pub mod placing;
+/// The one picture Replace image acts on.
+pub mod replaceable;
 /// Which selected pictures Make pictures smaller acts on.
 pub mod shrinkable;
 
@@ -53,6 +55,9 @@ use provider::ObjectModelProvider;
 /// commands the operator chose. The app binds the menu document and the
 /// context id.
 pub type RowMenu<'a> = &'a dyn Fn(&egui::Response) -> Vec<HandlerToken>;
+
+/// Right-click on an object row in the Objects panel.
+pub const OBJECTS_ROW: &str = "objects.row"; // ui-text-exempt: a menu context id, never displayed
 
 /// How many point rows one part may contribute to the tree.
 pub const POINT_ROWS_PER_PART: usize = 200;

@@ -7,7 +7,7 @@
 //! R2 (no file over 1,500 lines) is what forced the split; the subject boundary
 //! is what decided where.
 //!
-//! [`Declined::FieldDeleteRefused`]: crate::app::status::decline
+//! [`Declined::FieldDeleteRefused`]: pdfcer_gui_statusbar::decline
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/status/formdelete.md`.
 

@@ -199,21 +199,21 @@ mod tests {
     /// them — so a rename of a panel's command id breaks these rather than
     /// leaving them asserting about strings nothing uses.
     fn layers() -> PanelId {
-        PanelId::new(crate::panels::Panel::Layers.command_id())
+        PanelId::new(pdfcer_gui_base::panelid::Panel::Layers.command_id())
     }
 
     fn objects() -> PanelId {
-        PanelId::new(crate::panels::Panel::Objects.command_id())
+        PanelId::new(pdfcer_gui_base::panelid::Panel::Objects.command_id())
     }
 
     fn sample() -> DockLayout {
         DockLayout::new(
             SideLayout::new([Column::new([Stack::tabbed([
-                crate::panels::Panel::Pages.command_id(),
-                crate::panels::Panel::Layers.command_id(),
+                pdfcer_gui_base::panelid::Panel::Pages.command_id(),
+                pdfcer_gui_base::panelid::Panel::Layers.command_id(),
             ])])]),
             SideLayout::new([Column::new([Stack::new(
-                crate::panels::Panel::Objects.command_id(),
+                pdfcer_gui_base::panelid::Panel::Objects.command_id(),
             )])]),
         )
     }
@@ -242,7 +242,7 @@ mod tests {
     /// back**, and the round trip is the identity.
     #[test]
     fn every_panel_survives_a_float_and_dock_round_trip() {
-        for panel in crate::panels::Panel::ALL {
+        for panel in pdfcer_gui_base::panelid::Panel::ALL {
             let id = PanelId::new(panel.command_id());
             let mut layout = sample();
             // Mount it somewhere if the sample does not already hold it,

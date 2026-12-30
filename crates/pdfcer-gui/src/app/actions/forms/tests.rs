@@ -123,7 +123,7 @@ fn a_rename_puts_the_retargeting_sentence_in_the_disclosure_store() {
 /// funnel floor's generic shrug.**
 #[test]
 fn renaming_onto_a_name_that_is_taken_says_so() {
-    crate::app::status::decline::retire();
+    pdfcer_gui_statusbar::decline::retire();
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
     let before = doc.edit_epoch;
 
@@ -134,8 +134,8 @@ fn renaming_onto_a_name_that_is_taken_says_so() {
         "a refused rename may not have edited anything"
     );
     assert_eq!(
-        crate::app::status::decline::recorded_for_test(),
-        Some(crate::app::status::decline::Declined::FieldNameTaken),
+        pdfcer_gui_statusbar::decline::recorded_for_test(),
+        Some(pdfcer_gui_base::declined::Declined::FieldNameTaken),
         "the fixture holds both `Amount` and `ResetIt`, so renaming one onto the other collides.\
             `None` means the rename route still words nothing and the floor answered for it; a\
             different variant means the `RenameCollision` arm is missing from `correctable`"
@@ -146,18 +146,18 @@ fn renaming_onto_a_name_that_is_taken_says_so() {
 /// through, which is the unusual part and needs its reason stated.**
 #[test]
 fn a_dotted_rename_is_worded_even_though_the_panel_greys_it() {
-    crate::app::status::decline::retire();
+    pdfcer_gui_statusbar::decline::retire();
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
     rename(&mut field_doc(&mut doc), "Amount", "A.B");
 
-    let recorded = crate::app::status::decline::recorded_for_test().expect(
+    let recorded = pdfcer_gui_statusbar::decline::recorded_for_test().expect(
         "`rename_field` refuses a dotted partial name unconditionally, so the `inspect_err` arm\
             must have recorded a decline on the way past",
     );
     assert_eq!(
         recorded,
-        crate::app::status::decline::Declined::DottedPartialName("A.B".to_owned()),
+        pdfcer_gui_base::declined::Declined::DottedPartialName("A.B".to_owned()),
         "the decline must name THIS refusal and carry the operator's own string. A different\
             payload means the name was re-derived somewhere instead of being read out of the\
             engine's error. Recorded: {recorded:?}"
@@ -167,7 +167,7 @@ fn a_dotted_rename_is_worded_even_though_the_panel_greys_it() {
 /// **The control: adopting with an ordinary name succeeds.**
 #[test]
 fn an_unowned_widget_adopts_under_an_ordinary_name() {
-    crate::app::status::decline::retire();
+    pdfcer_gui_statusbar::decline::retire();
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
@@ -179,7 +179,7 @@ fn an_unowned_widget_adopts_under_an_ordinary_name() {
     );
 
     assert!(
-        crate::app::status::decline::recorded_for_test().is_none(),
+        pdfcer_gui_statusbar::decline::recorded_for_test().is_none(),
         "adopting an unowned widget under an undotted name must not decline. A decline here means one of `adopt_plan`'s five earlier refusals fired, and the dotted test below would then be passing for a reason that has nothing to do with the period"
     );
     assert!(
@@ -193,7 +193,7 @@ fn an_unowned_widget_adopts_under_an_ordinary_name() {
 /// can provoke it.**
 #[test]
 fn adopting_under_a_dotted_name_is_refused_and_worded() {
-    crate::app::status::decline::retire();
+    pdfcer_gui_statusbar::decline::retire();
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
@@ -204,11 +204,11 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
         Some("Text.2".to_owned()),
     );
 
-    let recorded = crate::app::status::decline::recorded_for_test()
+    let recorded = pdfcer_gui_statusbar::decline::recorded_for_test()
         .expect("nothing AT ALL recorded means the verb did not refuse — `adopt_widget` authored `Text.2` — which is what an engine pin older than the 2026-09-12 guard does. It is not what a lost `correctable` arm does: the decline floor records `Declined::EditRefused` for any refused vector edit, and that case goes red on the equality below, not here");
     assert_eq!(
         recorded,
-        crate::app::status::decline::Declined::DottedPartialName("Text.2".to_owned()),
+        pdfcer_gui_base::declined::Declined::DottedPartialName("Text.2".to_owned()),
         "the decline must name THIS refusal and carry the operator's own string. Recorded: {recorded:?}"
     );
     assert!(
@@ -223,7 +223,7 @@ fn only_widget(doc: &OpenDoc) -> ObjId {
     let view = doc.session.view();
     let slots = doc.session.revision().page_slots().expect("the fixture's page tree walks — it is five objects and its xref offsets are asserted by its own generator");
     let form = pdfcer_forms::forms::parse_acroform(&view);
-    let listing = crate::panels::forms::tab_order::model::collect(&view, &slots, form.as_ref());
+    let listing = pdfcer_gui_forms::panel::tab_order::model::collect(&view, &slots, form.as_ref());
     let found = &listing.pages[0].unclaimed;
     assert_eq!(
         found.len(),

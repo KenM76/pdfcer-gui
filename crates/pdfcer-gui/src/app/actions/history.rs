@@ -60,8 +60,8 @@ impl Direction {
     }
 
     /// The worded decline for an empty stack.
-    fn declined(self) -> crate::app::status::decline::Declined {
-        use crate::app::status::decline::Declined;
+    fn declined(self) -> pdfcer_gui_base::declined::Declined {
+        use pdfcer_gui_base::declined::Declined;
         match self {
             Self::Undo => Declined::NothingToUndo,
             Self::Redo => Declined::NothingToRedo,
@@ -85,7 +85,7 @@ pub(super) fn history_step(doc: &mut OpenDoc, direction: Direction) {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("{event}-declined reason=empty-stack")
         });
-        crate::app::status::decline::record_history_empty(direction.declined());
+        pdfcer_gui_statusbar::decline::record_history_empty(direction.declined());
         return;
     };
     // Before the mutation, so the depth is the one the operator is acting on

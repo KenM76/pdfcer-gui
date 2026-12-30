@@ -543,7 +543,7 @@ pub(super) const SURFACE_SLOT: &str = "canvas-surface"; // ui-text-exempt: trace
 /// **Which of the canvas's two interactive rectangles owned this frame's
 /// gesture** — the only external evidence that O23's off-page half is live.
 pub(super) fn surface(
-    surface: pdfcer_gui_base::pasteboard::Surface,
+    surface: crate::pasteboard::Surface,
     on_page: bool,
     page_gesture: bool,
     paste_gesture: bool,
@@ -554,8 +554,8 @@ pub(super) fn surface(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-surface surface={} onpage={on_page} pagegesture={page_gesture} pastegesture={paste_gesture} pagepopup={page_popup}",
             match surface {
-                pdfcer_gui_base::pasteboard::Surface::Page => "page",
-                pdfcer_gui_base::pasteboard::Surface::Pasteboard => "pasteboard",
+                crate::pasteboard::Surface::Page => "page",
+                crate::pasteboard::Surface::Pasteboard => "pasteboard",
             }
         )
     });

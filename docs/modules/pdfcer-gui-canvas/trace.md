@@ -172,7 +172,7 @@ evidence that O23's "see" half never engaged.
   sheet. **This line is the feature.**
 * `tier=region` — above the pixmap (or ink) ceiling, so the request is the
   visible rectangle instead; off-page content is still covered, by
-  [`pdfcer_gui_base::rasterhalo::reach`] rather than by a widened box, and `box=`
+  [`pdfcer_gui_canvas::rasterhalo::reach`] rather than by a widened box, and `box=`
   is the visible region in the page's own space.
 
 `known=` is the field that distinguishes *"this page has no off-page

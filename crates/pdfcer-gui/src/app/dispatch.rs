@@ -173,7 +173,7 @@ impl PdfcerApp {
         // document, so the epoch never moves and an epoch-keyed sentence would
         // never retire; and a decline must be **repeatable**, which an epoch
         // key cannot express because nothing changed between the two presses.
-        // `crate::app::status::decline`'s header carries the whole argument.
+        // `pdfcer_gui_statusbar::decline`'s header carries the whole argument.
         //
         // Placement above the match is what makes the repeat work: pressing
         // the declining chord twice retires the first sentence here and the
@@ -183,7 +183,7 @@ impl PdfcerApp {
         // This is still routing rather than computing. The arm hands over a
         // value; it does not decide what a decline is, how long one lives, or
         // what it says — all three live in the module that owns them.
-        crate::app::status::decline::retire();
+        pdfcer_gui_statusbar::decline::retire();
 
         match id {
             // Open. The command that makes pdfcer a reader rather than a
@@ -584,7 +584,7 @@ impl PdfcerApp {
             // No mode check, and none is needed: the command sits on the Edit
             // tab, so `app::modes::capability` already keeps Read and Review
             // away from it through the tab list — the same mechanism that makes
-            // `crate::panels::redact` unreachable from Read, and the reason
+            // `pdfcer_gui_redact::panel` unreachable from Read, and the reason
             // neither surface carries a gate of its own.
             // The third marking route — O60. One arm, because the geometry
             // is the selection's and `pdfcer_gui_redact::actions::redactsel` owns turning it into
@@ -1181,9 +1181,9 @@ impl PdfcerApp {
             // `file.properties` rather than a `view.panel_*` id because
             // `RIBBON_IA.md` §5.1 puts Properties in File ▸ Document — it
             // describes the document, not the screen — and
-            // `crate::panels::Panel::command_id` is the one place that
+            // `pdfcer_gui_base::panelid::Panel::command_id` is the one place that
             // binding is written down.
-            "file.properties" => self.show_panel(crate::panels::Panel::Properties),
+            "file.properties" => self.show_panel(pdfcer_gui_base::panelid::Panel::Properties),
             // The Comments panel, and its id is the interesting part.
             //
             // `markup.comments` rather than `view.panel_comments`, which is
@@ -1203,7 +1203,7 @@ impl PdfcerApp {
             // was built (`shell::commands`, token 540) with nothing behind it.
             // This arm is the body arriving, which is why none of the five
             // registration obligations apply here.
-            "markup.comments" => self.show_panel(crate::panels::Panel::Comments),
+            "markup.comments" => self.show_panel(pdfcer_gui_base::panelid::Panel::Comments),
             // **The panel toggles — one arm for the whole family.**
             //
             // `view.panel_bookmarks|_layers|_signatures|_objects|_forms` and
@@ -1232,8 +1232,8 @@ impl PdfcerApp {
             // Moving this arm above either of them would silently turn both
             // into toggles, which is why the ordering is written down rather
             // than left to be noticed.
-            id if crate::panels::Panel::from_command_id(id).is_some() => {
-                if let Some(panel) = crate::panels::Panel::from_command_id(id) {
+            id if pdfcer_gui_base::panelid::Panel::from_command_id(id).is_some() => {
+                if let Some(panel) = pdfcer_gui_base::panelid::Panel::from_command_id(id) {
                     if egui_shell::ribbon::phone::is_phone(ctx) {
                         self.toggle_phone_panel(panel);
                     } else {
@@ -1372,7 +1372,7 @@ impl PdfcerApp {
             });
             return None;
         };
-        let pages = crate::panels::pages::ops::operands(
+        let pages = pdfcer_gui_pages::ops::operands(
             self.panels.selected_pages(),
             doc.view.page_index,
             doc.pages.len(),

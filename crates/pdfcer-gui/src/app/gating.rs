@@ -20,7 +20,7 @@ impl PdfcerApp {
     /// **Bring the canvas into line with a mode the operator has just entered.**
     pub(crate) fn on_mode_capabilities_changed(&mut self, ctx: &egui::Context) {
         let caps = self.capabilities();
-        // Park it where a dock panel can read it. `crate::panels::tool` has
+        // Park it where a dock panel can read it. `pdfcer_gui_panels::tool` has
         // to answer "what does a press mean in this mode" and is handed no
         // `Capabilities` — see `canvas::tool::store_capabilities` for why this
         // is a park rather than a sixth parameter on `panels::show`, and why it
@@ -262,7 +262,7 @@ mod tests {
     /// **Pressing an open panel's control closes it.**
     #[test]
     fn a_panel_control_closes_a_panel_that_is_on_screen() {
-        use crate::panels::Panel;
+        use pdfcer_gui_base::panelid::Panel;
         let ctx = egui::Context::default();
         let mut app = opened();
         app.dispatch_command(&ctx, "mode.edit", &mut Vec::new());
@@ -293,7 +293,7 @@ mod tests {
     /// closed.**
     #[test]
     fn a_panel_behind_a_sibling_tab_is_raised_rather_than_closed() {
-        use crate::panels::Panel;
+        use pdfcer_gui_base::panelid::Panel;
         let ctx = egui::Context::default();
         let mut app = opened();
         app.dispatch_command(&ctx, "mode.edit", &mut Vec::new());

@@ -194,7 +194,7 @@ pub fn click(
     // a leaf would be one gesture acting on two objects. `canvas::smart::Scope`
     // carries the argument for why the pick helpers take a value rather than
     // reading the context themselves.
-    let scope = pdfcer_gui_base::smartselect::scope(ctx, page_index);
+    let scope = crate::smartselect::scope(ctx, page_index);
     // The pick filter's Characters row: off, a click never sweeps, and in
     // Read a picture under text takes the click.
     let sweeps = pick.allows(pdfcer_gui_base::pick::PickClass::Characters);
@@ -848,15 +848,15 @@ pub fn click(
             let slot = pdfcer_gui_base::pagedrag::active(ctx)
                 .unwrap_or_default()
                 .slot;
-            pdfcer_gui_base::smartselect::enter(
+            crate::smartselect::enter(
                 ctx,
-                pdfcer_gui_base::smartselect::Entered {
+                crate::smartselect::Entered {
                     page: page_index,
                     form: object.raw(),
                     slot,
                 },
             );
-            let inside = pdfcer_gui_base::smartselect::Scope {
+            let inside = crate::smartselect::Scope {
                 enabled: true,
                 entered: Some(object.raw()),
             };
@@ -952,7 +952,7 @@ pub fn click(
                     })
             });
             if !inside {
-                pdfcer_gui_base::smartselect::leave(ctx);
+                crate::smartselect::leave(ctx);
             }
         }
         // Held before THIS gesture: the press has already selected an
@@ -971,7 +971,7 @@ pub fn click(
         // Recorded WITH the object it is about, so it cannot be claimed for
         // a selection that arrived some other way — see `canvas::depth::taken`.
         if let Some(object) = hit.object {
-            pdfcer_gui_base::pickdepth::remember(ctx, depth, under, page_index, object);
+            crate::pickdepth::remember(ctx, depth, under, page_index, object);
         }
         // `shift`, not `double`. The field is named `mod=` and is
         // documented as *whether the modifier was held*, so a driven check

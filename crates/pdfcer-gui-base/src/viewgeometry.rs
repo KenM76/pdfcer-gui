@@ -135,7 +135,7 @@ fn sheet_sliver(viewport: f32) -> f32 {
 ///
 /// `overhang` is how far the drawn content reaches past the strip on this
 /// axis, **already multiplied by the zoom**, as
-/// `pdfcer_gui_base::rasterhalo::overhang` computes it in canvas points. Zero means
+/// `pdfcer_gui_canvas::rasterhalo::overhang` computes it in canvas points. Zero means
 /// *"nothing hangs over, or nobody has looked"* and gives exactly the original
 /// one-viewport pasteboard.
 ///

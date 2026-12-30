@@ -161,7 +161,7 @@ fn registration_succeeds_and_registers_every_command() {
     // 140 → 141: `file.document_properties`. The operator:
     // *"the document properties are still always visible in the properties
     // tab. it needs to get out of there and be in its own document
-    // properties tab."* It opens `crate::panels::docprops` — a panel that
+    // properties tab."* It opens `pdfcer_gui_docprops` — a panel that
     // already existed as the last section of the Properties panel — so this
     // is a **surface being separated**, not a capability arriving, and the
     // count moves anyway because a separated surface needs its own control.

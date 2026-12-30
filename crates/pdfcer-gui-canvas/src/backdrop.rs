@@ -79,7 +79,7 @@ pub(super) fn publish_coverage(
         )
     });
     //
-    // The disclosure in `app::status::disclosure::line_weights_disclosure`
+    // The disclosure in `pdfcer_gui_statusbar::disclosure::line_weights_disclosure`
     // reads the same field to choose which sentence the operator sees. This
     // line is the machine-readable twin, and it exists because the harness had
     // the same problem the operator does: `tools/ui-verify`'s `line_weights`

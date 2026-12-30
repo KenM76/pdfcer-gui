@@ -117,14 +117,14 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id:
         // answer.
         "view.smart_select" => {
             if app.capabilities().edit_content {
-                let on = !pdfcer_gui_base::smartselect::enabled(ctx);
-                pdfcer_gui_base::smartselect::set_enabled(ctx, on);
+                let on = !pdfcer_gui_canvas::smartselect::enabled(ctx);
+                pdfcer_gui_canvas::smartselect::set_enabled(ctx, on);
                 app.prefs.smart_select = on;
                 // Persisted immediately, like the pick filter and for its
                 // reason: this is one discrete operator decision, so the correct
                 // number of writes is one, now. A failure is not worth a modal —
                 // losing a preference across a restart is an inconvenience, and
-                // `app::pickstore`'s header argues it at length.
+                // `pdfcer_gui_canvas::pickstore`'s header argues it at length.
                 let _ = app.prefs.save();
             } else {
                 decline(id);
@@ -165,7 +165,7 @@ fn decline(id: &str) {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!("command-declined id={id} reason=mode-cannot-edit-content")
     });
-    crate::app::status::decline::record_node_tool_needs_edit_mode();
+    pdfcer_gui_statusbar::decline::record_node_tool_needs_edit_mode();
 }
 
 #[cfg(test)]

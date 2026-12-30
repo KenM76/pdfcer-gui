@@ -53,11 +53,11 @@ pub fn adopt(ctx: &egui::Context, has_clip: bool) -> Option<Clipped> {
     Some(clipped)
 }
 
-/// The other window's bytes; under test, none, so no unit test reads the
+/// The other window's bytes; under test or `test-hooks`, none, so no test reads the
 /// machine's clipboard.
 fn read() -> Option<Vec<u8>> {
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-hooks"))]
     return None;
-    #[cfg(not(test))]
+    #[cfg(not(any(test, feature = "test-hooks")))]
     pdfcer_gui_base::clippaste::own_clip()
 }
