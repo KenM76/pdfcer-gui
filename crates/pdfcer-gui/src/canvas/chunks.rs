@@ -8,9 +8,9 @@
 
 use egui::Rect;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::selection::SelectionState;
-use crate::canvas::target::{CanvasTargetProvider, TargetId};
+use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Whether the chunk boxes are switched on. Memory key.
 ///
@@ -36,7 +36,7 @@ pub fn enabled(ctx: &egui::Context) -> bool {
 /// Turn them on or off.
 pub fn set_enabled(ctx: &egui::Context, on: bool) {
     ctx.data_mut(|d| d.insert_temp(id(ENABLED_KEY), on));
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("text-chunks enabled={on}")
     });
@@ -176,9 +176,9 @@ pub fn outlines(
         return Err("not-text");
     }
     if chunks > MAX_CHUNK_BOXES {
-        crate::app::actions::record_note(
+        pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
-            crate::text::status::too_many_text_chunks(chunks, MAX_CHUNK_BOXES),
+            pdfcer_gui_base::text::status::too_many_text_chunks(chunks, MAX_CHUNK_BOXES),
         );
         return Err("too-many-chunks");
     }

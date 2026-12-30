@@ -8,7 +8,7 @@
 use egui::{Pos2, Rect};
 use pdfcer_vector::{FormMarquee, MarqueeMode};
 
-use crate::canvas::target::{CanvasTargetProvider, TargetId};
+use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
 
 /// A provider assembled from plain rectangles — the seam every selection
 /// test in `canvas/` uses.

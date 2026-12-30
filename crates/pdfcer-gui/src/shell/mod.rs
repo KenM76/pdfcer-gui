@@ -13,6 +13,8 @@ pub mod menus;
 /// properties of the build rather than of a frame. See its header.
 pub use pdfcer_gui_chrome::menus_wiring;
 #[cfg(test)]
+mod canvas_tests;
+#[cfg(test)]
 mod menus_wiring_tests;
 pub mod ron;
 

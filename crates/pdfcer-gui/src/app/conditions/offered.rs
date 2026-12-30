@@ -15,15 +15,15 @@ impl crate::app::PdfcerApp {
     pub(super) fn offered_conditions(&self, doc: &OpenDoc, set: &mut ConditionSet) {
         // One circular ce dimension selected: the radius / diameter switch
         // offers whichever measure it does not show.
-        match crate::app::dispatch::dimdisplay::circular(doc, &doc.selection) {
-            Some((_, false)) => set.set(crate::shell::menus::DIMENSION_DIAMETER_OFFERED),
-            Some((_, true)) => set.set(crate::shell::menus::DIMENSION_RADIUS_OFFERED),
+        match pdfcer_gui_measure::dimdisplay::circular(doc, &doc.selection) {
+            Some((_, false)) => set.set(crate::canvas::menuids::DIMENSION_DIAMETER_OFFERED),
+            Some((_, true)) => set.set(crate::canvas::menuids::DIMENSION_RADIUS_OFFERED),
             None => {}
         }
         // One closed perimeter ce dimension: the area / perimeter switch.
-        match crate::app::dispatch::dimdisplay::perimeter(doc, &doc.selection) {
-            Some((_, false)) => set.set(crate::shell::menus::DIMENSION_AREA_OFFERED),
-            Some((_, true)) => set.set(crate::shell::menus::DIMENSION_PERIMETER_OFFERED),
+        match pdfcer_gui_measure::dimdisplay::perimeter(doc, &doc.selection) {
+            Some((_, false)) => set.set(crate::canvas::menuids::DIMENSION_AREA_OFFERED),
+            Some((_, true)) => set.set(crate::canvas::menuids::DIMENSION_PERIMETER_OFFERED),
             None => {}
         }
         // Two or more runs of one page text object: `format.merge_text_runs`
@@ -35,17 +35,17 @@ impl crate::app::PdfcerApp {
                 doc.view.page_index,
             );
             if let Some(merge) = merge {
-                set.set(crate::shell::menus::TEXT_MERGE_OFFERED);
+                set.set(crate::canvas::menuids::TEXT_MERGE_OFFERED);
                 if merge.allowed() {
-                    set.set(crate::shell::menus::TEXT_MERGE_ALLOWED);
+                    set.set(crate::canvas::menuids::TEXT_MERGE_ALLOWED);
                 }
             }
             // One text object of several lines: `format.split_text_lines`.
             let split = crate::canvas::runsplit::operand_of(doc);
             if let Some(split) = split {
-                set.set(crate::shell::menus::TEXT_SPLIT_OFFERED);
+                set.set(crate::canvas::menuids::TEXT_SPLIT_OFFERED);
                 if split.allowed() {
-                    set.set(crate::shell::menus::TEXT_SPLIT_ALLOWED);
+                    set.set(crate::canvas::menuids::TEXT_SPLIT_ALLOWED);
                 }
             }
         }
@@ -54,7 +54,7 @@ impl crate::app::PdfcerApp {
         if self.capabilities().edit_content
             && crate::app::actions::layerassign::offered(doc, &doc.selection)
         {
-            set.set(crate::shell::menus::LAYER_ASSIGNABLE);
+            set.set(crate::canvas::menuids::LAYER_ASSIGNABLE);
         }
     }
 }

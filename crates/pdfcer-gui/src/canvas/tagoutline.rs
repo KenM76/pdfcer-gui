@@ -10,8 +10,8 @@
 
 use egui::{CornerRadius, Painter, Stroke, StrokeKind};
 
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The harness region of the outline on page `n` (1-based).
 fn region(page: usize) -> String {
@@ -32,13 +32,14 @@ pub(super) fn draw(painter: &Painter, doc: &OpenDoc, pages: &[PageView]) {
             continue;
         };
         for r in pick.boxes_on(view.page, doc.edit_epoch) {
-            let Some(canvas) =
-                crate::canvas::geometry::pdf_rect_to_canvas((r.llx, r.lly, r.urx, r.ury), info)
-            else {
+            let Some(canvas) = pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas(
+                (r.llx, r.lly, r.urx, r.ury),
+                info,
+            ) else {
                 continue;
             };
             let screen = view.map.rect_to_screen(canvas);
-            crate::diag::ui_rect(&region(view.page + 1), screen);
+            pdfcer_gui_base::diag::ui_rect(&region(view.page + 1), screen);
             painter.rect_stroke(
                 screen.expand(2.0),
                 CornerRadius::ZERO,

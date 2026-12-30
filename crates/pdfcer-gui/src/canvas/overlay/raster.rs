@@ -16,8 +16,8 @@
 
 use egui::{Color32, Painter, Rect};
 
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::canvasmapping::PageMapping;
 
 /// How far you can see THROUGH the travelling copy, out of 255.
 const RASTER_GHOST_ALPHA: u8 = 190;

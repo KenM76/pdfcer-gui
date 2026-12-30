@@ -28,12 +28,6 @@ pub(super) fn client_rect_px(ctx: &egui::Context) -> Option<[i32; 4]> {
     ])
 }
 
-/// The desktop pixel under `at`, a point in this window.
-pub(super) fn desktop_px(ctx: &egui::Context, at: egui::Pos2) -> Option<egui::Pos2> {
-    let inner = ctx.input(|i| i.viewport().inner_rect)?;
-    Some(((inner.min + at.to_vec2()).to_vec2() * ctx.pixels_per_point()).to_pos2())
-}
-
 impl PdfcerApp {
     /// The tab in `slot` was dragged off the strip and released at `at`.
     pub(in crate::app) fn tab_dropped_outside(
@@ -43,7 +37,7 @@ impl PdfcerApp {
         at: egui::Pos2,
     ) {
         let inside = ctx.content_rect().contains(at);
-        let desktop = desktop_px(ctx, at);
+        let desktop = pdfcer_gui_siblings::selectiondrop::desktop_px(ctx, at);
         let target = desktop
             .filter(|_| !inside)
             .and_then(|p| self.siblings.peers.iter().find(|w| w.contains(p.x, p.y)))

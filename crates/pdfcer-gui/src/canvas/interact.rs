@@ -9,27 +9,27 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/interact.md`.
 
-use crate::app::actions::forms::FieldAction;
 use egui::{Key, PointerButton, Rect};
 use egui_shell::HandlerToken;
+use pdfcer_gui_forms::actions::FieldAction;
 
-use crate::app::actions::Action;
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
 use crate::canvas::clicking;
 use crate::canvas::gesture::{GestureOutcome, MarqueeIntent, Phase, PointerFrame};
 use crate::canvas::input::{load_gesture, store_gesture};
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::PickFilter;
-use crate::canvas::target::CanvasTargetProvider;
 use crate::canvas::tool::CanvasTool;
-use crate::shell::menus::MenuHost;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::pick::PickFilter;
+use pdfcer_gui_chrome::menuhost::MenuHost;
 
 // The sibling modules this file wires together, imported as modules rather than
 // as items so that every call below reads exactly as it did when it lived in
 // `mod.rs` — `overlay::grip_box`, `zoom::arm_anchor`, `keys::canvas_keys` — and
 // so the doc links above and below resolve to the same places they always did.
-use super::{CANVAS_MARGIN, dimdrag, keys, markup, measure, strip, textsel, tool, zoom};
+use super::{CANVAS_MARGIN, keys, markup, strip, textsel, tool, zoom};
 
 /// The three facts about *this frame's canvas* that [`interact`] needs, and
 /// that every part of it must agree on.
@@ -78,7 +78,7 @@ pub(super) struct Frame<'a> {
     ///
     /// It composes with `caps` as an `AND` in one direction only: switching
     /// a class on here can never grant a capability the mode withholds.
-    /// [`crate::canvas::pick`]'s header carries the argument for why those
+    /// [`pdfcer_gui_base::pick`]'s header carries the argument for why those
     /// are two questions with two owners rather than one flag.
     pub(super) pick: PickFilter,
     /// **The operator's configured maximum zoom**, as a percentage — O24.
@@ -100,7 +100,7 @@ pub(super) struct Frame<'a> {
     /// that makes it worth threading rather than reading at commit time: the
     /// band drawn while dragging is the pen's real width at this magnification
     /// and the pen's real colour, so what the operator sees is what lands.
-    pub(super) pen: crate::canvas::markup::pen::Pen,
+    pub(super) pen: pdfcer_gui_annots::markup::pen::Pen,
 }
 
 /// Read the frame's canvas gestures and keys, update the selection, draw it,
@@ -112,7 +112,7 @@ pub(super) fn interact(
     response: &egui::Response,
     frame_ctx: &Frame,
     host: Option<&MenuHost<'_>>,
-    find: &crate::find::FindState,
+    find: &pdfcer_gui_textedit::find::FindState,
     actions: &mut Vec<Action>,
 ) -> (usize, Vec<HandlerToken>) {
     // Destructured through the reference, so `map` stays a borrow — it is
@@ -340,7 +340,10 @@ pub(super) fn interact(
         measure_armed: active_tool.measure_kind().is_some(),
         delete_pressed,
         arrow_pressed,
-        tab_claimed: crate::canvas::tabnav::pending(&ctx, crate::canvas::tabnav::Scope::Object),
+        tab_claimed: pdfcer_gui_forms::tabnav::pending(
+            &ctx,
+            pdfcer_gui_forms::tabnav::Scope::Object,
+        ),
         selection: &selection,
     }
     .wanted();
@@ -447,7 +450,7 @@ pub(super) fn interact(
                 &ctx,
                 doc,
                 &caps,
-                pick.allows(crate::canvas::pick::PickClass::FormField),
+                pick.allows(pdfcer_gui_base::pick::PickClass::FormField),
                 crate::canvas::forms::types_into_fields(active_tool),
                 page_index,
                 (rect, crossing),
@@ -503,7 +506,7 @@ pub(super) fn interact(
         GestureOutcome::Move {
             phase: Phase::Complete,
             ..
-        } if crate::app::siblings::selection_released(&ctx, shift) => {}
+        } if pdfcer_gui_siblings::selectiondrop::selection_released(&ctx, shift) => {}
         GestureOutcome::Move { delta, phase } => {
             let previews = crate::canvas::dragroute::moved(
                 &crate::canvas::dragroute::Frame {
@@ -585,13 +588,13 @@ pub(super) fn interact(
         } => {
             // Shift snaps an arrow's direction from its tail; the preview and
             // the commit both read this `to`.
-            let to = if kind == markup::MarkupKind::Arrow {
-                crate::canvas::constrain::direction(&ctx, shift, from, to)
+            let to = if kind == pdfcer_gui_annots::markup::MarkupKind::Arrow {
+                pdfcer_gui_base::constrain::direction(&ctx, shift, from, to)
             } else {
                 to
             };
             let previews = markup::route::drag(
-                markup::route::Drag {
+                pdfcer_gui_annots::markup::route::Drag {
                     ctx: &ctx,
                     kind,
                     pen,
@@ -628,12 +631,12 @@ pub(super) fn interact(
             // A press inside the box being typed in is the caret's
             // (`textedit::keys::pointer`), not a new box.
             let in_draft = crate::canvas::textedit::freetext::live(&ctx, active_tool)
-                && crate::canvas::textedit::hit::owns_canvas(&ctx, from);
+                && pdfcer_gui_textedit::hit::owns_canvas(&ctx, from);
             if !in_draft {
                 pv.band = Some(crate::canvas::textedit::freetext::band(kind, from, to));
                 // A drag begun elsewhere finishes the box being typed in.
                 if crate::canvas::textedit::freetext::live(&ctx, active_tool) {
-                    crate::canvas::textedit::settle(&ctx, actions);
+                    pdfcer_gui_textedit::settle(&ctx, actions);
                 }
             }
             if phase == crate::canvas::gesture::Phase::Complete && !in_draft {
@@ -642,7 +645,8 @@ pub(super) fn interact(
                 // preview and an authored box come to disagree about where the
                 // operator dragged.
                 if let Some(page) = doc.current_page()
-                    && let Some((start, end)) = markup::band::endpoints(from, to, page)
+                    && let Some((start, end)) =
+                        pdfcer_gui_annots::markup::band::endpoints(from, to, page)
                 {
                     let rect = pdfcer_model::page_tree::Rect {
                         llx: start.0.min(end.0),
@@ -650,12 +654,12 @@ pub(super) fn interact(
                         urx: start.0.max(end.0),
                         ury: start.1.max(end.1),
                     };
-                    if kind == crate::canvas::textannot::TextAnnotKind::Callout {
-                        crate::canvas::textedit::freetext::begin_callout(
+                    if kind == pdfcer_gui_base::wordmarkup::TextAnnotKind::Callout {
+                        pdfcer_gui_textedit::freetext::begin_callout(
                             &ctx, page_index, page, start, end, actions,
                         );
-                    } else if crate::canvas::textedit::freetext::typed_in_place(kind, page) {
-                        crate::canvas::textedit::freetext::begin(&ctx, page_index, rect, None);
+                    } else if pdfcer_gui_textedit::freetext::typed_in_place(kind, page) {
+                        pdfcer_gui_textedit::freetext::begin(&ctx, page_index, rect, None);
                     } else {
                         actions.push(Action::BeginTextAnnot {
                             page: page_index,
@@ -700,14 +704,15 @@ pub(super) fn interact(
             to,
             phase,
         } => {
-            pv.band = Some(markup::band::Preview {
+            pv.band = Some(pdfcer_gui_annots::markup::band::Preview {
                 kind: kind.drag_shape(),
                 from,
                 to,
             });
             if phase == crate::canvas::gesture::Phase::Complete
                 && let Some(page) = doc.current_page()
-                && let Some((start, end)) = markup::band::endpoints(from, to, page)
+                && let Some((start, end)) =
+                    pdfcer_gui_annots::markup::band::endpoints(from, to, page)
             {
                 actions.push(
                     FieldAction::Begin {
@@ -755,7 +760,7 @@ pub(super) fn interact(
             let widget = selection
                 .annot()
                 .is_none()
-                .then(|| crate::canvas::widgetturn::target(&ctx, doc))
+                .then(|| pdfcer_gui_forms::canvas::widgetturn::target(&ctx, doc))
                 .flatten();
             pv.rotate_ghost = crate::canvas::rotating::drag(
                 &ctx,
@@ -768,14 +773,15 @@ pub(super) fn interact(
                     // header is the argument.
                     bounds: crate::canvas::pressing::grabbable(&ctx, doc, map, &selection)
                         .bounds
-                        .map(crate::canvas::handles::GripFrame::bounds),
+                        .map(pdfcer_gui_base::handles::GripFrame::bounds),
                     page_index,
                     constrain: shift,
                     map: Some(map),
                     page: doc.current_page(),
                     // Resolved HERE so a dimension with no sidecar record
                     // declines in words rather than in silence.
-                    dimension: dimdrag::selected(doc, &selection).map(|(id, _)| id),
+                    dimension: pdfcer_gui_measure::dimdrag::selected(doc, &selection)
+                        .map(|(id, _)| id),
                     widget: widget.as_deref(),
                 },
                 &selection,
@@ -797,21 +803,21 @@ pub(super) fn interact(
         // the box rather than `apply` getting an action.
         GestureOutcome::TextBox { from, to, phase } => {
             let kind = active_tool.text_edit_kind();
-            let sweep = crate::canvas::textedit::sweep::over_text;
+            let sweep = pdfcer_gui_textedit::sweep::over_text;
             if !sweep(&ctx, doc, page_index, kind, from, actions) {
-                pv.band = Some(markup::band::Preview {
-                    kind: markup::MarkupKind::Rectangle,
+                pv.band = Some(pdfcer_gui_annots::markup::band::Preview {
+                    kind: pdfcer_gui_annots::markup::MarkupKind::Rectangle,
                     from,
                     to,
                 });
                 if phase == crate::canvas::gesture::Phase::Complete
                     && let Some(page) = doc.current_page()
-                    && let Some(ends) = markup::band::endpoints(from, to, page)
+                    && let Some(ends) = pdfcer_gui_annots::markup::band::endpoints(from, to, page)
                 {
-                    crate::canvas::textedit::begin_box(
+                    pdfcer_gui_textedit::begin_box(
                         &ctx,
                         page_index,
-                        kind.unwrap_or(crate::canvas::textedit::TextEditKind::Add),
+                        kind.unwrap_or(pdfcer_gui_textedit::TextEditKind::Add),
                         from,
                         ends,
                     );
@@ -819,7 +825,7 @@ pub(super) fn interact(
             }
         }
         GestureOutcome::Resize { grip, delta, phase } => {
-            crate::diag::trace_changed(RESIZE_ARM_SLOT, || {
+            pdfcer_gui_base::diag::trace_changed(RESIZE_ARM_SLOT, || {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed.
@@ -838,15 +844,15 @@ pub(super) fn interact(
                     // Read live from `egui::Memory`, at the frame the commit
                     // happens. See `canvas::scaling` for why they are a
                     // per-drag modifier rather than a preference.
-                    modifiers: crate::canvas::scaling::read(&ctx),
+                    modifiers: pdfcer_gui_base::scaling::read(&ctx),
                     grip,
                     delta,
                     phase,
                     bounds: crate::canvas::pressing::grabbable(&ctx, doc, map, &selection)
                         .bounds
-                        .map(crate::canvas::handles::GripFrame::bounds),
+                        .map(pdfcer_gui_base::handles::GripFrame::bounds),
                     page_index,
-                    constrain: crate::canvas::constrain::resize(&ctx, grip.is_corner(), shift),
+                    constrain: pdfcer_gui_base::constrain::resize(&ctx, grip.is_corner(), shift),
                     map: Some(map),
                     page: doc.current_page(),
                     selected_field: doc.selected_field.as_ref(),
@@ -905,8 +911,8 @@ pub(super) fn interact(
             at,
             phase,
         } => {
-            if let Some(placed) = crate::canvas::dimext::drag(
-                crate::canvas::dimext::Frame {
+            if let Some(placed) = pdfcer_gui_measure::dimext::drag(
+                pdfcer_gui_measure::dimext::Frame {
                     ctx: &ctx,
                     end,
                     from,
@@ -946,7 +952,7 @@ pub(super) fn interact(
                     crate::canvas::handledrag::anchor(&selection, provider, page, node)
                 });
             let at = match origin {
-                Some(origin) => crate::canvas::constrain::reposition(&ctx, true, origin, at),
+                Some(origin) => pdfcer_gui_base::constrain::reposition(&ctx, true, origin, at),
                 None => at,
             };
             pv.handle = crate::canvas::handledrag::drag(
@@ -1030,8 +1036,8 @@ pub(super) fn interact(
             // could not see. See the field's own doc on `keys::Keys`.
             selected_field: doc.selected_field.as_ref(),
             field_set: &doc.field_set,
-            annot_delete_refused: crate::panels::properties::annotdelete::refuses(doc, &selection),
-            field_delete_refused: crate::panels::properties::formfield::refuses_delete(doc),
+            annot_delete_refused: pdfcer_gui_properties::annotdelete::refuses(doc, &selection),
+            field_delete_refused: pdfcer_gui_properties::formfield::refuses_delete(doc),
             escape_consumed: matches!(outcome, GestureOutcome::Cancelled),
             targets: targets.as_deref(), // ★★ the drag's own borrow, never a second decompose
             edit_epoch: doc.edit_epoch,  // for a refusal's sentence; both argued on `keys::Keys`
@@ -1105,7 +1111,7 @@ pub(super) fn interact(
     // the constraint that made them fiddly — the `Ref` is dropped before
     // anything paints, so both queries must happen HERE — and a reader who
     // finds one should find the other beside it. See `measure::resolve::frame`.
-    let measure_hover = measure::resolve::frame(
+    let measure_hover = pdfcer_gui_measure::measure::resolve::frame(
         &ctx,
         doc,
         page_index,
@@ -1195,8 +1201,8 @@ pub(super) fn interact(
         // thing asking — `composing()` here would include the draft itself and
         // be permanently false, so the caret would never take a keystroke.
         let owns_keyboard = !ctx.text_edit_focused();
-        let _ = crate::canvas::textedit::keys::typing(ui, &ctx, doc, owns_keyboard, actions);
-        crate::canvas::textedit::refused::notice(&ctx, doc, actions);
+        let _ = pdfcer_gui_textedit::keys::typing(ui, &ctx, doc, owns_keyboard, actions);
+        pdfcer_gui_textedit::refused::notice(&ctx, doc, actions);
         // Evidence for *"it doesn't type anything in the box when I type and
         // nothing gets added"* — the operator, 2026-08-18. Four facts, each
         // killing a different hypothesis: `draft=false` (the click stored
@@ -1209,8 +1215,8 @@ pub(super) fn interact(
         // seeds the draft through `PDFCER_DIAG_TYPE`, the one path that BYPASSES
         // the event loop, so it passes on a build where real typing is dead.
         // Until a check types for real, this line is what tells them apart.
-        crate::diag::trace_on_change("text-edit-typing", || {
-            let draft = crate::canvas::textedit::read(&ctx);
+        pdfcer_gui_base::diag::trace_on_change("text-edit-typing", || {
+            let draft = pdfcer_gui_textedit::read(&ctx);
             let text_events = ctx.input(|i| {
                 i.events
                     .iter()
@@ -1228,11 +1234,11 @@ pub(super) fn interact(
                 "kind={:?} anchor={} draft={} owns_keyboard={owns_keyboard} text_events={text_events} len={}",
                 active_tool.text_edit_kind(),
                 draft.as_ref().map_or("none", |d| match d.anchor {
-                    crate::canvas::textedit::Anchor::Run { .. } => "run",
-                    crate::canvas::textedit::Anchor::Origin { .. } => "origin",
-                    crate::canvas::textedit::Anchor::Box { .. } => "box",
-                    crate::canvas::textedit::Anchor::Block { .. } => "block",
-                    crate::canvas::textedit::Anchor::FreeText { .. } => "text-box",
+                    pdfcer_gui_textedit::Anchor::Run { .. } => "run",
+                    pdfcer_gui_textedit::Anchor::Origin { .. } => "origin",
+                    pdfcer_gui_textedit::Anchor::Box { .. } => "box",
+                    pdfcer_gui_textedit::Anchor::Block { .. } => "block",
+                    pdfcer_gui_textedit::Anchor::FreeText { .. } => "text-box",
                 }),
                 draft.is_some(),
                 draft.map_or(0, |d| d.text.chars().count()),
@@ -1310,9 +1316,9 @@ pub(super) fn interact(
     // extraction, and pays nothing — which is exactly the property `arm.rs`
     // protects.
     let shape = icon
-        .and_then(crate::canvas::cursor::Shape::of)
+        .and_then(pdfcer_gui_chrome::cursor::Shape::of)
         .map(|shape| {
-            let crate::canvas::cursor::Shape::Ibeam(_) = shape else {
+            let pdfcer_gui_chrome::cursor::Shape::Ibeam(_) = shape else {
                 return shape;
             };
             let tilt = screen_pos
@@ -1324,12 +1330,12 @@ pub(super) fn interact(
                         textsel::PageContext::new(&page_text, page, page_index, doc.edit_epoch);
                     textsel::tilt_at(&text_ctx, map.to_page(p))
                 })
-                .map_or(crate::canvas::cursor::Tilt::UPRIGHT, |degrees| {
-                    crate::canvas::cursor::Tilt::nearest(degrees)
+                .map_or(pdfcer_gui_chrome::cursor::Tilt::UPRIGHT, |degrees| {
+                    pdfcer_gui_chrome::cursor::Tilt::nearest(degrees)
                 });
-            crate::canvas::cursor::Shape::Ibeam(tilt)
+            pdfcer_gui_chrome::cursor::Shape::Ibeam(tilt)
         });
-    crate::canvas::cursor::apply(&ctx, shape);
+    pdfcer_gui_chrome::cursor::apply(&ctx, shape);
 
     let count = selection.len();
     // Back onto the document, by value. Moved rather than cloned: a marquee

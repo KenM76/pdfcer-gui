@@ -1,7 +1,7 @@
 //! # `canvas::textedit::route` — where a text-tool click goes
 //!
 //! Contract: [`click`] is the one route from a text-tool click to
-//! [`super::click`]. A click on a note or on a fillable form field settles any
+//! [`pdfcer_gui_textedit::click`]. A click on a note or on a fillable form field settles any
 //! open draft and opens no caret, leaving the click to that surface. Otherwise
 //! the caret is placed; a refusal is raised as
 //! `CanvasDecline::TextClick` for the status bar and traced as
@@ -11,14 +11,14 @@
 
 use egui::Pos2;
 
-use super::{Click, TextEditKind};
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::{PickClass, PickFilter};
 use crate::canvas::tool::CanvasTool;
-use crate::panels::objects::provider::ObjectModelProvider;
-pub use pdfcer_gui_textedit::sweep::decline;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::pick::{PickClass, PickFilter};
+use pdfcer_gui_objects::provider::ObjectModelProvider;
+use pdfcer_gui_textedit::sweep::decline;
+use pdfcer_gui_textedit::{Click, TextEditKind};
 
 /// One text-tool click, as `canvas::clicking` resolved it.
 pub struct Routed<'a> {
@@ -49,8 +49,8 @@ pub struct Routed<'a> {
 /// Route the click; `true` when a caret was placed or moved.
 pub fn click(r: &Routed<'_>, actions: &mut Vec<Action>) -> bool {
     if let Some(to) = elsewhere(r) {
-        super::settle(r.ctx, actions);
-        crate::diag::trace(|| {
+        pdfcer_gui_textedit::settle(r.ctx, actions);
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("text-click-routed to={to}")
         });
@@ -63,7 +63,7 @@ pub fn click(r: &Routed<'_>, actions: &mut Vec<Action>) -> bool {
         canvas_point: r.point,
         on_image: on_image(r),
     };
-    match super::click(r.ctx, &click, actions) {
+    match pdfcer_gui_textedit::click(r.ctx, &click, actions) {
         Ok(()) => true,
         Err(refusal) => {
             decline(actions, refusal, r.via);
@@ -97,7 +97,7 @@ fn on_image(r: &Routed<'_>) -> bool {
             r.point,
             r.map,
             PickFilter::none().with(PickClass::Image, true),
-            crate::canvas::smart::scope(r.ctx, r.page_index),
+            pdfcer_gui_base::smartselect::scope(r.ctx, r.page_index),
         )
         .is_some()
     })

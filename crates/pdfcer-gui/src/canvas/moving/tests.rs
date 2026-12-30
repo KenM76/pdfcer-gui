@@ -27,10 +27,11 @@
 #![cfg(test)]
 
 use super::*;
-use crate::app::actions::{CanvasDecline, VectorAction};
 use crate::canvas::selection::ClickHit;
-use crate::canvas::{target::TargetId, targetstub::StubTargets};
+use crate::canvas::targetstub::StubTargets;
 use egui::{Rect, vec2};
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::subactions::{CanvasDecline, VectorAction};
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Rect as PageRect;
 
@@ -201,8 +202,8 @@ fn a_move_never_alters_a_node_selection() {
 /// **The object lands where the pointer put it, at every zoom.**
 #[test]
 fn a_drag_between_two_page_points_moves_the_same_distance_at_every_zoom() {
-    use crate::canvas::mapping::PageMapping;
-    use crate::viewer::page_extent_pts;
+    use pdfcer_gui_base::canvasmapping::PageMapping;
+    use pdfcer_gui_base::viewer::page_extent_pts;
 
     let page = test_page(200.0, 300.0, 0);
     let extent = page_extent_pts(&page);

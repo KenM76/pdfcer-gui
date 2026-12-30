@@ -82,7 +82,7 @@ pub(super) fn band() -> Vec<Command> {
         // > tells him Delete works, but only after he has tried to drag.
         // > **A route he can find *before* failing is owed.**
         //
-        // `crate::canvas::runmenu`'s header carries the measurement behind
+        // `pdfcer_gui_base::runmenu`'s header carries the measurement behind
         // that: every other gesture on this canvas lands at the Object rung or
         // opens the caret, so the Part rung on a text object had exactly one
         // entrance and no surface named it.
@@ -118,7 +118,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // ## `enabled_when` == the item's `shown_when`, and that IS R9
         //
-        // `shell::menus::RUN_SELECT_OFFERED` on both. R9 greys only what is
+        // `canvas::menuids::RUN_SELECT_OFFERED` on both. R9 greys only what is
         // *temporarily* unavailable, and there is no such state here: nothing
         // the operator can do while this menu is open turns a single-run text
         // object into a multi-run one, or moves the pointer onto a line it is
@@ -141,23 +141,23 @@ pub(super) fn band() -> Vec<Command> {
         // to the other command that re-aims a selection from the canvas.
         command("format.select_text_line", t::format_select_text_line(), 815)
             .with_icon("pick-part")
-            .enabled_when(crate::shell::menus::RUN_SELECT_OFFERED),
+            .enabled_when(crate::canvas::menuids::RUN_SELECT_OFFERED),
         // Joins the selected runs of one text object into one (G035). Greyed
         // on the engine's preflight, `text_merge_refusal`; the glyph is
         // `combine`, shared with `tools.merge_files` on a different surface.
         command("format.merge_text_runs", t::format_merge_text_runs(), 816)
             .with_icon("combine")
-            .enabled_when(crate::shell::menus::TEXT_MERGE_ALLOWED),
+            .enabled_when(crate::canvas::menuids::TEXT_MERGE_ALLOWED),
         // The reverse of the merge: one text object into one per line. The
         // glyph is `split`, shared with `pages.split` on the Pages tab.
         command("format.split_text_lines", t::format_split_text_lines(), 828)
             .with_icon("split")
-            .enabled_when(crate::shell::menus::TEXT_SPLIT_ALLOWED),
+            .enabled_when(crate::canvas::menuids::TEXT_SPLIT_ALLOWED),
         // Puts the selection on a layer through a window; Properties' Layer
         // row is the inline route to the same act.
         command("format.move_to_layer", t::format_move_to_layer(), 827)
             .with_icon("layers")
-            .enabled_when(crate::shell::menus::LAYER_ASSIGNABLE),
+            .enabled_when(crate::canvas::menuids::LAYER_ASSIGNABLE),
         // The radius / diameter switch of a circular ce dimension, from the
         // canvas.markup menu. Enabled on the condition that draws the row, so
         // a route that never consults the item cannot press it with no operand.
@@ -167,22 +167,22 @@ pub(super) fn band() -> Vec<Command> {
             817,
         )
         .with_icon("measure-radius")
-        .enabled_when(crate::shell::menus::DIMENSION_DIAMETER_OFFERED),
+        .enabled_when(crate::canvas::menuids::DIMENSION_DIAMETER_OFFERED),
         command("format.dimension_radius", t::format_dimension_radius(), 818)
             .with_icon("measure-radius")
-            .enabled_when(crate::shell::menus::DIMENSION_RADIUS_OFFERED),
+            .enabled_when(crate::canvas::menuids::DIMENSION_RADIUS_OFFERED),
         // The area / perimeter switch of a closed perimeter ce dimension, from
         // the same menu and on the same terms.
         command("format.dimension_area", t::format_dimension_area(), 825)
             .with_icon("measure-area")
-            .enabled_when(crate::shell::menus::DIMENSION_AREA_OFFERED),
+            .enabled_when(crate::canvas::menuids::DIMENSION_AREA_OFFERED),
         command(
             "format.dimension_perimeter",
             t::format_dimension_perimeter(),
             826,
         )
         .with_icon("measure-perimeter")
-        .enabled_when(crate::shell::menus::DIMENSION_PERIMETER_OFFERED),
+        .enabled_when(crate::canvas::menuids::DIMENSION_PERIMETER_OFFERED),
         //
         // `RIBBON_IA.md` §5.8 is what puts it here. That section's table gives
         // the **Vector object** row as `Stroke · Fill · Winding rule · Node
@@ -455,7 +455,7 @@ pub(super) fn band() -> Vec<Command> {
         // at the selection.
         command("format.shrink_images", t::format_shrink_images(), 847)
             .with_icon("save-compact")
-            .enabled_when(crate::shell::menus::IMAGES_SHRINKABLE),
+            .enabled_when(crate::canvas::menuids::IMAGES_SHRINKABLE),
     ]
 }
 

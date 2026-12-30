@@ -10,7 +10,10 @@ fn highlighter_draws_its_shape_and_other_tools_are_untouched() {
     let ctx = egui::Context::default();
     let hl = CanvasTool::Markup(MarkupKind::Highlight);
     assert_eq!(highlight::drawn_as(&ctx, hl), hl);
-    highlight::set_shape(&ctx, highlight::Shape::Polygon);
+    pdfcer_gui_annots::markup::highlight::set_shape(
+        &ctx,
+        pdfcer_gui_annots::markup::highlight::Shape::Polygon,
+    );
     assert_eq!(
         highlight::drawn_as(&ctx, hl),
         CanvasTool::Markup(MarkupKind::Polygon)
@@ -26,7 +29,10 @@ fn highlighter_draws_its_shape_and_other_tools_are_untouched() {
 #[test]
 fn the_pen_washes_only_with_the_highlighter_armed() {
     let ctx = egui::Context::default();
-    highlight::set_shape(&ctx, highlight::Shape::Ellipse);
+    pdfcer_gui_annots::markup::highlight::set_shape(
+        &ctx,
+        pdfcer_gui_annots::markup::highlight::Shape::Ellipse,
+    );
     assert_eq!(
         highlight::pen_for(&ctx, pen::Pen::default()).wash,
         pen::Wash::Off
@@ -42,7 +48,7 @@ fn the_pen_washes_only_with_the_highlighter_armed() {
 fn finish_needs_the_vertex_tool_armed() {
     let ctx = egui::Context::default();
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::Polygon));
-    vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(vertex::finishable(&ctx));
     tool::select(&ctx, CanvasTool::Select);
     assert!(!vertex::finishable(&ctx), "the tool is no longer armed");

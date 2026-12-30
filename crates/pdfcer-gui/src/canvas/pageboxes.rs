@@ -17,8 +17,8 @@ use egui::{Pos2, Rect, Shape, Stroke, Ui};
 use pdfcer_model::page_tree::{BoxResolution, Page};
 use std::fmt::Write as _;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 use pdfcer_gui_base::overlayroles::{
     PAGE_BOX_ART_ROLE as ART_ROLE, PAGE_BOX_BLEED_ROLE as BLEED_ROLE,
@@ -58,7 +58,7 @@ fn written(page: &Page, key: &str) -> Option<pdfcer_model::page_tree::Rect> {
 fn to_screen(r: pdfcer_model::page_tree::Rect, page: &Page, view: &PageView) -> Option<Rect> {
     #[allow(clippy::cast_possible_truncation)]
     let corner = |x: f64, y: f64| {
-        crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
+        pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
             .map(|c| view.map.to_screen(c))
     };
     Some(Rect::from_two_pos(
@@ -85,7 +85,7 @@ pub(super) fn draw(ui: &Ui, doc: &OpenDoc, pages: &[PageView], clip: Rect) {
             };
             let stroke = Stroke::new(1.5, roles.get(role).unwrap_or(fallback));
             outline(&painter, screen, stroke, pattern);
-            crate::diag::ui_rect_visible(
+            pdfcer_gui_base::diag::ui_rect_visible(
                 &format!("{REGION_PREFIX}{}.{key}", view.page + 1), // ui-text-exempt: trace region name, never displayed
                 screen,
                 clip,
@@ -98,7 +98,7 @@ pub(super) fn draw(ui: &Ui, doc: &OpenDoc, pages: &[PageView], clip: Rect) {
             first = false;
         }
     }
-    crate::diag::trace_changed(EVENT, || traced);
+    pdfcer_gui_base::diag::trace_changed(EVENT, || traced);
 }
 
 /// The trace slot and event name.
@@ -106,7 +106,7 @@ const EVENT: &str = "page-boxes"; // ui-text-exempt: a trace event name, never d
 
 /// Trace that the switch is off; see the module header.
 pub(super) fn trace_off() {
-    crate::diag::trace_changed(EVENT, || format!("{EVENT} on=0")); // ui-text-exempt: trace line, never displayed
+    pdfcer_gui_base::diag::trace_changed(EVENT, || format!("{EVENT} on=0")); // ui-text-exempt: trace line, never displayed
 }
 
 fn outline(painter: &egui::Painter, r: Rect, stroke: Stroke, pattern: Pattern) {

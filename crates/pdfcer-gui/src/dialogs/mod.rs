@@ -1101,7 +1101,7 @@ impl DialogsState {
             view.sync_saved(doc);
         }
         #[cfg(feature = "3d")]
-        model3d::set_drafting(ctx, crate::canvas::textedit::read(ctx).is_some());
+        model3d::set_drafting(ctx, pdfcer_gui_textedit::read(ctx).is_some());
         #[cfg(feature = "3d")]
         if self.model3d.as_mut().map(|d| d.show(ctx, actions)) == Some(false) {
             self.model3d = None;

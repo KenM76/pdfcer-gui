@@ -8,9 +8,9 @@
 use egui::Rect;
 use pdfcer_model::object::ObjId;
 
-use crate::app::dispatch::group::group_primary;
-use crate::app::state::OpenDoc;
 use crate::canvas::selection::{AnnotSelection, SelectionState};
+use pdfcer_gui_annots::groupprimary::group_primary;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The other selectable markups on the hit's page that share its group, in
 /// paint order. Empty when it is in no group.
@@ -37,7 +37,7 @@ pub fn select(doc: &OpenDoc, selection: &mut SelectionState, hit: AnnotSelection
     }
     let (page, id) = (hit.target.page, hit.target.id.num);
     selection.toggle_annot(hit);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "annot-group-select page={page} id={id} mates={} selected={}",

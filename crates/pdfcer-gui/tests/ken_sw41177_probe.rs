@@ -252,7 +252,7 @@ fn what_happens_with_the_pinned_request_the_shell_actually_sends() {
         let run_text = run.text.clone();
 
         let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-        match pdfcer_gui::canvas::textedit::pin::of_run(&model, i) {
+        match pdfcer_gui_textedit::pin::of_run(&model, i) {
             Some(p) => (i, p.span, p.target, run_text),
             None => {
                 println!("★★★ NO PIN for run {i} ({run_text:?})");
@@ -367,7 +367,7 @@ fn how_many_runs_actually_hit_the_ambiguity_refusal_and_is_the_remedy_real() {
                 continue;
             }
             let n = whole.matches(run.text.as_str()).count();
-            let one_operator = pdfcer_gui::canvas::textedit::pin::spans_one_operator(&model, i);
+            let one_operator = pdfcer_gui_textedit::pin::spans_one_operator(&model, i);
             if n > 1 {
                 repeated += 1;
             }
@@ -480,7 +480,7 @@ fn which_cells_on_his_bom_sheet_does_the_engine_actually_refuse() {
                 (
                     i,
                     r.text.clone(),
-                    pdfcer_gui::canvas::textedit::pin::spans_one_operator(&model, i),
+                    pdfcer_gui_textedit::pin::spans_one_operator(&model, i),
                 )
             })
             .collect()
@@ -513,7 +513,7 @@ fn which_cells_on_his_bom_sheet_does_the_engine_actually_refuse() {
             )
             .expect("the sheet extracts");
             let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-            match pdfcer_gui::canvas::textedit::pin::of_run(&model, *i) {
+            match pdfcer_gui_textedit::pin::of_run(&model, *i) {
                 Some(p) => (p.span, p.target),
                 None => {
                     no_pin += 1;
@@ -631,7 +631,7 @@ fn which_characters_can_he_type_into_his_bom_sheet() {
                 return;
             };
             let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-            let Some(pin) = pdfcer_gui::canvas::textedit::pin::of_run(&model, i) else {
+            let Some(pin) = pdfcer_gui_textedit::pin::of_run(&model, i) else {
                 println!("no pin for {AIM:?}");
                 return;
             };
@@ -795,7 +795,7 @@ fn measure_page(page: usize) {
                 };
                 let model =
                     EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-                let Some(pin) = pdfcer_gui::canvas::textedit::pin::of_run(&model, i) else {
+                let Some(pin) = pdfcer_gui_textedit::pin::of_run(&model, i) else {
                     break;
                 };
                 (pin.span, pin.target, run.text.clone())
@@ -1116,7 +1116,7 @@ fn can_he_edit_text_after_the_block_it_lives_in_has_been_reflowed() {
     };
     println!("after the reflow he is run {i}: {:?}", run.text);
     let model = EditableTextModel::recognize(&after, &BlockRecognitionOptions::default());
-    let Some(pin) = pdfcer_gui::canvas::textedit::pin::of_run(&model, i) else {
+    let Some(pin) = pdfcer_gui_textedit::pin::of_run(&model, i) else {
         println!("★★★ NO PIN AFTER THE REFLOW for run {i}.");
         println!("    `pin::of_run` returns None when the run carries no provenance — so the");
         println!("    re-emitted stream produced glyphs the extraction cannot trace back to a");
@@ -1361,7 +1361,7 @@ fn his_sequence_edit_then_reflow_then_edit_again() {
             return;
         };
         let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-        match pdfcer_gui::canvas::textedit::pin::of_run(&model, i) {
+        match pdfcer_gui_textedit::pin::of_run(&model, i) {
             Some(p) => (i, p, run.text.clone()),
             None => {
                 println!(

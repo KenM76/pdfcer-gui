@@ -9,8 +9,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/paging.md`.
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// How far the wheel must travel, in logical points, to turn one page.
 const POINTS_PER_PAGE: f32 = 40.0;
@@ -63,13 +63,13 @@ pub(super) fn flip(ui: &egui::Ui, doc: &mut OpenDoc, hovered: bool, actions: &mu
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::state::{FOUR_PAGES, open_fixture};
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
     use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
     /// A document with four pages, in single-page display, with flipping on.
     fn ready() -> OpenDoc {
         let mut doc = open_fixture(FOUR_PAGES);
-        doc.prefs.wheel_paging = crate::app::prefs::WheelPaging::FlipPages;
+        doc.prefs.wheel_paging = pdfcer_gui_prefs::prefs::WheelPaging::FlipPages;
         doc.view.display = PageDisplay::Single;
         doc
     }
@@ -82,9 +82,9 @@ mod tests {
         let doc = &mut ready();
         assert!(flips_pages(doc), "the ready fixture must flip");
 
-        doc.prefs.wheel_paging = crate::app::prefs::WheelPaging::Scroll;
+        doc.prefs.wheel_paging = pdfcer_gui_prefs::prefs::WheelPaging::Scroll;
         assert!(!flips_pages(doc), "the default setting must not flip");
-        doc.prefs.wheel_paging = crate::app::prefs::WheelPaging::FlipPages;
+        doc.prefs.wheel_paging = pdfcer_gui_prefs::prefs::WheelPaging::FlipPages;
 
         doc.view.display = PageDisplay::Continuous;
         assert!(

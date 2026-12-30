@@ -1,7 +1,7 @@
 //! Escape's last claimants and the popup-open-at-frame-start record.
 
-use crate::app::actions::Action;
 use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::appaction::Action;
 
 /// **Claimants 5 to 7**: the press no transient gesture took.
 ///
@@ -13,7 +13,7 @@ use crate::canvas::selection::SelectionState;
 pub(super) fn escape_selection(
     ctx: &egui::Context,
     page_index: usize,
-    selected_field: Option<&crate::app::state::SelectedField>,
+    selected_field: Option<&pdfcer_gui_base::opendoc::SelectedField>,
     selection: &mut SelectionState,
     text_selection: &mut Option<crate::canvas::textsel::TextSelection>,
     actions: &mut Vec<Action>,
@@ -23,7 +23,7 @@ pub(super) fn escape_selection(
         return;
     }
     let outcome = selection.escape();
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("canvas-escape outcome={outcome:?} sel={}", selection.len())
     });
@@ -40,20 +40,20 @@ pub(super) fn escape_selection(
     let said = if selection.clear_annot() {
         "ClearedAnnotation"
     } else if selected_field.is_some() {
-        actions.push(crate::app::actions::forms::FieldAction::Select(None).into());
-        crate::diag::trace(|| "form-field-selected none".to_owned());
+        actions.push(pdfcer_gui_forms::actions::FieldAction::Select(None).into());
+        pdfcer_gui_base::diag::trace(|| "form-field-selected none".to_owned());
         "ClearedField"
     } else if matches!(outcome, EscapeOutcome::ClearedSelection) {
         return;
-    } else if crate::canvas::smart::leave(ctx) {
+    } else if pdfcer_gui_base::smartselect::leave(ctx) {
         "LeftContainer"
-    } else if crate::app::window::leave_page_only(ctx) {
-        crate::diag::trace(|| "fullscreen asked=false by=escape".to_owned());
+    } else if pdfcer_gui_base::windowshape::leave_page_only(ctx) {
+        pdfcer_gui_base::diag::trace(|| "fullscreen asked=false by=escape".to_owned());
         "LeftFullScreen"
     } else {
         return;
     };
-    crate::diag::trace(|| format!("canvas-escape outcome={said}"));
+    pdfcer_gui_base::diag::trace(|| format!("canvas-escape outcome={said}"));
 }
 
 const POPUP_AT_START: &str = "canvas-keys-popup-at-start"; // ui-text-exempt: an egui data key, never displayed

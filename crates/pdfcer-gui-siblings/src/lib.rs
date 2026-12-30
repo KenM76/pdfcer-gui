@@ -6,3 +6,6 @@
 //! Depends on base, never on `pdfcer-gui`.
 
 pub mod wire;
+
+/// A selection released over another window.
+pub mod selectiondrop;

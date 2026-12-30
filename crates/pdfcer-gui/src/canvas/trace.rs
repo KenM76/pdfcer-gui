@@ -21,7 +21,7 @@
 //!
 //! ## The de-duplication slots, and why each line has its own
 //!
-//! [`crate::diag::trace_changed`] emits a line only when it differs from the
+//! [`pdfcer_gui_base::diag::trace_changed`] emits a line only when it differs from the
 //! last one written to the same slot. The slots are separate because the lines
 //! answer different questions on different timescales — the pointer moves
 //! constantly while the layout does not — and sharing one would make each
@@ -31,9 +31,9 @@
 
 use egui::{Rect, Vec2};
 
-use crate::app::state::OpenDoc;
 use crate::canvas::selection::SelectionState;
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 // ---------------------------------------------------------------------------
 // The names the diagnostic channel is keyed on
@@ -112,7 +112,7 @@ pub(super) const TEXT_SELECTION_SLOT: &str = "canvas-text-selection"; // ui-text
 ///   which is exactly the divergence the one-derivation rule exists to prevent
 ///   — so the pair is on the line together and a check can assert on both.
 ///
-/// De-duplicated through [`crate::diag::trace_changed`], like every other line
+/// De-duplicated through [`pdfcer_gui_base::diag::trace_changed`], like every other line
 /// here: a sweep moves the pointer sixty times a second and the intermediate
 /// states are noise. **This is the same trap `ui-verify`'s `read_mode` check
 /// documents** — a consumer that clicks the same word twice and expects two
@@ -123,7 +123,7 @@ pub(super) fn text_selection(
     selection: Option<&crate::canvas::textsel::TextSelection>,
     via: &str,
 ) {
-    crate::diag::trace_changed(TEXT_SELECTION_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(TEXT_SELECTION_SLOT, || {
         let (chars, quads) = selection.map_or((0, 0), |s| (s.len(), s.quads.len()));
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
@@ -196,7 +196,7 @@ pub(super) fn selection_event(selection: &SelectionState, kind: &str, modifier: 
     // repeatability therefore alternates — chunk A, chunk B, chunk A — and
     // reads three lines, rather than clicking one chunk twice and reading a
     // silence it cannot tell from a dead painter.
-    crate::diag::trace_changed(SELECTION_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(SELECTION_SLOT, || {
         let part = selection
             .entries()
             .first()
@@ -245,11 +245,11 @@ pub(super) fn selection_event(selection: &SelectionState, kind: &str, modifier: 
 ///
 /// # When this emits
 ///
-/// Every frame builds the line; [`crate::diag::trace_changed`] emits it only
+/// Every frame builds the line; [`pdfcer_gui_base::diag::trace_changed`] emits it only
 /// when it differs from the last one. So in practice:
 ///
 /// * **once per document open** — the first frame of a new document finds an
-///   empty gate (see [`crate::diag::reset_change_gates`], called from the open
+///   empty gate (see [`pdfcer_gui_base::diag::reset_change_gates`], called from the open
 ///   path), so there is always a line before any input is delivered;
 /// * **again on every layout change** — a window resize, a panel resize, a
 ///   zoom step, a fit-mode re-derivation, a page change, a scroll;
@@ -357,7 +357,7 @@ pub(super) fn layout(
         ),
         |p| (p.crop_box, p.rotate),
     );
-    crate::diag::trace_changed(LAYOUT_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(LAYOUT_SLOT, || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             // This comment sits directly above the literal, not above the
@@ -382,7 +382,7 @@ pub(super) fn layout(
 /// Report the pointer's position in **document space** on the `PDFCER_DIAG`
 /// channel.
 pub(super) fn pointer(ui: &egui::Ui, doc: &OpenDoc, image_rect: Rect, extent: (f32, f32)) {
-    if !crate::diag::enabled() {
+    if !pdfcer_gui_base::diag::enabled() {
         return;
     }
     let Some(screen) = ui.ctx().pointer_latest_pos() else {
@@ -392,7 +392,7 @@ pub(super) fn pointer(ui: &egui::Ui, doc: &OpenDoc, image_rect: Rect, extent: (f
     let pdf = doc
         .current_page()
         .and_then(|p| viewer::canvas_to_pdf_space(page, p));
-    crate::diag::trace_changed(POINTER_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(POINTER_SLOT, || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             // Placed directly above the literal — see `trace_layout`.
@@ -438,7 +438,7 @@ pub(super) fn pointer(ui: &egui::Ui, doc: &OpenDoc, image_rect: Rect, extent: (f
 ///
 /// `tier=` says which mechanism produced it — `scroll` for the `f32` scroll
 /// offset that owns the position below the deep threshold, `deep` for the
-/// `f64` [`crate::viewer::deep::DeepAnchor`] above it. A check that finds a
+/// `f64` [`pdfcer_gui_base::viewer::deep::DeepAnchor`] above it. A check that finds a
 /// refused pan needs to know which of the two to go and read.
 ///
 /// # Emission
@@ -505,7 +505,7 @@ pub(super) fn position(
     want: Option<pdfcer_model::page_tree::Rect>,
     extent: (f32, f32),
 ) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             "canvas-pos at={:.3},{:.3} tier={tier} paint={:.3},{:.3} region={} want={} ext={:.3},{:.3}",
@@ -543,19 +543,19 @@ pub(super) const SURFACE_SLOT: &str = "canvas-surface"; // ui-text-exempt: trace
 /// **Which of the canvas's two interactive rectangles owned this frame's
 /// gesture** — the only external evidence that O23's off-page half is live.
 pub(super) fn surface(
-    surface: super::pasteboard::Surface,
+    surface: pdfcer_gui_base::pasteboard::Surface,
     on_page: bool,
     page_gesture: bool,
     paste_gesture: bool,
     page_popup: bool,
 ) {
-    crate::diag::trace_changed(SURFACE_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(SURFACE_SLOT, || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-surface surface={} onpage={on_page} pagegesture={page_gesture} pastegesture={paste_gesture} pagepopup={page_popup}",
             match surface {
-                super::pasteboard::Surface::Page => "page",
-                super::pasteboard::Surface::Pasteboard => "pasteboard",
+                pdfcer_gui_base::pasteboard::Surface::Page => "page",
+                pdfcer_gui_base::pasteboard::Surface::Pasteboard => "pasteboard",
             }
         )
     });
@@ -574,7 +574,7 @@ pub(super) fn halo(
 ) {
     // ui-text-exempt: trace field VALUES, never displayed in the UI.
     let offpage = if off_page { "on" } else { "off" };
-    crate::diag::trace_changed(HALO_SLOT, || match box_of {
+    pdfcer_gui_base::diag::trace_changed(HALO_SLOT, || match box_of {
         Some(r) => format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-halo tier={tier} known={known} offpage={offpage} box={:.3},{:.3},{:.3},{:.3}",
@@ -596,7 +596,7 @@ pub(super) const PASTEBOARD_SLOT: &str = "canvas-pasteboard"; // ui-text-exempt:
 pub(super) fn pasteboard(overhang: egui::Vec2, off_page: bool) {
     // ui-text-exempt: trace field VALUES, never displayed in the UI.
     let offpage = if off_page { "on" } else { "off" };
-    crate::diag::trace_changed(PASTEBOARD_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(PASTEBOARD_SLOT, || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-pasteboard offpage={offpage} overhang={:.3},{:.3}",
@@ -617,7 +617,7 @@ pub(super) fn placed(
     vp: egui::Vec2,
     overhang: egui::Vec2,
 ) {
-    crate::diag::trace_changed(PLACE_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(PLACE_SLOT, || {
         // Taken from the decision itself rather than passed in beside it, so
         // the name and the number on the line cannot drift apart at the call
         // site — the same reason `Decision::won` is the only constructor.
@@ -658,7 +658,7 @@ pub(super) fn confined(x: bool, y: bool) {
         (false, true) => "y",
         (false, false) => "none",
     };
-    crate::diag::trace_changed(CONFINED_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(CONFINED_SLOT, || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("canvas-confined axes={axes}")
     });
@@ -677,7 +677,7 @@ pub(super) fn move_ghost(boxes: usize, part_rung: bool, suppressed: bool) {
     let rung = if part_rung { "part" } else { "object" };
     // ui-text-exempt: trace field VALUES, never displayed in the UI.
     let why = if suppressed { "o63" } else { "no" };
-    crate::diag::trace_changed(MOVE_GHOST_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(MOVE_GHOST_SLOT, || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("canvas-move-ghost boxes={boxes} rung={rung} suppressed={why}")
     });
@@ -719,7 +719,7 @@ impl RasterGhostReason {
 /// `OPERATOR_REQUESTS.md` **O215** ask 5.
 pub(super) fn raster_ghost(drawn: usize, clipped: usize, reason: RasterGhostReason) {
     let reason = reason.as_field();
-    crate::diag::trace_changed(RASTER_GHOST_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(RASTER_GHOST_SLOT, || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("canvas-raster-ghost drawn={drawn} clipped={clipped} reason={reason}")
     });

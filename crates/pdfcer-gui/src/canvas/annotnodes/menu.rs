@@ -10,11 +10,11 @@ use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::Point;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::canvas::dimdrag::VertexIntent;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_measure::dimdrag::VertexIntent;
 
 /// `egui::Memory` key for the node or segment the last right-click landed on.
 const PICK_MEMORY_KEY: &str = "pdfcer-markup-node-pick"; // ui-text-exempt: internal memory id, never displayed
@@ -279,7 +279,7 @@ pub fn parked(ctx: &egui::Context) -> NodePick {
 
 /// Record what the menu resolved to, once per click.
 pub fn trace(id: ObjId, pick: NodePick, rows: Rows) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         // Placed directly above the literal — see `canvas::trace_layout`.
         format!(
@@ -353,7 +353,7 @@ fn raise(
     let action = match plan {
         Some(plan) => plan.action(id),
         None => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!(
                     "{TRACE_COMMAND} id={} cmd={} pick={} outcome=declined",
@@ -365,7 +365,7 @@ fn raise(
             return None;
         }
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!(
             "{TRACE_COMMAND} id={} cmd={} pick={} outcome=raised",

@@ -5,9 +5,9 @@
 
 use pdfcer_vector::{FormMarquee, MarqueeMode};
 
-use crate::app::state::OpenDoc;
 use crate::canvas::selection::{SelectionLevel, SelectionState};
-use crate::canvas::target::TargetId;
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Which rule a band dragged in this direction selects by.
 #[must_use]
@@ -121,7 +121,7 @@ pub struct Band {
 pub fn on_release(
     ctx: &egui::Context,
     doc: &OpenDoc,
-    targets: Option<&dyn crate::canvas::target::CanvasTargetProvider>,
+    targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     page_index: usize,
     band: Band,
     selection: &mut SelectionState,
@@ -177,7 +177,7 @@ fn take_chunks(
     }
     let held = selection.selected_parts_on(page_index, entry.object);
     let parts = combined(&held, &reached, combine);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // `reached` and `kept` are both on the line because they answer
@@ -220,7 +220,7 @@ fn combined(held: &[usize], reached: &[usize], combine: Combine) -> Vec<usize> {
 /// Kept because several callers and every existing test say `shift`, and the
 /// two-value question they are asking is still a real one.
 pub fn select(
-    targets: Option<&dyn crate::canvas::target::CanvasTargetProvider>,
+    targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     page_index: usize,
     rect: egui::Rect,
     crossing: bool,
@@ -240,7 +240,7 @@ pub fn select(
 /// See [`select`], plus [`Combine`] for what the band does to what was already
 /// selected.
 pub fn select_with(
-    targets: Option<&dyn crate::canvas::target::CanvasTargetProvider>,
+    targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     page_index: usize,
     rect: egui::Rect,
     crossing: bool,
@@ -290,12 +290,12 @@ pub fn select_with(
     let (mut paths, mut text, mut other) = (0usize, 0usize, 0usize);
     for hit in &hits {
         match targets.and_then(|t| t.object_class(page_index, *hit)) {
-            Some(crate::canvas::pick::PickClass::Path) => paths += 1,
-            Some(crate::canvas::pick::PickClass::Text) => text += 1,
+            Some(pdfcer_gui_base::pick::PickClass::Path) => paths += 1,
+            Some(pdfcer_gui_base::pick::PickClass::Text) => text += 1,
             _ => other += 1,
         }
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // The MODE is on the line, not only the hit count. A crossing band

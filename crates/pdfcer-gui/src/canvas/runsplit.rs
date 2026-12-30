@@ -17,13 +17,13 @@ use pdfcer_vector::{
     RunPositioning, SplitGranularity, VectorEditError, VectorObject, text_object_split_points,
 };
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::runmerge::{MenuRow, park_at, parked_at};
 use crate::canvas::selection::{SelectionLevel, SelectionState};
-use crate::panels::objects::provider::{ObjectModelProvider, TargetId};
-use crate::text::runsplit::RunSplitRefusal;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::opendoc::splitpreflight::SplitPreflight;
+use pdfcer_gui_base::text::runsplit::RunSplitRefusal;
+use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// One text object and where the engine would cut it.
 #[derive(Debug, Clone, PartialEq)]
@@ -155,7 +155,7 @@ pub fn refresh(doc: &mut OpenDoc) {
         Err(_) => "error",
     };
     let refusal = answer.ok().flatten();
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             "split-preflight page={page} object={object} cuts={} refusal={}",
@@ -198,7 +198,7 @@ pub fn press(doc: &OpenDoc) -> Result<Action, RunSplitRefusal> {
             refusal: None,
             ..
         }) => Ok(Action::Vector(
-            crate::app::actions::VectorAction::SplitTextLines { page, target },
+            pdfcer_gui_base::subactions::VectorAction::SplitTextLines { page, target },
         )),
         Some(SplitOperand {
             refusal: Some(why), ..

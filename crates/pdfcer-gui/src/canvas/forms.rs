@@ -16,10 +16,10 @@ pub use pdfcer_gui_forms::canvas::{
 use egui::Ui;
 use pdfcer_gui_forms::canvas::layer;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::{DrawnPage, PageView};
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What the frame lets [`overlay`] do.
 #[derive(Clone, Copy)]
@@ -103,7 +103,7 @@ pub fn offered_in(tool: CanvasTool) -> bool {
 pub fn types_into_fields(tool: CanvasTool) -> bool {
     matches!(
         tool,
-        CanvasTool::Text | CanvasTool::TextEdit(crate::canvas::textedit::TextEditKind::Edit)
+        CanvasTool::Text | CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Edit)
     )
 }
 

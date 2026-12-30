@@ -584,10 +584,9 @@ impl PdfcerApp {
             }
             // Format ▸ Make pictures smaller, on the same test.
             if self.capabilities().edit_content
-                && crate::app::dispatch::shrinkimages::shrinkable_images(doc, &doc.selection)
-                    .is_some()
+                && pdfcer_gui_objects::shrinkable::shrinkable_images(doc, &doc.selection).is_some()
             {
-                set.set(crate::shell::menus::IMAGES_SHRINKABLE);
+                set.set(crate::canvas::menuids::IMAGES_SHRINKABLE);
             }
             // `selection.bounds` is NOT `selection.any`, and the gap
             // between them is a real state rather than a defensive check.

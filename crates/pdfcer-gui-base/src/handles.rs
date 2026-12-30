@@ -343,7 +343,7 @@ pub enum GripFrame {
     Upright(Rect),
     /// A turned annotation's four **placed corners** in screen space, in the
     /// artwork's own frame: `[lower-left, lower-right, upper-right, upper-left]`
-    /// as `pdfcer_gui::canvas::annotquad::OrientedBox::corners` orders them.
+    /// as `pdfcer_gui_base::annotquad::OrientedBox::corners` orders them.
     ///
     /// "Lower" and "upper" name the *artwork's* edges, not the page's, which
     /// is the whole content of this variant: after a 100° turn the artwork's

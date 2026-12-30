@@ -10,7 +10,6 @@
 //! Design: `docs/modules/pdfcer-gui/app/prefs/markuptools.md`.
 
 use crate::app::prefs::Prefs;
-use crate::canvas::markup::highlight;
 use crate::canvas::region;
 
 /// Set once memory holds the file's choices.
@@ -21,7 +20,7 @@ pub fn keep(ctx: &egui::Context, prefs: &mut Prefs) {
     let id = egui::Id::new(SEEDED_KEY);
     if !ctx.data(|d| d.get_temp::<bool>(id).unwrap_or(false)) {
         let chosen = prefs.markup_tools;
-        highlight::seed(ctx, chosen.highlight_shape);
+        pdfcer_gui_annots::markup::highlight::seed(ctx, chosen.highlight_shape);
         region::set_touching(ctx, chosen.region_touching);
         ctx.data_mut(|d| d.insert_temp(id, true));
         crate::diag::trace(|| {
@@ -35,7 +34,7 @@ pub fn keep(ctx: &egui::Context, prefs: &mut Prefs) {
         return;
     }
     let live = pdfcer_gui_prefs::prefs::MarkupToolPrefs {
-        highlight_shape: highlight::shape(ctx),
+        highlight_shape: pdfcer_gui_annots::markup::highlight::shape(ctx),
         region_touching: region::touching(ctx),
     };
     if live == prefs.markup_tools || ctx.input(|i| i.pointer.any_down()) {

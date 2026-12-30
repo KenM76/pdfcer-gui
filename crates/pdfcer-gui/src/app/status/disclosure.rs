@@ -134,7 +134,7 @@ fn catching_up(ui: &mut egui::Ui, doc: &OpenDoc) {
 /// **The draft being typed is shown in a stand-in font, and why** — a state,
 /// live while the draft is open.
 fn preview_fallback(ui: &mut egui::Ui) {
-    let Some(why) = crate::canvas::textedit::fallback::live(ui.ctx()) else {
+    let Some(why) = pdfcer_gui_textedit::fallback::live(ui.ctx()) else {
         return;
     };
     disclosure_line(
@@ -147,7 +147,7 @@ fn preview_fallback(ui: &mut egui::Ui) {
 /// **What the last keystroke changed on its way into the draft** — live until
 /// the next edit.
 fn draft_note(ui: &mut egui::Ui) {
-    let Some(note) = crate::canvas::textedit::note::live(ui.ctx()) else {
+    let Some(note) = pdfcer_gui_textedit::note::live(ui.ctx()) else {
         return;
     };
     disclosure_line(

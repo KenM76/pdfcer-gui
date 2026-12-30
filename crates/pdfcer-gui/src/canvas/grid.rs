@@ -11,10 +11,10 @@
 
 use egui::{Rect, Stroke, Ui};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::rulers::{self, Axis, Ladder};
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The shortest on-screen distance, in logical points, between two **grid**
 /// lines.
@@ -95,7 +95,7 @@ mod tests {
     #[test]
     fn every_grid_line_keeps_a_usable_pitch_at_every_zoom() {
         let scale = Scale::default();
-        for &zoom in crate::viewer::ZOOM_LADDER {
+        for &zoom in pdfcer_gui_base::viewer::ZOOM_LADDER {
             let grid = Ladder::for_lines(scale, zoom, MIN_GRID_PITCH_PTS);
             let pitch = grid.minor * f64::from(zoom);
             assert!(
@@ -114,7 +114,7 @@ mod tests {
     #[test]
     fn every_ruler_label_has_a_grid_line_under_it() {
         let scale = Scale::default();
-        for &zoom in crate::viewer::ZOOM_LADDER {
+        for &zoom in pdfcer_gui_base::viewer::ZOOM_LADDER {
             let ruler = Ladder::for_labels(scale, zoom, MIN_MAJOR_PITCH_PTS);
             let grid = Ladder::for_lines(scale, zoom, MIN_GRID_PITCH_PTS);
             assert!(

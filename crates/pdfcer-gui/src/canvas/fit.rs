@@ -5,8 +5,8 @@
 
 use egui::{Rect, Vec2, vec2};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::geometry;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewgeometry as geometry;
 
 /// How far the viewport must move, on either axis, before it counts as a
 /// **resize** that re-places the view.
@@ -291,9 +291,9 @@ pub(super) fn placement(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::mapping::PageMapping;
     use crate::canvas::zoom::CanvasFrame;
     use egui::{Pos2, Rect, vec2};
+    use pdfcer_gui_base::canvasmapping::PageMapping;
 
     const FIXTURE: &str = "annots-with-everything.pdf";
 
@@ -366,7 +366,7 @@ mod tests {
     /// The wobble is the measured one: ±0.2–0.4 pt around a fixed width.
     #[test]
     fn a_sub_pixel_wobble_is_not_a_resize() {
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         // Past the seed, or every `None` below would be the seed guard's
         // answer rather than the wobble gate's and this test would pass
         // without ever exercising its subject.
@@ -396,7 +396,7 @@ mod tests {
     /// floor on its first frame, re-places, and moves the reference.
     #[test]
     fn a_one_point_resize_still_re_places() {
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         settled(&mut doc);
         let before = frame(0.5, (444.0, 592.0));
         assert_eq!(place(&mut doc, (444.0, 592.0), None), None);
@@ -414,7 +414,7 @@ mod tests {
     /// by exactly half of it, as the centre rule says they must.
     #[test]
     fn once_the_gate_opens_the_placement_is_exact() {
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         settled(&mut doc);
         let before = frame(1.0, (444.0, 592.0));
         assert_eq!(place_at(&mut doc, 1.0, (444.0, 592.0), None), None);
@@ -432,7 +432,7 @@ mod tests {
     /// **The regression of 2026-09-13, in the smallest world that has it.**
     #[test]
     fn the_resize_arm_declines_until_the_seed_has_placed_the_view() {
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         let before = frame(1.0, (444.0, 592.0));
 
         // Frame 0: records the viewport reference, declines for want of a

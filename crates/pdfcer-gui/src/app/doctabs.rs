@@ -108,7 +108,8 @@ impl PdfcerApp {
                 let Some(conditions) = per_tab.get(*slot) else {
                     continue;
                 };
-                let host = crate::shell::menus::MenuHost::new(shell, &self.commands, conditions);
+                let host =
+                    pdfcer_gui_chrome::menuhost::MenuHost::new(shell, &self.commands, conditions);
                 for token in host.attach(response, crate::shell::menus::DOCUMENT_TAB) {
                     menu_tokens.push((*slot, token));
                 }

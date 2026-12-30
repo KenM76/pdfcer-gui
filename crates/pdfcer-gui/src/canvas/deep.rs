@@ -4,24 +4,24 @@
 //!
 //! `OPERATOR_REQUESTS.md` O24 introduced a second mechanism for *"where is the
 //! view"*. While the content extent `longest_page_pt × zoom` stays under
-//! [`crate::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT`] the `egui` scroll
+//! [`pdfcer_gui_base::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT`] the `egui` scroll
 //! offset holds it, as it always has; above, an `f32` measured in screen pixels
 //! over that content space can no longer address every pixel — at an extent of
 //! 20.5 billion px, the figure `viewer/ceiling.rs` actually drove on a Letter
 //! sheet, it moves in 2,048-px jumps — so
-//! [`crate::viewer::deep::DeepAnchor`] takes over, holding a page point in
+//! [`pdfcer_gui_base::viewer::deep::DeepAnchor`] takes over, holding a page point in
 //! `f64` and the screen pixel it sits under.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/deep.md`.
 
 use egui::{Vec2, vec2};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::geometry;
 use crate::canvas::tool::CanvasTool;
 use crate::canvas::trace;
 use crate::canvas::zoom;
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_base::viewgeometry as geometry;
 use pdfcer_gui_touch::hand::{pan_delta, pointer_on_canvas};
 
 /// **Maintain the `f64` anchor for this frame, and hand its position back to
@@ -29,7 +29,7 @@ use pdfcer_gui_touch::hand::{pan_delta, pointer_on_canvas};
 ///
 /// Called once per frame from `canvas::show`, before the scroll area is built,
 /// with `deep` already decided by
-/// [`crate::viewer::deep_position_needed`].
+/// [`pdfcer_gui_base::viewer::deep_position_needed`].
 ///
 /// Returns the **page-local** scroll offset that continues where the anchor
 /// left off, and `Some` on exactly one frame: the one that has just dropped
@@ -47,7 +47,7 @@ use pdfcer_gui_touch::hand::{pan_delta, pointer_on_canvas};
 ///   first is what a single-page solve is handed, the second is what the
 ///   scroll content is made of.
 /// * `vp` — the viewport measured **before** the scroll area was built, the
-///   same measurement every margin term in [`crate::canvas::geometry`] is
+///   same measurement every margin term in [`pdfcer_gui_base::viewgeometry`] is
 ///   derived against.
 #[allow(clippy::too_many_arguments, reason = "one frame's geometry, named")] // ui-text-exempt: clippy lint justification, never displayed
 pub(super) fn track(

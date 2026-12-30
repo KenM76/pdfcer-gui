@@ -22,8 +22,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/moving/refusal.md`.
 
-use crate::app::actions::CanvasDecline;
-use crate::panels::objects::provider::{PartKind, RunMoveBlock};
+use pdfcer_gui_base::subactions::CanvasDecline;
+use pdfcer_gui_objects::provider::{PartKind, RunMoveBlock};
 
 /// Why a move drag committed nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,7 +41,7 @@ pub enum Refusal {
     /// *different* object, which is the one outcome
     /// `docs/core-api/02` §1.10.1 marks as dangerous.
     ///
-    /// [`TargetId`]: crate::canvas::target::TargetId
+    /// [`TargetId`]: pdfcer_gui_base::canvastarget::TargetId
     UnaddressableObject,
     /// **The selection is inside a form XObject**, so no page paint-order
     /// verb can address it.
@@ -50,7 +50,7 @@ pub enum Refusal {
     /// whole point: something *is* selected, the operator can see its outline,
     /// and answering "nothing selected" would be a flat contradiction of what
     /// is on screen. This is the refusal that has an explanation to give, and
-    /// [`crate::app::status::decline`] gives it.
+    /// `app::status::decline` gives it.
     ///
     ///
     /// It said: *"[`pdfcer_vector::FormLeaf::is_editable`] is `false` for
@@ -74,7 +74,7 @@ pub enum Refusal {
     /// [`Self::NotAPath`], carrying the page-object index a leaf does not
     /// have. So the fact is *not a path*, and containment is only how it got
     /// here — which is why the sentence the operator reads is
-    /// [`crate::text::status::InsideFormRefusal::NotAPath`] and not a
+    /// [`pdfcer_gui_base::text::status::InsideFormRefusal::NotAPath`] and not a
     /// statement about forms at all.
     InsideForm,
     /// A selected object is not a path, so the whole move is refused. Carries
@@ -149,7 +149,7 @@ impl Refusal {
     /// One field a machine reads, one field a human reads.
     ///
     /// Kebab-case, one word per concept, on
-    /// [`crate::canvas::pick::PickClass::token`]'s precedent — including the
+    /// [`pdfcer_gui_base::pick::PickClass::token`]'s precedent — including the
     /// per-arm `// ui-text-exempt:` comment, which `check-ui-strings.sh`
     /// requires arm by arm rather than once per function.
     ///

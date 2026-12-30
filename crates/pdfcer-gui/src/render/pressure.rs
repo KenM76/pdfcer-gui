@@ -24,7 +24,7 @@ pub fn poll(ctx: &egui::Context, gl: Option<&eframe::glow::Context>) {
     // The verdict is assembled inside the closure, not before it: `diag::trace`
     // takes a thunk precisely so that a build with tracing off pays nothing,
     // and a string formatted at the call site is paid for either way.
-    crate::diag::trace(move || {
+    pdfcer_gui_base::diag::trace(move || {
         let verdict = match attribute(&uploads, drained) {
             // `is_clean` was false, so `attribute` cannot return this. Spelled
             // out rather than unreachable-panicking: a trace is not worth a
@@ -47,7 +47,7 @@ pub fn poll(ctx: &egui::Context, gl: Option<&eframe::glow::Context>) {
 /// Trace the device's real single-axis texture limit whenever it changes.
 pub fn trace_texture_limit(ctx: &egui::Context) {
     let side = ctx.input(|i| i.max_texture_side);
-    crate::diag::trace_on_change("gl-max-texture-side", move || {
+    pdfcer_gui_base::diag::trace_on_change("gl-max-texture-side", move || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!("side={side}")
     });

@@ -7,8 +7,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/placing.md`.
 
-use crate::app::modes::Capabilities;
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_base::modecapability::Capabilities;
 
 /// Where the pending placement lives in [`egui::Memory`].
 const PLACING_MEMORY_KEY: &str = "pdfcer-canvas-placing"; // ui-text-exempt: internal memory id, never displayed
@@ -22,11 +22,11 @@ const CANCELLED_MEMORY_KEY: &str = "pdfcer-canvas-placing-cancelled"; // ui-text
 /// **Which window is waiting for a point.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlaceKind {
-    /// [`crate::dialogs::insert_image`] — the only numeric-position dialog in
+    /// [`pdfcer_gui_objects::insert_image`] — the only numeric-position dialog in
     /// the crate, and the one the operator was looking at.
     Image,
     /// `edit.insert_link`: the box is drawn first, then
-    /// [`crate::dialogs::link`] asks where it goes.
+    /// [`pdfcer_gui_annots::dialogs::link`] asks where it goes.
     Link,
 }
 
@@ -54,7 +54,7 @@ pub struct Pending {
 pub fn arm(ctx: &egui::Context, kind: PlaceKind, page: usize) {
     ctx.data_mut(|d| d.insert_temp(id(PLACING_MEMORY_KEY), Pending { kind, page }));
     crate::canvas::tool::select(ctx, CanvasTool::Place(kind));
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("place-armed kind={kind:?} page={page}")
     });
@@ -78,7 +78,7 @@ pub fn cancel(ctx: &egui::Context) -> bool {
         d.insert_temp(id(CANCELLED_MEMORY_KEY), pending.kind);
     });
     crate::canvas::tool::select(ctx, CanvasTool::Select);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("place-cancelled kind={:?}", pending.kind)
     });
@@ -121,7 +121,7 @@ pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: e
     // Through `band::endpoints` rather than `viewer::canvas_to_pdf_space`
     // directly, so the click and the drag share ONE conversion. Two call sites
     // of the same helper can drift; one helper called twice cannot.
-    let Some((at, _)) = crate::canvas::markup::band::endpoints(point, point, page) else {
+    let Some((at, _)) = pdfcer_gui_annots::markup::band::endpoints(point, point, page) else {
         return;
     };
     // A degenerate rect, deliberately. The dialog reads the corner and keeps
@@ -151,9 +151,9 @@ pub fn completed(ctx: &egui::Context, from: egui::Pos2, to: egui::Pos2) {
 
 /// **The rubber band a placement drags out**, for `canvas::interact` to paint.
 #[must_use]
-pub fn band(from: egui::Pos2, to: egui::Pos2) -> crate::canvas::markup::band::Preview {
-    crate::canvas::markup::band::Preview {
-        kind: crate::canvas::markup::MarkupKind::Rectangle,
+pub fn band(from: egui::Pos2, to: egui::Pos2) -> pdfcer_gui_annots::markup::band::Preview {
+    pdfcer_gui_annots::markup::band::Preview {
+        kind: pdfcer_gui_annots::markup::MarkupKind::Rectangle,
         from,
         to,
     }
@@ -163,7 +163,7 @@ pub fn band(from: egui::Pos2, to: egui::Pos2) -> crate::canvas::markup::band::Pr
 /// other frame of the drag.
 pub fn band_released(
     ctx: &egui::Context,
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     from: egui::Pos2,
     to: egui::Pos2,
     phase: crate::canvas::gesture::Phase,
@@ -174,7 +174,7 @@ pub fn band_released(
     let Some(page) = doc.current_page() else {
         return;
     };
-    let Some((start, end)) = crate::canvas::markup::band::endpoints(from, to, page) else {
+    let Some((start, end)) = pdfcer_gui_annots::markup::band::endpoints(from, to, page) else {
         return;
     };
     completed(ctx, page_pos(start), page_pos(end));
@@ -197,7 +197,7 @@ fn finish(ctx: &egui::Context, kind: PlaceKind, rect: pdfcer_model::page_tree::R
     // more frame would put a placement cursor over a dialog that is asking for
     // a different kind of input.
     crate::canvas::tool::select(ctx, CanvasTool::Select);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "place-result kind={kind:?} llx={:.1} lly={:.1} urx={:.1} ury={:.1}",

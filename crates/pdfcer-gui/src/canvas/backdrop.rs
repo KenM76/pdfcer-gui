@@ -10,7 +10,7 @@
 
 use egui::Ui;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Paint the backdrop for `page`, and say whether anything was painted.
 pub(super) fn paint(ui: &Ui, doc: &OpenDoc, page: usize, current: usize, rect: egui::Rect) -> bool {
@@ -69,7 +69,7 @@ pub(super) fn publish_coverage(
         0.0
     };
     let covered = if backdrop { fraction(want) } else { sharp };
-    crate::diag::trace_on_change("canvas-coverage", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-coverage", || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "covered={covered:.3} sharp={sharp:.3} textured={} backdrop={} zoom={:.3}",
@@ -96,7 +96,7 @@ pub(super) fn publish_coverage(
     // `trace_on_change`, like the coverage line above it, so a still canvas
     // does not fill the trace. It is keyed on the whole formatted line, so a
     // count that goes 10 → 0 → 10 across a pan is three events and not one.
-    crate::diag::trace_on_change("canvas-hairline", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-hairline", || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "thinned={} mode={}",
@@ -109,7 +109,7 @@ pub(super) fn publish_coverage(
     });
     // The same instrument for `view.skip_tiny_details`: the engine's count of
     // what it skipped, beside the mode the request carried.
-    crate::diag::trace_on_change("canvas-tiny", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-tiny", || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "skipped={} mode={}",
@@ -122,7 +122,7 @@ pub(super) fn publish_coverage(
     });
     // `view.overprint_preview`: what the page asked for, what changed the
     // picture, and the mode the request carried.
-    crate::diag::trace_on_change("canvas-overprint", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-overprint", || {
         let (asked, effective) = doc.page_texture.as_ref().map_or((0, 0), |t| {
             (
                 t.diagnostics.overprint_requested,
@@ -137,7 +137,7 @@ pub(super) fn publish_coverage(
     });
     // `view.highlight_fields`: asked for, and whether the texture on screen
     // was drawn with the tint.
-    crate::diag::trace_on_change("canvas-field-highlight", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-field-highlight", || {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "mode={} drawn={}",
@@ -149,7 +149,7 @@ pub(super) fn publish_coverage(
     });
     // A button's rollover or down look: asked for, whether the texture on
     // screen was drawn with it, and how many asked looks fell back to `/N`.
-    crate::diag::trace_on_change("canvas-widget-look", || {
+    pdfcer_gui_base::diag::trace_on_change("canvas-widget-look", || {
         let drawn = doc.page_texture.as_ref().map_or((0, 0), |t| {
             let owed = pdfcer_gui_base::renderworker::look_bits(&doc.looks_for(t.key.page()));
             (

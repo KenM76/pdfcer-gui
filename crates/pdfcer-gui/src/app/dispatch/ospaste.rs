@@ -315,12 +315,12 @@ fn drawing(
 fn stamp_action(page: usize, rect: Rect, file: std::path::PathBuf, label: &str) -> Action {
     Action::CommitTextAnnot {
         page,
-        kind: crate::canvas::textannot::TextAnnotKind::Stamp,
+        kind: pdfcer_gui_base::wordmarkup::TextAnnotKind::Stamp,
         rect,
         text: String::new(),
-        stamp: crate::canvas::textannot::DEFAULT_STAMP,
-        stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
-        icon: crate::canvas::textannot::DEFAULT_STICKY_ICON,
+        stamp: pdfcer_gui_base::wordmarkup::DEFAULT_STAMP,
+        stamp_size: pdfcer_gui_base::wordmarkup::DEFAULT_STAMP_SIZE,
+        icon: pdfcer_gui_base::wordmarkup::DEFAULT_STICKY_ICON,
         callout: None,
         custom: Some(crate::stamps::library::CustomStamp {
             label: label.to_owned(),
@@ -350,7 +350,7 @@ fn words(app: &PdfcerApp, ctx: &egui::Context, id: &str, text: &str, actions: &m
             page,
             origin: (rect.llx, rect.lly),
             text,
-            pen: crate::canvas::textedit::pen::read(ctx),
+            pen: pdfcer_gui_textedit::pen::read(ctx),
             wrap: Some((rect.llx, rect.lly, rect.urx, rect.ury)),
         });
         return;
@@ -361,11 +361,11 @@ fn words(app: &PdfcerApp, ctx: &egui::Context, id: &str, text: &str, actions: &m
     pasted("kind=text as=comment", page, rect);
     actions.push(Action::CommitTextAnnot {
         page,
-        kind: crate::canvas::textannot::TextAnnotKind::TextBox,
+        kind: pdfcer_gui_base::wordmarkup::TextAnnotKind::TextBox,
         rect,
         text,
         stamp: pdfcer_forms::annot_author::StampName::default(),
-        stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
+        stamp_size: pdfcer_gui_base::wordmarkup::DEFAULT_STAMP_SIZE,
         icon: pdfcer_forms::annot_author::StickyIcon::default(),
         callout: None,
         custom: None,

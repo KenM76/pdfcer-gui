@@ -14,10 +14,10 @@
 use egui::{Pos2, Rect};
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::marquee::{self, Combine};
 use crate::canvas::selection::SelectionState;
-use crate::canvas::target::CanvasTargetProvider;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The `egui::Memory` key of the Inside only / Touching choice.
 const TOUCHING_KEY: &str = "pdfcer-region-touching"; // ui-text-exempt: internal memory id, never displayed
@@ -52,8 +52,9 @@ pub fn canvas_rect(doc: &OpenDoc, region: SnapshotBox) -> Option<Rect> {
     let r = region.rect;
     #[allow(clippy::cast_possible_truncation)]
     // ui-text-exempt: a clippy lint name, never displayed
-    let corner =
-        |x: f64, y: f64| crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page);
+    let corner = |x: f64, y: f64| {
+        pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
+    };
     Some(Rect::from_two_pos(
         corner(r.llx, r.lly)?,
         corner(r.urx, r.ury)?,
@@ -104,7 +105,7 @@ pub fn fill_selection(ctx: &egui::Context, doc: &mut OpenDoc) {
     };
     let objects = taken.selection.len();
     doc.selection = taken.selection;
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "region-selection objects={objects} crossing_kept={}",
@@ -126,9 +127,9 @@ pub fn paint_outside(
     painter: &egui::Painter,
     doc: &OpenDoc,
     page_index: usize,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
 ) {
-    if !crate::dialogs::redact_outside::preview_active(painter.ctx()) {
+    if !pdfcer_gui_redact::dialogs::redact_outside::preview_active(painter.ctx()) {
         return;
     }
     let Some(keep) = crate::canvas::snapshot::screen_rect(doc, page_index, map) else {
@@ -164,5 +165,5 @@ pub fn paint_outside(
             x += HATCH_STEP;
         }
     }
-    crate::diag::ui_rect(HATCH_REGION, page);
+    pdfcer_gui_base::diag::ui_rect(HATCH_REGION, page);
 }

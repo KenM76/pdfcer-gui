@@ -98,61 +98,61 @@ pub const fn line_style_mixed() -> &'static str {
 // the front of a narrow tip. The numbers are in the code and in the palette
 // module's table, which is where a number is useful.
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::MARKUP_RED`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::MARKUP_RED`.
 #[must_use]
 pub const fn colour_red() -> &'static str {
     "Red"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::HIGHLIGHTER_ORANGE`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::HIGHLIGHTER_ORANGE`.
 #[must_use]
 pub const fn colour_orange() -> &'static str {
     "Orange"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::CLASSIC_YELLOW`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::CLASSIC_YELLOW`.
 #[must_use]
 pub const fn colour_yellow() -> &'static str {
     "Yellow"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::FREETEXT_GREEN`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::FREETEXT_GREEN`.
 #[must_use]
 pub const fn colour_green() -> &'static str {
     "Green"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::UNDERLINE_BLUE`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::UNDERLINE_BLUE`.
 #[must_use]
 pub const fn colour_blue() -> &'static str {
     "Blue"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::NOTE_PURPLE`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::NOTE_PURPLE`.
 #[must_use]
 pub const fn colour_violet() -> &'static str {
     "Violet"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::CARET_MAGENTA`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::CARET_MAGENTA`.
 #[must_use]
 pub const fn colour_magenta() -> &'static str {
     "Magenta"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::STRIKEOUT_PINK`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::STRIKEOUT_PINK`.
 #[must_use]
 pub const fn colour_pink() -> &'static str {
     "Pink"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::BLACK`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::BLACK`.
 #[must_use]
 pub const fn colour_black() -> &'static str {
     "Black"
 }
 
-/// The palette cell at `pdfcer_gui::canvas::markup::palette::WHITE`.
+/// The palette cell at `pdfcer_gui_annots::markup::palette::WHITE`.
 #[must_use]
 pub const fn colour_white() -> &'static str {
     "White — invisible on a white page"

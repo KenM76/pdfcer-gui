@@ -124,7 +124,7 @@ impl PdfcerApp {
             let prefs = &self.prefs;
             crate::shell::manifest::keys::apply(shell, prefs.paste_chords, &prefs.shortcuts);
         }
-        let _ = crate::canvas::textedit::installed::warm(&self.prefs);
+        let _ = pdfcer_gui_textedit::installed::warm(&self.prefs);
 
         // AND THE ACROBAT PATH IS RE-RESOLVED — `OPERATOR_REQUESTS.md`
         // O122, and this is the paste-chord paragraph above applied to a

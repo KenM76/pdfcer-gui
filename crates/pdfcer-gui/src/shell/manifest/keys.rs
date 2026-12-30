@@ -95,7 +95,7 @@ pub fn catalog(shell: &Shell, registry: &CommandRegistry, order: PasteChords) ->
     }
     let typing = CatalogGroup {
         title: crate::text::settings::keys::group_typing().to_owned(),
-        commands: crate::canvas::textedit::draftkeys::TYPING
+        commands: pdfcer_gui_textedit::draftkeys::TYPING
             .iter()
             .filter_map(|id| {
                 registry

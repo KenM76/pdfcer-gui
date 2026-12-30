@@ -15,11 +15,11 @@
 #![cfg(test)]
 
 use super::*;
-use crate::app::actions::VectorAction;
-use crate::canvas::pick::PickFilter;
 use crate::canvas::selection::{ClickHit, SelectionLevel};
-use crate::canvas::target::TargetId;
 use egui::{Context, Event, Modifiers, RawInput};
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::pick::PickFilter;
+use pdfcer_gui_base::subactions::VectorAction;
 
 /// The Escape ladder's enumeration, which is the longer of the two and the
 /// one with claimants outside this module (a drag, an armed region zoom, a
@@ -108,8 +108,8 @@ fn keys_for(input: RawInput, selection: &mut SelectionState) -> Vec<Action> {
 /// **AN ARROW KEY REACHES THE NUDGE THROUGH THIS FUNCTION.**
 #[test]
 fn an_arrow_key_reaches_the_nudge_through_canvas_keys() {
-    use crate::app::actions::annot::AnnotAction;
     use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget};
+    use pdfcer_gui_base::annotaction::AnnotAction;
 
     let page = pdfcer_model::page_tree::Page::with_boxes(
         pdfcer_model::object::ObjId::new(1, 0),
@@ -170,8 +170,8 @@ fn an_arrow_key_reaches_the_nudge_through_canvas_keys() {
 /// two claimants.**
 #[test]
 fn delete_removes_a_selected_form_field_and_nothing_else() {
-    use crate::app::actions::forms::FieldAction;
-    use crate::app::state::SelectedField;
+    use pdfcer_gui_base::opendoc::SelectedField;
+    use pdfcer_gui_forms::actions::FieldAction;
 
     let field = SelectedField {
         field: "Check1".to_owned(),
@@ -225,7 +225,7 @@ fn delete_removes_a_selected_form_field_and_nothing_else() {
 /// does not fall through to the content rung either.**
 #[test]
 fn delete_does_not_act_on_a_form_field_whose_deletion_would_be_refused() {
-    use crate::app::state::SelectedField;
+    use pdfcer_gui_base::opendoc::SelectedField;
 
     let field = SelectedField {
         field: "Check1".to_owned(),
@@ -280,8 +280,8 @@ fn delete_does_not_act_on_a_form_field_whose_deletion_would_be_refused() {
 /// what makes the test above evidence rather than a tautology.
 #[test]
 fn delete_acts_on_a_form_field_when_the_gate_is_open() {
-    use crate::app::actions::forms::FieldAction;
-    use crate::app::state::SelectedField;
+    use pdfcer_gui_base::opendoc::SelectedField;
+    use pdfcer_gui_forms::actions::FieldAction;
 
     let field = SelectedField {
         field: "Check1".to_owned(),
@@ -522,7 +522,7 @@ fn delete_acts_on_an_annotation_when_the_gate_is_open() {
     assert_eq!(
         actions,
         vec![Action::Annot(
-            crate::app::actions::annot::AnnotAction::Delete { page: 0, id }
+            pdfcer_gui_base::annotaction::AnnotAction::Delete { page: 0, id }
         )],
         "one action, naming the annotation by object id — `delete_annotation` \
          finds it wherever it lives, so the page travels for the message rather \
@@ -570,7 +570,7 @@ fn a_delete_declined_for_want_of_asking_is_not_allowed_to_be_quiet() {
 /// **A CLAIMED TAB REACHES THE OBJECT RING THROUGH THIS FUNCTION.**
 #[test]
 fn a_claimed_tab_reaches_the_object_ring_through_canvas_keys() {
-    use crate::canvas::tabnav::{self, Scope};
+    use pdfcer_gui_forms::tabnav::{self, Scope};
 
     let ctx = Context::default();
     let id = egui::Id::new("objring-wiring-test");

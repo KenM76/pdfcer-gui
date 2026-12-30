@@ -283,7 +283,7 @@ impl DialogsState {
         &mut self,
         status: &Status,
         page: usize,
-        kind: crate::canvas::textannot::TextAnnotKind,
+        kind: pdfcer_gui_base::wordmarkup::TextAnnotKind,
         rect: pdfcer_model::page_tree::Rect,
     ) {
         if !matches!(status, Status::Open(_)) {
@@ -315,7 +315,7 @@ impl DialogsState {
         self.text_annot = Some(
             textannot::TextAnnotDialog::open(
                 page,
-                crate::canvas::textannot::TextAnnotKind::Attachment,
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Attachment,
                 rect,
                 None,
             )
@@ -352,7 +352,7 @@ impl DialogsState {
         self.text_annot = Some(
             textannot::TextAnnotDialog::open(
                 page,
-                crate::canvas::textannot::TextAnnotKind::Sound,
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Sound,
                 rect,
                 None,
             )
@@ -375,7 +375,7 @@ impl DialogsState {
         self.text_annot = Some(
             textannot::TextAnnotDialog::open(
                 page,
-                crate::canvas::textannot::TextAnnotKind::Screen,
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Screen,
                 rect,
                 None,
             )

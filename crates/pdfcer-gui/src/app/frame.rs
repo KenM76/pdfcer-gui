@@ -197,7 +197,7 @@ impl eframe::App for PdfcerApp {
         // Beside `apply` rather than in `configure_context`, for `apply`'s own
         // reason: the operator can change the preset from the Settings window,
         // and a one-time install would mean a restart to see the effect.
-        crate::canvas::overlays::install(&ctx, &theme);
+        pdfcer_gui_base::overlayroles::install(&ctx, &theme);
 
         // UI scale, per frame because Settings previews the draft before Save.
         // An epsilon guard, because egui's own test is exact equality and a
@@ -282,14 +282,14 @@ impl eframe::App for PdfcerApp {
         // `sync`, not `set_enabled`: the latter also LEAVES whatever
         // container the operator is inside, which is right for a deliberate
         // press and wrong for a mirror that runs sixty times a second.
-        crate::canvas::smart::sync(&ctx, self.prefs.smart_select);
+        pdfcer_gui_base::smartselect::sync(&ctx, self.prefs.smart_select);
 
         // Step 0b³ — **the same mirror for the chunk boxes** —
         // `OPERATOR_REQUESTS.md` O215. One direction, every frame, for the
         // reason stated immediately above; `crate::canvas::chunks` carries why
         // that switch has two homes at all.
         crate::canvas::chunks::sync(&ctx, self.prefs.text_chunks);
-        crate::canvas::textedit::promote::sync(&ctx, self.prefs.open_paragraphs);
+        pdfcer_gui_textedit::promote::sync(&ctx, self.prefs.open_paragraphs);
 
         // Step 0b⁴ — **the same mirror for the recognised-text colour** —
         // `OPERATOR_REQUESTS.md` O229. One direction, every frame, for the
@@ -1091,7 +1091,7 @@ impl eframe::App for PdfcerApp {
             crate::canvas::tool::select(
                 &ctx,
                 crate::canvas::tool::CanvasTool::Measure(
-                    crate::canvas::measure::MeasureKind::Scale,
+                    pdfcer_gui_measure::measure::MeasureKind::Scale,
                 ),
             );
             crate::diag::trace(|| {
@@ -1099,7 +1099,8 @@ impl eframe::App for PdfcerApp {
                 "scale-calibrate armed=true".to_owned()
             });
         }
-        if let Some((measured, page)) = crate::canvas::measure::take_completed_scale_line(&ctx) {
+        if let Some((measured, page)) = pdfcer_gui_measure::measure::take_completed_scale_line(&ctx)
+        {
             // Delivery FIRST, and the fallback only if there is nowhere to
             // deliver to. The ordinary case is a window that is merely hidden,
             // still holding everything the operator entered before they went
@@ -1124,7 +1125,7 @@ impl eframe::App for PdfcerApp {
                 // than unwrapped because an `expect` here would turn an
                 // impossible ordering into a crash in the one gesture whose
                 // whole output is a number the operator is trusting.
-                if let Some(group) = crate::canvas::measure::active_group(&ctx) {
+                if let Some(group) = pdfcer_gui_measure::measure::active_group(&ctx) {
                     self.dialogs
                         .open_scale_calibrated(&self.status, group, measured, page);
                 }
@@ -1216,10 +1217,10 @@ impl eframe::App for PdfcerApp {
         // Guarded on an open document because the commit it raises is applied
         // against one. With none, the draft stays in memory exactly as it did.
         if matches!(self.status, Status::Open(_))
-            && let Some(draft) = crate::canvas::textedit::read(&ctx)
+            && let Some(draft) = pdfcer_gui_textedit::read(&ctx)
             && !crate::canvas::textedit::owned_by(&draft, crate::canvas::tool::selected(&ctx))
         {
-            crate::canvas::textedit::settle(&ctx, &mut actions);
+            pdfcer_gui_textedit::settle(&ctx, &mut actions);
         }
         if let Status::Open(doc) = &mut self.status {
             crate::canvas::snapshot::settle(&ctx, doc);
@@ -1236,7 +1237,7 @@ impl eframe::App for PdfcerApp {
         // After the actions, so the in-font draft is laid out for the text
         // this frame's keystrokes produced.
         if let Status::Open(doc) = &self.status {
-            crate::canvas::textedit::shaped::refresh(&ctx, doc);
+            pdfcer_gui_textedit::shaped::refresh(&ctx, doc);
         }
 
         crate::diag::frame_phase("apply");

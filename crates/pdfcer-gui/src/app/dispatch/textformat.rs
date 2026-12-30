@@ -26,9 +26,9 @@ use crate::app::actions::text::{Decoration, TextAction};
 use crate::app::actions::textstyle::StyleChange;
 use crate::app::state::{OpenDoc, Status};
 use crate::app::status::decline;
-use crate::canvas::textedit::weight::{self, Axis};
-use crate::canvas::textedit::{self, Anchor, Draft, typing};
 use crate::text::status::TextStyleRefusal;
+use pdfcer_gui_textedit::weight::{self, Axis};
+use pdfcer_gui_textedit::{Anchor, Draft, typing};
 
 /// Whether this file owns `id`.
 #[must_use]
@@ -123,7 +123,7 @@ pub(crate) fn dispatch(
         } => {
             if draft {
                 keep_open(ctx, doc);
-                textedit::settle(ctx, actions);
+                pdfcer_gui_textedit::settle(ctx, actions);
             }
             actions.push(Action::Text(match pending {
                 typing::Pending::Style(change) => TextAction::SpanStyle {
@@ -200,7 +200,7 @@ pub(crate) fn restyle_or_runs(
         .text_selection
         .as_ref()
         .is_some_and(|s| s.live(doc.edit_epoch) && !s.is_empty());
-    if textedit::read(ctx).is_some() || swept {
+    if pdfcer_gui_textedit::read(ctx).is_some() || swept {
         restyle(ctx, doc, change, actions);
     } else {
         actions.push(Action::TextStyle {
@@ -229,7 +229,7 @@ fn restyle_target(
         } => {
             if draft {
                 keep_open(ctx, doc);
-                textedit::settle(ctx, actions);
+                pdfcer_gui_textedit::settle(ctx, actions);
             }
             actions.push(Action::Text(TextAction::SpanStyle {
                 page,
@@ -253,8 +253,8 @@ fn restyle_target(
 
 /// Reopen the draft on its selection once the restyle closing it has landed.
 fn keep_open(ctx: &egui::Context, doc: &OpenDoc) {
-    if let Some(draft) = textedit::read(ctx) {
-        textedit::restyled::arm(ctx, doc, &draft);
+    if let Some(draft) = pdfcer_gui_textedit::read(ctx) {
+        pdfcer_gui_textedit::restyled::arm(ctx, doc, &draft);
     }
 }
 
@@ -273,7 +273,7 @@ fn pending_key(change: &StyleChange) -> &'static str {
 
 /// The characters, word, caret or runs a press acts on.
 fn target(ctx: &egui::Context, doc: &OpenDoc) -> Result<Target, TextStyleRefusal> {
-    if let Some(draft) = textedit::read(ctx) {
+    if let Some(draft) = pdfcer_gui_textedit::read(ctx) {
         let run = match &draft.anchor {
             Anchor::Run { run, .. } => *run,
             Anchor::Block {
@@ -281,7 +281,7 @@ fn target(ctx: &egui::Context, doc: &OpenDoc) -> Result<Target, TextStyleRefusal
             } => return paragraph_target(doc, &draft, original, places),
             _ => return Err(TextStyleRefusal::NewText),
         };
-        let chosen = textedit::caret::range(draft.mark, draft.caret)
+        let chosen = pdfcer_gui_textedit::caret::range(draft.mark, draft.caret)
             .or_else(|| word_around(&draft.text, draft.caret));
         let Some((a, b)) = chosen else {
             return Ok(Target::Caret { draft, run });
@@ -325,17 +325,19 @@ fn paragraph_target(
     doc: &OpenDoc,
     draft: &Draft,
     original: &str,
-    places: &[textedit::promote::Place],
+    places: &[pdfcer_gui_textedit::promote::Place],
 ) -> Result<Target, TextStyleRefusal> {
     if draft.text != original {
         return Err(TextStyleRefusal::ParagraphEdited);
     }
-    let (a, b) = textedit::caret::range(draft.mark, draft.caret)
+    let (a, b) = pdfcer_gui_textedit::caret::range(draft.mark, draft.caret)
         .or_else(|| word_around(&draft.text, draft.caret))
         .ok_or(TextStyleRefusal::ParagraphNeedsRange)?;
     let (ba, bb) = (byte_of(&draft.text, a), byte_of(&draft.text, b));
-    let from = textedit::promote::position(places, ba, false).ok_or(TextStyleRefusal::NoRun)?;
-    let to = textedit::promote::position(places, bb, true).ok_or(TextStyleRefusal::NoRun)?;
+    let from =
+        pdfcer_gui_textedit::promote::position(places, ba, false).ok_or(TextStyleRefusal::NoRun)?;
+    let to =
+        pdfcer_gui_textedit::promote::position(places, bb, true).ok_or(TextStyleRefusal::NoRun)?;
     let expected = span_text(doc, draft.page, from, to).ok_or(TextStyleRefusal::NoRun)?;
     Ok(Target::Range {
         page: draft.page,
@@ -440,7 +442,7 @@ fn span_text(doc: &OpenDoc, page: usize, from: TextPosition, to: TextPosition) -
 /// Align the caret's paragraph, or every paragraph the selection touches.
 fn align(ctx: &egui::Context, doc: &OpenDoc, alignment: BlockAlignment, actions: &mut Vec<Action>) {
     use crate::text::textedit::ReflowRefusal;
-    let (page, runs, draft) = match textedit::read(ctx) {
+    let (page, runs, draft) = match pdfcer_gui_textedit::read(ctx) {
         Some(Draft {
             anchor: Anchor::Run { run, .. } | Anchor::Block { run, .. },
             page,
@@ -464,13 +466,13 @@ fn align(ctx: &egui::Context, doc: &OpenDoc, alignment: BlockAlignment, actions:
             }
         }
     };
-    let blocks = textedit::reflow::blocks_of_runs(doc, page, &runs);
+    let blocks = pdfcer_gui_textedit::reflow::blocks_of_runs(doc, page, &runs);
     if blocks.is_empty() {
         decline::record_reflow(ReflowRefusal::NoBlock);
         return;
     }
     if draft {
-        textedit::settle(ctx, actions);
+        pdfcer_gui_textedit::settle(ctx, actions);
     }
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.

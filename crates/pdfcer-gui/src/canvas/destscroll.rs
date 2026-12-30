@@ -6,8 +6,8 @@
 
 use egui::Vec2;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::geometry;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewgeometry as geometry;
 
 /// How many frames a parked [`DestScroll`] waits for its page before it is
 /// abandoned. A scroll held indefinitely would be spent minutes later, on an
@@ -36,15 +36,15 @@ pub fn fracs_for(
         reason = "page coordinates are bounded by the media box; f32 is the canvas's own precision" // ui-text-exempt: clippy lint justification, never displayed
     )]
     let (l, t) = (left.unwrap_or(0.0) as f32, top.unwrap_or(0.0) as f32);
-    let at = crate::viewer::pdf_space_to_canvas(egui::pos2(l, t), page)?;
+    let at = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(l, t), page)?;
     // Ten points: large enough not to decide on rounding noise, small enough to
     // stay inside any real media box.
-    let along_x = crate::viewer::pdf_space_to_canvas(egui::pos2(l + 10.0, t), page)?;
+    let along_x = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(l + 10.0, t), page)?;
     let pdf_x_drives_canvas_x = (along_x.x - at.x).abs() >= (along_x.y - at.y).abs();
 
     // Against the page EXTENT rather than its drawn size, which is what makes
     // the value independent of the zoom and so recordable now, spendable later.
-    let frac = crate::canvas::zoom::frac_of(at, crate::viewer::page_extent_pts(page));
+    let frac = crate::canvas::zoom::frac_of(at, pdfcer_gui_base::viewer::page_extent_pts(page));
 
     Some(if pdf_x_drives_canvas_x {
         (left.map(|_| frac.0), top.map(|_| frac.1))
@@ -124,7 +124,7 @@ pub fn take_dest_scroll_offset(
     if pending.page != doc.view.page_index {
         if pending.waited >= DEST_GRACE_FRAMES {
             doc.dest_scroll = None;
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(
                     "dest-scroll-dropped page={} showing={}",
@@ -164,7 +164,7 @@ pub fn take_dest_scroll_offset(
         keep_x,
         keep_y,
     } = solve(&pending, point, want, current, viewport);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // One `key=value` per field, never a `{:?}` tuple: a harness reads
         // `keep_x` here as the oracle for O200's horizontal clause, and a
         // Debug-formatted pair is not a field any trace reader can ask for.

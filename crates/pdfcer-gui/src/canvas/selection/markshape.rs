@@ -14,7 +14,7 @@ use pdfcer_forms::annot_author::{MarkupSpec, spec_from_dict};
 use pdfcer_model::object::{ObjId, Object};
 use pdfcer_model::page_tree::Page;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Segments drawn round an unfilled ellipse; enough that the chord error stays
 /// under a click tolerance on any sheet size a drawing reaches.
@@ -48,7 +48,7 @@ pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(Pos2, P
 /// A page-space point onto the canvas.
 fn to_canvas((x, y): (f64, f64), page: &Page) -> Option<Pos2> {
     #[allow(clippy::cast_possible_truncation)]
-    crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
 }
 
 /// The ink of `spec`, page space, or nothing when the rectangle must stand.

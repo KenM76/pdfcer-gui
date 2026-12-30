@@ -9,10 +9,10 @@
 use egui::{Color32, Context, Rect, Ui};
 use pdfcer_gui_measure::guides::{self as g, DISCARD_ALPHA, GUIDE_ALPHA, Hover, Ink};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::rulers::CanvasGeometry;
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 #[cfg(test)]
 pub(super) use g::plant_drag_for_test;

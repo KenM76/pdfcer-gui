@@ -44,8 +44,8 @@ use egui::{Align, Layout, Vec2};
 
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::canvas::pick::PickFilter;
 use crate::find::FindState;
+use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_textedit::text::find as t_find;
 
 /// The **Select** popup — what a click on the page may land on (O17).

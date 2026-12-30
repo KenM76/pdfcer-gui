@@ -9,7 +9,7 @@
 pub struct DeepAnchor {
     /// The page-space point held under [`Self::screen`], in PDF points from the
     /// page's top-left, y-down — canvas space, matching
-    /// `pdfcer_gui::canvas::mapping`.
+    /// `pdfcer_gui_base::canvasmapping`.
     pub page: (f64, f64),
     /// Where in the window that point sits, in logical points from the
     /// viewport's top-left.
@@ -89,7 +89,7 @@ impl DeepAnchor {
     /// # The arithmetic, and where the precision goes
     ///
     /// A page-local offset is defined by
-    /// `pdfcer_gui::canvas::geometry::anchor_screen_pos`:
+    /// `pdfcer_gui_base::viewgeometry::anchor_screen_pos`:
     ///
     /// ```text
     ///     screen = margin(display, viewport) + frac × display − offset

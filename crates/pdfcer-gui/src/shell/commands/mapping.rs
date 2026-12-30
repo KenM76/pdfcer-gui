@@ -75,8 +75,8 @@ pub fn chrome_for_command(id: &str) -> Option<crate::app::actions::ViewChrome> {
 
 /// The command id that arms `kind`.
 #[must_use]
-pub fn markup_command(kind: crate::canvas::markup::MarkupKind) -> &'static str {
-    use crate::canvas::markup::MarkupKind as K;
+pub fn markup_command(kind: pdfcer_gui_annots::markup::MarkupKind) -> &'static str {
+    use pdfcer_gui_annots::markup::MarkupKind as K;
     match kind {
         // ui-text-exempt: command ids, never displayed
         K::Rectangle => "markup.rectangle",
@@ -111,8 +111,8 @@ pub fn markup_command(kind: crate::canvas::markup::MarkupKind) -> &'static str {
 /// Derived from [`markup_command`] rather than written out a second time, so
 /// the two cannot disagree even in principle.
 #[must_use]
-pub fn markup_for_command(id: &str) -> Option<crate::canvas::markup::MarkupKind> {
-    crate::canvas::markup::MarkupKind::ALL
+pub fn markup_for_command(id: &str) -> Option<pdfcer_gui_annots::markup::MarkupKind> {
+    pdfcer_gui_annots::markup::MarkupKind::ALL
         .iter()
         .copied()
         .find(|&k| markup_command(k) == id)
@@ -120,8 +120,8 @@ pub fn markup_for_command(id: &str) -> Option<crate::canvas::markup::MarkupKind>
 
 /// The command id that **marks the selection** with `kind`, and its inverse.
 #[must_use]
-pub fn text_mark_command(kind: crate::canvas::markup::text::TextMarkKind) -> &'static str {
-    use crate::canvas::markup::text::TextMarkKind as K;
+pub fn text_mark_command(kind: pdfcer_gui_annots::markup::text::TextMarkKind) -> &'static str {
+    use pdfcer_gui_annots::markup::text::TextMarkKind as K;
     match kind {
         // Highlight has no text-markup COMMAND of its own, and that is not
         // an omission. It is the one kind reachable by two gestures — an armed
@@ -149,8 +149,8 @@ pub fn text_mark_command(kind: crate::canvas::markup::text::TextMarkKind) -> &'s
 /// Derived from [`text_mark_command`] rather than written out a second time, so
 /// the two cannot disagree even in principle.
 #[must_use]
-pub fn text_mark_for_command(id: &str) -> Option<crate::canvas::markup::text::TextMarkKind> {
-    crate::canvas::markup::text::TextMarkKind::ALL
+pub fn text_mark_for_command(id: &str) -> Option<pdfcer_gui_annots::markup::text::TextMarkKind> {
+    pdfcer_gui_annots::markup::text::TextMarkKind::ALL
         .iter()
         .copied()
         .find(|&k| text_mark_command(k) == id)
@@ -158,8 +158,8 @@ pub fn text_mark_for_command(id: &str) -> Option<crate::canvas::markup::text::Te
 
 /// The command id that arms `kind`.
 #[must_use]
-pub fn measure_command(kind: crate::canvas::measure::MeasureKind) -> &'static str {
-    use crate::canvas::measure::MeasureKind as K;
+pub fn measure_command(kind: pdfcer_gui_measure::measure::MeasureKind) -> &'static str {
+    use pdfcer_gui_measure::measure::MeasureKind as K;
     match kind {
         // ui-text-exempt: command ids, never displayed
         K::Linear => "measure.linear",
@@ -193,8 +193,8 @@ pub fn measure_command(kind: crate::canvas::measure::MeasureKind) -> &'static st
 /// Derived from [`measure_command`] rather than written out a second time, so
 /// the two cannot disagree even in principle.
 #[must_use]
-pub fn measure_for_command(id: &str) -> Option<crate::canvas::measure::MeasureKind> {
-    crate::canvas::measure::MeasureKind::ALL
+pub fn measure_for_command(id: &str) -> Option<pdfcer_gui_measure::measure::MeasureKind> {
+    pdfcer_gui_measure::measure::MeasureKind::ALL
         .iter()
         .copied()
         .find(|&k| measure_command(k) == id)
@@ -251,7 +251,7 @@ mod tests {
     #[test]
     fn every_markup_kind_has_a_registered_command() {
         let reg = registry();
-        for &kind in crate::canvas::markup::MarkupKind::ALL {
+        for &kind in pdfcer_gui_annots::markup::MarkupKind::ALL {
             let id = markup_command(kind);
             assert!(
                 reg.get(id).is_some(),
@@ -259,7 +259,7 @@ mod tests {
             );
             assert_eq!(markup_for_command(id), Some(kind), "round trip");
         }
-        let mut ids: Vec<&str> = crate::canvas::markup::MarkupKind::ALL
+        let mut ids: Vec<&str> = pdfcer_gui_annots::markup::MarkupKind::ALL
             .iter()
             .map(|&k| markup_command(k))
             .collect();
@@ -267,7 +267,7 @@ mod tests {
         ids.dedup();
         assert_eq!(
             ids.len(),
-            crate::canvas::markup::MarkupKind::ALL.len(),
+            pdfcer_gui_annots::markup::MarkupKind::ALL.len(),
             "two kinds sharing one id would arm the wrong tool from one button"
         );
         // …and no other mapping answers to a markup id, nor this one to
@@ -294,7 +294,7 @@ mod tests {
     /// answers to it — nor it to a shape id.**
     #[test]
     fn every_text_mark_kind_has_a_registered_command() {
-        use crate::canvas::markup::text::TextMarkKind;
+        use pdfcer_gui_annots::markup::text::TextMarkKind;
         let reg = registry();
         for &kind in TextMarkKind::ALL {
             let id = text_mark_command(kind);
@@ -331,7 +331,7 @@ mod tests {
             assert_eq!(markup_for_command(text_mark_command(kind)), None);
             assert_eq!(measure_for_command(text_mark_command(kind)), None);
         }
-        for &kind in crate::canvas::markup::MarkupKind::ALL {
+        for &kind in pdfcer_gui_annots::markup::MarkupKind::ALL {
             assert_eq!(
                 text_mark_for_command(markup_command(kind)),
                 None,
@@ -349,7 +349,7 @@ mod tests {
     /// commands names a kind.**
     #[test]
     fn every_measure_kind_has_a_registered_command() {
-        use crate::canvas::measure::MeasureKind;
+        use pdfcer_gui_measure::measure::MeasureKind;
         let reg = registry();
         for &kind in MeasureKind::ALL {
             let id = measure_command(kind);
@@ -374,7 +374,7 @@ mod tests {
         for &kind in MeasureKind::ALL {
             assert_eq!(markup_for_command(measure_command(kind)), None);
         }
-        for &kind in crate::canvas::markup::MarkupKind::ALL {
+        for &kind in pdfcer_gui_annots::markup::MarkupKind::ALL {
             assert_eq!(measure_for_command(markup_command(kind)), None);
         }
         // …and `measure.manage_groups` is deliberately NOT a tool: it opens a

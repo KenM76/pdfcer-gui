@@ -25,7 +25,7 @@ pub enum MarkupKind {
     ///
     /// The difference from [`Self::PolyLine`] is *one segment in the file*, which
     /// is why they share a gesture, a state and a commit path and differ only in
-    /// `pdfcer_gui::canvas::markup::spec` and in whether `pdfcer_gui::canvas::markup::vertex::preview` draws the closing segment.
+    /// `pdfcer_gui_annots::markup::spec` and in whether `pdfcer_gui_annots::markup::vertex::preview` draws the closing segment.
     Polygon,
     /// A **revision cloud** — the same run of clicks as [`Self::Polygon`], with
     /// the cloudy border effect on it. *"Click each corner; double-click the
@@ -52,7 +52,7 @@ pub enum MarkupKind {
     ///
     /// # What it shares with Polygon, and what it does not
     ///
-    /// Everything except `pdfcer_gui::canvas::markup::spec`: the same `pdfcer_gui::canvas::markup::vertex` gesture, the same
+    /// Everything except `pdfcer_gui_annots::markup::spec`: the same `pdfcer_gui::canvas::markup::vertex` gesture, the same
     /// three-vertex floor, the same two endings, the same closing segment in
     /// the preview. [`Self::is_vertex`] answers `true` for it and every reader
     /// of that predicate needed no change, which is the evidence that it is the
@@ -122,10 +122,10 @@ impl MarkupKind {
 pub enum Geometry {
     /// The two **raw** endpoints of a rubber-band drag, in drag order.
     ///
-    /// Un-normalised on purpose: `pdfcer_gui::canvas::markup::spec` normalises per kind, at the last point
+    /// Un-normalised on purpose: `pdfcer_gui_annots::markup::spec` normalises per kind, at the last point
     /// at which the raw pair is still available, because an arrow's head is at
     /// `end` and a normalised rect cannot say which corner the operator started
-    /// at. See `pdfcer_gui::canvas::markup::spec`'s own section.
+    /// at. See `pdfcer_gui_annots::markup::spec`'s own section.
     Band {
         /// Where the press landed. For [`MarkupKind::Arrow`] this is the **tail**.
         start: (f64, f64),

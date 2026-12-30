@@ -16,12 +16,12 @@ use pdfcer_forms::annot_author::{MarkupSpec, Quad};
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::Point;
 
-use crate::app::actions::Action;
-use crate::app::actions::annot::AnnotAction;
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::{AnnotKind, SelectionState};
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The region each end grip is published under — `canvas.markup-end.0` is the
 /// start, `.1` the end.
@@ -150,7 +150,10 @@ pub fn outline(quads: &[Quad]) -> Vec<(Point, Point)> {
 
 #[allow(clippy::cast_possible_truncation)]
 fn to_canvas(point: Point, page: &pdfcer_model::page_tree::Page) -> Option<egui::Pos2> {
-    crate::viewer::pdf_space_to_canvas(egui::Pos2::new(point.x as f32, point.y as f32), page)
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(
+        egui::Pos2::new(point.x as f32, point.y as f32),
+        page,
+    )
 }
 
 /// **Both end grips of the selected text markup, in CANVAS space** — empty for
@@ -224,7 +227,7 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Vec<(Point, P
     }
     match quads {
         Some(quads) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!(
                     "{TRACE_RESPAN} id={} index={index} quads={}->{}",
@@ -239,7 +242,7 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Vec<(Point, P
             }));
         }
         None => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!(
                     "{TRACE_DECLINED} id={} index={index} reason=no-text",
@@ -247,7 +250,7 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Vec<(Point, P
                 )
             });
             actions.push(Action::Annot(AnnotAction::DeclineNodeEdit {
-                why: crate::text::markup::NodeEditRefusal::NoTextThere,
+                why: pdfcer_gui_base::text::markup::NodeEditRefusal::NoTextThere,
             }));
         }
     }

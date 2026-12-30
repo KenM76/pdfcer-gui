@@ -16,9 +16,9 @@
 
 use egui::Rect;
 
-use crate::app::actions::Action;
 use crate::canvas::gesture::Phase;
 use crate::canvas::selection::{AnnotKind, SelectionState};
+use pdfcer_gui_base::appaction::Action;
 use pdfcer_model::page_tree::Page;
 
 /// The trace line a committed move writes.
@@ -47,9 +47,9 @@ fn eligible(selection: &SelectionState) -> Option<(pdfcer_model::object::ObjId, 
 /// The screen-space box a press must land in to mean *move this markup*.
 #[must_use]
 pub fn grab_box(
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
     selection: &SelectionState,
-) -> Option<crate::canvas::handles::GripFrame> {
+) -> Option<pdfcer_gui_base::handles::GripFrame> {
     let (_, outline) = eligible(selection)?;
     // **The TURNED frame when there is one** — `OPERATOR_REQUESTS.md` O147.
     //
@@ -59,8 +59,8 @@ pub fn grab_box(
     // the painter and the hit test cannot disagree about it — the pair that
     // `Grabbable`'s own header records going wrong on 2026-08-20.
     Some(selection.annot().and_then(|a| a.oriented).map_or_else(
-        || crate::canvas::handles::GripFrame::Upright(map.rect_to_screen(outline)),
-        |quad| crate::canvas::handles::GripFrame::Turned(quad.map(|p| map.to_screen(p))),
+        || pdfcer_gui_base::handles::GripFrame::Upright(map.rect_to_screen(outline)),
+        |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| map.to_screen(p))),
     ))
 }
 
@@ -87,7 +87,7 @@ pub fn drag(
     // a window or a file. `dimdrag` takes `&OpenDoc` because it must scan the
     // dimension model; this needs nothing but a coordinate transform.
     let d = super::moving::page_delta(frame.delta, page?)?;
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("{TRACE} id={} dx={:.3} dy={:.3}", id.num, d.dx, d.dy)
     });
@@ -99,7 +99,7 @@ pub fn drag(
     // operator's gesture was not a gesture. It costs one undo entry for a move
     // of nothing, which is what every drawing program in this class does.
     actions.push(Action::Annot(
-        crate::app::actions::annot::AnnotAction::Move {
+        pdfcer_gui_base::annotaction::AnnotAction::Move {
             id,
             dx: d.dx,
             dy: d.dy,

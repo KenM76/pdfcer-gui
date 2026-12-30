@@ -19,15 +19,15 @@ mod controls;
 use egui::{Pos2, Rect};
 use pdfcer_model::object::ObjId;
 
-use crate::app::actions::Action;
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::panels::comments::note::NoteDraft;
+use pdfcer_gui_annots::comments::note::NoteDraft;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 use self::controls::{controls, save_draft};
-use crate::text::panels::comments as tp;
 use pdfcer_gui_annots::text::annotpopup as t;
+use pdfcer_gui_base::text::panels::comments as tp;
 
 use self::model::NoteView;
 
@@ -80,7 +80,7 @@ pub fn show(ctx: &egui::Context, doc: &OpenDoc, caps: Capabilities, actions: &mu
     }
 
     let overrides = open::load(ctx, &doc.path);
-    let ce_dimensions = crate::panels::comments::model::ce_dimension_annots(&doc.session);
+    let ce_dimensions = pdfcer_gui_annots::comments::model::ce_dimension_annots(&doc.session);
     let mut drawn = 0_usize;
     let mut from_file = 0_usize;
     // The draft is loaded ONCE and stored back once, rather than read and
@@ -168,7 +168,7 @@ fn popup(
             });
         });
     if f.published {
-        crate::diag::ui_rect_visible(REGION_POPUP, area.response.rect, f.clip);
+        pdfcer_gui_base::diag::ui_rect_visible(REGION_POPUP, area.response.rect, f.clip);
     }
 }
 
@@ -289,7 +289,7 @@ fn body(
             let close = ui
                 .button(t::popup_close())
                 .on_hover_text(t::popup_close_tooltip());
-            crate::diag::ui_rect_visible(REGION_CLOSE, close.rect, f.clip);
+            pdfcer_gui_base::diag::ui_rect_visible(REGION_CLOSE, close.rect, f.clip);
             if close.clicked() {
                 open::set(ui.ctx(), &f.doc.path, note.id, false);
                 draft.close();
@@ -328,7 +328,7 @@ fn body(
                         .desired_rows(3)
                         .desired_width(f32::INFINITY),
                 );
-                crate::diag::ui_rect_visible(REGION_BOX, response.rect, f.clip);
+                pdfcer_gui_base::diag::ui_rect_visible(REGION_BOX, response.rect, f.clip);
                 // Escape closes the editor, and it does so through egui rather
                 // than by reading the keyboard: a `TextEdit` surrenders focus
                 // on Escape, so `lost_focus()` plus the key is the idiomatic
@@ -513,7 +513,7 @@ pub fn clicked_on(
     // A ce dimension is a drawing object, not a comment: a click selects it for
     // moving, and a window over it would take the drag. Its note stays readable
     // from the Comments panel.
-    if crate::panels::comments::model::ce_dimension_annots(&doc.session).contains(&note.id) {
+    if pdfcer_gui_annots::comments::model::ce_dimension_annots(&doc.session).contains(&note.id) {
         return None;
     }
     // TOGGLE, not open. Clicking the icon again closes the window, which is
@@ -530,7 +530,7 @@ fn trace(notes: &[NoteView], open_count: usize, from_file: usize, tipped: bool) 
     if open_count == 0 && !tipped {
         return;
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         let with_note = notes
             .iter()
             .filter(|n| n.contents.as_deref().is_some_and(|c| !c.trim().is_empty()))

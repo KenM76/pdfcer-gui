@@ -10,7 +10,7 @@ use pdfcer_vector::ObjectClip;
 
 use super::annotclip::{self, Plan};
 use super::clipboard::{Clipped, Refusal, anchor_of};
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Which engine verb lifted the clip.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -148,7 +148,7 @@ pub fn leaves_of(doc: &mut OpenDoc, page: usize, leaves: &[usize]) -> Result<Tak
 }
 
 fn refused(why: &str) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("selection-take-refused reason={why}")
     });

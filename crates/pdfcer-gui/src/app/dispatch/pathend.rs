@@ -10,8 +10,8 @@ use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::dispatch::nodeshape::shapeable_nodes;
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::target::TargetId;
 use crate::text::pathedit::PathEditRefusal;
+use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::subactions::{NodeHost, PathEdit};
 
 /// `format.path_continue`

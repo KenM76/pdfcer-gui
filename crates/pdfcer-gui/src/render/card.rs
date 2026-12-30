@@ -92,6 +92,6 @@ pub fn keep(ctx: &egui::Context, gl: Option<&Arc<glow::Context>>) {
             jobs: HashMap::new(),
             next: 0,
         })),
-        Err(why) => rendercard::refuse(crate::text::status::card_failed(&why)),
+        Err(why) => rendercard::refuse(pdfcer_gui_base::text::status::card_failed(&why)),
     }
 }

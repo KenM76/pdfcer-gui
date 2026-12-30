@@ -18,7 +18,7 @@ use crate::app::state::OpenDoc;
 pub(crate) const HOST: Host = Host {
     funnel: super::funnel::funnel(),
     draw_layer: |doc, label, options| super::drawlayer::onto(doc, label, options).ok(),
-    text_box_clips: crate::canvas::textedit::freetext::clips,
+    text_box_clips: pdfcer_gui_textedit::freetext::clips,
 };
 
 /// What `Action::Link` runs through.

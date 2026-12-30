@@ -9,9 +9,9 @@
 
 use egui::{Color32, CornerRadius, Painter, Rect, Stroke, StrokeKind, Visuals};
 
-use crate::canvas::handles;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::{SelectionLevel, SelectionState};
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::handles;
 
 /// The anchor marks and the Bézier handles.
 pub use pdfcer_gui_base::anchormarks as anchors;
@@ -195,22 +195,21 @@ pub fn draw_selection(
         // would break each of them for a fact none of them is asking about.
         // `canvas.selection-angle` below is where the angle is stated, in the
         // trace, where a machine can read it without a screenshot.
-        let frame = annot
-            .oriented
-            .map_or(crate::canvas::handles::GripFrame::Upright(screen), |quad| {
-                crate::canvas::handles::GripFrame::Turned(quad.map(|p| mapping.to_screen(p)))
-            });
+        let frame = annot.oriented.map_or(
+            pdfcer_gui_base::handles::GripFrame::Upright(screen),
+            |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| mapping.to_screen(p))),
+        );
         match frame {
-            crate::canvas::handles::GripFrame::Turned(corners) => {
+            pdfcer_gui_base::handles::GripFrame::Turned(corners) => {
                 for i in 0..4 {
                     painter.line_segment([corners[i], corners[(i + 1) % 4]], stroke);
                 }
             }
-            crate::canvas::handles::GripFrame::Upright(box_) => {
+            pdfcer_gui_base::handles::GripFrame::Upright(box_) => {
                 painter.rect_stroke(box_, CornerRadius::ZERO, stroke, StrokeKind::Middle);
             }
         }
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
             // It carries `turned=1|0` **and the corners**, because a build
@@ -222,7 +221,7 @@ pub fn draw_selection(
                 "canvas-selection-angle turned={} corners={:?}",
                 u8::from(matches!(
                     frame,
-                    crate::canvas::handles::GripFrame::Turned(_)
+                    pdfcer_gui_base::handles::GripFrame::Turned(_)
                 )),
                 frame.corners_for_trace()
             )
@@ -232,7 +231,7 @@ pub fn draw_selection(
         // selected. `handles::grip_rects` derives all eight from this box, so a
         // harness that has it cannot disagree with the application about where
         // they are.
-        crate::diag::ui_rect(SELECTION_OUTLINE_REGION, screen);
+        pdfcer_gui_base::diag::ui_rect(SELECTION_OUTLINE_REGION, screen);
         // Whatever `offer` says, and nothing else. A **ce dimension** gets
         // the rotate handle and none of the eight — its extent IS its
         // measurement, so pdfcer has no verb that scales one and declines to
@@ -262,7 +261,7 @@ pub fn draw_selection(
     // against `tools/gates/check-trace-names.py`, which matches on first
     // tokens, and deliberately not `canvas-selection`, which
     // `canvas::clicking` already owns.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "canvas-outline drawn={} entries={}",
@@ -297,9 +296,9 @@ pub fn draw_selection(
         // is what is published: `handles::grip_rects` derives all eight from
         // it, so a harness that has this rect has every grip and cannot
         // disagree with the application about where they are.
-        crate::diag::ui_rect(SELECTION_OUTLINE_REGION, box_);
+        pdfcer_gui_base::diag::ui_rect(SELECTION_OUTLINE_REGION, box_);
         if grab.offer.resize {
-            crate::panels::align::publish_box(painter, mapping, box_);
+            crate::canvas::selectionbox::publish(painter, mapping, box_);
         }
         // The SAME `offer` the hit test was given, which for page content is
         // `GripSet::all()` at the Object rung and `GripSet::default()` at every
@@ -320,12 +319,12 @@ pub fn draw_grips(
     painter: &Painter,
     visuals: &Visuals,
     bounds: Rect,
-    offer: crate::canvas::handles::GripSet,
+    offer: pdfcer_gui_base::handles::GripSet,
 ) {
     draw_grips_in(
         painter,
         visuals,
-        crate::canvas::handles::GripFrame::Upright(bounds),
+        pdfcer_gui_base::handles::GripFrame::Upright(bounds),
         offer,
     );
 }
@@ -334,8 +333,8 @@ pub fn draw_grips(
 pub fn draw_grips_in(
     painter: &Painter,
     visuals: &Visuals,
-    frame: crate::canvas::handles::GripFrame,
-    offer: crate::canvas::handles::GripSet,
+    frame: pdfcer_gui_base::handles::GripFrame,
+    offer: pdfcer_gui_base::handles::GripSet,
 ) {
     let bounds = frame.bounds();
     let ink = ink(painter);
@@ -376,7 +375,7 @@ pub fn draw_grips_in(
         // page's top edge would cross the mark diagonally at any angle past a
         // few degrees — reading as a line through the object rather than as the
         // handle's tether.
-        let foot = frame.anchor(crate::canvas::handles::Grip::North);
+        let foot = frame.anchor(pdfcer_gui_base::handles::Grip::North);
         let _ = bounds;
         painter.line_segment([foot, centre], Stroke::new(1.0, ink));
         painter.circle(
@@ -399,7 +398,7 @@ pub fn draw_grips_in(
         // reading it is reading the application's own statement that the
         // affordance exists — not a rectangle where one would be if the
         // selection had a rotate verb.
-        crate::diag::ui_rect(ROTATE_HANDLE_REGION, handle);
+        pdfcer_gui_base::diag::ui_rect(ROTATE_HANDLE_REGION, handle);
     }
 }
 
@@ -600,7 +599,7 @@ pub fn draw_resize_ghost(
         // change size" is a screenshot diff, and a ghost is a 1.5 px stroke at
         // low alpha over arbitrary linework — which is the least reliable
         // pixel assertion this project owns.
-        crate::diag::ui_rect(RESIZE_GHOST_REGION, scaled);
+        pdfcer_gui_base::diag::ui_rect(RESIZE_GHOST_REGION, scaled);
         painter.rect_stroke(
             visible_outline_rect(scaled, MIN_OUTLINE_EXTENT_PX),
             CornerRadius::ZERO,

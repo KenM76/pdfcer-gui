@@ -4,7 +4,7 @@
 //! here whole. What stays is [`intent`], which reads the armed canvas tool:
 //! the crate's vertex frame takes the answer as a value.
 
-pub use pdfcer_gui_measure::dimdrag::*;
+use pdfcer_gui_measure::dimdrag::*;
 
 /// **What this frame's corner drag means**, from the armed tool and the live
 /// modifiers. Only the Points tool lets Ctrl and Ctrl+Shift add or remove a
@@ -92,7 +92,7 @@ mod tests {
     /// **The mode gate, entered EXPLICITLY.**
     #[test]
     fn the_points_tool_survives_review_and_still_retires_in_read() {
-        use crate::app::modes::capability::Capabilities;
+        use pdfcer_gui_base::modecapability::Capabilities;
         let review = Capabilities {
             edit_content: false,
             author_markup: true,

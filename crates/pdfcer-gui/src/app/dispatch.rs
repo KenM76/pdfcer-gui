@@ -898,7 +898,7 @@ impl PdfcerApp {
                 // arrive here asking to be classified: none of them holds a
                 // document, and that is the only property this arm reads.
                 let selected = if let Status::Open(doc) = &self.status {
-                    crate::canvas::markup::text::mark(
+                    pdfcer_gui_annots::markup::text::mark(
                         kind,
                         doc.text_selection.as_ref(),
                         doc.edit_epoch,
@@ -909,16 +909,16 @@ impl PdfcerApp {
                         self.pen,
                     )
                 } else {
-                    Err(crate::canvas::markup::text::Refusal::NoSelection)
+                    Err(pdfcer_gui_annots::markup::text::Refusal::NoSelection)
                 };
                 match selected {
                     Ok(action) => {
                         if let Action::CommitTextMarkup { page, quads, .. } = &action {
-                            crate::canvas::markup::text::trace_commit(kind, *page, quads.len());
+                            pdfcer_gui_annots::markup::text::trace_commit(kind, *page, quads.len());
                         }
                         actions.push(action);
                     }
-                    Err(reason) => crate::canvas::markup::text::decline(kind, reason),
+                    Err(reason) => pdfcer_gui_annots::markup::text::decline(kind, reason),
                 }
             }
             // **The three commands about a markup shape's POINTS**, in
@@ -981,7 +981,7 @@ impl PdfcerApp {
             // kinds gate on. A callout is markup — it sits over the page, it
             // appears in the Comments panel beside a rectangle, and a mode that
             // may not author one has no business authoring the other.
-            id if crate::canvas::textannot::TextAnnotKind::from_command(id).is_some() => {
+            id if pdfcer_gui_base::wordmarkup::TextAnnotKind::from_command(id).is_some() => {
                 if !self.capabilities().author_markup {
                     crate::diag::trace(|| {
                         format!(
@@ -989,7 +989,8 @@ impl PdfcerApp {
                             "command-declined id={id} reason=mode-cannot-author-markup"
                         )
                     });
-                } else if let Some(kind) = crate::canvas::textannot::TextAnnotKind::from_command(id)
+                } else if let Some(kind) =
+                    pdfcer_gui_base::wordmarkup::TextAnnotKind::from_command(id)
                 {
                     let _ = crate::canvas::tool::arm_text_annot(ctx, kind);
                 }

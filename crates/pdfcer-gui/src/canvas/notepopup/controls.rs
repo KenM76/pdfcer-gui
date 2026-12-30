@@ -4,7 +4,7 @@
 //!
 //! ## Why this is the seam
 //!
-//! It is the same one `crate::panels::comments::editor` took the same day, and
+//! It is the same one `pdfcer_gui_annots::comments::editor` took the same day, and
 //! for the same reason: the rest of the pop-up **reads** — a heading, a byline,
 //! the words, the thread, a hover tooltip, a placement calculation — and this
 //! is the only part of it that produces an `Action`. `super::body` decides what
@@ -14,9 +14,9 @@
 
 use super::model::{self, NoteView};
 use super::{Ctx, REGION_DELETE, REGION_EDIT, REGION_OPEN_DEFAULT, REGION_SAVE, open, t};
-use crate::app::actions::Action;
-use crate::app::actions::annot::AnnotAction;
-use crate::panels::comments::note::NoteDraft;
+use pdfcer_gui_annots::comments::note::NoteDraft;
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
 
 /// The controls under the note: edit, save, remove, delete — or the sentence
 /// that says why there are none.
@@ -49,7 +49,7 @@ pub(super) fn controls(
     if draft.editing(note.id, f.doc.edit_epoch) {
         ui.horizontal(|ui| {
             let save = ui.button(t::popup_save());
-            crate::diag::ui_rect_visible(REGION_SAVE, save.rect, f.clip);
+            pdfcer_gui_base::diag::ui_rect_visible(REGION_SAVE, save.rect, f.clip);
             if save.clicked() {
                 save_draft(f, note, draft, actions);
             }
@@ -80,7 +80,7 @@ pub(super) fn controls(
             t::popup_edit()
         };
         let edit = ui.button(label);
-        crate::diag::ui_rect_visible(REGION_EDIT, edit.rect, f.clip);
+        pdfcer_gui_base::diag::ui_rect_visible(REGION_EDIT, edit.rect, f.clip);
         if edit.clicked() {
             draft.begin(note.id, f.doc.edit_epoch, existing);
         }
@@ -105,7 +105,7 @@ pub(super) fn save_draft(
         actions.push(Action::Annot(AnnotAction::SetNote {
             id: note.id,
             text: draft.text().to_owned(),
-            keep_author: crate::panels::comments::keeps_author_name(note.author.as_deref()),
+            keep_author: pdfcer_gui_annots::comments::keeps_author_name(note.author.as_deref()),
         }));
     }
     draft.close();
@@ -126,7 +126,7 @@ fn open_default(ui: &mut egui::Ui, f: &Ctx<'_>, note: &NoteView, actions: &mut V
     let response = ui
         .checkbox(&mut recorded, t::popup_open_default())
         .on_hover_text(t::popup_open_default_tooltip());
-    crate::diag::ui_rect_visible(REGION_OPEN_DEFAULT, response.rect, f.clip);
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_OPEN_DEFAULT, response.rect, f.clip);
     if response.changed() {
         // Pin the window open FIRST, before the action is queued. The action
         // drains after the frame and bumps the edit epoch; the override is
@@ -154,7 +154,7 @@ fn delete(ui: &mut egui::Ui, f: &Ctx<'_>, note: &NoteView, actions: &mut Vec<Act
     let button = ui
         .button(t::popup_delete())
         .on_hover_text(t::popup_delete_tooltip());
-    crate::diag::ui_rect_visible(REGION_DELETE, button.rect, f.clip);
+    pdfcer_gui_base::diag::ui_rect_visible(REGION_DELETE, button.rect, f.clip);
     if button.clicked() {
         // The pop-up is closed first. An open window describing an annotation
         // that no longer exists would draw for one more frame with an empty

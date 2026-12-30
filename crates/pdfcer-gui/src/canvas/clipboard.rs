@@ -11,8 +11,8 @@ use pdfcer_model::object::ObjId;
 
 /// **Whether a text gesture owns `Ctrl+C` / `Ctrl+X` this frame**, so the object
 /// clipboard must stand aside.
-pub fn text_owns_the_chord(ctx: &egui::Context, doc: &crate::app::state::OpenDoc) -> bool {
-    if crate::canvas::textedit::composing(ctx) {
+pub fn text_owns_the_chord(ctx: &egui::Context, doc: &pdfcer_gui_base::opendoc::OpenDoc) -> bool {
+    if pdfcer_gui_textedit::composing(ctx) {
         return true;
     }
     doc.text_selection
@@ -20,8 +20,8 @@ pub fn text_owns_the_chord(ctx: &egui::Context, doc: &crate::app::state::OpenDoc
         .is_some_and(|selection| selection.live(doc.edit_epoch))
 }
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The `egui::Memory` key the clipboard is parked under.
 const KEY: &str = "pdfcer.canvas.clipboard"; // ui-text-exempt: memory key, never displayed
@@ -314,10 +314,10 @@ pub(crate) fn publish(
     // right outcome rather than a gap: `clipimage` renders the page content a
     // clip carries, and a comment's appearance is not page content. The
     // operator still gets the marker, so `Ctrl+V` still arrives.
-    let marker = crate::text::clipboard::os_marker(objects, annots);
-    let published = crate::canvas::clipimage::publish(clip, &marker);
+    let marker = pdfcer_gui_base::text::clipboard::os_marker(objects, annots);
+    let published = pdfcer_gui_base::clipimage::publish(clip, &marker);
     if published.is_none_or(|p| p.picture.is_none()) {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "clipboard-image-declined".to_owned()
         });
@@ -346,7 +346,7 @@ pub fn copy(ctx: &egui::Context, doc: &OpenDoc) -> Result<Clipped, Refusal> {
     let clipped = taken.clipped();
     store(ctx, clipped.clone());
     publish(ctx, &taken.clip, taken.objects, taken.plan.carried());
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // The count and the byte length are what a wrong build gets wrong: a
@@ -383,7 +383,7 @@ pub fn cut(
     // `edit.cut` is greyed on these predicates, but `Ctrl+X` is dispatched
     // without consulting enablement; this is what the chord meets.
     if let Some(blocker) = crate::canvas::cutgate::blocker(doc) {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
                 "clipboard-cut-refused reason=would-not-survive subtype={}",
@@ -393,8 +393,8 @@ pub fn cut(
         return Err(Refusal::CutWouldNotSurvive(blocker.subtype));
     }
     for selected in doc.selection.annots() {
-        if let Some(why) = crate::panels::properties::annotdelete::gate(doc, &selected.target) {
-            crate::diag::trace(|| {
+        if let Some(why) = pdfcer_gui_properties::annotdelete::gate(doc, &selected.target) {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("clipboard-cut-refused reason=delete-gated why={why:?}")
             });
@@ -412,7 +412,7 @@ pub fn cut(
             let objects = doc.selection.object_indices_on(*page);
             if !objects.is_empty() {
                 actions.push(
-                    crate::app::actions::VectorAction::DeleteSelection {
+                    pdfcer_gui_base::subactions::VectorAction::DeleteSelection {
                         page: *page,
                         objects,
                     }
@@ -476,7 +476,7 @@ pub fn cut(
             );
         }
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "clipboard-cut kind={}",
@@ -617,7 +617,7 @@ fn paste_clip(
             (offset, -offset)
         }
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             // `annots=` is on this line because a wrong build gets it wrong
@@ -631,7 +631,7 @@ fn paste_clip(
         )
     });
     actions.push(
-        crate::app::actions::VectorAction::PasteObjects {
+        pdfcer_gui_base::subactions::VectorAction::PasteObjects {
             page,
             clip: bytes.to_vec(),
             // Down the page is NEGATIVE in PDF user space because y increases

@@ -30,5 +30,8 @@ pub mod recentfiles;
 /// Attaching the context menus to the command registry.
 pub mod menus_wiring;
 
+/// Binding the menus, the registry and a frame's conditions for a right-click site.
+pub mod menuhost;
+
 /// The chrome's own wording.
 pub mod text;

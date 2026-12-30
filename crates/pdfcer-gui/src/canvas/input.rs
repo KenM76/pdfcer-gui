@@ -13,10 +13,10 @@
 use egui::Pos2;
 
 use crate::canvas::gesture::GestureState;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::{PickClass, PickFilter};
 use crate::canvas::selection::{ClickHit, SelectionState};
-use crate::canvas::target::{CanvasTargetProvider, TargetId};
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
+use pdfcer_gui_base::pick::{PickClass, PickFilter};
 
 /// `egui::Memory` key for the in-flight pointer gesture.
 const GESTURE_MEMORY_KEY: &str = "pdfcer-canvas-gesture"; // ui-text-exempt: internal memory id, never displayed
@@ -34,7 +34,7 @@ pub(super) fn probe(
     map: &PageMapping,
     filter: PickFilter,
     depth: usize,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> ClickHit {
     // ONE tolerance, converted once, in page units. Passing
     // `SELECT_SCREEN_TOLERANCE_PX` here would compile, run, and merely drift
@@ -119,7 +119,7 @@ fn allowed_candidates(
     point: Pos2,
     tolerance: f64,
     filter: PickFilter,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> Vec<TargetId> {
     let mut out: Vec<TargetId> = Vec::new();
     for target in targets.hit_test_all(page_index, point, tolerance) {
@@ -176,7 +176,7 @@ fn direct_hits_first(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
     point: Pos2,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
     candidates: Vec<TargetId>,
 ) -> Vec<TargetId> {
     // Resolved through the SAME Smart-Selector substitution the first query
@@ -213,7 +213,7 @@ fn direct_hits_first(
         // as on press — the status strip asks the same question every frame —
         // and an unconditional line here would bury every other trace in the
         // capture the moment the pointer moved.
-        crate::diag::trace_changed(DIRECT_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(DIRECT_SLOT, || {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 "canvas-pick-direct head={} was={} exact={exact_count}",
@@ -248,7 +248,7 @@ fn nth_allowed(
     tolerance: f64,
     filter: PickFilter,
     depth: usize,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> Option<TargetId> {
     let candidates = allowed_candidates(targets, page_index, point, tolerance, filter, scope);
     if candidates.is_empty() {
@@ -265,7 +265,7 @@ pub(super) fn topmost(
     point: Pos2,
     map: &PageMapping,
     filter: PickFilter,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> Option<TargetId> {
     nth_allowed(
         targets,
@@ -285,7 +285,7 @@ pub(super) fn candidate_count(
     point: Pos2,
     tolerance: f64,
     filter: PickFilter,
-    scope: crate::canvas::smart::Scope,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> usize {
     allowed_candidates(targets, page_index, point, tolerance, filter, scope).len()
 }
@@ -318,14 +318,15 @@ mod tests {
     use egui::{Pos2, Rect, Vec2};
 
     use super::allowed_candidates;
-    use crate::canvas::pick::PickFilter;
-    use crate::canvas::smart::Scope;
+    use pdfcer_gui_base::pick::PickFilter;
+    use pdfcer_gui_base::smartselect::Scope;
     // `CanvasTargetProvider` is in scope for the PREMISE assertions only: each
     // test asks the stub the raw question first, so a failure below cannot be
     // read as the fixture failing to reproduce the ambiguity it was built to
     // reproduce.
-    use crate::canvas::{target::CanvasTargetProvider, targetstub::StubTargets};
-    use crate::panels::objects::provider::TargetId;
+    use crate::canvas::targetstub::StubTargets;
+    use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+    use pdfcer_gui_objects::provider::TargetId;
 
     /// A rect from its top-left corner and size, in canvas units.
     fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {

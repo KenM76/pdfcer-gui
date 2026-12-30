@@ -129,7 +129,7 @@ pub struct ObjectModelProvider {
     /// provider was built from parts and nobody supplied one.
     ///
     /// Held for exactly one question:
-    /// `pdfcer_gui::canvas::target::CanvasTargetProvider::container_is_worth_selecting`,
+    /// `pdfcer_gui_base::canvastarget::CanvasTargetProvider::container_is_worth_selecting`,
     /// which needs to know whether a form covers the whole sheet. It is
     /// `viewer::canvas_geometry`'s first two returns, kept alongside
     /// the transform this provider is really built from.

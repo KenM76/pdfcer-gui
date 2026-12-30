@@ -34,14 +34,14 @@
 #![cfg(test)]
 
 use super::{DeleteSubject, Refusal, action, subject};
-use crate::app::actions::VectorAction;
 use crate::canvas::selection::{ClickHit, SelectionLevel, SelectionState};
-use crate::canvas::target::TargetId;
-use crate::panels::objects::provider::ObjectModelProvider;
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::subactions::VectorAction;
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 use pdfcer_model::content::ContentStream;
 use pdfcer_vector::{Matrix, NoXObjects, decompose};
 // The renderer's own transform type, named through the crate that defines it
-// rather than through `crate::viewer` — that module imports it privately, so the
+// rather than through `pdfcer_gui_base::viewer` — that module imports it privately, so the
 // path a reader would guess does not resolve.
 use pdfcer_render::tiny_skia::Transform;
 
@@ -70,7 +70,7 @@ const TWO_LINES: &[u8] = b"0 0 m 10 0 l 20 0 l h 40 40 m 60 40 l 60 60 l S";
 /// Ask [`subject`] against a document's real page-0 object model, and report
 /// which object was used so a failure names the thing that was asked about.
 fn against(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     selection: &SelectionState,
 ) -> Result<DeleteSubject, Refusal> {
     let provider = doc.page_objects().expect("the fixture page decomposes");
@@ -83,7 +83,7 @@ fn against(
 ///
 /// Counted in LINES, because that is what a part index means at the Part rung.
 /// Counting runs would find an object the assertions below cannot address.
-fn text_object_with(doc: &crate::app::state::OpenDoc, lines: usize) -> usize {
+fn text_object_with(doc: &pdfcer_gui_base::opendoc::OpenDoc, lines: usize) -> usize {
     let provider = doc.page_objects().expect("the fixture page decomposes");
     (0..provider.page_objects().objects.len())
         .find(|&i| provider.text_line_count(i) >= lines)
@@ -130,7 +130,7 @@ fn at_node(object: u64, part: usize, node: usize) -> SelectionState {
 /// **THE ASSERTION `Pass 32.0` EXISTS FOR.**
 #[test]
 fn selecting_one_label_deletes_that_label_and_not_the_object() {
-    let doc = crate::app::state::open_local_fixture(SIX_LABELS);
+    let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(SIX_LABELS);
     let object = text_object_with(&doc, 2);
     let selection = at_part(object as u64, 1);
     assert_eq!(
@@ -160,7 +160,7 @@ fn selecting_one_label_deletes_that_label_and_not_the_object() {
 /// **R83, asked before the press.**
 #[test]
 fn deleting_a_label_that_would_move_the_next_one_is_refused_by_name() {
-    let doc = crate::app::state::open_local_fixture(ROTATED_INHERITING);
+    let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(ROTATED_INHERITING);
     let object = text_object_with(&doc, 4);
     let selection = at_part(object as u64, 2);
     assert_eq!(
@@ -177,7 +177,7 @@ fn deleting_a_label_that_would_move_the_next_one_is_refused_by_name() {
 /// reason.
 #[test]
 fn the_last_label_is_deletable_even_when_the_earlier_one_is_not() {
-    let doc = crate::app::state::open_local_fixture(ROTATED_INHERITING);
+    let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(ROTATED_INHERITING);
     let object = text_object_with(&doc, 4);
     let selection = at_part(object as u64, 3);
     assert_eq!(
@@ -248,7 +248,7 @@ fn several_selected_points_refuse_and_say_how_many() {
 /// **Several chunks refuse, and the same set can be dragged.**
 #[test]
 fn several_selected_lines_refuse_and_say_how_many() {
-    let doc = crate::app::state::open_local_fixture(SIX_LABELS);
+    let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(SIX_LABELS);
     let object = text_object_with(&doc, 3);
     let mut selection = at_part(object as u64, 0);
     selection.click(
@@ -269,7 +269,7 @@ fn several_selected_lines_refuse_and_say_how_many() {
 /// `pdfcer-core` has nothing that removes one character from a show operator.
 #[test]
 fn the_point_rung_on_text_declines_by_name() {
-    let doc = crate::app::state::open_local_fixture(SIX_LABELS);
+    let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(SIX_LABELS);
     let object = text_object_with(&doc, 2);
     let mut selection = at_part(object as u64, 0);
     // A second descent enters the Node rung even with no anchor under the

@@ -13,9 +13,9 @@ pub(super) use pdfcer_gui_measure::rulers::{
 };
 use pdfcer_model::page_tree::Page;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The document's scale on `page`, from its dimensioning sidecar.
 pub(super) fn doc_scale(doc: &OpenDoc, page: Option<&Page>) -> Scale {

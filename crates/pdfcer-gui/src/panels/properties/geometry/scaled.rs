@@ -31,7 +31,7 @@ pub(super) fn rows(
     locked: Option<&str>,
 ) {
     let model = doc.session.dimensions().dimension_model();
-    let id = crate::canvas::measure::active_group(ui.ctx()).unwrap_or(DEFAULT_GROUP_ID);
+    let id = pdfcer_gui_measure::measure::active_group(ui.ctx()).unwrap_or(DEFAULT_GROUP_ID);
     let (Some(group), Some(page_ref)) = (model.group(id), doc.pages.get(page)) else {
         return;
     };

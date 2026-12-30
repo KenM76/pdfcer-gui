@@ -48,7 +48,7 @@ fn probe(tool: CanvasTool) -> Press {
     }
 }
 
-use crate::canvas::textedit::TextEditKind;
+use pdfcer_gui_textedit::TextEditKind;
 
 /// **The caret tool takes the click, leaves the drag, and needs
 /// `edit_content`** — its whole rung, over every capability combination.

@@ -27,11 +27,7 @@ pub mod snapshot;
 // pdfcer's OWN crosshair bitmap, supplied to the OS as a real cursor. The
 // platform's stock crosshair is monochrome and its colour belongs to the
 // operator's pointer scheme, which is how it came to be white on white paper.
-pub use pdfcer_gui_chrome::cursor;
 
-/// **How deep the last click reached, and how deep it could have** — the
-/// readout that turns "all I get is the page" into a diagnosis. See its header.
-pub use pdfcer_gui_base::pickdepth as depth;
 // The `f64` position tier and, above all, the two hand-overs between it and
 // the `egui` scroll offset. Its own file because the seam is where the defects
 // are, and O24f and O26e were hundreds of lines apart inside `show`.
@@ -40,7 +36,6 @@ mod deep;
 mod offset;
 // Spending a fit command's request to place the view -- O28.
 mod fit;
-pub use pdfcer_gui_base::viewgeometry as geometry;
 #[cfg(test)]
 mod geometry_tests;
 pub mod gesture;
@@ -75,22 +70,13 @@ pub mod itemgroup;
 // The nodes of a markup shape a `/Polygon`, `/PolyLine` or `/Line` and the
 // drag that moves, adds or removes one. The operator's *"I also can't edit or
 // delete nodes of a markup shape once it is drawn."*
-pub mod annotnodes;
-/// **Where an annotation's artwork ACTUALLY sits** — its four page-space
-/// corners, at whatever angle its appearance `/Matrix` puts them, plus the
-/// angle itself when the matrix is one. The operator's *"the box outlined when
-/// an object is selected should be in the same angled orientation as the
-/// object"* (O147). Runs §12.5.5's placement algorithm forwards, because
-/// `/Rect` is required upright and therefore cannot answer the question.
-/// **A declared workaround** — its header says what is filed at the engine and
-/// carries the tripwire that fires when the answer arrives.
-pub use pdfcer_gui_base::annotquad;
 /// **The boxes that show what a text block is made of** — one outline per
 /// chunk of the selected text, so the unit a click is aiming at is visible
 /// before the click. `OPERATOR_REQUESTS.md` O215 ask 3; its header carries why
 /// that is a prerequisite for ask 1 rather than decoration.
 /// A grip or rotate drag over several selected annotations.
 pub mod annotgroup;
+pub mod annotnodes;
 #[cfg(test)]
 mod annotquad_tests;
 pub mod chunks;
@@ -112,16 +98,6 @@ pub mod clipboard;
 pub mod clipseq;
 /// A selection another pdfcer-gui window copied, adopted for a paste here.
 pub mod clipshared;
-/// Ctrl+D: the selection pasted back at the offset, clipboard untouched.
-pub mod duplicate;
-pub mod formclip;
-/// The selection lifted into a clip, for Copy and Duplicate.
-pub mod take;
-/// **What Shift does to a drag** - the axis lock and the aspect lock, written
-/// down once for the five drags that share them. `ui-conventions/drag-moves.md`
-/// D5, found absent from every one of them by the conventions sweep of
-/// 2026-08-20. Its header carries why one module rather than five call sites.
-pub use pdfcer_gui_base::constrain;
 #[cfg(test)]
 mod constrain_tests;
 /// **Would a cut survive?** — the pre-press gate the engine asked for, asked
@@ -139,19 +115,18 @@ pub mod destination;
 /// per-axis scroll that must not acquire a magnification. O200, D47.
 pub mod destscroll;
 pub mod dimdrag;
-pub use pdfcer_gui_measure::{dimext, dimlabel, dimpreview};
 /// Which of the three move verbs one drag reaches. Split out of `interact`
 /// under R2; its header carries the argument that a fork whose branches can
 /// all answer "not mine" eats the gesture.
 pub mod dragroute;
+/// Ctrl+D: the selection pasted back at the offset, clipboard untouched.
+pub mod duplicate;
 /// **The FORM-FIELD clipboard** (O58): `pdfcer_gui_forms::fieldclip` wired to
 /// [`clipboard`]'s slot, which a `/Widget` shares with every other clip kind.
 pub mod fieldclip;
+pub mod formclip;
 pub mod grid;
 pub mod handledrag;
-/// Ctrl+Alt+click on a shown point deletes it, as in a drawing program (O332).
-pub mod pointdelete;
-pub use pdfcer_gui_base::handles;
 #[cfg(test)]
 mod handles_body_tests;
 /// **What a press would land on, and what it would mean.** Split out of
@@ -159,8 +134,12 @@ mod handles_body_tests;
 /// Bézier handle, an anchor, a resize grip and the selection body — the single
 /// most bug-prone rule on this canvas, learned three separate times in one day.
 pub mod pathextend;
+/// Ctrl+Alt+click on a shown point deletes it, as in a drawing program (O332).
+pub mod pointdelete;
 pub mod pressing;
 pub mod presspick;
+/// The selection lifted into a clip, for Copy and Duplicate.
+pub mod take;
 /// Dragging a form field's box. The third module on the annotation branch of
 /// `dragroute`'s fork, and its header records that it exists because the
 /// ADDRESS differs from a markup's, not because the geometry does.
@@ -180,10 +159,6 @@ pub mod keys;
 /// collapsing the five destination variants into two behaviours is the
 /// defect, and why the affordance is a cursor and never a mark on the page.
 pub mod links;
-/// A click on a 3D model in Read or Review opens the viewer.
-#[cfg(feature = "3d")]
-pub mod models3d;
-pub use pdfcer_gui_base::canvasmapping as mapping;
 /// **What a rubber-band takes, and why the DIRECTION decides it** —
 /// `OPERATOR_REQUESTS.md` O88. Left to right encloses, right to left
 /// touches; AutoCAD's window / crossing-window rule. Split out of
@@ -192,10 +167,15 @@ pub use pdfcer_gui_base::canvasmapping as mapping;
 /// and `without_page_wrappers` carries the hazard a crossing band
 /// introduces that an enclosing one could not.
 pub mod marquee;
+/// A click on a 3D model in Read or Review opens the viewer.
+#[cfg(feature = "3d")]
+pub mod models3d;
 // Drawing a markup annotation where the operator points: the rubber band, the
 // four kinds it can author, and the raw endpoints an arrow's head depends on.
 pub mod markup;
 pub mod measure;
+/// The canvas's context-menu ids and per-right-click conditions.
+pub mod menuids;
 pub mod menus;
 /// Bringing a rectangle into view with the LEAST movement — `OPERATOR_REQUESTS.md`
 /// O204's reveal. A one-shot parked on the document and spent by [`offset`]'s
@@ -233,9 +213,6 @@ pub mod ocrlayer;
 pub mod overlay;
 /// `view.page_boxes`: outlines of the trim, bleed and art boxes.
 pub mod pageboxes;
-/// The application's own colour ROLES — `preview` and `dimension_selected` —
-/// built from the resolved theme's palette and published per frame.
-pub use pdfcer_gui_base::overlayroles as overlays;
 
 /// **Dropping pages onto the page view** — the caret between two sheets, and
 /// the release that inserts or reorders there.
@@ -250,9 +227,6 @@ mod paging;
 // run above `present`'s early return -- O186. Its header carries why the
 // return is not simply moved, and which handlers are deliberately absent.
 mod escape;
-/// **Reaching an object that is off the page** — which of the canvas's
-/// two interactive rectangles owns this frame's gesture.
-pub use pdfcer_gui_base::pasteboard;
 
 /// The page is a keyboard focus owner — `OPERATOR_REQUESTS.md` O204
 /// decision 2. One keyboard-only widget per drawn page, so `Memory::focused`
@@ -262,10 +236,6 @@ mod pagefocus;
 /// [`interact`] when that file crossed R2's ceiling. Its header carries the
 /// layer order and the argument for each position in it.
 mod painting;
-mod tagoutline;
-/// **What a click is ALLOWED to land on** — the operator's selection
-/// filter, and the eleven classes it switches.
-pub use pdfcer_gui_base::pick;
 pub mod resizing;
 /// **A text markup's two end grips**, and re-spanning it over other words.
 pub mod respan;
@@ -276,46 +246,19 @@ pub mod rightclick;
 /// header carries why a rotation is not a resize with different arithmetic:
 /// the pointer's DISTANCE from the centre must mean nothing.
 pub mod rotating;
-/// **The discoverable route to ONE LINE of a text block** — the
-/// right-click row that descends to the Part rung on a multi-line text
-/// object. O188(A): that rung was reachable by exactly one chord-armed
-/// gesture and was announced on no surface. Its header carries the operand
-/// problem (a menu row carries a command id and nothing else) and where the
-/// pick is parked to solve it, plus why this does not breach
-/// `DESIGNS.md`'s *do not add a context-menu item*: that rules out a row
-/// that EDITS, not one that re-aims the selection.
-pub use pdfcer_gui_base::runmenu;
 /// The operand and preflight of `format.merge_text_runs`.
 pub mod runmerge;
 /// The operand and engine preflight of `format.split_text_lines`.
 pub mod runsplit;
-/// The eight resize grips, finally committing — built out of `move_nodes`
-/// because `pdfcer-core` has no scale verb, which was re-derived against its
-/// source rather than taken from a note.
-/// **Which of the four canvas menus a secondary click opens.** Its header
-/// carries the frame-ordering hazard that makes the question subtle: egui opens
-/// a popup ON the click, so a menu keyed on state the click is about to change
-/// shows the previous answer for ever.
-/// **What rides along when a resize scales an annotation** — the three Tool-row
-/// switches of `OPERATOR_REQUESTS.md` O51. Its header carries the correction
-/// they are: convergence among reference implementations argues for a DEFAULT,
-/// not against an OPTION.
-pub use pdfcer_gui_base::scaling;
+mod tagoutline;
 // The ruler gutters, the 1-2-5 tick ladder they and the grid share, and what
 // unit the whole thing reads in. Its header carries the three decisions this
 // feature turns on: the unit, the space the grid lives in, and why the
 // reservation it takes out of the viewport is a constant (R128).
-/// **The copied selection as a picture**, for programs that are not pdfcer —
-/// `OPERATOR_REQUESTS.md` O71. Renders the clip's own one-page PDF rather than
-/// cropping the page, and composites onto white because `CF_DIB` has no alpha
-/// consumers agree about.
-pub use pdfcer_gui_base::clipimage;
 pub mod rulers;
 pub mod selection;
-/// **Smart-Selector** — a click selects a container, a double-click goes
-/// inside it. `OPERATOR_REQUESTS.md` O70, following a drawing program's group context,
-/// which is the convention the operator named.
-pub use pdfcer_gui_base::smartselect as smart;
+/// The selection box the canvas drew, for layers drawn after it.
+pub mod selectionbox;
 #[cfg(test)]
 mod smart_tests;
 // The GUI half of snapping: the zoom-invariant catch radius, the master/Alt
@@ -324,22 +267,10 @@ mod smart_tests;
 /// (`OPERATOR_REQUESTS.md` O63).
 pub mod previews;
 pub mod shapes;
-pub use pdfcer_gui_base::snapmark as snap;
 // Which page the frame is about, in what order the rest should be drawn, and
 // where a navigated-to page lands. The canvas's half of Phase 4's strip.
 mod backdrop;
-/// The operator's standing answer to *"what happens when a stamp's words do
-/// not fit its box?"* — one preference, shared by the placing dialog and the
-/// properties panel, because nothing in the file records an author's fit
-/// intent and a per-stamp control would be showing a value it invented.
-pub use pdfcer_gui_properties::stampfit;
 pub mod strip;
-pub use pdfcer_gui_base::canvastarget as target;
-/// **Tab moves through what the operator clicked on, not through the
-/// ribbon** — `OPERATOR_REQUESTS.md` O204. The seam that takes the press
-/// off `egui` before its focus walk latches, and the pure ring step both
-/// canvas rings share. Its header carries why no other seam can work.
-pub use pdfcer_gui_forms::tabnav;
 /// A target provider assembled from plain rectangles, for the tests.
 #[cfg(test)]
 pub mod targetstub;
@@ -348,10 +279,6 @@ pub mod tier;
 // capability, the interaction decisions and which of Acrobat / a drawing program /
 // SolidWorks each came from, and the one derivation that makes what is
 // highlighted and what is copied the same value.
-/// The three markup kinds that carry WORDS — text box, sticky note and
-/// stamp. A different gesture (place, then type) and a different engine spec
-/// from the seven geometric kinds; its header carries the argument.
-pub use pdfcer_gui_base::wordmarkup as textannot;
 pub mod textsel;
 // EDITING the page's own words, and placing new ones: the caret, the draft, and
 // — in its `disposition` submodule — the two cases `DEFECTS.md` D4b records as
@@ -369,7 +296,6 @@ pub mod tool;
 // ceiling when markup node editing landed.
 pub mod vertexroute;
 // A selected form field's box turned by its rotate grip.
-pub use pdfcer_gui_forms::canvas::widgetturn;
 // The anchor rule, the two-frame handshake it rides on, and the five zoom
 // paths that route through it.
 pub mod zoom;
@@ -381,9 +307,3 @@ pub mod zoom;
 mod present;
 
 pub use present::{CANVAS_MARGIN, Sampled, show};
-
-// `canvas::viewer` was a path before the split, because `canvas/mod.rs` had
-// `use crate::viewer;` at its top and `canvas::measure::resolve` reaches for it
-// by that name. Preserved as a re-export rather than fixing the caller: the
-// split was meant to move code, not to rename anything anybody says.
-pub use crate::viewer;

@@ -7,10 +7,10 @@
 use egui::Ui;
 
 use crate::app::state::OpenDoc;
-use crate::canvas::measure::MeasureKind;
 use crate::canvas::tool::CanvasTool;
-use crate::shell::menus::MenuHost;
 use crate::text::{tool as t, toolstatus as ts};
+use pdfcer_gui_chrome::menuhost::MenuHost;
+use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_instruction;
 
 /// The height the right dock reserves for the strip, in points.
@@ -173,7 +173,7 @@ fn sentence(
         ),
         CanvasTool::TextEdit(kind) => {
             // Live when there is a caret, the instruction before there is one.
-            let live = matches!(crate::canvas::textedit::read(ctx), Some(d) if d.kind == kind);
+            let live = matches!(pdfcer_gui_textedit::read(ctx), Some(d) if d.kind == kind);
             let line = if live {
                 t::text_edit_live().to_owned()
             } else {
@@ -182,7 +182,7 @@ fn sentence(
             (line, None)
         }
         CanvasTool::Markup(kind) => {
-            let line = match crate::canvas::markup::vertex::read(ctx) {
+            let line = match pdfcer_gui_annots::markup::vertex::read(ctx) {
                 Some(run) if run.kind == kind && run.in_progress() => {
                     t::vertices_placed(run.vertices.len())
                 }
@@ -201,7 +201,7 @@ fn sentence(
 /// the running total after it.
 fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     let instruction = || measure_instruction(MeasureKind::Perimeter).to_owned();
-    let Some(st) = crate::canvas::measure::read(ctx) else {
+    let Some(st) = pdfcer_gui_measure::measure::read(ctx) else {
         return instruction();
     };
     let picked = st.perimeter.points().len();
@@ -226,7 +226,7 @@ fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
 /// the page's `/UserUnit` (squared).
 fn area_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     let instruction = || measure_instruction(MeasureKind::Area).to_owned();
-    let Some(st) = crate::canvas::measure::read(ctx) else {
+    let Some(st) = pdfcer_gui_measure::measure::read(ctx) else {
         return instruction();
     };
     let picked = st.perimeter.points().len();
@@ -248,7 +248,7 @@ fn area_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
 /// The radius/diameter tool's live sentence: the instruction before the first
 /// click, the count and the current fit after it.
 fn circular_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
-    let Some(st) = crate::canvas::measure::read(ctx) else {
+    let Some(st) = pdfcer_gui_measure::measure::read(ctx) else {
         return measure_instruction(MeasureKind::Circular).to_owned();
     };
     let picked = st.circular.point_count();
@@ -300,8 +300,8 @@ fn command_for(tool: CanvasTool) -> Option<&'static str> {
             (!id.is_empty()).then_some(id)
         }
         CanvasTool::TextAnnot(kind) => Some(kind.command()),
-        CanvasTool::TextEdit(crate::canvas::textedit::TextEditKind::Edit) => Some("edit.text"),
-        CanvasTool::TextEdit(crate::canvas::textedit::TextEditKind::Add) => Some("edit.add_text"),
+        CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Edit) => Some("edit.text"),
+        CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Add) => Some("edit.add_text"),
     }
 }
 
@@ -332,7 +332,7 @@ mod tests {
     /// did still do not.**
     #[test]
     fn only_the_two_dialog_armed_tools_have_no_command() {
-        use crate::canvas::textedit::TextEditKind;
+        use pdfcer_gui_textedit::TextEditKind;
         let named = [
             CanvasTool::Select,
             CanvasTool::Node,

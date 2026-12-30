@@ -586,7 +586,7 @@ impl PdfcerApp {
                 geometry,
                 pen,
             } => {
-                if let Some(spec) = crate::canvas::markup::spec(kind, &geometry, pen) {
+                if let Some(spec) = pdfcer_gui_annots::markup::spec(kind, &geometry, pen) {
                     // `add_markup_with`, not `add_markup` — ONE verb and ONE
                     // undo entry for a translucent mark.
                     //
@@ -612,7 +612,7 @@ impl PdfcerApp {
                         dash: pen.dash_option(),
                         // A highlighter shape multiplies into the page rather
                         // than covering it, as a text highlight does.
-                        highlighter: pen.wash == crate::canvas::markup::pen::Wash::Shape,
+                        highlighter: pen.wash == pdfcer_gui_annots::markup::pen::Wash::Shape,
                         ..Default::default()
                     };
                     crate::diag::trace(|| {
@@ -630,10 +630,10 @@ impl PdfcerApp {
                         pen.on_page,
                     );
                 } else {
-                    crate::canvas::markup::decline(
+                    pdfcer_gui_annots::markup::decline(
                         kind,
                         page,
-                        crate::canvas::markup::Refusal::Mismatched,
+                        pdfcer_gui_annots::markup::Refusal::Mismatched,
                     );
                 }
             }
@@ -717,19 +717,19 @@ impl PdfcerApp {
             ),
             Action::Field(action) => super::forms::apply(doc, action),
             Action::BeginTextAnnot { page, kind, rect } => match kind {
-                crate::canvas::textannot::TextAnnotKind::Attachment => {
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Attachment => {
                     if let Some(file) = super::commentpick::attachment() {
                         self.dialogs
                             .open_attach_annot(&self.status, page, rect, file);
                     }
                 }
-                crate::canvas::textannot::TextAnnotKind::Sound => {
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Sound => {
                     if let Some(file) = super::commentpick::sound() {
                         self.dialogs
                             .open_sound_annot(&self.status, page, rect, file);
                     }
                 }
-                crate::canvas::textannot::TextAnnotKind::Screen => {
+                pdfcer_gui_base::wordmarkup::TextAnnotKind::Screen => {
                     if let Some(file) = super::commentpick::media() {
                         self.dialogs
                             .open_screen_annot(&self.status, page, rect, file);
@@ -819,7 +819,7 @@ impl PdfcerApp {
                 quads,
                 pen,
             } => {
-                let spec = crate::canvas::markup::text::spec(kind, quads, pen);
+                let spec = pdfcer_gui_annots::markup::text::spec(kind, quads, pen);
                 // The same options as the drag-shaped kinds above, for the same
                 // reason and off the same pen. A translucent HIGHLIGHT is the
                 // case that matters most here: a highlight is the one markup

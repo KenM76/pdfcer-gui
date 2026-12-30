@@ -9,8 +9,8 @@
 
 use egui::{Color32, CornerRadius, Painter, Rect};
 
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 pub use pdfcer_gui_base::ocrlayerpref::{
     DEFAULT_COLOUR, colour, colour32, is_ocr_run, painted_fraction, sync, text_alpha, veil_alpha,
@@ -52,7 +52,7 @@ pub(super) fn draw_text(painter: &Painter, doc: &OpenDoc, pages: &[PageView], st
         return;
     };
     let held = edited_rect(painter.ctx(), doc, page_index);
-    crate::diag::trace_changed("ocr-layer-held", || {
+    pdfcer_gui_base::diag::trace_changed("ocr-layer-held", || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("ocr-layer-held runs={}", usize::from(held.is_some()))
     });
@@ -63,16 +63,19 @@ pub(super) fn draw_text(painter: &Painter, doc: &OpenDoc, pages: &[PageView], st
 /// `page`, which `textedit::shaped` draws instead. `None` while that preview
 /// has fallen back to the editor box.
 fn edited_rect(ctx: &egui::Context, doc: &OpenDoc, page: usize) -> Option<Rect> {
-    let draft = super::textedit::read(ctx)?;
-    if draft.page != page || !super::textedit::shaped::read(ctx, &draft)?.invisible() {
+    let draft = pdfcer_gui_textedit::read(ctx)?;
+    if draft.page != page || !pdfcer_gui_textedit::shaped::read(ctx, &draft)?.invisible() {
         return None;
     }
     let run = match draft.anchor {
-        super::textedit::Anchor::Run { run, .. } => run,
-        super::textedit::Anchor::Block {
+        pdfcer_gui_textedit::Anchor::Run { run, .. } => run,
+        pdfcer_gui_textedit::Anchor::Block {
             llx, lly, urx, ury, ..
         } => {
-            return super::geometry::pdf_rect_to_canvas((llx, lly, urx, ury), doc.pages.get(page)?);
+            return pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas(
+                (llx, lly, urx, ury),
+                doc.pages.get(page)?,
+            );
         }
         _ => return None,
     };
@@ -80,7 +83,7 @@ fn edited_rect(ctx: &egui::Context, doc: &OpenDoc, page: usize) -> Option<Rect> 
     // indices.
     let text = doc.provenance_page_text(page)?;
     let bbox = text.runs.get(run)?.bbox?;
-    super::geometry::pdf_rect_to_canvas(
+    pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas(
         (bbox.llx, bbox.lly, bbox.urx, bbox.ury),
         doc.pages.get(page)?,
     )

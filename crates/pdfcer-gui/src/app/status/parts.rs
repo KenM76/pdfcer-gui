@@ -9,8 +9,8 @@ use super::{
 };
 use crate::app::actions::Action;
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::pick::PickFilter;
 use crate::find::FindState;
+use pdfcer_gui_base::pick::PickFilter;
 
 /// The state of other owners that the bar edits or raises actions into.
 pub(super) struct Owners<'a> {
@@ -130,7 +130,7 @@ fn gesture_captions(ui: &mut egui::Ui) {
     // stamp) so nothing here has to remember to clear it, and it cannot
     // change the bar's height: one label on the pinned row, exactly as its
     // neighbour.
-    if let Some(caption) = crate::canvas::constrain::caption(ui.ctx()) {
+    if let Some(caption) = pdfcer_gui_base::constrain::caption(ui.ctx()) {
         ui.label(caption);
         ui.separator();
     }

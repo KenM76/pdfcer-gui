@@ -26,6 +26,8 @@
 
 #![forbid(unsafe_code)]
 
+/// The parts a move leaves to their drawing.
+pub mod leftout;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 

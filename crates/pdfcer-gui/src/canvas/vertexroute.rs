@@ -5,12 +5,12 @@
 
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::SelectionState;
-use crate::canvas::target::CanvasTargetProvider;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// **Whose node is being dragged.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,15 +88,15 @@ pub fn dragged(frame: Frame<'_>, actions: &mut Vec<Action>) -> Previews {
     // SHIFT LOCKS A NODE TO ONE AXIS, measured from the PRESS — so the grab
     // point survives (`drag-moves` D8). Applied once, above the fork, so both
     // subjects receive the same constrained position from one filter.
-    let at = crate::canvas::constrain::reposition(ctx, shift, from, at);
+    let at = pdfcer_gui_base::constrain::reposition(ctx, shift, from, at);
     // ALT SUSPENDS THE SNAP, read live and asked of the same
     // `snap_query_enabled` a measure pick asks.
     let alt_held = ctx.input(|i| i.modifiers.alt);
     let mut out = Previews::default();
     match subject {
         Subject::CeDimension => {
-            let dragged = crate::canvas::dimdrag::drag_vertex(
-                crate::canvas::dimdrag::VertexFrame {
+            let dragged = pdfcer_gui_measure::dimdrag::drag_vertex(
+                pdfcer_gui_measure::dimdrag::VertexFrame {
                     ctx,
                     index,
                     from,

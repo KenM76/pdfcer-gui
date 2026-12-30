@@ -17,7 +17,6 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::shapepreview::ShapePreview;
 use pdfcer_gui_funnel::Funnel;
 use pdfcer_model::object::ObjId;
-use pdfcer_vector::PageObjects;
 
 use crate::provider::ObjectModelProvider;
 
@@ -38,9 +37,6 @@ pub struct DrawLayer {
     pub receipt: String,
 }
 
-/// `(model, objects, leaves) -> (kept leaves, carried count)`.
-pub type UncarriedFn = fn(&PageObjects, &[usize], Vec<usize>) -> (Vec<usize>, usize);
-
 /// What the application lends these verbs.
 ///
 /// The funnels run each edit as one undoable command (cancel the render,
@@ -53,9 +49,6 @@ pub struct Host {
     pub format: Funnel<FormatError>,
     /// The deleted objects' footprint, held on screen until the page re-renders.
     pub erased: fn(&ObjectModelProvider, &[usize]) -> Option<ShapePreview>,
-    /// Drop the form parts a selected whole object already carries:
-    /// `(kept, carried)`.
-    pub uncarried: UncarriedFn,
     /// The active draw layer for a new mark; `Err` when it is hidden and the
     /// add was declined (already traced and recorded).
     pub draw_layer: fn(&OpenDoc, &str) -> Result<Option<DrawLayer>, ()>,

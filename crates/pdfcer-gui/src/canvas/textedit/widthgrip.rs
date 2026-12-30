@@ -16,12 +16,12 @@
 
 use egui::{Id, Pos2, Rect, Sense, Stroke, Ui, Vec2};
 
-use super::{Anchor, read};
-use crate::app::actions::Action;
-use crate::app::actions::text::TextAction;
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
-use crate::viewer;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::textverbs::TextAction;
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_textedit::{Anchor, read};
 
 /// Half the handle's reach either side of the edge, in screen points.
 const REACH: f32 = 5.0;
@@ -117,7 +117,7 @@ fn handle(ui: &Ui, edge: Rect, id: Id) -> egui::Response {
     };
     let response = ui.interact(reach, id, Sense::drag());
     // ui-text-exempt: a diagnostic region name, never displayed.
-    crate::diag::ui_rect("text.paragraph-width", reach);
+    pdfcer_gui_base::diag::ui_rect("text.paragraph-width", reach);
     let cursor = if upright {
         egui::CursorIcon::ResizeHorizontal
     } else {
@@ -144,11 +144,11 @@ fn release(
     width: f64,
     was: f64,
 ) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
         format!("text-edit-width-dragged page={page} block={block} width={width:.2} was={was:.2}")
     });
-    super::settle(ctx, actions);
+    pdfcer_gui_textedit::settle(ctx, actions);
     actions.push(Action::Text(TextAction::Reflow {
         page,
         block,

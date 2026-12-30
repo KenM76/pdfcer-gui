@@ -9,9 +9,9 @@
 use pdfcer_gui_base::annotmany::{ResizeMany, RotateMany};
 use pdfcer_model::object::ObjId;
 
-use crate::app::actions::Action;
-use crate::app::actions::annot::AnnotAction;
 use crate::canvas::selection::{AnnotKind, SelectionState};
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
 
 /// The markups on `page` that can change, and how many selected annotations
 /// cannot.
@@ -36,7 +36,7 @@ pub fn resize(
     page: usize,
     anchor: (f64, f64),
     (sx, sy): (f32, f32),
-    modifiers: crate::canvas::scaling::Modifiers,
+    modifiers: pdfcer_gui_base::scaling::Modifiers,
 ) -> Option<Action> {
     let (ids, left_out) = split(selection, page)?;
     trace(
@@ -84,7 +84,7 @@ pub fn rotate(
 /// `what` is the verb, then its measures.
 fn trace(what: &str, page: usize, n: usize, left_out: usize) {
     let (verb, measures) = what.split_once(' ').unwrap_or((what, ""));
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!("{verb}-annots-commit page={page} items={n} left_out={left_out} {measures}")
     });

@@ -57,7 +57,7 @@ pub(crate) fn guard_claiming(id: &str) -> Option<&'static str> {
     // `TextAnnotKind::from_command`, so that is the string — the path is not
     // part of what it matches. It sits beside `markup_for_command` because a
     // reader asking "what claims a `markup.*` id?" needs both answers together.
-    if crate::canvas::textannot::TextAnnotKind::from_command(id).is_some() {
+    if pdfcer_gui_base::wordmarkup::TextAnnotKind::from_command(id).is_some() {
         return Some("from_command");
     }
     // The four panel-layout verbs. A free function rather than a method,

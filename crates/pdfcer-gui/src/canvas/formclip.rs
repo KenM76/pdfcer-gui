@@ -5,8 +5,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/formclip.md`.
 
 use super::clipboard::{Clipped, Refusal};
-use crate::app::actions::{Action, VectorAction};
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
 
 /// The page and form leaves a copy acts on: the selection holds leaves and no
 /// page object and no annotation. `None` sends the caller to the page copy.
@@ -35,11 +35,11 @@ pub fn copy(
     let clipped = taken.clipped();
     super::clipboard::store(ctx, clipped.clone());
     super::clipboard::publish(ctx, &taken.clip, leaves.len(), 0);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "clipboard-copy kind=form-leaves page={page} leaves={} items={} bytes={}",
-            crate::diag::index_list(leaves),
+            pdfcer_gui_base::diag::index_list(leaves),
             taken.clip.len(),
             taken.clip.to_bytes().len()
         )

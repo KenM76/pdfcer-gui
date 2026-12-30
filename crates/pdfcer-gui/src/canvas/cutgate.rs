@@ -8,7 +8,7 @@
 use pdfcer_model::graph::ObjectGraph;
 use pdfcer_model::object::Object;
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Why a cut would not survive, for the sentence and for the trace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

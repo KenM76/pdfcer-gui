@@ -1,4 +1,4 @@
-//! Tests for [`crate::canvas::handles`]'s **body strip** — the region of a selection that means
+//! Tests for [`pdfcer_gui_base::handles`]'s **body strip** — the region of a selection that means
 //! *move* rather than *resize*.
 //!
 //!
@@ -12,8 +12,8 @@
 
 #![cfg(test)]
 
-use crate::canvas::handles::*;
 use egui::{Pos2, Rect, Vec2};
+use pdfcer_gui_base::handles::*;
 
 /// **The centre of a short, wide selection is the BODY, not a grip.**
 #[test]

@@ -51,7 +51,7 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
         // scope with no visible exit is the stranding this whole arm was
         // designed to make unrepresentable.
         let slot = crate::pagedrag::active(ui.ctx()).unwrap_or_default().slot;
-        if crate::canvas::smart::entered(ui.ctx(), page, slot).is_some() {
+        if pdfcer_gui_base::smartselect::entered(ui.ctx(), page, slot).is_some() {
             let response = ui.label(t::inside_container());
             crate::diag::ui_rect(REGION, response.rect);
         }
@@ -74,10 +74,10 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
             // `None` for a page object and `Some(depth)` for a form-interior
             // one — which is the only thing the two branches disagree about.
             let (object, nesting) = match first {
-                crate::canvas::target::TargetId::Object(i) => {
+                pdfcer_gui_base::canvastarget::TargetId::Object(i) => {
                     (model.objects.get(usize::try_from(i).ok()?)?, None)
                 }
-                crate::canvas::target::TargetId::Leaf(i) => {
+                pdfcer_gui_base::canvastarget::TargetId::Leaf(i) => {
                     let leaf = model.leaves.get(usize::try_from(i).ok()?)?;
                     (&leaf.object, Some(leaf.containment.len()))
                 }
@@ -120,7 +120,7 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
     // It is keyed on the `TargetId`, so a depth measured for `leaves[7]` is
     // never claimed by a selection of `objects[7]`. A page has two index
     // spaces, so a bare integer key would let one answer the other.
-    let text = match crate::canvas::depth::taken(ui.ctx(), page, first) {
+    let text = match pdfcer_gui_base::pickdepth::taken(ui.ctx(), page, first) {
         Some(depth) => t::selection_with_depth(&text, depth.taken + 1, depth.of),
         None => text,
     };
@@ -151,7 +151,7 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
 fn with_part(
     doc: &OpenDoc,
     page: usize,
-    first: crate::canvas::target::TargetId,
+    first: pdfcer_gui_base::canvastarget::TargetId,
     line: String,
 ) -> (String, Option<&'static str>) {
     use crate::canvas::selection::SelectionLevel;

@@ -156,7 +156,7 @@ pub(crate) fn record_edit_text_refusal(
     let engine_split = engine_says_split(error);
     let one_operator = one_operator && !engine_split;
     let missing = missing_character(error);
-    let typed = crate::canvas::textedit::last_commit().filter(|c| c.page == page && c.run == run);
+    let typed = pdfcer_gui_textedit::last_commit().filter(|c| c.page == page && c.run == run);
     let char_kind = refused_char_kind(error, typed.as_ref());
     let two_ways = matches!(
         char_kind,
@@ -240,7 +240,7 @@ pub(crate) fn record_edit_text_refusal(
         // edit, owned by the function that planned it, not by the router that
         // dispatched it.
         //
-        // [`Committing`]: crate::canvas::textedit::Committing
+        // [`Committing`]: pdfcer_gui_textedit::Committing
         crate::panels::properties::refusedchar::record(
             page, run, character, base_font, two_ways, typed,
         );
@@ -265,7 +265,7 @@ fn missing_character(error: &pdfcer_core::text_edit::EditError) -> Option<(char,
 /// code shows a ligature.
 fn refused_char_kind(
     error: &pdfcer_core::text_edit::EditError,
-    typed: Option<&crate::canvas::textedit::Committing>,
+    typed: Option<&pdfcer_gui_textedit::Committing>,
 ) -> Option<crate::text::textedit::RefusedCharacter> {
     use crate::text::textedit::RefusedCharacter;
     use pdfcer_core::text_edit::RInvTrigger;
@@ -296,7 +296,7 @@ fn offer_workaround(page: usize, run: usize, error: &pdfcer_core::text_edit::Edi
     let Some(offered) = error.workaround() else {
         return;
     };
-    let typed = crate::canvas::textedit::last_commit().filter(|c| c.page == page && c.run == run);
+    let typed = pdfcer_gui_textedit::last_commit().filter(|c| c.page == page && c.run == run);
     if let Some(typed) = typed {
         workaround::record(typed, offered);
     }

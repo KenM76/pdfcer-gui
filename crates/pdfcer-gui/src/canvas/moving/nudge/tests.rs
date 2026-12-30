@@ -37,10 +37,11 @@
 #![cfg(test)]
 
 use super::*;
-use crate::app::actions::VectorAction;
 use crate::canvas::selection::{AnnotSelection, AnnotTarget, ClickHit};
-use crate::canvas::{target::TargetId, targetstub::StubTargets};
+use crate::canvas::targetstub::StubTargets;
 use egui::{Event, Key, Modifiers, RawInput};
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::subactions::VectorAction;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Rect as PageRect;
 
@@ -368,7 +369,7 @@ fn a_real_focused_text_field_keeps_its_arrow_keys() {
         // draft, and what is being proved is that the WIDGET half is reachable
         // at all. D1 shipped because its test could not reach it.
         text_focused = ui.ctx().text_edit_focused();
-        composing_now = crate::canvas::textedit::composing(ui.ctx());
+        composing_now = pdfcer_gui_textedit::composing(ui.ctx());
         keys(
             ui.ctx(),
             &Frame {
@@ -408,12 +409,12 @@ fn a_canvas_draft_keeps_its_arrow_keys() {
 
     // Frame 1: begin composing on the canvas — no widget, no focus.
     let _ = ctx.run_ui(RawInput::default(), |ui| {
-        crate::canvas::textedit::store(
+        pdfcer_gui_textedit::store(
             ui.ctx(),
-            crate::canvas::textedit::Draft {
+            pdfcer_gui_textedit::Draft {
                 page: 0,
-                kind: crate::canvas::textedit::TextEditKind::Add,
-                anchor: crate::canvas::textedit::Anchor::Origin { x: 10.0, y: 10.0 },
+                kind: pdfcer_gui_textedit::TextEditKind::Add,
+                anchor: pdfcer_gui_textedit::Anchor::Origin { x: 10.0, y: 10.0 },
                 // ui-text-exempt: a test fixture's half-typed word.
                 text: "SHEE".to_owned(),
                 caret: 4,
@@ -431,7 +432,7 @@ fn a_canvas_draft_keeps_its_arrow_keys() {
         // egui CANNOT see. The assertion below is that this is false while the
         // operator is visibly mid-word, which is the whole of the gap.
         text_focused = ui.ctx().text_edit_focused();
-        composing_now = crate::canvas::textedit::composing(ui.ctx());
+        composing_now = pdfcer_gui_textedit::composing(ui.ctx());
         keys(
             ui.ctx(),
             &Frame {
@@ -477,11 +478,12 @@ fn a_locked_mark_refuses_and_says_why() {
         &selection,
     );
     assert!(actions.is_empty(), "the document forbids it: {actions:?}");
-    let said = crate::app::actions::last_edit_disclosure(0).expect("a refusal owes a sentence");
+    let said = pdfcer_gui_base::editdisclosure::last_edit_disclosure(0)
+        .expect("a refusal owes a sentence");
     assert!(
         said.notes
             .iter()
-            .any(|n| n == crate::text::arrange::locked_cannot_move()),
+            .any(|n| n == pdfcer_gui_base::text::arrange::locked_cannot_move()),
         "the status row must carry the lock sentence: {:?}",
         said.notes
     );
@@ -681,7 +683,7 @@ fn an_empty_selection_says_nothing_and_page_content_takes_the_drag_path() {
     let ctx = egui::Context::default();
     let page = test_page(612.0, 792.0, 0);
 
-    crate::app::actions::record_notes(0, Vec::new());
+    pdfcer_gui_base::editdisclosure::record_notes(0, Vec::new());
     let actions = nudged(
         &ctx,
         arrows(Key::ArrowUp, Modifiers::NONE, 1),
@@ -691,7 +693,7 @@ fn an_empty_selection_says_nothing_and_page_content_takes_the_drag_path() {
     );
     assert!(actions.is_empty());
     assert!(
-        crate::app::actions::last_edit_disclosure(0).is_none_or(|d| d.notes.is_empty()),
+        pdfcer_gui_base::editdisclosure::last_edit_disclosure(0).is_none_or(|d| d.notes.is_empty()),
         "a stray arrow with nothing selected must not narrate"
     );
 
@@ -725,11 +727,12 @@ fn a_frame_with_no_page_declines_with_a_sentence() {
         &selection,
     );
     assert!(actions.is_empty(), "{actions:?}");
-    let said = crate::app::actions::last_edit_disclosure(0).expect("a refusal owes a sentence");
+    let said = pdfcer_gui_base::editdisclosure::last_edit_disclosure(0)
+        .expect("a refusal owes a sentence");
     assert!(
         said.notes
             .iter()
-            .any(|n| n == crate::text::arrange::degenerate_page()),
+            .any(|n| n == pdfcer_gui_base::text::arrange::degenerate_page()),
         "{:?}",
         said.notes
     );
@@ -749,7 +752,8 @@ fn a_held_arrow_that_refuses_reports_once() {
         &selection,
     );
     assert!(actions.is_empty(), "{actions:?}");
-    let said = crate::app::actions::last_edit_disclosure(0).expect("a refusal owes a sentence");
+    let said = pdfcer_gui_base::editdisclosure::last_edit_disclosure(0)
+        .expect("a refusal owes a sentence");
     assert_eq!(
         said.notes.len(),
         1,

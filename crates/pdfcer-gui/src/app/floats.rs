@@ -46,7 +46,7 @@ impl PdfcerApp {
         };
         let host = shell
             .as_ref()
-            .map(|s| crate::shell::menus::MenuHost::new(s, commands, &conditions));
+            .map(|s| pdfcer_gui_chrome::menuhost::MenuHost::new(s, commands, &conditions));
 
         let mut tokens: Vec<(
             egui_shell::dock::PanelId,

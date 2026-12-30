@@ -25,9 +25,9 @@
 use pdfcer_gui_base::fieldset::FieldSet;
 use pdfcer_model::object::ObjId;
 
-use crate::app::actions::Action;
-use crate::app::state::SelectedField;
 use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::SelectedField;
 
 /// What the decision reads.
 pub(crate) struct Ask<'a> {
@@ -63,10 +63,8 @@ pub(crate) fn route<'a>(ask: &Ask<'a>) -> Route<'a> {
             return Route::FieldRefused(field);
         }
         return Route::Fields(
-            crate::app::actions::forms::FieldAction::delete_selected(
-                ask.field_set.all(Some(field)),
-            )
-            .map(Action::Field),
+            pdfcer_gui_forms::actions::FieldAction::delete_selected(ask.field_set.all(Some(field)))
+                .map(Action::Field),
         );
     }
     if ask.author_markup

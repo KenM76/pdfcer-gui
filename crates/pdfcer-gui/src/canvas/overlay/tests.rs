@@ -17,7 +17,7 @@ fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
     use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget, SelectionState};
     use pdfcer_model::object::ObjId;
 
-    let map = crate::canvas::mapping::PageMapping::new(
+    let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
         Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
         (600.0, 800.0),
         1.0,
@@ -64,7 +64,7 @@ fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
 #[test]
 fn nothing_selected_has_no_ghost_box() {
     use crate::canvas::selection::SelectionState;
-    let map = crate::canvas::mapping::PageMapping::new(
+    let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
         Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
         (600.0, 800.0),
         1.0,

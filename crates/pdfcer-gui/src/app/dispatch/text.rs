@@ -45,7 +45,7 @@ pub(crate) fn dispatch(
         "edit.paragraphs_page" => paragraphs_page(app, ctx),
         "edit.paragraph_here" => {
             if let Status::Open(doc) = &app.status {
-                crate::canvas::textedit::promote::here::toggle(ctx, doc);
+                pdfcer_gui_textedit::promote::here::toggle(ctx, doc);
             }
         }
         _ => arm(app, ctx, id),
@@ -54,8 +54,8 @@ pub(crate) fn dispatch(
 
 /// Flip whether a click opens a whole paragraph, live and persisted.
 fn paragraphs(app: &mut crate::app::PdfcerApp, ctx: &egui::Context) {
-    let on = !crate::canvas::textedit::promote::enabled(ctx);
-    crate::canvas::textedit::promote::set_enabled(ctx, on);
+    let on = !pdfcer_gui_textedit::promote::enabled(ctx);
+    pdfcer_gui_textedit::promote::set_enabled(ctx, on);
     app.prefs.open_paragraphs = on;
     let _ = app.prefs.save();
 }
@@ -69,9 +69,9 @@ fn paragraphs_page(app: &mut crate::app::PdfcerApp, ctx: &egui::Context) {
     let Status::Open(doc) = &app.status else {
         return;
     };
-    let promote = crate::canvas::textedit::promote::enabled_on;
+    let promote = pdfcer_gui_textedit::promote::enabled_on;
     let on = !promote(ctx, doc.serial, doc.view.page_index);
-    crate::canvas::textedit::promote::set_pages(ctx, doc.serial, &pages, on);
+    pdfcer_gui_textedit::promote::set_pages(ctx, doc.serial, &pages, on);
 }
 
 /// Arm the caret, or decline because this stance cannot author content.
@@ -79,9 +79,9 @@ fn arm(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id: &str) {
     match id {
         "edit.text" | "edit.add_text" | "markup.add_text" => {
             let kind = if id == "edit.text" {
-                crate::canvas::textedit::TextEditKind::Edit
+                pdfcer_gui_textedit::TextEditKind::Edit
             } else {
-                crate::canvas::textedit::TextEditKind::Add
+                pdfcer_gui_textedit::TextEditKind::Add
             };
             if app.capabilities().edit_content {
                 // Both ids arm the caret directly — two doors into one
@@ -116,30 +116,30 @@ fn reflow(ctx: &egui::Context, status: &Status, actions: &mut Vec<Action>) {
         decline("no-document", ReflowRefusal::NeedsCaret);
         return;
     };
-    let Some(draft) = crate::canvas::textedit::read(ctx) else {
+    let Some(draft) = pdfcer_gui_textedit::read(ctx) else {
         decline("no-caret", ReflowRefusal::NeedsCaret);
         return;
     };
     let run = match draft.anchor {
-        crate::canvas::textedit::Anchor::Run { run, .. } => run,
+        pdfcer_gui_textedit::Anchor::Run { run, .. } => run,
         // The paragraph itself is open. An edited one is re-wrapped by its own
         // commit (`edit_block_text` sets it to its box), so committing it IS
         // the reflow; an unedited one is reflowed by number.
-        crate::canvas::textedit::Anchor::Block {
+        pdfcer_gui_textedit::Anchor::Block {
             block,
             ref original,
             recognised: false,
             ..
         } => {
             if draft.text == *original {
-                crate::canvas::textedit::abandon(ctx);
+                pdfcer_gui_textedit::abandon(ctx);
                 push(actions, draft.page, block, "paragraph");
             } else {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     format!("reflow-by-commit page={} block={block}", draft.page)
                 });
-                crate::canvas::textedit::settle(ctx, actions);
+                pdfcer_gui_textedit::settle(ctx, actions);
             }
             return;
         }
@@ -148,7 +148,7 @@ fn reflow(ctx: &egui::Context, status: &Status, actions: &mut Vec<Action>) {
             return;
         }
     };
-    let Some(block) = crate::canvas::textedit::reflow::block_of_run(doc, draft.page, run) else {
+    let Some(block) = pdfcer_gui_textedit::reflow::block_of_run(doc, draft.page, run) else {
         decline("run-not-in-a-block", ReflowRefusal::NoBlock);
         return;
     };

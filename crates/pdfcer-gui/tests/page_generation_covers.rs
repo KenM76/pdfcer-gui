@@ -195,9 +195,9 @@ fn an_annotation_edit_does_not_move_the_generation() {
     // `#[non_exhaustive]`-adjacent in practice — a variant gaining a field
     // breaks a literal here and not the shell — and the helper is what the
     // operator's gesture actually produces.
-    let spec = pdfcer_gui::canvas::markup::spec_default_pen(
-        pdfcer_gui::canvas::markup::MarkupKind::Rectangle,
-        &pdfcer_gui::canvas::markup::Geometry::Band {
+    let spec = pdfcer_gui_annots::markup::spec_default_pen(
+        pdfcer_gui_annots::markup::MarkupKind::Rectangle,
+        &pdfcer_gui_annots::markup::Geometry::Band {
             start: (50.0, 50.0),
             end: (150.0, 120.0),
         },

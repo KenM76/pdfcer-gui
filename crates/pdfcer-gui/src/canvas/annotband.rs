@@ -10,11 +10,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/annotband.md`.
 
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
 use crate::canvas::marquee::Combine;
-use crate::canvas::pick::PickFilter;
 use crate::canvas::selection::SelectionState;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::pick::PickFilter;
 
 /// Combine a completed select band's annotations into `selection`.
 ///
@@ -39,9 +39,9 @@ pub fn band_select(
     let caught = hits.len();
     let kept = if !selection.entries().is_empty() {
         if caught > 0 {
-            crate::app::actions::record_note(
+            pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
-                crate::text::pick::annotations_left_out(caught),
+                pdfcer_gui_base::text::pick::annotations_left_out(caught),
             );
         }
         "content"
@@ -51,7 +51,7 @@ pub fn band_select(
         selection.band_annots(hits, crate::canvas::marquee::merge(combine));
         "annots"
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "annot-band page={page} caught={caught} merge={} crossing={crossing} kept={kept} \

@@ -39,7 +39,7 @@ use pdfcer_annot::annot::page_annotations;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Page;
 
-use crate::canvas::mapping::{annot_canvas_rect, oriented_canvas_quad};
+use pdfcer_gui_base::canvasmapping::{annot_canvas_rect, oriented_canvas_quad};
 
 pub use pdfcer_gui_base::annotkind::AnnotKind;
 
@@ -139,7 +139,7 @@ pub fn selectable_on(
             // re-deciding what counts as upright. The unturned path is then
             // bit-for-bit the code it has always been, which is why this change
             // cannot regress the 99 % of annotations nobody has rotated.
-            oriented: crate::canvas::annotquad::oriented(view, &annot)
+            oriented: pdfcer_gui_base::annotquad::oriented(view, &annot)
                 .filter(|q| !q.is_upright())
                 .and_then(|q| oriented_canvas_quad(q.corners, page)),
         });
@@ -239,7 +239,7 @@ fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 /// crossing band those it touches. `rect` is in canvas space.
 #[must_use]
 pub fn in_band(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
     rect: Rect,
     crossing: bool,
@@ -247,7 +247,7 @@ pub fn in_band(
     let Some(page) = doc.pages.get(page_index) else {
         return Vec::new();
     };
-    let ce = crate::panels::comments::model::ce_dimension_annots(&doc.session);
+    let ce = pdfcer_gui_annots::comments::model::ce_dimension_annots(&doc.session);
     let view = doc.session.view();
     selectable_on(
         &view,
@@ -277,11 +277,11 @@ pub fn in_band(
 /// class's row, and for a link Edit, where a link is not followed.
 #[must_use]
 pub fn pickable(
-    pick: &crate::canvas::pick::PickFilter,
-    caps: &crate::app::modes::Capabilities,
+    pick: &pdfcer_gui_base::pick::PickFilter,
+    caps: &pdfcer_gui_base::modecapability::Capabilities,
     target: &AnnotTarget,
 ) -> bool {
-    use crate::canvas::pick::PickClass;
+    use pdfcer_gui_base::pick::PickClass;
     let class = PickClass::of_annot_subtype(target.kind, &target.subtype);
     pick.allows(class) && (class != PickClass::Link || caps.edit_content)
 }
@@ -289,19 +289,19 @@ pub fn pickable(
 /// **Which annotation is under `point`** — the whole question, in one call.
 #[must_use]
 pub fn under_pointer(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
     point: Pos2,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
 ) -> Option<AnnotSelection> {
     let page = doc.pages.get(page_index)?;
-    let ce = crate::panels::comments::model::ce_dimension_annots(&doc.session);
+    let ce = pdfcer_gui_annots::comments::model::ce_dimension_annots(&doc.session);
     // The ce dimensions' ACTUAL INK, so that a click inside a dimension's
     // bounding box but not on it reaches the drawing underneath. See [`hit`]'s
     // header for the operator's report and the argument; the shapes come from
     // the same segment function the dimension is DRAWN from, so what is
     // clickable and what is visible cannot drift apart.
-    let mut shapes = crate::canvas::dimdrag::annot_shapes(doc, &ce);
+    let mut shapes = pdfcer_gui_measure::dimdrag::annot_shapes(doc, &ce);
     // Every other markup's drawn ink, so an unfilled box or a line does not
     // claim the paper inside its `/Rect` from a markup underneath it.
     for (id, segments) in super::markshape::markup_shapes(doc, page) {
@@ -318,8 +318,8 @@ pub fn under_pointer(
     let on_text = |c: &Candidate| {
         c.target.kind == AnnotKind::CeDimension
             && c.outline.expand(tolerance).contains(point)
-            && crate::canvas::dimlabel::canvas_quad_of(doc, page, c.target.id)
-                .is_some_and(|q| crate::canvas::dimlabel::inside(q, point, tolerance))
+            && pdfcer_gui_measure::dimlabel::canvas_quad_of(doc, page, c.target.id)
+                .is_some_and(|q| pdfcer_gui_measure::dimlabel::inside(q, point, tolerance))
     };
     hit_where(&candidates, |c| c.claims(point, tolerance) || on_text(c))
 }
@@ -607,8 +607,7 @@ mod tests {
     /// An annotation on a hidden layer is not drawn, so it is not offered.
     #[test]
     fn an_annotation_on_a_hidden_layer_is_not_selectable() {
-        let path =
-            crate::panels::objects::test_support::engine_fixture("layers/ocmd-membership.pdf");
+        let path = pdfcer_gui_base::opendoc::fixtures::engine_fixture("layers/ocmd-membership.pdf");
         let doc = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
         let pages = pdfcer_model::page_tree::pages(&doc).expect("a page tree");
         let view = doc.view();

@@ -6,7 +6,7 @@ use pdfcer_model::page_tree::Page;
 use pdfcer_vector::{Matrix, Point as PagePoint};
 
 use super::measure::on_canvas;
-use super::{Declined, Measured, leftout};
+use super::{Declined, Measured};
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;
 use pdfcer_gui_moves::text::panels::align as t;
@@ -54,7 +54,8 @@ pub(super) fn moves(
         return None;
     }
     let provider = doc.page_objects()?;
-    let mut leaves = leftout::by_drawing(provider.page_objects(), leaves, |v| v.0);
+    let mut leaves =
+        pdfcer_gui_moves::leftout::by_drawing(provider.page_objects(), leaves, |v| v.0);
     let notes = m.left_out.notes();
     let page = m.page;
     // The engine moves page objects, or the parts of one drawing, in one

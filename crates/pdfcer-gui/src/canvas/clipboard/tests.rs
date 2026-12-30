@@ -28,7 +28,7 @@ fn a_cut_that_cannot_delete_does_not_copy_either() {
     use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
 
     let ctx = egui::Context::default();
-    let mut doc = crate::app::state::open_local_fixture("certified-comments.pdf");
+    let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("certified-comments.pdf");
     let page = doc.pages.first().expect("the fixture has a page");
     let square = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id)
         .into_iter()
@@ -100,10 +100,10 @@ const EVERYTHING: &str = "annots-with-everything.pdf";
 
 /// Open the fixture with the annotation at `/Annots` position `index`
 /// selected, exactly as a click on the canvas would leave it.
-fn with_annot_selected(index: usize) -> crate::app::state::OpenDoc {
+fn with_annot_selected(index: usize) -> pdfcer_gui_base::opendoc::OpenDoc {
     use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
 
-    let mut doc = crate::app::state::open_local_fixture(EVERYTHING);
+    let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(EVERYTHING);
     let page = doc.pages.first().expect("the fixture has a page");
     let annots = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id);
     let annot = annots.get(index).expect("the fixture has this annotation");
@@ -242,7 +242,7 @@ fn cutting_a_sticky_note_deletes_the_one_it_copied() {
          must return the comment, not leave them pressing it twice. Got {actions:?}"
     );
     match actions.first() {
-        Some(Action::Annot(crate::app::actions::annot::AnnotAction::Delete { page, id })) => {
+        Some(Action::Annot(pdfcer_gui_base::annotaction::AnnotAction::Delete { page, id })) => {
             assert_eq!(*page, 0);
             assert_eq!(
                 *id, expected,
@@ -265,8 +265,9 @@ fn the_annotation_survives_the_clips_own_serialisation() {
     let mut actions = Vec::new();
     paste(&ctx, 0, None, &mut actions).expect("it pastes");
 
-    let Some(Action::Vector(crate::app::actions::VectorAction::PasteObjects { clip, .. })) =
-        actions.first()
+    let Some(Action::Vector(pdfcer_gui_base::subactions::VectorAction::PasteObjects {
+        clip, ..
+    })) = actions.first()
     else {
         panic!("an annotation clip pastes through paste_objects, got {actions:?}");
     };
@@ -282,7 +283,7 @@ fn the_annotation_survives_the_clips_own_serialisation() {
 
 /// Open the fixture with every annotation at `indices` selected, as Shift+clicks
 /// would leave them.
-fn with_annots_selected(indices: &[usize]) -> crate::app::state::OpenDoc {
+fn with_annots_selected(indices: &[usize]) -> pdfcer_gui_base::opendoc::OpenDoc {
     let (first, rest) = indices.split_first().expect("at least one index");
     let mut doc = with_annot_selected(*first);
     for &index in rest {
@@ -321,8 +322,10 @@ fn cutting_several_annotations_is_one_delete() {
     let mut actions = Vec::new();
     cut(&ctx, &doc, &mut actions).expect("three annotations cut");
     let [
-        Action::Annot(crate::app::actions::annot::AnnotAction::DeleteMany {
-            ids, kept_locked, ..
+        Action::Annot(pdfcer_gui_base::annotaction::AnnotAction::DeleteMany {
+            ids,
+            kept_locked,
+            ..
         }),
     ] = actions.as_slice()
     else {

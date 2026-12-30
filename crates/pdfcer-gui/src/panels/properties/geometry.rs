@@ -10,8 +10,8 @@ use pdfcer_vector::{Matrix, Point};
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;
 use crate::canvas::resizing;
-use crate::canvas::target::TargetId;
 use crate::text::panels::properties as t;
+use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::entry;
 
 /// The `ui-rect` region this section publishes, so a driven check can find the
@@ -496,7 +496,7 @@ pub fn section(
                 doc.page_objects().as_deref(),
                 pivot,
                 factors,
-                !crate::canvas::scaling::read(ui.ctx()).scale_stroke_width,
+                !pdfcer_gui_base::scaling::read(ui.ctx()).scale_stroke_width,
             );
             match planned {
                 Ok(action) => steps.push(action),

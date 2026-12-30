@@ -7,7 +7,7 @@ use pdfcer_gui_base::newcomment::NewComment;
 
 use crate::app::prefs::Prefs;
 use crate::app::state::OpenDoc;
-use crate::canvas::markup::pen::Pen;
+use pdfcer_gui_annots::markup::pen::Pen;
 
 /// Author `comment` in the pen's colour and opacity for its kind.
 pub(super) fn apply(doc: &mut OpenDoc, prefs: &Prefs, pen: Pen, comment: NewComment) {

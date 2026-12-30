@@ -30,7 +30,10 @@
 //
 
 use super::*;
-use crate::app::state::{FOUR_PAGES, OpenDoc, ROTATED_TEXT, open_fixture, open_local_fixture};
+use pdfcer_gui_base::opendoc::{
+    OpenDoc,
+    fixtures::{FOUR_PAGES, ROTATED_TEXT, open_fixture, open_local_fixture},
+};
 
 /// Run `body` against page 0 of a fixture, with the real extraction.
 fn on_page<R>(body: impl FnOnce(&PageContext<'_>) -> R) -> R {
@@ -96,7 +99,7 @@ fn on_string(ctx: &PageContext<'_>, word: &str, fraction: f32) -> Pos2 {
         along.mul_add(dir.0, (first.size * 0.25).mul_add(up.0, first.x)),
         along.mul_add(dir.1, (first.size * 0.25).mul_add(up.1, first.y)),
     );
-    crate::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
 }
 
 // =======================================================================
@@ -259,14 +262,16 @@ fn the_cursor_is_told_which_way_the_text_under_it_runs() {
         );
 
         // Ordinary text needs no answer, and blank paper must not be given one.
-        let on_horizontal = crate::viewer::pdf_space_to_canvas(egui::pos2(80.0, 703.0), ctx.page)
-            .expect("a real page projects");
+        let on_horizontal =
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(80.0, 703.0), ctx.page)
+                .expect("a real page projects");
         assert!(
             tilt_at(ctx, on_horizontal).is_none(),
             "horizontal text asked the cursor to turn"
         );
-        let blank = crate::viewer::pdf_space_to_canvas(egui::pos2(400.0, 310.0), ctx.page)
-            .expect("a real page projects");
+        let blank =
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(400.0, 310.0), ctx.page)
+                .expect("a real page projects");
         assert!(
             tilt_at(ctx, blank).is_none(),
             "blank paper asked the cursor to turn"
@@ -300,7 +305,7 @@ fn first_glyph_centre(ctx: &PageContext<'_>) -> Pos2 {
         .expect("the fixture's page draws glyphs");
     let g = run.glyphs.first().expect("checked non-empty");
     let pdf = egui::pos2(g.x + g.advance / 2.0, g.y + g.size * 0.25);
-    crate::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
 }
 
 // =======================================================================
@@ -554,7 +559,7 @@ fn overshooting_the_end_of_a_line_keeps_the_selection() {
     on_rotated_page(|ctx| {
         let from = on_string(ctx, "HORIZONTAL", 0.02);
         for x in [170.0_f32, 200.0] {
-            let to = crate::viewer::pdf_space_to_canvas(egui::pos2(x, 703.0), ctx.page)
+            let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(x, 703.0), ctx.page)
                 .expect("a real page projects");
             assert!(
                 hit(&model(ctx), ctx, to).is_none(),
@@ -575,7 +580,7 @@ fn overshooting_the_end_of_a_line_keeps_the_selection() {
 fn the_clamp_finds_the_furthest_text_the_drag_passed_not_the_nearest() {
     on_rotated_page(|ctx| {
         let from = on_string(ctx, "HORIZONTAL", 0.02);
-        let to = crate::viewer::pdf_space_to_canvas(egui::pos2(580.0, 703.0), ctx.page)
+        let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(580.0, 703.0), ctx.page)
             .expect("a real page projects");
         assert!(hit(&model(ctx), ctx, to).is_none());
         let swept = drag(ctx, from, to).expect("the sweep cancelled itself");
@@ -593,7 +598,7 @@ fn the_clamp_finds_the_furthest_text_the_drag_passed_not_the_nearest() {
 fn a_sweep_begun_off_the_text_still_selects_nothing() {
     on_rotated_page(|ctx| {
         let blank = |x: f32, y: f32| {
-            crate::viewer::pdf_space_to_canvas(egui::pos2(x, y), ctx.page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(x, y), ctx.page)
                 .expect("a real page projects")
         };
         assert!(drag(ctx, blank(560.0, 60.0), blank(580.0, 60.0)).is_none());

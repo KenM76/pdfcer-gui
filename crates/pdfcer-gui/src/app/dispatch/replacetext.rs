@@ -8,7 +8,7 @@
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::canvas::markup::text::{Refusal, TextMarkKind, mark};
+use pdfcer_gui_annots::markup::text::{Refusal, TextMarkKind, mark};
 
 /// The one id this module owns.
 pub(crate) const ID: &str = "markup.replace_text"; // ui-text-exempt: a command id, never displayed

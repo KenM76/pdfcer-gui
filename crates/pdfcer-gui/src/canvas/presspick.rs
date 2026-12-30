@@ -26,12 +26,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/presspick.md`.
 
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::PickFilter;
 use crate::canvas::selection::{Selection, SelectionState};
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::pick::PickFilter;
 
 /// `egui::Memory` key for *did the press that began this gesture change what is
 /// selected?*
@@ -147,7 +147,7 @@ pub(super) fn at_press(
                 point,
                 map,
                 pick,
-                crate::canvas::smart::scope(ctx, page_index),
+                pdfcer_gui_base::smartselect::scope(ctx, page_index),
             )
         });
         let Some(object) = hit else {
@@ -170,7 +170,7 @@ fn take(
     map: &PageMapping,
     page_index: usize,
     point: egui::Pos2,
-    object: crate::canvas::target::TargetId,
+    object: pdfcer_gui_base::canvastarget::TargetId,
 ) -> bool {
     if let Some(entered) = selection.entered_object()
         && entered.object == object
@@ -214,7 +214,7 @@ fn take(
 fn holds_part(
     selection: &SelectionState,
     page: usize,
-    object: crate::canvas::target::TargetId,
+    object: pdfcer_gui_base::canvastarget::TargetId,
     part: usize,
 ) -> bool {
     selection.level() == crate::canvas::selection::SelectionLevel::Part
@@ -250,7 +250,7 @@ fn covers(
 ) -> bool {
     let grabbable = crate::canvas::pressing::grabbable(ctx, doc, map, selection);
     let grip = grabbable.bounds.and_then(|f| {
-        crate::canvas::handles::grip_at_in(f, point, crate::canvas::handles::GripSet::all())
+        pdfcer_gui_base::handles::grip_at_in(f, point, pdfcer_gui_base::handles::GripSet::all())
     });
     let Some(grip) = grip else {
         return false;
@@ -275,7 +275,7 @@ fn covers(
     // no visible affordance of its own — it is "anywhere inside" — which is
     // exactly why it is the one that can be claimed by mistake, and the only
     // one worth asking a second question about.
-    if !matches!(grip, crate::canvas::handles::Grip::Move) {
+    if !matches!(grip, pdfcer_gui_base::handles::Grip::Move) {
         return true;
     }
     // **…and for page CONTENT, inside the box is not the same as on the
@@ -303,8 +303,8 @@ fn covers(
             map,
             page_index,
             point,
-            crate::canvas::pick::PickFilter::all(),
+            pdfcer_gui_base::pick::PickFilter::all(),
             // As in `pressing::look`: the same scope the click resolves in.
-            crate::canvas::smart::scope(ctx, page_index),
+            pdfcer_gui_base::smartselect::scope(ctx, page_index),
         )
 }

@@ -21,7 +21,7 @@ mod measure;
 mod nodes;
 
 pub use commit::shift;
-pub use handles::{publish_box, show as show_handles};
+pub use handles::show as show_handles;
 pub use measure::{Measured, measure};
 
 /// The panel's whole extent.

@@ -5,13 +5,14 @@
 
 use egui::{Rect, Ui};
 
-use super::{grid, guides, handles, markup, measure, ocrlayer, overlay, pageboxes};
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::markup::pen::Pen;
-use crate::canvas::measure::Resolved;
+use super::{grid, guides, ocrlayer, overlay, pageboxes};
 use crate::canvas::selection::SelectionState;
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_annots::markup::pen::Pen;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::handles;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_measure::measure::Resolved;
 
 /// Everything the painting pass needs, and nothing else.
 pub(super) struct Frame<'a> {
@@ -76,7 +77,7 @@ pub(super) struct Frame<'a> {
     pub dimension_preview: Option<&'a [(pdfcer_vector::Point, pdfcer_vector::Point)]>,
     /// The engine's bake of the same dragged dimension, drawn in place of
     /// [`Self::dimension_preview`] whenever `canvas::dimpreview` can paint it.
-    pub dimension_baked: Option<&'a crate::canvas::dimpreview::Baked>,
+    pub dimension_baked: Option<&'a pdfcer_gui_measure::dimpreview::Baked>,
     /// **A markup shape being reshaped, as the page-space segments it
     /// would be drawn as on release** — `Pass 255.0`.
     ///
@@ -114,7 +115,7 @@ pub(super) struct Frame<'a> {
     /// alpha"*.
     pub rotate_ghost: Option<f32>,
     /// The markup band, if one would commit.
-    pub band: Option<markup::band::Preview>,
+    pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
     /// The lines a text-following highlight would cover, in canvas space.
     ///
     /// A separate slot from [`Self::band`] and never `Some` beside it: the
@@ -133,7 +134,7 @@ pub(super) struct Frame<'a> {
     /// The pointer, in screen space, if it is over the window at all.
     pub screen_pos: Option<egui::Pos2>,
     /// The find results, for the highlight wash.
-    pub find: &'a crate::find::FindState,
+    pub find: &'a pdfcer_gui_textedit::find::FindState,
     /// The text sweep's own selection, if there is one.
     pub text_selection: Option<&'a crate::canvas::textsel::TextSelection>,
     /// What the measure tool would snap to under the pointer.
@@ -418,11 +419,11 @@ pub(super) fn draw(
     if let Some(radians) = f.rotate_ghost
         && let Some(bounds) = offer.bounds
     {
-        let centre = bounds.pivot(crate::canvas::handles::Grip::Rotate);
-        match widget_ghost.and(crate::canvas::widgetturn::target(&ctx, doc)) {
+        let centre = bounds.pivot(pdfcer_gui_base::handles::Grip::Rotate);
+        match widget_ghost.and(pdfcer_gui_forms::canvas::widgetturn::target(&ctx, doc)) {
             Some(target) => overlay::draw_widget_turn_ghost(
                 &painter,
-                &crate::canvas::widgetturn::ghost_box(&target, map, bounds.bounds()),
+                &pdfcer_gui_forms::canvas::widgetturn::ghost_box(&target, map, bounds.bounds()),
                 centre,
                 radians,
             ),
@@ -462,13 +463,16 @@ pub(super) fn draw(
     // The linear ce dimension's text, where a press slides it alone. Not
     // drawn: the text itself is the affordance. Published so a driven check
     // aims at the text the engine placed rather than at a guess.
-    if let Some(q) = crate::canvas::dimlabel::screen_quad(ui.ctx(), doc, map, selection) {
-        crate::diag::ui_rect(crate::canvas::dimlabel::REGION, egui::Rect::from_points(&q));
+    if let Some(q) = pdfcer_gui_measure::dimlabel::screen_quad(ui.ctx(), doc, map, selection) {
+        pdfcer_gui_base::diag::ui_rect(
+            pdfcer_gui_measure::dimlabel::REGION,
+            egui::Rect::from_points(&q),
+        );
     }
-    let anchors = crate::canvas::dimdrag::vertices(doc, selection)
+    let anchors = pdfcer_gui_measure::dimdrag::vertices(doc, selection)
         .into_iter()
         .enumerate()
-        .map(|(index, c)| (crate::canvas::dimdrag::VERTEX_REGION, index, c))
+        .map(|(index, c)| (pdfcer_gui_measure::dimdrag::VERTEX_REGION, index, c))
         .chain(
             crate::canvas::annotnodes::nodes(doc, selection)
                 .into_iter()
@@ -482,15 +486,15 @@ pub(super) fn draw(
                 .map(|(index, c)| (crate::canvas::respan::END_REGION, index, c)),
         )
         .chain(
-            crate::canvas::dimext::grips_drawn(ui.ctx(), doc, selection)
+            pdfcer_gui_measure::dimext::grips_drawn(ui.ctx(), doc, selection)
                 .into_iter()
-                .map(|(end, c)| (crate::canvas::dimext::GRIP_REGION, end.index(), c)),
+                .map(|(end, c)| (pdfcer_gui_measure::dimext::GRIP_REGION, end.index(), c)),
         );
     for (region, index, centre) in anchors {
         let screen = map.to_screen(centre);
         let handle = egui::Rect::from_center_size(
             screen,
-            egui::Vec2::splat(crate::canvas::dimdrag::VERTEX_HANDLE_PT),
+            egui::Vec2::splat(pdfcer_gui_measure::dimdrag::VERTEX_HANDLE_PT),
         );
         // PUBLISHED, so a driven check can AIM at a corner.
         //
@@ -504,7 +508,7 @@ pub(super) fn draw(
         // Indexed, because *which* corner moved is the whole assertion: a drag
         // that reshapes the wrong vertex is a defect that looks exactly like a
         // working one until you compare the geometry.
-        crate::diag::ui_rect(&format!("{region}.{index}"), handle);
+        pdfcer_gui_base::diag::ui_rect(&format!("{region}.{index}"), handle);
         painter.rect_filled(handle, 0.0, ui.visuals().extreme_bg_color);
         painter.rect_stroke(
             handle,
@@ -601,7 +605,7 @@ pub(super) fn draw(
     // that decision was made two modules ago.
     let baked = f.dimension_baked.is_some_and(|preview| {
         doc.pages.get(page_index).is_some_and(|page| {
-            crate::canvas::dimpreview::paint(&painter, doc, page, map, clip, preview)
+            pdfcer_gui_measure::dimpreview::paint(&painter, doc, page, map, clip, preview)
         })
     });
     let dimension_segments = if baked { None } else { f.dimension_preview };
@@ -618,8 +622,8 @@ pub(super) fn draw(
         );
         for (a, b) in segments {
             let (Some(sa), Some(sb)) = (
-                crate::canvas::measure::page_to_screen(*a, page, map),
-                crate::canvas::measure::page_to_screen(*b, page, map),
+                pdfcer_gui_measure::measure::page_to_screen(*a, page, map),
+                pdfcer_gui_measure::measure::page_to_screen(*b, page, map),
             ) else {
                 continue;
             };
@@ -640,11 +644,12 @@ pub(super) fn draw(
     // dimension itself, rendered with no marking of any kind.
     if let Some(candidate) = f.vertex_snap
         && let Some(page) = doc.pages.get(page_index)
-        && let Some(screen) = crate::canvas::measure::page_to_screen(candidate.point, page, map)
+        && let Some(screen) =
+            pdfcer_gui_measure::measure::page_to_screen(candidate.point, page, map)
     {
-        let colour = crate::canvas::snap::snap_indicator_tint(ui.ctx())
+        let colour = pdfcer_gui_base::snapmark::snap_indicator_tint(ui.ctx())
             .unwrap_or_else(|| egui_shell::theme::Theme::canvas_selection_ink(ui.ctx()));
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
             // The marker's screen position beside the pointer's, exactly as
@@ -664,18 +669,18 @@ pub(super) fn draw(
                 map.snap_tolerance(),
             )
         });
-        painter.extend(crate::canvas::snap::snap_marker_shapes(
+        painter.extend(pdfcer_gui_base::snapmark::snap_marker_shapes(
             screen,
             candidate.kind,
             colour,
-            crate::canvas::measure::SNAP_MARKER_PT,
+            pdfcer_gui_measure::measure::SNAP_MARKER_PT,
         ));
     }
     // Last, and over everything: the band IS the cursor for as long as it
     // exists, and a guide or an outline drawn over the shape being authored
     // would obscure the one thing the operator is aiming.
     if let Some(band) = f.band {
-        markup::band::draw_preview(&painter, map, band, pen);
+        pdfcer_gui_annots::markup::band::draw_preview(&painter, map, band, pen);
     }
     // The text-following highlight's preview — one wash per line the drag
     // crosses. `OPERATOR_REQUESTS.md` O54.
@@ -684,14 +689,14 @@ pub(super) fn draw(
     // feature reached by one tool, and a preview that changed colour depending
     // on whether the pointer had found text would read as two.
     if let Some(marks) = text_marks {
-        markup::band::draw_text_marks(&painter, map, marks, pen);
+        pdfcer_gui_annots::markup::band::draw_text_marks(&painter, map, marks, pen);
     }
     // …and the freehand trail, on the same argument and in the same layer: while
     // the button is down the stroke IS the cursor, and it is drawn from the
     // simplified point list the release will author rather than from the raw
     // input, so the mark does not visibly change shape at the moment it commits.
     if let Some(trail) = &f.ink_trail {
-        markup::ink::draw_preview(&painter, map, trail, pen);
+        pdfcer_gui_annots::markup::ink::draw_preview(&painter, map, trail, pen);
     }
     // …and the vertex run, which is drawn on EVERY frame the tool is armed
     // rather than only while a gesture is in flight — because for this family
@@ -706,14 +711,14 @@ pub(super) fn draw(
     // visible difference between the two tools before the commit. See
     // `markup::vertex::preview`.
     if let Some(kind) = active_tool.markup_kind().filter(|k| k.is_vertex()) {
-        markup::vertex::preview(
+        pdfcer_gui_annots::markup::vertex::preview(
             ui,
             doc.current_page(),
             page_index,
             kind,
             map,
             screen_pos.map(|p| {
-                markup::vertex::aim(
+                pdfcer_gui_annots::markup::vertex::aim(
                     ui.ctx(),
                     page_index,
                     kind,
@@ -762,9 +767,9 @@ pub(super) fn draw(
     // magnification. See `measure::page_to_screen`, which is now the one place
     // both hops happen.
     if let Some(kind) = active_tool.measure_kind() {
-        measure::preview(
+        pdfcer_gui_measure::measure::preview(
             ui,
-            measure::Preview {
+            pdfcer_gui_measure::measure::Preview {
                 doc,
                 page_index,
                 kind,
@@ -783,10 +788,10 @@ pub(super) fn draw(
     if active_tool.text_edit_kind().is_some()
         || crate::canvas::textedit::freetext::live(&ctx, active_tool)
     {
-        crate::canvas::textedit::paint::preview(
+        pdfcer_gui_textedit::paint::preview(
             ui,
             &ctx,
-            &crate::canvas::textedit::Preview {
+            &pdfcer_gui_textedit::Preview {
                 doc,
                 page_index,
                 map,
@@ -823,7 +828,7 @@ fn draw_chunks(
     page_index: usize,
 ) {
     fn declined(reason: crate::canvas::chunks::Declined) {
-        crate::diag::trace_changed("canvas-chunks", || {
+        pdfcer_gui_base::diag::trace_changed("canvas-chunks", || {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("canvas-chunks-declined reason={reason}")
         });
@@ -841,7 +846,7 @@ fn draw_chunks(
             // the vector handed to it — `overlay::draw_chunk_boxes` argues why,
             // and the driven check's falsification depends on it.
             let drawn = overlay::draw_chunk_boxes(painter, map, &boxes);
-            crate::diag::trace_changed("canvas-chunks", || {
+            pdfcer_gui_base::diag::trace_changed("canvas-chunks", || {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("canvas-chunks page={page_index} drawn={drawn}")
             });
@@ -938,7 +943,7 @@ fn draw_anchors(
     // and it is the same convention the gate enforces against `vector_edit`'s
     // funnel labels.
     fn declined(reason: &'static str) {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("canvas-anchors-declined reason={reason}")
         });
@@ -1059,22 +1064,22 @@ fn draw_anchors(
     let at_object_rung = selection.entered_object().is_none();
     if capped && (doc.view.show_points || !at_object_rung) {
         let note = if at_object_rung {
-            crate::text::status::too_many_anchors(
+            pdfcer_gui_base::text::status::too_many_anchors(
                 anchors.len(),
                 crate::canvas::overlay::MAX_UNSELECTED_ANCHORS,
             )
         } else {
-            crate::text::status::too_many_anchors_in_part(
+            pdfcer_gui_base::text::status::too_many_anchors_in_part(
                 anchors.len(),
                 crate::canvas::overlay::MAX_UNSELECTED_ANCHORS,
             )
         };
-        crate::app::actions::record_note(doc.edit_epoch, note);
+        pdfcer_gui_base::editdisclosure::record_note(doc.edit_epoch, note);
     }
     let points: Vec<(usize, egui::Pos2)> = anchors
         .into_iter()
         .filter_map(|(index, p)| {
-            crate::viewer::pdf_space_to_canvas(egui::pos2(p.x as f32, p.y as f32), page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(p.x as f32, p.y as f32), page)
                 .map(|c| (index, c))
         })
         .collect();

@@ -52,7 +52,7 @@ pub struct AnnotSelection {
     /// **Where the artwork ACTUALLY sits**, when that differs from
     /// [`Self::outline`] — the four corners of the appearance's placed
     /// `/BBox`, canvas space, in the artwork's own frame (see
-    /// `pdfcer_gui::canvas::annotquad`).
+    /// `pdfcer_gui_base::annotquad`).
     ///
     /// `None` for the overwhelmingly common unturned case **and** for any
     /// annotation with no usable appearance stream, and both mean the same

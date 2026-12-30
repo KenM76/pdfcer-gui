@@ -5,10 +5,10 @@
 
 use egui::Vec2;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::tool::CanvasTool;
 use crate::canvas::{deep, fit, offset, zoom};
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 /// **This frame's geometry**, as the placement decision needs it.
 pub(super) struct Geometry {

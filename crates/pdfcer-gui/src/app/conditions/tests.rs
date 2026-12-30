@@ -40,7 +40,7 @@ fn the_format_tab_is_called_selection_only_with_nothing_to_format() {
 #[test]
 fn the_history_conditions_follow_the_session() {
     use crate::app::actions::Action;
-    use crate::canvas::markup::{Geometry, MarkupKind};
+    use pdfcer_gui_annots::markup::{Geometry, MarkupKind};
 
     let ctx = egui::Context::default();
     let mut app = crate::app::tests::opened();
@@ -65,7 +65,7 @@ fn the_history_conditions_follow_the_session() {
     // One real edit through the real funnel.
     app.apply_actions(
         vec![Action::CommitMarkup {
-            pen: crate::canvas::markup::pen::Pen::default(),
+            pen: pdfcer_gui_annots::markup::pen::Pen::default(),
             page: 0,
             kind: MarkupKind::Rectangle,
             geometry: Geometry::Band {
@@ -108,9 +108,9 @@ fn the_history_conditions_follow_the_session() {
 /// `ALL` for both families rather than over a list written here.
 #[test]
 fn every_armable_tool_kind_reports_a_pressed_state() {
-    use crate::canvas::markup::MarkupKind;
-    use crate::canvas::measure::MeasureKind;
     use crate::canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_measure::measure::MeasureKind;
 
     let app = PdfcerApp::new();
     let ctx = egui::Context::default();
@@ -217,8 +217,8 @@ fn the_kindless_tools_read_pressed_one_at_a_time() {
 #[test]
 fn the_text_markup_controls_need_a_live_text_selection() {
     use crate::app::tests::opened;
-    use crate::canvas::markup::text::TextMarkKind;
     use pdfcer_forms::annot_author::Quad;
+    use pdfcer_gui_annots::markup::text::TextMarkKind;
     use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
@@ -457,10 +457,10 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
 #[test]
 fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
     use crate::app::tests::opened;
-    use crate::canvas::markup::text::TextMarkKind;
     use crate::canvas::textsel;
     use crate::canvas::tool::{self, CanvasTool};
     use pdfcer_forms::annot_author::Quad;
+    use pdfcer_gui_annots::markup::text::TextMarkKind;
     use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
@@ -539,13 +539,14 @@ fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
 #[test]
 fn finish_is_not_offered_with_no_document_open() {
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::canvas::measure::{self, MeasureKind};
+    use crate::canvas::measure;
     use crate::canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_measure::measure::MeasureKind;
 
     let mut app = PdfcerApp::new();
     let ctx = egui::Context::default();
     tool::select(&ctx, CanvasTool::Measure(MeasureKind::Circular));
-    measure::circular::plant_pick_for_test(&ctx, 0);
+    pdfcer_gui_measure::measure::circular::plant_pick_for_test(&ctx, 0);
     assert!(
         measure::finishable(&ctx),
         "the canvas really does have a finishable fit"
@@ -569,13 +570,14 @@ fn finish_is_not_offered_with_no_document_open() {
 #[test]
 fn markup_finish_needs_a_document_and_enough_corners_for_its_kind() {
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::canvas::markup::{MarkupKind, vertex};
+    use crate::canvas::markup::vertex;
     use crate::canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     let mut app = PdfcerApp::new();
     let ctx = egui::Context::default();
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::Polygon));
-    vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         vertex::finishable(&ctx),
         "the canvas really does have a finishable run"
@@ -598,13 +600,13 @@ fn markup_finish_needs_a_document_and_enough_corners_for_its_kind() {
 
     // The polygon/polyline difference, at the control. Two vertices is a
     // polyline and is not a polygon.
-    vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         !app.conditions(&ctx).is_set("markup.finishable"),
         "two corners are a line drawn there and back, not a polygon"
     );
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::PolyLine));
-    vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::PolyLine);
+    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::PolyLine);
     assert!(
         app.conditions(&ctx).is_set("markup.finishable"),
         "…and the same two corners ARE a polyline"

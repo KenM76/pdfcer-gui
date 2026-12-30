@@ -10,8 +10,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/tool/arm.md`.
 
 use super::{CanvasTool, MarkupKind, MeasureKind, TOOL_MEMORY_KEY, TextEditKind};
-use crate::app::modes::Capabilities;
 use egui::{CursorIcon, Key};
+use pdfcer_gui_base::modecapability::Capabilities;
 
 /// **What the pointer looks like this frame** — the whole precedence, in one
 /// pure function.
@@ -19,7 +19,7 @@ use egui::{CursorIcon, Key};
 pub fn cursor_for(
     tool: CanvasTool,
     gesture: Option<crate::canvas::gesture::DragKind>,
-    hovered_grip: Option<crate::canvas::handles::Grip>,
+    hovered_grip: Option<pdfcer_gui_base::handles::Grip>,
     pointer_down: bool,
     over_canvas: bool,
 ) -> Option<CursorIcon> {
@@ -105,7 +105,7 @@ pub fn cursor_for(
             DragKind::TextSelect => CursorIcon::Text,
         });
     }
-    hovered_grip.map(crate::canvas::handles::Grip::cursor)
+    hovered_grip.map(pdfcer_gui_base::handles::Grip::cursor)
 }
 
 /// Compose the chosen tool with the space bar — **the rule, and the only
@@ -134,7 +134,7 @@ pub fn select(ctx: &egui::Context, tool: CanvasTool) {
     let id = egui::Id::new(TOOL_MEMORY_KEY);
     ctx.data_mut(|d| d.insert_temp(id, tool));
     if previous != tool {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             format!("canvas-tool armed={tool:?} from={previous:?}")
         });
@@ -192,7 +192,7 @@ pub fn toggle_text(ctx: &egui::Context) -> CanvasTool {
         | CanvasTool::Form(_) => CanvasTool::Text,
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         //
         // The same argument `markup-tool` and `measure-tool` carry, and it is
@@ -214,7 +214,7 @@ pub fn arm_form(ctx: &egui::Context, kind: crate::canvas::formfield::FormFieldKi
         CanvasTool::Form(kind)
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!("form-tool-armed kind={kind:?} now={next:?}")
     });
@@ -230,7 +230,7 @@ pub fn arm_markup(ctx: &egui::Context, kind: MarkupKind) -> CanvasTool {
         CanvasTool::Markup(kind)
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         //
         // The tool a canvas is armed with is otherwise invisible from outside:
@@ -247,7 +247,7 @@ pub fn arm_markup(ctx: &egui::Context, kind: MarkupKind) -> CanvasTool {
 /// `markup.stamp` call.
 pub fn arm_text_annot(
     ctx: &egui::Context,
-    kind: crate::canvas::textannot::TextAnnotKind,
+    kind: pdfcer_gui_base::wordmarkup::TextAnnotKind,
 ) -> CanvasTool {
     let next = if selected(ctx) == CanvasTool::TextAnnot(kind) {
         CanvasTool::Select
@@ -255,7 +255,7 @@ pub fn arm_text_annot(
         CanvasTool::TextAnnot(kind)
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("markup-tool tool={next:?}")
     });
@@ -271,7 +271,7 @@ pub fn arm_measure(ctx: &egui::Context, kind: MeasureKind) -> CanvasTool {
         CanvasTool::Measure(kind)
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         //
         // Same argument as `markup-tool` above: an armed canvas and an un-armed
@@ -505,7 +505,7 @@ pub fn arm_text_edit(ctx: &egui::Context, kind: TextEditKind) -> CanvasTool {
         CanvasTool::TextEdit(kind)
     };
     select(ctx, next);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         //
         // `markup-tool`'s argument, and sharper: an armed caret tool changes the
@@ -546,7 +546,7 @@ pub fn arm_text_edit(ctx: &egui::Context, kind: TextEditKind) -> CanvasTool {
 /// [`forms::ring_takes_space`]: crate::canvas::forms::ring_takes_space
 #[must_use]
 pub fn space_held(ctx: &egui::Context) -> bool {
-    !crate::canvas::textedit::composing(ctx)
+    !pdfcer_gui_textedit::composing(ctx)
         && !crate::canvas::forms::ring_takes_space(ctx)
         && ctx.input(|i| i.key_down(Key::Space))
 }

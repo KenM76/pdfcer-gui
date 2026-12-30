@@ -22,7 +22,7 @@
 //! - D5 modifiers-constrain: **Shift locks the handle to its ANCHOR's axis** —
 //!   not to the press's, which is what makes a clean horizontal or vertical
 //!   tangent and is why [`anchor`] exists. Applied by `canvas::interact`
-//!   through [`crate::canvas::constrain::reposition`]. Alt to break or restore
+//!   through [`pdfcer_gui_base::constrain::reposition`]. Alt to break or restore
 //!   a smooth node's symmetry — the Bézier-specific half of this row — is still
 //!   absent and is recorded as a gap rather than waived.
 //! - D6 snapping: **GAP** — a handle does not snap.
@@ -40,11 +40,11 @@
 use egui::{Pos2, Vec2};
 use pdfcer_vector::{Handle, Point};
 
-use crate::app::actions::{Action, VectorAction};
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::SelectionState;
-use crate::panels::objects::provider::ObjectModelProvider;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// How close, in screen pixels, a press must be to a handle's centre to grab
 /// it.
@@ -80,9 +80,10 @@ pub fn visible(
     let mut out = Vec::new();
     for node in selection.selected_nodes_on(page_index, entered.object) {
         for (side, point) in provider.node_handles_of(entered.object, subpath, node) {
-            if let Some(canvas) =
-                crate::viewer::pdf_space_to_canvas(egui::pos2(point.x as f32, point.y as f32), page)
-            {
+            if let Some(canvas) = pdfcer_gui_base::viewer::pdf_space_to_canvas(
+                egui::pos2(point.x as f32, point.y as f32),
+                page,
+            ) {
                 out.push((node, side, canvas));
             }
         }
@@ -147,9 +148,9 @@ pub fn drag(
     // refuses rather than addressing a stale index — the same guard
     // `resizing::action` makes for the same reason.
     provider?;
-    let to = crate::viewer::canvas_to_pdf_space(frame.at, page)?;
+    let to = pdfcer_gui_base::viewer::canvas_to_pdf_space(frame.at, page)?;
     let to = Point::new(f64::from(to.x), f64::from(to.y));
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         format!(
@@ -209,7 +210,7 @@ pub fn anchor(
         .into_iter()
         .find(|(index, _)| *index == node)
         .map(|(_, p)| p)?;
-    crate::viewer::pdf_space_to_canvas(egui::pos2(point.x as f32, point.y as f32), page)
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(point.x as f32, point.y as f32), page)
 }
 
 /// The tether from an anchor to one of its handles, as a screen-space pair.
@@ -317,8 +318,8 @@ mod o69_tolerance_tests {
         // property is about the RELATIONSHIP between two constants, which is
         // exactly what a `const` block would hide from a reader looking for
         // why one of them was changed.
-        let node = crate::canvas::mapping::NODE_SCREEN_TOLERANCE_PX;
-        let object = crate::canvas::mapping::SELECT_SCREEN_TOLERANCE_PX;
+        let node = pdfcer_gui_base::canvasmapping::NODE_SCREEN_TOLERANCE_PX;
+        let object = pdfcer_gui_base::canvasmapping::SELECT_SCREEN_TOLERANCE_PX;
         let handle = GRAB_PX;
         assert!(
             node > object,

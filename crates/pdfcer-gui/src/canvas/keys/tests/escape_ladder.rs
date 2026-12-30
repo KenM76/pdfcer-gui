@@ -195,8 +195,8 @@ fn escape_ascends_a_rung_and_raises_no_action() {
 /// zoom or the ladder — and retires exactly one thing.**
 #[test]
 fn escape_retires_the_markup_tool_before_the_region_zoom() {
-    use crate::canvas::markup::MarkupKind;
     use crate::canvas::tool;
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -251,8 +251,8 @@ fn escape_retires_the_markup_tool_before_the_region_zoom() {
 /// the pen down.**
 #[test]
 fn an_escape_spent_on_a_markup_drag_leaves_the_tool_armed() {
-    use crate::canvas::markup::MarkupKind;
     use crate::canvas::tool;
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -400,8 +400,9 @@ fn escape_abandons_a_guide_drag_before_it_touches_the_region_zoom() {
 /// down by the second** — the two rungs, over an open-ended measure tool.
 #[test]
 fn escape_commits_a_circle_fit_before_it_puts_the_measure_tool_down() {
-    use crate::canvas::measure::{self, MeasureKind};
+    use crate::canvas::measure;
     use crate::canvas::tool;
+    use pdfcer_gui_measure::measure::MeasureKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -409,7 +410,7 @@ fn escape_commits_a_circle_fit_before_it_puts_the_measure_tool_down() {
     let mut text_selection = None;
     zoom::arm_region_zoom(&ctx);
     tool::arm_measure(&ctx, MeasureKind::Circular);
-    measure::circular::plant_pick_for_test(&ctx, 0);
+    pdfcer_gui_measure::measure::circular::plant_pick_for_test(&ctx, 0);
     assert!(
         measure::finishable(&ctx),
         "the fixture must be a real, finishable pick set"
@@ -453,7 +454,7 @@ fn escape_commits_a_circle_fit_before_it_puts_the_measure_tool_down() {
         matches!(
             actions.as_slice(),
             [Action::Dimension(
-                crate::app::actions::dimensions::DimensionAction::Commit { .. }
+                pdfcer_gui_measure::actions::DimensionAction::Commit { .. }
             )]
         ),
         "the fit is committed as its ce dimension, not discarded"
@@ -509,8 +510,9 @@ fn escape_commits_a_circle_fit_before_it_puts_the_measure_tool_down() {
 /// first is.
 #[test]
 fn escape_finishes_a_vertex_run_before_it_puts_the_markup_tool_down() {
-    use crate::canvas::markup::{MarkupKind, vertex};
+    use crate::canvas::markup::vertex;
     use crate::canvas::tool;
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -518,7 +520,7 @@ fn escape_finishes_a_vertex_run_before_it_puts_the_markup_tool_down() {
     let mut text_selection = None;
     zoom::arm_region_zoom(&ctx);
     tool::arm_markup(&ctx, MarkupKind::Polygon);
-    vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         vertex::finishable(&ctx),
         "the fixture must be a real, finishable run"
@@ -645,13 +647,14 @@ fn press_escape(ctx: &Context, actions: &mut Vec<Action>) {
 /// stays up, so the press still has exactly one effect.
 #[test]
 fn escape_abandons_a_vertex_run_too_short_to_finish() {
-    use crate::canvas::markup::{MarkupKind, vertex};
+    use crate::canvas::markup::vertex;
     use crate::canvas::tool;
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     let ctx = Context::default();
     let mut actions = Vec::new();
     tool::arm_markup(&ctx, MarkupKind::Polygon);
-    vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(!vertex::finishable(&ctx), "the fixture must be too short");
 
     press_escape(&ctx, &mut actions);
@@ -669,18 +672,18 @@ fn escape_abandons_a_vertex_run_too_short_to_finish() {
 /// Escape, because a half-taken two-point pick has no ce dimension to author.
 #[test]
 fn escape_still_discards_a_linear_pick() {
-    use crate::canvas::measure::{self, MeasureKind};
     use crate::canvas::tool;
+    use pdfcer_gui_measure::measure::MeasureKind;
 
     let ctx = Context::default();
     let mut actions = Vec::new();
     tool::arm_measure(&ctx, MeasureKind::Linear);
-    measure::plant_linear_first_for_test(&ctx, 0);
+    pdfcer_gui_measure::measure::plant_linear_first_for_test(&ctx, 0);
 
     press_escape(&ctx, &mut actions);
     assert!(actions.is_empty(), "a single point authors nothing");
     assert!(
-        measure::read(&ctx).is_none_or(|s| !s.gesture_in_progress()),
+        pdfcer_gui_measure::measure::read(&ctx).is_none_or(|s| !s.gesture_in_progress()),
         "and the point is gone"
     );
     assert_eq!(

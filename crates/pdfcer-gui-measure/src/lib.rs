@@ -19,7 +19,10 @@ pub mod text;
 /// The placement and corner drags on a selected ce dimension.
 /// The ce-dimension verbs, run through the application's edit funnel.
 pub mod actions;
+/// The display switch a selected ce dimension offers.
+pub mod dimdisplay;
 pub mod dimdrag;
+
 /// The Dimension groups panel.
 pub mod dimension_groups;
 /// The extension-line grips on a selected linear ce dimension.

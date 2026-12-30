@@ -12,7 +12,7 @@
 
 use egui::{Rect, Response, Ui};
 
-use crate::canvas::tabnav::{self, Scope};
+use pdfcer_gui_forms::tabnav::{self, Scope};
 
 /// The stable half of a page's keyboard id.
 const PAGE_KEY: &str = "canvas-page-focus"; // ui-text-exempt: internal id seed, never displayed

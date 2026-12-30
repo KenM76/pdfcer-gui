@@ -12,10 +12,10 @@
 
 use egui::{Context, Pos2, Rect, Vec2};
 
-use crate::app::actions::Action;
-use crate::app::state::{OpenDoc, ZoomAnchor};
-use crate::canvas::geometry;
-use crate::canvas::mapping::PageMapping;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::{OpenDoc, ZoomAnchor};
+use pdfcer_gui_base::viewgeometry as geometry;
 use pdfcer_gui_prefs::fit::{FitMode, fit_scale};
 
 /// `egui::Memory` key for the last drawn frame's canvas geometry.
@@ -49,7 +49,7 @@ pub struct CanvasFrame {
     /// The scroll viewport's **size**, exactly as the wheel path measures it
     /// (`ui.available_size()` inside the scroll area). This is the number the
     /// centring-margin term in
-    /// [`crate::canvas::geometry::zoom_anchor_offset`] is derived against, so
+    /// [`pdfcer_gui_base::viewgeometry::zoom_anchor_offset`] is derived against, so
     /// it must be the same measurement or the margin will disagree with the
     /// one the frame actually drew.
     pub viewport: (f32, f32),
@@ -69,7 +69,7 @@ pub struct CanvasFrame {
     /// meaningful against that same page. Carrying the index is what lets the
     /// canvas convert the solve's answer back through the **right** page's
     /// origin a frame later, when the current page may have moved on. See
-    /// [`crate::viewer::ZoomAnchor::page`].
+    /// [`pdfcer_gui_base::viewer::ZoomAnchor::page`].
     pub page: usize,
     /// **The OUTER viewport** — `ui.available_size()` measured *before* the
     /// scroll area — as against [`Self::viewport`], which is the size inside
@@ -304,7 +304,7 @@ pub fn arm_for_actions(ctx: &Context, doc: &mut OpenDoc, actions: &[Action]) {
 pub fn zoom_step(ctx: &Context, doc: &mut OpenDoc, step: ZoomStep, actions: &mut Vec<Action>) {
     arm_anchor(ctx, doc);
     actions.push(step.action());
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("canvas-zoom step={step:?} from={:.4}", doc.view.zoom)
     });
@@ -335,7 +335,7 @@ pub enum ZoomOutcome {
     Zoomed {
         /// The scale that would have fitted the region exactly.
         requested: f32,
-        /// The scale actually pinned, after [`crate::viewer::clamp_zoom`] applied the
+        /// The scale actually pinned, after [`pdfcer_gui_base::viewer::clamp_zoom`] applied the
         /// per-page raster ceiling. Equal to `requested` unless the ceiling or
         /// the floor bit.
         applied: f32,
@@ -410,7 +410,7 @@ pub fn plan_framing(
     // halves of `viewer::raster_density` — a ceiling derived from one without
     // the other is wrong by the multiplier, which on Sharper is 1.5× and hands
     // the engine a pixmap it refuses.
-    quality: crate::app::prefs::RenderQuality,
+    quality: pdfcer_gui_prefs::prefs::RenderQuality,
     // O24: the operator's configured maximum, as a percentage. Threaded
     // rather than read from a global for the same reason `pixels_per_point`
     // is — this function stays pure with respect to egui and to app state,
@@ -438,9 +438,9 @@ pub fn plan_framing(
     // function of this page and this display density, both of which are known,
     // and caching it would be a second copy of a number `app::actions` also
     // derives per action.
-    let applied = crate::viewer::clamp_zoom(
+    let applied = pdfcer_gui_base::viewer::clamp_zoom(
         requested,
-        crate::viewer::zoom_ceiling(
+        pdfcer_gui_base::viewer::zoom_ceiling(
             frame.extent,
             pixels_per_point,
             quality,
@@ -577,7 +577,7 @@ pub fn disarm_region_zoom(ctx: &Context) -> bool {
 /// Report a framing zoom on the `PDFCER_DIAG` channel and hand the outcome
 /// back.
 fn trace_outcome(to: &str, outcome: ZoomOutcome) -> ZoomOutcome {
-    crate::diag::trace(|| match outcome {
+    pdfcer_gui_base::diag::trace(|| match outcome {
         ZoomOutcome::Zoomed { requested, applied } => format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-zoom to={to} requested={requested:.4} applied={applied:.4} clamped={}",
@@ -594,8 +594,8 @@ fn trace_outcome(to: &str, outcome: ZoomOutcome) -> ZoomOutcome {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::viewer;
     use egui::vec2;
+    use pdfcer_gui_base::viewer;
 
     /// A 200×300 page drawn at `zoom`, with its top-left at a non-zero screen
     /// position inside a 400×400 viewport — an origin a bug could show up in.
@@ -941,7 +941,7 @@ mod tests {
             Rect::from_min_max(Pos2::new(50.0, 50.0), Pos2::new(51.0, 51.0)),
             16.0,
             1.0,
-            crate::app::prefs::RenderQuality::Normal,
+            pdfcer_gui_prefs::prefs::RenderQuality::Normal,
             viewer::MAX_ZOOM * 100.0,
             None,
         );
@@ -967,8 +967,8 @@ mod tests {
             Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(100.0, 150.0)),
             16.0,
             1.0,
-            crate::app::prefs::RenderQuality::Normal,
-            crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT,
+            pdfcer_gui_prefs::prefs::RenderQuality::Normal,
+            pdfcer_gui_prefs::prefs::DEFAULT_MAX_ZOOM_PERCENT,
             None,
         );
         match plan.outcome {

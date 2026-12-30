@@ -4,8 +4,8 @@
 pub use pdfcer_gui_forms::fieldclip::{ClippedField, ClippedFields, Host, PasteAs, Refusal};
 
 use super::clipboard::{self, Clipped};
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_forms::fieldclip as clip;
 
 /// The slot every clip kind shares, and its same-page displacement.

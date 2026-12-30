@@ -4,9 +4,9 @@ use pdfcer_gui_base::fieldset::FieldSet;
 use pdfcer_model::object::ObjId;
 
 use super::{Ask, Route, route};
-use crate::app::state::SelectedField;
 use crate::canvas::selection::SelectionState;
 use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
+use pdfcer_gui_base::opendoc::SelectedField;
 
 const EDIT: (bool, bool) = (true, true);
 const REVIEW: (bool, bool) = (false, true);

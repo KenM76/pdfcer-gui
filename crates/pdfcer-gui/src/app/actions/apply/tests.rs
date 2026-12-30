@@ -29,7 +29,7 @@ use crate::app::state::{FOUR_PAGES, open_fixture};
 /// with nothing to undo moves nothing at all.**
 #[test]
 fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
-    use crate::canvas::markup::{Geometry, MarkupKind};
+    use pdfcer_gui_annots::markup::{Geometry, MarkupKind};
 
     let mut doc = open_fixture(FOUR_PAGES);
     let opened_at = doc.edit_epoch;
@@ -59,7 +59,7 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
     );
 
     // --- one real edit, through the funnel every gesture uses -----------
-    let spec = crate::canvas::markup::spec_default_pen(
+    let spec = pdfcer_gui_annots::markup::spec_default_pen(
         MarkupKind::Rectangle,
         &Geometry::Band {
             start: (100.0, 100.0),
@@ -211,7 +211,7 @@ fn a_disclosure_is_hidden_once_the_document_moves_past_it() {
 /// **A row click and a canvas click write the same thing.**
 #[test]
 fn selecting_from_the_objects_panel_produces_an_ordinary_canvas_selection() {
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     let mut app = crate::app::PdfcerApp::new();
     app.open_path(crate::panels::objects::test_support::engine_fixture(

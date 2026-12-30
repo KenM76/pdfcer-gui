@@ -66,7 +66,7 @@ pub(super) fn section(
     let angle = doc
         .pages
         .get(page)
-        .and_then(|p| crate::canvas::annotquad::oriented_by_id(&doc.session.view(), p, target.id))
+        .and_then(|p| pdfcer_gui_base::annotquad::oriented_by_id(&doc.session.view(), p, target.id))
         .and_then(|q| q.degrees);
     draft.sync(
         page,
@@ -240,7 +240,7 @@ pub(super) fn section(
                 // `CommitTextAnnot`'s case rather than `CommitMarkup`'s, and
                 // reading them here keeps one store rather than adding a second
                 // copy in the draft.
-                modifiers: crate::canvas::scaling::read(ui.ctx()),
+                modifiers: pdfcer_gui_base::scaling::read(ui.ctx()),
             }));
         }
         // **THE TURN, RAISED LAST**, after the move and the resize.

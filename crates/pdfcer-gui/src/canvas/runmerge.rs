@@ -9,7 +9,7 @@
 use pdfcer_vector::{VectorEditError, VectorObject};
 
 use crate::canvas::selection::{SelectionLevel, SelectionState};
-use crate::panels::objects::provider::{ObjectModelProvider, TargetId};
+use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// Two or more runs of one text object, and whether the engine would merge them.
 #[derive(Debug, Clone, PartialEq)]
@@ -96,9 +96,9 @@ pub fn operand(
 /// never merge anything the preflight has not just approved.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuRow {
-    /// `shell::menus::TEXT_MERGE_OFFERED`.
+    /// `canvas::menuids::TEXT_MERGE_OFFERED`.
     pub offered: bool,
-    /// `shell::menus::TEXT_MERGE_ALLOWED`.
+    /// `canvas::menuids::TEXT_MERGE_ALLOWED`.
     pub allowed: bool,
 }
 

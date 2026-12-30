@@ -34,7 +34,7 @@ pub fn adopt(ctx: &egui::Context, has_clip: bool) -> Option<Clipped> {
         clip.len(),
         crate::canvas::annotclip::Plan::of(&clip).carried(),
     );
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "clip-adopted objects={count} annots={annotations} bytes={}",

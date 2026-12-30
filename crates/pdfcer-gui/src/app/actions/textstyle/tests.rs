@@ -40,7 +40,7 @@ fn apply(doc: &mut OpenDoc, page: usize, runs: &[usize], change: &StyleChange) {
 /// Goes through `pin::inspect` — the same road the panel reads by — rather than
 /// through a private path, so a break in that road fails these too.
 fn style_of(doc: &OpenDoc, run: usize) -> (f32, Option<String>) {
-    let read = crate::canvas::textedit::pin::inspect(doc, 0, run)
+    let read = pdfcer_gui_textedit::pin::inspect(doc, 0, run)
         .expect("the fixture's first run carries provenance");
     (read.style.size, read.style.font_resource)
 }
@@ -124,7 +124,7 @@ fn a_multi_run_selection_restyles_every_run() {
     // Only the runs that actually carry provenance — a derived-whitespace run
     // has no show operator to pin and is correctly skipped by the engine.
     let pinnable: Vec<usize> = (0..count)
-        .filter(|r| crate::canvas::textedit::pin::inspect(&doc, 0, *r).is_some())
+        .filter(|r| pdfcer_gui_textedit::pin::inspect(&doc, 0, *r).is_some())
         .take(3)
         .collect();
     assert!(
@@ -804,9 +804,9 @@ fn bold_off_returns_to_the_regular_face_the_page_carries() {
 /// caret at the end it was at, once the restyle has landed.
 #[test]
 fn a_restyle_inside_a_draft_reopens_it_on_the_selection() {
-    use crate::canvas::textedit::{self, Anchor, Draft, TextEditKind, restyled};
     use crate::canvas::textsel::{self, PageContext};
     use pdfcer_core::text_edit::TextPosition;
+    use pdfcer_gui_textedit::{Anchor, Draft, TextEditKind, restyled};
 
     let mut doc = open_local_fixture(ROTATED_TEXT);
     let original = doc.provenance_page_text(0).unwrap().runs[0].text.clone();
@@ -854,7 +854,7 @@ fn a_restyle_inside_a_draft_reopens_it_on_the_selection() {
         restyled::resume(&ctx, &doc),
         "the draft reopens once the restyle lands"
     );
-    let back = textedit::read(&ctx).expect("a draft is open again");
+    let back = pdfcer_gui_textedit::read(&ctx).expect("a draft is open again");
     assert_eq!((back.page, back.caret, back.mark), (0, 2, Some(0)));
     assert!(matches!(back.anchor, Anchor::Run { run: 0, .. }));
 }

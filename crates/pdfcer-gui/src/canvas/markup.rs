@@ -2,14 +2,14 @@
 //! composition and the page's text sweep as its [`Host`], and the entry points
 //! that supply it, at the paths the canvas calls.
 
-pub use pdfcer_gui_annots::markup::*;
+use pdfcer_gui_annots::markup::*;
 
 use crate::canvas::{textsel, tool};
 
 /// The application's answers to the markup gestures.
 pub const HOST: Host = Host {
     armed: |ctx| tool::selected(ctx).markup_kind(),
-    composing: crate::canvas::textedit::composing,
+    composing: pdfcer_gui_textedit::composing,
     // The same options the extraction ran with (`textsel::PageContext`), so
     // the runs a drag sweeps are segmented as the canvas paints them and the
     // find bar searches them.
@@ -23,7 +23,7 @@ pub const HOST: Host = Host {
 
 /// What the highlighter draws.
 pub mod highlight {
-    pub use pdfcer_gui_annots::markup::highlight::*;
+    use pdfcer_gui_annots::markup::highlight::*;
 
     use super::{HOST, MarkupKind, pen::Pen};
     use crate::canvas::tool::CanvasTool;
@@ -48,11 +48,10 @@ pub mod highlight {
 
 /// The click-shaped kinds: PolyLine and Polygon, and the endings that finish them.
 pub mod vertex {
-    pub use pdfcer_gui_annots::markup::vertex::*;
 
     use super::{HOST, pen::Pen};
-    use crate::app::actions::Action;
     use pdfcer_gui_annots::markup::vertex as v;
+    use pdfcer_gui_base::appaction::Action;
 
     /// Whether Finish would author the armed vertex run.
     #[must_use]
@@ -79,7 +78,6 @@ pub mod vertex {
 
 /// Freehand: press, follow the pointer, release.
 pub mod ink {
-    pub use pdfcer_gui_annots::markup::ink::*;
 
     use crate::canvas::gesture::DragKind;
 
@@ -92,10 +90,10 @@ pub mod ink {
 
 /// Which markup gesture one drag reaches.
 pub mod route {
-    pub use pdfcer_gui_annots::markup::route::*;
+    use pdfcer_gui_annots::markup::route::*;
 
     use super::HOST;
-    use crate::app::actions::Action;
+    use pdfcer_gui_base::appaction::Action;
 
     /// Route one markup drag to its gesture, with the page's text sweep.
     pub fn drag(frame: Drag<'_>, actions: &mut Vec<Action>) -> Previews {

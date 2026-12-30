@@ -10,9 +10,9 @@
 
 use egui::CursorIcon;
 
-use crate::canvas::markup::MarkupKind;
-use crate::canvas::measure::MeasureKind;
-use crate::canvas::textedit::TextEditKind;
+use pdfcer_gui_annots::markup::MarkupKind;
+use pdfcer_gui_measure::measure::MeasureKind;
+use pdfcer_gui_textedit::TextEditKind;
 
 /// `egui::Memory` key for the operator's chosen pointer tool.
 pub(super) const TOOL_MEMORY_KEY: &str = "pdfcer-canvas-tool"; // ui-text-exempt: internal memory id, never displayed
@@ -103,7 +103,7 @@ pub enum CanvasTool {
     /// [`crate::canvas::gesture::press_kind`] returns a
     /// [`crate::canvas::gesture::PressMeaning`] with **no drag and a live
     /// click** for this tool, and the pick state machines in
-    /// [`crate::canvas::measure::pick`] advance one click at a time.
+    /// [`pdfcer_gui_measure::measure::pick`] advance one click at a time.
     ///
     /// That is why the mode gate had to grow two answers rather than one. A
     /// gate that suppressed the click whenever it suppressed the drag would be
@@ -132,7 +132,7 @@ pub enum CanvasTool {
     /// The kind is carried for the same reason `Markup` carries one: the
     /// operator is placing exactly one annotation, and a type that could say
     /// *text box* and *sticky* at once would need discipline to keep honest.
-    TextAnnot(crate::canvas::textannot::TextAnnotKind),
+    TextAnnot(pdfcer_gui_base::wordmarkup::TextAnnotKind),
     /// A drag sweeps a **range of text**, and a click resolves one — in every
     /// mode, including the ones whose primary button is otherwise the content
     /// marquee.
@@ -145,7 +145,7 @@ pub enum CanvasTool {
     /// corresponding choice here: text selection has **one** meaning, so there is
     /// nothing to carry, and the module header's admission bar — *"arrives with
     /// its own state"* — is met by state that lives everywhere except in this
-    /// enum. The range is on [`crate::app::state::OpenDoc`] beside the object
+    /// enum. The range is on [`pdfcer_gui_base::opendoc::OpenDoc`] beside the object
     /// selection; the sweep's anchor is re-derived from the press origin every
     /// frame; there is no caret. **Armed or not armed** is the whole of what has
     /// to persist, and that is exactly one bit in a value this module already
@@ -209,11 +209,11 @@ pub enum CanvasTool {
     ///
     /// | it arrives with | where |
     /// |---|---|
-    /// | a draft type, with its own page and kind synchronisation | [`crate::canvas::textedit::Draft`] |
+    /// | a draft type, with its own page and kind synchronisation | [`pdfcer_gui_textedit::Draft`] |
     /// | a [`PressMeaning`](crate::canvas::gesture::PressMeaning) — a live click and **no drag** | [`crate::canvas::gesture::press_kind`]'s first rung |
     /// | a resolver — one hit test producing the run, through the same bridge the text sweep uses | `canvas::textedit::click` |
     /// | a commit path, and a real one: two `Action`s and two `EditSession` verbs | `Action::CommitTextEdit`, `Action::CommitAddText` |
-    /// | a refusal vocabulary of its own | [`crate::canvas::textedit::Refusal`] |
+    /// | a refusal vocabulary of its own | [`pdfcer_gui_textedit::Refusal`] |
     ///
     /// **The objection is answered rather than outvoted.** It is not "text
     /// editing is big"; it is *"it would drag a whole subsystem's state through
@@ -255,15 +255,15 @@ pub enum CanvasTool {
     /// into Read would be a keystroke buffer aimed at a document the mode says
     /// is not the operator's to change.
     ///
-    /// [`TextEditKind`]: crate::canvas::textedit::TextEditKind
-    /// [`TextEditKind::Edit`]: crate::canvas::textedit::TextEditKind::Edit
-    /// [`TextEditKind::Add`]: crate::canvas::textedit::TextEditKind::Add
+    /// [`TextEditKind`]: pdfcer_gui_textedit::TextEditKind
+    /// [`TextEditKind::Edit`]: pdfcer_gui_textedit::TextEditKind::Edit
+    /// [`TextEditKind::Add`]: pdfcer_gui_textedit::TextEditKind::Add
     TextEdit(TextEditKind),
     /// **Placing a new form field**, armed from the Forms tab.
     ///
     /// Geometrically identical to a markup rectangle — arm, put a rectangle
     /// on a page, commit once — which is why it borrows
-    /// [`crate::canvas::markup::band`]'s drag rather than growing a second one.
+    /// [`pdfcer_gui_annots::markup::band`]'s drag rather than growing a second one.
     ///
     /// It differs in exactly one way, and the difference is the feature:
     /// **the release authors nothing.** It opens a dialog, and the field exists
@@ -429,43 +429,11 @@ mod tests {
     // non-test build and clippy would refuse it.
     // The tests still exercise the arming API through the re-export, which is
     // the point: they test the module's surface, not its file layout.
-    use crate::app::modes::Capabilities;
     use egui::Key;
+    use pdfcer_gui_base::modecapability::Capabilities;
 
     use super::*;
     use egui::{Context, Event, Modifiers, RawInput};
-
-    /// **A finger pans in Read; a mouse still sweeps text, and Review keeps
-    /// its select tool under a finger.**
-    #[test]
-    fn a_finger_borrows_the_hand_only_where_nothing_is_authored() {
-        let manifest = crate::shell::manifest::built_in();
-        let finger = || RawInput {
-            events: vec![Event::Touch {
-                device_id: egui::TouchDeviceId(1),
-                id: egui::TouchId(1),
-                phase: egui::TouchPhase::Start,
-                pos: egui::pos2(10.0, 10.0),
-                force: None,
-            }],
-            ..RawInput::default()
-        };
-        for (mode, touched, expected) in [
-            ("read", true, CanvasTool::Hand),
-            ("read", false, CanvasTool::Select),
-            ("review", true, CanvasTool::Select),
-        ] {
-            let ctx = Context::default();
-            store_capabilities(&ctx, Capabilities::for_mode(Some(&manifest), Some(mode)));
-            ctx.begin_pass(if touched {
-                finger()
-            } else {
-                RawInput::default()
-            });
-            assert_eq!(active(&ctx), expected, "{mode}, touched={touched}");
-            let _ = ctx.end_pass();
-        }
-    }
 
     /// **Space borrows the hand and gives it back** — the requirement,
     /// stated as the pure rule it is implemented as.
@@ -543,7 +511,7 @@ mod tests {
             cursor_for(
                 CanvasTool::Text,
                 None,
-                Some(crate::canvas::handles::Grip::SouthEast),
+                Some(pdfcer_gui_base::handles::Grip::SouthEast),
                 true,
                 true,
             ),
@@ -643,7 +611,7 @@ mod tests {
     #[test]
     fn the_cursor_precedence_runs_tool_then_gesture_then_grip() {
         use crate::canvas::gesture::{DragKind, MarqueeIntent};
-        use crate::canvas::handles::Grip;
+        use pdfcer_gui_base::handles::Grip;
 
         // 1. The armed tool wins over a gesture AND a hovered grip.
         assert_eq!(

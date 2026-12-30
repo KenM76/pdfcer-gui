@@ -26,10 +26,10 @@
 
 use super::{Need, gesture_needs_model};
 use crate::canvas::gesture::{GestureOutcome, MarqueeIntent, Phase};
-use crate::canvas::handles::Grip;
 use crate::canvas::selection::{ClickHit, SelectionLevel, SelectionState};
-use crate::canvas::target::TargetId;
 use egui::{Pos2, Rect, Vec2};
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::handles::Grip;
 
 /// The object the rungs below are built on. Any index; nothing resolves it.
 const OBJECT: u64 = 7;

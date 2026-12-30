@@ -73,11 +73,11 @@ pub enum MarkupEdit {
     /// annotation has, *including a dash pdfcer never authored* — so an
     /// operator who changes a foreign-dashed mark's colour keeps their dash,
     /// which is exactly the defect this shell filed and the reason
-    /// [`crate::canvas::markup::linestyle::DashReading::Foreign`] is a state
+    /// [`pdfcer_gui_annots::markup::linestyle::DashReading::Foreign`] is a state
     /// the chooser can show and not one it has to repair.
     ///
     /// The pattern is built by
-    /// [`crate::canvas::markup::linestyle::LineStyle::style_edit`], which is
+    /// [`pdfcer_gui_annots::markup::linestyle::LineStyle::style_edit`], which is
     /// also where `BorderDash::new`'s `Option` is handled — [`dash`] parks
     /// nothing when it answers `None`, so nothing unbuildable ever reaches this
     /// variant.
@@ -311,10 +311,10 @@ struct Current {
     /// of inside it, and `spec_from_dict` therefore does not return one. The
     /// engine's own reader, `annot_author::read_border_dash`, is
     /// `pub(crate)`, so
-    /// [`crate::canvas::markup::linestyle::read`] is this shell's copy of it —
+    /// [`pdfcer_gui_annots::markup::linestyle::read`] is this shell's copy of it —
     /// with the copy declared as a copy in that function's header, and the
     /// bound on what a divergence can cost written down beside it.
-    dash: crate::canvas::markup::linestyle::DashReading,
+    dash: pdfcer_gui_annots::markup::linestyle::DashReading,
     /// The `/LE` pair the mark currently draws, when [`Self::support`] says it
     /// has one.
     ///
@@ -351,7 +351,7 @@ impl Default for Current {
             // Solid, which is what `linestyle::read` answers for an annotation
             // with no `/BS` at all — so an unreadable dictionary and a plainly
             // solid one produce the same chooser, and neither invents a dash.
-            dash: crate::canvas::markup::linestyle::DashReading::Solid,
+            dash: pdfcer_gui_annots::markup::linestyle::DashReading::Solid,
             endings: None,
             endings_key_present: false,
         }
@@ -419,7 +419,7 @@ impl Current {
         // the colour swatch can: `set_markup_style` refuses on the spec read, so
         // if the spec is unreadable nothing here commits and the value shown is
         // the only thing at stake. Showing the true one costs nothing.
-        let dash = crate::canvas::markup::linestyle::read(&graph, dict);
+        let dash = pdfcer_gui_annots::markup::linestyle::read(&graph, dict);
 
         let Ok(spec) = spec_from_dict(&graph, dict) else {
             return Self {
@@ -710,7 +710,7 @@ fn dash(
     if !current.offers_dash() {
         return false;
     }
-    let Some(picked) = crate::canvas::markup::linestyle::chooser(
+    let Some(picked) = pdfcer_gui_annots::markup::linestyle::chooser(
         ui,
         // ui-text-exempt: internal widget id, never displayed
         "ribbon-format-markup-dash",

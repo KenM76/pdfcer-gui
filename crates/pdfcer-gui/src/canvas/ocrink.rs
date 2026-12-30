@@ -27,10 +27,10 @@ use pdfcer_model::page_tree::Rect as PdfRect;
 use pdfcer_render::InvisibleTextPaint;
 use pdfcer_render::cancel::RenderCancel;
 
-use crate::app::settings::SettingsExt;
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
 use crate::render::region::{PageFrame, page_region, region_on_screen};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::settings::SettingsExt;
 
 const KEY: &str = "ocr-ink"; // ui-text-exempt: a memory key, never displayed.
 const TEXTURE: &str = "ocr-ink-texture"; // ui-text-exempt: a texture name, never displayed.
@@ -134,7 +134,7 @@ pub(super) fn paint(
     }
     let at = region_on_screen(
         shown.region,
-        crate::viewer::page_extent_pts(page),
+        pdfcer_gui_base::viewer::page_extent_pts(page),
         PageFrame::of(page),
         view.map.image_rect(),
     );
@@ -180,7 +180,7 @@ pub(super) fn visible_raster(
     if !visible.is_positive() {
         return None;
     }
-    let (w, h) = crate::viewer::page_extent_pts(page);
+    let (w, h) = pdfcer_gui_base::viewer::page_extent_pts(page);
     let c = view.map.rect_to_page(visible);
     let canvas = (
         f64::from(c.min.x.max(0.0)),
@@ -288,7 +288,7 @@ fn collect(ctx: &egui::Context, state: &mut State) {
     let done = match done {
         Ok(done) => done,
         Err(why) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("ocr-ink-refused page={} why={why}", want.page)
             });
@@ -304,7 +304,7 @@ fn collect(ctx: &egui::Context, state: &mut State) {
     );
     let image = egui::ColorImage::from_rgba_premultiplied(done.size, &done.rgba);
     let texture = ctx.load_texture(TEXTURE, image, egui::TextureOptions::LINEAR);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "ocr-ink-built page={} epoch={} px={w}x{h} ms={}",

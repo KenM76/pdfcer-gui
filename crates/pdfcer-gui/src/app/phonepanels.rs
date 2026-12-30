@@ -115,7 +115,7 @@ impl PdfcerApp {
         };
         let host = shell
             .as_ref()
-            .map(|s| crate::shell::menus::MenuHost::new(s, commands, &conditions));
+            .map(|s| pdfcer_gui_chrome::menuhost::MenuHost::new(s, commands, &conditions));
         egui::Panel::bottom("pdfcer/phone/panel-sheet")
             .exact_size(height)
             .resizable(false)

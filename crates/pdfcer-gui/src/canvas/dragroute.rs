@@ -10,11 +10,11 @@
 
 use egui::Vec2;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::Phase;
 use crate::canvas::selection::SelectionState;
-use crate::canvas::{annotdrag, dimdrag, moving};
+use crate::canvas::{annotdrag, moving};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The previews one move frame produced — at most one is `Some`.
 #[derive(Default)]
@@ -50,7 +50,7 @@ pub struct Previews {
     pub dimension: Option<Vec<(pdfcer_vector::Point, pdfcer_vector::Point)>>,
     /// The engine's bake of that dimension, drawn in place of
     /// [`Self::dimension`] whenever it can be.
-    pub dimension_baked: Option<crate::canvas::dimpreview::Baked>,
+    pub dimension_baked: Option<pdfcer_gui_measure::dimpreview::Baked>,
 }
 
 /// Everything one move frame needs that is not the delta.
@@ -66,7 +66,7 @@ pub struct Frame<'a> {
     pub page_index: usize,
     /// The decomposition, for the content branch. `None` at a rung that does
     /// not need one.
-    pub provider: Option<&'a crate::panels::objects::provider::ObjectModelProvider>,
+    pub provider: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
     /// Whether Shift is held **this frame**.
     pub shift: bool,
 }
@@ -92,7 +92,7 @@ pub fn moved(frame: &Frame<'_>, delta: Vec2, phase: Phase, actions: &mut Vec<Act
     // `shift` is THIS FRAME's modifier, not the press-time flag the
     // gesture machine carries. See `resizing::Frame::constrain` for why
     // those are two different facts that happen to read one key.
-    let delta = crate::canvas::constrain::translate(ctx, shift, delta);
+    let delta = pdfcer_gui_base::constrain::translate(ctx, shift, delta);
     // Two different verbs share one gesture, and the selection
     // decides which.
     //
@@ -129,8 +129,8 @@ pub fn moved(frame: &Frame<'_>, delta: Vec2, phase: Phase, actions: &mut Vec<Act
     {
         out.group = ghosts;
     } else if selection.annot().is_some() {
-        if let Some(placed) = dimdrag::drag(
-            dimdrag::Frame {
+        if let Some(placed) = pdfcer_gui_measure::dimdrag::drag(
+            pdfcer_gui_measure::dimdrag::Frame {
                 delta: doc
                     .current_page()
                     .and_then(|page| crate::canvas::moving::page_delta(delta, page))

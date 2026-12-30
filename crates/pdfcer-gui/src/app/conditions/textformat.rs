@@ -16,8 +16,8 @@ use egui_shell::ribbon::selected_condition;
 use pdfcer_core::text_edit::TextPosition;
 
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::textedit::typing;
-use crate::canvas::textedit::weight::{self, Weight};
+use pdfcer_gui_textedit::typing;
+use pdfcer_gui_textedit::weight::{self, Weight};
 
 const CACHE_KEY: &str = "pdfcer-textformat-weight-cache"; // ui-text-exempt: internal memory id, never displayed
 

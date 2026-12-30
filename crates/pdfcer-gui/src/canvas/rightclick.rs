@@ -13,10 +13,10 @@
 
 use egui_shell::commands::HandlerToken;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::menus;
 use crate::canvas::selection::SelectionState;
-use crate::shell::menus::MenuHost;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_chrome::menuhost::MenuHost;
 
 /// Everything one frame's secondary-click decision needs.
 pub struct Click<'a> {
@@ -29,21 +29,21 @@ pub struct Click<'a> {
     /// The mode's capabilities — a field is selectable only where it is
     /// offered, and a menu offered where selection is not is a menu whose
     /// Delete acts on nothing.
-    pub caps: &'a crate::app::modes::Capabilities,
+    pub caps: &'a pdfcer_gui_base::modecapability::Capabilities,
     /// Mutated: a right-click over an unselected object selects it.
     pub selection: &'a mut SelectionState,
     /// The object model, for the object hit test. `None` before one is built.
-    pub targets: Option<&'a crate::panels::objects::provider::ObjectModelProvider>,
+    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
     /// Where the pointer is, in screen points. `None` when it is off-window.
     pub screen_pos: Option<egui::Pos2>,
     /// Screen ↔ page for this page.
-    pub map: &'a crate::canvas::mapping::PageMapping,
+    pub map: &'a pdfcer_gui_base::canvasmapping::PageMapping,
     /// The page the canvas is showing.
     pub page_index: usize,
     /// Whether this frame carries a secondary click **that the mode allows**.
     pub secondary_clicked: bool,
     /// The pick filter; its Form fields row decides whether a field is hit.
-    pub pick: crate::canvas::pick::PickFilter,
+    pub pick: pdfcer_gui_base::pick::PickFilter,
     /// `None` when the built-in manifest failed to validate, in which case
     /// nothing happens at all — including no selection change.
     pub host: Option<&'a MenuHost<'a>>,
@@ -65,7 +65,10 @@ impl Click<'_> {
         if !self.secondary_clicked {
             return false;
         }
-        if !self.pick.allows(crate::canvas::pick::PickClass::FormField) {
+        if !self
+            .pick
+            .allows(pdfcer_gui_base::pick::PickClass::FormField)
+        {
             return false;
         }
         self.doc.selected_field.is_some()
@@ -115,7 +118,7 @@ pub fn attach(click: Click<'_>) -> Vec<HandlerToken> {
     // only inside its own `secondary_clicked` guard, and a `then()` here would
     // make the value's meaning depend on which of two booleans was false.
     let field_delete_permitted =
-        !crate::panels::properties::formfield::document_refuses_delete(click.doc);
+        !pdfcer_gui_properties::formfield::document_refuses_delete(click.doc);
     // **Whether this is a READER's right-click** — O71.
     //
     // Read from the same `Capabilities` every other gate in this frame reads,

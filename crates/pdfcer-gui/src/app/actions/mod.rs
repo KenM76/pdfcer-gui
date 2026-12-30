@@ -128,7 +128,6 @@ pub(crate) mod funnel;
 mod geometry;
 /// Commit Group and Ungroup.
 pub mod group;
-use pdfcer_gui_moves as movemixed;
 mod onestep;
 /// The host the redaction verbs in `pdfcer-gui-redact` run through.
 mod redaction;
@@ -195,7 +194,6 @@ pub use pdfcer_gui_base::appaction::Action;
 // `VectorAction` is, so a call site writes `actions::RedactAction` rather than
 // reaching through the module that happens to hold the bodies. See its own
 // header for why this family became a sub-enum before markup did.
-pub(crate) use movemixed::move_items;
 pub use pdfcer_gui_redact::actions::RedactAction;
 pub use vector::VectorAction;
 // The third payload type, and the only one whose bodies live outside

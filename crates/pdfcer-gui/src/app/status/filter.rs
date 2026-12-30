@@ -6,8 +6,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/status/filter.md`.
 
-use crate::canvas::pick::{PickClass, PickFilter};
 use crate::text::pick as t_pick;
+use pdfcer_gui_base::pick::{PickClass, PickFilter};
 
 /// The **Select** button and the popup behind it: what a click on the page is
 /// allowed to land on.

@@ -4,7 +4,7 @@
 //! ## Tab, and why it is guarded on the armed tool rather than on a mode
 //!
 //! Tab advances the **snap cycle** while a measure tool is armed
-//! ([`crate::canvas::measure::cycle_snap`]) — the operator's way of saying
+//! ([`pdfcer_gui_measure::measure::cycle_snap`]) — the operator's way of saying
 //! *"the other candidate"* when an endpoint and a midpoint are a few pixels
 //! apart and pointing cannot separate them.
 //!
@@ -13,10 +13,10 @@
 use crate::canvas::deleting::Route;
 use egui::Key;
 
-use crate::app::actions::Action;
-use crate::app::modes::Capabilities;
 use crate::canvas::selection::SelectionState;
 use crate::canvas::zoom;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::modecapability::Capabilities;
 
 mod escaping;
 pub(crate) use escaping::note_popup_at_frame_start;
@@ -35,7 +35,7 @@ pub(super) struct Keys<'a> {
     /// make, and the filter is the operator's own statement of what is on the
     /// table. Sampled once per frame by `canvas::interact`, exactly as the
     /// click path samples it.
-    pub pick: crate::canvas::pick::PickFilter,
+    pub pick: pdfcer_gui_base::pick::PickFilter,
     /// What the mode permits.
     pub caps: Capabilities,
     /// The selected form field, when one is selected.
@@ -45,12 +45,12 @@ pub(super) struct Keys<'a> {
     /// arrives as its own parameter rather than being read off the selection,
     /// and why Delete could not reach one until it did: the ladder below never
     /// had the fact in front of it.
-    pub selected_field: Option<&'a crate::app::state::SelectedField>,
+    pub selected_field: Option<&'a pdfcer_gui_base::opendoc::SelectedField>,
     /// The fields selected beside [`Self::selected_field`]; Delete takes them
     /// all.
     pub field_set: &'a pdfcer_gui_base::fieldset::FieldSet,
     /// **Whether deleting the selected annotation would be refused** —
-    /// `crate::panels::properties::annotdelete::refuses`, computed by the
+    /// `pdfcer_gui_properties::annotdelete::refuses`, computed by the
     /// caller.
     ///
     /// **`refuses`, taking the live selection — never `refuses_selected`.**
@@ -166,13 +166,13 @@ pub(super) struct Keys<'a> {
     /// It does not violate this struct's *"no `&OpenDoc`"* rule: a provider is
     /// a decomposition, not the application state, and the eleven unit tests
     /// below pass `None` and still exercise every rung of the ladder.
-    pub targets: Option<&'a crate::panels::objects::provider::ObjectModelProvider>,
-    /// The revision currently on screen — [`crate::app::state::OpenDoc::edit_epoch`].
+    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
+    /// The revision currently on screen — [`pdfcer_gui_base::opendoc::OpenDoc::edit_epoch`].
     ///
     /// Carried for one purpose: a refusal that owes the operator a sentence is
     /// stamped with it, so the sentence stands from now until the next real edit
     /// moves past it and is retired without anything having to remember to. See
-    /// `crate::app::actions::disclosure::record_note`, whose contract is that
+    /// `pdfcer_gui_base::editdisclosure::record_note`, whose contract is that
     /// the epoch passed for a **non-edit** is the current one and not a new one.
     ///
     /// A plain integer, so it costs the unit tests nothing.
@@ -212,7 +212,7 @@ pub(super) struct Keys<'a> {
     /// into PDF space.
     pub field_page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The pen a markup vertex run is authored with when Escape finishes it.
-    pub pen: crate::canvas::markup::pen::Pen,
+    pub pen: pdfcer_gui_annots::markup::pen::Pen,
 }
 
 pub(super) fn canvas_keys(
@@ -299,7 +299,7 @@ pub(super) fn canvas_keys(
     // because a frame carrying Tab is not carrying either of those, and
     // continuing would only re-read two keys that cannot be pressed.
     if tab && crate::canvas::tool::active(ctx).measure_kind().is_some() {
-        crate::canvas::measure::cycle_snap(ctx);
+        pdfcer_gui_measure::measure::cycle_snap(ctx);
         return;
     }
 
@@ -356,14 +356,14 @@ pub(super) fn canvas_keys(
     // by this press and owns it; the selection is left alone.
     let popup_closed = escape && popup_open_at_frame_start(ctx);
     if popup_closed {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=ClosedPopup".to_owned()
         });
     }
     let escape_available = escape && !escape_consumed && !form_settled && !popup_closed;
     if form_settled {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=SettledFormDraft".to_owned()
         });
@@ -377,7 +377,7 @@ pub(super) fn canvas_keys(
     // there is no half-applied state to undo.
     let guide_cancelled = escape_available && crate::canvas::guides::cancel_drag(ctx);
     if guide_cancelled {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=CancelledGuideDrag".to_owned()
         });
@@ -446,7 +446,7 @@ pub(super) fn canvas_keys(
         && !guide_cancelled
         && !measure_settled
         && !vertex_settled
-        && crate::canvas::textedit::settle(ctx, actions);
+        && pdfcer_gui_textedit::settle(ctx, actions);
     if draft_settled {
         // The rung publishes itself, as every other rung on this ladder does.
         // `text-edit-abandon` is not a substitute: it is emitted by `settle`'s
@@ -455,7 +455,7 @@ pub(super) fn canvas_keys(
         // line here, the one rung that WRITES is the one rung a driven check
         // cannot see, and a key with a ladder does the rung it reaches rather
         // than the rung the check meant.
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=SettledTextDraft".to_owned()
         });
@@ -508,7 +508,7 @@ pub(super) fn canvas_keys(
         && !rung_3a_spent
         && crate::canvas::tool::disarm_markup(ctx);
     if markup_disarmed {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=DisarmedMarkupTool".to_owned()
         });
@@ -523,7 +523,7 @@ pub(super) fn canvas_keys(
         && !markup_disarmed
         && crate::canvas::tool::disarm_measure(ctx);
     if measure_disarmed {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=DisarmedMeasureTool".to_owned()
         });
@@ -550,7 +550,7 @@ pub(super) fn canvas_keys(
         && !measure_disarmed
         && crate::canvas::tool::disarm_any(ctx);
     if tool_disarmed {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=DisarmedTool".to_owned()
         });
@@ -570,7 +570,7 @@ pub(super) fn canvas_keys(
         && !tool_disarmed
         && zoom::disarm_region_zoom(ctx);
     if disarmed {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=DisarmedRegionZoom".to_owned()
         });
@@ -618,8 +618,8 @@ pub(super) fn canvas_keys(
     // `canvas::textedit::typing` has already consumed the key this frame — it
     // runs from `canvas::interact` before this — so this is a guard against
     // double handling rather than the thing that makes Delete work in a draft.
-    if crate::canvas::textedit::composing(ctx) {
-        crate::diag::trace(|| {
+    if pdfcer_gui_textedit::composing(ctx) {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-delete-declined reason=composing-text".to_owned()
         });
@@ -643,7 +643,7 @@ pub(super) fn canvas_keys(
             return;
         }
         Route::FieldRefused(field) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "canvas-delete-declined field={} widget={} reason=field-delete-refused",
@@ -653,14 +653,14 @@ pub(super) fn canvas_keys(
             return;
         }
         Route::AnnotRefused(id) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("canvas-delete-declined id={id:?} reason=annot-delete-refused")
             });
             return;
         }
         Route::ModeCannotEditContent => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 "canvas-delete-declined reason=mode-cannot-edit-content".to_owned()
             });

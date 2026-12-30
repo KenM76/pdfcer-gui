@@ -4,9 +4,9 @@
 //! The three verbs whose answer depends on which measure tool is armed take
 //! that kind as a value in the crate; here they read it from the canvas tool.
 
-pub use pdfcer_gui_measure::measure::*;
+use pdfcer_gui_measure::measure::*;
 
-use crate::app::actions::Action;
+use pdfcer_gui_base::appaction::Action;
 
 /// The measure kind the canvas tool has armed, if it is a measure tool.
 fn armed(ctx: &egui::Context) -> Option<MeasureKind> {

@@ -5,15 +5,15 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/duplicate.md`.
 
 use super::clipboard::{Clipped, PASTE_OFFSET_PT, Refusal};
-use crate::app::actions::{Action, VectorAction};
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
 
 /// Lift the selection and raise one `PasteObjects` of it at the paste offset.
 /// The returned record carries what the lift left out, for the disclosure.
 pub fn duplicate(doc: &mut OpenDoc, actions: &mut Vec<Action>) -> Result<Clipped, Refusal> {
     let taken = super::take::selected(doc)?;
     let (dx, dy) = (PASTE_OFFSET_PT, -PASTE_OFFSET_PT);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "selection-duplicate kind={} page={} objects={} items={} annots={} thin={} \
@@ -42,7 +42,7 @@ pub fn duplicate(doc: &mut OpenDoc, actions: &mut Vec<Action>) -> Result<Clipped
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     /// The one `PasteObjects` a duplicate must raise, or a panic naming what
     /// it raised instead.
@@ -55,7 +55,8 @@ mod tests {
 
     #[test]
     fn a_page_object_duplicates_as_one_paste_at_the_offset() {
-        let mut doc = crate::app::state::open_local_fixture("overlapping-boxes.pdf");
+        let mut doc =
+            pdfcer_gui_base::opendoc::fixtures::open_local_fixture("overlapping-boxes.pdf");
         doc.selection.select_only(0, TargetId::Object(0), "test");
         let mut actions = Vec::new();
         let clipped = duplicate(&mut doc, &mut actions).expect("a page object duplicates");
@@ -71,7 +72,7 @@ mod tests {
 
     #[test]
     fn a_part_of_a_placed_drawing_duplicates_as_page_content() {
-        let mut doc = crate::app::state::open_local_fixture("half-scale-form.pdf");
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("half-scale-form.pdf");
         doc.selection.select_only(0, TargetId::Leaf(0), "test");
         let mut actions = Vec::new();
         duplicate(&mut doc, &mut actions).expect("a drawing part duplicates");
@@ -80,7 +81,8 @@ mod tests {
 
     #[test]
     fn nothing_selected_refuses_and_raises_nothing() {
-        let mut doc = crate::app::state::open_local_fixture("overlapping-boxes.pdf");
+        let mut doc =
+            pdfcer_gui_base::opendoc::fixtures::open_local_fixture("overlapping-boxes.pdf");
         let mut actions = Vec::new();
         assert_eq!(
             duplicate(&mut doc, &mut actions),

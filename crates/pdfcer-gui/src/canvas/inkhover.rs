@@ -23,8 +23,8 @@ use std::sync::{Arc, Mutex};
 use egui::{Context, Id, Pos2};
 use pdfcer_render::cancel::RenderCancel;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::inkpick::{Found, Prepared};
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Screen pixels the pointer may drift and still count as resting.
 const STILL_PX: f32 = 1.5;
@@ -126,7 +126,7 @@ fn clear(guard: &mut State) {
     }
     if guard.reading.take().is_some() {
         // ui-text-exempt: diagnostic trace, never displayed.
-        crate::diag::trace(|| format!("{EVENT}-cleared"));
+        pdfcer_gui_base::diag::trace(|| format!("{EVENT}-cleared"));
     }
     guard.rest = None;
     guard.probed = None;
@@ -174,7 +174,7 @@ fn start(ctx: &Context, doc: &OpenDoc, page_index: usize, point: Pos2, zoom: f32
         });
     if spawned.is_err() {
         // ui-text-exempt: diagnostic trace, never displayed.
-        crate::diag::trace(|| format!("{EVENT}-refused reason=thread"));
+        pdfcer_gui_base::diag::trace(|| format!("{EVENT}-refused reason=thread"));
     }
 }
 

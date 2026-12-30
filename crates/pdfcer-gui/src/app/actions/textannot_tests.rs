@@ -11,9 +11,9 @@ use pdfcer_gui_annots::textannot::{Placement, commit};
 use crate::app::prefs::Prefs;
 use crate::app::state::open_local_fixture;
 use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget};
-use crate::canvas::textannot::TextAnnotKind;
 use pdfcer_annot::annot::page_annotations;
 use pdfcer_forms::annot_author::StampName;
+use pdfcer_gui_base::wordmarkup::TextAnnotKind;
 use pdfcer_model::page_tree::Rect;
 
 /// Place an `Approved` stamp at `rect` on page 0 and return its id and the
@@ -29,8 +29,8 @@ fn place_stamp(
         stamp: StampName::Approved,
         // The gallery's own default, so these tests measure the stamp an
         // operator actually gets rather than one this module invented.
-        stamp_size: crate::canvas::textannot::DEFAULT_STAMP_SIZE,
-        icon: crate::canvas::textannot::DEFAULT_STICKY_ICON,
+        stamp_size: pdfcer_gui_base::wordmarkup::DEFAULT_STAMP_SIZE,
+        icon: pdfcer_gui_base::wordmarkup::DEFAULT_STICKY_ICON,
         callout: None,
     };
     commit(
@@ -85,7 +85,7 @@ fn a_stamp_on_a_rotated_page_is_authored_upright() {
         },
     );
     let view = doc.session.view();
-    let oriented = crate::canvas::annotquad::oriented_by_id(&view, &doc.pages[0], id)
+    let oriented = pdfcer_gui_base::annotquad::oriented_by_id(&view, &doc.pages[0], id)
         .expect("the stamp has an appearance");
     let degrees = oriented
         .degrees
@@ -123,7 +123,7 @@ fn a_stamp_resizes_with_the_default_modifiers() {
         (before.llx, before.lly),
         (1.5, 1.5),
         true,
-        crate::canvas::scaling::Modifiers::default(),
+        pdfcer_gui_base::scaling::Modifiers::default(),
     );
     let after = page_annotations(&doc.session.graph(), doc.pages[0].id)
         .into_iter()
@@ -142,7 +142,7 @@ fn a_stamp_resizes_with_the_default_modifiers() {
         (after.llx, after.lly),
         (2.0, 1.0),
         false,
-        crate::canvas::scaling::Modifiers::default(),
+        pdfcer_gui_base::scaling::Modifiers::default(),
     );
     let stretched = page_annotations(&doc.session.graph(), doc.pages[0].id)
         .into_iter()

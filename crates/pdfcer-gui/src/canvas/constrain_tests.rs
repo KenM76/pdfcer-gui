@@ -1,7 +1,7 @@
-//! Tests for `crate::canvas::constrain`, kept in the gui because they reach gui modules.
+//! Tests for `pdfcer_gui_base::constrain`, kept in the gui because they reach gui modules.
 
-use crate::canvas::constrain::*;
 use egui::{Pos2, Vec2};
+use pdfcer_gui_base::constrain::*;
 
 /// **A mostly-horizontal drag keeps its x and loses its y entirely.**
 ///

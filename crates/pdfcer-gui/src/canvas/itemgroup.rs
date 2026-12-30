@@ -14,11 +14,12 @@
 use egui::Rect;
 use pdfcer_model::page_tree::Page;
 
-use crate::app::actions::{Action, move_items};
-use crate::app::state::{OpenDoc, SelectedField};
 use crate::canvas::gesture::Phase;
 use crate::canvas::itembounds;
 use crate::canvas::selection::{AnnotTarget, SelectionState};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
+use pdfcer_gui_moves::move_items;
 
 // ui-text-exempt: diagnostic gesture name, never displayed
 const GESTURE: &str = "drag";
@@ -87,7 +88,11 @@ impl Group {
     /// Whether a press at `p` (screen space) lands inside a member that will
     /// move, which makes the drag a group move.
     #[must_use]
-    pub fn body_at(&self, map: &crate::canvas::mapping::PageMapping, p: egui::Pos2) -> bool {
+    pub fn body_at(
+        &self,
+        map: &pdfcer_gui_base::canvasmapping::PageMapping,
+        p: egui::Pos2,
+    ) -> bool {
         self.members
             .iter()
             .any(|(m, r)| m.moves() && map.rect_to_screen(*r).contains(p))

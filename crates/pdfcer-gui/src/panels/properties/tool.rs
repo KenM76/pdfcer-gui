@@ -8,8 +8,9 @@ use pdfcer_gui_base::entry;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::{measure::MeasureKind, tool::CanvasTool};
+use crate::canvas::tool::CanvasTool;
 use crate::text::tool as t;
+use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_point_origin;
 
 /// The region the whole section publishes when it has drawn anything.
@@ -73,7 +74,7 @@ pub fn block_for(tool: CanvasTool) -> Option<Block> {
         // the words inside a run that already has all three, and pdfcer cannot
         // restyle a run it did not write — showing these controls there would
         // offer a change the commit silently discards.
-        CanvasTool::TextEdit(crate::canvas::textedit::TextEditKind::Add) => Some(Block::TextPen),
+        CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Add) => Some(Block::TextPen),
         CanvasTool::Measure(MeasureKind::Circular) => Some(Block::MeasurePoints),
         // Every tool that authors a ce dimension; `Scale` calibrates and
         // authors none.
@@ -86,7 +87,9 @@ pub fn block_for(tool: CanvasTool) -> Option<Block> {
             | MeasureKind::Area,
         ) => Some(Block::DimensionTool),
         CanvasTool::Snapshot => Some(Block::Region),
-        CanvasTool::Markup(crate::canvas::markup::MarkupKind::Highlight) => Some(Block::Highlight),
+        CanvasTool::Markup(pdfcer_gui_annots::markup::MarkupKind::Highlight) => {
+            Some(Block::Highlight)
+        }
         CanvasTool::TextEdit(_)
         | CanvasTool::Measure(MeasureKind::Scale)
         | CanvasTool::Node
@@ -178,7 +181,7 @@ fn section_in(ui: &mut Ui, slot: Slot, doc: &OpenDoc, actions: &mut Vec<Action>)
 
 /// The text pen — face, size, colour and opacity for the next run of new text.
 fn text_pen(ui: &mut Ui, ctx: &egui::Context) {
-    use crate::canvas::textedit::pen;
+    use pdfcer_gui_textedit::pen;
     let mut current = pen::read(ctx);
     let before = current;
 
@@ -248,7 +251,7 @@ fn text_pen(ui: &mut Ui, ctx: &egui::Context) {
 /// The radius/diameter tool's two switches — `OPERATOR_REQUESTS.md` **O454**:
 /// the measurement, the centre mark, or both.
 fn circular_outputs(ui: &mut Ui, ctx: &egui::Context) {
-    let mut outputs = crate::canvas::measure::circular::outputs(ctx);
+    let mut outputs = pdfcer_gui_measure::measure::circular::outputs(ctx);
     let measurement = ui
         .checkbox(&mut outputs.measurement, t::circular_add_measurement())
         .on_hover_text(t::circular_add_measurement_hint());
@@ -268,7 +271,7 @@ fn circular_outputs(ui: &mut Ui, ctx: &egui::Context) {
                 .weak(),
         );
     }
-    crate::canvas::measure::circular::set_outputs(ctx, outputs);
+    pdfcer_gui_measure::measure::circular::set_outputs(ctx, outputs);
 }
 
 /// The radius/diameter tool's pick set, listed and removable —
@@ -277,7 +280,7 @@ fn measure_points(ui: &mut Ui, ctx: &egui::Context) {
     ui.label(t::measure_points_heading());
     crate::diag::ui_rect_visible(REGION_MEASURE_POINTS, ui.min_rect(), ui.clip_rect());
 
-    let Some(st) = crate::canvas::measure::read(ctx) else {
+    let Some(st) = pdfcer_gui_measure::measure::read(ctx) else {
         ui.label(
             egui::RichText::new(t::measure_points_empty())
                 .small()
@@ -320,13 +323,13 @@ fn measure_points(ui: &mut Ui, ctx: &egui::Context) {
         }
     }
     if let Some(index) = remove {
-        crate::canvas::measure::circular::remove_point(ctx, index);
+        pdfcer_gui_measure::measure::circular::remove_point(ctx, index);
     }
 }
 
 /// The Select tool's three resize modifiers — `OPERATOR_REQUESTS.md` **O51**.
 fn scale_switches(ui: &mut Ui, ctx: &egui::Context) {
-    let mut current = crate::canvas::scaling::read(ctx);
+    let mut current = pdfcer_gui_base::scaling::read(ctx);
     let before = current;
 
     ui.label(t::scale_heading());
@@ -352,7 +355,7 @@ fn scale_switches(ui: &mut Ui, ctx: &egui::Context) {
                 current.scale_stroke_width, current.keep_rect_differences, current.allow_distortion
             )
         });
-        crate::canvas::scaling::store(ctx, current);
+        pdfcer_gui_base::scaling::store(ctx, current);
     }
 }
 
@@ -406,7 +409,7 @@ mod tests {
     /// section actually draws for.**
     #[test]
     fn each_moved_control_has_a_tool_that_reaches_it() {
-        use crate::canvas::textedit::TextEditKind;
+        use pdfcer_gui_textedit::TextEditKind;
         assert_eq!(block_for(CanvasTool::Select), Some(Block::ScaleSwitches));
         assert_eq!(
             block_for(CanvasTool::TextEdit(TextEditKind::Add)),
@@ -432,7 +435,7 @@ mod tests {
     /// two of them can be shadowed by one arm.
     #[test]
     fn all_four_blocks_are_reachable() {
-        use crate::canvas::textedit::TextEditKind;
+        use pdfcer_gui_textedit::TextEditKind;
         let every_tool = [
             CanvasTool::Select,
             CanvasTool::Node,

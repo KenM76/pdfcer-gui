@@ -19,12 +19,12 @@ use egui::{CornerRadius, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2};
 use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::snapshotbox::{ANTS_GAP_ROLE, ANTS_INK_ROLE, SnapshotBox};
 
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::markup::band::Preview;
 use crate::canvas::tool::CanvasTool;
-use crate::viewer;
+use pdfcer_gui_annots::markup::band::Preview;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 /// The box's screen rect, declared to the trace.
 pub const SNAPSHOT_REGION: &str = "canvas.snapshot"; // ui-text-exempt: trace region name, never displayed
@@ -59,7 +59,7 @@ pub fn toggle(ctx: &egui::Context) -> CanvasTool {
     crate::canvas::tool::select(ctx, next);
     let armed = next == CanvasTool::Snapshot;
     // ui-text-exempt: diagnostic trace, never displayed.
-    crate::diag::trace(|| format!("snapshot-tool armed={armed}"));
+    pdfcer_gui_base::diag::trace(|| format!("snapshot-tool armed={armed}"));
     next
 }
 
@@ -70,7 +70,7 @@ pub fn settle(ctx: &egui::Context, doc: &mut OpenDoc) {
     }
     doc.snapshot = None;
     // ui-text-exempt: diagnostic trace, never displayed.
-    crate::diag::trace(|| "snapshot-cleared reason=tool".to_owned());
+    pdfcer_gui_base::diag::trace(|| "snapshot-cleared reason=tool".to_owned());
 }
 
 /// The rubber band to paint for one frame of a drag on the tool: `Some`
@@ -206,7 +206,7 @@ fn reshaped(grip: Grip, original: Rect, delta: Vec2) -> Rect {
 /// The box with canvas corners `a`, `b` on the current page, if big enough.
 fn boxed(doc: &OpenDoc, a: Pos2, b: Pos2) -> Option<SnapshotBox> {
     let page = doc.current_page()?;
-    let (a, b) = crate::canvas::markup::band::endpoints(a, b, page)?;
+    let (a, b) = pdfcer_gui_annots::markup::band::endpoints(a, b, page)?;
     SnapshotBox::from_corners(doc.view.page_index, a, b)
 }
 
@@ -222,7 +222,9 @@ fn lay(doc: &mut OpenDoc, a: Pos2, b: Pos2, part: &'static str) {
     set(doc, a, b);
     if let Some(laid) = doc.snapshot {
         // ui-text-exempt: diagnostic trace, never displayed.
-        crate::diag::trace(|| format!("snapshot-box {} part={part}", laid.trace_fields()));
+        pdfcer_gui_base::diag::trace(|| {
+            format!("snapshot-box {} part={part}", laid.trace_fields())
+        });
     }
 }
 
@@ -288,7 +290,7 @@ pub fn paint(painter: &Painter, doc: &OpenDoc, page_index: usize, map: &PageMapp
         offset,
     ));
     crate::canvas::overlay::draw_grips(painter, &visuals, screen, GripSet::scale_only());
-    crate::diag::ui_rect(SNAPSHOT_REGION, screen);
+    pdfcer_gui_base::diag::ui_rect(SNAPSHOT_REGION, screen);
     ctx.request_repaint_after(MARCH_FRAME);
 }
 

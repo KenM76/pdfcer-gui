@@ -40,6 +40,9 @@ pub mod customstamp;
 /// Delete several annotations as one undo step.
 mod deletemany;
 pub mod dialogs;
+/// The primary of a grouped annotation.
+pub mod groupprimary;
+
 /// Delete, move and resize one annotation.
 mod edit;
 /// One annotation-flag switch.

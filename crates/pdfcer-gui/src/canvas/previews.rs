@@ -7,8 +7,8 @@
 
 use pdfcer_vector::{Handle, Point, snap::SnapCandidate};
 
-use crate::canvas::handles::Grip;
 use crate::canvas::shapes::ShapePreview;
+use pdfcer_gui_base::handles::Grip;
 
 /// Everything one frame of the canvas might be drawing that is not the document.
 ///
@@ -57,7 +57,7 @@ pub struct Slots {
     pub dimension: Option<Vec<(Point, Point)>>,
     /// The engine's bake of the dragged ce dimension; when it paints,
     /// [`Self::dimension`] is not drawn.
-    pub dimension_baked: Option<crate::canvas::dimpreview::Baked>,
+    pub dimension_baked: Option<pdfcer_gui_measure::dimpreview::Baked>,
     /// **A markup shape redrawn from its nodes' new positions**, as
     /// page-space segments — `Pass 255.0`, and the operator's *"I also can't
     /// edit or delete nodes of a markup shape once it is drawn."*
@@ -102,7 +102,7 @@ pub struct Slots {
     pub text_marks: Option<Vec<egui::Rect>>,
     /// A markup band being drawn — its shape kind and its two canvas-space
     /// points, as `markup::band` reports them.
-    pub band: Option<crate::canvas::markup::band::Preview>,
+    pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
     /// The freehand trail, already simplified, in canvas space.
     ///
     /// Beside [`Self::band`] rather than a variant of it: a band is two points

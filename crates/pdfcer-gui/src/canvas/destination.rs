@@ -9,9 +9,9 @@
 
 use egui::Context;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::zoom;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 pub use pdfcer_gui_base::navdest::PendingDestination;
 
@@ -184,7 +184,7 @@ pub(crate) fn arrive(
                 region = doc
                     .pages
                     .get(page)
-                    .and_then(|p| crate::canvas::geometry::pdf_rect_to_canvas(rect, p));
+                    .and_then(|p| pdfcer_gui_base::viewgeometry::pdf_rect_to_canvas(rect, p));
             }
             PendingDestination::Point { page, left, top } => {
                 // Falls back to where the view is now only when nothing
@@ -218,7 +218,7 @@ pub(crate) fn arrive(
     // here because D23 cost three wrong readings for want of exactly them: the
     // old line said `page=3 framed=true` on a frame whose geometry was page 0's,
     // and read as a success.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "destination-arrive page={page_index} step={step:?} frame_page={frame_page:?} \

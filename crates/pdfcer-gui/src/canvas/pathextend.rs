@@ -10,10 +10,10 @@
 use egui::{Pos2, Ui};
 use pdfcer_model::page_tree::Page;
 
-use crate::app::actions::{Action, VectorAction};
-use crate::canvas::mapping::PageMapping;
-use crate::viewer;
+use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::subactions::{NodeHost, PathEdit};
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
 
 // ui-text-exempt: an `egui::Id` source string, never displayed.
 const RUN_KEY: &str = "pdfcer-path-extend-run";
@@ -55,7 +55,7 @@ fn clear(ctx: &egui::Context) {
 
 /// Arm a run from node `node` of `host`, which sits at `start`.
 pub fn arm(ctx: &egui::Context, page: usize, host: NodeHost, node: usize, start: (f64, f64)) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "path-extend-armed page={page} node={node} x={:.2} y={:.2}",
@@ -96,7 +96,7 @@ pub fn click(
     };
     let point = (f64::from(point.x), f64::from(point.y));
     run.points.push(point);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "path-extend-point page={page_index} n={} x={:.2} y={:.2}",
@@ -116,7 +116,7 @@ fn finish(ctx: &egui::Context, actions: &mut Vec<Action>, via: &'static str) {
         return;
     };
     clear(ctx);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "path-extend-finish via={via} page={} node={} points={}",
@@ -136,7 +136,7 @@ fn finish(ctx: &egui::Context, actions: &mut Vec<Action>, via: &'static str) {
 /// **Enter finishes the run; Backspace takes back its last click.** Each key
 /// is consumed only while a run is armed and no text field is composing.
 pub fn keys(ctx: &egui::Context, actions: &mut Vec<Action>) {
-    if crate::canvas::textedit::composing(ctx) || !active(ctx) {
+    if pdfcer_gui_textedit::composing(ctx) || !active(ctx) {
         return;
     }
     let consume = |key| ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key));
@@ -148,7 +148,7 @@ pub fn keys(ctx: &egui::Context, actions: &mut Vec<Action>) {
         run.points.pop();
         let left = run.points.len();
         store(ctx, run);
-        crate::diag::trace(|| format!("path-extend-key key=backspace points={left}"));
+        pdfcer_gui_base::diag::trace(|| format!("path-extend-key key=backspace points={left}"));
     }
 }
 
@@ -160,13 +160,13 @@ pub fn escape(ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
     };
     if run.points.is_empty() {
         clear(ctx);
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=AbandonedPathExtendRun".to_owned()
         });
     } else {
         finish(ctx, actions, "escape"); // ui-text-exempt: a trace value
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-escape outcome=FinishedPathExtendRun".to_owned()
         });
@@ -194,7 +194,7 @@ pub(in crate::canvas) fn preview(
     );
     let screen: Vec<Pos2> = std::iter::once(run.start)
         .chain(run.points.iter().copied())
-        .filter_map(|(x, y)| crate::canvas::markup::vertex::to_screen(x, y, page, map))
+        .filter_map(|(x, y)| pdfcer_gui_annots::markup::vertex::to_screen(x, y, page, map))
         .collect();
     let painter = ui.painter();
     for pair in screen.windows(2) {

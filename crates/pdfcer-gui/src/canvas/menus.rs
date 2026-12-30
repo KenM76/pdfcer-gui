@@ -7,10 +7,11 @@
 
 use egui_shell::HandlerToken;
 
+use crate::canvas::menuids;
 use crate::canvas::selection::{ClickHit, SelectionState};
-use crate::canvas::target::TargetId;
-use crate::shell::manifest::{DELETE_PERMITTED, SELECTION_ACTIONABLE, SELECTION_ANY};
-use crate::shell::menus::{self, MenuHost};
+use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_chrome::menuhost::MenuHost;
+use pdfcer_gui_chrome::ribbontabs::{DELETE_PERMITTED, SELECTION_ACTIONABLE, SELECTION_ANY};
 
 /// `egui::Memory` key for which canvas menu is open.
 const MENU_MEMORY_KEY: &str = "pdfcer-canvas-menu"; // ui-text-exempt: internal memory id, never displayed
@@ -118,18 +119,18 @@ pub enum CanvasMenu {
 }
 
 impl CanvasMenu {
-    /// The context id this menu is keyed by in [`crate::shell::menus`].
+    /// The context id this menu is keyed by in `shell::menus` (the app).
     #[must_use]
     pub fn context_id(self) -> &'static str {
         match self {
-            Self::Object => menus::CANVAS_OBJECT,
-            Self::Text => menus::CANVAS_TEXT,
-            Self::Field => menus::CANVAS_FIELD,
-            Self::ReadObject => menus::CANVAS_READ_OBJECT,
-            Self::Markup => menus::CANVAS_MARKUP,
-            Self::Dimension => menus::CANVAS_DIMENSION,
-            Self::Snapshot => menus::CANVAS_SNAPSHOT,
-            Self::Empty => menus::CANVAS_EMPTY,
+            Self::Object => menuids::CANVAS_OBJECT,
+            Self::Text => menuids::CANVAS_TEXT,
+            Self::Field => menuids::CANVAS_FIELD,
+            Self::ReadObject => menuids::CANVAS_READ_OBJECT,
+            Self::Markup => menuids::CANVAS_MARKUP,
+            Self::Dimension => menuids::CANVAS_DIMENSION,
+            Self::Snapshot => menuids::CANVAS_SNAPSHOT,
+            Self::Empty => menuids::CANVAS_EMPTY,
         }
     }
 }
@@ -196,9 +197,9 @@ pub fn select_under_right_click(
 #[must_use]
 pub fn right_clicked_object(
     secondary_clicked: bool,
-    targets: Option<&crate::panels::objects::provider::ObjectModelProvider>,
+    targets: Option<&pdfcer_gui_objects::provider::ObjectModelProvider>,
     screen_pos: Option<egui::Pos2>,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
     page: usize,
 ) -> Option<TargetId> {
     if !secondary_clicked {
@@ -225,8 +226,8 @@ pub struct Attach<'a> {
     ///
     ///
     /// `None` when nothing has been decomposed, which is
-    /// [`crate::canvas::runmenu::RunPick::Elsewhere`] and therefore no row.
-    pub targets: Option<&'a crate::panels::objects::provider::ObjectModelProvider>,
+    /// [`pdfcer_gui_base::runmenu::RunPick::Elsewhere`] and therefore no row.
+    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
     /// Whether this right-click is about a form field.
     pub field_selected: bool,
     /// Whether the DOCUMENT permits deleting a widget — the frame-top
@@ -240,7 +241,7 @@ pub struct Attach<'a> {
     /// and authors every comment there is, so a markup menu gated on
     /// `edit_content` would be absent in the one mode whose entire subject is
     /// markup. The two capabilities are separate on
-    /// `crate::app::modes::Capabilities` precisely so this distinction can be
+    /// `pdfcer_gui_base::modecapability::Capabilities` precisely so this distinction can be
     /// made, and `app::conditions`' delete ladder already makes it.
     pub author_markup: bool,
     /// Whether this mode may author ce dimensions — the radius / diameter
@@ -249,9 +250,9 @@ pub struct Attach<'a> {
     pub author_measure: bool,
     /// The open document — for the annotation's geometry, and for the engine
     /// preflight behind the two node rows.
-    pub doc: &'a crate::app::state::OpenDoc,
+    pub doc: &'a pdfcer_gui_base::opendoc::OpenDoc,
     /// Screen ↔ canvas for this page, for the node and segment hit tests.
-    pub map: &'a crate::canvas::mapping::PageMapping,
+    pub map: &'a pdfcer_gui_base::canvasmapping::PageMapping,
     /// Where the pointer is, in screen points. `None` when it is off-window.
     pub screen_pos: Option<egui::Pos2>,
     /// `None` when the built-in manifest failed to validate, in which case
@@ -385,7 +386,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
         // markup node pick four screens up: this is the only frame on which
         // the pointer is still over the text. `egui` draws the popup on every
         // frame until it is dismissed, and by the second of them the pointer
-        // is on the menu. `crate::canvas::runmenu`'s header carries the whole
+        // is on the menu. `pdfcer_gui_base::runmenu`'s header carries the whole
         // argument.
         //
         // Taken from `object` — the hit test `right_clicked_object` already
@@ -402,11 +403,11 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
         // condition override is guarded by `matches!(chosen, Markup)`; this one
         // does not rely on that guard to be correct.
         let run_pick = if matches!(chosen, CanvasMenu::Object) {
-            crate::canvas::runmenu::pick_at(targets, page, object, map, screen_pos)
+            pdfcer_gui_base::runmenu::pick_at(targets, page, object, map, screen_pos)
         } else {
-            crate::canvas::runmenu::RunPick::Elsewhere
+            pdfcer_gui_base::runmenu::RunPick::Elsewhere
         };
-        crate::canvas::runmenu::park(&ctx, run_pick);
+        pdfcer_gui_base::runmenu::park(&ctx, run_pick);
         let merge = matches!(chosen, CanvasMenu::Object)
             .then(|| crate::canvas::runmerge::operand(targets, selection, page))
             .flatten();
@@ -415,8 +416,8 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
             .then(|| crate::canvas::runsplit::operand(targets, selection, page))
             .flatten();
         crate::canvas::runsplit::park(&ctx, split.as_ref());
-        crate::canvas::runmenu::trace(run_pick);
-        crate::diag::trace(|| {
+        pdfcer_gui_base::runmenu::trace(run_pick);
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 // Placed directly above the literal — see `super::trace_layout`.
@@ -512,31 +513,31 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
             crate::canvas::annotnodes::menu::parked(&ctx),
         );
         overrides.extend([
-            (menus::NODE_INSERT_OFFERED, rows.insert.shown()),
-            (menus::NODE_INSERTABLE, rows.insert.enabled()),
-            (menus::NODE_REMOVE_OFFERED, rows.remove.shown()),
-            (menus::NODE_REMOVABLE, rows.remove.enabled()),
-            (menus::STROKE_REMOVE_OFFERED, rows.stroke.shown()),
+            (menuids::NODE_INSERT_OFFERED, rows.insert.shown()),
+            (menuids::NODE_INSERTABLE, rows.insert.enabled()),
+            (menuids::NODE_REMOVE_OFFERED, rows.remove.shown()),
+            (menuids::NODE_REMOVABLE, rows.remove.enabled()),
+            (menuids::STROKE_REMOVE_OFFERED, rows.stroke.shown()),
         ]);
         let flatten = selection.annot().is_some_and(|a| {
             pdfcer_gui_annots::flatten_refusal(doc, a.target.page, a.target.id).is_none()
         });
-        overrides.push((menus::FLATTEN_OFFERED, flatten));
+        overrides.push((menuids::FLATTEN_OFFERED, flatten));
     }
     if matches!(chosen, CanvasMenu::Dimension) {
-        let display = crate::app::dispatch::dimdisplay::circular(doc, selection)
+        let display = pdfcer_gui_measure::dimdisplay::circular(doc, selection)
             .filter(|_| author_measure)
             .map(|(_, d)| d);
         overrides.extend([
-            (menus::DIMENSION_DIAMETER_OFFERED, display == Some(false)),
-            (menus::DIMENSION_RADIUS_OFFERED, display == Some(true)),
+            (menuids::DIMENSION_DIAMETER_OFFERED, display == Some(false)),
+            (menuids::DIMENSION_RADIUS_OFFERED, display == Some(true)),
         ]);
-        let area = crate::app::dispatch::dimdisplay::perimeter(doc, selection)
+        let area = pdfcer_gui_measure::dimdisplay::perimeter(doc, selection)
             .filter(|_| author_measure)
             .map(|(_, a)| a);
         overrides.extend([
-            (menus::DIMENSION_AREA_OFFERED, area == Some(false)),
-            (menus::DIMENSION_PERIMETER_OFFERED, area == Some(true)),
+            (menuids::DIMENSION_AREA_OFFERED, area == Some(false)),
+            (menuids::DIMENSION_PERIMETER_OFFERED, area == Some(true)),
         ]);
     }
     // **`format.select_text_line`'s one condition** — O188(A), and the
@@ -552,42 +553,42 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
     // the hand travelling toward it.
     //
     // ONE name, where the node pair needs four. There is no greyed state
-    // here — see `shell::menus::RUN_SELECT_OFFERED` — so *shown* and *enabled*
+    // here — see `canvas::menuids::RUN_SELECT_OFFERED` — so *shown* and *enabled*
     // are one question, and the command carries the same name in its
     // `enabled_when` so a route that never consults an item cannot press a row
     // whose operand has evaporated.
     if matches!(chosen, CanvasMenu::Object) {
         overrides.push((
-            menus::RUN_SELECT_OFFERED,
-            crate::canvas::runmenu::parked(&ctx).offered(),
+            menuids::RUN_SELECT_OFFERED,
+            pdfcer_gui_base::runmenu::parked(&ctx).offered(),
         ));
         // The frame's conditions predate a right-click that moved the
         // selection, and the object model exists only on the click frame, so
         // the merge row is read from what that click parked.
         let merge = crate::canvas::runmerge::parked(&ctx);
         overrides.extend([
-            (menus::TEXT_MERGE_OFFERED, merge.offered),
-            (menus::TEXT_MERGE_ALLOWED, merge.allowed),
+            (menuids::TEXT_MERGE_OFFERED, merge.offered),
+            (menuids::TEXT_MERGE_ALLOWED, merge.allowed),
         ]);
         // The engine's preflight is asked on the frame after the click.
         let split = crate::canvas::runsplit::parked(&ctx);
         let refused = crate::canvas::runsplit::engine_refusal(doc, selection).is_some();
         overrides.extend([
-            (menus::TEXT_SPLIT_OFFERED, split.offered),
-            (menus::TEXT_SPLIT_ALLOWED, split.allowed && !refused),
+            (menuids::TEXT_SPLIT_OFFERED, split.offered),
+            (menuids::TEXT_SPLIT_ALLOWED, split.allowed && !refused),
         ]);
     }
     // The selection this click made decides whether Make pictures smaller is
     // drawn, as it does for Move to layer below.
     overrides.push((
-        menus::IMAGES_SHRINKABLE,
+        menuids::IMAGES_SHRINKABLE,
         !reading
             && matches!(chosen, CanvasMenu::Object)
-            && crate::app::dispatch::shrinkimages::shrinkable_images(doc, selection).is_some(),
+            && pdfcer_gui_objects::shrinkable::shrinkable_images(doc, selection).is_some(),
     ));
     // The selection this click made decides whether Move to layer is drawn.
     overrides.push((
-        menus::LAYER_ASSIGNABLE,
+        menuids::LAYER_ASSIGNABLE,
         !reading && layer_assignable(chosen, doc, selection),
     ));
     let conditions = host.with_conditions(&overrides);
@@ -595,7 +596,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
     // 4.
     let tokens = host.attach_with(response, chosen.context_id(), &conditions);
     if !tokens.is_empty() {
-        crate::diag::trace_changed(MENU_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(MENU_SLOT, || {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 "canvas-menu-invoked context={} tokens={}",
@@ -612,10 +613,10 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
 /// reaches `OpenDoc::selected_field` only after this frame.
 fn layer_assignable(
     chosen: CanvasMenu,
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     selection: &SelectionState,
 ) -> bool {
-    use crate::app::actions::layerassign;
+    use pdfcer_gui_layers::actions::layerassign;
     match chosen {
         CanvasMenu::Field => layerassign::has_layers(doc),
         CanvasMenu::Object | CanvasMenu::Markup | CanvasMenu::Dimension => {
@@ -631,7 +632,7 @@ fn annot_menu(
     author_markup: bool,
     kind: crate::canvas::selection::AnnotKind,
     object: Option<TargetId>,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
     screen_pos: Option<egui::Pos2>,
 ) -> bool {
     if !author_markup {
@@ -657,11 +658,8 @@ fn annot_menu(
 /// Whether a caret is placed in text that is **already on the page**.
 fn caret_in_existing_text(ctx: &egui::Context) -> bool {
     matches!(
-        crate::canvas::textedit::read(ctx).map(|draft| draft.anchor),
-        Some(
-            crate::canvas::textedit::Anchor::Run { .. }
-                | crate::canvas::textedit::Anchor::Block { .. }
-        )
+        pdfcer_gui_textedit::read(ctx).map(|draft| draft.anchor),
+        Some(pdfcer_gui_textedit::Anchor::Run { .. } | pdfcer_gui_textedit::Anchor::Block { .. })
     )
 }
 
@@ -680,8 +678,8 @@ fn store(ctx: &egui::Context, menu: CanvasMenu) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::canvas::menuids::{CANVAS_EMPTY, CANVAS_OBJECT};
     use crate::canvas::selection::AnnotKind;
-    use crate::shell::menus::{CANVAS_EMPTY, CANVAS_OBJECT};
 
     /// A selection holding whole objects `indices` on page 0.
     fn selected(indices: &[u64]) -> SelectionState {
@@ -823,7 +821,7 @@ mod tests {
         // away and leave the ribbon working — a half-loss no other test sees.
         assert_eq!(
             CanvasMenu::Text.context_id(),
-            crate::shell::menus::CANVAS_TEXT
+            crate::canvas::menuids::CANVAS_TEXT
         );
         // The fourth, added with the form-field menu. Same argument as the
         // third: this is the only route to acting on a field by pointing at it,
@@ -831,7 +829,7 @@ mod tests {
         // panel working — a half-loss no other test sees.
         assert_eq!(
             CanvasMenu::Field.context_id(),
-            crate::shell::menus::CANVAS_FIELD
+            crate::canvas::menuids::CANVAS_FIELD
         );
         assert_eq!(CanvasMenu::Empty.context_id(), CANVAS_EMPTY);
         assert_eq!(
@@ -849,7 +847,7 @@ mod tests {
         // because the ribbon never had them.
         assert_eq!(
             CanvasMenu::Markup.context_id(),
-            crate::shell::menus::CANVAS_MARKUP
+            crate::canvas::menuids::CANVAS_MARKUP
         );
         assert_eq!(CanvasMenu::Empty.context_id(), CANVAS_EMPTY);
         assert_eq!(
@@ -859,24 +857,10 @@ mod tests {
              would claim a selection the pointer has not been shown to be over"
         );
 
-        let menus = crate::shell::menus::built_in();
         assert_eq!(
             CanvasMenu::Dimension.context_id(),
-            crate::shell::menus::CANVAS_DIMENSION
+            crate::canvas::menuids::CANVAS_DIMENSION
         );
-        for menu in [
-            CanvasMenu::Object,
-            CanvasMenu::Markup,
-            CanvasMenu::Dimension,
-            CanvasMenu::Snapshot,
-            CanvasMenu::Empty,
-        ] {
-            assert!(
-                menus.get(menu.context_id()).is_some(),
-                "`{}` is attached by the canvas and defined by no menu",
-                menu.context_id()
-            );
-        }
     }
 
     // -----------------------------------------------------------------------
@@ -903,8 +887,8 @@ mod tests {
 
     /// A 1:1 mapping whose canvas origin is the screen origin, so a test can
     /// name screen points and canvas points with the same numbers.
-    fn identity_map() -> crate::canvas::mapping::PageMapping {
-        crate::canvas::mapping::PageMapping::new(
+    fn identity_map() -> pdfcer_gui_base::canvasmapping::PageMapping {
+        pdfcer_gui_base::canvasmapping::PageMapping::new(
             egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
             (600.0, 800.0),
             1.0,

@@ -4,8 +4,8 @@
 
 use egui::Rect;
 
-use crate::app::state::{OpenDoc, SelectedField};
 use crate::canvas::selection::{AnnotTarget, SelectionState};
+use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
 
 /// `fields`' widget boxes, in the order given, from the placement census the
 /// canvas hit-tests (`canvas::forms::placed`); a field not placed this frame

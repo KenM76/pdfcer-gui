@@ -8,7 +8,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/lib.md`.
 
-pub use pdfcer_gui_textedit::*;
+use pdfcer_gui_textedit::*;
 
 /// The text box typed in place: the tool-bound and raster halves.
 pub mod freetext;
@@ -23,25 +23,9 @@ use crate::canvas::tool::CanvasTool;
 /// armed is settled by `app::frame`.
 #[must_use]
 pub fn owned_by(draft: &Draft, tool: CanvasTool) -> bool {
-    if freetext::is(draft) {
+    if pdfcer_gui_textedit::freetext::is(draft) {
         freetext::tool_matches(tool)
     } else {
         tool.text_edit_kind() == Some(draft.kind)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn the_built_in_table_matches_the_shell_keymap() {
-        let shell = crate::shell::manifest::built_in();
-        let live = shell.keymap.expect("the built-in shell has a keymap");
-        for (chord, id) in super::draftkeys::BUILT_IN {
-            assert_eq!(
-                live.get(chord),
-                Some(id),
-                "{chord} is not `{id}` in the shell"
-            );
-        }
     }
 }

@@ -30,10 +30,10 @@ use pdfcer_model::page_tree::Rect as PdfRect;
 use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::{CoverageMask, CoverageWarning};
 
-use crate::app::settings::SettingsExt;
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::PageView;
 use crate::render::region::{PageFrame, region_on_screen};
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::settings::SettingsExt;
 
 const KEY: &str = "coverage-mask"; // ui-text-exempt: a memory key, never displayed.
 const TEXTURE: &str = "coverage-mask-texture"; // ui-text-exempt: a texture name, never displayed.
@@ -246,11 +246,11 @@ fn paint(painter: &Painter, doc: &OpenDoc, view: &PageView) {
     }
     let at = region_on_screen(
         shown.region,
-        crate::viewer::page_extent_pts(page),
+        pdfcer_gui_base::viewer::page_extent_pts(page),
         PageFrame::of(page),
         view.map.image_rect(),
     );
-    crate::diag::ui_rect("coverage-overlay", at); // ui-text-exempt: trace region name
+    pdfcer_gui_base::diag::ui_rect("coverage-overlay", at); // ui-text-exempt: trace region name
     let full = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
     let opacity = f32::from(100 - state.see_through) / 100.0;
     painter.image(
@@ -397,7 +397,7 @@ fn check(
     }
     let frame = PageFrame::of(page);
     let canvas = frame.canvas_box_of(want.region);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "coverage-mask page={} tac={} rich={} tac_box={} rich_box={} px={w}x{h} ms={}",
@@ -477,7 +477,7 @@ fn collect(ctx: &egui::Context, state: &mut State) {
             state.shown = Some((done.want, texture, done.found));
         }
         Err(why) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("coverage-mask-refused why={why}")
             });

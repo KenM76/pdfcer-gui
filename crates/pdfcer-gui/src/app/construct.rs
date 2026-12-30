@@ -79,7 +79,7 @@ impl PdfcerApp {
             // constructor runs before it does. `None` here is the honest
             // starting value and is what a test-built app keeps.
             window: None,
-            pen: crate::canvas::markup::pen::Pen::default(),
+            pen: pdfcer_gui_annots::markup::pen::Pen::default(),
             form_defaults: crate::canvas::formfield::Remembered::with_look(prefs.form_style.look),
             acrobat: startup_acrobat(&prefs),
             prefs,
@@ -106,12 +106,12 @@ fn registered_commands() -> CommandRegistry {
         grace_frames: crate::canvas::minreveal::REVEAL_GRACE_FRAMES,
     });
     // The text editor copies through the shell's clipboard and asks Save's question.
-    crate::canvas::textedit::hooks::set_hooks(crate::canvas::textedit::hooks::Hooks {
+    pdfcer_gui_textedit::hooks::set_hooks(pdfcer_gui_textedit::hooks::Hooks {
         copy: crate::canvas::textsel::clipboard::copy,
         has_file: crate::app::save::has_a_file,
     });
     // A typed letter's subset may grow from this computer's fonts; a suite never reads them.
-    crate::canvas::textedit::installed::search_os_fonts(!cfg!(test));
+    pdfcer_gui_textedit::installed::search_os_fonts(!cfg!(test));
     commands
 }
 
@@ -389,7 +389,7 @@ fn load_prefs() -> prefs::Prefs {
         prefs::Prefs::load().0
     };
     if !cfg!(test) {
-        let _ = crate::canvas::textedit::installed::warm(&prefs);
+        let _ = pdfcer_gui_textedit::installed::warm(&prefs);
     }
     prefs
 }

@@ -117,8 +117,8 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id:
         // answer.
         "view.smart_select" => {
             if app.capabilities().edit_content {
-                let on = !crate::canvas::smart::enabled(ctx);
-                crate::canvas::smart::set_enabled(ctx, on);
+                let on = !pdfcer_gui_base::smartselect::enabled(ctx);
+                pdfcer_gui_base::smartselect::set_enabled(ctx, on);
                 app.prefs.smart_select = on;
                 // Persisted immediately, like the pick filter and for its
                 // reason: this is one discrete operator decision, so the correct

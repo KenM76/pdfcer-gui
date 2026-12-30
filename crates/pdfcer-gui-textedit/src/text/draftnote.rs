@@ -1,7 +1,7 @@
 //! # `text::draftnote` — what a keystroke did to a draft that the operator
 //! might not expect, for the status bar
 //!
-//! Worded here; raised by `pdfcer_gui::canvas::textedit::note`.
+//! Worded here; raised by `pdfcer_gui_textedit::note`.
 
 /// Something the last keystroke or paste changed on the way into a draft.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

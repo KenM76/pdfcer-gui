@@ -21,7 +21,7 @@
 #![cfg(test)]
 #![allow(clippy::float_cmp, reason = "exact f32 arithmetic on exact literals")] // ui-text-exempt: clippy lint justification, never displayed
 
-use crate::canvas::geometry::*;
+use pdfcer_gui_base::viewgeometry::*;
 
 // ---- middle-drag pan ----------------------------------------------
 
@@ -908,7 +908,7 @@ fn nonsense_overhang_falls_back_to_the_fixed_pasteboard() {
 /// the strip's own ceiling however far the content reaches.
 #[test]
 fn the_pasteboard_is_bounded_by_the_tier_the_deep_model_hands_over_at() {
-    let cap = crate::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT / 4.0;
+    let cap = pdfcer_gui_base::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT / 4.0;
     for over in [1e6_f32, 1e9, 1e30] {
         assert!(
             pasteboard(470.0, over) <= cap,

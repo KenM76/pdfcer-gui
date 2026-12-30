@@ -15,10 +15,11 @@
 
 use egui::Rect;
 
-use crate::app::actions::{Action, forms::FieldAction};
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_forms::actions::FieldAction;
 
 /// The trace line a committed move writes.
 // ui-text-exempt: diagnostic trace name, never displayed
@@ -63,7 +64,7 @@ pub fn drag(
 
     let page = doc.pages.get(selected.page)?;
     let d = super::moving::page_delta(frame.delta, page)?;
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "{TRACE} field={} widget={} dx={:.3} dy={:.3}",

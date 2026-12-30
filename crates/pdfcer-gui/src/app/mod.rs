@@ -551,10 +551,10 @@ pub struct PdfcerApp {
     /// There is therefore **no `forget_document` seam** for this field, and
     /// its absence is deliberate rather than an omission.
     ///
-    /// See [`crate::canvas::pick`] for why the filter is subtractive, why
+    /// See [`pdfcer_gui_base::pick`] for why the filter is subtractive, why
     /// that makes its default a guarantee rather than a choice, and why it
     /// composes with the mode's capabilities as an `AND`.
-    pub pick_filter: crate::canvas::pick::PickFilter,
+    pub pick_filter: pdfcer_gui_base::pick::PickFilter,
 
     /// The modal dialogs — currently Print, and the place any other lands.
     ///
@@ -605,7 +605,7 @@ pub struct PdfcerApp {
     /// whatever file they draw it in, exactly as a pencil does not change
     /// colour when you turn the page. See `canvas::markup::pen`'s header for
     /// why it is also not in the settings file.
-    pub pen: crate::canvas::markup::pen::Pen,
+    pub pen: pdfcer_gui_annots::markup::pen::Pen,
 
     /// **The last form-field settings the operator accepted**, for the next
     /// placement — their *"remember last settings"* of 2026-08-26.

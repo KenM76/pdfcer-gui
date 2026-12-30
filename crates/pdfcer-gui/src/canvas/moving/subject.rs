@@ -8,9 +8,9 @@
 use pdfcer_vector::Point;
 
 use super::{MoveContext, MoveSubject, PageDelta, Refusal};
-use crate::app::actions::{Action, VectorAction};
 use crate::canvas::selection::{Selection, SelectionLevel, SelectionState};
-use crate::panels::objects::provider::PartKind;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
+use pdfcer_gui_objects::provider::PartKind;
 
 /// Which verb a move drag on this selection would reach, or why it reaches
 /// none. A zero-travel drag is still eligible; [`action`] declines it.

@@ -209,7 +209,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // Both are set **per right-click**, by `crate::canvas::menus` through
         // `MenuHost::with_conditions`, never by `PdfcerApp::conditions()` — see
-        // `shell::menus::NODE_INSERTABLE`. A frame-top condition set describes
+        // `canvas::menuids::NODE_INSERTABLE`. A frame-top condition set describes
         // the frame; these describe one click on one edge, and there is no
         // ribbon control whose greying they could get wrong because there is no
         // ribbon control.

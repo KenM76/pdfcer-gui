@@ -834,7 +834,7 @@ impl Host {
         // whether the operator is composing anywhere in the application, and
         // the two genuinely differ here.
         //
-        // `pdfcer_gui::canvas::textedit::composing` - the predicate this gate
+        // `pdfcer_gui_textedit::composing` - the predicate this gate
         // normally requires - answers `true` while a canvas draft is live, and
         // a canvas draft SURVIVES the opening of a dialog: it is committed by
         // clicking away on the page, not by a print window appearing. So using

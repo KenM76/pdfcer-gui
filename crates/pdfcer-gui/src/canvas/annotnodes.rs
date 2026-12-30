@@ -28,10 +28,10 @@
 //!   action, so one gesture is one `Ctrl+Z`.
 //! - **D5 modifiers-constrain** — Shift locks the node to one axis, applied by
 //!   [`crate::canvas::vertexroute`] through
-//!   [`crate::canvas::constrain::reposition`], which filters the displacement
+//!   [`pdfcer_gui_base::constrain::reposition`], which filters the displacement
 //!   from the press so the grab point survives (D8).
 //! - **D6 snapping** — a node drag snaps, through the same
-//!   [`crate::canvas::measure::snap_point`] query, the same tolerance and the
+//!   [`pdfcer_gui_measure::measure::snap_point`] query, the same tolerance and the
 //!   same operator settings a measure pick uses. Alt suspends it. One function,
 //!   not two, is what stops a marker sitting away from the point it describes.
 //! - **D7 no-op-is-not-an-edit** — **GAP**, inherited deliberately: a
@@ -47,8 +47,8 @@
 //!   stating a distance that is no longer true; an ink reshape can replace
 //!   another producer's smoothed stroke with pdfcer's straight segments. All
 //!   three are disclosed off-canvas by `app::actions::annots`; see
-//!   [`crate::text::markup::measure_stale`] and
-//!   [`crate::text::markup::ink_redrawn_straight`].
+//!   [`pdfcer_gui_base::text::markup::measure_stale`] and
+//!   [`pdfcer_gui_base::text::markup::ink_redrawn_straight`].
 
 use pdfcer_core::edit::EditSession;
 use pdfcer_dimension::verbs::VertexEdit;
@@ -56,13 +56,13 @@ use pdfcer_edit_error::EditError;
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
-use crate::app::actions::Action;
-use crate::app::actions::annot::AnnotAction;
-use crate::app::state::OpenDoc;
-use crate::canvas::dimdrag::VertexIntent;
 use crate::canvas::gesture::Phase;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::{AnnotKind, SelectionState};
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_measure::dimdrag::VertexIntent;
 
 /// The trace region each node anchor is published under, suffixed with its
 /// index — `canvas.markup-node.0`, `.1`, …
@@ -190,7 +190,7 @@ pub fn nodes(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
         .filter_map(|p| {
             #[allow(clippy::cast_possible_truncation)]
             let as_pos = egui::Pos2::new(p.x as f32, p.y as f32);
-            crate::viewer::pdf_space_to_canvas(as_pos, page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page)
         })
         .collect()
 }
@@ -199,7 +199,7 @@ pub fn nodes(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
 /// Shared with `canvas::respan`'s end grips, which are drawn as the same square.
 #[must_use]
 pub fn grab_tolerance() -> f32 {
-    crate::canvas::dimdrag::VERTEX_HANDLE_PT / 2.0 + NODE_GRAB_SLACK_PT
+    pdfcer_gui_measure::dimdrag::VERTEX_HANDLE_PT / 2.0 + NODE_GRAB_SLACK_PT
 }
 
 /// **Which node a press at `screen` landed on**, if any.
@@ -325,8 +325,8 @@ fn planned(
 
 /// Which of the shell's sentences an engine refusal is.
 #[must_use]
-fn refusal_for(error: &EditError) -> crate::text::markup::NodeEditRefusal {
-    use crate::text::markup::NodeEditRefusal as R;
+fn refusal_for(error: &EditError) -> pdfcer_gui_base::text::markup::NodeEditRefusal {
+    use pdfcer_gui_base::text::markup::NodeEditRefusal as R;
     match error {
         EditError::ReshapeWouldBreachVertexFloor { .. } => R::WouldLeaveTooFew,
         EditError::InkStrokeWouldBreachPointFloor { .. } => R::StrokeWouldLeaveTooFew,
@@ -365,8 +365,8 @@ fn refusal_for(error: &EditError) -> crate::text::markup::NodeEditRefusal {
 
 /// The operator's word for a `/Subtype`.
 #[must_use]
-fn shape_word(subtype: &str) -> crate::text::markup::ShapeWord {
-    use crate::text::markup::ShapeWord as W;
+fn shape_word(subtype: &str) -> pdfcer_gui_base::text::markup::ShapeWord {
+    use pdfcer_gui_base::text::markup::ShapeWord as W;
     match subtype {
         "Ink" => W::Ink,
         "Square" => W::Rectangle,
@@ -396,7 +396,7 @@ pub struct NodeFrame<'a> {
     pub selection: &'a SelectionState,
     /// The decomposition, for the snap query. `None` means no snapping this
     /// frame rather than an error.
-    pub targets: Option<&'a dyn crate::canvas::target::CanvasTargetProvider>,
+    pub targets: Option<&'a dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     /// The frame's mapping, which owns the snap tolerance in page units.
     pub map: &'a PageMapping,
     /// Whether Alt is down **this frame** — the operator saying *"not this
@@ -448,13 +448,13 @@ fn inner(frame: NodeFrame<'_>, actions: &mut Vec<Action>) -> Option<NodeDrag> {
     // The same query, the same tolerance and the same operator settings the
     // measure tools use — `measure::snap_point` exists precisely so there is
     // one answer to *"where would this land"* rather than two.
-    let snaps = crate::canvas::measure::markupsnap::on_page_but(
+    let snaps = pdfcer_gui_measure::measure::markupsnap::on_page_but(
         doc,
         annot.target.page,
         targets,
         annot.target.id,
     );
-    let (target, snap) = crate::canvas::measure::snap_point(
+    let (target, snap) = pdfcer_gui_measure::measure::snap_point(
         ctx,
         annot.target.page,
         free,
@@ -503,12 +503,12 @@ fn grabbed_position(
     at: egui::Pos2,
     page: &pdfcer_model::page_tree::Page,
 ) -> Option<Point> {
-    let was = crate::viewer::pdf_space_to_canvas(
+    let was = pdfcer_gui_base::viewer::pdf_space_to_canvas(
         #[allow(clippy::cast_possible_truncation)]
         egui::Pos2::new(old.x as f32, old.y as f32),
         page,
     )?;
-    let free = crate::viewer::canvas_to_pdf_space(was + (at - from), page)?;
+    let free = pdfcer_gui_base::viewer::canvas_to_pdf_space(was + (at - from), page)?;
     Some(Point::new(f64::from(free.x), f64::from(free.y)))
 }
 
@@ -573,7 +573,7 @@ fn resolved(edit: Resolve<'_>) -> NodeDrag {
         // worded here, by the same rule as every other: a sentence, not a
         // silence, and only on the frame the operator let go.
         if phase == Phase::Complete {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!(
                     "{TRACE_DECLINED} id={} index={index} address={address} intent={intent:?} \
@@ -582,7 +582,7 @@ fn resolved(edit: Resolve<'_>) -> NodeDrag {
                 )
             });
             actions.push(Action::Annot(AnnotAction::DeclineNodeEdit {
-                why: crate::text::markup::NodeEditRefusal::PointNotFound,
+                why: pdfcer_gui_base::text::markup::NodeEditRefusal::PointNotFound,
             }));
         }
         return NodeDrag::default();
@@ -600,7 +600,7 @@ fn resolved(edit: Resolve<'_>) -> NodeDrag {
     // doc comment argues against by name.
     if let Err(why) = plan.preview(session, id) {
         if phase == Phase::Complete {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 //
                 // The engine's own sentence goes HERE, verbatim, and not to
@@ -639,7 +639,7 @@ fn resolved(edit: Resolve<'_>) -> NodeDrag {
     };
 
     if phase == Phase::Complete {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             //
             // `nodes=` carries the count AFTER the edit and `snap=` carries
@@ -719,7 +719,7 @@ pub fn explain_unreshapable(
         return false;
     }
     let word = shape_word(&subtype);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!(
             "{TRACE_UNAVAILABLE} id={} subtype={subtype} word={word:?}",
@@ -727,7 +727,7 @@ pub fn explain_unreshapable(
         )
     });
     actions.push(Action::Annot(AnnotAction::DeclineNodeEdit {
-        why: crate::text::markup::NodeEditRefusal::ShapeHasNoNodes { subtype: word },
+        why: pdfcer_gui_base::text::markup::NodeEditRefusal::ShapeHasNoNodes { subtype: word },
     }));
     true
 }

@@ -8,9 +8,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/escape.md`.
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
 use crate::canvas::{paging, zoom};
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// **Run the view-level gestures on a frame that drew no page.**
 pub(super) fn offer(ui: &egui::Ui, doc: &mut OpenDoc, hovered: bool, actions: &mut Vec<Action>) {

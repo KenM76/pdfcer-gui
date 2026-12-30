@@ -25,6 +25,9 @@ pub mod insert_image;
 /// What a layer is called, on every surface that names one.
 pub mod layername;
 pub mod placing;
+/// Which selected pictures Make pictures smaller acts on.
+pub mod shrinkable;
+
 mod treeui;
 pub use treeui::ObjectTreeUi;
 mod layered;

@@ -19,20 +19,21 @@ use super::*;
 use egui::{Pos2, Rect, Sense, Vec2, scroll_area::ScrollSource, vec2};
 use egui_shell::HandlerToken;
 
-use crate::app::actions::Action;
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::stripschedule::StripOrders;
 // The interaction half, next door. `Frame` is this frame's settled facts on the
 // way in; `interact` is everything that follows from them. Imported by name
 // rather than called as `interact::interact(…)` so the one call site below
 // reads exactly as it did before the split.
 use crate::canvas::interact::{Frame, interact};
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::PickFilter;
 use crate::canvas::rulers::CanvasGeometry;
-use crate::shell::menus::MenuHost;
-use crate::viewer;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::pick::PickFilter;
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_base::{pasteboard, viewgeometry};
+use pdfcer_gui_chrome::menuhost::MenuHost;
 
 /// Padding, in points, left around the page inside the canvas so the page
 /// does not sit flush against the panel edges under a fit mode.
@@ -53,7 +54,7 @@ pub struct Sampled {
     /// The operator's configured maximum zoom, as a percentage (O24).
     pub max_zoom_percent: f32,
     /// The colour and width the next markup will be authored with.
-    pub pen: crate::canvas::markup::pen::Pen,
+    pub pen: pdfcer_gui_annots::markup::pen::Pen,
 }
 
 /// Draw the page, read the canvas gestures, and attach the canvas context
@@ -63,14 +64,14 @@ pub fn show(
     ui: &mut egui::Ui,
     doc: &mut OpenDoc,
     host: Option<&MenuHost<'_>>,
-    find: &crate::find::FindState,
+    find: &pdfcer_gui_textedit::find::FindState,
     sampled: Sampled,
     actions: &mut Vec<Action>,
 ) -> Vec<HandlerToken> {
     let gutters = rulers::reserve(ui, doc.view.rulers && !doc.pages.is_empty());
     let mut content = gutters.content_ui(ui);
     let (tokens, geometry) = show_in(&mut content, doc, host, find, sampled, actions);
-    crate::diag::frame_phase("canvas-interact");
+    pdfcer_gui_base::diag::frame_phase("canvas-interact");
     rulers::draw(ui, doc, gutters, geometry.as_ref());
     // Starting a guide drag needs a ruler to drag out of; *finishing* one does
     // not, because it may have started on the canvas. So the two halves are
@@ -86,7 +87,7 @@ fn show_in(
     ui: &mut egui::Ui,
     doc: &mut OpenDoc,
     host: Option<&MenuHost<'_>>,
-    find: &crate::find::FindState,
+    find: &pdfcer_gui_textedit::find::FindState,
     sampled: Sampled,
     actions: &mut Vec<Action>,
 ) -> (Vec<HandlerToken>, Option<CanvasGeometry>) {
@@ -98,16 +99,17 @@ fn show_in(
     } = sampled;
     let pen = crate::canvas::markup::highlight::pen_for(ui.ctx(), pen);
     if doc.pages.is_empty() {
-        let placeholder = ui.centered_and_justified(|ui| ui.label(crate::text::canvas_no_pages()));
+        let placeholder =
+            ui.centered_and_justified(|ui| ui.label(pdfcer_gui_base::text::canvas_no_pages()));
         // Say so on the trace rather than staying silent. A consumer that
         // finds no `canvas` line otherwise has to guess between "this build
         // does not trace its layout" and "there was no layout to trace", and
         // those need opposite responses. See `trace_layout`.
-        crate::diag::trace_changed(trace::LAYOUT_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(trace::LAYOUT_SLOT, || {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-unavailable reason=no-pages".to_owned()
         });
-        crate::diag::ui_rect(trace::REGION_PAGE_MESSAGE, placeholder.inner.rect);
+        pdfcer_gui_base::diag::ui_rect(trace::REGION_PAGE_MESSAGE, placeholder.inner.rect);
         return (Vec::new(), None);
     }
 
@@ -173,7 +175,7 @@ fn show_in(
     if doc.view.display == pdfcer_gui_prefs::pagedisplay::PageDisplay::Single
         && let Some(message) = &doc.render_error
     {
-        let text = crate::text::canvas_render_failed(message);
+        let text = pdfcer_gui_base::text::canvas_render_failed(message);
         let placeholder =
             ui.centered_and_justified(|ui| ui.colored_label(ui.visuals().error_fg_color, text));
         // **The sentence prescribes Ctrl+wheel, so Ctrl+wheel has to work on
@@ -192,11 +194,11 @@ fn show_in(
         // this frame, and saying that is more useful than silence. `reason=`
         // is a fixed token, not the operator-facing message — the message can
         // be reworded and a consumer keying on it would break.
-        crate::diag::trace_changed(trace::LAYOUT_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(trace::LAYOUT_SLOT, || {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-unavailable reason=render-failed".to_owned()
         });
-        crate::diag::ui_rect(trace::REGION_PAGE_MESSAGE, placeholder.inner.rect);
+        pdfcer_gui_base::diag::ui_rect(trace::REGION_PAGE_MESSAGE, placeholder.inner.rect);
         return (Vec::new(), None);
     }
 
@@ -334,8 +336,8 @@ fn show_in(
             avail
         } else {
             vec2(
-                geometry::content_extent(display_size.x, vp.x, overhang.x).max(avail.x),
-                geometry::content_extent(display_size.y, vp.y, overhang.y).max(avail.y),
+                viewgeometry::content_extent(display_size.x, vp.x, overhang.x).max(avail.x),
+                viewgeometry::content_extent(display_size.y, vp.y, overhang.y).max(avail.y),
             )
         };
         // The response is KEPT, and Ctrl+wheel is gated on it —
@@ -356,7 +358,7 @@ fn show_in(
         // allocated would steal clicks aimed at its neighbours.
         //
         // Which of the two responses a frame's gesture belongs to is decided
-        // by [`super::pasteboard::surface`], at the `interact` call site near
+        // by [`pdfcer_gui_base::pasteboard::surface`], at the `interact` call site near
         // the end of `show`.
         let (outer_rect, content_response) = ui.allocate_exact_size(outer, Sense::click_and_drag());
         // The strip's own rect on screen. Every page's rect is this origin
@@ -398,9 +400,19 @@ fn show_in(
             Rect::from_min_size(
                 Pos2::new(
                     outer_rect.min.x
-                        + geometry::strip_origin_offset(display_size.x, vp.x, avail.x, overhang.x),
+                        + viewgeometry::strip_origin_offset(
+                            display_size.x,
+                            vp.x,
+                            avail.x,
+                            overhang.x,
+                        ),
                     outer_rect.min.y
-                        + geometry::strip_origin_offset(display_size.y, vp.y, avail.y, overhang.y),
+                        + viewgeometry::strip_origin_offset(
+                            display_size.y,
+                            vp.y,
+                            avail.y,
+                            overhang.y,
+                        ),
                 ),
                 display_size,
             )
@@ -436,8 +448,8 @@ fn show_in(
         } else {
             Rect::from_min_size(
                 Pos2::new(
-                    geometry::scroll_to_strip(view_offset.x, display_size.x, vp.x, overhang.x),
-                    geometry::scroll_to_strip(view_offset.y, display_size.y, vp.y, overhang.y),
+                    viewgeometry::scroll_to_strip(view_offset.x, display_size.x, vp.x, overhang.x),
+                    viewgeometry::scroll_to_strip(view_offset.y, display_size.y, vp.y, overhang.y),
                 ),
                 avail,
             )
@@ -729,10 +741,10 @@ fn show_in(
         (drawn, avail, content_response.hovered(), content_response)
     });
 
-    crate::diag::frame_phase("canvas-pages");
+    pdfcer_gui_base::diag::frame_phase("canvas-pages");
     let (drawn, viewport_size, content_hovered, content_response) = scroll_output.inner;
     // The pages drawn this frame with no picture, 1-based, `-` for none.
-    crate::diag::trace_changed(BLANK_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(BLANK_SLOT, || {
         let blank: Vec<String> = drawn
             .iter()
             .filter(|d| d.raster.is_none())
@@ -809,7 +821,7 @@ fn show_in(
         // are unchecked; the hatch is a deliberate, narrow exception and its
         // module header carries the terms.
         escape::offer(ui, doc, content_hovered, actions);
-        crate::diag::trace_changed(trace::LAYOUT_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(trace::LAYOUT_SLOT, || {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-unavailable reason=nothing-visible".to_owned()
         });
@@ -905,7 +917,7 @@ fn show_in(
         forms::Gates {
             tool: active_tool,
             authoring: caps.edit_content,
-            fields: pick.allows(crate::canvas::pick::PickClass::FormField),
+            fields: pick.allows(pdfcer_gui_base::pick::PickClass::FormField),
         },
         actions,
     );
@@ -961,7 +973,7 @@ fn show_in(
             // almost every frame and differ on exactly the frames that broke:
             // see `acting`'s own note, and `ZoomAnchor::page`.
             page: acting,
-            offset: geometry::offset_from_drawn(
+            offset: viewgeometry::offset_from_drawn(
                 (image_rect.min.x, image_rect.min.y),
                 (
                     scroll_output.inner_rect.min.x,
@@ -979,9 +991,9 @@ fn show_in(
     // window is awkward to put into a given state can still be held by a unit
     // test. The two `Response`s differ in exactly one way that matters: the
     // page's covers its sheet, the content's covers the sheet AND the gaps AND
-    // the slack `geometry::content_extent` adds on every side, which is where
+    // the slack `viewgeometry::content_extent` adds on every side, which is where
     // an object dragged past the page edge actually is.
-    crate::diag::frame_phase("canvas-overlays");
+    pdfcer_gui_base::diag::frame_phase("canvas-overlays");
     let page_gesture = image_response.dragged()
         || image_response.drag_stopped()
         || image_response.clicked()
@@ -1109,15 +1121,15 @@ fn show_in(
         doc.region_for(acting),
         extent,
     );
-    crate::diag::ui_rect(trace::REGION_PAGE, image_rect);
-    crate::diag::ui_rect(trace::REGION_CANVAS_VIEWPORT, scroll_output.inner_rect);
+    pdfcer_gui_base::diag::ui_rect(trace::REGION_PAGE, image_rect);
+    pdfcer_gui_base::diag::ui_rect(trace::REGION_CANVAS_VIEWPORT, scroll_output.inner_rect);
     // The whole of what was drawn, as one rect — see [`trace::REGION_STRIP`].
     // Folded from `drawn` rather than recomputed from the strip layout so it
     // cannot disagree with what was painted: these are the same rects the
     // rasters went into. `reduce` yields `None` on an empty strip, and nothing
     // is published on that frame rather than a degenerate rect at the origin.
     if let Some(strip_rect) = drawn.iter().map(|d| d.rect).reduce(egui::Rect::union) {
-        crate::diag::ui_rect(trace::REGION_STRIP, strip_rect);
+        pdfcer_gui_base::diag::ui_rect(trace::REGION_STRIP, strip_rect);
     }
     trace::pointer(ui, doc, image_rect, extent);
 

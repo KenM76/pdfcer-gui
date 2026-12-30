@@ -28,7 +28,7 @@
 //!   frees it; on an edge Shift keeps them**, applied in [`drag`]
 //!   between [`factors`] and the ghost so the preview and the commit read one
 //!   value; the arithmetic and the reasoning are
-//!   [`crate::canvas::constrain::aspect`]. Announced on the status row while it
+//!   [`pdfcer_gui_base::constrain::aspect`]. Announced on the status row while it
 //!   is live. Alt-scales-about-centre is still absent and is named as a
 //!   decision in that module's header, not an omission.
 //! - D6 snapping: **GAP** — a resize does not snap to guides, the grid or other
@@ -45,12 +45,12 @@
 use egui::{Pos2, Rect, Vec2};
 use pdfcer_vector::Point;
 
-use crate::app::actions::{Action, VectorAction};
 use crate::canvas::gesture::Phase;
-use crate::canvas::handles::Grip;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::SelectionState;
-use crate::panels::objects::provider::ObjectModelProvider;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::handles::Grip;
+use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 pub use pdfcer_gui_base::refusals::resize::Refusal;
 
@@ -166,7 +166,7 @@ pub fn action(
     // ⚠ A driven check with no line to assert on reports a working edit as
     // "committed nothing" — a defect in the instrument that reads exactly like
     // a defect in the feature. The trace line is what stops that.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "resize-scale sx={sx:.4} sy={sy:.4} ax={:.2} ay={:.2} objects={} leaves={}",
@@ -245,7 +245,7 @@ pub struct Frame<'a> {
     /// sampled live rather than at the press (`constrain::resize`).
     pub constrain: bool,
     /// **The operator's Tool-row scale switches**, sampled at the commit.
-    pub modifiers: crate::canvas::scaling::Modifiers,
+    pub modifiers: pdfcer_gui_base::scaling::Modifiers,
     /// The frame's screen ⟷ canvas mapping.
     pub map: Option<&'a PageMapping>,
     /// The page itself, for the canvas → PDF hop.
@@ -259,7 +259,7 @@ pub struct Frame<'a> {
     /// outright so the form surface owns those presses. A drag that had to ask
     /// two places which one applied would be re-deriving a fact the caller
     /// already has.
-    pub selected_field: Option<&'a crate::app::state::SelectedField>,
+    pub selected_field: Option<&'a pdfcer_gui_base::opendoc::SelectedField>,
 }
 
 /// **Apply one frame of a resize drag: preview it, or commit it.**
@@ -269,7 +269,7 @@ fn to_pdf(
     page: &pdfcer_model::page_tree::Page,
 ) -> Option<(f64, f64)> {
     let canvas = map.to_page(at);
-    let pdf = crate::viewer::canvas_to_pdf_space(canvas, page)?;
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, page)?;
     Some((f64::from(pdf.x), f64::from(pdf.y)))
 }
 
@@ -331,7 +331,7 @@ pub fn drag(
     // unconstrained factors. That is `drag-moves` D2 — *the preview is derived
     // from what the release will commit*.
     let (sx, sy) = if constrain {
-        crate::canvas::constrain::aspect(sx, sy)
+        pdfcer_gui_base::constrain::aspect(sx, sy)
     } else {
         (sx, sy)
     };
@@ -374,7 +374,7 @@ pub fn drag(
     // check exists to catch.
     let anchor_screen = grip.pivot(bounds);
     let anchor_canvas = map.to_page(anchor_screen);
-    let Some(pdf) = crate::viewer::canvas_to_pdf_space(anchor_canvas, page) else {
+    let Some(pdf) = pdfcer_gui_base::viewer::canvas_to_pdf_space(anchor_canvas, page) else {
         decline(Refusal::Degenerate);
         return None;
     };
@@ -414,7 +414,7 @@ pub fn drag(
             // gesture cannot reach.
             return None;
         }
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
                 "resize-annot-commit id={} grip={grip:?} sx={sx:.4} sy={sy:.4} \
@@ -423,7 +423,7 @@ pub fn drag(
             )
         });
         actions.push(Action::Annot(
-            crate::app::actions::annot::AnnotAction::Resize {
+            pdfcer_gui_base::annotaction::AnnotAction::Resize {
                 id: annot.target.id,
                 anchor: (anchor.x, anchor.y),
                 sx: f64::from(sx),
@@ -479,7 +479,7 @@ pub fn drag(
         // anchor produces exactly that — a mirrored box, which is a supported
         // gesture rather than an error to guard against.
         let pdf_rect = pdfcer_model::page_tree::Rect::from_corners(a.0, a.1, b.0, b.1);
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
                 "resize-widget-commit field={} widget={} grip={grip:?} sx={sx:.4} sy={sy:.4}",
@@ -487,7 +487,7 @@ pub fn drag(
             )
         });
         actions.push(Action::Field(
-            crate::app::actions::forms::FieldAction::EditWidget {
+            pdfcer_gui_forms::actions::FieldAction::EditWidget {
                 field: selected.field,
                 widget: selected.widget,
                 // **AND THE OPERATOR'S SWITCHES** —
@@ -518,7 +518,7 @@ pub fn drag(
     let keep = !modifiers.scale_stroke_width;
     match action(selection, page_index, provider, anchor, (sx, sy), keep) {
         Ok(a) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 //
                 // Carries the FACTORS and the anchor, which is what a wrong
@@ -543,16 +543,16 @@ pub fn drag(
 
 /// Word a refusal on the status row, and trace it.
 pub(crate) fn decline(reason: Refusal) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!("resize-declined reason={reason:?}")
     });
-    crate::app::actions::record_note(
+    pdfcer_gui_base::editdisclosure::record_note(
         // Epoch zero rather than the document's, and this is the one place in
         // the crate that does it. **It is a live defect, and the sentence it
         // was meant to produce is never seen.** `DEFECTS.md` D41.
         //
-        // `crate::app::actions::last_edit_disclosure` is an EQUALITY filter —
+        // `pdfcer_gui_base::editdisclosure::last_edit_disclosure` is an EQUALITY filter —
         // it returns the slot only while `d.epoch == epoch`, and the status bar
         // passes `doc.edit_epoch`. A note stamped `0` is therefore readable
         // only while the document's epoch is still zero, which is until its
@@ -565,7 +565,7 @@ pub(crate) fn decline(reason: Refusal) {
         // reach the operator is stamped with the current epoch like every other
         // note; retiring it sooner needs a mechanism, not a sentinel.
         0,
-        crate::text::resizing::refusal(reason).to_owned(),
+        pdfcer_gui_base::text::resizing::refusal(reason).to_owned(),
     );
 }
 

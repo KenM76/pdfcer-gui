@@ -3,8 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/tier.md`.
 
-use crate::app::state::OpenDoc;
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 use super::trace;
 

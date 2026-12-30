@@ -49,20 +49,21 @@
 //!   translation changes no measured value and the operator can see where the
 //!   mark went, exactly as [`super`] argues for a drag — but a *refused* nudge
 //!   shows nothing at all, so every refusal puts a sentence on the status row
-//!   through [`crate::text::arrange`]. A drag that refuses has a pointer the
+//!   through [`pdfcer_gui_base::text::arrange`]. A drag that refuses has a pointer the
 //!   operator can see not working; a key that refuses has nothing.
 
 use egui::Key;
 use pdfcer_model::page_tree::Page;
 
-use crate::app::actions::annot::AnnotAction;
-use crate::app::actions::{Action, move_items};
-use crate::app::modes::Capabilities;
-use crate::app::state::SelectedField;
 use crate::canvas::gesture::Phase;
 use crate::canvas::selection::{AnnotKind, AnnotSelection, SelectionState};
-use crate::panels::objects::provider::ObjectModelProvider;
-use crate::text::arrange::NudgeRefusal;
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::SelectedField;
+use pdfcer_gui_base::text::arrange::NudgeRefusal;
+use pdfcer_gui_moves::move_items;
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// **The bare-arrow step, in PDF points.**
 pub(crate) const STEP_PT: f32 = 1.0;
@@ -124,7 +125,7 @@ pub(crate) struct Frame<'a> {
     /// for page content, matching the pointer drag's gates.
     pub caps: Capabilities,
     /// The revision on screen, for stamping a refusal's sentence. See
-    /// [`crate::app::actions::record_note`] on why the *current* epoch is the
+    /// [`pdfcer_gui_base::editdisclosure::record_note`] on why the *current* epoch is the
     /// right one for a non-edit.
     pub edit_epoch: u64,
     /// The selected form fields, when there are any.
@@ -153,7 +154,7 @@ pub(crate) fn keys(
     // this function's own table for why the predicate is `composing` and not
     // `text_edit_focused`, and why asking it here is not a second copy of the
     // caller's guard.
-    if crate::canvas::textedit::composing(ctx) {
+    if pdfcer_gui_textedit::composing(ctx) {
         return 0;
     }
 
@@ -221,7 +222,7 @@ fn nudge_once(
         // Nothing selected is silent: the arrow keys are pressed constantly
         // for reasons that are not about a selection.
         if selection.is_empty() {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("{TRACE}-declined reason=nothing-selected")
             });
@@ -252,7 +253,7 @@ fn nudge_annots(
         return false;
     }
     if !frame.caps.author_markup {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("{TRACE}-declined reason=mode-cannot-author-markup")
         });
@@ -264,7 +265,7 @@ fn nudge_annots(
         refuse(frame, selection, NudgeRefusal::DegeneratePage);
         return false;
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "{TRACE} id={} n={} dx={:.3} dy={:.3}",
@@ -318,7 +319,7 @@ fn nudge_fields(
         .into_iter()
         .filter(|f| f.page == page)
         .collect();
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "field-nudge page={page} n={} dx={:.3} dy={:.3}",
@@ -345,7 +346,7 @@ fn nudge_content(
     actions: &mut Vec<Action>,
 ) -> bool {
     if !frame.caps.edit_content {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("{TRACE}-declined reason=mode-cannot-edit-content")
         });
@@ -370,14 +371,14 @@ fn nudge_content(
 
 /// Say why a nudge did nothing — on the status row **and** on the trace.
 fn refuse(frame: &Frame<'_>, selection: &SelectionState, why: NudgeRefusal) {
-    if let Some(sentence) = crate::text::arrange::nudge_refusal(why) {
+    if let Some(sentence) = pdfcer_gui_base::text::arrange::nudge_refusal(why) {
         // The CURRENT epoch, not a new one. The sentence stands from now until
         // the next real edit moves past it, and is retired without anything
         // having to remember to — `app::actions::disclosure::record_note`'s
         // contract for a non-edit.
-        crate::app::actions::record_note(frame.edit_epoch, sentence.to_owned());
+        pdfcer_gui_base::editdisclosure::record_note(frame.edit_epoch, sentence.to_owned());
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "{TRACE}-declined level={:?} sel={} reason={why:?}",

@@ -26,7 +26,7 @@ pub use meaning::{
 
 use egui::Pos2;
 
-use crate::canvas::handles::Grip;
+use pdfcer_gui_base::handles::Grip;
 
 /// What the pointer did over the page this frame, already converted to
 /// **canvas space**.
@@ -144,7 +144,7 @@ impl GestureState {
         //
         // `trace_changed`, because this runs every frame the canvas is hovered;
         // the flags flip on exactly the frames that matter and nowhere else.
-        crate::diag::trace_changed(GESTURE_SLOT, || {
+        pdfcer_gui_base::diag::trace_changed(GESTURE_SLOT, || {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed.
@@ -247,8 +247,8 @@ mod tests {
     // the shipping build and clippy refuses it. The tests still name the kind
     // because they assert on the outcome the machine reports, which is the
     // surface, not the file it lives in.
-    use crate::canvas::markup::MarkupKind;
     use egui::{Rect, Vec2};
+    use pdfcer_gui_annots::markup::MarkupKind;
 
     use super::*;
 

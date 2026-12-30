@@ -7,8 +7,8 @@
 use egui::{Painter, Pos2, Stroke};
 use pdfcer_vector::{Matrix, Point, Segment, Subpath, VectorObject};
 
-use crate::canvas::mapping::PageMapping;
-use crate::panels::objects::provider::{ObjectModelProvider, TargetId};
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// How many objects a preview will carry before it gives up.
 const MAX_OBJECTS: usize = 64;
@@ -300,7 +300,7 @@ pub(crate) fn average_scale(m: Matrix) -> f64 {
 
 /// Publish what the preview cost and whether it was capped.
 fn trace(preview: &ShapePreview, asked: usize) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "canvas-shape-preview asked={asked} shapes={} segments={} capped={}",
@@ -375,7 +375,7 @@ pub fn draw(
     // Written only when there is something to draw, so it costs nothing on
     // the frames nobody is dragging — which is almost all of them.
     if !preview.shapes.is_empty() || !preview.erase.is_empty() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
                 "canvas-shape-drawn shapes={} segments={} erased={} zoom={:.3} real_widths={} widest_px={:.2}",
@@ -496,7 +496,7 @@ fn stroke_shape(
 
 /// Page space → screen, through the one function entitled to do it.
 fn screen(p: Point, page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<Pos2> {
-    crate::canvas::measure::page_to_screen(p, page, map)
+    pdfcer_gui_measure::measure::page_to_screen(p, page, map)
 }
 
 #[cfg(test)]

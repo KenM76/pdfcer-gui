@@ -14,7 +14,7 @@ mod route;
 pub(crate) use route::{Ask, Route, route};
 
 use crate::canvas::selection::{Selection, SelectionLevel, SelectionState};
-use crate::panels::objects::provider::{ObjectModelProvider, PartKind};
+use pdfcer_gui_objects::provider::{ObjectModelProvider, PartKind};
 
 /// **The one verb a Delete on this selection reaches.**
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -274,8 +274,8 @@ fn entered(selection: &SelectionState, page: usize) -> Result<Selection, Refusal
 
 /// **The ONE action a Delete becomes**, once [`subject`] has said which verb.
 #[must_use]
-pub fn action(subject: DeleteSubject) -> crate::app::actions::VectorAction {
-    use crate::app::actions::VectorAction;
+pub fn action(subject: DeleteSubject) -> pdfcer_gui_base::subactions::VectorAction {
+    use pdfcer_gui_base::subactions::VectorAction;
     match subject {
         DeleteSubject::Objects { page, objects } => VectorAction::DeleteSelection { page, objects },
         DeleteSubject::LeavesInForm { page, leaves } => VectorAction::DeleteParts {
@@ -329,9 +329,9 @@ pub fn action(subject: DeleteSubject) -> crate::app::actions::VectorAction {
 /// operator could not have known.
 pub fn decline(selection: &SelectionState, reason: Refusal, epoch: u64, model_attempted: bool) {
     if let Some(sentence) = pdfcer_gui_objects::text::deleting::refusal(reason) {
-        crate::app::actions::record_note(epoch, sentence.to_owned());
+        pdfcer_gui_base::editdisclosure::record_note(epoch, sentence.to_owned());
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-delete-declined level={:?} sel={} reason={reason:?} asked={model_attempted}",

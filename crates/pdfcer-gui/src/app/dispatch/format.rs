@@ -201,7 +201,7 @@ pub(crate) fn dispatch(
                     .leaf_indices_on(page)
                     .first()
                     .and_then(|&leaf| {
-                        let target = crate::canvas::target::TargetId::Leaf(leaf as u64);
+                        let target = pdfcer_gui_base::canvastarget::TargetId::Leaf(leaf as u64);
                         doc.page_objects()?.containing_form(page, target)
                     });
                 match container {
@@ -299,7 +299,7 @@ pub(crate) fn dispatch(
                 // never pointed.
                 let resolved = {
                     let targets = doc.page_objects();
-                    crate::canvas::runmenu::resolve(ctx, targets.as_deref(), page)
+                    pdfcer_gui_base::runmenu::resolve(ctx, targets.as_deref(), page)
                 };
                 if let Some((object, run)) = resolved {
                     doc.selection
@@ -443,7 +443,7 @@ pub(crate) fn dispatch(
                     .leaf_indices_on(page)
                     .first()
                     .and_then(|&leaf| {
-                        let target = crate::canvas::target::TargetId::Leaf(leaf as u64);
+                        let target = pdfcer_gui_base::canvastarget::TargetId::Leaf(leaf as u64);
                         doc.page_objects()?.containing_form_object(page, target)
                     });
                 match form {
@@ -523,7 +523,7 @@ pub(crate) fn dispatch(
             // An I-beam range or the word at the caret is what is meant, as
             // for Bold (`OPERATOR_REQUESTS.md` O308); no draft and no sweep
             // falls through to the object's whole runs.
-            if crate::canvas::textedit::read(ctx).is_none()
+            if pdfcer_gui_textedit::read(ctx).is_none()
                 && crate::app::textoperand::resolve(doc).is_none()
             {
                 return;

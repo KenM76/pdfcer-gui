@@ -18,8 +18,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/gesture/outcome.md`.
 
 use super::{DragKind, Grip, MarqueeIntent};
-use crate::canvas::markup::MarkupKind;
 use egui::{Pos2, Rect, Vec2};
+use pdfcer_gui_annots::markup::MarkupKind;
 
 pub use pdfcer_gui_annots::markup::Phase;
 
@@ -170,7 +170,7 @@ pub enum GestureOutcome {
     ///
     /// Raised so the drag is **consumed** rather than falling through to a
     /// marquee. `pdfcer-core` has no scale verb for a vector object, so
-    /// nothing commits on `Complete` yet — see [`crate::canvas::handles`] for
+    /// nothing commits on `Complete` yet — see [`pdfcer_gui_base::handles`] for
     /// the whole reasoning and the roadmap row that gives it a verb.
     Resize {
         /// Which grip is being dragged.
@@ -303,7 +303,7 @@ pub enum GestureOutcome {
     /// lands is a perfectly valid arrow.
     ///
     /// So the pair travels raw and the normalisation happens at the one place
-    /// that needs a rectangle: [`crate::canvas::markup::spec`], per kind. This
+    /// that needs a rectangle: [`pdfcer_gui_annots::markup::spec`], per kind. This
     /// is the same shape of decision as `Marquee` carrying its `MarqueeIntent`
     /// — the release must not have to re-derive something the press knew.
     Markup {
@@ -324,7 +324,7 @@ pub enum GestureOutcome {
     /// difference earns a separate variant.
     TextAnnot {
         /// Which text-bearing kind, sampled at the press.
-        kind: crate::canvas::textannot::TextAnnotKind,
+        kind: pdfcer_gui_base::wordmarkup::TextAnnotKind,
         /// Canvas-space position of the press — one corner of the box.
         from: Pos2,
         /// Canvas-space position of the pointer now — the opposite corner.

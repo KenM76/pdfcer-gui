@@ -1,7 +1,7 @@
 //! # `text::refusedkeys` — the notice beside a text edit that names every key
 //! the run's font could not take, and offers a face that can
 //!
-//! Worded here; drawn by `pdfcer_gui::canvas::textedit::refused`.
+//! Worded here; drawn by `pdfcer_gui_textedit::refused`.
 
 /// `Q`, `Q or R`, `Q, R or W` — the characters as a sentence names them.
 #[must_use]

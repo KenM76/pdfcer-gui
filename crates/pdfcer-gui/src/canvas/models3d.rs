@@ -5,7 +5,7 @@
 use egui::Pos2;
 use pdfcer_threed::{ThreeDArtwork, list_3d_with_notes};
 
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// The 3D artwork whose annotation is under `point` on `page_index`.
 ///
@@ -16,7 +16,7 @@ pub fn under_pointer(
     doc: &OpenDoc,
     page_index: usize,
     point: Pos2,
-    map: &crate::canvas::mapping::PageMapping,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
 ) -> Option<ThreeDArtwork> {
     let hit = crate::canvas::selection::annot::under_pointer(doc, page_index, point, map)?;
     if !matches!(hit.target.subtype.as_str(), "3D" | "RichMedia") {

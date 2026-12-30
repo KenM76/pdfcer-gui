@@ -27,7 +27,7 @@
 //!   holding a *bearing*, and the handle stays on its stem at the top of the
 //!   box because that is where the box's top is.
 //! - D9 disclosure: waived for page **content**, and NOT waived for the two
-//!   annotation destinations — see `crate::text::rotating`'s header for the
+//!   annotation destinations — see `pdfcer_gui_base::text::rotating`'s header for the
 //!   table of what is disclosed and what deliberately is not. Two things are
 //!   owed: an annotation's `/Rect` grows at any angle that is not a quarter
 //!   turn (§12.5.2 requires it upright), and **this shell draws its selection
@@ -39,7 +39,7 @@
 
 use egui::{Pos2, Vec2};
 
-pub use crate::canvas::constrain::STEP_DEGREES;
+pub use pdfcer_gui_base::constrain::STEP_DEGREES;
 
 /// The smallest rotation, in degrees, that counts as a gesture rather than a
 /// twitch.
@@ -83,7 +83,7 @@ pub fn normalise(mut radians: f32) -> f32 {
 /// Round a radian angle to the nearest [`STEP_DEGREES`].
 #[must_use]
 pub fn snap(radians: f32) -> f32 {
-    crate::canvas::constrain::snap_angle(radians)
+    pdfcer_gui_base::constrain::snap_angle(radians)
 }
 
 /// Whether a rotation is big enough to be an edit — `drag-moves` D7.
@@ -105,7 +105,7 @@ pub fn drag(
     ctx: &egui::Context,
     frame: Frame<'_>,
     selection: &crate::canvas::selection::SelectionState,
-    actions: &mut Vec<crate::app::actions::Action>,
+    actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
 ) -> Option<f32> {
     let Frame {
         from,
@@ -124,14 +124,14 @@ pub fn drag(
     // `bounds.center()` here. Same number today; one statement of "what does a
     // rotate turn about", so the ghost, the commit and any future third reader
     // cannot drift.
-    let centre = crate::canvas::handles::Grip::Rotate.pivot(bounds);
+    let centre = pdfcer_gui_base::handles::Grip::Rotate.pivot(bounds);
     let map = map?;
     // Screen space throughout, because that is what `bounds` is: the two rays
     // and the centre have to be in one frame, and the grip box is the frame the
     // handle was drawn in.
     let theta = angle(centre, map.to_screen(from), map.to_screen(at), constrain)?;
     if constrain {
-        crate::canvas::constrain::announce(ctx, crate::canvas::constrain::Lock::Angle);
+        pdfcer_gui_base::constrain::announce(ctx, pdfcer_gui_base::constrain::Lock::Angle);
     }
     if phase == crate::canvas::gesture::Phase::InFlight {
         return Some(theta);
@@ -145,13 +145,13 @@ pub fn drag(
         return None;
     }
     if let Some(w) = widget {
-        crate::canvas::widgetturn::commit(w, f64::from((-theta).to_degrees()), actions);
+        pdfcer_gui_forms::canvas::widgetturn::commit(w, f64::from((-theta).to_degrees()), actions);
         return None;
     }
     let page = page?;
     // The SAME two hops every other commit on this canvas takes, in the same
     // order, through the same two functions — screen → canvas → PDF user space.
-    let pdf = crate::viewer::canvas_to_pdf_space(map.to_page(centre), page)?;
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(map.to_page(centre), page)?;
     let pivot = pdfcer_vector::Point::new(f64::from(pdf.x), f64::from(pdf.y));
     // AN ANNOTATION TAKES A DIFFERENT VERB, and the branch is here — after
     // the angle and the pivot, before the content action.
@@ -226,7 +226,7 @@ pub fn drag(
         Vec::new()
     };
     if objects.is_empty() && leaves.is_empty() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             //
             // It carries the page, because the guard is per-page: a selection
@@ -238,15 +238,15 @@ pub fn drag(
         // changed nothing, so there is no edit for it to be about, and it must
         // retire on the operator's NEXT act rather than on the document's next
         // edit.
-        crate::app::actions::record_note(
+        pdfcer_gui_base::editdisclosure::record_note(
             0,
-            crate::text::rotating::RotateRefusal::NothingSelected
+            pdfcer_gui_base::text::rotating::RotateRefusal::NothingSelected
                 .line()
                 .to_owned(),
         );
         return None;
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // It carries the ANGLE IN DEGREES and the pivot, which is what a
@@ -266,14 +266,14 @@ pub fn drag(
     // NEGATED here, and nowhere else. See this function's header.
     let matrix = pdfcer_vector::Matrix::rotate(f64::from(-theta)).about(pivot);
     let action = if objects.is_empty() {
-        crate::app::actions::VectorAction::TransformLeavesInForm {
+        pdfcer_gui_base::subactions::VectorAction::TransformLeavesInForm {
             page: page_index,
             leaves,
             matrix,
             keep_line_weight: false,
         }
     } else {
-        crate::app::actions::VectorAction::TransformObjects {
+        pdfcer_gui_base::subactions::VectorAction::TransformObjects {
             page: page_index,
             objects,
             matrix,
@@ -301,7 +301,7 @@ pub struct Frame<'a> {
     /// Whether Shift is down **this frame** — snap to [`STEP_DEGREES`].
     pub constrain: bool,
     /// The frame's screen ⟷ canvas mapping.
-    pub map: Option<&'a crate::canvas::mapping::PageMapping>,
+    pub map: Option<&'a pdfcer_gui_base::canvasmapping::PageMapping>,
     /// The page itself, for the canvas → PDF hop.
     pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// **The selected ce dimension's sidecar record id**, when the selection is
@@ -329,7 +329,7 @@ pub struct Frame<'a> {
     pub dimension: Option<pdfcer_dimension::DimensionId>,
     /// The selected form-field widget, when the selection is one. Its turn is
     /// an absolute angle on the widget, not a pivot-and-delta on content.
-    pub widget: Option<&'a crate::canvas::widgetturn::Target>,
+    pub widget: Option<&'a pdfcer_gui_forms::canvas::widgetturn::Target>,
 }
 
 /// **Raise the right rotation verb for a selected annotation.**
@@ -338,7 +338,7 @@ fn commit_annotation(
     dimension: Option<pdfcer_dimension::DimensionId>,
     pivot: pdfcer_vector::Point,
     theta: f32,
-    actions: &mut Vec<crate::app::actions::Action>,
+    actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
 ) {
     // NEGATED here, on the same line of reasoning as the content commit
     // below and at the same point in the flow: `angle` measures in SCREEN
@@ -353,7 +353,7 @@ fn commit_annotation(
     let degrees = f64::from((-theta).to_degrees());
     match annot.target.kind {
         crate::canvas::selection::AnnotKind::Markup => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 //
                 // It carries the ANGLE and the PIVOT — what a wrong build
@@ -366,8 +366,8 @@ fn commit_annotation(
                     annot.target.id.num, pivot.x, pivot.y
                 )
             });
-            actions.push(crate::app::actions::Action::Annot(
-                crate::app::actions::annot::AnnotAction::Rotate {
+            actions.push(pdfcer_gui_base::appaction::Action::Annot(
+                pdfcer_gui_base::annotaction::AnnotAction::Rotate {
                     id: annot.target.id,
                     pivot: (pivot.x, pivot.y),
                     degrees,
@@ -399,7 +399,7 @@ fn commit_annotation(
             // condition the gesture can see goes on the note channel from here,
             // and the three the engine returns go on the decline channel from
             // `app::actions::annots`, inside the boundary. One sentence
-            // catalog, `crate::text::rotating`, serves both.
+            // catalog, `pdfcer_gui_base::text::rotating`, serves both.
             //
             // **Epoch zero**, exactly as `resizing::decline` uses and for its
             // stated reason: a refusal changed nothing, so there is no edit for
@@ -411,26 +411,26 @@ fn commit_annotation(
             // Unreachable while `pressing::grabbable` holds:
             // `dimdrag::grab_box` answers `Some` only for a dimension
             // `dimdrag::selected` resolved, which is where this id comes from.
-            // It is worded anyway, for `crate::text::rotating::RotateRefusal`'s
+            // It is worded anyway, for `pdfcer_gui_base::text::rotating::RotateRefusal`'s
             // stated reason — a routing bug with a sentence is a bug report,
             // and one without is a handle that does nothing.
             let Some(dimension) = dimension else {
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     format!(
                         "rotate-declined reason=no-dimension-record annot={}",
                         annot.target.id.num
                     )
                 });
-                crate::app::actions::record_note(
+                pdfcer_gui_base::editdisclosure::record_note(
                     0,
-                    crate::text::rotating::RotateRefusal::NoDimensionRecord
+                    pdfcer_gui_base::text::rotating::RotateRefusal::NoDimensionRecord
                         .line()
                         .to_owned(),
                 );
                 return;
             };
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 //
                 // It carries BOTH ids. A wrong build here is one that
@@ -442,8 +442,8 @@ fn commit_annotation(
                     dimension.0, annot.target.id.num, pivot.x, pivot.y
                 )
             });
-            actions.push(crate::app::actions::Action::Annot(
-                crate::app::actions::annot::AnnotAction::RotateDimension {
+            actions.push(pdfcer_gui_base::appaction::Action::Annot(
+                pdfcer_gui_base::annotaction::AnnotAction::RotateDimension {
                     dimension,
                     annot: annot.target.id,
                     pivot: (pivot.x, pivot.y),

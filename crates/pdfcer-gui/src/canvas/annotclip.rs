@@ -9,7 +9,7 @@ use pdfcer_model::object::ObjId;
 use pdfcer_vector::{ClipAnnotation, ObjectClip};
 
 use super::clipboard::Refusal;
-use crate::app::state::OpenDoc;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// **One selected annotation, resolved into the address space
 /// `copy_selection` takes.**
@@ -158,10 +158,10 @@ mod tests {
     const FIXTURE: &str = "annots-with-everything.pdf";
 
     /// Open the fixture and select the annotation at `index` in `/Annots`.
-    fn with_annot_selected(index: usize) -> crate::app::state::OpenDoc {
+    fn with_annot_selected(index: usize) -> pdfcer_gui_base::opendoc::OpenDoc {
         use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
 
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         let page = doc.pages.first().expect("the fixture has a page");
         let annots = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page.id);
         let annot = annots.get(index).expect("the fixture has this annotation");
@@ -184,7 +184,7 @@ mod tests {
     /// **The engine's own carrier choice, asserted rather than assumed.**
     #[test]
     fn the_engine_models_a_square_and_carries_a_sticky_note_whole() {
-        let doc = crate::app::state::open_local_fixture(FIXTURE);
+        let doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
 
         let square = Plan::of(
             &doc.session
@@ -246,7 +246,7 @@ mod tests {
         use pdfcer_model::graph::ObjectGraph;
         use pdfcer_model::object::Object;
 
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         let page = doc.pages.first().expect("a page").id;
 
         let before = pdfcer_annot::annot::page_annotations(&doc.session.graph(), page);
@@ -335,8 +335,8 @@ mod tests {
         assert!(
             matches!(
                 action,
-                crate::app::actions::Action::Vector(
-                    crate::app::actions::VectorAction::PasteObjects { .. }
+                pdfcer_gui_base::appaction::Action::Vector(
+                    pdfcer_gui_base::subactions::VectorAction::PasteObjects { .. }
                 )
             ),
             "★ an annotation the engine carries whole must travel as a CLIP — any route that \
@@ -351,7 +351,7 @@ mod tests {
     fn a_stale_selection_refuses() {
         use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
 
-        let mut doc = crate::app::state::open_local_fixture(FIXTURE);
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(FIXTURE);
         doc.selection.select_annot(AnnotSelection {
             target: AnnotTarget {
                 page: 0,

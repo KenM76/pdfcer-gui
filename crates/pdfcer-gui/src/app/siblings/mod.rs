@@ -20,8 +20,6 @@ mod objdrop;
 mod parcel;
 use pdfcer_gui_siblings::wire;
 
-pub(crate) use objdrop::selection_released;
-
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
@@ -346,7 +344,7 @@ impl PdfcerApp {
             self.settle_send(ctx, reply);
         }
         self.siblings.refresh_peers();
-        objdrop::share_peers(ctx, &self.siblings.peers);
+        pdfcer_gui_siblings::selectiondrop::share_peers(ctx, &self.siblings.peers);
         self.selection_drop_poll(ctx, actions);
         let documents = self.document_names();
         self.siblings.publish(documents, drag::client_rect_px(ctx));

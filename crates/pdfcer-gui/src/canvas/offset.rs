@@ -29,11 +29,11 @@
 
 use egui::{Vec2, vec2};
 
-use crate::app::state::OpenDoc;
-use crate::canvas::geometry;
 use crate::canvas::tool::CanvasTool;
 use crate::canvas::zoom;
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_base::viewgeometry as geometry;
 use pdfcer_gui_touch::{hand::pan_delta, pages::Pages};
 
 /// This frame's geometry and its already-solved one-shots, gathered so the
@@ -265,7 +265,8 @@ pub(super) fn decide(
             "zoom-anchor",
             strip_offset_for(anchor_page, (offset.x, offset.y)),
         );
-    } else if let Some(offset) = crate::find::take_reveal_offset(doc, current_display, (vp.x, vp.y))
+    } else if let Some(offset) =
+        pdfcer_gui_textedit::find::take_reveal_offset(doc, current_display, (vp.x, vp.y))
     {
         // The other half of `Action::Find`'s navigation: the page change was
         // applied after the frame that asked for it, and this is the first
@@ -476,7 +477,7 @@ pub(super) fn decide(
             "open-seed",
             strip_offset_in(
                 row_rect,
-                crate::canvas::geometry::offset_holding_anchor_at(
+                pdfcer_gui_base::viewgeometry::offset_holding_anchor_at(
                     (0.5, 0.5),
                     (vp.x / 2.0, vp.y / 2.0),
                     (row_rect.width(), row_rect.height()),

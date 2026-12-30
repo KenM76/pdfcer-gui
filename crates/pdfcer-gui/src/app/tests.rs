@@ -12,8 +12,8 @@
 use super::*;
 use crate::app::actions::{Action, VectorAction};
 use crate::canvas::selection::{ClickHit, SelectionLevel};
-use crate::canvas::target::TargetId;
 use crate::panels::objects::test_support::engine_fixture;
+use pdfcer_gui_base::canvastarget::TargetId;
 
 /// An application with a four-page fixture open, and nothing selected.
 pub(crate) fn opened() -> PdfcerApp {

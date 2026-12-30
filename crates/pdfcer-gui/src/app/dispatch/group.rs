@@ -8,8 +8,7 @@
 //! released. The chords are bound to the `markup.*` ids and reach both, as
 //! `super::arrange`'s do.
 
-use pdfcer_model::graph::ObjectGraph;
-use pdfcer_model::object::{ObjId, Object};
+use pdfcer_model::object::ObjId;
 use pdfcer_vector::{ImageSource, VectorObject};
 
 use crate::app::PdfcerApp;
@@ -125,31 +124,16 @@ pub(crate) fn groupable_markups(doc: &OpenDoc) -> Option<(usize, ObjId, Vec<ObjI
     })
 }
 
-/// The primary of the group annotation `id` is a member of: its `/IRT`, when
-/// `/RT` is `/Group` (ISO 32000-1 §12.5.6.2). One dictionary read.
-#[must_use]
-pub(crate) fn group_primary(doc: &OpenDoc, id: ObjId) -> Option<ObjId> {
-    let Some(Object::Dict(dict)) = doc.session.value(id) else {
-        return None;
-    };
-    let graph = doc.session.graph();
-    let grouped = matches!(
-        dict.get(b"RT").map(|o| graph.resolve(o)),
-        Some(Object::Name(n)) if n.as_bytes() == b"Group"
-    );
-    match dict.get(b"IRT") {
-        Some(Object::Reference(primary)) if grouped => Some(*primary),
-        _ => None,
-    }
-}
-
 /// The page and a selected markup that is a member of a group.
 #[must_use]
 pub(crate) fn ungroupable_markup(doc: &OpenDoc) -> Option<(usize, ObjId)> {
     doc.selection
         .annots()
         .into_iter()
-        .find(|a| a.target.kind == AnnotKind::Markup && group_primary(doc, a.target.id).is_some())
+        .find(|a| {
+            a.target.kind == AnnotKind::Markup
+                && pdfcer_gui_annots::groupprimary::group_primary(doc, a.target.id).is_some()
+        })
         .map(|a| (a.target.page, a.target.id))
 }
 

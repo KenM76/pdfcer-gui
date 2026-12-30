@@ -16,9 +16,9 @@ use pdfcer_vector::{Point, annot_outcome::InkEdit, snap::SnapCandidate};
 
 use super::menu::{NodePick, RowState};
 use super::{Geometry, NodeDrag, Plan, TRACE_DECLINED, refusal_for};
-use crate::app::actions::Action;
-use crate::app::actions::annot::AnnotAction;
 use crate::canvas::gesture::Phase;
+use pdfcer_gui_base::annotaction::AnnotAction;
+use pdfcer_gui_base::appaction::Action;
 
 /// `markup-stroke-move id=… stroke=… dx=… dy=… snap=…` — a whole-stroke move
 /// was released and raised.
@@ -115,7 +115,7 @@ pub(super) fn moved(m: Move<'_>) -> NodeDrag {
         };
     }
     if m.phase == Phase::Complete {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             format!(
                 "{TRACE_MOVE_STROKE} id={} stroke={stroke} dx={dx:.2} dy={dy:.2} snap={}",
@@ -140,7 +140,7 @@ pub(super) fn moved(m: Move<'_>) -> NodeDrag {
 }
 
 fn declined(actions: &mut Vec<Action>, id: ObjId, stroke: usize, why: &EditError) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!(
             "{TRACE_DECLINED} id={} stroke={stroke} family=ink-stroke reason={why}",

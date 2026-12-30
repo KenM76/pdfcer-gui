@@ -9,11 +9,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/gesture/meaning.md`.
 
-use crate::app::modes::Capabilities;
 use crate::canvas::formfield::FormFieldKind;
-use crate::canvas::handles::Grip;
-use crate::canvas::markup::MarkupKind;
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_annots::markup::MarkupKind;
+use pdfcer_gui_base::handles::Grip;
+use pdfcer_gui_base::modecapability::Capabilities;
 
 // Rustdoc-only: the doc comments below link to items that live in the parent
 // module. The link targets have to be nameable here for the reference to
@@ -33,7 +33,7 @@ use super::GestureOutcome;
 /// faster than the box, which is exactly when they are dragging hardest.
 ///
 /// This is also what makes the grips *consume* their drags. See
-/// [`crate::canvas::handles`]: without it, a drag aimed at a resize grip
+/// [`pdfcer_gui_base::handles`]: without it, a drag aimed at a resize grip
 /// would fall through to a marquee and silently replace the selection the
 /// operator was trying to resize.
 /// What a completed rubber-band does — **the only difference between
@@ -251,7 +251,7 @@ pub enum DragKind {
     /// The sticky note is absent because it is not dragged at all — its rect is
     /// discarded by the format, so it is placed with a click and takes the
     /// click branch beside the measure and caret tools.
-    TextAnnot(crate::canvas::textannot::TextAnnotKind),
+    TextAnnot(pdfcer_gui_base::wordmarkup::TextAnnotKind),
     /// Dragging out the **rectangle a form control will occupy**.
     ///
     /// [`Self::TextAnnot`]'s twin in shape and in completion rule: the release

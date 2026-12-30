@@ -151,7 +151,7 @@ fn hit_object(index: u64) -> ClickHit {
 /// **Navigation never alters the selection.**
 #[test]
 fn navigating_the_view_never_alters_the_selection() {
-    use crate::viewer::{MAX_ZOOM, ViewState};
+    use pdfcer_gui_base::viewer::{MAX_ZOOM, ViewState};
     use pdfcer_gui_prefs::fit::FitMode;
 
     let targets = stub(0);
@@ -200,9 +200,9 @@ fn navigating_the_view_never_alters_the_selection() {
     view.prev_page(4);
 
     // ---- Phase 3's navigation gestures, in the same sweep -------------
-    use crate::canvas::geometry;
-    use crate::canvas::mapping::PageMapping;
     use crate::canvas::zoom::{self, ZoomOutcome};
+    use pdfcer_gui_base::canvasmapping::PageMapping;
+    use pdfcer_gui_base::viewgeometry as geometry;
 
     let extent = (200.0_f32, 300.0_f32);
     let frame = zoom::CanvasFrame {
@@ -255,8 +255,8 @@ fn navigating_the_view_never_alters_the_selection() {
         region,
         16.0,
         1.0,
-        crate::app::prefs::RenderQuality::Normal,
-        crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT,
+        pdfcer_gui_prefs::prefs::RenderQuality::Normal,
+        pdfcer_gui_prefs::prefs::DEFAULT_MAX_ZOOM_PERCENT,
         None,
     )
     .outcome
@@ -273,8 +273,8 @@ fn navigating_the_view_never_alters_the_selection() {
         bounds,
         16.0,
         1.0,
-        crate::app::prefs::RenderQuality::Normal,
-        crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT,
+        pdfcer_gui_prefs::prefs::RenderQuality::Normal,
+        pdfcer_gui_prefs::prefs::DEFAULT_MAX_ZOOM_PERCENT,
         None,
     )
     .outcome
@@ -297,7 +297,7 @@ fn navigating_the_view_never_alters_the_selection() {
     // exercised: every arrangement, including the two that put several
     // pages on screen at once, and a full strip laid out for each so the
     // geometry the mode produces is real rather than nominal.
-    use crate::viewer::strip::Strip;
+    use pdfcer_gui_base::viewer::strip::Strip;
     use pdfcer_gui_prefs::pagedisplay::PageDisplay;
     use pdfcer_model::object::ObjId;
     use pdfcer_model::page_tree::{Page, Rect as PageRect};
@@ -318,12 +318,12 @@ fn navigating_the_view_never_alters_the_selection() {
         // The mode really does change the layout, or the loop asserts
         // nothing about the modes it iterates.
         assert!(!strip.is_empty());
-        let metrics = crate::viewer::strip::row_metrics(
+        let metrics = pdfcer_gui_base::viewer::strip::row_metrics(
             &pages,
             display,
             view.page_index,
             1.0,
-            crate::app::prefs::RenderQuality::Normal,
+            pdfcer_gui_prefs::prefs::RenderQuality::Normal,
         );
         view.apply_fit(metrics.extent, (900.0, 700.0), metrics.max_zoom);
     }
@@ -1049,7 +1049,7 @@ fn a_placed_object_replaces_the_selection_at_the_object_rung() {
 ///
 #[test]
 fn a_leaf_only_selection_is_not_an_empty_selection() {
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
     let mut sel = SelectionState::default();
     sel.select_only(0, TargetId::Leaf(4), "test");
 
@@ -1069,7 +1069,7 @@ fn a_leaf_only_selection_is_not_an_empty_selection() {
 /// `TargetId` being an enum, asserted rather than only written down.
 #[test]
 fn object_four_and_leaf_four_are_different_things() {
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
     let mut sel = SelectionState::default();
     sel.select_only(0, TargetId::Object(4), "test");
     assert_eq!(sel.object_indices_on(0), vec![4]);
@@ -1090,7 +1090,7 @@ fn object_four_and_leaf_four_are_different_things() {
 /// the other half visible to whatever has to explain the difference.
 #[test]
 fn a_mixed_selection_splits_into_operands_and_leaves() {
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
     let mut sel = SelectionState::default();
     sel.marquee(
         0,
@@ -1111,7 +1111,7 @@ fn a_mixed_selection_splits_into_operands_and_leaves() {
 /// `EditSession::delete_objects`.
 #[test]
 fn a_leaf_is_never_a_delete_operand() {
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
     let mut sel = SelectionState::default();
     sel.select_only(0, TargetId::Leaf(0), "test");
     assert!(sel.deletable_objects_on(0).is_empty());
@@ -1122,7 +1122,7 @@ fn a_leaf_is_never_a_delete_operand() {
 #[test]
 fn a_second_click_on_a_boxed_text_block_descends_to_the_chunk_under_it() {
     use crate::canvas::selection::{ClickHit, SelectionLevel};
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     let mut sel = SelectionState::default();
     let object = TargetId::Object(3);
@@ -1167,7 +1167,7 @@ fn a_second_click_on_a_boxed_text_block_descends_to_the_chunk_under_it() {
 #[test]
 fn a_part_that_is_not_a_visible_chunk_never_narrows_the_selection() {
     use crate::canvas::selection::{ClickHit, SelectionLevel};
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     let mut sel = SelectionState::default();
     let object = TargetId::Object(3);
@@ -1191,7 +1191,7 @@ fn a_part_that_is_not_a_visible_chunk_never_narrows_the_selection() {
 #[test]
 fn a_click_on_one_of_several_selected_blocks_selects_it_rather_than_descending() {
     use crate::canvas::selection::{ClickHit, SelectionLevel};
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     let mut sel = SelectionState::default();
     sel.marquee(0, &[TargetId::Object(3), TargetId::Object(4)], false);
@@ -1216,7 +1216,7 @@ fn a_click_on_one_of_several_selected_blocks_selects_it_rather_than_descending()
 #[test]
 fn every_click_after_the_descent_repicks_the_chunk_under_the_pointer() {
     use crate::canvas::selection::{ClickHit, SelectionLevel};
-    use crate::canvas::target::TargetId;
+    use pdfcer_gui_base::canvastarget::TargetId;
 
     let object = TargetId::Object(3);
     let at = |part: usize| ClickHit {

@@ -9,10 +9,11 @@
 
 use eframe::egui::{self, Pos2, Rect};
 
-use crate::app::actions::{Action, pages::PageAction};
-use crate::app::state::OpenDoc;
 use crate::canvas::strip::DrawnPage;
-use crate::panels::pages::ops;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_pages::actions::PageAction;
+use pdfcer_gui_pages::ops;
 
 /// How thick the insertion caret is drawn.
 const CARET_PTS: f32 = 2.0;
@@ -47,14 +48,14 @@ pub(super) fn offer(
     viewport: Rect,
     actions: &mut Vec<Action>,
 ) {
-    let Some(drag) = crate::pagedrag::current(ui.ctx()) else {
+    let Some(drag) = pdfcer_gui_base::pagedrag::current(ui.ctx()) else {
         return;
     };
     // Which document this canvas is showing. `unwrap_or_default` is slot 0
     // with no label and is only reachable from a unit test that draws a canvas
     // without an application around it — the frame publishes this before any
     // surface draws.
-    let here = crate::pagedrag::active(ui.ctx()).unwrap_or_default();
+    let here = pdfcer_gui_base::pagedrag::active(ui.ctx()).unwrap_or_default();
     let page_count = doc.pages.len();
 
     let target = resolve(ui, &drag, &here, drawn, viewport, page_count);
@@ -68,9 +69,9 @@ pub(super) fn offer(
     }
 
     if let Some(target) = &target {
-        crate::pagedrag::set_landing(
+        pdfcer_gui_base::pagedrag::set_landing(
             ui.ctx(),
-            crate::pagedrag::DropLanding {
+            pdfcer_gui_base::pagedrag::DropLanding {
                 target_slot: here.slot,
                 gap: target.gap,
                 page_count,
@@ -100,13 +101,13 @@ pub(super) fn offer(
     let Some(target) = target else {
         return;
     };
-    crate::pagedrag::end(ui.ctx());
+    pdfcer_gui_base::pagedrag::end(ui.ctx());
 
     if drag.source_slot == here.slot {
         // Same document: a reorder, exactly as a drop on the Pages grid is.
         match ops::drop_order(&drag.pages, page_count, target.gap) {
             Ok(order) => {
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed in the UI
                         "canvas-drop gap={} moving={} reordered=1",
@@ -117,7 +118,7 @@ pub(super) fn offer(
                 actions.push(Action::Page(PageAction::ReorderPages { order }));
             }
             Err(refusal) => {
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed in the UI
                         "canvas-drop gap={} moving={} reordered=0 refusal={refusal:?}",
@@ -131,8 +132,8 @@ pub(super) fn offer(
     }
 
     // Sampled at the release, for `panels::pages::drag::settle_drag`'s reason.
-    let take = crate::pagedrag::wants_move(ui.ctx());
-    crate::diag::trace(|| {
+    let take = pdfcer_gui_base::pagedrag::wants_move(ui.ctx());
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-drop from-slot={} gap={} moving={} copied=1 take={}",
@@ -145,7 +146,7 @@ pub(super) fn offer(
     actions.push(Action::InsertPagesFromOpenDocument {
         source_slot: drag.source_slot,
         pages: drag.pages,
-        position: crate::pagedrag::insert_position(target.gap, page_count),
+        position: pdfcer_gui_base::pagedrag::insert_position(target.gap, page_count),
         take,
     });
 }
@@ -153,8 +154,8 @@ pub(super) fn offer(
 /// Which boundary the pointer is aiming at, and where to draw it.
 fn resolve(
     ui: &egui::Ui,
-    drag: &crate::pagedrag::PageDrag,
-    here: &crate::pagedrag::ActiveDocument,
+    drag: &pdfcer_gui_base::pagedrag::PageDrag,
+    here: &pdfcer_gui_base::pagedrag::ActiveDocument,
     drawn: &[DrawnPage],
     viewport: Rect,
     page_count: usize,
@@ -215,5 +216,9 @@ fn paint(ui: &egui::Ui, target: &CanvasDrop) {
         [target.caret.left_top(), target.caret.right_top()],
         egui::Stroke::new(CARET_PTS, colour),
     );
-    crate::diag::ui_rect_visible(REGION_CARET, target.caret.expand(CARET_PTS), ui.clip_rect());
+    pdfcer_gui_base::diag::ui_rect_visible(
+        REGION_CARET,
+        target.caret.expand(CARET_PTS),
+        ui.clip_rect(),
+    );
 }

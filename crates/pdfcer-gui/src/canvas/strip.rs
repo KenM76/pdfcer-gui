@@ -10,7 +10,7 @@
 //!
 //! | module | subject |
 //! |---|---|
-//! | [`crate::viewer::strip`] | **where** every page sits, as pure geometry |
+//! | [`pdfcer_gui_base::viewer::strip`] | **where** every page sits, as pure geometry |
 //! | [`crate::render::strip`] | **what** each page's picture is, or says instead |
 //! | this module | **which** page the frame is about, and in what order the rest should be drawn |
 //!
@@ -24,11 +24,11 @@
 
 use egui::{PointerButton, Pos2, Rect, Vec2, vec2};
 
-use crate::canvas::geometry;
-use crate::canvas::mapping::PageMapping;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::viewgeometry as geometry;
 
-use crate::app::state::OpenDoc;
-use crate::viewer;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewer;
 
 /// One page the canvas drew this frame, and the widget that senses it.
 pub(crate) struct DrawnPage {
@@ -132,19 +132,19 @@ pub(super) fn page_scroll_offset(
     // The rect is STRIP space and the answer is a SCROLL offset; since O23
     // they differ by the pasteboard. `strip_to_scroll` is the one conversion.
     let overhang = (doc.pasteboard_overhang.x, doc.pasteboard_overhang.y);
-    let x = crate::canvas::geometry::strip_to_scroll(
+    let x = pdfcer_gui_base::viewgeometry::strip_to_scroll(
         rect.center().x - viewport.0 / 2.0,
         size.x,
         viewport.0,
         overhang.0,
     );
-    let y = crate::canvas::geometry::strip_to_scroll(
+    let y = pdfcer_gui_base::viewgeometry::strip_to_scroll(
         rect.min.y - viewer::strip::ROW_GAP,
         size.y,
         viewport.1,
         overhang.1,
     );
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "canvas-page-scroll page={} offset=({x:.1},{y:.1})",
@@ -271,8 +271,8 @@ pub(super) fn track_current_page(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::viewer::strip::Strip;
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+    use pdfcer_gui_base::viewer::strip::Strip;
     use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
     /// **The renderer is pointed at the middle of the viewport first.**
@@ -326,8 +326,8 @@ mod tests {
         // differ by the pasteboard. The property is unchanged — the page's top
         // lands at the top of the viewport — only the space the number is
         // expressed in has moved.
-        let want = crate::canvas::geometry::strip_to_scroll(
-            rect.min.y - crate::viewer::strip::ROW_GAP,
+        let want = pdfcer_gui_base::viewgeometry::strip_to_scroll(
+            rect.min.y - pdfcer_gui_base::viewer::strip::ROW_GAP,
             strip.size().y,
             viewport.1,
             0.0,
@@ -373,7 +373,8 @@ mod tests {
             (offset.x, size.x, viewport.0),
             (offset.y, size.y, viewport.1),
         ] {
-            let range = (crate::canvas::geometry::content_extent(extent, v, 0.0) - v).max(0.0);
+            let range =
+                (pdfcer_gui_base::viewgeometry::content_extent(extent, v, 0.0) - v).max(0.0);
             assert!(
                 (0.0..=range).contains(&got),
                 "{got} is outside the scrollable range 0..={range}"

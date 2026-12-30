@@ -11,16 +11,15 @@
 
 use egui::Pos2;
 
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
 use crate::canvas::gesture::{self, PressMeaning};
-use crate::canvas::handles::Grip;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::{SelectionLevel, SelectionState};
 use crate::canvas::tool::CanvasTool;
-use crate::canvas::{
-    annotdrag, annotnodes, dimdrag, handledrag, handles, overlay, widgetdrag, zoom,
-};
+use crate::canvas::{annotdrag, annotnodes, handledrag, overlay, widgetdrag, zoom};
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::handles;
+use pdfcer_gui_base::handles::Grip;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// What the pointer may grab, and which grips that thing offers.
 #[derive(Debug, Clone, Copy)]
@@ -132,7 +131,9 @@ pub fn grabbable(
     map: &PageMapping,
     selection: &SelectionState,
 ) -> Grabbable {
-    if let Some(bounds) = dimdrag::grab_box(doc, map, selection).map(handles::GripFrame::Upright) {
+    if let Some(bounds) =
+        pdfcer_gui_measure::dimdrag::grab_box(doc, map, selection).map(handles::GripFrame::Upright)
+    {
         // The rotate handle and NOT the eight. A ce dimension's extent is
         // its measurement, so `pdfcer-core` declines a scale by name and says it
         // will keep declining it; a rotation is an isometry, so the measured
@@ -204,7 +205,7 @@ pub fn grabbable(
         // free angle, which `resize_widget` refuses. `canvas::widgetturn`.
         return Grabbable {
             bounds: Some(bounds),
-            offer: crate::canvas::widgetturn::offer(ctx, doc),
+            offer: pdfcer_gui_forms::canvas::widgetturn::offer(ctx, doc),
             // A widget's box IS its `/Rect`.
             content: false,
             outline: true,
@@ -230,11 +231,11 @@ pub fn grabbable(
     //
     // Read from `egui::Memory` rather than taken as a parameter, because this
     // function has four callers and only two of them hold a `Capabilities`.
-    // `crate::app::modes::capability::edit_content_now` publishes it for
+    // `pdfcer_gui_base::modecapability::edit_content_now` publishes it for
     // exactly this kind of read — the same shape `canvas::tool` uses for the
     // armed tool, and for the same reason: the alternative is a fifth argument
     // threaded through two call chains to answer one boolean.
-    let editable = crate::app::modes::capability::edit_content_now(ctx);
+    let editable = pdfcer_gui_base::modecapability::edit_content_now(ctx);
     Grabbable {
         bounds: bounds.map(handles::GripFrame::Upright),
         offer: if at_object_rung && editable {
@@ -266,8 +267,8 @@ pub fn body_under(
     map: &PageMapping,
     page_index: usize,
     point: Pos2,
-    pick: crate::canvas::pick::PickFilter,
-    scope: crate::canvas::smart::Scope,
+    pick: pdfcer_gui_base::pick::PickFilter,
+    scope: pdfcer_gui_base::smartselect::Scope,
 ) -> bool {
     let page_point = map.to_page(point);
     let Some(hit) = doc.page_objects().and_then(|provider| {
@@ -292,8 +293,8 @@ pub fn body_under(
 }
 
 /// The pick filter [`body_under`] asks with.
-fn pick_for_body() -> crate::canvas::pick::PickFilter {
-    crate::canvas::pick::PickFilter::all()
+fn pick_for_body() -> pdfcer_gui_base::pick::PickFilter {
+    pdfcer_gui_base::pick::PickFilter::all()
 }
 
 /// Everything the frame learned by looking at where a press would land.
@@ -326,7 +327,7 @@ pub fn look(
     screen_pos: Option<Pos2>,
     active_tool: CanvasTool,
     caps: Capabilities,
-    pick: crate::canvas::pick::PickFilter,
+    pick: pdfcer_gui_base::pick::PickFilter,
 ) -> Press {
     // At an inner rung the move-hit box is INFLATED by an anchor mark's
     // width, and without it the outermost anchors of every path are undraggable.
@@ -419,7 +420,7 @@ pub fn look(
                         // Asking this question outside the operator's current
                         // container would answer about a different object from
                         // the one their next click will select.
-                        crate::canvas::smart::scope(ctx, page_index),
+                        pdfcer_gui_base::smartselect::scope(ctx, page_index),
                     )
                 }) =>
         {
@@ -496,14 +497,14 @@ pub fn look(
     // Cheap to ask — it answers `None` immediately unless an annotation is
     // selected and its sidecar record is a draggable kind.
     let dimension = origin.and_then(|p| {
-        dimdrag::vertex_at(doc, map, selection, p)
+        pdfcer_gui_measure::dimdrag::vertex_at(doc, map, selection, p)
             .map(gesture::DimensionPress::Vertex)
             .or_else(|| {
-                crate::canvas::dimext::grip_at(doc, map, selection, p)
+                pdfcer_gui_measure::dimext::grip_at(doc, map, selection, p)
                     .map(gesture::DimensionPress::Extension)
             })
             .or_else(|| {
-                crate::canvas::dimlabel::label_at(ctx, doc, map, selection, p)
+                pdfcer_gui_measure::dimlabel::label_at(ctx, doc, map, selection, p)
                     .then_some(gesture::DimensionPress::Label)
             })
             .or_else(|| {
@@ -512,7 +513,7 @@ pub fn look(
                 // says *what may be grabbed* and this says *is the thing under
                 // the pointer a ce dimension*. They coincide today and would
                 // stop coinciding the moment anything else offered no grips.
-                dimdrag::grab_box(doc, map, selection)
+                pdfcer_gui_measure::dimdrag::grab_box(doc, map, selection)
                     .filter(|b| b.contains(p))
                     .map(|_| gesture::DimensionPress::Body)
             })
@@ -572,7 +573,7 @@ pub fn look(
     // so asking every frame costs a map lookup rather than a form walk.
     // The pick filter's Form fields row off leaves a selected field's box
     // and grips to the press beneath them.
-    let fields = pick.allows(crate::canvas::pick::PickClass::FormField);
+    let fields = pick.allows(pdfcer_gui_base::pick::PickClass::FormField);
     let widget_body = fields
         && origin.is_some_and(|p| {
             widgetdrag::grab_box(ctx, doc, map).is_some_and(|b| b.contains(p))
@@ -629,7 +630,7 @@ pub fn look(
             widget_body,
             widget_grip,
             zoom_armed: zoom::region_zoom_armed(ctx),
-            sweeps_text: pick.allows(crate::canvas::pick::PickClass::Characters),
+            sweeps_text: pick.allows(pdfcer_gui_base::pick::PickClass::Characters),
         },
         caps,
     );
@@ -669,7 +670,7 @@ pub fn look(
     // transition under thousands of identical ones.
     //
     // Names, never `{:?}` — see `DragKind::name`.
-    crate::diag::trace_changed(PRESS_SLOT, || {
+    pdfcer_gui_base::diag::trace_changed(PRESS_SLOT, || {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
             "canvas-press grip={} handle={} markup_grip={} widget_grip={} \
@@ -703,7 +704,7 @@ const PRESS_SLOT: &str = "canvas-press"; // ui-text-exempt: trace slot name, nev
 #[cfg(test)]
 mod o69_outline_tests {
     use super::*;
-    use crate::canvas::handles::GripSet;
+    use pdfcer_gui_base::handles::GripSet;
 
     /// **The four rows of `grabbable`'s table, and what each says about
     /// the outline** — `OPERATOR_REQUESTS.md` O69.

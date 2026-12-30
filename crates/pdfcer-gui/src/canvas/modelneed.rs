@@ -1,7 +1,7 @@
 //! # `canvas::modelneed` — **does this frame need the page's object model?**
 //!
 //! One question, asked once, for the whole canvas frame. It decides whether
-//! [`crate::app::state::OpenDoc::page_objects`] is called at all — and
+//! [`pdfcer_gui_base::opendoc::OpenDoc::page_objects`] is called at all — and
 //! therefore whether every consumer below it sees a decomposition or a `None`.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/modelneed.md`.

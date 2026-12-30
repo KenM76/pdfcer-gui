@@ -13,12 +13,12 @@
 //! A Ctrl+Alt+click on no point is an ordinary click. Every outcome traces
 //! `point-delete via=… outcome=…`.
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::canvas::mapping::PageMapping;
 use crate::canvas::selection::{ClickHit, SelectionState};
 use crate::canvas::{annotnodes, deleting};
-use crate::panels::objects::provider::ObjectModelProvider;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// `point-delete via=markup|anchor … outcome=raised|declined`.
 pub const TRACE: &str = "point-delete"; // ui-text-exempt: diagnostic trace name
@@ -41,7 +41,7 @@ pub fn markup(
     } else {
         "declined"
     };
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!("{TRACE} via=markup node={index} outcome={outcome}")
     });
@@ -65,14 +65,14 @@ pub fn anchor(
     selection.click_direct(page, hit, false);
     match deleting::subject(selection, page, targets) {
         Ok(subject) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!("{TRACE} via=anchor node={node} outcome=raised")
             });
             actions.push(deleting::action(subject).into());
         }
         Err(reason) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI.
                 format!("{TRACE} via=anchor node={node} outcome=declined")
             });

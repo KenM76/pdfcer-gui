@@ -57,7 +57,6 @@ file crates/pdfcer-gui/src/dialogs/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/preview/mod.rs
 file crates/pdfcer-gui-properties/src/fieldedit.rs
-file crates/pdfcer-gui/src/shell/menus.rs
 file tools/ui-verify-shell/src/checks/dock_drop.rs
 file tools/ui-verify-forms/src/checks/form_field.rs
 file tools/ui-verify-forms/src/checks/form_groups.rs

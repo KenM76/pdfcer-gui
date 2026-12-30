@@ -26,8 +26,8 @@ use egui::{Context, Id, Pos2};
 use pdfcer_core::edit::EditSession;
 use pdfcer_render::cancel::RenderCancel;
 
-use crate::app::state::OpenDoc;
 use crate::canvas::tool::CanvasTool;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Device pixels across the probed region; its centre pixel is read.
 const PROBE_PX: f32 = 3.0;
@@ -88,7 +88,7 @@ pub fn toggle(ctx: &Context) -> CanvasTool {
     crate::canvas::tool::select(ctx, next);
     let armed = next == CanvasTool::InkPicker;
     // ui-text-exempt: diagnostic trace, never displayed.
-    crate::diag::trace(|| format!("ink-picker armed={armed}"));
+    pdfcer_gui_base::diag::trace(|| format!("ink-picker armed={armed}"));
     next
 }
 
@@ -132,7 +132,7 @@ pub fn click(ctx: &Context, doc: &OpenDoc, page_index: usize, point: Pos2, zoom:
         guard.reading = Some(reading.clone());
     }
     // ui-text-exempt: diagnostic trace, never displayed.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             "ink-picker-click page={page_index} x={:.1} y={:.1} scale={scale:.3}",
             at.0, at.1
@@ -159,7 +159,7 @@ pub fn click(ctx: &Context, doc: &OpenDoc, page_index: usize, point: Pos2, zoom:
         });
     if spawned.is_err() {
         // ui-text-exempt: diagnostic trace, never displayed.
-        crate::diag::trace(|| "ink-picker-refused reason=thread".to_owned());
+        pdfcer_gui_base::diag::trace(|| "ink-picker-refused reason=thread".to_owned());
     }
 }
 
@@ -183,7 +183,7 @@ pub(crate) fn prepare(
     zoom: f32,
 ) -> Option<Prepared> {
     let page = doc.pages.get(page_index)?;
-    let (at, _) = crate::canvas::markup::band::endpoints(point, point, page)?;
+    let (at, _) = pdfcer_gui_annots::markup::band::endpoints(point, point, page)?;
     let scale = (zoom * ctx.pixels_per_point()).clamp(SCALE_RANGE.0, SCALE_RANGE.1);
     let request = doc.render_request_for(page_index, scale)?;
     let cancel = RenderCancel::new();
@@ -235,7 +235,7 @@ impl Job {
             &self.options,
         ) {
             Ok(r) => r.diagnostics.ink_probe.map_or_else(
-                || Found::Failed(crate::text::inkpick::no_probe().to_owned()),
+                || Found::Failed(pdfcer_gui_base::text::inkpick::no_probe().to_owned()),
                 Found::Probe,
             ),
             Err(e) => Found::Failed(e.to_string()),
@@ -260,7 +260,7 @@ fn options_for(
     request: &pdfcer_gui_base::renderworker::RenderRequest,
     cancel: &RenderCancel,
 ) -> pdfcer_render::RenderOptions {
-    use crate::app::settings::SettingsExt;
+    use pdfcer_gui_base::settings::SettingsExt;
     let centre = (PROBE_PX / 2.0) as u32;
     let mut options = request
         .settings
@@ -276,7 +276,7 @@ fn options_for(
 /// this document, page and edit, or the instruction.
 #[must_use]
 pub fn sentence(ctx: &Context, doc: &OpenDoc) -> (String, Option<String>) {
-    use crate::text::inkpick as t;
+    use pdfcer_gui_base::text::inkpick as t;
     let help = t::help();
     let (kind, line) = match current(ctx, doc) {
         None => ("instruction", t::instruction().to_owned()),
@@ -295,7 +295,7 @@ pub fn sentence(ctx: &Context, doc: &OpenDoc) -> (String, Option<String>) {
 
 /// The probe in words, and which kind of sentence it is (for the trace).
 fn probe_line(x: f64, y: f64, p: &pdfcer_render::InkProbe) -> (&'static str, String) {
-    use crate::text::inkpick as t;
+    use pdfcer_gui_base::text::inkpick as t;
     use pdfcer_render::InkProbeSource as S;
     match p.source {
         S::OutOfRange => ("off_page", t::off_page(x, y)),
@@ -317,7 +317,7 @@ fn trace_shown(ctx: &Context, kind: &'static str) {
     if guard.shown != kind {
         guard.shown = kind;
         // ui-text-exempt: diagnostic trace, never displayed.
-        crate::diag::trace(|| format!("ink-picker-shown kind={kind}"));
+        pdfcer_gui_base::diag::trace(|| format!("ink-picker-shown kind={kind}"));
     }
 }
 
@@ -370,5 +370,7 @@ pub(crate) fn trace_found(event: &str, page: usize, at: (f64, f64), found: &Foun
         }
     };
     // ui-text-exempt: diagnostic trace, never displayed.
-    crate::diag::trace(|| format!("{event} page={page} x={:.1} y={:.1} {fields}", at.0, at.1));
+    pdfcer_gui_base::diag::trace(|| {
+        format!("{event} page={page} x={:.1} y={:.1} {fields}", at.0, at.1)
+    });
 }

@@ -2,11 +2,11 @@
 //!
 //! An egui plugin registered after the scripted pointer, so a driven Tab and an
 //! OS Tab take the same route. A form-field or object ring takes Tab through
-//! [`crate::canvas::tabnav::claim`]; an open text draft takes it through
-//! [`crate::canvas::textedit::claim_tab`]. Either way egui never moves keyboard
+//! [`pdfcer_gui_forms::tabnav::claim`]; an open text draft takes it through
+//! [`pdfcer_gui_textedit::claim_tab`]. Either way egui never moves keyboard
 //! focus on it, so a later Enter cannot press whatever button focus landed on.
 //! An open draft also keeps the arrow keys
-//! ([`crate::canvas::textedit::hold_arrows`]). Every change of root keyboard
+//! ([`pdfcer_gui_textedit::hold_arrows`]). Every change of root keyboard
 //! focus is traced as `keyboard-focus`.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/keyclaim.md`.
@@ -27,9 +27,9 @@ impl egui::Plugin for KeyClaim {
         egui_shell::escape::note_escape_from_field(ctx, input);
         // The draft first: the canvas keeps egui focus while a draft is open,
         // so the object ring would otherwise take the Tab the draft types.
-        crate::canvas::textedit::claim_tab(ctx, input);
-        crate::canvas::tabnav::claim(ctx, input);
-        crate::canvas::textedit::hold_arrows(ctx, input);
+        pdfcer_gui_textedit::claim_tab(ctx, input);
+        pdfcer_gui_forms::tabnav::claim(ctx, input);
+        pdfcer_gui_textedit::hold_arrows(ctx, input);
     }
 
     fn on_end_pass(&mut self, ui: &mut egui::Ui) {
@@ -42,7 +42,7 @@ impl egui::Plugin for KeyClaim {
             return;
         }
         self.focus = now;
-        let draft = crate::canvas::textedit::read(ctx).is_some();
+        let draft = pdfcer_gui_textedit::read(ctx).is_some();
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed
             format!(

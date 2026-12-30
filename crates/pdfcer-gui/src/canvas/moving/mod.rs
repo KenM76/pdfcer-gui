@@ -25,7 +25,7 @@
 //!   `canvas::interact` to the delta *before* it reaches this module — so the
 //!   ghost and the commit read one filtered value and cannot disagree. The
 //!   arithmetic, the re-decide-every-frame rule and the announcement are
-//!   [`crate::canvas::constrain`].
+//!   [`pdfcer_gui_base::constrain`].
 //! - D6 snapping: **GAP** — a content move does not snap to guides, the grid or
 //!   other geometry, while the measure tools snap to all three.
 //! - D7 no-op-is-not-an-edit: a zero-travel drag is deliberately still
@@ -41,11 +41,11 @@ use egui::{Pos2, Vec2};
 use pdfcer_model::page_tree::Page;
 use pdfcer_vector::Point;
 
-use crate::app::actions::Action;
 use crate::canvas::gesture::Phase;
 use crate::canvas::selection::{SelectionLevel, SelectionState};
-use crate::panels::objects::provider::{ObjectModelProvider, PartKind, RunMoveBlock};
-use crate::viewer;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::viewer;
+use pdfcer_gui_objects::provider::{ObjectModelProvider, PartKind, RunMoveBlock};
 
 /// A drag displacement in **PDF page space** — the frame every `move_*` verb
 /// consumes.
@@ -382,8 +382,8 @@ pub struct MoveContext {
 /// is the same condition under which both halves of the `viewer` bridge
 /// decline. Callers refuse the move rather than authoring a fabricated delta.
 ///
-/// [`PageMapping`]: crate::canvas::mapping::PageMapping
-/// [`PageMapping::to_page`]: crate::canvas::mapping::PageMapping::to_page
+/// [`PageMapping`]: pdfcer_gui_base::canvasmapping::PageMapping
+/// [`PageMapping::to_page`]: pdfcer_gui_base::canvasmapping::PageMapping::to_page
 #[must_use]
 pub fn page_delta(canvas: Vec2, page: &Page) -> Option<PageDelta> {
     let origin = viewer::canvas_to_pdf_space(Pos2::ZERO, page)?;
@@ -444,8 +444,8 @@ fn beside(
         return Vec::new();
     }
     let model = provider.page_objects();
-    let (kept, _) = crate::panels::align::leftout::uncarried(model, &objects, leaves);
-    crate::panels::align::leftout::by_drawing(model, kept, |&leaf| leaf)
+    let (kept, _) = pdfcer_gui_moves::leftout::uncarried(model, &objects, leaves);
+    pdfcer_gui_moves::leftout::by_drawing(model, kept, |&leaf| leaf)
 }
 
 /// **The engine's set move guard, asked of every run of every selected
@@ -473,8 +473,8 @@ fn run_move(
 }
 
 /// A leaf index as the provider addresses it.
-const fn leaf_target(leaf: usize) -> crate::panels::objects::provider::TargetId {
-    crate::panels::objects::provider::TargetId::Leaf(leaf as u64)
+const fn leaf_target(leaf: usize) -> pdfcer_gui_objects::provider::TargetId {
+    pdfcer_gui_objects::provider::TargetId::Leaf(leaf as u64)
 }
 
 /// The entered anchor's current page-space position, or `None` if the object's
@@ -610,7 +610,7 @@ pub fn drag(
     let subject_for_hold = subject.clone();
     match action(subject, delta, node_at, &points) {
         Ok(raised) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
                     "canvas-move page={page_index} level={:?} dx={:.4} dy={:.4} action={raised:?}",
@@ -686,7 +686,7 @@ fn decline(selection: &SelectionState, reason: Refusal, actions: &mut Vec<Action
     if let Some(what) = reason.worded() {
         actions.push(Action::DeclineOnCanvas(what));
     }
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         format!(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "canvas-move-declined level={:?} sel={} reason={} detail={reason:?}",

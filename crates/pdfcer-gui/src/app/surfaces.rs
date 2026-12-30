@@ -43,7 +43,7 @@ impl PdfcerApp {
             Status::Open(doc) => Some(&*doc.session),
             _ => None,
         };
-        let composing = crate::canvas::textedit::composing(ui.ctx());
+        let composing = pdfcer_gui_textedit::composing(ui.ctx());
         actions::label_history_buttons(&mut self.commands, session, composing);
         let Some(shell) = self.shell.as_ref() else {
             return;
@@ -164,7 +164,7 @@ impl PdfcerApp {
             // log to order against. `None` is what tells the ribbon nothing was
             // invoked, which is true.
             if item.kind == crate::shell::manifest::COLOUR_SWATCH {
-                crate::canvas::markup::swatch::show(ui, pen);
+                pdfcer_gui_annots::markup::swatch::show(ui, pen);
                 return None;
             }
             // Forms ▸ Style: the next field's look, a tool setting like the pen.
@@ -393,7 +393,7 @@ impl PdfcerApp {
         // to them, which is worse than none.
         let host = shell
             .as_ref()
-            .map(|s| crate::shell::menus::MenuHost::new(s, commands, &conditions));
+            .map(|s| pdfcer_gui_chrome::menuhost::MenuHost::new(s, commands, &conditions));
 
         // **The dock's rects are published as VISIBILITY, not layout.**
         //
@@ -555,7 +555,7 @@ impl PdfcerApp {
         // without.
         let sweeps_text = self
             .pick_filter
-            .allows(crate::canvas::pick::PickClass::Characters);
+            .allows(pdfcer_gui_base::pick::PickClass::Characters);
         let mut tool_banner = |ui: &mut egui::Ui| {
             crate::app::toolstatus::banner(ui, doc, host.as_ref(), sweeps_text);
         };
@@ -844,7 +844,7 @@ impl PdfcerApp {
         let host = self
             .shell
             .as_ref()
-            .map(|s| crate::shell::menus::MenuHost::new(s, &self.commands, &conditions));
+            .map(|s| pdfcer_gui_chrome::menuhost::MenuHost::new(s, &self.commands, &conditions));
 
         // The canvas is drawn first and dispatched second, in two statements
         // rather than one match arm, because `dispatch_token` needs `&self` —

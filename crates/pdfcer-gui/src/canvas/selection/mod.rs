@@ -28,7 +28,7 @@ pub use annot::{AnnotKind, AnnotSelection, AnnotTarget};
 pub use identity::{ClickHit, EscapeOutcome, Selection, SelectionLevel};
 
 #[cfg(test)]
-use crate::canvas::target::TargetId;
+use pdfcer_gui_base::canvastarget::TargetId;
 
 pub use pdfcer_gui_base::selectionstate::SelectionState;
 

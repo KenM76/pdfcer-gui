@@ -69,7 +69,7 @@ pub fn collect(ctx: &Context, page_count: Option<usize>) -> Vec<Action> {
     // Asked as "is a draft in flight" rather than "is a caret tool armed",
     // because an armed tool that has not been clicked yet owns no keystrokes —
     // the page keys must keep working right up until the caret is placed.
-    let typing = crate::canvas::textedit::composing(ctx);
+    let typing = pdfcer_gui_textedit::composing(ctx);
 
     // **The zoom chords match the modifiers CARRIED BY THE KEY EVENT, not
     // the frame's.** [`commands`] carries the whole argument and it applies
@@ -242,7 +242,7 @@ pub fn commands(ctx: &Context, keymap: Option<&Keymap>) -> Vec<String> {
     let Some(keymap) = keymap else {
         return Vec::new();
     };
-    crate::canvas::textedit::draftkeys::publish(ctx, keymap);
+    pdfcer_gui_textedit::draftkeys::publish(ctx, keymap);
 
     // **Typing beats every chord, and that is not the D1 predicate alone.**
     //
@@ -270,7 +270,7 @@ pub fn commands(ctx: &Context, keymap: Option<&Keymap>) -> Vec<String> {
     // Asked as *"is a draft in flight"* rather than *"is a caret tool armed"*,
     // because an armed tool that has not been clicked yet owns no keystrokes —
     // the page keys must keep working right up until the caret is placed.
-    if crate::canvas::textedit::composing(ctx) {
+    if pdfcer_gui_textedit::composing(ctx) {
         return Vec::new();
     }
 
@@ -786,7 +786,7 @@ mod tests {
     /// ...and a CANVAS text draft silences them too.
     #[test]
     fn a_canvas_text_draft_silences_the_bare_chords() {
-        use crate::canvas::textedit::{Anchor, Draft, TextEditKind, store};
+        use pdfcer_gui_textedit::{Anchor, Draft, TextEditKind, store};
         let ctx = Context::default();
         let keymap = built_in_keymap();
 

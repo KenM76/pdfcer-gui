@@ -23,13 +23,15 @@
 
 use super::*;
 use crate::canvas::selection::{AnnotSelection, AnnotTarget};
-use crate::text::markup::NodeEditRefusal as R;
 use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
+use pdfcer_gui_base::text::markup::NodeEditRefusal as R;
 
 /// A real document with one markup annotation authored into it, and a selection
 /// naming it.
-fn authored(spec: &MarkupSpec) -> (crate::app::state::OpenDoc, ObjId) {
-    let mut doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
+fn authored(spec: &MarkupSpec) -> (pdfcer_gui_base::opendoc::OpenDoc, ObjId) {
+    let mut doc = pdfcer_gui_base::opendoc::fixtures::open_fixture(
+        pdfcer_gui_base::opendoc::fixtures::FOUR_PAGES,
+    );
     let session = std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is sole owner");
     let id = session
         .annotations_mut()
@@ -42,7 +44,7 @@ fn authored(spec: &MarkupSpec) -> (crate::app::state::OpenDoc, ObjId) {
 ///
 /// The outline is arbitrary — nothing here reads it — and the `subtype` and
 /// `locked` fields are not, because [`super::geometry`] reads both.
-fn select(doc: &crate::app::state::OpenDoc, id: ObjId, locked: bool) -> SelectionState {
+fn select(doc: &pdfcer_gui_base::opendoc::OpenDoc, id: ObjId, locked: bool) -> SelectionState {
     let subtype = pdfcer_annot::annot::page_annotations(&doc.session.graph(), doc.pages[0].id)
         .into_iter()
         .find(|a| a.id == Some(id))
@@ -105,7 +107,7 @@ fn ink(strokes: Vec<Vec<(f64, f64)>>) -> MarkupSpec {
 
 /// A two-stroke `/Ink` authored into a real document, with its geometry as
 /// [`super::geometry`] reports it.
-fn authored_ink() -> (crate::app::state::OpenDoc, Geometry) {
+fn authored_ink() -> (pdfcer_gui_base::opendoc::OpenDoc, Geometry) {
     let (doc, id) = authored(&ink(two_strokes()));
     let shape = geometry(&doc, &select(&doc, id, false)).expect("an ink mark has nodes now");
     assert_eq!(shape.id, id);
@@ -124,7 +126,7 @@ fn square() -> Vec<(f64, f64)> {
 /// Drive one frame of a node edit on a single-list shape and report what it
 /// drew and what it raised.
 fn run(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     id: ObjId,
     points: &[Point],
     closed: bool,
@@ -144,7 +146,7 @@ fn run(
 /// Drive one frame of a node edit on any shape — the seam the ink tests use,
 /// because an ink [`Geometry`] carries a stroke table a point list cannot.
 fn run_shape(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     shape: &Geometry,
     intent: VertexIntent,
     index: usize,
@@ -417,7 +419,7 @@ fn a_triangle_refuses_to_lose_a_node_and_says_why() {
         actions.iter().any(|a| matches!(
             a,
             Action::Annot(AnnotAction::DeclineNodeEdit {
-                why: crate::text::markup::NodeEditRefusal::WouldLeaveTooFew
+                why: pdfcer_gui_base::text::markup::NodeEditRefusal::WouldLeaveTooFew
             })
         )),
         "the refusal was silent, which is the defect this surface answers: {actions:?}"
@@ -578,8 +580,8 @@ fn a_line_moves_its_ends_and_refuses_to_gain_one_by_name() {
         actions.iter().any(|a| matches!(
             a,
             Action::Annot(AnnotAction::DeclineNodeEdit {
-                why: crate::text::markup::NodeEditRefusal::ShapeHasNoNodes {
-                    subtype: crate::text::markup::ShapeWord::Line
+                why: pdfcer_gui_base::text::markup::NodeEditRefusal::ShapeHasNoNodes {
+                    subtype: pdfcer_gui_base::text::markup::ShapeWord::Line
                 }
             })
         )),
@@ -594,7 +596,7 @@ fn a_line_moves_its_ends_and_refuses_to_gain_one_by_name() {
 /// **Every refusal sentence is about a shape, never about a measurement.**
 #[test]
 fn no_node_refusal_calls_a_markup_shape_a_measurement() {
-    use crate::text::markup::ShapeWord as W;
+    use pdfcer_gui_base::text::markup::ShapeWord as W;
     let all = [
         R::WouldLeaveTooFew,
         R::StrokeWouldLeaveTooFew,
@@ -648,7 +650,7 @@ fn no_node_refusal_calls_a_markup_shape_a_measurement() {
 /// **The subtype word is the operator's, not the file's.**
 #[test]
 fn a_square_is_called_a_rectangle_and_a_circle_an_ellipse() {
-    use crate::text::markup::ShapeWord as W;
+    use pdfcer_gui_base::text::markup::ShapeWord as W;
     assert_eq!(shape_word("Square"), W::Rectangle);
     assert_eq!(shape_word("Circle"), W::Ellipse);
     assert_eq!(shape_word("Ink"), W::Ink);
@@ -666,27 +668,6 @@ fn a_square_is_called_a_rectangle_and_a_circle_an_ellipse() {
             .to_lowercase()
             .contains("ellipse")
     );
-}
-
-/// **THE COUPLING THIS FEATURE HANGS ON, asserted rather than trusted.**
-#[test]
-fn the_points_tool_arms_wherever_a_markup_shape_can_be_authored() {
-    let shell = crate::shell::manifest::built_in();
-    for mode in shell.modes() {
-        let caps = crate::app::modes::Capabilities::for_mode(Some(&shell), Some(&mode.id));
-        if !caps.author_markup {
-            continue;
-        }
-        let mode = &mode.id;
-        assert!(
-            caps.edit_content || caps.author_measure,
-            "{mode:?} may author markup and cannot arm the Points tool, so adding or removing a \
-             node of a comment shape is unreachable there. Widen BOTH copies of the predicate — \
-             `canvas::tool::arm::retire_forbidden`'s Node arm AND \
-             `app::dispatch::navigate`'s `view.tool_node` arm — or they will disagree and the \
-             tool will arm and retire on consecutive frames."
-        );
-    }
 }
 
 // ===========================================================================
@@ -999,7 +980,7 @@ fn an_ink_with_nothing_readable_has_no_anchors_and_no_segments() {
     assert_eq!(points.len(), 3);
     assert_eq!(table.segment_pairs(), vec![(1, 2)]);
     assert_eq!(table.address(1), Some((1, 0)));
-    let word = crate::text::markup::ShapeWord::Ink
+    let word = pdfcer_gui_base::text::markup::ShapeWord::Ink
         .no_nodes_line()
         .to_lowercase();
     assert!(

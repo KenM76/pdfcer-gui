@@ -46,13 +46,13 @@
 //!   reachable only through this one function, so a press cannot mean different
 //!   things depending on which path ran first.
 
-use crate::app::actions::forms::FieldAction;
 use egui::Pos2;
+use pdfcer_gui_forms::actions::FieldAction;
 
-use crate::app::actions::Action;
-use crate::app::modes::Capabilities;
-use crate::app::state::OpenDoc;
 use crate::canvas::input::probe;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// **How deep into the stack under one point the operator has asked to
 /// go**, and where they asked it.
@@ -100,12 +100,12 @@ fn cycle_depth(ctx: &egui::Context, point: egui::Pos2, alt: bool) -> usize {
     ctx.data_mut(|d| d.insert_temp(id, next));
     next.depth
 }
-use crate::canvas::mapping::PageMapping;
-use crate::canvas::pick::PickFilter;
 use crate::canvas::selection::{ClickHit, SelectionState};
 use crate::canvas::textsel::TextSelection;
 use crate::canvas::tool::CanvasTool;
-use crate::panels::objects::provider::ObjectModelProvider;
+use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::pick::PickFilter;
+use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// Everything a completed click needs, gathered by the caller.
 pub struct Frame<'a> {
@@ -133,13 +133,13 @@ pub struct Frame<'a> {
     /// `AND` in one direction only: a mode decides what may be authored,
     /// this decides what is worth pointing at, and switching a class on
     /// here can never grant a capability the mode withholds. See
-    /// [`crate::canvas::pick`]'s header.
+    /// [`pdfcer_gui_base::pick`]'s header.
     ///
     /// Sampled once per frame for the same reason `caps` and `active_tool`
     /// are: a gesture means what it meant when it started.
     pub pick: PickFilter,
     /// The markup pen's current settings, for a vertex markup's click.
-    pub pen: crate::canvas::markup::pen::Pen,
+    pub pen: pdfcer_gui_annots::markup::pen::Pen,
     /// Where the click landed, in canvas space.
     pub point: Pos2,
     /// Whether Shift was held **at the press** — extend rather than replace.
@@ -181,7 +181,7 @@ pub fn click(
     } = frame;
     // With the Tags panel showing, a click also picks the tag under it; what
     // the click selects is unchanged.
-    crate::panels::tags::follow_click(ctx, doc, page_index, point, actions);
+    pdfcer_gui_tags::follow_click(ctx, doc, page_index, point, actions);
     // An armed Continue path run takes every click on its page.
     if crate::canvas::pathextend::click(ctx, page_index, point, double, doc.current_page(), actions)
     {
@@ -195,10 +195,10 @@ pub fn click(
     // a leaf would be one gesture acting on two objects. `canvas::smart::Scope`
     // carries the argument for why the pick helpers take a value rather than
     // reading the context themselves.
-    let scope = crate::canvas::smart::scope(ctx, page_index);
+    let scope = pdfcer_gui_base::smartselect::scope(ctx, page_index);
     // The pick filter's Characters row: off, a click never sweeps, and in
     // Read a picture under text takes the click.
-    let sweeps = pick.allows(crate::canvas::pick::PickClass::Characters);
+    let sweeps = pick.allows(pdfcer_gui_base::pick::PickClass::Characters);
 
     // The annotation under the pointer, resolved BEFORE the ladder.
     //
@@ -264,7 +264,7 @@ pub fn click(
     let slop = !active_tool.is_text() && active_tool.text_edit_kind().is_none();
     let note_hit = crate::canvas::notepopup::clicked_on(ctx, doc, page_index, point, map, slop);
     if let Some(id) = &note_hit {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("note-popup-toggle page={page_index} id={}", id.num)
         });
@@ -279,7 +279,7 @@ pub fn click(
     // shape here matches `annot_hit` above, which is where it belonged anyway.
     //
     // The cost of computing it on a click an armed tool will take is one cache
-    // comparison: see `crate::app::cache::LinkCache`.
+    // comparison: see `pdfcer_gui_base::doccache::LinkCache`.
     let link_hit = if crate::canvas::links::follows(ctx, caps.edit_content) {
         crate::canvas::links::under_pointer(doc, page_index, point)
     } else {
@@ -358,7 +358,7 @@ pub fn click(
     // every other program he has used.
     let text_kind = active_tool.text_edit_kind().or_else(|| {
         (active_tool.is_text() && caps.edit_content)
-            .then_some(crate::canvas::textedit::TextEditKind::Edit)
+            .then_some(pdfcer_gui_textedit::TextEditKind::Edit)
     });
     if deleted_markup_point {
         // The node is gone or the engine refused; either way the click is spent.
@@ -381,7 +381,7 @@ pub fn click(
         {
             selection.click_direct(page_index, hit, shift);
         }
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
                 "canvas-selection via=node-tool mod={shift} sel={} level={:?} node={:?}",
@@ -402,14 +402,14 @@ pub fn click(
             targets,
             on_note: note_hit.is_some(),
             via: "",
-            fields: pick.allows(crate::canvas::pick::PickClass::FormField),
+            fields: pick.allows(pdfcer_gui_base::pick::PickClass::FormField),
         };
         // A caret placed by the Text tool arms the caret tool, as a
         // double-click does: only that tool paints and types into a draft,
         // and `app::frame` settles a draft whose tool is not armed.
         if crate::canvas::textedit::route::click(&routed, actions)
             && active_tool.is_text()
-            && crate::canvas::textedit::read(ctx).is_some()
+            && pdfcer_gui_textedit::read(ctx).is_some()
         {
             crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::TextEdit(kind));
         }
@@ -490,7 +490,7 @@ pub fn click(
     // before — an annotation in Review, an image or text in Read.
     // `under_pointer` is an `Option`, so a miss is not a branch at all.
     } else if let Some(artwork) = model_hit {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!(
                 "model-page-click page={} annot={:?}",
@@ -499,14 +499,14 @@ pub fn click(
             )
         });
         actions.push(Action::Attachment(
-            crate::app::actions::attachments::AttachmentAction::ViewModel { artwork },
+            pdfcer_gui_attachments::attachments::AttachmentAction::ViewModel { artwork },
         ));
     } else if let Some(link) = link_hit.as_ref() {
         crate::canvas::links::follow(link, doc, actions);
     } else if let Some(hit) = annot_hit.as_ref().filter(|_| shift) {
         let before = selection.annots().len();
         selection.toggle_annot(hit.clone());
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 "annot-toggled page={} id={} before={before} after={}",
@@ -517,7 +517,7 @@ pub fn click(
         });
     } else if let Some(hit) = annot_hit {
         crate::canvas::selection::groupmates::select(doc, selection, hit.clone());
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 "annot-select page={} id={:?} kind={:?} subtype={} locked={} rect={:?}",
@@ -588,8 +588,8 @@ pub fn click(
             page_index,
             point,
             map,
-            crate::canvas::pick::PickFilter::none()
-                .with(crate::canvas::pick::PickClass::Image, true),
+            pdfcer_gui_base::pick::PickFilter::none()
+                .with(pdfcer_gui_base::pick::PickClass::Image, true),
             scope,
         )
     {
@@ -639,12 +639,18 @@ pub fn click(
     // `needs_targets` above grew no term for it — a polygon drawn over
     // the 129,758-object benchmark sheet decomposes nothing.
     } else if let Some(kind) = active_tool.markup_kind().filter(|k| k.is_vertex()) {
-        super::markup::vertex::click(
+        pdfcer_gui_annots::markup::vertex::click(
             pen,
             ctx,
             kind,
             page_index,
-            super::markup::vertex::aim(ctx, page_index, kind, doc.current_page(), point),
+            pdfcer_gui_annots::markup::vertex::aim(
+                ctx,
+                page_index,
+                kind,
+                doc.current_page(),
+                point,
+            ),
             double,
             doc.current_page(),
             actions,
@@ -735,22 +741,22 @@ pub fn click(
         // definition.
         if !kind.is_dragged()
             && let Some(page) = doc.current_page()
-            && let Some((at, _)) = super::markup::band::endpoints(point, point, page)
+            && let Some((at, _)) = pdfcer_gui_annots::markup::band::endpoints(point, point, page)
         {
             actions.push(Action::BeginTextAnnot {
                 page: page_index,
                 kind,
                 rect: pdfcer_model::page_tree::Rect {
                     llx: at.0,
-                    lly: at.1 - crate::canvas::textannot::STICKY_PT,
-                    urx: at.0 + crate::canvas::textannot::STICKY_PT,
+                    lly: at.1 - pdfcer_gui_base::wordmarkup::STICKY_PT,
+                    urx: at.0 + pdfcer_gui_base::wordmarkup::STICKY_PT,
                     ury: at.1,
                 },
             });
         }
     } else if let Some(kind) = active_tool.measure_kind() {
-        super::measure::click(
-            super::measure::Pick {
+        pdfcer_gui_measure::measure::click(
+            pdfcer_gui_measure::measure::Pick {
                 ctx,
                 doc,
                 page_index,
@@ -768,7 +774,8 @@ pub fn click(
                 // before last, so an operator who picks quickly and then
                 // double-clicks gets a triple, and it must still end the fit.
                 double: double || triple,
-                targets: targets.map(|t| t as &dyn super::target::CanvasTargetProvider),
+                targets: targets
+                    .map(|t| t as &dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider),
                 map,
             },
             actions,
@@ -842,19 +849,22 @@ pub fn click(
             && let Some(object) = hit.object
             && object.page_object_index().is_some()
             && scope.entered != Some(object.raw())
-            && crate::canvas::target::CanvasTargetProvider::object_class(t, page_index, object)
-                == Some(crate::canvas::pick::PickClass::FormXObject)
+            && pdfcer_gui_base::canvastarget::CanvasTargetProvider::object_class(
+                t, page_index, object,
+            ) == Some(pdfcer_gui_base::pick::PickClass::FormXObject)
         {
-            let slot = crate::pagedrag::active(ctx).unwrap_or_default().slot;
-            crate::canvas::smart::enter(
+            let slot = pdfcer_gui_base::pagedrag::active(ctx)
+                .unwrap_or_default()
+                .slot;
+            pdfcer_gui_base::smartselect::enter(
                 ctx,
-                crate::canvas::smart::Entered {
+                pdfcer_gui_base::smartselect::Entered {
                     page: page_index,
                     form: object.raw(),
                     slot,
                 },
             );
-            let inside = crate::canvas::smart::Scope {
+            let inside = pdfcer_gui_base::smartselect::Scope {
                 enabled: true,
                 entered: Some(object.raw()),
             };
@@ -897,30 +907,29 @@ pub fn click(
             && caps.edit_content
             && let Some(t) = targets
             && let Some(object) = hit.object
-            && crate::canvas::target::CanvasTargetProvider::object_class(t, page_index, object)
-                == Some(crate::canvas::pick::PickClass::Text)
+            && pdfcer_gui_base::canvastarget::CanvasTargetProvider::object_class(
+                t, page_index, object,
+            ) == Some(pdfcer_gui_base::pick::PickClass::Text)
         {
             crate::canvas::tool::select(
                 ctx,
-                crate::canvas::tool::CanvasTool::TextEdit(
-                    crate::canvas::textedit::TextEditKind::Edit,
-                ),
+                crate::canvas::tool::CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Edit),
             );
             let routed = crate::canvas::textedit::route::Routed {
                 ctx,
                 doc,
                 page_index,
-                kind: crate::canvas::textedit::TextEditKind::Edit,
+                kind: pdfcer_gui_textedit::TextEditKind::Edit,
                 tool: active_tool,
                 point,
                 map,
                 targets,
                 on_note: false,
                 via: " via=double-click", // ui-text-exempt: trace suffix, never displayed
-                fields: pick.allows(crate::canvas::pick::PickClass::FormField),
+                fields: pick.allows(pdfcer_gui_base::pick::PickClass::FormField),
             };
             if crate::canvas::textedit::route::click(&routed, actions) {
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     "canvas-double-click-text via=descend".to_owned()
                 });
@@ -947,11 +956,11 @@ pub fn click(
                 object.raw() == form && !object.is_leaf()
                     || targets.is_some_and(|t| {
                         t.containing_form(page_index, object)
-                            == Some(crate::panels::objects::provider::TargetId::Object(form))
+                            == Some(pdfcer_gui_objects::provider::TargetId::Object(form))
                     })
             });
             if !inside {
-                crate::canvas::smart::leave(ctx);
+                pdfcer_gui_base::smartselect::leave(ctx);
             }
         }
         // Held before THIS gesture: the press has already selected an
@@ -970,7 +979,7 @@ pub fn click(
         // Recorded WITH the object it is about, so it cannot be claimed for
         // a selection that arrived some other way — see `canvas::depth::taken`.
         if let Some(object) = hit.object {
-            crate::canvas::depth::remember(ctx, depth, under, page_index, object);
+            pdfcer_gui_base::pickdepth::remember(ctx, depth, under, page_index, object);
         }
         // `shift`, not `double`. The field is named `mod=` and is
         // documented as *whether the modifier was held*, so a driven check
@@ -981,7 +990,7 @@ pub fn click(
         // nothing needs the double-click flag on this line.
         super::trace::selection_event(selection, "click", shift);
         if under > 1 {
-            crate::diag::trace(move || {
+            pdfcer_gui_base::diag::trace(move || {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("canvas-pick-depth depth={depth} of={under} alt={alt}")
             });
@@ -995,20 +1004,20 @@ fn paragraph_pick(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page: usize,
-    hit: Option<crate::panels::objects::provider::TargetId>,
+    hit: Option<pdfcer_gui_objects::provider::TargetId>,
     selection: &mut SelectionState,
 ) {
-    use crate::panels::objects::provider::TargetId;
+    use pdfcer_gui_objects::provider::TargetId;
     let Some(TargetId::Object(object)) = hit else {
         return;
     };
     let Ok(index) = usize::try_from(object) else {
         return;
     };
-    let found = match crate::canvas::textedit::promote::objects::of(ctx, doc, page, index) {
+    let found = match pdfcer_gui_textedit::promote::objects::of(ctx, doc, page, index) {
         Ok(found) => found,
         Err(reason) => {
-            crate::diag::trace(move || {
+            pdfcer_gui_base::diag::trace(move || {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("paragraph-pick-declined object={index} reason={reason}")
             });
@@ -1017,7 +1026,7 @@ fn paragraph_pick(
     };
     let ids: Vec<TargetId> = found.iter().map(|&i| TargetId::Object(i as u64)).collect();
     selection.marquee(page, &ids, false);
-    crate::diag::trace(move || {
+    pdfcer_gui_base::diag::trace(move || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("paragraph-pick object={index} objects={}", ids.len())
     });

@@ -9,9 +9,9 @@ use pdfcer_core::edit::LinkTarget;
 use pdfcer_gui_base::outwardaction::{OutwardAction, RemoteGoTo};
 use pdfcer_model::object::ObjId;
 
-use crate::app::actions::Action;
-use crate::app::state::OpenDoc;
-use crate::text::links as t;
+use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::links as t;
 
 /// A link the pointer is over, lifted out of the cache.
 #[derive(Debug, Clone, PartialEq)]
@@ -71,7 +71,7 @@ pub fn under_pointer(doc: &OpenDoc, page_index: usize, point: Pos2) -> Option<Hi
     let mut found = None;
     for link in &links.links {
         let Some(rect) = link.rect else { continue };
-        let Some(canvas) = crate::canvas::mapping::annot_canvas_rect(
+        let Some(canvas) = pdfcer_gui_base::canvasmapping::annot_canvas_rect(
             [rect.llx, rect.lly, rect.urx, rect.ury],
             page,
         ) else {
@@ -99,16 +99,19 @@ pub fn follow(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
         // a second implementation of Table 151 would be a second set of answers
         // to "what does a null `top` mean", and the two would drift.
         Destination::Page { page_index, view } => {
-            crate::app::actions::destination::actions_for(*page_index, view, actions);
+            pdfcer_gui_bookmarks::destination::actions_for(*page_index, view, actions);
         }
         // The target is not a page of this tree. Usually a page delete.
         Destination::UnmappedPage { .. } => {
-            crate::app::actions::record_note(doc.edit_epoch, t::unmapped_page().to_owned());
+            pdfcer_gui_base::editdisclosure::record_note(
+                doc.edit_epoch,
+                t::unmapped_page().to_owned(),
+            );
         }
         // A name neither §12.3.2.3 namespace defines.
         Destination::Named { .. } => {
             let name = hit.destination.name_lossy().unwrap_or_default();
-            crate::app::actions::record_note(doc.edit_epoch, t::unresolved_name(&name));
+            pdfcer_gui_base::editdisclosure::record_note(doc.edit_epoch, t::unresolved_name(&name));
         }
         // `/GoToR` naming a file: open it here and arrive at its place. The
         // remote name is resolved in the OPENED file's names, never in this
@@ -127,7 +130,7 @@ pub fn follow(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
         }
         // No readable `/F`: there is no file to open, only a sentence.
         Destination::Remote { file, target, .. } => {
-            crate::app::actions::record_note(
+            pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
                 t::remote(&remote_label(file, target)),
             );
@@ -146,7 +149,7 @@ pub fn follow(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
             }));
         }
         Destination::NonNavigation { action, file } => {
-            crate::app::actions::record_note(
+            pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
                 described(action.as_ref(), file.as_deref()),
             );
@@ -156,14 +159,17 @@ pub fn follow(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
         // says the link exists and pdfcer does not know what it is, which is
         // true and is a sentence somebody will report.
         _ => {
-            crate::app::actions::record_note(doc.edit_epoch, t::no_destination().to_owned());
+            pdfcer_gui_base::editdisclosure::record_note(
+                doc.edit_epoch,
+                t::no_destination().to_owned(),
+            );
         }
     }
 }
 
 /// Trace the click, naming the destination's variant.
 fn trace_click(hit: &Hit, doc: &OpenDoc) {
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //
         // The VARIANT is named, not merely "a link was clicked". The whole
@@ -203,16 +209,16 @@ fn web(hit: &Hit, doc: &OpenDoc, actions: &mut Vec<Action>) {
         });
     match uri {
         Some(uri) => actions.push(Action::Outward(OutwardAction::WebLink { uri })),
-        None => crate::app::actions::record_note(
+        None => pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
-            crate::text::outward::web_unreadable().to_owned(),
+            pdfcer_gui_base::text::outward::web_unreadable().to_owned(),
         ),
     }
 }
 
 /// A link's file specification as a path, relative to `doc`'s folder.
 fn resolve(doc: &OpenDoc, spec: &[u8]) -> std::path::PathBuf {
-    let folder = (doc.origin == crate::app::state::Origin::Opened)
+    let folder = (doc.origin == pdfcer_gui_base::opendoc::Origin::Opened)
         .then(|| doc.path.parent())
         .flatten();
     pdfcer_gui_outward::outward::resolve_file(&String::from_utf8_lossy(spec), folder)
@@ -276,7 +282,7 @@ fn kind_token(destination: &Destination) -> &'static str {
 /// Whether a click follows a link rather than selecting it: in a mode that
 /// cannot edit, and in read mode, which hides every tool that could.
 pub(super) fn follows(ctx: &egui::Context, edit_content: bool) -> bool {
-    !edit_content || crate::app::window::read_mode(ctx)
+    !edit_content || pdfcer_gui_base::windowshape::read_mode(ctx)
 }
 
 /// **Set the pointing hand over a link that can be followed.**

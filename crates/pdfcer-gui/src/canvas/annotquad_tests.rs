@@ -28,8 +28,8 @@
 
 #![cfg(test)]
 
-use crate::canvas::annotquad::*;
 use pdfcer_forms::annot_author::{Color, MarkupSpec};
+use pdfcer_gui_base::annotquad::*;
 use pdfcer_model::object::ObjId;
 
 /// The authored rectangle: deliberately **not square**, so a bug that swapped
@@ -45,8 +45,10 @@ const PIVOT: (f64, f64) = (X0 + W / 2.0, Y0 + H / 2.0);
 
 /// A real document with one `/Square` markup authored on page 1, turned by
 /// `degrees`, and its id.
-fn turned(degrees: f64) -> (crate::app::state::OpenDoc, ObjId) {
-    let mut doc = crate::app::state::open_fixture(crate::app::state::FOUR_PAGES);
+fn turned(degrees: f64) -> (pdfcer_gui_base::opendoc::OpenDoc, ObjId) {
+    let mut doc = pdfcer_gui_base::opendoc::fixtures::open_fixture(
+        pdfcer_gui_base::opendoc::fixtures::FOUR_PAGES,
+    );
     let session =
         std::sync::Arc::get_mut(&mut doc.session).expect("the fixture is this test's sole owner");
     let id = session

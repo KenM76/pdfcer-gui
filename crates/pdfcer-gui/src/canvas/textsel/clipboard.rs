@@ -45,7 +45,7 @@ pub fn pending_key(ui_ctx: &egui::Context) -> Option<TextKey> {
     // composing, and the selection they made before the caret landed is not
     // what those two keys mean any more. Same reasoning as the space bar, which
     // was taken by the hand tool for the same reason on the same day.
-    if crate::canvas::textedit::composing(ui_ctx) {
+    if pdfcer_gui_textedit::composing(ui_ctx) {
         return None;
     }
     ui_ctx.input(|i| {
@@ -83,7 +83,7 @@ pub fn pending_key(ui_ctx: &egui::Context) -> Option<TextKey> {
 /// **Act on the chord [`pending_key`] found.**
 pub fn apply_key(
     ui_ctx: &egui::Context,
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     ctx: &PageContext<'_>,
     key: TextKey,
     current: &mut Option<TextSelection>,
@@ -99,7 +99,7 @@ pub fn apply_key(
                     None => copy(ui_ctx, &selection.text, "selection"),
                 }
             } else {
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed in the UI.
                     // Distinct from `copy`'s own `nothing-to-copy`, which is
                     // about an empty string: this is "there was no selection to
@@ -118,7 +118,7 @@ pub fn apply_key(
 /// **Put text on the clipboard, and say so.**
 pub fn copy(ui_ctx: &egui::Context, text: &str, source: &str) {
     if text.is_empty() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("text-copy-declined source={source} reason=nothing-to-copy")
         });
@@ -127,7 +127,7 @@ pub fn copy(ui_ctx: &egui::Context, text: &str, source: &str) {
     ui_ctx.copy_text(text.to_owned());
     // Not de-duplicated: two copies are two events, and a harness must be able
     // to tell a second Ctrl+C from a silence.
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!("text-copied source={source} chars={}", text.len())
     });
@@ -139,10 +139,10 @@ pub fn copy(ui_ctx: &egui::Context, text: &str, source: &str) {
 /// gets the words. What the copy guessed or dropped goes to the status row;
 /// a clipboard refusal goes there too, and nothing is placed.
 pub fn copy_rich(epoch: u64, rich: &RichText, source: &str) {
-    use crate::text::clipboard as t;
+    use pdfcer_gui_base::text::clipboard as t;
     let chars = rich.plain_text().len();
     if chars == 0 {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("text-copy-declined source={source} reason=nothing-to-copy")
         });
@@ -151,16 +151,16 @@ pub fn copy_rich(epoch: u64, rich: &RichText, source: &str) {
     let formats = match richtext::place(rich) {
         Ok(names) => names.join(","),
         Err(why) => {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!("text-copy-declined source={source} reason=clipboard detail={why:?}")
             });
-            crate::app::actions::record_note(epoch, t::copy_out_refusal(&why));
+            pdfcer_gui_base::editdisclosure::record_note(epoch, t::copy_out_refusal(&why));
             return;
         }
     };
     let o = rich.outcome;
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
             "text-copied source={source} chars={chars} paragraphs={} weights_derived={} \
@@ -182,7 +182,7 @@ pub fn copy_rich(epoch: u64, rich: &RichText, source: &str) {
         o.decoration_forms_unread,
         o.truncated,
     ) {
-        crate::app::actions::record_note(epoch, note);
+        pdfcer_gui_base::editdisclosure::record_note(epoch, note);
     }
 }
 

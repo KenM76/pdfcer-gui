@@ -4,11 +4,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/canvas/objring.md`.
 
-use crate::canvas::pick::{PickClass, PickFilter};
 use crate::canvas::selection::SelectionState;
-use crate::canvas::tabnav;
-use crate::canvas::target::CanvasTargetProvider;
-use crate::panels::objects::provider::{ObjectModelProvider, TargetId};
+use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::pick::{PickClass, PickFilter};
+use pdfcer_gui_forms::tabnav;
+use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// O204 decision 3: the object ring stays on its page.
 const CROSS_PAGES: bool = false;
@@ -95,7 +95,7 @@ pub(super) fn advance(
         // rather than ignored: the symptom is a Tab that does nothing, which
         // nobody can debug from outside the process.
         tabnav::discard(ctx);
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("tab-object-unmodelled page={page_index}")
         });
@@ -109,7 +109,7 @@ pub(super) fn advance(
         .map(|entry| entry.object);
     let ring = stops(provider, page_index, pick, anchor);
     if ring.is_empty() {
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("tab-object-empty page={page_index}")
         });
@@ -140,7 +140,7 @@ pub(super) fn advance(
     selection.select_only(page_index, target, WHY_TAB);
     let stops = ring.len();
     let backwards = request.backwards;
-    crate::diag::trace(move || {
+    pdfcer_gui_base::diag::trace(move || {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         let list = if target.is_leaf() { "leaf" } else { "object" };
         format!(
@@ -161,7 +161,7 @@ mod tests {
     //! that is `canvas::keys`'s wiring, and the driven check's job.
 
     use super::*;
-    use crate::panels::objects::test_support::engine_fixture;
+    use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
 
     /// One page-sized form holding three separate 40 × 40 squares: **one**
     /// page object, **three** leaves.

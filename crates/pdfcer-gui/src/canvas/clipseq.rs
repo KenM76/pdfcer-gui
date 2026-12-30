@@ -25,7 +25,7 @@ pub fn settle(ctx: &egui::Context) {
     if pending == Some(true) {
         let now = pdfcer_gui_base::clippaste::sequence();
         ctx.data_mut(|d| d.insert_temp(egui::Id::new(RECORDED), now));
-        crate::diag::trace(|| format!("clip-sequence-recorded seq={now}"));
+        pdfcer_gui_base::diag::trace(|| format!("clip-sequence-recorded seq={now}"));
     }
 }
 

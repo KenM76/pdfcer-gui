@@ -9,8 +9,8 @@
 
 use egui::Vec2;
 
-use crate::app::state::OpenDoc;
-use crate::canvas::geometry;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewgeometry as geometry;
 
 /// How many frames a parked [`MinReveal`] waits for its page before it is
 /// abandoned.
@@ -28,7 +28,7 @@ pub fn fracs_for_canvas_rect(
     rect: egui::Rect,
     page: &pdfcer_model::page_tree::Page,
 ) -> ((f32, f32), (f32, f32)) {
-    let extent = crate::viewer::page_extent_pts(page);
+    let extent = pdfcer_gui_base::viewer::page_extent_pts(page);
     (
         crate::canvas::zoom::frac_of(rect.min, extent),
         crate::canvas::zoom::frac_of(rect.max, extent),
@@ -75,7 +75,7 @@ pub fn take_reveal_offset(
     if pending.page != doc.view.page_index {
         if pending.waited >= REVEAL_GRACE_FRAMES {
             doc.min_reveal = None;
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(
                     "min-reveal-dropped page={} showing={} why={}",
@@ -105,7 +105,7 @@ pub fn take_reveal_offset(
 
     let x = solve_axis(lo.x, hi.x, current.x, viewport.0, REVEAL_MARGIN);
     let y = solve_axis(lo.y, hi.y, current.y, viewport.1, REVEAL_MARGIN);
-    crate::diag::trace(|| {
+    pdfcer_gui_base::diag::trace(|| {
         // One `key=value` per field, never a `{:?}` tuple: a harness reads
         // `moved_x` / `moved_y` as the oracle for O204's "the least movement"
         // clause, and a Debug-formatted pair is not a field any trace reader

@@ -57,7 +57,7 @@ pub use pdfcer_gui_base::textselection::TextSelection;
 #[derive(Clone, Copy)]
 pub struct PageContext<'a> {
     /// The page's extracted text, from
-    /// [`crate::app::state::OpenDoc::page_text`]. **The** extraction — see
+    /// [`pdfcer_gui_base::opendoc::OpenDoc::page_text`]. **The** extraction — see
     /// that method's docs on why there is only one.
     pub text: &'a PageText,
     /// The page itself, for the PDF-user-space → canvas projection.
@@ -85,7 +85,7 @@ impl<'a> PageContext<'a> {
 /// **Run one frame of a sweep gesture against the open document**, and trace it.
 #[must_use]
 pub fn sweep(
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
     from: Pos2,
     to: Pos2,
@@ -118,7 +118,7 @@ pub fn sweep(
 /// **Re-resolve a selection against the revision that just replaced it.**
 ///
 /// What makes a restyle repeatable without re-sweeping. Pressing Bold is an
-/// edit; an edit bumps [`crate::app::state::OpenDoc::edit_epoch`];
+/// edit; an edit bumps [`pdfcer_gui_base::opendoc::OpenDoc::edit_epoch`];
 /// [`TextSelection::live`] then answers `false`, the wash vanishes and
 /// [`TextSelection::runs`] returns an empty list. Without this, pressing Italic
 /// straight afterwards restyles nothing and the operator has to sweep the same
@@ -338,7 +338,7 @@ fn model<'a>(ctx: &PageContext<'a>) -> EditableTextModel<'a> {
 /// **Is `canvas` inside the box of any text run on this page?**
 #[must_use]
 pub fn word_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<()> {
-    let pdf = crate::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
     let (x, y) = (f64::from(pdf.x), f64::from(pdf.y));
     ctx.text
         .runs
@@ -350,7 +350,7 @@ pub fn word_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<()> {
 
 /// Where a canvas-space point lands in the page's text.
 fn hit(model: &EditableTextModel<'_>, ctx: &PageContext<'_>, canvas: Pos2) -> Option<TextPosition> {
-    let pdf = crate::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
     // ONE call, and no shell-side rotated-band pass in front of it.
     // `EditableTextModel::hit_test` projects the point onto the line, so a press
     // in the middle of a 90° letter lands on that letter.
@@ -372,7 +372,7 @@ fn hit(model: &EditableTextModel<'_>, ctx: &PageContext<'_>, canvas: Pos2) -> Op
 /// rotated text.
 #[must_use]
 pub fn tilt_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<f32> {
-    let pdf = crate::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
     // The engine's own answer: `Line::direction` is the unit vector every
     // glyph on that line shares, sourced from the §9.4.4 text rendering matrix
     // rather than recovered from glyph origins. A shell-side census over origins
@@ -398,9 +398,11 @@ pub fn tilt_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<f32> {
     // arbitrary — only the difference is used — but it is a whole point rather
     // than an epsilon so the subtraction below is nowhere near `f32`
     // cancellation at page coordinates.
-    let from = crate::viewer::pdf_space_to_canvas(egui::pos2(pdf.x, pdf.y), ctx.page)?;
-    let to =
-        crate::viewer::pdf_space_to_canvas(egui::pos2(pdf.x + dir.0, pdf.y + dir.1), ctx.page)?;
+    let from = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(pdf.x, pdf.y), ctx.page)?;
+    let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(
+        egui::pos2(pdf.x + dir.0, pdf.y + dir.1),
+        ctx.page,
+    )?;
     let step = to - from;
     if step.length_sq() < f32::EPSILON {
         return None;
@@ -449,7 +451,7 @@ fn resolve(
     let mut page_quads: Vec<Quad> = Vec::with_capacity(boxes.len());
     for (_, accum) in boxes {
         let quad = accum.quad();
-        if let Some(canvas) = crate::find::reveal::quad_to_canvas(&quad, ctx.page) {
+        if let Some(canvas) = pdfcer_gui_textedit::find::reveal::quad_to_canvas(&quad, ctx.page) {
             quads.push(canvas);
             page_quads.push(quad);
         }
@@ -573,10 +575,10 @@ fn selected_text(ctx: &PageContext<'_>, anchor: TextPosition, focus: TextPositio
 /// **Answer the text selection's own two chords, Ctrl+A and Ctrl+C.**
 pub fn keys(
     ctx: &egui::Context,
-    doc: &crate::app::state::OpenDoc,
+    doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
     active_tool: crate::canvas::tool::CanvasTool,
-    caps: crate::app::modes::Capabilities,
+    caps: pdfcer_gui_base::modecapability::Capabilities,
     selection: &mut Option<TextSelection>,
 ) {
     if let Some(key) = pending_key(ctx)

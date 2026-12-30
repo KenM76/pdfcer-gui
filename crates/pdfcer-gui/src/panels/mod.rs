@@ -8,8 +8,8 @@
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::shell::menus::MenuHost;
 use egui_shell::HandlerToken;
+use pdfcer_gui_chrome::menuhost::MenuHost;
 
 pub mod align;
 pub mod attachments;

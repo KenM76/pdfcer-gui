@@ -715,7 +715,7 @@ mod tests {
     #[test]
     fn switching_modes_touches_neither_the_document_nor_the_selection() {
         use crate::canvas::selection::ClickHit;
-        use crate::canvas::target::TargetId;
+        use pdfcer_gui_base::canvastarget::TargetId;
 
         let dir = temp_dir("no-loss");
         let mut app = PdfcerApp::new();

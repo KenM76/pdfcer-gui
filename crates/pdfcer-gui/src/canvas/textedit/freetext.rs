@@ -6,11 +6,11 @@
 use egui::{Color32, Pos2, Rect};
 use pdfcer_forms::annot_author::FreeTextPreview;
 
-use super::{Draft, Preview};
-use crate::canvas::textannot::TextAnnotKind;
 use crate::canvas::tool::CanvasTool;
 use pdfcer_gui_base::settings::SettingsExt;
-pub use pdfcer_gui_textedit::freetext::*;
+use pdfcer_gui_base::wordmarkup::TextAnnotKind;
+use pdfcer_gui_textedit::freetext::*;
+use pdfcer_gui_textedit::{Draft, Preview};
 
 const TEXTURE: &str = "text-box-draft-ink"; // ui-text-exempt: a texture name, never displayed.
 
@@ -27,15 +27,15 @@ pub fn tool_matches(tool: CanvasTool) -> bool {
 /// into it and paints it.
 #[must_use]
 pub fn live(ctx: &egui::Context, tool: CanvasTool) -> bool {
-    tool_matches(tool) && super::read(ctx).is_some_and(|d| is(&d))
+    tool_matches(tool) && pdfcer_gui_textedit::read(ctx).is_some_and(|d| is(&d))
 }
 
 /// The rubber band a drag with `kind` from `from` to `to` draws: a callout's
 /// is an arrow whose head is on the point annotated, the others' bound a
 /// rectangle.
 #[must_use]
-pub fn band(kind: TextAnnotKind, from: Pos2, to: Pos2) -> crate::canvas::markup::band::Preview {
-    use crate::canvas::markup::{MarkupKind, band::Preview};
+pub fn band(kind: TextAnnotKind, from: Pos2, to: Pos2) -> pdfcer_gui_annots::markup::band::Preview {
+    use pdfcer_gui_annots::markup::{MarkupKind, band::Preview};
     if kind == TextAnnotKind::Callout {
         Preview {
             kind: MarkupKind::Arrow,
@@ -62,13 +62,13 @@ fn ink(
 ) -> Option<(u32, u32, usize)> {
     use std::hash::{Hash, Hasher};
     let ctx = ui.ctx();
-    let crate::canvas::dimpreview::Patch {
+    let pdfcer_gui_measure::dimpreview::Patch {
         body,
         w,
         h,
         to_pixels,
         mut pixmap,
-    } = crate::canvas::dimpreview::patch(ctx, m, preview.authored.rect, ui.clip_rect())?;
+    } = pdfcer_gui_measure::dimpreview::patch(ctx, m, preview.authored.rect, ui.clip_rect())?;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     preview.authored.ap_content.hash(&mut hasher);
     let r = preview.authored.rect;
@@ -123,7 +123,7 @@ pub fn paint(ui: &egui::Ui, ctx: &egui::Context, p: &Preview<'_>, draft: &Draft)
     let Some(page) = p.doc.pages.get(p.page_index) else {
         return;
     };
-    let Some(m) = crate::canvas::dimpreview::page_to_screen(page, p.map) else {
+    let Some(m) = pdfcer_gui_measure::dimpreview::page_to_screen(page, p.map) else {
         return;
     };
     let painter = |ui: &egui::Ui, m: [f32; 6], preview: &FreeTextPreview, opacity: f32| {

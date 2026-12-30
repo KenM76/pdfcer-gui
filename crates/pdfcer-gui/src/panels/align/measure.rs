@@ -227,7 +227,7 @@ impl Content {
                 carried: 0,
             };
         }
-        let (leaves, carried) = leftout::uncarried(all, &objects, leaves);
+        let (leaves, carried) = pdfcer_gui_moves::leftout::uncarried(all, &objects, leaves);
         Self {
             objects,
             in_form: false,
