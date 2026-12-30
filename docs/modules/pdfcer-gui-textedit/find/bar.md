@@ -106,7 +106,7 @@ the readout would be `Stale` and the first row would apply.
 ## Actions, not mutations
 
 Every commit leaves here as an [`Action::Find`]. The two exceptions are the
-ones `crate::app::status`'s page box already takes and for the same reason:
+ones `pdfcer_gui_statusbar`'s page box already takes and for the same reason:
 the **text buffer** and the **option flags** are widget state, they describe
 the control rather than the document, and deferring a keystroke to after
 the frame would make typing lag by a frame.

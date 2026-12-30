@@ -121,7 +121,7 @@ allowance to silence the warning about it.
 
 Unit tests build the library with `cfg(test)` enabled for the whole
 crate, so a `#[cfg(test)] pub mod` is reachable from every other module's
-tests — which is what lets `app::status`'s bar gate share this predicate
+tests — which is what lets `pdfcer_gui_statusbar`'s bar gate share this predicate
 rather than keep its own broken one.
 
 ## Why it lives under `icons`

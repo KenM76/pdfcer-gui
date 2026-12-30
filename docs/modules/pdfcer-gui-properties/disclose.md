@@ -21,7 +21,7 @@ where the operator *wants* text rather than where text *is*, so
 ## Why Properties is a permitted home, and the status bar is not
 
 * **The status bar already carries this exact slot.**
-  `crate::app::status::disclosure::edit_disclosure` reads the same
+  `pdfcer_gui_statusbar::disclosure::edit_disclosure` reads the same
   `last_edit_disclosure` and draws it through `disclosure_line`. So the
   question is not *may the bar mention this* — it already does.
 * **What the bar may not do is make it readable.** `disclosure_line`

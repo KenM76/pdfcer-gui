@@ -2,7 +2,7 @@
 
 One function today. It is its own module rather than a paragraph in
 [`super`] because it is a different **species** of sentence from everything
-that catalog holds, and the distinction is the one `app::status`'s own header
+that catalog holds, and the distinction is the one `pdfcer_gui_statusbar`'s own header
 spends forty lines making.
 
 Every other line in that half of the bar describes **an event**: what a fill

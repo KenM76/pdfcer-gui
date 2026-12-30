@@ -346,7 +346,7 @@ Both halves matter:
 * an **ordinary** fill discloses nothing, so the panel draws no
   sentence. A disclosure line under every edit would train the operator
   to stop reading the ones that matter — the same argument
-  `crate::app::status::page_box`'s `Note` makes for having no `Ok`
+  `pdfcer_gui_statusbar::page_box`'s `Note` makes for having no `Ok`
   variant;
 * a fill of text the field's font **cannot encode** discloses the
   substitution. That is the one this exists for: the saved value IS the
@@ -366,7 +366,7 @@ mechanism.
 The overwhelmingly common fill discloses nothing, and a panel that drew
 an empty disclosure line under every edit would train the operator to
 stop reading the ones that matter — the same argument
-`crate::app::status::page_box`'s `Note` makes for having no `Ok`
+`pdfcer_gui_statusbar::page_box`'s `Note` makes for having no `Ok`
 variant.
 
 ### `fn last_fill_disclosure`
@@ -384,7 +384,7 @@ disagree about what "the last fill" means.
 
 It exists because the status bar draws this and must prove it does not
 grow the bar while doing so (R128), and that measurement has to happen in
-`crate::app::status`, which cannot reach a `thread_local` here.
+`pdfcer_gui_statusbar`, which cannot reach a `thread_local` here.
 
 ### `enum FormEdit`
 

@@ -288,7 +288,7 @@ deliberate and it is only safe because the QAT is always visible.
 
 ### `fn the_ribbon_overflow_chevron_has_a_glyph`
 
-The third of this family — `crate::app::status` and
+The third of this family — `pdfcer_gui_statusbar` and
 `crate::find::bar` each guard their own glyphs, and the reason there
 are three rather than one is that none of them can see the others'
 strings. This one guards a string neither can see and **neither

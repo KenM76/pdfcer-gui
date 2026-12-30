@@ -195,7 +195,7 @@ Delegated rather than copied, so improving one improves both.
 
 ### `fn absorbed`
 
-[`crate::app::status::notes`]' editorial rule excludes `tolerated` and
+[`pdfcer_gui_statusbar::notes`]' editorial rule excludes `tolerated` and
 `compat_skipped` from the one-line summary because both count divergences
 that leave the picture correct: listing them there would put two numbers
 meaning *"nothing is wrong"* among the ones that mean something is.

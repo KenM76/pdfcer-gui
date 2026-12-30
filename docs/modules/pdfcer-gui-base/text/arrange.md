@@ -229,7 +229,7 @@ for it: they state a property of the document, which nothing but an edit can
 change — not pressing Escape, and not selecting something else.
 
 That does **not** reopen the retirement rule.
-`app::status::decline::fresh` still answers `true` for both, and the trap it
+`pdfcer_gui_statusbar::decline::fresh` still answers `true` for both, and the trap it
 is avoiding is unchanged: the remedy these sentences name is *press Escape*,
 and a predicate keyed on *is a line still selected?* would delete the
 instruction at the instant the operator began to follow it. The tense

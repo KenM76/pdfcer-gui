@@ -56,7 +56,7 @@ read from a live texture, so their *content* depends on the fixture and on
 how far the render had got — asserting on them here would make this check a
 test of `a1-titleblock.pdf` rather than of the wiring. The editorial rules
 behind the list are pinned where they live
-(`app::status::notes::findings`'s tests) and the wording and units in
+(`pdfcer_gui_statusbar::notes::findings`'s tests) and the wording and units in
 `text::diagnostics`'s.
 
 **That pressing it twice does nothing.** That is `DialogsState`'s

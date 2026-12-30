@@ -410,7 +410,7 @@ and unsafe in the bar.
 
 ⚠ No epoch, no cache, no snapshot: read live from the open document, exactly
 as [`recovery_note`] above reads `Document::recovery()`. See
-[`crate::app::status::anomalies`]' header for why a load anomaly must
+[`pdfcer_gui_statusbar::anomalies`]' header for why a load anomaly must
 **not** retire on the next edit.
 
 ### `fn offered_reading`

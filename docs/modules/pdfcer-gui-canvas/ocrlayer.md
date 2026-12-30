@@ -137,7 +137,7 @@ did the operator leave the slider*, and a lost preference should land
 somewhere useful; this one answers *how opaque is this stroke*, and a
 number nobody can account for must not end up drawn over the document.
 
-Which is exactly why this is public and `app::status::ocrlayer` reads
+Which is exactly why this is public and `pdfcer_gui_statusbar::ocrlayer` reads
 it rather than the raw field. A disclosure that quoted the other normaliser
 would report 65 % on the one input where the painter draws nothing — a
 sentence describing a blend that is not on screen, produced by two

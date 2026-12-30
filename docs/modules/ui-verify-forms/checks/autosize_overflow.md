@@ -29,7 +29,7 @@ Because neither of them is the operator.
 
 | test | proves | cannot see |
 |---|---|---|
-| `app::status::tests` | the three sentences differ and only one claims overflow | that anything ever *reaches* the overflow arm |
+| `pdfcer_gui_statusbar::tests` | the three sentences differ and only one claims overflow | that anything ever *reaches* the overflow arm |
 | `tests/autosize_floor_says_it_will_overflow.rs` | a real fill through `EditSession` reports `Floor`, and the sentence is built from it | that a **click and a keystroke** get there, or that the bar draws it |
 
 This project's standing lesson is that a chain can be green at every link
@@ -69,7 +69,7 @@ drew anything, and a build whose status row never called `fill_disclosure`
 would satisfy every assertion above it.
 
 ⚠ It proves the line was DRAWN, not which sentence it holds. The wording is
-pinned by `app::status::tests` and by
+pinned by `pdfcer_gui_statusbar::tests` and by
 `tests/autosize_floor_says_it_will_overflow.rs`; a pixel oracle for the
 glyphs would be the only way to close that last inch and is not worth it
 here, because the branch that chooses the sentence is a `match` on the very

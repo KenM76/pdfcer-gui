@@ -24,7 +24,7 @@ variant is not a hypothetical, it is the thing
 `tools/gates/check-engine-api-drift` exists to catch. One match statement is
 one place to teach.
 
-It lives under `app::status` rather than beside the document state because
+It lives under `pdfcer_gui_statusbar` rather than beside the document state because
 [`super::notes`] set that precedent and `crate::dialogs::diagnostics` already
 reaches across for it. A second convention for the same shape would cost a
 reader more than the slight misfiling does.

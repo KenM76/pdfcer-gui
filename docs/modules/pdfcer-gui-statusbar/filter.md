@@ -1,4 +1,4 @@
-# `app::status::filter` — the Select popup: what a click may land on
+# `crate::filter` — the Select popup: what a click may land on
 
 `OPERATOR_REQUESTS.md` O17's first half. The status bar's **Select**
 button, the eleven-row popup behind it, and the standing line that appears

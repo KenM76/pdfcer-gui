@@ -61,7 +61,7 @@ a second vocabulary for the verbs the ribbon already names.
 
 ### `fn last_edit_disclosure`
 
-**The status bar's read** — see [`crate::app::status`]. Returns `None` when
+**The status bar's read** — see [`pdfcer_gui_statusbar`]. Returns `None` when
 the last edit disclosed nothing, was on another document, or has since been
 undone or superseded.
 

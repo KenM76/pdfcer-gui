@@ -22,7 +22,7 @@ same
 That one is a **standing description** drawn in a panel from the moment the
 field is selected: *"This document does not allow form fields to be
 removed."* This one is a **decline** — it reports that a gesture just
-happened and did not take effect — and `app::status::decline`'s header
+happened and did not take effect — and `pdfcer_gui_statusbar::decline`'s header
 insists the two speech acts must not wear the same words in the same place.
 So this says *what you just pressed did nothing, and why*, and the panel
 says *what this document is*.

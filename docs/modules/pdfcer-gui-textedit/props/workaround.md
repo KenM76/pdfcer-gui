@@ -11,7 +11,7 @@ carry `WorkaroundPolicy::Apply`, and this shell never sets that by default.
 | step | where |
 |---|---|
 | the canvas editor commits; the engine refuses | `pdfcer_gui_textedit::actions::textcommit::commit_text_edit` |
-| the refusal names a workaround; the typed edit is kept | `app::status::decline::textedit`, reading `canvas::textedit::last_commit` |
+| the refusal names a workaround; the typed edit is kept | `pdfcer_gui_statusbar::decline::textedit`, reading `canvas::textedit::last_commit` |
 | the offer is drawn under the refusal | this module's `section`, below `refusedchar` |
 | the press re-raises the same edit with `workarounds: true` | `Action::CommitTextEdit` |
 | the engine's report names the workaround it used | its disclosure, shown on the status line; `edit-text-workaround` on the trace |

@@ -179,7 +179,7 @@ two documents on this machine called `four-pages.pdf`:
 | this repo's `fixtures/four-pages.pdf` | `2383.937 × 1683.78`, `612 × 792`, `612 × 792`, `306 × 396` |
 
 
-Opened rather than hand-built, for the reason `app::status::rasterstop`'s
+Opened rather than hand-built, for the reason `pdfcer_gui_statusbar::rasterstop`'s
 tests give: [`Self::strip_page_orderable`] reaches `page_extent_pts`, which
 reads the real `/MediaBox` and `/Rotate`, so a synthesised page would check
 the arithmetic against a number this test invented rather than against a

@@ -116,7 +116,7 @@ cost a correction
 
 The first version of this route recorded both through `record_note`, which
 draws under **`⚑ About your last edit:`**. Nothing had been edited. The
-rule `crate::app::status::decline`'s own docs state is exact about it — *"an
+rule `pdfcer_gui_statusbar::decline`'s own docs state is exact about it — *"an
 operator who reads 'About your last edit' after a gesture that did nothing
 has been told a small lie confidently"* — and it applies here more sharply
 than usual, because the gesture that did nothing was a **drag on the page**.
@@ -132,7 +132,7 @@ for the sentence to go stale against.
 It carries neither the stamp's label nor the loader's own words, and each
 omission is a rule rather than a shortcut.
 
-- **The label**, because [`crate::app::status::decline::Declined`] is
+- **The label**, because [`pdfcer_gui_statusbar::decline::Declined`] is
   `Copy` and one `String` in one variant would take that from every other
   decline in the enum. The label was also the weaker half of the sentence:
   the operator picked that stamp and dragged that rectangle two seconds ago.
@@ -156,7 +156,7 @@ him somebody — usually Acrobat — edited a collection he was using.
 
 A single entry point rather than two exported functions, so the decline
 channel holds a **reason** and not a rendered string — the catalog rule
-[`crate::app::status::decline::Declined`] is built on.
+[`pdfcer_gui_statusbar::decline::Declined`] is built on.
 
 ### `fn place_source_page_gone`
 

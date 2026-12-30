@@ -28,7 +28,7 @@ trace line carries it as `two_ways=0|1`. The keystroke-time route records
 
 ## Why a PANEL block and not a sentence in the status bar
 
-[`crate::app::status::decline`] already words the refusal, and it cannot
+[`pdfcer_gui_statusbar::decline`] already words the refusal, and it cannot
 carry this one. `Declined::line` returns `&'static str` — so the slot cannot
 interpolate the character the engine named — and `disclosure_line` truncates
 what it draws to 45 % of the bar and hangs the rest on hover. A route that
@@ -112,11 +112,11 @@ ago.
 
 ## Where the two halves are written and read
 
-The refusal is recorded by `crate::app::status::decline::textedit`, from
+The refusal is recorded by `pdfcer_gui_statusbar::decline::textedit`, from
 inside `vector_edit`'s closure, at the same moment it writes the status bar's
 sentence — one event, two surfaces, one classification. It travels through
 [`PENDING`], a thread-local, for the reason
-[`crate::app::status::decline`]'s own store is one: the writer is the
+[`pdfcer_gui_statusbar::decline`]'s own store is one: the writer is the
 dispatcher and the reader is a body that is handed `&OpenDoc` **shared**, so
 there is no `&mut` path between them and inventing one would trade
 `panels`' founding invariant for a parameter.
@@ -175,7 +175,7 @@ ago.
 ### `fn an_unrelated_edit_retires_the_offer`
 
 The refusal it reports is then two gestures ago, and
-`app::status::decline`'s own retirement rule is the precedent: a sentence
+`pdfcer_gui_statusbar::decline`'s own retirement rule is the precedent: a sentence
 about an earlier press, read after a later one, is a small lie told
 confidently.
 
@@ -195,7 +195,7 @@ the same defect class as a decline that never retires.
 
 ### `fn a_second_refusal_replaces_the_first`
 
-`app::status::decline`'s slot rule, and it matters more here: an operator
+`pdfcer_gui_statusbar::decline`'s slot rule, and it matters more here: an operator
 who meets two different missing characters in a row must be offered a face
 for the second one, and a block still naming the first would send them to
 a chooser aimed at the wrong run.
@@ -330,7 +330,7 @@ assertions.
 # Why the caller reads a field off `EditError` and this is not a second
 taxonomy
 
-`crate::app::status::decline::textedit`'s header forbids two shortcuts:
+`pdfcer_gui_statusbar::decline::textedit`'s header forbids two shortcuts:
 matching on `EditError`'s variants to *derive the operator's reason*, and
 grepping its `Display` prose. Neither happens. The category still comes from
 `RefusalKind`, which the engine made non-`#[non_exhaustive]` so a front end

@@ -183,7 +183,7 @@ evaluated **on every frame**, for every command in the ribbon plan, to
 decide what is enabled. Putting a document-wide page walk behind
 `selection.in_form` would pay for it sixty times a second, on a document
 nobody is editing, to learn an answer that changes only when the document
-does. `crate::app::status::decline::Declined::FlattenCertified` already
+does. `pdfcer_gui_statusbar::decline::Declined::FlattenCertified` already
 records this ruling in the same words for a certification census: *"putting
 it in the per-frame path … would pay for it sixty times a second to learn an
 answer that never moves."*

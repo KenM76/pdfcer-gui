@@ -17,7 +17,7 @@ three of them are *not* about rendering at all:
    refused, so there is nothing to paint a sentence about.
 3. **Still function.** Panning, selecting, editing all keep working,
    because the zoom was clamped rather than the canvas disabled.
-4. **Say why, on the bottom bar.** `crate::app::status::rasterstop`.
+4. **Say why, on the bottom bar.** `pdfcer_gui_statusbar::rasterstop`.
 
 ## Why the ceiling has to be LEARNED rather than derived
 

@@ -102,11 +102,11 @@ diff.
 
 They are traced here, in full, so nothing is lost. **Tracing is not
 surfacing**: a disclosure belongs on an operator-visible surface, and the
-status line is `app::status`'s to own, not this module's to invent.
+status line is `pdfcer_gui_statusbar`'s to own, not this module's to invent.
 
 The list is **recorded as well as traced** — as
 an [`EditDisclosure`] stamped with the epoch this edit produced — and
-[`crate::app::status`] draws it in the bar beside the fill disclosure it
+[`pdfcer_gui_statusbar`] draws it in the bar beside the fill disclosure it
 copies, on the row that may not grow (R128).
 
 Three things about that, each a decision:

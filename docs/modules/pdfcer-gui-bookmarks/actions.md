@@ -85,7 +85,7 @@ not have. The engine drops rather than clamps, and that is the right choice:
 clamping would send the operator to *some* page, confidently and wrongly,
 where a bookmark that plainly does nothing at least shows what happened.
 
-A zero says nothing at all. `app::status` has one slot for consequences and
+A zero says nothing at all. `pdfcer_gui_statusbar` has one slot for consequences and
 a sentence reading *"0 destinations were dropped"* would evict a real one to
 report an absence — which is `rename`'s argument below, applied to the arm
 that does have something to say when there is something.
@@ -102,7 +102,7 @@ gets the choice *and* the outcome.
 
 # Why the disclosure list is empty, deliberately
 
-`vector_edit` surfaces whatever this returns to `app::status`, and the rule
+`vector_edit` surfaces whatever this returns to `pdfcer_gui_statusbar`, and the rule
 that module's header states is that a disclosure is *"the part they cannot
 see"*. A rename has no such part. `set_outline_title` writes `/Title` on one
 dictionary and touches nothing else — its own doc comment says *"nothing in
@@ -111,7 +111,7 @@ the entire effect of this call is a row in the panel beside the operator's
 pointer reading the words they just typed.
 
 Emitting *"Bookmark renamed."* would put a sentence in the one slot
-`app::status` has for consequences, describing something with no
+`pdfcer_gui_statusbar` has for consequences, describing something with no
 consequences, and it would evict the previous edit's real disclosure to do
 it. `super::forms::rename` reports one because a form field's rename
 **does** have an invisible part: renaming a parent renames its descendants,
@@ -217,8 +217,8 @@ drawn — which is correct: the top level is always visible.
 
 # What happens on a refusal
 
-A sentence, through `app::status::decline`, recorded from **inside** the
-closure — [`crate::app::status::decline::record_resize_not_rebuildable`]'s
+A sentence, through `pdfcer_gui_statusbar::decline`, recorded from **inside** the
+closure — [`pdfcer_gui_statusbar::decline::record_resize_not_rebuildable`]'s
 placement and its stated reason: whether the engine will refuse is not
 knowable before the call. `vector_edit`'s `Err` arm traces, and words an
 un-categorised decline naming neither this verb nor a remedy — so **a
@@ -236,11 +236,11 @@ table and for why a catch-all is honest when none of the causes has a remedy.
 # Why the disclosure list is empty, and it is the same ruling as
 [`rename`]'s
 
-`vector_edit` surfaces whatever this returns to `app::status`, and that
+`vector_edit` surfaces whatever this returns to `pdfcer_gui_statusbar`, and that
 module's rule is that a disclosure is *"the part they cannot see"*. The
 whole effect of this verb is rows appearing or disappearing in the panel the
 operator's pointer is in. There is no invisible part, and emitting
-*"Bookmark expanded."* would put a sentence in the one slot `app::status`
+*"Bookmark expanded."* would put a sentence in the one slot `pdfcer_gui_statusbar`
 has for consequences — evicting the previous edit's real disclosure — to
 describe something already on screen.
 

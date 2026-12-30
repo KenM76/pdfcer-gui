@@ -162,7 +162,7 @@ results panel, a report after the command, a properties field."* This is
 the panel half of that, and it is the half this build can reach: a status
 line would be better still for a fill made by clicking the **page**, when
 this panel may not even be open, and wiring one is a change to
-`crate::app::status` that this work does not own. Named rather than
+`pdfcer_gui_statusbar` that this work does not own. Named rather than
 silently absent — see [`edit::last_fill_disclosure`].
 
 # Why these two, and only these two

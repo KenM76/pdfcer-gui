@@ -13,7 +13,7 @@ source. `docs/cleanroom/align/NOTES-*.md` are the implementers' own notes.
 |---|---|
 | Geometry: pure arithmetic on boxes and points | `crates/pdfcer-align` |
 | The panel, its icons and wording, the on-canvas handles | `crates/pdfcer-gui-align` |
-| Wiring: measuring the selection, committing through the engine | `crates/pdfcer-gui/src/panels/align.rs` and `panels/align/` |
+| Wiring: measuring the selection, committing through the engine | `crates/pdfcer-gui-panels/src/align.rs` and `align/` |
 | Commands and chords | `crates/pdfcer-gui/src/app/dispatch/aligning.rs` |
 
 ## Opening it

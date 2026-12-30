@@ -194,3 +194,23 @@ marquee, the ghosts, the shape preview, the snap marker, the ink trail.
 Extracted from [`interact`] under R2; its header carries the one argument
 they all share (why each is its own value and not a variant of another) and
 the Rule 4 reading that makes every one of them permitted.
+
+### `mod pickstore` (a store of picks)
+
+The difference is the whole of the module: a splitter drag reports a change
+on every frame of the gesture, while a filter can only change on a discrete
+click, so one decision already equals one write. Its header also carries the
+three on-disk states and why *an empty file* must never be collapsed into
+*no file* — that would silently overrule a deliberate choice every restart.
+
+### `mod reachout`
+
+A separate store from `pdfcer_settings` on purpose: that one exists
+because a **standard declines to have an opinion**, and every entry cites
+the clause that is silent. How sharply a page is rasterised cites nothing.
+Its header also records which five of the seven commissioned View ▸ Render
+settings turned out to have nothing behind them, and why.
+**Does this document reach outside itself?** — a submit button, a
+launch action, a script that runs on open. Asked once when a document opens,
+answered on the status row. Its header carries the engine's own account of
+why a scan that under-reports reads as a clean bill of health.

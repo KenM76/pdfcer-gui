@@ -1,6 +1,6 @@
 # `text::status::selection` — what is selected, said in words
 
-Every string [`crate::app::status::selected`] draws, and nothing else. One
+Every string [`pdfcer_gui_statusbar::selected`] draws, and nothing else. One
 subject, one consumer — the organising principle
 [`crate::text`]'s header states for the whole catalog, applied inside an
 area that had grown large enough to need it.
@@ -325,7 +325,7 @@ being subdivided.
 
 One variant now owns a list of face names the engine computed, so the enum
 holds a `Vec<String>` and cannot be `Copy`. Three doc comments in
-[`crate::app::status::decline`] used to argue that this type is `Copy`
+[`pdfcer_gui_statusbar::decline`] used to argue that this type is `Copy`
 *"so that `Declined` stays `Copy` and `Declined::line` stays
 `&'static str`"*, and both halves of that sentence have now been overtaken:
 `Declined::line` became a [`std::borrow::Cow`] on 2026-09-10 for O141's

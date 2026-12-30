@@ -56,7 +56,7 @@ that derives them.
 
 ## Why the SENTENCE lives in a panel and not in the status bar's decline
 
-`crate::app::status::decline` is this shell's worded-decline surface and it
+`pdfcer_gui_statusbar::decline` is this shell's worded-decline surface and it
 would have been the reflexive choice. It is the wrong one here, and the
 module's own header says why in the general case:
 

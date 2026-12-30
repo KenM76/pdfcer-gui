@@ -1,4 +1,4 @@
-# `app::status` — the status bar: the narrator on the left, the constant controls on the right
+# `pdfcer-gui-statusbar` — the status bar: the narrator on the left, the constant controls on the right
 
 `RIBBON_IA.md` §6 specifies this surface in one paragraph, and the
 paragraph contains the whole design:
@@ -75,7 +75,7 @@ property of the epoch rather than a rule anyone has to enforce. See
 **The edit disclosure closes `FEATURES.md`'s "edit-disclosure surface"
 row.** `crate::app::actions::vector_edit` had traced these sentences since
 stage S4 and its own header named the gap — *"tracing is not surfacing …
-the status line is `app::status`'s to own, not this module's to invent"*.
+the status line is `crate`'s to own, not this module's to invent"*.
 This module now owns it. The trace is unchanged.
 
 ### Row four is the same surface and a DIFFERENT store
@@ -507,7 +507,7 @@ nothing but a published rect can tell those apart.
 A module of its own rather than helpers inside `mod tests`, because two
 sibling test modules share them and `pub(super)` on a helper buried in one
 of them would read as "the other module reaches into my tests" rather than
-as "this is the shared harness". Visible to `crate::app::status` and its
+as "this is the shared harness". Visible to `crate` and its
 descendants, and to nothing else.
 
 ### `fn opened`

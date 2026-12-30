@@ -33,7 +33,7 @@ broken, and they would be right to.
 ⇒ Names only. The state is already legible on every row as a word (R84:
 never colour or a glyph alone), so an operator who wants the hidden ones
 can see them without asking. If a *state filter* is ever wanted it is a
-different control — a pair of tick boxes, like `app::status::filter`'s
+different control — a pair of tick boxes, like `pdfcer_gui_statusbar::filter`'s
 eleven-class pick filter — and it composes with this rather than hiding
 inside it.
 

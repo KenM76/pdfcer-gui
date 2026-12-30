@@ -107,7 +107,7 @@ definition looks exactly like a form field until it is filled in.
 
 # Why the disclosure is stamped with the TARGET's epoch
 
-Because the target is the document on screen. `crate::app::status` draws
+Because the target is the document on screen. `pdfcer_gui_statusbar` draws
 the **active** document's disclosure and nothing else, so a sentence
 filed against the source's revision would be recorded, correct, and
 invisible — the shape of failure `app::actions::vector_edit`'s own

@@ -11,7 +11,7 @@ with a workaround opens the draft with
 caret is refused as `Refusal::CannotEdit(EditCause)`. Every answer is traced
 as `text-edit-capability ... target=page|form ... cause=<EditCause::name>
 offered=0|1`. At the
-commit, `app::status::decline::textedit::cannot_edit` turns the same
+commit, `pdfcer_gui_statusbar::decline::textedit::cannot_edit` turns the same
 `Unsupported(cause)` into `EditRefusal::CannotEdit`.
 
 # What it drives

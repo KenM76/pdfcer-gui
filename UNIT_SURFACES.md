@@ -443,7 +443,7 @@ unit, breaks a parser.
 | DXF `$INSUNITS` | `pdfcer-core/src/export/dxf.rs` | `1` or `4` | a header integer |
 | Clipboard DIB | `clipboard.rs` — `dib_v5`, `pixels_per_metre` | pixels-per-metre `u32` | Win32 `BITMAPINFOHEADER` |
 | Raster / OCR scale | `ocr/mod.rs`, `app/actions/imageexport.rs`, `pdfcer-gui-printdialog/src/print/preview.rs` | `units::scale_from_dpi` | passed to the renderer, never displayed |
-| Test assertion messages | `app/status/fitting.rs`, `pdfcer-gui-measure/src/rulers.rs`, `render/strategy.rs` and others | `"… {} pt …"` inside `assert!` | developer-facing, and these are **egui UI points** — layout units, not document lengths. Exclude the whole class |
+| Test assertion messages | `pdfcer-gui-statusbar` `statusfitting`, `pdfcer-gui-measure/src/rulers.rs`, `render/strategy.rs` and others | `"… {} pt …"` inside `assert!` | developer-facing, and these are **egui UI points** — layout units, not document lengths. Exclude the whole class |
 
 The last row is the one that wastes a day: a naive grep for `pt` in this crate is
 dominated by assertion messages measuring widget geometry, which have nothing to

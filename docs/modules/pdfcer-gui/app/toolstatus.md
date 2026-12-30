@@ -39,7 +39,7 @@ no clicks, and it cannot be closed, which is more than the panel could say.
 The strip has to be **beside the document**, permanently, and it has to have
 somewhere to put a button. The status bar is under R128 — its row must not
 grow — and it already carries an *elided* copy of the same disclosure slot
-this change re-homes ([`crate::app::status::disclosure`]). A second, wider
+this change re-homes ([`pdfcer_gui_statusbar::disclosure`]). A second, wider
 claimant on that row is the exact feedback loop R128 exists to forbid.
 [`egui_shell::dock::banner`] gives the right dock a reserved strip whose
 height is a constant the dock takes off the top before it resolves the
@@ -100,7 +100,7 @@ under instruction not to commit.**
 
 So they go to the hover, which is where this project sends a sentence that
 has been elided rather than shortened — the discipline
-[`crate::app::status::disclosure`] states as *"eliding defers rather than
+[`pdfcer_gui_statusbar::disclosure`] states as *"eliding defers rather than
 loses"*.
 
 # The primary is the LIVE stage where there is one

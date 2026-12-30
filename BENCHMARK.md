@@ -202,7 +202,7 @@ when the operator has asked for more than `viewer::MAX_ZOOM` — below that the
 pixmap ceiling still binds, because asking for a raster the engine refuses is
 the failure this arrangement exists to prevent. Where a raster is refused
 anyway, the ceiling learned from that refusal binds every later gesture and
-`app::status::rasterstop` says so on the status bar: a clamp the operator
+`pdfcer_gui_statusbar::rasterstop` says so on the status bar: a clamp the operator
 cannot account for is worse than the error it replaced.
 
 ## The edit half

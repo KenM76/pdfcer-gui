@@ -1,4 +1,4 @@
-# `app::status::decline::textedit` — the two declines the TEXT CARET raises
+# `crate::decline::textedit` — the two declines the TEXT CARET raises
 
 `OPERATOR_REQUESTS.md` **O127**, defects 2 and 3. Two recording functions,
 and the argument they share.
@@ -135,7 +135,7 @@ kind being `UnsupportedFont`.
 
 # Why the shell reads `trigger` here when it reads no other trigger id
 
-`app::status::decline::textedit`'s own header forbids building a second copy
+`crate::decline::textedit`'s own header forbids building a second copy
 of the engine's taxonomy, and grepping `Display` prose for a cause is exactly
 what it forbids. This is neither. It reads **one field of a structured
 refusal** — the same licence `Refusal::character` is read on, and for the
@@ -214,7 +214,7 @@ Two reasons, and the second is the one that decided it.
 the 1,500 ceiling. The arm routes; it does not decide — the rule every other
 arm in that file follows — and the judgement below is a decision.
 
-**The decline module is `pub(super)` of `app::status` on purpose**, and that
+**The decline module is `pub(super)` of `crate` on purpose**, and that
 invariant is what ruled out the tidier-looking home. This was first written
 into `canvas::textedit::report`, beside `trace_target`, on the argument that
 a refusal is the failure half of *"what an edit report is worth telling

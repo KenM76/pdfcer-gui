@@ -1,4 +1,4 @@
-# `app::status::readmode` — the one line that says how to get the
+# `crate::readmode` — the one line that says how to get the
 application back
 
 One sentence, drawn only while `view.read_mode` is on, at the left end of
@@ -25,7 +25,7 @@ the state space, and each is the other's blind spot.**
 
 # It is FIRST on the left, ahead of the page-drag caption
 
-`app::status`' header ranks the left half: the transient caption about a
+`crate`' header ranks the left half: the transient caption about a
 gesture in progress outranks disclosures about finished gestures, which
 outrank the narrator. This line outranks all three:
 

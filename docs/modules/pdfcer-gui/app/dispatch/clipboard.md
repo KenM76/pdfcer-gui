@@ -92,12 +92,12 @@ only thing standing between a mode and a verb it may not do. **That makes a
 silent `return` here a keypress that does nothing and says nothing** — the
 project's founding defect class — where before it was at least a
 `chord-not-offered` line. So both mode gates below call
-`app::status::decline::record_mode_refusal`, which draws in the `⊗` slot
+`pdfcer_gui_statusbar::decline::record_mode_refusal`, which draws in the `⊗` slot
 that means *this did not happen*.
 
 ⚠ **`app::actions::record_note` is the wrong slot for these and must not be
 used**: it draws under `⚑ About your last edit:`, which claims an edit
-happened. `app::status::decline::clipboard`'s header carries the argument.
+happened. `pdfcer_gui_statusbar::decline::clipboard`'s header carries the argument.
 The clipboard's **other** refusals — `canvas::clipboard::Refusal`, which are
 about the operand rather than about the stance — still go through
 `record_note`, and that is named there as unfinished rather than principled.

@@ -5,7 +5,7 @@ quiet** — the driven half of the load-anomaly disclosure.
 
 # What this file is for
 
-`crate::app::status::anomalies` (in the shell) turns the engine's
+`pdfcer_gui_statusbar::anomalies` (in the shell) turns the engine's
 `Document::load_anomalies()` into two operator-facing surfaces:
 
 * a one-line **census** in the status bar — *"1 duplicate dictionary key"* —
@@ -80,7 +80,7 @@ sweep including the ones nobody can watch.
 That the *wording* is right. The trace publishes a region name and a
 rectangle, not a string, so a build that drew the census clause in the wrong
 order, or spelled the discarded value where the kept one belongs, would pass
-both. The wording is asserted in `crate::app::status::anomalies`' own tests,
+both. The wording is asserted in `pdfcer_gui_statusbar::anomalies`' own tests,
 against the same fixture, through the same engine call — deliberately,
 because a string is exactly what a unit test CAN see. What it cannot see is
 the window, and that is what is here.

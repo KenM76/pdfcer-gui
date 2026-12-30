@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/tests`
+# `pdfcer-gui-statusbar/tests`
 
 ## Item notes
 

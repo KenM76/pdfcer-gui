@@ -190,7 +190,7 @@ inventing a name, because a wrong name is worse than a general one.
 
 ### `enum NodeEditRefusal`
 
-`Copy` and fieldless-payloaded, because [`crate::app::status`]'s decline
+`Copy` and fieldless-payloaded, because [`pdfcer_gui_statusbar`]'s decline
 store is `Copy` and its `line()` returns `&'static str`. That constraint is
 the reason no sentence here quotes a *number* — a floor of 3 for a polygon
 and 2 for a polyline would each need their own static string, and the

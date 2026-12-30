@@ -87,7 +87,7 @@ token — `command-declined id=pages.move_up reason=at-the-edge` — and does
 not word it in the status bar.
 
 That is a scope statement rather than a judgement that it should stay so.
-The surface for a worded decline is `crate::app::status::decline`, whose
+The surface for a worded decline is `pdfcer_gui_statusbar::decline`, whose
 `Declined` enum was being extended by concurrent undo/redo work while this
 landed; adding variants to a type another session is mid-rewrite on is how
 two sessions produce one broken file. The two refusals carry **distinct**

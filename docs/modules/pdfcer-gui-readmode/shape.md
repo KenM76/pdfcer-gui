@@ -82,7 +82,7 @@ independent reasons:
 **The chord, said out loud on two surfaces for as long as the mode is on.**
 [`publish_exit_chord`] resolves `view.read_mode` against the live keymap
 once a frame; `text::doctabs::window_title` puts it at the FRONT of the
-window title, and [`crate::app::status::readmode`] puts it on the status bar
+window title, and [`pdfcer_gui_statusbar::readmode`] puts it on the status bar
 — the one piece of chrome §2 above deliberately keeps.
 
 ### Why the chord is stated permanently, and not left to a tooltip
@@ -287,7 +287,7 @@ way round — so a rebind either moves both or fails here.
 A fallback of `Ctrl+H` here would be a second spelling of the binding
 wearing a fallback's clothes: correct exactly when it is not needed, and
 wrong in the one case it is reached for. The surfaces treat `None` as
-*say nothing about a key* — see `app::status::readmode`.
+*say nothing about a key* — see `pdfcer_gui_statusbar::readmode`.
 
 ### `fn a_command_bound_twice_advertises_what_a_menu_advertises`
 
@@ -342,7 +342,7 @@ One writer, at a known point in the frame, exactly as
 `crate::pagedrag::publish_active` and `modes::capability::publish_edit_content`
 are — and for the reason `app::frame`'s step 0 block gives: the alternative
 is threading `&Shell` through two call chains that have no other use for it,
-one of which (`app::status::show`) already takes seven parameters.
+one of which (`pdfcer_gui_statusbar::show`) already takes seven parameters.
 
 The **shell** is the argument rather than the chord, so the resolution
 happens once and both readers get the identical `String`. Handing each

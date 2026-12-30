@@ -362,7 +362,7 @@ through, and the offer re-applies the edit itself.
 
 ## Why a slot here rather than a parameter on the refusal recorder
 
-`app::status::decline::textedit::record_edit_text_refusal` is called from
+`pdfcer_gui_statusbar::decline::textedit::record_edit_text_refusal` is called from
 **inside** `vector_edit`'s closure in `app::actions::apply`, where the only
 things in scope are the session and the engine's error. Widening its
 parameter list means widening the router's call, and `app/actions/apply.rs`

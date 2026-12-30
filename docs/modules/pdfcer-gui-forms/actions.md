@@ -196,7 +196,7 @@ or supply one. A refusal an operator can act on that reaches only
 So the closure records a decline on the way past and then hands the error
 back unchanged. Both halves matter:
 
-- **recording, not returning a message**, because `pdfcer_gui::app::status::decline`
+- **recording, not returning a message**, because `pdfcer_gui::pdfcer_gui_statusbar::decline`
   already owns the store, the retirement rule and the one line in the bar,
   and a second mechanism beside it would be the one that forgot to retire
   itself — that module's own header says so;

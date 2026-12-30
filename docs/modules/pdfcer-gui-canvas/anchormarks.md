@@ -1,4 +1,4 @@
-# `pdfcer-gui-base/anchormarks`
+# `pdfcer-gui-canvas/anchormarks`
 
 ## Item notes
 

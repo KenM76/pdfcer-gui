@@ -1,4 +1,4 @@
-# `app::status::page_box` — page navigation, and the box you type into
+# `crate::page_box` — page navigation, and the box you type into
 
 
 - Everything left in the parent answers *"how is the bar laid out, and
@@ -300,7 +300,7 @@ control whose every answer is "no" is not a control.
 ### `struct PageBox`
 
 Kept in `egui`'s per-id store beside the `TextEditState` it belongs with.
-[`crate::app::status`]'s module docs carry the argument for why that is
+[`crate`]'s module docs carry the argument for why that is
 right for a text-editing draft and wrong for a canvas selection: this
 value is discarded on focus loss, always, so it cannot outlive a document
 and there is no identity to key on.

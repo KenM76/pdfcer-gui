@@ -14,7 +14,7 @@ in a tree row and a different way in Properties.
 |---|---|---|
 | Objects panel row label | [`crate::panels::objects`] | live |
 | Properties panel | [`crate::panels::properties`] | live |
-| Status-bar selection readout | `app/status.rs` | arrives with the selection model |
+| Status-bar selection readout | `pdfcer-gui-statusbar` | arrives with the selection model |
 | Canvas selection overlay | `canvas/overlay.rs` | arrives with the selection model |
 
 Two consumers is already enough for the rule to bite: the Objects panel

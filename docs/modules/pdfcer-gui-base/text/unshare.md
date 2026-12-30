@@ -178,7 +178,7 @@ for the third time: a `format!` of an `EditError` would route **diagnostic
 prose into the UI**, which `tools/gates/check-ui-strings.sh`'s exclusion 3
 names in as many words — *"this exclusion is not permission to route UI text
 through an error type."* An enum keeps
-[`crate::app::status::decline::Declined`] `Copy`, keeps its `line()`
+[`pdfcer_gui_statusbar::decline::Declined`] `Copy`, keeps its `line()`
 returning `&'static str`, and keeps every operator-visible word in this
 file under **R1**.
 
@@ -317,7 +317,7 @@ and the symptom of forgetting the second is **an under-count presented as a
 total** — which `pdfcer_core::text_edit::invocation_set`'s own documentation
 calls *"the same class of defect as a silent edit"*.
 
-It is the same argument [`crate::app::status::decline::History`] makes for
+It is the same argument [`pdfcer_gui_statusbar::decline::History`] makes for
 pairing undo and redo: *"a caller that had to pass two loose booleans in the
 right order would eventually pass them in the wrong one."*
 

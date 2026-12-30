@@ -49,7 +49,7 @@ says so in its own doc comment:
 
 [`bookmark_move_declined_own_subtree`] and
 [`bookmark_move_declined_engine`] are read by
-`crate::app::status::decline`, whose `Declined` is **`Copy`** — a
+`pdfcer_gui_statusbar::decline`, whose `Declined` is **`Copy`** — a
 deliberate property that a `String` payload would take away. So they carry
 no title, exactly as
 [`crate::text::forms::groups::field_group_preview_declined`] carries no

@@ -176,7 +176,7 @@ the row's tooltip) is a separate decision and a separate landing.
 
 Both index spaces are resolved **by the [`TargetId`] itself** rather than
 by a caller that had to remember which list it was holding — the same
-discipline `app::status::selected` uses, and for the same reason: the two
+discipline `pdfcer_gui_statusbar::selected` uses, and for the same reason: the two
 spaces are both `u64` and a mix-up is silent.
 
 ### `fn index_of_bbox`

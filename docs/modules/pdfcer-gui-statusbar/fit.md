@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/fit`
+# `pdfcer-gui-statusbar/fit`
 
 ## Item notes
 

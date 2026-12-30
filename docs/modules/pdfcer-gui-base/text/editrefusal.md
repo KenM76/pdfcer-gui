@@ -120,7 +120,7 @@ cases that produce different sentences here**, and collapses the six that do
 not. Widening it is how a second taxonomy starts, so widen it only when a
 seventh trigger earns a seventh sentence.
 
-`app::status::decline::textedit::refused_char_kind` is the one place that
+`pdfcer_gui_statusbar::decline::textedit::refused_char_kind` is the one place that
 builds it, and its doc comment carries the argument for why reading
 `Refusal::trigger` there is a datum rather than a re-derivation.
 
@@ -193,7 +193,7 @@ each one means to the operator and why conflating them misdirects him.
 
 # Why this exists rather than a derive
 
-`app::status::decline::textedit` publishes `said=` beside `kind=` so a
+`pdfcer_gui_statusbar::decline::textedit` publishes `said=` beside `kind=` so a
 build that read the engine's category correctly and then chose the wrong
 sentence goes red, and `tools/ui-verify`'s
 `a_refused_character_offers_a_face_that_can_type_it` and
@@ -222,7 +222,7 @@ silently.
 
 # Every sentence is FRONT-LOADED, and that is a layout fact
 
-`app::status::disclosure::disclosure_line` draws the decline with
+`pdfcer_gui_statusbar::disclosure::disclosure_line` draws the decline with
 `.truncate()` and hangs the whole text on hover. So the first clause is
 what most operators read, and it must carry the claim that matters:
 **pdfcer cannot**, not *you did something wrong*. The cause, the
@@ -262,7 +262,7 @@ not say it, and only because of a return type.
 
 # The clauses, in the order the bar truncates them
 
-`app::status::disclosure::disclosure_line` draws at most 45 % of the bar and
+`pdfcer_gui_statusbar::disclosure::disclosure_line` draws at most 45 % of the bar and
 hangs the rest on hover, so the order is not style:
 
 1. **what pdfcer cannot do, with the character** — the claim, which must
@@ -295,7 +295,7 @@ same letter.
 
 The remedy is the same control as [`font_lacks_the_character`]'s and the
 sentence ends by naming it, because the face offer really is raised for this
-case too — `app::status::decline::textedit` calls
+case too — `pdfcer_gui_statusbar::decline::textedit` calls
 `pdfcer_gui_textedit::props::refusedchar::record` on any refusal that named a
 character, and this one names one.
 
@@ -325,6 +325,6 @@ the check happened; naming a cause the set cannot carry would be the
 invented reason [`EditRefusal::RunCannotTake`]'s own docs argue against.
 
 The clause order is [`EditRefusal::line`]'s, because
-`app::status::disclosure::disclosure_line` truncates at 45 % of the bar:
+`pdfcer_gui_statusbar::disclosure::disclosure_line` truncates at 45 % of the bar:
 the claim with the character first, the measurement second, the
 reassurance third, the route last.

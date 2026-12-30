@@ -65,7 +65,7 @@ afternoon.
 
 ### `fn the_hairline_counter_counts_what_was_thinned_and_not_what_was_drawn`
 
-`app::status::disclosure::line_weights_disclosure` picks between
+`pdfcer_gui_statusbar::disclosure::line_weights_disclosure` picks between
 `text::status::line_weights_off` and `line_weights_no_effect` on
 `Diagnostics::strokes_hairlined == 0`. A disclosure whose trigger never
 occurs is indistinguishable from one that is broken, so this pins the

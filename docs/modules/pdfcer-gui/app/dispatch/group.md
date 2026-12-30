@@ -29,7 +29,7 @@ to markups.
   for one pdfcer grouped; the engine refuses a transparency group, a form on
   a layer and one it cannot inline, each with its own sentence.
 - **Refusals** are `text::grouping::GroupRefusal`, recorded through
-  `app::status::decline::record_group`.
+  `pdfcer_gui_statusbar::decline::record_group`.
 
 ## Known gap
 

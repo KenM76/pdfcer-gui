@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/decline/floor`
+# `pdfcer-gui-statusbar/decline/floor`
 
 ## Item notes
 

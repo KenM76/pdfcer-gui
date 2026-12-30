@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/zoom`
+# `pdfcer-gui-statusbar/zoom`
 
 ## Item notes
 

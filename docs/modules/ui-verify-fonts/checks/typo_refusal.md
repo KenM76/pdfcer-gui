@@ -93,7 +93,7 @@ appears twice and the **clicked** occurrence must be the one that changes.
 draws. The harness cannot read rendered text — there is no accessibility
 reader and no OCR — so this check asserts that the slot **did not draw**, not
 what it would have said. The wording is held by unit tests in
-`app::status::decline` and `text::textedit`, and by `check-ui-strings.sh`.
+`pdfcer_gui_statusbar::decline` and `text::textedit`, and by `check-ui-strings.sh`.
 
 Ordering is load-bearing and is asserted by `lineno`. A whole-capture
 `last(...)` is a fossil finder; every region read here is anchored to a cause

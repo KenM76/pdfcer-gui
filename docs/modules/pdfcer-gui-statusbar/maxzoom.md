@@ -1,4 +1,4 @@
-# `app::status::maxzoom` — the maximum-zoom popup, behind the zoom readout
+# `crate::maxzoom` — the maximum-zoom popup, behind the zoom readout
 
 
 > *"put the max zoom setting on the bar at the bottom."*

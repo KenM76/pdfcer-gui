@@ -7,7 +7,7 @@ consumers, and the split between them is the same one
 | Consumer | What it reads from here |
 |---|---|
 | [`crate::find::bar`] | the floating box — the field, the two step buttons, the position readout, the options menu and everything in it, the close button |
-| [`crate::app::status`] | the **Find toggle**, which `RIBBON_IA.md` §6 puts on the status bar |
+| [`pdfcer_gui_statusbar`] | the **Find toggle**, which `RIBBON_IA.md` §6 puts on the status bar |
 
 The command's own label and tooltip are **not** here: `edit.find` is a
 registered command, so its copy lives in [`crate::text::commands`] with

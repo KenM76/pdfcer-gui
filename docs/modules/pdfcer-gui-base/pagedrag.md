@@ -9,7 +9,7 @@ other way to reach each other:
 | [`crate::panels::pages`] | starts it on a tile press; resolves a gap and a caret while it is in flight; ends it on release |
 | [`crate::app::doctabs`] | springs a document tab open when the pointer dwells on it, so a drag can cross from one document to another |
 | [`pdfcer_gui_canvas::pagedrop`] | resolves a gap between pages on the page view and draws the same caret |
-| [`crate::app::status`] | says, in page numbers, where the drop would land |
+| [`pdfcer_gui_statusbar`] | says, in page numbers, where the drop would land |
 
 ## Why `egui::Memory` and not a field on `PdfcerApp`
 

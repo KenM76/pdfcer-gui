@@ -14,7 +14,7 @@ this narrower shape. `stamp_collection_reaches_the_engine` in
 
 ⚠ A tripwire for the harness's INPUT, not for this module's logic — the
 same shape, and for the same reason, as
-`app::status::anomalies`'s `the_control_fixtures_a_driven_run_uses_are_genuinely_clean`.
+`pdfcer_gui_statusbar::anomalies`'s `the_control_fixtures_a_driven_run_uses_are_genuinely_clean`.
 `ui-verify`'s `a_stamp_collection_discloses_itself` launches the release
 binary on this file and asserts the Document-properties section is there,
 then launches again on `four-pages.pdf` and asserts it is not. If this

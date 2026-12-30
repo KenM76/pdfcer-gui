@@ -292,7 +292,7 @@ So this clause, uniquely, binds below a number the operator typed. That is
 not the shell overruling him — it is the shell declining to re-offer a zoom
 it has already watched fail. His own ruling: *"zoom should stop at the limit
 and not end up showing an error"*. The reason it stopped is disclosed on the
-bottom bar by `crate::app::status::rasterstop`, which is the other half of
+bottom bar by `pdfcer_gui_statusbar::rasterstop`, which is the other half of
 the same sentence and is why a silent clamp here is honest rather than
 mysterious.
 

@@ -183,7 +183,7 @@ asserts the popup opens needs `Popup::default_response_id` of exactly this
 response, and there is no other way to name the flag the popup's open state
 lives under — `Memory::any_popup_open` is `pub(crate)` to egui.
 
-That is the same return, for the same reason, that `app::status::filter`'s
+That is the same return, for the same reason, that `pdfcer_gui_statusbar::filter`'s
 own `show` carries, and its header records why it is not a wasted one: the
 alternative was a test that could only assert the chip exists, which is
 precisely the claim that stayed true throughout the week a Select button did
@@ -265,7 +265,7 @@ reports clean having looked at almost nothing.
 
 A press AND a release, because egui raises `clicked()` on the release and
 a press-only frame would assert nothing about a click. Borrowed verbatim
-from `app::status::filter`'s harness, which is where this shell learned
+from `pdfcer_gui_statusbar::filter`'s harness, which is where this shell learned
 that a control can be perfectly laid out and completely inert.
 
 ### `fn pressing_the_swatch_opens_the_palette`
@@ -275,7 +275,7 @@ one thing that can be false about it. Everything else in this module —
 the grid's geometry, its names, its measured values — is worth nothing if
 the popup never opens, and *"the chip is drawn in the right place and
 does nothing"* is a state this project has shipped before and describes in
-`app::status::filter`'s header at length: 1,628 tests, 17 gates and an
+`pdfcer_gui_statusbar::filter`'s header at length: 1,628 tests, 17 gates and an
 off-screen launch all confirmed a Select button's rect while the button
 itself was inert for a week.
 
@@ -348,7 +348,7 @@ Published only while a popup is open, which is the point: a driven check
 asking *"did pressing the swatch show Acrobat's colours"* gets no rect at all
 on the frame before the press, and a rect afterwards. A region that were
 always present would answer the question the same way whether the popup had
-opened or not — the exact failure `app::status::filter`'s own header records
+opened or not — the exact failure `pdfcer_gui_statusbar::filter`'s own header records
 from the day a Select button did nothing for a week.
 
 ### `fn show`

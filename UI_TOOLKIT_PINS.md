@@ -152,7 +152,7 @@ commit as the bump.
 | `Atom::custom` and `WidgetAtomResponse::rect` take an `IdSalt`; `AtomLayoutResponse` → `WidgetAtomResponse` | `egui-shell` tab icon, ribbon tabs and controls, menu render |
 | `Id::new` → `Id::unique` (same hash); `Ui::id()` → `scope_id()` | mechanical, about 280 sites |
 
-`RawInput::modifiers` test builders: `app::keyboard`, `app::status`,
+`RawInput::modifiers` test builders: `app::keyboard`, `pdfcer_gui_statusbar`,
 `canvas::textedit::keys`, `canvas::textsel::clipboard`, `canvas::dimdrag` tests,
 `canvas::moving::nudge` tests, `settingspages::keys`.
 

@@ -180,7 +180,7 @@ What does not survive is the *file*. Where its contents are:
 | Redaction hosting | ~600 | `pdfcer_gui_redact::panel` |
 | Object tree panel | ~800 | `pdfcer-gui-objects/src/` |
 | Frame composition, panel order, dock hosting | ~900 | `app/frame.rs` |
-| Keyboard map, action dispatch, status narration | ~1,800 | `app/keyboard.rs`, `app/actions/`, `app/status/` |
+| Keyboard map, action dispatch, status narration | ~1,800 | `app/keyboard.rs`, `app/actions/`, `pdfcer-gui-statusbar` |
 | App state, open/save/close, password prompt, parked docs | ~2,200 | `pdfcer-gui-base/src/opendoc.rs` + `opendoc/` |
 | Canvas hosting, hit-test dispatch, pan/zoom input | ~2,000 | `canvas/` |
 | Dialogs — properties, print, export, reset, settings host | ~1,500 | `dialogs/` |

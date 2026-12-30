@@ -60,9 +60,9 @@ pdfcer decided"*
 
 The catalog behind the two surfaces that disclose
 [`pdfcer_model::document::Document::load_anomalies`]: the status bar's one
-elided line ([`crate::app::status::disclosure`]) and the Document-properties
+elided line ([`pdfcer_gui_statusbar::disclosure`]) and the Document-properties
 detail beneath it ([`crate::panels::docprops`]). Both read the **same**
-derivation in [`crate::app::status::anomalies`], so the words here are
+derivation in [`pdfcer_gui_statusbar::anomalies`], so the words here are
 written once and cannot drift between the glance and the answer.
 
 ## What this catalog is actually about, and why the wording is careful
@@ -115,7 +115,7 @@ them does.
 
 Pure functions over already-derived values. Nothing here reads a
 [`pdfcer_model::document::Document`], counts anything, or decides what to
-show; that is [`crate::app::status::anomalies`]' job. This file only turns
+show; that is [`pdfcer_gui_statusbar::anomalies`]' job. This file only turns
 decided facts into English, which is what makes **R4** (`check-ui-strings`)
 satisfiable: the two drawing sites contain no literal an operator can read.
 
@@ -172,7 +172,7 @@ what an operator now reads:
 Two reasons, and neither is sentiment.
 
 **R4.** `check-ui-strings` requires every operator-visible literal to live
-in this catalog. The two drawing sites are in `crate::app::status::anomalies`
+in this catalog. The two drawing sites are in `pdfcer_gui_statusbar::anomalies`
 and must contain none; routing through here keeps that true whatever the
 rendering becomes.
 
@@ -208,7 +208,7 @@ places would be worse than either.
 
 The gravest clause, and the wording says so without alarm: this is the one
 class where content is **absent from the document**, not merely chosen
-between. [`crate::app::status::anomalies::clauses`] orders it first so a
+between. [`pdfcer_gui_statusbar::anomalies::clauses`] orders it first so a
 truncating bar drops it last — see that function's ordering note.
 
 ### `fn clause_unknown`

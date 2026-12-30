@@ -84,7 +84,7 @@ so it asserts that the decline REGION was published, which is the strongest
 claim available from out here. The wording is pinned headlessly by
 `text::clipboard::tests::every_mode_refusal_names_a_mode_the_selector_actually_offers`
 and by
-`app::status::decline::tests::a_mode_refusal_reads_like_no_other_decline`.
+`pdfcer_gui_statusbar::decline::tests::a_mode_refusal_reads_like_no_other_decline`.
 
 **The Read case.** Read refuses all four verbs and does so through the same
 two gates, so it would be a second run of the same code path for no new

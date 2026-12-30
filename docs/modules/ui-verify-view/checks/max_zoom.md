@@ -27,7 +27,7 @@ application. `select_filter_changes_what_a_click_hits` learned that lesson
 the expensive way: it left a persisted filter behind, its next run started
 with everything switched off, and it blamed the fixture.
 
-The gap is covered from the other side instead. `app::status::maxzoom`'s
+The gap is covered from the other side instead. `pdfcer_gui_statusbar::maxzoom`'s
 unit tests assert every preset is a value the preference accepts and that
 the default is one of the rows, and `app::prefs` asserts the round trip
 through the file. What no unit test can see is whether the popup opens at

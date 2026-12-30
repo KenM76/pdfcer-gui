@@ -267,7 +267,7 @@ that CAN do it, which is a fact only the operand determines.
 
 # The mode names are literals here, and a test pins them
 
-`line` returns `&'static str` because [`crate::app::status::decline`]'s own
+`line` returns `&'static str` because [`pdfcer_gui_statusbar::decline`]'s own
 `line` does, and threading a `String` through that enum for one family would
 change nineteen arms. So *"Edit"* and *"Review"* are written out rather than
 built from [`crate::text::ribbon::mode_edit`] — and

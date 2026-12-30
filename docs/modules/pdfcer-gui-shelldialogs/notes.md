@@ -40,13 +40,13 @@ its zoom from the canvas viewport every frame, and the result on pdfcer was
 a page that shrank 230 % → 224 % → 215 % across three frames with no zoom
 input. This module is the half of that defence that lives in the widget:
 the line is drawn **beside** the triangle, inside the parent's single
-allocated row, elided at the `width_fraction` of the bar the caller passes (`pdfcer-gui`'s `app::status::NOTES_WIDTH_FRACTION`) with
+allocated row, elided at the `width_fraction` of the bar the caller passes (`pdfcer-gui`'s `pdfcer_gui_statusbar::NOTES_WIDTH_FRACTION`) with
 the whole text on hover.
 
 It is also why there is no [`egui::CollapsingHeader`] anywhere in this
 file. Changing its own height is that widget's entire behaviour, which is
 the one thing this surface may not do.
-`pdfcer-gui`'s `app::status::tests::the_bar_is_exactly_as_tall_open_as_closed` pins it, from
+`pdfcer-gui`'s `pdfcer_gui_statusbar::tests::the_bar_is_exactly_as_tall_open_as_closed` pins it, from
 the parent, where the whole bar can be measured at once.
 
 ## Item notes

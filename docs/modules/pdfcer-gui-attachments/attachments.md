@@ -33,7 +33,7 @@ shaped by them:
 2. **Nothing they do is visible on the canvas.** A document-level
    attachment (§7.11.4.1 route 2) is reached from the catalogue's
    `/Names /EmbeddedFiles` and appears in no rendering, so *every* one of
-   these verbs owes a sentence to `crate::app::status`. Contrast
+   these verbs owes a sentence to `pdfcer_gui_statusbar`. Contrast
    `super::bookmarks`, where a rename is deliberately silent because the row
    the operator is looking at now reads the new name. There is no such row
    here: the panel is the only witness, and the panel is where the operator

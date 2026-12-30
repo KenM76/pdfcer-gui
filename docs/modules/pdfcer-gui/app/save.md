@@ -193,7 +193,7 @@ whole product is visible in the operating system's own file browser, at a
 path the operator typed a moment earlier; a status line saying so would
 narrate what they just did.
 
-**On failure: a worded decline**, through `crate::app::status::decline` —
+**On failure: a worded decline**, through `pdfcer_gui_statusbar::decline` —
 the surface built for *"this did not happen"*. Silence here is the exact
 failure this project was founded on: the operator names a path, presses
 Save, and no file appears. The engine's own reason goes to the trace, not to

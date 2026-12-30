@@ -87,7 +87,7 @@ a decline, in as many words: *"an operator who reads 'About your last edit'
 after a gesture that did nothing has been told a small lie confidently."*
 A decline gets `⊗` and its own lead-in, because nothing happened.
 
-The correct channel is `app::status::decline`, whose `Declined` is **`Copy`**
+The correct channel is `pdfcer_gui_statusbar::decline`, whose `Declined` is **`Copy`**
 — a deliberate property, and one a `String` variant would take away. So the
 name goes, and the loss is small: the operator pressed a button on a named
 row, with the confirmation block naming that group still on screen. The

@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/decline`
+# `pdfcer-gui-statusbar/decline`
 
 The worded decline: telling the operator that a command did *not* run.
 

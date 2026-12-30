@@ -383,7 +383,7 @@ happened tells the operator a small lie confidently. **A sentence in the wrong s
 is indistinguishable, from the operator's chair, from no sentence at all.**
 
 `crate::text::textedit::ReflowRefusal` carries one sentence per cause, routed
-through `app::status::decline::record_reflow` so they read as *nothing happened*.
+through `pdfcer_gui_statusbar::decline::record_reflow` so they read as *nothing happened*.
 The engine's `ReflowApplyError` is mapped into the same enum through
 `Result::inspect_err` **inside** the funnel's closure, which works because
 `vector_edit` takes the decline floor *before* running it and `BeforeTheVerb`
@@ -831,7 +831,7 @@ changes or the sentence does.
 
 ### D33 — OPEN: `wheel_toggle` copies one of its predicate's two clauses
 
-`crates/pdfcer-gui/src/app/status/page_box.rs:234` guards on
+`pdfcer_gui_statusbar::page_box` (`wheel_toggle`) guards on
 `doc.view.display.is_continuous()` alone. The authoritative predicate is
 `canvas::paging::flips_pages` (`crates/pdfcer-gui-canvas/src/paging.rs:69-70`):
 

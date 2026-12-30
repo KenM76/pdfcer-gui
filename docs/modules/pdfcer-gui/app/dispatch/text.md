@@ -92,7 +92,7 @@ the disclosure one
 A correct sentence in that slot after a press that changed nothing is a small
 lie told confidently — Ken: *"I haven't seen the reflow option actually work
 with anything when I press it."* Nothing happens here, so the slot that says
-so is `⊗`, and [`crate::app::status::decline::record_reflow`] is the door to
+so is `⊗`, and [`pdfcer_gui_statusbar::decline::record_reflow`] is the door to
 it.
 
 ⇒ **This function takes no `epoch`, and must not.** A disclosure is stamped

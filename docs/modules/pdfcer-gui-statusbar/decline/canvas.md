@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/decline/canvas`
+# `pdfcer-gui-statusbar/decline/canvas`
 
 ## Item notes
 
@@ -49,8 +49,8 @@ and it is not available here. A variant's payload is the variant; there
 is no field to demote.
 
 ⇒ **The module did not widen, and neither did the store.**
-`app::status` still declares `pub(super) mod decline`, so the path
-`crate::app::status::decline` is nameable only from inside `crate::app`,
+`crate` still declares `pub(super) mod decline`, so the path
+`crate::decline` is nameable only from inside `crate::app`,
 exactly as before. [`record_canvas`] below is still `pub(crate)`,
 [`super::LAST`] is still private, and `super::record_inside_form` is
 unchanged. What crossed the boundary is one **type**, through one named

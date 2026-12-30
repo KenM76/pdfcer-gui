@@ -110,4 +110,4 @@ on exactly the resizes where they were most likely to have an opinion.
 
 What replaced it is a **worded decline**: the engine's refusal is
 caught and turned into a sentence naming both remedies, so the operator
-meets a choice rather than a nothing. `app::status::decline` carries it.
+meets a choice rather than a nothing. `pdfcer_gui_statusbar::decline` carries it.

@@ -64,7 +64,7 @@ the two a lie. This sentence wants the second question, so it subtracts.
 The lie it could tell is a **narrowed annotation scope**: the census is
 taken under every scope but the icon counter only increments in scope, so
 under `--no-annotations` the subtraction would report *"not drawn"* about
-content that was **withheld on request**. `app::status::notes::findings`
+content that was **withheld on request**. `pdfcer_gui_statusbar::notes::findings`
 therefore suppresses the whole finding when `annotations_out_of_scope` is
 non-zero, which is the distinction the engine's own row insists on:
 *"withheld"* and *"tried and failed"* must stay distinguishable.

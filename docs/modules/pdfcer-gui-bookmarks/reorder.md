@@ -404,7 +404,7 @@ raised
 
 It looks wasteful and it is the only correct shape. **A refusal must be a
 sentence, never a silence**, and the channel for a decline is
-`crate::app::status::decline`, which is `pub(super)` inside `crate::app`
+`pdfcer_gui_statusbar::decline`, which is `pub(super)` inside `crate::app`
 because a decline is written by the one dispatcher and read by the one bar.
 A panel is outside that boundary.
 

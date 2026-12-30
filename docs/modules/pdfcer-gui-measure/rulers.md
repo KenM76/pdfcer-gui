@@ -163,7 +163,7 @@ it.
 The gutters sit along the canvas edges, so switching them on shrinks the
 viewport the strip is laid out into — and the viewport is what
 [`crate::viewer::ViewState::apply_fit`] divides by, **on every frame a fit
-mode is active**. That is rule **R128** (`app::status`'s header carries the
+mode is active**. That is rule **R128** (`pdfcer_gui_statusbar`'s header carries the
 measured case): *a panel whose size feeds a fit-to-viewport computation has
 a fixed size.* A content-driven gutter — one that grew to fit its widest
 label — would be a measured feedback loop: a wider label on frame N is a

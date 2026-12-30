@@ -28,7 +28,7 @@ reasons:
 
 The **edit-disclosure store** stayed in [`super`], beside the type it holds,
 even though [`vector_edit`] is its only writer. Two reasons: it is read by
-`crate::app::status` through [`super::last_edit_disclosure`], which makes it
+`pdfcer_gui_statusbar` through [`super::last_edit_disclosure`], which makes it
 part of this module tree's published surface rather than an implementation
 detail of applying; and Rust's own visibility rule means a child module can
 reach an ancestor's private items, so `record_edit_disclosure` is callable

@@ -1,4 +1,4 @@
-# `pdfcer-gui/app/status/decline/tests`
+# `pdfcer-gui-statusbar/decline/tests`
 
 ## Item notes
 

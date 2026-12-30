@@ -560,7 +560,7 @@ tool and a drawing program uses a separate Text tool; **a drawing program won**.
 | | |
 |---|---|
 | ✅ | **The conventions RAG and its gate** — `D:/dev/rag/ui-conventions/` is five gesture classes, each a numbered list carrying where the rule comes from and the failure mode when it is absent; `tools/gates/check-conventions.sh` makes every registered surface answer every row **in its own source**. It cannot check behaviour and does not pretend to — it checks that the question was asked, which is the whole of the problem |
-| ✅ | **Worded declines** — `ZoomOutcome::NoBounds` and `NoCanvas` reach the operator through `app/status/decline.rs` instead of the floor |
+| ✅ | **Worded declines** — `ZoomOutcome::NoBounds` and `NoCanvas` reach the operator through `pdfcer-gui-statusbar` `decline` instead of the floor |
 | ✅ | **Edit-disclosure surface** — the move and delete verbs return operator-facing disclosures when the surgery changed an operator's *form*: an `re` rectangle expanded into explicit segments, an implicit `m` materialised. One line in the status bar's left half, in every mode, keyed on the **edit epoch**, so an undo retires it with nothing having to remember to clear it. The engine's sentences pass through verbatim; the catalog contributes only the mark, the lead-in and the separator |
 | ⬜ | Still open from the sweep: no right-click to add or remove a perimeter point though both engine verbs exist, a zero-travel release still raises an action in three of four drag paths, an unfilled `/Square` still claims its interior, and caret indices are characters rather than grapheme clusters |
 

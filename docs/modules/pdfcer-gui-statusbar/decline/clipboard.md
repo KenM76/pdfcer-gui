@@ -1,4 +1,4 @@
-# `app::status::decline::clipboard` — the decline a MODE raises on a cut or
+# `crate::decline::clipboard` — the decline a MODE raises on a cut or
 a paste
 
 One recording function, and the argument for why it exists at all.

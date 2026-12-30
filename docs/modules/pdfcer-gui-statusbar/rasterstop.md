@@ -1,4 +1,4 @@
-# `app::status::rasterstop` — saying why zooming in stopped
+# `crate::rasterstop` — saying why zooming in stopped
 
 `OPERATOR_REQUESTS.md` **O186**:
 

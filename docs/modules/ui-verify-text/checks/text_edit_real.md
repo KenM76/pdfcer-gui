@@ -112,7 +112,7 @@ a check that let them drift would click one tab and assert about another.
 Raised by the `edit_text` apply arm from the engine's own `EditReport`. It is
 the observable half of `Pass 119.0`: the prose disclosure goes to the status
 row for the operator, and this goes to the channel for a check.
-The status bar's decline slot, as `app::status::decline` publishes it.
+The status bar's decline slot, as `pdfcer_gui_statusbar::decline` publishes it.
 
 This is a SECOND COPY of a string, and nothing enforces the pair.
 

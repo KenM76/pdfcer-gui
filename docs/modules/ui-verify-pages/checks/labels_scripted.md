@@ -28,5 +28,5 @@ red: the reopened window reads `ranges=0` and offers no Remove button.
 
 - Pixels: the captions and the page box text.
 - Typing a label into the page box (its resolution is unit-tested in
-  `app::status::page_box`).
+  `pdfcer_gui_statusbar::page_box`).
 - Prefix and start fields, and the rail-pick scope.

@@ -1,4 +1,4 @@
-# `app::status::disclosure` — the three rule-4 lines in the status bar
+# `crate::disclosure` — the three rule-4 lines in the status bar
 
 
 > The left half carries four things, and only the first is the narrator. The

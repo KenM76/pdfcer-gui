@@ -182,7 +182,7 @@ the obvious stops being read*.
 
 # Why the sentence travels as a note and not as a decline
 
-`app::status::decline` is written by the one dispatcher and read by the one
+`pdfcer_gui_statusbar::decline` is written by the one dispatcher and read by the one
 bar; `record_notes` is the channel already used for *"a limit with nowhere
 else to be said"* — `canvas::interact` raises one from the canvas when a
 caret cannot be placed, which is the identical shape: no edit happened, no

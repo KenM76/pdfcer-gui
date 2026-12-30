@@ -1,4 +1,4 @@
-# `app::status::decline::record` — every writer of the decline slot
+# `crate::decline::record` — every writer of the decline slot
 
 **The recording half of [`super`].**
 

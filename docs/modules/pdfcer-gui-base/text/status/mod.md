@@ -1,7 +1,7 @@
 # `text::status` — every string the status bar shows
 
 One area of the catalog described in [`crate::text`]'s header, and the
-sole consumer is [`crate::app::status`]. Nothing here is read by the
+sole consumer is [`pdfcer_gui_statusbar`]. Nothing here is read by the
 ribbon: the status bar **mirrors** three View-tab commands under
 amendment P1a (`RIBBON_IA.md` §2), and a mirror is a second surface for
 one command, not a second command.
@@ -27,7 +27,7 @@ de-duplicated into a shared constant:
 **Both entries are now true**, and the wording being identical to the
 ribbon's is what made fixing them one edit rather than two. The action
 behind them raises `Action::ZoomTo(1.0)` (see the section of
-[`crate::app::status`]'s module docs for that half), and the chord they
+[`pdfcer_gui_statusbar`]'s module docs for that half), and the chord they
 name has one owner (see [`crate::app::keyboard`]'s section for this
 one). The same holds for the three mirrored fit tooltips: each is now
 word-for-word its `crate::text::commands` twin, chord included.
@@ -42,7 +42,7 @@ they are here by the rule rather than by the gate, which is the
 distinction that file's own header draws.
 
 They are also the reason
-[`crate::app::status::tests::every_glyph_the_status_bar_draws_has_a_glyph`]
+[`pdfcer_gui_statusbar::tests::every_glyph_the_status_bar_draws_has_a_glyph`]
 exists, and **that test has already paid for itself**. This file was
 written with the obvious glyphs — `◀` `▶` for the page steps and `▸` `▾`
 for the disclosure — and every one of the four is **missing from egui's
@@ -77,7 +77,7 @@ font set does carry, measured rather than assumed, is `⏴ ⏵ ⏶ ⏷ ‹ › �
 ### `mod diagnostics`
 
 Re-exported whole, on [`selection`]'s precedent: a catalog area is keyed
-by the consumer it serves — here `app::status::notes` and nothing else —
+by the consumer it serves — here `pdfcer_gui_statusbar::notes` and nothing else —
 so no call site changed and `t::diagnostics_clean` resolves where it always
 did.
 
@@ -103,7 +103,7 @@ Two properties, and both are load-bearing:
   surgery into the product, and the one further from the code is the
   one on screen. So this asserts *containment*, which is the mechanical
   form of "we added framing and changed nothing".
-- **One line.** `crate::app::status` draws this inside a row whose
+- **One line.** `pdfcer_gui_statusbar` draws this inside a row whose
   height may not vary (R128), eliding what does not fit. A newline
   would defeat that from the string side, where no layout assertion is
   looking — the label wraps, the row grows, and the page re-fits itself
@@ -130,7 +130,7 @@ harmless:
    and the operator gets one line to tell them apart — the same
    property [`the_two_page_box_notes_read_differently`] defends for the
    page box's pair.
-4. **One line.** `crate::app::status` draws these inside a row whose
+4. **One line.** `pdfcer_gui_statusbar` draws these inside a row whose
    height may not vary (R128), eliding what does not fit. A newline
    would defeat that from the string side, where no layout assertion is
    looking.
@@ -193,12 +193,12 @@ not the other for as long as it did.
 
 It is the only place the operator can learn that typing does not
 navigate, and that property is the reason the control is usable at
-all — see `crate::app::status`.
+all — see `pdfcer_gui_statusbar`.
 
 ### `mod waiting`
 
 A catalog area is keyed by the **consumer** it serves, not by the file it
-happens to live in, and `crate::app::status::selected` is the one consumer
+happens to live in, and `pdfcer_gui_statusbar::selected` is the one consumer
 of every one of these. `t::selection_one` therefore resolves from this
 module whatever file the sentence lives in: no call site in this crate
 should have to move when a catalog area is reorganised internally.
@@ -224,7 +224,7 @@ them, unmodified. This function contributes three things and nothing else:
    because nothing in this workspace installs a font of its own. Every
    one of those sentences renders `□` today, on the panel and in this
    bar. That is defect D2's shape and it is
-   [`crate::app::status::tests::every_glyph_the_status_bar_draws_has_a_glyph`]
+   [`pdfcer_gui_statusbar::tests::every_glyph_the_status_bar_draws_has_a_glyph`]
    that caught it, on its third sighting of the same hazard.
 
    The forms catalog is not corrected here because the convention is
@@ -242,7 +242,7 @@ them, unmodified. This function contributes three things and nothing else:
    open with *"This shape…"* / *"This point…"* — deictic words that are
    unambiguous at the moment of the drag and unanchored a minute later.
 3. **A single space between sentences**, matching the way
-   [`crate::app::status`] joins the two form-fill notes into its one row.
+   [`pdfcer_gui_statusbar`] joins the two form-fill notes into its one row.
    Not [`diagnostics_join`]'s `·`: that separator exists because the
    render notes are independent *fragments*, and these are whole
    sentences with their own full stops.
@@ -428,7 +428,7 @@ exactly reversible).
 
 **Identical to `crate::text::commands::view_zoom_actual`'s label**, on
 purpose — see this module's header for why a mirror repeats rather than
-paraphrases, and [`crate::app::status`]'s section for why the claim it
+paraphrases, and [`pdfcer_gui_statusbar`]'s section for why the claim it
 makes is not yet true.
 
 ### `fn fit_actual_size_tooltip`
@@ -684,7 +684,7 @@ corrected about twice.
 
 **It does not name the percentage.** The zoom readout is three controls to
 the right on the same bar, showing exactly the number the zoom stopped at,
-and `app::status::decline`'s header makes this same ruling for the
+and `pdfcer_gui_statusbar::decline`'s header makes this same ruling for the
 raster-ceiling-clamped region zoom: the framing verb carries the *clamped*
 scale, so the readout states the truth on the same frame. A number repeated
 in a sentence beside the control that already shows it is a number that can

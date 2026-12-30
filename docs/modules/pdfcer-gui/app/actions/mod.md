@@ -71,7 +71,7 @@ Its header carries the property that makes them a family rather than a
 subject label: **every one of them opens a native file dialog**, so all
 three are `Action`s for the reason [`write`]'s three are *as well as* for
 the funnel's own — and **nothing any of them does is visible on the
-canvas**, so every one of them owes a sentence to `app::status`, which is
+canvas**, so every one of them owes a sentence to `pdfcer_gui_statusbar`, which is
 the exact inverse of [`bookmarks`]' deliberately-silent rename.
 
 `pub` rather than private, unlike [`apply`], because the surface that raises
@@ -164,7 +164,7 @@ to disagree about what "the last edit" means.
 
 It exists because the status bar draws this and must prove it does not grow
 the bar while doing so (R128), and that measurement has to happen in
-`crate::app::status`, which cannot reach a `thread_local` here. Exactly the
+`pdfcer_gui_statusbar`, which cannot reach a `thread_local` here. Exactly the
 reason `crate::panels::forms::edit::plant_fill_disclosure_for_test` exists,
 which is the shape this follows.
 

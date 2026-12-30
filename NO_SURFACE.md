@@ -227,7 +227,7 @@ roll-fed plotter operator is the likely reporter.
 | Window initial and minimum size | 1100 × 800 and 640 × 480 | `lib.rs:223,230` | none |
 | Icon size | 16.0 pt | `icons/mod.rs:171` | none for the 16 itself — it is a size *in points* that the UI-scale setting multiplies through `pixels_per_point` |
 | Icon cache | 512 | `icons/cache.rs:92` | none |
-| Status bar height and row height | 30.0 and 24.0 pt | `app/status.rs:435,516` | none |
+| Status bar height and row height | 30.0 and 24.0 pt | `pdfcer-gui-statusbar` `HEIGHT_PTS`, `ROW_HEIGHT_PTS` | none |
 | Object-tree point rows per part | 200 | `pdfcer-gui-objects/src/lib.rs:47` | none |
 | Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-forms/src/canvas/boxes/editortext.rs:9,12` | none |
 | Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |

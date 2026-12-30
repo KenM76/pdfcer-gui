@@ -1,4 +1,4 @@
-# `app::status::ocrlayer` — what the OCR text layer is showing
+# `crate::ocrlayer` — what the OCR text layer is showing
 
 One line, drawn only while `view.ocr_overlay` is on.
 
