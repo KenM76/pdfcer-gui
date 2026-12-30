@@ -132,7 +132,7 @@ impl LayoutStore {
         };
 
         let loaded = LayoutDocument::load_from_path(&path, fallback, catalog);
-        crate::diag::trace(|| {
+        pdfcer_gui_base::diag::trace(|| {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed.
                 "layout-load path={:?} kind={:?} workspaces={} skipped={} noteworthy={}",
@@ -144,7 +144,7 @@ impl LayoutStore {
             )
         });
         for skip in loaded.report.skips() {
-            crate::diag::trace(|| {
+            pdfcer_gui_base::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed.
                     "layout-skip {skip}"
@@ -308,7 +308,7 @@ impl LayoutStore {
             Ok(()) => {
                 self.saves += 1;
                 self.save_error = None;
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
                         "layout-save path={:?} workspaces={} n={}",
@@ -320,7 +320,7 @@ impl LayoutStore {
             }
             Err(error) => {
                 let rendered = error.to_string();
-                crate::diag::trace(|| {
+                pdfcer_gui_base::diag::trace(|| {
                     format!(
                         // ui-text-exempt: diagnostic trace, never displayed.
                         "layout-save-failed path={path:?} error={rendered}"

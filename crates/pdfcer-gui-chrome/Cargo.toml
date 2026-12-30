@@ -1,0 +1,23 @@
+# pdfcer-gui-chrome: the shell's chrome as values — the ribbon's tabs and the
+# command lists the manifest checks against, where and when the dock layout is
+# written to disk, and pdfcer's own canvas cursors. `pdfcer-gui` assembles the
+# manifest from these and re-exports the dock file at `app::persistence` and
+# the cursors at `canvas::cursor`.
+#
+# Depends on base, never on `pdfcer-gui`.
+[package]
+name = "pdfcer-gui-chrome"
+description = "The pdfcer-gui ribbon tabs, dock-layout file and canvas cursors."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+egui.workspace = true
+# egui-shell: the ribbon's `Tab`, `Group` and `Item`, and the `LayoutDocument`
+# the dock file holds.
+egui-shell.workspace = true
+# pdfcer-settings: where the dock file lives.
+pdfcer-settings.workspace = true

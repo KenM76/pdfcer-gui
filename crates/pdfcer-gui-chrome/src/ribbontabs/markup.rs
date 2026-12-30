@@ -3,10 +3,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/markup.md`.
 
 use super::{command, group, icon_only, large};
-use crate::text::ribbon;
 use egui_shell::manifest::{Item, Tab};
+use pdfcer_gui_base::text::ribbon;
 
-use crate::modecapability::EDIT_CONTENT_CONDITION as EDIT_CONTENT;
+use pdfcer_gui_base::modecapability::EDIT_CONTENT_CONDITION as EDIT_CONTENT;
 
 /// The Markup tab.
 pub fn tab() -> Tab {
@@ -193,7 +193,7 @@ pub fn tab() -> Tab {
             // ---------------------------------------------------------------
             super::group_two_rows(
                 "arrange",
-                crate::text::arrange::group_arrange(),
+                pdfcer_gui_base::text::arrange::group_arrange(),
                 [
                     command("markup.bring_to_front"),
                     command("markup.bring_forward"),

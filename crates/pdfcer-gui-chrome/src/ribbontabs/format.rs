@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/format.md`.
 
 use super::{command, group};
-use crate::text::ribbon;
 use egui_shell::manifest::{Item, Tab};
+use pdfcer_gui_base::text::ribbon;
 
 /// The condition, published by the application each frame, under which the
 /// Format tab appears.

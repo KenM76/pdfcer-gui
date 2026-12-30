@@ -420,7 +420,7 @@ pub fn apply(ctx: &egui::Context, wanted: Option<Shape>) {
     };
 
     if LAST_APPLIED.swap(size, Ordering::Relaxed) != size {
-        crate::diag::trace(move || match wanted {
+        pdfcer_gui_base::diag::trace(move || match wanted {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             None => "cursor-custom off".to_owned(),
             Some(shape) => format!(

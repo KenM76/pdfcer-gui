@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/pages.md`.
 
 use super::{command, group, icon_only, large};
-use crate::text::ribbon;
 use egui_shell::manifest::Tab;
+use pdfcer_gui_base::text::ribbon;
 
 /// The Pages tab.
 pub fn tab() -> Tab {

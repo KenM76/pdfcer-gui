@@ -10,8 +10,8 @@ use crate::app::state::OpenDoc;
 use crate::canvas::measure::MeasureKind;
 use crate::canvas::tool::CanvasTool;
 use crate::shell::menus::MenuHost;
-use crate::text::tool as t;
-use crate::text::toolstatus as ts;
+use crate::text::{tool as t, toolstatus as ts};
+use pdfcer_gui_measure::text::tool::measure_instruction;
 
 /// The height the right dock reserves for the strip, in points.
 pub const BANNER_HEIGHT_PTS: f32 = 26.0;
@@ -193,14 +193,14 @@ fn sentence(
         CanvasTool::Measure(MeasureKind::Perimeter) => (perimeter_stage(ctx, doc), None),
         CanvasTool::Measure(MeasureKind::Area) => (area_stage(ctx, doc), None),
         CanvasTool::Measure(MeasureKind::Circular) => (circular_stage(ctx, doc), None),
-        CanvasTool::Measure(kind) => (t::measure_instruction(kind).to_owned(), None),
+        CanvasTool::Measure(kind) => (measure_instruction(kind).to_owned(), None),
     }
 }
 
 /// The perimeter tool's live sentence: the instruction before the first click,
 /// the running total after it.
 fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
-    let instruction = || t::measure_instruction(MeasureKind::Perimeter).to_owned();
+    let instruction = || measure_instruction(MeasureKind::Perimeter).to_owned();
     let Some(st) = crate::canvas::measure::read(ctx) else {
         return instruction();
     };
@@ -225,7 +225,7 @@ fn perimeter_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
 /// enclosed area from then on, as `DimensionKind::display_on` states it under
 /// the page's `/UserUnit` (squared).
 fn area_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
-    let instruction = || t::measure_instruction(MeasureKind::Area).to_owned();
+    let instruction = || measure_instruction(MeasureKind::Area).to_owned();
     let Some(st) = crate::canvas::measure::read(ctx) else {
         return instruction();
     };
@@ -249,11 +249,11 @@ fn area_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
 /// click, the count and the current fit after it.
 fn circular_stage(ctx: &egui::Context, doc: &OpenDoc) -> String {
     let Some(st) = crate::canvas::measure::read(ctx) else {
-        return t::measure_instruction(MeasureKind::Circular).to_owned();
+        return measure_instruction(MeasureKind::Circular).to_owned();
     };
     let picked = st.circular.point_count();
     if picked == 0 {
-        return t::measure_instruction(MeasureKind::Circular).to_owned();
+        return measure_instruction(MeasureKind::Circular).to_owned();
     }
     let Some(fit) = st.circular.fit() else {
         return t::measure_circular_needs_more(picked);

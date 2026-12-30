@@ -3290,6 +3290,7 @@ dependencies = [
  "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
+ "pdfcer-gui-chrome",
  "pdfcer-gui-compare",
  "pdfcer-gui-docprops",
  "pdfcer-gui-export",
@@ -3476,6 +3477,16 @@ dependencies = [
  "pdfcer-gui-prefs",
  "pdfcer-gui-treedrop",
  "pdfcer-model",
+]
+
+[[package]]
+name = "pdfcer-gui-chrome"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-gui-base",
+ "pdfcer-settings",
 ]
 
 [[package]]
@@ -4016,6 +4027,13 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "egui-shell",
+]
+
+[[package]]
+name = "pdfcer-gui-xcut"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-core",
 ]
 
 [[package]]

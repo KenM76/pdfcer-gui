@@ -8,9 +8,9 @@ use pdfcer_vector::snap::SnapKind;
 use super::circpick::CircularOutputs;
 use super::pick::PickOrigin;
 use super::{MeasureKind, MeasureState, read, store};
+use crate::measure::place::Placing;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::editactions::DimensionAction;
-use pdfcer_gui_base::measure::place::Placing;
 
 /// **The circular pick set that is ready to become a dimension**, or `None`.
 fn pending(ctx: &egui::Context, armed: Option<MeasureKind>) -> Option<MeasureState> {

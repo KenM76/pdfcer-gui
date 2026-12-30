@@ -5,8 +5,8 @@
 //! Both share [`super::state::MeasureState::two_lines`]: a kind switch clears
 //! it, so one tool never inherits the other's half-picked pair.
 
+use crate::measure::place::Placing;
 use pdfcer_dimension::{CentreLineRefusal, TwoLinePlacement};
-use pdfcer_gui_base::measure::place::Placing;
 use pdfcer_vector::Point;
 use pdfcer_vector::linepick::{TwoLineRelation, pick_line_in_page};
 

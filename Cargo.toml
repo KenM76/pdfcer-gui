@@ -136,6 +136,10 @@ members = [
     "crates/pdfcer-gui-compare",
     # pdfcer-gui-tags — the Tags panel; above base.
     "crates/pdfcer-gui-tags",
+    # pdfcer-gui-xcut — the cross-cutting coverage matrix; engine only.
+    "crates/pdfcer-gui-xcut",
+    # pdfcer-gui-chrome — the ribbon tabs, the dock file and the canvas cursor; above base.
+    "crates/pdfcer-gui-chrome",
     # pdfcer-gui-settings — the Settings window; above base and files.
     "crates/pdfcer-gui-settings",
     # pdfcer-gui-shelldialogs — password, unsaved, diagnostics; above base.

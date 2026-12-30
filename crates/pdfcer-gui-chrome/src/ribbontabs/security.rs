@@ -4,14 +4,14 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/security.md`.
 
 use super::{command, group, large};
-use crate::text::ribbon;
 use egui_shell::manifest::Tab;
+use pdfcer_gui_base::text::ribbon;
 
-use crate::modecapability::EDIT_CONTENT_CONDITION as EDIT_CONTENT;
+use pdfcer_gui_base::modecapability::EDIT_CONTENT_CONDITION as EDIT_CONTENT;
 
 /// The Security tab.
 pub fn tab() -> Tab {
-    Tab::new("security", crate::text::security::tab_security())
+    Tab::new("security", pdfcer_gui_base::text::security::tab_security())
         .with_icon("lock")
         .with_question(ribbon::question_security())
         .with_groups([
@@ -21,7 +21,7 @@ pub fn tab() -> Tab {
             // ---------------------------------------------------------------
             group(
                 "security",
-                crate::text::protect::group_file_security(),
+                pdfcer_gui_base::text::protect::group_file_security(),
                 [
                     large("file.purge_password_values"),
                     large("file.encrypt"),
@@ -79,7 +79,7 @@ pub fn tab() -> Tab {
             // ---------------------------------------------------------------
             group(
                 "trust",
-                crate::text::protect::group_trust(),
+                pdfcer_gui_base::text::protect::group_trust(),
                 [
                     large("file.trust_web_sites"),
                     command("file.trust_ask_files"),

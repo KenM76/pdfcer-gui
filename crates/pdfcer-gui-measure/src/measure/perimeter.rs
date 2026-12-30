@@ -8,8 +8,8 @@ use egui::Pos2;
 use pdfcer_dimension::DimensionKind;
 use pdfcer_vector::Point;
 
+use crate::measure::place::Placing;
 use pdfcer_gui_base::canvasmapping::PageMapping;
-use pdfcer_gui_base::measure::place::Placing;
 
 use super::state::MeasureState;
 

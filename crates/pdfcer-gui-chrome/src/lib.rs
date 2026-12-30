@@ -1,0 +1,19 @@
+//! # `pdfcer-gui-chrome` — the shell's chrome as values
+//!
+//! The ribbon's tabs and the command lists the manifest checks against, the
+//! dock layout's file, and pdfcer's own canvas cursors. `pdfcer-gui`
+//! assembles the manifest from [`ribbontabs`] and [`commandregisters`].
+
+#![forbid(unsafe_code)]
+
+/// pdfcer's own crosshair and I-beam cursors, supplied to the OS.
+pub mod cursor;
+
+/// Where and when the dock layout is written to disk.
+pub mod dockpersist;
+
+/// The planned, directed and tab-scoped command lists the manifest checks against.
+pub mod commandregisters;
+
+/// Nine of the ribbon's tabs, as `egui_shell` values.
+pub mod ribbontabs;

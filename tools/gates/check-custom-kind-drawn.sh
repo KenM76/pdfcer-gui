@@ -238,7 +238,7 @@ RS
 fi
 
 # The View tab stays in the app; the other tabs are in the base crate.
-MDIR="crates/pdfcer-gui/src/shell/manifest crates/pdfcer-gui-base/src/ribbontabs"
+MDIR="crates/pdfcer-gui/src/shell/manifest crates/pdfcer-gui-chrome/src/ribbontabs"
 TREE="crates/pdfcer-gui/src"
 
 echo "check-custom-kind-drawn: checking every Item::custom kind has a renderer…"

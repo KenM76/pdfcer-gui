@@ -16,7 +16,7 @@ pub mod keys;
 mod rail_tests;
 mod view;
 
-use pdfcer_gui_base::ribbontabs::{
+use pdfcer_gui_chrome::ribbontabs::{
     clipboard, command, edit, file, format, forms, group, group_two_rows, icon_only, markup,
     measure, pages, security, tools,
 };
@@ -499,7 +499,7 @@ fn navigation_and_stacking_chords(shell: Shell) -> Shell {
         .with_binding("Ctrl+3", "mode.edit")
 }
 
-pub use pdfcer_gui_base::ribbontabs::{
+pub use pdfcer_gui_chrome::ribbontabs::{
     ACROBAT_AVAILABLE, COLOUR_SWATCH, DELETE_PERMITTED, FONT_COLOUR, FONT_FACE, FONT_SIZE,
     FORM_LOOK, MARKUP_DASH, MARKUP_ENDINGS, MARKUP_FILL, MARKUP_OPACITY, MARKUP_STROKE,
     MARKUP_WIDTH, OCR_BLEND, RECENT_FILES, SELECTION_ACTIONABLE, SELECTION_ANY, WORD_GAP,
@@ -631,7 +631,7 @@ pub const CUSTOM_BACKED: &[(&str, &str, &str)] = &[
 // header for the seam and for why their tests deliberately stayed behind.
 // ===========================================================================
 
-use pdfcer_gui_base::commandregisters as registers;
+use pdfcer_gui_chrome::commandregisters as registers;
 
 pub use registers::{DIRECTED, PLANNED, TAB_SCOPED};
 

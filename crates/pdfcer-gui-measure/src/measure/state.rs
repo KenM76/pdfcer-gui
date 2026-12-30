@@ -13,7 +13,7 @@ use pdfcer_vector::Point;
 use super::MeasureKind;
 use super::pick::{CircularPick, LinearPick, LinearPickMode, TwoLinePick};
 use super::scale::ScalePick;
-use pdfcer_gui_base::measure::place::Placing;
+use crate::measure::place::Placing;
 
 /// The outcome of resolving a click on the active snap candidate
 /// ([`MeasureState::resolve_click`], ui-spec §2.3).

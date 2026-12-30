@@ -1,3 +1,5 @@
+//! # `pdfcer-gui-xcut` — the GUI's cross-cutting coverage matrix
+//!
 //! The GUI's cross-cutting coverage matrix: for every engine
 //! [`ObjectKind`] and every GUI operation, what the operator gets.
 //!
@@ -9,6 +11,8 @@
 //!
 //! The engine's half is its own generated `docs/cross-cutting.md`, keyed by
 //! the same [`ObjectKind::id`].
+
+#![forbid(unsafe_code)]
 
 pub mod ops;
 

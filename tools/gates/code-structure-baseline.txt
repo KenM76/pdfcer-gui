@@ -95,7 +95,7 @@ fn crates/egui-shell/src/tabstrip/mod.rs::strip
 fn crates/egui-shell/src/theme/mod.rs::dark
 fn crates/egui-shell/src/theme/mod.rs::write_style
 fn crates/pdfcer-gui-base/src/anchormarks.rs::draw_anchors
-fn crates/pdfcer-gui-base/src/cursor.rs::render_ibeam
+fn crates/pdfcer-gui-chrome/src/cursor.rs::render_ibeam
 fn crates/pdfcer-gui-base/src/declined/fresh.rs::still_true
 fn crates/pdfcer-gui-base/src/declined/line.rs::line
 fn crates/pdfcer-gui-base/src/dialoghost.rs::footer
@@ -109,7 +109,7 @@ fn crates/pdfcer-gui-base/src/icons/svg/mod.rs::rasterize_with
 fn crates/pdfcer-gui-base/src/icons/svg/path.rs::arc_to_cubics
 fn crates/pdfcer-gui-base/src/icons/svg/path.rs::parse_path_data
 fn crates/pdfcer-gui-annots/src/markupswatch.rs::show
-fn crates/pdfcer-gui-base/src/measure/pick.rs::dimension_preview_segments
+fn crates/pdfcer-gui-measure/src/measure/pick.rs::dimension_preview_segments
 fn crates/pdfcer-gui-base/src/notepopupmodel.rs::notes_on
 fn crates/pdfcer-gui-base/src/objectsummary.rs::describe_object
 fn crates/pdfcer-gui-base/src/opendoc.rs::assemble
@@ -120,11 +120,11 @@ fn crates/pdfcer-gui-base/src/rail.rs::show
 fn crates/pdfcer-gui-base/src/railmanifest.rs::groups
 fn crates/pdfcer-gui-base/src/renderworker.rs::render_on_worker
 fn crates/pdfcer-gui-base/src/renderworker.rs::spawn
-fn crates/pdfcer-gui-base/src/ribbontabs/edit.rs::tab
-fn crates/pdfcer-gui-base/src/ribbontabs/file.rs::tab
-fn crates/pdfcer-gui-base/src/ribbontabs/format.rs::tab
-fn crates/pdfcer-gui-base/src/ribbontabs/markup.rs::tab
-fn crates/pdfcer-gui-base/src/ribbontabs/pages.rs::tab
+fn crates/pdfcer-gui-chrome/src/ribbontabs/edit.rs::tab
+fn crates/pdfcer-gui-chrome/src/ribbontabs/file.rs::tab
+fn crates/pdfcer-gui-chrome/src/ribbontabs/format.rs::tab
+fn crates/pdfcer-gui-chrome/src/ribbontabs/markup.rs::tab
+fn crates/pdfcer-gui-chrome/src/ribbontabs/pages.rs::tab
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::detail
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::row
 fn crates/pdfcer-gui-base/src/snapmark.rs::snap_marker_shapes

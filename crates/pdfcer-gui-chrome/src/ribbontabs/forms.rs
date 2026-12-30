@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/forms.md`.
 
 use super::{command, group};
-use crate::text::ribbon;
 use egui_shell::manifest::{Item, Tab};
+use pdfcer_gui_base::text::ribbon;
 
 /// The Forms tab.
 pub fn tab() -> Tab {

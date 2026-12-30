@@ -1,0 +1,17 @@
+# pdfcer-gui-xcut: the GUI's cross-cutting coverage matrix over the engine's
+# object kinds. Each GUI operation is one exhaustive match, so a kind the
+# engine adds fails this crate's build until every operation has decided it;
+# its tests keep `docs/cross-cutting.md` equal to the matrix.
+#
+# Nothing depends on it; it depends on the engine alone.
+[package]
+name = "pdfcer-gui-xcut"
+description = "The pdfcer-gui cross-cutting coverage matrix."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }

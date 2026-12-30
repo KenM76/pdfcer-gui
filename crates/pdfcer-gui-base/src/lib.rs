@@ -77,8 +77,6 @@ pub mod rasterstrategy;
 /// Rendered pixmaps into egui textures, and what each upload is a picture of.
 pub mod raster;
 
-pub mod ribbontabs;
-
 /// A string the operator typed that must never reach a log. Lives in
 /// `pdfcer-gui-foundation`, beneath the feature crates that carry one.
 pub use pdfcer_gui_foundation::secret;
@@ -169,26 +167,14 @@ pub mod groupaction;
 /// The link verbs as actions.
 pub mod linkaction;
 
-/// Where and when the dock layout is written to disk.
-pub mod dockpersist;
-
 /// A dialog is an OS window: the viewport host, its fit and its placement.
 pub mod dialoghost;
 
 /// Which parts of a rendered print sheet actually carry ink.
 pub use pdfcer_gui_print::printink;
 
-/// pdfcer's own crosshair and I-beam cursors, supplied to the OS.
-pub mod cursor;
-
-/// The measure tools' pick state machines and scale entry.
-pub mod measure;
-
 /// The eight resize grips plus move, their hit test and their cursors.
 pub mod handles;
-
-/// The planned, directed and tab-scoped command lists the manifest checks against.
-pub mod commandregisters;
 
 /// One colour control with three honest states: set, mixed, and none.
 pub mod colourpick;
@@ -476,8 +462,6 @@ pub mod scrolltarget;
 
 /// An annotation the operator has selected on the canvas: which one, and where its outline sits..
 pub mod annotselection;
-/// The GUI cross-cutting coverage matrix over the engine's object kinds.
-pub mod xcut;
 
 /// The canvas selection: the chosen objects, the rung they were chosen at, their cached outlines, and the selected annotation..
 pub mod selectionstate;

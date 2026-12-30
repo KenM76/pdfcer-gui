@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/measure.md`.
 
 use super::{command, group, large};
-use crate::text::ribbon;
 use egui_shell::manifest::Tab;
+use pdfcer_gui_base::text::ribbon;
 
 /// The Measure tab.
 pub fn tab() -> Tab {

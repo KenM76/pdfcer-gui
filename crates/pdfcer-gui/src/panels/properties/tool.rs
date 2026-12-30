@@ -8,9 +8,9 @@ use pdfcer_gui_base::entry;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::measure::MeasureKind;
-use crate::canvas::tool::CanvasTool;
+use crate::canvas::{measure::MeasureKind, tool::CanvasTool};
 use crate::text::tool as t;
+use pdfcer_gui_measure::text::tool::measure_point_origin;
 
 /// The region the whole section publishes when it has drawn anything.
 pub const REGION: &str = "properties.tool"; // ui-text-exempt: trace region name, never displayed
@@ -299,7 +299,7 @@ fn measure_points(ui: &mut Ui, ctx: &egui::Context) {
     for (index, point) in points.iter().enumerate() {
         let label = t::measure_point_row(
             index + 1,
-            t::measure_point_origin(point.origin),
+            measure_point_origin(point.origin),
             point.at.x,
             point.at.y,
         );

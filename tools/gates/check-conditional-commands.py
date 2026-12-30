@@ -7,7 +7,7 @@ THE PROPERTY ASSERTED
 
 Every command the catalog (`crates/pdfcer-gui/src/shell/commands/catalog/`)
 registers under a `#[cfg(...)]` is named in the built-in manifest only with
-its capability: `.provided_by("...")` in `pdfcer-gui-base/src/ribbontabs/`,
+its capability: `.provided_by("...")` in `pdfcer-gui-chrome/src/ribbontabs/`,
 and `capability: "..."` in its mirror `built_in.ron`.
 
 WHY
@@ -30,7 +30,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(ROOT, "crates", "pdfcer-gui", "src", "shell", "commands", "catalog")
 MANIFEST = os.path.join(ROOT, "crates", "pdfcer-gui", "src", "shell", "ron", "built_in.ron")
-TABS = os.path.join(ROOT, "crates", "pdfcer-gui-base", "src", "ribbontabs")
+TABS = os.path.join(ROOT, "crates", "pdfcer-gui-chrome", "src", "ribbontabs")
 # A builder item in the Rust manifest: `command("id")`, `large("id")`, ...
 TAB_ITEM = re.compile(r'\b[a-z_]+\(\s*"([a-z0-9_]+\.[a-z0-9_.]+)"\s*\)(\.provided_by\()?')
 

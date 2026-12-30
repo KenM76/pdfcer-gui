@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/clipboard.md`.
 
 use super::large;
-use crate::text::ribbon;
 use egui_shell::manifest::{Item, Tab};
+use pdfcer_gui_base::text::ribbon;
 
 /// The condition a verb that changes the document is shown under: Review and
 /// Edit, where markup may be authored. Copy changes nothing, so it has none.

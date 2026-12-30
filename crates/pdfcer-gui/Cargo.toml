@@ -320,6 +320,9 @@ pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-compare = { path = "../pdfcer-gui-compare" }
 # pdfcer-gui-tags: the Tags panel, re-exported at `panels::tags`.
 pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
+# pdfcer-gui-chrome: the ribbon tabs and command lists the manifest is built
+# from, the dock file at `app::persistence` and the cursors at `canvas::cursor`.
+pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 # pdfcer-gui-settings: the Settings window, re-exported at `dialogs::settings`.
 pdfcer-gui-settings = { path = "../pdfcer-gui-settings" }
 # pdfcer-gui-outward: links leaving the document, their prompts and the Acrobat hand-over.

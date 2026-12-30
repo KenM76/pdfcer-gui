@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/file.md`.
 
 use super::{command, group, large};
-use crate::text::ribbon;
 use egui_shell::manifest::{Item, Tab};
+use pdfcer_gui_base::text::ribbon;
 
 /// The File tab.
 pub fn tab() -> Tab {

@@ -8593,6 +8593,16 @@ Remedy (to be built):
 
 **Awaiting:** Ken. Only Ken closes this row.
 
+**Extension, Ken, 2026-12-29, verbatim:** *"Keep going with the crating until there is nothing left that makes sense to crate."*
+
+Expected behaviour (engineering reading, the librarian's wording of the dispatcher's reading): the crate-split work no longer stops at the 40,000-line cap. It continues until what remains in the app crate and the base crate is wiring or genuinely shared, and each remaining unsplit piece has a written reason (recorded where the crate-size baseline lives or in `DESIGNS.md`).
+
+**Extension status:** OPEN, in progress. A base-crate batch (42,577 to 39,669 production lines) is uncommitted and under full verification; a read-only survey of what is left is in progress.
+
+**Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason.
+
+**Awaiting:** the survey, the remaining splits, then Ken. Only Ken closes this row.
+
 ---
 
 ## O483 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — A setting for how long a flick glides before it stops

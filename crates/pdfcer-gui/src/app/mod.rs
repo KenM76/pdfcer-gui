@@ -97,10 +97,10 @@ pub use pdfcer_gui_docprops::rc4;
 pub mod unlock;
 /// The Edit ▸ Content word-gap slider; reports a ratio on release.
 mod wordgapband;
-pub use pdfcer_gui_base::dockpersist as persistence;
 /// The **selection filter**, on disk — where it lives, and why it is written
 /// immediately where the dock layout is debounced.
 pub use pdfcer_gui_base::pickstore;
+pub use pdfcer_gui_chrome::dockpersist as persistence;
 
 pub mod prefs;
 /// The documents this operator had open: the capped, persisted list and the

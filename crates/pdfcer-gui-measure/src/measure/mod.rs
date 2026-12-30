@@ -31,16 +31,25 @@ pub use resolve::{Resolved, resolve_hover, snap_point};
 mod lines;
 pub mod perimeter;
 
-pub use pdfcer_gui_base::measure::kind::MeasureKind;
-pub use pdfcer_gui_base::measure::{circpick, pick, scale};
+/// The radius/diameter tool's point set.
+pub mod circpick;
+/// Which dimensioning tool is armed.
+pub mod kind;
+pub use kind::MeasureKind;
+/// The linear and two-line pick machines; re-exports [`circpick`]'s types.
+pub mod pick;
+/// Where a ce dimension lands when the operator clicks to place it.
+pub mod place;
+/// Scale entry, and the dimension-group actions.
+pub mod scale;
 pub mod state;
 
 // ===========================================================================
 // The canvas hosting
 // ===========================================================================
 
+use crate::measure::place::Placing;
 use egui::Pos2;
-use pdfcer_gui_base::measure::place::Placing;
 use pdfcer_vector::Point;
 use pdfcer_vector::snap::SnapCandidate;
 
