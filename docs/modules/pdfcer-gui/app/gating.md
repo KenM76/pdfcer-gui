@@ -24,7 +24,7 @@ is a moment while a capability is a state:
 
 | | mechanism | covers |
 |---|---|---|
-| **refuse** | [`crate::canvas::gesture::press_kind`] returns `None` | anything the operator tries to *start* while in the mode |
+| **refuse** | [`pdfcer_gui_canvas::gesture::press_kind`] returns `None` | anything the operator tries to *start* while in the mode |
 | **retire** | [`PdfcerApp::on_mode_capabilities_changed`] | anything that was *already there* when the mode was entered |
 
 Refusal alone leaves an armed pen drawing a crosshair over a page it
@@ -86,7 +86,7 @@ a mode that forbids it. That is the shape of the whole problem: the
 gesture gate in `canvas::gesture::press_kind` stops anything *new* from
 starting, and cannot by itself retire what was already there.
 
-1. **An armed tool** — see [`crate::canvas::tool::retire_forbidden`],
+1. **An armed tool** — see [`pdfcer_gui_canvas::tool::retire_forbidden`],
    which carries the argument. Its visible symptom is the cursor.
 2. **The selection.** A selection made in Edit outlives the switch,
    because it lives on the document and `MODES_AND_PANELS.md` rule 1

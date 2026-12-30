@@ -186,7 +186,7 @@ trace line has to carry the number a wrong build would get wrong.
 
 ### `enum RunPick`
 
-Two answers and no `Option`, for [`crate::canvas::annotnodes::menu::NodePick`]'s
+Two answers and no `Option`, for [`pdfcer_gui_canvas::annotnodes::menu::NodePick`]'s
 stated reason: *"the pointer was nowhere near a line"* is a real state the
 menu has to render (the row absent, the rest of the object menu intact)
 rather than an error, and an `Option<RunPick>` would let a caller

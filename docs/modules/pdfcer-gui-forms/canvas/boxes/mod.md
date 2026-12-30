@@ -28,7 +28,7 @@ editor cannot promise, how input layers, why the hit test takes no
 tolerance, and the three reasons a field is routed to the panel instead.
 This file is where those three reasons are actually decided
 ([`classify`]), where the geometry is done
-([`crate::canvas::mapping::annot_canvas_rect`], which serves annotation
+([`pdfcer_gui_canvas::mapping::annot_canvas_rect`], which serves annotation
 selection too) and
 where the hit test lives ([`hit`]).
 

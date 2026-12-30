@@ -1,8 +1,8 @@
 # `canvas::widgetdrag` — dragging a form field's box to where it belongs
 
-The third module on the annotation branch of [`crate::canvas::dragroute`]'s
-fork. [`crate::canvas::dimdrag`] answers for a ce dimension,
-[`crate::canvas::annotdrag`] for ordinary markup, and this for a **form
+The third module on the annotation branch of [`pdfcer_gui_canvas::dragroute`]'s
+fork. [`pdfcer_gui_canvas::dimdrag`] answers for a ce dimension,
+[`pdfcer_gui_canvas::annotdrag`] for ordinary markup, and this for a **form
 field's widget** — the box an operator types into.
 
 ## The same defect, one surface along, found by looking for it

@@ -77,7 +77,7 @@ affordance, not content, so it must stay the same apparent size whether the
 operator is zoomed to a whole A1 sheet or to one dimension line. Carried
 from the old shell's own indicator sizing.
 
-`pub(in crate::canvas)` because the perimeter's vertex drag snaps too and
+`pub` because the perimeter's vertex drag snaps too and
 draws the SAME marker at the SAME size. A second constant would be two
 sizes for one affordance, free to
 diverge — and an operator who has learned that a small square means
@@ -90,7 +90,7 @@ correcting one.
 
 It replaced a `page_to_canvas` that stopped after the first hop and handed
 the result straight to `ui.painter()`. Three frames are in play — screen,
-canvas and PDF user (`crate::canvas::mapping`'s header carries the table) —
+canvas and PDF user (`pdfcer_gui_canvas::mapping`'s header carries the table) —
 and `viewer::pdf_space_to_canvas` lands in the **middle** one: y-down, but
 with its origin at the page's top-left corner and **no zoom applied**,
 because `page_device_geometry` is asked for scale `1.0`. The painter speaks
@@ -107,4 +107,4 @@ The second hop is [`PageMapping::to_screen`] — the canvas's own outward
 boundary crossing, the one `canvas::overlay` has always used for selection
 outlines. There is no third conversion here and no arithmetic; if there
 were, it would be the second place in `canvas/` that divides by zoom, which
-`crate::canvas::mapping`'s header forbids.
+`pdfcer_gui_canvas::mapping`'s header forbids.

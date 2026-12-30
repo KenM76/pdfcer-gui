@@ -107,7 +107,7 @@ Returns the selection a freshly opened gallery should show:
   reason this is a resolve and not a clone.
 
 The `fallback` argument is the gallery's own default
-([`crate::canvas::textannot::DEFAULT_STAMP`]); it is passed rather than
+([`pdfcer_gui_canvas::textannot::DEFAULT_STAMP`]); it is passed rather than
 read here so this module does not acquire an opinion about what the
 default should be.
 
@@ -123,4 +123,4 @@ two apart; the operator has nothing to be told.
 It is also not the gallery's operator copy: that is allowed to be
 reworded on a Tuesday and is translatable in principle. Same rule and
 same reason as `StampSize::trace_token` and
-[`crate::canvas::stampfit::trace_token`].
+[`pdfcer_gui_canvas::stampfit::trace_token`].

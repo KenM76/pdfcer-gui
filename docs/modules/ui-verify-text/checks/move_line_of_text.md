@@ -77,7 +77,7 @@ the same line reports `n=9`.
 
 | line | question it answers | who writes it |
 |---|---|---|
-| `canvas-move-declined` | did the gesture reach the move rules, and refuse for the reason this check is about? | `crate::canvas::moving`, holding `&OpenDoc` |
+| `canvas-move-declined` | did the gesture reach the move rules, and refuse for the reason this check is about? | `pdfcer_gui_canvas::moving`, holding `&OpenDoc` |
 | `canvas-decline-recorded` | did the refusal's **sentence** cross the `Action` boundary and reach the store? | `crate::app::status::decline::canvas`, holding `&mut` |
 | `status-group:decline` | was it **drawn**, on a frame, where he could read it? | `crate::app::status::disclosure` |
 
@@ -111,7 +111,7 @@ truth in its own failure message.
 A check that has never been seen to fail is not evidence.
 
 1. **Copy the file aside first.**
-   `cp crates/pdfcer-gui/src/canvas/moving/mod.rs $SCRATCH/moving.rs.bak`.
+   `cp crates/pdfcer-gui-canvas/src/moving/mod.rs $SCRATCH/moving.rs.bak`.
    **Never `git checkout` to undo it** — this project runs parallel tracks
    and that discards another track's uncommitted work.
 2. **Plant the silence Ken reported**: in `Refusal::worded`, change

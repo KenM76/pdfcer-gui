@@ -71,7 +71,7 @@ one of the reasons it is not docked.
 Escape is the interesting one, because three surfaces want it: a canvas
 drag in flight wants to abandon itself, the selection ladder wants to
 ascend a rung, and this bar wants to close. There is no arbitration code,
-and there does not need to be — `crate::canvas::interact` already reads
+and there does not need to be — `pdfcer_gui_canvas::interact` already reads
 Escape as `!ctx.text_edit_focused() && …`, so while the operator is typing
 here the canvas is not offered the key at all. This file takes it only
 under the same condition, from the other side.
@@ -417,7 +417,7 @@ Call it from `PdfcerApp::ui` **after** the canvas and **before** the modal
 dialogs. Both halves are ordering decisions:
 
 - **after the canvas**, because the box is positioned from the canvas
-  viewport's own rect, which `crate::canvas::show` records through
+  viewport's own rect, which `pdfcer_gui_canvas::show` records through
   `zoom::remember_frame` as the last thing it does. Drawing first would
   position this frame's box from last frame's layout, which is visible as a
   one-frame lag every time a dock is resized;

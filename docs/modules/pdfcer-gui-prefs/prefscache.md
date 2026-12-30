@@ -6,7 +6,7 @@ view so they don't constantly redraw with larger files."*
 
 ## A budget only bites if the cache keeps pages that are not on screen
 
-`render::strip::StripRasters::retain` evicts by distance from the current
+`renderstrip::StripRasters::retain` evicts by distance from the current
 page, so the resident set is many times the visible set and the number here
 is what bounds it. That ordering is what makes this preference mean
 anything. A cache whose contents *are* the visible set is not a cache; it is

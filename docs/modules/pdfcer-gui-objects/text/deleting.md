@@ -6,12 +6,12 @@ Source: `crates/pdfcer-gui-objects/src/text/deleting.rs`. The rest of this modul
 
 # `text::deleting` — the sentences a Delete that removed nothing shows
 
-Four of them, for [`crate::canvas::deleting`], plus the rule that decides
+Four of them, for [`pdfcer_gui_canvas::deleting`], plus the rule that decides
 which refusals get one at all.
 
 ## Why four and not eleven
 
-[`crate::canvas::deleting::Refusal`] has eleven variants and seven of them
+[`pdfcer_gui_canvas::deleting::Refusal`] has eleven variants and seven of them
 describe a state the operator put themselves in and can **see** on screen:
 nothing is selected, they are inside an image that has no parts, they are at
 the point rung on a line of text. `canvas::moving::decline` settled the rule

@@ -49,7 +49,7 @@ outlives the scroll-area closure and holds no `Response`, and because
 
 The strip cache answers this for every other page ([`OpenDoc::strip_page_state`]);
 the current page's answer comes from its own two fields, because its raster
-lives in its own slot. See [`crate::render::strip`]'s header on why the
+lives in its own slot. See [`pdfcer_gui_base::renderstrip`]'s header on why the
 split exists.
 
 `None` is unreachable in practice from the one call site — it is only asked

@@ -10,7 +10,7 @@ already drawn**, measured on a real document.
 > rendered and ready to be shown as I scroll. The ones on screen should
 > always take precedence to be rendered first."*
 
-`render::prefetch`'s own tests pin the band's ORDER, which is arithmetic
+`stripschedule::prefetch`'s own tests pin the band's ORDER, which is arithmetic
 over three integers. What they cannot see is whether anything ever calls
 it. Render-ahead is reached down one arm of one `if` in a function that
 runs only on a frame, against a live worker, a real cache and a wall clock,

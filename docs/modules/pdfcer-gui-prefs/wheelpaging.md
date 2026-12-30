@@ -32,7 +32,7 @@ is a dead control.
 
 1. **Ctrl+wheel is untouched.** `egui` routes a modified wheel event to
    `zoom_delta` and contributes nothing to the scroll delta, so zoom is not
-   a case this module has to exclude — it never arrives here. `crate::canvas`
+   a case this module has to exclude — it never arrives here. `pdfcer_gui_canvas`
    owns why that separation must not be broken.
 2. **The control renders only where the choice exists** — R9. Under a
    continuous mode nothing is drawn, rather than a disabled stub explaining

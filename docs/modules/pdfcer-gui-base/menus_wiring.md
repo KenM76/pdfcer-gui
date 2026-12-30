@@ -12,7 +12,7 @@ what a PDF is (R7). This module is pdfcer's answer for the two of the
 four that every menu in this application wants.
 
 It is a module of its own rather than eight lines inside
-[`super::menus::MenuHost::attach_with`] for two reasons, and the second
+[`pdfcer_gui_chrome::menuhost::MenuHost::attach_with`] for two reasons, and the second
 matters more than the first:
 
 1. `menus.rs` is at R2's 1,500-line ceiling, so it has no room for a
@@ -206,7 +206,7 @@ would be asked.
 
 **Executes nothing.** The returned tokens are *intent*; the caller
 dispatches them at the application's one choke point. See
-[`super::menus::MenuHost::attach_with`], which is the only caller and
+[`pdfcer_gui_chrome::menuhost::MenuHost::attach_with`], which is the only caller and
 which owns the frame-ordering account for `conditions`.
 
 The `&mut` bindings are what the shell's builder asks for

@@ -11,7 +11,7 @@ means. This file holds the **vocabulary that state is made of**:
 Every type here is `Copy`, none of them owns anything, none of them has a
 method that mutates, and — the point of the split — **none of them can name
 a place on the screen**. The parent re-exports all four, so
-`crate::canvas::selection::SelectionLevel` is still the path every caller
+`pdfcer_gui_canvas::selection::SelectionLevel` is still the path every caller
 uses; the file boundary is for the reader, not for the type system.
 
 ## Selection is an identity, not a position
@@ -103,7 +103,7 @@ asked for: double-click descends, Escape ascends **one rung per press**.
 
 The cap is structural rather than checked. A text object decomposes into
 runs, and a run has no anchors, so
-[`CanvasTargetProvider::nearest_node`](crate::canvas::target::CanvasTargetProvider::nearest_node)
+[`CanvasTargetProvider::nearest_node`](pdfcer_gui_canvas::target::CanvasTargetProvider::nearest_node)
 can never return a node for one — the ladder stops at two rungs for text
 without a special case anywhere.
 

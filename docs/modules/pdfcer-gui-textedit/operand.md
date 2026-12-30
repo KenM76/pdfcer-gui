@@ -38,7 +38,7 @@ with **two** sources, in a fixed order:
 | rung | source | cost |
 |---|---|---|
 | 1 | a **live swept range** — [`OpenDoc::text_selection`] | free |
-| 2 | a **single selected text object**, via [`crate::canvas::textedit::pin::object_text`] | one extraction, 392 ms on the benchmark sheet |
+| 2 | a **single selected text object**, via [`pdfcer_gui_canvas::textedit::pin::object_text`] | one extraction, 392 ms on the benchmark sheet |
 
 Rung 1 first, always, because a sweep is the narrower and more deliberate
 statement: an operator who swept three words and then happened to have an

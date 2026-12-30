@@ -32,14 +32,14 @@ selection* everywhere on this canvas, so arming the tool whose subject is
 points is what says the operator meant it. A **menu row is unambiguous by
 construction**: they read *"Add a point here"* and chose it. Requiring an
 armed tool as well would be carrying a rule past the reason that produced
-it. [`crate::canvas::annotnodes::menu`]'s header carries the full argument;
+it. [`pdfcer_gui_canvas::annotnodes::menu`]'s header carries the full argument;
 there is deliberately no tool check anywhere below.
 
 ## What is NOT decided here
 
 **Whether the edit is allowed.** That is the engine's, asked through
 `EditSession::reshape_annotation_preview` inside
-[`crate::canvas::annotnodes::menu::action_for`], which is also where the
+[`pdfcer_gui_canvas::annotnodes::menu::action_for`], which is also where the
 parked pick — *which* corner, *which* edge — is read. This module reads one
 published capability, calls that function once, and pushes what comes back.
 A second copy of the engine's subtype matrix here is exactly what

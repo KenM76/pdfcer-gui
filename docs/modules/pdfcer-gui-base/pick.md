@@ -8,7 +8,7 @@ this module existed the shell only had a vocabulary for the second:
 | question | answered by |
 |---|---|
 | **May a click land on this *class* of thing at all?** | here — [`PickFilter`] |
-| Where, in the stack of things it *may* land on, does this particular click land? | [`crate::canvas::input::probe`], [`crate::canvas::selection::annot`] |
+| Where, in the stack of things it *may* land on, does this particular click land? | [`pdfcer_gui_canvas::input::probe`], [`pdfcer_gui_canvas::selection::annot`] |
 
 Those look similar and are not. The second is geometry: tolerance, paint
 order, distance-to-segment, topmost-wins. The first is **operator intent**,
@@ -60,14 +60,14 @@ anchors in a single path object** and **1,194 subpaths**; offering all of
 them to every press is what made the old ungated gesture unpredictable,
 because the nearest anchor to a press routinely belongs to a subpath the
 operator was not pointing at, with nothing drawn beforehand to say which.
-[`crate::canvas::selection::SelectionLevel`] exists to scope that, and
-[`crate::canvas::input::probe`] is built around the scoping.
+[`pdfcer_gui_canvas::selection::SelectionLevel`] exists to scope that, and
+[`pdfcer_gui_canvas::input::probe`] is built around the scoping.
 
 So the ladder is left exactly as it is, and the filter sits *outside* it:
 it decides which rungs and which classes are **eligible**, and the existing
 geometry decides which eligible thing wins. Direct one-click node picking
 already has a home — the Node tool, `A`, which calls
-[`crate::canvas::selection::SelectionState::click_direct`] and skips the
+[`pdfcer_gui_canvas::selection::SelectionState::click_direct`] and skips the
 descent ritual by design. The filter governs whether that tool may pick,
 not whether every press behaves like it.
 
@@ -124,7 +124,7 @@ has no row is a thing the operator cannot reach.
 ### Two rows are RUNGS, not object kinds, and they belong here anyway
 
 `Part` and `Node` are levels of
-[`crate::canvas::selection::SelectionLevel`], not variants of any object
+[`pdfcer_gui_canvas::selection::SelectionLevel`], not variants of any object
 enum. Mixing them into one list with `Text` and `Image` is a category error
 on the implementation's terms and is nonetheless correct on the operator's,
 which is the side that matters for a control they read.

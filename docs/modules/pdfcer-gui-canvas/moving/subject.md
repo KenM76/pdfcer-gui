@@ -12,7 +12,7 @@ turns into one `VectorAction::MoveMixed` with gesture `drag`:
 `app::actions::movemixed` moves the page objects with `move_objects_each`,
 each drawing's parts with `move_objects_each_in_form`, and folds them into
 one undo step. A part inside a selected drawing is not in `beside`
-(`panels::align::leftout::uncarried`): moving the drawing moves it, so it
+(`pdfcer_gui_moves::leftout::uncarried`): moving the drawing moves it, so it
 must not move twice. With no part beside them, page objects keep the single
 `move_objects` command (or `transform_objects` when one has no coordinate
 operands).
@@ -23,7 +23,7 @@ operands).
 
 Refuses an entry that belongs to a different page rather than addressing
 page A's index space with page B's number — the same class of error the
-[`TargetId`](crate::canvas::target::TargetId) newtype exists to prevent,
+[`TargetId`](pdfcer_gui_canvas::target::TargetId) newtype exists to prevent,
 and one comparison to rule out.
 
 ### `fn eligible`

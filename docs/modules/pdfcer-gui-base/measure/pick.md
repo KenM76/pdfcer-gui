@@ -7,7 +7,7 @@ circular fit-set. The scale-entry and dimension-group model lives in
 
 Everything here is expressed over `pdfcer-core` types and never over egui,
 so every transition is unit-tested without a live frame — the same
-discipline that keeps [`crate::canvas`]/[`crate::viewer`] headlessly
+discipline that keeps [`pdfcer_gui_canvas`]/[`crate::viewer`] headlessly
 testable while `main.rs` stays a thin, compile-and-launch-only shell.
 
 ## What this module owns vs. what the shipped engine owns (REUSE, never reimplement)
@@ -131,7 +131,7 @@ Because the operator declares it explicitly, in a control that is visible
 the whole time the tool is armed. That is the test the canvas already
 applies to `MarkupKind`'s ten kinds: a click's meaning may vary by mode, so
 long as it never turns on state the operator cannot see. The carried-kind
-argument itself is on [`crate::canvas::tool::CanvasTool::Measure`].
+argument itself is on [`pdfcer_gui_canvas::tool::CanvasTool::Measure`].
 
 Switching mode discards any in-progress pick first — free, because nothing
 has committed.

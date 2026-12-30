@@ -18,7 +18,7 @@ exactly such an inference, and the canvas may not be marked to say it.
 
 ## It quotes the painter's own arithmetic
 
-Through [`crate::canvas::ocrlayer::painted_fraction`], which is the
+Through [`pdfcer_gui_canvas::ocrlayer::painted_fraction`], which is the
 function the alphas are derived from — never the raw field and never
 [`crate::viewer::normalise_ocr_overlay`]. That one answers *where did the
 operator leave the slider* and lands a corrupt preference at a useful

@@ -1,7 +1,7 @@
 # `canvas::measure` — the dimensioning tools
 
 Phase 7. Placed under `canvas/` rather than at `tools/measure/`, following
-the precedent this shell sets: [`crate::canvas::markup`] is the other
+the precedent this shell sets: [`pdfcer_gui_canvas::markup`] is the other
 on-canvas
 authoring tool, it lives here, and a measure tool is the same kind of thing
 — a gesture that reads the page and raises an `Action`.
@@ -230,7 +230,7 @@ first one kept.
 
 Escape's claimant for a pick that cannot be authored. It sits *below* the
 drag-in-flight rung and *above* retiring the tool; see
-[`crate::canvas::tool::disarm_measure`] for why those are two separate
+[`pdfcer_gui_canvas::tool::disarm_measure`] for why those are two separate
 presses.
 
 This block must stay attached to THIS function. A doc comment that drifts
@@ -250,7 +250,7 @@ unavailable.
 ### `fn click`
 
 The whole of the tool's input. Called from `canvas::interact`'s `Click` arm
-when [`crate::canvas::tool::CanvasTool::measure_kind`] says a measure tool
+when [`pdfcer_gui_canvas::tool::CanvasTool::measure_kind`] says a measure tool
 is armed — which is the same arm that would otherwise hit-test for a
 selection, so a measure click and a selecting click are mutually exclusive
 by construction rather than by a guard either could forget.
@@ -298,7 +298,7 @@ deliberate: it toggles whatever it lands on, exactly as a single click
 would, and then the second click finishes. The alternative — swallowing the
 pair — would make the operator's last object need a separate click *and* a
 double-click somewhere harmless. It is also the convention this canvas
-already follows: [`crate::canvas::selection::SelectionState::click`] takes
+already follows: [`pdfcer_gui_canvas::selection::SelectionState::click`] takes
 the same flag and gives the *second* click its own meaning (descend a rung)
 rather than repeating the first's.
 

@@ -70,7 +70,7 @@ row under the pointer is the fourth clause's *"a snap indicator, a hover
 highlight, a rubber-band, a selection handle — these are the cursor"*, and it
 would be a genuinely good affordance here. It is not built for the same
 reason `super`'s header gives for the fill rows: the panel→canvas channel
-for *which row is hovered* does not exist in this build, and `crate::canvas`
+for *which row is hovered* does not exist in this build, and `pdfcer_gui_canvas`
 is not this module's to extend.
 
 ## Where it sits, and why it is a section rather than a panel
@@ -143,7 +143,7 @@ list below stays on screen in a dock pane opened at its default height.
 
 `pdfcer_forms::forms::MAX_FORM_FIELDS` is 500,000, so an uncapped per-row
 census on a pathological form would bury every other line in the capture —
-the same failure `crate::canvas::forms` caps its `form-box` census for. The
+the same failure `pdfcer_gui_canvas::forms` caps its `form-box` census for. The
 summary lines are never capped, so the *counts* stay provable even when the
 enumeration stops.
 The region the collapsing header publishes, so a driven check can open it.

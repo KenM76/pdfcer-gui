@@ -33,7 +33,7 @@ probe: **a backlog row is a record, not evidence.**
 Placing a field is *geometrically* the same act as drawing a markup
 rectangle: arm a tool, put a rectangle on a page, commit once. So it reuses
 that machinery rather than growing a second one —
-[`crate::canvas::markup::band`]'s two-phase drag, the same page-space
+[`pdfcer_gui_canvas::markup::band`]'s two-phase drag, the same page-space
 conversion, the same single-`Action` release.
 
 It differs in exactly one way, and the difference is the feature: **the

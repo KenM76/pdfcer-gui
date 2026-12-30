@@ -28,7 +28,7 @@ subtraction and it is the operator's own call; it is recorded in
 
 **1. No label is written here that the command registry already owns.**
 The armed tool's name comes from `CommandRegistry` through
-`crate::shell::menus::MenuHost::label`, and the chord comes from the
+`pdfcer_gui_chrome::menuhost::MenuHost::label`, and the chord comes from the
 operator's own keymap. A second copy of a label compiles, reads identically
 the day it is written, and drifts the first time either is reworded —
 invisibly, because nothing renders both at once. `NO_SURFACE.md` §1 records

@@ -23,13 +23,13 @@ cursor's statement about the selection, not a property of the page.
 
 ## These are SCREEN-space rects, deliberately, and it is the one place
 
-Everything else in `canvas/` past [`crate::canvas::mapping`] is page
+Everything else in `canvas/` past [`pdfcer_gui_canvas::mapping`] is page
 space. A grip is the exception and must be: it is a **fixed number of
 screen pixels**, because it is something the operator has to hit with a
 mouse, and a grip sized in page units would be a 3-pixel speck at fit-page
 and a slab the size of the object at 800%. It sits on the *output* side of
 the boundary — the selection's bounds are converted to screen once, by
-[`crate::canvas::mapping::PageMapping::rect_to_screen`], and the grips are
+[`pdfcer_gui_canvas::mapping::PageMapping::rect_to_screen`], and the grips are
 laid out on the result.
 
 ## What a grip drag does today, stated so it is not mistaken for an oversight
@@ -321,7 +321,7 @@ Mid-edge grips are omitted on an axis shorter than
 always present, so a selection is never left with nothing to grab.
 
 `bounds` must already be the **visible** box, i.e. after
-[`crate::canvas::overlay::visible_outline_rect`] has grown a degenerate
+[`pdfcer_gui_canvas::overlay::visible_outline_rect`] has grown a degenerate
 one. A zero-height rule would otherwise get eight grips stacked along a
 line, which is both unaimable and a fair description of nothing.
 

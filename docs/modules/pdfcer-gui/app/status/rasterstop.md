@@ -12,7 +12,7 @@ The clauses of that ask are split across modules:
 
 | clause | where |
 |---|---|
-| a refusal becomes a **remembered** limit | [`crate::render::ceiling::RasterCeiling`] |
+| a refusal becomes a **remembered** limit | [`pdfcer_gui_base::rasterceiling::RasterCeiling`] |
 | the zoom is **pulled back** to it, once | `crate::app::settle::absorb`'s `learn_raster_ceiling` |
 | the limit **binds every later gesture** | [`crate::viewer::zoom_ceiling`]'s fourth parameter |
 | *"the error can still be shown on the bottom bar"* | **here** |
@@ -105,7 +105,7 @@ is to measure the condition it rests on.
 
 ### `fn an_edit_to_the_page_retires_the_sentence`
 
-The invalidation rule [`crate::render::ceiling::RasterCeiling`] owns,
+The invalidation rule [`pdfcer_gui_base::rasterceiling::RasterCeiling`] owns,
 asserted from this side of the boundary: a reader asking with a stale
 epoch — or with none — would keep the sentence on a page whose content has
 been replaced, where the old measurement says nothing.
@@ -157,7 +157,7 @@ epoch, and the current zoom is at or above what it permits.**
 
 # Why the conversion happens here and not in the store
 
-[`crate::render::ceiling::RasterCeiling`] holds a **raster scale** — device
+[`pdfcer_gui_base::rasterceiling::RasterCeiling`] holds a **raster scale** — device
 pixels per PDF point — where `doc.view.zoom` is a zoom, so every reader has to
 convert. That is the right arrangement: a ceiling kept as a *zoom* would be
 wrong by the density ratio on a window dragged between two monitors,

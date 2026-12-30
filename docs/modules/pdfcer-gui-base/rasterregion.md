@@ -69,7 +69,7 @@ mirrored relative to the one the operator was looking at:
   *"it appears to be distorted"*.
 
 Both symptoms, from one missing transform, appearing exactly at the zoom
-where `render::strategy` hands over from the whole-page tier to this one —
+where `rasterstrategy` hands over from the whole-page tier to this one —
 `MAX_PIXMAP_EDGE / 1224 pt ≈ 13.4×`, i.e. about **1,340 %** on his page at a
 100 % display, which is the *"about 1600%"* he reported.
 

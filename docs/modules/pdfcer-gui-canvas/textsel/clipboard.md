@@ -68,7 +68,7 @@ script.
 
 ### `fn apply_key`
 
-Handled here rather than in [`crate::canvas::keys`] because both verbs need
+Handled here rather than in [`pdfcer_gui_canvas::keys`] because both verbs need
 that extraction, and `canvas_keys` is deliberately a *document-free* function
 a headless `egui::Context` can drive end to end. Escape **is** in
 `canvas_keys`, because clearing needs nothing but the field, and because it
@@ -76,7 +76,7 @@ has a precedence question to answer that these two do not.
 
 Traces its own outcome: the caller cannot see which verb fired, and a
 selection is otherwise invisible from outside the process — see
-[`crate::canvas::trace::text_selection`] for that argument.
+[`pdfcer_gui_canvas::trace::text_selection`] for that argument.
 
 ### `fn copy`
 

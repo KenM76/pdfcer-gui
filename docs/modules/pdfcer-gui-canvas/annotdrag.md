@@ -1,6 +1,6 @@
 # `canvas::annotdrag` — dragging a markup annotation to where it belongs
 
-The other half of the annotation-drag fork. [`crate::canvas::dimdrag`]
+The other half of the annotation-drag fork. [`pdfcer_gui_canvas::dimdrag`]
 answers for a **ce dimension**; this answers for everything else pdfcer puts
 on a page — a stamp, an ink stroke, a callout box, a highlight, a note.
 
@@ -69,7 +69,7 @@ re-measures). Neither can reach here:
 | | why it cannot arrive |
 |---|---|
 | widget | `selection::annot::selectable` excludes `/Widget` outright — the form surface owns those presses |
-| ce dimension | [`crate::canvas::dimdrag`] claims it first, and `AnnotKind` makes the fork a `match` the compiler checks |
+| ce dimension | [`pdfcer_gui_canvas::dimdrag`] claims it first, and `AnnotKind` makes the fork a `match` the compiler checks |
 
 ⇒ The engine's refusals are the **backstop**, not the mechanism. That is the
 arrangement `set_markup_style` established — the shell routes by `AnnotKind`

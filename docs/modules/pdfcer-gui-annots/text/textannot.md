@@ -118,7 +118,7 @@ visible change to their drawing:
 
   * **The box grows if the words do not fit.** Engine
     `StampFit::GrowToText`, which every entry in this chooser pairs with —
-    see `crate::canvas::textannot::StampSize`'s header for why exactly one
+    see `pdfcer_gui_canvas::textannot::StampSize`'s header for why exactly one
     of the three fit policies is offered. So the rectangle is a position and
     a minimum, not a cage.
   * **The box is never shrunk.** A 12 pt label in a large box leaves the

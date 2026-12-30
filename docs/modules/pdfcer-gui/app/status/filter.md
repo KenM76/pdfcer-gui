@@ -4,7 +4,7 @@
 button, the eleven-row popup behind it, and the standing line that appears
 when the operator has left nothing selectable at all.
 
-[`crate::canvas::pick`] holds the model — the eleven classes, the
+[`pdfcer_gui_canvas::pick`] holds the model — the eleven classes, the
 subtractive invariant, and why the filter composes with the mode as an
 `AND` rather than as an override. This file holds only the surface, and the
 split is the usual one: that module can be asserted about in a unit test,
@@ -97,7 +97,7 @@ tick.
 
 `OPERATOR_REQUESTS.md` O17. This is the replacement for Edit > Content's two
 ribbon buttons, and the placement is the point rather than a detail — see
-[`crate::canvas::pick`]'s header for why a filter belongs on a surface that
+[`pdfcer_gui_canvas::pick`]'s header for why a filter belongs on a surface that
 is visible *while you aim* instead of two levels into a ribbon you left
 thirty seconds ago.
 

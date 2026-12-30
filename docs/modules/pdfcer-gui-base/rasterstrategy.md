@@ -444,8 +444,8 @@ oppositely as the operator zooms:
 
 | region | device size as zoom rises |
 |---|---|
-| [`crate::canvas::tier`]'s visible-rect tier | **constant** — the box is a multiple of the WINDOW, so the raster is the same size at 800 % and at 8,000,000 % |
-| [`crate::render::halo`]'s off-page box | **grows with the zoom**, exactly as the whole sheet's does — and it is the bigger rectangle, so it hits this ceiling FIRST |
+| [`pdfcer_gui_canvas::tier`]'s visible-rect tier | **constant** — the box is a multiple of the WINDOW, so the raster is the same size at 800 % and at 8,000,000 % |
+| [`pdfcer_gui_base::rasterhalo`]'s off-page box | **grows with the zoom**, exactly as the whole sheet's does — and it is the bigger rectangle, so it hits this ceiling FIRST |
 
 A caller that assumes "a region was chosen, therefore the order is small"
 is right about the first row and wrong about the second. On the operator's

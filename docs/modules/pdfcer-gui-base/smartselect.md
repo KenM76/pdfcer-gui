@@ -162,7 +162,7 @@ all of them.
 
 # Why a value rather than reading the context at each call site
 
-The pick helpers in [`crate::canvas::input`] are pure functions over a
+The pick helpers in [`pdfcer_gui_canvas::input`] are pure functions over a
 `&dyn CanvasTargetProvider`, deliberately: they are the most heavily
 unit-tested code in this crate and they answer *"what did this click
 land on?"* without a running application. Handing them an `egui::Context`

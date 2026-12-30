@@ -3399,7 +3399,7 @@ from a timing.
 
 ### What landed, 2026-09-16
 
-`crates/pdfcer-gui/src/render/prefetch.rs`. The design above is built as
+`crates/pdfcer-gui-base/src/stripschedule/prefetch.rs`. The design above is built as
 written rather than amended, and the three requirements map onto three
 separate mechanisms that can each be read on their own:
 
@@ -4410,12 +4410,12 @@ the correction as settling this question.
 
 **The ⚠ clause in this row was the right one to write, and it fired.** Smart
 select's substitution is wired to **the pick**, not to the editing selection model
-— one funnel, `canvas/input.rs:195` `scope.resolve(targets, page_index, target)`.
+— one funnel, `crates/pdfcer-gui-canvas/src/input.rs:195` `scope.resolve(targets, page_index, target)`.
 That is the good half. The bad half is that **in Review the pick funnel is never
 reached.**
 
-`canvas/clicking.rs:592` hands the press to text selection whenever
-`textsel::takes_the_press(tool, caps)` — and `canvas/textsel/gate.rs:272-273`
+`crates/pdfcer-gui-canvas/src/clicking.rs:592` hands the press to text selection whenever
+`textsel::takes_the_press(tool, caps)` — and `crates/pdfcer-gui-canvas/src/textsel/gate.rs:272-273`
 is:
 
 ```rust
@@ -4426,7 +4426,7 @@ Review has `edit_content == false`, so **an ordinary arrow click in Review is
 consumed as a text sweep** and the content ladder below it — which contains
 `probe(... scope)`, the double-click enter-container arm, the leave-container arm
 and `selection.click` — is structurally unreachable. The project already knows
-this and says so at `canvas/clicking.rs:444-449`: *“a rung below it is a rung
+this and says so at `crates/pdfcer-gui-canvas/src/clicking.rs:444-449`: *“a rung below it is a rung
 that never runs.”* A test pins the gate deliberately (`gate.rs:338-341`).
 
 ★★★ **So the preference is already ON in Review and always has been.**
@@ -5631,7 +5631,7 @@ Recorded because an incorrect finding, uncorrected, becomes a fact.
   place. Four windows open at once were four *different* dialogs.
 - **"Set scale was cancelled by drawing a rectangle."** No code path does that.
   There *is* a real stranding on the Escape-during-calibrate route, written
-  down at `canvas/placing.rs:39-43`.
+  down at `crates/pdfcer-gui-canvas/src/placing.rs:39-43`.
 - **"The suite drives many dialogs but not Keyboard shortcuts."** It drives it,
   in three checks. The truth was worse than the report: it drove it and passed
   anyway.
@@ -6643,20 +6643,20 @@ there isn't a real preview like there is in a drawing program."*
 
 Where the preview lives, so the next reader does not have to find it:
 
-- `canvas/painting.rs:497` — the shape itself following the pointer, drawn
+- `crates/pdfcer-gui-canvas/src/painting.rs:497` — the shape itself following the pointer, drawn
   above the bounding ghost and below the snap marker, with the rule-4 argument
   for why a cursor may be drawn and applied content may not.
 - `pdfcer-gui-base/src/opendoc/heldpreview.rs` — the hold that outlives the
   gesture. `shape_preview` is `None` at release; the raster still shows the
   object where it started for a second or two, so dropping the preview there
   makes the object snap back and jump forward.
-- `canvas/handledrag.rs:216` — why a node drag previews the pointer position
+- `crates/pdfcer-gui-canvas/src/handledrag.rs:216` — why a node drag previews the pointer position
   rather than a ghost of the curve: the Bézier belongs to the engine.
-- `canvas/rotating.rs:340` — a gesture publishing its in-flight outcome, which
+- `crates/pdfcer-gui-canvas/src/rotating.rs:340` — a gesture publishing its in-flight outcome, which
   is the shape every canvas gesture uses.
-- `canvas/moving/mod.rs:9` — one gesture is one command, which is why the
+- `crates/pdfcer-gui-canvas/src/moving/mod.rs:9` — one gesture is one command, which is why the
   preview cannot be emitted per frame as a series of small commits.
-- `canvas/present.rs:672` and `canvas/backdrop.rs:88` — the previous texture
+- `crates/pdfcer-gui-canvas/src/present.rs:672` and `crates/pdfcer-gui-canvas/src/backdrop.rs:88` — the previous texture
   held while the new raster is computed, and the backdrop under it.
 - `app/actions/funnel.rs:60` — the commit funnel the release goes through.
 
@@ -7064,7 +7064,7 @@ still unproven.
 | # | Complaint | Status |
 |---|---|---|
 | 1 | Clicking an object selects the whole page instead | ✅ **CONFIRMED BY YOU** — *"I checked and clicking works."* Driven by the harness the same day, then used by you on your own file |
-| 2 | Double-clicking an object still selects the whole page | **DONE.** A click lands on the real object, and a double-click descends into a form-interior object's subpaths and nodes as well — `canvas/selection/mod.rs` carries the note *“A LEAF DESCENDS TOO”*. The engine has six form-scoped edit verbs and the shell calls all six |
+| 2 | Double-clicking an object still selects the whole page | **DONE.** A click lands on the real object, and a double-click descends into a form-interior object's subpaths and nodes as well — `crates/pdfcer-gui-canvas/src/selection/mod.rs` carries the note *“A LEAF DESCENDS TOO”*. The engine has six form-scoped edit verbs and the shell calls all six |
 | 3 | Selecting text does not change the Tool tab to that object's editable properties | **done** — the Properties panel reads the canvas selection, and the status bar names what is selected |
 | 4 | An inserted image cannot be resized by dragging | **done** — a press on an unselected object selects it and the same drag moves it; placement now arrives selected, so its grips are already up |
 | 5 | OCR does one page only — no page range, no multi-page selection | **done** — All pages / this page / a typed range, All being the default |
@@ -7550,7 +7550,7 @@ all. They are filed together because he asked for them together and because A is
 a precondition for B — there is no point being able to select something you
 cannot scroll to — but they will not be one change.
 
-Cited: `mapping.rs:189`, `canvas/mod.rs:662`, `canvas/mod.rs:688`, `canvas/interact.rs:372-375`, `interact.rs:352`, `interact.rs:1310`.
+Cited: `mapping.rs:189`, `canvas/mod.rs:662`, `canvas/mod.rs:688`, `crates/pdfcer-gui-canvas/src/interact.rs:372-375`, `interact.rs:352`, `interact.rs:1310`.
 
 Checks: `a_band_dragged_into_the_margin_reaches_an_object_off_the_page`, `a_band_that_starts_in_the_margin_reaches_an_object_off_the_page`, `a_pan_keeps_the_fit_and_the_resize_keeps_the_position`, `an_object_off_the_page_is_actually_drawn`, `an_object_off_the_page_survives_being_zoomed_in_on`, `resize_scales_a_shape`, `rotate_handle_turns_a_selection`, `scrolling_far_keeps_the_canvas_its_pointer_input`.
 
@@ -7686,11 +7686,11 @@ below.** Awaiting your verdict.
 
 **Driven, on your own drawing:**
 
-**The rotate grip exists.** `canvas/rotating.rs` holds it: `Grip::Rotate`
+**The rotate grip exists.** `crates/pdfcer-gui-canvas/src/rotating.rs` holds it: `Grip::Rotate`
 (`canvas/handles.rs:175`), its hit test (`handles.rs:412`, ahead of the eight
 resize grips), its painter (`overlay.rs:222` via `draw_grips`), a rotate ghost
 (`overlay.rs:612`), Shift-snapping to 15°, and the commit through
-`transform_objects` (`canvas/rotating.rs:273`).
+`transform_objects` (`crates/pdfcer-gui-canvas/src/rotating.rs:273`).
 
 Checks: `geometry_fields_resize_a_shape`, `resize_scales_a_shape`, `shift_constrains_a_resize`.
 
@@ -8557,7 +8557,7 @@ Expected behaviour (engineering reading):
 2. **Centred pages.** When the page fits the screen width, it stays centred with no sideways drift; a drag is locked to its dominant axis, so a mostly vertical drag does not move the page sideways.
 3. **Zoomed pages.** When zoomed wider than the screen, panning left and right stays free and stops at the page edges. Pinch zoom is unchanged.
 
-**Status:** BUILT and published in `v0.5.0-dev.20261209.2`; OPEN until Ken confirms on a phone. The `pdfcer-gui-touch` crate holds fling momentum (the Android OverScroller spline, timed by the clock so it is frame-rate independent, stopped by touch-down, wheel or mouse press), the axis lock after touch slop, free pan clamped to the page edges, and horizontal centring of pages that fit the width; pinch zoom is kept. The core carries wiring only (`canvas/offset.rs` `fling` arm, trace `canvas-place src=fling`).
+**Status:** BUILT and published in `v0.5.0-dev.20261209.2`; OPEN until Ken confirms on a phone. The `pdfcer-gui-touch` crate holds fling momentum (the Android OverScroller spline, timed by the clock so it is frame-rate independent, stopped by touch-down, wheel or mouse press), the axis lock after touch slop, free pan clamped to the page edges, and horizontal centring of pages that fit the width; pinch zoom is kept. The core carries wiring only (`crates/pdfcer-gui-canvas/src/offset.rs` `fling` arm, trace `canvas-place src=fling`).
 
 **Verify:** `./target/release/ui-verify.exe --exe <copy> --no-input --check a_finger_flings_the_pages_and_keeps_them_centred` PASS (scripted one-finger swipe on `fixtures/labelled-pages.pdf`: 8 pan and 2 fling lines, x held at 738, comes to rest `src=none` short of the end); with the fling arm disabled it FAILS (0 fling lines), and with centring disabled it FAILS (x drifts). Touch crate tests: 23 pass. Measured limit: off-screen, frames arrive about every 115 ms whatever the app requests, so the driven fling covers its travel in two frames. On the Android emulator, flicks of 50, 80 and 120 ms (`adb shell input swipe`) coast to rest at about 28 ms a frame, the first fling step one frame after the last pan, with x constant. Zoomed panning and pinch were not driven on a touch screen, and no phone has run it.
 
@@ -8597,7 +8597,7 @@ Remedy (to be built):
 
 Expected behaviour (engineering reading, the librarian's wording of the dispatcher's reading): the crate-split work no longer stops at the 40,000-line cap. It continues until what remains in the app crate and the base crate is wiring or genuinely shared, and each remaining unsplit piece has a written reason (recorded where the crate-size baseline lives or in `DESIGNS.md`).
 
-**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 36,657 production lines (baseline entry deleted; 69 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut`, the measure models and `pdfcer-gui-icons` (the icon set, above base) moved out; rail, recent files and menu wiring are in chrome. The canvas move has a plan in `DESIGNS.md` "Stage 4 end point" (stages 1-4 preparation under way, uncommitted). Verify: `python tools/gates/check-crate-size.py`. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays.
+**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 36,657 production lines (baseline entry deleted; 70 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut`, the measure models and `pdfcer-gui-icons` (the icon set, above base) moved out; rail, recent files and menu wiring are in chrome. The canvas is a crate: `pdfcer-gui-canvas` (16,630 production lines; the app crate is at 22,790). The panels crate, the status-bar crate and the base modules only the app consumes (`DESIGNS.md` "Stage 4 end point", items 2, 4 and 6) are in progress, nothing landed. Verify: `python tools/gates/check-crate-size.py`. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays.
 
 **Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason (`DESIGNS.md` "Stage 4 end point").
 

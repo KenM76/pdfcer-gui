@@ -78,7 +78,7 @@ below, which is the finding this check turned up.
 ## The harness gap this check found, and had to close
 
 
-It stopped there because it had to. `shell::menus::MenuHost::attach_with`
+It stopped there because it had to. `pdfcer_gui_chrome::menuhost::MenuHost::attach_with`
 called `egui_shell::menu::Menu::attach` — the convenience constructor that
 takes *no optional capabilities at all* — so pdfcer's context menus drew rows
 and published **no `ui_rect` for any of them**. There was no coordinate to

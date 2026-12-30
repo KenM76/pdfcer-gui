@@ -95,7 +95,7 @@ it true.
 | Context id | Right-click site | Items | The reasoning |
 |---|---|---|---|
 | [`CANVAS_OBJECT`] | a selected object on the page | `view.zoom_selection`, `format.properties`, `format.select_text_line`, `format.select_form`, `format.unshare_form`, `format.merge_text_runs`, `edit.redact_selection`, `format.delete` | The Items column was **wrong** until 2026-08-28 — it had never been updated for `format.select_form`, added the previous day, which is this project's recurring shape of a prose claim beside the thing it describes decaying while a test pins the truth one screen down. The two form commands arrived with the form-XObject work: `format.select_form` because a click now reaches *inside* a form and the container has to be reachable on purpose, and `format.unshare_form` because O53 forbids a command existing only on the ribbon — and because the operator who needs it is mid-gesture, about to type into a title block, and the pointer is where they are looking. Zoom to selection is here because **SolidWorks and Acrobat both reach it by right-click** and only a drawing program binds a key for it — operator instruction of 2026-08-14 to match those three; see the registration site for why no chord was invented. Then §5.8 lists Delete in **every** selection type's row. It is the one command in that section that exists (see `manifest::DIRECTED`), and it is wired: `PdfcerApp::dispatch_token` reads `SelectionState::deletable_objects_on`, the same rule the Delete key reads. **`format.properties` joined them on 2026-08-18**, with the ce-dimension properties section: a selected ce dimension's group, measurement, style overrides and radius/diameter switch are otherwise reachable only by noticing that a contextual tab appeared or by opening a dock panel by name, and the operator's report was *"I click and can't figure out how to enable some of the basic stuff."* It sits above Delete because the destructive row is last in every menu here. **`format.select_text_line` joined on 2026-09-14** (O188(A)) and is the only row here that is absent rather than greyed when it does not apply: it descends to ONE LINE of a multi-line text object, a rung that until then was reachable only by arming the Points tool with a chord nobody had been told about. It is a re-aim, not an edit, which is why `DESIGNS.md` §6.2's ban on a context-menu item does not reach it — see the registration site. |
-| [`CANVAS_MARKUP`] | a selected markup shape on the page | `format.properties`, `markup.add_node`, `markup.remove_node`, `edit.cut`, `edit.copy`, `edit.paste`, `format.delete` | **The sixth canvas context, 2026-09-06, and the reason it is not [`CANVAS_OBJECT`] is that four of that menu's five rows are meaningless on an annotation.** `format.select_form` and `format.unshare_form` are about page content inside a form XObject; a markup annotation is not page content and is never inside one, so both would resolve, draw and do nothing — the *live and silently inert* class this project's `DEFECTS.md` is made of. What replaces them is the pair the operator asked for by name: *"I also can't edit or delete nodes of a markup shape once it is drawn."* See the block comment at the registration for the order, and [`crate::canvas::annotnodes::menu`] for why one of them can be greyed and the other absent on the very same shape. |
+| [`CANVAS_MARKUP`] | a selected markup shape on the page | `format.properties`, `markup.add_node`, `markup.remove_node`, `edit.cut`, `edit.copy`, `edit.paste`, `format.delete` | **The sixth canvas context, 2026-09-06, and the reason it is not [`CANVAS_OBJECT`] is that four of that menu's five rows are meaningless on an annotation.** `format.select_form` and `format.unshare_form` are about page content inside a form XObject; a markup annotation is not page content and is never inside one, so both would resolve, draw and do nothing — the *live and silently inert* class this project's `DEFECTS.md` is made of. What replaces them is the pair the operator asked for by name: *"I also can't edit or delete nodes of a markup shape once it is drawn."* See the block comment at the registration for the order, and [`pdfcer_gui_canvas::annotnodes::menu`] for why one of them can be greyed and the other absent on the very same shape. |
 | [`CANVAS_EMPTY`] | blank page, or the paper beside the drawing | `view.zoom_fit_page`, `view.zoom_fit_width`, `view.zoom_fit_height`, `view.zoom_actual`, then `file.document_properties` | The four **named** zoom levels, then the document's metadata and facts (O381). A right-click on paper is about the *view* or the document itself, because there is no object to be about. |
 | [`DOCK_TAB`] | a panel tab in the dock | `view.reset_layout` | The only registered command that acts on the dock. The **command** is wired (`PdfcerApp::dispatch_command` calls `Modes::reset` with `ResetScope::All`); the **menu** still cannot be attached — see the warning below. |
 | [`OBJECTS_ROW`] | a row in the Objects panel | `file.properties` | The Properties panel is *where an object row is described*; right-clicking a row focuses it and this is the command that puts the description on screen — which it now does: `PdfcerApp::show_panel` activates the panel, mounting it first if the operator's arrangement no longer holds it. |
@@ -208,10 +208,10 @@ answer for: what it is, its two node verbs, the clipboard, and Delete.
 
 ### `const NODE_INSERT_OFFERED`
 
-Set per right-click by [`crate::canvas::menus`], never by
+Set per right-click by [`pdfcer_gui_canvas::menus`], never by
 `PdfcerApp::conditions`, for [`PANEL_DOCKED`]'s reason one step further
 along: it is a fact about *one click on one edge*, and the frame's condition
-set describes the frame. [`crate::canvas::annotnodes::menu::rows`] is what
+set describes the frame. [`pdfcer_gui_canvas::annotnodes::menu::rows`] is what
 answers it, and it answers it by **asking the engine**, so this name means
 *the engine did not refuse this on grounds of the shape's kind*.
 
@@ -228,10 +228,10 @@ O188(A). The Part rung on text — the rung at which *one line* is the
 operand, and therefore the only rung at which `delete_text_run` can be
 reached — was reachable by exactly one gesture: arm the Points tool by
 chord, *then* click. No surface named it. This condition is what lets a row
-name it instead. [`crate::canvas::runmenu`] carries the measurement of
+name it instead. [`pdfcer_gui_canvas::runmenu`] carries the measurement of
 every other gesture and why each lands one rung up.
 
-Set per right-click by [`crate::canvas::menus`], never by
+Set per right-click by [`pdfcer_gui_canvas::menus`], never by
 `PdfcerApp::conditions`, for [`NODE_INSERT_OFFERED`]'s reason: it is a fact
 about *one click on one line*, and the frame's condition set describes the
 frame.
@@ -297,7 +297,7 @@ is by key.
 
 ### `struct MenuHost`
 
-Carries the three things every `egui_shell::menu::Menu::attach` call
+Lives in `pdfcer_gui_chrome::menuhost`. Carries the three things every `egui_shell::menu::Menu::attach` call
 needs — the document to look the context up in, the registry to resolve
 its ids against, and the conditions to evaluate their predicates
 against — so a call site names only *which* menu and *what* it was
@@ -362,7 +362,7 @@ nothing: a chord that does not work reads as the *feature* not working.
 frame, before the ribbon is drawn — so its `selection.any` describes
 the selection as it stood *at the start of the frame*. The canvas is
 composed last, and a right-click over an unselected object **selects
-it** (see [`crate::canvas::menus`]). The click and the menu it opens
+it** (see [`pdfcer_gui_canvas::menus`]). The click and the menu it opens
 therefore happen on a frame whose snapshot still says nothing is
 selected.
 

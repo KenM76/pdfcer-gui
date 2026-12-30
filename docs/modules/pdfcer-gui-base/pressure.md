@@ -70,7 +70,7 @@ field to all four would put a graphics-memory concern into each of them.
 
 ### `fn a_thumbnail_is_never_blamed_though_it_is_a_whole_page_raster`
 
-The two share [`crate::render::raster::texture_from_pixels`] and are
+The two share [`pdfcer_gui_base::raster::texture_from_pixels`] and are
 built from the same key type, so a rule keyed on the pixels alone
 cannot tell them apart — and would blame a 40 kB thumbnail, at whatever
 page happened to scroll into the Pages panel, for a failure raised by
@@ -123,7 +123,7 @@ the GL call is the part that cannot be tested. A caller acting on a
 
 ### `fn record_raster`
 
-Called from [`crate::render::raster::texture_from_pixels`], which both the
+Called from [`pdfcer_gui_base::raster::texture_from_pixels`], which both the
 canvas and the thumbnails go through — hence `surface`, which that function
 cannot work out for itself.
 

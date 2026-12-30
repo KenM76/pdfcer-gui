@@ -548,7 +548,7 @@ genuinely new question — what happens to the source when the gesture was a mov
 | stage | where |
 |---|---|
 | drag state that survives a document switch | `crates/pdfcer-gui-base/src/pagedrag.rs` |
-| the drop resolves a gap and raises the action | `canvas/pagedrop.rs` — `pagedrag::end`, `wants_move`, `insert_position` |
+| the drop resolves a gap and raises the action | `crates/pdfcer-gui-canvas/src/pagedrop.rs` — `pagedrag::end`, `wants_move`, `insert_position` |
 | the cross-document arm | `pdfcer-gui-pages/src/actions/crossdoc.rs` — `insert_from_open_document(docs, host, policy, source_slot, pages, position, take)`; the app's `app/actions/pages.rs` `from_open_document` passes it the open documents |
 | the transfer itself | `crossdoc.rs` calls `insert_from_view` (`pageinsert.rs`) |
 | the shared insert half | `pdfcer-gui-pages/src/actions/pageinsert.rs` — `pub fn insert_from_view(doc, view, pages, position, labels) -> usize` |
@@ -1347,9 +1347,9 @@ committed dimension is drawn from.
   (`pub fn drag_vertex`) uses the same function plus a snap marker, and
   `pub fn annot_shapes` supplies the shapes for a selected ce dimension from the
   same segment source.
-- Painted through `canvas/painting.rs`'s
+- Painted through `crates/pdfcer-gui-canvas/src/painting.rs`'s
   `pub dimension_preview: Option<&'a [(Point, Point)]>`, fed from
-  `canvas/interact.rs`, stored in `canvas/previews.rs` and `canvas/dragroute.rs`.
+  `crates/pdfcer-gui-canvas/src/interact.rs`, stored in `crates/pdfcer-gui-canvas/src/previews.rs` and `crates/pdfcer-gui-canvas/src/dragroute.rs`.
 
 **The second half is real: nothing says whether the text or the line is being
 dragged.**
@@ -1368,8 +1368,8 @@ dragged.**
   proves too strict in use, the fix is to ask the engine for the label's box
   rather than to guess one in the shell. That sentence is the hand-off this
   requirement needs.
-- **No distinct cursor exists.** `canvas/cursor.rs` gives custom shapes only to
-  Crosshair and Text/Ibeam; `canvas/tool/arm.rs` maps `DragKind` to `CursorIcon`
+- **No distinct cursor exists.** `crates/pdfcer-gui-chrome/src/cursor.rs` gives custom shapes only to
+  Crosshair and Text/Ibeam; `crates/pdfcer-gui-canvas/src/tool/arm.rs` maps `DragKind` to `CursorIcon`
   with `Move`, `Rotate` and `MarkupVertex` all to `Grabbing` and `TextSelect` to
   `Text`. There is no ce-dimension-label case.
 - `pdfcer-gui-measure/src/dimdrag.rs`'s header records that the label drag itself failed twice
@@ -1415,16 +1415,16 @@ drawn**, never greyed.
    A ce dimension is `/Line`, so it falls to the second clause, and its
    `/Contents` is the label. The clause is always true.
 3. **`clicked_on` toggles the window on that gate and nothing else.**
-   `canvas/notepopup/mod.rs`'s `pub fn clicked_on(ctx, doc, page_index, point, map) -> Option<ObjId>`
+   `crates/pdfcer-gui-canvas/src/notepopup/mod.rs`'s `pub fn clicked_on(ctx, doc, page_index, point, map) -> Option<ObjId>`
    returns `None` only when `!model::has_something_to_read(note)`, and toggles
    immediately after — toggle, not open.
 4. **The popup sits above the click ladder and consumes nothing.**
-   `canvas/clicking.rs` is the single call site and says so. Selection still
+   `crates/pdfcer-gui-canvas/src/clicking.rs` is the single call site and says so. Selection still
    happens on the same click, so the Properties panel *is* populated; the popup
    merely competes for attention, and nothing has to be re-plumbed. The separate
    `annot_hit` is gated on `caps.author_markup`; `clicked_on` deliberately
    repeats the hit test so Read mode still opens notes.
-5. **The popup already knows about ce dimensions.** `canvas/notepopup/mod.rs`
+5. **The popup already knows about ce dimensions.** `crates/pdfcer-gui-canvas/src/notepopup/mod.rs`
    carries `is_ce_dimension: bool` on the per-frame context — decided once per
    frame in `show`, never per popup — populated from
    `crate::panels::comments::model::ce_dimension_annots(&doc.session)`, which
@@ -1821,7 +1821,7 @@ now calls the engine: `check-backlog-verdict-drift.py` and
 
 `icons` is in base. Its one edge up to `shell` was a test duplicating
 `shell::commands::tests`' icon-key check, and its edge to `render` was the
-upload ledger, which is now `pressure` in base; `render::pressure` keeps the
+upload ledger, which is now `pressure` in base; `pdfcer_gui_canvas::pressure` keeps the
 page-raster recorder and the per-frame GL poll. The glyph-coverage tests sweep
 the text catalogue, so they are `text::glyphs`. Base takes `egui-shell` and
 `native-gl`.
@@ -1867,7 +1867,7 @@ wording, when the engine splits the matching capability into its own crate
   `text::ocr*` wording and Recognise text's two option groups (`widgets`).
   Base re-exports each at its old path (the option groups as `ocrwidgets`), so
   no caller changed beyond those two groups' own.
-- **Built: `pdfcer-gui-touch`.** Touch scrolling: fling momentum, axis lock, edge clamp and page centring (O481); the core carries only the wiring in `canvas/offset.rs`, `canvas/input.rs` and `deep.rs`.
+- **Built: `pdfcer-gui-touch`.** Touch scrolling: fling momentum, axis lock, edge clamp and page centring (O481); the core carries only the wiring in `crates/pdfcer-gui-canvas/src/offset.rs`, `crates/pdfcer-gui-canvas/src/input.rs` and `deep.rs`.
 - **Built: `pdfcer-gui-readmode`.** Read mode and full screen (O485): their state, the status row and the words; the core carries the wiring.
 - **Built: `pdfcer-gui-filedialog`.** The system pickers (O487): rfd on the desktop; on Android every pick named by its seam key, answered on a later frame by re-running the action, command or Browse button that asked, with a Cancel row while the picker is up. A folder pick is a local copy whose new and changed files are copied back.
 - **Built: `pdfcer-align` and `pdfcer-gui-align`.** Align and Distribute (O484): the geometry, and the panel with its icons, wording and handles; the core measures the selection and commits the moves.
@@ -2394,7 +2394,7 @@ first sentence and contradicted his second.
 
 | fact | where it was measured |
 |---|---|
-| The whole-page tier has an **edge** budget and **no pixel** budget | `render::strategy::whole_page_raster_fits` checks `longest * raster_scale <= MAX_PIXMAP_EDGE - 1` and nothing else |
+| The whole-page tier has an **edge** budget and **no pixel** budget | `rasterstrategy::whole_page_raster_fits` checks `longest * raster_scale <= MAX_PIXMAP_EDGE - 1` and nothing else |
 | So it admits `16383² = 268 Mpx` ≈ **1.07 GB** of RGBA | arithmetic on the line above |
 | A texture too large on one axis **panics in release** | `egui_glow`'s `Painter::upload_texture_srgb` carries a bare `assert!`; `egui::Context::load_texture` guards size with `debug_assert!` only, so a release build hands it straight through |
 | A texture of legal size that cannot be allocated is **silent** | `check_for_gl_error!` wraps its body in `if cfg!(debug_assertions)`, so `GL_OUT_OF_MEMORY` is never read in release. GL does not trap; the texture object stays bound with no storage and draws a blank rectangle at full frame rate, logging nothing |
@@ -2426,7 +2426,7 @@ memory budget — but as *the* answer to these two rows it fails three ways:
 ### The design — learn the ceiling from the failure
 
 This shell **already has** the machinery, and it was built for the same shape
-of problem. `render::ceiling::RasterCeiling` exists because the `tiny-skia`
+of problem. `rasterceiling::RasterCeiling` exists because the `tiny-skia`
 wall is content-dependent and unpredictable, so the only honest source of the
 number is the refusal itself: one render fails, the shell writes down the
 scale, and that page never goes that far again. Its header states the property
@@ -2511,7 +2511,7 @@ is not closed.
 ### What is built, and what building it corrected in this design
 
 Parts 1 and 2 exist as **observability only**: `crates/native-gl` drains the
-error flag behind a safe signature, and `render::pressure` decides what a
+error flag behind a safe signature, and `pdfcer_gui_canvas::pressure` decides what a
 reading can be pinned on. The drain is the first statement of
 `impl eframe::App for PdfcerApp`'s `ui`, because `eframe` runs the whole of
 `ui` and only *then* paints — so an upload ordered in a frame is performed at
@@ -2523,7 +2523,7 @@ built.
 Three things the design above had wrong, all found by building it:
 
 - **"Any upload could have raised it" understated the problem.** The canvas
-  raster and the Pages panel's thumbnails share `render::raster::texture_from_pixels`
+  raster and the Pages panel's thumbnails share `raster::texture_from_pixels`
   and the same `RenderKey` type, so a thumbnail is a whole-page raster by every
   property the pixels expose — a real page index, a real scale, no region.
   Attribution keyed on the pixels alone would blame a 40 kB thumbnail, at
@@ -2574,7 +2574,7 @@ line saying a raster was ordered is not evidence that anything was drawn.
 
 **Rung 1 exists.** `the_graphics_pressure_instrument_reports_a_real_device_limit`
 launches a release build off the desktop, sends nothing, and reads the two
-`render::pressure` lines. It asserts the standing `gl-max-texture-side` against
+`pdfcer_gui_canvas::pressure` lines. It asserts the standing `gl-max-texture-side` against
 a plausibility floor and **reports** `gl-pressure` without asserting it. That
 is the control: one document, fit zoom, no gestures. It costs the operator
 nothing to run because it never touches his cursor.
@@ -2916,8 +2916,8 @@ panel modules.
 | ce dimensions (`DimensionAction`, 24 variants) | `pdfcer-gui-measure` | 575 | moved |
 | OCR layers (`ApplyOcr`, `RemoveOcrLayers`) | `pdfcer-gui-ocrdialog` | 428 | moved (`ocrlayers`; the app keeps the `Refusal` impls) |
 | Prepress and preflight fix | `pdfcer-gui-printdialog` (not optimize: it needs `pdfcer_emf::RecordingFlattener` and holds the prepress windows) | 401 | moved (`prepress::apply`, `preflightfix`); the Preflight panel (`pdfcer_gui_printdialog::preflight`) and netprint moved after it |
-| Rulers (`canvas/rulers`) | `pdfcer-gui-measure` | 372 | moved (`pdfcer_gui_measure::rulers`) |
-| Guides (`canvas/guides`) | `pdfcer-gui-measure` | 484 | moved (`pdfcer_gui_measure::guides`; the app keeps a thin `canvas::guides` adapter passing the page lookup, page list and ink colours) |
+| Rulers (`crates/pdfcer-gui-canvas/src/rulers`) | `pdfcer-gui-measure` | 372 | moved (`pdfcer_gui_measure::rulers`) |
+| Guides (`crates/pdfcer-gui-canvas/src/guides`) | `pdfcer-gui-measure` | 484 | moved (`pdfcer_gui_measure::guides`; the canvas crate keeps a thin `guides` adapter passing the page lookup, page list and ink colours) |
 | Fonts panel (`panels/fonts`) | `pdfcer-gui-docprops` | 205 | moved (`pdfcer_gui_docprops::fonts`) |
 | New-document window (`dialogs/new_document`) | `pdfcer-gui-pages` (owns the page-size text and box) | 202 | moved |
 | Add-link window (`dialogs/link`) | `pdfcer-gui-annots` | 163 | moved (`pdfcer_gui_annots::dialogs::link`) |
@@ -2952,7 +2952,7 @@ panel modules.
 | Redaction (`redact`, `redactsel`, `redactimg`, the region verb) and the rest of the redaction panel with its appearance section | `pdfcer-gui-redact` | ~330 | moved (`pdfcer_gui_redact::{actions, panel}`; `actions::Host` has three fields the app fills in `app/actions/redaction.rs`, so edits stay behind the funnel and undo) |
 | Comments, links, stamps, outward comparison (`annots`, `stamps`, `links`, `comparemark`) | `pdfcer-gui-annots` | ~410 | moved (`pdfcer_gui_annots::{stamps, links, comparemark}` and the stamp-collection window; links and comparemark take a funnel argument; their refusal wording and the links unit tests stay in the app) |
 | Remove-metadata window, OCR-models window, output-preview proof section, Import text window | `pdfcer-gui-docprops`, `-ocrdialog` (its model-download feature forwarded by the app), `-printdialog`, `-pages` | | moved |
-| Text selection, overlay, shapes | stays | | tied into the canvas; needs a seam before it can move |
+| Text selection, overlay, shapes | `pdfcer-gui-canvas` | | moved with the canvas (`pdfcer_gui_canvas::{textsel, overlay, shapes}`) |
 | Bookmarks (panel, add, edit, reorder, clipboard, destination, actions) | `pdfcer-gui-bookmarks` (new) | 1,052 | moved (`pdfcer_gui_bookmarks::{actions, clip, add, edit, reorder, destination}`) |
 | Forms (form pages, reorder, button icon, form fonts) | `pdfcer-gui-forms` | ~360 | moved (`pdfcer_gui_forms::actions::{formpages, reorder, buttonicon, formfonts}`; the app keeps `app::actions::forms`, which reaches `PdfcerApp`) |
 | Text edit (commit, reface, replace, add text, block text) | `pdfcer-gui-textedit` | ~860 | moved (`pdfcer_gui_textedit::actions::{replace, textcommit, reface, addtext, blocktext}`; wiring in `app::actions::textedits`); `textstyle` stays because its tests need app fixtures |
@@ -2962,7 +2962,7 @@ panel modules.
 | Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
 
-The app crate is at 39,668 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 36,657 code lines, under the goal (the baseline holds no entry; the workspace has 69 crates). `icons` is the crate `pdfcer-gui-icons`; `rail`, `railmanifest`, `recentfiles`, `menus_wiring` and `text::rail` are in chrome; `formlookband` and `text::formlook` are in forms. Ribbon tabs, command registers, dock persistence and cursor are in `pdfcer-gui-chrome`, the cross-cutting doc generator in `pdfcer-gui-xcut`, and `measure::{circpick, kind, pick, place, scale}` with `text::tool::{measure_instruction, measure_point_origin}` in `pdfcer-gui-measure`. Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. The app reaches the moved signature and layer wording through the `crate::signature_text` and `crate::layer_text` re-exports in `crates/pdfcer-gui/src/lib.rs`. `keyscripted` stays in base because moving it would make the app depend on `ui-verify-shell`. `text::commands` is in `pdfcer-gui-textedit`, `commentmodel` in `pdfcer_gui_annots::comments::model`, and `prefs/` with 21 plain modules in `pdfcer-gui-prefs`, a crate below base that depends on foundation, ocr, print and touch and never on base (no forwarders; callers import `pdfcer_gui_prefs`). Left in base: `panelfooter` (3 users) and the shared wording (it needs a crate below base); The ranked remainder is under "Stage 4 end point" below. `text::model3d` and `text::cardstatus` stay because `pdfcer-gui-3d` is an optional dependency of attachments and settings, and Insert 3D model and the graphics-card settings need that wording in builds without it; `python tools/module-graph.py` gives the census.
+The app crate is at 22,790 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 36,657 code lines, under the goal, and `pdfcer-gui-canvas` at 16,630 (the baseline holds no entry; the workspace has 70 crates; `python tools/gates/check-crate-size.py`). `icons` is the crate `pdfcer-gui-icons`; `rail`, `railmanifest`, `recentfiles`, `menus_wiring` and `text::rail` are in chrome; `formlookband` and `text::formlook` are in forms. Ribbon tabs, command registers, dock persistence and cursor are in `pdfcer-gui-chrome`, the cross-cutting doc generator in `pdfcer-gui-xcut`, and `measure::{circpick, kind, pick, place, scale}` with `text::tool::{measure_instruction, measure_point_origin}` in `pdfcer-gui-measure`. Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. The app reaches the moved signature and layer wording through the `crate::signature_text` and `crate::layer_text` re-exports in `crates/pdfcer-gui/src/lib.rs`. `keyscripted` stays in base because moving it would make the app depend on `ui-verify-shell`. `text::commands` is in `pdfcer-gui-textedit`, `commentmodel` in `pdfcer_gui_annots::comments::model`, and `prefs/` with 21 plain modules in `pdfcer-gui-prefs`, a crate below base that depends on foundation, ocr, print and touch and never on base (no forwarders; callers import `pdfcer_gui_prefs`). Left in base: `panelfooter` (3 users) and the shared wording (it needs a crate below base); The ranked remainder is under "Stage 4 end point" below. `text::model3d` and `text::cardstatus` stay because `pdfcer-gui-3d` is an optional dependency of attachments and settings, and Insert 3D model and the graphics-card settings need that wording in builds without it; `python tools/module-graph.py` gives the census.
 
 ### Stage 4 end point
 
@@ -2970,18 +2970,18 @@ Stage 4 continues until the app crate holds only wiring and the base crate only 
 
 | # | Work | Destination | Lines | Needs |
 |---|---|---|---|---|
-| 1 | app `canvas` and `render` | new `pdfcer-gui-canvas`, above annots, measure, forms, textedit, objects, properties, chrome and outward; the app re-exports it as `crate::canvas` | 16,577 | A `canvas::Host` of about eight function pointers: `move_items`, `selection_released`, the `dimdisplay` circular and perimeter verbs, `shrinkable_images`, `group_primary`, the `CanvasDecline` sink and a context-menu builder in place of `MenuHost`. `VectorAction` moves down beside `appaction`; the three `panels::align` items move with the canvas or are passed in. Canvas never names `PdfcerApp` in code. 110 files, so the gates that scan `crates/pdfcer-gui/src/canvas` must be re-pointed (a moved scan root goes vacuously green), and the 22 canvas test files need base's `test-fixtures` feature as a dev-dependency |
-| 2 | app `panels` (properties, align, attachments, output_preview) | new `pdfcer-gui-panels`, above canvas | 3,366 | A `Host` for the `dispatch::region` verbs, `replaceimage`, `textformat::restyle_or_runs`, the attachments action and two `MenuHost` rows. After 1 |
+| 1 | app `canvas` and `render` | DONE: `pdfcer-gui-canvas` (flat layout: `src/lib.rs`, with the render cards `card.rs` and `pressure.rs` as modules), above annots, measure, forms, textedit, objects, properties, chrome and outward; callers name `pdfcer_gui_canvas::<module>` and the app holds no alias or glob forwarder | 16,630 | Done. No `Host`: every app item the canvas used was pure or an egui context-memory mailbox and moved down. `MenuHost` is `pdfcer_gui_chrome::menuhost`; the selection-drop mailbox (`selection_released`, `Dropped`, `take_dropped`) is `pdfcer_gui_siblings::selectiondrop`; `dimdisplay::{circular, perimeter}` are in `pdfcer-gui-measure`; `shrinkable_images` is `pdfcer_gui_objects::shrinkable`; `group_primary` is `pdfcer_gui_annots::groupprimary`; `leftout::{uncarried, by_drawing}` are `pdfcer_gui_moves::leftout`; the canvas menu ids are `menuids.rs` and the selection-box mailbox `selectionbox.rs` in the canvas crate. `VectorAction` and `CanvasDecline` are in base `subactions`; `move_items` is in `pdfcer-gui-moves`. The canvas tests that need the app manifest are `crates/pdfcer-gui/src/shell/canvas_tests.rs`. The canvas docs are `docs/modules/pdfcer-gui-canvas`; the render note is `docs/modules/pdfcer-gui-base/render.md` |
+| 2 | app `panels` (properties, align, attachments, output_preview) | new `pdfcer-gui-panels`, above canvas | 3,366 | A `Host` for the `dispatch::region` verbs, `replaceimage`, `textformat::restyle_or_runs`, the attachments action and two `MenuHost` rows. In progress, nothing landed |
 | 3 | base `icons` | DONE: `pdfcer-gui-icons` above base (consumers: app, 3d, printdialog, layers, chrome); `rail`, `railmanifest`, `recentfiles`, `menus_wiring` and `text::rail` are in `pdfcer-gui-chrome` | 2,235 and 558 | Done |
-| 4 | app `status` (status bar) | new `pdfcer-gui-statusbar`, above canvas | 1,427 | A small seam (`remote::Link`, last-edit disclosure). After 1 |
+| 4 | app `status` (status bar) | new `pdfcer-gui-statusbar`, above canvas | 1,427 | A small seam (`remote::Link`, last-edit disclosure). In progress, nothing landed |
 | 5 | base modules with one feature-crate consumer | DONE at 225 lines (`formlookband` and `text::formlook` to forms), not the surveyed 1,750: feature crates reach base `text::*` through a glob re-export and base-internal `super::` users were missed. Blocked, with the blocker: `text::model3d`, `model3dlook`, `cardstatus` (3d reached via the glob; 3d is optional for settings and attachments); `text::compact_version` (base `text::compact`, `compact_images`); `pageepoch` (opendoc); `multiset` (fieldset, selectionstate); `deskewstep`, `findrequest`, `commentreviewstate` (appaction); `vertexintent` (inkaddress); the export set (writeaction, which appaction uses); the settings set (settingspages, defaultappsetting, assoc); `text::shortcuts` (shortcutsdialog); `text::textannot`, `flattenannot`, `replace` (declined); `text::dimension_groups` (text::panels). Test-only `editlatency`, `hairline` and `rasteroffpage` stay: they test live APIs | | Each blocked module moves only with its blocker |
-| 6 | base modules only the app consumes | canvas models to `pdfcer-gui-canvas`; clipboard, clipimage, pasteboard and `clippaste` to a new `pdfcer-gui-clipboard`; ribbonladder, panelid, shortcutsdialog, statusfitting, reachout, reachregister and the about, reachout, toolstatus and phone wording to chrome or statusbar | about 3,170 | Clean once 1 exists. `text::clipboard` (313) stays: `declined` embeds its `ModeRefusal` |
+| 6 | base modules only the app consumes | canvas models to `pdfcer-gui-canvas` (already a crate); clipboard, clipimage, pasteboard and `clippaste` to a new `pdfcer-gui-clipboard`; ribbonladder, panelid, shortcutsdialog, statusfitting, reachout, reachregister and the about, reachout, toolstatus and phone wording to chrome or statusbar | about 3,170 | In progress, nothing landed; clean now that 1 exists. `text::clipboard` (313) stays: `declined` embeds its `ModeRefusal` |
 
-Projected, not measured: app 39,668 to about 23,100 after 1, 19,700 after 2, 18,300 after 4; base 36,657 to about 33,500 after 6 (item 5 can add little); `pdfcer-gui-canvas` about 17,900 after 6, under half the cap. Item 1 is the keystone (2, 4 and 6 wait on it, and it is the only item that gives the app real headroom).
+Projected, not measured: app 22,790 (measured) to about 19,400 after 2 and 18,000 after 4; base 36,657 (measured) to about 33,500 after 6 (item 5 can add little); `pdfcer-gui-canvas` 16,630 (measured), about 17,900 after 6, under half the cap.
 
-Canvas plan (uncompiled analysis, `D:\scratch\crate-survey\canvas-plan.md`): no `Host` is needed, because every app-defined item canvas uses is pure or an egui context-memory mailbox and can move down. About eight items move: `MenuHost` and the `CANVAS_*` ids into chrome and canvas, the sibling-drop mailbox into `pdfcer-gui-siblings`, `circular` and `perimeter` into measure, `shrinkable_images` into objects, `group_primary` into annots, `uncarried` and `by_drawing` into moves. About 70 `pub use` forwarders inside canvas are de-aliased (about 280 outside references go through them). `VectorAction` and `CanvasDecline` are already in base `subactions`, and `move_items` is already in `pdfcer-gui-moves`. Six stages, each compiling: (1) the move-downs; (2) de-alias the explicit forwarders; (3) de-alias the glob forwarders (riskiest); (4) relocate the app-manifest tests and point fixture users at base; (5) create the crate and re-point every hard-coded gate scan root; (6) records and docs. Stages 1-4 are under way and uncommitted.
+Canvas crate (item 1) was built in six stages, each compiling: the move-downs listed in item 1; de-aliasing the explicit and then the glob forwarders inside canvas (about 280 outside references went through them); relocating the app-manifest tests and pointing fixture users at base; creating the crate and re-pointing every hard-coded gate scan root; records and docs.
 
-Harness debt: `verb-coverage.py`, `security-coverage.py` and `check-backlog-verdict-drift.py` scan only the app and base crates, so code that leaves them drops out of view; they need a crate-list decision at the canvas move. Doc debt: the moved files' "Design and rationale" pointers still name `docs/modules/pdfcer-gui-base/{icons,...}`; those docs move with the canvas move's docs.
+Harness debt: `verb-coverage.py` reports 0 `EditSession` verbs whatever it scans, because it reads `pdfcer-core/src/edit.rs` and the verbs live in the engine's session crate; `check-design-pointers.py` scans `tools/*/` and not `crates/`; `security-coverage.py` crashes on the Windows console encoding unless `PYTHONIOENCODING=utf-8` is set; the app test `no_call_site_builds_its_own_options` walks a hand list of crate directories (app, base, print, forms, canvas), so other feature crates are outside it. The coverage scanners (`security-coverage.py`, `check-backlog-verdict-drift.py`, settings-funnel, ui-strings, theme-colors, unit-conversion, unreachable-refusals, trace-names, texture-census, engine-api-drift) glob every `pdfcer-gui*` crate. Doc debt: six "Design and rationale" pointers under `crates/` name a missing file (base `regionaction.rs` and `stripcache.rs`, the three `printpresets.rs` files, redact `text/region.rs`; found by a manual scan, since the gate does not read `crates/`).
 
 Deferred until the code is touched anyway: the ribbon bands (`markupband`, `fontband`, `toolstatus`) with `shell::manifest`, about 1,480 lines to chrome, because the manifest has 19 inbound modules and reads `app::prefs`, `app::keyboard` and `shell::commands`, and the bands read canvas tool state; and the feature bodies inside dispatch arms (`ospaste`, `textformat`, `clipboard`, `format`, about 1,480 lines), each an `impl PdfcerApp` arm, so each would need a `Host` through `PdfcerApp` for little gain.
 

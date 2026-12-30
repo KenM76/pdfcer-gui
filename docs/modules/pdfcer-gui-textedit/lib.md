@@ -33,7 +33,7 @@ That header names one exclusion and one only:
 > […] **Whoever brings the second should have to make this argument again,
 > in this file.**
 
-It is made there, at [`CanvasTool::TextEdit`](crate::canvas::tool::CanvasTool::TextEdit),
+It is made there, at [`CanvasTool::TextEdit`](pdfcer_gui_canvas::tool::CanvasTool::TextEdit),
 and the short form is this: the objection was *"it would drag a whole
 subsystem's state through this type"*, and the state does not go through the
 type. What crosses the boundary is one [`TextEditKind`] — the same single
@@ -93,7 +93,7 @@ press. `gate.rs`'s tests carry a case asserting exactly that.
 Unlike text *selection*, this authors. Every entry point is gated on
 `Capabilities::edit_content`, which is Edit alone in the shipped manifest —
 the dispatch arms decline by name and trace, and
-[`crate::canvas::tool::retire_forbidden`] disarms the tool on the way into a
+[`pdfcer_gui_canvas::tool::retire_forbidden`] disarms the tool on the way into a
 mode that cannot author, so a draft cannot survive into Read.
 
 ---

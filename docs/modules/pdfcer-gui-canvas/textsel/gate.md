@@ -4,8 +4,8 @@ argument for the answer
 One public function, [`takes_the_press`], and the ~190 lines of reasoning
 behind it. It answers a single question — *does a press on the page mean
 "select text"?* — for exactly two callers, so they cannot disagree about
-what a press meant: [`crate::canvas::gesture::press_kind`], which turns the
-answer into a [`DragKind`](crate::canvas::gesture::DragKind), and
+what a press meant: [`pdfcer_gui_canvas::gesture::press_kind`], which turns the
+answer into a [`DragKind`](pdfcer_gui_canvas::gesture::DragKind), and
 `canvas::interact`, which routes the resulting click.
 
 ## Why this is its own file, and why the seam is here
@@ -76,7 +76,7 @@ meant.
 
 
 The shipped answer follows a drawing program, and the argument for preferring the
-minority is at [`CanvasTool::Text`](crate::canvas::tool::CanvasTool::Text) —
+minority is at [`CanvasTool::Text`](pdfcer_gui_canvas::tool::CanvasTool::Text) —
 summarised three subsections below, under the tool's arrival.
 
 
@@ -97,7 +97,7 @@ as it was.
 > disjunct (`tool.is_text()`) and nothing else in this file changes.
 
 That is what happened, to the disjunct. The tool is
-[`CanvasTool::Text`](crate::canvas::tool::CanvasTool::Text), armed by
+[`CanvasTool::Text`](pdfcer_gui_canvas::tool::CanvasTool::Text), armed by
 `view.tool_text` in **View ▸ Navigate** beside the hand — the group that
 already holds the other pointer-tool toggle, on the one tab every mode is
 shown. Its own docs carry the admission argument this module deliberately
@@ -114,7 +114,7 @@ optional:
    for *temporarily* unavailable and says an absent capability should render
    nothing — and it could not be fixed by hiding them, because a command
    lives on exactly one tab and the Markup tab is in both Review and Edit.
-   See [`crate::canvas::markup::text`] §2, which is where that consequence
+   See [`pdfcer_gui_canvas::markup::text`] §2, which is where that consequence
    was recorded and is now discharged.
 
 ### The reference applications disagree, and the argument is in `tool.rs`
@@ -126,7 +126,7 @@ wins**, because an object marquee over *vector content* is a surface Acrobat
 does not have at all — so the conflict this is about exists only in the
 drawing-program-shaped mode. The whole argument, including the concrete failure a
 contextual press would produce on a drawing sheet, is at
-[`CanvasTool::Text`](crate::canvas::tool::CanvasTool::Text).
+[`CanvasTool::Text`](pdfcer_gui_canvas::tool::CanvasTool::Text).
 
 ### What the second disjunct costs: exclusivity moves from construction to
 ### precedence
@@ -142,7 +142,7 @@ than reworded because the false version was load-bearing for a reader:
 With the tool armed in Edit, both underlying facts *are* true at once: the
 mode can select content, and the operator has asked for text. So there is now
 an ordering, and it is the one every armed tool already relies on —
-[`crate::canvas::gesture::press_kind`]'s rung 1, **an armed tool takes the
+[`pdfcer_gui_canvas::gesture::press_kind`]'s rung 1, **an armed tool takes the
 press**. That is not a rule invented for this; it is what `Markup` and
 `Measure` have used since they landed, and it is asserted over every
 capability combination in `gesture::meaning`'s own tests rather than only in
@@ -161,14 +161,14 @@ argument got wrong. They are two fields on [`crate::app::state::OpenDoc`]
 rather than one enum, which was justified as "the exclusivity belongs to the
 gesture gate, not to the type" — and had the exclusivity been encoded in the
 type, this change would have required a data-model migration instead of one
-disjunct. [`crate::canvas::keys`]' rung 5 is where the two are ordered for
+disjunct. [`pdfcer_gui_canvas::keys`]' rung 5 is where the two are ordered for
 Escape, and its header carries that ordering's own argument.
 
 ### What this yields, mode by mode
 
 | mode | `edit_content` | select tool press means | text tool press means |
 |---|:-:|---|---|
-| `read` | ✗ | **text** | **text** (the tool is redundant here, not absent — see [`crate::canvas::tool::toggle_text`]) |
+| `read` | ✗ | **text** | **text** (the tool is redundant here, not absent — see [`pdfcer_gui_canvas::tool::toggle_text`]) |
 | `review` | ✗ | **text** | **text** |
 | `edit` | ✓ | content selection, as before | **text** |
 
@@ -275,7 +275,7 @@ reach the gesture machine at all.
 
 The mode gate, and the whole of it — this module's header. One expression,
 read by exactly two callers so they cannot disagree about what a press means:
-[`crate::canvas::gesture::press_kind`], which decides it, and
+[`pdfcer_gui_canvas::gesture::press_kind`], which decides it, and
 `canvas::interact`, which routes the resulting click. That is the same
 two-reader shape `CanvasTool::measure_kind` already has.
 

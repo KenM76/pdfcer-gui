@@ -77,7 +77,7 @@ they would be **overwhelming**. The undo stack's job is to let an operator
 walk back their own work, and a log in which nineteen of twenty entries are
 *"looked at a comment"* does not do that job however true each line is.
 
-⇒ `crate::canvas::markup::swatch`'s header argues the same shape from the
+⇒ `pdfcer_gui_canvas::markup::swatch`'s header argues the same shape from the
 other side and reaches the opposite conclusion for its own case — a pen
 colour *"has no undo, it raises no `Action`"* because it touches no
 document. The rule both obey: **the undo log records changes to the

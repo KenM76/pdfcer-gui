@@ -26,7 +26,7 @@ Because every one of them is upstream of the screen.
 | `settings::only_the_canvas_worker_sets_stroke_display` | no export can carry it | whether anything carries it |
 | `settings::every_export_path_renders_real_widths_…` | the request carries it, the funnel does not | whether a button raises the request |
 | `worker::the_render_key_moves_when_line_weights_are_turned_off` | the cache cannot serve a stale raster | whether a raster is asked for |
-| `render::hairline::line_weights_off_puts_less_ink_…` | the ENGINE really thins the drawing | whether the shell ever asks it to |
+| `pdfcer_gui_base::hairline::line_weights_off_puts_less_ink_…` | the ENGINE really thins the drawing | whether the shell ever asks it to |
 | `commands::mapping::every_chrome_toggle_has_a_registered_command` | the id exists | whether the button is reachable |
 
 The gap they leave is exactly the shape of the original defect: a registered
@@ -58,7 +58,7 @@ At page-fit a CAD sheet's strokes are already at or under one device pixel,
 the engine's §8.4.3.2 floor has them there, and a *ceiling* at one device
 pixel has nothing to cap — so the two pictures are identical and the check
 would fail against a perfectly good build. That is measured, not assumed:
-`render::hairline::the_two_modes_are_identical_where_there_is_nothing_to_cap`
+`pdfcer_gui_base::hairline::the_two_modes_are_identical_where_there_is_nothing_to_cap`
 pins it at scale 1.0 in a unit test.
 
 ⇒ So the run **zooms in first**, to the 200–400 % band he named as where he

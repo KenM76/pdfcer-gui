@@ -2,14 +2,14 @@
 
 ## The seam
 
-Split from [`crate::canvas::interact`] under R2. It is the seam the file was
+Split from [`pdfcer_gui_canvas::interact`] under R2. It is the seam the file was
 always going to split along rather than the cheapest one to reach:
 `interact`'s subject is *one frame of canvas interaction* — read the pointer,
 advance the gesture machine, decompose if a hit test needs it, route the
 outcome, re-resolve, draw — and this is one of the outcomes it routes,
 carrying a third of its lines.
 
-[`crate::canvas::pressing`] already owns the companion question, *what would
+[`pdfcer_gui_canvas::pressing`] already owns the companion question, *what would
 a press land on*. This owns *what does a completed click do about it*, and
 the pair is easier to reason about than either was inside `interact`.
 

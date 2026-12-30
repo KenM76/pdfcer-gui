@@ -57,7 +57,7 @@ class of defect this harness exists for, so the check asserts on
 
 The epoch is the honest signal for a second reason: it is the same counter
 `canvas::interact` re-resolves the selection against and
-`render::worker`'s key rebuilds the raster on, so a bumped epoch is not a
+`renderworker`'s key rebuilds the raster on, so a bumped epoch is not a
 label the edit path prints about itself — it is the value the rest of the
 application reacts to.
 

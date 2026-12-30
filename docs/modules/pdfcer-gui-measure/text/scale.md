@@ -37,7 +37,7 @@ The operator's report was that the window *"does not show me the scale that
 is already set"*. This is the half of the answer he can read; the other
 half is that the entry controls are now seeded from it, so the live preview
 under them reads the same number back (see
-`crate::canvas::measure::scale::ScaleEntryFields::for_group`).
+`pdfcer_gui_canvas::measure::scale::ScaleEntryFields::for_group`).
 
 Deliberately phrased as a statement of fact about the document and not as
 a warning. The scale that is set is not a problem, it is the context; a

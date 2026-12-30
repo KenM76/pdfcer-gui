@@ -453,7 +453,7 @@ results are not current, so a stale or superseded search paints
 nothing at all rather than painting hits without a highlighted one.
 
 Returns [`FindHighlight`]s, which carry a canvas-space rect and a
-flag and nothing else: `crate::canvas::overlay` is not told what a
+flag and nothing else: `pdfcer_gui_canvas::overlay` is not told what a
 page index or a quad is, and this module is not told what a `Painter`
 is.
 

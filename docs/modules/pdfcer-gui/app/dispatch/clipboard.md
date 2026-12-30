@@ -28,8 +28,8 @@ interleaved with tool arming and zoom.
 | rung | operand | who answers | why it is above the next |
 |---|---|---|---|
 | 1 | **swept text or a live text draft** | `canvas::textsel` / the widget | the operator made the narrower statement more recently, and every program in the class resolves it this way |
-| 2 | **a selected form field** | [`crate::canvas::fieldclip`] | a `/Widget` is deliberately not an annotation selection here, so nothing below can see one |
-| 3 | **an annotation, or page content** | [`crate::canvas::clipboard`] | the general case |
+| 2 | **a selected form field** | [`pdfcer_gui_canvas::fieldclip`] | a `/Widget` is deliberately not an annotation selection here, so nothing below can see one |
+| 3 | **an annotation, or page content** | [`pdfcer_gui_canvas::clipboard`] | the general case |
 
 Rung 1 is `text_owns_the_chord`, and its full argument — including why a
 focused Find box counts even with no selection in it — lives on that
@@ -152,7 +152,7 @@ of the split this module's header states.
 
 Nothing selected, an annotation the engine will not carry, a selection that
 has outlived its annotation — those are
-[`crate::canvas::clipboard::Refusal`]s about the *operand* rather than the
+[`pdfcer_gui_canvas::clipboard::Refusal`]s about the *operand* rather than the
 stance, and they take the same route the other clipboard verbs' operand
 refusals take, worded by the same `text::clipboard::refusal`. That routing
 is named as unfinished rather than principled in this module's header, and

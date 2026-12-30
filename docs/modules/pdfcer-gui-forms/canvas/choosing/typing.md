@@ -89,7 +89,7 @@ so the arithmetic below never produces an inverted rectangle.
 
 Called on the **page** rectangle to decide what a click meant and on the
 **screen** rectangle to decide where to draw. Those two disagree slightly
-for a widget small enough that [`crate::canvas::forms::boxes::editor_rect`]
+for a widget small enough that [`pdfcer_gui_canvas::forms::boxes::editor_rect`]
 grew it to the legible minimum, and that is accepted: the alternative is a
 hit region derived from a rectangle the operator cannot see.
 

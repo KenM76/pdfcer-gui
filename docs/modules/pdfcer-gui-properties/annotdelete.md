@@ -306,7 +306,7 @@ comments arguing about which query to ask, and no call.
    **this annotation** rather than about the document, so it is the most
    specific answer available and the one that tells the operator the most.
    It is read off `AnnotTarget::locked`, which
-   `crate::canvas::selection::annot` carries on the target for precisely this
+   `pdfcer_gui_canvas::selection::annot` carries on the target for precisely this
    reason: *"so a surface can omit the controls it governs rather than offer
    them and let the engine refuse."*
 2. **`annotation_deletion_refusal`** second — the document-wide gates,
@@ -323,7 +323,7 @@ actionable fact wins when both are true.
 
 ### `fn refuses`
 
-The form `crate::canvas::interact` must use, and the reason is on
+The form `pdfcer_gui_canvas::interact` must use, and the reason is on
 [`refuses_selected`] at length: inside a canvas frame the document's own
 selection has been moved out into a local, so a query that reaches for
 `doc.selection` is asking about an empty one and answers `false` — *"the

@@ -275,7 +275,7 @@ pick set is abandoned one press *before* the tool is put down;
 with no document open. Neither can assemble one the real way — that needs a
 laid-out page, a decomposition and a click inside a drawn object — so the
 state they must react to is planted directly, exactly as
-`crate::canvas::guides::plant_drag_for_test` plants a guide drag for the
+`pdfcer_gui_canvas::guides::plant_drag_for_test` plants a guide drag for the
 same Escape test.
 
 `#[cfg(test)]` so it cannot become a second way for production code to build

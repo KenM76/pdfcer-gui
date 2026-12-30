@@ -69,12 +69,12 @@ binary
 ## Why this renders on the UI thread, when a cancellable off-thread
 worker already exists
 
-`crate::render::worker::RenderWorker` is the right tool and this module
+`pdfcer_gui_base::renderworker::RenderWorker` is the right tool and this module
 does not use it. That is a finding, not an oversight, and it is recorded
 here because the next person to look at this file will reach for the
 worker within a minute.
 
-A [`crate::render::worker::RenderRequest`] carries
+A [`pdfcer_gui_base::renderworker::RenderRequest`] carries
 `session: Arc<EditSession>`, and the worker thread holds that clone **for
 the whole render** — which is the point: it is what lets the borrow cross
 the thread boundary. `crate::app::state::OpenDoc::session`'s own docs spell

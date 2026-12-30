@@ -85,7 +85,7 @@ satisfy the type system and defeat the design.
 This is a tripwire on `pdfcer-render`, not on this crate, and that is
 the point. Until `Pass 296.5` (`4f6f5a5`), `RasterizerLimit`'s
 `Display` carried `tiny-skia`'s panic text and the shell's named arm in
-`crate::render::worker` was the only thing keeping *"range start index
+`pdfcer_gui_base::renderworker` was the only thing keeping *"range start index
 442613758592 out of range for slice of length 1088737"* off a site
 plan. The engine took it out, and the comment on that arm now states
 plainly that **the wildcard arm below it would no longer leak
@@ -365,7 +365,7 @@ reported seeing exactly it, painted across a site plan he was editing
 (`OPERATOR_REQUESTS.md` O186). Two pixel counts are a precise fact about a
 pixmap and no instruction at all to a man looking at a blank sheet.
 
-So `crate::render::worker` now takes that variant out of the pass-through
+So `pdfcer_gui_base::renderworker` now takes that variant out of the pass-through
 and gives it one of this module's own sentences. The example is kept here
 inverted rather than deleted, because the **rule** in the paragraph above is
 still right — repeat the engine where it knows more than the shell does —
@@ -499,7 +499,7 @@ Shown when the renderer was asked for a picture with no pixels in it.
 `pdfcer_render::RenderError::BadRasterSize` covers two conditions in one
 variant — *"is empty **or** exceeds MAX_PIXMAP_EDGE"* — and they are
 opposite failures that want opposite sentences. This is the empty half;
-[`canvas_zoom_past_rasterizer`] is the other. `crate::render::worker`
+[`canvas_zoom_past_rasterizer`] is the other. `pdfcer_gui_base::renderworker`
 decides which by reading the two pixel counts the variant carries, never by
 reading its prose.
 

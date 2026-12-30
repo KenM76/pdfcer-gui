@@ -2,7 +2,7 @@
 
 One area of the catalog described in [`crate::text`]'s header, covering
 the four context menus in [`crate::shell::menus`] and the right-click
-wiring in [`crate::canvas::menus`] and [`crate::panels`].
+wiring in [`pdfcer_gui_canvas::menus`] and [`crate::panels`].
 
 ## It is empty, and the emptiness is the design working
 

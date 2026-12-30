@@ -40,7 +40,7 @@ Y-**down**, origin at the page's top-left, `/Rotate` already resolved. The
 provider owns the hop into PDF user space (Y-**up**), because it owns the
 page transform and inverts the *renderer's own* map to get there, so the
 selection geometry and the raster agree by construction. See
-[`crate::canvas::mapping`] for the full three-frame table and why
+[`pdfcer_gui_canvas::mapping`] for the full three-frame table and why
 conflating any two of them is silent.
 
 ## The tolerance is a parameter, never a provider constant
@@ -50,7 +50,7 @@ the only honest source for a hit tolerance is the live zoom, and the live
 zoom belongs to the frame, not to the model. A provider that baked its own
 tolerance would be a provider whose catch radius shrank as the operator
 zoomed out — which is the defect
-[`crate::canvas::mapping::SELECT_SCREEN_TOLERANCE_PX`] exists to close.
+[`pdfcer_gui_canvas::mapping::SELECT_SCREEN_TOLERANCE_PX`] exists to close.
 
 ## Item notes
 
@@ -71,7 +71,7 @@ knows which page it drew.
 `tolerance` is the canvas-space slack the click may miss an object's
 edge by, and it is a **parameter, not a constant** — see the module
 docs. Callers hand it
-[`crate::canvas::mapping::PageMapping::tolerance`], which is the one
+[`pdfcer_gui_canvas::mapping::PageMapping::tolerance`], which is the one
 place the screen radius is divided by the zoom.
 
 **A provided method, not a required one.** Defined as the head of
@@ -81,7 +81,7 @@ answer rather than a convention two implementations have to keep.
 
 ### `fn object_class`
 
-This exists so that [`crate::canvas::input::probe`] can skip
+This exists so that [`pdfcer_gui_canvas::input::probe`] can skip
 candidates whose class is switched off *without* knowing anything
 about how objects are stored. The alternative — handing `probe` the
 decomposition and letting it match on `VectorObject` — would put a
@@ -301,7 +301,7 @@ every consumer here takes `Option<&dyn CanvasTargetProvider>`, so the
 absence is already representable, and two ways to say one thing is one way
 too many. The `Option` is also the one that cannot be misread — a no-op
 provider is indistinguishable from a page that decoded to nothing, and
-[`crate::canvas::selection::SelectionState::resolve`] has to tell those
+[`pdfcer_gui_canvas::selection::SelectionState::resolve`] has to tell those
 apart: the first must keep the selection and draw no outlines, the second
 must drop entries that no longer exist.
 

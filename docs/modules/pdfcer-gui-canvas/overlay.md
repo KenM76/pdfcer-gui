@@ -256,7 +256,7 @@ nothing on the screen.
 Applied after the canvas→screen projection, so the guaranteed thickness is
 a constant number of on-screen points at every zoom — the same
 zoom-invariance discipline
-[`crate::canvas::mapping::screen_tolerance_to_page`] applies to the catch
+[`pdfcer_gui_canvas::mapping::screen_tolerance_to_page`] applies to the catch
 radius. Growing symmetrically about the centre keeps the band straddling
 the rule rather than sitting to one side of it, so the outline still says
 truthfully *the object is here*.
@@ -287,7 +287,7 @@ that call site.
 
 This answers a different question — *"what rectangle is the operator
 dragging?"* — and for a markup annotation that is its `/Rect`, which lives
-on [`crate::canvas::selection::AnnotSelection`] and not in
+on [`pdfcer_gui_canvas::selection::AnnotSelection`] and not in
 `SelectionState::outlines`.
 
 # What it prevents — `OPERATOR_REQUESTS.md` O154 and O209
@@ -331,7 +331,7 @@ the three arms can be `Some` on any frame.
 
 [`draw_move_ghost`], [`draw_resize_ghost`] and [`draw_rotate_ghost`] are
 separate functions, and each is offered only once the matching eligibility
-check — [`crate::canvas::moving::eligible`] for a move,
+check — [`pdfcer_gui_canvas::moving::eligible`] for a move,
 `canvas::resizing::action` for a grip drag — has established that the
 release will reach a real verb on real operands.
 
@@ -349,7 +349,7 @@ which is precisely the document class pdfcer is for.
 
 # `offer` is the hit test's own value, and that is the contract
 
-It is [`crate::canvas::pressing::grabbable`]'s answer, passed straight
+It is [`pdfcer_gui_canvas::pressing::grabbable`]'s answer, passed straight
 through — **never a predicate recomputed here**. Rule H7, and it is the
 difference between two representations of one decision and one:
 
@@ -485,7 +485,7 @@ preview reads as *"the drag stopped tracking"*.
 ### `fn draw_resize_ghost`
 
 The anchor is in **screen** space, because that is the space the outlines
-are projected into and the space [`crate::canvas::handles::Grip::anchor`]
+are projected into and the space [`pdfcer_gui_canvas::handles::Grip::anchor`]
 already answers in. Converting to PDF for the preview and back again would
 be two conversions for a picture that is thrown away next frame — and, worse,
 a second place for the ghost and the commit to disagree about which corner
@@ -529,7 +529,7 @@ screen is indistinguishable from a search that did not work.
 
 ### `fn draw_text_selection`
 
-`boxes` come from [`crate::canvas::textsel::TextSelection::highlights`],
+`boxes` come from [`pdfcer_gui_canvas::textsel::TextSelection::highlights`],
 which yields **nothing at all** for another page or for a revision the
 selection no longer describes — so an edit stops the wash here by supplying
 an empty slice rather than by a check in this function, exactly as
@@ -563,7 +563,7 @@ gesture that did not work.
 
 ### `fn draw_chunk_boxes`
 
-`boxes` are canvas space, as [`crate::canvas::chunks::outlines`] returns
+`boxes` are canvas space, as [`pdfcer_gui_canvas::chunks::outlines`] returns
 them; the projection is done here because it is this painter's mapping that
 knows where the page currently sits.
 
@@ -581,7 +581,7 @@ a boundary is what is drawn.
 A pre-commit affordance, in the class the rule admits by name alongside
 snap indicators and rubber-bands: nothing about the page's own content is
 restyled, and the same document saved and reopened paints identically.
-[`crate::canvas::chunks`] carries the whole argument.
+[`pdfcer_gui_canvas::chunks`] carries the whole argument.
 
 # Returns how many rectangles reached the painter, and the caller
 traces THAT
@@ -627,7 +627,7 @@ option to shade the form fields like acrobat does."*
 
 The standing rule is *applied content renders exactly as saved content will
 render*. A field is **not content**: it is a control, and this wash is the
-same class of thing as the pointing hand `crate::canvas::forms` already puts
+same class of thing as the pointing hand `pdfcer_gui_canvas::forms` already puts
 over a widget. It marks no inference and says nothing about pdfcer's
 confidence in anything.
 

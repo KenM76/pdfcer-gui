@@ -59,7 +59,7 @@ Three callers need the same answer and they must never disagree:
 * [`Self::fill_strip`] uses it to **not place an order** it knows cannot
   be filled — the fix for the operator's
   `requested raster size 50411508x32619210` (see
-  [`crate::render::strategy::whole_page_raster_fits`] for the full
+  [`pdfcer_gui_base::rasterstrategy::whole_page_raster_fits`] for the full
   measurement, including why the failing sheet was never the one he was
   looking at);
 * [`Self::strip_page_state`] uses it to say the **true** thing about the
@@ -68,7 +68,7 @@ Three callers need the same answer and they must never disagree:
   never coming at this zoom. That is the wrong-refusal-sentence class of
   defect: the sentence is read as an answered question and nobody
   investigates.
-* `render::prefetch` applies it to every band candidate, so a sheet
+* `stripschedule::prefetch` applies it to every band candidate, so a sheet
   that cannot be ordered on arrival is not ordered ahead of time
   either. Without it render-ahead would spend its whole budget
   re-offering the same unorderable A1 every frame.

@@ -107,6 +107,6 @@ space is simply `content_min − strip_min`.
 
 A two-line function with a paragraph of reasoning, deliberately. Below the
 threshold the same quantity comes from
-[`crate::canvas::geometry::scroll_to_strip`] and the two look
+[`pdfcer_gui_canvas::geometry::scroll_to_strip`] and the two look
 interchangeable; they are not, and one line of the wrong one is the whole
 of `canvas-unavailable reason=nothing-visible`.

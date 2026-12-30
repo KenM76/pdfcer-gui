@@ -23,7 +23,7 @@ is wrong is not a thing this window can produce. There is no second copy to
 drift.
 
 That is the difference between fixing a defect and closing the class of it.
-[`crate::canvas::snap`]'s tolerance and [`super::scale`]'s unit list are the
+[`pdfcer_gui_canvas::snap`]'s tolerance and [`super::scale`]'s unit list are the
 same move against the same hazard: one statement of a fact, derived wherever
 it is needed.
 

@@ -19,7 +19,7 @@ On an axis a fit **pins**, the page is by construction no larger than the
 viewport, so `margin = (v − d) / 2`, and holding the page's own centre at
 the viewport centre gives
 `(v − d)/2 + 0.5·d − v/2 = 0` — **exactly** what
-[`crate::canvas::geometry::fit_placement_offset`] returns for a pinned
+[`pdfcer_gui_canvas::geometry::fit_placement_offset`] returns for a pinned
 axis. So a fit-page document nobody has panned is re-centred by the general
 rule for free, and `centring_agrees_with_the_pinned_fit_answer` pins that
 equality so deleting the old path cannot silently change what Fit page
@@ -56,7 +56,7 @@ and this module spends it on the following frame, by which time
 `apply_fit` has run near the top of `show_in` and `current_display` is the
 page's **new** size.
 
-That is exactly the shape [`crate::canvas::zoom`]'s anchor uses, for
+That is exactly the shape [`pdfcer_gui_canvas::zoom`]'s anchor uses, for
 exactly the same reason, and the resemblance is not a coincidence worth
 collapsing: an anchor says *"hold this page point where it is"* and a fit
 says *"decide where the page goes"*, which on a pinned axis is the
@@ -68,7 +68,7 @@ statement that there is no previous position worth holding.
   beside `fit_scale`, because the two are one decision: an axis is pinned
   exactly when the fit has just decided its extent.
 * *What offset does a pinned or unpinned axis get?* —
-  [`crate::canvas::geometry::fit_placement_offset`], beside the other
+  [`pdfcer_gui_canvas::geometry::fit_placement_offset`], beside the other
   offset solves and the `margin` term whose definition makes the pinned
   answer a single constant.
 
@@ -97,7 +97,7 @@ opens the placement is exact.
 Every resize test below is about a document that has been on screen for
 a while and is *then* resized — a dock drag, a window edge, a panel
 collapsing. That world has a canvas-frame count well past
-[`crate::canvas::offset::SEED_FRAME`], and the resize arm declines
+[`pdfcer_gui_canvas::offset::SEED_FRAME`], and the resize arm declines
 outright below it (see the guard).
 
 Spelled as its own call in each test rather than folded into

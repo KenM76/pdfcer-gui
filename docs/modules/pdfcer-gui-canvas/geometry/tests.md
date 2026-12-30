@@ -302,7 +302,7 @@ The two things this pins that a one-sided test would not:
 ### `fn a_nonsense_frame_collapses_the_range_to_the_strips_origin`
 
 Not a tolerance and not a fallback to the last good value: a degenerate pair
-makes [`crate::canvas::deep::confine`] pin the anchor at the strip's origin
+makes [`pdfcer_gui_canvas::deep::confine`] pin the anchor at the strip's origin
 for that one frame, which is the one placement that needs no history and
 cannot be wrong about anything.
 

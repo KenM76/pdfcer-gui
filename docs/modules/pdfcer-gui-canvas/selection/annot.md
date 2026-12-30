@@ -279,7 +279,7 @@ argument, which is where a reader will look for it.
 
 # The tolerance comes from the MAPPING, so it is zoom-invariant
 
-[`crate::canvas::mapping::PageMapping::tolerance`] is the same click
+[`pdfcer_gui_canvas::mapping::PageMapping::tolerance`] is the same click
 tolerance the content hit test uses. That is deliberate: a dimension line
 must be exactly as easy to hit as the drawing line beside it, and a
 separately chosen number here would drift from it the first time either was

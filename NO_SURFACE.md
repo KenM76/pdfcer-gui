@@ -136,8 +136,8 @@ is published, delete the copy and call it.
 | Snap tolerance | 10.0 px, screen space | `snapmark::SNAP_SCREEN_TOLERANCE_PX` (base) | none |
 | Selection tolerance | 6.0 px, screen space | `canvasmapping::SELECT_SCREEN_TOLERANCE_PX` (base) | none |
 | Object fallback tolerance | 3.0 | `objectprovider::FALLBACK_SELECT_TOLERANCE` (base) | none |
-| Grid pitch | no spacing variable — ladder-derived, floor 8.0 pt | `canvas/grid.rs:73` | none |
-| Grid minor and major alpha | 26 and 56 of 255 | `canvas/grid.rs:82,92` | none |
+| Grid pitch | no spacing variable — ladder-derived, floor 8.0 pt | `crates/pdfcer-gui-canvas/src/grid.rs:73` | none |
+| Grid minor and major alpha | 26 and 56 of 255 | `crates/pdfcer-gui-canvas/src/grid.rs:82,92` | none |
 | Guide catch radius | 4.0 pt, screen space | `pdfcer_gui_base::guidemodel::CATCH_PTS` | none |
 | Guide and discard alpha | 170 and 60 of 255 | `pdfcer_gui_measure::guides` `GUIDE_ALPHA`, `DISCARD_ALPHA` | none |
 | Guides per document, and the store's cap | 256, store 200 | `pdfcer_gui_base::guidemodel::MAX_PER_DOCUMENT`, `pdfcer_gui_base::guidestore::CAP` | none |
@@ -147,9 +147,9 @@ is published, delete the copy and call it.
 | Ruler page-span alpha | 40 of 255 | `pdfcer_gui_measure::rulers` `PAGE_SPAN_ALPHA` | none |
 | Ruler fallback number format | millimetres at precision 2 | `pdfcer_gui_measure::rulers` `Scale::default` | none — the scale dialog can set a format, the fallback's precision cannot be reached |
 | Zoom minimum and maximum | 0.10 and 8.0 | `viewer/mod.rs:164,169` | none |
-| Zoom-region minimum extent | 8.0 px | `canvas/zoom.rs:121` | none |
-| Canvas fit margin | 16.0 | `canvas/present.rs:82` | none |
-| Grip size and grab slack | 8.0 and 2.0 px | `canvas/handles.rs:100,109` | none |
+| Zoom-region minimum extent | 8.0 px | `crates/pdfcer-gui-canvas/src/zoom.rs:121` | none |
+| Canvas fit margin | 16.0 | `crates/pdfcer-gui-canvas/src/present.rs:82` | none |
+| Grip size and grab slack | 8.0 and 2.0 px | `crates/pdfcer-gui-base/src/handles.rs:100,109` | none |
 | Page row and spread gap | 12.0 and 6.0 | `viewer/strip.rs:98,106` | none |
 | Snap marker size | 6.0 pt | `pdfcer-gui-measure/src/measure/draw.rs` `SNAP_MARKER_PT` | none |
 | Arc preview steps | 24 | `pdfcer-gui-measure/src/measure/pick.rs` `placing_preview` | none |
@@ -161,7 +161,7 @@ is published, delete the copy and call it.
 the gap is the invariant: a snap is an **offer** and a selection is a
 **commitment**, so the commitment asks for the closer aim. Two constants that
 look like one is exactly the shape of an obvious tidy-up, and unifying them is
-wrong. `canvas/input.rs` says so at the one call site that could make the
+wrong. `crates/pdfcer-gui-canvas/src/input.rs` says so at the one call site that could make the
 mistake — passing `SELECT_SCREEN_TOLERANCE_PX` there compiles, runs, and merely
 drifts with zoom. Neither number is reachable from a control, so a
 reader who meets only one of them has nothing to warn them about the other.
@@ -177,11 +177,11 @@ are all 1:50 in millimetres re-picks the unit on every document.
 
 | Tunable | Value | Defined | Surface / verdict |
 |---|---|---|---|
-| In-frame render budget | 12 ms | `render/worker.rs:166` | none |
+| In-frame render budget | 12 ms | `pdfcer-gui-base/src/renderworker.rs` `IN_FRAME_BUDGET` | none |
 | Thumbnail cache | 64 | `pdfcer-gui-pages/src/thumbnails.rs:38` | none |
 | Thumbnail width, and the tile floor | 140 pt, floor 112 pt at `pdfcer-gui-pages/src/lib.rs:45` | `pdfcer-gui-pages/src/thumbnails.rs:31` | none |
 | Thumbnail quality | pinned `Normal` | `pdfcer-gui-pages/src/thumbnails.rs:721` | none — **deliberate**, argued in place; do not "fix" |
-| Overlay alphas: ghost, find hit, current hit, text selection | 150, 40, 96, 40 of 255 | `canvas/overlay.rs:235,850,884,957` | none — the find-highlight **colour** is unreachable |
+| Overlay alphas: ghost, find hit, current hit, text selection | 150, 40, 96, 40 of 255 | `crates/pdfcer-gui-canvas/src/overlay.rs:235,850,884,957` | none — the find-highlight **colour** is unreachable |
 | Redaction minimum verifiable length | 4 characters | `redact/proof.rs:149` | none — it governs the refusal half of the proof as well as the disclosure |
 | OCR target pixels | 8,400,000 | `ocr/mod.rs:227` | none |
 | OCR DPI ceiling and floor | 300 and 50 | `ocr/mod.rs:236,244` | none |
@@ -231,7 +231,7 @@ roll-fed plotter operator is the likely reporter.
 | Object-tree point rows per part | 200 | `pdfcer-gui-objects/src/lib.rs:47` | none |
 | Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-forms/src/canvas/boxes/editortext.rs:9,12` | none |
 | Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |
-| Glyph ascent and descent | 0.85 and 0.22 | `canvas/textsel.rs:415,419` | none |
+| Glyph ascent and descent | 0.85 and 0.22 | `crates/pdfcer-gui-canvas/src/textsel.rs:415,419` | none |
 | Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `pdfcer_gui_textedit::props::text::shorten`, the Fonts panel `body` | none — and the three must agree |
 
 ### The subset tag is one decision taken in three places

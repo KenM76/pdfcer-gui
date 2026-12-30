@@ -57,7 +57,7 @@ everything unselectable — because a preferences file was unreadable would be
 trading a total failure for a cosmetic one.
 
 The distinction that makes this safe is the one
-[`crate::canvas::pick::PickFilter::from_tokens`] cannot make for itself:
+[`pdfcer_gui_canvas::pick::PickFilter::from_tokens`] cannot make for itself:
 
 | on disk | means | yields |
 |---|---|---|

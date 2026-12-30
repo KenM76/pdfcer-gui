@@ -153,13 +153,13 @@ is for.
 
 [`show`] is called from `crate::app::surfaces` on the line after
 `canvas::show` returns — **one statement** — because a floating layer does
-not belong in the canvas paint order at all (`crate::canvas::painting`'s
+not belong in the canvas paint order at all (`pdfcer_gui_canvas::painting`'s
 header states that order and every position in it is an argument; a pop-up
 has no position in it). [`clicked_on`] is called from
-`crate::canvas::clicking` beside the annotation hit test — **one
+`pdfcer_gui_canvas::clicking` beside the annotation hit test — **one
 statement**, consuming nothing.
 
-[`show`] takes this frame's mapping from `crate::canvas::zoom::last_frame`
+[`show`] takes this frame's mapping from `pdfcer_gui_canvas::zoom::last_frame`
 rather than being handed one. `canvas::present` publishes it through
 `remember_frame` **before** it calls `interact`, so by the time this runs
 it is this frame's map and not the previous one — which is what keeps the
@@ -193,7 +193,7 @@ the note; content decides for every mark that merely *may* carry one.
 
 Under a continuous or facing display mode, pop-ups are drawn for the
 **acting page's** annotations only. That is not a decision of this module:
-it inherits `crate::canvas::selection::annot::under_pointer`'s frame of
+it inherits `pdfcer_gui_canvas::selection::annot::under_pointer`'s frame of
 reference exactly — one `page_index`, one `PageMapping` — so a pop-up
 appears wherever an annotation is *selectable*, and nowhere else. Fixing it
 is the same piece of work as making annotation selection reach a second
@@ -584,7 +584,7 @@ harness can see.
 ### `fn show`
 
 The one entry point, called from `crate::app::surfaces` immediately after
-`crate::canvas::show` returns. See the module header for why it is there
+`pdfcer_gui_canvas::show` returns. See the module header for why it is there
 and not in the paint pass.
 
 # Why it takes `caps`
@@ -604,7 +604,7 @@ compile-time fact rather than a convention.
 
 ### `fn clicked_on`
 
-Called from `crate::canvas::clicking` beside the annotation hit test, and
+Called from `pdfcer_gui_canvas::clicking` beside the annotation hit test, and
 **it consumes nothing**: the click goes on to mean exactly what it meant
 before this module existed. That is the property that made a single click
 the right gesture in all three modes — see the module header.
@@ -613,7 +613,7 @@ Returns the note it toggled, for the trace at the call site.
 
 # Why the hit test is repeated here rather than reusing `annot_hit`
 
-Because `crate::canvas::clicking`'s `annot_hit` is gated on
+Because `pdfcer_gui_canvas::clicking`'s `annot_hit` is gated on
 `caps.author_markup` — Review and Edit only — and **that gate is the
 operator's complaint**. In Read mode it is `None` on every click, so a rung
 that consumed it would do nothing in the one mode this whole feature exists

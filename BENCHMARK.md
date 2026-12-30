@@ -71,7 +71,7 @@ all of it, so the ring penalty is about 2× rather than 9×. *Never tile for
 speed* holds on both documents; *tiling is a catastrophe* holds only where
 interpretation dominates.
 
-**One region per viewport.** `render::strategy` decides the tier from numbers
+**One region per viewport.** `rasterstrategy` decides the tier from numbers
 rather than from a mode flag, and its `region_for` asks for the visible
 rectangle grown by `OVERSCAN` on each side.
 
@@ -96,7 +96,7 @@ raster does not depend on where the operator is looking.
 
 ### The generation counter is what a tile cache would have bought
 
-`render::worker` numbers every render. A spawn takes the next generation, a
+`renderworker` numbers every render. A spawn takes the next generation, a
 reply whose generation is not the current one is dropped, and the in-flight
 render is cancelled through its `RenderCancel` token *before* the next is
 started — two rasterisations of a CAD page competing for cores make both
@@ -113,7 +113,7 @@ don't render what the operator is scrolling past. What a tile renderer buys is
 a better time-to-first-pixel at the destination; what it costs is smoothness,
 because it paints piece by piece and does work at every intermediate step.
 
-`render::worker::IN_FRAME_BUDGET` is 12 ms — deliberately under one frame at
+`renderworker::IN_FRAME_BUDGET` is 12 ms — deliberately under one frame at
 60 Hz — and it is the one place the UI thread blocks on rendering. A page that
 rasterises inside it is indistinguishable from synchronous behaviour; a page
 that misses it hands control back to the event loop and never blocks the UI.
@@ -157,7 +157,7 @@ the whole stream even though only the transform changed. **Build a display list
 once, replay it at any scale**: that turns a re-render at a new zoom into just
 the fill. It is larger than ten cores, it applies at every zoom rather than
 only at high zoom, and it composes with parallel fill rather than competing.
-Invalidation is already solved on this side — `render::worker::RenderKey`
+Invalidation is already solved on this side — `renderworker::RenderKey`
 carries every input a texture's staleness depends on, and comparing it against
 the key the shell currently wants is the whole staleness contract.
 
@@ -190,7 +190,7 @@ tier boundary = (16384 − 1) / (longest_page_edge_pt × pixels_per_point)
 
 The larger the sheet the lower that boundary, which is backwards from what a
 drafting reviewer needs, since the big sheets carry the detail worth
-magnifying. Above the boundary `render::strategy::for_page` answers `Region`
+magnifying. Above the boundary `rasterstrategy::for_page` answers `Region`
 and the raster becomes a multiple of the **window** rather than of the page, so
 memory becomes a function of viewport area instead of zoom. Below it every
 request carries `region: None`, and nothing about panning or detail changes.
@@ -242,7 +242,7 @@ then a second stale.
 
 ## Figures that are routinely misread
 
-- **The 355 ms traced at `canvas/interact.rs` is the page's text extraction**,
+- **The 355 ms traced at `crates/pdfcer-gui-canvas/src/interact.rs` is the page's text extraction**,
   cached on `(page, edit epoch)` thereafter — not the vector hit test, which is
   one linear pass over the page's objects. Cited as hit-test cost it says hover
   hit-testing is impossible on this sheet, and it says nothing of the kind.

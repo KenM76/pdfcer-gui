@@ -13,7 +13,7 @@ appearance paints its own label — this is only how the option is *offered*.
 
 The catch-all is required because `StampName` is `#[non_exhaustive]`, and
 it returns the empty string rather than a guess: a stamp this catalog has
-no prose for is one `crate::canvas::textannot::STAMPS` does not list, so
+no prose for is one `pdfcer_gui_canvas::textannot::STAMPS` does not list, so
 the arm is unreachable from the gallery and inventing a label would be
 prose pdfcer made up about somebody else's addition.
 
@@ -36,7 +36,7 @@ available only because the engine's enum is closed — worth saying out loud,
 because the two functions sit next to each other and look like they should
 be shaped the same.
 
-⇒ `crate::canvas::textannot::STICKY_ICONS` carries the same guarantee from
+⇒ `pdfcer_gui_canvas::textannot::STICKY_ICONS` carries the same guarantee from
 the other side, by list rather than by prose.
 
 ### `fn sticky_icon_heading`

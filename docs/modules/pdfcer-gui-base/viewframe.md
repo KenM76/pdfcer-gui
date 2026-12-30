@@ -34,7 +34,7 @@ zoom-to-cursor over pane B's cursor.
 
 ### `struct ViewFrame`
 
-Written by [`crate::canvas`] at the end of a frame, read by it at the
+Written by [`pdfcer_gui_canvas`] at the end of a frame, read by it at the
 start of the next. Nothing outside the canvas and the render settle logic
 has a reason to write any of it.
 

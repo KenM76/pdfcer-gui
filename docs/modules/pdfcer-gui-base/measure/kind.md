@@ -21,16 +21,16 @@ so a kind cannot be quietly in both or in neither.
 
 ### `enum MeasureKind`
 
-Carried on one [`crate::canvas::tool::CanvasTool::Measure`] variant rather
+Carried on one [`pdfcer_gui_canvas::tool::CanvasTool::Measure`] variant rather
 than becoming four `CanvasTool` entries, for the argument
-[`crate::canvas::markup::MarkupKind`] settled and which applies here
+[`pdfcer_gui_canvas::markup::MarkupKind`] settled and which applies here
 unchanged: the operator is placing exactly one kind of dimension, so a type
 that can say `Linear` and `Circular` at once — which four variants plus a
 "which is active" rule spread across call sites can — is a type whose
 illegal states must be prevented by discipline. Carrying the kind makes them
 unrepresentable, and it makes every rule this enum owns
-([`crate::canvas::tool::CanvasTool::cursor`], the press decision in
-[`crate::canvas::gesture::press_kind`]) written once for measure as a whole.
+([`pdfcer_gui_canvas::tool::CanvasTool::cursor`], the press decision in
+[`pdfcer_gui_canvas::gesture::press_kind`]) written once for measure as a whole.
 
 **The old shell had four separate `CanvasTool` variants for these**
 (`MeasureLinear`, `MeasureCircular`, `MeasureScale`) plus an `is_measure()`
@@ -43,7 +43,7 @@ helpers to answer questions the kind answers by being a value.
 
 A kind listed here and not given a command fails a test rather than
 shipping as a tool nothing can arm — the same contract
-[`crate::canvas::markup::MarkupKind::ALL`] carries.
+[`pdfcer_gui_canvas::markup::MarkupKind::ALL`] carries.
 
 # It is no longer exhaustive over the enum, and that is deliberate
 

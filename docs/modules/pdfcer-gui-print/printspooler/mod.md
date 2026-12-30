@@ -326,7 +326,7 @@ Maps to `pdfcer_print::PageBitmap`. **RGBA8, row-major, top row first** —
 i.e. `pixmap.data().to_vec()` handed over unchanged, premultiplied, with
 no conversion in between. The engine is explicit that this is the
 contract; re-encoding it here would be a second colour convention of
-exactly the kind [`crate::render::raster`]'s header exists to prevent.
+exactly the kind [`pdfcer_gui_base::raster`]'s header exists to prevent.
 
 ### `struct SpoolReport`
 

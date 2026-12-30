@@ -29,7 +29,7 @@ pass on step 3's lines.
 
 ## Falsification
 
-- `selection_released` answering `false` always fails step 3 on the missing
+- `pdfcer_gui_siblings::selectiondrop::selection_released` answering `false` always fails step 3 on the missing
   `window-selection-dropped` line.
 - The receiver ignoring a `paste` request fails step 3 on the missing
   `window-paste-received` line.

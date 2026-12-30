@@ -109,7 +109,7 @@ its own, against real evidence rather than a plant:
 | wall never crossed | four rungs instead of twenty-four | scales ordered `[3.32 3.31 4 6 8 16]` |
 
 **Not falsified: the halo-bigger-than-the-sheet control.** No run reaches
-it, because `render::halo::region` only returns a union once the content's
+it, because `rasterhalo::region` only returns a union once the content's
 reach passes `OVERHANG_TOLERANCE_PTS` beyond the crop box, so a halo that is
 not the bigger rectangle is not a state the application can be driven into.
 It is a guard against that invariant changing, not an instrument arm, and it

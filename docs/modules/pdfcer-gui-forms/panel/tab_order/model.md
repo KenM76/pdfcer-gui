@@ -70,7 +70,7 @@ array read by the same function.
 ## 3. `/P` is never consulted — which page a widget is on is answered by
 `/Annots`
 
-The correction `crate::canvas::forms::boxes::place` records, applied here
+The correction `pdfcer_gui_canvas::forms::boxes::place` records, applied here
 from the start. `/P` is *Optional* (§12.5.2 Table 164), it is frequently
 absent in the wild, and `pdfcer-core` reads it without resolving through the
 graph — so a direct rather than indirect `/P` also reads as absent. An
@@ -328,7 +328,7 @@ this widget on?"* — look up `Widget::page` — returns **nothing at all**
 on such a form.
 
 Every one of the eleven form fixtures writes `/P` on every widget, so a
-test opening a fixture cannot reach it; `crate::canvas::forms::boxes`
+test opening a fixture cannot reach it; `pdfcer_gui_canvas::forms::boxes`
 carries the same test for the same reason, and the engine team hit the
 case when a deliberate sabotage of their own `/P` handling passed against
 their whole corpus.

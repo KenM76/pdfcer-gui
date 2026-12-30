@@ -291,7 +291,7 @@ effect.
 # Why this is a disclosure and not just a fix
 
 
-`render::strategy::for_page` now asks the pixel question as well as the
+`rasterstrategy::for_page` now asks the pixel question as well as the
 edge one, by calling the engine's own `pdfcer_render::will_composite_in_cmyk`
 rather than by copying a byte figure into this crate. The band is closed
 for every page that has been learned to ask for ink.

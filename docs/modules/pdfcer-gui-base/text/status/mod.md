@@ -263,7 +263,7 @@ note it is framing.
 
 # The three causes, and why they get one sentence
 
-`crate::canvas::zoom::zoom_to_selection` raises
+`pdfcer_gui_canvas::zoom::zoom_to_selection` raises
 `ZoomOutcome::NoBounds` in three situations — nothing is selected, the
 selection is on another page, or it does not resolve against the current
 decomposition after an edit. That function's own docs rule that from the

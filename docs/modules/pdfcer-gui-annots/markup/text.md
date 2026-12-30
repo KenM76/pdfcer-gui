@@ -3,7 +3,7 @@ operand is a **selection**, not a drag
 
 Three kinds whose one blocker the operator stated in his own terms — *"they
 mark **text** and there is no text-selection gesture yet."* The gesture is
-[`crate::canvas::textsel`], and this module is what it buys: no new
+[`pdfcer_gui_canvas::textsel`], and this module is what it buys: no new
 subsystem, one rule applied to a selection that already exists.
 
 ---
@@ -15,7 +15,7 @@ commit. These three are not, and there were two honest ways to build them:
 
 | | model | what it costs |
 |---|---|---|
-| **(a)** | select text first, **then** press Underline — the selection is the operand | nothing new: no [`CanvasTool`](crate::canvas::tool::CanvasTool) variant, no gesture, no mode of `textsel` |
+| **(a)** | select text first, **then** press Underline — the selection is the operand | nothing new: no [`CanvasTool`](pdfcer_gui_canvas::tool::CanvasTool) variant, no gesture, no mode of `textsel` |
 | **(b)** | arm Underline, then sweep, and the sweep both selects and marks | a tool variant, a gesture, a second mode of `textsel`, a second place a text range is resolved |
 
 **Shipped: (a), and it came from Acrobat**, which is the reference
@@ -61,7 +61,7 @@ taste:
 What is deliberately **not** claimed: that (b) is wrong. It is the tool half
 of Acrobat's answer and it is a reasonable thing to add later.
 
-**[`crate::canvas::tool::CanvasTool::Text`] makes (b) cheap and does not
+**[`pdfcer_gui_canvas::tool::CanvasTool::Text`] makes (b) cheap and does not
 make it right.** (b)'s cost was never mainly the tool enum; it is objection 1
 — a marking sweep is a **second text-range resolver** beside `drag` and
 `click`, and the moment it exists the wash the operator sees and the
@@ -81,7 +81,7 @@ a phrase and right-clicks it will expect the verbs to be there.
 
 What it would take, so the next hand does not re-derive it: a third canvas
 menu context beside `CANVAS_OBJECT` and `CANVAS_EMPTY` — call it
-`canvas.text` — chosen in [`crate::canvas::menus`] by the same
+`canvas.text` — chosen in [`pdfcer_gui_canvas::menus`] by the same
 decide-at-the-click rule those two already use, with the decision being
 *"was the pointer over a live text selection?"*. That is a real question with
 a real answer (the selection's canvas quads are on the document and the
@@ -113,7 +113,7 @@ the way anybody would guess:
 
 **The Edit row is the one that costs a tool.** Edit's primary button is
 the content marquee, so `textsel::takes_the_press` refuses Edit a text
-selection unless [`crate::canvas::tool::CanvasTool::Text`] is armed — by
+selection unless [`pdfcer_gui_canvas::tool::CanvasTool::Text`] is armed — by
 **`view.tool_text`**, in View ▸ Navigate beside the hand tool. An editor arms
 it, sweeps a range, and presses Underline; `selection.text` is published from
 the same live selection every other mode publishes, and the controls enable.

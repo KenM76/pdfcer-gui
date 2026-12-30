@@ -43,7 +43,7 @@ rotate of the sheet the operator is looking at.
 
 [`operands`] is the single place that rule is written down, so the six verbs
 cannot come to disagree about what they act on — the same argument
-`crate::canvas::selection::SelectionState::deletable_objects_on` makes for
+`pdfcer_gui_canvas::selection::SelectionState::deletable_objects_on` makes for
 the object verbs, and it is made here for the same reason: two statements of
 a destructive rule is one too many.
 

@@ -49,7 +49,7 @@ whole of why zoom feels smooth:
 ## The strip, and the priority that keeps it affordable
 
 Under a continuous mode several pages are visible at once, and
-[`crate::render::strip`]'s header sets out the whole scheduling rule. This
+[`pdfcer_gui_base::renderstrip`]'s header sets out the whole scheduling rule. This
 module is where it is enforced, in one order that is a **priority** rather
 than a sequence:
 

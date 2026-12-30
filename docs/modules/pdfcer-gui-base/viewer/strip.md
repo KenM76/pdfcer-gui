@@ -8,7 +8,7 @@ where the pages are and where the viewport is.
 
 ## The one space, and its relationship to the three that already exist
 
-[`crate::canvas::mapping`]'s header names three frames: **screen**,
+[`pdfcer_gui_canvas::mapping`]'s header names three frames: **screen**,
 **canvas** (page-device points, Y-down, `/Rotate` applied) and **PDF user**
 (Y-up, un-rotated). This module introduces exactly one more, and names it
 so it cannot be confused with canvas space:
@@ -99,7 +99,7 @@ did not have fails here.
 ### `fn strip_geometry_is_exactly_linear_in_the_zoom`
 
 The property the zoom anchor's "measure, then re-place" solve rests on:
-[`crate::canvas::geometry::zoom_anchor_offset`] holds a *fraction* of
+[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] holds a *fraction* of
 the content still across a zoom step, which is only correct if doubling
 the zoom doubles every coordinate. A constant screen gap would break it
 by the gap, cumulatively, down a long strip.
@@ -175,7 +175,7 @@ every other page for no reason. The fix must not leak into them.
 strip's geometry exactly linear in the zoom and therefore makes the zoom
 anchor's "measure, then re-place" solve exact rather than approximate. A
 constant *screen* gap would be more conventional and would make
-[`crate::canvas::geometry::zoom_anchor_offset`] wrong by the gap on every
+[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] wrong by the gap on every
 step, in a way that accumulates over a long scroll.
 
 12 points is about a sixth of an inch: wide enough that two white pages do
@@ -215,13 +215,13 @@ come to disagree.
 ### `struct Placement`
 
 `Copy` and two fields, for the same reason
-[`crate::canvas::mapping::PageMapping`] is: it is a fact about one frame,
+[`pdfcer_gui_canvas::mapping::PageMapping`] is: it is a fact about one frame,
 and a borrow that outlived the frame would describe a layout that has since
 moved.
 
 ### `struct Strip`
 
-Built once per frame in [`crate::canvas::show`], immediately from the page
+Built once per frame in [`pdfcer_gui_canvas::show`], immediately from the page
 vector and the view state, and then asked rather than re-derived. Every
 question the canvas has about layout — how big is the scroll content, which
 pages are visible, which page is the pointer over, which page is "current"
@@ -352,7 +352,7 @@ a control that stops working because of a page the operator cannot see.
 The consequence, stated rather than hidden: scrolling a continuous strip
 onto an enormous page while zoomed in past *its* ceiling shows that page
 undrawn with the reason given, rather than silently zooming the whole
-document out. See [`crate::render::strip`] for what the page says.
+document out. See [`pdfcer_gui_base::renderstrip`] for what the page says.
 
 `pixels_per_point` and `quality` are both threaded through because the
 ceiling is about **device pixels**, and the raster is made at the whole

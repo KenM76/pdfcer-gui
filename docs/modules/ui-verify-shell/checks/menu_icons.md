@@ -6,7 +6,7 @@ painter that existed, was tested, and was never handed to a context menu.
 # The defect
 
 `egui_shell::menu::ContextMenu::with_icon_painter` had existed since the
-menu engine landed. Nothing called it. `shell::menus::MenuHost::attach_with`
+menu engine landed. Nothing called it. `pdfcer_gui_chrome::menuhost::MenuHost::attach_with`
 built its `ContextMenu` with `reporting_rects_to` and no painter, so **every
 context-menu row in every build of this application drew a label and nothing
 else** — including 25 rows whose commands already named a resolved,

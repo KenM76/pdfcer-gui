@@ -276,7 +276,7 @@ is a wildcard-free `match` that classifies `Scale` as `"elsewhere"`
 rather than `"ribbon"`, so a future ribbon control for it does not
 compile until somebody moves it between the two lists and reads why.
 
-[`crate::canvas::tool::selected`] and not `active`: `active`
+[`pdfcer_gui_canvas::tool::selected`] and not `active`: `active`
 resolves the space-bar's temporary Hand override, and an operator who
 pans the page mid-pick must not have this window flash back over the
 drawing they are panning to look at.

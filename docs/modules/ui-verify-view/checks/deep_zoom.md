@@ -17,7 +17,7 @@ rendering and said so.
 # Why this needs driving rather than a unit test
 
 Every part of the mechanism already had unit tests before he hit this:
-`strategy::for_page` knew the ceiling, `render::region` converted the
+`strategy::for_page` knew the ceiling, `rasterregion` converted the
 rectangles, the worker could call `render_page_region`, and the cache keyed
 on it. **All of them passed, and the feature did not exist**, because
 nothing called the strategy — `strategy::for_page` appeared in the shell

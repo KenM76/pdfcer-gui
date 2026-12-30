@@ -100,7 +100,7 @@ says and [`super`] captions it; this module does not filter on it.
 [`notes_on`] walks one page's `/Annots` — one array read plus one
 dictionary per entry, bounded by `pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`,
 decomposing nothing. It is the same walk
-`crate::canvas::selection::annot::under_pointer` already pays per click.
+`pdfcer_gui_canvas::selection::annot::under_pointer` already pays per click.
 
 [`replies_to`] walks **every page**, because §12.5.6.2 permits a reply to
 live on a different page from the comment it replies to and `pdfcer-core`'s
@@ -279,7 +279,7 @@ not, the operator would see two different dates for one comment.
 
 # What is excluded, and why each one
 
-The same list `crate::canvas::selection::annot::selectable_on` uses, with
+The same list `pdfcer_gui_canvas::selection::annot::selectable_on` uses, with
 one addition and one deliberate difference, because this surface answers a
 different question — *what did somebody write here* rather than *what may I
 restyle*.
@@ -294,7 +294,7 @@ restyle*.
 ### This is STRICTER than the selection's exclusion, and the difference
 is a finding
 
-`crate::canvas::selection::annot::selectable_on` excludes `flags.hidden()`
+`pdfcer_gui_canvas::selection::annot::selectable_on` excludes `flags.hidden()`
 alone. `pdfcer_annot::annot::AnnotFlags::suppressed_on_screen` — used here —
 is `hidden() || no_view()`, and §12.5.3 Table 165 bit 6 (`NoView`) means
 *"do not display on screen, but do print"*. So a `/NoView` annotation is
@@ -395,13 +395,13 @@ the document contains.
 ### `fn under`
 
 The **last** match in paint order, exactly as
-`crate::canvas::selection::annot::hit` takes the last: a sticky dropped on
+`pdfcer_gui_canvas::selection::annot::hit` takes the last: a sticky dropped on
 top of a cloud is the thing the operator sees and therefore the thing they
 mean.
 
 # The tolerance is the frame's, not a number of this module's own
 
-Handed in from `crate::canvas::mapping::PageMapping::tolerance`, which is
+Handed in from `pdfcer_gui_canvas::mapping::PageMapping::tolerance`, which is
 the same click tolerance content and annotation selection both use. A note
 icon must be exactly as easy to hit as the shape beside it, and a
 separately chosen constant here would drift from that the first time either

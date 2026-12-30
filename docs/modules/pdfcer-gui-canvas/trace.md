@@ -172,7 +172,7 @@ evidence that O23's "see" half never engaged.
   sheet. **This line is the feature.**
 * `tier=region` — above the pixmap (or ink) ceiling, so the request is the
   visible rectangle instead; off-page content is still covered, by
-  [`crate::render::halo::reach`] rather than by a widened box, and `box=`
+  [`pdfcer_gui_base::rasterhalo::reach`] rather than by a widened box, and `box=`
   is the visible region in the page's own space.
 
 `known=` is the field that distinguishes *"this page has no off-page
@@ -184,7 +184,7 @@ state exists at all and why it resolves itself a frame later.
 `offpage=` is the field that keeps `known=` HONEST under the View ▸ Display
 toggle.
 
-With off-page display switched off, [`crate::canvas::tier`] substitutes
+With off-page display switched off, [`pdfcer_gui_canvas::tier`] substitutes
 `None` for the content bounds — which is the same value the *not yet
 decomposed* state produces, and would therefore be reported as
 `known=false`. Those are opposite facts: one resolves itself on the next
@@ -211,8 +211,8 @@ other and leave a check reading a fossil.
 # Why this exists as its own line
 
 The toggle has **two** consequences, produced by two functions:
-[`crate::canvas::tier::decide`] widens the *raster*, and
-[`crate::canvas::tier::overhang`] widens the *layout*. [`halo`] above
+[`pdfcer_gui_canvas::tier::decide`] widens the *raster*, and
+[`pdfcer_gui_canvas::tier::overhang`] widens the *layout*. [`halo`] above
 reports the first. Nothing reported the second, which left the operator's
 own words — *"when not showing the stuff that is off page there shouldn't
 be a gap between pages where the stuff is"* — with no oracle a driven check
@@ -232,7 +232,7 @@ comparing across two launches must therefore either hold the zoom — which
 is the assertion that matters anyway: with the switch off this is
 **exactly** `0.000,0.000`, produced by an early return rather than by
 arithmetic on a measured box, so not one rounding away from a one-pixel
-band nobody could explain. See [`crate::canvas::tier::overhang`] on why
+band nobody could explain. See [`pdfcer_gui_canvas::tier::overhang`] on why
 that distinction was made deliberately.
 
 # Why `offpage=` is repeated here
@@ -281,7 +281,7 @@ exists beside `want=`: the number alone cannot tell those four apart.
 
 # Fields
 
-* `src=` — [`crate::canvas::offset::Decision::source`], the name of the arm
+* `src=` — [`pdfcer_gui_canvas::offset::Decision::source`], the name of the arm
   that claimed the frame, or `none`. **Read this field first.** Every other
   field on the line is only interpretable once it is known which arm's
   arithmetic produced the number.
@@ -326,7 +326,7 @@ hundred it is not.
 
 # What it is evidence of
 
-[`crate::canvas::geometry::visible_origin_range`] carries the defect: above
+[`pdfcer_gui_canvas::geometry::visible_origin_range`] carries the defect: above
 the deep-position threshold nothing bounded the anchor, an unbounded
 `panned`/`zoomed_about` walk carried it a hair past the end of the strip,
 and the whole page left the screen. The fix clamps it. **A clamp that fires
@@ -355,7 +355,7 @@ which was built with its scale deliberately left out.
 So the transition is readable in **both** directions. A check that only ever
 saw `axes=xy` could not tell a canvas that stopped needing the clamp from a
 canvas that stopped emitting. ⚠ `none` also covers the two frames that have
-no anchor to confine — see [`crate::canvas::deep::confine`]'s early returns.
+no anchor to confine — see [`pdfcer_gui_canvas::deep::confine`]'s early returns.
 At this tier the anchor is seeded on the first frame, so those are
 unreachable in a real climb; a reader who needs to distinguish them has
 `canvas-pos … deep` on the same frame.

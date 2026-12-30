@@ -76,7 +76,7 @@ below) — while three genuinely different gestures feed it.
 
 ---
 
-## The four obligations, in the shape [`crate::canvas::moving`] states them
+## The four obligations, in the shape [`pdfcer_gui_canvas::moving`] states them
 
 1. **The geometry is PDF page space, never screen pixels.**
    [`band::endpoints`] and [`vertex::page_point`] are the only two places in
@@ -85,7 +85,7 @@ below) — while three genuinely different gestures feed it.
    rather than by writing the Y-flip out again. A drag measured on screen and
    handed to `add_markup` compiles, runs, and merely scales with
    magnification: the same silent class as the hit-tolerance defect
-   [`crate::canvas::mapping`] was built to make unavailable.
+   [`pdfcer_gui_canvas::mapping`] was built to make unavailable.
 2. **The preview must describe what the release will actually commit.**
    `D:\Dev\FeatureRequests\pdfce_FeatureRequests\README.md` rule 4 welcomes a
    pre-commit affordance — *"a snap indicator, a hover highlight, a
@@ -103,13 +103,13 @@ below) — while three genuinely different gestures feed it.
    **pen's own colour** rather than in a chrome tint, because the pen colour
    is what will land in the file.
 3. **Escape abandons the gesture, and abandons exactly that.** A band drag
-   and an ink drag are both a `DragKind` in [`crate::canvas::gesture`], so
+   and an ink drag are both a `DragKind` in [`pdfcer_gui_canvas::gesture`], so
    both are already Escape's claimant 1 — the *drag in flight* row of
-   [`crate::canvas::keys`]'s precedence table — with no new mechanism and no
+   [`pdfcer_gui_canvas::keys`]'s precedence table — with no new mechanism and no
    second rule. A **vertex run** is a sequence of clicks and therefore has no
    drag for that claimant to cancel, exactly as a measure pick has none, so
-   it takes its own rung beside [`crate::canvas::measure::abandon`]; see
-   [`crate::canvas::keys`]'s header. Retiring the armed **tool** is a
+   it takes its own rung beside [`pdfcer_gui_canvas::measure::abandon`]; see
+   [`pdfcer_gui_canvas::keys`]'s header. Retiring the armed **tool** is a
    different act again and takes its own row.
 4. **An arrow keeps its RAW endpoints.** See [`spec`]. This is the one
    decision in the module that a reader will be tempted to "tidy up", and
@@ -128,7 +128,7 @@ than a matter of taste:
   is explicit — the default box is *"obviously a placeholder the operator
   will resize (which slice 2 makes possible)"*. There is no slice 2 here.
   `EditSession` has the whole `move_*` family and **no scale or resize verb
-  of any kind** ([`crate::canvas::handles`] consumes a grip drag and commits
+  of any kind** ([`pdfcer_gui_canvas::handles`] consumes a grip drag and commits
   nothing), and an annotation is not even in the family those verbs address.
   So a default-sized box could not be resized, could not be moved, and could
   only be corrected by undoing it — which makes it not a placeholder but a
@@ -140,9 +140,9 @@ than a matter of taste:
   defect wearing a smaller number. egui already applies the only threshold
   this gesture needs: a press-and-release that does not exceed **its** drag
   threshold is reported as `clicked` and never reaches a `DragKind` at all
-  (see [`crate::canvas::gesture`]'s header). One threshold, in screen space,
+  (see [`pdfcer_gui_canvas::gesture`]'s header). One threshold, in screen space,
   owned by the toolkit — exactly the argument
-  [`crate::canvas::moving::PageDelta::is_travel`] makes for refusing a
+  [`pdfcer_gui_canvas::moving::PageDelta::is_travel`] makes for refusing a
   second one.
 
 What a click does instead is **nothing, out loud**: [`band::drag`] is never
@@ -154,7 +154,7 @@ cannot change.
 **The two vertex kinds are the exception, and it is not an inconsistency**:
 for them a click is the *whole* gesture, so of course it does something. The
 rule above is about a gesture that has a drag and did not get one. See
-[`vertex`]'s header, and [`crate::canvas::gesture::press_kind`], which gives
+[`vertex`]'s header, and [`pdfcer_gui_canvas::gesture::press_kind`], which gives
 the vertex kinds a live click and **no drag at all** — the same shape it
 gives the measure tools, and for the same reason.
 
@@ -205,7 +205,7 @@ So the boundary is now stated as the property that is tested:
 > canvas tool with it**.
 
 All three new kinds clear that: each has a command, each arms
-[`crate::canvas::tool::CanvasTool::Markup`], each renders pressed, and each
+[`pdfcer_gui_canvas::tool::CanvasTool::Markup`], each renders pressed, and each
 has a `GestureOutcome` that reaches it — a `DragKind::Markup` for Ink, and a
 `GestureOutcome::Click` for the two vertex kinds, which is the same outcome
 the measure tools have been reached by since Phase 7. Nothing about the old
@@ -242,8 +242,8 @@ which is the same split `Rectangle`/`/Square` makes, in the other direction.
 
 [`spec`] and [`action`] are pure functions of plain data, so every rule above
 is testable with no window and no document — the same discipline that makes
-[`crate::canvas::moving::eligible`] and
-[`crate::canvas::selection::SelectionState::click`] pure. The submodules'
+[`pdfcer_gui_canvas::moving::eligible`] and
+[`pdfcer_gui_canvas::selection::SelectionState::click`] pure. The submodules'
 entry points are the ones that touch the frame, and they do nothing except
 gather inputs, call the pure functions in order, and trace what happened.
 
@@ -293,7 +293,7 @@ than chosen here; the module header carries the reading and the evidence.
 
 ### `enum MarkupKind`
 
-Carried **by** [`crate::canvas::tool::CanvasTool::Markup`] rather than
+Carried **by** [`pdfcer_gui_canvas::tool::CanvasTool::Markup`] rather than
 becoming one tool variant per shape. See that variant's own docs for the
 argument; the short form is that these are mutually exclusive states of one
 mode, and a type that can express "the markup tool and the ellipse tool at
@@ -341,7 +341,7 @@ spelled at three call sites, for the reason [`Self::is_rect`] gives.
 
 ### `fn is_vertex`
 
-Read by [`crate::canvas::gesture::press_kind`], which gives these two a
+Read by [`pdfcer_gui_canvas::gesture::press_kind`], which gives these two a
 live click and **no drag at all**, and by `canvas::interact`, which routes
 that click to [`vertex::click`] instead of to the selection. The two
 readers are the reason this is a method rather than a `matches!` in each:
@@ -397,7 +397,7 @@ line this enum draws is *"produced by the pointer, on the canvas, now"*.
 
 It is the only frame in which an annotation has a place. Canvas-space
 geometry stored here would be silently zoom-dependent — the class of defect
-[`crate::canvas::mapping`]'s header exists to make unavailable — and the
+[`pdfcer_gui_canvas::mapping`]'s header exists to make unavailable — and the
 conversion happens at exactly two places in this module tree, both named in
 obligation 1 of the module header.
 
@@ -405,7 +405,7 @@ obligation 1 of the module header.
 
 Reported rather than silently absorbed, and reported with enough detail to
 act on, because *"nothing happened"* has several causes with opposite
-responses — the same argument [`crate::canvas::moving::Refusal`] makes.
+responses — the same argument [`pdfcer_gui_canvas::moving::Refusal`] makes.
 
 ### `fn spec`
 

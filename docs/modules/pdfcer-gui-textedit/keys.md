@@ -107,7 +107,7 @@ copy-then-delete, and it must not delete when the copy found nothing to take.
 Returning a `bool` rather than having the caller re-ask `caret::range` means
 the two halves of a cut cannot disagree about whether a selection existed.
 
-Routed through [`crate::canvas::textsel::clipboard::copy`] — **the** one
+Routed through [`pdfcer_gui_canvas::textsel::clipboard::copy`] — **the** one
 place this shell writes text to the clipboard — rather than calling
 `egui::Context::copy_text` directly. That function's header carries why:
 three verbs reach it, and routing all of them through one function is what

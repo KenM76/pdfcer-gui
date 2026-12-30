@@ -106,7 +106,7 @@ the fourth clause's *"a hover highlight … these are the cursor"*, and it
 would be a genuinely good affordance for a verb this invisible. It is not
 built for the reason [`super::tab_order`] gives for the same wish: the
 panel→canvas channel for *which row is hovered* does not exist in this
-build, and `crate::canvas` is not this module's to extend.
+build, and `pdfcer_gui_canvas` is not this module's to extend.
 
 ## `PDFCER_DIAG` proves what this computed
 

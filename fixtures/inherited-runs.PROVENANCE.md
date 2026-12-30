@@ -166,7 +166,7 @@ program, so an embedded font would add failure modes (a broken `/Widths`, a bad
   `the_local_fixture_gives_all_four_line_move_answers` owns the line table and
   the four refusals; `the_aims_driven_at_this_fixture_land_one_per_line` owns
   every coordinate on this page and the aim points in the harness.
-* `crates/pdfcer-gui/src/canvas/deleting/tests.rs` -- `ROTATED_INHERITING`.
+* `crates/pdfcer-gui-canvas/src/deleting/tests.rs` -- `ROTATED_INHERITING`.
   The engine's own `text/runs-inherited.pdf` cannot serve at line granularity:
   both of its inherited runs are horizontal, so each sits inside its
   predecessor's line and the document has two lines, neither of which can

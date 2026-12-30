@@ -121,7 +121,7 @@ one oracle, which is a rendered screenshot.
 
 # ⚠ HOW TO FALSIFY THIS CHECK — do this before believing a PASS
 
-1. **Copy the file aside first.** `cp crates/pdfcer-gui/src/canvas/overlay.rs
+1. **Copy the file aside first.** `cp crates/pdfcer-gui-canvas/src/overlay.rs
    $SCRATCH/overlay.rs.bak`. **Never revert it with git** — this project runs
    parallel tracks and a chained revert discards another track's uncommitted
    work; restore from the byte copy.

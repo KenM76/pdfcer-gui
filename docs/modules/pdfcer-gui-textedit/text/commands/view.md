@@ -219,7 +219,7 @@ that makes writing appear on a scan is *"it wrote on my drawing"*.
 ### `fn view_rulers`
 
 The tooltip states the unit, because the unit is the thing an operator
-cannot see until they have already trusted a number. `crate::canvas::rulers`'
+cannot see until they have already trusted a number. `pdfcer_gui_canvas::rulers`'
 header §1 carries the decision in full: points is what the file itself
 says, and a document that has been given a measurement scale reads in that
 scale's units instead — through the same formatter a dimension label uses,
@@ -233,7 +233,7 @@ an operator finds by looking at the guides button.
 
 "Over the page" rather than "over the canvas", deliberately: the grid is
 anchored to each sheet and scrolls with it, which is the whole of the
-decision in `crate::canvas::rulers`' header §2, and the wording is what
+decision in `pdfcer_gui_canvas::rulers`' header §2, and the wording is what
 tells an operator that before they scroll and find out.
 
 ### `fn view_guides`
@@ -330,7 +330,7 @@ the control on a document with nothing out there will press it, see no
 change, and otherwise conclude it is broken.
 
 **"click them"** is not padding: this switch governs REACH as well as
-sight (`crate::canvas::tier`), and a reader who thought it only affected
+sight (`pdfcer_gui_canvas::tier`), and a reader who thought it only affected
 drawing would be surprised to find a visible object unselectable.
 
 **"the page is shown on its own, with no extra space around it"** is the

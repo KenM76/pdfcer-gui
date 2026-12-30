@@ -275,7 +275,7 @@ no others — so nothing is lost by saying it in English.
 
 # It promises ONE gesture, because the shell performs the other
 
-The operator's typed words are kept ([`crate::canvas::textedit::Committing`])
+The operator's typed words are kept ([`pdfcer_gui_canvas::textedit::Committing`])
 and travel with the refusal, so **taking the offer re-applies the edit he
 already made**. A sentence adding *"then click in the text and type it
 again"* would describe a route one gesture longer than the one that runs,
@@ -340,7 +340,7 @@ and a hedged instruction is one the operator cannot follow.
 It is tempting to delete this function and its `retried` arm on the grounds
 that the retype always lands now — `plan_edit` takes a `&DocumentView<'_>`
 so a newly authored `/Font` resolves without a save and a reopen, and
-[`crate::canvas::textedit::facewall`] asserts that success in both request
+[`pdfcer_gui_canvas::textedit::facewall`] asserts that success in both request
 shapes. **That reasoning is wrong.**
 
 The block is not reached by recognising any particular cause. It is reached

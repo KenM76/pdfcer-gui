@@ -37,7 +37,7 @@ direction.** `copy_selection` carries a markup pdfcer *models* as a spec and
 plants it with `add_markup` — not `add_markup_with` — so it drops `/CA`,
 `/T`, `/M` and `/Contents` on exactly the kinds this module could already
 copy faithfully. The fork that keeps both halves is
-[`crate::canvas::annotclip`], whose header carries the whole account and the
+[`pdfcer_gui_canvas::annotclip`], whose header carries the whole account and the
 `file:line` for every claim in it. **Read that before changing anything
 here.**
 
@@ -56,7 +56,7 @@ selection"* — so a marquee that sweeps a line and a revision cloud selects
 the line and drops the cloud before `Ctrl+C` is ever pressed. Nothing in
 this file can change that, and nothing in this file pretends otherwise: the
 clipboard is the half that is ready. Recorded on the clipboard row of
-`ENGINE_BACKLOG.md` and in [`crate::canvas::annotclip::selected`].
+`ENGINE_BACKLOG.md` and in [`pdfcer_gui_canvas::annotclip::selected`].
 
 ## Why the clipboard is in `egui::Memory` and not the OS clipboard
 

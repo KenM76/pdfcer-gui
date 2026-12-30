@@ -69,7 +69,7 @@ the magnitudes are checked too.
 
 ### `fn snapped`
 
-This is what puts [`crate::canvas::snap`]'s primitives on the pick path. A
+This is what puts [`pdfcer_gui_canvas::snap`]'s primitives on the pick path. A
 pick taken at the raw pointer position is, on a CAD sheet, the difference
 between a dimension that measures a line and one that measures *near* a
 line — and the second is worse than no dimension, because it is wrong by an

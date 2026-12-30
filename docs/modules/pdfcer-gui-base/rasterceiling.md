@@ -29,7 +29,7 @@ This project already has two *derived* ceilings and they are both in
 neither is the wall the operator met.
 
 The wall he met is inside `tiny-skia`, and it is **content-dependent**. The
-engine's own measurement, quoted in `render::worker`'s `RasterizerLimit`
+engine's own measurement, quoted in `renderworker`'s `RasterizerLimit`
 arm: an E-size sheet failed at scale **284,964** where a business card
 reached **8,053,069** — a factor of 28 between two pages, decided by the
 magnitude of the coordinates in their content streams and the size of the
@@ -47,7 +47,7 @@ Both raster refusals are overflows of a product of *the page's own extent*
 and *the scale*. They are therefore **monotonic in the scale**: a page that
 refused at `s` refuses at every scale above `s`. That single fact is what
 turns one failure into a permanent ceiling instead of a guess — and it is
-recorded on [`crate::render::worker::RefusalKind::BeyondRaster`] as the
+recorded on [`pdfcer_gui_base::renderworker::RefusalKind::BeyondRaster`] as the
 variant's defining property, because it is the reason that variant exists
 apart from `Other`.
 
@@ -130,7 +130,7 @@ floor in this function would reject real measurements. The case that
 would be catastrophic — `BadRasterSize` firing because the pixmap is
 *empty* rather than too large, which happens at a tiny scale and would
 pin the zoom near zero — is excluded one layer up, where the width and
-height are actually known: see `crate::render::worker`'s
+height are actually known: see `pdfcer_gui_base::renderworker`'s
 `BadRasterSize` arm, which categorises an empty pixmap as
 `RefusalKind::Other` precisely so it can never arrive here.
 

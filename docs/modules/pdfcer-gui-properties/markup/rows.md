@@ -123,7 +123,7 @@ It is also why the button's absence rule does not apply. A Clear beside a
 mark with nothing to clear is *"a control whose only possible effect is an
 undo entry the operator did not earn"*; a **Solid** entry beside a mark that
 is already solid is simply the entry that is currently selected, and
-[`crate::canvas::markup::linestyle::chooser`] reports nothing when the
+[`pdfcer_gui_canvas::markup::linestyle::chooser`] reports nothing when the
 current entry is picked again.
 
 # Absent for a subtype with no border

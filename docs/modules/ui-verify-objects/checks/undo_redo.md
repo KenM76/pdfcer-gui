@@ -100,7 +100,7 @@ why the *line's existence* is the signal and its value is not.
 
 ## D-render catches: *the epoch moved and the texture was kept*
 
-`render::worker` emits `render-spawn gen=… page=… scale=…` when a raster
+`renderworker` emits `render-spawn gen=… page=… scale=…` when a raster
 starts. `settle_and_rasterize` keys the cached page texture on the page index
 and the raster scale, and an undo changes **neither**, so nothing would ask
 for a new raster unless `vector_edit`'s fourth step dropped the texture. This

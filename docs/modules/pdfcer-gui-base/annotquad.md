@@ -29,7 +29,7 @@ pinned engine's own source and went red the moment `Annotation` grew
 | where do the artwork's four corners land, in page space? | `pdfcer_render::annot::appearance_placement` — §12.5.5's full algorithm, **the one the paint path runs** |
 | what angle is that, in degrees? | `Annotation::appearance_rotation_degrees` — `None` for a shear, a mirror or a non-uniform scale |
 | what are the raw six numbers? | `Annotation::appearance_matrix` |
-| where is that **on this canvas**, at this zoom, on a `/Rotate 90` sheet? | **here**, via `crate::canvas::mapping::oriented_canvas_quad` |
+| where is that **on this canvas**, at this zoom, on a `/Rotate 90` sheet? | **here**, via `pdfcer_gui_canvas::mapping::oriented_canvas_quad` |
 
 The engine also publishes the free function
 `pdfcer_annot::annot::rotation_degrees([f64; 6])`, which decomposes a matrix
@@ -83,7 +83,7 @@ correct.
 ## What is deliberately NOT done here
 
 **Nothing is drawn.** This module answers a geometric question and returns
-numbers; the painter is `crate::canvas::overlay`. That split is what lets
+numbers; the painter is `pdfcer_gui_canvas::overlay`. That split is what lets
 one answer feed the outline, the grips, the properties panel's angle
 read-out and a driven check that wants to assert on an orientation without a
 screenshot.
@@ -98,7 +98,7 @@ annotation *is* where the mark is.
 
 Page space, PDF convention (y up), the same space `/Rect` is in — mapping to
 canvas or screen space is the caller's job, through
-[`crate::canvas::mapping::oriented_canvas_quad`], so this shares the
+[`pdfcer_gui_canvas::mapping::oriented_canvas_quad`], so this shares the
 projection every other overlay uses.
 
 ### `fn is_upright`
@@ -142,5 +142,5 @@ exactly the part the engine was asked to take over.
 
 One `/Annots` walk, bounded by `pdfcer_annot::annot::MAX_ANNOTS_PER_PAGE`,
 plus one appearance-stream resolve. Called on selection and on the frame
-after an edit — see [`crate::canvas::selection::SelectionState`]'s
+after an edit — see [`pdfcer_gui_canvas::selection::SelectionState`]'s
 `resolve_annot` — never per frame per annotation.

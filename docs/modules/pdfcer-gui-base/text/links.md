@@ -1,6 +1,6 @@
 # `text::links` — what the program says about a link it cannot follow
 
-Consumed by [`crate::canvas::links`]. Five sentences, and **four of them are
+Consumed by [`pdfcer_gui_canvas::links`]. Five sentences, and **four of them are
 about failure**, which is the shape of the problem rather than pessimism.
 
 ## Why a link that works says nothing at all

@@ -10,8 +10,8 @@
 
 ## Contract
 
-[`crate::canvas::destination::arrive`] parks a [`DestScroll`] on the document
-when a `/XYZ`-family destination resolves; `crate::canvas::offset`'s ranked
+[`pdfcer_gui_canvas::destination::arrive`] parks a [`DestScroll`] on the document
+when a `/XYZ`-family destination resolves; `pdfcer_gui_canvas::offset`'s ranked
 chain spends it, once, on the first frame that is drawing the named page.
 **Nothing here reads or writes the zoom.** A `/XYZ` that carried an explicit
 magnification still gets one, because `app::actions::destination` raises a

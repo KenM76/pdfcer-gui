@@ -222,7 +222,7 @@ canvas unreachable.
 
 The coefficients mirror `pdfcer-render`'s own region geometry table,
 which is the only authority on how this application draws a turned page.
-They are the *inverse* of the shell's `render::region::PageFrame::
+They are the *inverse* of the shell's `rasterregion::PageFrame::
 canvas_to_user`, and the pair is falsified together by that module's
 round-trip test — this copy exists because `ui-verify` deliberately has
 no `pdfcer-core` dependency (see its `Cargo.toml` header) and because a

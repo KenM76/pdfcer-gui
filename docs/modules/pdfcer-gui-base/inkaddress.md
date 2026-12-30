@@ -113,7 +113,7 @@ register entry.
 
 An `/Ink` is a **markup shape**. It is never a ce dimension and never page
 content, and [`super::geometry`] has already refused anything that is not
-[`crate::canvas::selection::AnnotKind::Markup`] before this table is built.
+[`pdfcer_gui_canvas::selection::AnnotKind::Markup`] before this table is built.
 
 ## Item notes
 

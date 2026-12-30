@@ -8,9 +8,9 @@ each Tab should be the smallest scroll that makes the next stop visible.
 ## Contract
 
 A caller parks a [`MinReveal`] on the open document — one shot, exactly as
-`find::reveal` and [`crate::canvas::destscroll`] do — naming a page and a
+`find::reveal` and [`pdfcer_gui_canvas::destscroll`] do — naming a page and a
 rectangle expressed as **fractions of that page's canvas extent**.
-`crate::canvas::offset`'s ranked chain spends it on the first frame that is
+`pdfcer_gui_canvas::offset`'s ranked chain spends it on the first frame that is
 drawing the named page, and [`solve_axis`] decides, per axis, between
 *stay exactly where you are* and *move by the minimum*.
 
@@ -46,7 +46,7 @@ use, so no second opinion about where a page point sits can exist.
 
 ### `const REVEAL_GRACE_FRAMES`
 
-Deliberately [`crate::canvas::destscroll::DEST_GRACE_FRAMES`]: both are
+Deliberately [`pdfcer_gui_canvas::destscroll::DEST_GRACE_FRAMES`]: both are
 "wait for the page turn the action beside me raised", and a second number
 would be two answers to one question. A reveal held indefinitely would be
 spent minutes later, on an unrelated page change, as a view that lurches on

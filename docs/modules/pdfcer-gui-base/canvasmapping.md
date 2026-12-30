@@ -198,7 +198,7 @@ that test, restored.
 Eight rather than six, and both halves of that are borrowed rather than
 invented:
 
-* it is the number [`crate::canvas::handledrag::GRAB_PX`] already gives a
+* it is the number [`pdfcer_gui_canvas::handledrag::GRAB_PX`] already gives a
   **Bézier control point**, whose own doc says *"a target that requires
   hitting its exact pixels is a target an operator misses"* — so an anchor
   stops being harder to hit than the handle that hangs off it, which it
@@ -242,7 +242,7 @@ with nothing to say why.
 
 ### `struct PageMapping`
 
-Constructed once per frame in [`crate::canvas::show`], immediately after
+Constructed once per frame in [`pdfcer_gui_canvas::show`], immediately after
 the scroll area has settled and the page's true drawn rect is known, and
 then handed to everything that needs a coordinate. **Nothing downstream
 of it sees a screen coordinate again**, except the overlay, which converts

@@ -192,4 +192,4 @@ selected. The Layers panel makes the same call every frame it is open.
 
 Takes `&OpenDoc` and the context: the selection is on the document, and the
 **depth** of the click that made it is in `egui::Memory` — see
-[`crate::canvas::depth`] for why those two live apart.
+[`pdfcer_gui_canvas::depth`] for why those two live apart.

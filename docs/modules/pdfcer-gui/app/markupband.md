@@ -386,7 +386,7 @@ build's (*this arm's width is not one I can read*).
 asymmetry is real rather than an oversight: a width has to be *shown* in
 its field, so a mark whose width this build could not read has nothing to
 put in one; a line style always has a value, because *solid* is a state
-and not an absence, and [`crate::canvas::markup::linestyle::read`] is
+and not an absence, and [`pdfcer_gui_canvas::markup::linestyle::read`] is
 total — every dictionary answers it, including one with no `/BS` at all.
 
 ⇒ So the only question left is the engine's *does this subtype have a

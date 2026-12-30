@@ -45,7 +45,7 @@ with the code rather than being summarised:
 
 ### `fn draw_chunks`
 
-[`crate::canvas::chunks`] decides *whether* and *which*; this decides
+[`pdfcer_gui_canvas::chunks`] decides *whether* and *which*; this decides
 nothing except how the answer is reported. The split is deliberate: the
 decision is testable without a painter, and the painter cannot grow a second
 opinion about what a chunk is.

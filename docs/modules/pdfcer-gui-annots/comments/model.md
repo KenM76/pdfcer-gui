@@ -68,7 +68,7 @@ comment was written for a screen reader.
 
 ### `const MAX_THREAD_DEPTH`
 
-Eight, matching `crate::canvas::notepopup::model::MAX_THREAD_DEPTH` — the
+Eight, matching `pdfcer_gui_canvas::notepopup::model::MAX_THREAD_DEPTH` — the
 two walk the same graph in opposite directions and a shell whose upward
 bound differed from its downward one could resolve a Go to onto a root
 whose own window would not list the row that was clicked.
@@ -275,7 +275,7 @@ common case and costs one lookup.
 
 # What it is for
 
-`crate::canvas::notepopup` draws a window for a **comment**, and shows that
+`pdfcer_gui_canvas::notepopup` draws a window for a **comment**, and shows that
 comment's replies inside it. It draws none for a reply — see
 `notepopup::model::notes_on`'s exclusion table, and the reason is that a
 reply sits on its parent's own `/Rect`, so a bubble for it would cover the

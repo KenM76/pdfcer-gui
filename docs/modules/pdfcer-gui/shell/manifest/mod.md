@@ -296,7 +296,7 @@ bindings would be noise about a consequence rather than the cause.
 
 One spelling, one source. It is the enable predicate of `format.delete`
 and `format.properties`, and the condition
-[`super::menus::MenuHost::with_condition`] corrects when a right-click
+[`pdfcer_gui_chrome::menuhost::MenuHost::with_condition`] corrects when a right-click
 selects the object under the pointer. Two surfaces reading two spellings
 of one condition is a defect whose only symptom is a menu row that is
 greyed while the thing it acts on is plainly selected.

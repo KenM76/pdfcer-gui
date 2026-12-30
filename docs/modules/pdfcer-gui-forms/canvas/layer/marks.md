@@ -16,7 +16,7 @@ draw, so an unhidden panel with nothing focused leaves it empty.
 
 ### `fn shade`
 
-The whole of the feature's drawing. `crate::canvas::overlay::draw_field_shade`
+The whole of the feature's drawing. `pdfcer_gui_canvas::overlay::draw_field_shade`
 owns the colour and the alpha and argues both; this owns *which* boxes and
 *whether at all*.
 
@@ -37,7 +37,7 @@ Three things differ, and each is the reason the other two are not enough.
    wants to reposition would reproduce his complaint for exactly those.
 2. **The mark.** A wash alone is invisible on a field with no `/MK`
    background and no value — which is most of a form being authored. This
-   draws the hairline too; see [`crate::canvas::overlay::draw_field_target`].
+   draws the hairline too; see [`pdfcer_gui_canvas::overlay::draw_field_target`].
 3. **The gate.** [`shade`] is the operator's `shade_form_fields` display
    option, about reading a form. This is Edit mode's own affordance and is
    unconditional, which is the conventional behaviour of every authoring

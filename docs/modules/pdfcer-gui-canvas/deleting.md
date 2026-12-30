@@ -1,6 +1,6 @@
 # `canvas::deleting` — **which delete verb the rung the operator is on reaches**
 
-The delete twin of [`crate::canvas::moving::eligible`], and it exists for
+The delete twin of [`pdfcer_gui_canvas::moving::eligible`], and it exists for
 the same reason that one does: a selection ladder with three rungs addresses
 three different things, `pdfcer-core` has a different verb for each, and the
 decision about *which* must be made in one pure function that both the
@@ -102,7 +102,7 @@ carries that second choice so the kind match is written once.
 
 ### `fn entered`
 
-[`crate::canvas::moving`]'s `entered_entry` in every respect; kept separate
+[`pdfcer_gui_canvas::moving`]'s `entered_entry` in every respect; kept separate
 rather than made public there because the two modules' refusal enums are
 different types and a shared helper would have to be generic over the error
 to save four lines.
@@ -147,7 +147,7 @@ by a fact.
 
 ### `fn action`
 
-A separate function from [`subject`] for [`crate::canvas::moving::action`]'s
+A separate function from [`subject`] for [`pdfcer_gui_canvas::moving::action`]'s
 reason: the decision is the part worth unit-testing exhaustively, and the
 translation is a five-arm match that cannot fail. Keeping them apart is also
 what lets the two call sites share the decision and differ in what they do

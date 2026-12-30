@@ -53,7 +53,7 @@ the operator's unfinished words".
 2026-09-05, filed and carried open until the verb landed: *"we can read a
 comment thread and cannot add to it."* The **read half already worked** —
 this panel's trace has printed `replies=` since the day it was written, and
-`crate::canvas::notepopup::thread` draws the conversation inside a comment's
+`pdfcer_gui_canvas::notepopup::thread` draws the conversation inside a comment's
 window. What was missing was a destination, and this is it.
 
 # Beside *Add note*, not under it, and the pairing is the explanation
@@ -230,7 +230,7 @@ thing here as it does in the row's own byline, which is drawn by
 ### `fn keeps_author_name`
 
 Because there are now **two** editors for one note: this panel's, and the
-canvas pop-up's (`crate::canvas::notepopup`), which is the route that works
+canvas pop-up's (`pdfcer_gui_canvas::notepopup`), which is the route that works
 in Read mode and the answer to the operator's report of that date.
 
 Two editors writing the same key is exactly the shape in which the mistake
@@ -242,7 +242,7 @@ Two editors writing the same key is exactly the shape in which the mistake
 > mangled.
 
 The pop-up has no [`CommentRow`] — it works from
-`crate::canvas::notepopup::model::NoteView` — so the rule had to be
+`pdfcer_gui_canvas::notepopup::model::NoteView` — so the rule had to be
 expressible over the name by itself or it would have been re-derived at the
 second call site. Re-derived is how two surfaces come to disagree, and this
 one's disagreement would be invisible until somebody read a saved file.
@@ -262,7 +262,7 @@ by accident; `Ctrl+Z` is not hard to press on purpose.
 *Cancel* keeps its meaning and is the discard. It is drawn on both editors,
 so nothing is lost by taking the destructive reading off the key.
 
-⇒ `crate::canvas::notepopup::controls::save_draft` is the same rule on the
+⇒ `pdfcer_gui_canvas::notepopup::controls::save_draft` is the same rule on the
 same editor reached from a comment's own window. The two surfaces are the
 same editor and must not behave differently according to which one opened
 it.

@@ -39,7 +39,7 @@ state look broken rather than merely soft.
 
 Rendering is off the UI thread — a dense CAD sheet takes on the order of
 ten seconds at 1× and a minute at 2×, which drops frames if it runs inline.
-[`crate::render::worker`] owns the channel, the cancellation and the
+[`pdfcer_gui_base::renderworker`] owns the channel, the cancellation and the
 generation counter; nothing outside this module knows how a texture is
 made, so the whole of that machinery reaches the rest of the crate through
 [`texture_from_pixels`] and nothing else.
@@ -92,7 +92,7 @@ alpha convention, and the two should not be diagnosed as one.
 # The key is ONE field, and that is the whole staleness contract
 
 [`Self::key`] is a [`RenderKey`] — the *same* type
-[`crate::render::worker::RenderWorker::spawn`] de-duplicates in-flight
+[`pdfcer_gui_base::renderworker::RenderWorker::spawn`] de-duplicates in-flight
 renders with. The caller answers "is this still the right picture?" by
 comparing it against the key it currently wants, and there is no parallel
 bookkeeping struct that could disagree with it.
@@ -136,7 +136,7 @@ derivation to keep in step.
 
 Rasterization can happen on any thread; **texture upload cannot** —
 it needs an `egui::Context`, which belongs to the UI thread. That
-split is the whole reason [`crate::render::worker`] returns a `Pixmap`
+split is the whole reason [`pdfcer_gui_base::renderworker`] returns a `Pixmap`
 rather than a `TextureHandle`, and this is the other half of it.
 
 The premultiplied-alpha contract in this module's header applies here

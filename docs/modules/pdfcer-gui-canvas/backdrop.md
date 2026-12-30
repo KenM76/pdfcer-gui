@@ -47,7 +47,7 @@ one exact ratio, and [`publish_coverage`] publishes it.
 [`crate::app::state::OpenDoc::base_texture`] is not a new render. It is the
 whole-page texture the shell already made, kept rather than dropped when a
 sharper one replaces it, and only while it is under
-[`crate::render::raster::BASE_MAX_PIXELS`]. A document opens at a fit zoom,
+[`pdfcer_gui_base::raster::BASE_MAX_PIXELS`]. A document opens at a fit zoom,
 so the first raster of every page qualifies; the huge whole-page rasters
 near the region tier never do.
 
@@ -123,7 +123,7 @@ module's header makes about a camera: what the application knows and a
 screenshot does not is *which* of the two pictures it drew at any given
 pixel — a soft edge and a sharp one at low zoom are the same photograph.
 
-`sharp` is the honest measure of `render::strategy::OVERSCAN`'s promise as
+`sharp` is the honest measure of `rasterstrategy::OVERSCAN`'s promise as
 the operator experiences it, and a capture whose minimum `sharp` sits well
 below `1.000` while `covered` holds at `1.000` is the signature of a starved
 margin rather than of a slow raster.

@@ -48,7 +48,7 @@ than needing a rule of its own: on the second press
 slot, the verb refuses again and writes nothing, the slot is empty, and
 [`Self::refused`] writes a genuine second record. There is no
 "already shown, skip" gate anywhere in the path, which is exactly what
-`crate::canvas::zoom::trace_outcome` rules for the trace channel and for the
+`pdfcer_gui_canvas::zoom::trace_outcome` rules for the trace channel and for the
 same reason.
 
 # The one thing a future recorder must not do

@@ -42,7 +42,7 @@ because the constraint is a *filter on the live delta* and holds no state.
 A constrained *resize* applies one factor to both axes, and the factor it
 keeps is the one the pointer travelled furthest to produce, measured as a
 **fraction of the box's own extent on that axis**. That is exactly
-`|s − 1|`, because [`crate::canvas::resizing::factors`] computes
+`|s − 1|`, because [`pdfcer_gui_canvas::resizing::factors`] computes
 `s = 1 + d/extent` — so comparing the two factors' distance from unity *is*
 comparing relative travel, with no second derivation to drift.
 
@@ -180,7 +180,7 @@ module header for why that metric *is* relative pointer travel, and for why
 the mid-edge grips need no special case.
 
 Non-finite input is returned untouched: judging which of two `NaN`s is
-"further from unity" is meaningless, and [`crate::canvas::resizing::is_usable`]
+"further from unity" is meaningless, and [`pdfcer_gui_canvas::resizing::is_usable`]
 is the one place that decides a degenerate resize is refused. Two places
 deciding that would be two chances to disagree.
 
@@ -205,7 +205,7 @@ Announces [`Lock::Direction`], whose sentence says *drawing* rather than
 ### `fn resize`
 
 The odd one out, and deliberately so. A resize's factors are derived inside
-[`crate::canvas::resizing::drag`] from a grip and a box, and the ghost it
+[`pdfcer_gui_canvas::resizing::drag`] from a grip and a box, and the ghost it
 returns must be the same pair it commits — so the lock has to be applied
 *there*, between the derivation and the branch. What the caller can do is
 announce, and hand the flag on.

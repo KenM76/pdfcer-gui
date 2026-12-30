@@ -17,7 +17,7 @@ completely.
 
 ## 1. Why this is not a [`CanvasTool`] variant
 
-[`crate::canvas::tool`]'s header sets the bar for admission — a candidate
+[`pdfcer_gui_canvas::tool`]'s header sets the bar for admission — a candidate
 must *"arrive with its own state"* and must be an answer to **what does the
 primary button mean right now?** Form filling fails both, and the second
 failure is the decisive one.
@@ -169,7 +169,7 @@ cannot be audited.
 
 ## 4. Input layering — what claims a press, and what deliberately does not
 
-[`crate::canvas::guides`]' header §3 is the precedent: a widget registered
+[`pdfcer_gui_canvas::guides`]' header §3 is the precedent: a widget registered
 **after** the page widgets is the topmost one under the pointer, so a press
 on it never reaches the page's `Response` and therefore never reaches the
 gesture machine. That is exactly what a focused field needs, and exactly
@@ -194,7 +194,7 @@ nobody could predict.
 ### The hit test takes no tolerance, and that is a decision
 
 Every other hit test in `canvas/` passes [`PageMapping::tolerance`], because
-[`crate::canvas::mapping`]'s header is about exactly one defect: *a screen
+[`pdfcer_gui_canvas::mapping`]'s header is about exactly one defect: *a screen
 number used where a page number was meant*. This one passes nothing, and the
 reason is that a tolerance answers a question a widget rect does not ask.
 
@@ -274,7 +274,7 @@ Two document-wide gates sit in front of all five, in [`offer`]:
 
 ## 6. Escape, and where it sits in the ladder
 
-[`crate::canvas::keys`]' header ranks Escape's claimants. A focused field is
+[`pdfcer_gui_canvas::keys`]' header ranks Escape's claimants. A focused field is
 rung **0** — the most transient thing on the canvas, because it is the thing
 the operator's hands are on — and it abandons the draft without writing
 anything.
@@ -403,8 +403,8 @@ puts on screen for a field that is not being edited — see the module header
 §3 on why rule 4 permits a cursor and forbids a tint.
 
 Set here, before
-[`crate::canvas::interact`](crate::canvas::interact::interact) runs, so
-[`crate::canvas::tool::cursor_for`] still has the last word: with the select
+[`pdfcer_gui_canvas::interact`](pdfcer_gui_canvas::interact::interact) runs, so
+[`pdfcer_gui_canvas::tool::cursor_for`] still has the last word: with the select
 tool it has no opinion and this survives, and where it does have one — an
 in-flight drag, a hovered resize grip — that opinion is about a gesture
 already under way and outranks a hover.
@@ -503,8 +503,8 @@ already silences every other one.
 ### `fn overlay`
 
 `layer::overlay`, reached through the app's `canvas::forms::overlay` (see
-`canvas/layer.md`). Called from [`crate::canvas::show_in`] immediately after
-[`crate::canvas::guides::canvas_drag`] — the same place, the same layer and
+`canvas/layer.md`). Called from [`pdfcer_gui_canvas::show_in`] immediately after
+[`pdfcer_gui_canvas::guides::canvas_drag`] — the same place, the same layer and
 for the same reason: everything registered here is later than every page
 widget, so the focused editor is the topmost thing under the pointer and
 the gesture machine never sees a press meant for it.
@@ -565,6 +565,6 @@ rather than only on the one that requests focus.
 
 ### `fn ring_takes_space`
 
-Asked by [`crate::canvas::tool::arm::space_held`]. The whole of the
-argument is on [`crate::canvas::tabnav::owns_focus`]; this is the form
+Asked by [`pdfcer_gui_canvas::tool::arm::space_held`]. The whole of the
+argument is on [`pdfcer_gui_canvas::tabnav::owns_focus`]; this is the form
 module's name for it, so that caller reads as a sentence about forms.

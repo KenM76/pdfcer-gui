@@ -102,7 +102,7 @@ working code, which is why the whole value is compared.
 
 Returned by [`drag`] only while the pointer is down, and only when the
 release would commit — the same "the preview describes something that will
-actually happen" contract [`crate::canvas::moving::drag`] honours with its
+actually happen" contract [`pdfcer_gui_canvas::moving::drag`] honours with its
 ghost.
 
 ### `fn endpoints`
@@ -119,7 +119,7 @@ symptom is worse than a mis-selection, because it is written to the file: a
 rectangle dragged over the title block lands mirrored about the page's
 horizontal centre line, and the operator finds out after saving.
 
-Unlike [`crate::canvas::moving::page_delta`] this maps **positions**, not a
+Unlike [`pdfcer_gui_canvas::moving::page_delta`] this maps **positions**, not a
 displacement, so the transform's translation is *not* cancelled — which is
 the whole point. A markup has an absolute place on the page.
 

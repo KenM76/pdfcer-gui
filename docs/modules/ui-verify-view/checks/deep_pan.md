@@ -162,7 +162,7 @@ enough that a working build moves visibly.
 
 # Why one small roll is not enough, and how that was found out
 
-`render::strategy::region_for` quantises the wanted region to a **half
+`rasterstrategy::region_for` quantises the wanted region to a **half
 viewport** grid, and O24c only exists while a *new* cell's raster is in
 flight. A single three-notch roll moves about 120 points, stays inside the
 cell it started in, requests nothing, and therefore cannot reproduce the
@@ -182,7 +182,7 @@ Not zero. The application computes the placement in `f32` from a page rect
 that is itself `f32`, and the trace prints three decimals; the harness
 recomputes in `f64` from those printed values. A fraction of a point of
 disagreement is the arithmetic, not the defect. The defect it is looking for
-is `render::strategy::region_for`'s grid step — half a viewport, several
+is `rasterstrategy::region_for`'s grid step — half a viewport, several
 hundred points — so there is four orders of magnitude between the noise and
 the signal and no need to tune this finely.
 

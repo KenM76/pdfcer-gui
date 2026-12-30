@@ -17,7 +17,7 @@ It was not a shell defect either: a link's destination could not be **read**.
 `Annotation::action_type` is the `/S` name and nothing else, by an explicit
 engine decision that is right for `list-annotations` and useless to a viewer.
 `outline::DestinationReader` and `annot::page_link_destinations` shipped in
-answer to the request; `crate::canvas::links` is the shell half and this file
+answer to the request; `pdfcer_gui_canvas::links` is the shell half and this file
 is what makes it a shipped capability rather than a written one.
 
 # Why there are TWO checks and why the second one is the important one

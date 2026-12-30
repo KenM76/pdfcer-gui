@@ -189,7 +189,7 @@ already computed what the release is going to do, so a preview cannot be
 drawn for a gesture that would then refuse.
 
 `dx`/`dy` are **PDF user-space** and Y is up, exactly as
-[`crate::canvas::moving::PageDelta`] carries them.
+[`pdfcer_gui_canvas::moving::PageDelta`] carries them.
 
 ### `fn erased`
 
@@ -339,7 +339,7 @@ following your hand".
 ### `fn paper`
 
 Two callers, one value: an erased footprint is painted in it, and
-[`crate::canvas::ocrlayer::draw_veil`] fades a raster towards it. Both are
+[`pdfcer_gui_canvas::ocrlayer::draw_veil`] fades a raster towards it. Both are
 covering ink with the ground it was composited onto, so a second constant
 would be two answers to one question.
 

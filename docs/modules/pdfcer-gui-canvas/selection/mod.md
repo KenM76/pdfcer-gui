@@ -15,7 +15,7 @@ click, a marquee or an Escape means. Those are answered by reading
 behaviour, which is why they are worth their own file and their own tests.
 
 All four identity types are re-exported here, so
-`crate::canvas::selection::SelectionLevel` remains the path every caller
+`pdfcer_gui_canvas::selection::SelectionLevel` remains the path every caller
 uses and the seam is invisible from outside the module.
 
 ## The invariant, stated first because everything here is shaped by it
@@ -45,7 +45,7 @@ file's header for the argument in full.
 with a press; if press-on-empty clears, every drag that starts on blank
 paper destroys the selection. ⇒ Nothing in this module is called on a press.
 The clear is driven by [`SelectionState::click`], which
-[`crate::canvas::gesture`] raises only for a **completed click with no
+[`pdfcer_gui_canvas::gesture`] raises only for a **completed click with no
 drag**.
 
 **3. Selection invalidated by re-decomposition.** The provider rebuilds on
@@ -98,7 +98,7 @@ descended to a chunk — [`Self::select_part`] and the run menu address one
 — but the ladder's own descent gesture is a double-click, and on text
 that gesture is spent opening the caret. So the rung had no entrance a
 hand could find, and which unit a drag picked up was decided on **press**
-by [`crate::canvas::presspick::covers`] against a rectangle nothing drew.
+by [`pdfcer_gui_canvas::presspick::covers`] against a rectangle nothing drew.
 
 The narrowing is offered on a **plain click**, and exactly three
 conditions have to hold at once:
@@ -110,7 +110,7 @@ conditions have to hold at once:
 | `hit.part` is `Some` | a click in the white inside the block's box, which keeps the block |
 
 *"Already the whole selection"* is not enough on its own, and the
-hazard is the reason [`crate::canvas::presspick::changed_selection`]
+hazard is the reason [`pdfcer_gui_canvas::presspick::changed_selection`]
 exists: the press of this very click may be what selected the block, and
 the state it leaves is identical. The click path folds that answer into
 `hit.chunk`, so the first click of a gesture selects the block and puts
@@ -246,9 +246,9 @@ between "delete refused" and "delete did half of what I asked".
 # TARGETS INSIDE A FORM XOBJECT ARE NOT IN THIS LIST
 
 A selection can hold two kinds of thing —
-[`TargetId::Object`](crate::canvas::target::TargetId::Object), an index
+[`TargetId::Object`](pdfcer_gui_canvas::target::TargetId::Object), an index
 into the page's own paint order, and
-[`TargetId::Leaf`](crate::canvas::target::TargetId::Leaf), an index
+[`TargetId::Leaf`](pdfcer_gui_canvas::target::TargetId::Leaf), an index
 into the objects painted from inside a form XObject. **Only the first
 is an edit operand**, because every paint-order verb writes to the
 page's content stream and a leaf's token range indexes the form's.
@@ -273,21 +273,21 @@ limit. `RESUME.md` records four separate occasions where a limit
 reported as an absence cost weeks.
 
 Not an operand list. Nothing in `EditSession` takes one of these
-numbers, by design — see [`crate::canvas::target::TargetId`].
+numbers, by design — see [`pdfcer_gui_canvas::target::TargetId`].
 
 ### `fn targets_on`
 
 For a **readout** — the status line's *"what is selected"* — which must
 describe what the operator can see rather than what a verb can act on.
 Never hand a member of this to an edit verb; go through
-[`crate::canvas::target::TargetId::page_object_index`], which is the
+[`pdfcer_gui_canvas::target::TargetId::page_object_index`], which is the
 only thing that can say no.
 
 ### `fn deletable_objects_on`
 
 # ⚠ This is not the Delete rule any more
 
-`crate::canvas::deleting::subject` is, and it has arms for all three
+`pdfcer_gui_canvas::deleting::subject` is, and it has arms for all three
 rungs. Both claimants — the canvas Delete/Backspace keys and the
 ribbon's `format.delete` — ask it, so a delete reaches the rung the
 operator is actually on: a subpath at the Part rung, an anchor at the
@@ -322,7 +322,7 @@ order to trace the difference.
 
 See invariant 2 in the module docs: a press that turns out to be a
 drag must leave the selection completely alone, so this is only ever
-reached from [`crate::canvas::gesture::GestureOutcome::Click`], which
+reached from [`pdfcer_gui_canvas::gesture::GestureOutcome::Click`], which
 is raised on release and only when no drag happened.
 
 # The rules, and why each one
@@ -416,7 +416,7 @@ some other object that this box happens to cover".
 That argument is about a band over the **page**, and one case is
 outside it: a band drawn while the operator is inside a text block whose
 chunk boxes are on the canvas names a region over *visible rectangles of
-the one thing being worked on*. [`crate::canvas::marquee::on_release`]
+the one thing being worked on*. [`pdfcer_gui_canvas::marquee::on_release`]
 claims that band before this is reached and calls
 [`Self::select_parts`]; everything else still arrives here and still
 ascends.
@@ -492,7 +492,7 @@ other, because there is nothing left to disagree with.
 rung is [`Self::click_direct`], reached only by arming the Points tool
 with a chord *before* clicking, and nothing on any surface names it —
 so the rung needs a second entrance that a menu can offer.
-[`crate::canvas::runmenu`] carries the measurement of every other
+[`pdfcer_gui_canvas::runmenu`] carries the measurement of every other
 gesture and why each lands one rung up.
 
 A second entrance needs a way to *say* "stand here, on this part", and
@@ -535,7 +535,7 @@ happens in one.
 
 `parts` is the whole answer, not an addition to one: a rubber-band at
 this rung can add, replace or subtract, and
-[`crate::canvas::marquee::on_release`] has already worked out which
+[`pdfcer_gui_canvas::marquee::on_release`] has already worked out which
 before it calls this. Two places deciding what a band does to what was
 already selected is how a Shift-band and a plain one come to disagree
 about the same rect.

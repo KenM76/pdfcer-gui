@@ -32,7 +32,7 @@ The report, verbatim: *"zoom in on the atoms of the banana pdf file and
 see what happens when you try to draw a box around a molecule and move
 it, or select the ion and move it."* Driving it produced
 `resize-declined reason=Degenerate` on every press, because the box was
-floored to [`crate::canvas::overlay::MIN_OUTLINE_EXTENT_PX`] = 6 pt and
+floored to [`pdfcer_gui_canvas::overlay::MIN_OUTLINE_EXTENT_PX`] = 6 pt and
 four corner grips reaching 6 pt each covered all of it.
 
 The fixture is the **floored** box, not the 0.85 pt one, because the

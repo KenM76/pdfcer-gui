@@ -74,7 +74,7 @@ without any of them having to remember to say so.
 `view.line_weights` — the CAD *line weights off* display mode the operator
 asked for by name — is therefore **not** routed through this funnel. It is
 carried on the `RenderRequest` and assigned in exactly one function,
-`render::worker::render_on_worker`, which draws the interactive canvas and
+`renderworker::render_on_worker`, which draws the interactive canvas and
 nothing else.
 
 > **The one thing worse than not having that feature is having it follow him

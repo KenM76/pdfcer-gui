@@ -72,7 +72,7 @@ line weight is not. Two opposite defaults, one question.
 
 ## Memory-backed, like the text pen
 
-Same mechanism and same reason as [`crate::canvas::textedit::pen`]: the
+Same mechanism and same reason as [`pdfcer_gui_canvas::textedit::pen`]: the
 value is read by the canvas and written by a panel, neither of which owns
 the other, and it must survive a panel being closed. It is deliberately
 **not** persisted to `preferences.txt` — a per-drag modifier that came back

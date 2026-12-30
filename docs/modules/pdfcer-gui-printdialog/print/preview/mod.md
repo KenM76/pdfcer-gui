@@ -68,7 +68,7 @@ and put the question back.
 
 Everything this file paints *except the page bitmap* is chrome — a diagram
 of a piece of paper — and takes its colour from [`egui::Visuals`], the
-same discipline [`crate::canvas::overlay`] states. The page bitmap is
+same discipline [`pdfcer_gui_canvas::overlay`] states. The page bitmap is
 **document content** and is drawn with a white multiplier, which
 `painter.image` treats as "draw the pixels as rendered". Any palette role
 there would mean restyling the application restyled the operator's page.
@@ -153,7 +153,7 @@ pixel with no way back except the Fit button they may not have found.
 
 ### `const PREVIEW_TEXTURE_ID`
 
-**Distinct from `crate::render::raster`'s `PAGE_TEXTURE_ID`, and it has
+**Distinct from `pdfcer_gui_base::raster`'s `PAGE_TEXTURE_ID`, and it has
 to be.** egui reuses the allocation when the same name is loaded again, so
 sharing a name with the canvas's page texture would make each surface
 silently overwrite the other's pixels — the canvas would show the preview's
@@ -225,7 +225,7 @@ yet.
 # This is a SECOND premultiplied-alpha call site, and that is a defect
 # this module cannot fix from here
 
-[`crate::render::raster`] states the convention and says it is enforced by
+[`pdfcer_gui_base::raster`] states the convention and says it is enforced by
 there being **one** function rather than by review: both `ColorImage`
 constructors accept premultiplied bytes without complaint, and the wrong one
 silently darkens every antialiased glyph edge. This is a second one, and it
@@ -240,7 +240,7 @@ that module rather than to this one.
 
 Until then the convention is held by this doc comment and by the assertion
 in [`the_preview_upload_reads_pixels_as_premultiplied`], which is the same
-fixture `render::raster`'s own test uses — so the two cannot drift without
+fixture `raster`'s own test uses — so the two cannot drift without
 one of them failing.
 
 ### `enum Overhang`

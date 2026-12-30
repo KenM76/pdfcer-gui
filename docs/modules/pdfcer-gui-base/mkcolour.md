@@ -7,7 +7,7 @@ before or after placement."*
 
 ## Why this is its own module rather than two similar rows
 
-Before placement the answer goes into a [`crate::canvas::formfield::Draft`]
+Before placement the answer goes into a [`pdfcer_gui_canvas::formfield::Draft`]
 field; after placement it goes into a `WidgetEdit` and an undo entry. Those
 are different destinations, but every question in front of them is the same
 one — Table 189 gives each key four states, two of which are not a colour,

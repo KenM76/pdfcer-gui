@@ -4,7 +4,7 @@ on the page
 **Operator request, 2026-08-26:** *"don't forget that when I click on an
 existing form field on the page it's properties should come up in our side
 pane for editing it's properties."* This is the side pane's half; the click
-is `crate::canvas::forms`'s.
+is `pdfcer_gui_canvas::forms`'s.
 
 ## What can be changed, what can only be read, and why the difference
 is disclosed rather than hidden
@@ -233,12 +233,12 @@ function is that they cannot disagree:
 |---|---|
 | [`section`] | withholds both delete buttons and draws a sentence in their place |
 | `crate::app::conditions` | publishes `selection.delete_permitted`, which withholds `format.delete` on the `canvas.field` menu |
-| `crate::canvas::keys` (via `crate::canvas::interact`) | declines rung 0 of the Delete ladder |
+| `pdfcer_gui_canvas::keys` (via `pdfcer_gui_canvas::interact`) | declines rung 0 of the Delete ladder |
 | `crate::app::dispatch::format` | declines the `format.delete` arm's form-field branch |
 
 Two further readers ask [`document_refuses_delete`] instead, and only
 because they hold a field that is **not** `doc.selected_field`:
-`crate::canvas::rightclick`, correcting the menu's condition on the frame
+`pdfcer_gui_canvas::rightclick`, correcting the menu's condition on the frame
 the right-click lands, and `pdfcer_gui_forms::actions::delete`, the verb
 itself. That entry point's doc carries why the scope split is real and not
 a second derivation.
@@ -307,7 +307,7 @@ whether they additionally require a selection:
 
 # The two callers, and why each genuinely cannot use the other
 
-1. **`crate::canvas::rightclick`**, deciding whether the `canvas.field`
+1. **`pdfcer_gui_canvas::rightclick`**, deciding whether the `canvas.field`
    menu may draw Delete. `menus::attach` corrects two conditions locally
    because `PdfcerApp::conditions()` ran at the **top of the frame**, before
    the right-click could move the selection — and `field_menu()` opens that

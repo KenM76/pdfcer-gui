@@ -9,8 +9,8 @@ from the forward one rather than written out a second time:
 |---|---|---|---|
 | [`crate::viewer::PageDisplay`] | [`page_display_command`] | [`page_display_for_command`] | `conditions` publishes the pressed radio position; `dispatch` turns a click into a mode |
 | [`crate::app::actions::ViewChrome`] | [`chrome_command`] | [`chrome_for_command`] | the same pair, for three independent toggles rather than a radio |
-| [`crate::canvas::markup::MarkupKind`] | [`markup_command`] | [`markup_for_command`] | `dispatch` arms the pen; `conditions` lights exactly one shape button |
-| [`crate::canvas::measure::MeasureKind`] | [`measure_command`] | [`measure_for_command`] | the same pair, for the dimension tools |
+| [`pdfcer_gui_canvas::markup::MarkupKind`] | [`markup_command`] | [`markup_for_command`] | `dispatch` arms the pen; `conditions` lights exactly one shape button |
+| [`pdfcer_gui_canvas::measure::MeasureKind`] | [`measure_command`] | [`measure_for_command`] | the same pair, for the dimension tools |
 
 ## Why this is a file of its own
 
@@ -176,13 +176,13 @@ multi-position control.
 ### `fn markup_command`
 
 The **single** binding between a `markup.*` id and a
-[`crate::canvas::markup::MarkupKind`], in the shape [`chrome_command`]
+[`pdfcer_gui_canvas::markup::MarkupKind`], in the shape [`chrome_command`]
 established and for the same reason: a match here plus a derived inverse
 cannot disagree, where two hand-written tables can.
 
 ## Why these seven and not the ten `RIBBON_IA.md` §5.5 names
 
-[`crate::canvas::markup::MarkupKind`] enumerates the kinds a `markup.*`
+[`pdfcer_gui_canvas::markup::MarkupKind`] enumerates the kinds a `markup.*`
 command **arms the canvas tool with** — nothing else. What is still outside
 it, and each for its own reason:
 
@@ -207,9 +207,9 @@ the gestures that can draw them.
 [`markup_command`]'s sibling and deliberately a separate pair, because the
 two families do different things to a press: a `markup.*` shape id *arms a
 tool*, and one of these *authors an annotation immediately* from the text
-selection already on the document. See [`crate::canvas::markup::text`]'s
+selection already on the document. See [`pdfcer_gui_canvas::markup::text`]'s
 header §1 for the interaction decision that makes them different, and §3 for
-why the three kinds are not [`crate::canvas::markup::MarkupKind`] variants.
+why the three kinds are not [`pdfcer_gui_canvas::markup::MarkupKind`] variants.
 
 ## The disjointness is load-bearing, not tidy
 
@@ -237,7 +237,7 @@ file's.
 ### `fn measure_command`
 
 The **single** binding between a `measure.*` id and a
-[`crate::canvas::measure::MeasureKind`] — [`markup_command`]'s twin, in the
+[`pdfcer_gui_canvas::measure::MeasureKind`] — [`markup_command`]'s twin, in the
 same shape and for the same reason: a match here plus a derived inverse
 cannot disagree, where two hand-written tables can.
 
@@ -261,9 +261,9 @@ kind never depended on that clause.)
 `measure.finish` is registered and is not a kind either, for a sharper
 reason: it does not *arm* anything. It **ends** the radius/diameter
 gesture, and it is dispatched through its own arm to
-[`crate::canvas::measure::finish`] rather than through `arm_measure`. If it
+[`pdfcer_gui_canvas::measure::finish`] rather than through `arm_measure`. If it
 answered here, pressing Finish would toggle the tool off — see
-`crate::canvas::tool::arm_measure`'s same-kind-retires rule — which is the
+`pdfcer_gui_canvas::tool::arm_measure`'s same-kind-retires rule — which is the
 opposite of what it is for.
 
 

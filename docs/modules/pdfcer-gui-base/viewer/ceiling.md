@@ -50,7 +50,7 @@ limit really does bind.
 The property is kept, not dropped: **what must not change is the
 PANNING**, which is what he actually cares about. That is asserted by
 `every_zoom_the_shell_offers_today_still_rasterizes_the_whole_page` in
-`render::strategy`, which walks the whole ladder — the ceiling is
+`rasterstrategy`, which walks the whole ladder — the ceiling is
 permission, and the strategy is behaviour.
 
 ### `fn a_low_setting_does_not_lift_the_whole_page_raster_limit`
@@ -149,7 +149,7 @@ this way
 
 A ceiling from the derived clauses is not a claim about a whole-page
 raster at all. Above [`max_zoom_for_page`] the canvas switches to
-[`crate::render::strategy::Strategy::Region`], whose pixmap is the
+[`pdfcer_gui_base::rasterstrategy::Strategy::Region`], whose pixmap is the
 *window* — so a derived ceiling well past the page's own limit is
 correct, and an assertion that a derived ceiling fits `MAX_PIXMAP_EDGE`
 would be testing a rule the shell does not have. The learned clause is
@@ -173,7 +173,7 @@ Three clauses in one test because each is a bound on the same `min`:
   sentence anywhere that could explain it;
 * a learned value ABOVE the derived ceiling changes nothing, because this
   clause is a narrowing and not a replacement;
-* a degenerate value changes nothing. [`crate::render::ceiling`] refuses
+* a degenerate value changes nothing. [`pdfcer_gui_base::rasterceiling`] refuses
   to learn one, so it cannot arrive from there — the guard exists because
   this function is `pub`, and this test is what stops the guard being
   deleted as unreachable by someone who checked only the one caller.
@@ -212,7 +212,7 @@ US Letter page drew at a content extent of 20.5 billion — a 2,048 px step —
 and stopped at 41 billion. Usability gives out four orders of magnitude
 earlier, and this is that point.
 
-`pub` because [`crate::canvas::geometry`] bounds the pasteboard against
+`pub` because [`pdfcer_gui_canvas::geometry`] bounds the pasteboard against
 it as well. The pasteboard grows with the zoom (an overhang measured in
 points, multiplied by the scale), so without a bound tied to THIS number
 the scroll content could pass the hand-over point while the strip itself
@@ -269,7 +269,7 @@ override the operator — O186
 
 `None` on every page of every document until a render has actually been
 refused for a raster limit, and on that page it is
-[`crate::render::ceiling::RasterCeiling::for_page`]'s answer: **a raster
+[`pdfcer_gui_base::rasterceiling::RasterCeiling::for_page`]'s answer: **a raster
 scale, in device pixels per PDF point**, not a zoom. Converted here by
 [`zoom_for_raster_scale`], which is the exact inverse of
 [`crate::viewer::raster_scale`] because both run through one

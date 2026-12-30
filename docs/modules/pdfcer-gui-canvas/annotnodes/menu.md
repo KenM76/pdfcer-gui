@@ -97,7 +97,7 @@ Everything here is about a **markup shape**. A **ce dimension** is also a
 `move_dimension_vertex`, which **re-measures** — a different operation with
 a different undo entry and a different disclosure. [`super::geometry`] is
 the one gate, and it refuses anything that is not
-[`AnnotKind::Markup`](crate::canvas::selection::AnnotKind::Markup) before
+[`AnnotKind::Markup`](pdfcer_gui_canvas::selection::AnnotKind::Markup) before
 this module sees it. The engine refuses again by name
 (`EditError::AnnotationIsCeDimension`) as the backstop; nothing here routes
 a dimension anywhere.
@@ -214,7 +214,7 @@ Asked of the shape's family's preview verb, per frame, with the exact
 *error variant* is what separates a greyed row from an absent one.
 
 The cost is one annotation walk per row per frame, and only while the
-popup is open — [`crate::canvas::menus`] calls this from inside its own
+popup is open — [`pdfcer_gui_canvas::menus`] calls this from inside its own
 "is a markup menu the one being drawn" branch. [`super`]'s header records
 the standing engine advice this obeys: *"ask the preview verb every frame
 rather than catching the error afterwards — a verb with no preflight makes
@@ -222,7 +222,7 @@ the UI find out by pressing."*
 
 ### `fn trace`
 
-Called by [`crate::canvas::menus`] on the frame of the secondary click, so a
+Called by [`pdfcer_gui_canvas::menus`] on the frame of the secondary click, so a
 driven check can read *which corner the menu thinks it is about* without
 pressing anything — which is the only way to tell "the row was greyed
 correctly" from "the row was greyed because the pick was wrong".

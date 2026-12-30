@@ -38,7 +38,7 @@ verb.
 the whole `move_*` family and no scale verb of any kind, so a `ResizeSelection`
 would be an enum variant nothing could honour — the no-placeholders rule applied
 to this enum. The canvas still *consumes* a grip drag so it cannot fall through
-to a marquee, and commits nothing; see [`crate::canvas::handles`].
+to a marquee, and commits nothing; see [`pdfcer_gui_canvas::handles`].
 
 ## Opening and closing are actions
 

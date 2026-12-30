@@ -501,7 +501,7 @@ nothing can delete it.
 **Not the *active* group, and that is an open behaviour question
 rather than a gap.** A picker exists —
 `crate::panels::dimension_groups`' *Draw into* column, written through
-[`crate::canvas::measure::set_active_group`] — and both readings are
+[`pdfcer_gui_canvas::measure::set_active_group`] — and both readings are
 defensible:
 
 - **The default group**, which is what this does: the ruler is page
@@ -517,7 +517,7 @@ defensible:
 It is a question for the operator, so it is recorded here rather than
 decided. Answered *active*, this is the one line that changes: the
 function would take an `&egui::Context` and ask
-[`crate::canvas::measure::active_group`], and everything downstream is
+[`pdfcer_gui_canvas::measure::active_group`], and everything downstream is
 already scale-agnostic.
 
 A document whose sidecar is missing, unreadable or written by a newer

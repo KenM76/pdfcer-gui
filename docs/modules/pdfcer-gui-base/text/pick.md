@@ -1,6 +1,6 @@
 # `text::pick` — every word the selection filter says
 
-The strings for [`crate::canvas::pick`] and for the status-bar popup that
+The strings for [`pdfcer_gui_canvas::pick`] and for the status-bar popup that
 drives it. That module's header carries the design and the invariants; this
 file carries the copy.
 

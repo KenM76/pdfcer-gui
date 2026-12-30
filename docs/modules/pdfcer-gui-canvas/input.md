@@ -149,7 +149,7 @@ thing the pointer is inside. Stated in full, the rule this function enacts:
   status strip reports and the length an `Alt`-cycle wraps on are unchanged,
   so nothing that was reachable before this function existed becomes
   unreachable after it. That is the same property
-  [`crate::canvas::pick::PickFilter`] states subtractively one layer up.
+  [`pdfcer_gui_canvas::pick::PickFilter`] states subtractively one layer up.
 * **It leaves a genuine overlap alone.** If the press is dead-on both the
   line and the label, both are exact, the partition is a no-op and paint
   order decides — which is right. You clicked the line.
@@ -207,7 +207,7 @@ selection defect this function is explicitly promising not to introduce.
 # What is NOT exercised here, stated rather than implied
 
 The `direct.is_empty()` branch — every exact hit removed by the operator's
-pick filter, so nothing may be promoted. [`crate::canvas::target::StubTargets`]
+pick filter, so nothing may be promoted. [`pdfcer_gui_canvas::target::StubTargets`]
 does not implement `object_class`, so it returns `None` for every target
 and the filter lets everything through; there is no way to reach that arm
 through this double. Naming the gap is the point: a reader counting four
@@ -279,7 +279,7 @@ landed on.
 ### `fn topmost`
 
 [`probe`]'s narrow sibling, for the one caller that has neither: the
-press-time selection in [`crate::canvas::interact`] runs *before* anything
+press-time selection in [`pdfcer_gui_canvas::interact`] runs *before* anything
 has decided what the gesture is, so there is no depth to honour and no
 entered object to keep. It wants the top of the stack and nothing else.
 

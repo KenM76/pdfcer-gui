@@ -45,7 +45,7 @@ for that long is indistinguishable from a hung program, and an operator who
 cannot tell those apart kills the process.
 
 So [`Job`] is a `std::thread` plus a channel, in the same shape as
-`render::worker` — with two differences that follow from OCR being a
+`renderworker` — with two differences that follow from OCR being a
 deliberate act rather than a per-frame consequence:
 
 * **No cancellation token.** The render worker cancels because the operator
@@ -392,7 +392,7 @@ in one place instead of at a `spawn` call.
 the recognised pages and their tallies as a `Pages`.
 
 Written as a free function taking `&Request` for the same reason
-`render::worker::render_on_worker` is: a body that cannot reach `self` is a
+`renderworker::render_on_worker` is: a body that cannot reach `self` is a
 body that provably shares nothing with the UI thread.
 
 **Recognise every requested page, chaining the revisions.**

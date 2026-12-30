@@ -137,7 +137,7 @@ membership by construction — the relation is exact at object granularity
 and **has no finer form to be exact at**.
 
 ⇒ So descending to the Part or Point rung does not refine the answer, and
-this module deliberately ignores [`crate::canvas::selection::Selection`]'s
+this module deliberately ignores [`pdfcer_gui_canvas::selection::Selection`]'s
 `subpath` and `node`. What that costs the operator is real and is stated
 off-canvas rather than implied: the thing he *thinks* he selected — the
 circle he clicked — may be one of 1,194 subpaths in an object that spans

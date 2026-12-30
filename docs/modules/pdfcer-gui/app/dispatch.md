@@ -34,7 +34,7 @@ expected to see together.
 
 Almost every arm is one line: push an [`Action`], or call the one
 function in the module that owns the rule. Zoom anchoring lives in
-`crate::canvas::zoom`, the tool in `crate::canvas::tool`, the print
+`pdfcer_gui_canvas::zoom`, the tool in `pdfcer_gui_canvas::tool`, the print
 dialog in `crate::dialogs`. The moment an arm starts working out *how* to
 do something, that rule exists in two places and only one of them will be
 the one that gets fixed.

@@ -53,7 +53,7 @@ that idea carried one layer up, into the shell's own position model.
 ## What this module deliberately does NOT do
 
 It does not render, does not touch `egui`, and does not decide *when* the
-deep path takes over — [`crate::render::strategy`] owns that question and
+deep path takes over — [`pdfcer_gui_base::rasterstrategy`] owns that question and
 answers it from the pixmap ceiling. This is four numbers and the arithmetic
 that keeps them consistent, which is what lets every claim above be a unit
 test rather than something to be observed in a window.
@@ -107,7 +107,7 @@ round-trips is the property the canvas actually depends on.
 
 ### `fn panned`
 
-The sign is the same convention [`crate::canvas::geometry::pan_offset`]
+The sign is the same convention [`pdfcer_gui_canvas::geometry::pan_offset`]
 uses and for the same reason — dragging right moves the page right,
 which means the page point under the cursor moves *left* in page space.
 Getting this backwards produces a canvas that works and feels wrong,

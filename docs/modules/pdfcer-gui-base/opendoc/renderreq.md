@@ -6,7 +6,7 @@
 
 The staleness key the shell wants, built from the same constructor the
 worker labels its output with — see
-[`crate::render::worker::RenderKey::new`]. One arithmetic path, so
+[`pdfcer_gui_base::renderworker::RenderKey::new`]. One arithmetic path, so
 "what I want" and "what I have" cannot disagree about how a key is
 spelled.
 

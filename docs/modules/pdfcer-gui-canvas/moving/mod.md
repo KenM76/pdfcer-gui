@@ -15,7 +15,7 @@ each of them is a place the gesture can go quietly wrong.
    the previous one already invalidated. `docs/core-api/02` states the rule
    in a box: *"Never loop the singular verbs over a selection."*
 2. **The delta is PAGE space, never screen pixels.** See
-   [`page_delta`] and the whole of [`crate::canvas::mapping`]'s header. A
+   [`page_delta`] and the whole of [`pdfcer_gui_canvas::mapping`]'s header. A
    drag measured on screen and handed to a page-space verb compiles, runs,
    and merely scales with magnification — the same silent class as the
    hit-tolerance defect that module was built to make unavailable.
@@ -54,7 +54,7 @@ order and yields the same objects at the same indices — asserted directly by
 that test, and asserted to be non-vacuous (the moved object demonstrably
 moved).
 
-So [`crate::canvas::selection::Selection`] — `{ page, object, subpath, node }`
+So [`pdfcer_gui_canvas::selection::Selection`] — `{ page, object, subpath, node }`
 — survives a move **unchanged**, with no durable token and no invalidation
 pass. What *does* change is the geometry, and that is already handled by the
 machinery invariant 3 built for a delete: the action bumps
@@ -68,7 +68,7 @@ frame. [`tests::a_move_never_alters_the_selection`] pins both halves.
 of any kind**. The eight grips are drawn, and a drag on one is *consumed*
 (so it cannot fall through to a marquee and silently replace the selection
 the operator was aiming at), and it commits nothing — see
-[`crate::canvas::handles`]. Wiring a ghost to a resize grip would be an
+[`pdfcer_gui_canvas::handles`]. Wiring a ghost to a resize grip would be an
 affordance for something that cannot happen, which is the no-placeholders
 invariant, and it is a separate change for the day the verb exists.
 
@@ -77,8 +77,8 @@ invariant, and it is a separate change for the day the verb exists.
 [`eligible`] and [`action`] (both in `subject`) and [`page_delta`] are pure
 functions of plain data, so every rule above is testable with no window, no document and no
 decomposition — the same discipline that makes
-[`crate::canvas::selection::SelectionState::click`] a pure function of a
-[`ClickHit`](crate::canvas::selection::ClickHit). [`drag`] is the one
+[`pdfcer_gui_canvas::selection::SelectionState::click`] a pure function of a
+[`ClickHit`](pdfcer_gui_canvas::selection::ClickHit). [`drag`] is the one
 function that touches the live provider, and it does nothing except gather
 those inputs, call the pure functions in order, and trace what happened.
 
@@ -151,7 +151,7 @@ The only way to build one is [`page_delta`], which is the only place in
 egui already applies the only distance threshold this gesture needs:
 a press-and-release that does not exceed the drag threshold is reported
 as `clicked`, never as a drag, so a shaky hand cannot reach here at all
-(see [`crate::canvas::gesture`]'s header). Adding a second threshold
+(see [`pdfcer_gui_canvas::gesture`]'s header). Adding a second threshold
 *in page space* would make it zoom-dependent in the wrong direction —
 at 16× a deliberate quarter-point nudge is a 4 px screen drag the
 operator meant, and swallowing it would read as "the drag did not
@@ -172,7 +172,7 @@ family the gesture means.
 
 Assembled by [`drag`], which owns the provider, and handed to [`eligible`]
 as plain data — the same shape, and for the same reason, as
-[`ClickHit`](crate::canvas::selection::ClickHit): every rule below is then
+[`ClickHit`](pdfcer_gui_canvas::selection::ClickHit): every rule below is then
 a pure function of "what is selected" and "what kind of thing is it", with
 no decomposition anywhere near the test that proves it.
 

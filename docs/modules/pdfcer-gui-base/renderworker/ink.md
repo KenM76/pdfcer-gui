@@ -1,6 +1,6 @@
 # `pdfcer-gui-base/renderworker/ink`
 
-`render::ink` — **is there anything in this raster?**
+`renderworker::ink` — **is there anything in this raster?**
 
 One function, and it exists because a check could not answer that question
 and therefore answered a different one.
@@ -11,7 +11,7 @@ and therefore answered a different one.
 the window at each rung of a zoom climb and asserts the canvas is not
 near-uniform. That assertion is correct and it is the oracle that caught
 defect **O174** — on the operator's `/Rotate 270` sheet the canvas really
-was blank white at 2,025 %, because `render::region` was handing the engine
+was blank white at 2,025 %, because `rasterregion` was handing the engine
 a rectangle in canvas space where the engine documents PDF user space.
 
 It is also, on its own, **unfalsifiable in one direction.** A near-uniform
@@ -40,7 +40,7 @@ that cannot see it reports it as the first.
 
 Note what is *not* claimed: this says nothing about whether the rectangle
 requested was the *right* rectangle. A shell asking for the wrong blank
-square still reads `ink=1`. That question belongs to `render::region`'s
+square still reads `ink=1`. That question belongs to `rasterregion`'s
 calibration against `pdfcer_render::region_base_geometry_of`, which is where
 O174 was actually caught, and the two instruments are deliberately
 independent of each other.

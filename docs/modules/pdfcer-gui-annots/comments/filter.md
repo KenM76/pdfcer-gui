@@ -124,7 +124,7 @@ are hidden" notice above a list that is hiding nothing.
 ### `enum Sort`
 
 An enum rather than a pair of booleans for the reason
-`crate::canvas::selection::annot::AnnotKind` is one: exactly one ordering
+`pdfcer_gui_canvas::selection::annot::AnnotKind` is one: exactly one ordering
 is in force, and a type that could say *by author* and *by type* at once is
 a type whose illegal states are prevented by discipline instead of by
 construction.

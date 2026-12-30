@@ -26,7 +26,7 @@ the same call `file.print` makes, for the same stated reason: the action
 funnel exists for work that changes a document or that must not happen
 mid-frame, and a copy is neither.
 
-`crate::canvas::textsel::copy_rich` is the one place formatted text is placed
+`pdfcer_gui_canvas::textsel::copy_rich` is the one place formatted text is placed
 and traced, so a copy from the ribbon and a copy from a sweep leave the same
 evidence: `text-copied source=… chars=… paragraphs=… formats=…`.
 

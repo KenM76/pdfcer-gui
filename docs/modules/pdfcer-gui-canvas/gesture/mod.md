@@ -29,7 +29,7 @@ every one of those gestures start by destroying its own operand.
 frame — always, unconditionally, whatever the press landed on. A press
 records where the gesture began and does nothing else. Only a *completed*
 interaction produces an outcome, and only [`GestureOutcome::Click`] can
-reach [`crate::canvas::selection::SelectionState::click`].
+reach [`pdfcer_gui_canvas::selection::SelectionState::click`].
 
 The distinction is egui's to make and it already makes it correctly:
 `Response::clicked()` is true for a press-and-release that did **not**
@@ -64,7 +64,7 @@ involved.
 
 The hand tool and space-to-pan give the *primary* button a second
 meaning — and the resolution keeps the same shape. The hand
-tool is not a third `DragKind`: when [`crate::canvas::tool::active`] says
+tool is not a third `DragKind`: when [`pdfcer_gui_canvas::tool::active`] says
 `Hand`, `canvas/mod.rs` hands this machine a **blank** [`PointerFrame`], so
 a pan is not a gesture this module can see, let alone one it could confuse
 with a marquee. One state machine, one meaning per frame, and the branch is

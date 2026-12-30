@@ -73,7 +73,7 @@ a convention — it reads, and it pushes. It never touches the document.
 
 ⚠ **One thing this panel does write directly, and it is not the document.**
 A row's **Go to** also opens that comment's canvas pop-up, through
-`crate::canvas::notepopup::open::set`, which is `egui::Memory` — interface
+`pdfcer_gui_canvas::notepopup::open::set`, which is `egui::Memory` — interface
 state, per document, never saved.
 
 It opens the **thread root's** window rather than the row's own, resolved
@@ -147,7 +147,7 @@ Highlighting the shape under the hovered row **would be permitted** — rule
 rubber-band, a selection handle — these are the cursor"*. It is simply not
 built here, and not for want of a mechanism:
 `crate::panels::forms::spotlight` is a panel→canvas channel of exactly that
-shape and `crate::canvas::forms` draws what it carries. Named as a
+shape and `pdfcer_gui_canvas::forms` draws what it carries. Named as a
 *permitted* affordance so nobody later reads its absence as a rule.
 
 ## The two layout rules, and which one applies

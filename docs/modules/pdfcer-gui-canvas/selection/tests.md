@@ -171,7 +171,7 @@ unrepresentable, asserted at the place it would have happened.
 The first click selects the block; the second, landing on a chunk of the
 same block, narrows. `hit.chunk` is what carries the permission: it is
 `true` only where the operator can see a box to aim at, which is
-[`crate::canvas::clicking`]'s job to establish and this function's to
+[`pdfcer_gui_canvas::clicking`]'s job to establish and this function's to
 obey.
 
 ### `fn a_part_that_is_not_a_visible_chunk_never_narrows_the_selection`

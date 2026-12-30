@@ -24,14 +24,14 @@ does not change shape when an edit opens on it or commits
   generation, region and density. Any edit moves the epoch, so a committed
   edit is rendered again.
 - **Region and density.** The region is the visible part of the page,
-  quantised by `render::region::page_region` so a small pan reuses the raster
+  quantised by `rasterregion::page_region` so a small pan reuses the raster
   already made. The density is the screen's pixels per page point, rounded up
   to a quarter octave so a small zoom change reuses it too.
 - **Settling.** A render starts once the view has held still for
   `SETTLE_SECS` (0.15 s), so a wheel flick does not start one per notch — except
   when nothing of the current document state is on screen, which starts at once.
 - **Never blanks.** The previous raster stays on screen, drawn at its own page
-  region through the current page mapping (`render::region::region_on_screen`),
+  region through the current page mapping (`rasterregion::region_on_screen`),
   until its replacement arrives.
 - **The edited run.** The run an open edit is rewriting (its canvas rectangle,
   from `ocrlayer::edited_rect`) is cut out of the raster: the texture is drawn

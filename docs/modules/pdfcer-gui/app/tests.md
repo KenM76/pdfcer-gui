@@ -54,7 +54,7 @@ every build, since the verb shipped**, with this test green.
 ### `fn delete_on_a_form_interior_selection_removes_it_exactly_as_the_key_does`
 
 ⇒ The test was pinning the divergence. Both routes now ask
-[`crate::canvas::deleting::subject`], so they cannot differ; what is asserted
+[`pdfcer_gui_canvas::deleting::subject`], so they cannot differ; what is asserted
 here is that they do not.
 
 # The sentence did not disappear — the state it described did

@@ -26,7 +26,7 @@ any frame of the gesture, which is the same affordability argument
 sheets pdfcer exists for, one raster is tens of milliseconds and a drag is
 sixty frames a second.
 
-⚠ **The UV is taken relative to [`crate::canvas::strip::PageView::paint_rect`], never to
+⚠ **The UV is taken relative to [`pdfcer_gui_canvas::strip::PageView::paint_rect`], never to
 the page's own rect.** See that field: the two differ for as long as a new
 region's raster is in flight, and deriving the UV from the page rect
 samples the wrong part of the picture at exactly the zooms the region tier

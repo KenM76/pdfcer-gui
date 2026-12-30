@@ -43,7 +43,7 @@ works*.
 ### `fn cursor_for`
 
 It lives here rather than in `canvas::interact`, on the same seam
-[`crate::canvas::gesture::press_kind`] sits on: the first rung is
+[`pdfcer_gui_canvas::gesture::press_kind`] sits on: the first rung is
 [`CanvasTool::cursor`], so putting the remaining three in the wiring would
 scatter one question across two places, leave it untestable, and make every
 new tool a thing to remember in the wiring as well as in the enum.
@@ -130,7 +130,7 @@ rather than four.
 
 Note what that means in a **reading** mode, and it is deliberate rather than a
 gap: in Read and Review the select tool already sweeps text
-([`crate::canvas::textsel::takes_the_press`]'s original rule), so toggling
+([`pdfcer_gui_canvas::textsel::takes_the_press`]'s original rule), so toggling
 this off there changes the pressed control and changes no behaviour. The tool
 is not suppressed in those modes for that reason — a control that vanished
 from View in two of three modes would be a per-mode visibility rule invented
@@ -195,17 +195,17 @@ because the tools are separate: a shared one would have to take a
 to the four call sites this pair exists to keep it away from.
 
 **It arms a tool; it authors nothing.** The clicks are taken by
-[`crate::canvas::measure`], and only the pick that completes a dimension
+[`pdfcer_gui_canvas::measure`], and only the pick that completes a dimension
 raises an `Action`.
 
 ### `fn disarm_measure`
 
 **Escape's claimant, alongside [`disarm_markup`]**, and it sits at the same
-rung for the same reason — see [`crate::canvas::keys`]'s precedence table.
+rung for the same reason — see [`pdfcer_gui_canvas::keys`]'s precedence table.
 
 Note what this does **not** do: it does not discard a half-finished pick.
 A linear dimension with point A taken and point B not is in-progress work
-held by [`crate::canvas::measure::pick`], and Escape retires *one* thing per
+held by [`pdfcer_gui_canvas::measure::pick`], and Escape retires *one* thing per
 press (decision 025's L1). So the first Escape abandons the pick and the
 second puts the tool down — which is the order the operator means, because
 the pick is the more transient of the two.
@@ -216,7 +216,7 @@ the pick is the more transient of the two.
 reason `zoom::disarm_region_zoom` does: the caller cannot know whether the
 key was spent here without asking, and a caller that re-derived it would be
 the version that retires the tool *and* ascends a selection rung. See
-[`crate::canvas::keys`]'s precedence table for where this sits and why.
+[`pdfcer_gui_canvas::keys`]'s precedence table for where this sits and why.
 
 Deliberately reads [`selected`] rather than [`active`]: a held space bar
 borrows the hand, and Escape pressed mid-space must retire the markup tool

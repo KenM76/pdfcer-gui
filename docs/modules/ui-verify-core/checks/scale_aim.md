@@ -66,7 +66,7 @@ boundary.
 `region=none` is the whole-page raster; anything else is the region tier.
 `tier=` is the *position* model, the third boundary. Read rather than
 computed, because a boundary this check derived itself would be a second
-copy of arithmetic that lives in `render::strategy` and `viewer::ceiling`.
+copy of arithmetic that lives in `rasterstrategy` and `viewer::ceiling`.
 
 ### `fn re_aim`
 

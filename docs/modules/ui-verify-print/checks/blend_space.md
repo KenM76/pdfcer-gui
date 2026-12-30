@@ -40,7 +40,7 @@ Everything above is still true of `pdfcer-render`. What changed is the
 **shell**, and it changed in the direction that makes the operator's report
 not happen at all rather than be apologised for.
 
-`render::strategy::for_page` now ends the whole-page tier at the colour
+`rasterstrategy::for_page` now ends the whole-page tier at the colour
 ceiling as well as at `MAX_PIXMAP_EDGE`, for a page it has observed
 compositing in ink. A *region* raster of the same view stays under the
 ceiling at any zoom, because its buffer is sized to the region rather than
@@ -104,7 +104,7 @@ composited in — owes an off-canvas report.
 Duplicated from `pdfcer-render`, where it is `pub(crate)` and therefore
 unreadable from here. **That is the finding, not an accident**: this shell
 cannot choose a raster that respects a ceiling it cannot see, which is why
-`render::strategy` keeps asking for whole pages four times past it. Filed as
+`rasterstrategy` keeps asking for whole pages four times past it. Filed as
 an engine request. The number is used only to decide how far this check
 should zoom, never to make an assertion, so a change in the engine makes the
 check zoom the wrong distance rather than report a false verdict.

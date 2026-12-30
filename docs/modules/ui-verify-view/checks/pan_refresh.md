@@ -35,7 +35,7 @@ overscan and then looked at the screen.
 # What this asserts
 
 Pan by more than a whole viewport, so the destination is certainly outside
-`render::strategy::OVERSCAN`'s half-viewport margin, then require **both**:
+`rasterstrategy::OVERSCAN`'s half-viewport margin, then require **both**:
 
 | | rules out |
 |---|---|
@@ -54,7 +54,7 @@ empty.
 Added 2026-08-28, after this check reported *"NO RENDER WAS REQUESTED"*
 against a build that had spawned and completed **nineteen** of them.
 
-`render::worker` has two completion paths and takes whichever is cheaper: a
+`renderworker` has two completion paths and takes whichever is cheaper: a
 raster that finishes fast enough is done **inline**, on the frame that asked
 for it, and only a slow one goes to the thread and comes back as
 `render-async-done`. A region raster above the pixmap ceiling covers the
@@ -80,7 +80,7 @@ Twenty notches lands around 4,000 % on a Letter sheet, comfortably above the
 
 ### `const PAN_NOTCHES`
 
-`render::strategy::OVERSCAN` gives the raster half a viewport of margin on
+`rasterstrategy::OVERSCAN` gives the raster half a viewport of margin on
 every side, and `region_for` snaps to a half-viewport grid — so a pan has to
 exceed a whole viewport before the operator is certainly looking at
 something the current raster does not contain. This is the "too far to one

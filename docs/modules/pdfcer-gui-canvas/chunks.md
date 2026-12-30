@@ -32,7 +32,7 @@ the cursor differs.
 
 ## Where the state lives
 
-Two homes, exactly as [`crate::canvas::smart`] does and for its reason: the
+Two homes, exactly as [`pdfcer_gui_canvas::smart`] does and for its reason: the
 live answer in `egui::Memory`, because the painter and the click path reach
 it with a context and nothing else, and the persisted answer on
 [`crate::app::prefs::Prefs`], because an operator who turns a mode off
@@ -112,7 +112,7 @@ page of objects and then finds it does not hold inside a text block has
 learned a rule with an exception in it.
 
 Empty means the band reached no chunk, which is the caller's signal that
-this was not a chunk band at all — see [`crate::canvas::marquee::on_release`]
+this was not a chunk band at all — see [`pdfcer_gui_canvas::marquee::on_release`]
 for what it does with that.
 
 ### `type Declined`

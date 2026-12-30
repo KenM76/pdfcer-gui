@@ -6,9 +6,9 @@ that is already on the page, moved without being redrawn**:
 
 | gesture | module | what it changes |
 |---|---|---|
-| the **arrow-key nudge** | [`crate::canvas::moving::nudge`] | where the mark sits, by a whole point at a time |
+| the **arrow-key nudge** | [`pdfcer_gui_canvas::moving::nudge`] | where the mark sits, by a whole point at a time |
 | **Bring to front / Send to back** and their one-step twins | [`crate::app::dispatch::markup`] → [`pdfcer_gui_forms::actions::reorder`] | which mark is drawn on top where two overlap |
-| the **pointer drag** | [`crate::canvas::moving`] | where page content sits, continuously |
+| the **pointer drag** | [`pdfcer_gui_canvas::moving`] | where page content sits, continuously |
 
 
 They are one file rather than two for the reason [`crate::text::rotating`]
@@ -47,7 +47,7 @@ make.
 ## Why a refused nudge is worth a sentence at all, when a refused Delete
 is not
 
-[`crate::canvas::keys`]' Delete rung declines a locked annotation **to the
+[`pdfcer_gui_canvas::keys`]' Delete rung declines a locked annotation **to the
 trace**, and its argument is good: the Properties panel is already saying
 why, from the moment the annotation was selected, so a status line would be
 the same fact arriving later and worse.
@@ -114,7 +114,7 @@ A nudge with **nothing selected at all** produces no sentence and no
 variant. That is not an oversight: the arrow keys are pressed constantly for
 reasons that have nothing to do with a selection, and a status bar that said
 *"select something first"* on every stray press would stop being read within
-a minute. [`crate::canvas::moving::nudge`] returns before it reaches this
+a minute. [`pdfcer_gui_canvas::moving::nudge`] returns before it reaches this
 enum in that case, and the trace still records it.
 
 The four below are all states the operator reached **by doing something** —
@@ -151,8 +151,8 @@ document is not, so the sentence says which page and stops.
 
 # Why this refusal gets a sentence when nine of its ten siblings do not
 
-[`crate::canvas::moving::Refusal`] has eleven variants and
-[`crate::canvas::moving::Refusal::worded`] hands exactly two of them to the
+[`pdfcer_gui_canvas::moving::Refusal`] has eleven variants and
+[`pdfcer_gui_canvas::moving::Refusal::worded`] hands exactly two of them to the
 status bar. The standing argument for the silence of the other nine is in
 that function, and it is good: *nothing selected*, *the drag never travelled*
 and *no part entered* all describe states the operator put themselves in and
@@ -238,7 +238,7 @@ argument got stronger; the ruling it was supporting did not move.
 # The one capability claim left, and it is measured
 
 **Escape ascends exactly one rung.** Decision 025's L1, in
-[`crate::canvas::keys`]. From the Part rung it lands on the whole text
+[`pdfcer_gui_canvas::keys`]. From the Part rung it lands on the whole text
 object — which `move_objects`/`transform_objects` really does move, so the
 remedy is a gesture that works and not a hope.
 

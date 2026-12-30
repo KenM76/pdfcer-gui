@@ -49,7 +49,7 @@ standing on owes them the way back, in the same breath.
 
 It names only the delete, not the **move**, which is the half of O188 the
 operator asked for first. `EditSession::move_text_run` now exists and
-`crate::canvas::moving` drives it, so the omission is no longer a statement
+`pdfcer_gui_canvas::moving` drives it, so the omission is no longer a statement
 of what the program cannot do — it is a clause this tooltip still owes.
 
 ⇒ The rule the clause has to satisfy when it is written: a surface states

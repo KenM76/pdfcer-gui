@@ -6,7 +6,7 @@
 
 That sentence named three separate absences and this module closes the one
 it literally describes. The **ce dimension** half was closed the same day by
-[`crate::canvas::dimdrag`] — a ce dimension's corners have had engine verbs
+[`pdfcer_gui_canvas::dimdrag`] — a ce dimension's corners have had engine verbs
 since `Pass 107.0`. The **markup** half could not be built at all until
 `Pass 255.0`, because `pdfcer-core` did not model a markup annotation's
 geometry: `/Vertices`, `/L` and `/InkList` were not in the read model and
@@ -90,7 +90,7 @@ that never starts, because it looks like it worked until the next frame
 repaints.
 
 It is asked for the **move** as well, which is where this module differs
-from [`crate::canvas::dimdrag`]. That module does not preflight a corner
+from [`pdfcer_gui_canvas::dimdrag`]. That module does not preflight a corner
 move, on an explicit engine ruling: a ce dimension's move cannot be refused
 once the drag has begun, because a self-intersecting polyline has a
 well-defined length and every remaining refusal is structural. A **markup**
@@ -131,7 +131,7 @@ the document says.
 
 Everything here is about a **markup shape** — a `/Polygon`, `/PolyLine`,
 `/Line` or `/Ink` the operator drew as a comment. A **ce dimension** is also a `/Line`
-and is claimed by [`crate::canvas::dimdrag`] before this module is reached;
+and is claimed by [`pdfcer_gui_canvas::dimdrag`] before this module is reached;
 the engine refuses it from these verbs by name
 (`EditError::AnnotationIsCeDimension`) as the backstop. **pdf dimensions** —
 CAD page content — are not annotations at all and are nowhere near this

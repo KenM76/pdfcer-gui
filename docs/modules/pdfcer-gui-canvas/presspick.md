@@ -4,7 +4,7 @@
 
 ### `const CHANGED_KEY`
 
-Frame-local gesture state, kept where [`crate::canvas::input`]'s header says
+Frame-local gesture state, kept where [`pdfcer_gui_canvas::input`]'s header says
 gesture state belongs and for its reason: it has no meaning across a
 document, and a value that survived one would be a claim about a file it was
 not measured on.
@@ -38,7 +38,7 @@ So a press on the object the operator is already inside **re-picks within
 it** rather than leaving it. The rung is the operator's, and only a press on
 something else takes them out of it.
 
-⚠ Gated on [`crate::canvas::chunks::boxed`] — text, more than one chunk, and
+⚠ Gated on [`pdfcer_gui_canvas::chunks::boxed`] — text, more than one chunk, and
 the switch on — so it is offered exactly where a box is drawn to aim at. A
 path's subpaths have no such affordance, and a press on a selected shape at
 the Part rung goes on behaving as it always has.
@@ -130,7 +130,7 @@ a different defect, and a worse one, because it would re-select mid-move.
 # The one narrowing this accepts, recorded rather than left to be found
 
 `response` is the **acting** page's response — the page
-[`crate::canvas::present`] chose as `active`, which is also the page
+[`pdfcer_gui_canvas::present`] chose as `active`, which is also the page
 `map` describes and the page `page_index` names. In a continuous strip a
 press on a *neighbouring* page therefore no longer selects. That is not a
 regression: such a press was already being mapped through the acting
@@ -144,8 +144,8 @@ page, not to widen this guard.
 # The guard that keeps a press on an existing selection from re-selecting
 
 It asks `handles::grip_at` against the box
-[`crate::canvas::pressing::grabbable`] answers with — the **same** two
-functions [`crate::canvas::pressing::look`] asks a moment later — rather
+[`pdfcer_gui_canvas::pressing::grabbable`] answers with — the **same** two
+functions [`pdfcer_gui_canvas::pressing::look`] asks a moment later — rather
 than testing the selection's entries. A second opinion computed differently
 here would disagree with the gesture machine at the margins, and every
 disagreement is a press that selects when it should have transformed.
@@ -217,7 +217,7 @@ underneath it.
 
 **The one fact that tells a first click from a second.** A click is a
 press and a release, and [`at_press`] runs on the press while
-[`crate::canvas::clicking`] runs on the release — by which time the state
+[`pdfcer_gui_canvas::clicking`] runs on the release — by which time the state
 they would both read is identical: one object selected, at the Object rung.
 So *"the operator clicked a block that was already selected"* and *"the
 operator clicked a block and this press is what selected it"* are the same

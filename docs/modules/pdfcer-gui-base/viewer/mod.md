@@ -27,7 +27,7 @@ documented in [`display`].
 
 **Anchoring a zoom is not this module's question.** It is a question about
 the *scroll offset* rather than about the ladder, so the rule and the solve
-live in [`crate::canvas::zoom`] and [`crate::canvas::geometry`]. Two things
+live in [`pdfcer_gui_canvas::zoom`] and [`pdfcer_gui_canvas::geometry`]. Two things
 here are reused by them rather than reimplemented, and that reuse is the
 point:
 
@@ -207,7 +207,7 @@ prompted it.
 
 Recorded on the frame the wheel is seen, consumed on the next one, so
 the scroll offset can be moved to keep that point still. See
-[`crate::canvas::geometry::zoom_anchor_offset`].
+[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`].
 
 **It has to span two frames**, and that is not an implementation
 detail: the new zoom is not known when the wheel is seen. The zoom is an
@@ -258,7 +258,7 @@ site
 There are two call sites and they must not be able to disagree: the
 **render key** ([`crate::app::state::OpenDoc::render_key_for`]) says
 *what picture I want*, and the **render request** (built next to it, read
-by `crate::render::worker::render_on_worker`) says *what picture this
+by `pdfcer_gui_base::renderworker::render_on_worker`) says *what picture this
 is*. Two hand-written `if`s is exactly how a cache comes to serve a
 raster drawn under the opposite answer — the failure mode that makes a
 toggle look inert, which is the defect O137 reports about the button
@@ -320,7 +320,7 @@ Four places divide or multiply by the display density — [`raster_scale`],
 [`ceiling::zoom_ceiling`]'s learned clause, `app::settle`'s
 `learn_raster_ceiling`, and `app::status::rasterstop` — and they are not free
 to guard it differently, because they are three readings of *one* number
-(`crate::render::ceiling::RasterCeiling`'s stored raster scale) and a
+(`pdfcer_gui_base::rasterceiling::RasterCeiling`'s stored raster scale) and a
 disagreement between them is a shell that clamps at one zoom and explains
 itself at another.
 
@@ -383,7 +383,7 @@ closed enum whose three values are 0.75, 1.0 and 1.5.
 
 ### `fn zoom_for_raster_scale`
 
-[`crate::render::ceiling::RasterCeiling`] stores what the engine refused as a
+[`pdfcer_gui_base::rasterceiling::RasterCeiling`] stores what the engine refused as a
 **raster scale**, deliberately: a ceiling kept as a zoom would be wrong by the
 density ratio on a window dragged between two monitors, silently, and only on
 the machine it was not measured on. Every reader therefore has to convert,
@@ -394,7 +394,7 @@ density alone.
 
 # One definition of how big a page is
 
-Delegates to [`crate::render::region::PageFrame::extent_pts`] rather than
+Delegates to [`pdfcer_gui_base::rasterregion::PageFrame::extent_pts`] rather than
 reading `page.crop_box` directly. That is the point, and it has not
 changed: a fit-page computed from an un-rotated `CropBox` against a rotated
 raster is the classic version of this bug, so the rotation table lives in
@@ -411,7 +411,7 @@ taller than the page whose coordinates it carries, because
 
 **A rounding error in a layout is multiplied by the zoom.** At 100 % that
 gap is a fifth of a pixel and invisible; at 1040 %, against a page 17,509 pt
-tall on screen, it puts `render::region::region_on_screen`'s region raster
+tall on screen, it puts `rasterregion::region_on_screen`'s region raster
 **2.3 pt** away from where the page's own rect says it belongs. Measured by
 `ui-verify`'s `panning_at_deep_zoom_stays_where_it_was_put`, the only
 instrument in the project that compares a raster's *painted* rect against a
@@ -420,4 +420,4 @@ rect recomputed independently from the page.
 The full argument, including why the pixmap still being a fraction of a
 pixel larger than the page is harmless and why the ceiled extent's version
 of the same error was not, is on
-[`crate::render::region::PageFrame::extent_pts`].
+[`pdfcer_gui_base::rasterregion::PageFrame::extent_pts`].

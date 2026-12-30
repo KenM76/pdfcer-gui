@@ -97,7 +97,7 @@ pointing.
 
 ### `fn offer`
 
-Called once per frame from [`crate::canvas::show_in`], after the scroll area
+Called once per frame from [`pdfcer_gui_canvas::show_in`], after the scroll area
 has closed and therefore after every visible page's screen rectangle is
 known. Does nothing at all — not one branch past the first — when no page
 drag is in flight, which is every frame but the handful the operator is

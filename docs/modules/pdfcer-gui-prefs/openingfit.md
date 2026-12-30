@@ -20,7 +20,7 @@ document they will ever open, forever, and the program never learns.
 
 ## The trio is ONE setting, not three, because they interlock
 
-`canvas::guides`' [`ruler_drag`](crate::canvas::guides) states the coupling
+`canvas::guides`' [`ruler_drag`](pdfcer_gui_canvas::guides) states the coupling
 in its own doc comment:
 
 > Registers nothing when the rulers are hidden, which is why the guides

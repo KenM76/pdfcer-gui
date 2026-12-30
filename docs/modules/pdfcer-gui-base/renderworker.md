@@ -1,8 +1,8 @@
-# `render::worker` — rasterization on a background thread
+# `renderworker` — rasterization on a background thread
 
 One job: keep a slow page from freezing the application. This module
 owns the worker thread, the channel, the cancellation token and the
-generation counter; [`crate::render::raster`] owns the texture upload
+generation counter; [`pdfcer_gui_base::raster`] owns the texture upload
 on the far side of that seam.
 
 The measured numbers below are the evidence for the design and must not
@@ -74,7 +74,7 @@ for the second one: the shell decides "the cached texture is stale" by
 comparing the texture's own key against the one it wants. That comparison
 lives in [`crate::app::state::PdfcerApp::settle_and_rasterize`], and it
 reads **this same [`RenderKey`]**, recorded on
-[`crate::render::raster::PageTexture`] when the pixels were uploaded.
+[`pdfcer_gui_base::raster::PageTexture`] when the pixels were uploaded.
 
 That is deliberate and it is the structural half of the guarantee. Two
 independent comparisons — one in the shell, one here — would let a third
@@ -196,7 +196,7 @@ for a second reason.
 So the property asserted is not "the field reaches the renderer". It is
 **the key moves**, in both of the ways the shell compares keys:
 
-* `RenderKey` equality, which `render::strip` uses to decide whether a
+* `RenderKey` equality, which `renderstrip` uses to decide whether a
   cached raster may be served at all; and
 * [`RenderKey::discrete_inputs`], which `app::settle` uses to decide
   whether to re-rasterize **at once** rather than after `ZOOM_SETTLE`.
@@ -332,7 +332,7 @@ this module.
 Two callers need it:
 
 * a page that is being drawn *now* says so
-  ([`crate::render::strip::PageState::Drawing`]) rather than saying it
+  ([`pdfcer_gui_base::renderstrip::PageState::Drawing`]) rather than saying it
   is waiting, because those are different promises to the operator;
 * a **failure** arrives from the worker as a bare message with no key
   of its own, so the page it is about has to be read from the slot

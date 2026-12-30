@@ -37,7 +37,7 @@ them. Three reasons, in decreasing order of how much they matter:
 
 1. **`Standard` would DOUBLE the gallery and demote the better entry.**
    pdfcer already offers Table 181's stamp faces as real `/Name`
-   annotations ([`crate::canvas::textannot::STAMPS`]) — which is what
+   annotations ([`pdfcer_gui_canvas::textannot::STAMPS`]) — which is what
    Acrobat itself writes for those, and what any other reader understands.
    Importing Adobe's artwork instead would author a *nameless* form XObject
    where a named annotation belongs, and the gallery would show `Approved`

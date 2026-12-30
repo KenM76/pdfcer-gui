@@ -6,7 +6,7 @@
 
 ## What was actually happening
 
-Nothing in this crate draws that crosshair. [`crate::canvas::tool`] asks for
+Nothing in this crate draws that crosshair. [`pdfcer_gui_canvas::tool`] asks for
 `egui::CursorIcon::Crosshair`, egui-winit maps it to the platform's stock
 crosshair, and on Windows that is `IDC_CROSS` — a **monochrome** cursor
 whose colour is decided by the operator's mouse-pointer scheme and by the
@@ -365,7 +365,7 @@ turn: see [`Tilt`].
 
 ### `enum Shape`
 
-Called once per frame from [`crate::canvas::interact`], which is the one
+Called once per frame from [`pdfcer_gui_canvas::interact`], which is the one
 place that knows whether the cursor's answer is a crosshair.
 
 # Why this is traced at all, when nothing else about a cursor is

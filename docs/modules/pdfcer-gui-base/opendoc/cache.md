@@ -419,7 +419,7 @@ every mouse move.
 As [`Self::page_text`]: the return keeps a shared borrow of `*self`
 alive, so a caller that needs `&mut OpenDoc` afterwards must drop it
 first — or clone the one link it cares about, which is what
-`crate::canvas::links` does.
+`pdfcer_gui_canvas::links` does.
 
 ### `fn run_has_no_anchor`
 

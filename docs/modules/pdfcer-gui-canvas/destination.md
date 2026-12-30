@@ -39,7 +39,7 @@ change to the framing every zoom in the product shares.
 
 `/FitR` asks for a magnification and gets one, through `zoom_to_rect`.
 `/XYZ` and the two one-axis fits ask for a *position*, and go to
-[`crate::canvas::destscroll`] instead — this module parks the scroll, it
+[`pdfcer_gui_canvas::destscroll`] instead — this module parks the scroll, it
 does not solve it. O200 / D47 is the report that separated the two, and
 `destscroll`'s header carries the argument.
 

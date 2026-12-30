@@ -43,7 +43,7 @@ This is not one. `pdfcer_core::vector::TextObject` carries the `BT`…`ET`
 `GlyphProvenance` carries its show operator's byte span *in the same
 buffer*, with the buffer named beside it. Membership is byte-range
 containment: exact, total, and the same kind of fact the pinned edit path
-already stakes every restyle on. `crate::canvas::textedit::pin::object_text`
+already stakes every restyle on. `pdfcer_gui_canvas::textedit::pin::object_text`
 is the join and its header carries the argument.
 
 ⇒ **No new selection unit was invented.** The operand handed to the engine

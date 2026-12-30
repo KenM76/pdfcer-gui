@@ -142,7 +142,7 @@ reason, which is strictly worse than the silence it replaced.*
 
 # `one_operator` is a measurement, and `true` is its "not measured"
 
-See [`crate::canvas::textedit::Plan::one_operator`]. It is `true` when
+See [`pdfcer_gui_canvas::textedit::Plan::one_operator`]. It is `true` when
 the plan could not read provenance at all, so an unmeasured run falls to
 [`Self::TextMovedAway`] — a sentence that is honest about a page that
 moved and never claims a structure this shell did not observe.
@@ -172,7 +172,7 @@ It is consulted **only** inside `NotFound`, and **before**
 implementation detail. Both facts are true at once on the page that
 raises this: the run *is* split across pieces, and the text *does* occur
 twice. Only the second is what stopped the edit —
-[`crate::canvas::textedit::plan`] kept the pin **deliberately**, to make
+[`pdfcer_gui_canvas::textedit::plan`] kept the pin **deliberately**, to make
 the request unmatchable rather than let the engine pick an occurrence —
 so reporting the split would be this shell explaining its own refusal
 with somebody else's reason.

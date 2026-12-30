@@ -45,7 +45,7 @@ text object, and it does not weaken one word of the argument above: its
 operand is not inferred from geometry, it is the object's own `BT`…`ET`
 **byte span** joined against each run's show-operator span — an exact
 containment, in one buffer, of the same kind the pinned edit path already
-stakes every restyle on. `crate::canvas::textedit::pin::object_text` is the
+stakes every restyle on. `pdfcer_gui_canvas::textedit::pin::object_text` is the
 join and carries the argument.
 
 ⇒ Two consequences for a reader of this file. **(1)** The sentence formerly

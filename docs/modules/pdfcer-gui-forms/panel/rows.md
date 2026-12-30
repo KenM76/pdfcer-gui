@@ -183,7 +183,7 @@ drops it and
 
 The selection is rebuilt by asking each **option** whether it is selected,
 never by copying `/V` and editing it. That is the rule
-[`crate::canvas::forms::choosing::wanted`] follows, and it is not a style
+[`pdfcer_gui_canvas::forms::choosing::wanted`] follows, and it is not a style
 choice: `/V` may hold an entry matching no option, `set_choice_value`
 refuses such a value as `ChoiceValueNotInOptions`, so copying it forward
 turns the operator's first tick into a refusal naming a value they never
@@ -289,7 +289,7 @@ added.
 
 # `pub(crate)`, because a second surface asks it rather than restating it
 
-[`crate::canvas::forms::classify`] decides whether a field may be clicked
+[`pdfcer_gui_canvas::forms::classify`] decides whether a field may be clicked
 **on the page**, and the first thing it must decide is whether the field may
 be filled at all. That is this question, and it now has exactly one answer
 for both surfaces. Re-deriving it in `canvas/` would be a second statement
@@ -316,7 +316,7 @@ They are the sort of thing that stays correct for months and then gets
 
 # `pub(crate)`, because the canvas commits by the identical rule
 
-[`crate::canvas::forms`] fills the same fields from the page, and both of
+[`pdfcer_gui_canvas::forms`] fills the same fields from the page, and both of
 the conditions above bind there for exactly the reasons they bind here —
 one word must not be a dozen undo entries, and moving the caret through a
 field without typing must not write a command. So it **calls this** rather
@@ -325,7 +325,7 @@ surfaces.
 
 ### `fn choice_options`
 
-Crate-visible because [`crate::canvas::forms::boxes::classify`] needs the
+Crate-visible because [`pdfcer_gui_canvas::forms::boxes::classify`] needs the
 same list to build a canvas box from, and two decoders for one array is how
 the panel and the page come to offer different options for one field. Order
 is never touched — §12.7.4.4 makes `/Opt` order a conformance requirement.

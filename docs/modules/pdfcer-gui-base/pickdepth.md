@@ -15,7 +15,7 @@ rest of the list**: `hit_test_all` returns every candidate under a point,
 front to back, and the pick called `.find()` on it. Anything underneath
 anything was unreachable.
 
-`Alt`+click now walks the stack ([`crate::canvas::clicking`]'s
+`Alt`+click now walks the stack ([`pdfcer_gui_canvas::clicking`]'s
 `CycleCursor`). But a cycling gesture with no readout is a gesture nobody
 discovers: the operator clicks, gets the wrong object, and has no way to
 learn that there were four more behind it. **The count is what turns a

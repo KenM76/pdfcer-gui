@@ -62,13 +62,13 @@ the queue applies at the end of the frame — so `doc.selected_field` still
 holds whatever was selected before, and a menu keyed on it would show the
 *previous* field's menu, or the view menu, on the first right-click.
 
-⇒ That is precisely the stale-snapshot hazard `shell::menus::MenuHost::with_conditions`
+⇒ That is precisely the stale-snapshot hazard `pdfcer_gui_chrome::menuhost::MenuHost::with_conditions`
 exists for, met one layer further out: `egui`'s popup is opened **by** the
 secondary click, so there is no later frame on which the right answer could
 arrive. The first right-click on a field would silently show the wrong menu
 for ever.
 
-It is the twin of [`crate::canvas::menus::right_clicked_object`], and it
+It is the twin of [`pdfcer_gui_canvas::menus::right_clicked_object`], and it
 answers the same question the same way — by hit-testing the click's own
 position rather than by consulting state one frame behind it.
 

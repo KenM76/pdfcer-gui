@@ -67,7 +67,7 @@ could not express it — see below.
 
 1. **See and reach** — [`decide`] substitutes `None` for the content
    bounds, which puts every page back on the whole/region tiers and makes
-   [`crate::render::halo::reach`] a no-op. Nothing off the sheet is drawn,
+   [`pdfcer_gui_base::rasterhalo::reach`] a no-op. Nothing off the sheet is drawn,
    so nothing off the sheet can be clicked.
 2. **Room** — [`overhang`] returns zero, so the pasteboard does not grow
    to hold material that is no longer drawn.

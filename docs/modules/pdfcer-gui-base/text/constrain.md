@@ -1,6 +1,6 @@
 # `text::constrain` — the sentence a held Shift puts on the status row
 
-Three strings, for [`crate::canvas::constrain`].
+Three strings, for [`pdfcer_gui_canvas::constrain`].
 
 ## Why a constraint gets words at all, when the ghost already shows it
 

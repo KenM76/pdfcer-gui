@@ -40,12 +40,12 @@ core's constant rather than a literal `0` written here.
 ## Adaptations made on the way across
 
 1. **`GestureInterrupt` is prose.** The old shell had a
-   `crate::canvas::GestureInterrupt` enum that the doc comments linked to;
+   `pdfcer_gui_canvas::GestureInterrupt` enum that the doc comments linked to;
    `grep GestureInterrupt` over this crate returns zero hits. The concept —
    a mid-gesture state safe to throw away — is what those comments are
    about, and it survives as words.
 2. **`CanvasTool::MeasureLinear` and friends are prose.** This shell's
-   [`crate::canvas::CanvasTool`] has `Select`, `Hand` and `Markup`; the
+   [`pdfcer_gui_canvas::CanvasTool`] has `Select`, `Hand` and `Markup`; the
    three measure variants land with the canvas hosting in
    [`super`], not here.
 3. **Nothing computational changed.** No transition, no field, no default
@@ -132,7 +132,7 @@ operator chose a `CanvasTool` (`MeasureLinear` / `MeasureCircular` /
 `MeasureScale`) *and*, within the linear tool, a
 [`LinearPickMode`] — so [`Self::set_linear_pick_mode`] guarded one axis
 and the tool switch guarded the other. Here,
-[`crate::canvas::measure::MeasureKind`] is the **only** axis: four
+[`pdfcer_gui_canvas::measure::MeasureKind`] is the **only** axis: four
 ribbon buttons, four kinds, and two-line is one of them rather than a
 mode inside linear.
 

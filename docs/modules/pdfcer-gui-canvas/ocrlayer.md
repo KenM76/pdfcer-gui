@@ -72,7 +72,7 @@ editor.
 [`crate::app::state::OpenDoc::page_text`] caches the **current page only**.
 Under a continuous strip the overlay therefore draws on that page and not
 on its neighbours. The drawing is still routed through that page's own
-[`crate::canvas::strip::PageView::map`] rather than the acting page's —
+[`pdfcer_gui_canvas::strip::PageView::map`] rather than the acting page's —
 they are the same page today, and using the acting map would be the exact
 failure `painting`'s find-wash comment records as the one most likely to
 ship silently, waiting for the day the cache learns a second page.

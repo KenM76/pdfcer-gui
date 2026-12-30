@@ -57,7 +57,7 @@ when zoomed out and trivially easy to close by accident when zoomed in.
 
 **Vertex editing** — dragging a corner, right-clicking a segment to add one,
 right-clicking a vertex to remove one. That is editing a *committed*
-dimension, so it belongs beside [`crate::canvas::dimdrag`] with the rest of
+dimension, so it belongs beside [`pdfcer_gui_canvas::dimdrag`] with the rest of
 the after-the-fact editing, not in the tool that authors it. The engine's
 verbs for it (`move_dimension_vertex`, `insert_dimension_vertex`,
 `remove_dimension_vertex`, and `vertex_edit_preview` so a menu can be greyed
@@ -79,7 +79,7 @@ chair is a click that did nothing.
 
 ### `struct PerimeterPick`
 
-# Why the vertices live here and not in [`crate::canvas::selection`]
+# Why the vertices live here and not in [`pdfcer_gui_canvas::selection`]
 
 The same rule [`super::pick::CircularPick`] states and for the same reason:
 a half-traced outline is **not a selection**. No verb on the Format tab
@@ -121,7 +121,7 @@ rule in [`super`], and the reason [`super::circular::complete`] exists as
 one function reached by two endings.
 
 `offset` and `text_along` are zero: the label starts at the vertex
-centroid, and moving it from there is a [`crate::canvas::dimdrag`] drag
+centroid, and moving it from there is a [`pdfcer_gui_canvas::dimdrag`] drag
 afterwards rather than a fourth thing to get right during authoring.
 
 ### `fn preview`

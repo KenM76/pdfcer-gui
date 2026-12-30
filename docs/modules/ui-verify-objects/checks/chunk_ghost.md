@@ -68,7 +68,7 @@ screenshot, and it is not this row's subject.
 
 `clipped=` is read and deliberately **not asserted**. A cropped copy is a
 correct copy, and the number moves with the region tier rather than with
-this feature: asserting zero would make a change in `render::strategy` fail
+this feature: asserting zero would make a change in `rasterstrategy` fail
 a row about dragging text.
 
 It does not drive the object rung either. `overlay::ghost_is_owed` answers

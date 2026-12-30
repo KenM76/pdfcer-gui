@@ -5,7 +5,7 @@
 ### `fn a_move_never_alters_the_selection`
 
 The counterpart of
-[`navigating_the_view_never_alters_the_selection`](crate::canvas::selection),
+[`navigating_the_view_never_alters_the_selection`](pdfcer_gui_canvas::selection),
 and it is asserted the same way: drive the thing that *could* reach the
 selection, then compare.
 
@@ -41,8 +41,8 @@ and asserts one answer at four magnifications.
 
 A second division by zoom anywhere in that chain — or a missing one —
 makes this fan out by a factor of the zoom, which is precisely the
-failure [`crate::canvas::mapping`] was built to make unavailable and the
-reason [`PageMapping`](crate::canvas::mapping::PageMapping) has no
+failure [`pdfcer_gui_canvas::mapping`] was built to make unavailable and the
+reason [`PageMapping`](pdfcer_gui_canvas::mapping::PageMapping) has no
 `zoom()` accessor to divide by.
 
 ### `fn a_non_path_in_the_selection_routes_through_a_transform`

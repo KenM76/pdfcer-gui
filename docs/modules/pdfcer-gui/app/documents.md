@@ -10,7 +10,7 @@ The operator's request, verbatim:
 This file is the first half of that: **what it means for several documents
 to be open**. The tab strip that shows them is [`crate::app::doctabs`], the
 page drag between them is [`crate::panels::pages`], and the drop onto the
-page view is [`crate::canvas::pagedrop`].
+page view is [`pdfcer_gui_canvas::pagedrop`].
 
 ---
 

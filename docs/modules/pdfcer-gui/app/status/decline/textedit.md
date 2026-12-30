@@ -249,7 +249,7 @@ never been consumed here, because both engine-watching gates are keyed on
 # `one_operator` is the fact the engine cannot have
 
 [`crate::text::textedit::EditRefusal::of`] owns the joining rule and
-[`crate::canvas::textedit::Plan::one_operator`] owns the measurement. In one
+[`pdfcer_gui_canvas::textedit::Plan::one_operator`] owns the measurement. In one
 line: `RefusalKind::NotFound` is the engine's honest answer for a request
 naming text that no single editable run contains, and on the operator's own
 document that is true because **the producer wrote the line one glyph per

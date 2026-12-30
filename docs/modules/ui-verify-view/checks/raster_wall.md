@@ -90,7 +90,7 @@ seam.
 
 The **lower** bound of part A's window is the engine's.  [`FIXTURE`]'s pages
 are `2383.937 × 1683.78`, `612 × 792`, `612 × 792` and `306 × 396`, and
-`render::strategy::whole_page_raster_fits` refuses a whole-page raster once
+`rasterstrategy::whole_page_raster_fits` refuses a whole-page raster once
 `longest × raster_scale` passes `MAX_PIXMAP_EDGE - 1`. A letter-size
 neighbour therefore becomes unorderable at a raster scale of about **20.7**
 (`16384 / 792`), and the E-size sheet at about 6.9.

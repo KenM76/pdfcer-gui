@@ -34,7 +34,7 @@ ships doing nothing.
 
 So the gate is different — **the page index**, not the drawn size — and
 the *solve* is shared: [`take_reveal_offset`] asks
-[`crate::canvas::geometry::offset_holding_anchor_at`], which is the single
+[`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`], which is the single
 owner of *"put this page point at this screen position"* and is the same
 function `canvas::zoom::place_centred` uses to centre a framing zoom. One
 arithmetic, two callers, two gates.
@@ -59,7 +59,7 @@ worse than one that is spent late: it would sit on the document waiting
 for the page index to coincide by accident, and would then scroll the view
 somewhere the operator did not ask for, minutes later, in response to an
 unrelated page step. This is the same hazard `canvas::zoom`'s
-[`crate::canvas::zoom::AnchorStep::Drop`] exists for, and the same answer.
+[`pdfcer_gui_canvas::zoom::AnchorStep::Drop`] exists for, and the same answer.
 
 ### `fn hold_the_zoom_if_asked`
 
@@ -224,7 +224,7 @@ that action's arm calls, so the clamp has one owner either way.
 
 ### `fn take_reveal_offset`
 
-Called from [`crate::canvas::offset`]'s scroll-priority chain, once per
+Called from [`pdfcer_gui_canvas::offset`]'s scroll-priority chain, once per
 frame while a reveal is pending: below the fit and the zoom anchor, which
 are explicit instructions about the view, and above the plain page-change
 scroll, which would otherwise satisfy the page change without centring the
@@ -232,7 +232,7 @@ hit.
 
 # It reuses the anchoring solve rather than writing a second one
 
-[`crate::canvas::geometry::offset_holding_anchor_at`] is the function
+[`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`] is the function
 `canvas::zoom::place_centred` uses to express *"put this page point at
 this screen position"*, and it is the single owner of that arithmetic.
 Asking it for `target = viewport centre` is exactly what a framing zoom

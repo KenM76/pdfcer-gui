@@ -168,7 +168,7 @@ which is the definition of sneaky.
   report: the mark is on the page, it looks right, and what is missing lives
   in the pop-up. **Corrected 2026-09-05: it used to read *"a pop-up this
   shell does not draw"*, and that stopped being true the day
-  `crate::canvas::notepopup` shipped** — which makes the loss *more*
+  `pdfcer_gui_canvas::notepopup` shipped** — which makes the loss *more*
   reportable, not less, because the operator can now open the pop-up and
   find it empty. The sentence is kept for the same reason it was written;
   only its false half is gone. It is `pdfcer-core`'s limit, not

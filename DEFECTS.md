@@ -327,7 +327,7 @@ every helper called from inside that window can see. A predicate that reaches fo
 `doc.selection` answers about a `default()` for the whole canvas frame.
 
 `annotdelete::refuses(doc, selection)` takes the selection by argument
-(`canvas/interact.rs:1161`); `refuses_selected(doc)` survives as its one-line
+(`crates/pdfcer-gui-canvas/src/interact.rs:1161`); `refuses_selected(doc)` survives as its one-line
 wrapper for `app::conditions`, which runs in the panel pass where the document's
 selection is intact. The regression test puts the object in a **detached**
 `SelectionState`, leaves `doc.selection` empty, and asserts `refuses` still says
@@ -432,7 +432,7 @@ destination and still drawing the page it left, and `zoom::CanvasFrame` — writ
 from that layout — describes the wrong sheet. Anything that then frames a rect
 stamps the wrong page into its anchor, and the solver honours it exactly.
 
-`canvas::destination::arrive_step` is the gate (`canvas/destination.rs:213`):
+`canvas::destination::arrive_step` is the gate (`crates/pdfcer-gui-canvas/src/destination.rs:213`):
 
 | condition | step |
 |---|---|
@@ -695,7 +695,7 @@ keystroke; real layout runs once, at commit. The blocker is not the arithmetic �
 visibility: it is `pub(crate)`, and every public route either performs a full
 incremental save or mutates the undo log. The engine request is a dry run,
 `measure_edit(&Document, &EditRequest) -> Result<f64, _>` or simply making
-`plan_edit` public (`canvas/textedit/cost.rs:88-91`). Re-measure the cost with
+`plan_edit` public (`crates/pdfcer-gui-base/src/editmodel/cost.rs:88-91`). Re-measure the cost with
 `canvas::textedit::cost`; on the operator's own sheets the current route is
 multiple frames per keystroke.
 
@@ -764,20 +764,20 @@ Published at `crates/egui-shell/src/dock/mod.rs:803` and documented at
 lines in `draw_side` that feed it.
 
 Do **not** delete `overflow_probe` itself or `RESIZE_FLOOR_PT`
-(`crates/pdfcer-gui/src/canvas/fit.rs:128`): both hold a measured floor the dock's
+(`crates/pdfcer-gui-canvas/src/fit.rs:128`): both hold a measured floor the dock's
 overflow behaviour depends on.
 
 ### D26 — OPEN: `canvas.selection-outline` is published twice per frame with two rectangles
 
-`crates/pdfcer-gui/src/canvas/overlay.rs:374` publishes the turned-grip frame at
+`crates/pdfcer-gui-canvas/src/overlay.rs:374` publishes the turned-grip frame at
 loop entry; `overlay.rs:439` publishes `grip_box`; `pdfcer-gui-forms/src/canvas/layer/selecting.rs` `selection_overlay`
 is a third site. Each carries a documented argument for using the shared region
 name and each argument is individually sound, which is why nothing has caught it:
 a harness reading the trace gets whichever was published last.
 
 The shared-name decision needs **re-deciding**, not just renaming — the consumers
-are `canvas/handles.rs:84`, `anchormarks.rs` (base) and
-`canvas/painting.rs:474`.
+are `crates/pdfcer-gui-base/src/handles.rs:84`, `anchormarks.rs` (base) and
+`crates/pdfcer-gui-canvas/src/painting.rs:474`.
 
 ### D27 — OPEN: the maximum-zoom ceiling is the first rung measured not to draw
 
@@ -833,7 +833,7 @@ changes or the sentence does.
 
 `crates/pdfcer-gui/src/app/status/page_box.rs:234` guards on
 `doc.view.display.is_continuous()` alone. The authoritative predicate is
-`canvas::paging::flips_pages` (`crates/pdfcer-gui/src/canvas/paging.rs:69-70`):
+`canvas::paging::flips_pages` (`crates/pdfcer-gui-canvas/src/paging.rs:69-70`):
 
 ```rust
 doc.prefs.wheel_paging.flips() && !doc.view.display.is_continuous() && doc.pages.len() > 1
@@ -934,7 +934,7 @@ behaviour change.
 
 ### D41 — OPEN: every resize refusal is recorded at epoch 0 and is never readable
 
-`crates/pdfcer-gui/src/canvas/resizing.rs::decline` calls `record_note` with a
+`crates/pdfcer-gui-canvas/src/resizing.rs::decline` calls `record_note` with a
 literal `0` where every other caller passes the document's epoch.
 `crate::app::actions::last_edit_disclosure` is an **equality** filter
 (`d.epoch == epoch`, `crates/pdfcer-gui/src/app/actions/disclosure.rs:110-116`)
@@ -961,7 +961,7 @@ derivable the same way the place path derives its one.
 
 ### D44 — OPEN: a resize grip is offered on objects the engine refuses to transform
 
-`crates/pdfcer-gui/src/canvas/resizing.rs:172-176` records that the preflight is
+`crates/pdfcer-gui-canvas/src/resizing.rs:172-176` records that the preflight is
 **not built**. `transform_preview` is `&self` and side-effect-free, so
 `preview(..).is_ok()` *is* the predicate, and the engine's own guidance maps
 `DegenerateCtm` to **do not offer a handle**. Today the handle is offered, the
@@ -1017,7 +1017,7 @@ carried this one for the life of the selection model without noticing.
 
 ### D50 — OPEN: the resize and rotate grips vanish below the Object rung
 
-`crates/pdfcer-gui/src/canvas/pressing.rs` binds `at_object_rung` and offers
+`crates/pdfcer-gui-canvas/src/pressing.rs` binds `at_object_rung` and offers
 `GripSet::all()` only there; every deeper rung gets `GripSet::default()`, which
 is both flags false — no resize grips, no rotate handle — and drops the outline
 too.
@@ -1038,7 +1038,7 @@ hit-test or selection path, and the engine deliberately bounds invisible text
 
 So a scan with a recognised layer over it answers a click with the invisible
 text rather than the image the operator can see. The one mitigation that exists
-runs the other way and only in Read: `crates/pdfcer-gui/src/canvas/clicking.rs`
+runs the other way and only in Read: `crates/pdfcer-gui-canvas/src/clicking.rs`
 makes the image arm yield when a word is under the pointer, gated on
 `!caps.edit_content` — so it does not apply in Edit, which is the mode where
 object selection is the point.
@@ -1170,7 +1170,7 @@ is intended; and decide whether a small object should have eight grips at all.
 
 ### D57 — OPEN: Delete inside a form XObject refuses in the engine's name, and the engine allows it
 
-`canvas/deleting.rs`'s `Refusal::InsideForm` fires from `part_rung` and
+`crates/pdfcer-gui-canvas/src/deleting.rs`'s `Refusal::InsideForm` fires from `part_rung` and
 `node_rung` whenever the entered target `is_leaf()`, and the operator is told
 this is a limit of `pdfcer-core`. It is not. The **pinned** engine — `Cargo.lock`
 names `git+file:///D:/Dev/pdfcer?branch=main#b2f54228eb53884367ca32016b9ff94ee8c48970`
@@ -1218,7 +1218,7 @@ reason paragraph should name this row.
 
 | site | what it does when the file is absent |
 |---|---|
-| `canvas/textsel/tests.rs:286` | `assert!(path.exists(), …)` — fails, and the message says where to re-point it. `#[ignore]`d, so only a deliberate run sees it. |
+| `crates/pdfcer-gui-canvas/src/textsel/tests.rs:286` | `assert!(path.exists(), …)` — fails, and the message says where to re-point it. `#[ignore]`d, so only a deliberate run sees it. |
 | `ocr/fixture.rs:731` | `Document::load(…).unwrap()` — panics. `#[ignore]`d. |
 | `app/actions/forms/tests.rs` (`authoring_is_available`) | `if !path.exists() { return; }` — **returns, and the test reports green.** It is not `#[ignore]`d, so it runs in the ordinary suite. |
 
@@ -1291,7 +1291,7 @@ and spoken to nobody.
 
 ### D60 — OPEN: a press-drag beginning on an unselected object rubber-bands
 
-`canvas/gesture/meaning.rs` classifies a drag by where the press landed, and
+`crates/pdfcer-gui-canvas/src/gesture/meaning.rs` classifies a drag by where the press landed, and
 `DragKind::Marquee`’s own doc states the rule: *“The press was on empty paper,
 **or on unselected content**: rubber-band.”* Only a press already inside the
 selection’s body is a `Move`. So picking an object up requires two gestures —
@@ -1435,7 +1435,7 @@ manufacture a one-frame lag that is not there.
 *`ScaleDialog::hidden` is not the cause.* It returns true only when the selected
 canvas tool is `Measure(MeasureKind::Scale)`. The trace carries zero
 `measure-tool` lines, and `CanvasTool`'s `#[default]` is `Select`
-(`canvas/tool/mod.rs:176`), which is what `canvas::tool::selected`'s `get_temp`
+(`crates/pdfcer-gui-canvas/src/tool/mod.rs:176`), which is what `canvas::tool::selected`'s `get_temp`
 falls back to.
 
 *The no-document guard is not the cause.* `dialogs::show` returns early at

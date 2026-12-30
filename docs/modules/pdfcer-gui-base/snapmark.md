@@ -26,7 +26,7 @@ document, and every rule below is unit-tested without a window.
 ## What consumes it
 
 The **measure tools**, in
-[`crate::canvas::measure`](super::measure) (`pdfcer-gui-measure/src/measure/`). They own the
+[`pdfcer_gui_canvas::measure`](super::measure) (`pdfcer-gui-measure/src/measure/`). They own the
 tool-mode frame the indicator draws in, so they are the ones who:
 
 | per frame | calls |
@@ -271,7 +271,7 @@ snap marker then falls back to the selection stroke — the exact shape of
 failure an `Option` makes invisible, because nothing looks broken and the
 cue is simply not there.
 
-`crate::canvas::overlays::install` runs beside `Theme::apply` in
+`pdfcer_gui_canvas::overlays::install` runs beside `Theme::apply` in
 `crate::app::frame`, which is what makes the role resolve in the shipped
 binary. The `Option` stays, and stays meaningful: it is the honest answer
 for a role a preset forgets to define, and `overlays`' own test asserts that

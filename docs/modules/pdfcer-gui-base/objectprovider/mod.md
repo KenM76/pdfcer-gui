@@ -78,7 +78,7 @@ it.
 | [`ObjectModelProvider::build`], [`page_objects`](ObjectModelProvider::page_objects) | the Objects panel's row list |
 | [`part_kind`](ObjectModelProvider::part_kind), [`part_count`](ObjectModelProvider::part_count), [`subpath_count`](ObjectModelProvider::subpath_count), [`text_run_count`](ObjectModelProvider::text_run_count) | the Objects panel's **object → part → point** nesting |
 | [`subpath_node_points`](ObjectModelProvider::subpath_node_points), [`object_node_points`](ObjectModelProvider::object_node_points), [`subpath_handle_points`](ObjectModelProvider::subpath_handle_points) | the Objects panel's point rows and the Properties panel's node readout |
-| [`hit_test_all`](ObjectModelProvider::hit_test_all), [`hit_test`](ObjectModelProvider::hit_test), [`hit_test_rect`](ObjectModelProvider::hit_test_rect), [`bounds`](ObjectModelProvider::bounds) | the canvas selection layer, through [`crate::canvas::target::CanvasTargetProvider`] |
+| [`hit_test_all`](ObjectModelProvider::hit_test_all), [`hit_test`](ObjectModelProvider::hit_test), [`hit_test_rect`](ObjectModelProvider::hit_test_rect), [`bounds`](ObjectModelProvider::bounds) | the canvas selection layer, through [`pdfcer_gui_canvas::target::CanvasTargetProvider`] |
 | [`part_hits`](ObjectModelProvider::part_hits), [`subpath_hits`](ObjectModelProvider::subpath_hits), [`text_run_hits`](ObjectModelProvider::text_run_hits), [`nearest_node`](ObjectModelProvider::nearest_node), [`nearest_handle`](ObjectModelProvider::nearest_handle) | click-to-select and the level ladder |
 | [`part_bounds_canvas`](ObjectModelProvider::part_bounds_canvas) and friends | the selection outlines |
 | [`object_sample_points`](ObjectModelProvider::object_sample_points) | the measure tools' snap query and the Taubin best-fit circle |
@@ -606,7 +606,7 @@ it cannot be drawn big enough. It was never a hit test that excluded
 text.
 
 The caller chooses from the drag's **direction** — see
-`crate::canvas::gesture::GestureOutcome::Marquee::crossing`. Left to
+`pdfcer_gui_canvas::gesture::GestureOutcome::Marquee::crossing`. Left to
 right encloses; right to left touches. That is AutoCAD's window /
 crossing-window rule, which SolidWorks drawings use too, and it is the
 convention rather than an invention: no modifier key, nothing new to

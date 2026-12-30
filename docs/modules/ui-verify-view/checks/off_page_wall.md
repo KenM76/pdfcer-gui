@@ -8,7 +8,7 @@ The halo box is the sheet unioned with the content, 360 pt against a 200 pt
 sheet, so it outgrows the pixmap limit at a little over half the zoom the sheet
 does. Between those two zooms the whole-page raster still fits and has no
 pixels off the sheet; the page must take the region tier there, whose request
-`render::halo::reach` widens past the sheet. `canvas::tier::decide` traces that
+`rasterhalo::reach` widens past the sheet. `canvas::tier::decide` traces that
 choice as `canvas-halo tier=walled`.
 
 ## Steps

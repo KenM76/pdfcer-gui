@@ -77,7 +77,7 @@ nothing; that has one oracle, a rendered screenshot, and it is
 
 # ⚠ HOW TO FALSIFY THIS CHECK — do this before believing a PASS
 
-1. **Copy the file aside first**: `crates/pdfcer-gui/src/canvas/selection/mod.rs`
+1. **Copy the file aside first**: `crates/pdfcer-gui-canvas/src/selection/mod.rs`
    to the scratch directory. **Never revert it with git** — this project
    runs parallel tracks and a chained revert discards another track's
    uncommitted work; restore from the byte copy.

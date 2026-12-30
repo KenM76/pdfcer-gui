@@ -49,7 +49,7 @@ no content to the page and must not start to.
 
 ## The page is a second way in, and this panel is the accessible one
 
-[`crate::canvas::forms`] lets an operator click a field where it is drawn
+[`pdfcer_gui_canvas::forms`] lets an operator click a field where it is drawn
 and type into it. The two surfaces share [`rows::block_reason`],
 [`rows::commit`] and the whole [`edit::FormEdit`] vocabulary, so there is one
 rule for what is fillable, one rule for when a draft is written, and one
@@ -181,7 +181,7 @@ nothing anywhere that has to remember to clear it.
 
 ### `fn canvas_routing`
 
-`crate::canvas::forms` lets the operator fill a form by clicking it. Five
+`pdfcer_gui_canvas::forms` lets the operator fill a form by clicking it. Five
 reasons a field is not offered there are listed in that module's header, and
 every one of them ends in *"fill it in the panel"* — so the panel is where
 they have to be said, or the capability has silently shrunk from the
@@ -189,9 +189,9 @@ operator's point of view and they have no way to find out why.
 
 # The counts come from the canvas's own walk, and must never be re-derived
 
-[`crate::canvas::forms::placed`] is **the** classification of this form —
+[`pdfcer_gui_canvas::forms::placed`] is **the** classification of this form —
 the one whose boxes the canvas hit-tests — and it hands back
-[`crate::canvas::forms::boxes::Routing`] from the same pass. This panel reads
+[`pdfcer_gui_canvas::forms::boxes::Routing`] from the same pass. This panel reads
 that and does not repeat the rule.
 
 Repeating it is wrong twice over. Once for the ordinary reason: two
@@ -199,7 +199,7 @@ statements of one rule drift, and a panel promising "3 fields can only be
 filled here" over a canvas that declined four is worse than no count. And
 once for a reason no review catches — a re-derivation naturally asks each
 widget's `/P` to work out which page it is on, which is the silent defect
-[`crate::canvas::forms::boxes::place`] documents and which **no test against
+[`pdfcer_gui_canvas::forms::boxes::place`] documents and which **no test against
 the fixture corpus can reach**.
 
 It is also free: the walk is cached per `(document, revision)` and the

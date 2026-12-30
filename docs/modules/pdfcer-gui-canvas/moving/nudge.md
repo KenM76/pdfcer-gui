@@ -40,7 +40,7 @@ wants it on a frame carrying an arrow with page content selected
 **Because the verb already exists and is already called.** A nudge is a
 **delta**, and `EditSession::move_annotation` takes a delta —
 [`crate::app::actions::annot::AnnotAction::Move`] is raised by
-[`crate::canvas::annotdrag`] on the release of a pointer drag and this raises
+[`pdfcer_gui_canvas::annotdrag`] on the release of a pointer drag and this raises
 the identical action with the identical operands. There is no second verb, no
 second arithmetic and no second set of refusals; what is new is a second way
 to say *how far*.
@@ -70,7 +70,7 @@ together by inverting the page's own device transform. Nothing here writes a
 minus sign into a `dy`, nothing here reads `/Rotate`, and a page turned on
 its side nudges in the direction the operator pressed **for free**.
 
-⇒ The precedent is [`crate::canvas::annotdrag::drag`], which converts its
+⇒ The precedent is [`pdfcer_gui_canvas::annotdrag::drag`], which converts its
 pointer travel the same way and for the same reason, one line before it
 raises the same action. A wrong sign here would be invisible in a unit test
 that asserted `dy > 0.0` and obvious in one second of use; this arrangement
@@ -92,10 +92,10 @@ is local to this canvas.
 
 ⇒ **Shift is spoken for on this canvas and must not be given a second
 meaning.** It constrains a drag to one axis
-([`crate::canvas::constrain`], applied above both branches of the annotation
+([`pdfcer_gui_canvas::constrain`], applied above both branches of the annotation
 fork), it locks a node drag to one axis
-([`crate::canvas::annotnodes`]), and it makes a resize uniform
-([`crate::canvas::scaling`]). Three gestures, one meaning — *this movement
+([`pdfcer_gui_canvas::annotnodes`]), and it makes a resize uniform
+([`pdfcer_gui_canvas::scaling`]). Three gestures, one meaning — *this movement
 shall be along one axis* — and a fourth gesture in which it meant *ten times
 further* would be the chord that means two things, which is worse than a
 missing chord.
@@ -160,7 +160,7 @@ the Y sign.
 Both, not one. The trace is what a driven check reads and what a harness on
 a machine nobody can see reports from; the status row is what the operator
 reads. They carry the same fact in two registers, and neither substitutes for
-the other — `crate::canvas::deleting::decline` is the same shape and states
+the other — `pdfcer_gui_canvas::deleting::decline` is the same shape and states
 the same reason.
 
 ### `const STEP_PT`
@@ -182,7 +182,7 @@ that is honest.
 
 ### `struct Frame`
 
-A struct for [`crate::canvas::keys::Keys`]' stated reason: the list reached
+A struct for [`pdfcer_gui_canvas::keys::Keys`]' stated reason: the list reached
 five, three of them are `bool`-ish or reference-shaped, and transposing two
 would compile.
 
@@ -205,7 +205,7 @@ yield to both:
 
 | claimant | seen by | where it is asked |
 |---|---|---|
-| a real `egui::TextEdit` — a form field, the page box, the Find bar | `Context::text_edit_focused` | [`crate::canvas::keys::canvas_keys`]'s first line, which returns before this is reached |
+| a real `egui::TextEdit` — a form field, the page box, the Find bar | `Context::text_edit_focused` | [`pdfcer_gui_canvas::keys::canvas_keys`]'s first line, which returns before this is reached |
 | the **canvas caret**, which is deliberately not a widget | nothing egui offers | [`pdfcer_gui_textedit::composing`], asked here |
 
 ⇒ So the predicate asked here is `composing`, the wide one — the single

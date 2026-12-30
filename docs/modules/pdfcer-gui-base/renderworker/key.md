@@ -1,4 +1,4 @@
-# `render::worker::key` — **what a render is OF**, as one comparable value
+# `renderworker::key` — **what a render is OF**, as one comparable value
 
 
 ## Why this is the seam, and not "move the tests out"
@@ -46,7 +46,7 @@ difference at all means the shell wants a different picture.
 # It is also the SHELL's staleness key, and that is the point
 
 This type is public and is recorded on
-[`crate::render::raster::PageTexture`] because the same comparison has to
+[`pdfcer_gui_base::raster::PageTexture`] because the same comparison has to
 be made in two places for a control to work:
 
 1. **"Is the render already running the one I want?"** — here, in
@@ -150,7 +150,7 @@ affect that other readers have where you always have to wait for
 detail to render after panning to a new area."*
 
 But the destination rectangle was computed from the region the shell
-**now wants**, and `render::strategy::region_for` quantises that to a
+**now wants**, and `rasterstrategy::region_for` quantises that to a
 half-viewport grid. So the instant a pan crossed a grid line the
 destination jumped a whole grid step while the pixels were still the
 previous cell's — the picture lurched backwards, held there until the

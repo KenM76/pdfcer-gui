@@ -1,6 +1,6 @@
 # `canvas::annotclip` — **the annotation half of the canvas clipboard**
 
-The seam against [`crate::canvas::clipboard`] is **annotation versus
+The seam against [`pdfcer_gui_canvas::clipboard`] is **annotation versus
 content**, not copy versus paste:
 
 * `canvas::clipboard` owns the **clipboard as a thing** — what it can hold,

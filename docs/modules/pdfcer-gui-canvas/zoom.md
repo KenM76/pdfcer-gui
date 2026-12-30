@@ -39,13 +39,13 @@ about arithmetic:
 * **Framing is the same solve with a different target.** "Zoom to this
   rect" is not a different feature from "zoom about this point"; it is
   *put this point at the centre* instead of *put this point back where it
-  was*. [`crate::canvas::geometry::offset_holding_anchor_at`] is the half
+  was*. [`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`] is the half
   they share.
 
 ## Why the anchor is a CANVAS-space point and not a screen position
 
 Because a screen position stops naming the thing it named the instant the
-zoom lands — which is the same reason [`crate::canvas::selection`] holds
+zoom lands — which is the same reason [`pdfcer_gui_canvas::selection`] holds
 identity rather than coordinates. `frac`, the fraction of the page's drawn
 size that [`crate::app::state::ZoomAnchor`] carries, is
 `canvas_point / extent` and therefore **independent of the zoom**: it can
@@ -152,7 +152,7 @@ ceiling's report rather than a substitute for one.
 
 A marquee can be dragged three pixels, and a selected horizontal rule has a
 real bounding box that is *exactly zero* high (see
-[`crate::canvas::overlay::visible_outline_rect`], which grows outlines for
+[`pdfcer_gui_canvas::overlay::visible_outline_rect`], which grows outlines for
 the same reason). Fitting either literally asks for an unbounded scale,
 which the ceiling then clamps to something that shows the operator a
 featureless field of ink. Growing the region to a minimum first makes the
@@ -202,12 +202,12 @@ discipline: fail to a finite, harmless value.
 
 # How one struct expresses both
 
-[`crate::canvas::geometry::zoom_anchor_offset`] reads its "before" fields
-only through [`crate::canvas::geometry::anchor_screen_pos`], i.e. only as
+[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] reads its "before" fields
+only through [`pdfcer_gui_canvas::geometry::anchor_screen_pos`], i.e. only as
 the single quantity *"where was the anchor on screen"*. So placing the
 anchor somewhere else is a matter of stating that quantity directly, and
 `offset_before` is solved backwards from it with
-[`crate::canvas::geometry::offset_holding_anchor_at`] — the exact inverse,
+[`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`] — the exact inverse,
 pinned by `placing_an_anchor_and_measuring_it_are_exact_inverses`.
 
 The field is therefore truthful in the only sense the solver uses it: it is
@@ -412,10 +412,10 @@ coordinate conversion of its own.
 The selection is *identity* — page, object, subpath, node — and carries no
 rectangle. Its bounds are therefore resolved the way every other consumer
 resolves them: through
-[`crate::canvas::selection::SelectionState::outline_union`], the union of
+[`pdfcer_gui_canvas::selection::SelectionState::outline_union`], the union of
 the outlines the selection layer has already resolved against the current
 decomposition, in canvas space. That is the same value the eight resize
-grips are laid out on ([`crate::canvas::overlay::grip_box`]), so **what
+grips are laid out on ([`pdfcer_gui_canvas::overlay::grip_box`]), so **what
 this command frames is exactly the box the operator can see**, which is the
 only definition that cannot surprise them.
 
@@ -436,7 +436,7 @@ keyboard chord that reaches the verb without passing the condition.
 
 ### `fn arm_region_zoom`
 
-One-shot: [`crate::canvas::show`] disarms it when the drag completes, so
+One-shot: [`pdfcer_gui_canvas::show`] disarms it when the drag completes, so
 the canvas returns to selecting without the operator having to leave a
 mode. That matches every other marquee-zoom in the product class and it is
 what keeps this from becoming a fourth thing the primary button might mean

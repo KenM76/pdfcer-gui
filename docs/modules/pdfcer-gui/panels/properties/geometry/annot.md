@@ -43,7 +43,7 @@ and when it carries no `/Rect`, which `EditSession` refuses by name
 
 # Read from the DOCUMENT, not from the selection's `outline`
 
-[`AnnotSelection::outline`](crate::canvas::selection::AnnotSelection::outline)
+[`AnnotSelection::outline`](pdfcer_gui_canvas::selection::AnnotSelection::outline)
 is right there and is the wrong number. It is in **canvas space** — Y down
 from the page's top-left, with `/Rotate` applied and the crop box's origin
 subtracted — and getting back to PDF user space from it means running
@@ -64,7 +64,7 @@ left edge rather than "whichever X the file happened to write first" — and
 without it a width would come out negative, which
 `resize_annotation` would divide by and turn into a mirror.
 
-[`crate::canvas::annotclip::rect_centre_of`] gets the same fact right by a
+[`pdfcer_gui_canvas::annotclip::rect_centre_of`] gets the same fact right by a
 different route (it averages the pair, which needs no normalisation) and
 says so; the two agree because both are reading §7.9.5 rather than a habit.
 

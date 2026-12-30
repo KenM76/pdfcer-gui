@@ -40,7 +40,7 @@ companion only when there is one. An annotation with neither is a legal,
 ordinary shape: the call succeeds, writes nothing, and pushes **no undo
 entry**.
 
-The affordance is gated on `crate::canvas::notepopup::model::can_record_open_state`
+The affordance is gated on `pdfcer_gui_canvas::notepopup::model::can_record_open_state`
 under R83, so this should be unreachable from the control. It is worded
 anyway, because *"the button did nothing and said nothing"* is
 indistinguishable from a broken build, and because the gate is this shell's
@@ -57,7 +57,7 @@ the noise that makes the exceptional message invisible. Same rule
 
 # `text::annotpopup` — every string the note pop-up on the canvas shows
 
-The copy for [`crate::canvas::notepopup`] — the window that opens when an
+The copy for [`pdfcer_gui_canvas::notepopup`] — the window that opens when an
 operator clicks a comment on the page, and the tooltip that appears when
 they hover one.
 
@@ -315,7 +315,7 @@ pop-up itself never truncates.
 Escape **writes**, which is the opposite of what the key usually means, so
 the sentence has to say it and has to name the control that does discard.
 The ruling is at `crate::panels::comments::editor::escape_commits`; this
-surface's half of it is `crate::canvas::notepopup::controls::save_draft`.
+surface's half of it is `pdfcer_gui_canvas::notepopup::controls::save_draft`.
 
 It announces a keyboard route at all because a reviewer typing has their
 hands on the keyboard, and a keyboard route that nothing announces is a

@@ -16,7 +16,7 @@ defends that refusal — so a new selection type arriving two modules over
 needs its reason stated rather than assumed.
 
 The reason is that this one selects a **different kind of thing**. The
-canvas's [`crate::canvas::selection::SelectionState`] selects *objects on
+canvas's [`pdfcer_gui_canvas::selection::SelectionState`] selects *objects on
 a page*; this selects *pages in a document*. They cannot be confused,
 they cannot drift into each other, and no command reads both:
 
@@ -134,7 +134,7 @@ one whose behaviour is fully described by a rule already stated
 
 ### `fn right_click`
 
-The same rule `crate::canvas::menus::select_under_right_click` states
+The same rule `pdfcer_gui_canvas::menus::select_under_right_click` states
 for objects, applied to pages, and it is here rather than reasoned out
 again at the call site so the two surfaces cannot come to disagree:
 

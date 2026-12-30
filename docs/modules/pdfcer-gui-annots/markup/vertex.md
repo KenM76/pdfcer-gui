@@ -12,7 +12,7 @@ the two endings do, and what the preview has to draw that a band's does not.
 
 A band drag ends when the button comes up. A polyline does not: click, click,
 click, and then *something* has to say "that was the last one". This shell has
-met that exact problem once before — [`crate::canvas::measure::circular`], the
+met that exact problem once before — [`pdfcer_gui_canvas::measure::circular`], the
 radius/diameter tool, whose pick set has no natural arity either — and the
 operator settled it:
 
@@ -110,7 +110,7 @@ difference stated where the operator can see it *before* pressing anything.
 ## 2. The state is the tool's own, and it is transient
 
 `egui::Memory`, beside the armed tool and the gesture machine, for the reason
-[`crate::canvas::tool`]'s header gives and [`crate::canvas::measure`] repeats:
+[`pdfcer_gui_canvas::tool`]'s header gives and [`pdfcer_gui_canvas::measure`] repeats:
 this is **transient UI state**, not document state. A half-finished run is not
 part of the document and a document saved mid-gesture must not carry one.
 
@@ -142,7 +142,7 @@ claimant 1. A vertex run is a sequence of **clicks**, so there is no drag for
 that claimant to cancel.
 
 [`escape`] takes rung 3a of `canvas::keys`, beside
-[`crate::canvas::measure::escape`] and above the rung that retires the tool.
+[`pdfcer_gui_canvas::measure::escape`] and above the rung that retires the tool.
 With enough corners (two for a polyline, three for a polygon or cloud) it
 authors the run exactly as Finish does, traced `markup-finish via=escape`
 and `canvas-escape outcome=FinishedMarkupVertexRun`, and leaves the pen armed.
@@ -244,7 +244,7 @@ its tool is.
 ### `struct VertexRun`
 
 Page-space, not canvas-space, and that is the same decision
-[`crate::canvas::measure::state::MeasureState`] makes about its picks: a
+[`pdfcer_gui_canvas::measure::state::MeasureState`] makes about its picks: a
 vertex has an *absolute place on the page*, so storing it in the frame's
 canvas coordinates would make it silently zoom-dependent — the class of defect
 `canvas::mapping`'s header exists to make unavailable. The conversion happens
@@ -310,7 +310,7 @@ arm when [`MarkupKind::is_vertex`] says one of these two is armed. That arm is
 the same one that would otherwise hit-test for a selection, so a vertex click
 and a selecting click are mutually exclusive by construction rather than by a
 guard either could forget — the property
-[`crate::canvas::gesture::press_kind`] establishes by giving these kinds a
+[`pdfcer_gui_canvas::gesture::press_kind`] establishes by giving these kinds a
 live click and **no drag**.
 
 # The order of the two questions
@@ -372,7 +372,7 @@ which kind of nothing happened rather than tracing a success it did not have.
 
 Escape's claimant — see §3. It sits *below* the drag-in-flight rung and
 *above* the rung that retires the tool, exactly where
-[`crate::canvas::measure::abandon`] sits, and for the identical reason: the
+[`pdfcer_gui_canvas::measure::abandon`] sits, and for the identical reason: the
 run is the more transient of the two things a press could mean, and a
 mis-aimed click should be correctable without leaving the tool.
 

@@ -374,7 +374,7 @@ one panic the check provoked.
 ⚠ **Never match on `panic_message`.** The engine states in writing that the
 panic text is third-party `tiny-skia` output and explicitly not a contract.
 Match on the application's own published event instead: `raster-limit scale=…
-region=…`, written by `render::worker`.
+region=…`, written by `renderworker`.
 
 The panic is the delivered fix working, not something the check tripped over.
 `pdfcer-render` catches the rasterizer's panic at its one `catch_unwind` and
@@ -403,7 +403,7 @@ confidently.
 reports a failure.** The absence of the line it wanted is the weakest
 possible evidence about what the application did: the step may have
 succeeded under a different event name, or a step before it may have
-refused. `canvas/resizing.rs` carries the worked example — a driven check
+refused. `crates/pdfcer-gui-canvas/src/resizing.rs` carries the worked example — a driven check
 reported *"Apply committed nothing"* while the same trace showed the
 object's bounds moving 317.87 → 358.00. A failure message that names only
 what was missing sends the next reader to the wrong half of the program.

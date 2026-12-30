@@ -132,7 +132,7 @@ both sentences, and the settings window carries the full argument for each.
 Drawn wherever the choice changes what the wheel does: every
 non-continuous display, a one-page document included, where flipping on
 stops the wheel scrolling the fitted page
-([`crate::canvas::paging::wheel_turns_pages`]).
+([`pdfcer_gui_canvas::paging::wheel_turns_pages`]).
 
 ### `fn field`
 

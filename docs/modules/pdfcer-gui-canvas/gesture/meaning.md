@@ -28,7 +28,7 @@ That rule — *one state machine, one meaning per frame* — is stated in full i
 
 Phase 3.4 adds a marquee that *zooms* to what it encloses. It is
 deliberately **the same gesture**: same press, same in-flight rect, same
-pixels on screen ([`crate::canvas::overlay::draw_marquee`] is not
+pixels on screen ([`pdfcer_gui_canvas::overlay::draw_marquee`] is not
 duplicated), same normalisation, same Escape. What differs is one thing —
 *what happens on release* — so what is carried is one value, [`MarqueeIntent`].
 
@@ -41,7 +41,7 @@ consumed it. A gesture means what it meant when it started.
 
 ### `enum DimensionPress`
 
-Resolved by [`crate::canvas::pressing`] while it has the document and the
+Resolved by [`pdfcer_gui_canvas::pressing`] while it has the document and the
 mapping in hand, so that the meaning function stays free of geometry — the
 same division `grip` and `handle` already follow.
 
@@ -61,12 +61,12 @@ saying which gate to ask.
 | [`Self::Markup`] | `rotate_annotation` | `author_markup` | markup is authored in **Review**, where `edit_content` is false — an operator who has just drawn a shape there and wants to turn it is in the mode the content branch does not run in |
 | [`Self::CeDimension`] | `rotate_dimension` | `author_measure` | turning a dimension is a **measure** edit: it writes the sidecar and one annotation and touches no page content. The same ruling the vertex drag already ships under, and for the same reason — a mode that may author a dimension may adjust the one it just authored |
 
-Resolved by [`crate::canvas::pressing`] while it has the document and the
+Resolved by [`pdfcer_gui_canvas::pressing`] while it has the document and the
 mapping in hand, so this module stays free of geometry — the same division
 `grip`, `handle` and [`DimensionPress`] already follow. **It is `Some` only
 when the press origin is actually on the handle**, because it is derived
 from the very `grip` this function reads, through the very `GripSet` the
-painter uses. One predicate; see [`crate::canvas::handles::GripSet`] H7.
+painter uses. One predicate; see [`pdfcer_gui_canvas::handles::GripSet`] H7.
 
 ⇒ That last property is the guard against **the hazard this canvas has
 produced four times**: a working gesture aimed at the wrong verb. The most
@@ -106,7 +106,7 @@ three separate opinions.
    markup drag that started on a selected object's resize handle must draw a
    shape, not resize — the operator armed a pen, and grips belong to a
    selection they are not currently acting on. (There is no resize verb to
-   reach anyway; see [`crate::canvas::handles`].) It outranks the region
+   reach anyway; see [`pdfcer_gui_canvas::handles`].) It outranks the region
    zoom for the same reason: only one of the two can own the primary drag,
    and the one the operator armed *last* is not knowable here — but the one
    that authors content is the one whose loss would be silent.
@@ -114,7 +114,7 @@ three separate opinions.
    This rung sees only the **band** and **freehand** kinds. The two
    vertex kinds are answered by an early return above, beside the measure
    tools, because their gesture is clicks and they have no drag at all —
-   [`crate::canvas::markup::MarkupKind::is_vertex`], and the comment at the
+   [`pdfcer_gui_canvas::markup::MarkupKind::is_vertex`], and the comment at the
    branch itself.
 2. **An armed text tool**, which sweeps a range in *every* mode — including
    the ones whose primary button is otherwise the content marquee. It sits

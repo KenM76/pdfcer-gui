@@ -5,7 +5,7 @@ front of O219 and O221, which until now nobody stood in front of.
 
 # What this file is for
 
-`crate`-side, `render::pressure` publishes two diagnostic lines:
+`crate`-side, `pdfcer_gui_canvas::pressure` publishes two diagnostic lines:
 
 * `gl-max-texture-side side=N` — the device's real single-axis texture
   limit, traced whenever it changes;
@@ -62,7 +62,7 @@ a night nobody is using it.
   would be an assertion about how much graphics memory was free on the
   machine that happened to run the sweep.
 * **It says nothing about O221.** The standing hypothesis — that N open
-  documents each claim the whole of `render::strip::MAX_CACHED_TEXELS`
+  documents each claim the whole of `renderstrip::MAX_CACHED_TEXELS`
   against one card — is a hypothesis with a citation and not a measurement.
   Measuring it needs three and six documents in separate processes, which
   this harness cannot yet arrange: it has exactly two fixture slots and
@@ -70,7 +70,7 @@ a night nobody is using it.
 * ⚠ **It is evidence only from a release build.** In a debug build
   `egui_glow`'s own `check_for_gl_error!` runs after every GL call and
   **clears** the flag, so `gl-pressure` can never fire and its silence here
-  would mean nothing at all. `render::pressure`'s own header carries the
+  would mean nothing at all. `pdfcer_gui_canvas::pressure`'s own header carries the
   same warning; it is repeated because this is the consuming end, and the
   consuming end is where a silence gets mistaken for a clean reading.
 

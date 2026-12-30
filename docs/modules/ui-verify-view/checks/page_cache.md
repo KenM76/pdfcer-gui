@@ -10,7 +10,7 @@ back.
 > with larger files."*
 
 The report is right and the cause is not a size.
-`render::strip::StripRasters::retain` prunes the cache once a frame, and a
+`renderstrip::StripRasters::retain` prunes the cache once a frame, and a
 prune that drops **every entry not in the visible set** leaves the cache
 holding exactly what is on screen. Scroll a sheet off the top and it is
 gone; scroll back and it is rendered again from the content stream, which

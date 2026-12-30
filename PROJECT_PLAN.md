@@ -42,12 +42,17 @@ breaking change surfaces at compile time rather than at fold-in.
 
 ```
 D:\Dev\pdfcer-gui\                  this workspace
-├── Cargo.toml                      workspace root; five members
+├── Cargo.toml                      workspace root; every crates\* and tools\* directory is a member
 ├── crates\
 │   ├── egui-shell\                 the REUSABLE shell framework. Knows nothing
 │   │                               about PDF. Extracted to its own repository
 │   │                               at or before fold-in. See SHELL_FRAMEWORK.md
-│   ├── pdfcer-gui\                 the application
+│   ├── pdfcer-gui\                 the application: wiring only
+│   ├── pdfcer-gui-canvas\          the page canvas and its render cards
+│   ├── pdfcer-gui-base\            shared protocol and shared wording, beneath
+│   │                               the feature crates
+│   ├── pdfcer-gui-*\               the other feature and shared crates, one per
+│   │                               feature (`ls crates`)
 │   ├── native-window\              Win32 window ownership
 │   └── native-clipboard\           the ordered clipboard transaction
 ├── tools\

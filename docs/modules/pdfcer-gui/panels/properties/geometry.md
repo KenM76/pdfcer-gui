@@ -11,7 +11,7 @@ dragged**
 And it closes it *because the resize gesture landed first*. Every number in
 this section is a call into machinery that already exists and is already
 tested: a position change is [`VectorAction::MoveSelection.into()`], the same variant a
-move drag raises, and a size change is [`crate::canvas::resizing::action`],
+move drag raises, and a size change is [`pdfcer_gui_canvas::resizing::action`],
 the same function the eight grips raise. **This module computes two scale
 factors and a delta and contributes no geometry of its own.**
 
@@ -119,7 +119,7 @@ arithmetic, two callers, so a typed move and a typed scale cannot acquire
 different rounding from a dragged one.
 
 **A ce dimension is not this section's**, and the guard is a `match` on
-[`AnnotKind`](crate::canvas::selection::AnnotKind) rather than a comparison
+[`AnnotKind`](pdfcer_gui_canvas::selection::AnnotKind) rather than a comparison
 of `/Subtype` strings. `pdfcer-core` refuses both verbs by name for one —
 *"a ce dimension must RE-MEASURE when it moves"* — and points at
 `move_dimension` and `move_dimension_vertex`, which are

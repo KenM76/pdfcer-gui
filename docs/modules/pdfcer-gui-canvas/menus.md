@@ -136,7 +136,7 @@ gets wrong.
 
 1. **A markup annotation is selected.** [`AnnotKind::Markup`] and not a ce
    dimension — Rule 15. A ce dimension is also a `/Line`, its corners are
-   [`crate::canvas::dimdrag`]'s, and its verb `move_dimension_vertex`
+   [`pdfcer_gui_canvas::dimdrag`]'s, and its verb `move_dimension_vertex`
    **re-measures**. Routing one to this menu would offer *Add a point here*
    on a dimension, where the engine refuses by name
    (`EditError::AnnotationIsCeDimension`) and where the operator's next

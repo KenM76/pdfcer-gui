@@ -127,7 +127,7 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 | # | Surface | Where | Why it is here |
 |---|---|---|---|
 | 46 | Guides | `pdfcer_gui_measure::guides` (module) | a guide's position is never shown to the operator, so there is no readout to put a unit on. A missing feature, not a missing unit |
-| 47 | Grid | `canvas/grid.rs` — `draw`, `lines` | spacing is derived from the ruler ladder; there is no spacing entry to unit-switch |
+| 47 | Grid | `crates/pdfcer-gui-canvas/src/grid.rs` — `draw`, `lines` | spacing is derived from the ruler ladder; there is no spacing entry to unit-switch |
 
 ### 1g. Adjacent, deliberately out of scope — 7
 

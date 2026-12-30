@@ -90,7 +90,7 @@ two different reasons and a clamp inside here would spoil both:
   composing this with [`anchor_screen_pos`], because the clamp belongs to
   the offset that is actually handed to a `ScrollArea` and not to an
   intermediate;
-* [`crate::canvas::zoom`] uses it to *fabricate a before-state* — "the
+* [`pdfcer_gui_canvas::zoom`] uses it to *fabricate a before-state* — "the
   offset at which the anchor would have been sitting where we want it to
   end up" — which is a hypothetical, not a scroll position, and clamping a
   hypothetical into the current page's range would quietly change the

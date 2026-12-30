@@ -146,7 +146,7 @@ See [`handles::GripSet`]'s own header for the table of verbs behind them.
 ### `fn body_under`
 
 The predicate [`look`] uses to decide whether a `Grip::Move` over a page
-**content** selection is genuine, and the one `crate::canvas::presspick`
+**content** selection is genuine, and the one `pdfcer_gui_canvas::presspick`
 uses to decide whether the current selection already claims a point. One
 function, two callers, because the two must not be able to disagree — see
 the block comment at [`look`]'s grip downgrade for the incident that rule
@@ -171,12 +171,12 @@ gesture that cannot damage anything is the right default.
 # At the chunk rung the OBJECT is not the subject
 
 `Grabbable::bounds` at the Part rung is
-[`crate::canvas::selection::SelectionState::outline_union`] of the selected
+[`pdfcer_gui_canvas::selection::SelectionState::outline_union`] of the selected
 chunks, so a set built from the first and fifth lines of a note spans the
 three unselected lines between them. Asking only *"is the topmost hit one of
 my objects?"* answers yes for a press on any of those three — the whole
 block is one object — so the press is claimed as a move of the set and
-[`crate::canvas::presspick`] never gets to re-pick the line the operator
+[`pdfcer_gui_canvas::presspick`] never gets to re-pick the line the operator
 actually aimed at. O215 ask 1 read through a multi-chunk selection.
 
 So where the chunk boxes are drawn and the rung is Part, membership is asked

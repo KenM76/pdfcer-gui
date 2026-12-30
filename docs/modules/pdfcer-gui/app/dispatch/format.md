@@ -48,7 +48,7 @@ say why.
 
 Because the rule is destructive and there must be exactly one of it. Both
 claimants — this command and the Delete **key** in `canvas::keys` — ask
-`crate::canvas::deleting::subject`, which answers for whichever rung of the
+`pdfcer_gui_canvas::deleting::subject`, which answers for whichever rung of the
 ladder the operator is on.
 
 Two hand-written copies of one destructive rule is exactly what
@@ -58,7 +58,7 @@ selected widget and this command did not, so Delete-the-key and
 Delete-the-command acted on different things — which `app::keyboard`'s
 header calls the defect the single dispatcher exists to make impossible.
 
-**Both** callers therefore ask [`crate::canvas::deleting::subject`], and
+**Both** callers therefore ask [`pdfcer_gui_canvas::deleting::subject`], and
 the Part and Node rungs come with it: the ribbon's Delete removes one line,
 one label or one corner point exactly as the key does, because there is
 only one answer to ask for.

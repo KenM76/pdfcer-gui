@@ -54,7 +54,7 @@ reason not to implement."*
 
 ## Why the arithmetic is here and not in `moving`
 
-[`crate::canvas::moving`] is about a **displacement** — one delta applied to
+[`pdfcer_gui_canvas::moving`] is about a **displacement** — one delta applied to
 whatever the rung named. This is about a **map**: every node goes somewhere
 different, and the somewhere depends on where it started. Folding it in
 would put two different shapes of answer behind one `MoveSubject`, and the
@@ -73,7 +73,7 @@ save.
 
 ### `fn to_pdf`
 
-Mirrors [`crate::canvas::moving::drag`] deliberately, down to the return
+Mirrors [`pdfcer_gui_canvas::moving::drag`] deliberately, down to the return
 type, so the caller's two arms read the same and a reader who has understood
 one has understood both. What it hands back is the **scale factors** for the
 ghost, where the move drag hands back a displacement.

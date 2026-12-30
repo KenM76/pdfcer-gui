@@ -150,7 +150,7 @@ second reader of somebody else's format.
 `match` and the fallback matters. A fourth policy the engine adds and this
 build does not know gets [`stamp_fit_unknown`] — a sentence that says the
 build does not know it, rather than a plausible label invented from the
-variant's name. `crate::canvas::stampfit::FITS` is what a control iterates,
+variant's name. `pdfcer_gui_canvas::stampfit::FITS` is what a control iterates,
 so an unknown policy is never *offered*; this arm exists for the day one is
 *read back* from somewhere.
 

@@ -11,7 +11,7 @@
 
 Two entry points, both called from [`super::overlay`]:
 
-* [`advance`] spends a press [`crate::canvas::tabnav`] took off egui, moves
+* [`advance`] spends a press [`pdfcer_gui_canvas::tabnav`] took off egui, moves
   [`super::Focus`] to the next stop of [`super::ring`]'s table, commits what
   was being typed, and asks for the least scroll that brings the new stop
   into view.

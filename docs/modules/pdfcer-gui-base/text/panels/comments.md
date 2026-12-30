@@ -629,7 +629,7 @@ told: *"a reply that quietly acquired a second window at a second location
 is something we would rather be told about than discover on a screenshot."*
 
 pdfcer does **not** draw that window —
-`crate::canvas::notepopup::model::notes_on` excludes replies, so an answer
+`pdfcer_gui_canvas::notepopup::model::notes_on` excludes replies, so an answer
 is shown inside the thread of the comment it answers and never as a second
 bubble on top of it. Another reader may draw it, and an operator who has
 only ever seen this program has no way to know the window is in their file.

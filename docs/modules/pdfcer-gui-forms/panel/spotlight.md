@@ -19,7 +19,7 @@ worth quoting because it settles the rule-4 question in advance:
 > mechanism now exists … so what is missing is only the panel→canvas channel
 > for which row is hovered."*
 
-**This is that channel.** Nothing else had to be built: `crate::canvas::forms`
+**This is that channel.** Nothing else had to be built: `pdfcer_gui_canvas::forms`
 already places every fillable widget in canvas space.
 
 ## Why it is a cursor and not a mark on the content
@@ -38,7 +38,7 @@ a row is focused**, and that is correct for the same reason a text caret is.
 Because it is **frame state, not document state**. It must not survive a
 reload, must not be persisted, and must not travel with the document to
 another tab. `egui`'s temp store is exactly that lifetime, and
-`crate::canvas::forms` already uses it for the focused field it types into —
+`pdfcer_gui_canvas::forms` already uses it for the focused field it types into —
 so this is the same mechanism at the same scope, not a second one.
 
 The panel writes it and the canvas reads it, both once per frame. A panel

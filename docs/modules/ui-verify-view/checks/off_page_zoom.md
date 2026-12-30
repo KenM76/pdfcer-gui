@@ -36,7 +36,7 @@ pasteboard is enormous relative to the 100 pt of overhang. That is the shape
 of this whole request — each verb green, the operator still stuck.
 
 The fix folds the *content's* overhang into the pasteboard.
-`render::halo::overhang` measures it in page points, `canvas::present`
+`rasterhalo::overhang` measures it in page points, `canvas::present`
 multiplies it by the zoom and publishes it once per frame onto
 `OpenDoc::pasteboard_overhang`, and `canvas::geometry::pasteboard` takes
 `max(viewport × FRACTION, overhang + viewport / 2)`. The `+ viewport / 2` is

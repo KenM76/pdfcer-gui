@@ -114,7 +114,7 @@ badge, no tint, no dashed outline. The clause this is quoting is the
 operator's own: *"the nagging and red flagging in the original GUI made for
 a lot of extra bugs in the visibility when editing."*
 
-`crate::canvas::notepopup`'s header already refuses to show `/State` for the
+`pdfcer_gui_canvas::notepopup`'s header already refuses to show `/State` for the
 same reason, and stays untouched by this Pass.
 
 ---

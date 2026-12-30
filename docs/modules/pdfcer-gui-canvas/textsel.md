@@ -13,7 +13,7 @@ Underline, strikeout and squiggly mark *text*, and
 `pdfcer_forms::annot_author::MarkupSpec::TextMarkup` takes a `Vec<Quad>` —
 which is [`TextSelection::page_quads`], produced by the same pass over the
 same glyphs as the canvas boxes (§5.1). Nothing here authors anything; the
-authoring lives in [`crate::canvas::markup::text`], and §6 says why.
+authoring lives in [`pdfcer_gui_canvas::markup::text`], and §6 says why.
 
 ---
 
@@ -154,7 +154,7 @@ extraction cached on `(page, edit epoch)` and free thereafter
 (`app::cache::PageTextCache`); per **document** it is Find's number
 paid again on every page turn, to make a gesture work that ends at the
 window edge anyway. The anchor and the focus would also live on pages with
-different [`crate::canvas::mapping::PageMapping`]s, which `canvas::interact`
+different [`pdfcer_gui_canvas::mapping::PageMapping`]s, which `canvas::interact`
 is single-page by construction and says so.
 
 **Columns are a different matter and need nothing.** `PageText::runs` is in
@@ -200,7 +200,7 @@ and `crate::find::Hit::canvas` for its wash.
 [`TextSelection`] carries its boxes twice: [`TextSelection::quads`] in
 **canvas space**, which is what the overlay paints, and
 [`TextSelection::page_quads`] in **PDF user space**, which is what a
-`/QuadPoints` text markup is authored from ([`crate::canvas::markup::text`]).
+`/QuadPoints` text markup is authored from ([`pdfcer_gui_canvas::markup::text`]).
 Both are `boxes` — the one `Vec` accumulated in [`resolve`]'s single walk —
 and neither can exist without the other.
 
@@ -220,7 +220,7 @@ decides it:
   gives back two opposite corners in an order `Rect::from_corners` is not
   promised to normalise — a mark that lands mirrored about the page's centre
   line, in the file, discovered after saving. That is the failure
-  [`crate::canvas::markup`]'s own §1 is built around, reintroduced by an
+  [`pdfcer_gui_canvas::markup`]'s own §1 is built around, reintroduced by an
   optimisation worth eight bytes a line.
 
 ### Why the highlight stays readable
@@ -536,7 +536,7 @@ empty slice rather than by a check of its own, exactly as
 and it needs a `PageText` — which `pdfcer-core` makes
 `#[non_exhaustive]`, so this crate cannot build one and every test here
 drives a real extraction of a real file. That is right for *this* module
-and wrong for [`crate::canvas::markup::text`], whose rules are about a
+and wrong for [`pdfcer_gui_canvas::markup::text`], whose rules are about a
 selection's **page, revision and boxes** and nothing else: forcing it to
 open a fixture and hunt for a page whose glyphs happen to sit where the
 assertion needs them would make its tests slower, flakier and about the
@@ -596,7 +596,7 @@ revision it describes.
 
 ### `fn sweep`
 
-The body of [`crate::canvas::interact`]'s `GestureOutcome::TextSelect` arm.
+The body of [`pdfcer_gui_canvas::interact`]'s `GestureOutcome::TextSelect` arm.
 It lives here rather than there because the arm is *wiring*: every rule it
 applies — which extraction options, what a degenerate drag means, when a
 range has changed enough to trace — is a rule this module owns.
@@ -728,7 +728,7 @@ They live here rather than in the caller because every rule they enforce is a
 rule about *this* module, and a caller holding them would have to know all of
 them to get any of them right.
 
-These two live apart from [`crate::canvas::keys::canvas_keys`] because
+These two live apart from [`pdfcer_gui_canvas::keys::canvas_keys`] because
 both need the page's **extraction** — one to build a range over it, one to
 read a string out of a selection made against it — and `canvas_keys` is
 deliberately a document-free function that a headless `egui::Context` can

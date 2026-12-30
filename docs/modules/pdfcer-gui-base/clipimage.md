@@ -103,7 +103,7 @@ scale is not a picture worth putting on a clipboard.
 
 Because that is `tiny_skia`'s contract and therefore `pdfcer-render`'s: the
 pixmap data is premultiplied RGBA8 and is handed over unchanged, which is
-the same buffer and the same contract `render::worker` consumes. Treating it
+the same buffer and the same contract `renderworker` consumes. Treating it
 as straight alpha would double-darken every edge, which reads as a picture
 with a dirty outline rather than as a bug.
 

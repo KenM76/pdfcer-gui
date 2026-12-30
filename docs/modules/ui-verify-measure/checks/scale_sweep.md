@@ -24,8 +24,8 @@ Both boundaries are *derived from the page*, never written down as a zoom:
 
 | tier | begins when | on US Letter (792 pt long edge) |
 |---|---|---|
-| [`render::strategy::Strategy::WholePage`] | always | up to 2,068 % |
-| [`render::strategy::Strategy::Region`] | `longest_pt × raster_scale > MAX_PIXMAP_EDGE − 1` | 2,068 % and up |
+| [`rasterstrategy::Strategy::WholePage`] | always | up to 2,068 % |
+| [`rasterstrategy::Strategy::Region`] | `longest_pt × raster_scale > MAX_PIXMAP_EDGE − 1` | 2,068 % and up |
 | + the `f64` position anchor | `longest_pt × zoom > SUB_PIXEL_CONTENT_EXTENT` | 132,396 % and up |
 
 The rungs this check walks are chosen **just below, at, and just above**
@@ -276,7 +276,7 @@ probe is a click, which is reversible; a drag is not.
 
 The operator, 2026-09-04: *"the canvas does a fading around the edges on
 stuff shown at the edges of the view. I don't want this. it should render
-true."* `render::strategy::region_for`'s header records the fix that landed
+true."* `rasterstrategy::region_for`'s header records the fix that landed
 for it — the snap now centres the window on the grid instead of flooring its
 origin, so the guaranteed margin is a quarter of a viewport on **every** side
 instead of half a screen on two sides and nothing on the other two.

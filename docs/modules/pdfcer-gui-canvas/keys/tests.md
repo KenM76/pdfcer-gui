@@ -24,7 +24,7 @@ they are routed straight through to the module that decides them, and the
 only thing this file asserts about either is **that the route exists**:
 
 * `an_arrow_key_reaches_the_nudge_through_canvas_keys` — the nudge's own
-  enumeration lives in [`crate::canvas::moving::nudge`]'s tests, beside the
+  enumeration lives in [`pdfcer_gui_canvas::moving::nudge`]'s tests, beside the
   module that decides it;
 * `a_claimed_tab_reaches_the_object_ring_through_canvas_keys` — the ring's
   lives beside `canvas::objring`, where a narrowed [`PickFilter`] is the
@@ -58,7 +58,7 @@ assertions above are the exceptions, and each names its own reason.
 ### `fn an_arrow_key_reaches_the_nudge_through_canvas_keys`
 
 The nudge's own rules are enumerated in
-[`crate::canvas::moving::nudge`]'s tests, which call that module directly.
+[`pdfcer_gui_canvas::moving::nudge`]'s tests, which call that module directly.
 This asserts the one thing those cannot: that the wiring exists — that a
 press of Up on a canvas with a markup selected comes out of `canvas_keys`
 as an `AnnotAction::Move`.
@@ -143,7 +143,7 @@ rewritten here rather than left standing.
 
 **It used to be:** *"the Part rung has no delete verb wired"*. True until
 2026-09-05, when `delete_subpath`, `delete_text_run` and `delete_node` were
-wired through [`crate::canvas::deleting`]. The rung has a verb now.
+wired through [`pdfcer_gui_canvas::deleting`]. The rung has a verb now.
 
 **What is asserted is unchanged and is the part that mattered all along:**
 the Part rung must not raise `DeleteSelection`. One measured CAD export
@@ -229,7 +229,7 @@ assertion under test does not exist in release, so neither does the test.
 
 ### `fn a_claimed_tab_reaches_the_object_ring_through_canvas_keys`
 
-The ring's own rules are enumerated in [`crate::canvas::objring`]'s tests,
+The ring's own rules are enumerated in [`pdfcer_gui_canvas::objring`]'s tests,
 which call `stops` directly. This asserts the one thing those cannot: that
 the wiring exists.
 

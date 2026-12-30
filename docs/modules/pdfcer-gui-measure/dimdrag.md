@@ -7,7 +7,7 @@
 > and click to position it when it is created and after the fact."*
 
 Two halves. The first half — *as I lay it down* — already shipped:
-[`crate::canvas::measure`]'s third click places a new ce dimension and
+[`pdfcer_gui_canvas::measure`]'s third click places a new ce dimension and
 previews it through `measure::pick::dimension_preview_segments`. This
 module is the second half, *after the fact*, and it reuses that same
 preview function for the same reason: a preview derived a second way is a
@@ -134,7 +134,7 @@ geometry the engine owns.
 | **Points tool armed** + `Ctrl`+`Shift` + drag | **remove** that corner |
 
 **A click cannot reach this module, and that is a fact about the gesture
-machine rather than a preference.** [`crate::canvas::gesture::GestureState::update`]
+machine rather than a preference.** [`pdfcer_gui_canvas::gesture::GestureState::update`]
 starts a drag on `frame.drag_started` — egui's drag recognition, past its
 travel threshold — and a press released before that threshold never becomes
 a `DragKind`; it becomes `GestureOutcome::Click`, which is routed by
@@ -150,7 +150,7 @@ operator has to have deliberately armed the tool whose whole subject is
 points before a drag can change how many there are — so a mis-held modifier
 during an ordinary corner drag cannot destroy a corner. It is also the
 answer to *"what does the Points tool do in a mode that cannot edit page
-content"*, which is the question [`crate::canvas::tool::retire_forbidden`]'s
+content"*, which is the question [`pdfcer_gui_canvas::tool::retire_forbidden`]'s
 Node arm now answers with `edit_content || author_measure`.
 
 ### The modifiers are read LIVE, and here that is the honest form
@@ -413,7 +413,7 @@ were merely nudging. Changing how many corners a measured shape has is a
 deliberate act and it costs one deliberate arming.
 
 It is also what gives the Points tool a subject in a mode that cannot edit
-page content. See [`crate::canvas::tool::retire_forbidden`]'s Node arm.
+page content. See [`pdfcer_gui_canvas::tool::retire_forbidden`]'s Node arm.
 
 # Why `command` and not `ctrl`
 

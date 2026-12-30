@@ -9,7 +9,7 @@
 ## Contract
 
 [`stops`] is pure over a provider and a filter, and is what the tests drive.
-[`advance`] spends a press [`crate::canvas::tabnav`] took off egui and moves
+[`advance`] spends a press [`pdfcer_gui_canvas::tabnav`] took off egui and moves
 the canvas selection one stop along that list.
 
 ## What the ring contains, and why it is not simply "the page's objects"

@@ -71,7 +71,7 @@ second arithmetic.
 ## Why the box comes from `pressing::grabbable` and not `overlay::grip_box`
 
 [`Frame::bounds`] is filled by `canvas::interact` from
-`crate::canvas::pressing::grabbable`, and that is **the single line the
+`pdfcer_gui_canvas::pressing::grabbable`, and that is **the single line the
 annotation rotation hangs on**.
 
 `overlay::grip_box` derives its answer from the selection's cached *content*
@@ -267,7 +267,7 @@ the y-flip, which is a sign a unit test can pin.
 
 ### `fn drag`
 
-Mirrors [`crate::canvas::resizing::drag`] deliberately, down to the return
+Mirrors [`pdfcer_gui_canvas::resizing::drag`] deliberately, down to the return
 type, so a reader who has understood one has understood both. What it hands
 back is the **angle** for the ghost, where the resize hands back two factors
 and the move hands back a displacement.

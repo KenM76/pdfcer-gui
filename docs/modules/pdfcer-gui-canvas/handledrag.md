@@ -125,7 +125,7 @@ shows the cursor, the render shows the document.**
 ### `fn anchor`
 
 Only ever asked for by a *constrained* handle drag —
-[`crate::canvas::constrain::toward`] needs a point to measure the
+[`pdfcer_gui_canvas::constrain::toward`] needs a point to measure the
 displacement from, and for a control point that point is its anchor rather
 than the press. A handle's whole meaning is its direction and distance from
 the on-curve point it serves, so locking it to the *press* row would lock a

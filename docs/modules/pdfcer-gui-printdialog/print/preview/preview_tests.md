@@ -125,7 +125,7 @@ page that overhangs only the left must NOT grow a band on the right.
 
 ### `fn the_preview_upload_reads_pixels_as_premultiplied`
 
-The same fixture `render::raster`'s own test uses — a half-transparent
+The same fixture `raster`'s own test uses — a half-transparent
 red pixel stored the way `tiny-skia` stores it (`R·A, G·A, B·A, A`).
 Read as *unmultiplied*, epaint would take the red channel at face value
 and re-multiply it, yielding `r = 64`; read as premultiplied it

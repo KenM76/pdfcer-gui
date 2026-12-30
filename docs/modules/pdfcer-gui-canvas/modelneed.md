@@ -119,10 +119,10 @@ found no model and was spent on nothing.
 ### `fn delete_at_a_deeper_rung`
 
 Delete at the Part or Node rung reaches
-[`crate::canvas::deleting::subject`], which needs the decomposition to
+[`pdfcer_gui_canvas::deleting::subject`], which needs the decomposition to
 answer *what kind of part is this* — a subpath and a show operator wear
 the same `subpath: Some(n)` field on a
-[`crate::canvas::selection::Selection`] and reach **different engine
+[`pdfcer_gui_canvas::selection::Selection`] and reach **different engine
 verbs** (`delete_subpath` and `delete_text_run`). Without a model it
 declines `NoObjectModel`, which is the correct refusal for *"the page
 would not decompose"* and was, for one commit, reporting *"nobody asked

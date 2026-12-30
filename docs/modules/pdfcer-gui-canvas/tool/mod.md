@@ -51,7 +51,7 @@ enum to hold no more than *which kind is armed*.
 
 [`CanvasTool::Markup`] is the shape every later admission is measured
 against. It arrives with [`markup::MarkupKind`], with a `DragKind` and a
-`GestureOutcome` of its own in [`crate::canvas::gesture`], with a rubber
+`GestureOutcome` of its own in [`pdfcer_gui_canvas::gesture`], with a rubber
 band, a commit path and an `Action` — and nothing of it outlives a frame
 except **which kind is armed**, which is precisely one enum value and
 exactly the kind of thing this module already stores. So the enum grows by
@@ -66,7 +66,7 @@ single place a tool's cursor is decided.
 
 **[`CanvasTool::Measure`]** reads like a counter-example — a two-point pick
 with a snap indicator and a live readout — and is not one: that machinery is
-[`crate::canvas::measure::pick`]'s, and none of it has to be held here. What
+[`pdfcer_gui_canvas::measure::pick`]'s, and none of it has to be held here. What
 crosses the boundary is one [`MeasureKind`], exactly as markup's one
 [`markup::MarkupKind`] does.
 
@@ -75,11 +75,11 @@ either**, and the set it arrives with is:
 
 | it arrives with | where |
 |---|---|
-| a selection type, with its own staleness rule | [`crate::canvas::textsel::TextSelection`] |
-| a [`PressMeaning`](crate::canvas::gesture::PressMeaning) and a `DragKind` | [`crate::canvas::gesture::DragKind::TextSelect`] |
+| a selection type, with its own staleness rule | [`pdfcer_gui_canvas::textsel::TextSelection`] |
+| a [`PressMeaning`](pdfcer_gui_canvas::gesture::PressMeaning) and a `DragKind` | [`pdfcer_gui_canvas::gesture::DragKind::TextSelect`] |
 | a resolver — one pass producing the string, the canvas boxes and the page quads | `canvas::textsel::resolve`, reached through `drag` / `click` / `select_all` |
-| a commit path, in the only sense it has one: three markup kinds whose operand is the selection | [`crate::canvas::markup::text`] |
-| two keyboard verbs of its own | [`crate::canvas::textsel::clipboard`] |
+| a commit path, in the only sense it has one: three markup kinds whose operand is the selection | [`pdfcer_gui_canvas::markup::text`] |
+| two keyboard verbs of its own | [`pdfcer_gui_canvas::textsel::clipboard`] |
 
 …and **the only thing it needs to persist is that it is armed.** Not a range,
 not a caret, not an anchor: the range lives on the document beside the object
@@ -291,7 +291,7 @@ scroll range — the exact ambiguity the middle-drag path's own
 `Grabbing` was added to remove.
 
 `Select` returns `None` rather than `Default`: returning a cursor here
-would overwrite the grip cursors that [`crate::canvas::handles`] sets
+would overwrite the grip cursors that [`pdfcer_gui_canvas::handles`] sets
 for the eight resize handles, and a resize grip that loses its cursor
 is a grip nobody can find.
 
@@ -321,7 +321,7 @@ lands" this pair of comments anticipated.
 
 It suppresses the grip cursors too, and here that is load-bearing rather
 than incidental: in Edit a content selection can be on the page *while*
-this tool is armed, and [`crate::canvas::gesture::press_kind`] gives the
+this tool is armed, and [`pdfcer_gui_canvas::gesture::press_kind`] gives the
 armed tool the press. A grip that still showed its resize cursor would be
 promising a gesture the press rule has already decided against — the
 exact mismatch [`retire_forbidden`] exists to prevent at the other end of
@@ -331,7 +331,7 @@ a tool's life.
 
 The accessor `crate::app::PdfcerApp::conditions` needs in order to render
 exactly one Markup button pressed, and the accessor
-[`crate::canvas::gesture::press_kind`] needs in order to decide what a
+[`pdfcer_gui_canvas::gesture::press_kind`] needs in order to decide what a
 press means. Both would otherwise write the same `if let` — which is how
 a canvas ends up drawing one shape while the ribbon says another.
 
@@ -340,7 +340,7 @@ a canvas ends up drawing one shape while the ribbon says another.
 [`Self::markup_kind`]'s twin, and it exists for the identical two
 callers: `crate::app::PdfcerApp::conditions`, so exactly one Measure
 button renders pressed, and
-[`crate::canvas::gesture::press_kind`], so a click is offered to the
+[`pdfcer_gui_canvas::gesture::press_kind`], so a click is offered to the
 pick machines instead of to the selection.
 
 ### `fn place_kind`
@@ -359,9 +359,9 @@ no kind — see that variant's docs for why it carries nothing at all.
 
 It exists for the same reason the other two do, and it has the same three
 callers, which is what stops them writing three `matches!` that could
-drift: [`crate::canvas::textsel::takes_the_press`], which decides what a
+drift: [`pdfcer_gui_canvas::textsel::takes_the_press`], which decides what a
 press means; `crate::app::PdfcerApp::conditions`, which decides whether the
-ribbon control renders **pressed**; and [`crate::canvas::gesture::press_kind`],
+ribbon control renders **pressed**; and [`pdfcer_gui_canvas::gesture::press_kind`],
 which reads it through `takes_the_press` rather than directly, so the
 drag's meaning and the click's routing cannot disagree.
 
@@ -379,7 +379,7 @@ descent — and by the click router, which selects an anchor directly.
 ### `fn text_edit_kind`
 
 [`Self::markup_kind`]'s and [`Self::measure_kind`]'s fourth sibling, with
-the same three-caller contract: [`crate::canvas::gesture::press_kind`],
+the same three-caller contract: [`pdfcer_gui_canvas::gesture::press_kind`],
 which decides that the press is a caret placement and not a marquee;
 `crate::app::PdfcerApp::conditions`, so exactly one of the two Edit
 controls renders pressed; and `canvas::interact`, which routes the

@@ -63,7 +63,7 @@ that reports itself modified after a sitting in which they altered nothing.
 ⇒ So the honest sentence is still: **closing a pop-up is a thing you do to
 your screen, not to the file** — and there is now a second sentence beside
 it, which is that *recording it in the file is a separate, explicit act*
-with its own control. `crate::canvas::notepopup::open_default` is that
+with its own control. `pdfcer_gui_canvas::notepopup::open_default` is that
 control and carries the full undo argument, including the two alternatives
 (coalescing, and accepting the entries as honest) and why each was rejected.
 
@@ -75,8 +75,8 @@ reading vanish under their hand.
 ## Where it lives, and why not on `OpenDoc`
 
 `egui::Memory`'s temporary data, keyed by the document's path — the same
-store `crate::canvas::interact`'s gesture machine and
-`crate::canvas::textedit`'s draft already use, and for the same reason: it
+store `pdfcer_gui_canvas::interact`'s gesture machine and
+`pdfcer_gui_canvas::textedit`'s draft already use, and for the same reason: it
 is per-frame interface state with no place in the document model, and
 `crate::app::state::OpenDoc` belongs to no track this session.
 
@@ -147,7 +147,7 @@ process.
 
 Returns an owned `Arc` rather than borrowing out of the memory lock,
 because egui's `data` is behind a `RwLock` that must not be held while the
-caller draws — the same shape `crate::canvas::interact::load_gesture` takes.
+caller draws — the same shape `pdfcer_gui_canvas::interact::load_gesture` takes.
 
 ### `fn set`
 

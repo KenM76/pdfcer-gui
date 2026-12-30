@@ -13,7 +13,7 @@ report.
 [`seat`] is called once per drawn page, with that page's rect and the
 response the strip already allocated. It adds a second, **keyboard-only**
 widget over the same rect, asks for focus when the page is clicked or
-dragged, and publishes the page as [`crate::canvas::tabnav`]'s owner while
+dragged, and publishes the page as [`pdfcer_gui_canvas::tabnav`]'s owner while
 it holds focus.
 
 ## Why a second widget rather than a focus request on the page's own

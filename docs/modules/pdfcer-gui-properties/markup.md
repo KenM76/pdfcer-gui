@@ -263,7 +263,7 @@ reachable; a spinner with no value to show is what R9 and
 asymmetry is real: a width has to be *shown* in a spinner, so a mark
 whose width this build could not read has nothing to put in one; a line
 style always has a value, because *solid* is a state rather than an
-absence and [`crate::canvas::markup::linestyle::read`] is total — every
+absence and [`pdfcer_gui_canvas::markup::linestyle::read`] is total — every
 dictionary answers it, including one carrying no `/BS`.
 
 ⇒ So the only question left is the engine's *does this subtype have a

@@ -358,7 +358,7 @@ wrong repository.
     a better answer than a dropdown: draw it bigger. On a stamp already on
     the page it does not, which is precisely where the chooser lives — in
     the properties panel, under the number it qualifies, sharing one
-    session preference through [`crate::canvas::stampfit`].
+    session preference through [`pdfcer_gui_canvas::stampfit`].
 
 O171 is also on the record here: the operator's report that this dialog
 was already too small to reach its own buttons. That was fixed

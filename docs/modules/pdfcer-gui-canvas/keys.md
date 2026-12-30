@@ -4,7 +4,7 @@
 ## Tab, and why it is guarded on the armed tool rather than on a mode
 
 Tab advances the **snap cycle** while a measure tool is armed
-([`crate::canvas::measure::cycle_snap`]) — the operator's way of saying
+([`pdfcer_gui_canvas::measure::cycle_snap`]) — the operator's way of saying
 *"the other candidate"* when an endpoint and a midpoint are a few pixels
 apart and pointing cannot separate them.
 
@@ -25,15 +25,15 @@ first"*, and rung 3 has two occupants that cannot both be present:
 
 | # | claimant | who decides | how it says it took the key |
 |---|---|---|---|
-| 0 | a **form field being typed into** | [`crate::canvas::forms`] | [`crate::canvas::forms::escape_spent`]: `true` when a draft was committed |
+| 0 | a **form field being typed into** | [`pdfcer_gui_canvas::forms`] | [`pdfcer_gui_canvas::forms::escape_spent`]: `true` when a draft was committed |
 | 0b | an **egui popup** (a colour picker, a menu) open when the frame began | `canvas::keys::note_popup_at_frame_start`, called first in the frame, because a popup drawn before the canvas has already closed on this press | the trace `canvas-escape outcome=ClosedPopup`; the selection is untouched |
-| 1 | a **drag in flight**, including a markup band | [`crate::canvas::gesture::GestureState::update`] — the only thing that knows whether there is one | [`crate::canvas::gesture::GestureOutcome::Cancelled`], arriving here as `escape_consumed` |
-| 2 | a **guide drag in flight** | [`crate::canvas::guides::cancel_drag`] | its return value: `true` when there was one |
-| 3a | a **measure pick**, a **markup vertex run**, a **text draft** or a **pending placement** in progress | [`crate::canvas::measure::escape`] / [`crate::canvas::markup::vertex::escape`] / [`crate::canvas::textedit::settle`] / [`crate::dialogs::placing`] | its return value: `true` when there was one. A run long enough to author and a text draft are **written**; the rest are discarded |
-| 3b | an **armed markup or measure tool** | [`crate::canvas::tool::disarm_markup`] / [`crate::canvas::tool::disarm_measure`] | its return value: `true` when there was one armed |
+| 1 | a **drag in flight**, including a markup band | [`pdfcer_gui_canvas::gesture::GestureState::update`] — the only thing that knows whether there is one | [`pdfcer_gui_canvas::gesture::GestureOutcome::Cancelled`], arriving here as `escape_consumed` |
+| 2 | a **guide drag in flight** | [`pdfcer_gui_canvas::guides::cancel_drag`] | its return value: `true` when there was one |
+| 3a | a **measure pick**, a **markup vertex run**, a **text draft** or a **pending placement** in progress | [`pdfcer_gui_canvas::measure::escape`] / [`pdfcer_gui_canvas::markup::vertex::escape`] / [`pdfcer_gui_canvas::textedit::settle`] / [`crate::dialogs::placing`] | its return value: `true` when there was one. A run long enough to author and a text draft are **written**; the rest are discarded |
+| 3b | an **armed markup or measure tool** | [`pdfcer_gui_canvas::tool::disarm_markup`] / [`pdfcer_gui_canvas::tool::disarm_measure`] | its return value: `true` when there was one armed |
 | — | the **armed text tool** is deliberately **not** a claimant — see below | — | — |
-| 4 | an **armed region zoom** | [`crate::canvas::zoom::disarm_region_zoom`] | its return value: `true` when there was something to retire |
-| 5 | the **selection ladder**, or the **text selection** | [`crate::canvas::selection::SelectionState::escape`] / clearing [`crate::canvas::textsel::TextSelection`] | it is last, so it acts only when none above did |
+| 4 | an **armed region zoom** | [`pdfcer_gui_canvas::zoom::disarm_region_zoom`] | its return value: `true` when there was something to retire |
+| 5 | the **selection ladder**, or the **text selection** | [`pdfcer_gui_canvas::selection::SelectionState::escape`] / clearing [`pdfcer_gui_canvas::textsel::TextSelection`] | it is last, so it acts only when none above did |
 | 5b | a selected **markup, link or ce dimension**, or a selected **form field**: selections the ladder does not hold | `canvas::keys::escape_selection`, through `SelectionState::clear_annot` and `FieldAction::Select(None)` | acts only when the ladder reported `Nothing`, and traces `canvas-escape outcome=ClearedAnnotation` or `ClearedField` |
 
 ### Why the text selection shares rung 5 rather than taking a sixth
@@ -41,7 +41,7 @@ first"*, and rung 3 has two occupants that cannot both be present:
 The two occupants of rung 5 can both be present. In **Edit**, an operator
 can marquee some objects with the select tool, arm the text tool, sweep a
 line, and hold both selections at once —
-[`crate::canvas::textsel::takes_the_press`] gives a press its text meaning
+[`pdfcer_gui_canvas::textsel::takes_the_press`] gives a press its text meaning
 on a disjunction, not on the single `Capabilities::edit_content` flag that
 once made the two mutually exclusive by construction. `canvas::textsel` §3
 records that exclusivity as a matter of **precedence** now.
@@ -86,7 +86,7 @@ recorded here because its absence looks exactly like an omission.
 that promises a gesture which *writes to the document*, and a mis-armed pen is
 costly enough that the operator needs a universal way out of it. The text tool
 paints an I-beam and promises a selection; it authors nothing (see
-[`crate::canvas::tool::retire_forbidden`], which permits it in every mode for
+[`pdfcer_gui_canvas::tool::retire_forbidden`], which permits it in every mode for
 the same reason). Nothing about it needs an emergency exit.
 
 **What the rung would collide with.** Escape at rung 5 already means *clear
@@ -106,7 +106,7 @@ what ships — and it is also the answer that needs no code.
 
 The route out is the control that armed it: `view.tool_text` is a toggle, so
 pressing it again returns to the select tool
-([`crate::canvas::tool::toggle_text`]). That is the same *the button is
+([`pdfcer_gui_canvas::tool::toggle_text`]). That is the same *the button is
 pressed, so pressing it un-presses it* rule the four markup buttons follow —
 rung 3b is the **extra** affordance those tools get, not their only one.
 
@@ -136,8 +136,8 @@ A measure run commits directly rather than entering its placing click: that
 click would be a gesture in flight, and the next Escape would discard the
 ce dimension the first one had just kept.
 
-[`crate::canvas::measure::escape`] and
-[`crate::canvas::markup::vertex::escape`] share the rung rather than taking
+[`pdfcer_gui_canvas::measure::escape`] and
+[`pdfcer_gui_canvas::markup::vertex::escape`] share the rung rather than taking
 one each: a measure tool and a markup tool cannot both be armed, so this is
 one claimant expressed as two calls, the arrangement rung 3b uses for the two
 `disarm` functions. The vertex run takes the pen from [`Keys`] to author what
@@ -165,14 +165,14 @@ guard above is asked, `text_edit_focused` is already false and the key
 falls straight through to the selection ladder. One press would commit the
 draft *and* ascend a rung: exactly the double effect L1 forbids, and exactly
 the shape the `escape_consumed` flag was invented for one row down.
-[`crate::canvas::forms::escape_spent`] is the same report-rather-than-
+[`pdfcer_gui_canvas::forms::escape_spent`] is the same report-rather-than-
 re-derive contract, read once and cleared by the reading.
 
 ### Where the markup tool sits, and why the transience rule does not
 settle it
 
 Row 1 needed **no change at all**, and that is the first thing to notice: a
-markup band is a [`DragKind`](crate::canvas::gesture::DragKind), so a markup
+markup band is a [`DragKind`](pdfcer_gui_canvas::gesture::DragKind), so a markup
 drag in flight is already the *drag in flight* claimant, cancelled by the
 existing branch, with no new mechanism and no second rule. Abandoning it
 authors nothing — the annotation is only written by
@@ -191,7 +191,7 @@ row already makes in the paragraph below: *"there is no reading of that press
 under which they meant a zoom they armed earlier and have not used."* That
 is true here twice over, and the second reason is mechanical rather than a
 matter of intent — **while the markup tool is armed, the region zoom cannot
-be reached at all.** [`crate::canvas::gesture::press_kind`] gives an armed
+be reached at all.** [`pdfcer_gui_canvas::gesture::press_kind`] gives an armed
 markup tool the primary drag unconditionally, so the armed zoom is inert for
 as long as the pen is down. Spending the operator's Escape on retiring
 something inert, while they are looking at an armed Rectangle button that
@@ -213,7 +213,7 @@ An operator dragging a guide who presses Escape means the guide, and there
 is no reading of that press under which they meant a zoom they armed
 earlier and have not used.
 
-A guide drag also does **not** reach [`crate::canvas::gesture`] — see that
+A guide drag also does **not** reach [`pdfcer_gui_canvas::gesture`] — see that
 module's header for why: a drag that did would move a guide *and* the
 selection. So claimant 1 cannot speak for it, which is exactly why it needs
 a row of its own rather than folding into `escape_consumed`.
@@ -250,7 +250,7 @@ tests — a separate change with its own argument about chord precedence,
 not a consequence of this one. What the move already bought is the ribbon's
 Delete: `PdfcerApp::dispatch_token` can now read the selection, so
 `format.delete` raises the same action this does, from the same rule
-([`crate::canvas::deleting::subject`]).
+([`pdfcer_gui_canvas::deleting::subject`]).
 
 Backspace is bound alongside Delete because a laptop keyboard without a
 dedicated Delete key is the common case, and every editor accepts both.

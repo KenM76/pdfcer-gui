@@ -38,7 +38,7 @@ deliberately absent is a *gesture* that fills more than one entry.
 ## impossible to get wrong
 
 A trail is state that outlives a frame, and this codebase has a standing
-argument about that shape of state. [`crate::canvas::tool`]'s header makes it
+argument about that shape of state. [`pdfcer_gui_canvas::tool`]'s header makes it
 about the space bar: the obvious implementation — remember on key-down, restore
 on key-up — *"is the one that fails"*, because the restore step can be missed
 and the failure is **sticky**.
@@ -52,7 +52,7 @@ would begin with a segment jumping from wherever they last let go.
 
 So the trail is not cleared by an event. [`sync`] is called once per frame with
 the gesture machine's own answer to *"is a freehand markup drag in flight?"*
-([`crate::canvas::gesture::GestureState::active`]), and the trail exists
+([`pdfcer_gui_canvas::gesture::GestureState::active`]), and the trail exists
 exactly while that answer is yes. Every one of the four endings is covered by
 the same line, because all four make `active()` answer `None` — there is no
 restore step to miss, and a dropped frame costs nothing.
@@ -212,7 +212,7 @@ preview would be the only place it existed. **No minimum-step filter in screen
 space**, either: it would make the captured detail depend on the magnification
 at the moment of drawing, so the same gesture at 8× and at 0.5× would author
 different geometry — the zoom-dependence
-[`crate::canvas::mapping`]'s header exists to keep out of this crate.
+[`pdfcer_gui_canvas::mapping`]'s header exists to keep out of this crate.
 
 ## Item notes
 
@@ -377,7 +377,7 @@ deviation bound, by [`tests::the_measured_retention_at_the_shipped_tolerance`].
 ### `fn sync`
 
 Called once per frame from `canvas::interact` with
-[`crate::canvas::gesture::GestureState::active`]'s answer. Every way a drag can
+[`pdfcer_gui_canvas::gesture::GestureState::active`]'s answer. Every way a drag can
 end — released, Escaped, interrupted by focus loss, interrupted by the space
 bar borrowing the hand — makes that answer `None`, so all four are handled by
 this one comparison and none of them needs a hook of its own.
@@ -388,12 +388,12 @@ The early return is what makes it free: on every frame nobody is drawing on,
 ### `struct Stroke`
 
 A struct rather than seven parameters, and not merely to satisfy a lint —
-[`crate::canvas::measure::Pick`] is the precedent and its own docs carry the
+[`pdfcer_gui_canvas::measure::Pick`] is the precedent and its own docs carry the
 argument, which applies here word for word: the fields that describe *where
 this frame's pointer is* are only meaningful together, and a call site that
 had six of them and reached for the seventh from somewhere else would be
 resolving a stroke against a page it did not come from — the class of defect
-[`crate::canvas::mapping`]'s header exists to make unavailable.
+[`pdfcer_gui_canvas::mapping`]'s header exists to make unavailable.
 
 The `ctx` is in here for a reason of its own: it is where the trail lives
 (§2), so a caller that supplied a *different* context from the one the
@@ -412,7 +412,7 @@ and rule 4 says the affordance has to describe that rather than the raw input.
 
 # Why `from` is appended and not merely used as an anchor
 
-[`crate::canvas::gesture::PointerFrame::press_origin`] exists because
+[`pdfcer_gui_canvas::gesture::PointerFrame::press_origin`] exists because
 `drag_started` fires only once the pointer has travelled far enough for `egui`
 to call the interaction a drag — **measured at 94 page points on an A1 sheet
 at 0.21× zoom**. For a band that offset moved a corner; for a stroke it would
