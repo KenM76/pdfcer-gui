@@ -110,6 +110,11 @@ import os
 import re
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # Both roots, for `check-orphan-docs.py`'s stated reason: `tools/ui-verify/` is
 # source too, and a gate that silently reads 77% of the tree prints a file count
 # that looks complete. It declares no regions today — it consumes them — but

@@ -1,7 +1,7 @@
 //! The **Edit** tab — *what am I changing about content that is already
 //! there?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/edit.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/edit.md`.
 
 use super::{command, group, large};
 use egui_shell::manifest::{Item, Tab};

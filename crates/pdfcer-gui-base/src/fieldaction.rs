@@ -26,7 +26,7 @@ pub enum FieldAction {
     Edit(crate::formedit::FormEdit),
     /// **The operator clicked a form field on the page, or clicked away.**
     ///
-    /// Raised by `crate::canvas::forms`'s selection surface in Edit mode.
+    /// Raised by `pdfcer_gui_canvas::forms`'s selection surface in Edit mode.
     /// `None` clears — a click on empty paper — which is a real event and not
     /// a no-op: a properties panel that will not let go is worse than an empty
     /// one, because its contents look current.
@@ -241,7 +241,7 @@ pub enum FieldAction {
     },
     /// **Move one widget of a field by a page-space delta.**
     ///
-    /// Raised by `crate::canvas::widgetdrag` on the release of a drag, and by
+    /// Raised by `pdfcer_gui_canvas::widgetdrag` on the release of a drag, and by
     /// nothing else.
     ///
     /// # Why not `Action::MoveAnnotation`, when a widget IS an annotation

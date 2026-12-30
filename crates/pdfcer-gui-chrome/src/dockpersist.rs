@@ -4,7 +4,7 @@
 //! deliberately does **not** do is decide *where* the file lives or *when*
 //! it is written. Its own header says so in as many words:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/dockpersist.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/dockpersist.md`.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

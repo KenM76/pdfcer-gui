@@ -253,6 +253,11 @@ import pathlib
 import re
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # ★ Assembled from `chr()` rather than written inline, and deliberately: the
 # defect mechanism 4 catches is a backslash that did not survive a patch
 # script's quoting, and a gate written the way the bug was written is a gate

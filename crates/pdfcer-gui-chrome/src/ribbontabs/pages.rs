@@ -1,6 +1,6 @@
 //! The **Pages** tab — *what am I doing to the set of pages?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/pages.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/pages.md`.
 
 use super::{command, group, icon_only, large};
 use egui_shell::manifest::Tab;

@@ -8,7 +8,7 @@
 //! Navigate on the View tab are one group in two places, and two spellings of
 //! one caption is how two surfaces start disagreeing about what a group is.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/text/rail.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/text/rail.md`.
 
 /// What a **pinned** row means — shown in its hover at the rail's floor.
 #[must_use]

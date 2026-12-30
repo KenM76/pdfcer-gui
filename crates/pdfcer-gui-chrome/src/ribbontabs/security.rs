@@ -1,7 +1,7 @@
 //! The **Security** tab — *who may open, change or trust this file, and what
 //! must never leave it?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/security.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/security.md`.
 
 use super::{command, group, large};
 use egui_shell::manifest::Tab;

@@ -1,7 +1,7 @@
 //! **The optional capabilities pdfcer hands to every context menu**, and
 //! the account of why each one exists.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/menus_wiring.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/menus_wiring.md`.
 
 use egui_shell::menu::ContextMenu;
 use egui_shell::{CommandRegistry, ConditionSet, HandlerToken};

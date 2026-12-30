@@ -3,8 +3,6 @@
 //! The region is the snapshot box: one rectangle on one page. These strings
 //! belong to the Tool Options block that offers its commands, to the status
 //! sentences those commands leave, and to the Redact outside window.
-//!
-//! Design and rationale: `docs/modules/pdfcer-gui-redact/text/region.md`.
 
 /// The block's heading in Tool Options.
 #[must_use]

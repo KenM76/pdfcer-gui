@@ -1,6 +1,6 @@
 //! # `measure::kind` — which dimensioning tool is armed
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/measure/kind.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/kind.md`.
 
 /// **Which dimensioning tool is armed.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

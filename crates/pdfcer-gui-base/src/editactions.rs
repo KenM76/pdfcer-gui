@@ -496,7 +496,7 @@ pub enum DimensionAction {
 
     /// **Move one vertex of a perimeter ce dimension**, re-measuring it.
     ///
-    /// Raised by `crate::canvas::dimdrag::drag_vertex` on the release of a
+    /// Raised by `pdfcer_gui_canvas::dimdrag::drag_vertex` on the release of a
     /// corner drag. The operator's ask: *"I want to be able to edit the
     /// endpoints of the lines to adjust the shape."*
     ///
@@ -536,7 +536,7 @@ pub enum DimensionAction {
     /// > *"I also can't edit or delete nodes of a markup shape once it is
     /// > drawn."*
     ///
-    /// Raised by `crate::canvas::dimdrag::count_edit` on the release of a
+    /// Raised by `pdfcer_gui_canvas::dimdrag::count_edit` on the release of a
     /// Ctrl-drag from a corner handle with the Points tool armed, and by
     /// nothing else.
     ///
@@ -583,7 +583,7 @@ pub enum DimensionAction {
     /// **Take a corner off a perimeter ce dimension** — the other half of *"or
     /// delete nodes"*.
     ///
-    /// Raised by `crate::canvas::dimdrag::count_edit` on the release of a
+    /// Raised by `pdfcer_gui_canvas::dimdrag::count_edit` on the release of a
     /// Ctrl+Shift-drag from a corner handle with the Points tool armed, and by
     /// nothing else.
     ///
@@ -618,7 +618,7 @@ pub enum DimensionAction {
 
     /// **Say, in words, why a corner could not be added or taken away.**
     ///
-    /// Raised by `crate::canvas::dimdrag::count_edit` on the release frame of a
+    /// Raised by `pdfcer_gui_canvas::dimdrag::count_edit` on the release frame of a
     /// count-editing drag whose preflight refused. It edits nothing and is not
     /// an edit — no funnel, no epoch, no undo entry — and that is the whole
     /// point of it.
@@ -655,7 +655,7 @@ pub enum DimensionAction {
     /// **Place a ce dimension** — where its line stands off the geometry, and
     /// where its number sits along that line.
     ///
-    /// Raised by `crate::canvas::dimdrag` on the release of a drag, and by
+    /// Raised by `pdfcer_gui_canvas::dimdrag` on the release of a drag, and by
     /// nothing else. There is no panel control for these two numbers and that
     /// is deliberate: they are a position, and a position is set by putting it
     /// somewhere, not by typing two scalars whose frame the operator would have

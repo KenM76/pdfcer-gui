@@ -116,6 +116,11 @@ import re
 import sys
 import tempfile
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 

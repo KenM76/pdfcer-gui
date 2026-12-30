@@ -354,7 +354,7 @@ fn finish(
         // the frame the page arrives.
         //
         // **Resolved to the thread ROOT first.**
-        // `crate::canvas::notepopup` draws a window for a
+        // `pdfcer_gui_canvas::notepopup` draws a window for a
         // comment and lists that comment's replies inside it; it draws none for
         // a reply, because `add_reply` places a reply on its **parent's own
         // `/Rect`** and a bubble for it would sit on top of — and make
@@ -404,7 +404,7 @@ struct RowSink<'a> {
     /// **What a Go to press asks for** — the page, and the annotation on it.
     ///
     /// The id travels beside the page because navigating is only half the
-    /// gesture: `crate::canvas::notepopup` opens that comment's pop-up when
+    /// gesture: `pdfcer_gui_canvas::notepopup` opens that comment's pop-up when
     /// the page arrives, so the reviewer lands on the sheet with the words in
     /// front of them rather than with six clouds to choose between. `None`
     /// where the annotation has no object id — a malformed direct dictionary,

@@ -75,7 +75,7 @@ pub const THREE_TEXT_FIELDS: &str = "three-text-fields.pdf";
 
 /// One page carrying the same words at 0°, 90°, 180°, 270° and 30° — the page
 /// `canvas::textsel`'s §8 rules are asserted on. See
-/// [`crate::canvas::textsel::fixture`] for what each string is for and why it
+/// [`pdfcer_gui_canvas::textsel::fixture`] for what each string is for and why it
 /// is set in capitals.
 pub const ROTATED_TEXT: &str = "rotated-text.pdf";
 /// Four optional-content groups: 4 and 7 on by default, 5 and 6 off.

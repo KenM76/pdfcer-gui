@@ -8,7 +8,7 @@ pub enum AnnotAction {
     /// **Move a markup annotation by a page-space delta**, as one undoable
     /// command.
     ///
-    /// Raised by `crate::canvas::annotdrag` on the release of a drag, and by
+    /// Raised by `pdfcer_gui_canvas::annotdrag` on the release of a drag, and by
     /// nothing else. **That module's header is the argument** for why this
     /// carries a delta rather than a new rectangle, and it is not repeated
     /// here: a `/Rect` names only the half of a move a renderer can see, and
@@ -74,7 +74,7 @@ pub enum AnnotAction {
     /// **Scale a markup annotation about an anchor**, as one undoable
     /// command. `OPERATOR_REQUESTS.md` **O51**.
     ///
-    /// Raised by `crate::canvas::resizing` on the release of a grip drag, and
+    /// Raised by `pdfcer_gui_canvas::resizing` on the release of a grip drag, and
     /// by nothing else. **Anchor plus FACTORS, not a target rectangle** — the
     /// shape this shell asked the engine for so it would match
     /// `transform_objects`, and the argument is at that call site.
@@ -108,7 +108,7 @@ pub enum AnnotAction {
     RotateMany(crate::annotmany::RotateMany),
     /// **Turn a markup annotation about a pivot**, as one undoable command.
     ///
-    /// Raised by `crate::canvas::rotating` on the release of a rotate-handle
+    /// Raised by `pdfcer_gui_canvas::rotating` on the release of a rotate-handle
     /// drag, and by nothing else.
     ///
     /// # Why there is no options type, unlike [`Self::Resize`]
@@ -200,7 +200,7 @@ pub enum AnnotAction {
     },
     /// **Turn a ce dimension about a pivot**, as one undoable command.
     ///
-    /// Raised by `crate::canvas::rotating` on the release of a rotate-handle
+    /// Raised by `pdfcer_gui_canvas::rotating` on the release of a rotate-handle
     /// drag over a selected ce dimension, and by nothing else.
     ///
     /// # A separate variant, because [`Self::Rotate`] REFUSES a dimension
@@ -458,13 +458,13 @@ pub enum AnnotAction {
     /// changed, and a document that reports itself modified after a session in
     /// which they altered nothing.
     ///
-    /// So `crate::canvas::notepopup::open` keeps on owning what is *showing*
+    /// So `pdfcer_gui_canvas::notepopup::open` keeps on owning what is *showing*
     /// — per-document interface state, no undo, no dirty flag — and this
     /// variant exists for the separate, deliberate act of saying **"and record
     /// that in the file, for whoever opens it next."** One press, one undo
     /// entry, and the entry is honest because the operator asked for it.
     ///
-    /// `crate::canvas::markup::swatch`'s header makes the same argument from
+    /// `pdfcer_gui_canvas::markup::swatch`'s header makes the same argument from
     /// the other side and reaches the opposite conclusion for its own case:
     /// setting a pen colour *"has no undo, it raises no `Action`"* because it
     /// touches no document. The rule both obey is that **the undo log records
@@ -500,7 +500,7 @@ pub enum AnnotAction {
     /// **Move one node of a markup shape** by a page-space delta, as one
     /// undoable command. `EditSession::move_annotation_vertex`.
     ///
-    /// Raised by `crate::canvas::annotnodes` on the release of a node drag, and
+    /// Raised by `pdfcer_gui_canvas::annotnodes` on the release of a node drag, and
     /// by nothing else.
     ///
     /// A **delta**, not a destination, and it is the same choice
@@ -588,7 +588,7 @@ pub enum AnnotAction {
     /// delta, as one undoable command. `EditSession::move_ink_point`, reached
     /// through `reshape_ink` so `/M` can be stamped.
     ///
-    /// Raised by `crate::canvas::annotnodes` on the release of a node drag on
+    /// Raised by `pdfcer_gui_canvas::annotnodes` on the release of a node drag on
     /// an `/Ink`, and by nothing else.
     ///
     /// A **delta**, not a destination — [`Self::MoveNode`]'s argument, and

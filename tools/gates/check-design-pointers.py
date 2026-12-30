@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check-design-pointers.py — every `Design and rationale:` pointer resolves.
 
-A module header in a `tools/<crate>/` crate names its design document as
+A module header in a `crates/<crate>/` or `tools/<crate>/` crate names its design document as
 ``Design and rationale: `docs/modules/<crate>/<module>.md` ``. Moving a module
 to another crate, or renaming it, leaves the pointer naming a file that does
 not exist, and nothing else reads these lines: the header goes on citing a
@@ -9,8 +9,9 @@ document nobody can open. This gate fails on any pointer whose path, taken
 from the repository root, is not a file. A pointer wrapped onto the next
 comment line is read there.
 
-Scope: production and test `.rs` under every `tools/*/` crate (the ui-verify
-harness and its crates). `crates/` is not in scope.
+Scope: production and test `.rs` under every crate with a manifest directly
+under `crates/` or `tools/` (the application crates, the ui-verify harness and
+theirs), found by glob so a new crate cannot be skipped.
 
 Usage: check-design-pointers.py [--root DIR] [--self-test]
 Exit 0 clean, 1 on a dangling pointer.
@@ -27,8 +28,9 @@ SKIP = {"target", ".git", ".claude", "__pycache__"}
 
 
 def pointers(root: Path):
-    """`(file, line, path)` for every pointer under `tools/*/` crates."""
-    for manifest in sorted((root / "tools").glob("*/Cargo.toml")):
+    """`(file, line, path)` for every pointer under `crates/*/` and `tools/*/` crates."""
+    manifests = [m for d in ("crates", "tools") for m in (root / d).glob("*/Cargo.toml")]
+    for manifest in sorted(manifests):
         for path in sorted(manifest.parent.rglob("*.rs")):
             if any(p in SKIP for p in path.relative_to(root).parts):
                 continue
@@ -44,7 +46,8 @@ def dangling(root: Path) -> list[str]:
 
 def self_test() -> int:
     """A resolving pointer, a wrapped one, a dangling one, a dangling wrapped
-    one, and one outside any crate: exactly the two dangling are found."""
+    one, one outside any crate, and a dangling one in a `crates/` crate:
+    exactly the three dangling are found."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "docs").mkdir()
@@ -57,8 +60,12 @@ def self_test() -> int:
         (src / "gone.rs").write_text("//! Design and rationale: `docs/gone.md`.\n")
         (src / "gonewrap.rs").write_text("/// x Design and rationale:\n/// docs/gw.md\n")
         (root / "tools" / "loose.rs").write_text("//! Design and rationale: `docs/x.md`.\n")
+        app = root / "crates" / "c" / "src"
+        app.mkdir(parents=True)
+        (root / "crates" / "c" / "Cargo.toml").write_text("[package]\n")
+        (app / "gone.rs").write_text("//! Design and rationale: `docs/c.md`.\n")
         found = sorted(d.split(":")[0] for d in dangling(root))
-    want = ["tools/t/src/gone.rs", "tools/t/src/gonewrap.rs"]
+    want = ["crates/c/src/gone.rs", "tools/t/src/gone.rs", "tools/t/src/gonewrap.rs"]
     ok = found == want
     if not ok:
         print(f"self-test: wanted {want}, found {found}")

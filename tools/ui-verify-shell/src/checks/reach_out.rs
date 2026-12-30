@@ -84,7 +84,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let Some(scan) = trace.last(SCAN) else {
         return Ok(Some(format!(
             "opening {FIXTURE} produced no `{SCAN}` line, so the shell never asked the engine \
-             what this document reaches for. `app::reachout::scan` runs once in `lifecycle::adopt`; \
+             what this document reaches for. `pdfcer_gui_outward::reachout::scan` runs once per open \
+             (`app::opennotes::disclose`, from `lifecycle::adopt`); \
              either it is not called or the open failed. Trace: {}",
             session.trace_path().display()
         )));

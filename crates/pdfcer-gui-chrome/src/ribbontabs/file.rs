@@ -1,7 +1,7 @@
 //! The **File** tab — *what do I do with the file as a whole, or with
 //! pdfcer itself?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/file.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/file.md`.
 
 use super::{command, group, large};
 use egui_shell::manifest::{Item, Tab};

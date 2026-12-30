@@ -7,7 +7,7 @@
 //! turn a path `d` attribute into pixels, how not to do it twice, and how to
 //! report the one thing it cannot draw.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/icons/mod.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-icons/lib.md`.
 
 #![forbid(unsafe_code)]
 

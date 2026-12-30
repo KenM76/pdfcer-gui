@@ -1,7 +1,7 @@
 //! The texture cache behind a continuous strip: the rasters for the pages
 //! on screen other than the current one, under a texel budget.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui/render/strip.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-base/renderstrip.md`.
 
 use crate::raster::PageTexture;
 use crate::renderworker::RenderKey;

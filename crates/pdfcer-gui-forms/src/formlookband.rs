@@ -7,7 +7,7 @@
 //! setting: no command and no undo entry; `prefs::formstyle` keeps it across
 //! sessions.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/formlookband.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-forms/formlookband.md`.
 
 use egui::Ui;
 use pdfcer_annot::style::BorderStyle;

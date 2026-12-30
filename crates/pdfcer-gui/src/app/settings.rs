@@ -17,6 +17,33 @@ use pdfcer_text::text_extract::ExtractOptions;
 mod tests {
     use super::*;
 
+    /// Every `crates/pdfcer-gui*/src` directory, by listing rather than by
+    /// name, so a new crate is swept the day it exists. Asserts the listing
+    /// found this crate and base: an empty sweep passes every check.
+    fn gui_crate_srcs() -> Vec<std::path::PathBuf> {
+        let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut out: Vec<_> = std::fs::read_dir(&crates)
+            .expect("the crates directory")
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|d| {
+                d.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("pdfcer-gui"))
+            })
+            .map(|d| d.join("src"))
+            .filter(|src| src.is_dir())
+            .collect();
+        out.sort();
+        for want in ["pdfcer-gui/src", "pdfcer-gui-base/src"] {
+            assert!(
+                out.iter().any(|d| d.ends_with(want)),
+                "the crate listing under {} did not find {want}",
+                crates.display()
+            );
+        }
+        out
+    }
+
     /// **A fresh install opens on *Match other PDF viewers*.**
     #[test]
     fn a_fresh_install_matches_other_viewers() {
@@ -463,26 +490,11 @@ mod tests {
         }
 
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
-        let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
-        let forms = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-forms/src");
         let canvas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-canvas/src");
-        let panels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-panels/src");
-        let statusbar = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-statusbar/src");
-        let chrome = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-chrome/src");
-        let outward = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-outward/src");
-        assert!(root.is_dir(), "cannot find src at {}", root.display());
-        assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
-        walk(&root, &mut violations);
-        walk(&base, &mut violations);
-        walk(&print, &mut violations);
-        walk(&forms, &mut violations);
-        walk(&canvas, &mut violations);
-        walk(&panels, &mut violations);
-        walk(&statusbar, &mut violations);
-        walk(&chrome, &mut violations);
-        walk(&outward, &mut violations);
+        for src in gui_crate_srcs() {
+            walk(&src, &mut violations);
+        }
 
         // Calibrate the exemption before trusting the emptiness below.
         //
@@ -688,24 +700,12 @@ mod tests {
             }
         }
 
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
-        let canvas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-canvas/src");
-        let panels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-panels/src");
-        let statusbar = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-statusbar/src");
-        let chrome = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-chrome/src");
-        let outward = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-outward/src");
-        assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
-        walk(&root, &mut violations);
-        walk(&base, &mut violations);
-        walk(&print, &mut violations);
-        walk(&canvas, &mut violations);
-        walk(&panels, &mut violations);
-        walk(&statusbar, &mut violations);
-        walk(&chrome, &mut violations);
-        walk(&outward, &mut violations);
+        for src in gui_crate_srcs() {
+            walk(&src, &mut violations);
+        }
         assert!(
             violations.is_empty(),
             "`stroke_display` or `subpixel_culling` is set outside the canvas worker. The \

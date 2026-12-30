@@ -7,9 +7,11 @@ and when `check-verb-coverage.sh` fails.
 
 ## The instrument
 
-`tools/verb-coverage.py` parses `impl EditSession` out of the **locked**
-revision of `crates/pdfcer-core/src/edit.rs`, takes every `pub fn`, and searches
-`crates/pdfcer-gui/src` for a call-shaped occurrence of each name.
+`tools/verb-coverage.py` parses every `impl EditSession` in the engine crates at
+the **locked** revision, plus the inherent impls of each handle type an
+`EditSession` method returns (`Name<'_>`), takes every `pub fn`, and searches
+every `crates/pdfcer-gui*/src` for a call-shaped occurrence of each name. A run
+that finds no verbs at all fails the gate; it does not pass it.
 
 ```
 python tools/verb-coverage.py            # the uncalled verbs, one per line
@@ -115,6 +117,19 @@ does exactly that — so the fold is never the reason to reach for a cut verb.
 | `delete_dimension` | `delete_annotation` **routes** a ce dimension to it, so a front end needs no `match`: a `/PieceInfo` sidecar record backs the dimension, and leaving it would keep a record the annotation no longer supports. `format.delete` and the canvas Delete key reach it through `pdfcer_gui_annots::delete`. One consequence worth knowing: a delegated route runs the **destination's** gate, and `delete_dimension` keeps the strict one because it also rewrites the catalog sidecar — so on a `/P 3` document a ce dimension is refused while every other annotation deletes. That is the standard's answer, delivered by the funnel's decline channel. |
 | `move_dimension` | Declined for the drag on the engine's own instruction, with the two-row table at `pdfcer-gui-measure/src/dimdrag.rs:16`. Dragging a ce dimension is `place_dimension`, which writes `offset` and `text_along` only, so **no drag, however far, can alter the printed number**; `move_dimension` translates the measured points and would take the ce dimension off the feature it annotates. **The residual, named rather than left inside a half-promise:** nothing in this shell translates a ce dimension's measured points, so a ce dimension does not travel with page objects moved under it. Whoever builds the *move the ce dimension with the geometry* gesture should correct `dimdrag.rs`'s closing sentence in the same commit. |
 | `new_dimension_preview` | Superseded here by its page-aware twin: every placing preview goes through `new_dimension_preview_on`, which applies the page's `/UserUnit`. Calling the plain form would show box units on a scaled-unit page. |
+
+### Builders and plumbing on handle types
+
+The instrument takes every `pub fn` of a handle type's inherent impl, so it
+also lists methods that are constructors or helpers of that type and no
+operator-visible capability.
+
+| Verb | Why nothing calls it |
+|---|---|
+| `clone_view` | `DocumentView::clone_view`, a manual copy of a read view that carries its `StreamSource` through. The engine's page operations use it to put one view into a slice twice; this shell never builds a `DocumentView` by hand, it receives one from the session. No operator capability. |
+| `with_source` | A constructor-with-a-source on three unrelated types: `DocumentView::with_source` (the general view constructor behind `EditSession::view`), `ResubsetFonts::with_source` and the XFA face-source constructor. This shell reaches the font cut through `ResubsetFonts::new(&GLYPH_ZERO_RESUBSETTER)`, which already binds its cutter, and never builds a view or an XFA face source. Builder plumbing. |
+| `find_or_create_group_with` | `DimensionsMut::find_or_create_group_with`, the by-name group match a pasted ce dimension runs. The engine calls it inside `paste_objects` (`paste_dimension`); this shell reaches it through `paste_objects` in `pdfcer-gui-canvas/src/annotclip`, so no second caller is wanted. The behaviour it names, the destination's group wins and the pasted ce dimension is measured at the destination's scale, is the engine's. Whether the shell discloses that on the status line is a question about `paste_objects`' outcome, not this verb. |
+| `reported` | `DimensionsMut::reported`, which stores a dimension verb's anchor report beside its outcome so `last_anchor_resolutions` can return it. It is the engine's own bookkeeping inside the ce dimension verbs; the shell reads the result through `last_anchor_resolutions` in `app/actions/funnel`. |
 
 ### Guards the engine already owns
 
@@ -271,7 +286,7 @@ so no gate holds them; this table is their register.
 | `free_text_note_preview`, `resize_annotations_preview`, `rotate_annotations_preview`, `markup_snap_geometry`, `dimension_for_annotation`, `anchor_dependents`, `centre_mark_host` | **Not reached.** Previews and reads the GUI has no caller for: the text box retype preview is parked as O475; the many-selection resize/rotate previews and the anchor reads have none. |
 | `add_svg`, `add_emf`, `deskew_image`, `paste_fields_each`, `transform_objects_each_in_form`, `group_annotations`, `coalesce_last_same`, `to_print_ready_bytes` | **Not reached.** The operator routes use the sibling spellings: `add_svg_on_layer` / `add_svg_stamp`, `add_emf_on_layer` / `add_emf_stamp`, `deskew_image_with`, `paste_fields`, `transform_objects_in_form`, `merge_annotation_groups`, `coalesce_last`, `to_print_ready_bytes_with_layers`. |
 | `checkpoint`, `rollback`, `snapshot` | **Not reached.** Session checkpoints; the shell's undo is the engine's undo stack. |
-| `convert_to_pdfa`, `convert_to_pdfa_using`, `decorate_for_print`, `decorated_for_print`, `materialize_xfa` | **Not reached.** No PDF/A conversion, print-decoration or plain XFA materialize command. Preflight calls the free function `validate_pdfua`, not the session verb. |
+| `pdfa`, `convert_to_pdfa`, `convert_to_pdfa_using`, `decorate_for_print`, `decorated_for_print`, `materialize_xfa` | **Not reached, a real gap.** `pdfa` is the `output_mut().pdfa()` accessor of the PDF/A conversion handle (`PdfaMut`), and every conversion verb sits behind it, so it is unreached because the capability is: this is not plumbing. Tracked as the *PDF/A conversion* row of `ENGINE_BACKLOG.md` (O458, wanted, held by the operator hold). No PDF/A conversion, print-decoration or plain XFA materialize command. Preflight calls the free function `validate_pdfua`, not the session verb. |
 | `validate_pdfua`, `fix_pdfua`, `mark_untagged_as_artifacts`, `set_pdfua_tab_order`, `write_pdfua_identification`, `document_language`, `set_document_language`, `set_display_doc_title`, `xmp_sync`, `set_xmp_sync` | **Not reached.** The PDF/UA fix-up and document-language verbs have no command. |
 
 ## Surface rules that no verb row carries

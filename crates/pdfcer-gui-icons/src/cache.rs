@@ -5,7 +5,7 @@
 //! [`egui::TextureHandle`] per [`CacheKey`], so nothing is rasterized twice
 //! unless the display scale changes or a control becomes selected.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/icons/cache.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-icons/cache.md`.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

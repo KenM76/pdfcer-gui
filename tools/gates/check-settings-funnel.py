@@ -128,6 +128,11 @@ import re
 import subprocess
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import engine_path  # noqa: E402

@@ -2,7 +2,7 @@
 //!
 //! `OPERATOR_REQUESTS.md` **O123** part 7, his words:
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/railmanifest.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/railmanifest.md`.
 
 use egui_shell::manifest::{Item, RailFold, RailGroup};
 

@@ -41,4 +41,6 @@ pdfcer-vector.workspace = true
 svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import"]
 
 [dev-dependencies]
+# The row-width tests measure real glyphs; alone, egui carries no font.
+egui = { workspace = true, features = ["default_fonts"] }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

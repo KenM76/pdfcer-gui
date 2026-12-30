@@ -6,7 +6,7 @@
 //! decision below is therefore made here for the first time and written
 //! down.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/recentfiles.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/recentfiles.md`.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

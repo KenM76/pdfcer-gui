@@ -1,6 +1,6 @@
 //! The **Tools** tab — *what do I run across files, or configure once?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/tools.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/tools.md`.
 
 use super::{command, group, large};
 use egui_shell::manifest::Tab;

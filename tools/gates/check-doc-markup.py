@@ -125,6 +125,11 @@ import os
 import subprocess
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # The backslash is never written literally in this file. It has broken a patch
 # script in this project more than once, and a gate about invisible characters
 # should not contain one.

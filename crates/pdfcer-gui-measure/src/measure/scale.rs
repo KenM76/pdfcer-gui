@@ -6,7 +6,7 @@
 //! machines and [`super::state`] for the tool-entry container. The reasoning
 //! below is the original's, carried across intact.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/measure/scale.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/scale.md`.
 
 use pdfcer_dimension::{
     FractionMode, LengthParseError, NumberFormat, ScaleEntry, ScalePreview, ScaleState, Unit,

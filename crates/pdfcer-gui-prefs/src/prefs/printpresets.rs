@@ -7,8 +7,6 @@
 //! the settings folder, is always searched first and is where new presets are
 //! saved; `print_preset_folder` (repeated, in search order) names the extra
 //! folders. A name found in two folders lists once, from the first.
-//!
-//! Design and rationale: `docs/modules/pdfcer-gui-prefs/prefs/printpresets.md`.
 
 use std::path::{Path, PathBuf};
 

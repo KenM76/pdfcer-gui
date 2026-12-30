@@ -4,7 +4,7 @@
 //! permanent vertical strip down the left dock's outer edge: the panel tabs,
 //! the navigate selectors, the selection controls, rotate.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/rail.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/rail.md`.
 
 use egui::{Align, Layout, Sense, Vec2};
 use egui_shell::commands::{Command, CommandRegistry, ConditionSet, HandlerToken};

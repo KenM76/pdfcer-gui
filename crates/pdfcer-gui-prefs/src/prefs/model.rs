@@ -165,9 +165,9 @@ pub struct Prefs {
     /// says nothing about pdfcer's confidence.
     ///
     /// The live copy the painter reads is in [`egui::Context`] memory —
-    /// `crate::canvas::ocrlayer::colour` — and `crate::app::frame` mirrors
+    /// `pdfcer_gui_canvas::ocrlayer::colour` — and `crate::app::frame` mirrors
     /// this into it once a frame, in that direction only. Two homes for the
-    /// reason `crate::canvas::chunks` has two: the painter is handed a context
+    /// reason `pdfcer_gui_canvas::chunks` has two: the painter is handed a context
     /// and nothing else.
     pub ocr_layer_colour: [u8; 3],
     /// File ▸ Straighten scans' least confidence to turn a page, percent
@@ -298,7 +298,7 @@ pub struct Prefs {
     /// **Are the chunk boxes drawn on a selected text block?** —
     /// `OPERATOR_REQUESTS.md` **O215**.
     ///
-    /// The persisted half of [`crate::canvas::chunks`]; the live value lives in
+    /// The persisted half of [`pdfcer_gui_canvas::chunks`]; the live value lives in
     /// `egui::Memory` for [`Self::smart_select`]'s reason, and this is where it
     /// survives a restart.
     ///

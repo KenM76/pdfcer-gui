@@ -74,7 +74,7 @@ pub struct SessionModel {
 ///    `extract_document_view` — and it exists for exactly this consumer: its
 ///    own doc comment names *"the GUI's in-place text-edit model and Copy
 ///    Text"*. A selection is a range on **one** page (see
-///    `crate::canvas::textsel`'s header §4 on why it does not cross pages), so
+///    `pdfcer_gui_canvas::textsel`'s header §4 on why it does not cross pages), so
 ///    the whole-document walk is not merely expensive here, it is answering a
 ///    question nobody asked.
 /// 2. **Keyed on `(page, edit epoch)`**, exactly as [`PageObjectCache`] is, so

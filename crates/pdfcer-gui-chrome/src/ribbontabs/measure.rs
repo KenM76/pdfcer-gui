@@ -1,6 +1,6 @@
 //! The **Measure** tab — *what am I measuring, and in what units?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/measure.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/measure.md`.
 
 use super::{command, group, large};
 use egui_shell::manifest::Tab;

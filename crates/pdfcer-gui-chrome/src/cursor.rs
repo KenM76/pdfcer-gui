@@ -4,7 +4,7 @@
 //! > *"The crosshairs when over the canvas are white making it hard to see
 //! > them."*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/cursor.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/cursor.md`.
 
 use std::sync::{Arc, Mutex, OnceLock};
 

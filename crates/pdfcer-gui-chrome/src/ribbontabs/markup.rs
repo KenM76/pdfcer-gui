@@ -1,6 +1,6 @@
 //! The **Markup** tab — *what am I adding for someone else to read?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/markup.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/markup.md`.
 
 use super::{command, group, icon_only, large};
 use egui_shell::manifest::{Item, Tab};

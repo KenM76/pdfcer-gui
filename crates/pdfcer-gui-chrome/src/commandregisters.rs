@@ -29,7 +29,7 @@
 //! paths. That is the shape every one of this crate's data-and-rule splits
 //! has taken.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/commandregisters.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/commandregisters.md`.
 
 // ===========================================================================
 // PLANNED

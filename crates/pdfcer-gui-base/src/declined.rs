@@ -17,7 +17,7 @@ pub use fresh::History;
 pub enum Declined {
     /// Nothing on the page resolved to a box to frame.
     ///
-    /// `ZoomOutcome::NoBounds`, which `crate::canvas::zoom` raises for three
+    /// `ZoomOutcome::NoBounds`, which `pdfcer_gui_canvas::zoom` raises for three
     /// situations it rules are one from the operator's side — nothing
     /// selected, the selection on another page, or a selection that no longer
     /// resolves after an edit.

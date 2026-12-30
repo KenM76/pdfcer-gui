@@ -3,8 +3,6 @@
 //! The region is the snapshot box ([`crate::snapshotbox::SnapshotBox`]): one
 //! rectangle on one page, in PDF user space. Each action carries the region
 //! already resolved, so applying one reads no view state.
-//!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/regionaction.md`.
 
 use pdfcer_forms::annot_author::RedactAppearance;
 use pdfcer_model::page_tree::Rect;

@@ -211,7 +211,7 @@ pub enum VectorAction {
     /// §9.4.2: a following run with no positioning operator of its own starts
     /// wherever this one ends, so excising this one **slides it**. The engine
     /// refuses with `DeleteWouldMoveNextRun`, and
-    /// `crate::canvas::deleting` asks the identical question ahead of the
+    /// `pdfcer_gui_canvas::deleting` asks the identical question ahead of the
     /// press through `ObjectModelProvider::text_line_delete_would_move_next` —
     /// R83 — so the operator gets the remedy (*delete the later label first*)
     /// instead of a cause-less decline. This variant is therefore never raised
@@ -448,7 +448,7 @@ pub enum VectorAction {
     /// with no positioning operator of its own starts wherever the previous one
     /// ended, so there is no operand to rewrite; and a run whose SUCCESSOR is
     /// in that state cannot move without dragging the successor along.
-    /// `crate::canvas::moving::eligible` asks
+    /// `pdfcer_gui_canvas::moving::eligible` asks
     /// `ObjectModelProvider::text_line_move_refusal_of` before a ghost is drawn,
     /// and **that is the engine's own guard rather than a copy of it** —
     /// `pdfcer_vector::edit::text_run_move_refusal`, the function
@@ -523,7 +523,7 @@ pub enum VectorAction {
     ///
     /// # The refusal is asked of the whole set, before the ghost
     ///
-    /// `crate::canvas::moving::run_move` asks the engine's set guard,
+    /// `pdfcer_gui_canvas::moving::run_move` asks the engine's set guard,
     /// `text_run_move_refusal_of_set`, and refuses the drag whole if it
     /// declines, so this arm cannot be reached holding a set the planner will
     /// decline.
@@ -597,7 +597,7 @@ pub enum VectorAction {
     /// entry**. A per-node loop would be neither: N undo entries for one drag,
     /// and each move planned against byte offsets the previous one invalidated.
     ///
-    /// The geometry is computed by `crate::canvas::resizing`, which is pure and
+    /// The geometry is computed by `pdfcer_gui_canvas::resizing`, which is pure and
     /// tested; this variant carries the result and nothing else. That is the
     /// funnel's rule and it matters more here than usual — an action that
     /// carried a grip and two factors would put the arithmetic in `apply`,

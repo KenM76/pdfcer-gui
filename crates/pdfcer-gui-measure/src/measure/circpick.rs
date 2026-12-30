@@ -26,7 +26,7 @@
 //! computes a centre, a radius or a residual. What it owns is *composition*:
 //! which points are in the set and how they get in and out.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/measure/circpick.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/circpick.md`.
 
 use pdfcer_dimension::{CentreMarkSpec, DimensionKind, FitCircle, fit_circle_taubin};
 use pdfcer_vector::{Point, snap::SnapKind};

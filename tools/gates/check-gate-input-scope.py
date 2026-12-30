@@ -156,6 +156,11 @@ import os
 import re
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 NL = chr(10)
 HASH = chr(35)
 BACKSLASH = chr(92)

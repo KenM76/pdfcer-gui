@@ -5,7 +5,7 @@
 //! circular fit-set. The scale-entry and dimension-group model lives in
 //! [`super::scale`], the tool-entry container in [`super::state`].
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/measure/pick.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/pick.md`.
 
 use pdfcer_dimension::{
     CentreLineAuthoring, CentreLineRefusal, DEFAULT_CENTRE_LINE_OVERSHOOT, DimensionKind,

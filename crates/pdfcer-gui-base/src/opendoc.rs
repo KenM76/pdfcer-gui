@@ -269,7 +269,7 @@ pub struct OpenDoc {
     /// **Which pages the canvas drew this frame**, nearest the viewport
     /// centre first.
     ///
-    /// Published by [`crate::canvas::show`] during layout and read by
+    /// Published by [`pdfcer_gui_canvas::show`] during layout and read by
     /// [`crate::app::settle`] after the frame, because "which pages are on
     /// screen" is only knowable once the scroll area has settled — the same
     /// reason [`ViewFrame::last_scroll_offset`] is stored rather than derived. It is
@@ -286,7 +286,7 @@ pub struct OpenDoc {
     /// here, while a page **command** writes it and not this. So
     /// `page_index != tracked_page` means exactly one thing — something other
     /// than the scroll asked for a different page. See
-    /// [`crate::canvas::strip::page_scroll_offset`], which is its only reader
+    /// [`pdfcer_gui_canvas::strip::page_scroll_offset`], which is its only reader
     /// and carries the full argument.
     pub tracked_page: usize,
 
@@ -497,7 +497,7 @@ pub struct OpenDoc {
     ///
     /// A one-shot on exactly [`Self::fit_placement`]'s pattern, sitting beside
     /// it deliberately: set by `Action::SetPageDisplay`, spent by
-    /// [`crate::canvas::fit::placement`] on the following frame, and taken
+    /// [`pdfcer_gui_canvas::fit::placement`] on the following frame, and taken
     /// unconditionally whatever else that frame decides. The two-frame shape is
     /// forced by the same fact — the arrangement changes inside the action
     /// funnel, which cannot see the viewport, so the new layout's drawn size is
@@ -520,7 +520,7 @@ pub struct OpenDoc {
     /// `fit_placement`'s pattern; see `canvas::destination`.
     pub pending_destination: Option<crate::navdest::PendingDestination>,
     /// **A point destination that has been resolved and is waiting to be
-    /// scrolled to.** See [`crate::canvas::destscroll`]; `OPERATOR_REQUESTS.md`
+    /// scrolled to.** See [`pdfcer_gui_canvas::destscroll`]; `OPERATOR_REQUESTS.md`
     /// O200.
     ///
     /// Beside [`Self::find_reveal`] because it is the same kind of thing for
@@ -529,7 +529,7 @@ pub struct OpenDoc {
     /// is drawing the page it names.
     pub dest_scroll: Option<crate::scrolltarget::DestScroll>,
     /// **A rectangle a Tab press asked to be brought into view.** See
-    /// [`crate::canvas::minreveal`]; `OPERATOR_REQUESTS.md` O204.
+    /// [`pdfcer_gui_canvas::minreveal`]; `OPERATOR_REQUESTS.md` O204.
     ///
     /// Beside [`Self::dest_scroll`] because it is the same kind of one-shot,
     /// and ranked immediately below it for the reason `canvas::offset`'s arm
@@ -560,7 +560,7 @@ pub struct OpenDoc {
     /// O55.
     ///
     /// The argument for a remembered SIZE rather than re-placing every frame
-    /// lives in [`crate::canvas::fit::placement`], beside the comparison that
+    /// lives in [`pdfcer_gui_canvas::fit::placement`], beside the comparison that
     /// reads it: re-placing per frame pins the wheel under Fit page and makes
     /// a continuous document unscrollable, which is a fact about that
     /// function's behaviour rather than about this field's shape.
@@ -576,7 +576,7 @@ pub struct OpenDoc {
     /// to span two frames, because the page it targets has not been navigated
     /// to yet on the frame the request is made. Written by
     /// `pdfcer_gui_textedit::find::apply` during the apply phase, consumed by
-    /// `crate::canvas::show` on the first frame that is actually showing the
+    /// `pdfcer_gui_canvas::show` on the first frame that is actually showing the
     /// hit's page, and abandoned if that frame never comes — the same
     /// hold/solve/drop shape `zoom::anchor_step` documents, minus the zoom.
     ///
@@ -690,7 +690,7 @@ pub struct OpenDoc {
     /// `OPERATOR_REQUESTS.md` O24's region tier.
     ///
     /// `None` is the whole-page path this shell has always taken. `Some` is
-    /// set by [`crate::canvas::show`] once the page's own raster would
+    /// set by [`pdfcer_gui_canvas::show`] once the page's own raster would
     /// exceed `MAX_PIXMAP_EDGE` — the failure the operator hit at 2382 %:
     ///
     /// > *"requested raster size 14580x18868 is empty or exceeds
@@ -764,7 +764,7 @@ pub struct OpenDoc {
     ///
     /// # Who writes it
     ///
-    /// `crate::canvas` — the click, marquee, Escape and Delete gestures — and
+    /// `pdfcer_gui_canvas` — the click, marquee, Escape and Delete gestures — and
     /// nothing else. Everything outside the canvas **reads**: the ribbon's
     /// `selection.any` condition, the Format tab's Delete, and (from the next
     /// stage) the Properties panel. A second writer would be a second
@@ -974,7 +974,7 @@ pub struct OpenDoc {
     /// write — so it sits here beside [`Self::selection`] rather than anywhere
     /// near `EditSession`. It is nevertheless **remembered per document**, in
     /// `guides.txt`, because a guide is *work the operator did* rather than a
-    /// switch they flicked; [`crate::canvas::guides`]' header §2 carries the
+    /// switch they flicked; [`pdfcer_gui_canvas::guides`]' header §2 carries the
     /// argument, including why that is a fourth store beside `layout.ron`,
     /// `recent.txt` and `page-display.txt`. Changed through
     /// [`crate::app::actions::Action::SetGuides`], which is what makes the
@@ -1016,7 +1016,7 @@ pub struct OpenDoc {
     /// Beside [`Self::selection`] rather than inside it, and the separation is
     /// the design: that one names *page content objects* and is gated on
     /// `Capabilities::edit_content`, this one names *a range of characters* and
-    /// is offered precisely where the other is not. `crate::canvas::textsel`'s
+    /// is offered precisely where the other is not. `pdfcer_gui_canvas::textsel`'s
     /// header §3 carries the whole argument, including why this needed no new
     /// capability and why the two can never both be non-empty.
     ///

@@ -91,6 +91,11 @@ import re
 import subprocess
 import sys
 
+# The report carries non-ASCII marks; a cp1252 console would raise on them.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # ★★★ DERIVED, NOT ASSUMED — see `tools/engine_path.py`.
 #
 # This was a hard-coded literal until 2026-09-03, when the project's rename

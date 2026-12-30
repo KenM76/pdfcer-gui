@@ -1,6 +1,6 @@
 //! The **Clipboard** tab — *what am I taking out, or putting in?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/clipboard.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/clipboard.md`.
 
 use super::large;
 use egui_shell::manifest::{Item, Tab};

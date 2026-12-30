@@ -1,7 +1,7 @@
 //! The **Format** tab — contextual, appearing only while something is
 //! selected.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/format.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/format.md`.
 
 use super::{command, group};
 use egui_shell::manifest::{Item, Tab};

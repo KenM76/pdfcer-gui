@@ -435,7 +435,7 @@ pub enum Action {
     /// The worded-decline store is `pub(super)` inside `crate::app` on purpose
     /// — *"a decline is written by the one dispatcher and read by the one
     /// bar"* — while the gesture that has something to declare happens in
-    /// `crate::canvas`. Raising an action rather than widening that visibility
+    /// `pdfcer_gui_canvas`. Raising an action rather than widening that visibility
     /// is what this crate does everywhere the same shape occurs: a surface
     /// holding `&OpenDoc` and not `&mut` **asks**. The full argument is at
     /// `canvas::moving::decline`, which is the only thing that raises this.
@@ -512,7 +512,7 @@ pub enum Action {
     /// every other outcome that surface produces.
     ///
     /// `min` and `max` are fractions of the page's **canvas** extent — see
-    /// [`crate::canvas::minreveal::MinReveal`], which carries why fractions
+    /// [`pdfcer_gui_canvas::minreveal::MinReveal`], which carries why fractions
     /// and why they span frames. `why` reaches the operator through nothing
     /// but a `PDFCER_DIAG` line.
     RevealRect {
@@ -534,7 +534,7 @@ pub enum Action {
     /// **Author one markup annotation on the page** — the release of a band
     /// drag, the release of a freehand stroke, or the ending of a vertex run.
     ///
-    /// Raised by [`crate::canvas::markup`]'s gesture paths and by nothing on
+    /// Raised by [`pdfcer_gui_canvas::markup`]'s gesture paths and by nothing on
     /// the ribbon. A `markup.*` command *arms a tool*; the tool draws; the
     /// gesture raises this. There is no path from a button to an annotation,
     /// which is the whole point of the substrate.
@@ -548,12 +548,12 @@ pub enum Action {
     /// # Units, and why the endpoints are RAW
     ///
     /// Endpoints are **PDF user-space** points, Y-**up**, produced by
-    /// [`crate::canvas::markup::endpoints`] — the one place a markup gesture
+    /// [`pdfcer_gui_canvas::markup::endpoints`] — the one place a markup gesture
     /// crosses out of canvas space — and they are in **gesture order**,
     /// deliberately un-normalised: for an arrow the first is the tail and the
     /// second is the head, and normalising them into a rectangle here would
     /// silently reverse every arrow drawn up-and-left or up-and-right.
-    /// [`crate::canvas::markup::spec`] normalises per kind, at the one moment a
+    /// [`pdfcer_gui_canvas::markup::spec`] normalises per kind, at the one moment a
     /// rectangle is actually needed, and carries the full argument.
     ///
     /// # Why the page travels
@@ -566,7 +566,7 @@ pub enum Action {
     ///
     /// # Why THREE gestures share one variant, where text markup got its own
     ///
-    /// Because [`crate::canvas::markup::spec`] is *"the single place a gesture
+    /// Because [`pdfcer_gui_canvas::markup::spec`] is *"the single place a gesture
     /// becomes a `MarkupSpec`"*, and that claim is what the equivalence with
     /// `pdfcer markup-add` rests on: a canvas-authored annotation has to be
     /// byte-identical to a CLI-authored one, and the cheapest way to keep two
@@ -577,7 +577,7 @@ pub enum Action {
     /// would still author a perfectly valid annotation.
     ///
     /// So the geometry became an enum
-    /// ([`crate::canvas::markup::Geometry`]) rather than the variant becoming
+    /// ([`pdfcer_gui_canvas::markup::Geometry`]) rather than the variant becoming
     /// three. [`Self::CommitTextMarkup`] stays separate for the reason its own
     /// docs give and the reason is *different*: its operand is not a gesture at
     /// all — it is a text selection that already exists on the document — so it
@@ -586,12 +586,12 @@ pub enum Action {
         /// The 0-based page the annotation is authored onto.
         page: usize,
         /// Which shape — and therefore which `/Subtype`, pen and normalisation
-        /// rule. See [`crate::canvas::markup::spec`].
+        /// rule. See [`pdfcer_gui_canvas::markup::spec`].
         kind: pdfcer_gui_prefs::markupkind::MarkupKind,
         /// The geometry the gesture produced, **in PDF user space**: two raw
         /// drag endpoints, a run of clicked vertices, or one or more freehand
         /// strokes. Which of the three is a property of the kind, and the pairing
-        /// is checked by [`crate::canvas::markup::action`] before this is ever
+        /// is checked by [`pdfcer_gui_canvas::markup::action`] before this is ever
         /// built.
         geometry: pdfcer_gui_prefs::markupkind::Geometry,
         /// **The pen the operator had when the gesture completed**, carried
@@ -867,7 +867,7 @@ pub enum Action {
     ///
     /// Raised by `crate::app::dispatch` when one of the three Text markup
     /// commands is invoked, through
-    /// [`crate::canvas::markup::text::mark`], which is where every rule about
+    /// [`pdfcer_gui_canvas::markup::text::mark`], which is where every rule about
     /// *which* selection is eligible lives.
     ///
     /// # Why this is not [`Self::CommitMarkup`] with a different kind
@@ -896,7 +896,7 @@ pub enum Action {
         /// Which subtype, and therefore which appearance the engine draws.
         kind: pdfcer_gui_prefs::markupkind::TextMarkKind,
         /// The selected lines' boxes, PDF user space, in content order —
-        /// `crate::canvas::textsel::TextSelection::page_quads`, which is the
+        /// `pdfcer_gui_canvas::textsel::TextSelection::page_quads`, which is the
         /// same list the wash was painted from.
         quads: Vec<pdfcer_forms::annot_author::Quad>,
         /// The pen at the moment the command was invoked.
@@ -907,7 +907,7 @@ pub enum Action {
         /// not repeated here — of which the load-bearing one is that the pen is
         /// **sampled when the operator asks**, not read when the queue drains.
         ///
-        /// Only [`crate::canvas::markup::text::TextMarkKind::colour`] reads it, and
+        /// Only [`pdfcer_gui_canvas::markup::text::TextMarkKind::colour`] reads it, and
         /// it takes the **ink**: these three kinds are lines, so they are the
         /// biro rather than the marker. Highlight is not in this variant at all.
         pen: crate::markuppen::Pen,

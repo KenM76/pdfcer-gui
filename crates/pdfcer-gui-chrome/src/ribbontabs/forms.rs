@@ -1,6 +1,6 @@
 //! The **Forms** tab — *what will someone filling this in be asked?*
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/ribbontabs/forms.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/forms.md`.
 
 use super::{command, group};
 use egui_shell::manifest::{Item, Tab};

@@ -145,9 +145,12 @@ syn = { version = "2.0.119", features = ["full", "visit"] }
 # `default-features = false` and forwards its own `ocrs`, which documents what
 # the flag gates; it is a default here only so this crate builds and tests
 # alone as the program ships.
-default = ["ocrs", "ocrcer", "paddle", "ocr-vl", "svg-import", "jxl", "jxl-write"]
+default = ["ocrs", "ocrcer", "paddle", "ocr-vl", "jxl", "jxl-write"]
 ocrs = ["pdfcer-core/ocrs", "pdfcer-ocr-host/ocrs", "pdfcer-gui-ocr/ocrs"]
 # `svg-import` — reading an SVG as a vector drawing (`picture::Picture::Svg`).
+# Not a default: `pdfcer-gui-objects` matches `Picture::Svg` under its own
+# `svg-import`, so this flag is on only where objects' is (its forward or
+# `pdfcer-gui`'s). On here alone, a build that also compiles objects fails.
 svg-import = ["pdfcer-core/svg-import"]
 # `jxl` — reading a JPEG XL picture, so Insert image offers `.jxl`.
 jxl = ["pdfcer-core/jxl"]

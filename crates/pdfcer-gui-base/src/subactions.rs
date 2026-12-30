@@ -616,7 +616,7 @@ pub enum PageAction {
     ///   arrows unusable twice in a row;
     /// * the **canvas** selection is cleared, because its entries carry a page
     ///   *index* and this crate cannot rewrite them —
-    ///   `crate::canvas::selection::SelectionState` exposes no mutator for the
+    ///   `pdfcer_gui_canvas::selection::SelectionState` exposes no mutator for the
     ///   page of an entry, and inventing one would put a second page-remapping
     ///   rule in the module that owns object identity. Clearing is the honest
     ///   answer and it is stated rather than silent.
