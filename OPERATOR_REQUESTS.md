@@ -8597,9 +8597,9 @@ Remedy (to be built):
 
 Expected behaviour (engineering reading, the librarian's wording of the dispatcher's reading): the crate-split work no longer stops at the 40,000-line cap. It continues until what remains in the app crate and the base crate is wiring or genuinely shared, and each remaining unsplit piece has a written reason (recorded where the crate-size baseline lives or in `DESIGNS.md`).
 
-**Extension status:** OPEN, in progress. A base-crate batch (42,577 to 39,669 production lines) is uncommitted and under full verification; a read-only survey of what is left is in progress.
+**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 39,669 production lines (baseline entry deleted; 68 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut` and the measure models moved out. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays.
 
-**Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason.
+**Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason (`DESIGNS.md` "Stage 4 end point").
 
 **Awaiting:** the survey, the remaining splits, then Ken. Only Ken closes this row.
 

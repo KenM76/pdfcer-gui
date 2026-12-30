@@ -1333,7 +1333,7 @@ draws the committed article.** `pdfcer-gui-measure/src/dimdrag.rs` states the ru
 come from `measure::pick::dimension_preview_segments`, the same function a
 committed dimension is drawn from.
 
-- Create: `pdfcer-gui-base/src/measure/pick.rs` — `pub fn placing_preview(&self, p: Point) -> Option<DimensionKind>`
+- Create: `pdfcer-gui-measure/src/measure/pick.rs` — `pub fn placing_preview(&self, p: Point) -> Option<DimensionKind>`
   and `pub fn dimension_preview_segments(kind: &DimensionKind) -> Vec<(Point, Point)>`;
   wired from `pdfcer-gui-measure/src/measure/mod.rs` for the scale/line, linear and remaining
   tools, with the `Preview` struct and `pub(super) fn preview` in the same
@@ -1853,8 +1853,8 @@ reaching only `OpenDoc`; the `text` catalog is done (its remaining
 gui-side files are tests that read the app's build or sources). A home that still reaches `app` has an edge to cut first.
 
 **Stage 4 — feature crates, paired with the engine's own cuts.** Stages 1–3
-moved code down into `pdfcer-gui-base`, which is now over the 40,000-line crate
-cap (`check-crate-size.py`) and holds unrelated features. Stage 4 lifts a
+moved code down into `pdfcer-gui-base`, which would otherwise sit over the 40,000-line crate
+cap (`check-crate-size.py`) and hold unrelated features. Stage 4 lifts a
 feature out of base into its own crate, together with its `text/<feature>`
 wording, when the engine splits the matching capability into its own crate
 (Pass 801's order: import, page marks, redact, sign, ocr, …).
@@ -2962,7 +2962,45 @@ panel modules.
 | Apply, funnel, document, outward, `drawlayer` | stays | | they reach `PdfcerApp` or are the protocol; `drawlayer` is lent to the feature crates as a pointer |
 | Wiring | stays | ~1,250 | stays |
 
-The app crate is at 39,668 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 42,577 code lines (its ceiling in `tools/gates/crate-size-baseline.txt`). Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. The app reaches the moved signature and layer wording through the `crate::signature_text` and `crate::layer_text` re-exports in `crates/pdfcer-gui/src/lib.rs`. `keyscripted` stays in base because moving it would make the app depend on `ui-verify-shell`. `text::commands` is in `pdfcer-gui-textedit`, `commentmodel` in `pdfcer_gui_annots::comments::model`, and `prefs/` with 21 plain modules in `pdfcer-gui-prefs`, a crate below base that depends on foundation, ocr, print and touch and never on base (no forwarders; callers import `pdfcer_gui_prefs`). Left in base: `panelfooter` (3 users) and the shared wording (it needs a crate below base); base is about 2,577 over its 40,000 goal. `text::model3d` and `text::cardstatus` stay because `pdfcer-gui-3d` is an optional dependency of attachments and settings, and Insert 3D model and the graphics-card settings need that wording in builds without it; `python tools/module-graph.py` gives the census.
+The app crate is at 39,668 production lines, under its 40,000 goal. `pdfcer-gui-base` is at 39,669 code lines, under the goal (the baseline holds no entry; the workspace has 68 crates). Ribbon tabs, command registers, dock persistence and cursor are in `pdfcer-gui-chrome`, the cross-cutting doc generator in `pdfcer-gui-xcut`, and `measure::{circpick, kind, pick, place, scale}` with `text::tool::{measure_instruction, measure_point_origin}` in `pdfcer-gui-measure`. Its single-feature wording, the settings pages and the panel wording have moved to the feature crates that consume them. The app reaches the moved signature and layer wording through the `crate::signature_text` and `crate::layer_text` re-exports in `crates/pdfcer-gui/src/lib.rs`. `keyscripted` stays in base because moving it would make the app depend on `ui-verify-shell`. `text::commands` is in `pdfcer-gui-textedit`, `commentmodel` in `pdfcer_gui_annots::comments::model`, and `prefs/` with 21 plain modules in `pdfcer-gui-prefs`, a crate below base that depends on foundation, ocr, print and touch and never on base (no forwarders; callers import `pdfcer_gui_prefs`). Left in base: `panelfooter` (3 users) and the shared wording (it needs a crate below base); The ranked remainder is under "Stage 4 end point" below. `text::model3d` and `text::cardstatus` stay because `pdfcer-gui-3d` is an optional dependency of attachments and settings, and Insert 3D model and the graphics-card settings need that wording in builds without it; `python tools/module-graph.py` gives the census.
+
+### Stage 4 end point
+
+Stage 4 continues until the app crate holds only wiring and the base crate only shared protocol and shared wording; every module left in either has a reason below. Sizes are production code lines (`python tools/gates/check-crate-size.py`, `measure`); the projected figures are estimates, not measurements. Coupling was read from `crate::` and `pdfcer_gui_base::` paths, so "clean" means no edge found, to be confirmed by the compiler; trait impls, macros and glob imports are not seen.
+
+| # | Work | Destination | Lines | Needs |
+|---|---|---|---|---|
+| 1 | app `canvas` and `render` | new `pdfcer-gui-canvas`, above annots, measure, forms, textedit, objects, properties, chrome and outward; the app re-exports it as `crate::canvas` | 16,577 | A `canvas::Host` of about eight function pointers: `move_items`, `selection_released`, the `dimdisplay` circular and perimeter verbs, `shrinkable_images`, `group_primary`, the `CanvasDecline` sink and a context-menu builder in place of `MenuHost`. `VectorAction` moves down beside `appaction`; the three `panels::align` items move with the canvas or are passed in. Canvas never names `PdfcerApp` in code. 110 files, so the gates that scan `crates/pdfcer-gui/src/canvas` must be re-pointed (a moved scan root goes vacuously green), and the 22 canvas test files need base's `test-fixtures` feature as a dev-dependency |
+| 2 | app `panels` (properties, align, attachments, output_preview) | new `pdfcer-gui-panels`, above canvas | 3,366 | A `Host` for the `dispatch::region` verbs, `replaceimage`, `textformat::restyle_or_runs`, the attachments action and two `MenuHost` rows. After 1 |
+| 3 | base `icons` | new `pdfcer-gui-icons` above base; `rail`, `railmanifest`, `recentfiles`, `menus_wiring` and `text::rail` go to `pdfcer-gui-chrome` | 2,234 and 545 | Nothing: icons depends on `pressure`, so it cannot sit below base, but its only in-base callers are the three modules that move to chrome. Independent of 1 |
+| 4 | app `status` (status bar) | new `pdfcer-gui-statusbar`, above canvas | 1,427 | A small seam (`remote::Link`, last-edit disclosure). After 1 |
+| 5 | base modules with one feature-crate consumer | that crate | about 1,750 | Nothing for about 975 lines with no base-internal user (`text::model3d` and `text::model3dlook` to attachments and settings as the survey found, `text::cardstatus` and `text::shortcuts` to settings, `text::compact_version` to optimize, `pageepoch` to pages, `multiset` and `text::formlook` to forms, `deskewstep` to ocrdialog, `findrequest` to textedit, `commentreviewstate` to annots, `vertexintent` to measure). Two sets move together: export wording (about 413) and the settings set `assoc`, `defaultappsetting`, `text::assoc` (about 364, if `settingspages` takes the default-app row as data). Re-check `text::model3d` and `text::cardstatus` against the optional `3d` feature before moving them |
+| 6 | base modules only the app consumes | canvas models to `pdfcer-gui-canvas`; clipboard, clipimage, pasteboard and `clippaste` to a new `pdfcer-gui-clipboard`; ribbonladder, panelid, shortcutsdialog, statusfitting, reachout, reachregister and the about, reachout, toolstatus and phone wording to chrome or statusbar | about 3,170 | Clean once 1 exists. `text::clipboard` (313) stays: `declined` embeds its `ModeRefusal` |
+
+Projected, not measured: app 39,668 to about 23,100 after 1, 19,700 after 2, 18,300 after 4; base 39,669 to about 36,900 after 3, 35,100 after 5, 32,000 after 6; `pdfcer-gui-canvas` about 17,900 after 6, under half the cap. Item 1 is the keystone (2, 4 and 6 wait on it, and it is the only item that gives the app real headroom); item 3 is independent.
+
+Deferred until the code is touched anyway: the ribbon bands (`markupband`, `fontband`, `toolstatus`) with `shell::manifest`, about 1,480 lines to chrome, because the manifest has 19 inbound modules and reads `app::prefs`, `app::keyboard` and `shell::commands`, and the bands read canvas tool state; and the feature bodies inside dispatch arms (`ospaste`, `textformat`, `clipboard`, `format`, about 1,480 lines), each an `impl PdfcerApp` arm, so each would need a `Host` through `PdfcerApp` for little gain.
+
+What stays in the app crate, and why:
+
+- `app::dispatch` (4,270) is command dispatch on `PdfcerApp`: the wiring.
+- `app::actions` (2,172): `apply` applies `Action`s to `PdfcerApp`; the rest fills each feature crate's `Host` and the funnel.
+- `shell::commands` and `shell::menus`: command registration and the menu host, named by the `handles` and `claims` arms of dispatch.
+- `dialogs` (1,749): the feature crates' hosts, the Open dialogs (wired to prefs, settings and files) and About (build stamps only the app's build script sets).
+- The `app` remainder (about 5,600: siblings, surfaces, remote, frame, modes, lifecycle, conditions, save, settle, construct, documents): `impl PdfcerApp`, the frame loop and lifecycle.
+- `text` (menus, settings, and the test-only `glyphs`, which needs egui font features only the app enables), `lib`, `main`, `insets`, `softkeys`, `reopen`.
+
+What stays in the base crate, and why:
+
+- The shared `text` wording (about 11,000 after items 5 and 6): several feature crates use it, and the `Declined` enum embeds a refusal type from a dozen wording modules, which pins them below every feature crate.
+- The shared protocol: `opendoc`, `appaction`, `declined`, `dialoghost`, `editdisclosure`, `subactions`, `settings`, `viewer`, `entry` (9 to 25 consumers each).
+- `editmodel`, `objectsummary`, `tagtree`, `markuppalette`, `formedit` and the `text::{formfield, textannot, flattenannot, replace, dimension_groups}` modules: `appaction`, `declined`, `subactions`, `canvastarget`, `pick`, `objectprovider` and `opendoc` carry their types, so a move is cyclic.
+- `objectprovider` (3 consumers, 7 base-internal users); `renderworker`, `pressure`, `raster*`, `renderstrip`, `stripschedule`, `stripcache`, `doccache`, `overprintseed`, which `opendoc` holds; `settingspages` (5 consumers).
+- `keyscripted`, on purpose: it serves the app and `ui-verify-shell`.
+- `swatch`, `deepanchor`, `viewframe`, `layeroverride` and 13 small `text::*` files, used only inside base by modules that stay.
+- `editlatency`, `hairline` and `rasteroffpage` have no production lines.
+
+Other crates: `pdfcer-gui-3d` and `ui-verify-objects` are each one feature or one check family under half the cap; the rest are under 13,500 lines and single-purpose.
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all
