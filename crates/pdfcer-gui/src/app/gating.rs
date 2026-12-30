@@ -30,8 +30,8 @@ impl PdfcerApp {
         // runs when the answer changes: the capability set is a property of the
         // mode, the mode changes in exactly one place, and this is what that
         // place calls.
-        crate::canvas::tool::store_capabilities(ctx, caps);
-        let retired = crate::canvas::tool::retire_forbidden(ctx, caps);
+        pdfcer_gui_canvas::tool::store_capabilities(ctx, caps);
+        let retired = pdfcer_gui_canvas::tool::retire_forbidden(ctx, caps);
         let mut cleared = false;
         let mut abandoned = false;
         // **The text selection is retired in the other direction**, and that
@@ -53,13 +53,15 @@ impl PdfcerApp {
         // future `CanvasTool::Text` widens this and the press rule together or
         // widens neither.
         let mut cleared_text = false;
-        if !crate::canvas::textsel::takes_the_press(crate::canvas::tool::selected(ctx), caps)
-            && let Status::Open(doc) = &mut self.status
+        if !pdfcer_gui_canvas::textsel::takes_the_press(
+            pdfcer_gui_canvas::tool::selected(ctx),
+            caps,
+        ) && let Status::Open(doc) = &mut self.status
         {
             cleared_text = doc.text_selection.take().is_some();
         }
         if !caps.edit_content {
-            abandoned = crate::canvas::input::abandon_gesture(ctx);
+            abandoned = pdfcer_gui_canvas::input::abandon_gesture(ctx);
             if let Status::Open(doc) = &mut self.status {
                 cleared = doc.selection.clear();
             }
@@ -179,8 +181,8 @@ mod tests {
     /// does not promise a gesture the canvas has decided not to give.
     #[test]
     fn entering_read_retires_an_armed_markup_tool() {
-        use crate::canvas::tool::{self, CanvasTool};
         use pdfcer_gui_annots::markup::MarkupKind;
+        use pdfcer_gui_canvas::tool::{self, CanvasTool};
 
         let ctx = egui::Context::default();
         let mut app = opened();
@@ -207,8 +209,8 @@ mod tests {
     /// **every** mode change.
     #[test]
     fn entering_review_keeps_an_armed_markup_tool() {
-        use crate::canvas::tool::{self, CanvasTool};
         use pdfcer_gui_annots::markup::MarkupKind;
+        use pdfcer_gui_canvas::tool::{self, CanvasTool};
 
         let ctx = egui::Context::default();
         let mut app = opened();
@@ -230,7 +232,7 @@ mod tests {
     /// happens while already in the mode.
     #[test]
     fn a_markup_command_declines_in_read() {
-        use crate::canvas::tool::{self, CanvasTool};
+        use pdfcer_gui_canvas::tool::{self, CanvasTool};
 
         let ctx = egui::Context::default();
         let mut app = opened();

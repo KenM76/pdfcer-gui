@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 
 use crate::app::state::OpenDoc;
-use crate::canvas::zoom::{self, ZoomOutcome};
+use pdfcer_gui_canvas::zoom::{self, ZoomOutcome};
 
 /// Named region: the worded decline, when one is live.
 const REGION_DECLINE: &str = "status-group:decline"; // ui-text-exempt: trace region name, never displayed

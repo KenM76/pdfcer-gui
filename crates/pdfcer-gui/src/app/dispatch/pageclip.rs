@@ -72,9 +72,9 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, cutting: bool, actions:
         );
     }
 
-    crate::canvas::clipboard::store(
+    pdfcer_gui_canvas::clipboard::store(
         ctx,
-        crate::canvas::clipboard::Clipped::Pages {
+        pdfcer_gui_canvas::clipboard::Clipped::Pages {
             bytes: clip.bytes,
             count: clip.pages,
         },
@@ -93,8 +93,8 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, cutting: bool, actions:
 
 /// Paste the clipboard's pages after the current sheet.
 fn paste(app: &mut PdfcerApp, ctx: &egui::Context, actions: &mut Vec<Action>) {
-    let Some(crate::canvas::clipboard::Clipped::Pages { bytes, count }) =
-        crate::canvas::clipboard::read(ctx)
+    let Some(pdfcer_gui_canvas::clipboard::Clipped::Pages { bytes, count }) =
+        pdfcer_gui_canvas::clipboard::read(ctx)
     else {
         let Status::Open(doc) = &app.status else {
             return;

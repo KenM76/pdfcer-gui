@@ -9,7 +9,6 @@
 #![forbid(unsafe_code)]
 
 pub mod app;
-pub mod canvas;
 // The OS clipboard: the formats other programs read. Not `canvas::clipboard`,
 // which carries page objects within pdfcer only.
 pub use pdfcer_gui_base::clipboard;
@@ -26,7 +25,6 @@ pub mod insets;
 // The dock's panel bodies.
 pub mod panels;
 pub use pdfcer_gui_base::protect;
-pub mod render;
 // The documents open last run, reopened on a host that ends the process.
 pub mod reopen;
 // Text an on-screen keyboard typed that the window system drops (Android).

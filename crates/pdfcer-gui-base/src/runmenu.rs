@@ -134,7 +134,7 @@ pub fn parked(ctx: &egui::Context) -> RunPick {
 
 /// Record what the menu resolved to, once per click.
 ///
-/// Called by `pdfcer_gui::canvas::menus` on the frame of the secondary click. See
+/// Called by `pdfcer_gui_canvas::menus` on the frame of the secondary click. See
 /// [`TRACE_MENU`] for why the *pick* is in it and not only the verdict.
 pub fn trace(pick: RunPick) {
     crate::diag::trace(move || {

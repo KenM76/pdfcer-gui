@@ -12,7 +12,7 @@ use crate::app::actions::annot::AnnotAction;
 use crate::app::actions::reorder::ArrangeTo;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::selection::AnnotKind;
+use pdfcer_gui_base::annotkind::AnnotKind;
 
 /// Whether `id` is one of the four Arrange commands.
 #[must_use]
@@ -41,7 +41,7 @@ fn destination(id: &str) -> Option<ArrangeTo> {
 /// placed drawing has no verb here.
 #[must_use]
 pub(crate) fn restackable_objects(doc: &OpenDoc) -> Option<(usize, Vec<usize>)> {
-    if doc.selection.level() != crate::canvas::selection::SelectionLevel::Object {
+    if doc.selection.level() != pdfcer_gui_base::selectionidentity::SelectionLevel::Object {
         return None;
     }
     let page = doc.selection.entries().first()?.page;

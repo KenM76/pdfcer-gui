@@ -10,7 +10,7 @@
 //! Design: `docs/modules/pdfcer-gui/app/prefs/markuptools.md`.
 
 use crate::app::prefs::Prefs;
-use crate::canvas::region;
+use pdfcer_gui_canvas::region;
 
 /// Set once memory holds the file's choices.
 const SEEDED_KEY: &str = "pdfcer-markup-tools-seeded"; // ui-text-exempt: internal memory id, never displayed

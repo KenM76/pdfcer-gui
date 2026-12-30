@@ -74,7 +74,7 @@ pub struct ViewState {
     ///
     /// Under a continuous mode the strip shows several pages at once, so
     /// "which page" is no longer a choice the view makes; it is a **reading of
-    /// where the operator has scrolled to**. `pdfcer_gui::canvas::show` therefore
+    /// where the operator has scrolled to**. `pdfcer_gui_canvas::show` therefore
     /// writes this field from [`strip::Strip::page_at_view`] on every frame,
     /// as a fourth item of documented per-frame view bookkeeping beside
     /// `last_scroll_offset`, `zoom_anchor` and `selection` — see that module's
@@ -124,7 +124,7 @@ pub struct ViewState {
     pub rulers: bool,
     /// **Whether a drawing grid is drawn over each page.**
     ///
-    /// Per page and in page space — `pdfcer_gui::canvas::rulers`' header §2
+    /// Per page and in page space — `pdfcer_gui_canvas::rulers`' header §2
     /// carries the argument, which is the same one that makes a guide belong
     /// to a page.
     pub grid: bool,
@@ -132,7 +132,7 @@ pub struct ViewState {
     ///
     /// The guides *themselves* live on `pdfcer_gui::app::state::OpenDoc::guides`
     /// and persist per document; this is only whether they are shown. The
-    /// split is deliberate and `pdfcer_gui::canvas::guides`' header §2 argues it:
+    /// split is deliberate and `pdfcer_gui_canvas::guides`' header §2 argues it:
     /// a switch is cheap to flick again and a placed guide is work, so one is
     /// remembered and the other is not — and a document that *has* remembered
     /// guides opens with this already `true`, because the presence of the work
@@ -206,7 +206,7 @@ pub struct ViewState {
     ///
     /// It is therefore a **staleness key**:
     /// `pdfcer_gui::app::state::OpenDoc::render_key_for` feeds
-    /// [`Self::stroke_display`] into `pdfcer_gui::render::worker::RenderKey::new`,
+    /// [`Self::stroke_display`] into `pdfcer_gui_base::renderworker::RenderKey::new`,
     /// and `the_render_key_moves_when_line_weights_are_turned_off` is what
     /// stops that being forgotten.
     ///
@@ -215,7 +215,7 @@ pub struct ViewState {
     ///
     /// Print, print preview and **every** export — PDF, DXF, PNG, JPEG, SVG,
     /// EMF, form data, text — render the document's **real** widths. This field
-    /// is read by exactly one place, `pdfcer_gui::render::worker::render_on_worker`,
+    /// is read by exactly one place, `pdfcer_gui_base::renderworker::render_on_worker`,
     /// and `pdfcer_gui::app::settings::tests::only_the_canvas_worker_sets_stroke_display`
     /// parses every file in the crate to keep it that way.
     ///
@@ -274,7 +274,7 @@ pub struct ViewState {
     /// **`false` is not "hide it" — it is "do not grow for it".** The band
     /// is the cost: an operator who is only reading pays for it in scroll
     /// distance and in the grey gap it opens between one sheet and the next.
-    /// So the flag gates exactly two things, both in `pdfcer_gui::canvas::tier`:
+    /// So the flag gates exactly two things, both in `pdfcer_gui_canvas::tier`:
     /// the pasteboard **overhang** — off means no band and no gap, a layout
     /// byte-for-byte identical to one with no off-page support at all — and
     /// the **halo raster tier**, off meaning nothing outside the sheet is
@@ -317,7 +317,7 @@ pub struct ViewState {
     ///
     /// At `1.0` the field behind the text is blank paper, not the scan at one
     /// percent: he asked to read the OCR output *without the paper arguing with
-    /// it*. `pdfcer_gui::canvas::ocrlayer` owns both halves and the reason the
+    /// it*. `pdfcer_gui_canvas::ocrlayer` owns both halves and the reason the
     /// raster is veiled rather than re-rasterized.
     ///
     /// # R8b

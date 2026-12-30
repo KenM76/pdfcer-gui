@@ -50,17 +50,17 @@ pub(crate) fn handles(id: &str) -> bool {
 pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id: &str) {
     match id {
         "view.tool_select" => {
-            crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Select);
+            pdfcer_gui_canvas::tool::select(ctx, pdfcer_gui_canvas::tool::CanvasTool::Select);
         }
         // Toggles, and returns the tool now chosen — which is discarded here
         // because the pressed state is published from `conditions` by asking
         // `tool::selected`, not from a copy kept in the app. A shadow copy is
         // how a ribbon comes to say Hand while the canvas marquees.
         "view.tool_hand" => {
-            let _ = crate::canvas::tool::toggle_hand(ctx);
+            let _ = pdfcer_gui_canvas::tool::toggle_hand(ctx);
         }
         "view.tool_snapshot" => {
-            let _ = crate::canvas::snapshot::toggle(ctx);
+            let _ = pdfcer_gui_canvas::snapshot::toggle(ctx);
         }
         // **The text tool**, the hand's twin down to the discarded return.
         //
@@ -78,7 +78,7 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id:
         // rather than lax: a trace line exists to say *which* nothing happened,
         // and there is no state in which pressing this does nothing.
         "view.tool_text" => {
-            let _ = crate::canvas::tool::toggle_text(ctx);
+            let _ = pdfcer_gui_canvas::tool::toggle_text(ctx);
         }
         "view.tool_node" => {
             // Declines by name in a mode that can author neither of this tool's
@@ -97,7 +97,7 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id:
             // two would show as a tool that arms and is retired on the next
             // frame — a flicker with no sentence attached.
             if app.capabilities().edit_content || app.capabilities().author_measure {
-                crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Node);
+                pdfcer_gui_canvas::tool::select(ctx, pdfcer_gui_canvas::tool::CanvasTool::Node);
             } else {
                 decline(id);
             }
@@ -141,8 +141,8 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id:
         // two that resemble each other.
         "view.text_chunks" => {
             if app.capabilities().edit_content {
-                let on = !crate::canvas::chunks::enabled(ctx);
-                crate::canvas::chunks::set_enabled(ctx, on);
+                let on = !pdfcer_gui_canvas::chunks::enabled(ctx);
+                pdfcer_gui_canvas::chunks::set_enabled(ctx, on);
                 app.prefs.text_chunks = on;
                 let _ = app.prefs.save();
             } else {

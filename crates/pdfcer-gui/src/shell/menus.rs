@@ -10,7 +10,7 @@
 use egui_shell::manifest::Item;
 use egui_shell::menu::{Menu, Menus};
 
-use crate::canvas::menuids::{
+use pdfcer_gui_canvas::menuids::{
     CANVAS_DIMENSION, CANVAS_EMPTY, CANVAS_FIELD, CANVAS_MARKUP, CANVAS_OBJECT, CANVAS_READ_OBJECT,
     CANVAS_SNAPSHOT, CANVAS_TEXT, DIMENSION_AREA_OFFERED, DIMENSION_DIAMETER_OFFERED,
     DIMENSION_PERIMETER_OFFERED, DIMENSION_RADIUS_OFFERED, FLATTEN_OFFERED, IMAGES_SHRINKABLE,
@@ -531,7 +531,7 @@ pub fn built_in() -> Menus {
         // `VertexEdit` the row would commit, and the **error variant** is what
         // separates the greyed case (`ReshapeWouldBreachVertexFloor` — draw
         // another corner and it comes back) from the absent one. See
-        // `crate::canvas::annotnodes::menu`, which is where that is decided and
+        // `pdfcer_gui_canvas::annotnodes::menu`, which is where that is decided and
         // where the two `visible_when` conditions below are set per click.
         //
         // ## The clipboard rows

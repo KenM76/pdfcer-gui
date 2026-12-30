@@ -5,7 +5,7 @@ use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;
 use crate::app::state::Status;
-use crate::canvas::selection::AnnotKind;
+use pdfcer_gui_base::annotkind::AnnotKind;
 
 /// The one id this module owns.
 pub(crate) const ID: &str = "markup.flatten"; // ui-text-exempt: a command id, never displayed

@@ -9,7 +9,7 @@ use pdfcer_gui_align::{Outcome, PanelAction, PanelForm, PanelView, Subject};
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 use pdfcer_gui_moves::text::panels::align as t;
 
 mod commit;

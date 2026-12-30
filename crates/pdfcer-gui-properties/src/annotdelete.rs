@@ -41,7 +41,7 @@ pub fn gate(
 ///
 /// The `&OpenDoc` convenience over [`gate`], for the two callers that have a
 /// document and no annotation target in hand: `pdfcer_gui::app::conditions`, which
-/// publishes `selection.delete_permitted`, and `pdfcer_gui::canvas::interact`, which
+/// publishes `selection.delete_permitted`, and `pdfcer_gui_canvas::interact`, which
 /// fills in `canvas::keys::Keys::annot_delete_refused`.
 ///
 /// **`false` when nothing is selected, and when what is selected is not an
@@ -54,7 +54,7 @@ pub fn gate(
 /// is a worse one, because the operator has no gesture left that reports it.
 ///
 /// It exists so that [`gate`]'s three-check ladder has exactly one spelling.
-/// `pdfcer_gui::canvas::interact` calls [`refuses`] in **one line** by deliberate
+/// `pdfcer_gui_canvas::interact` calls [`refuses`] in **one line** by deliberate
 /// necessity — that file sits ON R2's 1,500-line ceiling — and the argument that
 /// would otherwise have been a comment there is here instead, which is where a
 /// rule with four readers belongs anyway.

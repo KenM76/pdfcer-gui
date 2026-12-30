@@ -3,7 +3,7 @@
 
 WHAT THIS PROTECTS
 
-`crates/pdfcer-gui/src/render/pressure.rs` reads the OpenGL error flag once a
+`crates/pdfcer-gui-canvas/src/pressure.rs` reads the OpenGL error flag once a
 frame and tries to say which upload raised it. GL's flag carries no provenance
 at all, so the module works by elimination: it blames the canvas's whole-page
 raster only when that raster was the frame's ONLY upload, and otherwise reports
@@ -23,11 +23,11 @@ hand-written list cannot hold. This gate reads the source instead.
 
 WHAT IT CHECKS
 
-Every `ctx.load_texture(` call in `crates/pdfcer-gui/src/` must have a
-`crate::render::pressure::record_raster(` or `record_other(` call within
+Every `ctx.load_texture(` call in the app and canvas crates must have a
+`pdfcer_gui_base::pressure::record_raster(` or `record_other(` call within
 WINDOW lines above it, in the same file.
 
-`record_raster` is reached through `crate::render::raster::texture_from_pixels`
+`record_raster` is reached through `pdfcer_gui_base::raster::texture_from_pixels`
 rather than written at its two call sites, so that function's own body is what
 satisfies this gate for both the canvas and the thumbnails.
 
@@ -47,7 +47,7 @@ WHAT IT DELIBERATELY DOES NOT CHECK
 That the `Surface` named is the right one. A thumbnail recorded as
 `Surface::Canvas` is a real defect and this gate cannot see it -- the surface
 is a judgement about what the upload is FOR, and no pattern in the source
-distinguishes them. `render::pressure`'s own unit tests pin the consequence
+distinguishes them. `pressure`'s own unit tests pin the consequence
 (a thumbnail must never be blamed); this gate pins only that something was
 counted.
 
@@ -71,7 +71,8 @@ import os
 import re
 import sys
 
-SRC = os.path.join("crates", "pdfcer-gui", "src")
+SRCS = [os.path.join("crates", c, "src") for c in ("pdfcer-gui", "pdfcer-gui-canvas")]
+SRC = " and ".join(SRCS)
 
 # The upload. `ctx` is the receiver everywhere in this crate; the pattern is
 # deliberately loose about the receiver name so a rename does not blind it.
@@ -130,7 +131,7 @@ def self_test():
     # 2. A recorded upload is clean -- the gate must not fire on the fix.
     check("a recorded upload passes",
           "fn up(ctx: &Context) {\n"
-          "    crate::render::pressure::record_other(ctx, S::Icon, 32, 32);\n"
+          "    crate::pressure::record_other(ctx, S::Icon, 32, 32);\n"
           "    ctx.load_texture(ID, image, LINEAR)\n"
           "}",
           [])
@@ -147,7 +148,7 @@ def self_test():
     # 4. A NON-violation that looks like one: the record called bare, after a
     #    `use`. Path-anchoring the pattern would fail this.
     check("an unqualified record still counts",
-          "use crate::render::pressure::record_raster;\n"
+          "use crate::pressure::record_raster;\n"
           "fn up(ctx: &Context) {\n"
           "    record_raster(ctx, surface, &key, w, h);\n"
           "    ctx.load_texture(ID, image, LINEAR)\n"
@@ -161,7 +162,7 @@ def self_test():
     check("a record below the upload does not count",
           "fn up(ctx: &Context) {\n"
           "    let h = ctx.load_texture(ID, image, LINEAR);\n"
-          "    crate::render::pressure::record_other(ctx, S::Icon, 32, 32);\n"
+          "    crate::pressure::record_other(ctx, S::Icon, 32, 32);\n"
           "    h\n"
           "}",
           [2])
@@ -192,15 +193,16 @@ def main():
     if "--self-test" in sys.argv[1:]:
         return self_test()
 
-    if not os.path.isdir(SRC):
+    if not all(os.path.isdir(s) for s in SRCS):
         print("check-texture-census: SKIPPED - " + SRC + " is not in this checkout")
         return 2
 
     files = []
-    for root, _dirs, names in os.walk(SRC):
-        for n in names:
-            if n.endswith(".rs"):
-                files.append(os.path.join(root, n))
+    for src in SRCS:
+        for root, _dirs, names in os.walk(src):
+            for n in names:
+                if n.endswith(".rs"):
+                    files.append(os.path.join(root, n))
     if not files:
         print("check-texture-census: SKIPPED - no Rust source under " + SRC)
         return 2
@@ -227,7 +229,7 @@ def main():
 
     if violations:
         print("check-texture-census: FAIL - " + str(len(violations))
-              + " texture upload(s) are not counted by render::pressure")
+              + " texture upload(s) are not counted by pressure")
         print("")
         for path, n, text in violations:
             print("  " + path + ":" + str(n))
@@ -235,20 +237,20 @@ def main():
         print("")
         print("  An uncounted upload does not merely go unseen. It makes a")
         print("  frame that uploaded two textures look like a frame that")
-        print("  uploaded one, so `render::pressure` stops refusing to guess")
+        print("  uploaded one, so `pressure` stops refusing to guess")
         print("  and blames whichever upload it can still see -- taking the")
         print("  operator's zoom away for a failure that was not the page's.")
         print("")
         print("  Add, immediately ABOVE the upload:")
-        print("      crate::render::pressure::record_other("
+        print("      pdfcer_gui_base::pressure::record_other("
               "ctx, Surface::<which>, w, h);")
         print("  or, for a page raster, route it through")
-        print("      crate::render::raster::texture_from_pixels")
+        print("      pdfcer_gui_base::raster::texture_from_pixels")
         print("  which records for you and makes you name the surface.")
         return 1
 
     print("check-texture-census: PASS - all " + str(uploads)
-          + " texture uploads record with render::pressure.")
+          + " texture uploads record with pressure.")
     return 0
 
 

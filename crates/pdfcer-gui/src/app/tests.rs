@@ -11,9 +11,9 @@
 
 use super::*;
 use crate::app::actions::{Action, VectorAction};
-use crate::canvas::selection::{ClickHit, SelectionLevel};
 use crate::panels::objects::test_support::engine_fixture;
 use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::selectionidentity::{ClickHit, SelectionLevel};
 
 /// An application with a four-page fixture open, and nothing selected.
 pub(crate) fn opened() -> PdfcerApp {
@@ -24,7 +24,7 @@ pub(crate) fn opened() -> PdfcerApp {
 }
 
 /// Select whole object `index` on the current page, the way a canvas click
-/// would — through [`crate::canvas::selection::SelectionState::click`], so
+/// would — through [`pdfcer_gui_base::selectionstate::SelectionState::click`], so
 /// the state under test is the one a gesture really produces.
 ///
 /// `shift` adds to the selection rather than replacing it, exactly as a
@@ -68,8 +68,8 @@ fn the_memory_backed_toggles_report_their_pressed_state() {
     );
     assert!(!app.conditions(&ctx).is_set(&region));
 
-    crate::canvas::tool::select(&ctx, crate::canvas::tool::CanvasTool::Hand);
-    crate::canvas::zoom::arm_region_zoom(&ctx);
+    pdfcer_gui_canvas::tool::select(&ctx, pdfcer_gui_canvas::tool::CanvasTool::Hand);
+    pdfcer_gui_canvas::zoom::arm_region_zoom(&ctx);
 
     assert!(app.conditions(&ctx).is_set(&hand), "Hand is armed");
     assert!(
@@ -83,7 +83,7 @@ fn the_memory_backed_toggles_report_their_pressed_state() {
 fn an_armed_tool_stays_pressed_with_nothing_open() {
     let app = PdfcerApp::new();
     let ctx = egui::Context::default();
-    crate::canvas::tool::select(&ctx, crate::canvas::tool::CanvasTool::Hand);
+    pdfcer_gui_canvas::tool::select(&ctx, pdfcer_gui_canvas::tool::CanvasTool::Hand);
 
     assert!(matches!(app.status, Status::Empty), "nothing is open");
     assert!(

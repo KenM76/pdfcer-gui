@@ -1,0 +1,180 @@
+//! Tests for [`pdfcer_gui_base::handles`]'s **body strip** — the region of a selection that means
+//! *move* rather than *resize*.
+//!
+//!
+//! ⚠ `handles.rs` carries **two** test modules and only this one moved. A
+//! first attempt cut at the first `#[cfg(test)]` and swept up both, leaving
+//! their braces unbalanced — a seam found by counting braces is not a seam.
+//! The other module stays where it is; if the file needs room again, move it
+//! the same way rather than widening this one.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-canvas/handles_body_tests.md`.
+
+#![cfg(test)]
+
+use egui::{Pos2, Rect, Vec2};
+use pdfcer_gui_base::handles::*;
+
+/// **The centre of a short, wide selection is the BODY, not a grip.**
+#[test]
+fn the_centre_of_a_short_field_is_the_body() {
+    let field = Rect::from_min_size(Pos2::new(849.0, 957.3), Vec2::new(47.3, 5.9));
+    assert_eq!(
+        grip_at(field, field.center(), GripSet::all()),
+        Some(Grip::Move),
+        "the centre of a 5.9 px-tall box was inside its own North grip"
+    );
+}
+
+/// …and on a short box **no grip's grab region reaches into the body at
+/// all**, which is the promise that replaced "the mid-edge pair is withheld".
+#[test]
+fn a_short_box_keeps_its_whole_body_and_its_grips_sit_outside_it() {
+    let field = Rect::from_min_size(Pos2::new(849.0, 957.3), Vec2::new(47.3, 5.9));
+    let offered = grip_rects(field);
+
+    // Six, not eight, and the arithmetic is worth writing down because the
+    // number is not obvious. The field is 47.3 wide and 5.9 tall, so only
+    // the vertical axis is pushed: the anchor box is 47.3 x 20. North and
+    // South survive because 47.3 clears MIN_MID_GRIP_EXTENT_PX (24). East
+    // and West do not, because 20 does not — they are withheld for PILING
+    // onto their corner neighbours, which is a different rule from the one
+    // this test is about and one the push does not and should not touch.
+    let names: Vec<Grip> = offered.iter().map(|(g, _)| *g).collect();
+    assert!(
+        names.contains(&Grip::North) && names.contains(&Grip::South),
+        "the mid-edge pair that resizes a short field's HEIGHT was withheld: {names:?}"
+    );
+    assert!(
+        !names.contains(&Grip::East) && !names.contains(&Grip::West),
+        "East/West would pile onto the corners at 20 pt of pushed height: {names:?}"
+    );
+
+    // The load-bearing assertion. Every grip's GRAB region — the drawn
+    // square plus its slack, which is what `grip_at` tests — must miss the
+    // horizontal strip through the middle of the field. Sampled across the
+    // width rather than at the centre alone, because the old defect left a
+    // 1.4 x 0.5 pt hole at dead centre and a centre-only test walks straight
+    // through it.
+    for i in 0..=20 {
+        let x = field.left() + field.width() * (i as f32 / 20.0);
+        let p = Pos2::new(x, field.center().y);
+        assert_eq!(
+            grip_at(field, p, GripSet::all()),
+            Some(Grip::Move),
+            "a grip claimed the body at x offset {i}/20 of a 5.9 px-tall field"
+        );
+    }
+}
+
+/// **His banana. An object 0.85 pt across can be moved.**
+#[test]
+fn the_smallest_object_the_shell_can_draw_is_still_grabbable() {
+    let cell = Rect::from_min_size(
+        Pos2::new(640.0, 480.0),
+        Vec2::splat(crate::overlay::MIN_OUTLINE_EXTENT_PX),
+    );
+    // Every point of it, corners included — there is no part of a 6 pt box
+    // an operator could be expected to aim at more carefully than another.
+    for i in 0..=6 {
+        for j in 0..=6 {
+            let p = Pos2::new(
+                cell.left() + cell.width() * (i as f32 / 6.0),
+                cell.top() + cell.height() * (j as f32 / 6.0),
+            );
+            assert_eq!(
+                grip_at(cell, p, GripSet::all()),
+                Some(Grip::Move),
+                "a grip claimed ({i}/6, {j}/6) of a 6 pt cell: the banana defect"
+            );
+        }
+    }
+}
+
+/// …and the grips are still *there*, outside it, so the cell can be
+/// resized as well as moved.
+///
+/// Asserted because the cheap way to pass the test above is to stop offering
+/// grips on a small box, which trades one lost capability for another.
+#[test]
+fn the_smallest_object_still_offers_grips_to_resize_it_by() {
+    let cell = Rect::from_min_size(
+        Pos2::new(640.0, 480.0),
+        Vec2::splat(crate::overlay::MIN_OUTLINE_EXTENT_PX),
+    );
+    let offered = grip_rects(cell);
+    assert!(
+        offered.iter().any(|(g, _)| *g == Grip::NorthWest),
+        "a small box must keep its corners: {:?}",
+        offered.iter().map(|(g, _)| *g).collect::<Vec<_>>()
+    );
+    for (g, r) in &offered {
+        assert!(
+            !cell.contains(r.center()),
+            "{g:?} is still anchored inside the 6 pt cell at {:?}",
+            r.center()
+        );
+        assert!(
+            grip_at(cell, r.center(), GripSet::all()) == Some(*g),
+            "{g:?} is drawn where it cannot be aimed: the R9 failure"
+        );
+    }
+}
+
+/// **The push is exactly zero above the threshold**, which is what makes
+/// applying it unconditionally safe.
+///
+/// If this ever fails, every comfortable selection in the product has moved
+/// its grips, and nothing else in the suite would say so in those words.
+#[test]
+fn a_box_with_a_body_is_not_pushed_at_all() {
+    for (w, h) in [
+        (MIN_BODY_STRIP_PX, MIN_BODY_STRIP_PX),
+        (MIN_BODY_STRIP_PX, 400.0),
+        (400.0, MIN_BODY_STRIP_PX),
+        (300.0, 200.0),
+    ] {
+        let r = Rect::from_min_size(Pos2::new(100.0, 200.0), Vec2::new(w, h));
+        assert_eq!(
+            grip_bounds(r),
+            r,
+            "a {w} x {h} box was pushed, and it did not need to be"
+        );
+    }
+}
+
+/// The push reaches the threshold and stops there, and never runs
+/// backwards as the box shrinks — so there is no zoom at which the
+/// affordance jumps.
+#[test]
+fn the_push_reaches_the_threshold_and_stops_there() {
+    let mut previous = f32::INFINITY;
+    for step in 0..=40 {
+        let extent = MIN_BODY_STRIP_PX * (step as f32 / 40.0);
+        let r = Rect::from_min_size(Pos2::new(0.0, 0.0), Vec2::splat(extent));
+        let pushed = grip_bounds(r);
+        assert!(
+            (pushed.width() - MIN_BODY_STRIP_PX).abs() < 1e-3,
+            "a {extent} pt box was grown to {} rather than to the threshold",
+            pushed.width()
+        );
+        let push = (pushed.width() - extent) / 2.0;
+        assert!(
+            push <= previous + 1e-3,
+            "the push went UP as the box grew, at extent {extent}"
+        );
+        previous = push;
+    }
+}
+
+/// A comfortable box is unchanged, which is what says the rule is a floor
+/// and not a redesign.
+#[test]
+fn a_comfortable_box_still_gets_all_eight() {
+    let roomy = Rect::from_min_size(Pos2::new(100.0, 200.0), Vec2::new(300.0, 200.0));
+    assert_eq!(grip_rects(roomy).len(), 8);
+    assert_eq!(
+        grip_at(roomy, roomy.center(), GripSet::all()),
+        Some(Grip::Move)
+    );
+}

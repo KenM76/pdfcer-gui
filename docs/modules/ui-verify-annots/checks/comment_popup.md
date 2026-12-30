@@ -63,7 +63,7 @@ report nothing while looking healthy. The fixture carries:
 | a **reply** (`/IRT`, a different author) | so the thread is exercised |
 
 The fixture's own properties are asserted by
-`pdfcer_gui::canvas::notepopup::model::tests::the_fixture_carries_a_real_thread_with_words_an_author_and_a_date`,
+`pdfcer_gui_canvas::notepopup::model::tests::the_fixture_carries_a_real_thread_with_words_an_author_and_a_date`,
 which runs on every `cargo test`. A fixture regenerated wrong goes red there
 long before a sweep would notice anything here.
 
@@ -106,7 +106,7 @@ in this check.
 It also does not assert what the pop-up **says**. `note-popup` carries
 counts, not text; the words, the byline and the date are unit-tested
 against the same fixture in
-`pdfcer_gui::canvas::notepopup::model::tests`, and a driven assertion about
+`pdfcer_gui_canvas::notepopup::model::tests`, and a driven assertion about
 them would need a screenshot and an OCR pass. Named so nobody reads a green
 result here as *"the operator can read the note"* — it says *"a window
 opened, visibly, where and when it should."*

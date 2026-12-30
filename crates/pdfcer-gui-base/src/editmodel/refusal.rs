@@ -1,6 +1,6 @@
 //! # `editmodel::refusal` — why a click could not open a caret
 //!
-//! Produced by `pdfcer_gui::canvas::textedit`; worded for the operator by
+//! Produced by `pdfcer_gui_canvas::textedit`; worded for the operator by
 //! [`crate::text::textedit::refusal`].
 
 /// Why a click could not start a draft, in a form the status bar can render.

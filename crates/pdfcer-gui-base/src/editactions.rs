@@ -182,7 +182,7 @@ pub enum DimensionAction {
     /// **Author a ce dimension on the page** — the release of a completed
     /// measure pick.
     ///
-    /// Raised by `pdfcer_gui::canvas::measure` when a pick machine returns a
+    /// Raised by `pdfcer_gui_canvas::measure` when a pick machine returns a
     /// `DimensionKind`, which for the linear tool is the **third** click (what,
     /// to what, and where it sits) and for the others is the pick that first
     /// makes the geometry knowable.

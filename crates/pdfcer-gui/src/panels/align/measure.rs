@@ -11,7 +11,7 @@ use pdfcer_vector::{Bounds, PageObjects, Point as PagePoint, VectorObject};
 
 use super::leftout::{self, LeftOut};
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 
 /// Heights of fields and annotations, which draw over all content.
 const OVER_CONTENT: i64 = 1 << 62;
@@ -257,7 +257,7 @@ fn field_boxes(ctx: &egui::Context, doc: &OpenDoc, page: usize) -> Vec<(Selected
     }
     let selected = doc.field_set.all(doc.selected_field.as_ref());
     let on_page = selected.into_iter().filter(|f| f.page == page);
-    crate::canvas::itembounds::fields(ctx, doc, on_page)
+    pdfcer_gui_canvas::itembounds::fields(ctx, doc, on_page)
         .into_iter()
         .map(|(f, r)| (f, rect_box(r)))
         .collect()
@@ -268,7 +268,7 @@ fn annot_boxes(doc: &OpenDoc, page: usize) -> Vec<(AnnotTarget, Rect)> {
     if !doc.annotations_visible() {
         return Vec::new();
     }
-    crate::canvas::itembounds::annots(&doc.selection, Some(page))
+    pdfcer_gui_canvas::itembounds::annots(&doc.selection, Some(page))
         .into_iter()
         .map(|(t, r)| (t, rect_box(r)))
         .collect()

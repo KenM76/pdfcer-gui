@@ -7,7 +7,7 @@
 //! sentences below. The canvas carries no mark of the substitution.
 
 /// Why the live preview of an edit to existing text is not in the text's own
-/// font. Owned by `pdfcer_gui::canvas::textedit`; worded by [`line`].
+/// font. Owned by `pdfcer_gui_canvas::textedit`; worded by [`line`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PreviewFallback {
     /// The engine refused to lay the edit out; committing it would be refused

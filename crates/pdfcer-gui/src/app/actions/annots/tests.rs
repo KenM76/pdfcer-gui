@@ -52,7 +52,7 @@ fn deleting_a_selected_redaction_mark_unmarks_it() {
     // verb-level test cannot see.
     {
         let view = doc.session.view();
-        let candidates = crate::canvas::selection::annot::selectable_on(
+        let candidates = pdfcer_gui_canvas::selection::annot::selectable_on(
             &view,
             &doc.pages[0],
             0,
@@ -90,7 +90,7 @@ fn set_flag(doc: &mut OpenDoc, id: ObjId, switch: FlagSwitch, on: bool) {
 
 fn selectable(doc: &OpenDoc, id: ObjId) -> bool {
     let view = doc.session.view();
-    crate::canvas::selection::annot::selectable_on(
+    pdfcer_gui_canvas::selection::annot::selectable_on(
         &view,
         &doc.pages[0],
         0,

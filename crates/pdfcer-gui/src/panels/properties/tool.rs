@@ -8,8 +8,8 @@ use pdfcer_gui_base::entry;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::tool::CanvasTool;
 use crate::text::tool as t;
+use pdfcer_gui_canvas::tool::CanvasTool;
 use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_point_origin;
 
@@ -150,7 +150,7 @@ pub(super) fn preferences_section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<
 /// Draw the armed tool's block if it belongs in `slot`, and say whether it did.
 fn section_in(ui: &mut Ui, slot: Slot, doc: &OpenDoc, actions: &mut Vec<Action>) -> bool {
     let ctx = ui.ctx().clone();
-    let tool = crate::canvas::tool::selected(&ctx);
+    let tool = pdfcer_gui_canvas::tool::selected(&ctx);
     let Some(block) = block_for(tool) else {
         return false;
     };

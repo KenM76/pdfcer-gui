@@ -21,11 +21,11 @@
 #![cfg(test)]
 
 use super::*;
-use crate::canvas::menuids::{NODE_INSERTABLE, NODE_REMOVABLE};
 use crate::shell::{commands, manifest};
 use egui_shell::manifest::Item;
 use egui_shell::manifest::Shell;
 use egui_shell::{CommandRegistry, ConditionSet};
+use pdfcer_gui_canvas::menuids::{NODE_INSERTABLE, NODE_REMOVABLE};
 use pdfcer_gui_chrome::menuhost::MenuHost;
 use std::collections::BTreeSet;
 

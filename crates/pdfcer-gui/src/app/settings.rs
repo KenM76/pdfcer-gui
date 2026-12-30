@@ -466,6 +466,7 @@ mod tests {
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
         let forms = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-forms/src");
+        let canvas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-canvas/src");
         assert!(root.is_dir(), "cannot find src at {}", root.display());
         assert!(base.is_dir(), "cannot find src at {}", base.display());
         let mut violations = Vec::new();
@@ -473,6 +474,7 @@ mod tests {
         walk(&base, &mut violations);
         walk(&print, &mut violations);
         walk(&forms, &mut violations);
+        walk(&canvas, &mut violations);
 
         // Calibrate the exemption before trusting the emptiness below.
         //
@@ -489,7 +491,7 @@ mod tests {
         // either file is renamed, `is_file()` fails loudly here rather than the
         // calibration quietly becoming vacuous — the failure mode this project
         // has recorded more often than any other.
-        let test_only = root.join("canvas/forms/tool_tests.rs");
+        let test_only = canvas.join("forms/tool_tests.rs");
         let shipped = root.join("app/settings.rs");
         assert!(
             test_only.is_file() && shipped.is_file(),
@@ -737,7 +739,7 @@ mod tests {
         );
         assert_eq!(
             doc.render_key_for(0, 2.0),
-            crate::render::worker::RenderKey::new(
+            pdfcer_gui_base::renderworker::RenderKey::new(
                 0,
                 2.0,
                 doc.annotations_visible(),
@@ -789,7 +791,10 @@ mod tests {
         let tinted = doc.render_key_for(0, 2.0);
         assert!(tinted.fields_highlighted());
         assert_ne!(plain.discrete_inputs(), tinted.discrete_inputs());
-        assert_eq!(crate::render::worker::RenderKey::of(&request), tinted);
+        assert_eq!(
+            pdfcer_gui_base::renderworker::RenderKey::of(&request),
+            tinted
+        );
         assert_eq!(doc.settings.render_options().field_highlight, None);
     }
 
@@ -812,7 +817,10 @@ mod tests {
         );
         let looked = doc.render_key_for(0, 2.0);
         assert_ne!(plain.discrete_inputs(), looked.discrete_inputs());
-        assert_eq!(crate::render::worker::RenderKey::of(&request), looked);
+        assert_eq!(
+            pdfcer_gui_base::renderworker::RenderKey::of(&request),
+            looked
+        );
         assert!(
             doc.looks_for(1).is_empty(),
             "another page asked for the look"

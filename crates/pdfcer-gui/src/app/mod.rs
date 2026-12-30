@@ -498,7 +498,7 @@ pub struct PdfcerApp {
     /// sets it and dispatches in the same statement pair, and the arm `take`s
     /// it, so it is `None` again before the frame ends.
     pub markup_change: Option<(
-        crate::canvas::selection::annot::AnnotTarget,
+        pdfcer_gui_base::annotselection::AnnotTarget,
         crate::app::markupband::MarkupEdit,
     )>,
 
@@ -620,7 +620,7 @@ pub struct PdfcerApp {
     /// `pdfcer_gui_base::formdraft::Remembered`: a remembered setting that
     /// survived a restart would silently govern a different document days
     /// later, which is the shape of a setting nobody can find the source of.
-    pub form_defaults: crate::canvas::formfield::Remembered,
+    pub form_defaults: pdfcer_gui_base::formdraft::Remembered,
 
     /// **The shell's own preferences** — render quality and the zoom settle
     /// delay. See [`prefs`] for why these are not in the engine's settings

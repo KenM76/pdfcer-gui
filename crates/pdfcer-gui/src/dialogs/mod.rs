@@ -706,38 +706,38 @@ impl DialogsState {
     pub fn take_place_request(
         &mut self,
         page: usize,
-    ) -> Option<(crate::canvas::placing::PlaceKind, usize)> {
+    ) -> Option<(pdfcer_gui_canvas::placing::PlaceKind, usize)> {
         if self.link.take_request() {
-            return Some((crate::canvas::placing::PlaceKind::Link, page));
+            return Some((pdfcer_gui_canvas::placing::PlaceKind::Link, page));
         }
         let d = self.insert_image.as_mut()?;
         d.take_place_request()
-            .then_some((crate::canvas::placing::PlaceKind::Image, page))
+            .then_some((pdfcer_gui_canvas::placing::PlaceKind::Image, page))
     }
 
     /// **Hand a placed rectangle back to the window that asked for it.**
     pub fn deliver_placement(
         &mut self,
-        kind: crate::canvas::placing::PlaceKind,
+        kind: pdfcer_gui_canvas::placing::PlaceKind,
         rect: pdfcer_model::page_tree::Rect,
         page: usize,
     ) {
         match kind {
-            crate::canvas::placing::PlaceKind::Image => {
+            pdfcer_gui_canvas::placing::PlaceKind::Image => {
                 if let Some(d) = self.insert_image.as_mut() {
                     d.place(rect);
                 }
             }
-            crate::canvas::placing::PlaceKind::Link => self.link.deliver(page, rect),
+            pdfcer_gui_canvas::placing::PlaceKind::Link => self.link.deliver(page, rect),
         }
     }
 
     /// **Is the window that asked for this placement still here?**
     #[must_use]
-    pub fn has_requester(&self, kind: crate::canvas::placing::PlaceKind) -> bool {
+    pub fn has_requester(&self, kind: pdfcer_gui_canvas::placing::PlaceKind) -> bool {
         match kind {
-            crate::canvas::placing::PlaceKind::Image => self.insert_image.is_some(),
-            crate::canvas::placing::PlaceKind::Link => self.link.waiting(),
+            pdfcer_gui_canvas::placing::PlaceKind::Image => self.insert_image.is_some(),
+            pdfcer_gui_canvas::placing::PlaceKind::Link => self.link.waiting(),
         }
     }
 
@@ -1067,7 +1067,12 @@ impl DialogsState {
         // *read* as well as a thing you *write*, and a window that only writes
         // is a window that overwrites.
         if let Some(d) = self.scale.as_mut()
-            && !d.show(ctx, crate::canvas::measure::scale_armed(ctx), doc, actions)
+            && !d.show(
+                ctx,
+                pdfcer_gui_canvas::measure::scale_armed(ctx),
+                doc,
+                actions,
+            )
         {
             self.scale = None;
         }

@@ -3290,6 +3290,7 @@ dependencies = [
  "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
+ "pdfcer-gui-canvas",
  "pdfcer-gui-chrome",
  "pdfcer-gui-compare",
  "pdfcer-gui-docprops",
@@ -3479,6 +3480,48 @@ dependencies = [
  "pdfcer-gui-prefs",
  "pdfcer-gui-treedrop",
  "pdfcer-model",
+]
+
+[[package]]
+name = "pdfcer-gui-canvas"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui-shell",
+ "native-clipboard",
+ "native-gl",
+ "native-mesh",
+ "pdfcer-annot",
+ "pdfcer-attach",
+ "pdfcer-core",
+ "pdfcer-dimension",
+ "pdfcer-edit-error",
+ "pdfcer-forms",
+ "pdfcer-gui-annots",
+ "pdfcer-gui-attachments",
+ "pdfcer-gui-base",
+ "pdfcer-gui-bookmarks",
+ "pdfcer-gui-chrome",
+ "pdfcer-gui-forms",
+ "pdfcer-gui-layers",
+ "pdfcer-gui-measure",
+ "pdfcer-gui-moves",
+ "pdfcer-gui-objects",
+ "pdfcer-gui-outward",
+ "pdfcer-gui-pages",
+ "pdfcer-gui-prefs",
+ "pdfcer-gui-properties",
+ "pdfcer-gui-redact",
+ "pdfcer-gui-siblings",
+ "pdfcer-gui-tags",
+ "pdfcer-gui-textedit",
+ "pdfcer-gui-touch",
+ "pdfcer-model",
+ "pdfcer-render",
+ "pdfcer-text",
+ "pdfcer-threed",
+ "pdfcer-vector",
 ]
 
 [[package]]

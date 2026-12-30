@@ -9,10 +9,10 @@ use pdfcer_vector::{Matrix, Point};
 
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;
-use crate::canvas::resizing;
 use crate::text::panels::properties as t;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::entry;
+use pdfcer_gui_canvas::resizing;
 
 /// The `ui-rect` region this section publishes, so a driven check can find the
 /// fields without knowing the panel's arrangement.

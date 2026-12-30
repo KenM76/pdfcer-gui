@@ -142,6 +142,8 @@ members = [
     "crates/pdfcer-gui-chrome",
     # pdfcer-gui-icons — the icon set and its painter; above base, below chrome.
     "crates/pdfcer-gui-icons",
+    # pdfcer-gui-canvas — the page on screen: selection, gestures, tools, overlays; above the feature crates, below the app.
+    "crates/pdfcer-gui-canvas",
     # pdfcer-gui-settings — the Settings window; above base and files.
     "crates/pdfcer-gui-settings",
     # pdfcer-gui-shelldialogs — password, unsaved, diagnostics; above base.

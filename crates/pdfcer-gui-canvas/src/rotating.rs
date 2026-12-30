@@ -1,0 +1,541 @@
+//! # `canvas::rotating` — the ninth grip, and the one gesture the eight could
+//! never express
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-canvas/rotating.md`.
+//!
+//! ## conventions: drag-moves
+//!
+//! Corpus: `ui-conventions/drag-moves.md`. The handle rows are answered by
+//! `canvas::handles`, which owns the grip.
+//!
+//! - D1 live-preview: the ghost is the selection's outlines rotated about the
+//!   same centre by the same angle the release commits.
+//! - D2 derived-from-commit: [`angle`] is called once per frame and its result
+//!   feeds the ghost and the commit; there is no second derivation.
+//! - D3 escape-cancels: the gesture machine drops it and nothing is written
+//!   before `Complete`.
+//! - D4 one-undo-entry: one `transform_objects` call over every selected index.
+//! - D5 modifiers-constrain: **Shift snaps to 15°**, which is the rotate
+//!   flavour of the convention rather than the axis lock — see [`STEP_DEGREES`]
+//!   — and it is announced on the status row like every other constraint.
+//! - D6 snapping: WAIVED — there is nothing on a page to snap an angle to. A
+//!   future "match that line's angle" is a different feature with a target.
+//! - D7 no-op-is-not-an-edit: a release at exactly the bearing it began at
+//!   raises nothing; see [`is_travel`].
+//! - D8 grab-point: WAIVED, and it is the one row that genuinely does not
+//!   apply. There is no point under the pointer to preserve — the pointer is
+//!   holding a *bearing*, and the handle stays on its stem at the top of the
+//!   box because that is where the box's top is.
+//! - D9 disclosure: waived for page **content**, and NOT waived for the two
+//!   annotation destinations — see `pdfcer_gui_base::text::rotating`'s header for the
+//!   table of what is disclosed and what deliberately is not. Two things are
+//!   owed: an annotation's `/Rect` grows at any angle that is not a quarter
+//!   turn (§12.5.2 requires it upright), and **this shell draws its selection
+//!   outline from `/Rect`**, so the operator watches a box swell around artwork
+//!   that did not; and a `Linear` ce dimension's axis lock cannot survive a
+//!   rotation, which the engine relaxes and asks us to say — *"an operator
+//!   whose dimension silently stopped being axis-locked will find out later and
+//!   blame something else."*
+
+use egui::{Pos2, Vec2};
+
+/// The smallest rotation, in degrees, that counts as a gesture rather than a
+/// twitch.
+const MIN_TRAVEL_DEGREES: f32 = 0.1;
+
+/// **The angle a rotate drag has turned through, in radians.**
+#[must_use]
+pub fn angle(centre: Pos2, from: Pos2, at: Pos2, constrain: bool) -> Option<f32> {
+    let a = from - centre;
+    let b = at - centre;
+    if a.length() < f32::EPSILON || b.length() < f32::EPSILON {
+        return None;
+    }
+    let delta = b.y.atan2(b.x) - a.y.atan2(a.x);
+    // Normalised into (-π, π] so a drag that crosses the ray behind the
+    // centre turns the short way rather than jumping a full turn. Without it a
+    // pointer moving smoothly through 180° makes the object spin the other way
+    // round in one frame — a real defect in every naive implementation of this
+    // gesture, and one that looks like a physics bug rather than an arithmetic
+    // one.
+    let delta = normalise(delta);
+    Some(if constrain { snap(delta) } else { delta })
+}
+
+/// Wrap a radian difference into `(-π, π]`.
+///
+/// Its own function so the property has somewhere to be tested. See [`angle`]
+/// for the defect it prevents.
+#[must_use]
+pub fn normalise(mut radians: f32) -> f32 {
+    let turn = std::f32::consts::TAU;
+    while radians > std::f32::consts::PI {
+        radians -= turn;
+    }
+    while radians <= -std::f32::consts::PI {
+        radians += turn;
+    }
+    radians
+}
+
+/// Round a radian angle to the nearest [`STEP_DEGREES`].
+#[must_use]
+pub fn snap(radians: f32) -> f32 {
+    pdfcer_gui_base::constrain::snap_angle(radians)
+}
+
+/// Whether a rotation is big enough to be an edit — `drag-moves` D7.
+#[must_use]
+pub fn is_travel(radians: f32) -> bool {
+    radians.abs() >= MIN_TRAVEL_DEGREES.to_radians()
+}
+
+/// Rotate a screen point about a screen centre, for the ghost.
+#[must_use]
+pub fn rotate_about(centre: Pos2, p: Pos2, radians: f32) -> Pos2 {
+    let (s, c) = radians.sin_cos();
+    let v = p - centre;
+    centre + Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c)
+}
+
+/// **Apply one frame of a rotate drag: preview it, or commit it.**
+pub fn drag(
+    ctx: &egui::Context,
+    frame: Frame<'_>,
+    selection: &pdfcer_gui_base::selectionstate::SelectionState,
+    actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
+) -> Option<f32> {
+    let Frame {
+        from,
+        at,
+        phase,
+        bounds,
+        page_index,
+        constrain,
+        map,
+        page,
+        dimension,
+        widget,
+    } = frame;
+    let bounds = bounds?;
+    // The pivot is the CENTRE, taken from `Grip::pivot` rather than from
+    // `bounds.center()` here. Same number today; one statement of "what does a
+    // rotate turn about", so the ghost, the commit and any future third reader
+    // cannot drift.
+    let centre = pdfcer_gui_base::handles::Grip::Rotate.pivot(bounds);
+    let map = map?;
+    // Screen space throughout, because that is what `bounds` is: the two rays
+    // and the centre have to be in one frame, and the grip box is the frame the
+    // handle was drawn in.
+    let theta = angle(centre, map.to_screen(from), map.to_screen(at), constrain)?;
+    if constrain {
+        pdfcer_gui_base::constrain::announce(ctx, pdfcer_gui_base::constrain::Lock::Angle);
+    }
+    if phase == pdfcer_gui_annots::markup::Phase::InFlight {
+        return Some(theta);
+    }
+
+    // ---- commit ------------------------------------------------------
+    if !is_travel(theta) {
+        // `drag-moves` D7. Silent: a release at the bearing it began at is an
+        // operator who thought better of it, and a sentence about it would be
+        // reporting their change of mind back to them.
+        return None;
+    }
+    if let Some(w) = widget {
+        pdfcer_gui_forms::canvas::widgetturn::commit(w, f64::from((-theta).to_degrees()), actions);
+        return None;
+    }
+    let page = page?;
+    // The SAME two hops every other commit on this canvas takes, in the same
+    // order, through the same two functions — screen → canvas → PDF user space.
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(map.to_page(centre), page)?;
+    let pivot = pdfcer_vector::Point::new(f64::from(pdf.x), f64::from(pdf.y));
+    // AN ANNOTATION TAKES A DIFFERENT VERB, and the branch is here — after
+    // the angle and the pivot, before the content action.
+    //
+    // The same seam `canvas::resizing` cuts, in the same place, for the same
+    // reason: **everything above this line is shared and must be.** The bearing
+    // between two rays, the centre it is measured from, the 15° snap, the wrap
+    // that stops a drag past 180° spinning a whole turn, the travel threshold
+    // and the screen→page conversion are one gesture whatever is under it. What
+    // differs is which verb the angle is handed to.
+    //
+    // And the operand shape is the SAME for all three — pivot plus a scalar
+    // angle — because the engine chose it that way deliberately: *"the same
+    // anchor+factors shape as move and resize, so your grip code needs no third
+    // convention."* This branch is therefore a **routing decision** rather than
+    // a second arithmetic, exactly as the resize's is.
+    let degrees = f64::from((-theta).to_degrees());
+    if let Some(group) =
+        crate::annotgroup::rotate(selection, page_index, (pivot.x, pivot.y), degrees)
+    {
+        actions.push(group);
+        return None;
+    }
+    if let Some(annot) = selection.annot() {
+        commit_annotation(annot, dimension, pivot, theta, actions);
+        return None;
+    }
+    //
+    //
+    //     let objects = selection.object_indices_on(page_index);
+    //     if objects.is_empty() { return None; }
+    //
+    // ## What that cost
+    //
+    // `object_indices_on` counts **page content**. `select_annot` clears the
+    // content selection — an annotation is not content — so on every markup and
+    // every ce dimension it answers an empty vector. The guard therefore
+    // returned `None` before `selection.annot()` was ever asked, and the entire
+    // annotation rotation was **consumed and discarded with nothing said
+    // anywhere**: the handle painted, the press hit, the ghost turned, the
+    // release did nothing, and no line reached the trace to say why. That is
+    // this project's founding defect shape, D4a, reproduced inside the module
+    // written to close it.
+    //
+    // ## THIS IS THE SIXTH INSTANCE OF ONE HAZARD IN THIS CANVAS
+    //
+    //
+    // > **A guard that must agree with another module has to CALL it, not
+    // > resemble it.**
+    //
+    // The generalisation the sixth instance adds, because *this* guard called
+    // nothing and resembled nothing: **a guard derived from CONTENT state must
+    // not stand in front of a branch about an ANNOTATION.** Three destinations
+    // share this gesture (the header's table) and only one of them is content,
+    // so any test written in content's vocabulary belongs *after* the routing
+    // decision, never before it. `canvas::resizing` — the sibling gesture,
+    // cutting the identical seam — already has it in the right place: its
+    // `NothingSelected` test lives inside `resizing::action`, the pure builder
+    // for the **content** verb, which the annotation branch returns before ever
+    // reaching.
+    //
+    // ## A selection inside a placed drawing turns by the form-scoped twin
+    //
+    // `object_indices_on` drops entries that carry only a `leaf_index`, so a
+    // selection made by going inside a form XObject has no page objects; its
+    // leaves take `transform_objects_in_form` with the same page-space matrix.
+    // Only a selection with neither is declined, and it says so.
+    let objects = selection.object_indices_on(page_index);
+    let leaves = if objects.is_empty() {
+        selection.leaf_indices_on(page_index)
+    } else {
+        Vec::new()
+    };
+    if objects.is_empty() && leaves.is_empty() {
+        pdfcer_gui_base::diag::trace(|| {
+            // ui-text-exempt: diagnostic trace, never displayed.
+            //
+            // It carries the page, because the guard is per-page: a selection
+            // made on another sheet is the commonest way to arrive here with a
+            // non-empty selection and no operand.
+            format!("rotate-declined reason=nothing-selected page={page_index}")
+        });
+        // Epoch zero, for `resizing::decline`'s stated reason: a refusal
+        // changed nothing, so there is no edit for it to be about, and it must
+        // retire on the operator's NEXT act rather than on the document's next
+        // edit.
+        pdfcer_gui_base::editdisclosure::record_note(
+            0,
+            pdfcer_gui_base::text::rotating::RotateRefusal::NothingSelected
+                .line()
+                .to_owned(),
+        );
+        return None;
+    }
+    pdfcer_gui_base::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed.
+        //
+        // It carries the ANGLE IN DEGREES and the pivot, which is what a
+        // wrong build gets wrong: one that turned the other way, one that
+        // pivoted about a corner instead of the centre, and one that snapped
+        // when it should not are all `rotate-commit` otherwise.
+        format!(
+            "rotate-commit deg={:.2} px={:.2} py={:.2} objects={} leaves={} constrained={}",
+            (-theta).to_degrees(),
+            pivot.x,
+            pivot.y,
+            objects.len(),
+            leaves.len(),
+            u8::from(constrain),
+        )
+    });
+    // NEGATED here, and nowhere else. See this function's header.
+    let matrix = pdfcer_vector::Matrix::rotate(f64::from(-theta)).about(pivot);
+    let action = if objects.is_empty() {
+        pdfcer_gui_base::subactions::VectorAction::TransformLeavesInForm {
+            page: page_index,
+            leaves,
+            matrix,
+            keep_line_weight: false,
+        }
+    } else {
+        pdfcer_gui_base::subactions::VectorAction::TransformObjects {
+            page: page_index,
+            objects,
+            matrix,
+            keep_line_weight: false,
+        }
+    };
+    actions.push(action.into());
+    None
+}
+
+/// The frame's facts about a rotate drag in flight.
+#[derive(Clone, Copy)]
+pub struct Frame<'a> {
+    /// Canvas-space position of the press — the first ray.
+    pub from: Pos2,
+    /// Canvas-space position of the pointer now — the second ray.
+    pub at: Pos2,
+    /// Draw the ghost, or commit.
+    pub phase: pdfcer_gui_annots::markup::Phase,
+    /// The selection's grip box in **screen** space, or `None` if there is no
+    /// outline to have grabbed.
+    pub bounds: Option<egui::Rect>,
+    /// The page the drag is on.
+    pub page_index: usize,
+    /// Whether Shift is down **this frame** — snap to [`STEP_DEGREES`].
+    pub constrain: bool,
+    /// The frame's screen ⟷ canvas mapping.
+    pub map: Option<&'a pdfcer_gui_base::canvasmapping::PageMapping>,
+    /// The page itself, for the canvas → PDF hop.
+    pub page: Option<&'a pdfcer_model::page_tree::Page>,
+    /// **The selected ce dimension's sidecar record id**, when the selection is
+    /// one.
+    ///
+    /// Carried rather than looked up, exactly as
+    /// [`crate::resizing::Frame::selected_field`] is, and for a
+    /// stronger version of that field's reason.
+    ///
+    /// `rotate_dimension` addresses the **sidecar record**, not the annotation:
+    /// the selection carries an `ObjId` and the record carries a `DimensionId`,
+    /// and the sidecar stores the mapping one way only (`record.annot`), so the
+    /// reverse lookup is a scan over the document's dimensions. That scan needs
+    /// `&OpenDoc`, which this module deliberately does not take — everything in
+    /// it is a pure function of its [`Frame`], which is what lets the whole
+    /// gesture be unit-tested without a window or a document.
+    ///
+    /// Resolving it in the **gesture** rather than in the apply arm is also
+    /// what lets a rotation with no record behind it **decline in words**. An
+    /// action raised with no operand would reach the engine, be refused, and —
+    /// on the generic arm — say nothing at all. See [`drag`]'s commit path.
+    ///
+    /// `None` for a markup annotation, for page content, and for a ce dimension
+    /// whose record could not be resolved. The first two never read it.
+    pub dimension: Option<pdfcer_dimension::DimensionId>,
+    /// The selected form-field widget, when the selection is one. Its turn is
+    /// an absolute angle on the widget, not a pivot-and-delta on content.
+    pub widget: Option<&'a pdfcer_gui_forms::canvas::widgetturn::Target>,
+}
+
+/// **Raise the right rotation verb for a selected annotation.**
+fn commit_annotation(
+    annot: &pdfcer_gui_base::annotselection::AnnotSelection,
+    dimension: Option<pdfcer_dimension::DimensionId>,
+    pivot: pdfcer_vector::Point,
+    theta: f32,
+    actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
+) {
+    // NEGATED here, on the same line of reasoning as the content commit
+    // below and at the same point in the flow: `angle` measures in SCREEN
+    // space, where y runs down, and `rotate_annotation` takes degrees
+    // ANTICLOCKWISE in PDF user space, where y runs up. One negation, at the
+    // one crossing. See this module's header.
+    //
+    // Degrees rather than radians, because that is what both verbs take —
+    // and unlike the content path, which builds a `Matrix::rotate(radians)`,
+    // there is no matrix here to hide the unit in. The conversion is explicit
+    // so a reader can check it against the trace, which also reports degrees.
+    let degrees = f64::from((-theta).to_degrees());
+    match annot.target.kind {
+        pdfcer_gui_base::annotkind::AnnotKind::Markup => {
+            pdfcer_gui_base::diag::trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed.
+                //
+                // It carries the ANGLE and the PIVOT — what a wrong build
+                // gets wrong. A build that turned the other way, or pivoted
+                // about a corner instead of the centre, is `rotate-annot-commit`
+                // otherwise, and both are perfectly good rotations that look
+                // entirely deliberate to anybody who did not watch the pointer.
+                format!(
+                    "rotate-annot-commit id={} deg={degrees:.2} px={:.2} py={:.2}",
+                    annot.target.id.num, pivot.x, pivot.y
+                )
+            });
+            actions.push(pdfcer_gui_base::appaction::Action::Annot(
+                pdfcer_gui_base::annotaction::AnnotAction::Rotate {
+                    id: annot.target.id,
+                    pivot: (pivot.x, pivot.y),
+                    degrees,
+                },
+            ));
+        }
+        pdfcer_gui_base::annotkind::AnnotKind::CeDimension => {
+            // **A REFUSAL MUST BE A SENTENCE, NEVER A SILENCE.**
+            //
+            // Without this arm a dimension whose sidecar record could not be
+            // resolved would produce the exact defect this project was started
+            // to remove: the operator drags the handle, watches the ghost turn,
+            // lets go, and the dimension snaps back with nothing said anywhere.
+            //
+            // It is a refusal the SHELL can answer — a query, not something
+            // only the engine knows — so it is worded here rather than from the
+            // apply phase.
+            //
+            // **Through `record_note`, not through
+            // `app::status::decline`,** and the difference is a module boundary
+            // that is deliberate rather than incidental. `app::status::decline`
+            // is `pub(super)` inside `pdfcer_gui::app`, with its own argument
+            // attached: *"a decline is written by the one dispatcher and read
+            // by the one bar."* The canvas is outside that boundary, and
+            // `canvas::resizing::decline` — the sibling gesture, refusing the
+            // sibling way — already takes the route this takes.
+            //
+            // ⇒ So the two rotation channels are split by WHO KNOWS: a
+            // condition the gesture can see goes on the note channel from here,
+            // and the three the engine returns go on the decline channel from
+            // `app::actions::annots`, inside the boundary. One sentence
+            // catalog, `pdfcer_gui_base::text::rotating`, serves both.
+            //
+            // **Epoch zero**, exactly as `resizing::decline` uses and for its
+            // stated reason: a refusal changed nothing, so there is no edit for
+            // it to be about, and `record_note` keys on the epoch so a
+            // disclosure retires when the document moves past it. Passing the
+            // live epoch would leave this sentence on screen through every
+            // subsequent edit.
+            //
+            // Unreachable while `pressing::grabbable` holds:
+            // `dimdrag::grab_box` answers `Some` only for a dimension
+            // `dimdrag::selected` resolved, which is where this id comes from.
+            // It is worded anyway, for `pdfcer_gui_base::text::rotating::RotateRefusal`'s
+            // stated reason — a routing bug with a sentence is a bug report,
+            // and one without is a handle that does nothing.
+            let Some(dimension) = dimension else {
+                pdfcer_gui_base::diag::trace(|| {
+                    // ui-text-exempt: diagnostic trace, never displayed.
+                    format!(
+                        "rotate-declined reason=no-dimension-record annot={}",
+                        annot.target.id.num
+                    )
+                });
+                pdfcer_gui_base::editdisclosure::record_note(
+                    0,
+                    pdfcer_gui_base::text::rotating::RotateRefusal::NoDimensionRecord
+                        .line()
+                        .to_owned(),
+                );
+                return;
+            };
+            pdfcer_gui_base::diag::trace(|| {
+                // ui-text-exempt: diagnostic trace, never displayed.
+                //
+                // It carries BOTH ids. A wrong build here is one that
+                // resolved the reverse lookup to a different record — a
+                // perfectly good rotation of the wrong dimension — and the two
+                // numbers side by side are the only place that is visible.
+                format!(
+                    "rotate-dim-commit dim={} annot={} deg={degrees:.2} px={:.2} py={:.2}",
+                    dimension.0, annot.target.id.num, pivot.x, pivot.y
+                )
+            });
+            actions.push(pdfcer_gui_base::appaction::Action::Annot(
+                pdfcer_gui_base::annotaction::AnnotAction::RotateDimension {
+                    dimension,
+                    annot: annot.target.id,
+                    pivot: (pivot.x, pivot.y),
+                    degrees,
+                },
+            ));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn deg(d: f32) -> f32 {
+        d.to_radians()
+    }
+
+    /// **A quarter turn clockwise on screen reads as +90°.**
+    #[test]
+    fn a_clockwise_quarter_turn_on_screen_is_positive() {
+        let c = Pos2::new(100.0, 100.0);
+        let got = angle(c, Pos2::new(200.0, 100.0), Pos2::new(100.0, 200.0), false).expect("rays");
+        assert!((got - deg(90.0)).abs() < 1e-4, "got {}", got.to_degrees());
+    }
+
+    /// **The pointer's DISTANCE from the centre changes nothing.**
+    #[test]
+    fn the_radius_does_not_matter() {
+        let c = Pos2::new(0.0, 0.0);
+        let near = angle(c, Pos2::new(10.0, 0.0), Pos2::new(0.0, 10.0), false).expect("rays");
+        let far = angle(c, Pos2::new(900.0, 0.0), Pos2::new(0.0, 4.0), false).expect("rays");
+        assert!((near - far).abs() < 1e-4, "{near} vs {far}");
+    }
+
+    /// **A drag past 180° turns the SHORT way rather than spinning back.**
+    #[test]
+    fn crossing_the_far_ray_does_not_spin_a_whole_turn() {
+        assert!((normalise(deg(190.0)) - deg(-170.0)).abs() < 1e-4);
+        assert!((normalise(deg(-190.0)) - deg(170.0)).abs() < 1e-4);
+        assert!((normalise(deg(179.0)) - deg(179.0)).abs() < 1e-4);
+    }
+
+    /// Shift lands on the right angles and the diagonals, which is what 15°
+    /// divides both of.
+    #[test]
+    fn the_constraint_reaches_the_angles_anybody_wants() {
+        for want in [0.0, 15.0, 45.0, 90.0, 180.0] {
+            let near = deg(want + 4.0);
+            assert!(
+                (snap(near) - deg(want)).abs() < 1e-4,
+                "{want}° was not reachable from {}°",
+                near.to_degrees()
+            );
+        }
+    }
+
+    /// **The TOTAL turn snaps, not each increment.**
+    #[test]
+    fn a_slow_drag_still_reaches_the_step() {
+        // Half a degree at a time is what a careful hand produces; each one
+        // snaps to zero, and their sum does not.
+        assert!((snap(deg(0.5))).abs() < 1e-6, "one small step is no turn");
+        assert!(
+            (snap(deg(88.0)) - deg(90.0)).abs() < 1e-4,
+            "the accumulated angle snaps to the step it is nearest"
+        );
+    }
+
+    /// A twitch is not an edit.
+    #[test]
+    fn a_twitch_is_not_travel() {
+        assert!(!is_travel(deg(0.05)));
+        assert!(is_travel(deg(1.0)));
+    }
+
+    /// The pointer exactly on the centre has no bearing, and says so rather
+    /// than answering zero.
+    #[test]
+    fn a_degenerate_ray_has_no_angle() {
+        let c = Pos2::new(50.0, 50.0);
+        assert!(angle(c, c, Pos2::new(60.0, 50.0), false).is_none());
+        assert!(angle(c, Pos2::new(60.0, 50.0), c, false).is_none());
+    }
+
+    /// **The ghost's rotation agrees with the angle that produced it.**
+    #[test]
+    fn the_ghost_map_agrees_with_the_measured_angle() {
+        let c = Pos2::new(0.0, 0.0);
+        let from = Pos2::new(100.0, 0.0);
+        let at = Pos2::new(0.0, 100.0);
+        let theta = angle(c, from, at, false).expect("rays");
+        let moved = rotate_about(c, from, theta);
+        assert!((moved.x - at.x).abs() < 1e-3, "x {moved:?}");
+        assert!((moved.y - at.y).abs() < 1e-3, "y {moved:?}");
+    }
+}

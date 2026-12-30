@@ -3,8 +3,8 @@
 
 mod textsel_gate {
     use crate::app::modes::Capabilities;
-    use crate::canvas::textsel::gate::takes_the_press;
-    use crate::canvas::tool::CanvasTool;
+    use pdfcer_gui_canvas::textsel::gate::takes_the_press;
+    use pdfcer_gui_canvas::tool::CanvasTool;
 
     use pdfcer_gui_textedit::TextEditKind;
 
@@ -146,8 +146,8 @@ mod textedit_keys {
 
 mod tool_arming {
     use crate::app::modes::Capabilities;
-    use crate::canvas::tool::{CanvasTool, active, store_capabilities};
     use egui::{Context, Event, RawInput};
+    use pdfcer_gui_canvas::tool::{CanvasTool, active, store_capabilities};
 
     /// **A finger pans in Read; a mouse still sweeps text, and Review keeps
     /// its select tool under a finger.**
@@ -206,7 +206,7 @@ mod annotnodes {
 }
 
 mod canvas_menus {
-    use crate::canvas::menus::CanvasMenu;
+    use pdfcer_gui_canvas::menus::CanvasMenu;
 
     /// Every menu the canvas attaches is defined by the shipped menu document.
     #[test]

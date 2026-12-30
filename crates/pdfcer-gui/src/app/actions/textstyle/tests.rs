@@ -804,8 +804,8 @@ fn bold_off_returns_to_the_regular_face_the_page_carries() {
 /// caret at the end it was at, once the restyle has landed.
 #[test]
 fn a_restyle_inside_a_draft_reopens_it_on_the_selection() {
-    use crate::canvas::textsel::{self, PageContext};
     use pdfcer_core::text_edit::TextPosition;
+    use pdfcer_gui_canvas::textsel::{self, PageContext};
     use pdfcer_gui_textedit::{Anchor, Draft, TextEditKind, restyled};
 
     let mut doc = open_local_fixture(ROTATED_TEXT);

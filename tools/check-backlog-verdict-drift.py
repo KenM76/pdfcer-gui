@@ -77,9 +77,9 @@ rule quietly narrowing.
 SCOPE, WHICH IS A CLAIM AND IS STATED SO IT CAN BE CHECKED
 ==========================================================
 
-Scanned: ``crates/pdfcer-gui/src/**/*.rs`` and ``crates/pdfcer-gui-base/src/**/*.rs``,
-comment lines excluded. Base is in scope because it calls the engine too
-(``ocr``, ``acrobat``): a call site there is operator reach like any other.
+Scanned: ``crates/pdfcer-gui*/src/**/*.rs``, comment lines excluded. Every GUI
+crate is in scope because each may call the engine: a call site there is
+operator reach like any other.
 
 **Not** scanned, deliberately: ``tools/ui-verify`` — a call site there is a
 driven check, not operator reach, and treating it as evidence would let a
@@ -123,7 +123,7 @@ REGISTER = "ENGINE_BACKLOG.md"
 SHELL_SRC = os.path.join("crates", "pdfcer-gui", "src")
 #: Every GUI crate whose source is operator reach. `SHELL_SRC` must exist; the
 #: others are scanned when present, so a self-test plant needs only the first.
-SHELL_SRCS = (SHELL_SRC, os.path.join("crates", "pdfcer-gui-base", "src"))
+SHELL_SRCS = (SHELL_SRC, *sorted(os.path.join("crates", d, "src") for d in os.listdir(os.path.join(ROOT, "crates")) if d.startswith("pdfcer-gui-")))
 
 # Sections whose rows assert an ABSENCE. A `shipped` or `declined` row makes no
 # claim this file can falsify, and `unknown` says so on its face.

@@ -1,6 +1,6 @@
 //! # `text::links` — what the program says about a link it cannot follow
 //!
-//! Consumed by `pdfcer_gui::canvas::links`. Five sentences, and **four of them are
+//! Consumed by `pdfcer_gui_canvas::links`. Five sentences, and **four of them are
 //! about failure**, which is the shape of the problem rather than pessimism.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/links.md`.

@@ -1,6 +1,6 @@
 //! # `text::deleting` — the sentences a Delete that removed nothing shows
 //!
-//! Four of them, for `pdfcer_gui::canvas::deleting`, plus the rule that decides
+//! Four of them, for `pdfcer_gui_canvas::deleting`, plus the rule that decides
 //! which refusals get one at all.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/text/deleting.md`.

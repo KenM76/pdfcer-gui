@@ -1,6 +1,6 @@
 //! # `markupkind` — which markup annotation the markup tool draws
 //!
-//! The kind enum and its gesture predicates; `pdfcer_gui::canvas::markup`
+//! The kind enum and its gesture predicates; `pdfcer_gui_canvas::markup`
 //! turns a kind and a gesture into a `MarkupSpec`.
 
 /// Which markup annotation the markup tool is currently drawing.
@@ -17,7 +17,7 @@ pub enum MarkupKind {
     /// `/PolyLine` — an **open** run of segments. *"Click each corner; double-click
     /// the last."*
     ///
-    /// See `pdfcer_gui::canvas::markup::vertex` for the gesture, its two endings, and what "open" costs the
+    /// See `pdfcer_gui_canvas::markup::vertex` for the gesture, its two endings, and what "open" costs the
     /// preview.
     PolyLine,
     /// `/Polygon` — the same run of clicks, **closed** back to the first vertex
@@ -52,7 +52,7 @@ pub enum MarkupKind {
     ///
     /// # What it shares with Polygon, and what it does not
     ///
-    /// Everything except `pdfcer_gui_annots::markup::spec`: the same `pdfcer_gui::canvas::markup::vertex` gesture, the same
+    /// Everything except `pdfcer_gui_annots::markup::spec`: the same `pdfcer_gui_canvas::markup::vertex` gesture, the same
     /// three-vertex floor, the same two endings, the same closing segment in
     /// the preview. [`Self::is_vertex`] answers `true` for it and every reader
     /// of that predicate needed no change, which is the evidence that it is the
@@ -61,7 +61,7 @@ pub enum MarkupKind {
     /// `/Ink` — a freehand stroke that follows the pointer. *"Press and draw."*
     ///
     /// Drag-shaped like the band kinds, and **not** describable by two points:
-    /// see `pdfcer_gui::canvas::markup::ink`, which owns the trail, the simplification and the preview.
+    /// see `pdfcer_gui_canvas::markup::ink`, which owns the trail, the simplification and the preview.
     Ink,
     /// `/Highlight` — a translucent band over the drag rectangle. *"Drag across
     /// what you want marked."*
@@ -143,7 +143,7 @@ pub enum Geometry {
     /// One or more freehand strokes — Ink, and only Ink.
     ///
     /// A list of lists because `/InkList` is one, even though the shipped
-    /// gesture always produces exactly one stroke: `pdfcer_gui::canvas::markup::ink`'s header records that
+    /// gesture always produces exactly one stroke: `pdfcer_gui_canvas::markup::ink`'s header records that
     /// **one drag is one annotation**, and the outer list is the engine's shape
     /// rather than a promise about a gesture that does not exist yet.
     Strokes(Vec<Vec<(f64, f64)>>),

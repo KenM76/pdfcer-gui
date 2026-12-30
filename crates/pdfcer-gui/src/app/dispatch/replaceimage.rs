@@ -9,7 +9,7 @@ use pdfcer_vector::{ImageSource, VectorObject};
 use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 
 /// The command id.
 pub(crate) const ID: &str = "format.replace_image";

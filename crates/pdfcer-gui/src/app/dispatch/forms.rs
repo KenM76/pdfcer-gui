@@ -11,8 +11,8 @@ use super::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::actions::forms::FieldAction;
 use crate::app::state::Status;
-use crate::canvas::formfield::FormFieldKind;
 use crate::panels::forms::edit::FormEdit;
+use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// Arm the placement tool for `kind`, or decline in words.
 pub(super) fn arm(app: &PdfcerApp, ctx: &egui::Context, id: &str, kind: FormFieldKind) {
@@ -40,7 +40,7 @@ pub(super) fn arm(app: &PdfcerApp, ctx: &egui::Context, id: &str, kind: FormFiel
     // worded decline here. Both, because of the finding this file's header
     // records at length: **greying is drawn, never enforced**, and every route
     // into the dispatcher except a ribbon click ignores it.
-    let _ = crate::canvas::tool::arm_form(ctx, kind);
+    let _ = pdfcer_gui_canvas::tool::arm_form(ctx, kind);
 }
 
 /// **Flatten every field in the document**, or decline in words.
@@ -95,7 +95,7 @@ pub(super) fn use_as_default(app: &mut PdfcerApp, id: &str) {
         });
         return;
     };
-    let look = crate::canvas::formfield::FieldLook {
+    let look = pdfcer_gui_prefs::fieldlook::FieldLook {
         border_width: widget.border.map_or(1.0, |b| b.width),
         border_style: widget
             .border
@@ -106,7 +106,7 @@ pub(super) fn use_as_default(app: &mut PdfcerApp, id: &str) {
         // field has no `/DR` font of its own to name.
         text: da
             .as_deref()
-            .and_then(crate::canvas::formfield::TextLook::from_da)
+            .and_then(pdfcer_gui_prefs::fieldlook::TextLook::from_da)
             .unwrap_or(app.form_defaults.look().text),
     };
     app.form_defaults.set_look(look);

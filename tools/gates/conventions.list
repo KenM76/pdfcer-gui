@@ -72,12 +72,12 @@
 #
 # Format: <path> <class>
 
-crates/pdfcer-gui/src/canvas/selection/annot.rs      click-selects
-crates/pdfcer-gui/src/canvas/clicking.rs             click-selects
+crates/pdfcer-gui-canvas/src/selection/annot.rs      click-selects
+crates/pdfcer-gui-canvas/src/clicking.rs             click-selects
 crates/pdfcer-gui-measure/src/dimdrag.rs           drag-moves
-crates/pdfcer-gui/src/canvas/moving/mod.rs               drag-moves
-crates/pdfcer-gui/src/canvas/resizing.rs             drag-moves
-crates/pdfcer-gui/src/canvas/handledrag.rs           drag-moves
+crates/pdfcer-gui-canvas/src/moving/mod.rs               drag-moves
+crates/pdfcer-gui-canvas/src/resizing.rs             drag-moves
+crates/pdfcer-gui-canvas/src/handledrag.rs           drag-moves
 crates/pdfcer-gui-base/src/constrain.rs              drag-moves
 crates/pdfcer-gui-base/src/handles.rs              handles
 crates/pdfcer-gui-textedit/src/lib.rs               text-caret
@@ -87,4 +87,4 @@ crates/pdfcer-gui-objects/src/insert_image.rs         dialogs
 crates/pdfcer-gui-measure/src/scale_dialog.rs      dialogs
 crates/pdfcer-gui-export/src/dialogs/export_image.rs dialogs
 crates/pdfcer-gui-outward/src/acrobatprompt.rs         dialogs
-crates/pdfcer-gui/src/canvas/moving/nudge.rs         drag-moves
+crates/pdfcer-gui-canvas/src/moving/nudge.rs         drag-moves

@@ -3,7 +3,7 @@
 WHY THIS EXISTS
 ===============
 
-`crates/pdfcer-gui/src/canvas/cursor.rs` builds pdfcer's own crosshair cursor
+`crates/pdfcer-gui-canvas/src/cursor.rs` builds pdfcer's own crosshair cursor
 because the platform's stock one is monochrome and its colour belongs to the
 operator's pointer scheme — which is how it came to be *"white, making it hard
 to see"* on the operator's machine (2026-08-18).

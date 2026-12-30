@@ -11,7 +11,7 @@ use eframe::egui;
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::canvas::fieldclip::PasteAs;
+use pdfcer_gui_forms::fieldclip::PasteAs;
 
 /// **Whether this module owns `id`.**
 #[must_use]
@@ -97,7 +97,7 @@ fn duplicate(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>) {
             crate::app::status::decline::record_mode_refusal(
                 crate::text::clipboard::ModeRefusal::DuplicateField,
             );
-        } else if let Err(refusal) = crate::canvas::fieldclip::duplicate(doc, actions) {
+        } else if let Err(refusal) = pdfcer_gui_canvas::fieldclip::duplicate(doc, actions) {
             crate::app::actions::record_note(epoch, crate::text::fieldclip::refusal(&refusal));
         }
         return;
@@ -126,7 +126,7 @@ fn duplicate(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>) {
         crate::app::status::decline::record_mode_refusal(why);
         return;
     }
-    let outcome = crate::canvas::duplicate::duplicate(doc, actions);
+    let outcome = pdfcer_gui_canvas::duplicate::duplicate(doc, actions);
     report_take(doc, crate::text::clipboard::Took::Duplicated, outcome);
 }
 
@@ -147,7 +147,7 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
     // see both operands. Cut is included deliberately: cutting swept page text
     // is not a thing pdfcer can do, so the right answer is nothing rather than
     // quietly cutting the object underneath it.
-    if crate::canvas::clipboard::text_owns_the_chord(ctx, doc) {
+    if pdfcer_gui_canvas::clipboard::text_owns_the_chord(ctx, doc) {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=text-owns-the-clipboard")
@@ -170,9 +170,9 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
             return;
         }
         let outcome = if cutting {
-            crate::canvas::fieldclip::cut(ctx, doc, actions).map(|_| ())
+            pdfcer_gui_canvas::fieldclip::cut(ctx, doc, actions).map(|_| ())
         } else {
-            crate::canvas::fieldclip::copy(ctx, doc).map(|_| ())
+            pdfcer_gui_canvas::fieldclip::copy(ctx, doc).map(|_| ())
         };
         if let Err(refusal) = outcome {
             crate::app::actions::record_note(
@@ -217,22 +217,22 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
     // Copy is permitted in every mode and cut is not, and the split is the
     // operator's own *copying is not authoring* ruling.
     // Parts of a placed drawing go through the engine's form-scoped copy.
-    if let Some((page, leaves)) = crate::canvas::formclip::leaves_only(doc) {
+    if let Some((page, leaves)) = pdfcer_gui_canvas::formclip::leaves_only(doc) {
         let Status::Open(doc) = &mut app.status else {
             return;
         };
         let outcome = if cutting {
-            crate::canvas::formclip::cut(ctx, doc, page, leaves, actions)
+            pdfcer_gui_canvas::formclip::cut(ctx, doc, page, leaves, actions)
         } else {
-            crate::canvas::formclip::copy(ctx, doc, page, &leaves)
+            pdfcer_gui_canvas::formclip::copy(ctx, doc, page, &leaves)
         };
         report_copy(doc, outcome);
         return;
     }
     let outcome = if cutting {
-        crate::canvas::clipboard::cut(ctx, doc, actions)
+        pdfcer_gui_canvas::clipboard::cut(ctx, doc, actions)
     } else {
-        crate::canvas::clipboard::copy(ctx, doc)
+        pdfcer_gui_canvas::clipboard::copy(ctx, doc)
     };
     report_copy(doc, outcome);
 }
@@ -241,7 +241,10 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut
 /// anything.
 pub(crate) fn report_copy(
     doc: &crate::app::state::OpenDoc,
-    outcome: Result<crate::canvas::clipboard::Clipped, crate::canvas::clipboard::Refusal>,
+    outcome: Result<
+        pdfcer_gui_canvas::clipboard::Clipped,
+        pdfcer_gui_base::refusals::clipboard::Refusal,
+    >,
 ) -> bool {
     report_take(doc, crate::text::clipboard::Took::Copied, outcome)
 }
@@ -251,7 +254,10 @@ pub(crate) fn report_copy(
 fn report_take(
     doc: &crate::app::state::OpenDoc,
     took: crate::text::clipboard::Took,
-    outcome: Result<crate::canvas::clipboard::Clipped, crate::canvas::clipboard::Refusal>,
+    outcome: Result<
+        pdfcer_gui_canvas::clipboard::Clipped,
+        pdfcer_gui_base::refusals::clipboard::Refusal,
+    >,
 ) -> bool {
     match outcome {
         Err(refusal) => {
@@ -280,7 +286,7 @@ fn report_take(
         // exactly as a saved one will**, so a partial paste gets no badge, no
         // tint and no provisional styling. The disclosure lives off-canvas or
         // it is a lie about the document.
-        Ok(crate::canvas::clipboard::Clipped::Selection {
+        Ok(pdfcer_gui_canvas::clipboard::Clipped::Selection {
             left_behind,
             thin,
             in_form_left,
@@ -319,8 +325,8 @@ fn paste(
     let Status::Open(doc) = &app.status else {
         return;
     };
-    let local = crate::canvas::clipboard::read(ctx);
-    let clipped = crate::canvas::clipshared::adopt(ctx, local.is_some()).or(local);
+    let local = pdfcer_gui_canvas::clipboard::read(ctx);
+    let clipped = pdfcer_gui_canvas::clipshared::adopt(ctx, local.is_some()).or(local);
     if let Some(incoming) = super::ospaste::newer(ctx, clipped.is_some()) {
         super::ospaste::paste(app, ctx, id, incoming, actions);
         return;
@@ -338,7 +344,7 @@ fn paste(
         // is one act, so a mode that may not add a line to a drawing may not
         // add three lines and a cloud either. Asking `author_markup` for the
         // whole thing would let Review paste geometry.
-        Some(crate::canvas::clipboard::Clipped::Selection { count, .. }) => {
+        Some(pdfcer_gui_canvas::clipboard::Clipped::Selection { count, .. }) => {
             if *count > 0 {
                 (
                     caps.edit_content,
@@ -354,7 +360,7 @@ fn paste(
         // A form field is document content, not a comment on it, so it takes
         // the content gate rather than the markup one. Review may annotate a
         // drawing; it may not add a fillable box to it.
-        Some(crate::canvas::clipboard::Clipped::FormField(_)) => (
+        Some(pdfcer_gui_canvas::clipboard::Clipped::FormField(_)) => (
             caps.edit_content,
             crate::text::clipboard::ModeRefusal::PasteField,
         ),
@@ -408,14 +414,14 @@ fn paste(
     // `doc.view.page_index`, so a paste aimed at a strip page lands on the
     // sheet the operator is pointing at. `None` — the canvas has never drawn —
     // falls every paste back to the offset rule it used before today.
-    let target = crate::canvas::zoom::last_frame(ctx).and_then(|f| {
-        let canvas = crate::canvas::zoom::anchor_point(pointer, &f);
+    let target = pdfcer_gui_canvas::zoom::last_frame(ctx).and_then(|f| {
+        let canvas = pdfcer_gui_canvas::zoom::anchor_point(pointer, &f);
         crate::viewer::canvas_to_pdf_space(canvas, doc.pages.get(f.page)?)
     });
 
     if matches!(
         clipped,
-        Some(crate::canvas::clipboard::Clipped::FormField(_))
+        Some(pdfcer_gui_canvas::clipboard::Clipped::FormField(_))
     ) {
         // THE ONE THING WORTH SAYING *BEFORE* THE PRESS, and it is the only
         // pre-press disclosure this shell owes on a paste.
@@ -431,13 +437,14 @@ fn paste(
         // script, and says so. Acrobat is documented silently dropping a copied
         // JavaScript reference to a field the target lacks — discovered only on
         // reopen — and naming the uncertainty beats half-analysing it.
-        if crate::canvas::fieldclip::carries_actions(ctx) == Some(true) {
+        if pdfcer_gui_canvas::fieldclip::carries_actions(ctx) == Some(true) {
             crate::app::actions::record_note(
                 epoch,
                 crate::text::fieldclip::brings_a_script().to_owned(),
             );
         }
-        if let Err(refusal) = crate::canvas::fieldclip::paste(ctx, doc, page, mode, target, actions)
+        if let Err(refusal) =
+            pdfcer_gui_canvas::fieldclip::paste(ctx, doc, page, mode, target, actions)
         {
             crate::app::actions::record_note(epoch, crate::text::fieldclip::refusal(&refusal));
         }
@@ -448,7 +455,7 @@ fn paste(
     // to the ordinary paste rather than refusing. See the header: neither has a
     // second sense to duplicate into, so the paste is the honest answer to the
     // more specific chord.
-    if let Err(refusal) = crate::canvas::clipboard::paste(ctx, page, target, actions) {
+    if let Err(refusal) = pdfcer_gui_canvas::clipboard::paste(ctx, page, target, actions) {
         crate::app::actions::record_note(epoch, crate::text::clipboard::refusal(refusal));
     }
 }

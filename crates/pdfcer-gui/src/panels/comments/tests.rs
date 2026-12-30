@@ -65,7 +65,7 @@ fn a_reading_stance_offers_no_control_that_writes_to_the_document() {
 
     fn writing_controls_in(caps: Capabilities) -> u32 {
         let ctx = egui::Context::default();
-        crate::canvas::tool::store_capabilities(&ctx, caps);
+        pdfcer_gui_canvas::tool::store_capabilities(&ctx, caps);
         // The engine's own threaded-comment fixture — real annotations
         // with real authors, which is what makes the positive control
         // below a control rather than a formality.
@@ -155,7 +155,7 @@ fn a_reading_stance_draws_no_reply_editor_even_with_a_reply_draft_open() {
 
     fn writing_controls_with_a_reply_open(caps: Capabilities) -> u32 {
         let ctx = egui::Context::default();
-        crate::canvas::tool::store_capabilities(&ctx, caps);
+        pdfcer_gui_canvas::tool::store_capabilities(&ctx, caps);
         let doc = crate::app::state::open_fixture("annot/thread.pdf");
         let listing = model::collect(
             &doc.session.view(),

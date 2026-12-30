@@ -434,9 +434,13 @@ fn whole_runs(
 /// The page's text from `from` to `to`, as a selection there would read it.
 fn span_text(doc: &OpenDoc, page: usize, from: TextPosition, to: TextPosition) -> Option<String> {
     let text = doc.provenance_page_text(page)?;
-    let ctx =
-        crate::canvas::textsel::PageContext::new(&text, doc.pages.get(page)?, page, doc.edit_epoch);
-    Some(crate::canvas::textsel::span(&ctx, from, to)?.text)
+    let ctx = pdfcer_gui_canvas::textsel::PageContext::new(
+        &text,
+        doc.pages.get(page)?,
+        page,
+        doc.edit_epoch,
+    );
+    Some(pdfcer_gui_canvas::textsel::span(&ctx, from, to)?.text)
 }
 
 /// Align the caret's paragraph, or every paragraph the selection touches.

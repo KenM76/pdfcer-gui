@@ -17,7 +17,7 @@
 //!
 //! ## The whole mechanism in four steps
 //!
-//! 1. a gesture in `crate::canvas` refuses, holding `&OpenDoc` and no `&mut`;
+//! 1. a gesture in `pdfcer_gui_canvas` refuses, holding `&OpenDoc` and no `&mut`;
 //! 2. it raises [`crate::app::actions::Action::DeclineOnCanvas`] carrying one
 //!    [`CanvasDecline`];
 //! 3. the apply phase calls [`record_canvas`], the only mapping from that
@@ -77,7 +77,7 @@ pub use pdfcer_gui_base::subactions::CanvasDecline;
 /// ```
 ///
 /// That is not the application agreeing with itself. The first line is
-/// written by `crate::canvas` holding `&OpenDoc`; this one by the apply phase
+/// written by `pdfcer_gui_canvas` holding `&OpenDoc`; this one by the apply phase
 /// holding `&mut`, on the far side of the `Action` boundary the design exists
 /// to keep; the third by the status bar on a later frame. A shell that raised
 /// the action and never applied it writes the first and not the second.

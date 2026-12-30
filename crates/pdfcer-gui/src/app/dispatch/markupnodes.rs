@@ -57,10 +57,10 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
         // second derivation here is exactly how the two endings would come to
         // author different annotations.
         "markup.finish" => {
-            if !crate::canvas::markup::vertex::finish(
+            if !pdfcer_gui_canvas::markup::vertex::finish(
                 ctx,
                 actions,
-                crate::canvas::markup::highlight::pen_for(ctx, app.pen),
+                pdfcer_gui_canvas::markup::highlight::pen_for(ctx, app.pen),
             ) {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
@@ -93,7 +93,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
             let Status::Open(doc) = &app.status else {
                 return;
             };
-            if let Some(action) = crate::canvas::annotnodes::menu::action_for(
+            if let Some(action) = pdfcer_gui_canvas::annotnodes::menu::action_for(
                 ctx,
                 doc,
                 &doc.selection,
@@ -106,7 +106,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
             let Status::Open(doc) = &app.status else {
                 return;
             };
-            actions.extend(crate::canvas::annotnodes::menu::remove_stroke(
+            actions.extend(pdfcer_gui_canvas::annotnodes::menu::remove_stroke(
                 ctx,
                 doc,
                 &doc.selection,

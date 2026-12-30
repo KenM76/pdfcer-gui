@@ -91,7 +91,7 @@ fn arm(app: &mut crate::app::PdfcerApp, ctx: &egui::Context, id: &str) {
                 // here is a starting bias rather than a mode:
                 // `textedit::click` turns an `Edit` that lands on no run
                 // into an origin.
-                let _ = crate::canvas::tool::arm_text_edit(ctx, kind);
+                let _ = pdfcer_gui_canvas::tool::arm_text_edit(ctx, kind);
             } else {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.

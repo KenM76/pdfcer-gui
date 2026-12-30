@@ -77,10 +77,10 @@ pub(crate) fn dispatch(
         // that must not be answered with silence.
         "view.zoom_selection" => {
             if let Status::Open(doc) = &mut app.status {
-                let outcome = crate::canvas::zoom::zoom_to_selection(
+                let outcome = pdfcer_gui_canvas::zoom::zoom_to_selection(
                     ctx,
                     doc,
-                    crate::canvas::CANVAS_MARGIN,
+                    pdfcer_gui_canvas::CANVAS_MARGIN,
                     app.prefs.max_zoom_percent,
                     actions,
                 );
@@ -89,7 +89,7 @@ pub(crate) fn dispatch(
         }
         // Arms; does not act. The canvas disarms it when the drag ends,
         // so there is no "turn it off" arm to write.
-        "view.zoom_region" => crate::canvas::zoom::arm_region_zoom(ctx),
+        "view.zoom_region" => pdfcer_gui_canvas::zoom::arm_region_zoom(ctx),
         // **Actual size is `ZoomTo(1.0)`, not `Fit(FitMode::None)`.**
         //
         // `Fit(FitMode::None)` only stops the per-frame re-fit and leaves

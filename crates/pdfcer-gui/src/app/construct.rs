@@ -80,7 +80,7 @@ impl PdfcerApp {
             // starting value and is what a test-built app keeps.
             window: None,
             pen: pdfcer_gui_annots::markup::pen::Pen::default(),
-            form_defaults: crate::canvas::formfield::Remembered::with_look(prefs.form_style.look),
+            form_defaults: pdfcer_gui_base::formdraft::Remembered::with_look(prefs.form_style.look),
             acrobat: startup_acrobat(&prefs),
             prefs,
             remote: remote::Link::default(),
@@ -101,13 +101,13 @@ fn registered_commands() -> CommandRegistry {
         }
     });
     // Tab onto a field off screen scrolls it into view through the canvas's reveal.
-    crate::canvas::forms::set_reveal(crate::canvas::forms::Reveal {
-        fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
-        grace_frames: crate::canvas::minreveal::REVEAL_GRACE_FRAMES,
+    pdfcer_gui_forms::canvas::set_reveal(pdfcer_gui_forms::canvas::Reveal {
+        fracs: pdfcer_gui_canvas::minreveal::fracs_for_canvas_rect,
+        grace_frames: pdfcer_gui_canvas::minreveal::REVEAL_GRACE_FRAMES,
     });
     // The text editor copies through the shell's clipboard and asks Save's question.
     pdfcer_gui_textedit::hooks::set_hooks(pdfcer_gui_textedit::hooks::Hooks {
-        copy: crate::canvas::textsel::clipboard::copy,
+        copy: pdfcer_gui_canvas::textsel::clipboard::copy,
         has_file: crate::app::save::has_a_file,
     });
     // A typed letter's subset may grow from this computer's fonts; a suite never reads them.

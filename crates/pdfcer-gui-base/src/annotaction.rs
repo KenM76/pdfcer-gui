@@ -693,7 +693,7 @@ pub enum AnnotAction {
     /// **Re-span a text markup** — replace a `/Highlight`, `/Underline`,
     /// `/StrikeOut` or `/Squiggly`'s `/QuadPoints` with the words a text
     /// selection now covers. `EditSession::respan_text_markup`, one undo
-    /// entry. Raised by `pdfcer_gui::canvas::respan` on the release of an
+    /// entry. Raised by `pdfcer_gui_canvas::respan` on the release of an
     /// end-grip drag.
     RespanTextMarkup {
         /// The annotation, by stable object id.

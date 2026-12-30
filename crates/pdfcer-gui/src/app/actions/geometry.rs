@@ -9,7 +9,7 @@ pub(super) const HOST: Host = Host {
     edit: super::funnel::funnel(),
     optimize: super::funnel::funnel(),
     format: super::funnel::funnel(),
-    erased: crate::canvas::shapes::erased,
+    erased: pdfcer_gui_canvas::shapes::erased,
     draw_layer: super::drawlayer::for_add,
     signed_note: pdfcer_gui_annots::signed_note,
 };

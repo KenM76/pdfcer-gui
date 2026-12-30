@@ -154,8 +154,8 @@ fn with_part(
     first: pdfcer_gui_base::canvastarget::TargetId,
     line: String,
 ) -> (String, Option<&'static str>) {
-    use crate::canvas::selection::SelectionLevel;
     use crate::panels::objects::provider::PartKind;
+    use pdfcer_gui_base::selectionidentity::SelectionLevel;
 
     if doc.selection.level() != SelectionLevel::Part {
         return (line, None);

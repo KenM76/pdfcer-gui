@@ -11,7 +11,7 @@ use super::commit::page_move;
 use super::measure::on_canvas;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 
 /// The anchors node mode acts on: the entered object's, in selection order,
 /// with their page positions and how many selected anchors lie elsewhere.

@@ -2,7 +2,7 @@
 //!
 //! One job: keep a slow page from freezing the application. This module
 //! owns the worker thread, the channel, the cancellation token and the
-//! generation counter; `pdfcer_gui::render::raster` owns the texture upload
+//! generation counter; `pdfcer_gui_base::raster` owns the texture upload
 //! on the far side of that seam.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/renderworker.md`.
@@ -822,7 +822,7 @@ fn render_on_worker(request: &RenderRequest, cancel: &RenderCancel) -> Outcome {
         //
         // That is `BadRasterSize`'s `Display`, arriving here through the
         // pass-through arm below and painted into a page's rectangle by
-        // `pdfcer_gui::render::strip::draw_page_state`. At deep zoom that rectangle
+        // `pdfcer_gui_base::renderstrip::draw_page_state`. At deep zoom that rectangle
         // is millions of pixels across, so it filled his drawing.
         //
         // # Why it needed a named arm, in two independent halves

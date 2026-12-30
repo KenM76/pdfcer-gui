@@ -20,7 +20,7 @@ pub(super) fn draw(ui: &mut egui::Ui, kind: &str, at: Option<f32>) -> Option<f32
     // The number the PAINTER used, so the readout and the page agree even on
     // a value that arrived corrupt — `canvas::ocrlayer::painted_fraction`'s
     // own note carries the argument.
-    let mut percent = (crate::canvas::ocrlayer::painted_fraction(overlay) * 100.0).round();
+    let mut percent = (pdfcer_gui_base::ocrlayerpref::painted_fraction(overlay) * 100.0).round();
     let response = ui.add_sized(
         egui::Vec2::new(TRAVEL_PT, ui.spacing().interact_size.y),
         egui::Slider::new(&mut percent, 0.0..=100.0)

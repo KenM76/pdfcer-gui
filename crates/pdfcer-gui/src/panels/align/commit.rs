@@ -27,7 +27,7 @@ pub(super) fn page_move(m: Move, sheet: &Page) -> Option<(f64, f64)> {
     }
     #[allow(clippy::cast_possible_truncation)] // canvas space is f32
     let delta = Vec2::new(m.dx as f32, m.dy as f32);
-    let d = crate::canvas::moving::page_delta(delta, sheet)?;
+    let d = pdfcer_gui_canvas::moving::page_delta(delta, sheet)?;
     Some((d.dx, d.dy))
 }
 

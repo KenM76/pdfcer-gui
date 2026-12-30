@@ -151,7 +151,7 @@ pub fn edit_disclosure_line(notes: &[String]) -> String {
 // scale — so the zoom readout three controls to the right states the scale
 // actually pinned, on the same frame. That is a partial grant that already
 // reports itself, and a sentence saying so would word a non-event. See
-// `pdfcer_gui::canvas::zoom::ZoomOutcome::ceiling_changed_the_answer`, which
+// `pdfcer_gui_canvas::zoom::ZoomOutcome::ceiling_changed_the_answer`, which
 // carries the argument in full.
 //
 // # No trailing full stop
@@ -476,7 +476,7 @@ pub fn too_many_anchors(count: usize, cap: usize) -> String {
 }
 
 /// **The chunk boxes were asked for and none were drawn** — `OPERATOR_REQUESTS.md`
-/// O215, and `pdfcer_gui::canvas::chunks::MAX_CHUNK_BOXES`'s disclosure.
+/// O215, and `pdfcer_gui_canvas::chunks::MAX_CHUNK_BOXES`'s disclosure.
 #[must_use]
 pub fn too_many_text_chunks(count: usize, cap: usize) -> String {
     format!(

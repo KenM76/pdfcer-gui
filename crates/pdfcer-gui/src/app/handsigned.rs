@@ -20,7 +20,7 @@ pub fn refresh(ctx: &egui::Context, doc: &mut OpenDoc) {
     if doc.hand_signed.is_current(epoch) {
         return;
     }
-    let placed = crate::canvas::forms::placed(ctx, doc);
+    let placed = pdfcer_gui_forms::canvas::placed(ctx, doc);
     let pages: BTreeSet<usize> = placed.unsigned.iter().map(|t| t.page).collect();
     let mut fields = Vec::new();
     let mut failed = 0usize;

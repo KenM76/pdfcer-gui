@@ -369,7 +369,7 @@ pub fn spec(
             // would cover the drawing the note is about — and
             // `MODES_AND_PANELS.md`'s nothing-floats-over-the-canvas stance is
             // only relaxed for Find."* The first half stands. The second half
-            // is now out of date: `pdfcer_gui::canvas::notepopup` floats a window
+            // is now out of date: `pdfcer_gui_canvas::notepopup` floats a window
             // over the canvas, deliberately, and its header carries the
             // argument — a pop-up is **chrome**, the same class of thing as a
             // selection handle, and nothing about it reaches the page.

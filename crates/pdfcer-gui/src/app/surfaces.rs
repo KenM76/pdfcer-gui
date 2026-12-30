@@ -870,7 +870,7 @@ impl PdfcerApp {
         // The three per-frame samples, bundled — see `canvas::Sampled` for why
         // they belong together and why they are read here rather than inside.
         let max_zoom_percent = self.prefs.max_zoom_percent;
-        let sampled = crate::canvas::Sampled {
+        let sampled = pdfcer_gui_canvas::Sampled {
             caps,
             pick,
             max_zoom_percent,
@@ -878,12 +878,12 @@ impl PdfcerApp {
         };
         let find = &self.find;
         if let Status::Open(doc) = &mut self.status {
-            let tokens = crate::canvas::show(ui, doc, host.as_ref(), find, sampled, actions);
+            let tokens = pdfcer_gui_canvas::show(ui, doc, host.as_ref(), find, sampled, actions);
             // **The note pop-ups, in their own floating layer, after the
             // canvas has laid itself out.**
             //
             // One statement, and it is here rather than inside `canvas::show`
-            // for a reason `crate::canvas::painting`'s header states: that
+            // for a reason `pdfcer_gui_canvas::painting`'s header states: that
             // module's layer order is its content, every position in it is an
             // argument, and **a pop-up has no position in it** — it is an
             // `egui::Area`, drawn above the page raster in a layer of its own
@@ -895,7 +895,7 @@ impl PdfcerApp {
             // `interact`. Running it first would draw every window against the
             // previous frame's zoom and pan — a one-frame lag visible as
             // windows sliding after the page during a drag.
-            crate::canvas::notepopup::show(ui.ctx(), doc, caps, actions);
+            pdfcer_gui_canvas::notepopup::show(ui.ctx(), doc, caps, actions);
             // Dispatched here rather than inside `show`: the canvas reports
             // intent and the application decides, which is the same seam the
             // ribbon and the dock already use.

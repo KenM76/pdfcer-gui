@@ -156,7 +156,7 @@ impl SelectionState {
     /// not "work" for the purposes of rule 1. It is deliberately **not** wired
     /// to any gesture: a click on empty paper narrows the selection through
     /// [`Self::click`]'s own rules, and a mis-aimed right-click is documented
-    /// in `pdfcer_gui::canvas::menus::select_under_right_click` as something that
+    /// in `pdfcer_gui_canvas::menus::select_under_right_click` as something that
     /// must *not* destroy a set the operator spent five clicks building.
     ///
     /// # It clears CONTENT only, and that is deliberate

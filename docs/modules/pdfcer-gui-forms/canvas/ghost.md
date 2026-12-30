@@ -6,7 +6,7 @@
 
 Flat rather than scaled with zoom: this is a cursor affordance, and a cursor
 that grows with magnification stops reading as one. The same argument
-[`pdfcer_gui::canvas::measure::SNAP_MARKER_PT`] carries for the snap glyph.
+[`pdfcer_gui_canvas::measure::SNAP_MARKER_PT`] carries for the snap glyph.
 
 ### `fn the_ghost_is_the_rect_the_click_places_at_every_rotation`
 

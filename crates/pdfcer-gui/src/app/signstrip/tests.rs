@@ -1,7 +1,7 @@
 use egui::{Rect, pos2};
 
 use super::{Progress, next, progress};
-use crate::canvas::forms::boxes::FieldTarget;
+use pdfcer_gui_forms::canvas::boxes::FieldTarget;
 
 fn target(page: usize, field: &str, widget: usize) -> FieldTarget {
     FieldTarget {

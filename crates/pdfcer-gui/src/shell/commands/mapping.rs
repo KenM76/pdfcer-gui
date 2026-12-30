@@ -202,8 +202,8 @@ pub fn measure_for_command(id: &str) -> Option<pdfcer_gui_measure::measure::Meas
 
 /// The form-field kind a command id arms, if it is one of the five.
 #[must_use]
-pub fn form_for_command(id: &str) -> Option<crate::canvas::formfield::FormFieldKind> {
-    crate::canvas::formfield::FormFieldKind::ALL
+pub fn form_for_command(id: &str) -> Option<pdfcer_gui_prefs::formfieldkind::FormFieldKind> {
+    pdfcer_gui_prefs::formfieldkind::FormFieldKind::ALL
         .iter()
         .copied()
         .find(|&k| k.command_id() == id)

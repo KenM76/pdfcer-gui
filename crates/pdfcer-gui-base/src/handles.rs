@@ -278,7 +278,7 @@ pub fn rotate_rect_in(frame: GripFrame) -> Rect {
 ///
 /// - every corner grip reaches `GRIP_SIZE_PX / 2 + GRIP_GRAB_SLACK_PX` = **6 pt**
 ///   into the box it is drawn on, and there are two of them per axis;
-/// - `pdfcer_gui::canvas::overlay::MIN_OUTLINE_EXTENT_PX` **floors the drawn box at
+/// - `pdfcer_gui_canvas::overlay::MIN_OUTLINE_EXTENT_PX` **floors the drawn box at
 ///   6 pt**, so an object with the least body to spare is floored to a size at
 ///   which it has none.
 ///

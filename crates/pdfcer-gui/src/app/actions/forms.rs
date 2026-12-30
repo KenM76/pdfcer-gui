@@ -17,7 +17,9 @@ pub use pdfcer_gui_forms::actions::{
 /// undo depth.
 pub(crate) const HOST: Host = Host {
     funnel: super::funnel::funnel(),
-    put_tool_down: |ctx| crate::canvas::tool::select(ctx, crate::canvas::tool::CanvasTool::Select),
+    put_tool_down: |ctx| {
+        pdfcer_gui_canvas::tool::select(ctx, pdfcer_gui_canvas::tool::CanvasTool::Select)
+    },
 };
 
 /// The open document as a field verb sees it.

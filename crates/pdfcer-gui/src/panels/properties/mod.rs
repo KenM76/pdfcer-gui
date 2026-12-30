@@ -261,7 +261,7 @@ fn body_sections(
     if drew_stroke_style {
         replace_row(ui, doc, actions);
     }
-    let edit_content = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
+    let edit_content = pdfcer_gui_canvas::tool::capabilities(ui.ctx()).edit_content;
     let drew_layer = layer::section(ui, doc, edit_content, actions);
     // **BOUND** — `OPERATOR_REQUESTS.md` O75: *has anything in this panel
     // described the selection?*
@@ -615,7 +615,8 @@ const REGION_REPLACE: &str = "properties.stroke.replace-image"; // ui-text-exemp
 /// Format ▸ Replace image's panel twin, drawn on the dispatcher's own test.
 fn replace_row(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
     use crate::app::dispatch::replaceimage::{ID, replaceable_image};
-    if !crate::canvas::tool::capabilities(ui.ctx()).edit_content || replaceable_image(doc).is_none()
+    if !pdfcer_gui_canvas::tool::capabilities(ui.ctx()).edit_content
+        || replaceable_image(doc).is_none()
     {
         return;
     }

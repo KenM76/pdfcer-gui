@@ -64,7 +64,7 @@ pub(crate) fn dispatch(
         return;
     }
     match node_point(doc, host, node) {
-        Some(start) => crate::canvas::pathextend::arm(ctx, page, host, node, start),
+        Some(start) => pdfcer_gui_canvas::pathextend::arm(ctx, page, host, node, start),
         None => crate::app::status::decline::record_path_edit(PathEditRefusal::Stale),
     }
 }

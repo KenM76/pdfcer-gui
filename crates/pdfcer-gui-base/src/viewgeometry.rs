@@ -88,7 +88,7 @@ pub const PASTEBOARD_FRACTION: f32 = 1.0;
 /// 1. **The reported defect is NOT in the deep tier.** It reproduces at
 ///    2,320 %, and the `f64` hand-over on this sheet is at a zoom of about
 ///    440 — that is **44,000 %**. The peak zoom reached before the blank was
-///    `tier=scroll` throughout and `pdfcer_gui::canvas::deep`'s clamp never
+///    `tier=scroll` throughout and `pdfcer_gui_canvas::deep`'s clamp never
 ///    fired. A fix confined to the deep anchor would have left the operator's
 ///    own reproduction untouched while every instrument went green.
 /// 2. **So "clamp the anchor to the reachable range" was not enough.** The
@@ -135,7 +135,7 @@ fn sheet_sliver(viewport: f32) -> f32 {
 ///
 /// `overhang` is how far the drawn content reaches past the strip on this
 /// axis, **already multiplied by the zoom**, as
-/// `pdfcer_gui::render::halo::overhang` computes it in canvas points. Zero means
+/// `pdfcer_gui_base::rasterhalo::overhang` computes it in canvas points. Zero means
 /// *"nothing hangs over, or nobody has looked"* and gives exactly the original
 /// one-viewport pasteboard.
 ///
@@ -313,7 +313,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// cannot be handed the wrong one of the two.
 ///
 /// The "strip origin" meant here is the quantity [`scroll_to_strip`] produces
-/// and `pdfcer_gui::canvas::deep::visible_in_strip` produces at the other tier:
+/// and `pdfcer_gui_canvas::deep::visible_in_strip` produces at the other tier:
 /// **where the viewport's top-left sits, expressed in strip space.** Negative
 /// means the viewport starts before the strip does, which is what the
 /// pasteboard is for.
@@ -325,7 +325,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// egui's own `ScrollArea` clamps the offset to `[0, content − viewport]` and
 /// [`strip_to_scroll`] states the same clamp where the shell needs to predict
 /// it. Above the threshold the scroll offset is forced to zero and
-/// `pdfcer_gui::canvas::deep::strip_placement` places the strip straight from the
+/// `pdfcer_gui_canvas::deep::strip_placement` places the strip straight from the
 /// `f64` anchor, **so the clamp simply stopped existing.** Nothing else
 /// changed; the guard was never written because below the threshold it was not
 /// the shell's to write.
@@ -354,7 +354,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// space by subtracting [`strip_margin`]** — the same subtraction
 /// [`scroll_to_strip`] performs. That is deliberate and it is the whole
 /// correctness argument: the two position tiers must agree about where the
-/// view can be (see `pdfcer_gui::canvas::deep`'s header invariant), and the only
+/// view can be (see `pdfcer_gui_canvas::deep`'s header invariant), and the only
 /// way to guarantee that is for one of them to be *derived from* the other
 /// rather than to resemble it.
 ///
@@ -490,7 +490,7 @@ pub fn anchor_screen_pos(
 /// [`offset_holding_anchor_at`]'s guard fails to `0.0` because that is the one
 /// value guaranteed to be a legal *offset*. This is a *fraction*, and the
 /// harmless value for a fraction is the middle — the same choice
-/// `pdfcer_gui::canvas::zoom::frac_of` makes, for the same reason: a degenerate
+/// `pdfcer_gui_base::viewgeometry::frac_of` makes, for the same reason: a degenerate
 /// extent must not put a NaN into a scroll offset, and "the middle of the
 /// page" is the answer that looks deliberate rather than broken.
 ///
@@ -544,7 +544,7 @@ pub fn offset_holding_anchor_at(
 // content is a *strip* of pages and they are not — which threatens two solves
 // that are deliberately owned elsewhere and must not be reimplemented here:
 //
-// * `pdfcer_gui::canvas::zoom` anchors every zoom against `ZoomAnchor`, whose
+// * `pdfcer_gui_canvas::zoom` anchors every zoom against `ZoomAnchor`, whose
 //   fields are a page fraction, a "before" offset and a "before" drawn size;
 // * `pdfcer_gui::find::reveal::take_reveal_offset` scrolls a search hit into the
 //   middle of the viewport from a page fraction and a page drawn size.

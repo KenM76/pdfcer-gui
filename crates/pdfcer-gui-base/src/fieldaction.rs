@@ -472,7 +472,7 @@ pub enum FieldAction {
     },
     /// **Author the form control that came off the clipboard.**
     ///
-    /// Raised by `pdfcer_gui::canvas::fieldclip::paste` and by nothing else.
+    /// Raised by `pdfcer_gui_canvas::fieldclip::paste` and by nothing else.
     /// `OPERATOR_REQUESTS.md` **O58**.
     ///
     /// # Why this is not [`Self::Commit`], which it otherwise duplicates
@@ -496,7 +496,7 @@ pub enum FieldAction {
     /// # What is NOT decided here
     ///
     /// Whether this is a new field or a second widget of an existing one. That
-    /// is settled entirely by `pdfcer_gui::canvas::formfield::Draft::name` before
+    /// is settled entirely by `pdfcer_gui_base::formdraft::Draft::name` before
     /// the action is raised — a name that matches an existing field **merges**,
     /// which the engine reports as `FieldAuthorOutcome::merged`; a fresh one
     /// does not. So the two chords produce the same variant carrying different
@@ -507,7 +507,7 @@ pub enum FieldAction {
         /// The 0-based page it lands on.
         page: usize,
         /// Where, in PDF user space — already offset or already in place, per
-        /// `pdfcer_gui::canvas::fieldclip::paste`'s same-page/cross-page rule.
+        /// `pdfcer_gui_canvas::fieldclip::paste`'s same-page/cross-page rule.
         ///
         /// On a **radio group** the engine uses only the lower-left corner
         /// and discloses that the size was ignored: a group's geometry is part

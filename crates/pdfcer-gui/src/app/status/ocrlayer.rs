@@ -11,11 +11,11 @@ pub(super) fn show(ui: &mut egui::Ui, doc: &OpenDoc) {
     let Some(raw) = doc.view.ocr_overlay else {
         return;
     };
-    let percent = (crate::canvas::ocrlayer::painted_fraction(raw) * 100.0).round() as u32;
+    let percent = (pdfcer_gui_base::ocrlayerpref::painted_fraction(raw) * 100.0).round() as u32;
     let blocks = doc.page_text().map_or(0, |text| {
         text.runs
             .iter()
-            .filter(|run| crate::canvas::ocrlayer::is_ocr_run(run))
+            .filter(|run| pdfcer_gui_base::ocrlayerpref::is_ocr_run(run))
             .count()
     });
     ui.label(crate::text::status::ocr_layer_line(percent, blocks));

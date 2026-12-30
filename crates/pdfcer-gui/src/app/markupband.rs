@@ -11,9 +11,9 @@ use pdfcer_forms::annot_author::{Color, LineEnding};
 use pdfcer_gui_base::entry;
 
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::annot::{AnnotKind, AnnotTarget};
 use crate::text::panels::properties as t;
 use crate::text::ribbon as r;
+use pdfcer_gui_base::{annotkind::AnnotKind, annotselection::AnnotTarget};
 
 /// The narrowest border this shell offers, in points.
 const MIN_WIDTH_PT: f64 = 0.25;

@@ -10,7 +10,7 @@ use crate::app::prefs::ocrlayer::*;
 #[test]
 fn what_is_written_is_what_comes_back() {
     for rgb in [
-        crate::canvas::ocrlayer::DEFAULT_COLOUR,
+        pdfcer_gui_base::ocrlayerpref::DEFAULT_COLOUR,
         [1, 130, 255],
         [0, 0, 0],
     ] {

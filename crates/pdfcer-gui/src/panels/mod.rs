@@ -63,12 +63,12 @@ pub fn show(
     match panel {
         Panel::Attachments => attachments::body(ui, doc, state, actions),
         Panel::Bookmarks => {
-            let authoring = crate::canvas::tool::capabilities(ui.ctx()).authors_anything();
+            let authoring = pdfcer_gui_canvas::tool::capabilities(ui.ctx()).authors_anything();
             let panel = state.bookmarks_mut();
             bookmarks::body(ui, doc, panel, authoring, bookmarks::CLIPBOARD, actions);
         }
         Panel::Layers => {
-            let authoring = crate::canvas::tool::capabilities(ui.ctx()).edit_content;
+            let authoring = pdfcer_gui_canvas::tool::capabilities(ui.ctx()).edit_content;
             layers::body(ui, doc, state.layers_search_mut(), authoring, actions);
         }
         Panel::Signatures => signatures::body(ui, doc),
@@ -108,20 +108,20 @@ type BoundMenu<'h> = Box<dyn Fn(&egui::Response) -> Vec<HandlerToken> + 'h>;
 pub(crate) const COMPARE_HOST: compare::Host = compare::Host {
     has_unsaved_edits: crate::app::save::has_unsaved_edits,
     has_a_file: crate::app::save::has_a_file,
-    fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+    fracs: pdfcer_gui_canvas::minreveal::fracs_for_canvas_rect,
 };
 
 /// The mode's edit permission and the canvas's reveal, for the Preflight panel.
 fn preflight_host(ctx: &egui::Context) -> preflight::Host {
     preflight::Host {
-        fixing: crate::canvas::tool::capabilities(ctx).edit_content,
-        fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+        fixing: pdfcer_gui_canvas::tool::capabilities(ctx).edit_content,
+        fracs: pdfcer_gui_canvas::minreveal::fracs_for_canvas_rect,
     }
 }
 
 /// The canvas's reveal, for the Tags panel.
 const TAGS_HOST: tags::Host = tags::Host {
-    fracs: crate::canvas::minreveal::fracs_for_canvas_rect,
+    fracs: pdfcer_gui_canvas::minreveal::fracs_for_canvas_rect,
 };
 
 /// A panel row's context menu: `host`'s menu for `context`, bound for a

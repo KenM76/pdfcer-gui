@@ -230,7 +230,7 @@ pub(super) fn band() -> Vec<Command> {
         // **The reference applications disagree here and a drawing program won.**
         // Acrobat and SolidWorks resolve text-versus-object *contextually*
         // inside one tool; only a drawing program uses a separate Text tool. The full
-        // argument is at `crate::canvas::tool::CanvasTool::Text` and is not
+        // argument is at `pdfcer_gui_canvas::tool::CanvasTool::Text` and is not
         // restated here — in one line, an object marquee over *vector content*
         // is a surface Acrobat does not have at all, so its contextual answer is
         // not an answer to this conflict.
@@ -361,7 +361,7 @@ pub(super) fn band() -> Vec<Command> {
         // flickering under a gesture that has nothing to do with it — and R9
         // reserves greying for the temporarily unavailable *with an
         // explanation*. A page with no OCR text is instead answered where an
-        // inference belongs: off-canvas, by `crate::canvas::ocrlayer`, which
+        // inference belongs: off-canvas, by `pdfcer_gui_canvas::ocrlayer`, which
         // says so in the status line rather than leaving the operator looking
         // at an unchanged page wondering whether the button worked.
         //

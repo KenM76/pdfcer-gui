@@ -15,8 +15,8 @@ use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::actions::group::GroupAction;
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::selection::AnnotKind;
 use crate::text::grouping::GroupRefusal;
+use pdfcer_gui_base::annotkind::AnnotKind;
 
 /// Set while two or more page objects, or two or more parts of placed
 /// drawings, are selected in a mode that edits them.
@@ -69,10 +69,10 @@ pub(crate) fn ungroupable_leaf(doc: &OpenDoc) -> Option<(usize, usize)> {
 
 /// Parts of placed drawings selected whole, with no page object or markup.
 fn selected_leaves(doc: &OpenDoc) -> Option<(usize, Vec<usize>)> {
-    if doc.selection.level() != crate::canvas::selection::SelectionLevel::Object {
+    if doc.selection.level() != pdfcer_gui_base::selectionidentity::SelectionLevel::Object {
         return None;
     }
-    crate::canvas::formclip::leaves_only(doc)
+    pdfcer_gui_canvas::formclip::leaves_only(doc)
 }
 
 /// The page and the one selected page object, when it is a form XObject.
@@ -109,7 +109,7 @@ pub(crate) fn groupable_markups(doc: &OpenDoc) -> Option<(usize, ObjId, Vec<ObjI
     if others.is_empty() {
         return None;
     }
-    let fits = |a: &&crate::canvas::selection::AnnotSelection| {
+    let fits = |a: &&pdfcer_gui_base::annotselection::AnnotSelection| {
         a.target.kind == AnnotKind::Markup
             && a.target.subtype != "Link"
             && !a.target.locked

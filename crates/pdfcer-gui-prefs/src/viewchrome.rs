@@ -38,7 +38,7 @@ pub enum ViewChrome {
     ///
     /// What it DOES need beyond the others is a **stale raster**. See
     /// [`crate::viewer::ViewState::line_weights`]: the answer is part of
-    /// `pdfcer_gui::render::worker::RenderKey`, because a cache that served the
+    /// `pdfcer_gui_base::renderworker::RenderKey`, because a cache that served the
     /// texture drawn under the opposite answer would make this toggle look
     /// exactly as inert as the dead button it replaces.
     ///
@@ -63,7 +63,7 @@ pub enum ViewChrome {
     /// the requirement that follows from that and it is the hard half: with
     /// this off, the gap the band opened between one sheet and the next
     /// must be **gone**, not merely empty. Both are one mechanism —
-    /// `pdfcer_gui::canvas::tier::overhang` returns zero, so no band is
+    /// `pdfcer_gui_canvas::tier::overhang` returns zero, so no band is
     /// measured, so no layout ever hears about it.
     ///
     /// Unlike the others, this one has a **remembered answer per
@@ -102,7 +102,7 @@ pub enum ViewChrome {
     /// [`Self::LineWeights`] and the thing a reader will expect it to share.
     /// Nothing here reaches [`pdfcer_render::RenderOptions`]: the raster is
     /// veiled by the canvas and the text is drawn over it, both every frame.
-    /// `pdfcer_gui::canvas::ocrlayer` carries why veiling beats re-rasterizing.
+    /// `pdfcer_gui_canvas::ocrlayer` carries why veiling beats re-rasterizing.
     OcrLayer,
     /// `view.skip_tiny_details` — leave out drawn pieces too small to see at
     /// this zoom. Reaches the render request, like [`Self::LineWeights`].

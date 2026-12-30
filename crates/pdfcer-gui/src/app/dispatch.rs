@@ -992,7 +992,7 @@ impl PdfcerApp {
                 } else if let Some(kind) =
                     pdfcer_gui_base::wordmarkup::TextAnnotKind::from_command(id)
                 {
-                    let _ = crate::canvas::tool::arm_text_annot(ctx, kind);
+                    let _ = pdfcer_gui_canvas::tool::arm_text_annot(ctx, kind);
                 }
             }
             // THE FIVE FORM-FIELD COMMANDS, in `dispatch::forms`.
@@ -1036,7 +1036,7 @@ impl PdfcerApp {
                         )
                     });
                 } else if let Some(kind) = crate::shell::commands::markup_for_command(id) {
-                    let _ = crate::canvas::tool::arm_markup(ctx, kind);
+                    let _ = pdfcer_gui_canvas::tool::arm_markup(ctx, kind);
                 }
             }
             // **The four positions of View ▸ Page display.**
@@ -1282,7 +1282,7 @@ impl PdfcerApp {
             "tools.render_diagnostics" => self.dialogs.open_diagnostics(&self.status),
             "view.form_preview" => self.dialogs.open_xfa_preview(ctx, &self.status),
             "tools.ink_picker" => {
-                let _ = crate::canvas::inkpick::toggle(ctx);
+                let _ = pdfcer_gui_canvas::inkpick::toggle(ctx);
             }
             // **The four panel-layout verbs.**
             //

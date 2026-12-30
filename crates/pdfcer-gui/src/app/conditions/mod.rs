@@ -283,7 +283,7 @@ impl PdfcerApp {
             // rebuilt every frame and the honest oracle (`copy_selection`)
             // decomposes the page. `canvas::cutgate`'s header carries the
             // measurement and the reason the mirror is permissive.
-            if crate::canvas::cutgate::blocker(doc).is_none() {
+            if pdfcer_gui_canvas::cutgate::blocker(doc).is_none() {
                 set.set("selection.cut_permitted");
             }
             // **Something selected on this page lives inside a form
@@ -557,7 +557,7 @@ impl PdfcerApp {
                     // `set_markup_style` refuses it by subtype.
                     matches!(
                         annot.target.kind,
-                        crate::canvas::selection::annot::AnnotKind::Markup
+                        pdfcer_gui_base::annotkind::AnnotKind::Markup
                     ) && annot.target.subtype != "Link"
                 })
             {
@@ -586,7 +586,7 @@ impl PdfcerApp {
             if self.capabilities().edit_content
                 && pdfcer_gui_objects::shrinkable::shrinkable_images(doc, &doc.selection).is_some()
             {
-                set.set(crate::canvas::menuids::IMAGES_SHRINKABLE);
+                set.set(pdfcer_gui_canvas::menuids::IMAGES_SHRINKABLE);
             }
             // `selection.bounds` is NOT `selection.any`, and the gap
             // between them is a real state rather than a defensive check.
@@ -604,7 +604,7 @@ impl PdfcerApp {
             // control greys instead, and it asks the same function the
             // grips are laid out on, so what greys and what is drawn can
             // never disagree.
-            if crate::canvas::zoom::can_zoom_to_selection(doc) {
+            if pdfcer_gui_canvas::zoom::can_zoom_to_selection(doc) {
                 set.set("selection.bounds");
             }
             // **The page-display radio's pressed position.**
@@ -672,7 +672,7 @@ impl PdfcerApp {
             // Costs one memory lookup per frame with nothing armed, which is
             // what `canvas::measure::finishable` reduces to when the tool is
             // not the circular one.
-            if crate::canvas::measure::finishable(ctx) {
+            if pdfcer_gui_canvas::measure::finishable(ctx) {
                 set.set("measure.finishable");
             }
             // …and the same fact for the two **vertex markup** tools, which
@@ -698,7 +698,7 @@ impl PdfcerApp {
             // Costs one memory lookup per frame with nothing armed, which is what
             // `markup::vertex::finishable` reduces to when the armed tool is not
             // one of the two.
-            if crate::canvas::markup::vertex::finishable(ctx) {
+            if pdfcer_gui_canvas::markup::vertex::finishable(ctx) {
                 set.set("markup.finishable");
             }
         }

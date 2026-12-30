@@ -32,7 +32,7 @@ impl PdfcerApp {
     /// Bring Properties forward or give the front back, once per frame
     /// after the frame's actions apply.
     pub(super) fn properties_forward(&mut self, ctx: &egui::Context) {
-        let armed = crate::canvas::tool::selected(ctx);
+        let armed = pdfcer_gui_canvas::tool::selected(ctx);
         let tool = block_for(armed).is_some_and(|b| slot_of(b) == Slot::AboveTheSelection);
         let picked = match &self.status {
             Status::Open(doc) => doc.selection.entries().to_vec(),

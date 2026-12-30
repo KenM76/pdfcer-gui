@@ -218,7 +218,7 @@ pub(super) fn tab() -> Tab {
             // is discharged rather than reworded, and the three entries are
             // removed from `super::PLANNED` — where `view.guides` carried the
             // condition it was waiting on, *"needs a per-document store to
-            // survive a reopen"*, which `crate::canvas::guides` now is.
+            // survive a reopen"*, which `pdfcer_gui_canvas::guides` now is.
             //
             // ORDER: rulers, grid, guides — which is the specification's, and
             // is also a dependency order the operator can feel. A grid is read

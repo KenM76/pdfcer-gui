@@ -181,7 +181,7 @@ pub enum NodeEditRefusal {
     ///
     /// Reached two ways, which is why it carries the word rather than the
     /// gesture: from a **drag** on a `/Line`'s end that asked to add or remove
-    /// one, and from `pdfcer_gui::canvas::annotnodes::explain_unreshapable` when
+    /// one, and from `pdfcer_gui_canvas::annotnodes::explain_unreshapable` when
     /// the operator arms the Points tool over a shape that shows no anchors at
     /// all. The second is the one that answers *"where are the nodes?"*.
     ShapeHasNoNodes {
@@ -205,7 +205,7 @@ pub enum NodeEditRefusal {
     Locked,
     /// A text mark's end was dragged where the text selection found no text,
     /// so there is nothing for the mark to cover. Raised by
-    /// `pdfcer_gui::canvas::respan` before any verb is reached.
+    /// `pdfcer_gui_canvas::respan` before any verb is reached.
     NoTextThere,
     /// Everything else the engine can say no with: an annotation that is no
     /// longer there, a ce dimension arriving at the wrong verb, an index that

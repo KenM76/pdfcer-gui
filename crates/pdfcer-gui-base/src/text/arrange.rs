@@ -14,7 +14,7 @@ pub const fn group_arrange() -> &'static str {
 pub enum NudgeRefusal {
     /// §12.5.3 Table 165 bit 8. The document says the interface may not change
     /// this annotation, and pdfcer honours it rather than letting the engine
-    /// refuse — the same ruling `pdfcer_gui::canvas::annotdrag` makes for the
+    /// refuse — the same ruling `pdfcer_gui_canvas::annotdrag` makes for the
     /// pointer, so a key and a drag cannot disagree about what locked means.
     Locked,
     /// The page's device transform will not invert, so there is no honest way
@@ -22,7 +22,7 @@ pub enum NudgeRefusal {
     ///
     /// The same condition under which both halves of the `viewer` bridge
     /// decline and under which a pointer drag refuses
-    /// (`pdfcer_gui::canvas::moving::page_delta` answers `None`). A page like this
+    /// (`pdfcer_gui_canvas::moving::page_delta` answers `None`). A page like this
     /// cannot be drawn correctly either, so the operator is already looking at
     /// something wrong; the sentence exists so the arrow key is not the second
     /// mystery.

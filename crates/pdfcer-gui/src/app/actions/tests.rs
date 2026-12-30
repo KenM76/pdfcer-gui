@@ -53,9 +53,9 @@ fn the_push_button_arms_its_tool_like_every_other_kind() {
 
     assert!(
         matches!(
-            crate::canvas::tool::active(&ctx),
-            crate::canvas::tool::CanvasTool::Form(
-                crate::canvas::formfield::FormFieldKind::PushButton
+            pdfcer_gui_canvas::tool::active(&ctx),
+            pdfcer_gui_canvas::tool::CanvasTool::Form(
+                pdfcer_gui_prefs::formfieldkind::FormFieldKind::PushButton
             )
         ),
         "the button tool did not arm. The likely cause is one line: `app::conditions` sets \
@@ -73,7 +73,7 @@ fn the_push_button_arms_its_tool_like_every_other_kind() {
 /// **Every `FormFieldKind` that is useful once placed arms its tool.**
 #[test]
 fn the_four_useful_form_commands_still_arm() {
-    use crate::canvas::formfield::FormFieldKind;
+    use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
     let ctx = egui::Context::default();
     let mut app = crate::app::tests::opened();
     app.dispatch_command(&ctx, "mode.edit", &mut Vec::new());
@@ -85,8 +85,8 @@ fn the_four_useful_form_commands_still_arm() {
         let mut actions = Vec::new();
         app.dispatch_command(&ctx, kind.command_id(), &mut actions);
         assert_eq!(
-            crate::canvas::tool::active(&ctx),
-            crate::canvas::tool::CanvasTool::Form(kind),
+            pdfcer_gui_canvas::tool::active(&ctx),
+            pdfcer_gui_canvas::tool::CanvasTool::Form(kind),
             "{} must arm its tool", // ui-text-exempt: test assertion message
             kind.command_id()
         );

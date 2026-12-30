@@ -1,6 +1,6 @@
 //! # `text::resizing` — every sentence the resize grips show
 //!
-//! Six refusals and one disclosure, for `pdfcer_gui::canvas::resizing`.
+//! Six refusals and one disclosure, for `pdfcer_gui_canvas::resizing`.
 //!
 //! ## Why a refusal here is worth more than the feature it refuses
 //!

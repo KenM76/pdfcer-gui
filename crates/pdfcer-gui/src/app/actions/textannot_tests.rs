@@ -10,10 +10,13 @@ use pdfcer_gui_annots::textannot::{Placement, commit};
 
 use crate::app::prefs::Prefs;
 use crate::app::state::open_local_fixture;
-use crate::canvas::selection::{AnnotKind, AnnotSelection, AnnotTarget};
 use pdfcer_annot::annot::page_annotations;
 use pdfcer_forms::annot_author::StampName;
 use pdfcer_gui_base::wordmarkup::TextAnnotKind;
+use pdfcer_gui_base::{
+    annotkind::AnnotKind,
+    annotselection::{AnnotSelection, AnnotTarget},
+};
 use pdfcer_model::page_tree::Rect;
 
 /// Place an `Approved` stamp at `rect` on page 0 and return its id and the

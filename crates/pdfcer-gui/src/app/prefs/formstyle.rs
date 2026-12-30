@@ -9,7 +9,7 @@
 //! trace line, emitted on change, opens each process with the look it loaded.
 
 use crate::app::prefs::Prefs;
-use crate::canvas::formfield::Remembered;
+use pdfcer_gui_base::formdraft::Remembered;
 
 /// Save `prefs` if `mem`'s look has moved away from what it holds.
 pub fn keep(ctx: &egui::Context, prefs: &mut Prefs, mem: &Remembered) {

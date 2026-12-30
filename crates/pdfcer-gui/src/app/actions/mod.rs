@@ -202,7 +202,7 @@ pub use vector::VectorAction;
 // keeping it short belongs.
 //
 // It is re-exported here because `crate::app::status::decline` is
-// `pub(super)` and `crate::canvas` therefore cannot name that path, while the
+// `pub(super)` and `pdfcer_gui_canvas` therefore cannot name that path, while the
 // canvas is the only surface that raises this action. That is the same
 // relationship `Action` itself has: the store stays shut, the vocabulary for
 // asking it for a sentence does not. Callers outside `crate::app` write

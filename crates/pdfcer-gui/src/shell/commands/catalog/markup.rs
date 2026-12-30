@@ -207,7 +207,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // ## The enable predicates, and where their answers come from
         //
-        // Both are set **per right-click**, by `crate::canvas::menus` through
+        // Both are set **per right-click**, by `pdfcer_gui_canvas::menus` through
         // `MenuHost::with_conditions`, never by `PdfcerApp::conditions()` — see
         // `canvas::menuids::NODE_INSERTABLE`. A frame-top condition set describes
         // the frame; these describe one click on one edge, and there is no

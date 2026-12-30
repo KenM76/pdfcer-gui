@@ -131,8 +131,8 @@ pub const PLANNED: &[(&str, &str)] = &[
     // there is no `edit.form_fill`.
     //
     // Two headers carry what the absent view rows pointed at:
-    // `pdfcer_gui::canvas::rulers` §1 answers *"in the document's units"*, and
-    // `pdfcer_gui::canvas::guides` records why `guides.txt` is a fourth store beside
+    // `pdfcer_gui_canvas::rulers` §1 answers *"in the document's units"*, and
+    // `pdfcer_gui_canvas::guides` records why `guides.txt` is a fourth store beside
     // `layout.ron`, `recent.txt` and `page-display.txt` rather than a field in
     // any of them.
     (
@@ -271,7 +271,7 @@ pub const PLANNED: &[(&str, &str)] = &[
     ),
     // ⚠ **"Nothing calls it" is a claim about THIS shell, not about the
     // engine.** `pick_line_in_page` and `TwoLinePick` are `pdfcer-core`'s, and
-    // `pdfcer_gui::canvas::measure` is the caller. A reason that reads as an engine
+    // `pdfcer_gui_canvas::measure` is the caller. A reason that reads as an engine
     // gap when the gap is our own caller sends the next reader to the wrong
     // repository — and this one was contradicted by five documents at once
     // before anybody noticed.

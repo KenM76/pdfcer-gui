@@ -7,7 +7,7 @@
 use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::{OpenDoc, Status};
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 use pdfcer_gui_base::subactions::{NodeHost, NodeShape};
 
 /// The six command ids and what each does.

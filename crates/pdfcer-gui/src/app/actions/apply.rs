@@ -1058,7 +1058,7 @@ impl PdfcerApp {
             Action::SetGuides(guides) => {
                 doc.guides = guides;
                 if let Some(path) = doc.stored_under() {
-                    crate::canvas::guides::remember(path, &doc.guides);
+                    pdfcer_gui_base::guidestore::remember(path, &doc.guides);
                 }
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed in the UI

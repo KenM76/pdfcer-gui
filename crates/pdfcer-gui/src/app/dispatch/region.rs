@@ -49,7 +49,7 @@ pub fn dispatch(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mu
         CROP => app
             .dialogs
             .open_crop_to_region(doc, region.page, region.rect),
-        DELETE => delete(doc, crate::canvas::region::touching(ctx), actions),
+        DELETE => delete(doc, pdfcer_gui_canvas::region::touching(ctx), actions),
         // ui-text-exempt: a panic message, never rendered.
         other => unreachable!("dispatch::region was handed `{other}`, which it does not claim"),
     }
@@ -73,7 +73,7 @@ fn delete(doc: &OpenDoc, touching: bool, actions: &mut Vec<Action>) {
         });
         return;
     }
-    let Some(taken) = crate::canvas::region::take(doc, touching) else {
+    let Some(taken) = pdfcer_gui_canvas::region::take(doc, touching) else {
         crate::diag::trace(|| "region-delete-declined reason=no-objects".to_owned());
         return;
     };
@@ -95,14 +95,14 @@ fn delete(doc: &OpenDoc, touching: bool, actions: &mut Vec<Action>) {
     }
     let outcome = {
         let targets = doc.page_objects();
-        crate::canvas::deleting::subject(&taken.selection, region.page, targets.as_deref())
+        pdfcer_gui_canvas::deleting::subject(&taken.selection, region.page, targets.as_deref())
     };
     match outcome {
         Ok(subject) => actions.push(Action::Region(RegionAction::Delete {
-            delete: crate::canvas::deleting::action(subject),
+            delete: pdfcer_gui_canvas::deleting::action(subject),
             deleted,
             crossing_kept,
         })),
-        Err(reason) => crate::canvas::deleting::decline(&taken.selection, reason, epoch, true),
+        Err(reason) => pdfcer_gui_canvas::deleting::decline(&taken.selection, reason, epoch, true),
     }
 }

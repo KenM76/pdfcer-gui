@@ -9,10 +9,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/settle/absorb.md`.
 
 use crate::app::state::OpenDoc;
-use crate::render::pressure::Surface;
-use crate::render::raster;
-use crate::render::strip::PageRaster;
-use crate::render::worker::{RefusalKind, RenderKey, RenderOutcome};
+use pdfcer_gui_base::pressure::Surface;
+use pdfcer_gui_base::raster;
+use pdfcer_gui_base::renderstrip::PageRaster;
+use pdfcer_gui_base::renderworker::{RefusalKind, RenderKey, RenderOutcome};
 
 /// Ordering a page raster from the worker and taking its result in.
 pub(crate) trait Absorb {

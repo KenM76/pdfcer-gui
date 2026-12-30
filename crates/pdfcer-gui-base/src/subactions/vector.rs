@@ -17,7 +17,7 @@ pub enum VectorAction {
     /// # The operand list is already clean, and must be
     ///
     /// `objects` arrives ascending and de-duplicated from
-    /// `pdfcer_gui::canvas::selection::SelectionState::object_indices_on`,
+    /// `pdfcer_gui_base::selectionstate::SelectionState::object_indices_on`,
     /// because `EditSession::delete_objects` resolves **every** index before
     /// planning anything: one stale or duplicated entry refuses the whole
     /// call. That refusal is the correct engine behaviour — the alternative
@@ -41,7 +41,7 @@ pub enum VectorAction {
     /// Displace the canvas selection's objects on `page` by a **page-space**
     /// delta, as **one** undoable command.
     ///
-    /// Raised by `pdfcer_gui::canvas::moving::drag` when a move drag that began
+    /// Raised by `pdfcer_gui_canvas::moving::drag` when a move drag that began
     /// inside the selection is released. The Object-rung member of the move
     /// family; its siblings are [`Self::MoveSubpath`] and [`Self::MoveNode`].
     ///
@@ -67,12 +67,12 @@ pub enum VectorAction {
     /// `delete_*` family excises byte **spans** and therefore does renumber,
     /// which is why `pdfcer_vector::remap_index_after_delete` exists and
     /// why nothing like it is needed here. See
-    /// `pdfcer_gui::canvas::moving`'s header for the full table.
+    /// `pdfcer_gui_canvas::moving`'s header for the full table.
     ///
     /// # Units
     ///
     /// `dx`/`dy` are **PDF user-space** points, Y-**up** — produced by
-    /// `pdfcer_gui::canvas::moving::page_delta`, which is the one place a
+    /// `pdfcer_gui_canvas::moving::page_delta`, which is the one place a
     /// canvas-space drag crosses into page space. A screen-pixel delta here
     /// would compile, run, and scale the move with the magnification.
     MoveSelection {
@@ -571,7 +571,7 @@ pub enum VectorAction {
     /// name. The canvas computes it as *"where the anchor is now, plus the
     /// drag"*, and refuses the move outright if the decomposition can no
     /// longer say where the anchor is — see
-    /// `pdfcer_gui::canvas::moving::Refusal::NodeNotFound`.
+    /// `pdfcer_gui_canvas::moving::Refusal::NodeNotFound`.
     ///
     /// `node` is **object-scoped**: the space `vector::anchor_count` reports
     /// and `pdfcer node-move --node N` addresses. A second numbering would

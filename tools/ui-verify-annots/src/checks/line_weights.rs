@@ -31,7 +31,7 @@ const BATCH: usize = 3;
 /// Enough batches to climb from fit to 250 % on any page this shell opens.
 const MAX_BATCHES: usize = 30;
 /// A pixel this dark or darker counts as ink — see
-/// `pdfcer_gui::render::hairline`, which uses the same threshold for the same
+/// `pdfcer_gui_base::hairline`, which uses the same threshold for the same
 /// reason.
 const INK: u8 = 128;
 /// How much of the ink must go.

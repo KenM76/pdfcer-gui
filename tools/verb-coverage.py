@@ -28,7 +28,7 @@ WHAT IT MEASURES, AND WHAT THAT MEASUREMENT IS WORTH
 
 For every `pub fn` declared inside an `impl EditSession` block in
 `pdfcer-core/src/edit.rs`, whether the identifier appears anywhere in
-`crates/pdfcer-gui/src`.
+any `crates/pdfcer-gui*/src`.
 
 ★★ It is a **grep**, and its limits are worth stating plainly because a number
 from a tool reads as authoritative:
@@ -97,13 +97,9 @@ import engine_path  # noqa: E402
 ENGINE_REPO = engine_path.locate() or pathlib.Path("D:/Dev/pdfcer")
 ENGINE_FILE = f"crates/{engine_path.crate_name('core')}/src/edit.rs"
 LOCK = pathlib.Path("Cargo.lock")
-# Both GUI crates. The floor crate calls no engine edit verb today; it is in the
-# list because an omitted root never announces itself — the scan simply finds
+# Every GUI crate, by glob: an omitted root never announces itself — the scan simply finds
 # nothing there and the verb scores zero, which reads as "not surfaced yet".
-GUI_ROOTS = [
-    pathlib.Path("crates/pdfcer-gui/src"),
-    pathlib.Path("crates/pdfcer-gui-base/src"),
-]
+GUI_ROOTS = sorted(pathlib.Path("crates").glob("pdfcer-gui*/src"))
 
 
 def locked_revision() -> str | None:

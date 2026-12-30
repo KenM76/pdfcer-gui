@@ -389,7 +389,7 @@ impl DialogsState {
         status: &Status,
         page: usize,
         rect: pdfcer_model::page_tree::Rect,
-        draft: crate::canvas::formfield::Draft,
+        draft: pdfcer_gui_base::formdraft::Draft,
     ) {
         if !matches!(status, Status::Open(_)) {
             return;

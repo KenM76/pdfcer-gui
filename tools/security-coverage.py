@@ -30,7 +30,7 @@ WHAT IT MEASURES, AND WHAT THAT MEASUREMENT IS WORTH
 
 For every public item in `pdfcer-core` whose name or module places it in the
 encryption / signature surface, whether the identifier appears anywhere in
-`crates/pdfcer-gui/src` or `crates/pdfcer-gui-base/src` (base calls the engine too).
+any `crates/pdfcer-gui*/src` (every GUI crate may call the engine).
 
 ★★ It is a **grep**, and the limits are the same as `verb-coverage.py`'s and
 worth restating because a number from a tool reads as authoritative:
@@ -104,7 +104,7 @@ import engine_path  # noqa: E402
 
 ENGINE_REPO = engine_path.locate() or pathlib.Path("D:/Dev/pdfcer")
 LOCK = pathlib.Path("Cargo.lock")
-GUI_SRCS = (pathlib.Path("crates/pdfcer-gui/src"), pathlib.Path("crates/pdfcer-gui-base/src"))
+GUI_SRCS = tuple(sorted(pathlib.Path("crates").glob("pdfcer-gui*/src")))
 
 #: The engine files this surface lives in.
 #:

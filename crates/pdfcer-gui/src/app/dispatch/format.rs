@@ -13,7 +13,7 @@
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::canvas::deleting::Route;
+use pdfcer_gui_canvas::deleting::Route;
 
 /// Whether this file owns `id`.
 #[must_use]
@@ -103,7 +103,7 @@ pub(crate) fn dispatch(
         // to everything outside a frame and no test can hold it.
         //
         // **The rule is not restated here.**
-        // `crate::canvas::deleting::subject` decides what a Delete may act on,
+        // `pdfcer_gui_canvas::deleting::subject` decides what a Delete may act on,
         // for whichever rung the operator is at, and the canvas's Delete key
         // asks the same function. Two statements of a destructive rule is one
         // too many.
@@ -117,7 +117,7 @@ pub(crate) fn dispatch(
                 // A field, then an annotation, then page content, decided by
                 // `canvas::deleting::route` exactly as for the Delete key.
                 let caps = app.capabilities();
-                let ask = crate::canvas::deleting::Ask {
+                let ask = pdfcer_gui_canvas::deleting::Ask {
                     edit_content: caps.edit_content,
                     author_markup: caps.author_markup,
                     selected_field: doc.selected_field.as_ref(),
@@ -129,7 +129,7 @@ pub(crate) fn dispatch(
                     ),
                     selection: &doc.selection,
                 };
-                match crate::canvas::deleting::route(&ask) {
+                match pdfcer_gui_canvas::deleting::route(&ask) {
                     Route::Fields(delete) => actions.extend(delete),
                     Route::FieldRefused(field) => crate::diag::trace(|| {
                         // ui-text-exempt: diagnostic trace, never displayed.
@@ -376,7 +376,7 @@ pub(crate) fn dispatch(
                 let page = doc.view.page_index;
                 let merge = {
                     let targets = doc.page_objects();
-                    crate::canvas::runmerge::operand(targets.as_deref(), &doc.selection, page)
+                    pdfcer_gui_canvas::runmerge::operand(targets.as_deref(), &doc.selection, page)
                 };
                 use crate::text::runmerge::RunMergeRefusal;
                 match merge {
@@ -407,7 +407,7 @@ pub(crate) fn dispatch(
         // Re-derived on the press, as the merge is.
         "format.split_text_lines" => {
             if let Status::Open(doc) = &app.status {
-                match crate::canvas::runsplit::press(doc) {
+                match pdfcer_gui_canvas::runsplit::press(doc) {
                     Ok(split) => actions.push(split),
                     Err(why) => crate::app::status::decline::record_run_split(why),
                 }
@@ -642,10 +642,10 @@ fn delete_the_selection(doc: &crate::app::state::OpenDoc, actions: &mut Vec<Acti
     let page = doc.view.page_index;
     let outcome = {
         let targets = doc.page_objects();
-        crate::canvas::deleting::subject(&doc.selection, page, targets.as_deref())
+        pdfcer_gui_canvas::deleting::subject(&doc.selection, page, targets.as_deref())
     };
     match outcome {
-        Ok(subject) => actions.push(crate::canvas::deleting::action(subject).into()),
+        Ok(subject) => actions.push(pdfcer_gui_canvas::deleting::action(subject).into()),
         // The identical channel the key uses, epoch and all — see
         // `pdfcer_gui_objects::text::deleting::refusal` for which refusals speak and why the
         // rest are silent on purpose. Routing an empty operand list to the
@@ -657,7 +657,7 @@ fn delete_the_selection(doc: &crate::app::state::OpenDoc, actions: &mut Vec<Acti
         // The key's answer can differ, because it inherits the canvas's
         // conditional borrow and this route never has one.
         Err(reason) => {
-            crate::canvas::deleting::decline(&doc.selection, reason, doc.edit_epoch, true);
+            pdfcer_gui_canvas::deleting::decline(&doc.selection, reason, doc.edit_epoch, true);
         }
     }
 }

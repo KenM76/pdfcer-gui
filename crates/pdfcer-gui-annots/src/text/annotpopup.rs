@@ -1,6 +1,6 @@
 //! # `text::annotpopup` — every string the note pop-up on the canvas shows
 //!
-//! The copy for `pdfcer_gui::canvas::notepopup` — the window that opens when an
+//! The copy for `pdfcer_gui_canvas::notepopup` — the window that opens when an
 //! operator clicks a comment on the page, and the tooltip that appears when
 //! they hover one.
 //!

@@ -23,7 +23,7 @@ pub mod clipboard;
 pub mod acrobat;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
-/// Consumed by `pdfcer_gui::canvas::moving::nudge` and
+/// Consumed by `pdfcer_gui_canvas::moving::nudge` and
 /// `pdfcer_gui_forms::actions::reorder`. One catalog for two gestures because they
 /// refuse for the same three reasons in the same words; its header argues why
 /// the lock sentence is deliberately NOT the Properties panel's.
@@ -125,7 +125,7 @@ pub mod ribbon;
 /// The formatting a rich-text body holds, named; shared by forms and comments.
 pub mod richtext;
 /// Every sentence the **ninth handle** shows — four refusals and two
-/// disclosures, for `pdfcer_gui::canvas::rotating` and the two rotation verbs.
+/// disclosures, for `pdfcer_gui_canvas::rotating` and the two rotation verbs.
 pub mod rotating;
 /// Why merging text runs was declined, and the width it wrote.
 pub mod runmerge;
@@ -291,7 +291,7 @@ pub fn canvas_zoom_past_rasterizer() -> &'static str {
 // These exist because `PROJECT_PLAN.md` §3 forbids placeholders, and a white
 // rectangle where a page will be is exactly one. Under a continuous
 // page-display mode several pages are on screen and the renderer fills them in
-// one at a time (see `pdfcer_gui::render::strip`), so at any moment some of them
+// one at a time (see `pdfcer_gui_base::renderstrip`), so at any moment some of them
 // have no raster. Drawing those as blank paper would be pdfcer making a claim
 // about the operator's document — "sheet 12 is empty" — that it has no basis
 // for and that on a drawing set is simply false.

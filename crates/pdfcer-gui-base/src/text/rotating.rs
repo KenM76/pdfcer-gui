@@ -1,6 +1,6 @@
 //! # `text::rotating` — every sentence the ninth handle shows
 //!
-//! Five refusals and two disclosures, for `pdfcer_gui::canvas::rotating` and
+//! Five refusals and two disclosures, for `pdfcer_gui_canvas::rotating` and
 //! `pdfcer_gui_annots`. The sibling of [`crate::text::resizing`],
 //! written the day `pdfcer-core` `Pass 155.0` and `Pass 159.0` gave this shell a
 //! rotation for the annotation family and for ce dimensions.

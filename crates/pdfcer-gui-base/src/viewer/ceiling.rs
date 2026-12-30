@@ -14,7 +14,7 @@
 //! it — the raster becomes window-sized and the page's size stops entering
 //! the arithmetic. The second is, and is the one that decides what the shell
 //! can honestly offer today; `viewer::deep::DeepAnchor` is what raises it,
-//! and `pdfcer_gui::canvas::viewpos` hands the position over to it at exactly
+//! and `pdfcer_gui_canvas::viewpos` hands the position over to it at exactly
 //! this extent.
 //!
 //! ## Why this is its own file

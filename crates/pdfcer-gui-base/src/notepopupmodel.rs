@@ -40,7 +40,7 @@ pub struct NoteView {
     /// `/M`, **raw and unparsed**.
     pub modified: Option<String>,
     /// The annotation's own `/Rect`, in **canvas space** — the same
-    /// zoom-independent space `pdfcer_gui::canvas::selection::annot` caches
+    /// zoom-independent space `pdfcer_gui_canvas::selection::annot` caches
     /// outlines in, so a zoom or a pan moves where the pop-up is drawn without
     /// changing which note it belongs to.
     pub anchor: Rect,

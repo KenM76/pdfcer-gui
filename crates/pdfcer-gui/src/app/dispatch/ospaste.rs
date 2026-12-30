@@ -34,7 +34,7 @@ pub mod pages;
 /// What the OS clipboard holds, when it is the content a paste should take.
 #[must_use]
 pub fn newer(ctx: &egui::Context, has_clip: bool) -> Option<Incoming> {
-    if has_clip && !crate::canvas::clipseq::changed(ctx) {
+    if has_clip && !pdfcer_gui_canvas::clipseq::changed(ctx) {
         return None;
     }
     match read() {
@@ -135,12 +135,12 @@ pub(crate) fn target_at(
     let Status::Open(doc) = &app.status else {
         return None;
     };
-    let frame = crate::canvas::zoom::last_frame(ctx);
+    let frame = pdfcer_gui_canvas::zoom::last_frame(ctx);
     let page = frame.as_ref().map_or(doc.view.page_index, |f| f.page);
     let sheet = doc.pages.get(page)?;
     let at = frame
         .and_then(|f| {
-            let canvas = crate::canvas::zoom::anchor_point(at, &f);
+            let canvas = pdfcer_gui_canvas::zoom::anchor_point(at, &f);
             crate::viewer::canvas_to_pdf_space(canvas, sheet)
         })
         .map_or_else(

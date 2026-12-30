@@ -3,7 +3,7 @@
 //! The canvas's pending placement, named once for `pdfcer_gui_objects`, whose
 //! window cannot reach `canvas::placing`.
 
-use crate::canvas::placing::{self, PlaceKind};
+use pdfcer_gui_canvas::placing::{self, PlaceKind};
 use pdfcer_gui_objects::host::Host;
 
 /// What the Insert-image window is handed when it opens.

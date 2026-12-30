@@ -2,7 +2,7 @@
 //!
 //! The refusal vocabularies the text catalog words, kept apart from the
 //! canvas modules that raise them so the catalog can name them. Each
-//! `pdfcer_gui::canvas` module re-exports its own.
+//! `pdfcer_gui_canvas` module re-exports its own.
 
 /// Why a resize could not be committed.
 pub mod resize {

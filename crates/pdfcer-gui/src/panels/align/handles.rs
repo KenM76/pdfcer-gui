@@ -14,7 +14,7 @@ use pdfcer_gui_align::{
 use super::{AlignState, Measured, host::AppHost};
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::selectionbox::{self, DrawnBox, SPAN};
+use pdfcer_gui_canvas::selectionbox::{self, DrawnBox, SPAN};
 
 /// A canvas-space box on screen.
 #[allow(clippy::cast_possible_truncation)] // screen space is f32

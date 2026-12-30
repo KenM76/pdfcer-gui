@@ -25,7 +25,7 @@ pub fn dispatch(app: &mut PdfcerApp, id: &str) {
     match id {
         "file.copy_page_text" => match richtext::page(doc, doc.view.page_index, None) {
             // ui-text-exempt: diagnostic trace field, never displayed
-            Some(rich) => crate::canvas::textsel::copy_rich(doc.edit_epoch, &rich, "page"),
+            Some(rich) => pdfcer_gui_canvas::textsel::copy_rich(doc.edit_epoch, &rich, "page"),
             None => {
                 // Two facts reach here and are traced apart: the page's
                 // content would not walk (`detail=` is the engine's error),
@@ -47,7 +47,7 @@ pub fn dispatch(app: &mut PdfcerApp, id: &str) {
         // hold every page's text for the session.
         "file.copy_document_text" => match richtext::document(doc) {
             // ui-text-exempt: diagnostic trace field, never displayed
-            Ok(rich) => crate::canvas::textsel::copy_rich(doc.edit_epoch, &rich, "document"),
+            Ok(rich) => pdfcer_gui_canvas::textsel::copy_rich(doc.edit_epoch, &rich, "document"),
             Err(e) => crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed
                 format!("command-declined id={id} reason=extract-failed detail={e}")

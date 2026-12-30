@@ -10,7 +10,7 @@ use pdfcer_gui_signdialog::host::{Host, Pick, Seam};
 pub(crate) const HOST: Host = Host {
     answered,
     pick,
-    draw_grips: crate::canvas::overlay::draw_grips,
+    draw_grips: pdfcer_gui_canvas::overlay::draw_grips,
 };
 
 fn answered(seam: Seam) -> bool {

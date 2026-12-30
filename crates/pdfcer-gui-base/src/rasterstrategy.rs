@@ -163,7 +163,7 @@ pub fn overscanned(visible: (f64, f64, f64, f64)) -> (f64, f64, f64, f64) {
 /// > *"the canvas does a fading around the edges on stuff shown at the edges of
 /// > the view. I don't want this. it should render true."*
 ///
-/// He is describing `pdfcer_gui::canvas::backdrop`'s low-resolution whole-page
+/// He is describing `pdfcer_gui_canvas::backdrop`'s low-resolution whole-page
 /// texture showing along the edge of the window — a second, blurry rendering of
 /// content the sharp region raster ought to have covered. It is not a taste
 /// question and it is not a slow raster: rule 4's *"applied content renders

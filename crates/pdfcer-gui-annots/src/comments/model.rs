@@ -105,7 +105,7 @@ pub struct CommentRow {
     /// — see [`thread_root`].
     ///
     /// `add_reply` places a reply on its parent's own `/Rect`, so
-    /// `pdfcer_gui::canvas::notepopup::model::notes_on` draws no window for a reply:
+    /// `pdfcer_gui_base::notepopupmodel::notes_on` draws no window for a reply:
     /// a bubble at those coordinates would sit on top of the comment it
     /// answers, and the newest answer would make the comment itself
     /// unreachable. That exclusion is what leaves a reply row with no window of

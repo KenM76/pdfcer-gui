@@ -498,7 +498,7 @@ pub fn row_status(
 /// What [`row_status`] needs from the frame around it.
 pub struct RowStatusCtx<'a> {
     /// Whether the current mode authors markup —
-    /// `pdfcer_gui::canvas::tool::capabilities(..).author_markup`, asked once per
+    /// `pdfcer_gui_canvas::tool::capabilities(..).author_markup`, asked once per
     /// frame by [`super::body`] and passed down.
     pub authoring: bool,
     /// Whether the operator has filtered to **No status recorded**, which is

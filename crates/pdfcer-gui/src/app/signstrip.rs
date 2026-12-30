@@ -15,7 +15,7 @@ use eframe::egui;
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use crate::canvas::forms::boxes::FieldTarget;
+use pdfcer_gui_forms::canvas::boxes::FieldTarget;
 use pdfcer_gui_signdialog::text::handsign as t;
 
 /// The strip's height, in points; fixed so the page fit never follows it.
@@ -66,10 +66,10 @@ impl PdfcerApp {
             return;
         };
         let ctx = ui.ctx().clone();
-        if !crate::canvas::forms::offers_signing(doc, crate::canvas::tool::active(&ctx)) {
+        if !pdfcer_gui_canvas::forms::offers_signing(doc, pdfcer_gui_canvas::tool::active(&ctx)) {
             return;
         }
-        let placed = crate::canvas::forms::placed(&ctx, doc);
+        let placed = pdfcer_gui_forms::canvas::placed(&ctx, doc);
         let unsigned = &placed.unsigned;
         if unsigned.is_empty() {
             return;
@@ -123,7 +123,7 @@ impl PdfcerApp {
             actions.push(Action::GoToPage(target.page));
         }
         if let Some(page) = doc.pages.get(target.page) {
-            let (min, max) = crate::canvas::minreveal::fracs_for_canvas_rect(target.rect, page);
+            let (min, max) = pdfcer_gui_canvas::minreveal::fracs_for_canvas_rect(target.rect, page);
             actions.push(Action::RevealRect {
                 page: target.page,
                 min,

@@ -16,36 +16,36 @@ impl crate::app::PdfcerApp {
         // One circular ce dimension selected: the radius / diameter switch
         // offers whichever measure it does not show.
         match pdfcer_gui_measure::dimdisplay::circular(doc, &doc.selection) {
-            Some((_, false)) => set.set(crate::canvas::menuids::DIMENSION_DIAMETER_OFFERED),
-            Some((_, true)) => set.set(crate::canvas::menuids::DIMENSION_RADIUS_OFFERED),
+            Some((_, false)) => set.set(pdfcer_gui_canvas::menuids::DIMENSION_DIAMETER_OFFERED),
+            Some((_, true)) => set.set(pdfcer_gui_canvas::menuids::DIMENSION_RADIUS_OFFERED),
             None => {}
         }
         // One closed perimeter ce dimension: the area / perimeter switch.
         match pdfcer_gui_measure::dimdisplay::perimeter(doc, &doc.selection) {
-            Some((_, false)) => set.set(crate::canvas::menuids::DIMENSION_AREA_OFFERED),
-            Some((_, true)) => set.set(crate::canvas::menuids::DIMENSION_PERIMETER_OFFERED),
+            Some((_, false)) => set.set(pdfcer_gui_canvas::menuids::DIMENSION_AREA_OFFERED),
+            Some((_, true)) => set.set(pdfcer_gui_canvas::menuids::DIMENSION_PERIMETER_OFFERED),
             None => {}
         }
         // Two or more runs of one page text object: `format.merge_text_runs`
         // is offered, and enabled when the engine's preflight agrees.
         if !doc.selection.is_empty() {
-            let merge = crate::canvas::runmerge::operand(
+            let merge = pdfcer_gui_canvas::runmerge::operand(
                 doc.page_objects().as_deref(),
                 &doc.selection,
                 doc.view.page_index,
             );
             if let Some(merge) = merge {
-                set.set(crate::canvas::menuids::TEXT_MERGE_OFFERED);
+                set.set(pdfcer_gui_canvas::menuids::TEXT_MERGE_OFFERED);
                 if merge.allowed() {
-                    set.set(crate::canvas::menuids::TEXT_MERGE_ALLOWED);
+                    set.set(pdfcer_gui_canvas::menuids::TEXT_MERGE_ALLOWED);
                 }
             }
             // One text object of several lines: `format.split_text_lines`.
-            let split = crate::canvas::runsplit::operand_of(doc);
+            let split = pdfcer_gui_canvas::runsplit::operand_of(doc);
             if let Some(split) = split {
-                set.set(crate::canvas::menuids::TEXT_SPLIT_OFFERED);
+                set.set(pdfcer_gui_canvas::menuids::TEXT_SPLIT_OFFERED);
                 if split.allowed() {
-                    set.set(crate::canvas::menuids::TEXT_SPLIT_ALLOWED);
+                    set.set(pdfcer_gui_canvas::menuids::TEXT_SPLIT_ALLOWED);
                 }
             }
         }
@@ -54,7 +54,7 @@ impl crate::app::PdfcerApp {
         if self.capabilities().edit_content
             && crate::app::actions::layerassign::offered(doc, &doc.selection)
         {
-            set.set(crate::canvas::menuids::LAYER_ASSIGNABLE);
+            set.set(pdfcer_gui_canvas::menuids::LAYER_ASSIGNABLE);
         }
     }
 }

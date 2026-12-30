@@ -59,9 +59,9 @@ pub(super) fn apply(doc: &mut OpenDoc, action: Action, page_count: usize, max_zo
             min,
             max,
             why,
-        } => crate::canvas::minreveal::park(
+        } => pdfcer_gui_canvas::minreveal::park(
             doc,
-            crate::canvas::minreveal::MinReveal {
+            pdfcer_gui_base::scrolltarget::MinReveal {
                 page,
                 min,
                 max,

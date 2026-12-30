@@ -14,7 +14,8 @@ pub use pdfcer_gui_textedit::textstyle::{
 };
 
 use crate::app::state::OpenDoc;
-use crate::canvas::textsel::{self, PageContext, TextSelection};
+use pdfcer_gui_base::textselection::TextSelection;
+use pdfcer_gui_canvas::textsel::{self, PageContext};
 
 /// What every restyle runs against.
 pub(crate) const HOST: Host = Host {

@@ -13,7 +13,7 @@ deliberate decisions that were each correct and that together left a hole:
    field surface owns it — a click there focuses an editor, and two owners
    of one press is how a field becomes unfillable"*. A selected field
    therefore lives on `OpenDoc::selected_field`, not in `SelectionState`.
-2. [`pdfcer_gui::canvas::clipboard::copy`] reads `doc.selection` and nothing
+2. [`pdfcer_gui_canvas::clipboard::copy`] reads `doc.selection` and nothing
    else.
 
 So `Ctrl+C` over a form field fell through to the *content* copy, which
@@ -193,7 +193,7 @@ they do to the operator's *form* rather than merely in where a copy lands.
 ### `enum Refusal`
 
 A sentence on the status row, never a silence — the same posture
-[`pdfcer_gui::canvas::clipboard::Refusal`] takes, for the same D4a reason.
+[`pdfcer_gui_canvas::clipboard::Refusal`] takes, for the same D4a reason.
 
 Two variants went when `formclip` landed: `KindCannotBeAuthored` (a
 signature field, now copyable) and `RadioNeedsItsOwnExportValue` (the engine
@@ -205,7 +205,7 @@ operation *did* rather than what this shell *intended*.
 ### `struct Host`
 
 The app's clipboard slot (`store`, `read`) and its paste displacement
-(`offset_pt`), supplied by `pdfcer_gui::canvas::fieldclip::HOST`. The verbs
+(`offset_pt`), supplied by `pdfcer_gui_canvas::fieldclip::HOST`. The verbs
 never queue anything: `cut`, `paste` and `duplicate` return the
 `FieldAction` and the app's wrapper pushes it as `Action::Field`, so this
 crate never names the app's action enum or its clipboard.

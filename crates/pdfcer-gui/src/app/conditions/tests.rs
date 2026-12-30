@@ -108,8 +108,8 @@ fn the_history_conditions_follow_the_session() {
 /// `ALL` for both families rather than over a list written here.
 #[test]
 fn every_armable_tool_kind_reports_a_pressed_state() {
-    use crate::canvas::tool::{self, CanvasTool};
     use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_canvas::tool::{self, CanvasTool};
     use pdfcer_gui_measure::measure::MeasureKind;
 
     let app = PdfcerApp::new();
@@ -176,7 +176,7 @@ fn every_armable_tool_kind_reports_a_pressed_state() {
 /// only the cursor.
 #[test]
 fn the_kindless_tools_read_pressed_one_at_a_time() {
-    use crate::canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_canvas::tool::{self, CanvasTool};
 
     let app = PdfcerApp::new();
     let ctx = egui::Context::default();
@@ -247,7 +247,7 @@ fn the_text_markup_controls_need_a_live_text_selection() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(crate::canvas::textsel::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -304,7 +304,7 @@ fn the_formattable_condition_is_the_union_of_the_two_selections() {
             unreachable!("`opened` opens a document")
         };
         let epoch = doc.edit_epoch;
-        doc.text_selection = Some(crate::canvas::textsel::selection_for_test(
+        doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
             0,
             epoch,
             vec![Quad::from_rect(PageRect::from_corners(
@@ -434,7 +434,7 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(crate::canvas::textsel::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -457,10 +457,10 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
 #[test]
 fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
     use crate::app::tests::opened;
-    use crate::canvas::textsel;
-    use crate::canvas::tool::{self, CanvasTool};
     use pdfcer_forms::annot_author::Quad;
     use pdfcer_gui_annots::markup::text::TextMarkKind;
+    use pdfcer_gui_canvas::textsel;
+    use pdfcer_gui_canvas::tool::{self, CanvasTool};
     use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
@@ -496,7 +496,7 @@ fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(crate::canvas::textsel::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -539,8 +539,8 @@ fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
 #[test]
 fn finish_is_not_offered_with_no_document_open() {
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::canvas::measure;
-    use crate::canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_canvas::measure;
+    use pdfcer_gui_canvas::tool::{self, CanvasTool};
     use pdfcer_gui_measure::measure::MeasureKind;
 
     let mut app = PdfcerApp::new();
@@ -570,9 +570,9 @@ fn finish_is_not_offered_with_no_document_open() {
 #[test]
 fn markup_finish_needs_a_document_and_enough_corners_for_its_kind() {
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use crate::canvas::markup::vertex;
-    use crate::canvas::tool::{self, CanvasTool};
     use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_canvas::markup::vertex;
+    use pdfcer_gui_canvas::tool::{self, CanvasTool};
 
     let mut app = PdfcerApp::new();
     let ctx = egui::Context::default();
@@ -674,7 +674,10 @@ fn a_certified_document_withholds_delete_for_a_selected_form_field() {
 #[test]
 fn the_markup_style_group_follows_the_kind_of_annotation_and_the_mode() {
     use crate::app::tests::opened;
-    use crate::canvas::selection::annot::{AnnotKind, AnnotSelection, AnnotTarget};
+    use pdfcer_gui_base::{
+        annotkind::AnnotKind,
+        annotselection::{AnnotSelection, AnnotTarget},
+    };
     use pdfcer_model::object::ObjId;
 
     const IDS: &[&str] = &[

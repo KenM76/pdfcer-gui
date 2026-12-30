@@ -67,7 +67,9 @@ fn object_count(
     {
         return Some(n);
     }
-    let n = crate::canvas::region::take(doc, touching)?.selection.len();
+    let n = pdfcer_gui_canvas::region::take(doc, touching)?
+        .selection
+        .len();
     ctx.data_mut(|d| d.insert_temp(id, (key, n)));
     Some(n)
 }
@@ -81,7 +83,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         crate::diag::ui_rect_visible(REGION_BLOCK, ui.min_rect(), ui.clip_rect());
         return;
     };
-    let mut touching = crate::canvas::region::touching(&ctx);
+    let mut touching = pdfcer_gui_canvas::region::touching(&ctx);
     let r = region.rect;
     let count = object_count(&ctx, doc, region, touching);
     let chip = ui.label(t::chip(region.page, r.urx - r.llx, r.ury - r.lly, count));
@@ -104,7 +106,7 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         actions,
     );
 
-    if !crate::canvas::tool::capabilities(&ctx).edit_content {
+    if !pdfcer_gui_canvas::tool::capabilities(&ctx).edit_content {
         crate::diag::ui_rect_visible(REGION_BLOCK, ui.min_rect(), ui.clip_rect());
         return;
     }
@@ -117,8 +119,8 @@ pub(super) fn section(ui: &mut Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
         })
         .response;
     crate::diag::ui_rect_visible(REGION_TAKES, takes.rect, ui.clip_rect());
-    if touching != crate::canvas::region::touching(&ctx) {
-        crate::canvas::region::set_touching(&ctx, touching);
+    if touching != pdfcer_gui_canvas::region::touching(&ctx) {
+        pdfcer_gui_canvas::region::set_touching(&ctx, touching);
         // ui-text-exempt: diagnostic trace, never displayed.
         crate::diag::trace(|| format!("region-takes touching={touching}"));
     }

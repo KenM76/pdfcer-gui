@@ -1,7 +1,7 @@
 //! # `panels::output_preview::warnings` — the ink coverage warnings
 //!
 //! *Total area coverage* and *Rich black*, each a switch and a threshold, as
-//! in Acrobat's Output Preview. [`crate::canvas::coverage`] holds the rules
+//! in Acrobat's Output Preview. [`pdfcer_gui_canvas::coverage`] holds the rules
 //! and paints them; this section sets them and says what the part of the page
 //! on screen flagged, beside each rule's overlay colour.
 //!
@@ -9,7 +9,7 @@
 //! `found=<checking|refused>` or `found_tac=<0|1|-> found_rich=<0|1|->`.
 
 use crate::app::state::OpenDoc;
-use crate::canvas::coverage::{self, RICH_COLOUR, Status, TAC_COLOUR};
+use pdfcer_gui_canvas::coverage::{self, RICH_COLOUR, Status, TAC_COLOUR};
 use pdfcer_gui_printdialog::text::panels::output_preview as t;
 
 /// The total area coverage switch.

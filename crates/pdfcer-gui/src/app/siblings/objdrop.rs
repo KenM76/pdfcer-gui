@@ -53,7 +53,7 @@ impl PdfcerApp {
         let Status::Open(doc) = &self.status else {
             return;
         };
-        let copied = crate::canvas::clipboard::copy(ctx, doc);
+        let copied = pdfcer_gui_canvas::clipboard::copy(ctx, doc);
         if !crate::app::dispatch::clipboard::report_copy(doc, copied) {
             return;
         }

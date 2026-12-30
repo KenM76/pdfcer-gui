@@ -7,8 +7,8 @@
 use egui::Ui;
 
 use crate::app::state::OpenDoc;
-use crate::canvas::tool::CanvasTool;
 use crate::text::{tool as t, toolstatus as ts};
+use pdfcer_gui_canvas::tool::CanvasTool;
 use pdfcer_gui_chrome::menuhost::MenuHost;
 use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_instruction;
@@ -28,7 +28,7 @@ pub fn banner(ui: &mut Ui, doc: Option<&OpenDoc>, host: Option<&MenuHost<'_>>, s
         return;
     };
     let ctx = ui.ctx().clone();
-    let armed = crate::canvas::tool::selected(&ctx);
+    let armed = pdfcer_gui_canvas::tool::selected(&ctx);
     let (primary, secondary) = sentence(&ctx, doc, armed, sweeps_text);
     let line = match name_of(armed, host) {
         Some(name) => ts::status_line(name, &primary),
@@ -88,7 +88,7 @@ fn put_down(ui: &mut Ui, ctx: &egui::Context) {
             // ui-text-exempt: diagnostic trace, never displayed.
             "tool-panel-put-down".to_owned()
         });
-        crate::canvas::tool::select(ctx, CanvasTool::Select);
+        pdfcer_gui_canvas::tool::select(ctx, CanvasTool::Select);
     }
 }
 
@@ -104,7 +104,7 @@ fn sentence(
     tool: CanvasTool,
     sweeps_text: bool,
 ) -> (String, Option<String>) {
-    if crate::canvas::pathextend::active(ctx) {
+    if pdfcer_gui_canvas::pathextend::active(ctx) {
         return (crate::text::pathedit::continue_prompt().to_owned(), None);
     }
     match tool {
@@ -114,7 +114,7 @@ fn sentence(
         // reading the mode. Block A of the old panel carried it; nothing else
         // ever has.
         CanvasTool::Select => {
-            let caps = crate::canvas::tool::capabilities(ctx);
+            let caps = pdfcer_gui_canvas::tool::capabilities(ctx);
             let line = if caps.edit_content {
                 t::pointer_edit()
             } else if sweeps_text {
@@ -139,7 +139,7 @@ fn sentence(
             // takes nothing away and the sentence would be describing a change
             // that did not happen. Absent rather than reworded — R9 applied to
             // a sentence, and carried across unchanged from the armed block.
-            let extra = crate::canvas::tool::capabilities(ctx)
+            let extra = pdfcer_gui_canvas::tool::capabilities(ctx)
                 .edit_content
                 .then(|| t::text_select_takes_the_press().to_owned());
             (t::text_select_instruction().to_owned(), extra)
@@ -152,10 +152,10 @@ fn sentence(
         // because the window that asked for the placement has hidden itself.
         CanvasTool::Place(kind) => (
             match kind {
-                crate::canvas::placing::PlaceKind::Image => {
+                pdfcer_gui_canvas::placing::PlaceKind::Image => {
                     pdfcer_gui_objects::text::placing::armed_instruction()
                 }
-                crate::canvas::placing::PlaceKind::Link => {
+                pdfcer_gui_canvas::placing::PlaceKind::Link => {
                     pdfcer_gui_properties::text::linkedit::armed_instruction()
                 }
             }
@@ -166,7 +166,7 @@ fn sentence(
             t::snapshot_instruction().to_owned(),
             Some(t::snapshot_stays().to_owned()),
         ),
-        CanvasTool::InkPicker => crate::canvas::inkpick::sentence(ctx, doc),
+        CanvasTool::InkPicker => pdfcer_gui_canvas::inkpick::sentence(ctx, doc),
         CanvasTool::TextAnnot(kind) => (
             t::text_annot_instruction(kind).to_owned(),
             Some(t::text_annot_release().to_owned()),

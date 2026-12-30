@@ -108,7 +108,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
                     // ui-text-exempt: diagnostic trace, never displayed.
                     format!("command-declined id={id} reason=mode-cannot-author-measure")
                 });
-            } else if !crate::canvas::measure::finish(ctx, actions) {
+            } else if !pdfcer_gui_canvas::measure::finish(ctx, actions) {
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     //
@@ -125,7 +125,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
         // cannot come to disagree with a run of hand-written arms.
         //
         // **It arms a tool; it authors nothing.** A ce dimension is placed by
-        // clicks that `crate::canvas::measure` takes, and only the pick that
+        // clicks that `pdfcer_gui_canvas::measure` takes, and only the pick that
         // completes one raises an `Action`.
         //
         // `author_measure` and not `author_markup`. They are two flags
@@ -142,7 +142,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, ctx: &Context, id: &str, actions: &m
                     )
                 });
             } else if let Some(kind) = crate::shell::commands::measure_for_command(id) {
-                let _ = crate::canvas::tool::arm_measure(ctx, kind);
+                let _ = pdfcer_gui_canvas::tool::arm_measure(ctx, kind);
             }
         }
         // Unreachable: `handles` is the predicate `super` routed on, and it

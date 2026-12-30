@@ -26,7 +26,7 @@ pub enum PendingDestination {
 }
 impl PendingDestination {
     /// **The page this destination is about** — the one field both variants
-    /// share, and the one `pdfcer_gui::canvas::destination::arrive_step` is a decision about.
+    /// share, and the one `pdfcer_gui_canvas::destination::arrive_step` is a decision about.
     #[must_use]
     pub const fn page(&self) -> usize {
         match self {

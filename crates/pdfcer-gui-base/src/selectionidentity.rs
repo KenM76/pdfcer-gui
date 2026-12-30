@@ -132,12 +132,12 @@ pub struct ClickHit {
     /// line of a multi-line text object, with `View ▸ Text chunks` switched on
     /// and a box drawn around it.
     ///
-    /// Not filled by `pdfcer_gui::canvas::input::probe`, and that is the one
+    /// Not filled by `pdfcer_gui_canvas::input::probe`, and that is the one
     /// field of this struct that is not. `probe` holds a
     /// [`CanvasTargetProvider`](crate::canvastarget::CanvasTargetProvider),
     /// which can say what class an object is but cannot count a text object's
     /// lines, and it holds no [`egui::Context`], so it can reach neither half
-    /// of the question. `pdfcer_gui::canvas::chunks::boxed` answers both, and
+    /// of the question. `pdfcer_gui_canvas::chunks::boxed` answers both, and
     /// `canvas::clicking` — the one caller holding the document, the preference
     /// and the point at once — sets this immediately after probing. Everywhere
     /// else it is `false`, which is the ladder's behaviour with the boxes off.

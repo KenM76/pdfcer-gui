@@ -16,9 +16,9 @@ use pdfcer_render::SeparationPreview;
 
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
-use crate::canvas::inkhover::{Hover, Tints};
-use crate::canvas::inkpick::Found;
 use crate::panels::PanelsState;
+use pdfcer_gui_canvas::inkhover::{Hover, Tints};
+use pdfcer_gui_canvas::inkpick::Found;
 use pdfcer_gui_printdialog::text::panels::output_preview as t;
 
 /// The panel body.
@@ -76,7 +76,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: 
         return;
     }
     ui.separator();
-    let hover = crate::canvas::inkhover::current(ui.ctx(), doc);
+    let hover = pdfcer_gui_canvas::inkhover::current(ui.ctx(), doc);
     let probe = hover.as_ref().and_then(|h| match &h.found {
         Found::Probe(p) => Some(Tints::of(p)),
         _ => None,

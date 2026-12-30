@@ -2,7 +2,7 @@
 //!
 //! The caret, the multi-line draft, the follower disposition and the new-text
 //! pen: pure functions of a string, an index or `egui::Memory`, with no page
-//! mapping or open document in them. `pdfcer_gui::canvas::textedit`
+//! mapping or open document in them. `pdfcer_gui_canvas::textedit`
 //! re-exports them and holds everything that needs the window.
 
 /// Which of the two text verbs is armed.

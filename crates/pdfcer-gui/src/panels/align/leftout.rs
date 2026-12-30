@@ -7,7 +7,7 @@
 //! drawings are grouped here so each drawing gets one engine verb.
 
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::SelectionLevel;
+use pdfcer_gui_base::selectionidentity::SelectionLevel;
 use pdfcer_gui_moves::text::panels::align as t;
 
 /// The selected things an Align or Distribute leaves where they are.

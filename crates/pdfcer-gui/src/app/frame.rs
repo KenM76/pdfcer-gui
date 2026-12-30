@@ -103,15 +103,15 @@ impl eframe::App for PdfcerApp {
         // gates its own check on `debug_assertions` — so a page raster that
         // failed for want of graphics memory is silent, and the canvas draws
         // an empty rectangle at full frame rate. That is O219.
-        crate::render::pressure::poll(&ctx, frame.gl().map(std::sync::Arc::as_ref));
-        crate::render::pressure::trace_texture_limit(&ctx);
-        crate::render::card::keep(&ctx, frame.gl());
+        pdfcer_gui_canvas::pressure::poll(&ctx, frame.gl().map(std::sync::Arc::as_ref));
+        pdfcer_gui_canvas::pressure::trace_texture_limit(&ctx);
+        pdfcer_gui_canvas::card::keep(&ctx, frame.gl());
         // The window every dialog is owned BY, published once a frame.
         // See `dialogs::host::set_owner` for why it travels this way, and the
         // host's G3 section for what ownership buys.
         crate::dialogs::host::set_owner(&ctx, self.window);
-        crate::canvas::clipseq::settle(&ctx);
-        crate::canvas::keys::note_popup_at_frame_start(&ctx);
+        pdfcer_gui_canvas::clipseq::settle(&ctx);
+        pdfcer_gui_canvas::keys::note_popup_at_frame_start(&ctx);
         crate::app::prefs::formstyle::keep(&ctx, &mut self.prefs, &self.form_defaults);
         crate::app::prefs::markuptools::keep(&ctx, &mut self.prefs);
         self.note_open_documents();
@@ -286,16 +286,16 @@ impl eframe::App for PdfcerApp {
 
         // Step 0b³ — **the same mirror for the chunk boxes** —
         // `OPERATOR_REQUESTS.md` O215. One direction, every frame, for the
-        // reason stated immediately above; `crate::canvas::chunks` carries why
+        // reason stated immediately above; `pdfcer_gui_canvas::chunks` carries why
         // that switch has two homes at all.
-        crate::canvas::chunks::sync(&ctx, self.prefs.text_chunks);
+        pdfcer_gui_canvas::chunks::sync(&ctx, self.prefs.text_chunks);
         pdfcer_gui_textedit::promote::sync(&ctx, self.prefs.open_paragraphs);
 
         // Step 0b⁴ — **the same mirror for the recognised-text colour** —
         // `OPERATOR_REQUESTS.md` O229. One direction, every frame, for the
-        // reason stated above; `crate::canvas::ocrlayer::COLOUR_KEY` carries
+        // reason stated above; `pdfcer_gui_canvas::ocrlayer::COLOUR_KEY` carries
         // why the painter needs a copy it can reach with a context alone.
-        crate::canvas::ocrlayer::sync(&ctx, self.prefs.ocr_layer_colour);
+        pdfcer_gui_base::ocrlayerpref::sync(&ctx, self.prefs.ocr_layer_colour);
 
         // Coloured icons (O232): from the draft while Settings is open, so
         // ticking the box previews at once, as `ui_scale` above does.
@@ -314,7 +314,7 @@ impl eframe::App for PdfcerApp {
         // measured at, and is ignored once that epoch is stale.
         if let Status::Open(doc) = &mut self.status {
             doc.refresh_content_generation();
-            crate::canvas::runsplit::refresh(doc);
+            pdfcer_gui_canvas::runsplit::refresh(doc);
             crate::app::handsigned::refresh(&ctx, doc);
         }
 
@@ -364,7 +364,7 @@ impl eframe::App for PdfcerApp {
         // `on_mode_capabilities_changed` keeps its job: RETIRING what a new
         // mode forbids. That is genuinely a change-triggered act and must not
         // run every frame.
-        crate::canvas::tool::store_capabilities(&ctx, caps);
+        pdfcer_gui_canvas::tool::store_capabilities(&ctx, caps);
 
         // Step 0c — clear any bitmap cursor, BEFORE anything draws.
         //
@@ -1063,15 +1063,15 @@ impl eframe::App for PdfcerApp {
                 _ => 0,
             };
             if let Some((kind, page)) = self.dialogs.take_place_request(page) {
-                crate::canvas::placing::arm(&ctx, kind, page);
+                pdfcer_gui_canvas::placing::arm(&ctx, kind, page);
             }
-            if let Some((kind, rect)) = crate::canvas::placing::take_result(&ctx) {
+            if let Some((kind, rect)) = pdfcer_gui_canvas::placing::take_result(&ctx) {
                 self.dialogs.deliver_placement(kind, rect, page);
             }
-            if let Some(kind) = crate::canvas::placing::take_cancelled(&ctx) {
+            if let Some(kind) = pdfcer_gui_canvas::placing::take_cancelled(&ctx) {
                 // Nothing for a window that un-hides itself. The Add-link round
                 // trip has no window until the box is drawn, so its wait ends.
-                if kind == crate::canvas::placing::PlaceKind::Link {
+                if kind == pdfcer_gui_canvas::placing::PlaceKind::Link {
                     self.dialogs.link.cancelled();
                 }
             }
@@ -1080,17 +1080,17 @@ impl eframe::App for PdfcerApp {
             // document drops the dialog, and without this the canvas would wait
             // in a placement tool for a window that no longer exists. One
             // `Option` read per frame.
-            if crate::canvas::placing::pending(&ctx)
+            if pdfcer_gui_canvas::placing::pending(&ctx)
                 .is_some_and(|p| !self.dialogs.has_requester(p.kind))
             {
-                crate::canvas::placing::cancel(&ctx);
+                pdfcer_gui_canvas::placing::cancel(&ctx);
             }
         }
         //
         if self.dialogs.take_scale_calibrate_request() {
-            crate::canvas::tool::select(
+            pdfcer_gui_canvas::tool::select(
                 &ctx,
-                crate::canvas::tool::CanvasTool::Measure(
+                pdfcer_gui_canvas::tool::CanvasTool::Measure(
                     pdfcer_gui_measure::measure::MeasureKind::Scale,
                 ),
             );
@@ -1131,7 +1131,7 @@ impl eframe::App for PdfcerApp {
                 }
             }
             // And this is the un-hide: disarming the tool is the whole of it.
-            crate::canvas::tool::select(&ctx, crate::canvas::tool::CanvasTool::Select);
+            pdfcer_gui_canvas::tool::select(&ctx, pdfcer_gui_canvas::tool::CanvasTool::Select);
             crate::diag::trace(|| {
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -1179,7 +1179,7 @@ impl eframe::App for PdfcerApp {
         // verbs (fit, zoom-to-selection, region zoom) and the Ctrl+wheel keep
         // the anchors they set deliberately.
         if let Status::Open(doc) = &mut self.status {
-            crate::canvas::zoom::arm_for_actions(&ctx, doc, &actions);
+            pdfcer_gui_canvas::zoom::arm_for_actions(&ctx, doc, &actions);
         }
 
         // Step 2d — **a text draft the operator has navigated away from is
@@ -1218,14 +1218,17 @@ impl eframe::App for PdfcerApp {
         // against one. With none, the draft stays in memory exactly as it did.
         if matches!(self.status, Status::Open(_))
             && let Some(draft) = pdfcer_gui_textedit::read(&ctx)
-            && !crate::canvas::textedit::owned_by(&draft, crate::canvas::tool::selected(&ctx))
+            && !pdfcer_gui_canvas::textedit::owned_by(
+                &draft,
+                pdfcer_gui_canvas::tool::selected(&ctx),
+            )
         {
             pdfcer_gui_textedit::settle(&ctx, &mut actions);
         }
         if let Status::Open(doc) = &mut self.status {
-            crate::canvas::snapshot::settle(&ctx, doc);
+            pdfcer_gui_canvas::snapshot::settle(&ctx, doc);
         }
-        crate::canvas::inkpick::settle(&ctx);
+        pdfcer_gui_canvas::inkpick::settle(&ctx);
 
         crate::diag::frame_phase("late");
         // Step 3 — apply, after the frame is drawn.

@@ -10,7 +10,7 @@ use crate::panels::PanelsState;
 /// Draws the panel with the stance `canvas::tool::capabilities` reports, the
 /// same call the canvas makes.
 pub fn body(ui: &mut egui::Ui, doc: &OpenDoc, state: &mut PanelsState, actions: &mut Vec<Action>) {
-    let authoring = crate::canvas::tool::capabilities(ui.ctx()).author_markup;
+    let authoring = pdfcer_gui_canvas::tool::capabilities(ui.ctx()).author_markup;
     pdfcer_gui_annots::comments::body(ui, doc, state.comments_mut(), authoring, actions);
 }
 

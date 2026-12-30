@@ -101,7 +101,7 @@ WHAT IT PROVABLY CANNOT SEE
    indented decorated bullet still fails on its two extra spaces.
 
 2. **A bold sentence that merely begins at a line boundary is indistinguishable
-   from a title.** `canvas/tool/arm.rs` documents `arm_text_edit` with
+   from a title.** `pdfcer-gui-canvas/src/tool/arm.rs` documents `arm_text_edit` with
 
        /// Arm the caret tool with `kind`, or retire it if that kind is already armed.
        /// **The entry point the `edit.text` and `edit.add_text` dispatch arms call.**
@@ -232,7 +232,7 @@ PROSE_END = re.compile(r"^[ \t]*///[ \t]+.*[.!?][ \t]*$")
 # Each entry is checked for staleness: if it matches nothing, the gate fails.
 ALLOWED = [
     (
-        "canvas/tool/arm.rs",
+        "pdfcer-gui-canvas/src/tool/arm.rs",
         "**The entry point the `edit.text` and `edit.add_text` dispatch arms call.**",
         "Same sentence pair as its twin `arm_markup`, which wraps with the bold "
         "mid-line; only the line break differs. Semantic, so no regex reaches it.",

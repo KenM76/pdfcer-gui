@@ -9,9 +9,9 @@ use pdfcer_model::object::ObjId;
 use crate::app::actions::Action;
 use crate::app::actions::annot::AnnotAction;
 use crate::app::state::OpenDoc;
-use crate::canvas::selection::AnnotKind;
 use crate::text::panels::annotgeometry as at;
 use crate::text::panels::properties as t;
+use pdfcer_gui_base::annotkind::AnnotKind;
 
 use super::{
     ANGLE_REGION, ANNOT_APPLY_REGION, ANNOT_REGION, ANNOT_WIDTH_REGION, Bounds, DEGREES,
@@ -39,7 +39,7 @@ pub(super) fn bounds_of(doc: &OpenDoc, page: usize, id: ObjId) -> Option<Bounds>
 pub(super) fn section(
     ui: &mut Ui,
     doc: &OpenDoc,
-    target: &crate::canvas::selection::AnnotTarget,
+    target: &pdfcer_gui_base::annotselection::AnnotTarget,
     draft: &mut GeometryDraft,
     actions: &mut Vec<Action>,
 ) -> bool {

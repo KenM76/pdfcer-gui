@@ -1,7 +1,7 @@
 //! # `annotkind` — which family an annotation belongs to
 //!
 //! Kept apart from the selection model so the pick filter can name it without
-//! reaching the canvas. `pdfcer_gui::canvas::selection` re-exports it.
+//! reaching the canvas. `pdfcer_gui_canvas::selection` re-exports it.
 
 /// Which family an annotation belongs to, and therefore **which verb may
 /// restyle it**.

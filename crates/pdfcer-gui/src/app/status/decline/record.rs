@@ -5,7 +5,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/status/decline/record.md`.
 
 use super::{Declined, LAST};
-use crate::canvas::zoom::ZoomOutcome;
+use pdfcer_gui_canvas::zoom::ZoomOutcome;
 
 /// Record a decline that carries everything it says — the field verbs'
 /// recorder (`pdfcer_gui_forms::actions::Host::decline`).

@@ -366,7 +366,8 @@ mod authoring_is_available {
 /// the `/BS` width is positive; this asserts the half the shell owns.
 #[test]
 fn a_default_text_field_is_authored_with_a_black_outline() {
-    use crate::canvas::formfield::{Draft, FormFieldKind};
+    use pdfcer_gui_base::formdraft::Draft;
+    use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
     let mut draft = Draft::fresh(FormFieldKind::Text);
     draft.name = "Outlined".to_owned();

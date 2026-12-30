@@ -78,7 +78,7 @@ impl DeepAnchor {
     ///
     /// # Why this is the last function this module needed
     ///
-    /// `pdfcer_gui::canvas`'s deep branch seeds an anchor from the scroll
+    /// `pdfcer_gui_canvas`'s deep branch seeds an anchor from the scroll
     /// offset on the way **in**. Nothing converted an anchor back into a
     /// scroll offset on the way **out**, so a zoom-out across the threshold
     /// dropped the position on the floor and the `f32` machinery resumed from
@@ -149,7 +149,7 @@ impl DeepAnchor {
     }
 
     /// The page-space rectangle visible in a viewport of `size` at `zoom` —
-    /// what `pdfcer_gui::render::strategy`'s region tier asks the renderer for.
+    /// what `pdfcer_gui_base::rasterstrategy`'s region tier asks the renderer for.
     ///
     /// Returned as `(x0, y0, x1, y1)` in canvas space. Degenerate input yields
     /// a degenerate rect rather than a panic; the caller's own guards refuse it.

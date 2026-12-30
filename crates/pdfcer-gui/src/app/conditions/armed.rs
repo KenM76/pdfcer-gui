@@ -53,13 +53,14 @@ impl crate::app::PdfcerApp {
         // themselves are gated on `doc.pages`, so they still grey out with
         // nothing open — greyed and pressed is exactly right for "this is the
         // tool you are in, and there is nothing to use it on".
-        if crate::canvas::tool::selected(ctx) == crate::canvas::tool::CanvasTool::Hand {
+        if pdfcer_gui_canvas::tool::selected(ctx) == pdfcer_gui_canvas::tool::CanvasTool::Hand {
             set.set(egui_shell::ribbon::selected_condition("view.tool_hand"));
         }
-        if crate::canvas::tool::selected(ctx) == crate::canvas::tool::CanvasTool::Snapshot {
+        if pdfcer_gui_canvas::tool::selected(ctx) == pdfcer_gui_canvas::tool::CanvasTool::Snapshot {
             set.set(egui_shell::ribbon::selected_condition("view.tool_snapshot"));
         }
-        if crate::canvas::tool::selected(ctx) == crate::canvas::tool::CanvasTool::InkPicker {
+        if pdfcer_gui_canvas::tool::selected(ctx) == pdfcer_gui_canvas::tool::CanvasTool::InkPicker
+        {
             set.set(egui_shell::ribbon::selected_condition("tools.ink_picker"));
         }
         // **The text tool's pressed state**, published exactly as the hand's
@@ -78,7 +79,7 @@ impl crate::app::PdfcerApp {
         // borrows the hand for as long as it is down, and a control that
         // un-pressed itself under the operator's thumb every time they panned
         // would be reporting a tool they did not choose.
-        if crate::canvas::tool::selected(ctx).is_text() {
+        if pdfcer_gui_canvas::tool::selected(ctx).is_text() {
             set.set(egui_shell::ribbon::selected_condition("view.tool_text"));
         }
         // **The two View ▸ Window toggles' pressed state.**
@@ -109,7 +110,7 @@ impl crate::app::PdfcerApp {
         if crate::app::window::fullscreen(ctx) {
             set.set(egui_shell::ribbon::selected_condition("view.fullscreen"));
         }
-        if crate::canvas::zoom::region_zoom_armed(ctx) {
+        if pdfcer_gui_canvas::zoom::region_zoom_armed(ctx) {
             set.set(egui_shell::ribbon::selected_condition("view.zoom_region"));
         }
         // **Smart select's pressed state** — `OPERATOR_REQUESTS.md` O70.
@@ -142,7 +143,7 @@ impl crate::app::PdfcerApp {
         //
         // The live value, not the persisted one, for the reason stated
         // immediately above: the ribbon must report what is true now.
-        if crate::canvas::chunks::enabled(ctx) {
+        if pdfcer_gui_canvas::chunks::enabled(ctx) {
             set.set(egui_shell::ribbon::selected_condition("view.text_chunks"));
         }
         // Markup ▸ Content's two controls are second doors onto Edit ▸
@@ -151,8 +152,8 @@ impl crate::app::PdfcerApp {
             set.set(egui_shell::ribbon::selected_condition("edit.paragraphs"));
             set.set(egui_shell::ribbon::selected_condition("markup.paragraphs"));
         }
-        if crate::canvas::tool::selected(ctx)
-            == crate::canvas::tool::CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Add)
+        if pdfcer_gui_canvas::tool::selected(ctx)
+            == pdfcer_gui_canvas::tool::CanvasTool::TextEdit(pdfcer_gui_textedit::TextEditKind::Add)
         {
             set.set(egui_shell::ribbon::selected_condition("edit.add_text"));
             set.set(egui_shell::ribbon::selected_condition("markup.add_text"));
@@ -180,7 +181,7 @@ impl crate::app::PdfcerApp {
         // That is the payoff of the enum shape the canvas chose: a tool that
         // could be two kinds at once is unrepresentable, so a ribbon showing
         // two pressed shape buttons is unrepresentable too.
-        if let Some(kind) = crate::canvas::tool::selected(ctx).markup_kind() {
+        if let Some(kind) = pdfcer_gui_canvas::tool::selected(ctx).markup_kind() {
             set.set(egui_shell::ribbon::selected_condition(
                 crate::shell::commands::markup_command(kind),
             ));
@@ -195,7 +196,7 @@ impl crate::app::PdfcerApp {
         // covers it, by comparing this control's fill against a sibling's *in
         // one capture*: a differential that nothing happening to both controls
         // at once can satisfy.
-        if let Some(kind) = crate::canvas::tool::selected(ctx).measure_kind() {
+        if let Some(kind) = pdfcer_gui_canvas::tool::selected(ctx).measure_kind() {
             set.set(egui_shell::ribbon::selected_condition(
                 crate::shell::commands::measure_command(kind),
             ));
