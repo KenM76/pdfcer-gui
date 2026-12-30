@@ -8603,7 +8603,9 @@ Expected behaviour (engineering reading, the librarian's wording of the dispatch
 
 **Note, 2026-12-30:** state of the work. The panels crate and the status-bar crate are built; the app is at 18,039 production lines, base 35,376, canvas 17,452 (`python tools/gates/check-crate-size.py`: 72 crates, 0 over the cap). Verification as measured: before the last fix the whole-workspace tests were 5,929 passed and 2 failed (two app paste tests read the machine's real clipboard); after it, fmt rc 0, workspace clippy `-D warnings` rc 0, and the tests of app, canvas, panels and statusbar 1,254 passed, 0 failed. `run-all.sh` was 100 passed, 0 failed, 0 skipped, run before that fix and not re-run; the whole test suite was not re-run after the fix; nothing was driven through ui-verify. Open: the five-crate `cargo test -p` compile failure in `pdfcer-gui-objects` (`actions/picture.rs`, `svg-import`), an agent is fixing it. The row stays OPEN; only Ken closes it.
 
-**Awaiting:** the harness debt, then a release; items 7 and 8 wait on the ribbon being touched. Only Ken closes this row.
+**Note, 2026-12-30:** the reasons every module stays in the app and base crates are written in `DESIGNS.md` "What stays, and why" (sizes re-measured; the survey's "19 inbound modules" for `shell::manifest` is 28 files outside tests). Items 1 to 6 are done, 7 and 8 deferred with reasons. The operator has been asked whether crating is finished.
+
+**Awaiting:** Ken's answer on whether crating is finished; items 7 and 8 wait on the ribbon being touched. Only Ken closes this row.
 
 ---
 
