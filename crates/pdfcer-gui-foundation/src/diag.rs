@@ -654,20 +654,16 @@ fn record_rect_if_changed(
 }
 
 /// Forget every de-duplication slot, so the next frame re-declares
-/// everything.
+/// everything it draws. A region it does not draw is retired by
+/// [`end_ui_frame`] as usual.
 pub fn reset_change_gates() {
     if !on() {
         return;
     }
     lock(&LAST_LINE).clear();
     lock(&LAST_UI_RECT).clear();
-    // The frame census goes with them. Not clearing it would make the first
-    // frame after a document open emit `ui-rect-gone` for every region of the
-    // PREVIOUS document that the new one happens not to draw yet — a burst of
-    // retirements that describe a document nobody has open, at the one moment
-    // a reader is most likely to be looking.
-    lock(&UI_RECTS_THIS_FRAME).clear();
-    lock(&UI_RECTS_LAST_FRAME).clear();
+    // The frame census is kept. Clearing it would leave a region that is
+    // never drawn again declared for ever, and a reader clicks where it was.
 }
 
 /// The values last emitted under each `trace_on_change` key.
