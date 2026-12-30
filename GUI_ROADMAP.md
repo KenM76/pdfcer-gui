@@ -30,8 +30,7 @@ it is done. Each item's wording is its row in `OPERATOR_REQUESTS.md`.
    paragraph.
    **O290 item 1** (recognised text no longer written into the PDF) is
    taken straight after O288 item 1; its other items join Batch 2.
-2. **A release** in slot `pdfcer-gui1`, prepared and not pushed; the main
-   session publishes.
+2. **A release** after the batch; the main session publishes.
 3. **O289 (Batch 2), items 10 to 21.**
 
 Engine gaps found on the way are filed as G requests, and the work continues
