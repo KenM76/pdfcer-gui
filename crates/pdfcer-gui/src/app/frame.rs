@@ -1170,7 +1170,7 @@ impl eframe::App for PdfcerApp {
         // this closes, which is why it is one statement here rather than six
         // there.
         //
-        // The rule it applies lives in `canvas::zoom::anchor_point` and
+        // The rule it applies lives in `canvas::zoom::held_page_point` and
         // nowhere else: **a zoom holds one page point still, and that point
         // is where the operator is looking** — the pointer when it is over
         // the canvas, the viewport's centre when it is not.

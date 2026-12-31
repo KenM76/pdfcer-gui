@@ -37,18 +37,18 @@
 //!   whose dimension silently stopped being axis-locked will find out later and
 //!   blame something else."*
 
-use egui::{Pos2, Vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
 
 /// The smallest rotation, in degrees, that counts as a gesture rather than a
 /// twitch.
-const MIN_TRAVEL_DEGREES: f32 = 0.1;
+const MIN_TRAVEL_DEGREES: f64 = 0.1;
 
 /// **The angle a rotate drag has turned through, in radians.**
 #[must_use]
-pub fn angle(centre: Pos2, from: Pos2, at: Pos2, constrain: bool) -> Option<f32> {
+pub fn angle(centre: PagePt, from: PagePt, at: PagePt, constrain: bool) -> Option<f64> {
     let a = from - centre;
     let b = at - centre;
-    if a.length() < f32::EPSILON || b.length() < f32::EPSILON {
+    if a.length() < f64::EPSILON || b.length() < f64::EPSILON {
         return None;
     }
     let delta = b.y.atan2(b.x) - a.y.atan2(a.x);
@@ -67,12 +67,12 @@ pub fn angle(centre: Pos2, from: Pos2, at: Pos2, constrain: bool) -> Option<f32>
 /// Its own function so the property has somewhere to be tested. See [`angle`]
 /// for the defect it prevents.
 #[must_use]
-pub fn normalise(mut radians: f32) -> f32 {
-    let turn = std::f32::consts::TAU;
-    while radians > std::f32::consts::PI {
+pub fn normalise(mut radians: f64) -> f64 {
+    let turn = std::f64::consts::TAU;
+    while radians > std::f64::consts::PI {
         radians -= turn;
     }
-    while radians <= -std::f32::consts::PI {
+    while radians <= -std::f64::consts::PI {
         radians += turn;
     }
     radians
@@ -80,22 +80,22 @@ pub fn normalise(mut radians: f32) -> f32 {
 
 /// Round a radian angle to the nearest [`STEP_DEGREES`].
 #[must_use]
-pub fn snap(radians: f32) -> f32 {
+pub fn snap(radians: f64) -> f64 {
     pdfcer_gui_base::constrain::snap_angle(radians)
 }
 
 /// Whether a rotation is big enough to be an edit — `drag-moves` D7.
 #[must_use]
-pub fn is_travel(radians: f32) -> bool {
+pub fn is_travel(radians: f64) -> bool {
     radians.abs() >= MIN_TRAVEL_DEGREES.to_radians()
 }
 
 /// Rotate a screen point about a screen centre, for the ghost.
 #[must_use]
-pub fn rotate_about(centre: Pos2, p: Pos2, radians: f32) -> Pos2 {
+pub fn rotate_about(centre: PagePt, p: PagePt, radians: f64) -> PagePt {
     let (s, c) = radians.sin_cos();
     let v = p - centre;
-    centre + Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c)
+    centre + PageVec::new(v.x * c - v.y * s, v.x * s + v.y * c)
 }
 
 /// **Apply one frame of a rotate drag: preview it, or commit it.**
@@ -104,7 +104,7 @@ pub fn drag(
     frame: Frame<'_>,
     selection: &pdfcer_gui_base::selectionstate::SelectionState,
     actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
-) -> Option<f32> {
+) -> Option<f64> {
     let Frame {
         from,
         at,
@@ -112,7 +112,6 @@ pub fn drag(
         bounds,
         page_index,
         constrain,
-        map,
         page,
         dimension,
         widget,
@@ -122,12 +121,11 @@ pub fn drag(
     // `bounds.center()` here. Same number today; one statement of "what does a
     // rotate turn about", so the ghost, the commit and any future third reader
     // cannot drift.
-    let centre = pdfcer_gui_base::handles::Grip::Rotate.pivot(bounds);
-    let map = map?;
+    let centre = bounds.center();
     // Screen space throughout, because that is what `bounds` is: the two rays
     // and the centre have to be in one frame, and the grip box is the frame the
     // handle was drawn in.
-    let theta = angle(centre, map.to_screen(from), map.to_screen(at), constrain)?;
+    let theta = angle(centre, from, at, constrain)?;
     if constrain {
         pdfcer_gui_base::constrain::announce(ctx, pdfcer_gui_base::constrain::Lock::Angle);
     }
@@ -143,14 +141,14 @@ pub fn drag(
         return None;
     }
     if let Some(w) = widget {
-        pdfcer_gui_forms::canvas::widgetturn::commit(w, f64::from((-theta).to_degrees()), actions);
+        pdfcer_gui_forms::canvas::widgetturn::commit(w, (-theta).to_degrees(), actions);
         return None;
     }
     let page = page?;
     // The SAME two hops every other commit on this canvas takes, in the same
     // order, through the same two functions — screen → canvas → PDF user space.
-    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(map.to_page(centre), page)?;
-    let pivot = pdfcer_vector::Point::new(f64::from(pdf.x), f64::from(pdf.y));
+    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(centre, page)?;
+    let pivot = pdfcer_vector::Point::new(pdf.x, pdf.y);
     // AN ANNOTATION TAKES A DIFFERENT VERB, and the branch is here — after
     // the angle and the pivot, before the content action.
     //
@@ -166,7 +164,7 @@ pub fn drag(
     // anchor+factors shape as move and resize, so your grip code needs no third
     // convention."* This branch is therefore a **routing decision** rather than
     // a second arithmetic, exactly as the resize's is.
-    let degrees = f64::from((-theta).to_degrees());
+    let degrees = (-theta).to_degrees();
     if let Some(group) =
         crate::annotgroup::rotate(selection, page_index, (pivot.x, pivot.y), degrees)
     {
@@ -262,7 +260,7 @@ pub fn drag(
         )
     });
     // NEGATED here, and nowhere else. See this function's header.
-    let matrix = pdfcer_vector::Matrix::rotate(f64::from(-theta)).about(pivot);
+    let matrix = pdfcer_vector::Matrix::rotate(-theta).about(pivot);
     let action = if objects.is_empty() {
         pdfcer_gui_base::subactions::VectorAction::TransformLeavesInForm {
             page: page_index,
@@ -286,20 +284,18 @@ pub fn drag(
 #[derive(Clone, Copy)]
 pub struct Frame<'a> {
     /// Canvas-space position of the press — the first ray.
-    pub from: Pos2,
+    pub from: PagePt,
     /// Canvas-space position of the pointer now — the second ray.
-    pub at: Pos2,
+    pub at: PagePt,
     /// Draw the ghost, or commit.
     pub phase: pdfcer_gui_annots::markup::Phase,
     /// The selection's grip box in **screen** space, or `None` if there is no
     /// outline to have grabbed.
-    pub bounds: Option<egui::Rect>,
+    pub bounds: Option<PageRect>,
     /// The page the drag is on.
     pub page_index: usize,
     /// Whether Shift is down **this frame** — snap to [`STEP_DEGREES`].
     pub constrain: bool,
-    /// The frame's screen ⟷ canvas mapping.
-    pub map: Option<&'a pdfcer_gui_base::canvasmapping::PageMapping>,
     /// The page itself, for the canvas → PDF hop.
     pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// **The selected ce dimension's sidecar record id**, when the selection is
@@ -335,7 +331,7 @@ fn commit_annotation(
     annot: &pdfcer_gui_base::annotselection::AnnotSelection,
     dimension: Option<pdfcer_dimension::DimensionId>,
     pivot: pdfcer_vector::Point,
-    theta: f32,
+    theta: f64,
     actions: &mut Vec<pdfcer_gui_base::appaction::Action>,
 ) {
     // NEGATED here, on the same line of reasoning as the content commit
@@ -348,7 +344,7 @@ fn commit_annotation(
     // and unlike the content path, which builds a `Matrix::rotate(radians)`,
     // there is no matrix here to hide the unit in. The conversion is explicit
     // so a reader can check it against the trace, which also reports degrees.
-    let degrees = f64::from((-theta).to_degrees());
+    let degrees = (-theta).to_degrees();
     match annot.target.kind {
         pdfcer_gui_base::annotkind::AnnotKind::Markup => {
             pdfcer_gui_base::diag::trace(|| {
@@ -456,24 +452,30 @@ fn commit_annotation(
 mod tests {
     use super::*;
 
-    fn deg(d: f32) -> f32 {
+    fn deg(d: f64) -> f64 {
         d.to_radians()
     }
 
     /// **A quarter turn clockwise on screen reads as +90°.**
     #[test]
     fn a_clockwise_quarter_turn_on_screen_is_positive() {
-        let c = Pos2::new(100.0, 100.0);
-        let got = angle(c, Pos2::new(200.0, 100.0), Pos2::new(100.0, 200.0), false).expect("rays");
+        let c = PagePt::new(100.0, 100.0);
+        let got = angle(
+            c,
+            PagePt::new(200.0, 100.0),
+            PagePt::new(100.0, 200.0),
+            false,
+        )
+        .expect("rays");
         assert!((got - deg(90.0)).abs() < 1e-4, "got {}", got.to_degrees());
     }
 
     /// **The pointer's DISTANCE from the centre changes nothing.**
     #[test]
     fn the_radius_does_not_matter() {
-        let c = Pos2::new(0.0, 0.0);
-        let near = angle(c, Pos2::new(10.0, 0.0), Pos2::new(0.0, 10.0), false).expect("rays");
-        let far = angle(c, Pos2::new(900.0, 0.0), Pos2::new(0.0, 4.0), false).expect("rays");
+        let c = PagePt::new(0.0, 0.0);
+        let near = angle(c, PagePt::new(10.0, 0.0), PagePt::new(0.0, 10.0), false).expect("rays");
+        let far = angle(c, PagePt::new(900.0, 0.0), PagePt::new(0.0, 4.0), false).expect("rays");
         assert!((near - far).abs() < 1e-4, "{near} vs {far}");
     }
 
@@ -522,17 +524,17 @@ mod tests {
     /// than answering zero.
     #[test]
     fn a_degenerate_ray_has_no_angle() {
-        let c = Pos2::new(50.0, 50.0);
-        assert!(angle(c, c, Pos2::new(60.0, 50.0), false).is_none());
-        assert!(angle(c, Pos2::new(60.0, 50.0), c, false).is_none());
+        let c = PagePt::new(50.0, 50.0);
+        assert!(angle(c, c, PagePt::new(60.0, 50.0), false).is_none());
+        assert!(angle(c, PagePt::new(60.0, 50.0), c, false).is_none());
     }
 
     /// **The ghost's rotation agrees with the angle that produced it.**
     #[test]
     fn the_ghost_map_agrees_with_the_measured_angle() {
-        let c = Pos2::new(0.0, 0.0);
-        let from = Pos2::new(100.0, 0.0);
-        let at = Pos2::new(0.0, 100.0);
+        let c = PagePt::new(0.0, 0.0);
+        let from = PagePt::new(100.0, 0.0);
+        let at = PagePt::new(0.0, 100.0);
         let theta = angle(c, from, at, false).expect("rays");
         let moved = rotate_about(c, from, theta);
         assert!((moved.x - at.x).abs() < 1e-3, "x {moved:?}");

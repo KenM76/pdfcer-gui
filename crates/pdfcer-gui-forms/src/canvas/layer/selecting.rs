@@ -9,6 +9,7 @@ use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::multiset::BandMerge;
 use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 use super::super::{boxes, placed};
 use super::{Frame, Host, PageView};
@@ -200,7 +201,7 @@ pub fn band_select(
     fields_allowed: bool,
     typing: bool,
     page: usize,
-    band: (egui::Rect, bool),
+    band: (PageRect, bool),
     (merge, said): (BandMerge, &'static str),
     actions: &mut Vec<Action>,
 ) {
@@ -242,7 +243,7 @@ pub fn right_click_hits_a_field(
     doc: &OpenDoc,
     caps: &Capabilities,
     page: usize,
-    point: egui::Pos2,
+    point: PagePt,
 ) -> bool {
     if !caps.edit_content || !doc.annotations_visible() {
         return false;

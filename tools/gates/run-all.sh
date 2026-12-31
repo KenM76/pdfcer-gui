@@ -666,7 +666,7 @@ run "check-gate-input-scope" python "$HERE/check-gate-input-scope.py"
 # correct generalisation was already written into this tree, in a comment,
 # beside a fix that handled half of it.
 #
-# `protect::tests` and `dialogs::protect::tests` each carried a confident note
+# `job::tests` and `dialog::tests` of pdfcer-gui-protect each carried a confident note
 # saying a per-caller tag solved the parallelism hazard. It does — for THREADS.
 # Two `cargo test` PROCESSES have the same callers as each other, so they ask
 # for the same filenames under `%TEMP%`, and eleven sites in this tree did
@@ -904,7 +904,7 @@ run "check-backlog-verdict-drift" python "$ROOT/tools/check-backlog-verdict-drif
 #
 # ★ It found two things on its first real run. `EncryptError::RedactionPending`
 # — the Pass 250.3 refusal that says a deferred redaction is still armed — has
-# no arm in `protect/mod.rs`'s flattening and reaches the operator classed as a
+# no arm in `pdfcer-gui-protect/src/job.rs`'s flattening and reaches the operator classed as a
 # WRITER error, while that enum's own doc comment claims a new engine variant
 # "turns into a compile error here"; it cannot, because `#[non_exhaustive]`
 # makes the catch-all mandatory. And `RenderPolicy::stroke_display` is the

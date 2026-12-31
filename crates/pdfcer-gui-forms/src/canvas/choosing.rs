@@ -7,6 +7,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/choosing.md`.
 
 use egui::{Align2, Id, Key, Rect, Ui};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 use super::{Focus, note_escape, store_focus, stored_value};
 use crate::canvas::boxes::{BoxKind, WidgetBox};
@@ -85,7 +86,7 @@ pub(super) fn focus_choice(
     doc: &OpenDoc,
     page: usize,
     widget_box: &WidgetBox,
-    point: egui::Pos2,
+    point: PagePt,
 ) {
     let focus = Focus {
         path: doc.path.clone(),
@@ -113,7 +114,7 @@ pub(super) fn focus_choice(
     // page space, which is the space [`typing::arrow_strip`] has to be asked
     // in for the answer to be about where the operator actually pressed.
     let state = if editable {
-        typing::arrival(widget_box.rect, point, hl)
+        typing::arrival(widget_box.rect.narrowed(), point.narrowed(), hl)
     } else {
         ListState { open: true, hl }
     };

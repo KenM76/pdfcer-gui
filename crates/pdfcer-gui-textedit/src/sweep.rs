@@ -7,7 +7,7 @@
 //! at the press, and `keys::pointer` sweeps from there on the following
 //! frames. Anything else is the box gesture, unchanged.
 
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 use super::{Click, TextEditKind};
 use pdfcer_gui_base::appaction::Action;
@@ -20,7 +20,7 @@ pub fn over_text(
     doc: &OpenDoc,
     page_index: usize,
     kind: Option<TextEditKind>,
-    from: Pos2,
+    from: PagePt,
     actions: &mut Vec<Action>,
 ) -> bool {
     if super::hit::owns_canvas(ctx, from) {

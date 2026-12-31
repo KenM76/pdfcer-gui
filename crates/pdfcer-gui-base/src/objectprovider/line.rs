@@ -3,9 +3,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectprovider/line.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use std::ops::Range;
 
-use egui::{Pos2, Rect};
 use pdfcer_vector::{Bounds, RunPositioning, SplitGranularity, TextObject, VectorObject};
 
 use super::{ObjectModelProvider, RunMoveBlock, TargetId};
@@ -84,7 +84,7 @@ impl ObjectModelProvider {
 
     /// The lines under `point`, nearest first and each named once.
     #[must_use]
-    pub fn text_line_hits(&self, object: usize, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn text_line_hits(&self, object: usize, point: PagePt, tolerance: f64) -> Vec<usize> {
         let Some(text) = self.text_of(TargetId::Object(object as u64)) else {
             return Vec::new();
         };
@@ -107,7 +107,7 @@ impl ObjectModelProvider {
     /// `hit_test_text_runs_of` with the leaf's text object in hand. Same rule
     /// and ordering either way.
     #[must_use]
-    pub fn text_line_hits_of(&self, target: TargetId, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn text_line_hits_of(&self, target: TargetId, point: PagePt, tolerance: f64) -> Vec<usize> {
         if let Some(object) = target.page_object_index() {
             return self.text_line_hits(object, point, tolerance);
         }
@@ -129,7 +129,7 @@ impl ObjectModelProvider {
 
     /// A line's bounds in **canvas** space, for drawing its outline.
     #[must_use]
-    pub fn text_line_bounds_canvas_of(&self, target: TargetId, line: usize) -> Option<Rect> {
+    pub fn text_line_bounds_canvas_of(&self, target: TargetId, line: usize) -> Option<PageRect> {
         let text = self.text_of(target)?;
         let runs = lines_of(text).get(line).cloned()?;
         let box_ = runs
@@ -143,7 +143,7 @@ impl ObjectModelProvider {
 
     /// [`Self::text_line_bounds_canvas_of`] for a page object index.
     #[must_use]
-    pub fn text_line_bounds_canvas(&self, object: usize, line: usize) -> Option<Rect> {
+    pub fn text_line_bounds_canvas(&self, object: usize, line: usize) -> Option<PageRect> {
         self.text_line_bounds_canvas_of(TargetId::Object(object as u64), line)
     }
 
@@ -301,7 +301,7 @@ mod tests {
             (150.0, 663.0),
             (400.0, 400.0),
         ] {
-            let point = Pos2::new(x, y);
+            let point = PagePt::new(x, y);
             let want = page.text_line_hits(0, point, 1.0);
             hit_any |= !want.is_empty();
             assert_eq!(
@@ -417,9 +417,9 @@ mod tests {
         let p = one_line_three_fragments();
         // The canvas transform is the identity, so these are PDF coordinates:
         // a press in the middle of each of the three fragments.
-        for x in [86.0_f32, 122.0, 167.0] {
+        for x in [86.0_f64, 122.0, 167.0] {
             assert_eq!(
-                p.text_line_hits(0, Pos2::new(x, 702.0), 3.0),
+                p.text_line_hits(0, PagePt::new(x, 702.0), 3.0),
                 vec![0],
                 "a press at x={x} is on line 0, and named once"
             );
@@ -439,7 +439,7 @@ mod tests {
         assert_eq!(p.text_line_runs(0, 0), None);
         assert_eq!(p.text_line_bounds_canvas(0, 0), None);
         assert_eq!(p.text_line_move_refusal(0, 0), None);
-        assert!(p.text_line_hits(0, Pos2::new(50.0, 50.0), 3.0).is_empty());
+        assert!(p.text_line_hits(0, PagePt::new(50.0, 50.0), 3.0).is_empty());
         assert!(!p.text_line_delete_would_move_next(0, 0));
     }
 

@@ -43,7 +43,7 @@ selection**, **marquee on empty paper**, **anchors and node drag**, and
 The first is the one that can fail silently and take the rest with it.
 `canvas::trace::pointer` publishes, for every pointer position, the
 **canvas-space point the application thinks the pointer is on**, computed
-by `viewer::screen_to_page`:
+by `PageMapping::to_page`:
 
 ```text
 page.x = (screen.x − image_rect.min.x) / zoom
@@ -88,7 +88,7 @@ were wrong, and none of them was the application:
 the probe, not about scale.** The baseline rung is the control, and a
 control that fails is the finding. The repaired check now drives every
 gesture successfully from 104 % to **2,298,019 %**, with an aim residual of
-0.0000 canvas points at the deepest rungs — so the `f32` `screen_to_page`
+0.0000 canvas points at the deepest rungs — so the `f32` `PageMapping::to_page`
 hypothesis above is **falsified by measurement**, twice, and this header's
 description of the risk is kept because the risk is real and the outcome is
 not.

@@ -20,9 +20,10 @@
 //! - A reading belongs to one document, page and edit; it is not shown once
 //!   any of the three has moved on.
 
+use pdfcer_gui_foundation::pagespace::PagePt;
 use std::sync::{Arc, Mutex};
 
-use egui::{Context, Id, Pos2};
+use egui::{Context, Id};
 use pdfcer_core::edit::EditSession;
 use pdfcer_render::cancel::RenderCancel;
 
@@ -107,7 +108,7 @@ pub fn current(ctx: &Context, doc: &OpenDoc) -> Option<Reading> {
 
 /// A click at canvas `point` on page `page_index`, drawn at `zoom` screen
 /// points per page point.
-pub fn click(ctx: &Context, doc: &OpenDoc, page_index: usize, point: Pos2, zoom: f32) {
+pub fn click(ctx: &Context, doc: &OpenDoc, page_index: usize, point: PagePt, zoom: f32) {
     let Some(Prepared {
         at,
         scale,
@@ -179,7 +180,7 @@ pub(crate) fn prepare(
     ctx: &Context,
     doc: &OpenDoc,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     zoom: f32,
 ) -> Option<Prepared> {
     let page = doc.pages.get(page_index)?;

@@ -6,7 +6,7 @@
 #![cfg(test)]
 
 use super::*;
-use egui::{Pos2, pos2};
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
 
 use super::raster::blit_of;
 
@@ -22,11 +22,11 @@ fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
     use pdfcer_model::object::ObjId;
 
     let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
-        Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
+        egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
         (600.0, 800.0),
         1.0,
     );
-    let outline = Rect::from_min_size(pos2(10.0, 20.0), egui::vec2(40.0, 30.0));
+    let outline = PageRect::from_min_size(page_pt(10.0, 20.0), page_vec(40.0, 30.0));
 
     let mut state = SelectionState::default();
     state.select_annot(AnnotSelection {
@@ -49,7 +49,8 @@ fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
     );
     let expected = visible_outline_rect(map.rect_to_screen(outline), MIN_OUTLINE_EXTENT_PX);
     assert!(
-        (ghost.min - expected.min).length() < 0.01 && (ghost.max - expected.max).length() < 0.01,
+        (ghost.min - PageRect::from(expected).min).length() < 0.01
+            && (ghost.max - PageRect::from(expected).max).length() < 0.01,
         "★★ the ghost must be the ANNOTATION's rectangle. Got {ghost:?}, wanted {expected:?}"
     );
 
@@ -69,7 +70,7 @@ fn an_annotations_ghost_box_is_its_own_rect_and_grip_box_is_left_alone() {
 fn nothing_selected_has_no_ghost_box() {
     use pdfcer_gui_base::selectionstate::SelectionState;
     let map = pdfcer_gui_base::canvasmapping::PageMapping::new(
-        Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
+        egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(600.0, 800.0)),
         (600.0, 800.0),
         1.0,
     );
@@ -80,7 +81,7 @@ fn nothing_selected_has_no_ghost_box() {
 #[test]
 fn a_degenerate_outline_is_grown_until_it_can_be_seen() {
     // The measured case: `100 200 m 300 200 l S`, projected to screen.
-    let rule = Rect::from_min_max(pos2(100.0, 200.0), pos2(300.0, 200.0));
+    let rule = egui::Rect::from_min_max(egui::pos2(100.0, 200.0), egui::pos2(300.0, 200.0));
     let out = visible_outline_rect(rule, MIN_OUTLINE_EXTENT_PX);
     assert!(out.height() >= MIN_OUTLINE_EXTENT_PX);
     assert!(
@@ -97,7 +98,7 @@ fn a_degenerate_outline_is_grown_until_it_can_be_seen() {
 /// a permanent inflation that would misreport every object's extent.
 #[test]
 fn a_healthy_outline_is_left_alone() {
-    let r = Rect::from_min_max(pos2(0.0, 0.0), pos2(100.0, 80.0));
+    let r = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(100.0, 80.0));
     assert_eq!(visible_outline_rect(r, MIN_OUTLINE_EXTENT_PX), r);
 }
 
@@ -105,10 +106,10 @@ fn a_healthy_outline_is_left_alone() {
 /// swapped the corners still paints.
 #[test]
 fn an_inside_out_rect_normalises_before_growing() {
-    let backwards = Rect::from_min_max(pos2(300.0, 240.0), pos2(100.0, 200.0));
+    let backwards = egui::Rect::from_min_max(egui::pos2(300.0, 240.0), egui::pos2(100.0, 200.0));
     let out = visible_outline_rect(backwards, MIN_OUTLINE_EXTENT_PX);
     assert!(out.width() > 0.0 && out.height() > 0.0);
-    assert!(out.contains(pos2(200.0, 220.0)));
+    assert!(out.contains(egui::pos2(200.0, 220.0)));
 }
 
 /// A non-finite rect is left exactly as it arrived: there is no
@@ -116,11 +117,11 @@ fn an_inside_out_rect_normalises_before_growing() {
 /// bug that belongs upstream.
 #[test]
 fn a_non_finite_rect_is_returned_unchanged() {
-    let nan = Rect::from_min_max(pos2(f32::NAN, 0.0), pos2(10.0, 10.0));
+    let nan = egui::Rect::from_min_max(egui::pos2(f32::NAN, 0.0), egui::pos2(10.0, 10.0));
     let out = visible_outline_rect(nan, MIN_OUTLINE_EXTENT_PX);
     assert!(out.min.x.is_nan());
     // And a nonsense minimum is refused rather than shrinking the rect.
-    let r = Rect::from_min_max(Pos2::ZERO, pos2(10.0, 10.0));
+    let r = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(10.0, 10.0));
     assert_eq!(visible_outline_rect(r, -1.0), r);
     assert_eq!(visible_outline_rect(r, f32::NAN), r);
 }
@@ -267,12 +268,12 @@ fn a_translucent_theme_colour_keeps_its_hue_through_the_ghost() {
 #[test]
 fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
     // A raster of a REGION, not of the page: 200x200 points at (100, 100).
-    let source = Rect::from_min_max(pos2(100.0, 100.0), pos2(300.0, 300.0));
+    let source = egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(300.0, 300.0));
     let shift = egui::vec2(40.0, 40.0);
 
     // Wholly inside. UV is the offset into `source` over `source`'s size.
     let inside = blit_of(
-        Rect::from_min_max(pos2(150.0, 120.0), pos2(250.0, 140.0)),
+        egui::Rect::from_min_max(egui::pos2(150.0, 120.0), egui::pos2(250.0, 140.0)),
         source,
         shift,
     )
@@ -283,7 +284,7 @@ fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
     );
     assert_eq!(
         inside.to,
-        Rect::from_min_max(pos2(190.0, 160.0), pos2(290.0, 180.0)),
+        egui::Rect::from_min_max(egui::pos2(190.0, 160.0), egui::pos2(290.0, 180.0)),
         "the piece lands at the chunk's own rect moved by the shift"
     );
     for (got, want, axis) in [
@@ -302,7 +303,7 @@ fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
 
     // Straddling the left edge: 40 of its 100 points hang off the raster.
     let straddling = blit_of(
-        Rect::from_min_max(pos2(60.0, 120.0), pos2(160.0, 140.0)),
+        egui::Rect::from_min_max(egui::pos2(60.0, 120.0), egui::pos2(160.0, 140.0)),
         source,
         shift,
     )
@@ -319,7 +320,7 @@ fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
     );
     assert_eq!(
         straddling.to,
-        Rect::from_min_max(pos2(140.0, 160.0), pos2(200.0, 180.0)),
+        egui::Rect::from_min_max(egui::pos2(140.0, 160.0), egui::pos2(200.0, 180.0)),
         "the surviving piece lands where that piece was, moved by the shift"
     );
     assert!(
@@ -330,7 +331,7 @@ fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
 
     assert!(
         blit_of(
-            Rect::from_min_max(pos2(400.0, 400.0), pos2(450.0, 420.0)),
+            egui::Rect::from_min_max(egui::pos2(400.0, 400.0), egui::pos2(450.0, 420.0)),
             source,
             shift
         )
@@ -340,8 +341,8 @@ fn a_travelling_copy_samples_the_painted_rect_and_never_stretches() {
     );
     assert!(
         blit_of(
-            Rect::from_min_max(pos2(150.0, 120.0), pos2(250.0, 140.0)),
-            Rect::from_min_max(pos2(100.0, 100.0), pos2(100.0, 100.0)),
+            egui::Rect::from_min_max(egui::pos2(150.0, 120.0), egui::pos2(250.0, 140.0)),
+            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(100.0, 100.0)),
             shift
         )
         .is_none(),

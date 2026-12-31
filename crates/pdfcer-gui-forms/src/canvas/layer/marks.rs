@@ -31,6 +31,7 @@
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 use super::super::boxes::{FieldTarget, WidgetBox};
 use super::{FieldMark, PageView};
@@ -68,7 +69,7 @@ pub(super) fn spotlight(
     ui: &egui::Ui,
     pages: &[PageView],
     list: &[WidgetBox],
-    paint: fn(&egui::Painter, &PageMapping, egui::Rect),
+    paint: fn(&egui::Painter, &PageMapping, PageRect),
 ) {
     let Some(spot) = crate::panel::spotlight::get(ui.ctx()) else {
         // Traced, and NOT as a silence. "The panel is pointing at nothing"

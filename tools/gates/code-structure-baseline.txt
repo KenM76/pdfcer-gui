@@ -39,7 +39,6 @@ file crates/pdfcer-gui-base/src/selectionstate.rs
 file crates/pdfcer-gui-base/src/subactions.rs
 file crates/pdfcer-gui-base/src/subactions/vector.rs
 file crates/pdfcer-gui-base/src/text/panels/formfield.rs
-file crates/pdfcer-gui-base/src/viewgeometry.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
@@ -54,7 +53,6 @@ file crates/pdfcer-gui-canvas/src/present.rs
 file crates/pdfcer-gui/src/dialogs/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/mod.rs
 file crates/pdfcer-gui-printdialog/src/print/preview/mod.rs
-file crates/pdfcer-gui-properties/src/fieldedit.rs
 file tools/ui-verify-shell/src/checks/dock_drop.rs
 file tools/ui-verify-forms/src/checks/form_field.rs
 file tools/ui-verify-forms/src/checks/form_groups.rs
@@ -172,7 +170,6 @@ fn crates/pdfcer-gui-canvas/src/annotnodes.rs::resolved
 fn crates/pdfcer-gui-canvas/src/backdrop.rs::publish_coverage
 fn crates/pdfcer-gui-canvas/src/clicking.rs::click
 fn crates/pdfcer-gui-canvas/src/clipboard.rs::cut
-fn crates/pdfcer-gui-canvas/src/deep.rs::track
 fn crates/pdfcer-gui-canvas/src/destination.rs::arrive
 fn crates/pdfcer-gui-measure/src/dimdrag.rs::count_edit
 fn crates/pdfcer-gui-measure/src/dimdrag.rs::inner
@@ -194,7 +191,6 @@ fn crates/pdfcer-gui-measure/src/measure/perimeter.rs::click
 fn crates/pdfcer-gui-canvas/src/menus.rs::attach
 fn crates/pdfcer-gui-canvas/src/moving/mod.rs::drag
 fn crates/pdfcer-gui-canvas/src/notepopup/mod.rs::body
-fn crates/pdfcer-gui-canvas/src/offset.rs::decide
 fn crates/pdfcer-gui-canvas/src/overlay.rs::draw_selection
 fn crates/pdfcer-gui-canvas/src/pagedrop.rs::offer
 fn crates/pdfcer-gui-canvas/src/painting.rs::draw
@@ -207,7 +203,6 @@ fn crates/pdfcer-gui-canvas/src/resizing.rs::drag
 fn crates/pdfcer-gui-canvas/src/rotating.rs::commit_annotation
 fn crates/pdfcer-gui-canvas/src/rotating.rs::drag
 fn crates/pdfcer-gui-canvas/src/selection/annot.rs::selectable_on
-fn crates/pdfcer-gui-canvas/src/strip.rs::track_current_page
 fn crates/pdfcer-gui-textedit/src/paint.rs::preview
 fn crates/pdfcer-gui-textedit/src/place.rs::click
 fn crates/pdfcer-gui-textedit/src/place.rs::resolve_run
@@ -217,7 +212,6 @@ fn crates/pdfcer-gui-canvas/src/tier.rs::decide
 fn crates/pdfcer-gui-canvas/src/tool/arm.rs::cursor_for
 fn crates/pdfcer-gui-canvas/src/tool/arm.rs::retire_forbidden
 fn crates/pdfcer-gui-canvas/src/vertexroute.rs::dragged
-fn crates/pdfcer-gui-canvas/src/viewpos.rs::position
 fn crates/pdfcer-gui/src/dialogs/mod.rs::close_document_scoped
 fn crates/pdfcer-gui/src/dialogs/mod.rs::show
 fn crates/pdfcer-gui-printdialog/src/print/layout.rs::body
@@ -242,12 +236,8 @@ fn crates/pdfcer-gui-forms/src/panel/rows.rs::text_row
 fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::page_block
 fn crates/pdfcer-gui-forms/src/panel/tab_order/mod.rs::section
 fn crates/pdfcer-gui-forms/src/panel/tab_order/register.rs::rows
-fn crates/pdfcer-gui-properties/src/choiceopts.rs::section
 fn crates/pdfcer-gui-properties/src/dimension/mod.rs::section
 fn crates/pdfcer-gui-properties/src/face.rs::popup_body
-fn crates/pdfcer-gui-properties/src/fieldedit.rs::section
-fn crates/pdfcer-gui-properties/src/formfield.rs::rename_row
-fn crates/pdfcer-gui-properties/src/formfield.rs::section
 fn crates/pdfcer-gui-panels/src/properties/geometry.rs::section
 fn crates/pdfcer-gui-panels/src/properties/geometry/annot.rs::section
 fn crates/pdfcer-gui-properties/src/markup.rs::section
@@ -258,7 +248,6 @@ fn crates/pdfcer-gui-panels/src/properties/mod.rs::body_sections
 fn crates/pdfcer-gui-panels/src/properties/mod.rs::object_section
 fn crates/pdfcer-gui-panels/src/properties/mod.rs::property_rows
 fn crates/pdfcer-gui-properties/src/paint.rs::section
-fn crates/pdfcer-gui-properties/src/widgetedit.rs::border_style_row
 fn crates/pdfcer-gui/src/shell/commands/catalog/edit.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/file.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/format.rs::band

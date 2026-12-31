@@ -4,7 +4,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/shapes.md`.
 
-use egui::{Painter, Pos2, Stroke};
+use egui::{Painter, Stroke};
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_vector::{Matrix, Point, Segment, Subpath, VectorObject};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -455,30 +456,33 @@ fn stroke_shape(
     map: &PageMapping,
     stroke: Stroke,
 ) {
+    let line = |a: PagePt, b: PagePt| {
+        if let Some(ends) = map.segment(a, b) {
+            painter.line_segment(ends, stroke);
+        }
+    };
     {
         for subpath in &shape.subpaths {
-            let Some(start) = screen(subpath.start, page, map) else {
+            let Some(start) = canvas(subpath.start, page) else {
                 continue;
             };
             let mut cursor = start;
             for segment in &subpath.segments {
                 match *segment {
                     Segment::Line { to } => {
-                        if let Some(end) = screen(to, page, map) {
-                            painter.line_segment([cursor, end], stroke);
+                        if let Some(end) = canvas(to, page) {
+                            line(cursor, end);
                             cursor = end;
                         }
                     }
                     Segment::Cubic { c1, c2, to } => {
-                        let (Some(p1), Some(p2), Some(end)) = (
-                            screen(c1, page, map),
-                            screen(c2, page, map),
-                            screen(to, page, map),
-                        ) else {
+                        let (Some(p1), Some(p2), Some(end)) =
+                            (canvas(c1, page), canvas(c2, page), canvas(to, page))
+                        else {
                             continue;
                         };
                         painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
-                            [cursor, p1, p2, end],
+                            [cursor, p1, p2, end].map(|p| map.to_screen(p)),
                             false,
                             egui::Color32::TRANSPARENT,
                             stroke,
@@ -488,15 +492,15 @@ fn stroke_shape(
                 }
             }
             if subpath.closed && cursor != start {
-                painter.line_segment([cursor, start], stroke);
+                line(cursor, start);
             }
         }
     }
 }
 
-/// Page space → screen, through the one function entitled to do it.
-fn screen(p: Point, page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<Pos2> {
-    pdfcer_gui_measure::measure::page_to_screen(p, page, map)
+/// PDF user space → canvas space.
+fn canvas(p: Point, page: &pdfcer_model::page_tree::Page) -> Option<PagePt> {
+    pdfcer_gui_base::viewer::pdf_space_to_canvas((p.x, p.y).into(), page)
 }
 
 #[cfg(test)]

@@ -9,9 +9,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup.md`.
 
-use egui::{Color32, Pos2};
+use egui::Color32;
 use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec, Quad, TextMarkupKind};
-use pdfcer_model::page_tree::Rect as PageRect;
+use pdfcer_gui_foundation::pagespace::PagePt;
+use pdfcer_model::page_tree::Rect as PdfRect;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -28,7 +29,7 @@ pub struct Host {
     pub composing: fn(&egui::Context) -> bool,
     /// The text a drag from `from` to `to` (canvas space) sweeps on page
     /// `page_index` of the document; `None` when it sweeps none.
-    pub text_drag: fn(&OpenDoc, usize, Pos2, Pos2) -> Option<TextSelection>,
+    pub text_drag: fn(&OpenDoc, usize, PagePt, PagePt) -> Option<TextSelection>,
 }
 
 /// Whether a drag is still happening or has just finished.
@@ -198,7 +199,7 @@ fn band_spec(
     border: Option<Color>,
     interior: Option<Color>,
 ) -> MarkupSpec {
-    let rect = PageRect::from_corners(
+    let rect = PdfRect::from_corners(
         start.0.min(end.0),
         start.1.min(end.1),
         start.0.max(end.0),
@@ -389,7 +390,7 @@ pub fn trace_commit(kind: MarkupKind, page: usize, detail: &str) {
 pub fn pen_px(mapping: &PageMapping, pen: pen::Pen) -> f32 {
     #[allow(clippy::cast_possible_truncation)]
     let width = pen.width_pts as f32;
-    let scale = mapping.to_screen(Pos2::new(1.0, 0.0)).x - mapping.to_screen(Pos2::ZERO).x;
+    let scale = mapping.zoom();
     if scale.is_finite() && scale > 0.0 {
         (width * scale).max(1.0)
     } else {

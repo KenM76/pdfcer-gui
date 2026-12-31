@@ -10,8 +10,8 @@
 //! will leave them.
 
 use crate::text::previewfallback::PreviewFallback;
-use egui::{Pos2, Vec2};
 use pdfcer_core::text_edit::TextEditPreview;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_pt};
 use pdfcer_render::tiny_skia::Path;
 use pdfcer_text::text_extract::{ExtractedGlyph, TextRun};
 
@@ -51,12 +51,12 @@ pub fn shape(
     let tail = tail(line, &span, &preview.font_resource);
     let end = *shaped.stops.last().ok_or(unpaired)?;
     let delta = if tail.is_empty() {
-        Vec2::ZERO
+        PageVec::ZERO
     } else {
-        end - char_stops(line, &[], Vec2::ZERO)[before + held]
+        end - char_stops(line, &[], PageVec::ZERO)[before + held]
     };
     let stops = char_stops(line, &tail, delta);
-    let mut spliced: Vec<Pos2> = stops[..before].to_vec();
+    let mut spliced: Vec<PagePt> = stops[..before].to_vec();
     spliced.extend_from_slice(&shaped.stops[..shaped.stops.len() - 1]);
     if span.end < original.len() {
         spliced.extend_from_slice(&stops[before + held..]);
@@ -70,13 +70,12 @@ pub fn shape(
         let start = g.text_start as usize;
         span.start <= start && start < span.end
     });
-    let blank = extent(touched.chain(tail.iter().copied()), Vec2::ZERO).ok_or(unpaired)?;
+    let blank = extent(touched.chain(tail.iter().copied()), PageVec::ZERO).ok_or(unpaired)?;
     if let Some(moved) = extent(tail.iter().copied(), delta) {
         shaped
             .outlines
             .extend(outlines(doc, preview, &tail, delta)?);
         let b = &mut shaped.bbox;
-        let moved = moved.map(f64::from);
         *b = [
             b[0].min(moved[0]),
             b[1].min(moved[1]),
@@ -128,7 +127,7 @@ fn outlines(
     doc: &OpenDoc,
     preview: &TextEditPreview,
     tail: &[&ExtractedGlyph],
-    delta: Vec2,
+    delta: PageVec,
 ) -> Result<Vec<Option<Path>>, PreviewFallback> {
     let template = *preview.glyphs.first().ok_or(PreviewFallback::Unpaired)?;
     let mut moved = preview.clone();
@@ -138,8 +137,8 @@ fn outlines(
             let mut glyph = template;
             glyph.ch = None;
             glyph.code = g.code;
-            glyph.matrix[4] = f64::from(g.x + delta.x);
-            glyph.matrix[5] = f64::from(g.y + delta.y);
+            glyph.matrix[4] = f64::from(g.x) + delta.x;
+            glyph.matrix[5] = f64::from(g.y) + delta.y;
             glyph
         })
         .collect();
@@ -157,25 +156,26 @@ fn outlines(
 /// One caret stop per character of `line` plus the end, in page space, with
 /// the glyphs of `moved` displaced by `delta`. A character no glyph produced —
 /// a gap the extractor synthesised — stops at the end of the glyph before it.
-fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: Vec2) -> Vec<Pos2> {
+fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: PageVec) -> Vec<PagePt> {
     let shift = |g: &ExtractedGlyph| {
         if moved.iter().any(|m| std::ptr::eq(*m, g)) {
             delta
         } else {
-            Vec2::ZERO
+            PageVec::ZERO
         }
     };
     let end_of = |g: &ExtractedGlyph| {
-        Pos2::new(
-            g.x + g.advance * g.direction.0,
-            g.y + g.advance * g.direction.1,
+        let along = f64::from(g.advance);
+        page_pt(
+            f64::from(g.x) + along * f64::from(g.direction.0),
+            f64::from(g.y) + along * f64::from(g.direction.1),
         ) + shift(g)
     };
     let mut out = Vec::with_capacity(line.text.len() + 1);
     let mut last_end = line
         .glyphs
         .first()
-        .map_or(Pos2::ZERO, |g| Pos2::new(g.x, g.y) + shift(g));
+        .map_or(PagePt::ZERO, |g| page_pt(g.x.into(), g.y.into()) + shift(g));
     for (at, _) in line.text.char_indices() {
         let owner = line.glyphs.iter().find(|g| {
             let start = g.text_start as usize;
@@ -183,7 +183,7 @@ fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: Vec2) -> Vec<Pos
         });
         match owner {
             Some(g) => {
-                out.push(Pos2::new(g.x, g.y) + shift(g));
+                out.push(page_pt(g.x.into(), g.y.into()) + shift(g));
                 last_end = end_of(g);
             }
             None => out.push(last_end),
@@ -194,11 +194,15 @@ fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: Vec2) -> Vec<Pos
 }
 
 /// The page-space box `[x0, y0, x1, y1]` of `glyphs`, each moved by `delta`.
-fn extent<'g>(glyphs: impl Iterator<Item = &'g ExtractedGlyph>, delta: Vec2) -> Option<[f32; 4]> {
+fn extent<'g>(
+    glyphs: impl Iterator<Item = &'g ExtractedGlyph>,
+    delta: PageVec,
+) -> Option<[f64; 4]> {
     glyphs
         .map(|g| {
-            let (x0, x1) = (g.x, g.x + g.advance * g.direction.0);
-            let (y0, y1) = (g.y - g.size * 0.25, g.y + g.size * 0.9);
+            let [x, y, advance, size] = [g.x, g.y, g.advance, g.size].map(f64::from);
+            let (x0, x1) = (x, x + advance * f64::from(g.direction.0));
+            let (y0, y1) = (y - size * 0.25, y + size * 0.9);
             [
                 x0.min(x1) + delta.x,
                 y0 + delta.y,

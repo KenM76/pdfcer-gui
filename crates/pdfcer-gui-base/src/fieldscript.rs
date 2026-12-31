@@ -1,7 +1,7 @@
 //! # `fieldscript` — the script edit a form field's Apply carries
 //!
 //! [`ScriptEdit`] rides on `FieldAction::SetScript`; the drafts the Properties
-//! panel edits it from are `pdfcer_gui_properties::scriptdrafts`.
+//! panel edits it from are `pdfcer_gui_fieldprops::scriptdrafts`.
 
 use pdfcer_forms::form_script::{AdvisoryHelper, CalcHelper, FormatHelper};
 

@@ -442,12 +442,8 @@ mod tests {
     }
 }
 
-/// Every word the two Security controls that **write** protection into a file
-/// say — O119. The WRITE side; [`security`] is the READ side, and the two are
-/// separate modules because they make opposite kinds of claim. Nothing is
-/// duplicated across the seam: this module calls `security`'s wording verbatim
-/// wherever one fact serves both.
-pub mod protect;
+/// The copy naming where a protected or signed document goes.
+pub mod protectdestcopy;
 
 /// Every string the form-field pop-up shows.
 pub mod formfield;

@@ -314,7 +314,8 @@ mod tests {
             ctx,
             hit::Layout {
                 body: egui::Rect::from_min_size(origin, galley.rect.size() + egui::vec2(8.0, 8.0)),
-                body_canvas: egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1.0, 1.0)),
+                body_canvas: egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1.0, 1.0))
+                    .into(),
                 caret: hit::Caret::Galley {
                     origin,
                     galley: galley.clone(),

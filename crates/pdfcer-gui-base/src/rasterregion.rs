@@ -6,7 +6,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/rasterregion.md`.
 
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 use pdfcer_model::page_tree::{Page, Rect};
+
+use crate::canvasmapping::PageMapping;
 
 /// Everything about a page that the canvas ⟷ PDF-user-space conversions need:
 /// its crop box and its `/Rotate`.
@@ -87,7 +90,7 @@ impl PageFrame {
     /// Clamped at zero the way `page_device_geometry` clamps, so an inverted
     /// or empty crop box yields `(0.0, 0.0)` rather than a negative extent that
     /// would flow into a fit-zoom division. Callers reject a zero extent
-    /// (`viewer::geometry_inputs_ok`) rather than dividing by it.
+    /// rather than dividing by it.
     #[must_use]
     pub fn extent_pts(self) -> (f32, f32) {
         let Rect { llx, lly, urx, ury } = self.crop;
@@ -154,7 +157,7 @@ impl PageFrame {
 
     /// **Canvas space → PDF user space**, at scale 1, in `f64`.
     #[must_use]
-    fn canvas_to_user(self, cx: f64, cy: f64) -> (f64, f64) {
+    pub fn canvas_to_user(self, cx: f64, cy: f64) -> (f64, f64) {
         let Rect { llx, lly, urx, ury } = self.crop;
         match self.rotate {
             90 => (llx + cy, lly + cx),
@@ -168,7 +171,7 @@ impl PageFrame {
     /// direction of the table in [`Self::canvas_to_user`], and its exact
     /// inverse.
     #[must_use]
-    fn user_to_canvas(self, x: f64, y: f64) -> (f64, f64) {
+    pub fn user_to_canvas(self, x: f64, y: f64) -> (f64, f64) {
         let Rect { llx, lly, urx, ury } = self.crop;
         match self.rotate {
             90 => (y - lly, x - llx),
@@ -260,88 +263,13 @@ pub fn rasterised_region(page: &Page, scale: f32, region: Rect) -> Rect {
     Rect::from_corners(ax, ay, bx, by)
 }
 
-/// Where a region's raster belongs on screen, given where the whole page would
-/// have been drawn. Pass the [`rasterised_region`], not the asked one.
+/// Where a region's raster belongs on screen. Pass the [`rasterised_region`],
+/// not the asked one. The map subtracts before it narrows, so the answer is
+/// exact however large the whole page would be.
 #[must_use]
-pub fn region_on_screen(
-    region: Rect,
-    page_pts: (f32, f32),
-    frame: PageFrame,
-    page_screen: egui::Rect,
-) -> egui::Rect {
-    let (w, h) = (f64::from(page_pts.0), f64::from(page_pts.1));
-    if w <= 0.0 || h <= 0.0 {
-        return page_screen;
-    }
-    let sx = f64::from(page_screen.width()) / w;
-    let sy = f64::from(page_screen.height()) / h;
-    // Back to canvas space — the full inverse this time, not a lone y flip.
-    let (cx0, cy0, cx1, cy1) = frame.canvas_box_of(region);
-    let left = f64::from(page_screen.min.x) + cx0 * sx;
-    let right = f64::from(page_screen.min.x) + cx1 * sx;
-    let top = f64::from(page_screen.min.y) + cy0 * sy;
-    let bottom = f64::from(page_screen.min.y) + cy1 * sy;
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "an egui::Rect is f32; the narrowing is the boundary, and region_on_screen_deep exists for the zooms where it is not good enough" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    egui::Rect::from_min_max(
-        egui::pos2(left as f32, top as f32),
-        egui::pos2(right as f32, bottom as f32),
-    )
-}
-
-/// Where a region's raster belongs on screen at **deep zoom**, computed from
-/// the `f64` anchor rather than from the page's own screen rect.
-///
-/// # Why the other one stops working, and it is not the strip
-///
-/// [`region_on_screen`] derives its answer from `page_screen` — where the
-/// WHOLE page would be drawn. At four billion percent that rect has a
-/// magnitude around 10^12 screen pixels, where an `f32`'s spacing is **131,072
-/// pixels**. The rect being drawn is about 1,400 pixels across.
-///
-/// So the precision is lost in an **intermediate a thousand times larger than
-/// the result**. The page's full extent is computed, quantised to something
-/// coarser than the whole window, and the region's position is then derived
-/// from it — inheriting an error that never had to exist.
-///
-/// That is why the answer is neither a 32-bit strip nor a 64-bit one. Making
-/// the strip `f64` would carry the huge number more precisely; **not forming
-/// it** is better, costs nothing, and leaves one code path instead of two.
-/// Every large magnitude is subtracted inside `f64` before anything narrows —
-/// the same technique the engine's own deep-zoom commit describes as *"one
-/// subtraction moved into f64"*, and the same one [`DeepAnchor`] itself uses.
-///
-/// [`DeepAnchor`]: crate::deepanchor::DeepAnchor
-#[must_use]
-pub fn region_on_screen_deep(
-    region: Rect,
-    frame: PageFrame,
-    anchor: crate::deepanchor::DeepAnchor,
-    zoom: f64,
-    viewport_origin: egui::Pos2,
-) -> egui::Rect {
-    // PDF user space back to canvas space, then anchor-relative, then scaled.
-    // The subtraction happens BEFORE the multiply, so nothing large is ever
-    // formed.
-    let to_screen = |cx: f64, cy: f64| {
-        (
-            f64::from(viewport_origin.x) + f64::from(anchor.screen.0) + (cx - anchor.page.0) * zoom,
-            f64::from(viewport_origin.y) + f64::from(anchor.screen.1) + (cy - anchor.page.1) * zoom,
-        )
-    };
-    let (cx0, cy0, cx1, cy1) = frame.canvas_box_of(region);
-    let (x0, y0) = to_screen(cx0, cy0);
-    let (x1, y1) = to_screen(cx1, cy1);
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "the narrowing is the boundary to egui; the arithmetic above is what this function exists to keep in f64" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    egui::Rect::from_min_max(
-        egui::pos2(x0 as f32, y0 as f32),
-        egui::pos2(x1 as f32, y1 as f32),
-    )
+pub fn region_on_screen(region: Rect, frame: PageFrame, map: &PageMapping) -> egui::Rect {
+    let (x0, y0, x1, y1) = frame.canvas_box_of(region);
+    map.rect_to_screen(PageRect::from_min_max(page_pt(x0, y0), page_pt(x1, y1)))
 }
 
 #[cfg(test)]
@@ -530,6 +458,11 @@ mod tests {
         }
     }
 
+    /// The mapping of a page of `extent` whose raster fills `page_screen`.
+    fn filling(page_screen: egui::Rect, extent: (f32, f32)) -> PageMapping {
+        PageMapping::new(page_screen, extent, page_screen.width() / extent.0)
+    }
+
     /// A real page carrying `crop`, `rotate` and `user_unit`.
     fn sheet(crop: Rect, rotate: u16, user_unit: f64) -> Page {
         use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
@@ -547,7 +480,7 @@ mod tests {
         let frame = PageFrame::of(page);
         let (w, h) = frame.extent_pts();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h) * scale);
-        let shown = region_on_screen(placed, (w, h), frame, screen);
+        let shown = region_on_screen(placed, frame, &filling(screen, (w, h)));
         let g = pdfcer_render::region_base_geometry(page, scale, asked).expect("a raster");
         let m = g.ctm64;
         let px = m.sx * at.0 + m.kx * at.1 + m.tx;
@@ -607,7 +540,7 @@ mod tests {
                 egui::vec2(extent.0 * 4.0, extent.1 * 4.0),
             );
             let region = page_region(visible, frame);
-            let on_screen = region_on_screen(region, extent, frame, page_screen);
+            let on_screen = region_on_screen(region, frame, &filling(page_screen, extent));
             let sx = f64::from(page_screen.width()) / f64::from(extent.0);
             let sy = f64::from(page_screen.height()) / f64::from(extent.1);
             let back = (
@@ -696,7 +629,7 @@ mod tests {
         let page_screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(612.0, 792.0));
         // A window at the very top-left: the overscan reaches off the page.
         let region = page_region((0.0, 0.0, 60.0, 45.0), letter());
-        let on_screen = region_on_screen(region, LETTER, letter(), page_screen);
+        let on_screen = region_on_screen(region, letter(), &filling(page_screen, LETTER));
         assert!(
             on_screen.min.x < page_screen.min.x || on_screen.min.y < page_screen.min.y,
             "overscan should reach outside the page: {on_screen:?}"
@@ -734,7 +667,7 @@ mod tests {
                 let t = f64::from(i) / 120.0;
                 let (x0, y0) = (137.0 + t * vw * 0.5, 249.0 + t * vh * 0.5);
                 let region = page_region((x0, y0, x0 + vw, y0 + vh), frame);
-                let paint = region_on_screen(region, extent, frame, page_screen);
+                let paint = region_on_screen(region, frame, &filling(page_screen, extent));
                 // The window on screen, from the same canvas-space rect.
                 #[allow(
                     clippy::cast_possible_truncation,
@@ -783,16 +716,12 @@ mod tests {
     /// **The deep placement stays exact where the shallow one cannot.**
     #[test]
     fn the_deep_placement_is_exact_at_zooms_where_f32_is_not() {
-        let origin = egui::pos2(0.0, 0.0);
-        for (name, frame, _extent) in frames() {
+        for (name, frame, extent) in frames() {
             let region = page_region((300.0, 400.0, 300.1, 400.1), frame);
             let (cx0, cy0, _, _) = frame.canvas_box_of(region);
-            for zoom in [1.0e6_f64, 1.0e8, 4.3e9, 1.0e11] {
-                let anchor = crate::deepanchor::DeepAnchor {
-                    page: (cx0, cy0),
-                    screen: (0.0, 0.0),
-                };
-                let r = region_on_screen_deep(region, frame, anchor, zoom, origin);
+            for zoom in [1.0e6_f32, 1.0e8, 4.3e9, 1.0e11] {
+                let map = PageMapping::at(page_pt(cx0, cy0), (0.0, 0.0), extent, zoom);
+                let r = region_on_screen(region, frame, &map);
                 assert!(
                     r.min.x.abs() < 0.5 && r.min.y.abs() < 0.5,
                     "{name}: at {zoom}x the anchored corner drifted to {:?}",
@@ -806,15 +735,11 @@ mod tests {
         }
     }
 
-    /// A degenerate page yields the page's own rect rather than a division by
-    /// zero — the canvas then draws as it always did.
+    /// A degenerate page yields a finite rect rather than a division by zero.
     #[test]
-    fn a_degenerate_page_falls_back_to_the_page_rect() {
-        let page_screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(100.0, 100.0));
+    fn a_degenerate_page_places_nothing_anywhere_strange() {
+        let map = PageMapping::new(egui::Rect::ZERO, (0.0, 0.0), 1.0);
         let region = Rect::from_corners(0.0, 0.0, 10.0, 10.0);
-        assert_eq!(
-            region_on_screen(region, (0.0, 0.0), letter(), page_screen),
-            page_screen
-        );
+        assert_eq!(region_on_screen(region, letter(), &map), egui::Rect::ZERO);
     }
 }

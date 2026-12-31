@@ -7,6 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/widgetturn.md`.
 
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec, page_vec};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -98,17 +99,9 @@ pub fn offer(ctx: &egui::Context, doc: &OpenDoc) -> pdfcer_gui_base::handles::Gr
 /// screen angle it stands at (y down, so a counterclockwise page angle is
 /// negative). Upright, that is the grip box itself at angle zero.
 #[must_use]
-pub fn ghost_box(
-    target: &Target,
-    map: &pdfcer_gui_base::canvasmapping::PageMapping,
-    grip_box: egui::Rect,
-) -> (egui::Vec2, f32) {
+pub fn ghost_box(target: &Target, grip_box: PageRect) -> (PageVec, f64) {
     match target.size {
-        #[allow(clippy::cast_possible_truncation)]
-        Some((w, h)) => (
-            map.page_vec_to_screen(egui::vec2(w as f32, h as f32)).abs(),
-            -(target.free as f32).to_radians(),
-        ),
+        Some((w, h)) => (page_vec(w, h), -target.free.to_radians()),
         None => (grip_box.size(), 0.0),
     }
 }

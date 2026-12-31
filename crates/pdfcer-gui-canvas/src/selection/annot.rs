@@ -32,9 +32,9 @@
 //! - C8 stated-precedence: `gesture::press_kind` holds the whole order in one
 //!   place, and an annotation click sits below every armed tool by construction.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_vec};
 use std::collections::{BTreeMap, BTreeSet};
 
-use egui::{Pos2, Rect};
 use pdfcer_annot::annot::page_annotations;
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Page;
@@ -55,7 +55,7 @@ pub fn selectable_on(
     page: &Page,
     page_index: usize,
     ce_dimensions: &BTreeSet<ObjId>,
-    shapes: &BTreeMap<ObjId, Vec<(Pos2, Pos2)>>,
+    shapes: &BTreeMap<ObjId, Vec<(PagePt, PagePt)>>,
     off: &BTreeSet<ObjId>,
 ) -> Vec<Candidate> {
     let mut out = Vec::new();
@@ -149,7 +149,7 @@ pub fn selectable_on(
 
 /// The annotation under `point`, or `None`.
 #[must_use]
-pub fn hit(candidates: &[Candidate], point: Pos2, tolerance: f32) -> Option<AnnotSelection> {
+pub fn hit(candidates: &[Candidate], point: PagePt, tolerance: f64) -> Option<AnnotSelection> {
     hit_where(candidates, |c| c.claims(point, tolerance))
 }
 
@@ -179,14 +179,14 @@ pub struct Candidate {
     /// when [`Self::shape`] is what decides the click — the operator needs to
     /// see the extent of what they selected, and a marching outline round a
     /// perimeter's ink would be the ink again.
-    pub outline: Rect,
+    pub outline: PageRect,
     /// The drawn segments, canvas space, when this annotation's ink is known
     /// precisely. `None` means *not known*, and the rectangle stands.
     ///
     /// Never `Some(vec![])`: an empty shape would claim nothing and make the
     /// annotation unselectable, which is a worse failure than claiming too
     /// much. The builder drops to `None` instead.
-    pub shape: Option<Vec<(Pos2, Pos2)>>,
+    pub shape: Option<Vec<(PagePt, PagePt)>>,
     /// The artwork's four placed corners, canvas space — see
     /// [`AnnotSelection::oriented`], which this becomes on selection.
     ///
@@ -196,12 +196,12 @@ pub struct Candidate {
     /// own argument for testing it bare), and a turned mark is exactly the case
     /// where an operator's aim is least reliable. Selection stays generous;
     /// only the *drawing* gets more honest.
-    pub oriented: Option<[Pos2; 4]>,
+    pub oriented: Option<[PagePt; 4]>,
 }
 
 impl Candidate {
     /// Does a click at `point` land on this annotation?
-    fn claims(&self, point: Pos2, tolerance: f32) -> bool {
+    fn claims(&self, point: PagePt, tolerance: f64) -> bool {
         let Some(shape) = self.shape.as_deref() else {
             return self.outline.contains(point);
         };
@@ -223,15 +223,15 @@ impl Candidate {
 }
 
 /// Shortest distance from `p` to the segment `a`–`b`, in canvas units.
-fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
+fn distance_to_segment(p: PagePt, a: PagePt, b: PagePt) -> f64 {
     let (abx, aby) = (b.x - a.x, b.y - a.y);
     let len_sq = abx.mul_add(abx, aby * aby);
-    if len_sq <= f32::EPSILON {
+    if len_sq <= f64::EPSILON {
         return p.distance(a);
     }
     let t = (((p.x - a.x) * abx) + ((p.y - a.y) * aby)) / len_sq;
     let t = t.clamp(0.0, 1.0);
-    p.distance(Pos2::new(abx.mul_add(t, a.x), aby.mul_add(t, a.y)))
+    p.distance(PagePt::new(abx.mul_add(t, a.x), aby.mul_add(t, a.y)))
 }
 
 /// Every selectable annotation a select band catches on `page_index`, in
@@ -241,7 +241,7 @@ fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 pub fn in_band(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
-    rect: Rect,
+    rect: PageRect,
     crossing: bool,
 ) -> Vec<AnnotSelection> {
     let Some(page) = doc.pages.get(page_index) else {
@@ -291,7 +291,7 @@ pub fn pickable(
 pub fn under_pointer(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
 ) -> Option<AnnotSelection> {
     let page = doc.pages.get(page_index)?;
@@ -309,8 +309,7 @@ pub fn under_pointer(
     }
     let view = doc.session.view();
     let candidates = selectable_on(&view, page, page_index, &ce, &shapes, &doc.hidden_layers());
-    #[allow(clippy::cast_possible_truncation)]
-    let tolerance = map.tolerance() as f32;
+    let tolerance = map.tolerance();
     // A ce dimension's value text is part of it: its segments do not cover
     // the text, so the engine's own label box claims a click there too. Baked
     // only for a dimension whose `/Rect` (which holds the text) holds the
@@ -318,8 +317,15 @@ pub fn under_pointer(
     let on_text = |c: &Candidate| {
         c.target.kind == AnnotKind::CeDimension
             && c.outline.expand(tolerance).contains(point)
-            && pdfcer_gui_measure::dimlabel::canvas_quad_of(doc, page, c.target.id)
-                .is_some_and(|q| pdfcer_gui_measure::dimlabel::inside(q, point, tolerance))
+            && pdfcer_gui_measure::dimlabel::canvas_quad_of(doc, page, c.target.id).is_some_and(
+                |q| {
+                    pdfcer_gui_measure::dimlabel::inside(
+                        q.map(|corner| map.to_screen(corner)),
+                        map.to_screen(point),
+                        map.page_vec_to_screen(page_vec(tolerance, 0.0)).x,
+                    )
+                },
+            )
     };
     hit_where(&candidates, |c| c.claims(point, tolerance) || on_text(c))
 }
@@ -338,8 +344,8 @@ mod tests {
         }
     }
 
-    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-        Rect::from_min_size(Pos2::new(x, y), egui::vec2(w, h))
+    fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+        PageRect::from_min_size(PagePt::new(x, y), page_vec(w, h))
     }
 
     /// **The topmost annotation wins, not the first one found.**
@@ -349,7 +355,7 @@ mod tests {
             boxed(target(1, AnnotKind::Markup), rect(0.0, 0.0, 100.0, 100.0)),
             boxed(target(2, AnnotKind::Markup), rect(20.0, 20.0, 40.0, 40.0)),
         ];
-        let hit = hit(&candidates, Pos2::new(30.0, 30.0), TOL).expect("the overlap is a hit");
+        let hit = hit(&candidates, PagePt::new(30.0, 30.0), TOL).expect("the overlap is a hit");
         assert_eq!(hit.target.id, ObjId::new(2, 0), "the topmost must win");
 
         // …and outside the upper one, the lower one still takes it.
@@ -358,18 +364,18 @@ mod tests {
     }
 
     fn hit_outside(candidates: &[Candidate]) -> AnnotSelection {
-        hit(candidates, Pos2::new(5.0, 5.0), TOL).expect("inside the lower one only")
+        hit(candidates, PagePt::new(5.0, 5.0), TOL).expect("inside the lower one only")
     }
 
     /// The click tolerance these tests use. Small, and the shape tests are
     /// built to be unambiguous at it rather than to probe its exact value —
     /// a test tuned to a tolerance breaks when the tolerance is retuned, and
     /// says nothing about the rule it was meant to pin.
-    const TOL: f32 = 3.0;
+    const TOL: f64 = 3.0;
 
     /// A candidate with no known shape: the rectangle is the truth, which is
     /// the right answer for a stamp, a highlight or a sticky note.
-    fn boxed(target: AnnotTarget, outline: Rect) -> Candidate {
+    fn boxed(target: AnnotTarget, outline: PageRect) -> Candidate {
         Candidate {
             target,
             outline,
@@ -379,7 +385,7 @@ mod tests {
     }
 
     /// A candidate whose ink is known — a ce dimension.
-    fn inked(target: AnnotTarget, outline: Rect, shape: Vec<(Pos2, Pos2)>) -> Candidate {
+    fn inked(target: AnnotTarget, outline: PageRect, shape: Vec<(PagePt, PagePt)>) -> Candidate {
         Candidate {
             target,
             outline,
@@ -392,8 +398,8 @@ mod tests {
     #[test]
     fn a_click_in_a_dimensions_empty_space_does_not_select_it() {
         let l_shape = vec![
-            (Pos2::new(0.0, 0.0), Pos2::new(0.0, 100.0)),
-            (Pos2::new(0.0, 100.0), Pos2::new(100.0, 100.0)),
+            (PagePt::new(0.0, 0.0), PagePt::new(0.0, 100.0)),
+            (PagePt::new(0.0, 100.0), PagePt::new(100.0, 100.0)),
         ];
         let candidates = vec![inked(
             target(1, AnnotKind::CeDimension),
@@ -402,15 +408,15 @@ mod tests {
         )];
 
         assert!(
-            hit(&candidates, Pos2::new(60.0, 30.0), TOL).is_none(),
+            hit(&candidates, PagePt::new(60.0, 30.0), TOL).is_none(),
             "the middle of the box is empty air and belongs to whatever is behind it"
         );
         assert!(
-            hit(&candidates, Pos2::new(1.0, 50.0), TOL).is_some(),
+            hit(&candidates, PagePt::new(1.0, 50.0), TOL).is_some(),
             "…and the ink itself is still hittable"
         );
         assert!(
-            hit(&candidates, Pos2::new(50.0, 99.0), TOL).is_some(),
+            hit(&candidates, PagePt::new(50.0, 99.0), TOL).is_some(),
             "…on every segment, not just the first"
         );
     }
@@ -419,18 +425,18 @@ mod tests {
     /// bounded: a segment is a SEGMENT, not an infinite line.
     #[test]
     fn a_segment_does_not_claim_the_line_it_lies_on() {
-        let arm = vec![(Pos2::new(0.0, 50.0), Pos2::new(20.0, 50.0))];
+        let arm = vec![(PagePt::new(0.0, 50.0), PagePt::new(20.0, 50.0))];
         let candidates = vec![inked(
             target(1, AnnotKind::CeDimension),
             rect(0.0, 0.0, 100.0, 100.0),
             arm,
         )];
         assert!(
-            hit(&candidates, Pos2::new(10.0, 50.0), TOL).is_some(),
+            hit(&candidates, PagePt::new(10.0, 50.0), TOL).is_some(),
             "on it"
         );
         assert!(
-            hit(&candidates, Pos2::new(80.0, 50.0), TOL).is_none(),
+            hit(&candidates, PagePt::new(80.0, 50.0), TOL).is_none(),
             "level with it, far past its end — a different thing entirely"
         );
     }
@@ -444,7 +450,7 @@ mod tests {
             target(1, AnnotKind::Markup),
             rect(0.0, 0.0, 100.0, 100.0),
         )];
-        assert!(hit(&candidates, Pos2::new(50.0, 50.0), TOL).is_some());
+        assert!(hit(&candidates, PagePt::new(50.0, 50.0), TOL).is_some());
     }
 
     /// A click on blank paper selects nothing.
@@ -454,8 +460,8 @@ mod tests {
             target(1, AnnotKind::Markup),
             rect(0.0, 0.0, 10.0, 10.0),
         )];
-        assert!(hit(&candidates, Pos2::new(50.0, 50.0), TOL).is_none());
-        assert!(hit(&[], Pos2::new(0.0, 0.0), TOL).is_none());
+        assert!(hit(&candidates, PagePt::new(50.0, 50.0), TOL).is_none());
+        assert!(hit(&[], PagePt::new(0.0, 0.0), TOL).is_none());
     }
 
     /// The kind survives the hit test.
@@ -465,7 +471,7 @@ mod tests {
             target(7, AnnotKind::CeDimension),
             rect(0.0, 0.0, 50.0, 50.0),
         )];
-        let hit = hit(&candidates, Pos2::new(10.0, 10.0), TOL).expect("a hit");
+        let hit = hit(&candidates, PagePt::new(10.0, 10.0), TOL).expect("a hit");
         assert_eq!(hit.target.kind, AnnotKind::CeDimension);
     }
     /// **The selection layer asks the SAME question the painter asked.**

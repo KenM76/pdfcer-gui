@@ -139,7 +139,7 @@ absence — the same contract `canvas-delete-declined` already honours.
 
 ### `struct PageDelta`
 
-A distinct type rather than a bare `(f64, f64)` so a canvas-space `Vec2`
+A distinct type rather than a bare `(f64, f64)` so a canvas-space travel
 cannot be handed to a page-space verb by a call that happens to typecheck.
 The only way to build one is [`page_delta`], which is the only place in
 `canvas/` that crosses into PDF space.

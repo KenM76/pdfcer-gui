@@ -54,8 +54,8 @@
 //!   read: a vertex drag does not snap, while the tool that
 //!   PLACED that vertex does. So an operator can pick a corner onto geometry and
 //!   then be unable to put it back. The sharpest of the gaps here.
-//! - D7 no-op-is-not-an-edit: **GAP** — a zero-travel release still raises the
-//!   action. The engine may collapse it; this module does not check.
+//! - D7 no-op-is-not-an-edit: a vertex released where it was pressed, or back
+//!   on its old position, raises no action.
 //! - D8 grab-point: the vertex moves by the pointer's DELTA, so whatever part of
 //!   the handle was grabbed stays under the cursor. The label drag has always
 //!   been a delta, and its header carries the argument for why the absolute form
@@ -69,8 +69,8 @@
 //!   operator asked to change and the thing a mis-aimed gesture would get
 //!   wrong.
 
-use egui::Rect;
 use pdfcer_dimension::{DimensionId, DimensionKind};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_pt};
 use pdfcer_vector::Point;
 
 use pdfcer_gui_base::appaction::Action;
@@ -107,10 +107,14 @@ pub fn selected(doc: &OpenDoc, selection: &SelectionState) -> Option<(DimensionI
 
 /// The screen-space box a press must land in to mean *move this dimension*.
 #[must_use]
-pub fn grab_box(doc: &OpenDoc, map: &PageMapping, selection: &SelectionState) -> Option<Rect> {
+pub fn grab_box(
+    doc: &OpenDoc,
+    map: &PageMapping,
+    selection: &SelectionState,
+) -> Option<egui::Rect> {
     selected(doc, selection)?;
     let annot = selection.annot()?;
-    Some(map.rect_to_screen(annot.outline))
+    Some(map.frame(annot.outline))
 }
 
 /// **The rule.** A page-space delta, applied in the dimension's own frame.
@@ -330,9 +334,9 @@ pub struct VertexFrame<'a> {
     /// Which vertex, sampled at the press.
     pub index: usize,
     /// Where the press landed, in canvas space — the grab point.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, in canvas space.
-    pub at: egui::Pos2,
+    pub at: PagePt,
     /// True on the release frame: commit rather than preview.
     pub complete: bool,
     /// What the drag means: move the corner, or add or remove one. The
@@ -371,12 +375,28 @@ pub struct VertexDrag {
     pub snap: Option<pdfcer_vector::snap::SnapCandidate>,
 }
 
+/// `old`, a PDF-space point, moved by `travel` on the canvas.
+///
+/// The travel is converted as a difference and added to `old`, so a point that
+/// has not travelled comes back bit for bit. `None` when the page has no
+/// usable box.
+#[must_use]
+pub fn carried(old: Point, travel: PageVec, page: &pdfcer_model::page_tree::Page) -> Option<Point> {
+    let was = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(old.x, old.y), page)?;
+    let start = pdfcer_gui_base::viewer::canvas_to_pdf_space(was, page)?;
+    let end = pdfcer_gui_base::viewer::canvas_to_pdf_space(was + travel, page)?;
+    Some(Point::new(
+        old.x + (end.x - start.x),
+        old.y + (end.y - start.y),
+    ))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn inner(
     ctx: &egui::Context,
     index: usize,
-    from: egui::Pos2,
-    at: egui::Pos2,
+    from: PagePt,
+    at: PagePt,
     complete: bool,
     intent: VertexIntent,
     doc: &OpenDoc,
@@ -390,21 +410,8 @@ fn inner(
     let page = doc.pages.get(doc.view.page_index)?;
     let old = *points.get(index)?;
 
-    //
-    // > *"as soon as I click one, the preview of the dragging of it is offset
-    // > from the mouse and moves at a different speed than my mouse movements,
-    // > so the distance from the pointer varies as you move it."*
-    //
-    // This read `map.to_page(at)` first — the SCREEN -> canvas hop — applied to
-    // a value that had already had it. So the corner tracked at `1/zoom` of the
-    // pointer's speed and sat off by the scroll origin. `canvas::handledrag`
-    // does the identical job correctly in one hop, eleven lines long, in the
-    // module next door.
-    //
-    // This is the second instance in this codebase and both were written by
-    // somebody who had read the first one's post-mortem. `egui::Pos2` is screen,
-    // canvas AND page space, so the compiler cannot object. The durable fix is
-    // typed coordinates, not care — see `drag-moves` D1a.
+    // `from` and `at` are canvas points already; mapping them again would make
+    // the corner track at `1/zoom` of the pointer's speed.
     //
     // And the GRAB POINT is preserved (D8): the vertex moves by the
     // pointer's DELTA, not to the pointer's position. Assigning the pointer
@@ -412,16 +419,9 @@ fn inner(
     // frame, so an operator who grabbed a handle three pixels off centre sees
     // the shape jump before they have moved anything.
     let grab = at - from;
-    let was = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-        #[allow(clippy::cast_possible_truncation)]
-        egui::Pos2::new(old.x as f32, old.y as f32),
-        page,
-    )?;
-    let new = pdfcer_gui_base::viewer::canvas_to_pdf_space(was + grab, page)?;
+    let free = carried(old, grab, page)?;
 
     let mut moved: Vec<Point> = points.to_vec();
-    #[allow(clippy::cast_lossless)]
-    let free = Point::new(f64::from(new.x), f64::from(new.y));
 
     // THE SNAP, and it deliberately OVERRIDES the grab point.
     //
@@ -481,6 +481,11 @@ fn inner(
     }
     *moved.get_mut(index)? = target;
 
+    // A release where the press landed moves nothing, whatever is near enough
+    // to snap to.
+    if complete && (at == from || target == old) {
+        return Some(VertexDrag::default());
+    }
     if complete {
         let (dx, dy) = (target.x - old.x, target.y - old.y);
         crate::diag::trace(|| {
@@ -493,7 +498,7 @@ fn inner(
             // cannot. `resize-commit`'s own note makes the same argument: a
             // trace line must carry the number a wrong build would get wrong.
             format!(
-                "dimension-vertex id={} index={index} dx={dx:.2} dy={dy:.2} snap={}",
+                "dimension-vertex id={} index={index} dx={dx:.9e} dy={dy:.9e} snap={}",
                 id.0,
                 snap.map_or_else(|| "none".to_owned(), |c| format!("{:?}", c.kind))
             )
@@ -699,7 +704,7 @@ fn count_edit(edit: CountEdit<'_>) -> Option<VertexDrag> {
 pub fn annot_shapes(
     doc: &OpenDoc,
     ce_dimensions: &std::collections::BTreeSet<pdfcer_model::object::ObjId>,
-) -> std::collections::BTreeMap<pdfcer_model::object::ObjId, Vec<(egui::Pos2, egui::Pos2)>> {
+) -> std::collections::BTreeMap<pdfcer_model::object::ObjId, Vec<(PagePt, PagePt)>> {
     let mut out = std::collections::BTreeMap::new();
     let Some(page) = doc.pages.get(doc.view.page_index) else {
         return out;
@@ -710,16 +715,12 @@ pub fn annot_shapes(
         if !ce_dimensions.contains(&annot) {
             continue;
         }
-        let segments: Vec<(egui::Pos2, egui::Pos2)> =
+        let segments: Vec<(PagePt, PagePt)> =
             crate::measure::pick::dimension_preview_segments(&record.kind)
                 .into_iter()
                 .filter_map(|(a, b)| {
-                    #[allow(clippy::cast_possible_truncation)]
                     let to_canvas = |p: Point| {
-                        pdfcer_gui_base::viewer::pdf_space_to_canvas(
-                            egui::Pos2::new(p.x as f32, p.y as f32),
-                            page,
-                        )
+                        pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page)
                     };
                     Some((to_canvas(a)?, to_canvas(b)?))
                 })

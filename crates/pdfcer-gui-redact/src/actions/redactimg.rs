@@ -52,7 +52,10 @@ pub fn images_on_page(doc: &OpenDoc, page_index: usize) -> usize {
     // statement of it, and the two would disagree the first time a page carried
     // a `/Rotate` or a crop.
     let (w, h, _) = pdfcer_gui_base::viewer::canvas_geometry(page);
-    let whole = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(w as f32, h as f32));
+    let whole = pdfcer_gui_foundation::pagespace::PageRect::from_min_max(
+        pdfcer_gui_foundation::pagespace::page_pt(0.0, 0.0),
+        pdfcer_gui_foundation::pagespace::page_pt(f64::from(w), f64::from(h)),
+    );
     // `Exclude`, and the choice is about MEANING rather than about the
     // number. This question is *"is there ink here that redaction cannot
     // destroy?"*, and a form's `/BBox` is a clipping extent (§8.10.1), not

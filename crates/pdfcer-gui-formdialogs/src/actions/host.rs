@@ -70,7 +70,7 @@ impl<'a> FieldDoc<'a> {
 
     /// Whether the document's structure refuses a field delete.
     pub fn refuses_delete(&self) -> bool {
-        pdfcer_gui_properties::formfield::document_refuses_delete(self.doc)
+        pdfcer_gui_fieldprops::formfield::document_refuses_delete(self.doc)
     }
 
     /// The session to itself for a query that changes no document, once the
@@ -123,7 +123,7 @@ impl From<EditError> for Refused {
 
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        use pdfcer_gui_properties::text::panels::widgetturn as t;
+        use pdfcer_gui_fieldprops::text::panels::widgetturn as t;
         if !self.worded {
             return self.error.fmt(f);
         }

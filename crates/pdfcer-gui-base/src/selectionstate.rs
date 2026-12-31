@@ -1,8 +1,7 @@
 //! # `selectionstate` — The canvas selection: the chosen objects, the rung they were chosen at, their cached outlines, and the selected annotation.
 
+use pdfcer_gui_foundation::pagespace::PageRect;
 use std::collections::BTreeSet;
-
-use egui::Rect;
 
 use crate::annotselection::AnnotSelection;
 use crate::canvastarget::{CanvasTargetProvider, TargetId};
@@ -24,7 +23,7 @@ pub struct SelectionState {
     level: SelectionLevel,
     /// Canvas-space outline rects for the entries on the resolved page, in
     /// the order they should be painted.
-    outlines: Vec<(Selection, Rect)>,
+    outlines: Vec<(Selection, PageRect)>,
     /// The `(page, edit epoch)` [`Self::outlines`] describes, or `None`
     /// before the first resolve.
     resolved_for: Option<(usize, u64)>,
@@ -209,14 +208,14 @@ impl SelectionState {
 
     /// The canvas-space outlines to draw, with the entry each came from.
     #[must_use]
-    pub fn outlines(&self) -> &[(Selection, Rect)] {
+    pub fn outlines(&self) -> &[(Selection, PageRect)] {
         &self.outlines
     }
 
     /// The union of the current outlines, in canvas space — the box the
     /// resize grips are placed around.
     #[must_use]
-    pub fn outline_union(&self) -> Option<Rect> {
+    pub fn outline_union(&self) -> Option<PageRect> {
         self.outlines
             .iter()
             .map(|(_, r)| *r)
@@ -670,7 +669,11 @@ impl SelectionState {
 
     /// The canvas-space rect to outline for one entry: the **part's** box
     /// once the operator is inside one, the object's box otherwise.
-    fn outline_rect(&self, targets: &dyn CanvasTargetProvider, entry: &Selection) -> Option<Rect> {
+    fn outline_rect(
+        &self,
+        targets: &dyn CanvasTargetProvider,
+        entry: &Selection,
+    ) -> Option<PageRect> {
         // A leaf has no page paint-order index, so it has no *part* box
         // either — the part rung is not offered for one. Its object box is,
         // and that is what gets outlined: `bounds` answers for both lists.

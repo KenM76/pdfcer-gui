@@ -19,12 +19,12 @@ mod outcome;
 
 use outcome::Drag;
 pub use outcome::*;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 pub use meaning::{
     DimensionPress, DragKind, MarqueeIntent, Press, PressMeaning, RotatableAnnot, press_kind,
 };
 
-use egui::Pos2;
 use pdfcer_gui_annots::markup::Phase;
 
 use pdfcer_gui_base::handles::Grip;
@@ -60,7 +60,7 @@ pub struct PointerFrame {
     pub triple_clicked: bool,
     /// Where the pointer is, in canvas space, if it is anywhere the canvas
     /// can see. `None` for a gesture whose pointer has left the window.
-    pub pos: Option<Pos2>,
+    pub pos: Option<PagePt>,
     /// **Where the button actually went down**, in canvas space — the corner
     /// the operator chose.
     ///
@@ -93,7 +93,7 @@ pub struct PointerFrame {
     /// All four drag kinds get the fix, not just the markup band: a marquee
     /// that starts late encloses less than the operator drew round, and a move
     /// whose origin is late under-moves the object by the same distance.
-    pub press_origin: Option<Pos2>,
+    pub press_origin: Option<PagePt>,
     /// Whether Shift was held. Read once, here, so every gesture agrees about
     /// what "extend" means.
     pub shift: bool,
@@ -243,18 +243,18 @@ const GESTURE_SLOT: &str = "canvas-gesture"; // ui-text-exempt: trace slot name,
 
 #[cfg(test)]
 mod tests {
+    use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
     // Imported in the TEST module only: every production reference to
     // `MarkupKind` is in `outcome`, so a module-level import would be unused in
     // the shipping build and clippy refuses it. The tests still name the kind
     // because they assert on the outcome the machine reports, which is the
     // surface, not the file it lives in.
-    use egui::{Rect, Vec2};
     use pdfcer_gui_annots::markup::MarkupKind;
 
     use super::*;
 
-    fn at(x: f32, y: f32) -> Option<Pos2> {
-        Some(Pos2::new(x, y))
+    fn at(x: f64, y: f64) -> Option<PagePt> {
+        Some(PagePt::new(x, y))
     }
 
     /// **A press produces nothing at all** — invariant 2, at its source.
@@ -291,7 +291,7 @@ mod tests {
             outcomes.push(g.update(
                 PointerFrame {
                     dragging: true,
-                    pos: at(f32::from(step) * 10.0, 0.0),
+                    pos: at(f64::from(step) * 10.0, 0.0),
                     ..PointerFrame::default()
                 },
                 PressMeaning::dragging(DragKind::Marquee(MarqueeIntent::Select)),
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(
             outcomes.last(),
             Some(&GestureOutcome::Marquee {
-                rect: Rect::from_two_pos(Pos2::ZERO, Pos2::new(50.0, 20.0)),
+                rect: PageRect::from_two_pos(PagePt::ZERO, PagePt::new(50.0, 20.0)),
                 // Dragged rightwards, so a window rather than a crossing one.
                 crossing: false,
                 shift: false,
@@ -341,7 +341,7 @@ mod tests {
                 PressMeaning::dragging(DragKind::Marquee(MarqueeIntent::Select)),
             ),
             GestureOutcome::Click {
-                point: Pos2::new(7.0, 9.0),
+                point: PagePt::new(7.0, 9.0),
                 shift: true,
                 double: false,
                 triple: false,
@@ -374,7 +374,7 @@ mod tests {
         assert_eq!(
             out,
             GestureOutcome::Click {
-                point: Pos2::new(1.0, 2.0),
+                point: PagePt::new(1.0, 2.0),
                 shift: false,
                 double: true,
                 triple: false,
@@ -408,7 +408,7 @@ mod tests {
             mid,
             GestureOutcome::Marquee {
                 // Dragged up and left: normalised, or it would contain nothing.
-                rect: Rect::from_two_pos(Pos2::new(100.0, 100.0), Pos2::new(40.0, 30.0)),
+                rect: PageRect::from_two_pos(PagePt::new(100.0, 100.0), PagePt::new(40.0, 30.0)),
                 // …and leftwards, so this is a CROSSING window. The same drag
                 // that motivated the normalisation note above is the one O88 is
                 // about, which is a coincidence worth not tidying away: the
@@ -434,7 +434,7 @@ mod tests {
         assert_eq!(
             end,
             GestureOutcome::Marquee {
-                rect: Rect::from_two_pos(Pos2::new(100.0, 100.0), Pos2::new(40.0, 30.0)),
+                rect: PageRect::from_two_pos(PagePt::new(100.0, 100.0), PagePt::new(40.0, 30.0)),
                 crossing: true,
                 shift: true,
                 intent: MarqueeIntent::Select,
@@ -640,8 +640,8 @@ mod tests {
             mid,
             GestureOutcome::Markup {
                 kind: MarkupKind::Arrow,
-                from: Pos2::new(400.0, 500.0),
-                to: Pos2::new(120.0, 90.0),
+                from: PagePt::new(400.0, 500.0),
+                to: PagePt::new(120.0, 90.0),
                 phase: Phase::InFlight,
             },
             "the band must not be normalised: an arrow's head is its `to`"
@@ -658,8 +658,8 @@ mod tests {
             end,
             GestureOutcome::Markup {
                 kind: MarkupKind::Arrow,
-                from: Pos2::new(400.0, 500.0),
-                to: Pos2::new(120.0, 90.0),
+                from: PagePt::new(400.0, 500.0),
+                to: PagePt::new(120.0, 90.0),
                 phase: Phase::Complete,
             }
         );
@@ -853,18 +853,18 @@ mod tests {
             );
             match out {
                 GestureOutcome::Markup { from, to, .. } => {
-                    assert_eq!(from, Pos2::new(100.0, 100.0), "{kind:?}");
-                    assert_eq!(to, Pos2::new(300.0, 40.0), "{kind:?}");
+                    assert_eq!(from, PagePt::new(100.0, 100.0), "{kind:?}");
+                    assert_eq!(to, PagePt::new(300.0, 40.0), "{kind:?}");
                 }
                 GestureOutcome::Marquee { rect, .. } => {
                     assert_eq!(
                         rect,
-                        Rect::from_two_pos(Pos2::new(100.0, 100.0), Pos2::new(300.0, 40.0)),
+                        PageRect::from_two_pos(PagePt::new(100.0, 100.0), PagePt::new(300.0, 40.0)),
                         "{kind:?}"
                     );
                 }
                 GestureOutcome::Move { delta, .. } => {
-                    assert_eq!(delta, Vec2::new(200.0, -60.0), "{kind:?}");
+                    assert_eq!(delta, PageVec::new(200.0, -60.0), "{kind:?}");
                 }
                 other => panic!("{kind:?} produced {other:?}"),
             }
@@ -891,7 +891,7 @@ mod tests {
                 PressMeaning::dragging(DragKind::Move),
             ),
             GestureOutcome::Move {
-                delta: Vec2::new(180.0, -48.0),
+                delta: PageVec::new(180.0, -48.0),
                 phase: Phase::Complete,
             }
         );
@@ -942,7 +942,7 @@ mod tests {
             out,
             GestureOutcome::Resize {
                 grip: Grip::SouthEast,
-                delta: Vec2::new(-500.0, -900.0),
+                delta: PageVec::new(-500.0, -900.0),
                 phase: Phase::InFlight,
             }
         );
@@ -967,7 +967,7 @@ mod tests {
             g.update(
                 PointerFrame {
                     dragging: true,
-                    pos: at(10.0 + f32::from(step) * 5.0, 10.0),
+                    pos: at(10.0 + f64::from(step) * 5.0, 10.0),
                     ..PointerFrame::default()
                 },
                 PressMeaning::dragging(DragKind::Move),
@@ -984,7 +984,7 @@ mod tests {
         assert_eq!(
             end,
             GestureOutcome::Move {
-                delta: Vec2::new(30.0, 15.0),
+                delta: PageVec::new(30.0, 15.0),
                 phase: Phase::Complete,
             }
         );

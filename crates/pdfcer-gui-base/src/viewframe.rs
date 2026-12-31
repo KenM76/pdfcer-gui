@@ -9,6 +9,8 @@
 
 use std::time::Instant;
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec};
+
 use crate::deepanchor::DeepAnchor;
 
 /// **What one canvas observed about itself on the previous frame.**
@@ -29,6 +31,11 @@ pub struct ViewFrame {
     /// See [`ZoomAnchor`]. Written by the canvas, consumed by the canvas on
     /// the following frame.
     pub zoom_anchor: Option<ZoomAnchor>,
+    /// The point the last pointer zoom held. While the pointer has not moved
+    /// and that point is still under it, the next step holds the same point
+    /// again: re-reading the page under the pointer each step would add up
+    /// the sub-pixel error of every step.
+    pub zoom_held: Option<HeldPoint>,
     /// The scroll offset the canvas settled on at the end of the last frame.
     ///
     /// Kept because middle-drag panning has to compute "where the view
@@ -37,7 +44,12 @@ pub struct ViewFrame {
     /// lets the pan be applied in the same frame as the movement rather
     /// than a frame late — which is the difference between panning that
     /// tracks the hand and panning that lags it.
-    pub last_scroll_offset: egui::Vec2,
+    ///
+    /// The authority in the scroll tier: the scroll area is given this
+    /// narrowed to `f32` and only what it moved by comes back
+    /// (`pdfcer_gui_canvas::scrollpos`), so a long document keeps sub-pixel
+    /// positions the area's own `f32` cannot hold.
+    pub last_scroll_offset: PageVec,
     /// **Where the view is, once the scroll offset can no longer say** —
     /// O24 tier 3.
     ///
@@ -69,6 +81,8 @@ pub struct ViewFrame {
     /// the scroll area rather than re-anchoring against a scale from minutes
     /// ago.
     pub deep_zoom: Option<f64>,
+    /// The page [`Self::deep_anchor`] is stated about.
+    pub deep_page: usize,
 }
 
 impl ViewFrame {
@@ -80,27 +94,34 @@ impl ViewFrame {
             zoom_commit_at: Instant::now(),
             zoom_commanded: false,
             zoom_anchor: None,
-            last_scroll_offset: egui::Vec2::ZERO,
+            zoom_held: None,
+            last_scroll_offset: PageVec::ZERO,
             deep_anchor: None,
             deep_zoom: None,
+            deep_page: 0,
         }
     }
 }
 
-/// Where the pointer was over the page when a Ctrl+wheel arrived.
-#[derive(Debug, Clone, Copy)]
+/// The page point a zoom must keep still, and where on screen.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ZoomAnchor {
-    /// The pointer's position as a fraction of the page's drawn size.
-    pub frac: (f32, f32),
-    /// The scroll offset before the zoom step.
-    pub offset_before: (f32, f32),
-    /// The page's drawn size before the zoom step.
-    pub display_before: (f32, f32),
-    /// The scroll viewport, needed for the centring-margin term.
-    pub viewport: (f32, f32),
-    /// The page every other field is measured against: the one acted on
-    /// when the anchor was armed. The anchor is solved a frame later, by
+    /// The point held, in canvas space on [`Self::page`].
+    pub at: PagePt,
+    /// Where it must land, in logical points from the viewport's top-left.
+    pub screen: (f64, f64),
+    /// The zoom before the step. The anchor is solved once the zoom differs.
+    pub zoom_before: f32,
+    /// The page [`Self::at`] is on. The anchor is solved a frame later, by
     /// which time the current page may have scrolled on, so the strip offset
     /// must be added for this page, not the current one.
+    pub page: usize,
+}
+
+/// A pointer position in the window and the page point held under it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HeldPoint {
+    pub pointer: egui::Pos2,
+    pub at: PagePt,
     pub page: usize,
 }

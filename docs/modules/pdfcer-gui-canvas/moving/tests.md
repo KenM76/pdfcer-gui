@@ -27,8 +27,7 @@ The hit-tolerance trap, in the move gesture's clothing — and stating it
 correctly is half the value of the test, because the *tempting* wording
 is the wrong one. "The same screen distance yields the same page delta"
 is **false and must be false**: a fixed screen distance is
-`distance / zoom` page units, which is
-`viewer::screen_to_page_distance_scales_as_one_over_zoom`. Asserting it
+`distance / zoom` page units. Asserting it
 would be asserting the defect.
 
 What must be invariant is the operator's experience: grab a point on the

@@ -3,9 +3,9 @@
 //! Content, the parts of placed drawings, form fields and annotations are
 //! measured together, in that order.
 
-use egui::Pos2;
 use pdfcer_gui_align::pdfcer_align::{Areas, Item, Point, Rect};
 use pdfcer_gui_base::{annotselection::AnnotTarget, docidentity::SelectedField};
+use pdfcer_gui_foundation::pagespace::page_pt;
 use pdfcer_model::page_tree::Page;
 use pdfcer_vector::{Bounds, PageObjects, Point as PagePoint, VectorObject};
 
@@ -107,9 +107,8 @@ pub(super) fn page_box(doc: &OpenDoc) -> Option<Rect> {
 
 /// A page-space point on the canvas.
 pub(super) fn on_canvas(x: f64, y: f64, sheet: &Page) -> Option<Point> {
-    #[allow(clippy::cast_possible_truncation)] // canvas space is f32
-    let p = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), sheet)?;
-    Some(Point::new(p.x.into(), p.y.into()))
+    let p = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), sheet)?;
+    Some(Point::new(p.x, p.y))
 }
 
 /// A page-space bounds as a canvas-space box.
@@ -274,11 +273,6 @@ fn annot_boxes(doc: &OpenDoc, page: usize) -> Vec<(AnnotTarget, Rect)> {
         .collect()
 }
 
-fn rect_box(r: egui::Rect) -> Rect {
-    Rect::new(
-        r.min.x.into(),
-        r.min.y.into(),
-        r.max.x.into(),
-        r.max.y.into(),
-    )
+fn rect_box(r: pdfcer_gui_foundation::pagespace::PageRect) -> Rect {
+    Rect::new(r.min.x, r.min.y, r.max.x, r.max.y)
 }

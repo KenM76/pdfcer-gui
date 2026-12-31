@@ -14,7 +14,7 @@ license.workspace = true
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
-pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }

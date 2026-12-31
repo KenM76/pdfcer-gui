@@ -277,7 +277,7 @@ impl HandSignDialog {
             actions.push(Action::Field(FieldAction::HandSign {
                 field: self.field.clone(),
                 page: self.page,
-                rect: self.rect,
+                rect: self.rect.into(),
                 signature: signature.clone(),
                 placement,
             }));

@@ -14,13 +14,13 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-panels/properties/mod.md`.
 
 // The sections that need nothing from the application are in
-// `pdfcer-gui-properties`, the text sections in `pdfcer-gui-textprops`; this
-// module keeps the ones tied to the canvas, the text pen and the dispatch, and
+// `pdfcer-gui-properties`, the form-field ones in `pdfcer-gui-fieldprops`, the
+// text ones in `pdfcer-gui-textprops`; this module keeps the ones tied to the canvas, the text pen and the dispatch, and
 // the panel body that orders them all.
+use pdfcer_gui_fieldprops::formfield;
 use pdfcer_gui_layers::properties as layer;
 use pdfcer_gui_properties::{
-    annotdelete, annotflags, dimension, disclose, formfield, link, markup, paint, runwidth,
-    strokestyle,
+    annotdelete, annotflags, dimension, disclose, link, markup, paint, runwidth, strokestyle,
 };
 use pdfcer_gui_textprops::{refusedchar, selected, textobject, workaround};
 pub mod geometry;

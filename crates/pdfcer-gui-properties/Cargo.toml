@@ -1,6 +1,7 @@
 # pdfcer-gui-properties: the Properties panel's selection sections that need
 # nothing from the application: annotations, links, markups, ce dimensions,
-# form fields and their boxes, paths' paint and stroke, and the face chooser.
+# paths' paint and stroke, and the face chooser. A form field's sections are
+# `pdfcer-gui-fieldprops`.
 # `pdfcer-gui` re-exports each at its old path under `panels::properties` and
 # keeps the panel body, the text, geometry, layer and armed-tool sections.
 #
@@ -15,7 +16,6 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
-pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

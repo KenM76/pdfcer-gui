@@ -206,8 +206,8 @@ module nothing. See `app::state`'s re-export for the R2 argument that
 prompted it.
 
 Recorded on the frame the wheel is seen, consumed on the next one, so
-the scroll offset can be moved to keep that point still. See
-[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`].
+the view can be moved to keep that point still. Holds a page point and the
+screen point it belongs under, both `f64`.
 
 **It has to span two frames**, and that is not an implementation
 detail: the new zoom is not known when the wheel is seen. The zoom is an

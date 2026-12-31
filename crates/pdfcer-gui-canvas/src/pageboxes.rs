@@ -13,7 +13,9 @@
 //! `page-boxes on=0` while off, each only when it changes, and a
 //! `canvas.page-box.<page>.<which>` region per outline, pages 1-based.
 
-use egui::{Pos2, Rect, Shape, Stroke, Ui};
+use egui::{Rect, Shape, Stroke, Ui};
+use pdfcer_gui_foundation::farlines::dashes;
+use pdfcer_gui_foundation::pagespace::page_pt;
 use pdfcer_model::page_tree::{BoxResolution, Page};
 use std::fmt::Write as _;
 
@@ -56,9 +58,8 @@ fn written(page: &Page, key: &str) -> Option<pdfcer_model::page_tree::Rect> {
 /// A PDF-space rectangle on screen, through the page's rotation and the
 /// frame's map.
 fn to_screen(r: pdfcer_model::page_tree::Rect, page: &Page, view: &PageView) -> Option<Rect> {
-    #[allow(clippy::cast_possible_truncation)]
     let corner = |x: f64, y: f64| {
-        pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
+        pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), page)
             .map(|c| view.map.to_screen(c))
     };
     Some(Rect::from_two_pos(
@@ -84,7 +85,7 @@ pub(super) fn draw(ui: &Ui, doc: &OpenDoc, pages: &[PageView], clip: Rect) {
                 continue;
             };
             let stroke = Stroke::new(1.5, roles.get(role).unwrap_or(fallback));
-            outline(&painter, screen, stroke, pattern);
+            outline(&painter, screen, clip, stroke, pattern);
             pdfcer_gui_base::diag::ui_rect_visible(
                 &format!("{REGION_PREFIX}{}.{key}", view.page + 1), // ui-text-exempt: trace region name, never displayed
                 screen,
@@ -109,7 +110,7 @@ pub(super) fn trace_off() {
     pdfcer_gui_base::diag::trace_changed(EVENT, || format!("{EVENT} on=0")); // ui-text-exempt: trace line, never displayed
 }
 
-fn outline(painter: &egui::Painter, r: Rect, stroke: Stroke, pattern: Pattern) {
+fn outline(painter: &egui::Painter, r: Rect, clip: Rect, stroke: Stroke, pattern: Pattern) {
     let ring = [
         r.left_top(),
         r.right_top(),
@@ -122,10 +123,10 @@ fn outline(painter: &egui::Painter, r: Rect, stroke: Stroke, pattern: Pattern) {
             painter.add(Shape::line(ring.to_vec(), stroke));
         }
         Pattern::Dashed => {
-            painter.extend(Shape::dashed_line(&ring, stroke, 6.0, 4.0));
+            painter.extend(dashes(&ring, clip, stroke, (6.0, 4.0), 0.0));
         }
         Pattern::Dotted => {
-            painter.extend(Shape::dashed_line(&ring, stroke, 1.5, 3.0));
+            painter.extend(dashes(&ring, clip, stroke, (1.5, 3.0), 0.0));
         }
     }
 }

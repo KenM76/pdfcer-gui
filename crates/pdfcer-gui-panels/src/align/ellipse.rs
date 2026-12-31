@@ -1,7 +1,7 @@
 //! # `panels::align::ellipse` — which selected paths are ellipses
 
-use egui::Pos2;
 use pdfcer_gui_align::pdfcer_align::{Ellipse, PathAnchor, Point, ellipse_from_anchors};
+use pdfcer_gui_foundation::pagespace::page_pt;
 use pdfcer_model::page_tree::Page;
 use pdfcer_vector::{Point as PagePoint, Segment, VectorObject};
 
@@ -40,10 +40,8 @@ fn anchors(object: &VectorObject, sheet: &Page) -> Option<Vec<PathAnchor>> {
     let mapped = path.page_subpaths();
     let run = mapped.first()?;
     let canvas = |p: PagePoint| {
-        #[allow(clippy::cast_possible_truncation)] // canvas space is f32
-        let c =
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(p.x as f32, p.y as f32), sheet)?;
-        Some(Point::new(c.x.into(), c.y.into()))
+        let c = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(p.x, p.y), sheet)?;
+        Some(Point::new(c.x, c.y))
     };
     let start = canvas(run.start)?;
     let mut out = vec![PathAnchor {

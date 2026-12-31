@@ -234,7 +234,7 @@ pub fn section(ui: &mut Ui, doc: &OpenDoc, memo: &mut DeletionPreview) -> bool {
     // drawn it names a different panel entirely, and `ui-verify` scrolls **at** a
     // region — so a wheel event aimed at that centre lands somewhere else and a
     // check hunting for controls below the fold reports them missing. The full
-    // account is on `crate::formfield::section`, which is
+    // account is on `pdfcer_gui_fieldprops::formfield::section`, which is
     // where that was measured.
     crate::diag::ui_rect(REGION, ui.min_rect());
     true
@@ -381,7 +381,8 @@ mod fixtures {
         let mut detached = pdfcer_gui_base::selectionstate::SelectionState::default();
         detached.select_annot(pdfcer_gui_base::annotselection::AnnotSelection {
             target: square_target(),
-            outline: egui::Rect::from_min_max(egui::pos2(120.0, 142.0), egui::pos2(320.0, 282.0)),
+            outline: egui::Rect::from_min_max(egui::pos2(120.0, 142.0), egui::pos2(320.0, 282.0))
+                .into(),
             oriented: None,
         });
 

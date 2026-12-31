@@ -20,6 +20,7 @@
 //!
 //! Design: `docs/modules/pdfcer-gui-canvas/ocrink.md`.
 
+use pdfcer_gui_foundation::pagespace::{PageRect, page_vec};
 use std::sync::{Arc, Mutex};
 
 use egui::{Color32, Painter, Pos2, Rect};
@@ -91,7 +92,7 @@ struct State {
     /// The raster on screen.
     shown: Option<(Want, egui::TextureHandle)>,
     /// The last edited run's canvas rectangle and the epoch it was edited at.
-    hole: Option<(u64, Rect)>,
+    hole: Option<(u64, PageRect)>,
 }
 
 type Shared = Arc<Mutex<State>>;
@@ -102,7 +103,7 @@ pub(super) fn paint(
     painter: &Painter,
     doc: &OpenDoc,
     view: &PageView,
-    held: Option<Rect>,
+    held: Option<PageRect>,
     rgb: [u8; 3],
     alpha: u8,
 ) {
@@ -134,9 +135,8 @@ pub(super) fn paint(
     }
     let at = region_on_screen(
         rasterised_region(page, shown.scale, shown.region),
-        pdfcer_gui_base::viewer::page_extent_pts(page),
         PageFrame::of(page),
-        view.map.image_rect(),
+        &view.map,
     );
     // The edited run stays cut out until a raster of what it committed to
     // arrives; once one has, the raster draws it.
@@ -183,15 +183,15 @@ pub(super) fn visible_raster(
     let (w, h) = pdfcer_gui_base::viewer::page_extent_pts(page);
     let c = view.map.rect_to_page(visible);
     let canvas = (
-        f64::from(c.min.x.max(0.0)),
-        f64::from(c.min.y.max(0.0)),
-        f64::from(c.max.x.min(w)),
-        f64::from(c.max.y.min(h)),
+        c.min.x.max(0.0),
+        c.min.y.max(0.0),
+        c.max.x.min(f64::from(w)),
+        c.max.y.min(f64::from(h)),
     );
     if canvas.2 <= canvas.0 || canvas.3 <= canvas.1 {
         return None;
     }
-    let zoom = view.map.page_vec_to_screen(egui::vec2(1.0, 0.0)).x;
+    let zoom = view.map.page_vec_to_screen(page_vec(1.0, 0.0)).x;
     let density = zoom * painter.ctx().pixels_per_point();
     if !density.is_finite() || density <= 0.0 {
         return None;

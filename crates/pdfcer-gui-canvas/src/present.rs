@@ -16,8 +16,9 @@
 // ever stops being that, the glob is the thing that will look wrong.
 use super::*;
 
-use egui::{Pos2, Rect, Sense, Vec2, scroll_area::ScrollSource, vec2};
+use egui::{Sense, Vec2, scroll_area::ScrollSource, vec2};
 use egui_shell::HandlerToken;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::modecapability::Capabilities;
@@ -30,7 +31,6 @@ use pdfcer_gui_base::stripschedule::StripOrders;
 use crate::interact::{Frame, interact};
 use crate::pasteboard;
 use crate::rulers::CanvasGeometry;
-use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::viewer;
 use pdfcer_gui_base::viewgeometry;
@@ -215,8 +215,7 @@ fn show_in(
     // not laid out at all, which the page-index clamp normally prevents.
     let current_rect = layout
         .rect_of(current)
-        .unwrap_or_else(|| Rect::from_min_size(Pos2::ZERO, display_size));
-    let current_display = (current_rect.width(), current_rect.height());
+        .unwrap_or_else(|| PageRect::from_min_size(PagePt::ZERO, display_size));
     // **The ROW the acting page is in** — `OPERATOR_REQUESTS.md` O177.
     //
     // Identical to `current_rect` under Single and Continuous, where a row IS
@@ -237,23 +236,10 @@ fn show_in(
     // the middle button, implemented below against the offset directly.
     let mut scroll_source = ScrollSource::ALL;
     scroll_source.drag = egui::scroll_area::DragScroll::Never;
-    // AND THE WHEEL ITSELF, when it is a page turn — O30.
-    //
-    // The scroll area consumes a plain wheel, so a page-turning wheel has to
-    // be taken away from it BEFORE it is built; reading the delta afterwards
-    // and paging on it as well would scroll and page off one gesture. The
-    // decision and the spending are two places, one frame apart: this asks
-    // `paging::wheel_turns_pages` and the spending its narrowing
-    // `paging::flips_pages`, so no frame both scrolls and pages. On a one-page
-    // document the wheel does neither and the fitted page stays put (O239).
-    //
-    // Only the wheel. The scroll BARS keep working, which matters: with the
-    // wheel turning pages, dragging the bar is how the operator moves within
-    // a sheet that is larger than the window, and a mode that took both away
-    // would have made a zoomed-in page unreachable.
-    if paging::wheel_turns_pages(doc) {
-        scroll_source.mouse_wheel = false;
-    }
+    // The wheel is taken from the scroll area, which would add it to an `f32`
+    // offset. `scrollpos::wheel` applies it below, except on a frame where it
+    // turns a page instead (O30) — there the bars still scroll the sheet.
+    scroll_source.mouse_wheel = false;
 
     let mut scroll_area = egui::ScrollArea::both()
         // Per document: egui keeps a scroll area's offset under its id, so
@@ -282,13 +268,13 @@ fn show_in(
     // `geometry` and every centre in `fit::placement` is derived against this
     // number, so it must be the room the content will actually get.
     let vp = inner_avail;
+    // Where the scroll area will put its viewport's corner.
+    let view_min = ui.available_rect_before_wrap().min;
 
-    // **WHERE THE VIEW SITS THIS FRAME** — the pasteboard's slack, the
-    // deep-position tier, a pending fit's placement, and the ranked list of
-    // six sources that decide the scroll offset.
-    //
+    // Where the view sits this frame: the pasteboard's slack, the deep tier,
+    // a pending fit's placement, and the ranked sources of the scroll offset.
     let viewpos::Position {
-        overhang,
+        strip: strip_frame,
         deep,
         offset,
     } = viewpos::position(
@@ -297,16 +283,19 @@ fn show_in(
         &layout,
         viewpos::Geometry {
             current,
-            current_display,
+            current_rect,
             row_rect,
             display_size,
-            vp,
+            vp: vp.into(),
             active_tool,
         },
     );
-    if let Some(offset) = offset {
-        scroll_area = scroll_area.scroll_offset(offset);
-    }
+    // In the deep tier the content is the viewport and never scrolls.
+    scroll_area = scroll_area.scroll_offset(if deep {
+        Vec2::ZERO
+    } else {
+        scrollpos::handed(offset)
+    });
 
     let scroll_output = scroll_area.show(ui, |ui| {
         // Centre the STRIP manually rather than with
@@ -336,9 +325,11 @@ fn show_in(
         let outer = if deep {
             avail
         } else {
+            let axis = viewgeometry::content_extent;
+            let (size, vp, over) = (strip_frame.size, strip_frame.vp, strip_frame.overhang);
             vec2(
-                viewgeometry::content_extent(display_size.x, vp.x, overhang.x).max(avail.x),
-                viewgeometry::content_extent(display_size.y, vp.y, overhang.y).max(avail.y),
+                (axis(size.x, vp.x, over.x) as f32).max(avail.x),
+                (axis(size.y, vp.y, over.y) as f32).max(avail.y),
             )
         };
         // The response is KEPT, and Ctrl+wheel is gated on it —
@@ -361,100 +352,28 @@ fn show_in(
         // Which of the two responses a frame's gesture belongs to is decided
         // by [`crate::pasteboard::surface`], at the `interact` call site near
         // the end of `show`.
-        let (outer_rect, content_response) = ui.allocate_exact_size(outer, Sense::click_and_drag());
-        // The strip's own rect on screen. Every page's rect is this origin
-        // plus its strip-space placement, which is what makes the strip the
-        // single owner of "where is page N".
-        // WHERE THE STRIP SITS, and at tier 3 the anchor decides.
-        //
-        // Below: centred in the content, as it has always been, with the
-        // scroll offset moving the viewport over it.
-        //
-        // Above: the anchor says *this page point is under that screen
-        // pixel*, so the current page's origin lands at
-        // `anchor.screen - anchor.page × zoom` and the strip follows from it.
-        // Every large magnitude is subtracted inside `f64` before anything
-        // narrows — which is the whole technique, and the same one the
-        // engine's own deep-zoom commit describes as "one subtraction moved
-        // into f64".
-        let strip_rect = if deep {
-            deep::strip_placement(doc, &layout, current, outer_rect.min, display_size)
-        } else {
-            // PLACED FROM THE CONTENT'S ORIGIN, NOT FROM ITS CENTRE —
-            // `OPERATOR_REQUESTS.md` O26g.
-            //
-            // `Rect::from_center_size(outer_rect.center(), display_size)` is
-            // the same rectangle and was a catastrophic cancellation: it forms
-            // `centre − strip/2`, and in a continuous mode the strip is
-            // `pages × page_height × zoom`. On a 36-page drawing set at a
-            // million percent that is 4.6 × 10⁸ logical points, where an
-            // `f32`'s step is **32 points** — so the strip's origin, every
-            // page rect derived from it, the zoom anchor's `frac`, the raster
-            // region and the pointer mapping were all quantised to 32 points.
-            // Measured: an anchored zoom notch slid the view 16 points there,
-            // and 10 points at 292,415 %, both of which the step size predicts.
-            //
-            // `strip_origin_offset` evaluates the same quantity symbolically —
-            // a centring margin that is exactly zero once the strip exceeds
-            // the viewport, plus one viewport of pasteboard — so no large
-            // intermediate is formed and the origin is exact at every zoom.
-            Rect::from_min_size(
-                Pos2::new(
-                    outer_rect.min.x
-                        + viewgeometry::strip_origin_offset(
-                            display_size.x,
-                            vp.x,
-                            avail.x,
-                            overhang.x,
-                        ),
-                    outer_rect.min.y
-                        + viewgeometry::strip_origin_offset(
-                            display_size.y,
-                            vp.y,
-                            avail.y,
-                            overhang.y,
-                        ),
-                ),
-                display_size,
-            )
-        };
-        let strip_origin = strip_rect.min.to_vec2();
-
-        // The viewport, expressed in strip space — what decides which pages
-        // are drawn and which region of the page is ordered.
-        //
-        // The offset `viewpos` forced THIS frame when there is one, else the
-        // previous frame's settled offset. On a zoom frame the forced offset
-        // is the zoom anchor's, and the previous one belongs to the old zoom:
-        // read against the new layout it names a place `offset / new_zoom`
-        // points away — tens of page points at a few thousand percent — and
-        // the region tier ordered that place. The worst the fallback costs is
-        // a page appearing one frame late during a fling.
-        let view_offset = offset.unwrap_or(doc.frame.last_scroll_offset);
-        // CONVERTED OUT OF CONTENT SPACE FIRST. O23.
-        //
-        // The offset is where the SCROLL AREA is, measured from the
-        // content's origin; this rect is intersected with the STRIP's layout.
-        // Before the pasteboard those were the same space. With one they
-        // differ by exactly the margin, and feeding the raw offset in puts
-        // this rect a whole pasteboard past the end of the strip — so
-        // `layout.visible()` returns nothing and the canvas draws nothing at
-        // all.
-        // At tier 3 the scroll offset is not the position, so asking it
-        // which pages are visible would answer about the wrong place. The
-        // strip's own placement on screen is the truth there: whatever of it
-        // overlaps the viewport is what can be seen.
-        let visible_rect = if deep {
-            deep::visible_in_strip(outer_rect.min, strip_rect.min, avail)
-        } else {
-            Rect::from_min_size(
-                Pos2::new(
-                    viewgeometry::scroll_to_strip(view_offset.x, display_size.x, vp.x, overhang.x),
-                    viewgeometry::scroll_to_strip(view_offset.y, display_size.y, vp.y, overhang.y),
-                ),
+        let (_, content_response) = ui.allocate_exact_size(outer, Sense::click_and_drag());
+        // Where the strip sits: from the scroll offset, or in the deep tier
+        // from the anchor. Every page's mapping comes from this one value, and
+        // nothing narrows to `f32` before it is relative to the viewport.
+        let placed = match doc.frame.deep_anchor.filter(|_| deep) {
+            Some(anchor) => {
+                scrollpos::Placed::anchored(&strip_frame, anchor, view_min, doc.view.zoom)
+            }
+            None => scrollpos::Placed::scrolled(
+                &strip_frame,
+                offset,
+                view_min,
                 avail,
-            )
+                pixels_per_point,
+                doc.view.zoom,
+            ),
         };
+        // The viewport in strip space: which pages are drawn, and which region
+        // of a page is ordered. It is read from where the strip is drawn this
+        // frame, never from the last frame's offset, which on a zoom frame
+        // belongs to the old zoom and names another place.
+        let visible_rect = placed.visible(avail);
 
         // **A PAGE IS VISIBLE WHEN ITS CONTENT IS, NOT WHEN ITS SHEET IS.**
         //
@@ -486,7 +405,7 @@ fn show_in(
         // zoom — the same number the pasteboard is built from, published once
         // by `OpenDoc::pasteboard_overhang` — so it is in strip points here,
         // which is the space `visible_rect` is in.
-        let visible_content = visible_rect.expand2(overhang);
+        let visible_content = visible_rect.expand2(strip_frame.overhang);
 
         // `click_and_drag`, not `hover`, on EVERY page — not only the current
         // one. A press on a page the operator is not currently "on" is how
@@ -529,7 +448,11 @@ fn show_in(
         );
 
         for placement in layout.visible(visible_content) {
-            let rect = placement.rect.translate(strip_origin);
+            let map = placed.map(
+                placement.rect,
+                viewer::page_extent_pts(&doc.pages[placement.page]),
+            );
+            let rect = map.image_rect();
             let key = doc.render_key_for(placement.page, raster_scale);
             // The current page's raster lives in its own slot; every other
             // page's lives in the strip cache. See `render::strip`'s header
@@ -597,36 +520,10 @@ fn show_in(
             // the destination without cropping the source would stretch the
             // image, which is a subtler wrong than a misplaced one.
             let paint_rect = match held.as_ref().and_then(|(_, region)| *region) {
-                // At tier 3 the placement comes from the ANCHOR, not from
-                // this page's screen rect.
-                //
-                // `rect` has a magnitude around 10^12 px at four billion
-                // percent, where an `f32`'s spacing is 131,072 px — coarser
-                // than the entire window — and the thing being drawn is about
-                // 1,400 px across. Deriving the small result from the huge
-                // intermediate inherits an error that never had to exist.
-                //
-                // Which is why the answer to "32-bit strip or 64-bit strip?"
-                // is neither: not forming the number beats carrying it more
-                // precisely, costs nothing, and leaves one code path.
-                Some(region) if deep => {
-                    let anchor = doc
-                        .frame
-                        .deep_anchor
-                        .unwrap_or_else(viewer::deep::DeepAnchor::origin);
-                    pdfcer_gui_base::rasterregion::region_on_screen_deep(
-                        region,
-                        pdfcer_gui_base::rasterregion::PageFrame::of(&doc.pages[placement.page]),
-                        anchor,
-                        f64::from(doc.view.zoom),
-                        outer_rect.min,
-                    )
-                }
                 Some(region) => pdfcer_gui_base::rasterregion::region_on_screen(
                     region,
-                    viewer::page_extent_pts(&doc.pages[placement.page]),
                     pdfcer_gui_base::rasterregion::PageFrame::of(&doc.pages[placement.page]),
-                    rect,
+                    &map,
                 ),
                 None => rect,
             };
@@ -732,6 +629,7 @@ fn show_in(
             drawn.push(strip::DrawnPage {
                 page: placement.page,
                 rect,
+                map,
                 response,
                 raster,
                 paint_rect,
@@ -762,24 +660,40 @@ fn show_in(
         };
         format!("canvas-pages-blank pages={pages}")
     });
-    // The offset the area settled on THIS frame: the `offset_before` of any
-    // zoom step the operator starts now, and the base the next frame's
-    // middle-drag pan moves from.
-    doc.frame.last_scroll_offset = scroll_output.state.offset;
-    let scroll_offset = scroll_output.state.offset;
+    // What a scroll bar did to the copy the area was given, then the wheel. The
+    // deep tier's offset is already settled and the area's is not a position.
+    if !deep {
+        let mut settled = scrollpos::adopt(offset, scroll_output.state.offset, &strip_frame);
+        if !paging::wheel_turns_pages(doc) {
+            let bars = Vec2::splat(ui.spacing().scroll.allocated_width());
+            let area = egui::Rect::from_min_max(view_min, scroll_output.inner_rect.max + bars);
+            settled = scrollpos::wheel(ui, area, settled, &strip_frame);
+        }
+        doc.frame.last_scroll_offset = settled;
+    }
+    let settled = doc.frame.last_scroll_offset;
 
     // **Which page this frame's input is about.** Decided by the strip
     // module, which owns the question and the two answers to it — the scroll
     // and a press. See `strip::track_current_page`.
-    strip::track_current_page(
-        doc,
-        &layout,
-        &drawn,
-        (scroll_offset.x, scroll_offset.y),
-        display_size,
-        viewport_size,
-        deep,
+    let seen = PageRect::from_min_size(
+        page_pt(
+            viewgeometry::scroll_to_strip(
+                settled.x,
+                strip_frame.size.x,
+                strip_frame.vp.x,
+                strip_frame.overhang.x,
+            ),
+            viewgeometry::scroll_to_strip(
+                settled.y,
+                strip_frame.size.y,
+                strip_frame.vp.y,
+                strip_frame.overhang.y,
+            ),
+        ),
+        viewport_size.into(),
     );
+    strip::track_current_page(doc, &layout, &drawn, seen, deep);
 
     // **A page drag from somewhere else, landing here.**
     //
@@ -880,7 +794,7 @@ fn show_in(
     // rect is known, and handed to everything below — nothing past this line
     // divides by the zoom for itself. See `mapping`'s header for why that
     // matters twice over.
-    let map = PageMapping::new(image_rect, extent, doc.view.zoom);
+    let map = active.map;
     // …and one map per drawn page, for the Find wash, which has to land on
     // whichever page its hits are on rather than on the one being acted upon.
     // See `interact`'s step 8.
@@ -888,11 +802,7 @@ fn show_in(
         .iter()
         .map(|d| strip::PageView {
             page: d.page,
-            map: PageMapping::new(
-                d.rect,
-                viewer::page_extent_pts(&doc.pages[d.page]),
-                doc.view.zoom,
-            ),
+            map: d.map,
             raster: d.raster,
             paint_rect: d.paint_rect,
         })
@@ -960,33 +870,32 @@ fn show_in(
     // every tier, produced by whichever branch placed the strip. An offset
     // derived from them cannot disagree with the pixels, and — the point —
     // needs no knowledge of which mechanism owns the position.
+    let zoom_now = f64::from(doc.view.zoom);
+    let display = (
+        f64::from(extent.0) * zoom_now,
+        f64::from(extent.1) * zoom_now,
+    );
+    let inside = PageVec::from(viewport_size).tuple();
+    let view_at = PageVec::from(scroll_output.inner_rect.min.to_vec2()).tuple();
     zoom::remember_frame(
         ui.ctx(),
         zoom::CanvasFrame {
             map,
             extent,
-            display: (image_rect.width(), image_rect.height()),
-            viewport: (viewport_size.x, viewport_size.y),
+            display,
+            viewport: inside,
             // The OUTER size, measured before the scroll area — the one
             // `canvas::fit` places against on the next frame. See
             // `CanvasFrame::outer` for why measuring "before" against the inner
             // size and placing "after" against the outer lands the centre half
             // a scroll bar off. O78.
-            outer: (vp.x, vp.y),
+            outer: strip_frame.vp.tuple(),
             viewport_rect: scroll_output.inner_rect,
             // The ACTING page, not `view.page_index`. They are the same on
             // almost every frame and differ on exactly the frames that broke:
             // see `acting`'s own note, and `ZoomAnchor::page`.
             page: acting,
-            offset: viewgeometry::offset_from_drawn(
-                (image_rect.min.x, image_rect.min.y),
-                (
-                    scroll_output.inner_rect.min.x,
-                    scroll_output.inner_rect.min.y,
-                ),
-                (image_rect.width(), image_rect.height()),
-                (viewport_size.x, viewport_size.y),
-            ),
+            offset: viewgeometry::offset_from_drawn(map.page_min(), view_at, display, inside),
         },
     );
 
@@ -1056,46 +965,27 @@ fn show_in(
     trace::layout(
         doc,
         image_rect,
-        scroll_offset,
+        if deep {
+            Vec2::ZERO
+        } else {
+            scrollpos::handed(settled)
+        },
         selected,
         drawn.len(),
         drawn.iter().filter(|d| d.raster.is_some()).count(),
     );
-    // The pan position, in `f64`, from whichever tier owns it.
+    // The pan position, in `f64`.
     //
     // `OPERATOR_REQUESTS.md` O24: the operator reported that a small pan at a
     // high zoom either did nothing or snapped back. Neither symptom can be
     // measured from the line above, because `rect=` is an `f32` whose spacing
     // at that depth is larger than the pan — so this is emitted beside it and
     // says the same thing in double precision. See `trace::position`.
-    let pan_at = if deep {
-        let anchor = doc
-            .frame
-            .deep_anchor
-            .unwrap_or_else(viewer::deep::DeepAnchor::origin);
-        let z = f64::from(doc.view.zoom);
-        (
-            anchor.page.0 * z - f64::from(anchor.screen.0),
-            anchor.page.1 * z - f64::from(anchor.screen.1),
-        )
-    } else {
-        (
-            f64::from(scroll_output.inner_rect.min.x - image_rect.min.x),
-            f64::from(scroll_output.inner_rect.min.y - image_rect.min.y),
-        )
-    };
-    // Where the view is, for reopening the document here (O464). Not in the
-    // deep tier, whose offset is not a scroll position.
-    if !deep {
-        let vp = scroll_output.inner_rect.size();
-        doc.view_centre = Some((
-            acting,
-            (
-                (pan_at.0 as f32 + vp.x / 2.0) / image_rect.width().max(1.0),
-                (pan_at.1 as f32 + vp.y / 2.0) / image_rect.height().max(1.0),
-            ),
-        ));
-    }
+    let page_at = map.page_min();
+    let pan_at = (view_at.0 - page_at.0, view_at.1 - page_at.1);
+    // Where the view is, for reopening the document here (O464).
+    let middle = map.to_page(scroll_output.inner_rect.center());
+    doc.view_centre = Some((acting, viewgeometry::frac_of(middle, extent)));
     // Where the acting page's raster was actually painted. Equal to
     // `image_rect` below the pixmap ceiling; the region's rect above it, and
     // the only field that can witness O24c's lurch.
@@ -1136,7 +1026,7 @@ fn show_in(
     if let Some(strip_rect) = drawn.iter().map(|d| d.rect).reduce(egui::Rect::union) {
         pdfcer_gui_base::diag::ui_rect(trace::REGION_STRIP, strip_rect);
     }
-    trace::pointer(ui, doc, image_rect, extent);
+    trace::pointer(ui, doc, &map);
 
     // The plain wheel as a page turn — O30. Before the Ctrl+wheel block
     // rather than after it, so the two are read in the order egui produced

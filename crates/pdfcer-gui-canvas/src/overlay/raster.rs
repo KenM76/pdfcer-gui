@@ -15,6 +15,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/overlay/raster.md`.
 
 use egui::{Color32, Painter, Rect};
+use pdfcer_gui_foundation::pagespace::PageVec;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::selectionstate::SelectionState;
@@ -30,7 +31,7 @@ pub(crate) fn draw_raster_ghost(
     page_index: usize,
     mapping: &PageMapping,
     selection: &SelectionState,
-    delta: egui::Vec2,
+    delta: PageVec,
     // The same in-flight preview [`super::draw_move_ghost`] takes. See
     // [`raster_ghost_is_owed`] for why this one is not `outline`-sensitive.
     already_travelling: Option<&pdfcer_gui_base::shapepreview::ShapePreview>,
@@ -58,15 +59,13 @@ pub(crate) fn draw_raster_ghost(
     // arrives is the operator's own drawing and the only thing chosen here is
     // how far you can see through it. A palette role would recolour his page.
     let tint = Color32::from_white_alpha(RASTER_GHOST_ALPHA);
+    // Projected on its own: at deep zoom the corners lie far off screen,
+    // where a difference of two projected points has no digits left.
+    let shift = mapping.page_vec_to_screen(delta);
     let mut drawn = 0_usize;
     let mut clipped = 0_usize;
     for (_, page_rect) in selection.outlines() {
         let from = mapping.rect_to_screen(*page_rect);
-        // The displacement is measured between the two PROJECTED rects rather
-        // than by projecting the canvas-space delta on its own: at the deep
-        // zoom tier the projection is not a plain scale, and a delta scaled
-        // here would disagree with the outline ghost drawn on top of it.
-        let shift = mapping.rect_to_screen(page_rect.translate(delta)).min - from.min;
         let Some(blit) = blit_of(from, source, shift) else {
             clipped += 1;
             continue;

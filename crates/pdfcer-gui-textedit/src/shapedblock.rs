@@ -14,8 +14,9 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/shapedblock.md`.
 
 use crate::text::previewfallback::PreviewFallback;
-use egui::{Color32, Pos2, Vec2};
+use egui::Color32;
 use pdfcer_core::text_edit::{BlockEditLine, TextEditPreview};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt, page_vec};
 use pdfcer_model::page_tree::Rect;
 use pdfcer_render::tiny_skia::Path;
 
@@ -41,9 +42,8 @@ struct Line {
 }
 
 impl Glyph {
-    #[allow(clippy::cast_possible_truncation)]
-    fn origin(&self) -> Pos2 {
-        Pos2::new(self.matrix[4] as f32, self.matrix[5] as f32)
+    fn origin(&self) -> PagePt {
+        page_pt(self.matrix[4], self.matrix[5])
     }
 }
 
@@ -85,7 +85,6 @@ fn layout(
 ///
 /// The [`PreviewFallback`] the status line words: the engine refused the
 /// rewrite, a font has no outlines, or glyphs and characters do not pair.
-#[allow(clippy::cast_possible_truncation)]
 pub(super) fn shape(
     doc: &OpenDoc,
     page: usize,
@@ -137,7 +136,7 @@ pub(super) fn shape(
     let stops = stops(&glyphs, &lines, text)?;
     let em = glyphs
         .iter()
-        .map(|g| Vec2::new(g.matrix[2] as f32, g.matrix[3] as f32))
+        .map(|g| page_vec(g.matrix[2], g.matrix[3]))
         .max_by(|a, b| a.length().total_cmp(&b.length()))
         .ok_or(PreviewFallback::Unpaired)?;
     // Sorted into reading order, so not paired with `text`: only a code that
@@ -174,9 +173,8 @@ fn line_of(lines: &[Line], y: f64) -> usize {
 
 /// One caret stop before each character of `text`, then one after the last.
 /// `glyphs` are in reading order.
-#[allow(clippy::cast_possible_truncation)]
-fn stops(glyphs: &[Glyph], lines: &[Line], text: &str) -> Result<Vec<Pos2>, PreviewFallback> {
-    let start_of = |l: usize| lines.get(l).map(|li| Pos2::new(li.x as f32, li.y as f32));
+fn stops(glyphs: &[Glyph], lines: &[Line], text: &str) -> Result<Vec<PagePt>, PreviewFallback> {
+    let start_of = |l: usize| lines.get(l).map(|li| page_pt(li.x, li.y));
     let end_of = |l: usize| {
         let li = lines.get(l)?;
         let drawn = glyphs
@@ -184,7 +182,7 @@ fn stops(glyphs: &[Glyph], lines: &[Line], text: &str) -> Result<Vec<Pos2>, Prev
             .filter(|g| g.line == l)
             .map(|g| g.matrix[4])
             .fold(f64::NEG_INFINITY, f64::max);
-        Some(Pos2::new((li.x + li.width).max(drawn) as f32, li.y as f32))
+        Some(page_pt((li.x + li.width).max(drawn), li.y))
     };
     let mut out = Vec::with_capacity(text.chars().count() + 1);
     let mut next = 0;
@@ -251,9 +249,9 @@ mod tests {
         ];
         let s = stops(&glyphs, &lines, "ab cd").expect("pairs");
         assert_eq!(s.len(), 6);
-        assert_eq!(s[2], Pos2::new(12.0, 100.0));
-        assert_eq!(s[3], Pos2::new(0.0, 88.0));
-        assert_eq!(s[5], Pos2::new(12.0, 88.0));
+        assert_eq!(s[2], page_pt(12.0, 100.0));
+        assert_eq!(s[3], page_pt(0.0, 88.0));
+        assert_eq!(s[5], page_pt(12.0, 88.0));
     }
 
     /// A glyph whose character differs from the draft's is not paired.
@@ -270,7 +268,7 @@ mod tests {
         let lines = [line(5.0, 100.0, 12.0), line(5.0, 88.0, 0.0)];
         let glyphs = [glyph('a', 5.0, 0, 100.0), glyph('b', 11.0, 0, 100.0)];
         let s = stops(&glyphs, &lines, "ab\n").expect("pairs");
-        assert_eq!(s[2], Pos2::new(17.0, 100.0));
-        assert_eq!(s[3], Pos2::new(5.0, 88.0));
+        assert_eq!(s[2], page_pt(17.0, 100.0));
+        assert_eq!(s[3], page_pt(5.0, 88.0));
     }
 }

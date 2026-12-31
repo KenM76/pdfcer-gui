@@ -136,7 +136,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★ THE /Opt SECTION IS NOT DRAWN. The field was selected and the Properties panel \
              declared no `{SECTION}` region. Regions under that prefix: {}. An empty list means \
-             `properties::fieldedit::section`'s choice branch never called \
+             `pdfcer_gui_fieldprops::fieldedit::section`'s choice branch never called \
              `choiceopts::section`; the branch is keyed on the field's subtype, so check that \
              first. Trace: {}.",
             list(&declared_names(&trace, ui_rect, SECTION)),

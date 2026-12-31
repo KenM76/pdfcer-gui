@@ -301,10 +301,10 @@ pub struct OpenDoc {
     /// The acting page and the viewport's centre as a fraction of that page's
     /// drawn size, written by the canvas each frame outside the deep tier;
     /// what is recorded when the document closes (O464).
-    pub view_centre: Option<(usize, (f32, f32))>,
+    pub view_centre: Option<(usize, (f64, f64))>,
     /// A remembered centre fraction to place on `view.page_index` once the
     /// canvas has laid out; spent by the canvas's `reopen` arm (O464).
-    pub reopen_at: Option<(f32, f32)>,
+    pub reopen_at: Option<(f64, f64)>,
     /// **Wheel travel not yet spent on a page turn**, in logical points —
     /// `OPERATOR_REQUESTS.md` O30.
     ///
@@ -554,7 +554,7 @@ pub struct OpenDoc {
     /// into view and centred it horizontally, so reading the offset then would
     /// measure that centring rather than where the operator was looking.
     /// Recorded here by `app::actions::view`, which runs before any of it.
-    pub dest_origin_x: Option<f32>,
+    pub dest_origin_x: Option<f64>,
     /// **The viewport the active fit was last placed against**, so a resize
     /// can re-place the page and nothing else can — `OPERATOR_REQUESTS.md`
     /// O55.
@@ -684,7 +684,7 @@ pub struct OpenDoc {
     /// first frame after opening a large drawing this is zero and one frame
     /// later it is not — the same honest lateness the halo raster has, and for
     /// the same reason.
-    pub pasteboard_overhang: egui::Vec2,
+    pub pasteboard_overhang: pdfcer_gui_foundation::pagespace::PageVec,
 
     /// **Which page-space rectangle to rasterize, and for which page** —
     /// `OPERATOR_REQUESTS.md` O24's region tier.
@@ -776,7 +776,7 @@ pub struct OpenDoc {
     /// The operator, 2026-08-26: *"when I click on an existing form field on
     /// the page its properties should come up in our side pane for editing its
     /// properties."* This is what a click on a widget in Edit mode sets, and
-    /// what `panels::properties::formfield` reads.
+    /// what `pdfcer_gui_fieldprops::formfield` reads.
     ///
     /// # Why it is NOT part of [`SelectionState`]
     ///
@@ -1177,7 +1177,7 @@ impl OpenDoc {
             content_generation: std::cell::Cell::new(None),
             split_preflight: None,
             objects_traced_for: None,
-            pasteboard_overhang: egui::Vec2::ZERO,
+            pasteboard_overhang: pdfcer_gui_foundation::pagespace::PageVec::ZERO,
             // Whole page until the canvas says otherwise.
             raster_region: None,
             widget_look: None,

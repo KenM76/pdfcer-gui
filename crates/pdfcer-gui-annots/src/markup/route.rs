@@ -34,6 +34,7 @@ use crate::markup::Phase;
 use crate::markup::{self, MarkupKind};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 /// What one frame of a markup drag produced — at most one is `Some`.
 #[derive(Default)]
@@ -41,9 +42,9 @@ pub struct Previews {
     /// A two-point band, if one would commit.
     pub band: Option<markup::band::Preview>,
     /// A simplified freehand trail, in canvas space.
-    pub trail: Option<Vec<egui::Pos2>>,
+    pub trail: Option<Vec<PagePt>>,
     /// The lines a text-following highlight would cover, in canvas space.
-    pub text_marks: Option<Vec<egui::Rect>>,
+    pub text_marks: Option<Vec<PageRect>>,
 }
 
 /// One frame of a markup drag.
@@ -59,9 +60,9 @@ pub struct Drag<'a> {
     /// The page on screen.
     pub page_index: usize,
     /// The drag's endpoints, in canvas space.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// See [`Self::from`].
-    pub to: egui::Pos2,
+    pub to: PagePt,
     /// Where the gesture is.
     pub phase: Phase,
 }

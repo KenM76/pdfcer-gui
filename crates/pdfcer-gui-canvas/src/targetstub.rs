@@ -5,7 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/targetstub.md`.
 
-use egui::{Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_vec};
 use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
@@ -17,7 +17,7 @@ pub struct StubTargets {
     /// Which page this stub answers for.
     pub page: usize,
     /// One rect per object, in paint order.
-    pub objects: Vec<Rect>,
+    pub objects: Vec<PageRect>,
     /// One rect per **form-interior leaf**, in the order the real provider
     /// would list them.
     ///
@@ -39,10 +39,10 @@ pub struct StubTargets {
     /// The general rule, which this is the second instance of in this file:
     /// **a double's doc comment claiming to match the real thing is a claim to
     /// measure, not a note to write.** Nothing fails when it stops being true.
-    pub leaves: Vec<Rect>,
+    pub leaves: Vec<PageRect>,
     /// Optional per-object part rects, in part order. An object with no
     /// entry has no parts — the image case.
-    pub parts: std::collections::BTreeMap<usize, Vec<Rect>>,
+    pub parts: std::collections::BTreeMap<usize, Vec<PageRect>>,
     /// Optional per-object anchor samples, in **PDF user space** — the
     /// circular measure tool's fit input.
     ///
@@ -63,7 +63,7 @@ pub struct StubTargets {
 
 impl StubTargets {
     /// A stub for `page` holding `objects` in paint order.
-    pub fn new(page: usize, objects: impl IntoIterator<Item = Rect>) -> Self {
+    pub fn new(page: usize, objects: impl IntoIterator<Item = PageRect>) -> Self {
         Self {
             page,
             objects: objects.into_iter().collect(),
@@ -83,14 +83,14 @@ impl StubTargets {
 
     /// Give the page some form-interior leaves, front-most last.
     #[must_use]
-    pub fn with_leaves(mut self, leaves: impl IntoIterator<Item = Rect>) -> Self {
+    pub fn with_leaves(mut self, leaves: impl IntoIterator<Item = PageRect>) -> Self {
         self.leaves = leaves.into_iter().collect();
         self
     }
 
     /// Give `object` some parts.
     #[must_use]
-    pub fn with_parts(mut self, object: usize, parts: impl IntoIterator<Item = Rect>) -> Self {
+    pub fn with_parts(mut self, object: usize, parts: impl IntoIterator<Item = PageRect>) -> Self {
         self.parts.insert(object, parts.into_iter().collect());
         self
     }
@@ -112,18 +112,13 @@ impl StubTargets {
     /// per-segment distance test, and deliberately so: what the selection
     /// layer must get right is *that it passes a page-space tolerance at
     /// all*, and a stub that ignored the argument could not fail that way.
-    fn caught(rect: Rect, tolerance: f64) -> Rect {
-        #[allow(
-            clippy::cast_possible_truncation,
-            reason = "a catch radius is a handful of points; f32 is exact well past that" // ui-text-exempt: clippy lint justification, never displayed
-        )]
-        let pad = tolerance.max(0.0) as f32;
-        rect.expand(pad)
+    fn caught(rect: PageRect, tolerance: f64) -> PageRect {
+        rect.expand(tolerance.max(0.0))
     }
 }
 
 impl CanvasTargetProvider for StubTargets {
-    fn hit_test_all(&self, page_index: usize, point: Pos2, tolerance: f64) -> Vec<TargetId> {
+    fn hit_test_all(&self, page_index: usize, point: PagePt, tolerance: f64) -> Vec<TargetId> {
         if page_index != self.page {
             return Vec::new();
         }
@@ -165,14 +160,14 @@ impl CanvasTargetProvider for StubTargets {
     fn hit_test_rect(
         &self,
         page_index: usize,
-        rect: Rect,
+        rect: PageRect,
         mode: MarqueeMode,
         forms: FormMarquee,
     ) -> Vec<TargetId> {
         if page_index != self.page {
             return Vec::new();
         }
-        let selects = |r: &Rect| match mode {
+        let selects = |r: &PageRect| match mode {
             MarqueeMode::Enclosed => rect.contains_rect(*r),
             MarqueeMode::Touched => rect.intersects(*r),
         };
@@ -208,7 +203,7 @@ impl CanvasTargetProvider for StubTargets {
         out
     }
 
-    fn bounds(&self, page_index: usize, target: TargetId) -> Option<Rect> {
+    fn bounds(&self, page_index: usize, target: TargetId) -> Option<PageRect> {
         if page_index != self.page {
             return None;
         }
@@ -222,7 +217,7 @@ impl CanvasTargetProvider for StubTargets {
         &self,
         page_index: usize,
         object: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Vec<usize> {
         if page_index != self.page {
@@ -241,7 +236,7 @@ impl CanvasTargetProvider for StubTargets {
             .unwrap_or_default()
     }
 
-    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<Rect> {
+    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<PageRect> {
         if page_index != self.page {
             return None;
         }
@@ -253,7 +248,7 @@ impl CanvasTargetProvider for StubTargets {
         page_index: usize,
         object: usize,
         part: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         // The stub's nodes are the part rect's four corners, numbered from
@@ -273,7 +268,7 @@ impl CanvasTargetProvider for StubTargets {
         corners
             .iter()
             .enumerate()
-            .map(|(i, c)| (i, f64::from(c.distance(point))))
+            .map(|(i, c)| (i, c.distance(point)))
             .filter(|(_, d)| *d <= tolerance)
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .map(|(i, _)| offset + i)
@@ -283,8 +278,8 @@ impl CanvasTargetProvider for StubTargets {
 mod tests {
     use super::*;
 
-    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-        Rect::from_min_size(Pos2::new(x, y), egui::vec2(w, h))
+    fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+        PageRect::from_min_size(PagePt::new(x, y), page_vec(w, h))
     }
 
     /// The stub reports front-most first, so a test that depends on stacking
@@ -296,15 +291,15 @@ mod tests {
             [rect(0.0, 0.0, 100.0, 100.0), rect(40.0, 40.0, 20.0, 20.0)],
         );
         assert_eq!(
-            p.hit_test_all(0, Pos2::new(50.0, 50.0), 0.0),
+            p.hit_test_all(0, PagePt::new(50.0, 50.0), 0.0),
             vec![TargetId::Object(1), TargetId::Object(0)]
         );
         assert_eq!(
-            p.hit_test(0, Pos2::new(50.0, 50.0), 0.0),
+            p.hit_test(0, PagePt::new(50.0, 50.0), 0.0),
             Some(TargetId::Object(1))
         );
         // A query about another page is a miss, not a panic.
-        assert!(p.hit_test_all(1, Pos2::new(50.0, 50.0), 0.0).is_empty());
+        assert!(p.hit_test_all(1, PagePt::new(50.0, 50.0), 0.0).is_empty());
     }
 
     /// The stub actually consults the tolerance it is handed. A stub that
@@ -314,7 +309,7 @@ mod tests {
     #[test]
     fn the_stub_honours_the_tolerance_it_is_given() {
         let p = StubTargets::new(0, [rect(0.0, 0.0, 10.0, 10.0)]);
-        let just_outside = Pos2::new(14.0, 5.0);
+        let just_outside = PagePt::new(14.0, 5.0);
         assert!(p.hit_test_all(0, just_outside, 1.0).is_empty());
         assert_eq!(
             p.hit_test_all(0, just_outside, 6.0),
@@ -329,7 +324,7 @@ mod tests {
             0,
             [rect(0.0, 0.0, 10.0, 10.0), rect(100.0, 100.0, 10.0, 10.0)],
         );
-        let grazing = Rect::from_min_size(Pos2::new(5.0, 5.0), egui::vec2(200.0, 200.0));
+        let grazing = PageRect::from_min_size(PagePt::new(5.0, 5.0), page_vec(200.0, 200.0));
         assert_eq!(
             p.hit_test_rect(0, grazing, MarqueeMode::Enclosed, FormMarquee::Include),
             vec![TargetId::Object(1)],
@@ -361,7 +356,7 @@ mod tests {
         );
         p.leaves = vec![rect(10.0, 10.0, 20.0, 20.0)];
         p.containers.insert(0, 0);
-        let band = Rect::from_min_size(Pos2::new(-5.0, -5.0), egui::vec2(120.0, 120.0));
+        let band = PageRect::from_min_size(PagePt::new(-5.0, -5.0), page_vec(120.0, 120.0));
 
         assert_eq!(
             p.hit_test_rect(0, band, MarqueeMode::Enclosed, FormMarquee::Include),
@@ -387,13 +382,13 @@ mod tests {
             0,
             [rect(0.0, 0.0, 10.0, 10.0), rect(50.0, 50.0, 10.0, 10.0)],
         );
-        assert_eq!(p.nearest_node(0, 0, 0, Pos2::new(0.0, 0.0), 2.0), Some(0));
+        assert_eq!(p.nearest_node(0, 0, 0, PagePt::new(0.0, 0.0), 2.0), Some(0));
         assert_eq!(
-            p.nearest_node(0, 0, 1, Pos2::new(50.0, 50.0), 2.0),
+            p.nearest_node(0, 0, 1, PagePt::new(50.0, 50.0), 2.0),
             Some(4),
             "the second part's points must continue the object's numbering"
         );
         // Out of tolerance is nothing, rather than the nearest regardless.
-        assert_eq!(p.nearest_node(0, 0, 0, Pos2::new(30.0, 30.0), 2.0), None);
+        assert_eq!(p.nearest_node(0, 0, 0, PagePt::new(30.0, 30.0), 2.0), None);
     }
 }

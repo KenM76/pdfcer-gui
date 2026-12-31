@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectprovider/geometry.md`.
 
-use egui::{Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_vector::{Point, VectorObject};
 
 use super::{ObjectModelProvider, PartKind, RunMoveBlock, TargetId, resolve};
@@ -118,7 +118,7 @@ fn run_move_block(refusal: pdfcer_vector::VectorEditError) -> RunMoveBlock {
 impl ObjectModelProvider {
     /// [`Self::subpath_hits`], for either index space.
     #[must_use]
-    pub fn subpath_hits_of(&self, target: TargetId, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn subpath_hits_of(&self, target: TargetId, point: PagePt, tolerance: f64) -> Vec<usize> {
         let Some(VectorObject::Path(path)) = self.object_for(target) else {
             return Vec::new();
         };
@@ -175,7 +175,7 @@ impl ObjectModelProvider {
         &self,
         target: TargetId,
         subpath: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         let pdf = self.canvas_to_pdf(point)?;
@@ -234,7 +234,7 @@ impl ObjectModelProvider {
 
     /// [`Self::subpath_bounds_canvas`], for either index space.
     #[must_use]
-    pub fn subpath_bounds_canvas_of(&self, target: TargetId, subpath: usize) -> Option<Rect> {
+    pub fn subpath_bounds_canvas_of(&self, target: TargetId, subpath: usize) -> Option<PageRect> {
         let points = self.subpath_node_points_of(target, subpath);
         let mut bounds: Option<pdfcer_vector::Bounds> = None;
         for (_, p) in points {

@@ -22,9 +22,10 @@
 use std::sync::Arc;
 
 use crate::text::previewfallback::PreviewFallback;
-use egui::{Color32, Pos2, Vec2};
+use egui::{Color32, Pos2};
 use pdfcer_core::text_edit::{PreviewColour, TextEditPreview};
 use pdfcer_gui_base::editmodel::fallbackface;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_pt, page_vec};
 use pdfcer_render::tiny_skia::{self, Path};
 
 use super::{Anchor, Draft, Preview};
@@ -88,9 +89,9 @@ pub struct Shaped {
     /// One outline per glyph drawn; `None` for a blank.
     pub(super) outlines: Vec<Option<Path>>,
     /// The caret positions: before each character, then after the last.
-    pub(super) stops: Vec<Pos2>,
+    pub(super) stops: Vec<PagePt>,
     /// One em along the run's own vertical.
-    pub(super) up: Vec2,
+    pub(super) up: PageVec,
     /// The run's ink.
     pub(super) ink: Color32,
     /// Each outline's ink, when the draft mixes looks; empty when every
@@ -105,7 +106,7 @@ pub struct Shaped {
     /// The page-space box `[x0, y0, x1, y1]` of the original glyphs the
     /// replacement covers, when the preview is spliced from a narrowed edit
     /// (`splice`); `None` blanks the whole body.
-    pub(super) blank: Option<[f32; 4]>,
+    pub(super) blank: Option<[f64; 4]>,
     /// Glyphs whose code reads back as no character, or as another one than
     /// the text holds there. Such a glyph draws some other shape, typically
     /// the font's `.notdef` square.
@@ -310,24 +311,24 @@ pub(super) fn shape(
     if outlines.skipped.is_some() {
         return Err(PreviewFallback::NoOutlines);
     }
-    let origin = |m: &[f64; 6]| Pos2::new(m[4] as f32, m[5] as f32);
-    let mut stops: Vec<Pos2> = preview.glyphs.iter().map(|g| origin(&g.matrix)).collect();
+    let origin = |m: &[f64; 6]| page_pt(m[4], m[5]);
+    let mut stops: Vec<PagePt> = preview.glyphs.iter().map(|g| origin(&g.matrix)).collect();
     let last = preview
         .glyphs
         .last()
         .ok_or(PreviewFallback::Unpaired)?
         .matrix;
-    let along = Vec2::new(last[0] as f32, last[1] as f32);
-    if along.length() <= f32::EPSILON {
+    let along = page_vec(last[0], last[1]);
+    if along.length() <= f64::from(f32::EPSILON) {
         return Err(PreviewFallback::Unpaired);
     }
     let unit = along.normalized();
     let from = origin(&last);
-    let [x0, y0, x1, y1] = preview.bbox.map(|v| v as f32);
+    let [x0, y0, x1, y1] = preview.bbox;
     let reach = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
         .into_iter()
-        .map(|(x, y)| (Pos2::new(x, y) - from).dot(unit))
-        .fold(0.0_f32, f32::max);
+        .map(|(x, y)| (page_pt(x, y) - from).dot(unit))
+        .fold(0.0, f64::max);
     stops.push(from + unit * reach);
     let unread = preview
         .glyphs
@@ -338,7 +339,7 @@ pub(super) fn shape(
     Ok(Shaped {
         outlines: outlines.glyphs,
         stops,
-        up: Vec2::new(last[2] as f32, last[3] as f32),
+        up: page_vec(last[2], last[3]),
         ink: colour(ink),
         inks: Vec::new(),
         invisible,
@@ -382,22 +383,24 @@ pub(super) fn colour(c: &PreviewColour) -> Color32 {
 pub(crate) fn page_to_screen(
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
     page: &pdfcer_model::page_tree::Page,
-) -> Option<[f32; 6]> {
-    let at = |x: f32, y: f32| {
-        pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x, y), page)
-            .map(|c| map.to_screen(c))
+) -> Option<[f64; 6]> {
+    let zoom = f64::from(map.zoom());
+    let at = |x: f64, y: f64| {
+        pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), page).map(|c| c.to_vec() * zoom)
     };
     let o = at(0.0, 0.0)?;
     let ex = at(1.0, 0.0)? - o;
     let ey = at(0.0, 1.0)? - o;
-    Some([ex.x, ex.y, ey.x, ey.y, o.x, o.y])
+    let (left, top) = map.page_min();
+    Some([ex.x, ex.y, ey.x, ey.y, left + o.x, top + o.y])
 }
 
 /// `q` through the affine `m` (as [`page_to_screen`] writes it).
-pub(crate) fn apply(m: &[f32; 6], q: Pos2) -> Pos2 {
+#[allow(clippy::cast_possible_truncation)]
+pub(crate) fn apply(m: &[f64; 6], q: PagePt) -> Pos2 {
     Pos2::new(
-        m[0] * q.x + m[2] * q.y + m[4],
-        m[1] * q.x + m[3] * q.y + m[5],
+        (m[0] * q.x + m[2] * q.y + m[4]) as f32,
+        (m[1] * q.x + m[3] * q.y + m[5]) as f32,
     )
 }
 
@@ -421,9 +424,9 @@ pub fn paint(
     let Some(m) = page_to_screen(p.map, page) else {
         return false;
     };
-    let [x0, y0, x1, y1] = shaped.bbox.map(|v| v as f32);
+    let [x0, y0, x1, y1] = shaped.bbox;
     let ink_box = egui::Rect::from_points(
-        &[(x0, y0), (x1, y0), (x0, y1), (x1, y1)].map(|(x, y)| apply(&m, Pos2::new(x, y))),
+        &[(x0, y0), (x1, y0), (x0, y1), (x1, y1)].map(|(x, y)| apply(&m, page_pt(x, y))),
     );
     let body = ink_box.union(covered).expand(1.0);
     let ppp = ctx.pixels_per_point();
@@ -440,11 +443,11 @@ pub fn paint(
     };
     let theme = egui_shell::theme::Theme::of(ctx);
     let painter = ui.painter();
-    let up = |at: Pos2, by: f32| apply(&m, at + shaped.up * by);
+    let up = |at: PagePt, by: f64| apply(&m, at + shaped.up * by);
 
     let white = shaped.blank.map_or(body, |[x0, y0, x1, y1]| {
         let held = egui::Rect::from_points(
-            &[(x0, y0), (x1, y0), (x0, y1), (x1, y1)].map(|(x, y)| apply(&m, Pos2::new(x, y))),
+            &[(x0, y0), (x1, y0), (x0, y1), (x1, y1)].map(|(x, y)| apply(&m, page_pt(x, y))),
         );
         ink_box.union(held).expand(1.0)
     });
@@ -454,7 +457,7 @@ pub fn paint(
         painter.rect_filled(white, 0.0, Color32::WHITE);
     }
     if let Some((from, to)) = super::caret::range(draft.mark, draft.caret) {
-        let em = shaped.up.length().max(f32::EPSILON);
+        let em = shaped.up.length().max(f64::from(f32::EPSILON));
         for i in from..to.min(shaped.stops.len() - 1) {
             let (a, b) = (shaped.stops[i], shaped.stops[i + 1]);
             // Two stops on different lines bound no selected ink.
@@ -501,7 +504,7 @@ pub fn paint(
         ctx,
         super::hit::Layout {
             body,
-            body_canvas: egui::Rect::from_two_pos(p.map.to_page(body.min), p.map.to_page(body.max)),
+            body_canvas: p.map.rect_to_page(body),
             caret: super::hit::Caret::Stops(shaped.stops.iter().map(|s| apply(&m, *s)).collect()),
         },
     );
@@ -513,7 +516,7 @@ pub fn paint(
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn ink_texture(
     ctx: &egui::Context,
-    m: &[f32; 6],
+    m: &[f64; 6],
     shaped: &Shaped,
     colour: Color32,
     body: egui::Rect,
@@ -555,7 +558,7 @@ fn ink_texture(
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub(crate) fn fill_paths<'a>(
     paths: impl IntoIterator<Item = (&'a Path, Color32)>,
-    m: &[f32; 6],
+    m: &[f64; 6],
     body: egui::Rect,
     ppp: f32,
 ) -> Option<egui::ColorImage> {
@@ -564,13 +567,14 @@ pub(crate) fn fill_paths<'a>(
         (body.height() * ppp).ceil().max(1.0) as u32,
     );
     let mut pixmap = tiny_skia::Pixmap::new(w, h)?;
+    let scale = f64::from(ppp);
     let to_pixels = tiny_skia::Transform::from_row(
-        m[0] * ppp,
-        m[1] * ppp,
-        m[2] * ppp,
-        m[3] * ppp,
-        (m[4] - body.min.x) * ppp,
-        (m[5] - body.min.y) * ppp,
+        (m[0] * scale) as f32,
+        (m[1] * scale) as f32,
+        (m[2] * scale) as f32,
+        (m[3] * scale) as f32,
+        ((m[4] - f64::from(body.min.x)) * scale) as f32,
+        ((m[5] - f64::from(body.min.y)) * scale) as f32,
     );
     let mut paint = tiny_skia::Paint {
         anti_alias: true,

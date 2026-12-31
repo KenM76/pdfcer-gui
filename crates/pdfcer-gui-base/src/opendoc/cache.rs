@@ -820,7 +820,10 @@ mod tests {
         doc.refresh_content_generation();
         let everything = |doc: &crate::opendoc::OpenDoc| {
             let p = doc.page_objects().expect("page 0");
-            let all = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1.0e5, 1.0e5));
+            let all = pdfcer_gui_foundation::pagespace::PageRect::from_min_max(
+                (0.0, 0.0).into(),
+                (1.0e5, 1.0e5).into(),
+            );
             p.hit_test_rect(0, all, MarqueeMode::Touched, FormMarquee::Exclude)
                 .len()
         };

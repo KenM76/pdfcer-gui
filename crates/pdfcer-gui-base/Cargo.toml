@@ -126,7 +126,6 @@ pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-feat
 # and output-intent types.
 pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-edit-error.workspace = true
-pdfcer-encrypt.workspace = true
 pdfcer-metadata.workspace = true
 pdfcer-pageops.workspace = true
 pdfcer-session.workspace = true

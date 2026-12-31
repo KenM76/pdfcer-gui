@@ -17,6 +17,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-commandtext = { path = "../pdfcer-gui-commandtext" }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
@@ -36,6 +37,7 @@ pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
 pdfcer-gui-prepress = { path = "../pdfcer-gui-prepress" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
 pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
 pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }

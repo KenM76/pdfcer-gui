@@ -19,6 +19,8 @@ egui.workspace = true
 # egui-shell: the ribbon's `Tab`, `Group` and `Item`, and the `LayoutDocument`
 # the dock file holds.
 egui-shell.workspace = true
+# pdfcer-gui-commandtext: the Security tab's group captions.
+pdfcer-gui-commandtext = { path = "../pdfcer-gui-commandtext" }
 # pdfcer-gui-icons: the rail's, the menus' and the Recent list's glyphs.
 pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
 # pdfcer-gui-prefs: the shortcut and paste-chord preferences the manifest's keys follow.

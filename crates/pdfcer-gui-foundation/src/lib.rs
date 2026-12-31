@@ -35,6 +35,12 @@ pub mod foldeach;
 /// A canvas rectangle as fractions of its page; the application fills it.
 pub mod pagefracs;
 
+/// A point, a displacement and a box on a page, in `f64`.
+pub mod pagespace;
+
+// Screen lines and boxes whose ends are far outside the window.
+pub mod farlines;
+
 /// **The one length-conversion table for this program.**
 ///
 /// Points to millimetres, inches, metres or any other engine [`Unit`], and

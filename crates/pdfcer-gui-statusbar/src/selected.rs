@@ -94,7 +94,7 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
             // lists, so this call does not branch.
             let size = provider
                 .bounds(page, first)
-                .map(|r| (r.width(), r.height()));
+                .map(|r| (r.width() as f32, r.height() as f32));
             Some(match (size, nesting) {
                 (Some((w, h)), None) => t::selection_one(kind, w, h),
                 (None, None) => t::selection_one_unsized(kind),

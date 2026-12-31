@@ -15,10 +15,10 @@ use egui::{Sense, TextureHandle, Ui};
 use pdfcer_3d::Bounds;
 use pdfcer_gui_icons::Icon;
 
-use crate::assembly::Assembled;
 use crate::text::panels::models as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::editactions::AttachmentAction;
+use pdfcer_gui_modelfile::assembly::Assembled;
 use pdfcer_threed::{ThreeDArtwork, ThreeDLighting, ThreeDSavedView};
 
 use crate::{

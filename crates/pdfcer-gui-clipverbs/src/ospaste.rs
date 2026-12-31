@@ -142,7 +142,9 @@ pub fn target_at(
     let sheet = doc.pages.get(page)?;
     let at = frame
         .and_then(|f| {
-            let canvas = pdfcer_gui_canvas::zoom::anchor_point(at, &f);
+            let canvas = f
+                .map
+                .to_page(pdfcer_gui_canvas::zoom::held_screen_point(at, &f));
             pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, sheet)
         })
         .map_or_else(
@@ -150,7 +152,7 @@ pub fn target_at(
                 let b = sheet.crop_box;
                 ((b.llx + b.urx) / 2.0, (b.lly + b.ury) / 2.0)
             },
-            |p| (f64::from(p.x), f64::from(p.y)),
+            pdfcer_gui_foundation::pagespace::PagePt::tuple,
         );
     Some((page, at, sheet.crop_box))
 }
@@ -246,7 +248,7 @@ fn selected_push_button(status: &Status) -> Option<(String, usize)> {
     form.fields
         .iter()
         .find(|f| f.fully_qualified_name == selected.field)
-        .filter(|f| pdfcer_gui_properties::buttonicon::is_push_button(f))
+        .filter(|f| pdfcer_gui_fieldprops::buttonicon::is_push_button(f))
         .map(|_| (selected.field.clone(), selected.widget))
 }
 
@@ -268,7 +270,7 @@ fn button_icon(
             field,
             widget,
             edit: pdfcer_forms::verbs::widget_edit_types::WidgetEdit::new().with_button_icon(image),
-            touched: pdfcer_gui_properties::text::panels::buttonicon::touched_icon(),
+            touched: pdfcer_gui_fieldprops::text::panels::buttonicon::touched_icon(),
         }
         .into(),
     );

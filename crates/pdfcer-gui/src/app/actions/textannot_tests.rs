@@ -64,7 +64,7 @@ fn select(doc: &mut crate::app::state::OpenDoc, id: pdfcer_model::object::ObjId)
             subtype: "Stamp".to_owned(),
             locked: false,
         },
-        outline: egui::Rect::NOTHING,
+        outline: egui::Rect::NOTHING.into(),
         oriented: None,
     });
 }

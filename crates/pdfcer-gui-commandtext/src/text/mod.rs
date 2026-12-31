@@ -37,9 +37,11 @@ pub use region::*;
 
 mod edit;
 mod pages;
+mod security;
 mod tools;
 pub use edit::*;
 pub use pages::*;
+pub use security::*;
 pub use tools::*;
 
 // ===========================================================================

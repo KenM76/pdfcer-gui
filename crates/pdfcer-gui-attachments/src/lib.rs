@@ -3,8 +3,8 @@
 //! The verbs behind the Attachments panel: attach, paste, remove and save out
 //! an embedded file; insert, save, mesh and re-poster a 3D model. Every edit
 //! goes through the app's funnel ([`Host::edit`]); the pickers and the draw
-//! layer are the app's too. `pdfcer-gui` re-exports [`attachments`] and
-//! [`models`] at `app::actions` and fills [`Host`] once, in
+//! layer are the app's too. `pdfcer-gui` re-exports [`attachments`]
+//! at `app::actions` and fills [`Host`] once, in
 //! `app::actions::attaching`. [`dialogs`] holds the 3D model windows.
 //!
 //! Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.

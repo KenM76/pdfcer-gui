@@ -13,11 +13,10 @@
 //! is applied above this module in [`crate::dragroute`], so all four
 //! verbs on that fork receive one already-constrained delta from one filter.
 
-use egui::Rect;
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
@@ -29,20 +28,20 @@ const TRACE: &str = "widget-drag";
 pub struct Frame {
     /// The pointer's travel since the press, in canvas space, already
     /// constrained by Shift if it is held.
-    pub delta: egui::Vec2,
+    pub delta: PageVec,
     /// Where the gesture is.
     pub phase: Phase,
 }
 
 /// The selected widget's box, in canvas space, when one is draggable.
 #[must_use]
-pub fn grab_box(ctx: &egui::Context, doc: &OpenDoc, map: &PageMapping) -> Option<Rect> {
+pub fn grab_box(ctx: &egui::Context, doc: &OpenDoc) -> Option<PageRect> {
     let selected = doc.selected_field.as_ref()?;
     let placed = pdfcer_gui_forms::canvas::placed(ctx, doc);
     let target = placed.targets.iter().find(|t| {
         t.page == selected.page && t.field == selected.field && t.widget == selected.widget
     })?;
-    Some(map.rect_to_screen(target.rect))
+    Some(target.rect)
 }
 
 /// Drive one frame of the drag.
@@ -51,7 +50,7 @@ pub fn drag(
     ctx: &egui::Context,
     doc: &OpenDoc,
     actions: &mut Vec<Action>,
-) -> Option<Rect> {
+) -> Option<PageRect> {
     let selected = doc.selected_field.as_ref()?;
     let placed = pdfcer_gui_forms::canvas::placed(ctx, doc);
     let target = placed.targets.iter().find(|t| {
@@ -67,7 +66,7 @@ pub fn drag(
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(
-            "{TRACE} field={} widget={} dx={:.3} dy={:.3}",
+            "{TRACE} field={} widget={} dx={:.9} dy={:.9}",
             selected.field, selected.widget, d.dx, d.dy
         )
     });

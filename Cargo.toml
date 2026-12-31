@@ -110,6 +110,8 @@ members = [
     "crates/pdfcer-gui-forms",
     # pdfcer-gui-properties — the Properties panel's selection sections.
     "crates/pdfcer-gui-properties",
+    # pdfcer-gui-fieldprops — the Properties panel's form-field sections.
+    "crates/pdfcer-gui-fieldprops",
     # pdfcer-gui-textedit — the on-canvas text editor.
     "crates/pdfcer-gui-textedit",
     # pdfcer-gui-measure — the measure tools and ce dimensions.
@@ -189,6 +191,10 @@ members = [
     "crates/pdfcer-gui-printlayout",
     # pdfcer-gui-fontembed — the Embed fonts and Unembed fonts windows; above base.
     "crates/pdfcer-gui-fontembed",
+    # pdfcer-gui-protect — Encrypt and Permissions: a document's password and what it allows; above base.
+    "crates/pdfcer-gui-protect",
+    # pdfcer-gui-modelfile — PRC models assembled into meshes, glTF converted to PRC; above base, below the 3D viewer.
+    "crates/pdfcer-gui-modelfile",
     # pdfcer-gui-privacy — Remove metadata, Purge passwords and the weak-encryption notices; above base.
     "crates/pdfcer-gui-privacy",
     # pdfcer-gui-rulers — the canvas rulers and guides; above base, below the canvas.

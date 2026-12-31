@@ -21,17 +21,19 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/viewgeometry.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt};
+
 /// The scroll offset a middle-drag pan should move to, clamped to what the
 /// canvas can actually show.
 #[must_use]
 pub fn pan_offset(
-    last: (f32, f32),
-    pan: (f32, f32),
-    display: (f32, f32),
-    viewport: (f32, f32),
-    overhang: (f32, f32),
-) -> (f32, f32) {
-    fn axis(last: f32, pan: f32, d: f32, v: f32, over: f32) -> f32 {
+    last: (f64, f64),
+    pan: (f64, f64),
+    display: (f64, f64),
+    viewport: (f64, f64),
+    overhang: (f64, f64),
+) -> (f64, f64) {
+    fn axis(last: f64, pan: f64, d: f64, v: f64, over: f64) -> f64 {
         if !(last.is_finite() && pan.is_finite() && d.is_finite() && v.is_finite()) {
             return last;
         }
@@ -48,7 +50,7 @@ pub fn pan_offset(
 ///
 #[must_use]
 #[doc(hidden)]
-pub fn margin(display: f32, viewport: f32) -> f32 {
+pub fn margin(display: f64, viewport: f64) -> f64 {
     (display.max(viewport) - display) / 2.0
 }
 
@@ -56,7 +58,7 @@ pub fn margin(display: f32, viewport: f32) -> f32 {
 /// a page corner at the screen's centre, a whole one puts it at the opposite
 /// corner, and the operator asked for the second.
 #[doc(hidden)]
-pub const PASTEBOARD_FRACTION: f32 = 1.0;
+pub const PASTEBOARD_FRACTION: f64 = 1.0;
 
 /// **The band of the strip the pasteboard must always leave on screen**,
 /// in logical points, at every zoom and on both axes.
@@ -122,11 +124,11 @@ pub const PASTEBOARD_FRACTION: f32 = 1.0;
 ///
 /// See [`sheet_sliver`] for what happens on a canvas smaller than 64 pt.
 #[doc(hidden)]
-pub const MIN_SHEET_ON_SCREEN: f32 = 32.0;
+pub const MIN_SHEET_ON_SCREEN: f64 = 32.0;
 
 /// The sliver [`pasteboard`] actually reserves for a given viewport.
 #[must_use]
-fn sheet_sliver(viewport: f32) -> f32 {
+fn sheet_sliver(viewport: f64) -> f64 {
     MIN_SHEET_ON_SCREEN.min(viewport / 2.0)
 }
 
@@ -186,7 +188,7 @@ fn sheet_sliver(viewport: f32) -> f32 {
 /// rather than propagated, on the same rule.
 #[must_use]
 #[doc(hidden)]
-pub fn pasteboard(viewport: f32, overhang: f32) -> f32 {
+pub fn pasteboard(viewport: f64, overhang: f64) -> f64 {
     if !(viewport.is_finite() && viewport > 0.0) {
         return 0.0;
     }
@@ -199,7 +201,7 @@ pub fn pasteboard(viewport: f32, overhang: f32) -> f32 {
     // [`MIN_SHEET_ON_SCREEN`].
     let base = (viewport * PASTEBOARD_FRACTION - sheet_sliver(viewport)).max(0.0);
     if overhang.is_finite() && overhang > 0.0 {
-        let cap = crate::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT / 4.0;
+        let cap = f64::from(crate::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT) / 4.0;
         base.max((overhang + viewport / 2.0).min(cap))
     } else {
         base
@@ -211,7 +213,7 @@ pub fn pasteboard(viewport: f32, overhang: f32) -> f32 {
 /// to be at every call site, back when the strip and the content were the
 /// same rectangle.
 #[must_use]
-pub fn content_extent(display: f32, viewport: f32, overhang: f32) -> f32 {
+pub fn content_extent(display: f64, viewport: f64, overhang: f64) -> f64 {
     let out = display.max(viewport) + 2.0 * pasteboard(viewport, overhang);
     if out.is_finite() {
         out
@@ -223,7 +225,7 @@ pub fn content_extent(display: f32, viewport: f32, overhang: f32) -> f32 {
 /// How far the **strip's** origin sits from the **content's**: the centring
 /// margin plus the pasteboard.
 #[must_use]
-pub fn strip_margin(display: f32, viewport: f32, overhang: f32) -> f32 {
+pub fn strip_margin(display: f64, viewport: f64, overhang: f64) -> f64 {
     margin(display, viewport) + pasteboard(viewport, overhang)
 }
 
@@ -271,7 +273,7 @@ pub fn strip_margin(display: f32, viewport: f32, overhang: f32) -> f32 {
 /// [`tests::the_strip_origin_is_the_plain_expression_wherever_that_expression_is_exact`]
 /// asserts.
 #[must_use]
-pub fn strip_origin_offset(display: f32, viewport: f32, avail: f32, overhang: f32) -> f32 {
+pub fn strip_origin_offset(display: f64, viewport: f64, avail: f64, overhang: f64) -> f64 {
     let content = content_extent(display, viewport, overhang);
     let out = if content >= avail {
         strip_margin(display, viewport, overhang)
@@ -285,7 +287,7 @@ pub fn strip_origin_offset(display: f32, viewport: f32, avail: f32, overhang: f3
 /// [`strip_to_scroll`], and the one every consumer that thinks in strip
 /// coordinates needs.
 #[must_use]
-pub fn scroll_to_strip(scroll: f32, strip: f32, viewport: f32, overhang: f32) -> f32 {
+pub fn scroll_to_strip(scroll: f64, strip: f64, viewport: f64, overhang: f64) -> f64 {
     let out = scroll - strip_margin(strip, viewport, overhang);
     if out.is_finite() { out } else { 0.0 }
 }
@@ -293,7 +295,7 @@ pub fn scroll_to_strip(scroll: f32, strip: f32, viewport: f32, overhang: f32) ->
 /// Convert a position in **strip space** into the **scroll offset** that puts
 /// it at the viewport's top-left, clamped to what can be reached.
 #[must_use]
-pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) -> f32 {
+pub fn strip_to_scroll(in_strip: f64, strip: f64, viewport: f64, overhang: f64) -> f64 {
     let out = in_strip + strip_margin(strip, viewport, overhang);
     if out.is_finite() {
         out.clamp(
@@ -313,7 +315,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// cannot be handed the wrong one of the two.
 ///
 /// The "strip origin" meant here is the quantity [`scroll_to_strip`] produces
-/// and `pdfcer_gui_canvas::deep::visible_in_strip` produces at the other tier:
+/// and the canvas's deep tier derives from its anchor:
 /// **where the viewport's top-left sits, expressed in strip space.** Negative
 /// means the viewport starts before the strip does, which is what the
 /// pasteboard is for.
@@ -325,7 +327,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// egui's own `ScrollArea` clamps the offset to `[0, content − viewport]` and
 /// [`strip_to_scroll`] states the same clamp where the shell needs to predict
 /// it. Above the threshold the scroll offset is forced to zero and
-/// `pdfcer_gui_canvas::deep::strip_placement` places the strip straight from the
+/// the canvas places the strip straight from the
 /// `f64` anchor, **so the clamp simply stopped existing.** Nothing else
 /// changed; the guard was never written because below the threshold it was not
 /// the shell's to write.
@@ -405,7 +407,7 @@ pub fn strip_to_scroll(in_strip: f32, strip: f32, viewport: f32, overhang: f32) 
 /// every other function here gives for a frame measured before layout, and the
 /// one placement that needs no history.
 #[must_use]
-pub fn visible_origin_range(strip: f32, viewport: f32, overhang: f32) -> (f32, f32) {
+pub fn visible_origin_range(strip: f64, viewport: f64, overhang: f64) -> (f64, f64) {
     let pad = strip_margin(strip, viewport, overhang);
     let lo = -pad;
     let hi = content_extent(strip, viewport, overhang) - viewport - pad;
@@ -431,12 +433,12 @@ pub fn visible_origin_range(strip: f32, viewport: f32, overhang: f32) -> (f32, f
 /// silently claim the anchor was visible when it was not.
 #[must_use]
 pub fn anchor_screen_pos(
-    anchor_frac: (f32, f32),
-    offset: (f32, f32),
-    display: (f32, f32),
-    viewport: (f32, f32),
-) -> (f32, f32) {
-    fn axis(u: f32, off: f32, d: f32, v: f32) -> f32 {
+    anchor_frac: (f64, f64),
+    offset: (f64, f64),
+    display: (f64, f64),
+    viewport: (f64, f64),
+) -> (f64, f64) {
+    fn axis(u: f64, off: f64, d: f64, v: f64) -> f64 {
         margin(d, v) + u * d - off
     }
     (
@@ -502,8 +504,8 @@ pub fn anchor_screen_pos(
 /// the next resize would then *move* the page to make that claim come out
 /// right.
 #[must_use]
-pub fn centred_frac(offset: (f32, f32), display: (f32, f32), viewport: (f32, f32)) -> (f32, f32) {
-    fn axis(off: f32, d: f32, v: f32) -> f32 {
+pub fn centred_frac(offset: (f64, f64), display: (f64, f64), viewport: (f64, f64)) -> (f64, f64) {
+    fn axis(off: f64, d: f64, v: f64) -> f64 {
         let u = (off + v / 2.0 - margin(d, v)) / d;
         if u.is_finite() { u } else { 0.5 }
     }
@@ -518,12 +520,12 @@ pub fn centred_frac(offset: (f32, f32), display: (f32, f32), viewport: (f32, f32
 /// `target`.
 #[must_use]
 pub fn offset_holding_anchor_at(
-    anchor_frac: (f32, f32),
-    target: (f32, f32),
-    display: (f32, f32),
-    viewport: (f32, f32),
-) -> (f32, f32) {
-    fn axis(u: f32, target: f32, d: f32, v: f32) -> f32 {
+    anchor_frac: (f64, f64),
+    target: (f64, f64),
+    display: (f64, f64),
+    viewport: (f64, f64),
+) -> (f64, f64) {
+    fn axis(u: f64, target: f64, d: f64, v: f64) -> f64 {
         let off = margin(d, v) + u * d - target;
         if off.is_finite() { off } else { 0.0 }
     }
@@ -562,13 +564,6 @@ pub fn offset_holding_anchor_at(
 // proves it the only way that matters: by asserting that a page point lands at
 // the same screen position measured either way.
 //
-// One consequence is worth naming rather than discovering. `zoom_anchor_offset`
-// clamps its answer to *the page's own* scroll range before the conversion
-// back, so under a continuous mode an anchored zoom cannot scroll further than
-// the current page's own extent in a single step. That is the same behaviour
-// single-page mode has always had — the clamp is what stops an anchor near an
-// edge from scrolling blank space into view — and applying it per page keeps
-// a zoom about the cursor from throwing the operator onto a different sheet.
 
 /// **The page-local offset, MEASURED from where the page was actually drawn.**
 ///
@@ -588,7 +583,7 @@ pub fn offset_holding_anchor_at(
 /// the `offset_before` of the next zoom, so every frame spent at deep zoom
 /// recorded a fictitious "before". Nothing went wrong while the tier held —
 /// the deep branch does not consult it — but the moment a zoom-out crossed
-/// back, [`zoom_anchor_offset`] solved against it and put the page's **origin**
+/// back, the zoom-anchor solve solved against it and put the page's **origin**
 /// under the pointer. Driven, 2026-08-24: descending through the boundary at
 /// 1,185,799 % moved the page point under the viewport centre from
 /// (791.93, 1152.34) to **(−0.02, −0.03)** — the corner of the sheet, with
@@ -629,12 +624,12 @@ pub fn offset_holding_anchor_at(
 /// safe fiction when the true answer is unrepresentable.
 #[must_use]
 pub fn offset_from_drawn(
-    page_min: (f32, f32),
-    viewport_min: (f32, f32),
-    display: (f32, f32),
-    viewport: (f32, f32),
-) -> (f32, f32) {
-    fn axis(page_min: f32, viewport_min: f32, display: f32, viewport: f32) -> f32 {
+    page_min: (f64, f64),
+    viewport_min: (f64, f64),
+    display: (f64, f64),
+    viewport: (f64, f64),
+) -> (f64, f64) {
+    fn axis(page_min: f64, viewport_min: f64, display: f64, viewport: f64) -> f64 {
         let out = margin(display, viewport) - (page_min - viewport_min);
         if out.is_finite() { out } else { 0.0 }
     }
@@ -648,11 +643,11 @@ pub fn offset_from_drawn(
 #[must_use]
 pub fn fit_placement_offset(
     pinned: (bool, bool),
-    current: (f32, f32),
-    display: (f32, f32),
-    viewport: (f32, f32),
-) -> (f32, f32) {
-    fn axis(pinned: bool, current: f32, display: f32, viewport: f32) -> f32 {
+    current: (f64, f64),
+    display: (f64, f64),
+    viewport: (f64, f64),
+) -> (f64, f64) {
+    fn axis(pinned: bool, current: f64, display: f64, viewport: f64) -> f64 {
         if pinned || !current.is_finite() {
             return 0.0;
         }
@@ -667,14 +662,14 @@ pub fn fit_placement_offset(
 /// **Strip offset → the offset a single-page solve expects.**
 #[must_use]
 pub fn page_local_offset(
-    strip_offset: (f32, f32),
-    page_origin: (f32, f32),
-    strip: (f32, f32),
-    page_display: (f32, f32),
-    viewport: (f32, f32),
-    overhang: (f32, f32),
-) -> (f32, f32) {
-    fn axis(off: f32, origin: f32, strip: f32, page: f32, v: f32, over: f32) -> f32 {
+    strip_offset: (f64, f64),
+    page_origin: (f64, f64),
+    strip: (f64, f64),
+    page_display: (f64, f64),
+    viewport: (f64, f64),
+    overhang: (f64, f64),
+) -> (f64, f64) {
+    fn axis(off: f64, origin: f64, strip: f64, page: f64, v: f64, over: f64) -> f64 {
         let out = off - origin - strip_margin(strip, v, over) + margin(page, v);
         if out.is_finite() { out } else { 0.0 }
     }
@@ -701,14 +696,14 @@ pub fn page_local_offset(
 /// **The exact inverse of [`page_local_offset`]: back to a strip offset.**
 #[must_use]
 pub fn strip_offset(
-    page_local: (f32, f32),
-    page_origin: (f32, f32),
-    strip: (f32, f32),
-    page_display: (f32, f32),
-    viewport: (f32, f32),
-    overhang: (f32, f32),
-) -> (f32, f32) {
-    fn axis(off: f32, origin: f32, strip: f32, page: f32, v: f32, over: f32) -> f32 {
+    page_local: (f64, f64),
+    page_origin: (f64, f64),
+    strip: (f64, f64),
+    page_display: (f64, f64),
+    viewport: (f64, f64),
+    overhang: (f64, f64),
+) -> (f64, f64) {
+    fn axis(off: f64, origin: f64, strip: f64, page: f64, v: f64, over: f64) -> f64 {
         let out = off + origin + strip_margin(strip, v, over) - margin(page, v);
         if out.is_finite() {
             out.clamp(0.0, (content_extent(strip, v, over) - v).max(0.0))
@@ -736,140 +731,34 @@ pub fn strip_offset(
     )
 }
 
-/// Where the canvas must be scrolled to so the page point under the pointer
-/// stays under the pointer across a zoom step — "zoom to cursor".
-///
-/// # Why this exists
-///
-///
-/// # The geometry
-///
-/// The page is drawn at `display` pixels inside a scroll-area content box of
-/// `outer = max(display, viewport)` — the `max` is what lets the area still
-/// scroll when the page is bigger AND centre the page when it is smaller (see
-/// the reservation comment in [`super::show`]). So the page's top-left sits at
-/// `margin = (outer - display) / 2` in content coordinates, and a point at
-/// fraction `anchor_frac` of the page appears on screen at
-///
-/// ```text
-///     screen = viewport_origin + margin + anchor_frac * display - offset
-/// ```
-///
-/// Holding `screen` fixed across the step and solving for the new offset gives
-///
-/// ```text
-///     offset₁ = offset₀ + anchor_frac * (display₁ - display₀) + (margin₁ - margin₀)
-/// ```
-///
-/// which needs no knowledge of where the viewport is on screen — only sizes.
-/// The margin term is not a refinement: while the page is smaller than the
-/// viewport the offset is pinned at zero and *all* of the movement is the
-/// margin shrinking, so dropping it would make zoom-to-cursor do nothing at
-/// precisely the "fit page" zoom an operator starts from.
-///
-/// # Contract
-///
-/// - `anchor_frac` is the pointer's position as a fraction of the page's drawn
-///   size, `(pointer - page_top_left) / display₀`. Values outside `0..=1` are
-///   meaningful (the pointer may be in the centring margin) and are not clamped.
-/// - The result is clamped to the scrollable range `0 ..= max(0, display₁ -
-///   viewport)`, so a caller may hand it straight to `ScrollArea::scroll_offset`
-///   without producing an offset the area would fight back against.
-/// - Non-finite inputs yield `offset_before` unchanged: refusing to move is the
-///   only safe answer, since a NaN offset would blank the canvas.
-///
-/// # Expressed as "measure, then re-place", and why that is not a
-/// refactor for its own sake
-///
-/// The body below is literally *"find where the anchor is on screen
-/// ([`anchor_screen_pos`]), then find the offset that puts it back there at
-/// the new size ([`offset_holding_anchor_at`])"*, and the composition is
-/// algebraically identical to the closed form in the derivation above —
-/// [`tests::the_split_solve_is_the_closed_form_it_replaced`] asserts that
-/// against the original expression rather than trusting the algebra.
-///
-/// It is written this way because **zoom-to-region and zoom-to-selection need
-/// the same solve with a different target**: not "back where it was" but "at
-/// the centre of the viewport". With the two halves named, framing a rect is
-/// the *same arithmetic with one substitution* rather than a second solve
-/// living beside this one — and two independently-maintained scroll solves is
-/// how the discrete zoom commands ended up anchoring the page's top-left while
-/// the wheel anchored the cursor, which is the defect Phase 3.1 exists to fix.
-#[must_use]
-pub fn zoom_anchor_offset(
-    offset_before: (f32, f32),
-    display_before: (f32, f32),
-    display_after: (f32, f32),
-    viewport: (f32, f32),
-    anchor_frac: (f32, f32),
-) -> (f32, f32) {
-    let finite = [
-        offset_before.0,
-        offset_before.1,
-        display_before.0,
-        display_before.1,
-        display_after.0,
-        display_after.1,
-        viewport.0,
-        viewport.1,
-        anchor_frac.0,
-        anchor_frac.1,
-    ]
-    .iter()
-    .all(|f| f.is_finite());
-    if !finite {
-        return offset_before;
-    }
-
-    let held = anchor_screen_pos(anchor_frac, offset_before, display_before, viewport);
-    // RETURNED UNCLAMPED — `OPERATOR_REQUESTS.md` O24e.
-    //
-    //
-    //
-    // > *"if I am zoomed out to about page size, pan the cells to the center
-    // > of the screen, then start to zoom, the page snaps back to near the
-    // > center position."*
-    //
-    // Not "near" by accident: it is the centre, and it is the centre because
-    // zero page-local offset means the page sits centred in the pasteboard.
-    //
-    // The clamp is not gone, it has moved to the one place that can do it
-    // correctly. [`strip_offset`] already clamps to
-    // `content_extent(strip, v) - v` — the true range, pasteboard included —
-    // and it is the value actually handed to the `ScrollArea`. That is the
-    // division of labour this module's header states: *the raw solve is
-    // unclamped and the offset that reaches the widget is not*. Clamping
-    // here as well was a second clamp in the wrong space against the wrong
-    // extent, and the two were not equivalent the moment the pasteboard
-    // existed.
-    offset_holding_anchor_at(anchor_frac, held, display_after, viewport)
-}
-
 /// **A PDF-space rectangle as a canvas-space one**, for a `/FitR` destination.
 #[must_use]
 pub fn pdf_rect_to_canvas(
     rect: (f64, f64, f64, f64),
     page: &pdfcer_model::page_tree::Page,
-) -> Option<egui::Rect> {
+) -> Option<PageRect> {
     let (left, bottom, right, top) = rect;
-    let a = crate::viewer::pdf_space_to_canvas(egui::pos2(left as f32, bottom as f32), page)?;
-    let b = crate::viewer::pdf_space_to_canvas(egui::pos2(right as f32, top as f32), page)?;
+    let a = crate::viewer::pdf_space_to_canvas(page_pt(left, bottom), page)?;
+    let b = crate::viewer::pdf_space_to_canvas(page_pt(right, top), page)?;
     // `from_two_pos` rather than `from_min_max`: the y flip means the corner
     // that was the bottom is now the larger y, and a rect built from a min that
     // is not minimal is empty rather than wrong-looking.
-    Some(egui::Rect::from_two_pos(a, b))
+    Some(PageRect::from_two_pos(a, b))
 }
 
 /// A canvas-space point as a fraction of the page's drawn size — the form
 /// a zoom anchor carries.
 #[must_use]
-pub fn frac_of(point: egui::Pos2, extent: (f32, f32)) -> (f32, f32) {
-    fn axis(v: f32, extent: f32) -> f32 {
+pub fn frac_of(point: PagePt, extent: (f32, f32)) -> (f64, f64) {
+    fn axis(v: f64, extent: f64) -> f64 {
         if extent.is_finite() && extent > 0.0 && v.is_finite() {
             v / extent
         } else {
             0.5
         }
     }
-    (axis(point.x, extent.0), axis(point.y, extent.1))
+    (
+        axis(point.x, extent.0.into()),
+        axis(point.y, extent.1.into()),
+    )
 }

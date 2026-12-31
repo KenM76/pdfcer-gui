@@ -100,7 +100,7 @@ fn every_rectangle_kind_is_normalised_in_all_four_drag_directions() {
                 Some(MarkupSpec::Square { rect, .. } | MarkupSpec::Circle { rect, .. }) => rect,
                 Some(MarkupSpec::TextMarkup { quads, .. }) => {
                     assert_eq!(quads.len(), 1, "a highlight authors exactly one quad");
-                    PageRect::from_corners(100.0, 200.0, 300.0, 500.0)
+                    pdfcer_model::page_tree::Rect::from_corners(100.0, 200.0, 300.0, 500.0)
                 }
                 other => panic!("{kind:?} authored {other:?}"),
             };
@@ -520,8 +520,10 @@ fn the_preview_stroke_is_the_pen_width_at_this_zoom() {
     let widths: Vec<f32> = [0.1_f32, 1.0, 8.0]
         .iter()
         .map(|&zoom| {
-            let rect =
-                egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(extent.0 * zoom, extent.1 * zoom));
+            let rect = egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(extent.0 * zoom, extent.1 * zoom),
+            );
             pen_px(&PageMapping::new(rect, extent, zoom), pen::Pen::default())
         })
         .collect();

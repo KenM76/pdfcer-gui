@@ -34,6 +34,7 @@ use pdfcer_gui_base::opendoc::{
     OpenDoc,
     fixtures::{FOUR_PAGES, ROTATED_TEXT, open_fixture, open_local_fixture},
 };
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 
 /// Run `body` against page 0 of a fixture, with the real extraction.
 fn on_page<R>(body: impl FnOnce(&PageContext<'_>) -> R) -> R {
@@ -52,7 +53,7 @@ fn on_rotated_page<R>(body: impl FnOnce(&PageContext<'_>) -> R) -> R {
 }
 
 /// The canvas point on a rotated string, `fraction` of the way along it.
-fn on_string(ctx: &PageContext<'_>, word: &str, fraction: f32) -> Pos2 {
+fn on_string(ctx: &PageContext<'_>, word: &str, fraction: f64) -> PagePt {
     let model = pdfcer_core::text_edit::EditableTextModel::recognize(
         ctx.text,
         &pdfcer_core::text_edit::BlockRecognitionOptions::default(),
@@ -88,16 +89,25 @@ fn on_string(ctx: &PageContext<'_>, word: &str, fraction: f32) -> Pos2 {
     // coordinate that lands past the end is symptom-identical to a hit test
     // that is broken, and that confusion has already cost this project one
     // retracted defect.
-    let dir = line.direction;
-    let span = (last.x - first.x, last.y - first.y);
-    let length = span.0.mul_add(dir.0, span.1 * dir.1) + last.advance;
+    let dir = (f64::from(line.direction.0), f64::from(line.direction.1));
+    let span = (
+        f64::from(last.x) - f64::from(first.x),
+        f64::from(last.y) - f64::from(first.y),
+    );
+    let length = span.0.mul_add(dir.0, span.1 * dir.1) + f64::from(last.advance);
     let along = fraction * length;
     // A quarter of the size off the baseline, towards the ascender, which
     // is where the ink is.
     let up = (-dir.1, dir.0);
-    let pdf = egui::pos2(
-        along.mul_add(dir.0, (first.size * 0.25).mul_add(up.0, first.x)),
-        along.mul_add(dir.1, (first.size * 0.25).mul_add(up.1, first.y)),
+    let pdf = page_pt(
+        along.mul_add(
+            dir.0,
+            (f64::from(first.size) * 0.25).mul_add(up.0, first.x.into()),
+        ),
+        along.mul_add(
+            dir.1,
+            (f64::from(first.size) * 0.25).mul_add(up.1, first.y.into()),
+        ),
     );
     pdfcer_gui_base::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
 }
@@ -263,15 +273,14 @@ fn the_cursor_is_told_which_way_the_text_under_it_runs() {
 
         // Ordinary text needs no answer, and blank paper must not be given one.
         let on_horizontal =
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(80.0, 703.0), ctx.page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(80.0, 703.0), ctx.page)
                 .expect("a real page projects");
         assert!(
             tilt_at(ctx, on_horizontal).is_none(),
             "horizontal text asked the cursor to turn"
         );
-        let blank =
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(400.0, 310.0), ctx.page)
-                .expect("a real page projects");
+        let blank = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(400.0, 310.0), ctx.page)
+            .expect("a real page projects");
         assert!(
             tilt_at(ctx, blank).is_none(),
             "blank paper asked the cursor to turn"
@@ -296,7 +305,7 @@ fn a_skewed_band_is_marked_as_a_parallelogram() {
 }
 
 /// The canvas point at the centre of the first glyph the page draws.
-fn first_glyph_centre(ctx: &PageContext<'_>) -> Pos2 {
+fn first_glyph_centre(ctx: &PageContext<'_>) -> PagePt {
     let run = ctx
         .text
         .runs
@@ -304,7 +313,7 @@ fn first_glyph_centre(ctx: &PageContext<'_>) -> Pos2 {
         .find(|r| !r.glyphs.is_empty())
         .expect("the fixture's page draws glyphs");
     let g = run.glyphs.first().expect("checked non-empty");
-    let pdf = egui::pos2(g.x + g.advance / 2.0, g.y + g.size * 0.25);
+    let pdf = page_pt((g.x + g.advance / 2.0).into(), (g.y + g.size * 0.25).into());
     pdfcer_gui_base::viewer::pdf_space_to_canvas(pdf, ctx.page).expect("a real page projects")
 }
 
@@ -350,8 +359,8 @@ fn every_painted_box_has_the_page_space_quad_a_markup_would_use() {
                 "a degenerate quad marks nothing: {quad:?}"
             );
             assert!(
-                (f64::from(canvas.width()) - quad_width).abs() < 1.0
-                    || (f64::from(canvas.height()) - quad_width).abs() < 1.0,
+                (canvas.width() - quad_width).abs() < 1.0
+                    || (canvas.height() - quad_width).abs() < 1.0,
                 "the painted box {canvas:?} and the authored quad {quad:?} are not the \
                  same box"
             );
@@ -460,8 +469,8 @@ fn a_drag_selects_the_same_range_in_both_directions() {
         // Two points well inside the selection's own first box, so the drag
         // is known to be over glyphs rather than guessed to be.
         let box_ = all.quads[0];
-        let left = egui::pos2(box_.min.x + 1.0, box_.center().y);
-        let right = egui::pos2(box_.max.x - 1.0, box_.center().y);
+        let left = page_pt(box_.min.x + 1.0, box_.center().y);
+        let right = page_pt(box_.max.x - 1.0, box_.center().y);
 
         let forward = drag(ctx, left, right).expect("a drag across a line selects it");
         let backward = drag(ctx, right, left).expect("…and so does the same drag reversed");
@@ -482,10 +491,10 @@ fn shift_click_extends_from_the_anchor_and_needs_one() {
     on_page(|ctx| {
         let all = select_all(ctx).expect("the fixture's page has text");
         let box_ = all.quads[0];
-        let start = egui::pos2(box_.min.x + 1.0, box_.center().y);
-        let end = egui::pos2(box_.max.x - 1.0, box_.center().y);
+        let start = page_pt(box_.min.x + 1.0, box_.center().y);
+        let end = page_pt(box_.max.x - 1.0, box_.center().y);
 
-        let quarter = egui::pos2(box_.min.x + box_.width() / 4.0, box_.center().y);
+        let quarter = page_pt(box_.min.x + box_.width() / 4.0, box_.center().y);
         let seed = drag(ctx, start, quarter).expect("a quarter-line sweep selects glyphs");
         let extended = click(ctx, Some(&seed), end, true, false, false)
             .0
@@ -536,7 +545,7 @@ fn select_all_takes_every_character_on_the_page() {
 #[test]
 fn a_degenerate_drag_selects_nothing() {
     on_page(|ctx| {
-        let far = egui::pos2(-10_000.0, -10_000.0);
+        let far = page_pt(-10_000.0, -10_000.0);
         assert!(
             drag(ctx, far, far).is_none(),
             "a zero-length drag covers no glyphs, wherever it is"
@@ -558,8 +567,8 @@ fn a_degenerate_drag_selects_nothing() {
 fn overshooting_the_end_of_a_line_keeps_the_selection() {
     on_rotated_page(|ctx| {
         let from = on_string(ctx, "HORIZONTAL", 0.02);
-        for x in [170.0_f32, 200.0] {
-            let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(x, 703.0), ctx.page)
+        for x in [170.0_f64, 200.0] {
+            let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, 703.0), ctx.page)
                 .expect("a real page projects");
             assert!(
                 hit(&model(ctx), ctx, to).is_none(),
@@ -580,7 +589,7 @@ fn overshooting_the_end_of_a_line_keeps_the_selection() {
 fn the_clamp_finds_the_furthest_text_the_drag_passed_not_the_nearest() {
     on_rotated_page(|ctx| {
         let from = on_string(ctx, "HORIZONTAL", 0.02);
-        let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(580.0, 703.0), ctx.page)
+        let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(580.0, 703.0), ctx.page)
             .expect("a real page projects");
         assert!(hit(&model(ctx), ctx, to).is_none());
         let swept = drag(ctx, from, to).expect("the sweep cancelled itself");
@@ -597,8 +606,8 @@ fn the_clamp_finds_the_furthest_text_the_drag_passed_not_the_nearest() {
 #[test]
 fn a_sweep_begun_off_the_text_still_selects_nothing() {
     on_rotated_page(|ctx| {
-        let blank = |x: f32, y: f32| {
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(x, y), ctx.page)
+        let blank = |x: f64, y: f64| {
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), ctx.page)
                 .expect("a real page projects")
         };
         assert!(drag(ctx, blank(560.0, 60.0), blank(580.0, 60.0)).is_none());

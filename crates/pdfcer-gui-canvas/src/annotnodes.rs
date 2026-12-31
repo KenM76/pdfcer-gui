@@ -53,6 +53,7 @@
 use pdfcer_core::edit::EditSession;
 use pdfcer_dimension::verbs::VertexEdit;
 use pdfcer_edit_error::EditError;
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
@@ -174,7 +175,7 @@ pub fn geometry(doc: &OpenDoc, selection: &SelectionState) -> Option<Geometry> {
 /// Empty for every other selection, which is what lets both the painter and the
 /// hit test be one call with no branch of their own.
 #[must_use]
-pub fn nodes(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
+pub fn nodes(doc: &OpenDoc, selection: &SelectionState) -> Vec<PagePt> {
     let Some(shape) = geometry(doc, selection) else {
         return Vec::new();
     };
@@ -187,11 +188,7 @@ pub fn nodes(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
     shape
         .points
         .iter()
-        .filter_map(|p| {
-            #[allow(clippy::cast_possible_truncation)]
-            let as_pos = egui::Pos2::new(p.x as f32, p.y as f32);
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page)
-        })
+        .filter_map(|p| pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page))
         .collect()
 }
 
@@ -385,9 +382,9 @@ pub struct NodeFrame<'a> {
     /// Which node, sampled at the press.
     pub index: usize,
     /// Where the press landed, in **canvas** space — the grab point.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, in **canvas** space.
-    pub at: egui::Pos2,
+    pub at: PagePt,
     /// Draw, or commit.
     pub phase: Phase,
     /// The open document.
@@ -499,17 +496,11 @@ fn inner(frame: NodeFrame<'_>, actions: &mut Vec<Action>) -> Option<NodeDrag> {
 /// have moved anything.
 fn grabbed_position(
     old: Point,
-    from: egui::Pos2,
-    at: egui::Pos2,
+    from: PagePt,
+    at: PagePt,
     page: &pdfcer_model::page_tree::Page,
 ) -> Option<Point> {
-    let was = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-        #[allow(clippy::cast_possible_truncation)]
-        egui::Pos2::new(old.x as f32, old.y as f32),
-        page,
-    )?;
-    let free = pdfcer_gui_base::viewer::canvas_to_pdf_space(was + (at - from), page)?;
-    Some(Point::new(f64::from(free.x), f64::from(free.y)))
+    pdfcer_gui_measure::dimdrag::carried(old, at - from, page)
 }
 
 /// Everything the second half of a node drag needs, once the geometry and the

@@ -20,7 +20,6 @@ pub mod dialogs;
 pub use pdfcer_gui_filedialog as filedialog;
 // The system bars' insets, which eframe reports only on iOS.
 pub mod insets;
-pub use pdfcer_gui_base::protect;
 // The documents open last run, reopened on a host that ends the process.
 pub mod reopen;
 // Text an on-screen keyboard typed that the window system drops (Android).

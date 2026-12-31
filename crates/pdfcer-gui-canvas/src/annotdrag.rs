@@ -14,11 +14,10 @@
 //! delta from one filter. A second copy of that rule here is how two drags come
 //! to disagree about what Shift means.
 
-use egui::Rect;
-
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 use pdfcer_model::page_tree::Page;
 
 /// The trace line a committed move writes.
@@ -29,19 +28,27 @@ const TRACE: &str = "annot-drag";
 pub struct Frame {
     /// The pointer's travel since the press, in canvas space, already
     /// constrained by Shift if it is held.
-    pub delta: egui::Vec2,
+    pub delta: PageVec,
     /// Where the gesture is.
     pub phase: Phase,
 }
 
 /// Whether this selection is one this module moves, and its outline if so.
 #[must_use]
-fn eligible(selection: &SelectionState) -> Option<(pdfcer_model::object::ObjId, Rect)> {
+fn eligible(selection: &SelectionState) -> Option<(pdfcer_model::object::ObjId, PageRect)> {
     let annot = selection.annot()?;
     if annot.target.kind != AnnotKind::Markup || annot.target.locked {
         return None;
     }
     Some((annot.target.id, annot.outline))
+}
+
+/// The upright box [`grab_box`] fills, on the page.
+#[must_use]
+pub fn page_box(selection: &SelectionState) -> Option<PageRect> {
+    let (_, outline) = eligible(selection)?;
+    let turned = selection.annot().and_then(|a| a.oriented);
+    Some(turned.map_or(outline, |quad| PageRect::from_points(&quad)))
 }
 
 /// The screen-space box a press must land in to mean *move this markup*.
@@ -59,8 +66,8 @@ pub fn grab_box(
     // the painter and the hit test cannot disagree about it — the pair that
     // `Grabbable`'s own header records going wrong on 2026-08-20.
     Some(selection.annot().and_then(|a| a.oriented).map_or_else(
-        || pdfcer_gui_base::handles::GripFrame::Upright(map.rect_to_screen(outline)),
-        |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| map.to_screen(p))),
+        || pdfcer_gui_base::handles::GripFrame::Upright(map.frame(outline)),
+        |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| map.screen_at(p))),
     ))
 }
 
@@ -70,7 +77,7 @@ pub fn drag(
     page: Option<&Page>,
     selection: &SelectionState,
     actions: &mut Vec<Action>,
-) -> Option<Rect> {
+) -> Option<PageRect> {
     let (id, outline) = eligible(selection)?;
 
     if frame.phase != Phase::Complete {
@@ -112,6 +119,7 @@ pub fn drag(
 mod tests {
     use super::*;
     use pdfcer_gui_base::annotselection::{AnnotSelection, AnnotTarget};
+    use pdfcer_gui_foundation::pagespace::{page_pt, page_vec};
     use pdfcer_model::object::ObjId;
 
     fn selection(kind: AnnotKind, locked: bool) -> SelectionState {
@@ -125,7 +133,7 @@ mod tests {
                 subtype: "Square".to_owned(),
                 locked,
             },
-            outline: Rect::from_min_size(egui::pos2(10.0, 20.0), egui::vec2(40.0, 30.0)),
+            outline: PageRect::from_min_size(page_pt(10.0, 20.0), page_vec(40.0, 30.0)),
             oriented: None,
         });
         state
@@ -151,7 +159,7 @@ mod tests {
         let mut actions = Vec::new();
         let moving = drag(
             &Frame {
-                delta: egui::vec2(5.0, -7.0),
+                delta: page_vec(5.0, -7.0),
                 phase: Phase::InFlight,
             },
             // No page is consulted on a non-committing frame, which is what
@@ -161,7 +169,7 @@ mod tests {
             &mut actions,
         )
         .expect("a ghost");
-        assert_eq!(moving.min, egui::pos2(15.0, 13.0));
+        assert_eq!(moving.min, page_pt(15.0, 13.0));
         assert!(
             actions.is_empty(),
             "a frame that is not the release must raise nothing"
@@ -174,7 +182,7 @@ mod tests {
         let mut actions = Vec::new();
         let ghost = drag(
             &Frame {
-                delta: egui::vec2(5.0, -7.0),
+                delta: page_vec(5.0, -7.0),
                 phase: Phase::Complete,
             },
             None,

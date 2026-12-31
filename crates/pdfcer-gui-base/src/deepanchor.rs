@@ -13,7 +13,7 @@ pub struct DeepAnchor {
     pub page: (f64, f64),
     /// Where in the window that point sits, in logical points from the
     /// viewport's top-left.
-    pub screen: (f32, f32),
+    pub screen: (f64, f64),
 }
 
 impl DeepAnchor {
@@ -32,20 +32,17 @@ impl DeepAnchor {
     pub fn to_screen(&self, point: (f64, f64), zoom: f64) -> (f32, f32) {
         let dx = (point.0 - self.page.0) * zoom;
         let dy = (point.1 - self.page.1) * zoom;
-        (
-            f64::from(self.screen.0) as f32 + dx as f32,
-            f64::from(self.screen.1) as f32 + dy as f32,
-        )
+        ((self.screen.0 + dx) as f32, (self.screen.1 + dy) as f32)
     }
 
     /// Which page point is under a window point at `zoom`.
     #[must_use]
-    pub fn to_page(&self, screen: (f32, f32), zoom: f64) -> (f64, f64) {
+    pub fn to_page(&self, screen: (f64, f64), zoom: f64) -> (f64, f64) {
         if !zoom.is_finite() || zoom <= 0.0 {
             return self.page;
         }
-        let dx = f64::from(screen.0 - self.screen.0) / zoom;
-        let dy = f64::from(screen.1 - self.screen.1) / zoom;
+        let dx = (screen.0 - self.screen.0) / zoom;
+        let dy = (screen.1 - self.screen.1) / zoom;
         (self.page.0 + dx, self.page.1 + dy)
     }
 
@@ -66,80 +63,32 @@ impl DeepAnchor {
 
     /// Zoom about a window point, holding whatever page point is under it.
     #[must_use]
-    pub fn zoomed_about(&self, at: (f32, f32), from_zoom: f64) -> Self {
+    pub fn zoomed_about(&self, at: (f64, f64), from_zoom: f64) -> Self {
         Self {
             page: self.to_page(at, from_zoom),
             screen: at,
         }
     }
 
-    /// **The `f32` page-local scroll offset that reproduces this anchor's
-    /// placement** — the hand-over back out of the deep tier.
+    /// The page-local scroll offset that reproduces this placement: the
+    /// hand-over back to the scroll area, and the current position every
+    /// scroll request is measured from while the anchor is in charge.
     ///
-    /// # Why this is the last function this module needed
-    ///
-    /// `pdfcer_gui_canvas`'s deep branch seeds an anchor from the scroll
-    /// offset on the way **in**. Nothing converted an anchor back into a
-    /// scroll offset on the way **out**, so a zoom-out across the threshold
-    /// dropped the position on the floor and the `f32` machinery resumed from
-    /// the zero the deep tier forces. `OPERATOR_REQUESTS.md` O26e/O26f, reported as
-    /// *"zoom out … repositions the page so that it is off screen in the far
-    /// bottom left corner"*.
-    ///
-    /// # The arithmetic, and where the precision goes
-    ///
-    /// A page-local offset is defined by
-    /// `pdfcer_gui_base::viewgeometry::anchor_screen_pos`:
-    ///
-    /// ```text
-    ///     screen = margin(display, viewport) + frac × display − offset
-    /// ```
-    ///
-    /// This anchor states `screen` and the page point directly, and
-    /// `frac × display` is `page × zoom` — so
-    ///
-    /// ```text
-    ///     offset = margin(display, viewport) + page × zoom − screen
-    /// ```
-    ///
-    /// `page × zoom` is formed **in `f64`** and narrowed once, at the end.
-    /// That is the entire reason this lives here rather than being spelled out
-    /// at the call site in `f32`: near the threshold the product is about
-    /// 1.4 × 10⁷, where an `f32`'s representable step is a whole screen pixel,
-    /// and the `f32` route subtracts two such numbers to get one of a few
-    /// hundred. Measured on the descent through 1,185,799 %: the `f32` route
-    /// left the view fifty pixels out, this one is inside the one pixel the
-    /// destination offset can represent at all.
-    ///
-    /// The result is genuinely `f32` and that is not a compromise — it is
-    /// being handed to an `egui` `ScrollArea`, which stores an `f32`. Below
-    /// the threshold that is enough by definition; the threshold is the point
-    /// at which it stops being enough, which is why the tier exists.
-    ///
-    /// `display` is the **current page's** drawn size and `viewport` the
-    /// scroll viewport's, the same two measurements every solve in
-    /// `canvas::geometry` is handed. A non-finite or non-positive `zoom`
-    /// yields `None`: there is no placement to describe, and a `NaN` offset
-    /// blanks the canvas.
+    /// `display` is the anchored page's drawn size and `viewport` the scroll
+    /// viewport's. `None` for a zoom that describes no placement; a `NaN`
+    /// offset would blank the canvas.
     #[must_use]
     pub fn page_local_offset(
         &self,
-        display: (f32, f32),
-        viewport: (f32, f32),
+        display: (f64, f64),
+        viewport: (f64, f64),
         zoom: f64,
-    ) -> Option<(f32, f32)> {
+    ) -> Option<(f64, f64)> {
         if !zoom.is_finite() || zoom <= 0.0 {
             return None;
         }
-        let axis = |page: f64, screen: f32, display: f32, viewport: f32| -> Option<f32> {
-            // The centring margin, spelled the way `canvas::geometry::margin`
-            // spells it. Zero at any zoom this function is reached at — the
-            // page is millions of pixels across — but carried anyway, so the
-            // identity holds for the unit tests that exercise it at ordinary
-            // sizes rather than only where it is exercised in anger.
-            let margin = f64::from((display.max(viewport) - display) / 2.0);
-            let out = margin + page * zoom - f64::from(screen);
-            let out = out as f32;
+        let axis = |page: f64, screen: f64, display: f64, viewport: f64| {
+            let out = crate::viewgeometry::margin(display, viewport) + page * zoom - screen;
             out.is_finite().then_some(out)
         };
         Some((
@@ -148,13 +97,27 @@ impl DeepAnchor {
         ))
     }
 
+    /// The same placement stated about another page of the strip, where
+    /// `shift` is this page's strip origin less the other's, in logical
+    /// points.
+    #[must_use]
+    pub fn about_page(&self, shift: (f64, f64), zoom: f64) -> Self {
+        if !zoom.is_finite() || zoom <= 0.0 {
+            return *self;
+        }
+        Self {
+            page: (self.page.0 + shift.0 / zoom, self.page.1 + shift.1 / zoom),
+            screen: self.screen,
+        }
+    }
+
     /// The page-space rectangle visible in a viewport of `size` at `zoom` —
     /// what `pdfcer_gui_base::rasterstrategy`'s region tier asks the renderer for.
     ///
     /// Returned as `(x0, y0, x1, y1)` in canvas space. Degenerate input yields
     /// a degenerate rect rather than a panic; the caller's own guards refuse it.
     #[must_use]
-    pub fn visible_rect(&self, size: (f32, f32), zoom: f64) -> (f64, f64, f64, f64) {
+    pub fn visible_rect(&self, size: (f64, f64), zoom: f64) -> (f64, f64, f64, f64) {
         let top_left = self.to_page((0.0, 0.0), zoom);
         let bottom_right = self.to_page(size, zoom);
         (top_left.0, top_left.1, bottom_right.0, bottom_right.1)
@@ -178,8 +141,10 @@ mod tests {
         for zoom in DEEP {
             for probe in [(812.5, 431.25), (812.6, 431.3), (800.0, 420.0)] {
                 let screen = anchor.to_screen(probe, zoom);
-                let back = anchor.to_page(screen, zoom);
-                let tol = 0.1 / zoom; // a tenth of a screen pixel
+                let back = anchor.to_page((screen.0.into(), screen.1.into()), zoom);
+                // A tenth of a point, or what an `f32` holds that far out.
+                let far = f64::from(screen.0.abs().max(screen.1.abs()));
+                let tol = (far * f64::from(f32::EPSILON)).max(0.1) / zoom;
                 assert!(
                     (back.0 - probe.0).abs() < tol && (back.1 - probe.1).abs() < tol,
                     "zoom {zoom}: {probe:?} -> {screen:?} -> {back:?}"
@@ -196,7 +161,7 @@ mod tests {
             page: (100.0, 200.0),
             screen: (0.0, 0.0),
         };
-        let cursor = (640.0_f32, 480.0);
+        let cursor = (640.0_f64, 480.0);
 
         for &from in &DEEP {
             let under_before = anchor.to_page(cursor, from);
@@ -207,7 +172,8 @@ mod tests {
             for &to in &DEEP {
                 let landed = zoomed.to_screen(under_before, to);
                 assert!(
-                    (landed.0 - cursor.0).abs() < 0.01 && (landed.1 - cursor.1).abs() < 0.01,
+                    (f64::from(landed.0) - cursor.0).abs() < 0.01
+                        && (f64::from(landed.1) - cursor.1).abs() < 0.01,
                     "from {from} to {to}: {landed:?} should be {cursor:?}"
                 );
             }
@@ -257,7 +223,7 @@ mod tests {
     #[test]
     fn the_visible_rect_shrinks_as_the_zoom_rises() {
         let anchor = DeepAnchor::origin();
-        let size = (800.0_f32, 600.0);
+        let size = (800.0_f64, 600.0);
 
         let shallow = anchor.visible_rect(size, 1.0);
         let deep = anchor.visible_rect(size, 1_000.0);

@@ -7,7 +7,8 @@
 //! memory, never content: the rubber-band [`preview`] is the cursor, and what
 //! commits renders as the saved file will.
 
-use egui::{Pos2, Ui};
+use egui::Ui;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::page_tree::Page;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -79,7 +80,7 @@ pub fn arm(ctx: &egui::Context, page: usize, host: NodeHost, node: usize, start:
 pub fn click(
     ctx: &egui::Context,
     page_index: usize,
-    at: Pos2,
+    at: PagePt,
     double: bool,
     page: Option<&Page>,
     actions: &mut Vec<Action>,
@@ -94,7 +95,7 @@ pub fn click(
     let Some(point) = page.and_then(|page| viewer::canvas_to_pdf_space(at, page)) else {
         return true;
     };
-    let point = (f64::from(point.x), f64::from(point.y));
+    let point = (point.x, point.y);
     run.points.push(point);
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -180,7 +181,7 @@ pub(crate) fn preview(
     page: Option<&Page>,
     page_index: usize,
     map: &PageMapping,
-    pointer: Option<Pos2>,
+    pointer: Option<PagePt>,
 ) {
     let (Some(page), Some(run)) = (page, read(ui.ctx())) else {
         return;
@@ -192,20 +193,16 @@ pub(crate) fn preview(
         1.5,
         egui_shell::theme::Theme::canvas_selection_ink(ui.ctx()),
     );
-    let screen: Vec<Pos2> = std::iter::once(run.start)
+    let mut points: Vec<PagePt> = std::iter::once(run.start)
         .chain(run.points.iter().copied())
-        .filter_map(|(x, y)| pdfcer_gui_annots::markup::vertex::to_screen(x, y, page, map))
+        .filter_map(|p| viewer::pdf_space_to_canvas(p.into(), page))
         .collect();
     let painter = ui.painter();
-    for pair in screen.windows(2) {
-        if let [a, b] = pair {
-            painter.line_segment([*a, *b], stroke);
-        }
+    for p in points.iter().skip(1) {
+        painter.circle_stroke(map.to_screen(*p), 3.0, stroke);
     }
-    for p in screen.iter().skip(1) {
-        painter.circle_stroke(*p, 3.0, stroke);
+    if !points.is_empty() {
+        points.extend(pointer);
     }
-    if let (Some(last), Some(at)) = (screen.last(), pointer) {
-        painter.line_segment([*last, map.to_screen(at)], stroke);
-    }
+    pdfcer_gui_annots::markup::vertex::stroke_run(painter, map, &points, stroke);
 }

@@ -103,10 +103,10 @@ fn selection_rects(
                 // / `lly` is its BOTTOM-left. A quad built from the unswapped
                 // pair is inside-out, and §12.5.6.23 does not say what a
                 // viewer should do with one.
-                llx: f64::from(min.x.min(max.x)),
-                lly: f64::from(min.y.min(max.y)),
-                urx: f64::from(min.x.max(max.x)),
-                ury: f64::from(min.y.max(max.y)),
+                llx: min.x.min(max.x),
+                lly: min.y.min(max.y),
+                urx: min.x.max(max.x),
+                ury: min.y.max(max.y),
             })
         })
         .collect()

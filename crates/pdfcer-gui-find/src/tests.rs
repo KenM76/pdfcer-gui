@@ -23,6 +23,7 @@
 //! release build and the module costs the shipped binary nothing.
 use super::*;
 use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
 
 /// A state with `hits` hits on page `page`, already searched for `query`.
 fn searched(query: &str, page: usize, hits: usize) -> FindState {
@@ -33,9 +34,9 @@ fn searched(query: &str, page: usize, hits: usize) -> FindState {
     let hits: Vec<Hit> = (0..hits)
         .map(|i| Hit {
             page,
-            canvas: Some(Rect::from_min_size(
-                egui::pos2(10.0, 10.0 * i as f32),
-                egui::vec2(40.0, 8.0),
+            canvas: Some(PageRect::from_min_size(
+                page_pt(10.0, 10.0 * i as f64),
+                page_vec(40.0, 8.0),
             )),
             quad: super::TEST_QUAD,
             text: query.to_owned(),
@@ -316,9 +317,9 @@ fn the_overlay_is_given_this_pages_hits_with_one_marked_current() {
     // set looks.
     state.results.as_mut().expect("searched").hits.push(Hit {
         page: 5,
-        canvas: Some(Rect::from_min_size(
-            egui::pos2(0.0, 0.0),
-            egui::vec2(1.0, 1.0),
+        canvas: Some(PageRect::from_min_size(
+            page_pt(0.0, 0.0),
+            page_vec(1.0, 1.0),
         )),
         quad: super::TEST_QUAD,
         text: "total".to_owned(),

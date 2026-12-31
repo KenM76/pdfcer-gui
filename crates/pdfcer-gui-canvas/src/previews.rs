@@ -5,6 +5,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/previews.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
 use pdfcer_vector::{Handle, Point, snap::SnapCandidate};
 
 use pdfcer_gui_base::handles::Grip;
@@ -17,12 +18,12 @@ use pdfcer_gui_base::shapepreview::ShapePreview;
 #[derive(Default)]
 pub struct Slots {
     /// The rubber-band selection rectangle, in canvas space.
-    pub marquee: Option<egui::Rect>,
+    pub marquee: Option<PageRect>,
     /// A content move's canvas-space displacement — the **bounding** ghost.
     ///
     /// This is the *selection* indicator: it says which thing is moving. What
     /// it will look like is [`Self::shape`]'s job.
-    pub ghost: Option<egui::Vec2>,
+    pub ghost: Option<PageVec>,
     /// **The selection's own geometry at its new position**, in page space
     /// (`OPERATOR_REQUESTS.md` O63).
     ///
@@ -41,12 +42,12 @@ pub struct Slots {
     /// A resize in flight: the grip being dragged and its two scale factors.
     ///
     /// A move ghost is one displacement and a resize is a grip plus two factors.
-    pub resize_ghost: Option<(Grip, (f32, f32))>,
+    pub resize_ghost: Option<(Grip, (f64, f64))>,
     /// The angle a rotate drag has turned through, in **screen** space.
-    pub rotate_ghost: Option<f32>,
+    pub rotate_ghost: Option<f64>,
     /// The Bézier handle being dragged: its anchor, its side, and where it now
     /// sits in canvas space.
-    pub handle: Option<(usize, Handle, egui::Pos2)>,
+    pub handle: Option<(usize, Handle, PagePt)>,
     /// A ce dimension being dragged to a new placement, as the **page-space**
     /// segments it would be drawn as on release.
     ///
@@ -89,17 +90,17 @@ pub struct Slots {
     /// never both be `Some` on one frame. Sharing would work and would make the
     /// painter's question *"which kind of thing is this rectangle about?"*
     /// answerable only by looking at the selection.
-    pub annot_ghost: Option<egui::Rect>,
+    pub annot_ghost: Option<PageRect>,
     /// Several annotations or several form fields being dragged together,
     /// one canvas-space rectangle per member that will move
     /// (`canvas::itemgroup`).
-    pub group: Vec<egui::Rect>,
+    pub group: Vec<PageRect>,
     /// The quads a text-following highlight would cover, in canvas space.
     ///
     /// A **list** of rectangles — one per line the drag crosses — where a band
     /// is two points. The painter draws them with the same wash the band uses so
     /// the two gestures look like one feature.
-    pub text_marks: Option<Vec<egui::Rect>>,
+    pub text_marks: Option<Vec<PageRect>>,
     /// A markup band being drawn — its shape kind and its two canvas-space
     /// points, as `markup::band` reports them.
     pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
@@ -109,7 +110,7 @@ pub struct Slots {
     /// and a shape rule, a trail is a polyline of however many points survived
     /// `markup::ink::simplify`. Folding them would put a `Vec` in a value the
     /// band path copies per frame for no benefit.
-    pub ink_trail: Option<Vec<egui::Pos2>>,
+    pub ink_trail: Option<Vec<PagePt>>,
     /// The zoom-to-region rectangle being dragged, in canvas space.
-    pub zoom_region: Option<egui::Rect>,
+    pub zoom_region: Option<PageRect>,
 }

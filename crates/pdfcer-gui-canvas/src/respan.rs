@@ -13,6 +13,7 @@
 //! the two families never both claim one selection.
 
 use pdfcer_forms::annot_author::{MarkupSpec, Quad};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::Point;
 
@@ -148,18 +149,14 @@ pub fn outline(quads: &[Quad]) -> Vec<(Point, Point)> {
         .collect()
 }
 
-#[allow(clippy::cast_possible_truncation)]
-fn to_canvas(point: Point, page: &pdfcer_model::page_tree::Page) -> Option<egui::Pos2> {
-    pdfcer_gui_base::viewer::pdf_space_to_canvas(
-        egui::Pos2::new(point.x as f32, point.y as f32),
-        page,
-    )
+fn to_canvas(point: Point, page: &pdfcer_model::page_tree::Page) -> Option<PagePt> {
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(point.x, point.y), page)
 }
 
 /// **Both end grips of the selected text markup, in CANVAS space** — empty for
 /// every other selection.
 #[must_use]
-pub fn grips(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
+pub fn grips(doc: &OpenDoc, selection: &SelectionState) -> Vec<PagePt> {
     let Some(span) = ends(doc, selection) else {
         return Vec::new();
     };
@@ -193,9 +190,9 @@ pub struct Frame<'a> {
     /// Which grip: 0 start, 1 end.
     pub index: usize,
     /// Where the press landed, canvas space.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, canvas space.
-    pub at: egui::Pos2,
+    pub at: PagePt,
     /// Draw, or commit.
     pub phase: Phase,
     /// The open document.
@@ -224,6 +221,9 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Vec<(Point, P
     let quads = respanned(doc, span.page, anchor, moved);
     if phase != Phase::Complete {
         return Some(outline(quads.as_deref().unwrap_or(&span.quads)));
+    }
+    if at == from {
+        return None;
     }
     match quads {
         Some(quads) => {
@@ -259,12 +259,7 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Vec<(Point, P
 
 /// The quads a text selection from `anchor` to `focus` (canvas space) covers
 /// on `page_index`, or `None` where it covers no text.
-fn respanned(
-    doc: &OpenDoc,
-    page_index: usize,
-    anchor: egui::Pos2,
-    focus: egui::Pos2,
-) -> Option<Vec<Quad>> {
+fn respanned(doc: &OpenDoc, page_index: usize, anchor: PagePt, focus: PagePt) -> Option<Vec<Quad>> {
     let text = doc.page_text()?;
     let page = doc.pages.get(page_index)?;
     let ctx = crate::textsel::PageContext::new(&text, page, page_index, doc.edit_epoch);

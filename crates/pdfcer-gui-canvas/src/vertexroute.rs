@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/vertexroute.md`.
 
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
 use pdfcer_gui_annots::markup::Phase;
@@ -33,9 +34,9 @@ pub struct Frame<'a> {
     /// Which node, sampled at the press.
     pub index: usize,
     /// Where the press landed, in canvas space — the grab point.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, in canvas space, **before** the Shift filter.
-    pub at: egui::Pos2,
+    pub at: PagePt,
     /// Draw, or commit.
     pub phase: Phase,
     /// The open document.

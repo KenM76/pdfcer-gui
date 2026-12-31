@@ -12,7 +12,7 @@
 #![cfg(test)]
 
 use crate::provider::*;
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_render::tiny_skia::Transform;
 use pdfcer_vector::{Matrix, Point};
 
@@ -142,12 +142,12 @@ fn grabbing_a_handle_names_its_own_node() {
 #[test]
 fn a_node_pick_takes_the_nearest_anchor_and_ties_go_low() {
     let p = provider(b"0 0 m 100 0 l S");
-    assert_eq!(p.nearest_node(0, 0, Pos2::new(2.0, 0.0), 5.0), Some(0));
-    assert_eq!(p.nearest_node(0, 0, Pos2::new(98.0, 0.0), 5.0), Some(1));
+    assert_eq!(p.nearest_node(0, 0, PagePt::new(2.0, 0.0), 5.0), Some(0));
+    assert_eq!(p.nearest_node(0, 0, PagePt::new(98.0, 0.0), 5.0), Some(1));
     // Exactly halfway: the lower index wins.
-    assert_eq!(p.nearest_node(0, 0, Pos2::new(50.0, 0.0), 60.0), Some(0));
+    assert_eq!(p.nearest_node(0, 0, PagePt::new(50.0, 0.0), 60.0), Some(0));
     // Out of tolerance: nothing, rather than the nearest regardless.
-    assert_eq!(p.nearest_node(0, 0, Pos2::new(50.0, 0.0), 5.0), None);
+    assert_eq!(p.nearest_node(0, 0, PagePt::new(50.0, 0.0), 5.0), None);
 }
 
 /// An out-of-range part yields nothing rather than panicking or wrapping.

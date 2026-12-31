@@ -18,16 +18,17 @@
 //!   the pointer leaves the page or the preview is switched off.
 //! - Nothing is drawn on the canvas; the reading lives in the panel.
 
+use pdfcer_gui_foundation::pagespace::PagePt;
 use std::sync::{Arc, Mutex};
 
-use egui::{Context, Id, Pos2};
+use egui::{Context, Id};
 use pdfcer_render::cancel::RenderCancel;
 
 use crate::inkpick::{Found, Prepared};
 use pdfcer_gui_base::opendoc::OpenDoc;
 
 /// Screen pixels the pointer may drift and still count as resting.
-const STILL_PX: f32 = 1.5;
+const STILL_PX: f64 = 1.5;
 /// Seconds of rest before a probe starts.
 const REST_S: f64 = 0.12;
 /// The trace event for a finished probe.
@@ -49,9 +50,9 @@ pub struct Hover {
 #[derive(Default)]
 struct State {
     /// Where the pointer came to rest (page space) and when (egui time).
-    rest: Option<(Pos2, f64)>,
+    rest: Option<(PagePt, f64)>,
     /// The rest point last probed, so one rest is probed once.
-    probed: Option<Pos2>,
+    probed: Option<PagePt>,
     reading: Option<Hover>,
     cancel: Option<RenderCancel>,
 }
@@ -81,7 +82,7 @@ pub fn current(ctx: &Context, doc: &OpenDoc) -> Option<Hover> {
 /// One canvas frame: `pointer` is the hovered page-space point on page
 /// `page_index`, or `None` when the pointer is not over the page; `zoom` is
 /// screen points per page point.
-pub fn frame(ctx: &Context, doc: &OpenDoc, page_index: usize, pointer: Option<Pos2>, zoom: f32) {
+pub fn frame(ctx: &Context, doc: &OpenDoc, page_index: usize, pointer: Option<PagePt>, zoom: f32) {
     let state = shared(ctx);
     let Ok(mut guard) = state.lock() else {
         return;
@@ -93,7 +94,7 @@ pub fn frame(ctx: &Context, doc: &OpenDoc, page_index: usize, pointer: Option<Po
     let now = ctx.input(|i| i.time);
     let still = guard
         .rest
-        .is_some_and(|(p, _)| p.distance(point) * zoom <= STILL_PX);
+        .is_some_and(|(p, _)| p.distance(point) * f64::from(zoom) <= STILL_PX);
     if !still {
         guard.rest = Some((point, now));
         guard.probed = None;
@@ -133,7 +134,7 @@ fn clear(guard: &mut State) {
 }
 
 /// Probe `point` off the UI thread.
-fn start(ctx: &Context, doc: &OpenDoc, page_index: usize, point: Pos2, zoom: f32) {
+fn start(ctx: &Context, doc: &OpenDoc, page_index: usize, point: PagePt, zoom: f32) {
     let Some(Prepared {
         at, job, cancel, ..
     }) = crate::inkpick::prepare(ctx, doc, page_index, point, zoom)

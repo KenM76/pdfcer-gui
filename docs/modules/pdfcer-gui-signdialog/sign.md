@@ -50,7 +50,7 @@ outright while the render worker holds its clone, so a mutation attempted
 from inside a draw would be *silently declined*, which is the worst of the
 available failures.
 
-⚠ [`pdfcer_gui::dialogs::protect`] does the opposite — it calls the engine from
+⚠ `pdfcer_gui_protect::dialog` does the opposite — it calls the engine from
 inside `commit` — and the difference is real rather than inconsistency:
 `set_encryption` takes `&self`. Every verb that takes `&mut` reaches the
 session through [`pdfcer_gui::app::actions::Action`], and this one does too.
@@ -82,7 +82,7 @@ the operator between the two is caught rather than assumed away.
 
 ## The section headings are NOT `.strong()`
 
-`pdfcer_gui::dialogs::protect`'s §6, taken rather than re-argued, and enforced by
+`pdfcer_gui_protect::dialog`'s §6, taken rather than re-argued, and enforced by
 `tools/gates/check-strong-text.sh`. egui has no separate role for emphasised text, so
 `.strong()` resolves to the **accent-filled widget** colour — pale text on a
 pale panel (`DEFECTS.md` D11). The hierarchy here is carried by layout and
@@ -125,7 +125,7 @@ costs — a `{:?}` anywhere on the path writes it into the trace file
 `tools/ui-verify` keeps as evidence.
 
 The **certificate's path is omitted too**, which goes further than
-`pdfcer_gui::dialogs::protect`'s equivalent. A path is not key material; it
+`pdfcer_gui_protect::dialog`'s equivalent. A path is not key material; it
 is a durable pointer at where somebody keeps their digital ID, and a
 trace file is kept and shared. What is printed is whether one was
 chosen.
@@ -192,7 +192,7 @@ decision they had explicitly withdrawn in between.
 ### `fn commit`
 
 The destination is settled here — before the action — for
-`pdfcer_gui::dialogs::protect::commit`'s reason inverted: there, the engine
+`pdfcer_gui_protect::dialog::commit`'s reason inverted: there, the engine
 runs before the picker so a refusal never arrives after a picker has
 been filled in and dismissed. Here the engine call is in the handler and
 cannot run first, so the picker comes first and the two known refusals
@@ -273,7 +273,7 @@ third arm owns a `String`. The two are converted once, at
 
 ### `enum Destination`
 
-[`pdfcer_gui::dialogs::protect::Destination`]'s twin; §6 of [`pdfcer_gui_sign`]'s
+`pdfcer_gui_protect::dialog::Destination`'s twin; §6 of [`pdfcer_gui_sign`]'s
 header is the argument, including why replacing is more defensible here
 than for a redaction and still not the default.
 

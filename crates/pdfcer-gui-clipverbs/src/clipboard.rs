@@ -341,7 +341,9 @@ fn paste(
     // on the sheet the pointer is over, or at the view's centre when it is off
     // the canvas. `None`, before the canvas has drawn, falls back to an offset.
     let target = pdfcer_gui_canvas::zoom::last_frame(ctx).and_then(|f| {
-        let canvas = pdfcer_gui_canvas::zoom::anchor_point(pointer, &f);
+        let canvas = f
+            .map
+            .to_page(pdfcer_gui_canvas::zoom::held_screen_point(pointer, &f));
         pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, doc.pages.get(f.page)?)
     });
     if matches!(clipped, Some(Clipped::FormField(_))) {
@@ -378,7 +380,7 @@ fn paste_field(
     doc: &OpenDoc,
     ctx: &egui::Context,
     mode: PasteAs,
-    target: Option<egui::Pos2>,
+    target: Option<pdfcer_gui_foundation::pagespace::PagePt>,
     actions: &mut Vec<Action>,
 ) {
     if pdfcer_gui_canvas::fieldclip::carries_actions(ctx) == Some(true) {

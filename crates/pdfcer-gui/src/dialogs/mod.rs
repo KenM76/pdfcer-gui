@@ -114,12 +114,7 @@ pub use pdfcer_gui_redact::dialogs::redact;
 /// Redact outside the region: which pages, and the outside hatched meanwhile.
 pub use pdfcer_gui_redact::dialogs::redact_outside;
 pub use pdfcer_gui_shelldialogs::password;
-/// **Encrypt… and Permissions…** — `OPERATOR_REQUESTS.md` O119. Its header
-/// carries the three disclosures O119 named and where each is drawn, why the
-/// form is two sections in a fixed order, and why the saving mechanism is
-/// [`redact`]'s part for part rather than a second answer to a settled question.
-pub use pdfcer_gui_signdialog::protect;
-/// The save picker Apply redactions is handed.
+/// The save picker Apply redactions and Encrypt / Permissions are handed.
 mod redacthost;
 /// The window that puts the operator's own digital signature on a document
 /// (`sign`), and Security ▸ Add validation evidence… (`evidence`).
@@ -308,7 +303,7 @@ pub struct DialogsState {
     /// the document's protection **as it stood when the window opened**, and
     /// every control on it is seeded from that reading. ONE field for the two
     /// ribbon controls — see [`Self::open_protect`].
-    protect: Option<protect::ProtectDialog>,
+    protect: Option<pdfcer_gui_protect::dialog::ProtectDialog>,
     /// The Sign window — `file.sign`. Holds the loaded signing identity for as
     /// long as it is open, which is why the private key never enters the action
     /// queue; see [`sign`]'s §3.

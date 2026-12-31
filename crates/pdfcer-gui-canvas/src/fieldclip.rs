@@ -2,6 +2,7 @@
 //! [`Host`], and each verb's action queued as `Action::Field`.
 
 use pdfcer_gui_forms::fieldclip::{ClippedField, Host, PasteAs, Refusal};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 use super::clipboard::{self, Clipped};
 use pdfcer_gui_base::appaction::Action;
@@ -40,7 +41,7 @@ pub fn paste(
     doc: &OpenDoc,
     page: usize,
     mode: PasteAs,
-    target: Option<egui::Pos2>,
+    target: Option<PagePt>,
     actions: &mut Vec<Action>,
 ) -> Result<(), Refusal> {
     actions.push(Action::Field(clip::paste(

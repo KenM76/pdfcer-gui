@@ -42,6 +42,7 @@
 //!   engine verbs and the preflight that greys the menu item already exist.
 
 use egui::{CursorIcon, Pos2, Rect, Vec2};
+use pdfcer_gui_foundation::farlines::At;
 
 /// The side length of a grip square, in screen points.
 pub const GRIP_SIZE_PX: f32 = 8.0;
@@ -335,6 +336,18 @@ pub fn grip_bounds(bounds: Rect) -> Rect {
     bounds.expand2(push)
 }
 
+fn narrowed(p: At) -> Pos2 {
+    Pos2::new(p.0 as f32, p.1 as f32)
+}
+
+fn between(a: At, b: At) -> At {
+    (f64::midpoint(a.0, b.0), f64::midpoint(a.1, b.1))
+}
+
+fn apart(a: At, b: At) -> f64 {
+    (b.0 - a.0).hypot(b.1 - a.1)
+}
+
 /// **The frame the grips are laid out in** — an upright box, or a turned one.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GripFrame {
@@ -349,7 +362,9 @@ pub enum GripFrame {
     /// is the whole content of this variant: after a 100° turn the artwork's
     /// lower-left corner is at the top of the screen, and a grip the operator
     /// grabs there must be the one that belongs to that corner of the mark.
-    Turned([Pos2; 4]),
+    /// `f64`, because a grip halfway between two corners can be in the window
+    /// when neither corner is anywhere near it.
+    Turned([At; 4]),
 }
 
 impl GripFrame {
@@ -360,12 +375,7 @@ impl GripFrame {
     pub fn bounds(self) -> Rect {
         match self {
             Self::Upright(r) => r,
-            Self::Turned(q) => q
-                .iter()
-                .skip(1)
-                .fold(Rect::from_two_pos(q[0], q[0]), |acc, p| {
-                    acc.union(Rect::from_two_pos(*p, *p))
-                }),
+            Self::Turned(q) => Rect::from_points(&q.map(narrowed)),
         }
     }
 
@@ -373,20 +383,21 @@ impl GripFrame {
     #[must_use]
     pub fn corners_for_trace(self) -> [(i32, i32); 4] {
         self.corners()
-            .map(|p| (p.x.round() as i32, p.y.round() as i32))
+            .map(|(x, y)| (x.round() as i32, y.round() as i32))
     }
 
     /// This frame's corners, always four, in the same order either way:
     /// `[SW, SE, NE, NW]` **of the frame**.
     #[must_use]
-    fn corners(self) -> [Pos2; 4] {
+    pub fn corners(self) -> [At; 4] {
         match self {
             Self::Upright(r) => [
                 r.left_bottom(),
                 r.right_bottom(),
                 r.right_top(),
                 r.left_top(),
-            ],
+            ]
+            .map(|p| (f64::from(p.x), f64::from(p.y))),
             Self::Turned(q) => q,
         }
     }
@@ -398,20 +409,30 @@ impl GripFrame {
         let Self::Turned(q) = self else {
             return self;
         };
-        let (u, v) = ((q[1] - q[0]), (q[3] - q[0]));
-        let (w, h) = (u.length(), v.length());
-        if !w.is_finite() || !h.is_finite() || w <= f32::EPSILON || h <= f32::EPSILON {
+        let (w, h) = (apart(q[0], q[1]), apart(q[0], q[3]));
+        let least = f64::from(f32::EPSILON);
+        if !w.is_finite() || !h.is_finite() || w <= least || h <= least {
             return self;
         }
-        let (u, v) = (u / w, v / h);
-        let half_w = w / 2.0 + ((MIN_BODY_STRIP_PX - w) / 2.0).max(0.0);
-        let half_v = h / 2.0 + ((MIN_BODY_STRIP_PX - h) / 2.0).max(0.0);
-        let centre = q[0] + (q[2] - q[0]) / 2.0;
+        let strip = f64::from(MIN_BODY_STRIP_PX);
+        // Half of each side, pushed out, as a displacement.
+        let half = |to: At, side: f64| {
+            let k = side.max(strip) / 2.0 / side;
+            ((to.0 - q[0].0) * k, (to.1 - q[0].1) * k)
+        };
+        let (u, v) = (half(q[1], w), half(q[3], h));
+        let centre = between(q[0], q[2]);
+        let corner = |su: f64, sv: f64| {
+            (
+                centre.0 + u.0 * su + v.0 * sv,
+                centre.1 + u.1 * su + v.1 * sv,
+            )
+        };
         Self::Turned([
-            centre - u * half_w - v * half_v,
-            centre + u * half_w - v * half_v,
-            centre + u * half_w + v * half_v,
-            centre - u * half_w + v * half_v,
+            corner(-1.0, -1.0),
+            corner(1.0, -1.0),
+            corner(1.0, 1.0),
+            corner(-1.0, 1.0),
         ])
     }
 
@@ -422,26 +443,27 @@ impl GripFrame {
             return grip.anchor(r);
         }
         let [sw, se, ne, nw] = self.corners();
-        let mid = |a: Pos2, b: Pos2| a + (b - a) / 2.0;
-        let centre = mid(mid(sw, ne), mid(se, nw));
+        let mid = |a: At, b: At| narrowed(between(a, b));
+        let centre = between(between(sw, ne), between(se, nw));
         match grip {
-            Grip::SouthWest => sw,
+            Grip::SouthWest => narrowed(sw),
             Grip::South => mid(sw, se),
-            Grip::SouthEast => se,
+            Grip::SouthEast => narrowed(se),
             Grip::East => mid(se, ne),
-            Grip::NorthEast => ne,
+            Grip::NorthEast => narrowed(ne),
             Grip::North => mid(ne, nw),
-            Grip::NorthWest => nw,
+            Grip::NorthWest => narrowed(nw),
             Grip::West => mid(nw, sw),
-            Grip::Move => centre,
+            Grip::Move => narrowed(centre),
             Grip::Rotate => {
-                let top = mid(ne, nw);
+                let top = between(ne, nw);
+                let up = Vec2::new((top.0 - centre.0) as f32, (top.1 - centre.1) as f32);
                 // Outward from the centre through the top edge's midpoint. On a
                 // degenerate frame (every corner coincident) the direction is
                 // zero-length and `normalized` answers zero, so the handle lands
                 // on the box rather than at infinity — the same "degenerate is
                 // survivable, NaN is not" posture `screen_vec_to_page` takes.
-                top + (top - centre).normalized() * ROTATE_STEM_PX
+                narrowed(top) + up.normalized() * ROTATE_STEM_PX
             }
         }
     }
@@ -473,9 +495,8 @@ pub fn grip_rects_in(frame: GripFrame) -> Vec<(Grip, Rect)> {
     let bounds = match frame.pushed() {
         GripFrame::Turned(quad) => {
             let frame = GripFrame::Turned(quad);
-            let edge = |a: Pos2, b: Pos2| (b - a).length();
-            let wide = edge(quad[0], quad[1]) >= MIN_MID_GRIP_EXTENT_PX;
-            let tall = edge(quad[1], quad[2]) >= MIN_MID_GRIP_EXTENT_PX;
+            let wide = apart(quad[0], quad[1]) >= f64::from(MIN_MID_GRIP_EXTENT_PX);
+            let tall = apart(quad[1], quad[2]) >= f64::from(MIN_MID_GRIP_EXTENT_PX);
             return Grip::RESIZE
                 .into_iter()
                 .filter(|g| match g {
@@ -658,6 +679,21 @@ mod tests {
 
     fn box_of(w: f32, h: f32) -> Rect {
         Rect::from_min_size(Pos2::new(100.0, 200.0), Vec2::new(w, h))
+    }
+
+    /// A turned box whose corners are ten billion points off still puts the
+    /// grip between two of them where it belongs in the window.
+    #[test]
+    fn a_turned_frame_far_larger_than_the_window_keeps_its_middle_grip_exact() {
+        let far = 1.0e10;
+        let frame = GripFrame::Turned([
+            (400.25 - far, 300.5 - far),
+            (400.25 + far, 300.5 + far),
+            (400.25 - far, 300.5 + 3.0 * far),
+            (400.25 - 3.0 * far, 300.5 + far),
+        ]);
+        let grip = frame.anchor(Grip::South);
+        assert!(grip.distance(Pos2::new(400.25, 300.5)) < 0.01, "{grip:?}");
     }
 
     /// A comfortable selection offers all eight grips, and each one sits

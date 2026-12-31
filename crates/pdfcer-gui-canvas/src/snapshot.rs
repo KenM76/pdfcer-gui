@@ -13,9 +13,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/snapshot.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt};
 use std::time::Duration;
 
-use egui::{CornerRadius, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2};
+use egui::{CornerRadius, Painter, Pos2, Rect, Stroke, StrokeKind};
 use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::snapshotbox::{ANTS_GAP_ROLE, ANTS_INK_ROLE, SnapshotBox};
 
@@ -42,11 +43,11 @@ const GRAB_MEMORY_KEY: &str = "pdfcer-canvas-snapshot-grab"; // ui-text-exempt: 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Grab {
     /// The press point in canvas space; a different one is a new drag.
-    from: Pos2,
+    from: PagePt,
     /// `None` draws a new box; `Some` moves or resizes `original`.
     grip: Option<Grip>,
     /// The box's canvas rect when the drag began.
-    original: Rect,
+    original: PageRect,
 }
 
 /// Arm the snapshot tool, or put it down when it is already armed.
@@ -80,8 +81,8 @@ pub fn band(
     ctx: &egui::Context,
     doc: &OpenDoc,
     map: &PageMapping,
-    from: Pos2,
-    to: Pos2,
+    from: PagePt,
+    to: PagePt,
 ) -> Option<Preview> {
     grab_for(ctx, doc, map, from)
         .grip
@@ -95,8 +96,8 @@ pub fn dragged(
     ctx: &egui::Context,
     doc: &mut OpenDoc,
     map: &PageMapping,
-    from: Pos2,
-    to: Pos2,
+    from: PagePt,
+    to: PagePt,
     phase: Phase,
 ) {
     let grab = grab_for(ctx, doc, map, from);
@@ -129,7 +130,7 @@ fn filled(ctx: &egui::Context, doc: &mut OpenDoc) {
 }
 
 /// The drag's [`Grab`], decided on its first frame and remembered after.
-fn grab_for(ctx: &egui::Context, doc: &OpenDoc, map: &PageMapping, from: Pos2) -> Grab {
+fn grab_for(ctx: &egui::Context, doc: &OpenDoc, map: &PageMapping, from: PagePt) -> Grab {
     let id = egui::Id::new(GRAB_MEMORY_KEY);
     if let Some(held) = ctx
         .data(|d| d.get_temp::<Grab>(id))
@@ -146,7 +147,7 @@ fn grab_for(ctx: &egui::Context, doc: &OpenDoc, map: &PageMapping, from: Pos2) -
         None => Grab {
             from,
             grip: None,
-            original: Rect::NOTHING,
+            original: PageRect::from_min_size(PagePt::ZERO, PageVec::ZERO),
         },
     };
     ctx.data_mut(|d| d.insert_temp(id, fresh));
@@ -183,7 +184,7 @@ fn part_at(screen: Rect, pointer: Pos2) -> Option<Grip> {
 
 /// `original` with the edges `grip` holds moved by `delta`, all in canvas
 /// space; a resize past the opposite edge flips rather than inverts.
-fn reshaped(grip: Grip, original: Rect, delta: Vec2) -> Rect {
+fn reshaped(grip: Grip, original: PageRect, delta: PageVec) -> PageRect {
     if grip == Grip::Move {
         return original.translate(delta);
     }
@@ -200,25 +201,25 @@ fn reshaped(grip: Grip, original: Rect, delta: Vec2) -> Rect {
     if matches!(grip, Grip::NorthEast | Grip::East | Grip::SouthEast) {
         max.x += delta.x;
     }
-    Rect::from_two_pos(min, max)
+    PageRect::from_two_pos(min, max)
 }
 
 /// The box with canvas corners `a`, `b` on the current page, if big enough.
-fn boxed(doc: &OpenDoc, a: Pos2, b: Pos2) -> Option<SnapshotBox> {
+fn boxed(doc: &OpenDoc, a: PagePt, b: PagePt) -> Option<SnapshotBox> {
     let page = doc.current_page()?;
     let (a, b) = pdfcer_gui_annots::markup::band::endpoints(a, b, page)?;
     SnapshotBox::from_corners(doc.view.page_index, a, b)
 }
 
 /// Follow the pointer mid-drag; a box too small to keep leaves the last one.
-fn set(doc: &mut OpenDoc, a: Pos2, b: Pos2) {
+fn set(doc: &mut OpenDoc, a: PagePt, b: PagePt) {
     if let Some(next) = boxed(doc, a, b) {
         doc.snapshot = Some(next);
     }
 }
 
 /// Settle the box at the drag's release, and trace where it landed.
-fn lay(doc: &mut OpenDoc, a: Pos2, b: Pos2, part: &'static str) {
+fn lay(doc: &mut OpenDoc, a: PagePt, b: PagePt, part: &'static str) {
     set(doc, a, b);
     if let Some(laid) = doc.snapshot {
         // ui-text-exempt: diagnostic trace, never displayed.
@@ -229,14 +230,13 @@ fn lay(doc: &mut OpenDoc, a: Pos2, b: Pos2, part: &'static str) {
 }
 
 /// The box's canvas rect on `page_index`; `None` when it is on another page.
-fn canvas_rect(doc: &OpenDoc, page_index: usize) -> Option<Rect> {
+fn canvas_rect(doc: &OpenDoc, page_index: usize) -> Option<PageRect> {
     let laid = doc.snapshot.filter(|s| s.page == page_index)?;
     let page = doc.pages.get(page_index)?;
     let r = laid.rect;
-    #[allow(clippy::cast_possible_truncation)]
     // ui-text-exempt: a clippy lint name, never displayed
-    let corner = |x: f64, y: f64| viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page);
-    Some(Rect::from_two_pos(
+    let corner = |x: f64, y: f64| viewer::pdf_space_to_canvas(page_pt(x, y), page);
+    Some(PageRect::from_two_pos(
         corner(r.llx, r.lly)?,
         corner(r.urx, r.ury)?,
     ))
@@ -252,7 +252,7 @@ pub fn under(doc: &OpenDoc, page_index: usize, map: &PageMapping, at: Option<Pos
 /// on another page or the page cannot be mapped.
 #[must_use]
 pub fn screen_rect(doc: &OpenDoc, page_index: usize, map: &PageMapping) -> Option<Rect> {
-    canvas_rect(doc, page_index).map(|r| map.rect_to_screen(r))
+    canvas_rect(doc, page_index).map(|r| map.frame(r))
 }
 
 /// Paint the box on the page being drawn as a marching outline with grips,
@@ -282,11 +282,11 @@ pub fn paint(painter: &Painter, doc: &OpenDoc, page_index: usize, map: &PageMapp
         screen.left_top(),
     ];
     let offset = ants_offset(ctx.input(|i| i.time));
-    painter.extend(Shape::dashed_line_with_offset(
+    painter.extend(pdfcer_gui_foundation::farlines::dashes(
         &ring,
+        painter.clip_rect(),
         Stroke::new(1.0, ink),
-        &[DASH_PT],
-        &[DASH_PT],
+        (DASH_PT, DASH_PT),
         offset,
     ));
     crate::overlay::draw_grips(painter, &visuals, screen, GripSet::scale_only());
@@ -305,25 +305,31 @@ fn ants_offset(time: f64) -> f32 {
 mod tests {
     use super::*;
 
-    fn r() -> Rect {
-        Rect::from_min_max(Pos2::new(100.0, 100.0), Pos2::new(300.0, 200.0))
+    fn r() -> PageRect {
+        PageRect::from_min_max(PagePt::new(100.0, 100.0), PagePt::new(300.0, 200.0))
     }
 
     #[test]
     fn a_press_inside_moves_and_one_outside_draws_a_new_box() {
-        assert_eq!(part_at(r(), Pos2::new(200.0, 150.0)), Some(Grip::Move));
-        assert_eq!(part_at(r(), Pos2::new(500.0, 500.0)), None);
-        assert_eq!(part_at(r(), Pos2::new(300.0, 200.0)), Some(Grip::SouthEast));
+        assert_eq!(
+            part_at(r().narrowed(), egui::Pos2::new(200.0, 150.0)),
+            Some(Grip::Move)
+        );
+        assert_eq!(part_at(r().narrowed(), egui::Pos2::new(500.0, 500.0)), None);
+        assert_eq!(
+            part_at(r().narrowed(), egui::Pos2::new(300.0, 200.0)),
+            Some(Grip::SouthEast)
+        );
     }
 
     #[test]
     fn a_move_keeps_the_size_and_a_side_grip_moves_one_edge() {
-        let d = Vec2::new(10.0, 20.0);
+        let d = PageVec::new(10.0, 20.0);
         assert_eq!(reshaped(Grip::Move, r(), d), r().translate(d));
         let east = reshaped(Grip::East, r(), d);
-        assert_eq!((east.min, east.max), (r().min, Pos2::new(310.0, 200.0)));
+        assert_eq!((east.min, east.max), (r().min, PagePt::new(310.0, 200.0)));
         let north = reshaped(Grip::North, r(), d);
-        assert_eq!((north.min, north.max), (Pos2::new(100.0, 120.0), r().max));
+        assert_eq!((north.min, north.max), (PagePt::new(100.0, 120.0), r().max));
     }
 
     #[test]
@@ -336,8 +342,8 @@ mod tests {
 
     #[test]
     fn a_corner_dragged_past_its_opposite_flips_the_box() {
-        let flipped = reshaped(Grip::SouthEast, r(), Vec2::new(-300.0, 0.0));
-        assert_eq!(flipped.min, Pos2::new(0.0, 100.0));
-        assert_eq!(flipped.max, Pos2::new(100.0, 200.0));
+        let flipped = reshaped(Grip::SouthEast, r(), PageVec::new(-300.0, 0.0));
+        assert_eq!(flipped.min, PagePt::new(0.0, 100.0));
+        assert_eq!(flipped.max, PagePt::new(100.0, 200.0));
     }
 }

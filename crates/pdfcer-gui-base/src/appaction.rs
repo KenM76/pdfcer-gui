@@ -100,7 +100,7 @@ pub enum Action {
     /// [`Self::OpenWithPassword`]'s password does and for the reason that
     /// variant records. The stakes are higher here — this one opens a private
     /// key rather than a document — and `crate::sign`'s §5 adds a rule stricter
-    /// than the one `crate::protect` works to: **no trace line carries even its
+    /// than the one `pdfcer_gui_protect::job` works to: **no trace line carries even its
     /// length.**
     ///
     /// `#[cfg]`, and it is the module boundary rather than the ribbon:
@@ -519,9 +519,9 @@ pub enum Action {
         /// 0-based page index.
         page: usize,
         /// Top-left, as a fraction of the page's canvas extent.
-        min: (f32, f32),
+        min: (f64, f64),
         /// Bottom-right, in the same units.
-        max: (f32, f32),
+        max: (f64, f64),
         /// Who asked. Never displayed.
         why: &'static str,
     },

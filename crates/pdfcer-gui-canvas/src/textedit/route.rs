@@ -9,14 +9,13 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/textedit/route.md`.
 
-use egui::Pos2;
-
 use crate::tool::CanvasTool;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::{PickClass, PickFilter};
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_gui_textedit::sweep::decline;
 use pdfcer_gui_textedit::{Click, TextEditKind};
 
@@ -33,7 +32,7 @@ pub struct Routed<'a> {
     /// The armed tool, for whether it fills forms.
     pub tool: CanvasTool,
     /// Where, in canvas space.
-    pub point: Pos2,
+    pub point: PagePt,
     /// The page's canvas mapping, for the image pick.
     pub map: &'a PageMapping,
     /// The page's objects, for the image pick.

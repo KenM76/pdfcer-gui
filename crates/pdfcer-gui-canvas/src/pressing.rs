@@ -10,6 +10,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/pressing.md`.
 
 use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 use crate::gesture::{self, PressMeaning};
 use crate::tool::CanvasTool;
@@ -123,6 +124,34 @@ const LINK_SUBTYPE: &str = "Link"; // ui-text-exempt: a PDF /Subtype name, never
 /// The `/Subtype` of a sticky note, whose marker is a fixed size.
 const STICKY_SUBTYPE: &str = "Text"; // ui-text-exempt: a PDF /Subtype name, never displayed
 
+/// [`Grabbable::bounds`] on the page, where a resize or a turn is measured: a
+/// box a deep zoom makes millions of pixels wide keeps its edges there.
+#[must_use]
+pub fn page_bounds(
+    ctx: &egui::Context,
+    doc: &OpenDoc,
+    map: &PageMapping,
+    selection: &SelectionState,
+) -> Option<PageRect> {
+    if pdfcer_gui_measure::dimdrag::selected(doc, selection).is_some() {
+        return selection.annot().map(|a| a.outline);
+    }
+    if let Some(bounds) = annotdrag::page_box(selection) {
+        return Some(bounds);
+    }
+    if let Some(bounds) = widgetdrag::grab_box(ctx, doc) {
+        return Some(bounds);
+    }
+    let bounds = overlay::page_grip_box(map, selection)?;
+    let on_parts = selection.level() != SelectionLevel::Object;
+    let margin = if on_parts {
+        crate::anchormarks::ANCHOR_PX
+    } else {
+        0.0
+    };
+    Some(bounds.expand(f64::from(margin) / f64::from(map.zoom())))
+}
+
 /// What the pointer may grab, given what is selected.
 #[must_use]
 pub fn grabbable(
@@ -200,7 +229,9 @@ pub fn grabbable(
             outline: true,
         };
     }
-    if let Some(bounds) = widgetdrag::grab_box(ctx, doc, map).map(handles::GripFrame::Upright) {
+    if let Some(bounds) =
+        widgetdrag::grab_box(ctx, doc).map(|r| handles::GripFrame::Upright(map.frame(r)))
+    {
         // All nine upright; the rotate handle alone while the box stands at a
         // free angle, which `resize_widget` refuses. `canvas::widgetturn`.
         return Grabbable {
@@ -309,7 +340,7 @@ pub struct Press {
     /// Carried out as well as used here, because the paint pass wants the same
     /// list and re-deriving it would mean a second `page_objects()` borrow and
     /// a second answer that could differ from this one.
-    pub visible_handles: Vec<(usize, pdfcer_vector::Handle, Pos2)>,
+    pub visible_handles: Vec<(usize, pdfcer_vector::Handle, PagePt)>,
     /// What a press means — the drag it would start, and whether a click has a
     /// meaning at all.
     pub meaning: PressMeaning,
@@ -576,7 +607,7 @@ pub fn look(
     let fields = pick.allows(pdfcer_gui_base::pick::PickClass::FormField);
     let widget_body = fields
         && origin.is_some_and(|p| {
-            widgetdrag::grab_box(ctx, doc, map).is_some_and(|b| b.contains(p))
+            widgetdrag::grab_box(ctx, doc).is_some_and(|b| b.contains(map.to_page(p)))
                 || crate::itemgroup::Group::fields(ctx, doc).is_some_and(|g| g.body_at(map, p))
         });
 
@@ -614,7 +645,7 @@ pub fn look(
     let widget_grip = fields
         && grip.is_some_and(handles::Grip::is_resize)
         && annotdrag::grab_box(map, selection).is_none()
-        && widgetdrag::grab_box(ctx, doc, map).is_some();
+        && widgetdrag::grab_box(ctx, doc).is_some();
 
     let meaning = gesture::press_kind(
         gesture::Press {

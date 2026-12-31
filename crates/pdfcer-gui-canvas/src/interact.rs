@@ -12,6 +12,7 @@
 use egui::{Key, PointerButton, Rect};
 use egui_shell::HandlerToken;
 use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_foundation::pagespace::page_vec;
 
 use crate::clicking;
 use crate::gesture::{GestureOutcome, MarqueeIntent, PointerFrame};
@@ -166,7 +167,7 @@ pub(super) fn interact(
         doc,
         page_index,
         response.hover_pos().map(|p| map.to_page(p)),
-        map.page_vec_to_screen(egui::Vec2::X).x,
+        map.page_vec_to_screen(page_vec(1.0, 0.0)).x,
     );
     let shift = ctx.input(|i| i.modifiers.shift);
     // Ctrl, read beside Shift — `OPERATOR_REQUESTS.md` O104. It means "take
@@ -772,12 +773,9 @@ pub(super) fn interact(
                     // `grabbable`, NOT `overlay::grip_box` — the one line
                     // the annotation rotation hangs on; `canvas::rotating`'s
                     // header is the argument.
-                    bounds: crate::pressing::grabbable(&ctx, doc, map, &selection)
-                        .bounds
-                        .map(pdfcer_gui_base::handles::GripFrame::bounds),
+                    bounds: crate::pressing::page_bounds(&ctx, doc, map, &selection),
                     page_index,
                     constrain: shift,
-                    map: Some(map),
                     page: doc.current_page(),
                     // Resolved HERE so a dimension with no sidecar record
                     // declines in words rather than in silence.
@@ -849,12 +847,9 @@ pub(super) fn interact(
                     grip,
                     delta,
                     phase,
-                    bounds: crate::pressing::grabbable(&ctx, doc, map, &selection)
-                        .bounds
-                        .map(pdfcer_gui_base::handles::GripFrame::bounds),
+                    bounds: crate::pressing::page_bounds(&ctx, doc, map, &selection),
                     page_index,
                     constrain: pdfcer_gui_base::constrain::resize(&ctx, grip.is_corner(), shift),
-                    map: Some(map),
                     page: doc.current_page(),
                     selected_field: doc.selected_field.as_ref(),
                 },
@@ -1019,7 +1014,7 @@ pub(super) fn interact(
             selected_field: doc.selected_field.as_ref(),
             field_set: &doc.field_set,
             annot_delete_refused: pdfcer_gui_properties::annotdelete::refuses(doc, &selection),
-            field_delete_refused: pdfcer_gui_properties::formfield::refuses_delete(doc),
+            field_delete_refused: pdfcer_gui_fieldprops::formfield::refuses_delete(doc),
             escape_consumed: matches!(outcome, GestureOutcome::Cancelled),
             targets: targets.as_deref(), // ★★ the drag's own borrow, never a second decompose
             edit_epoch: doc.edit_epoch,  // for a refusal's sentence; both argued on `keys::Keys`

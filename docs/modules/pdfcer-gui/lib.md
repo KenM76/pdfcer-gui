@@ -116,7 +116,7 @@ cross-document drag has to do on its way. See the module header.
 The headless half of the two Security controls: what the document says
 today, which jobs it may be offered, which of the engine's three encryption
 verbs a choice reaches, and the atomic write at the end. The window is
-`crate::dialogs::protect`; the split is `crate::redact`'s, and for the same
+`pdfcer_gui_protect::dialog`; the split is `crate::redact`'s, and for the same
 reason — every rule on this surface is a rule about the operator's file, and
 a rule that can only be exercised by driving a window is one that gets
 asserted once, by hand, and then drifts.

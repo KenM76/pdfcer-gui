@@ -114,7 +114,7 @@ only a driven check: `zooming_back_out_keeps_the_view`.
 
 Zero rather than the previous value, because this function has no
 previous value to return — it is a measurement, not a step. "Centred"
-is the safe fiction; a `NaN` propagates into `zoom_anchor_offset` and
+is the safe fiction; a `NaN` propagates into the scroll position and
 blanks the canvas, which is the one outcome worse than a wrong offset.
 
 ### `fn the_strip_origin_is_the_plain_expression_wherever_that_expression_is_exact`

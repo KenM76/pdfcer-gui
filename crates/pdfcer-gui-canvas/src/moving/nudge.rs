@@ -53,6 +53,7 @@
 //!   operator can see not working; a key that refuses has nothing.
 
 use egui::Key;
+use pdfcer_gui_foundation::pagespace::{PageVec, page_vec};
 use pdfcer_model::page_tree::Page;
 
 use pdfcer_gui_annots::markup::Phase;
@@ -68,10 +69,10 @@ use pdfcer_gui_base::{
 use pdfcer_gui_moves::move_items;
 
 /// **The bare-arrow step, in PDF points.**
-pub(crate) const STEP_PT: f32 = 1.0;
+pub(crate) const STEP_PT: f64 = 1.0;
 
 /// **The Ctrl-arrow step, in PDF points.**
-pub(crate) const FINE_STEP_PT: f32 = 0.25;
+pub(crate) const FINE_STEP_PT: f64 = 0.25;
 
 /// The trace line an annotation nudge writes.
 ///
@@ -87,7 +88,7 @@ const GESTURE: &str = "nudge";
 /// **Which step this frame's modifiers ask for**, or `None` for a modifier
 /// shape this module does not claim.
 #[must_use]
-fn step_for(modifiers: egui::Modifiers) -> Option<f32> {
+fn step_for(modifiers: egui::Modifiers) -> Option<f64> {
     if modifiers.shift || modifiers.alt {
         // Both are spoken for — Shift by the axis constraint, Alt by
         // `pages.move_up`. See the module header.
@@ -102,7 +103,7 @@ fn step_for(modifiers: egui::Modifiers) -> Option<f32> {
 
 /// **Which direction an arrow means, in CANVAS space.**
 #[must_use]
-const fn direction(key: Key) -> Option<(f32, f32)> {
+const fn direction(key: Key) -> Option<(f64, f64)> {
     match key {
         Key::ArrowUp => Some((0.0, -1.0)),
         Key::ArrowDown => Some((0.0, 1.0)),
@@ -190,7 +191,7 @@ pub(crate) fn keys(
             continue;
         }
         for _ in 0..count {
-            if nudge_once(frame, selection, egui::vec2(ux * step, uy * step), actions) {
+            if nudge_once(frame, selection, page_vec(ux * step, uy * step), actions) {
                 raised += 1;
             } else {
                 // A refusal is a property of the selection and the mode, not of
@@ -211,7 +212,7 @@ pub(crate) fn keys(
 fn nudge_once(
     frame: &Frame<'_>,
     selection: &SelectionState,
-    canvas: egui::Vec2,
+    canvas: PageVec,
     actions: &mut Vec<Action>,
 ) -> bool {
     if frame.caps.edit_content
@@ -247,7 +248,7 @@ fn nudge_annots(
     frame: &Frame<'_>,
     selection: &SelectionState,
     annots: &[&AnnotSelection],
-    canvas: egui::Vec2,
+    canvas: PageVec,
     actions: &mut Vec<Action>,
 ) -> bool {
     if annots.iter().all(|a| a.target.locked) {
@@ -307,7 +308,7 @@ fn nudge_fields(
     frame: &Frame<'_>,
     fields: &Fields<'_>,
     selection: &SelectionState,
-    canvas: egui::Vec2,
+    canvas: PageVec,
     actions: &mut Vec<Action>,
 ) -> bool {
     let Some(delta) = fields.page.and_then(|page| super::page_delta(canvas, page)) else {
@@ -344,7 +345,7 @@ fn nudge_fields(
 fn nudge_content(
     frame: &Frame<'_>,
     selection: &SelectionState,
-    canvas: egui::Vec2,
+    canvas: PageVec,
     actions: &mut Vec<Action>,
 ) -> bool {
     if !frame.caps.edit_content {

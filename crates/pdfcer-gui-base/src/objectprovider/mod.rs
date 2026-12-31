@@ -32,9 +32,9 @@ mod unseen;
 /// Image masks, so a click passes through an image's clear pixels.
 mod alpha;
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_vec};
 use std::sync::Arc;
 
-use egui::{Pos2, Rect};
 use pdfcer_model::{page_tree::Page, view::DocumentView};
 use pdfcer_vector::{
     Bounds, FormMarquee, HitTarget, MarqueeMode, Matrix, PageObjects, Point, VectorObject,
@@ -42,7 +42,7 @@ use pdfcer_vector::{
 };
 
 use crate::objectsummary::{ObjectSummary, describe_object};
-use pdfcer_render::tiny_skia::{Point as SkPoint, Transform};
+use pdfcer_render::tiny_skia::Transform;
 
 /// One selectable thing on a page, addressed opaquely — and **which of the
 /// two index spaces it lives in**.
@@ -136,7 +136,7 @@ pub struct ObjectModelProvider {
     ///
     /// `None` makes that predicate answer `true`, which is the behaviour
     /// before it existed. A provider that cannot measure must not guess.
-    page_extent_px: Option<egui::Vec2>,
+    page_extent_px: Option<PageVec>,
     /// Each object's [`describe_object`] answer, filled on first ask. A
     /// summary walks every anchor of a path, and one path can hold a whole
     /// drawing, so the panels must not recompute it every frame.
@@ -157,7 +157,7 @@ const RECENT_HITS: usize = 4;
 const HIT_TRACED_MS: u128 = 5;
 
 /// A point hit-test's inputs, compared bit for bit.
-type HitKey = (usize, u32, u32, u64);
+type HitKey = (usize, u64, u64, u64);
 
 /// Which KIND of part the "Part" rung is standing on for a given object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -183,6 +183,16 @@ pub enum RunMoveBlock {
     /// The index is not a run of this object at all — a stale selection, or
     /// an object that stopped being text under an edit.
     NotThere,
+}
+
+/// Map a point in `f64`. The page transform's coefficients are exact in
+/// `f32`; the points it maps are not.
+fn apply(t: &Transform, x: f64, y: f64) -> (f64, f64) {
+    let c = |v: f32| f64::from(v);
+    (
+        c(t.sx) * x + c(t.kx) * y + c(t.tx),
+        c(t.ky) * x + c(t.sy) * y + c(t.ty),
+    )
 }
 
 impl ObjectModelProvider {
@@ -264,11 +274,7 @@ impl ObjectModelProvider {
             // At scale 1.0 these ARE the page's canvas-space extent, which is
             // the space `bounds` answers in. Taken here rather than re-derived
             // from the crop box, so the geometry has one source.
-            #[allow(
-                clippy::cast_precision_loss,
-                reason = "a page dimension in pixels is far below f32's exact-integer range" // ui-text-exempt: a lint justification
-            )]
-            page_extent_px: Some(egui::vec2(w as f32, h as f32)),
+            page_extent_px: Some(page_vec(w.into(), h.into())),
         }
     }
 
@@ -300,7 +306,7 @@ impl ObjectModelProvider {
     /// See the field for why it exists and why `None` is a real answer rather
     /// than a missing one.
     #[must_use]
-    pub fn page_extent(&self) -> Option<egui::Vec2> {
+    pub fn page_extent(&self) -> Option<PageVec> {
         self.page_extent_px
     }
 
@@ -330,7 +336,7 @@ impl ObjectModelProvider {
     /// Which subpath of `object` a canvas-space click lands on — the second
     /// selection level, for objects that hold a whole drawing.
     #[must_use]
-    pub fn subpath_hits(&self, object: usize, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn subpath_hits(&self, object: usize, point: PagePt, tolerance: f64) -> Vec<usize> {
         let Some(pdf) = self.canvas_to_pdf(point) else {
             return Vec::new();
         };
@@ -351,7 +357,7 @@ impl ObjectModelProvider {
     /// Which part of `object` a canvas-space click lands on — **whichever
     /// kind of part that object has**.
     #[must_use]
-    pub fn part_hits(&self, object: usize, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn part_hits(&self, object: usize, point: PagePt, tolerance: f64) -> Vec<usize> {
         match self.part_kind(object) {
             Some(PartKind::Subpath) => self.subpath_hits(object, point, tolerance),
             Some(PartKind::TextLine) => self.text_line_hits(object, point, tolerance),
@@ -364,7 +370,7 @@ impl ObjectModelProvider {
     /// [`Self::subpath_bounds_canvas`] / [`Self::text_run_bounds_canvas`],
     /// for the same anti-drift reason as [`Self::part_hits`].
     #[must_use]
-    pub fn part_bounds_canvas(&self, object: usize, part: usize) -> Option<Rect> {
+    pub fn part_bounds_canvas(&self, object: usize, part: usize) -> Option<PageRect> {
         match self.part_kind(object) {
             Some(PartKind::Subpath) => self.subpath_bounds_canvas(object, part),
             Some(PartKind::TextLine) => self.text_line_bounds_canvas(object, part),
@@ -389,7 +395,7 @@ impl ObjectModelProvider {
     /// canvas-space click lands on — the text-side twin of
     /// [`Self::subpath_hits`].
     #[must_use]
-    pub fn text_run_hits(&self, object: usize, point: Pos2, tolerance: f64) -> Vec<usize> {
+    pub fn text_run_hits(&self, object: usize, point: PagePt, tolerance: f64) -> Vec<usize> {
         let Some(pdf) = self.canvas_to_pdf(point) else {
             return Vec::new();
         };
@@ -410,7 +416,7 @@ impl ObjectModelProvider {
 
     /// A text run's bounds in **canvas** space, for drawing its outline.
     #[must_use]
-    pub fn text_run_bounds_canvas(&self, object: usize, run: usize) -> Option<Rect> {
+    pub fn text_run_bounds_canvas(&self, object: usize, run: usize) -> Option<PageRect> {
         let Some(VectorObject::Text(t)) = self.objects.objects.get(object) else {
             return None;
         };
@@ -435,7 +441,7 @@ impl ObjectModelProvider {
 
     /// A subpath's bounds in **canvas** space, for drawing its outline.
     #[must_use]
-    pub fn subpath_bounds_canvas(&self, object: usize, subpath: usize) -> Option<Rect> {
+    pub fn subpath_bounds_canvas(&self, object: usize, subpath: usize) -> Option<PageRect> {
         let b = pdfcer_vector::subpath_bounds(&self.objects, object, subpath)?;
         self.pdf_bounds_to_canvas(b)
     }
@@ -476,7 +482,7 @@ impl ObjectModelProvider {
     /// Every target under the pointer, **front-most first**, *including what
     /// is painted inside form XObjects*.
     #[must_use]
-    pub fn hit_test_all(&self, page_index: usize, point: Pos2, tolerance: f64) -> Vec<TargetId> {
+    pub fn hit_test_all(&self, page_index: usize, point: PagePt, tolerance: f64) -> Vec<TargetId> {
         if page_index != self.page_index {
             return Vec::new();
         }
@@ -547,7 +553,7 @@ impl ObjectModelProvider {
 
     /// The **topmost** object under the pointer, or `None`.
     #[must_use]
-    pub fn hit_test(&self, page_index: usize, point: Pos2, tolerance: f64) -> Option<TargetId> {
+    pub fn hit_test(&self, page_index: usize, point: PagePt, tolerance: f64) -> Option<TargetId> {
         self.hit_test_all(page_index, point, tolerance)
             .into_iter()
             .next()
@@ -559,7 +565,7 @@ impl ObjectModelProvider {
     pub fn hit_test_rect(
         &self,
         page_index: usize,
-        rect: Rect,
+        rect: PageRect,
         mode: MarqueeMode,
         forms: FormMarquee,
     ) -> Vec<TargetId> {
@@ -588,7 +594,7 @@ impl ObjectModelProvider {
 
     /// One object's canvas-space bounding rect, or `None` for a stale id.
     #[must_use]
-    pub fn bounds(&self, page_index: usize, target: TargetId) -> Option<Rect> {
+    pub fn bounds(&self, page_index: usize, target: TargetId) -> Option<PageRect> {
         if page_index != self.page_index {
             return None;
         }
@@ -616,29 +622,23 @@ impl ObjectModelProvider {
 
     /// Map a canvas-space point into PDF user space (the object model's
     /// frame), or `None` on a degenerate page.
-    fn canvas_to_pdf(&self, p: Pos2) -> Option<Point> {
-        let inv = self.to_pdf?;
-        let mut pts = [SkPoint::from_xy(p.x, p.y)];
-        inv.map_points(&mut pts);
-        let out = pts[0];
-        Some(Point::new(f64::from(out.x), f64::from(out.y)))
+    fn canvas_to_pdf(&self, p: PagePt) -> Option<Point> {
+        let out = apply(&self.to_pdf?, p.x, p.y);
+        Some(Point::new(out.0, out.1))
     }
 
     /// Map a PDF-space point into canvas space (for a selection outline).
-    fn pdf_to_canvas(&self, p: Point) -> Pos2 {
+    fn pdf_to_canvas(&self, p: Point) -> PagePt {
         // Narrowing to f32 for egui; the object bounds are page geometry,
         // well within f32 range.
-        #[allow(clippy::cast_possible_truncation)]
-        let mut pts = [SkPoint::from_xy(p.x as f32, p.y as f32)];
-        self.to_canvas.map_points(&mut pts);
-        Pos2::new(pts[0].x, pts[0].y)
+        apply(&self.to_canvas, p.x, p.y).into()
     }
 
     /// The canvas-space rect enclosing a PDF-space [`Bounds`] under the page
     /// transform (its four corners mapped, then bounded — the transform may
     /// rotate, so the axis-aligned canvas rect is the bound of the mapped
     /// quad).
-    fn pdf_bounds_to_canvas(&self, b: Bounds) -> Option<Rect> {
+    fn pdf_bounds_to_canvas(&self, b: Bounds) -> Option<PageRect> {
         if b.is_empty() {
             return None;
         }
@@ -648,12 +648,12 @@ impl ObjectModelProvider {
             Point::new(b.max.x, b.max.y),
             Point::new(b.min.x, b.max.y),
         ];
-        let mut rect: Option<Rect> = None;
+        let mut rect: Option<PageRect> = None;
         for c in corners {
             let p = self.pdf_to_canvas(c);
             rect = Some(match rect {
-                None => Rect::from_min_max(p, p),
-                Some(r) => r.union(Rect::from_min_max(p, p)),
+                None => PageRect::from_min_max(p, p),
+                Some(r) => r.union(PageRect::from_min_max(p, p)),
             });
         }
         rect
@@ -661,7 +661,7 @@ impl ObjectModelProvider {
 
     /// The PDF-space bounding box of a canvas-space marquee rect (its four
     /// corners mapped back, then bounded).
-    fn canvas_rect_to_pdf_bounds(&self, rect: Rect) -> Option<Bounds> {
+    fn canvas_rect_to_pdf_bounds(&self, rect: PageRect) -> Option<Bounds> {
         let corners = [
             rect.left_top(),
             rect.right_top(),

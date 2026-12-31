@@ -27,6 +27,7 @@
 
 use egui::{Color32, Pos2, Rect};
 use pdfcer_dimension::{DimensionId, DimensionKind, DimensionPreview, GroupId};
+use pdfcer_gui_foundation::pagespace::{page_pt, page_vec};
 use pdfcer_render::tiny_skia;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -97,12 +98,12 @@ pub fn bake_new(
 
 /// The page-space to screen affine, `[a, b, c, d, e, f]` with
 /// `x' = a·x + c·y + e`, read off three mapped points.
-pub fn page_to_screen(page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<[f32; 6]> {
-    let at =
-        |x: f64, y: f64| crate::measure::page_to_screen(pdfcer_vector::Point::new(x, y), page, map);
-    let o = at(0.0, 0.0)?;
-    let ex = at(1.0, 0.0)? - o;
-    let ey = at(0.0, 1.0)? - o;
+pub fn page_to_screen(page: &pdfcer_model::page_tree::Page, map: &PageMapping) -> Option<[f64; 6]> {
+    let at = |x: f64, y: f64| pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), page);
+    let (o, zoom, corner) = (at(0.0, 0.0)?, f64::from(map.zoom()), map.page_min());
+    let ex = (at(1.0, 0.0)? - o) * zoom;
+    let ey = (at(0.0, 1.0)? - o) * zoom;
+    let o = page_vec(corner.0, corner.1) + o.to_vec() * zoom;
     Some([ex.x, ex.y, ey.x, ey.y, o.x, o.y])
 }
 
@@ -127,7 +128,7 @@ pub struct Patch {
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub fn patch(
     ctx: &egui::Context,
-    m: [f32; 6],
+    m: [f64; 6],
     r: pdfcer_model::page_tree::Rect,
     clip: Rect,
 ) -> Option<Patch> {
@@ -139,8 +140,8 @@ pub fn patch(
     ]
     .map(|(x, y)| {
         Pos2::new(
-            m[0] * x as f32 + m[2] * y as f32 + m[4],
-            m[1] * x as f32 + m[3] * y as f32 + m[5],
+            (m[0] * x + m[2] * y + m[4]) as f32,
+            (m[1] * x + m[3] * y + m[5]) as f32,
         )
     });
     let ppp = ctx.pixels_per_point();
@@ -166,13 +167,14 @@ pub fn patch(
         (body.height() * ppp).round().max(1.0) as u32,
     );
     let pixmap = tiny_skia::Pixmap::new(w, h)?;
+    let scale = f64::from(ppp);
     let to_pixels = tiny_skia::Transform::from_row(
-        m[0] * ppp,
-        m[1] * ppp,
-        m[2] * ppp,
-        m[3] * ppp,
-        (m[4] - body.min.x) * ppp,
-        (m[5] - body.min.y) * ppp,
+        (m[0] * scale) as f32,
+        (m[1] * scale) as f32,
+        (m[2] * scale) as f32,
+        (m[3] * scale) as f32,
+        ((m[4] - f64::from(body.min.x)) * scale) as f32,
+        ((m[5] - f64::from(body.min.y)) * scale) as f32,
     );
     Some(Patch {
         body,
@@ -267,17 +269,17 @@ struct UnderlayKey {
 /// `m` maps an unrotated page to the screen.
 fn underlay_place(
     page: &pdfcer_model::page_tree::Page,
-    m: [f32; 6],
+    m: [f64; 6],
     ppp: f32,
     body: Rect,
 ) -> (pdfcer_model::page_tree::Rect, Rect) {
     let region = pdfcer_model::page_tree::Rect {
-        llx: f64::from((body.min.x - m[4]) / m[0]),
-        urx: f64::from((body.max.x - m[4]) / m[0]),
-        lly: f64::from((body.max.y - m[5]) / m[3]),
-        ury: f64::from((body.min.y - m[5]) / m[3]),
+        llx: (f64::from(body.min.x) - m[4]) / m[0],
+        urx: (f64::from(body.max.x) - m[4]) / m[0],
+        lly: (f64::from(body.max.y) - m[5]) / m[3],
+        ury: (f64::from(body.min.y) - m[5]) / m[3],
     };
-    let drawn = pdfcer_gui_base::rasterregion::rasterised_region(page, m[0] * ppp, region);
+    let drawn = pdfcer_gui_base::rasterregion::rasterised_region(page, m[0] as f32 * ppp, region);
     let at = Rect::from_two_pos(
         to_screen(m, drawn.llx, drawn.lly),
         to_screen(m, drawn.urx, drawn.ury),
@@ -287,8 +289,8 @@ fn underlay_place(
 
 /// A page point on screen, through the unrotated page map `m`.
 #[allow(clippy::cast_possible_truncation)]
-fn to_screen(m: [f32; 6], x: f64, y: f64) -> Pos2 {
-    Pos2::new(m[0] * x as f32 + m[4], m[3] * y as f32 + m[5])
+fn to_screen(m: [f64; 6], x: f64, y: f64) -> Pos2 {
+    Pos2::new((m[0] * x + m[4]) as f32, (m[3] * y + m[5]) as f32)
 }
 
 /// Cover the committed dimension's `/Rect` with the page as it renders without
@@ -304,7 +306,7 @@ fn underlay(
     doc: &OpenDoc,
     page: &pdfcer_model::page_tree::Page,
     clip: Rect,
-    m: [f32; 6],
+    m: [f64; 6],
     id: DimensionId,
 ) {
     if m[1] != 0.0 || m[2] != 0.0 || m[0] <= 0.0 || m[3] >= 0.0 {
@@ -357,7 +359,7 @@ fn underlay(
         let rendered = match pdfcer_render::render_page_region(
             &doc.session.view(),
             page,
-            m[0] * ppp,
+            m[0] as f32 * ppp,
             region,
             &options,
         ) {
@@ -410,13 +412,15 @@ mod tests {
     fn the_underlay_lies_where_the_engine_drew_it() {
         let page = open_fixture(FOUR_PAGES).pages[0].clone();
         let zoom = 4.0_f32;
-        let m = [zoom, 0.0, 0.0, -zoom, 11.4, 37.7 + zoom * 792.0];
+        let m = [4.0_f64, 0.0, 0.0, -4.0, 11.4, 37.7 + 4.0 * 792.0];
         let body = Rect::from_min_max(Pos2::new(400.0, 900.0), Pos2::new(480.0, 960.0));
         let (region, at) = underlay_place(&page, m, 1.0, body);
         let g = pdfcer_render::region_base_geometry(&page, zoom, region).expect("a raster");
         for p in [body.min, body.max, body.center()] {
-            let (x, y) = ((p.x - m[4]) / m[0], (p.y - m[5]) / m[3]);
-            let (x, y) = (f64::from(x), f64::from(y));
+            let (x, y) = (
+                (f64::from(p.x) - m[4]) / m[0],
+                (f64::from(p.y) - m[5]) / m[3],
+            );
             let px = (g.ctm64.sx * x + g.ctm64.tx) / f64::from(g.width);
             let py = (g.ctm64.sy * y + g.ctm64.ty) / f64::from(g.height);
             let shown = at.min + at.size() * egui::vec2(px as f32, py as f32);

@@ -1,8 +1,8 @@
 //! # `guidemodel` — the ruler guides a document carries, and their on-disk spelling
 
-use egui::{Pos2, Rect, pos2};
-
 use crate::canvasmapping::PageMapping;
+use egui::{Pos2, Rect, pos2, vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 
 /// The separator between a guide's three fields.
 pub const FIELD: char = ':';
@@ -44,7 +44,7 @@ impl GuideAxis {
     }
 
     /// The component of a canvas point this axis pins.
-    pub fn of(self, p: Pos2) -> f32 {
+    pub fn of(self, p: PagePt) -> f64 {
         match self {
             GuideAxis::Horizontal => p.y,
             GuideAxis::Vertical => p.x,
@@ -59,7 +59,7 @@ pub struct Guide {
     /// Which way the line runs.
     pub axis: GuideAxis,
     /// The canvas-space coordinate it pins.
-    pub at: f32,
+    pub at: f64,
 }
 impl Guide {
     /// Its line on screen, spanning the page it belongs to.
@@ -67,11 +67,11 @@ impl Guide {
         let page = map.image_rect();
         match self.axis {
             GuideAxis::Horizontal => {
-                let y = map.to_screen(pos2(0.0, self.at)).y;
+                let y = map.to_screen(page_pt(0.0, self.at)).y;
                 [pos2(page.min.x, y), pos2(page.max.x, y)]
             }
             GuideAxis::Vertical => {
-                let x = map.to_screen(pos2(self.at, 0.0)).x;
+                let x = map.to_screen(page_pt(self.at, 0.0)).x;
                 [pos2(x, page.min.y), pos2(x, page.max.y)]
             }
         }
@@ -81,8 +81,8 @@ impl Guide {
     pub fn band(self, map: PageMapping) -> Rect {
         let [a, b] = self.segment(map);
         Rect::from_two_pos(a, b).expand2(match self.axis {
-            GuideAxis::Horizontal => egui::vec2(0.0, CATCH_PTS),
-            GuideAxis::Vertical => egui::vec2(CATCH_PTS, 0.0),
+            GuideAxis::Horizontal => vec2(0.0, CATCH_PTS),
+            GuideAxis::Vertical => vec2(CATCH_PTS, 0.0),
         })
     }
 }
@@ -163,7 +163,7 @@ impl Guides {
             let (Ok(page), Some(axis), Ok(at)) = (
                 page.parse::<usize>(),
                 GuideAxis::from_id(axis),
-                at.parse::<f32>(),
+                at.parse::<f64>(),
             ) else {
                 continue;
             };

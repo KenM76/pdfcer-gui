@@ -15,6 +15,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-find = { path = "../pdfcer-gui-find" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }

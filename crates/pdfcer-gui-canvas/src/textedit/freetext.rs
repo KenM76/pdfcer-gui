@@ -5,6 +5,7 @@
 
 use egui::{Color32, Pos2, Rect};
 use pdfcer_forms::annot_author::FreeTextPreview;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 use crate::tool::CanvasTool;
 use pdfcer_gui_base::settings::SettingsExt;
@@ -34,7 +35,11 @@ pub fn live(ctx: &egui::Context, tool: CanvasTool) -> bool {
 /// is an arrow whose head is on the point annotated, the others' bound a
 /// rectangle.
 #[must_use]
-pub fn band(kind: TextAnnotKind, from: Pos2, to: Pos2) -> pdfcer_gui_annots::markup::band::Preview {
+pub fn band(
+    kind: TextAnnotKind,
+    from: PagePt,
+    to: PagePt,
+) -> pdfcer_gui_annots::markup::band::Preview {
     use pdfcer_gui_annots::markup::{MarkupKind, band::Preview};
     if kind == TextAnnotKind::Callout {
         Preview {
@@ -56,7 +61,7 @@ pub fn band(kind: TextAnnotKind, from: Pos2, to: Pos2) -> pdfcer_gui_annots::mar
 fn ink(
     ui: &egui::Ui,
     p: &Preview<'_>,
-    m: [f32; 6],
+    m: [f64; 6],
     preview: &FreeTextPreview,
     opacity: f32,
 ) -> Option<(u32, u32, usize)> {
@@ -126,7 +131,7 @@ pub fn paint(ui: &egui::Ui, ctx: &egui::Context, p: &Preview<'_>, draft: &Draft)
     let Some(m) = pdfcer_gui_measure::dimpreview::page_to_screen(page, p.map) else {
         return;
     };
-    let painter = |ui: &egui::Ui, m: [f32; 6], preview: &FreeTextPreview, opacity: f32| {
+    let painter = |ui: &egui::Ui, m: [f64; 6], preview: &FreeTextPreview, opacity: f32| {
         ink(ui, p, m, preview, opacity)
     };
     pdfcer_gui_textedit::freetext::paint(ui, ctx, p, draft, m, &painter);

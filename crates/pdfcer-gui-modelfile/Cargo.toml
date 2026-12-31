@@ -1,0 +1,18 @@
+# pdfcer-gui-modelfile: a 3D model's file made usable — PRC assembled into
+# meshes, glTF converted to PRC.
+#
+# Depends on base and the engine's 3D crate, never on the viewer.
+[package]
+name = "pdfcer-gui-modelfile"
+description = "The pdfcer-gui crate for 3D model files: PRC assembled into meshes, glTF converted to PRC."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-annot.workspace = true
+pdfcer-threed.workspace = true

@@ -17,7 +17,7 @@ The same failure at two scales, and the same shape at both: a zoom
 
 | where | cause |
 |---|---|
-| at fit-page zoom | `geometry::zoom_anchor_offset` clamped to `display - viewport`, which is **zero or negative** when the page is no larger than the viewport — so the offset was forced to 0, the centred position |
+| at fit-page zoom | the zoom anchor clamped to `display - viewport`, which is **zero or negative** when the page is no larger than the viewport — so the offset was forced to 0, the centred position |
 | at ~2,100,000 % | the `f64` tier's anchor was seeded from the **previous frame's** scroll offset, and then never moved on a zoom at all |
 
 # Why this is not the same check as O24c's

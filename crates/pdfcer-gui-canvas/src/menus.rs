@@ -450,7 +450,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
     //
     //
     // The frame-top condition set answers this from
-    // `panels::properties::formfield::refuses_delete`, which requires
+    // `pdfcer_gui_fieldprops::formfield::refuses_delete`, which requires
     // `doc.selected_field` to be set. But `rightclick::Click::field_menu` opens
     // this menu for a widget merely **under the pointer**, so on a FIRST
     // right-click over an unselected widget the frame-top answer was computed
@@ -647,7 +647,7 @@ fn annot_menu(
         clippy::cast_possible_truncation,
         reason = "the mapping's tolerance is a click radius in page units — single digits — and the outline it expands is an f32 rect" // ui-text-exempt: a lint justification, never displayed
     )]
-    let slack = map.tolerance() as f32;
+    let slack = map.tolerance();
     screen_pos.is_some_and(|at| annot.outline.expand(slack).contains(map.to_page(at)))
 }
 
@@ -676,6 +676,7 @@ mod tests {
     use super::*;
     use crate::menuids::{CANVAS_EMPTY, CANVAS_OBJECT};
     use pdfcer_gui_base::annotkind::AnnotKind;
+    use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 
     /// A selection holding whole objects `indices` on page 0.
     fn selected(indices: &[u64]) -> SelectionState {
@@ -859,7 +860,7 @@ mod tests {
     // -----------------------------------------------------------------------
 
     /// A markup selection, outlined over the canvas rect `outline`.
-    fn markup_selection(kind: AnnotKind, outline: egui::Rect) -> SelectionState {
+    fn markup_selection(kind: AnnotKind, outline: PageRect) -> SelectionState {
         let mut selection = SelectionState::default();
         selection.select_annot(pdfcer_gui_base::annotselection::AnnotSelection {
             target: pdfcer_gui_base::annotselection::AnnotTarget {
@@ -891,7 +892,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::Markup,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(annot_menu(
             &selection,
@@ -909,7 +910,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::CeDimension,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(!annot_menu(
             &selection,
@@ -927,7 +928,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::CeDimension,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(annot_menu(
             &selection,
@@ -954,7 +955,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::Markup,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(!annot_menu(
             &selection,
@@ -973,7 +974,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::Markup,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(!annot_menu(
             &selection,
@@ -992,7 +993,7 @@ mod tests {
         let map = identity_map();
         let selection = markup_selection(
             AnnotKind::Markup,
-            egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(200.0, 200.0)),
+            PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(200.0, 200.0)),
         );
         assert!(annot_menu(
             &selection,

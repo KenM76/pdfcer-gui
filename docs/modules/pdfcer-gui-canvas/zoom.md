@@ -8,7 +8,7 @@
 > marquee'd region — holds that thing's centre still, at the centre of the
 > viewport.**
 
-It lives in [`anchor_point`] and in nothing else, and every zoom in the
+It lives in [`held_screen_point`] and in nothing else, and every zoom in the
 product goes through it:
 
 | path | anchor | how it gets here |
@@ -39,17 +39,15 @@ about arithmetic:
 * **Framing is the same solve with a different target.** "Zoom to this
   rect" is not a different feature from "zoom about this point"; it is
   *put this point at the centre* instead of *put this point back where it
-  was*. [`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`] is the half
-  they share.
+  was*.
 
 ## Why the anchor is a CANVAS-space point and not a screen position
 
 Because a screen position stops naming the thing it named the instant the
 zoom lands — which is the same reason [`pdfcer_gui_canvas::selection`] holds
-identity rather than coordinates. `frac`, the fraction of the page's drawn
-size that [`crate::app::state::ZoomAnchor`] carries, is
-`canvas_point / extent` and therefore **independent of the zoom**: it can
-be computed before the new zoom is known, which is exactly the situation
+identity rather than coordinates. The page point a
+[`crate::app::state::ZoomAnchor`] carries is **independent of the zoom**: it
+can be taken before the new zoom is known, which is exactly the situation
 every one of these commands is in.
 
 ## The two-frame handshake, and the gate that makes it work for commands
@@ -121,13 +119,6 @@ somewhere above and to the left to scroll to, and the solve's negative
 page-local offset is a legitimate position rather than an over-range
 one to be truncated.
 
-It stayed asserting saturation for a while after the pasteboard
-landed, because `geometry::zoom_anchor_offset` was still clamping to
-the page's own range — which is `OPERATOR_REQUESTS.md` O24e, the zoom
-that threw away whatever the operator had panned to. A test that pins
-last year's constraint is how a stale clamp survives a feature
-designed to remove it.
-
 ### `fn the_discrete_zooms_are_recognised_and_the_wheel_is_not`
 
 The predicate [`arm_for_actions`] funnels on. A zoom action missing
@@ -175,47 +166,18 @@ guessing: before the first frame there is no viewport, no page rect and no
 offset, and a zoom described against invented geometry would move the view
 to somewhere the operator did not ask for.
 
-### `fn anchor_point`
+### `fn held_screen_point`
 
-`pointer` is the pointer's latest screen position, if it has one. It is
-honoured when it lies inside the canvas viewport; otherwise the viewport's
-own centre is used. See the module docs for why those two, and why the
-page's top-left is not a third option.
+The pointer when it lies inside the canvas viewport; otherwise the viewport's
+own centre. See the module docs for why those two, and why the page's top-left
+is not a third option. The zoom is *not* consulted.
 
-Note what is *not* consulted: the zoom. The result is a canvas coordinate,
-which is the same number before and after the step — that is what allows an
-anchor to be described before the new zoom is known.
+### `fn hold` and `fn place_centred`
 
-### `fn frac_of`
-
-`canvas_point / extent`, and therefore **zoom-independent**: `display` is
-`extent × zoom` and a canvas point projects to `canvas_point × zoom` inside
-it, so the ratio cancels. Dividing by the *drawn size* instead would give
-the same number by a longer route and would need a zoom to do it, which is
-the argument for computing it here.
-
-A degenerate extent yields `0.5` on that axis — the middle of the page —
-rather than a NaN that would reach a scroll offset. `viewer::clamp_zoom`'s
-discipline: fail to a finite, harmless value.
-
-### `fn place_centred`
-
-# How one struct expresses both
-
-[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] reads its "before" fields
-only through [`pdfcer_gui_canvas::geometry::anchor_screen_pos`], i.e. only as
-the single quantity *"where was the anchor on screen"*. So placing the
-anchor somewhere else is a matter of stating that quantity directly, and
-`offset_before` is solved backwards from it with
-[`pdfcer_gui_canvas::geometry::offset_holding_anchor_at`] — the exact inverse,
-pinned by `placing_an_anchor_and_measuring_it_are_exact_inverses`.
-
-The field is therefore truthful in the only sense the solver uses it: it is
-*the offset at which the anchor would have been sitting in the middle of the
-view*. It is not this frame's scroll offset, and it is not claimed to be.
-The alternative — a second `Option` field on `OpenDoc` and a second consume
-path in `show` — would be two mechanisms for one two-frame handshake, and
-the second one would be the one that gets the clamp gate wrong.
+One struct expresses both: a page point and the screen point, measured from the
+viewport's corner, that it belongs under. `hold` states where the point already
+is, `place_centred` states the middle of the viewport. Both are `f64` and
+neither depends on the zoom that is about to land.
 
 ### `fn anchor_step`
 

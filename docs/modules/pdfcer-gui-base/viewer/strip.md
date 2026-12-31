@@ -66,16 +66,9 @@ milliseconds**, and this is measured in **microseconds**. Optimising the
 second while the first exists would be optimising the wrong thing, and the
 cache would be a staleness hazard bought with nothing.
 
-**The honest limit, stated rather than discovered:** strip coordinates are
-`f32`, and a strip is as tall as the document. At the top of the zoom ladder
-(8×) a 1,000-page US Letter document is ~6.4 million points tall, where
-`f32` resolves to about 0.5 pt — sub-pixel, but no longer exact. Beyond
-roughly 2,000 pages at maximum zoom the accumulated row tops begin to
-quantise visibly. The fix, if it is ever wanted, is `f64` row tops converted
-to `f32` per placement, and this paragraph is where that decision would
-attach. It is not made now because the error at any realistic combination is
-far below one pixel and because carrying two float widths through the
-geometry has its own cost in confusion.
+**Strip coordinates are `f64`**, so page 1,000 is placed as exactly as page 1
+at every zoom. They narrow to `f32` only when a page is placed on screen, after
+the scroll position has been subtracted.
 
 ## Item notes
 
@@ -99,8 +92,8 @@ did not have fails here.
 ### `fn strip_geometry_is_exactly_linear_in_the_zoom`
 
 The property the zoom anchor's "measure, then re-place" solve rests on:
-[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] holds a *fraction* of
-the content still across a zoom step, which is only correct if doubling
+The canvas holds a page point
+still across a zoom step, which is only correct if doubling
 the zoom doubles every coordinate. A constant screen gap would break it
 by the gap, cumulatively, down a long strip.
 
@@ -175,7 +168,7 @@ every other page for no reason. The fix must not leak into them.
 strip's geometry exactly linear in the zoom and therefore makes the zoom
 anchor's "measure, then re-place" solve exact rather than approximate. A
 constant *screen* gap would be more conventional and would make
-[`pdfcer_gui_canvas::geometry::zoom_anchor_offset`] wrong by the gap on every
+the zoom anchor wrong by the gap on every
 step, in a way that accumulates over a long scroll.
 
 12 points is about a sixth of an inch: wide enough that two white pages do

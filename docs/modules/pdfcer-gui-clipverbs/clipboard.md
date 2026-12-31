@@ -85,7 +85,7 @@ about the operand rather than about the stance — still go through
 
 At the pointer, in PDF user space, computed once before the clip kinds fork so
 that a markup, content and field paste cannot land in three places. The rule is
-`canvas::zoom::anchor_point`'s, shared with the zoom anchor: the pointer counts
+`canvas::zoom::held_screen_point`'s, shared with the zoom anchor: the pointer counts
 while it is inside the viewport, and otherwise the viewport's centre does. The
 page is the recorded frame's, so a paste aimed at a strip page lands on the
 sheet pointed at. Before the canvas has drawn there is no frame, and every paste

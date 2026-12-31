@@ -227,7 +227,7 @@ pub struct PanelsState {
     docprops: docprops::InfoDrafts,
     /// The selected form field's half-typed name, group, properties, option
     /// list and box.
-    field_drafts: pdfcer_gui_properties::drafts::FieldDrafts,
+    field_drafts: pdfcer_gui_fieldprops::drafts::FieldDrafts,
     /// The Properties panel's **geometry** draft — the four typed numbers, and
     /// the `(page, object, epoch)` they were seeded from.
     ///
@@ -473,7 +473,7 @@ impl PanelsState {
     }
 
     /// The selected form field's drafts, for the Properties panel's field sections.
-    pub fn field_drafts_mut(&mut self) -> &mut pdfcer_gui_properties::drafts::FieldDrafts {
+    pub fn field_drafts_mut(&mut self) -> &mut pdfcer_gui_fieldprops::drafts::FieldDrafts {
         &mut self.field_drafts
     }
 

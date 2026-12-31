@@ -7,6 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/rasterhalo.md`.
 
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::rasterregion::PageFrame;
@@ -111,11 +112,11 @@ fn finite(r: Rect) -> bool {
 /// **How far the canvas may look past the sheet**, in screen coordinates.
 #[must_use]
 pub fn reach(
-    place: egui::Rect,
+    place: PageRect,
     extent: (f32, f32),
     frame: PageFrame,
     content: Option<Rect>,
-) -> egui::Rect {
+) -> PageRect {
     let Some(content) = content else {
         return place;
     };
@@ -128,8 +129,8 @@ pub fn reach(
     }
     // Screen pixels per canvas point, both axes. From the placement, for the
     // reason named in the `extent` parameter's docs.
-    let sx = f64::from(place.width()) / ex;
-    let sy = f64::from(place.height()) / ey;
+    let sx = place.width() / ex;
+    let sy = place.height() / ey;
 
     // Into CANVAS space — y-down from the page's top-left, `/Rotate`
     // resolved. `canvas_box_of` takes the bounding box of the two mapped
@@ -140,28 +141,21 @@ pub fn reach(
 
     // The union with the sheet itself, so a page whose content is entirely
     // inside it comes back as `place` to the pixel.
-    let left = f64::from(place.min.x) + cx0.min(0.0) * sx;
-    let top = f64::from(place.min.y) + cy0.min(0.0) * sy;
-    let right = f64::from(place.min.x) + cx1.max(ex) * sx;
-    let bottom = f64::from(place.min.y) + cy1.max(ey) * sy;
+    let left = place.min.x + cx0.min(0.0) * sx;
+    let top = place.min.y + cy0.min(0.0) * sy;
+    let right = place.min.x + cx1.max(ex) * sx;
+    let bottom = place.min.y + cy1.max(ey) * sy;
     if !(left.is_finite() && top.is_finite() && right.is_finite() && bottom.is_finite()) {
         return place;
     }
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "an egui::Rect is f32; this is the same boundary region_on_screen documents" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    egui::Rect::from_min_max(
-        egui::pos2(left as f32, top as f32),
-        egui::pos2(right as f32, bottom as f32),
-    )
+    PageRect::from_min_max(page_pt(left, top), page_pt(right, bottom))
 }
 
 /// **How far the drawn content reaches past the sheet, per axis, in canvas
 /// points** — the number O23's *scroll* half (part A) was missing.
 #[must_use]
-pub fn overhang(extent: (f32, f32), frame: PageFrame, content: Option<Rect>) -> (f32, f32) {
-    const NONE: (f32, f32) = (0.0, 0.0);
+pub fn overhang(extent: (f32, f32), frame: PageFrame, content: Option<Rect>) -> (f64, f64) {
+    const NONE: (f64, f64) = (0.0, 0.0);
     let Some(content) = content else {
         return NONE;
     };
@@ -185,17 +179,14 @@ pub fn overhang(extent: (f32, f32), frame: PageFrame, content: Option<Rect>) -> 
     if !(ox.is_finite() && oy.is_finite()) {
         return NONE;
     }
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "canvas points are f32 everywhere in the canvas; this is the same boundary `reach` documents" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    (ox as f32, oy as f32)
+    (ox, oy)
 }
 
 #[cfg(test)]
 mod tests {
     use super::{OVERHANG_TOLERANCE_PTS, overhang, reach, region, walled};
     use pdfcer_gui_base::rasterregion::PageFrame;
+    use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
     use pdfcer_model::page_tree::Rect;
 
     /// A 200 × 200 sheet at the origin — the shape of
@@ -305,7 +296,7 @@ mod tests {
     /// that lets the call site have no branch.
     #[test]
     fn reach_returns_the_sheet_when_nothing_hangs_over_it() {
-        let place = egui::Rect::from_min_size(egui::pos2(100.0, 50.0), egui::vec2(400.0, 400.0));
+        let place = PageRect::from_min_size(page_pt(100.0, 50.0), page_vec(400.0, 400.0));
         let frame = PageFrame::new(CROP, 0);
         assert_eq!(
             reach(
@@ -324,7 +315,7 @@ mod tests {
     /// 400 screen px for 200 pt is 2 px/pt, so 160 pt of overhang is 320 px.
     #[test]
     fn reach_grows_left_for_content_off_the_left_edge() {
-        let place = egui::Rect::from_min_size(egui::pos2(100.0, 50.0), egui::vec2(400.0, 400.0));
+        let place = PageRect::from_min_size(page_pt(100.0, 50.0), page_vec(400.0, 400.0));
         let out = reach(
             place,
             (200.0, 200.0),
@@ -342,7 +333,7 @@ mod tests {
     /// object reaches **up** the screen rather than left.
     #[test]
     fn reach_follows_the_rotation() {
-        let place = egui::Rect::from_min_size(egui::pos2(100.0, 50.0), egui::vec2(400.0, 400.0));
+        let place = PageRect::from_min_size(page_pt(100.0, 50.0), page_vec(400.0, 400.0));
         let out = reach(
             place,
             (200.0, 200.0),

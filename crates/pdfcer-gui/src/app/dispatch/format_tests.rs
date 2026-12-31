@@ -50,7 +50,7 @@ fn select_mark(app: &mut PdfcerApp, target: AnnotTarget) {
     };
     doc.selection.select_annot(AnnotSelection {
         target,
-        outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+        outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)).into(),
         oriented: None,
     });
 }

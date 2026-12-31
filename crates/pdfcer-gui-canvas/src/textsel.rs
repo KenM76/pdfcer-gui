@@ -10,9 +10,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/textsel.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt};
 use std::collections::HashMap;
 
-use egui::{Pos2, Rect};
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel, GlyphRef, TextPosition};
 use pdfcer_forms::annot_author::Quad;
 use pdfcer_model::page_tree::{Page, Rect as PdfRect};
@@ -87,8 +87,8 @@ impl<'a> PageContext<'a> {
 pub fn sweep(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
     page_index: usize,
-    from: Pos2,
-    to: Pos2,
+    from: PagePt,
+    to: PagePt,
     phase: pdfcer_gui_annots::markup::Phase,
 ) -> Option<TextSelection> {
     let selection =
@@ -182,7 +182,7 @@ pub fn span(
 
 /// **Update the selection from a drag** — press at `from`, pointer now at `to`,
 /// both in canvas space.
-pub fn drag(ctx: &PageContext<'_>, from: Pos2, to: Pos2) -> Option<TextSelection> {
+pub fn drag(ctx: &PageContext<'_>, from: PagePt, to: PagePt) -> Option<TextSelection> {
     let model = model(ctx);
     let anchor = hit(&model, ctx, from)?;
     // A pointer that has run off the end of the text does not cancel the
@@ -199,17 +199,17 @@ pub fn drag(ctx: &PageContext<'_>, from: Pos2, to: Pos2) -> Option<TextSelection
 const CLAMP_SCAN: u32 = 32;
 /// The reciprocal, stated rather than divided, so the sample positions are
 /// exact f32 and no cast appears in the scan.
-const CLAMP_STEP: f32 = 1.0 / 32.0;
+const CLAMP_STEP: f64 = 1.0 / 32.0;
 const CLAMP_SHARPEN: u32 = 8;
 
 /// **The furthest point along `from`..`to` that still lands in text.**
 fn clamp_to_text(
     model: &EditableTextModel<'_>,
     ctx: &PageContext<'_>,
-    from: Pos2,
-    to: Pos2,
+    from: PagePt,
+    to: PagePt,
 ) -> Option<TextPosition> {
-    let at = |t: f32| from + (to - from) * t;
+    let at = |t: f64| from + (to - from) * t;
     // Backwards from the pointer. `t = 1.0` is known to fail — it is the
     // caller's own miss — so the scan starts one step in.
     let mut hit_t = None;
@@ -227,7 +227,7 @@ fn clamp_to_text(
     let mut hi = (lo + CLAMP_STEP).min(1.0);
     let mut best = hit(model, ctx, at(lo))?;
     for _ in 0..CLAMP_SHARPEN {
-        let mid = f32::midpoint(lo, hi);
+        let mid = f64::midpoint(lo, hi);
         match hit(model, ctx, at(mid)) {
             Some(pos) => {
                 best = pos;
@@ -245,7 +245,7 @@ fn clamp_to_text(
 pub fn click(
     ctx: &PageContext<'_>,
     current: Option<&TextSelection>,
-    point: Pos2,
+    point: PagePt,
     shift: bool,
     double: bool,
     triple: bool,
@@ -337,9 +337,9 @@ fn model<'a>(ctx: &PageContext<'a>) -> EditableTextModel<'a> {
 
 /// **Is `canvas` inside the box of any text run on this page?**
 #[must_use]
-pub fn word_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<()> {
+pub fn word_at(ctx: &PageContext<'_>, canvas: PagePt) -> Option<()> {
     let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
-    let (x, y) = (f64::from(pdf.x), f64::from(pdf.y));
+    let (x, y) = (pdf.x, pdf.y);
     ctx.text
         .runs
         .iter()
@@ -349,7 +349,11 @@ pub fn word_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<()> {
 }
 
 /// Where a canvas-space point lands in the page's text.
-fn hit(model: &EditableTextModel<'_>, ctx: &PageContext<'_>, canvas: Pos2) -> Option<TextPosition> {
+fn hit(
+    model: &EditableTextModel<'_>,
+    ctx: &PageContext<'_>,
+    canvas: PagePt,
+) -> Option<TextPosition> {
     let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
     // ONE call, and no shell-side rotated-band pass in front of it.
     // `EditableTextModel::hit_test` projects the point onto the line, so a press
@@ -364,14 +368,14 @@ fn hit(model: &EditableTextModel<'_>, ctx: &PageContext<'_>, canvas: Pos2) -> Op
     // The nearest-line fallback inside `hit_test` is bounded at one
     // line-height and that bound is load-bearing: it is what makes this a
     // presence test. `clamp_to_text` handles the overshoot the bound creates.
-    model.hit_test(f64::from(pdf.x), f64::from(pdf.y))
+    model.hit_test(pdf.x, pdf.y)
 }
 
 /// **Which way the text under `canvas` runs**, in CANVAS space, as an angle
 /// in degrees from the horizontal — or `None` where the pointer is not over
 /// rotated text.
 #[must_use]
-pub fn tilt_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<f32> {
+pub fn tilt_at(ctx: &PageContext<'_>, canvas: PagePt) -> Option<f32> {
     let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, ctx.page)?;
     // The engine's own answer: `Line::direction` is the unit vector every
     // glyph on that line shares, sourced from the §9.4.4 text rendering matrix
@@ -387,7 +391,7 @@ pub fn tilt_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<f32> {
         .lines()
         .iter()
         .find(|line| {
-            let (x, y) = (f64::from(pdf.x), f64::from(pdf.y));
+            let (x, y) = (pdf.x, pdf.y);
             line.bbox.llx <= x && x <= line.bbox.urx && line.bbox.lly <= y && y <= line.bbox.ury
         })
         .map(|line| line.direction)
@@ -398,16 +402,18 @@ pub fn tilt_at(ctx: &PageContext<'_>, canvas: Pos2) -> Option<f32> {
     // arbitrary — only the difference is used — but it is a whole point rather
     // than an epsilon so the subtraction below is nowhere near `f32`
     // cancellation at page coordinates.
-    let from = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(pdf.x, pdf.y), ctx.page)?;
+    let from = pdfcer_gui_base::viewer::pdf_space_to_canvas(pdf, ctx.page)?;
     let to = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-        egui::pos2(pdf.x + dir.0, pdf.y + dir.1),
+        page_pt(pdf.x + f64::from(dir.0), pdf.y + f64::from(dir.1)),
         ctx.page,
     )?;
     let step = to - from;
-    if step.length_sq() < f32::EPSILON {
+    if step.length_sq() < f64::from(f32::EPSILON) {
         return None;
     }
-    Some(step.y.atan2(step.x).to_degrees())
+    #[allow(clippy::cast_possible_truncation)]
+    let degrees = step.y.atan2(step.x).to_degrees() as f32;
+    Some(degrees)
 }
 
 /// **Does this line run in a direction the page-axis box would get wrong?**
@@ -447,7 +453,7 @@ fn resolve(
     // the authored mark describe different sets of glyphs, in the direction
     // nobody would notice (the mark is in the file; the wash is gone by the next
     // frame).
-    let mut quads: Vec<Rect> = Vec::with_capacity(boxes.len());
+    let mut quads: Vec<PageRect> = Vec::with_capacity(boxes.len());
     let mut page_quads: Vec<Quad> = Vec::with_capacity(boxes.len());
     for (_, accum) in boxes {
         let quad = accum.quad();

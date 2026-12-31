@@ -11,7 +11,7 @@
 //!
 //! Design: `docs/modules/pdfcer-gui-canvas/itemgroup.md`.
 
-use egui::Rect;
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 use pdfcer_model::page_tree::Page;
 
 use crate::itembounds;
@@ -44,7 +44,7 @@ impl Member {
 pub struct Group {
     /// The page the members are on.
     pub page: usize,
-    members: Vec<(Member, Rect)>,
+    members: Vec<(Member, PageRect)>,
 }
 
 impl Group {
@@ -104,11 +104,11 @@ impl Group {
     /// release declines with `None`.
     pub fn drag(
         self,
-        delta: egui::Vec2,
+        delta: PageVec,
         phase: Phase,
         sheet: Option<&Page>,
         actions: &mut Vec<Action>,
-    ) -> Option<Vec<Rect>> {
+    ) -> Option<Vec<PageRect>> {
         if phase != Phase::Complete {
             return Some(
                 self.members

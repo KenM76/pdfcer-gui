@@ -368,7 +368,7 @@ as a refusal of the window.
 
 One function returning the FIRST outstanding thing rather than a list,
 because a hover is read in one glance and because the conditions are met in
-this order anyway. `crate::text::protect::confirm_disabled` is the same
+this order anyway. `pdfcer_gui_protect::text::protect::confirm_disabled` is the same
 shape for the same reason.
 
 ### `struct Written`

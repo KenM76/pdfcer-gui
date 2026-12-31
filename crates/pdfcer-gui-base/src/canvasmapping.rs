@@ -4,8 +4,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/canvasmapping.md`.
 
 use egui::{Pos2, Rect};
-
-use crate::viewer;
+use pdfcer_gui_foundation::farlines::{self, At};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt, page_vec};
 
 /// The screen-space catch radius for **object selection**, in egui logical
 /// points, converted to a canvas/page-space tolerance per query by
@@ -27,89 +27,158 @@ pub fn screen_tolerance_to_page(screen_px: f32, zoom: f32) -> f64 {
     }
 }
 
-/// The frame's screen ⟷ canvas map: where the page raster is, how big the
-/// page is, and at what zoom it is drawn.
+/// One page's screen ⟷ canvas map for one frame.
+///
+/// All arithmetic is `f64` from a page point held at a screen point; the only
+/// narrowing is the result handed to `egui`, which is relative to the window.
+/// So the map is exact at any zoom provided the held point is near the
+/// viewport, which is what [`Self::at`] is for.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PageMapping {
-    /// The page raster's own rect in window logical points — the rect every
-    /// canvas coordinate conversion is relative to.
-    ///
-    /// This is the `Response::rect` of the image widget, **not** the scroll
-    /// viewport and **not** the justified container. `canvas/mod.rs`'s
-    /// centring comment records what taking the wrong one costs: at fit-page
-    /// on a page smaller than the viewport, every mapping is wrong by the
-    /// centring margin (~105 px on one measured case), selection outlines
-    /// draw offset from the object they outline, and clicking directly ON a
-    /// visible object misses it.
-    image_rect: Rect,
-    /// The current page's extent in PDF user-space units, `/Rotate` applied
-    /// — [`crate::viewer::page_extent_pts`].
-    ///
-    /// Consulted only to reject a degenerate page; the mapping itself carries
-    /// no rotation branch, because rotation is already baked into this value.
-    /// Adding one here as well would double-apply it.
+    /// The page point held at [`Self::origin_screen`].
+    origin_page: PagePt,
+    /// Where it sits, in window logical points.
+    origin_screen: (f64, f64),
+    /// The page's extent in user-space units, `/Rotate` applied —
+    /// [`crate::viewer::page_extent_pts`].
     extent: (f32, f32),
     /// Logical points per PDF user-space unit — [`crate::viewer::ViewState::zoom`].
     zoom: f32,
 }
 
 impl PageMapping {
-    /// Build the mapping for this frame.
+    /// The mapping of a page whose raster has its top-left at `image_rect.min`.
+    /// The rect is the picture's own, not the scroll viewport's.
     #[must_use]
     pub fn new(image_rect: Rect, extent: (f32, f32), zoom: f32) -> Self {
+        let min = image_rect.min;
+        Self::at(
+            PagePt::ZERO,
+            (f64::from(min.x), f64::from(min.y)),
+            extent,
+            zoom,
+        )
+    }
+
+    /// The mapping that puts `origin_page` at `origin_screen`.
+    #[must_use]
+    pub const fn at(
+        origin_page: PagePt,
+        origin_screen: (f64, f64),
+        extent: (f32, f32),
+        zoom: f32,
+    ) -> Self {
         Self {
-            image_rect,
+            origin_page,
+            origin_screen,
             extent,
             zoom,
         }
     }
 
-    /// The page raster's rect on screen.
+    /// Logical points per page point.
+    #[must_use]
+    pub const fn zoom(&self) -> f32 {
+        self.zoom
+    }
+
+    /// The page's top-left corner in the window, unrounded.
+    #[must_use]
+    pub fn page_min(&self) -> (f64, f64) {
+        let z = f64::from(self.zoom);
+        let (x, y) = self.origin_screen;
+        (x - self.origin_page.x * z, y - self.origin_page.y * z)
+    }
+
+    /// The page raster's rect on screen. Its far edges are only as good as an
+    /// `f32` that far from the window: never measure a position from it.
     #[must_use]
     pub fn image_rect(&self) -> Rect {
-        self.image_rect
+        let (w, h) = self.extent;
+        Rect::from_min_max(
+            self.to_screen(PagePt::ZERO),
+            self.to_screen(page_pt(f64::from(w), f64::from(h))),
+        )
     }
 
-    /// **Screen → canvas.** The boundary crossing, inward.
-    #[must_use]
-    pub fn to_page(&self, screen: Pos2) -> Pos2 {
-        viewer::screen_to_page(screen, self.image_rect, self.extent, self.zoom)
+    /// Whether the page has an area and the zoom is one.
+    fn is_real(&self) -> bool {
+        let (w, h) = self.extent;
+        self.zoom.is_finite() && self.zoom > 0.0 && w.is_finite() && w > 0.0 && h > 0.0
     }
 
-    /// **Canvas → screen.** The boundary crossing, outward — used by the
-    /// overlay and by nothing else.
+    /// **Screen → canvas.** The origin for a page with no area.
     #[must_use]
-    pub fn to_screen(&self, page: Pos2) -> Pos2 {
-        viewer::page_to_screen(page, self.image_rect, self.extent, self.zoom)
+    pub fn to_page(&self, screen: Pos2) -> PagePt {
+        if !self.is_real() {
+            return PagePt::ZERO;
+        }
+        let zoom = f64::from(self.zoom);
+        self.origin_page
+            + page_vec(
+                (f64::from(screen.x) - self.origin_screen.0) / zoom,
+                (f64::from(screen.y) - self.origin_screen.1) / zoom,
+            )
+    }
+
+    /// **Canvas → screen.** The inverse of [`Self::to_page`].
+    #[must_use]
+    pub fn to_screen(&self, page: PagePt) -> Pos2 {
+        if !self.is_real() {
+            return Pos2::ZERO;
+        }
+        let (x, y) = self.screen_at(page);
+        Pos2::new(x as f32, y as f32)
+    }
+
+    /// [`Self::to_screen`] before the narrowing, for a point that need not be
+    /// near the window.
+    #[must_use]
+    pub fn screen_at(&self, page: PagePt) -> At {
+        let d = (page - self.origin_page) * f64::from(self.zoom);
+        (self.origin_screen.0 + d.x, self.origin_screen.1 + d.y)
+    }
+
+    /// **Canvas → screen** for a line: exact where it crosses the window,
+    /// however far off its ends are. `None` when it comes nowhere near.
+    #[must_use]
+    pub fn segment(&self, a: PagePt, b: PagePt) -> Option<[Pos2; 2]> {
+        farlines::segment(self.screen_at(a), self.screen_at(b))
+    }
+
+    /// **Canvas → screen** for a box handles sit on: [`farlines::frame`].
+    #[must_use]
+    pub fn frame(&self, page: PageRect) -> Rect {
+        farlines::frame(self.screen_at(page.min), self.screen_at(page.max))
     }
 
     /// **Canvas → screen for a DISPLACEMENT**, not a position.
     #[must_use]
-    pub fn page_vec_to_screen(&self, page: egui::Vec2) -> egui::Vec2 {
-        page * self.zoom
+    pub fn page_vec_to_screen(&self, page: PageVec) -> egui::Vec2 {
+        let d = page * f64::from(self.zoom);
+        egui::vec2(d.x as f32, d.y as f32)
     }
 
     /// **Screen → canvas for a DISPLACEMENT.** The inverse of
-    /// [`Self::page_vec_to_screen`]; see that method for why a displacement is
-    /// not a position.
+    /// [`Self::page_vec_to_screen`]; zero at a zoom that is not one.
     #[must_use]
-    pub fn screen_vec_to_page(&self, screen: egui::Vec2) -> egui::Vec2 {
+    pub fn screen_vec_to_page(&self, screen: egui::Vec2) -> PageVec {
         if self.zoom.is_finite() && self.zoom > 0.0 {
-            screen / self.zoom
+            page_vec(f64::from(screen.x), f64::from(screen.y)) / f64::from(self.zoom)
         } else {
-            egui::Vec2::ZERO
+            PageVec::ZERO
         }
     }
 
     /// **Screen → canvas** for a rect (the marquee).
     #[must_use]
-    pub fn rect_to_page(&self, screen: Rect) -> Rect {
-        Rect::from_two_pos(self.to_page(screen.min), self.to_page(screen.max))
+    pub fn rect_to_page(&self, screen: Rect) -> PageRect {
+        PageRect::from_two_pos(self.to_page(screen.min), self.to_page(screen.max))
     }
 
     /// **Canvas → screen** for a rect (a selection outline).
     #[must_use]
-    pub fn rect_to_screen(&self, page: Rect) -> Rect {
+    pub fn rect_to_screen(&self, page: PageRect) -> Rect {
         Rect::from_two_pos(self.to_screen(page.min), self.to_screen(page.max))
     }
 
@@ -136,22 +205,11 @@ impl PageMapping {
 /// Project an annotation's `/Rect` — **PDF user space, y-up, un-rotated**,
 /// as `[llx, lly, urx, ury]` — into canvas space.
 #[must_use]
-pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_model::page_tree::Page) -> Option<Rect> {
+pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_model::page_tree::Page) -> Option<PageRect> {
     let [llx, lly, urx, ury] = rect;
-    let corners = [(llx, lly), (urx, lly), (urx, ury), (llx, ury)];
-    let mut bounds: Option<Rect> = None;
-    for (x, y) in corners {
-        // f64 -> f32 is the boundary between the object model's precision and
-        // egui's. A page coordinate that does not survive it is a page
-        // coordinate no raster could have drawn either.
-        let p = Pos2::new(x as f32, y as f32);
-        let mapped = crate::viewer::pdf_space_to_canvas(p, page)?;
-        bounds = Some(match bounds {
-            Some(r) => r.union(Rect::from_min_max(mapped, mapped)),
-            None => Rect::from_min_max(mapped, mapped),
-        });
-    }
-    bounds.filter(|r| r.width() > 0.0 && r.height() > 0.0 && r.is_finite())
+    let a = crate::viewer::pdf_space_to_canvas(page_pt(llx, lly), page)?;
+    let b = crate::viewer::pdf_space_to_canvas(page_pt(urx, ury), page)?;
+    Some(PageRect::from_two_pos(a, b)).filter(|r| r.is_positive() && r.is_finite())
 }
 
 /// The four **placed corners** of an annotation's artwork, projected into canvas
@@ -160,14 +218,12 @@ pub fn annot_canvas_rect(rect: [f64; 4], page: &pdfcer_model::page_tree::Page) -
 pub fn oriented_canvas_quad(
     corners: [(f64, f64); 4],
     page: &pdfcer_model::page_tree::Page,
-) -> Option<[Pos2; 4]> {
-    let mut out = [Pos2::ZERO; 4];
-    for (slot, (x, y)) in out.iter_mut().zip(corners) {
-        *slot = crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)?;
+) -> Option<[PagePt; 4]> {
+    let mut out = [PagePt::ZERO; 4];
+    for (slot, corner) in out.iter_mut().zip(corners) {
+        *slot = crate::viewer::pdf_space_to_canvas(corner.into(), page)?;
     }
-    out.iter()
-        .all(|p| p.x.is_finite() && p.y.is_finite())
-        .then_some(out)
+    out.iter().all(|p| p.is_finite()).then_some(out)
 }
 
 #[cfg(test)]
@@ -257,7 +313,7 @@ mod tests {
         for zoom in [0.10_f32, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0] {
             let page_tol = screen_tolerance_to_page(SELECT_SCREEN_TOLERANCE_PX, zoom);
             // Canvas units × zoom = screen px, by the same distance law
-            // `viewer::screen_to_page` uses.
+            // [`PageMapping::to_page`] uses.
             let screen_px = page_tol * f64::from(zoom);
             assert!(
                 (screen_px - f64::from(SELECT_SCREEN_TOLERANCE_PX)).abs() < 1e-6,
@@ -326,7 +382,7 @@ mod tests {
     #[test]
     fn a_canvas_point_survives_every_zoom_and_scroll_position() {
         let extent = (200.0_f32, 300.0_f32);
-        let subject = Pos2::new(123.0, 45.0); // a point on the page
+        let subject = page_pt(123.0, 45.0); // a point on the page
         for zoom in [0.10_f32, 0.33, 1.0, 2.0, 8.0] {
             for origin in [
                 Pos2::new(0.0, 0.0),
@@ -366,14 +422,14 @@ mod tests {
         use crate::viewer::strip::Strip;
         use pdfcer_gui_prefs::pagedisplay::PageDisplay;
         use pdfcer_model::object::ObjId;
-        use pdfcer_model::page_tree::{Page, Rect as PageRect};
+        use pdfcer_model::page_tree::{Page, Rect as PdfRect};
 
         let pages: Vec<Page> = (0..3)
             .map(|_| {
                 Page::with_boxes(
                     ObjId::new(1, 0),
-                    PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
-                    PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
+                    PdfRect::from_corners(0.0, 0.0, 612.0, 792.0),
+                    PdfRect::from_corners(0.0, 0.0, 612.0, 792.0),
                     0,
                 )
             })
@@ -382,7 +438,7 @@ mod tests {
         let strip = Strip::new(&pages, PageDisplay::Continuous, 0, zoom);
         // The strip's own origin on screen, somewhere non-zero so a mapping
         // that forgot it would still pass every *distance* assertion.
-        let strip_origin = egui::vec2(37.0, 11.0);
+        let strip_origin = page_vec(37.0, 11.0);
         let extent = crate::viewer::page_extent_pts(&pages[0]);
 
         let maps: Vec<(usize, PageMapping)> = strip
@@ -390,7 +446,7 @@ mod tests {
             .map(|p| {
                 (
                     p.page,
-                    PageMapping::new(p.rect.translate(strip_origin), extent, zoom),
+                    PageMapping::new(p.rect.translate(strip_origin).narrowed(), extent, zoom),
                 )
             })
             .collect();
@@ -402,8 +458,9 @@ mod tests {
             let rect = strip
                 .rect_of(*page)
                 .expect("laid out")
-                .translate(strip_origin);
-            let landed = map.to_screen(Pos2::ZERO);
+                .translate(strip_origin)
+                .narrowed();
+            let landed = map.to_screen(PagePt::ZERO);
             assert!(
                 (landed - rect.min).length() < 1e-2,
                 "page {page}: {landed:?} is not that page's origin {:?}",
@@ -413,8 +470,8 @@ mod tests {
 
         // …and through the WRONG page's map it lands somewhere else, by a
         // whole page height plus the row gap. This is the defect, measured.
-        let wrong = maps[0].1.to_screen(Pos2::ZERO);
-        let right = maps[1].1.to_screen(Pos2::ZERO);
+        let wrong = maps[0].1.to_screen(PagePt::ZERO);
+        let right = maps[1].1.to_screen(PagePt::ZERO);
         let apart = (right.y - wrong.y).abs();
         assert!(
             apart > 700.0,
@@ -433,8 +490,8 @@ mod tests {
             (0.0, 100.0),
             1.0,
         );
-        assert_eq!(m.to_page(Pos2::new(5.0, 5.0)), Pos2::ZERO);
-        assert_eq!(m.to_screen(Pos2::new(5.0, 5.0)), Pos2::ZERO);
+        assert_eq!(m.to_page(Pos2::new(5.0, 5.0)), PagePt::ZERO);
+        assert_eq!(m.to_screen(page_pt(5.0, 5.0)), Pos2::ZERO);
     }
 }
 
@@ -457,7 +514,7 @@ mod vector_tests {
     #[test]
     fn a_page_displacement_converts_without_the_origin() {
         let map = at(0.2955);
-        let screen = map.page_vec_to_screen(egui::vec2(100.0, 40.0));
+        let screen = map.page_vec_to_screen(page_vec(100.0, 40.0));
         assert!((screen.x - 29.55).abs() < 0.01, "{screen:?}");
         assert!((screen.y - 11.82).abs() < 0.01, "{screen:?}");
     }
@@ -478,7 +535,7 @@ mod vector_tests {
     fn a_degenerate_zoom_answers_zero_rather_than_nan() {
         for bad in [0.0, -1.0, f32::NAN, f32::INFINITY] {
             let page = at(bad).screen_vec_to_page(egui::vec2(60.0, 60.0));
-            assert_eq!(page, egui::Vec2::ZERO, "zoom {bad}");
+            assert_eq!(page, PageVec::ZERO, "zoom {bad}");
         }
     }
 }

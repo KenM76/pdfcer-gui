@@ -24,7 +24,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/ghost.md`.
 
-use egui::{Pos2, Ui};
+use egui::Ui;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::page_tree::{Page, Rect as PdfRect};
 
 use pdfcer_gui_base::canvasmapping::{self as mapping, PageMapping};
@@ -35,9 +36,9 @@ const GHOST_PX: f32 = 1.5;
 
 /// The `/Rect` a single click at `at` would give a field of `kind`.
 #[must_use]
-pub fn click_rect(kind: FormFieldKind, at: Pos2, page: &Page) -> Option<PdfRect> {
+pub fn click_rect(kind: FormFieldKind, at: PagePt, page: &Page) -> Option<PdfRect> {
     let corner = crate::viewer::canvas_to_pdf_space(at, page)?;
-    let corner = (f64::from(corner.x), f64::from(corner.y));
+    let corner = corner.tuple();
     let (w, h) = kind.default_size_pt();
     Some(PdfRect {
         llx: corner.0,
@@ -53,7 +54,7 @@ pub fn preview(
     page: Option<&Page>,
     kind: FormFieldKind,
     map: &PageMapping,
-    pointer: Option<Pos2>,
+    pointer: Option<PagePt>,
 ) {
     let (Some(page), Some(at)) = (page, pointer) else {
         return;
@@ -101,8 +102,8 @@ pub fn preview(
 #[cfg(test)]
 mod tests {
     use super::{FormFieldKind, click_rect};
-    use egui::Pos2;
     use pdfcer_gui_base::canvasmapping::annot_canvas_rect;
+    use pdfcer_gui_foundation::pagespace::page_pt;
 
     /// A letter page at a given `/Rotate`.
     fn projection_page(rotate: u16) -> pdfcer_model::page_tree::Page {
@@ -116,13 +117,13 @@ mod tests {
 
     /// Canvas units are points at scale 1, so a point-space tolerance reads as
     /// a fraction of a point on screen.
-    const TOL: f32 = 0.01;
+    const TOL: f64 = 0.01;
 
     /// **The outline drawn under the pointer is the box the click writes**,
     /// at every `/Rotate`.
     #[test]
     fn the_ghost_is_the_rect_the_click_places_at_every_rotation() {
-        let at = Pos2::new(120.0, 300.0);
+        let at = page_pt(120.0, 300.0);
         for rotate in [0u16, 90, 180, 270] {
             let page = projection_page(rotate);
             for kind in FormFieldKind::ALL {
@@ -130,8 +131,7 @@ mod tests {
                 let (w, h) = kind.default_size_pt();
 
                 assert!(
-                    (rect.urx - rect.llx - w).abs() < f64::from(TOL)
-                        && (rect.ury - rect.lly - h).abs() < f64::from(TOL),
+                    (rect.urx - rect.llx - w).abs() < TOL && (rect.ury - rect.lly - h).abs() < TOL,
                     "{kind:?} at /Rotate {rotate} sized {}x{}, wanted {w}x{h}",
                     rect.urx - rect.llx,
                     rect.ury - rect.lly,
@@ -141,10 +141,10 @@ mod tests {
                     .expect("a real rect on a real page projects");
 
                 let corners = [
-                    Pos2::new(canvas.min.x, canvas.min.y),
-                    Pos2::new(canvas.max.x, canvas.min.y),
-                    Pos2::new(canvas.min.x, canvas.max.y),
-                    Pos2::new(canvas.max.x, canvas.max.y),
+                    page_pt(canvas.min.x, canvas.min.y),
+                    page_pt(canvas.max.x, canvas.min.y),
+                    page_pt(canvas.min.x, canvas.max.y),
+                    page_pt(canvas.max.x, canvas.max.y),
                 ];
                 assert!(
                     corners
@@ -156,8 +156,7 @@ mod tests {
                 let quarter_turned = rotate % 180 != 0;
                 let (want_w, want_h) = if quarter_turned { (h, w) } else { (w, h) };
                 assert!(
-                    (f64::from(canvas.width()) - want_w).abs() < f64::from(TOL)
-                        && (f64::from(canvas.height()) - want_h).abs() < f64::from(TOL),
+                    (canvas.width() - want_w).abs() < TOL && (canvas.height() - want_h).abs() < TOL,
                     "{kind:?} at /Rotate {rotate} drew {}x{}, wanted {want_w}x{want_h}",
                     canvas.width(),
                     canvas.height(),

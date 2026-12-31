@@ -4,6 +4,7 @@
 use egui::{Painter, PointerButton, Rect, Response, Visuals};
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::handles::GripSet;
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 /// One page laid out this frame and its screen ⟷ canvas map.
 #[derive(Debug, Clone, Copy)]
@@ -62,7 +63,7 @@ pub struct Gates {
 }
 
 /// Paints a page-space field rectangle through its page's map.
-pub type FieldMark = fn(&Painter, &Visuals, &PageMapping, Rect);
+pub type FieldMark = fn(&Painter, &Visuals, &PageMapping, PageRect);
 
 /// Paints the grips `GripSet` offers on a screen-space box.
 pub type GripsFn = fn(&Painter, &Visuals, Rect, GripSet);
@@ -78,7 +79,7 @@ pub struct Host {
     /// An authoring target's box in Edit mode (O209).
     pub target: FieldMark,
     /// The outline on the field the Forms panel points at (O98).
-    pub spotlight: fn(&Painter, &PageMapping, Rect),
+    pub spotlight: fn(&Painter, &PageMapping, PageRect),
     /// The trace region every canvas selection outline reports under.
     pub selection_region: &'static str,
 }

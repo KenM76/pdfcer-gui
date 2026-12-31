@@ -4,7 +4,7 @@
 panel's 3D models section, or by a click on the model's annotation on the page
 in Read or Review (`canvas::models3d`, the same `AttachmentAction::ViewModel`;
 Edit selects it instead) (feature `3d`). Holds the placed meshes
-(`pdfcer_gui_3d::assembly::Assembled`) and a camera, and shows the engine's
+(`pdfcer_gui_modelfile::assembly::Assembled`) and a camera, and shows the engine's
 software rendering (`pdfcer_3d::render_model`: each mesh in its own colour or
 texture picture, grey where the file gives neither) as a texture.
 
@@ -288,10 +288,11 @@ A picture saved to a file of its own still goes.
 ## Seams with the app
 
 The window lives in `pdfcer-gui-3d` as `pdfcer_gui_3d::model3d`; `pdfcer-gui`
-re-exports it at `dialogs::model3d` under the `3d` feature. The assembly half
-of `pdfcer_gui_attachments::models` (`Assembled`, `Unassembled`, `assemble`,
+re-exports it at `dialogs::model3d` under the `3d` feature. Assembling a model
+(`Assembled`, `Unassembled`, `assemble`,
 `assemble_as`, `refit`, `mesh_bytes`, `load_view`) is
-`pdfcer_gui_3d::assembly`; placing, saving and re-picturing stay in the app.
+`pdfcer_gui_modelfile::assembly`; placing, saving and re-picturing are
+`pdfcer_gui_attachments::models`.
 The crate cannot see the app, so three things cross as arguments:
 
 - `ModelView::open(owner, artwork, own_poster, model, eye_mm, walk)`: the app

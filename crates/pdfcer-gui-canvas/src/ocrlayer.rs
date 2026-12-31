@@ -7,7 +7,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/ocrlayer.md`.
 
-use egui::{Color32, CornerRadius, Painter, Rect};
+use egui::{Color32, CornerRadius, Painter};
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 use crate::strip::PageView;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -60,7 +61,7 @@ pub(super) fn draw_text(painter: &Painter, doc: &OpenDoc, pages: &[PageView], st
 /// The canvas rectangle of the invisible run or paragraph an open text edit is rewriting on
 /// `page`, which `textedit::shaped` draws instead. `None` while that preview
 /// has fallen back to the editor box.
-fn edited_rect(ctx: &egui::Context, doc: &OpenDoc, page: usize) -> Option<Rect> {
+fn edited_rect(ctx: &egui::Context, doc: &OpenDoc, page: usize) -> Option<PageRect> {
     let draft = pdfcer_gui_textedit::read(ctx)?;
     if draft.page != page || !pdfcer_gui_textedit::shaped::read(ctx, &draft)?.invisible() {
         return None;

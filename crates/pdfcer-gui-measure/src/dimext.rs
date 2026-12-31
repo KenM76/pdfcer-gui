@@ -16,6 +16,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/dimext.md`.
 
 use pdfcer_dimension::{DimensionEnd, DimensionId, DimensionKind, resolve_style};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_vector::Point;
 
 use crate::dimdrag::Placed;
@@ -67,7 +68,7 @@ fn end_of(index: usize) -> DimensionEnd {
 struct Live {
     pass: u64,
     end: DimensionEnd,
-    at: egui::Pos2,
+    at: PagePt,
 }
 
 fn live_id() -> egui::Id {
@@ -78,7 +79,7 @@ fn live_id() -> egui::Id {
 /// whose extension line is not drawn (its gap already reaches the dimension
 /// line) has no grip.
 #[must_use]
-pub fn grips(doc: &OpenDoc, selection: &SelectionState) -> Vec<(DimensionEnd, egui::Pos2)> {
+pub fn grips(doc: &OpenDoc, selection: &SelectionState) -> Vec<(DimensionEnd, PagePt)> {
     let Some((_, kind, style)) = selected(doc, selection) else {
         return Vec::new();
     };
@@ -93,7 +94,7 @@ pub fn grips_drawn(
     ctx: &egui::Context,
     doc: &OpenDoc,
     selection: &SelectionState,
-) -> Vec<(DimensionEnd, egui::Pos2)> {
+) -> Vec<(DimensionEnd, PagePt)> {
     let mut out = grips(doc, selection);
     let live = ctx.data(|d| d.get_temp::<Live>(live_id()));
     if let Some(live) = live.filter(|l| l.pass == ctx.cumulative_pass_nr()) {
@@ -110,7 +111,7 @@ fn segment_starts(
     doc: &OpenDoc,
     kind: &DimensionKind,
     style: pdfcer_dimension::DimensionStyle,
-) -> Vec<(DimensionEnd, egui::Pos2)> {
+) -> Vec<(DimensionEnd, PagePt)> {
     let (Some(segments), Some(page)) = (
         kind.extension_segments(style),
         doc.pages.get(doc.view.page_index),
@@ -122,8 +123,7 @@ fn segment_starts(
         .enumerate()
         .filter_map(|(i, s)| {
             let (start, _) = (*s)?;
-            #[allow(clippy::cast_possible_truncation)]
-            let at = egui::Pos2::new(start.x as f32, start.y as f32);
+            let at = page_pt(start.x, start.y);
             Some((
                 end_of(i),
                 pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?,
@@ -188,9 +188,9 @@ pub struct Frame<'a> {
     /// Which extension line, sampled at the press.
     pub end: DimensionEnd,
     /// Where the press landed, in canvas space.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, in canvas space.
-    pub at: egui::Pos2,
+    pub at: PagePt,
     /// True on the release frame: commit rather than preview.
     pub complete: bool,
     /// The open document.
@@ -216,13 +216,13 @@ pub fn drag(frame: Frame<'_>, actions: &mut Vec<Action>) -> Option<Placed> {
     let page = doc.pages.get(doc.view.page_index)?;
     let a = pdfcer_gui_base::viewer::canvas_to_pdf_space(from, page)?;
     let b = pdfcer_gui_base::viewer::canvas_to_pdf_space(at, page)?;
-    let delta = Point::new(f64::from(b.x - a.x), f64::from(b.y - a.y));
+    let delta = Point::new(b.x - a.x, b.y - a.y);
     let gap = dragged_gap(&kind, style, end, along_line(&kind, end, delta)?)?;
 
     if complete {
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
-            format!("{TRACE} id={} end={} gap={gap:.2}", id.0, end.index())
+            format!("{TRACE} id={} end={} gap={gap:.9e}", id.0, end.index())
         });
         actions.push(Action::Dimension(DimensionAction::SetExtensionGap {
             dimension: id,

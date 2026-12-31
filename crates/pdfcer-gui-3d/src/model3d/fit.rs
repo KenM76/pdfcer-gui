@@ -10,9 +10,9 @@ use egui::Ui;
 use pdfcer_3d::MeshFit;
 
 use super::ModelView;
-use crate::assembly::{Assembled, Unassembled, refit};
 use crate::text::panels::meshfit as tf;
 use crate::text::panels::models as t;
+use pdfcer_gui_modelfile::assembly::{Assembled, Unassembled, refit};
 
 /// The mesh-fit drop-down; its items add `.<index in FITS>`.
 pub const REGION_MESH_FIT: &str = "model3d.mesh_fit"; // ui-text-exempt: trace region name, never displayed

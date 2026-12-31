@@ -34,6 +34,7 @@ use egui::{Rect, Vec2};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_base::viewer;
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 
 // ---------------------------------------------------------------------------
 // The names the diagnostic channel is keyed on
@@ -264,11 +265,11 @@ pub(super) fn selection_event(selection: &SelectionState, kind: &str, modifier: 
 ///
 /// * `rect=` — the **page raster's** rect in window logical points, printed
 ///   as `egui::Rect`'s own `Debug`. Not the viewport, not the panel: the
-///   thing `viewer::screen_to_page` is the inverse of. `ui-verify`'s
+///   thing `PageMapping::to_page` is the inverse of. `ui-verify`'s
 ///   `CanvasMapping` computes `window = rect.min + canvas_point * zoom`, so
 ///   handing it anything else would be a confidently wrong click.
 /// * `zoom=` — logical points per PDF user-space unit, the same number
-///   `viewer::screen_to_page` divides by. Four decimals because a fit scale
+///   `PageMapping::to_page` divides by. Four decimals because a fit scale
 ///   is rarely round and two would quantise a 1320 pt page by a whole point.
 /// * `page=` — the 0-based page index `rect` shows. `ui-verify` refuses to
 ///   convert a document point against a mapping for a different page, and it
@@ -301,7 +302,7 @@ pub(super) fn selection_event(selection: &SelectionState, kind: &str, modifier: 
 ///
 /// The first five fields keep their names, their order and their meaning,
 /// because `ui-verify`'s `CanvasMapping` parses them and `rect=` is the
-/// **acting page's** rect — the thing `viewer::screen_to_page` is the inverse
+/// **acting page's** rect — the thing `PageMapping::to_page` is the inverse
 /// of, and the one a click has to be aimed against. Under a continuous mode
 /// several pages are on screen and `rect=` names one of them; `page=` says
 /// which.
@@ -381,14 +382,18 @@ pub(super) fn layout(
 
 /// Report the pointer's position in **document space** on the `PDFCER_DIAG`
 /// channel.
-pub(super) fn pointer(ui: &egui::Ui, doc: &OpenDoc, image_rect: Rect, extent: (f32, f32)) {
+pub(super) fn pointer(
+    ui: &egui::Ui,
+    doc: &OpenDoc,
+    map: &pdfcer_gui_base::canvasmapping::PageMapping,
+) {
     if !pdfcer_gui_base::diag::enabled() {
         return;
     }
     let Some(screen) = ui.ctx().pointer_latest_pos() else {
         return;
     };
-    let page = viewer::screen_to_page(screen, image_rect, extent, doc.view.zoom);
+    let page = map.to_page(screen);
     let pdf = doc
         .current_page()
         .and_then(|p| viewer::canvas_to_pdf_space(page, p));
@@ -593,7 +598,7 @@ pub(super) const PASTEBOARD_SLOT: &str = "canvas-pasteboard"; // ui-text-exempt:
 /// **How far the layout reaches past the sheets** — the second half of
 /// `View ▸ Display ▸ Off-page content`, and the half the operator described
 /// first.
-pub(super) fn pasteboard(overhang: egui::Vec2, off_page: bool) {
+pub(super) fn pasteboard(overhang: PageVec, off_page: bool) {
     // ui-text-exempt: trace field VALUES, never displayed in the UI.
     let offpage = if off_page { "on" } else { "off" };
     pdfcer_gui_base::diag::trace_changed(PASTEBOARD_SLOT, || {
@@ -612,10 +617,10 @@ pub(super) const PLACE_SLOT: &str = "canvas-place"; // ui-text-exempt: trace slo
 pub(super) fn placed(
     decision: &crate::offset::Decision,
     frames: u8,
-    strip: egui::Vec2,
-    row: egui::Rect,
-    vp: egui::Vec2,
-    overhang: egui::Vec2,
+    strip: PageVec,
+    row: PageRect,
+    vp: PageVec,
+    overhang: PageVec,
 ) {
     pdfcer_gui_base::diag::trace_changed(PLACE_SLOT, || {
         // Taken from the decision itself rather than passed in beside it, so

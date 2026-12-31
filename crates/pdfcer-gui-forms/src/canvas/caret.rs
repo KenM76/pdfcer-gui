@@ -10,6 +10,7 @@
 //! A field the engine cannot lay out (a `/DA` it refuses) keeps egui's own
 //! drawing.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -40,19 +41,19 @@ struct Placed<'a> {
 
 impl Placed<'_> {
     fn screen(&self, [x, y]: PagePoint) -> Option<Pos2> {
-        let canvas = crate::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), self.page)?;
+        let canvas = crate::viewer::pdf_space_to_canvas(page_pt(x, y), self.page)?;
         Some(self.map.to_screen(canvas))
     }
 
-    fn offset_at(&self, pos: Pos2) -> Option<usize> {
-        let pdf = crate::viewer::canvas_to_pdf_space(self.map.to_page(pos), self.page)?;
-        Some(self.geom.caret_at_point(f64::from(pdf.x), f64::from(pdf.y)))
+    fn offset_at(&self, canvas: PagePt) -> Option<usize> {
+        let pdf = crate::viewer::canvas_to_pdf_space(canvas, self.page)?;
+        Some(self.geom.caret_at_point(pdf.x, pdf.y))
     }
 }
 
 /// Record where the click that opens `widget`'s editor landed, in canvas
 /// space, so the caret is seated there rather than at the end.
-pub(super) fn opened_at(ctx: &egui::Context, editor: Id, canvas: Pos2) {
+pub(super) fn opened_at(ctx: &egui::Context, editor: Id, canvas: PagePt) {
     ctx.data_mut(|d| d.insert_temp(Id::new(OPENED_KEY), Some((editor, canvas))));
 }
 
@@ -76,7 +77,7 @@ pub(super) fn lay(
     let (Some(page), Some(form), Some(_)) = (page, form, probe) else {
         let response = textbox::lay(ui, draft, spec);
         if seating {
-            ctx.data_mut(|d| d.remove_temp::<Option<(Id, Pos2)>>(Id::new(OPENED_KEY)));
+            ctx.data_mut(|d| d.remove_temp::<Option<(Id, PagePt)>>(Id::new(OPENED_KEY)));
             textbox::seat(&ctx, spec.id, draft, false);
         }
         return response;
@@ -136,11 +137,11 @@ fn chars(draft: &str, offset: usize) -> usize {
 /// when no click opened it.
 fn seat(ctx: &egui::Context, id: Id, placed: &Placed<'_>, draft: &str) -> bool {
     let opened = ctx
-        .data_mut(|d| d.remove_temp::<Option<(Id, Pos2)>>(Id::new(OPENED_KEY)))
+        .data_mut(|d| d.remove_temp::<Option<(Id, PagePt)>>(Id::new(OPENED_KEY)))
         .flatten();
     let Some(at) = opened
         .filter(|(editor, _)| *editor == id)
-        .and_then(|(_, canvas)| placed.offset_at(placed.map.to_screen(canvas)))
+        .and_then(|(_, canvas)| placed.offset_at(canvas))
     else {
         return false;
     };
@@ -167,7 +168,7 @@ fn point(ctx: &egui::Context, id: Id, response: &egui::Response, placed: &Placed
         return;
     }
     let Some(at) = pos
-        .and_then(|p| placed.offset_at(p))
+        .and_then(|p| placed.offset_at(placed.map.to_page(p)))
         .map(|o| chars(draft, o))
     else {
         return;

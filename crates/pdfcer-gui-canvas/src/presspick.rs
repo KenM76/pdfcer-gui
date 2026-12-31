@@ -32,6 +32,7 @@ use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::{selectionidentity::Selection, selectionstate::SelectionState};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// `egui::Memory` key for *did the press that began this gesture change what is
 /// selected?*
@@ -169,7 +170,7 @@ fn take(
     selection: &mut SelectionState,
     map: &PageMapping,
     page_index: usize,
-    point: egui::Pos2,
+    point: PagePt,
     object: pdfcer_gui_base::canvastarget::TargetId,
 ) -> bool {
     if let Some(entered) = selection.entered_object()

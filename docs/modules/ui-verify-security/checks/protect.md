@@ -13,7 +13,7 @@ Three things about this surface are true only of the **running program**,
 and every one of them is a rule the crate's own tests assert about a value
 rather than about a window:
 
-1. **The controls are on the ribbon and reachable.** `crate::protect`'s
+1. **The controls are on the ribbon and reachable.** `pdfcer_gui_protect::job`'s
    suite proves the model; `shell::commands`' suite proves the registry
    holds 136 commands. Neither proves an operator can find either control
    at the harness's 1,100 pt window — where the File band is wide enough to

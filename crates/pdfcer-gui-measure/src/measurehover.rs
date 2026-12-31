@@ -3,7 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measurehover.md`.
 
-use egui::{Pos2, Shape, Stroke};
+use egui::{Shape, Stroke};
+use pdfcer_gui_foundation::farlines::{self, At};
 use pdfcer_vector::PageObjects;
 use pdfcer_vector::Point;
 use pdfcer_vector::hit::{HitTarget, hit_test_point_deep};
@@ -78,7 +79,7 @@ const HIGHLIGHT_ALPHA: u8 = 150;
 pub fn shapes(
     entity: Entity,
     color: egui::Color32,
-    to_screen: impl Fn(Point) -> Option<Pos2>,
+    to_screen: impl Fn(Point) -> Option<At>,
 ) -> Vec<Shape> {
     let tint = color.gamma_multiply(f32::from(HIGHLIGHT_ALPHA) / 255.0);
     let stroke = Stroke::new(HIGHLIGHT_WIDTH_PT, tint);
@@ -86,7 +87,10 @@ pub fn shapes(
     if let Some((a, b)) = entity.segment
         && let (Some(pa), Some(pb)) = (to_screen(a), to_screen(b))
     {
-        return vec![Shape::line_segment([pa, pb], stroke)];
+        return farlines::segment(pa, pb)
+            .map(|line| Shape::line_segment(line, stroke))
+            .into_iter()
+            .collect();
     }
 
     // No straight run: outline the object instead. A rectangle rather than a
@@ -97,7 +101,7 @@ pub fn shapes(
         return Vec::new();
     };
     vec![Shape::rect_stroke(
-        egui::Rect::from_two_pos(p0, p1),
+        farlines::frame(p0, p1),
         0.0,
         stroke,
         egui::StrokeKind::Outside,
@@ -122,18 +126,7 @@ mod tests {
         let shapes = shapes(
             entity(Some((Point { x: 0.0, y: 0.0 }, Point { x: 10.0, y: 10.0 }))),
             egui::Color32::RED, // NOT A THEME COLOUR: a test probe, never drawn
-            |p| {
-                Some(Pos2::new(
-                    #[allow(clippy::cast_possible_truncation)]
-                    {
-                        p.x as f32
-                    },
-                    #[allow(clippy::cast_possible_truncation)]
-                    {
-                        p.y as f32
-                    },
-                ))
-            },
+            |p| Some((p.x, p.y)),
         );
         assert_eq!(shapes.len(), 1);
         assert!(
@@ -147,18 +140,7 @@ mod tests {
     #[test]
     fn an_entity_with_no_straight_run_is_outlined() {
         // NOT A THEME COLOUR: a test probe, never drawn
-        let shapes = shapes(entity(None), egui::Color32::RED, |p| {
-            Some(Pos2::new(
-                #[allow(clippy::cast_possible_truncation)]
-                {
-                    p.x as f32
-                },
-                #[allow(clippy::cast_possible_truncation)]
-                {
-                    p.y as f32
-                },
-            ))
-        });
+        let shapes = shapes(entity(None), egui::Color32::RED, |p| Some((p.x, p.y)));
         assert_eq!(shapes.len(), 1);
         assert!(
             matches!(shapes[0], Shape::Rect(_)),
@@ -173,7 +155,7 @@ mod tests {
         let shapes = shapes(
             entity(Some((Point { x: 0.0, y: 0.0 }, Point { x: 10.0, y: 10.0 }))),
             egui::Color32::RED, // NOT A THEME COLOUR: a test probe, never drawn
-            |p| (p.x == 0.0).then_some(Pos2::ZERO),
+            |p| (p.x == 0.0).then_some((0.0, 0.0)),
         );
         assert!(
             shapes.is_empty(),
@@ -198,15 +180,7 @@ mod tests {
             entity(Some((Point { x: 0.0, y: 0.0 }, Point { x: 10.0, y: 0.0 }))),
             // NOT A THEME COLOUR: a test probe, never drawn
             egui::Color32::WHITE,
-            |p| {
-                Some(Pos2::new(
-                    #[allow(clippy::cast_possible_truncation)]
-                    {
-                        p.x as f32
-                    },
-                    0.0,
-                ))
-            },
+            |p| Some((p.x, 0.0)),
         );
         let Some(Shape::LineSegment { stroke, .. }) = shapes.first() else {
             panic!("expected one line segment: {shapes:?}");

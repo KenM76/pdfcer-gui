@@ -7,6 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/clipboard.md`.
 
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::object::ObjId;
 
 /// **Whether a text gesture owns `Ctrl+C` / `Ctrl+X` this frame**, so the object
@@ -496,7 +497,7 @@ pub fn cut(
 pub fn paste(
     ctx: &egui::Context,
     page: usize,
-    target: Option<egui::Pos2>,
+    target: Option<PagePt>,
     actions: &mut Vec<Action>,
 ) -> Result<(), Refusal> {
     match read(ctx) {
@@ -584,7 +585,7 @@ fn paste_clip(
     count: usize,
     annotations: usize,
     anchor: Option<(f64, f64)>,
-    target: Option<egui::Pos2>,
+    target: Option<PagePt>,
     actions: &mut Vec<Action>,
 ) -> Result<(), Refusal> {
     //
@@ -611,7 +612,7 @@ fn paste_clip(
         (None, None) => "offset-neither",
     };
     let (dx, dy) = match (target, anchor) {
-        (Some(t), Some((cx, cy))) => (f64::from(t.x) - cx, f64::from(t.y) - cy),
+        (Some(t), Some((cx, cy))) => (t.x - cx, t.y - cy),
         _ => {
             let offset = if from == page { PASTE_OFFSET_PT } else { 0.0 };
             (offset, -offset)

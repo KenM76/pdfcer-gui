@@ -185,8 +185,9 @@ pub fn forget() -> bool {
 #[must_use]
 pub fn writes_along(sheet: &pdfcer_model::page_tree::Page) -> bool {
     use crate::viewer::space::canvas_to_pdf_space;
-    let a = canvas_to_pdf_space(pos2(0.0, 0.0), sheet);
-    let b = canvas_to_pdf_space(pos2(1.0, 0.0), sheet);
+    use pdfcer_gui_foundation::pagespace::page_pt;
+    let a = canvas_to_pdf_space(page_pt(0.0, 0.0), sheet);
+    let b = canvas_to_pdf_space(page_pt(1.0, 0.0), sheet);
     a.zip(b)
         .is_some_and(|(a, b)| (b.x - a.x - 1.0).abs() < 1e-3 && (b.y - a.y).abs() < 1e-3)
 }

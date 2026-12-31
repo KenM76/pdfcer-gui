@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/canvastarget.md`.
 
-use egui::{Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use crate::objectprovider::ObjectModelProvider;
@@ -20,10 +20,10 @@ use crate::pick::PickClass;
 pub trait CanvasTargetProvider {
     /// **Every** target at a canvas-space `point` within `tolerance`,
     /// **front-most first**.
-    fn hit_test_all(&self, page_index: usize, point: Pos2, tolerance: f64) -> Vec<TargetId>;
+    fn hit_test_all(&self, page_index: usize, point: PagePt, tolerance: f64) -> Vec<TargetId>;
 
     /// The **front-most** target at a canvas-space `point`, or `None`.
-    fn hit_test(&self, page_index: usize, point: Pos2, tolerance: f64) -> Option<TargetId> {
+    fn hit_test(&self, page_index: usize, point: PagePt, tolerance: f64) -> Option<TargetId> {
         self.hit_test_all(page_index, point, tolerance)
             .into_iter()
             .next()
@@ -53,14 +53,14 @@ pub trait CanvasTargetProvider {
     fn hit_test_rect(
         &self,
         page_index: usize,
-        rect: Rect,
+        rect: PageRect,
         mode: MarqueeMode,
         forms: FormMarquee,
     ) -> Vec<TargetId>;
 
     /// One target's canvas-space bounding rect, or `None` for a target this
     /// provider no longer knows.
-    fn bounds(&self, page_index: usize, target: TargetId) -> Option<Rect>;
+    fn bounds(&self, page_index: usize, target: TargetId) -> Option<PageRect>;
 
     /// Which **part** of `object` a canvas-space click lands on — subpaths
     /// for a path object, show-operator runs for a text object — nearest
@@ -120,7 +120,7 @@ pub trait CanvasTargetProvider {
         &self,
         page_index: usize,
         target: TargetId,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Vec<usize> {
         match target.page_object_index() {
@@ -133,7 +133,7 @@ pub trait CanvasTargetProvider {
     }
 
     /// [`Self::part_bounds`], for either index space.
-    fn part_bounds_of(&self, page_index: usize, target: TargetId, part: usize) -> Option<Rect> {
+    fn part_bounds_of(&self, page_index: usize, target: TargetId, part: usize) -> Option<PageRect> {
         self.part_bounds(page_index, target.page_object_index()?, part)
     }
 
@@ -143,7 +143,7 @@ pub trait CanvasTargetProvider {
         page_index: usize,
         target: TargetId,
         part: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         self.nearest_node(
@@ -159,12 +159,12 @@ pub trait CanvasTargetProvider {
         &self,
         page_index: usize,
         object: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Vec<usize>;
 
     /// A part's own canvas-space bounds, for its outline.
-    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<Rect>;
+    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<PageRect>;
 
     /// The **object-scoped** index of the anchor of `part` nearest a
     /// canvas-space `point` within `tolerance` — the Node rung's pick.
@@ -173,14 +173,14 @@ pub trait CanvasTargetProvider {
         page_index: usize,
         object: usize,
         part: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize>;
 }
 
 /// **How much of a page's content a container may cover and still be worth
 /// selecting**, as a fraction of the union of every page object's bounds.
-const COVERS_EVERYTHING: f32 = 0.9;
+const COVERS_EVERYTHING: f64 = 0.9;
 
 /// **The re-attachment.**
 impl CanvasTargetProvider for ObjectModelProvider {
@@ -205,7 +205,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         let Some(page) = self.page_extent() else {
             return true;
         };
-        if page.x <= f32::EPSILON || page.y <= f32::EPSILON {
+        if page.x <= f64::EPSILON || page.y <= f64::EPSILON {
             return true;
         }
         let covers = (bounds.width() / page.x).min(1.0) * (bounds.height() / page.y).min(1.0);
@@ -235,7 +235,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         (page_index == self.page_index()).then(|| self.page_objects())
     }
 
-    fn hit_test_all(&self, page_index: usize, point: Pos2, tolerance: f64) -> Vec<TargetId> {
+    fn hit_test_all(&self, page_index: usize, point: PagePt, tolerance: f64) -> Vec<TargetId> {
         Self::hit_test_all(self, page_index, point, tolerance)
     }
 
@@ -252,7 +252,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
     fn hit_test_rect(
         &self,
         page_index: usize,
-        rect: Rect,
+        rect: PageRect,
         mode: MarqueeMode,
         forms: FormMarquee,
     ) -> Vec<TargetId> {
@@ -277,7 +277,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         &self,
         page_index: usize,
         target: TargetId,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Vec<usize> {
         if page_index != self.page_index() {
@@ -293,7 +293,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
     }
 
     // Dispatches on the part kind, as `part_hits_of` does.
-    fn part_bounds_of(&self, page_index: usize, target: TargetId, part: usize) -> Option<Rect> {
+    fn part_bounds_of(&self, page_index: usize, target: TargetId, part: usize) -> Option<PageRect> {
         if page_index != self.page_index() {
             return None;
         }
@@ -309,7 +309,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         page_index: usize,
         target: TargetId,
         part: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         (page_index == self.page_index())
@@ -337,7 +337,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         )))
     }
 
-    fn bounds(&self, page_index: usize, target: TargetId) -> Option<Rect> {
+    fn bounds(&self, page_index: usize, target: TargetId) -> Option<PageRect> {
         Self::bounds(self, page_index, target)
     }
 
@@ -345,7 +345,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         &self,
         page_index: usize,
         object: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Vec<usize> {
         if page_index != self.page_index() {
@@ -354,7 +354,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         Self::part_hits(self, object, point, tolerance)
     }
 
-    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<Rect> {
+    fn part_bounds(&self, page_index: usize, object: usize, part: usize) -> Option<PageRect> {
         if page_index != self.page_index() {
             return None;
         }
@@ -366,7 +366,7 @@ impl CanvasTargetProvider for ObjectModelProvider {
         page_index: usize,
         object: usize,
         part: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         if page_index != self.page_index() {

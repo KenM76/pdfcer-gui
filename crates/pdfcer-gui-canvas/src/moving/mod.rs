@@ -37,7 +37,7 @@
 //!   operator can see where the objects went. There is nothing they cannot
 //!   reconstruct by looking.
 
-use egui::{Pos2, Vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec};
 use pdfcer_model::page_tree::Page;
 use pdfcer_vector::Point;
 
@@ -54,7 +54,7 @@ pub struct PageDelta {
     /// Horizontal displacement, PDF user-space units.
     pub dx: f64,
     /// Vertical displacement, PDF user-space units. **Y is up** here — the
-    /// opposite of the canvas-space `Vec2` it was derived from.
+    /// opposite of the canvas-space travel it was derived from.
     pub dy: f64,
 }
 
@@ -385,12 +385,12 @@ pub struct MoveContext {
 /// [`PageMapping`]: pdfcer_gui_base::canvasmapping::PageMapping
 /// [`PageMapping::to_page`]: pdfcer_gui_base::canvasmapping::PageMapping::to_page
 #[must_use]
-pub fn page_delta(canvas: Vec2, page: &Page) -> Option<PageDelta> {
-    let origin = viewer::canvas_to_pdf_space(Pos2::ZERO, page)?;
-    let moved = viewer::canvas_to_pdf_space(Pos2::ZERO + canvas, page)?;
+pub fn page_delta(canvas: PageVec, page: &Page) -> Option<PageDelta> {
+    let origin = viewer::canvas_to_pdf_space(PagePt::ZERO, page)?;
+    let moved = viewer::canvas_to_pdf_space(PagePt::ZERO + canvas, page)?;
     Some(PageDelta {
-        dx: f64::from(moved.x) - f64::from(origin.x),
-        dy: f64::from(moved.y) - f64::from(origin.y),
+        dx: moved.x - origin.x,
+        dy: moved.y - origin.y,
     })
 }
 
@@ -491,7 +491,7 @@ fn node_point(provider: &ObjectModelProvider, object: usize, node: usize) -> Opt
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MovePreview {
     /// The canvas-space displacement, for the bounding ghost.
-    pub ghost: Option<Vec2>,
+    pub ghost: Option<PageVec>,
     /// The selection's own geometry at its new position, in page space.
     pub shape: Option<pdfcer_gui_base::shapepreview::ShapePreview>,
     /// **The same geometry, on the frame the gesture RELEASED**, for the
@@ -513,7 +513,7 @@ pub struct MovePreview {
 
 /// Apply one frame of a move drag: draw the ghost, or commit the command.
 pub fn drag(
-    delta: Vec2,
+    delta: PageVec,
     phase: Phase,
     selection: &SelectionState,
     page_index: usize,

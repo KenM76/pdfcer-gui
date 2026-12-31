@@ -6,8 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/notepopup/mod.md`.
 
-/// Turning a document into notes and their windows — testable without a `Ui`.
 use pdfcer_gui_base::notepopupmodel as model;
+/// Turning a document into notes and their windows — testable without a `Ui`.
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// Which pop-ups are showing, and who decided.
 use pdfcer_gui_annots::notepopupopen as open;
@@ -440,8 +441,7 @@ fn tooltip(
     {
         return false;
     }
-    #[allow(clippy::cast_possible_truncation)]
-    let tolerance = map.tolerance() as f32;
+    let tolerance = map.tolerance();
     let Some(note) = model::under(notes, map.to_page(screen), tolerance) else {
         return false;
     };
@@ -484,15 +484,14 @@ pub fn clicked_on(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     map: &PageMapping,
     slop: bool,
 ) -> Option<ObjId> {
     let page = doc.pages.get(page_index)?;
     let view = doc.session.view();
     let notes = model::notes_on(&view, page);
-    #[allow(clippy::cast_possible_truncation)]
-    let tolerance = if slop { map.tolerance() as f32 } else { 0.0 };
+    let tolerance = if slop { map.tolerance() } else { 0.0 };
     let note = model::under(&notes, point, tolerance)?;
     // **A mark with nothing to say does not open a window.** The press
     // falls through to selection, which is what the operator meant by clicking
@@ -722,7 +721,9 @@ mod tests {
 
     /// A note occupying `anchor` in canvas space, carrying `popup` as its
     /// companion rectangle.
-    fn note(anchor: Rect, popup: Option<Rect>) -> NoteView {
+    use pdfcer_gui_foundation::pagespace::{PageRect, page_vec};
+
+    fn note(anchor: PageRect, popup: Option<PageRect>) -> NoteView {
         NoteView {
             id: ObjId::new(7, 0),
             subtype: "Text".to_owned(),
@@ -744,29 +745,29 @@ mod tests {
     /// the identity mapping, so a canvas coordinate is a screen coordinate and
     /// the arithmetic under test is visible rather than buried in a projection.
     fn identity_map() -> PageMapping {
-        let image = Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let image = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
         PageMapping::new(image, (800.0, 600.0), 1.0)
     }
 
-    fn viewport() -> Rect {
-        Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0))
+    fn viewport() -> egui::Rect {
+        egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))
     }
 
     /// **With no `/Popup` rect, the window goes BESIDE the note — never
     /// over it.**
     #[test]
     fn a_note_with_no_popup_rect_opens_beside_itself() {
-        let anchor = Rect::from_min_size(Pos2::new(100.0, 100.0), egui::vec2(20.0, 20.0));
+        let anchor = PageRect::from_min_size(PagePt::new(100.0, 100.0), page_vec(20.0, 20.0));
         let at = popup_origin(&note(anchor, None), &identity_map(), viewport());
         assert!(
-            at.x > anchor.max.x,
+            f64::from(at.x) > anchor.max.x,
             "the pop-up starts at x={} and the note ends at x={} — it would be \
              drawn over the mark that opened it",
             at.x,
             anchor.max.x
         );
         assert!(
-            (at.y - anchor.min.y).abs() < 1.0,
+            (f64::from(at.y) - anchor.min.y).abs() < 1.0,
             "top-aligned with the note, not floating above or below it: y={}",
             at.y
         );
@@ -775,11 +776,12 @@ mod tests {
     /// **The file's own `/Popup` rectangle wins.**
     #[test]
     fn the_files_own_popup_rectangle_is_honoured() {
-        let anchor = Rect::from_min_size(Pos2::new(100.0, 100.0), egui::vec2(20.0, 20.0));
-        let placed = Rect::from_min_size(Pos2::new(400.0, 300.0), egui::vec2(150.0, 108.0));
+        let anchor = PageRect::from_min_size(PagePt::new(100.0, 100.0), page_vec(20.0, 20.0));
+        let placed = PageRect::from_min_size(PagePt::new(400.0, 300.0), page_vec(150.0, 108.0));
         let at = popup_origin(&note(anchor, Some(placed)), &identity_map(), viewport());
         assert_eq!(
-            at, placed.min,
+            at,
+            placed.min.narrowed(),
             "the pop-up ignored the placement in the file"
         );
     }
@@ -788,7 +790,7 @@ mod tests {
     /// opposite corner.**
     #[test]
     fn a_note_far_off_screen_is_clamped_towards_itself() {
-        let far = Rect::from_min_size(Pos2::new(9.0e6, -9.0e6), egui::vec2(20.0, 20.0));
+        let far = PageRect::from_min_size(PagePt::new(9.0e6, -9.0e6), page_vec(20.0, 20.0));
         let at = popup_origin(&note(far, None), &identity_map(), viewport());
         assert!(at.x.is_finite() && at.y.is_finite(), "{at:?}");
         // Right of the viewport (the note is far right) and above it (the note

@@ -61,11 +61,9 @@ pub(super) fn apply_action(doc: &mut OpenDoc, action: SelectionAction) {
             //
             // A million points is about 350 metres of paper; no page
             // approaches it, and every arithmetic step stays finite.
-            const EVERYWHERE: f32 = 1.0e6;
-            let all = egui::Rect::from_min_max(
-                egui::pos2(-EVERYWHERE, -EVERYWHERE),
-                egui::pos2(EVERYWHERE, EVERYWHERE),
-            );
+            let all =
+                egui::Rect::from_min_max(egui::pos2(-1.0e6, -1.0e6), egui::pos2(1.0e6, 1.0e6));
+            let all = all.into();
             let hits = doc
                 .page_objects()
                 // Both modes stated rather than left to a default, so that a

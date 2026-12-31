@@ -153,6 +153,7 @@ pub fn rect_centre_of(dict: &pdfcer_model::object::Dict) -> Option<(f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 
     /// The fixture every assertion in this module is aimed at.
     const FIXTURE: &str = "annots-with-everything.pdf";
@@ -178,7 +179,7 @@ mod tests {
                 subtype,
                 locked: false,
             },
-            outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+            outline: PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(10.0, 10.0)),
             oriented: None,
         });
         doc
@@ -365,7 +366,7 @@ mod tests {
                 subtype: "Square".to_owned(),
                 locked: false,
             },
-            outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+            outline: PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(10.0, 10.0)),
             oriented: None,
         });
         assert_eq!(selected(&doc), Err(Refusal::Unreadable));

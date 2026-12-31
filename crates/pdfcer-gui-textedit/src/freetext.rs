@@ -252,7 +252,7 @@ fn stops(layout: &pdfcer_fonts::vartext::TextLayout, text: &str, blank: bool) ->
 
 /// Box space to screen, for the box whose lower-left corner is `(llx, lly)`.
 struct ToScreen {
-    m: [f32; 6],
+    m: [f64; 6],
     llx: f64,
     lly: f64,
 }
@@ -260,9 +260,12 @@ struct ToScreen {
 impl ToScreen {
     #[allow(clippy::cast_possible_truncation)]
     fn at(&self, x: f64, y: f64) -> Pos2 {
-        let (x, y) = ((self.llx + x) as f32, (self.lly + y) as f32);
+        let (x, y) = (self.llx + x, self.lly + y);
         let m = self.m;
-        Pos2::new(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+        Pos2::new(
+            (m[0] * x + m[2] * y + m[4]) as f32,
+            (m[1] * x + m[3] * y + m[5]) as f32,
+        )
     }
 }
 
@@ -387,7 +390,7 @@ fn publish(
         ctx,
         hit::Layout {
             body,
-            body_canvas: Rect::from_two_pos(p.map.to_page(body.min), p.map.to_page(body.max)),
+            body_canvas: p.map.rect_to_page(body),
             caret: hit::Caret::Stops(on_screen),
         },
     );
@@ -405,7 +408,7 @@ pub fn paint(
     ctx: &egui::Context,
     p: &Preview<'_>,
     draft: &Draft,
-    m: [f32; 6],
+    m: [f64; 6],
     ink: Ink<'_>,
 ) {
     let Anchor::FreeText {
@@ -480,7 +483,7 @@ pub fn paint(
 /// Paints a baked text box's committed appearance at `m` and opacity, and
 /// answers its pixel size and the interpreter's fault count.
 pub type Ink<'a> =
-    &'a dyn Fn(&egui::Ui, [f32; 6], &FreeTextPreview, f32) -> Option<(u32, u32, usize)>;
+    &'a dyn Fn(&egui::Ui, [f64; 6], &FreeTextPreview, f32) -> Option<(u32, u32, usize)>;
 
 /// Trace what was baked and painted; `dragged_lly` is the dragged box's
 /// bottom, from which the growth is read.

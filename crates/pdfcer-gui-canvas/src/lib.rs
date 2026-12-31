@@ -46,6 +46,7 @@ pub mod snapshot;
 // the `egui` scroll offset. Its own file because the seam is where the defects
 // are, and O24f and O26e were hundreds of lines apart inside `show`.
 mod deep;
+mod scrollpos;
 // Who decides where the view is this frame, in one ranked list -- R2.
 mod offset;
 // Spending a fit command's request to place the view -- O28.

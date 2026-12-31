@@ -26,7 +26,6 @@
 
 use super::{Need, gesture_needs_model};
 use crate::gesture::{GestureOutcome, MarqueeIntent};
-use egui::{Pos2, Rect, Vec2};
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::handles::Grip;
@@ -34,6 +33,7 @@ use pdfcer_gui_base::{
     selectionidentity::{ClickHit, SelectionLevel},
     selectionstate::SelectionState,
 };
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
 
 /// The object the rungs below are built on. Any index; nothing resolves it.
 const OBJECT: u64 = 7;
@@ -240,36 +240,36 @@ fn the_pre_existing_non_gesture_terms_still_ask() {
 fn the_gestures_that_read_the_page_ask_for_it() {
     let asks = [
         GestureOutcome::Click {
-            point: Pos2::ZERO,
+            point: PagePt::ZERO,
             shift: false,
             double: false,
             triple: false,
         },
         GestureOutcome::Move {
-            delta: Vec2::ZERO,
+            delta: PageVec::ZERO,
             phase: Phase::Complete,
         },
         GestureOutcome::Resize {
             grip: Grip::SouthEast,
-            delta: Vec2::ZERO,
+            delta: PageVec::ZERO,
             phase: Phase::Complete,
         },
         GestureOutcome::Handle {
             node: 0,
             handle: pdfcer_vector::Handle::Outgoing,
-            from: egui::Pos2::ZERO,
-            at: Pos2::ZERO,
+            from: PagePt::ZERO,
+            at: PagePt::ZERO,
             phase: Phase::Complete,
         },
         GestureOutcome::DimensionVertex {
             index: 0,
-            from: Pos2::ZERO,
-            at: Pos2::ZERO,
+            from: PagePt::ZERO,
+            at: PagePt::ZERO,
             phase: Phase::Complete,
         },
         GestureOutcome::Rotate {
-            from: Pos2::ZERO,
-            at: Pos2::ZERO,
+            from: PagePt::ZERO,
+            at: PagePt::ZERO,
             phase: Phase::Complete,
         },
     ];
@@ -286,7 +286,7 @@ fn the_gestures_that_read_the_page_ask_for_it() {
 /// resolved nothing yet.
 #[test]
 fn a_zoom_marquee_decomposes_nothing() {
-    let rect = Rect::from_two_pos(Pos2::ZERO, Pos2::new(10.0, 10.0));
+    let rect = PageRect::from_two_pos(PagePt::ZERO, PagePt::new(10.0, 10.0));
     let marquee = |intent, phase| GestureOutcome::Marquee {
         rect,
         crossing: false,

@@ -1,5 +1,7 @@
 //! # `fieldaction` — the verbs whose subject is a form field
 
+use pdfcer_gui_foundation::pagespace::PageRect;
+
 /// One thing done to a form field, carried by
 /// `pdfcer_gui::app::actions::Action::Field`.
 ///
@@ -109,7 +111,7 @@ pub enum FieldAction {
     /// The degrees are **already counterclockwise and already normalised**:
     /// `/MK /R` is counterclockwise while the page's `/Rotate` is clockwise, and
     /// the engine's instruction was *"negate at the UI layer … do not negate
-    /// inside anything that touches `/MK`"*. `panels::properties::widgetedit`'s
+    /// inside anything that touches `/MK`"*. `pdfcer_gui_fieldprops::widgetedit`'s
     /// `rotation_row` is the only place the operator's *left / right* becomes a
     /// sign, and `super::widget` carries what the applier does with it.
     RotateWidget {
@@ -133,7 +135,7 @@ pub enum FieldAction {
     /// **Change one property of the BOX a field is drawn in.**
     ///
     /// Reaches `EditSession::edit_widget`, the widget-scoped twin of
-    /// [`Self::EditProperties`]. See `panels::properties::widgetedit` for the
+    /// [`Self::EditProperties`]. See `pdfcer_gui_fieldprops::widgetedit` for the
     /// scope rule that makes them two verbs rather than one — in a sentence, a
     /// field with three widgets has one "required" and three boxes.
     ///
@@ -222,7 +224,7 @@ pub enum FieldAction {
         widget: usize,
     },
     /// **Set or clear one of a text or drop-down field's scripts.** Raised by
-    /// `panels::properties::fieldscripts`. Boxed: a helper is large.
+    /// `pdfcer_gui_fieldprops::fieldscripts`. Boxed: a helper is large.
     SetScript {
         field: String,
         edit: Box<crate::fieldscript::ScriptEdit>,
@@ -417,7 +419,7 @@ pub enum FieldAction {
         /// The 0-based page the clicked box is on.
         page: usize,
         /// The clicked box, in canvas space.
-        rect: egui::Rect,
+        rect: PageRect,
     },
     /// **Sign this field with a digital ID instead** — the certificate route,
     /// chosen from the *Sign here* window. Opens the Sign window on the field.
@@ -433,7 +435,7 @@ pub enum FieldAction {
         /// The 0-based page.
         page: usize,
         /// The box, in canvas space.
-        rect: egui::Rect,
+        rect: PageRect,
         /// The signature; a drawn one is normalised.
         signature: crate::handsign::Signature,
         /// Where in the box the operator put it; `None` lands it by the fit

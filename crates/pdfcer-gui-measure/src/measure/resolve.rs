@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/resolve.md`.
 
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_vector::Point;
 use pdfcer_vector::snap::{SnapCandidate, SnapConfig};
 use pdfcer_vector::snap_candidates_skipping;
@@ -75,12 +75,11 @@ fn aimed(ctx: &egui::Context, st: &MeasureState, at: Point, on_object: bool) -> 
     if !shift {
         return at;
     }
-    #[allow(clippy::cast_possible_truncation)] // page coordinates fit an f32
-    let pos = |p: Point| Pos2::new(p.x as f32, p.y as f32);
+    let pos = |p: Point| page_pt(p.x, p.y);
     let landed = pdfcer_gui_base::constrain::direction(ctx, true, pos(from), pos(at));
     Point {
-        x: f64::from(landed.x),
-        y: f64::from(landed.y),
+        x: landed.x,
+        y: landed.y,
     }
 }
 
@@ -117,7 +116,7 @@ pub fn resolve_hover(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page_index: usize,
-    canvas_pos: Option<Pos2>,
+    canvas_pos: Option<PagePt>,
     targets: Option<&dyn CanvasTargetProvider>,
     map: &PageMapping,
     kind: MeasureKind,
@@ -177,7 +176,7 @@ fn raw_pointer(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page_index: usize,
-    canvas_pos: Option<Pos2>,
+    canvas_pos: Option<PagePt>,
 ) -> Option<Point> {
     // Traced at ENTRY, naming the gate that declines.
     //
@@ -202,10 +201,7 @@ fn raw_pointer(
     });
     let (pointer, page) = (canvas_pos?, doc.current_page()?);
     let pdf = viewer::canvas_to_pdf_space(pointer, page)?;
-    Some(Point {
-        x: f64::from(pdf.x),
-        y: f64::from(pdf.y),
-    })
+    Some(Point { x: pdf.x, y: pdf.y })
 }
 
 /// The per-frame hover trace: whether there was a model, the tolerance, and
@@ -261,7 +257,7 @@ pub fn frame(
     doc: &OpenDoc,
     page_index: usize,
     kind: Option<MeasureKind>,
-    canvas_pos: Option<Pos2>,
+    canvas_pos: Option<PagePt>,
     targets: Option<&dyn CanvasTargetProvider>,
     map: &PageMapping,
 ) -> Option<Resolved> {

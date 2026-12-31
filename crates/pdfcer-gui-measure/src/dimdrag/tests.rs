@@ -402,3 +402,78 @@ fn a_circular_label_drag_lands_where_it_is_dropped() {
         "the leader faces the drop: {angle}"
     );
 }
+
+/// `doc`'s dimension `id`, selected.
+fn selecting(doc: &pdfcer_gui_base::opendoc::OpenDoc, id: DimensionId) -> SelectionState {
+    use pdfcer_gui_base::annotkind::AnnotKind;
+    use pdfcer_gui_base::annotselection::{AnnotSelection, AnnotTarget};
+    use pdfcer_gui_foundation::pagespace::PageRect;
+    let model = doc.session.dimensions().dimension_model();
+    let annot = model
+        .dimensions()
+        .iter()
+        .find(|r| r.id == id)
+        .and_then(|r| r.annot)
+        .expect("the dimension is drawn");
+    let mut selection = SelectionState::default();
+    selection.select_annot(AnnotSelection {
+        target: AnnotTarget {
+            page: 0,
+            id: annot,
+            kind: AnnotKind::CeDimension,
+            // ui-text-exempt: a PDF /Subtype name in a test fixture.
+            subtype: "PolyLine".to_owned(),
+            locked: false,
+        },
+        outline: PageRect::from_min_size(page_pt(0.0, 0.0), PageVec::new(1.0, 1.0)),
+        oriented: None,
+    });
+    selection
+}
+
+/// Release corner 1 after `travel`, at the deepest zoom, and return the
+/// displacement committed.
+fn released(travel: PageVec) -> Option<(f64, f64)> {
+    let (doc, id, points) = open_three();
+    let from = pdfcer_gui_base::viewer::pdf_space_to_canvas(
+        page_pt(points[1].x, points[1].y),
+        &doc.pages[0],
+    )
+    .expect("on the page");
+    let map = PageMapping::at(from, (400.0, 300.0), (612.0, 792.0), 1.0e10);
+    let ctx = egui::Context::default();
+    let mut actions = Vec::new();
+    drag_vertex(
+        VertexFrame {
+            ctx: &ctx,
+            index: 1,
+            from,
+            at: from + travel,
+            complete: true,
+            intent: VertexIntent::Move,
+            doc: &doc,
+            selection: &selecting(&doc, id),
+            targets: None,
+            map: &map,
+            alt_held: true,
+        },
+        &mut actions,
+    );
+    match actions.as_slice() {
+        [] => None,
+        [Action::Dimension(DimensionAction::MoveVertex { dx, dy, .. })] => Some((*dx, *dy)),
+        other => panic!("one corner move, got {other:?}"),
+    }
+}
+
+/// A corner released where it was pressed writes nothing; one dragged by a few
+/// pixels of the deepest zoom moves by exactly that.
+#[test]
+fn a_corner_moves_by_its_travel_and_not_without_one() {
+    assert_eq!(released(PageVec::ZERO), None);
+    let (dx, dy) = released(PageVec::new(3.0e-9, 5.0e-9)).expect("a move");
+    assert!(
+        (dx.abs() - 3.0e-9).abs() < 1e-12 && (dy.abs() - 5.0e-9).abs() < 1e-12,
+        "moved by {dx:e} {dy:e}"
+    );
+}

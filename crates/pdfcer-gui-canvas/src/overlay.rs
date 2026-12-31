@@ -8,6 +8,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/overlay.md`.
 
 use egui::{Color32, CornerRadius, Painter, Rect, Stroke, StrokeKind, Visuals};
+use pdfcer_gui_foundation::farlines::{self, At};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_vec};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::handles;
@@ -65,29 +67,44 @@ pub fn visible_outline_rect(rect: Rect, min_extent: f32) -> Rect {
 pub fn grip_box(mapping: &PageMapping, selection: &SelectionState) -> Option<Rect> {
     let union = selection.outline_union()?;
     Some(visible_outline_rect(
-        mapping.rect_to_screen(union),
+        mapping.frame(union),
         MIN_OUTLINE_EXTENT_PX,
     ))
 }
 
-/// **The box a GHOST is measured against** — annotation first, then page
-/// content, in the same order [`draw_move_ghost`] has always used.
+/// [`visible_outline_rect`] on the page: `rect` with each axis at least the
+/// visible minimum at `mapping`'s zoom.
+#[must_use]
+pub fn grown(mapping: &PageMapping, rect: PageRect) -> PageRect {
+    let least = f64::from(MIN_OUTLINE_EXTENT_PX) / f64::from(mapping.zoom());
+    if !rect.is_finite() || !least.is_finite() || least <= 0.0 {
+        return rect;
+    }
+    let rect = PageRect::from_two_pos(rect.min, rect.max);
+    PageRect::from_center_size(
+        rect.center(),
+        page_vec(rect.width().max(least), rect.height().max(least)),
+    )
+}
+
+/// [`grip_box`] on the page.
+#[must_use]
+pub fn page_grip_box(mapping: &PageMapping, selection: &SelectionState) -> Option<PageRect> {
+    Some(grown(mapping, selection.outline_union()?))
+}
+
+/// The page box a resize ghost is measured on: the selected field's, else the
+/// annotation's, else the content's.
 #[must_use]
 pub fn ghost_box(
     mapping: &PageMapping,
     selection: &SelectionState,
-    widget: Option<Rect>,
-) -> Option<Rect> {
-    if let Some(screen) = widget {
-        return Some(visible_outline_rect(screen, MIN_OUTLINE_EXTENT_PX));
-    }
-    if let Some(annot) = selection.annot() {
-        return Some(visible_outline_rect(
-            mapping.rect_to_screen(annot.outline),
-            MIN_OUTLINE_EXTENT_PX,
-        ));
-    }
-    grip_box(mapping, selection)
+    widget: Option<PageRect>,
+) -> Option<PageRect> {
+    widget
+        .or_else(|| selection.annot().map(|a| a.outline))
+        .map(|r| grown(mapping, r))
+        .or_else(|| page_grip_box(mapping, selection))
 }
 
 /// Trace region for one rectangle of the resize preview, published per
@@ -150,10 +167,7 @@ pub fn draw_selection(
     for other in &all[..all.len().saturating_sub(1)] {
         match other.oriented {
             Some(quad) => {
-                let c = quad.map(|p| mapping.to_screen(p));
-                for i in 0..4 {
-                    painter.line_segment([c[i], c[(i + 1) % 4]], stroke);
-                }
+                closed(painter, quad.map(|p| mapping.screen_at(p)), stroke);
             }
             None => {
                 let r = visible_outline_rect(
@@ -165,8 +179,7 @@ pub fn draw_selection(
         }
     }
     if let Some(annot) = selection.annot() {
-        let screen =
-            visible_outline_rect(mapping.rect_to_screen(annot.outline), MIN_OUTLINE_EXTENT_PX);
+        let screen = visible_outline_rect(mapping.frame(annot.outline), MIN_OUTLINE_EXTENT_PX);
         // **THE OUTLINE IS DRAWN AT THE MARK'S OWN ANGLE** —
         // `OPERATOR_REQUESTS.md` O147: *"the box outlined when an
         // object is selected should be in the same angled orientation as the
@@ -189,13 +202,11 @@ pub fn draw_selection(
         // trace, where a machine can read it without a screenshot.
         let frame = annot.oriented.map_or(
             pdfcer_gui_base::handles::GripFrame::Upright(screen),
-            |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| mapping.to_screen(p))),
+            |quad| pdfcer_gui_base::handles::GripFrame::Turned(quad.map(|p| mapping.screen_at(p))),
         );
         match frame {
             pdfcer_gui_base::handles::GripFrame::Turned(corners) => {
-                for i in 0..4 {
-                    painter.line_segment([corners[i], corners[(i + 1) % 4]], stroke);
-                }
+                closed(painter, corners, stroke);
             }
             pdfcer_gui_base::handles::GripFrame::Upright(box_) => {
                 painter.rect_stroke(box_, CornerRadius::ZERO, stroke, StrokeKind::Middle);
@@ -399,7 +410,7 @@ pub const ROTATE_HANDLE_REGION: &str = "canvas.rotate-handle"; // ui-text-exempt
 
 /// Paint the **annotation move ghost**: one rectangle, where the markup would
 /// land.
-pub fn draw_annot_ghost(painter: &Painter, mapping: &PageMapping, rect: egui::Rect) {
+pub fn draw_annot_ghost(painter: &Painter, mapping: &PageMapping, rect: PageRect) {
     let stroke = Stroke::new(1.5, ghost(ink(painter)));
     let screen = visible_outline_rect(mapping.rect_to_screen(rect), MIN_OUTLINE_EXTENT_PX);
     painter.rect_stroke(screen, CornerRadius::ZERO, stroke, StrokeKind::Middle);
@@ -411,7 +422,7 @@ pub fn draw_move_ghost(
     painter: &Painter,
     mapping: &PageMapping,
     selection: &SelectionState,
-    delta: egui::Vec2,
+    delta: PageVec,
     // The same flag `draw_selection` takes — `OPERATOR_REQUESTS.md` O69.
     // At the object rung the ghost is always owed; at an inner rung it depends
     // on the companion below.
@@ -472,37 +483,38 @@ pub fn draw_rotate_ghost(
     painter: &Painter,
     mapping: &PageMapping,
     selection: &SelectionState,
-    centre: egui::Pos2,
-    radians: f32,
+    centre: PagePt,
+    radians: f64,
 ) {
-    let stroke = Stroke::new(1.5, ghost(ink(painter)));
-    // The quadrilateral, not the rotated bounding box. Drawing the box would
-    // show the operator a shape that GREW as they turned it — which is a
-    // preview of something the release does not do, and doubly misleading here:
-    // an annotation's `/Rect` really does grow on commit (§12.5.2 requires it
-    // upright), and previewing that growth would suggest the artwork grows too.
-    // It does not; only the rectangle around it does.
-    let quad = |screen: Rect| {
-        let corners = [
-            screen.left_top(),
-            screen.right_top(),
-            screen.right_bottom(),
-            screen.left_bottom(),
-        ]
-        .map(|p| crate::rotating::rotate_about(centre, p, radians));
-        for i in 0..4 {
-            painter.line_segment([corners[i], corners[(i + 1) % 4]], stroke);
-        }
-    };
+    let quad = |r: PageRect| turned_box(painter, mapping, r, centre, radians);
     if let Some(annot) = selection.annot() {
-        quad(visible_outline_rect(
-            mapping.rect_to_screen(annot.outline),
-            MIN_OUTLINE_EXTENT_PX,
-        ));
+        quad(grown(mapping, annot.outline));
         return;
     }
     for (_, page_rect) in selection.outlines() {
-        quad(mapping.rect_to_screen(*page_rect));
+        quad(*page_rect);
+    }
+}
+
+/// `r` turned about `centre` on the page, then drawn.
+fn turned_box(painter: &Painter, mapping: &PageMapping, r: PageRect, centre: PagePt, radians: f64) {
+    let stroke = Stroke::new(1.5, ghost(ink(painter)));
+    let corners = [
+        r.left_top(),
+        r.right_top(),
+        r.right_bottom(),
+        r.left_bottom(),
+    ]
+    .map(|p| mapping.screen_at(crate::rotating::rotate_about(centre, p, radians)));
+    closed(painter, corners, stroke);
+}
+
+/// The four sides of a turned box.
+fn closed(painter: &Painter, corners: [At; 4], stroke: Stroke) {
+    for i in 0..4 {
+        if let Some(side) = farlines::segment(corners[i], corners[(i + 1) % 4]) {
+            painter.line_segment(side, stroke);
+        }
     }
 }
 
@@ -511,22 +523,13 @@ pub fn draw_rotate_ghost(
 /// `radians` about `centre`.
 pub fn draw_widget_turn_ghost(
     painter: &Painter,
-    (size, base): &(egui::Vec2, f32),
-    centre: egui::Pos2,
-    radians: f32,
+    mapping: &PageMapping,
+    (size, base): (PageVec, f64),
+    centre: PagePt,
+    radians: f64,
 ) {
-    let stroke = Stroke::new(1.5, ghost(ink(painter)));
-    let r = Rect::from_center_size(centre, *size);
-    let corners = [
-        r.left_top(),
-        r.right_top(),
-        r.right_bottom(),
-        r.left_bottom(),
-    ]
-    .map(|p| crate::rotating::rotate_about(centre, p, base + radians));
-    for i in 0..4 {
-        painter.line_segment([corners[i], corners[(i + 1) % 4]], stroke);
-    }
+    let r = PageRect::from_center_size(centre, size);
+    turned_box(painter, mapping, r, centre, base + radians);
 }
 
 /// Paint the **resize ghost**: the selection's outlines, scaled about the
@@ -535,9 +538,9 @@ pub fn draw_resize_ghost(
     painter: &Painter,
     mapping: &PageMapping,
     selection: &SelectionState,
-    widget: Option<Rect>,
-    anchor: egui::Pos2,
-    (sx, sy): (f32, f32),
+    widget: Option<PageRect>,
+    anchor: PagePt,
+    (sx, sy): (f64, f64),
 ) {
     let stroke = Stroke::new(1.5, ghost(ink(painter)));
     // **The annotation arm** — the same arm [`draw_move_ghost`] carries.
@@ -563,29 +566,15 @@ pub fn draw_resize_ghost(
     //
     // When it is `Some` the other two are empty by construction — a widget
     // selection clears both — so the three are chained rather than ordered.
-    let widget_box = widget.map(|screen| visible_outline_rect(screen, MIN_OUTLINE_EXTENT_PX));
-    let annot_box = selection
-        .annot()
-        .map(|a| visible_outline_rect(mapping.rect_to_screen(a.outline), MIN_OUTLINE_EXTENT_PX));
-    let content: Vec<Rect> = selection
-        .outlines()
-        .iter()
-        .map(|(_, page_rect)| mapping.rect_to_screen(*page_rect))
-        .collect();
-    for screen in widget_box.into_iter().chain(annot_box).chain(content) {
+    let widget_box = widget.map(|r| grown(mapping, r));
+    let annot_box = selection.annot().map(|a| grown(mapping, a.outline));
+    let content = selection.outlines().iter().map(|(_, r)| *r);
+    for page_box in widget_box.into_iter().chain(annot_box).chain(content) {
         // `anchor + (p - anchor) * s`, per corner — the same map the commit
         // applies to every node, one level up, so what the operator sees is the
         // outline of what they will get.
-        let scaled = egui::Rect::from_min_max(
-            egui::pos2(
-                anchor.x + (screen.min.x - anchor.x) * sx,
-                anchor.y + (screen.min.y - anchor.y) * sy,
-            ),
-            egui::pos2(
-                anchor.x + (screen.max.x - anchor.x) * sx,
-                anchor.y + (screen.max.y - anchor.y) * sy,
-            ),
-        );
+        let scaled =
+            mapping.rect_to_screen(crate::resizing::scaled_about(page_box, anchor, sx, sy));
         // Published so a driven check can measure the preview rather than
         // photograph it. Without this the only oracle for "did the ghost
         // change size" is a screenshot diff, and a ghost is a 1.5 px stroke at
@@ -643,7 +632,7 @@ pub fn draw_find_hits(
 const TEXT_SELECTION_ALPHA: u8 = 40;
 
 /// Paint the operator's **text selection**: one wash per line of it.
-pub fn draw_text_selection(painter: &Painter, mapping: &PageMapping, boxes: &[Rect]) {
+pub fn draw_text_selection(painter: &Painter, mapping: &PageMapping, boxes: &[PageRect]) {
     for page_rect in boxes {
         let screen =
             visible_outline_rect(mapping.rect_to_screen(*page_rect), MIN_OUTLINE_EXTENT_PX);
@@ -661,7 +650,7 @@ const CHUNK_OUTLINE_ALPHA: u8 = 110;
 /// **One hairline box per chunk of a selected text block** —
 /// `OPERATOR_REQUESTS.md` O215 ask 3.
 #[must_use]
-pub fn draw_chunk_boxes(painter: &Painter, mapping: &PageMapping, boxes: &[Rect]) -> usize {
+pub fn draw_chunk_boxes(painter: &Painter, mapping: &PageMapping, boxes: &[PageRect]) -> usize {
     let stroke = Stroke::new(1.0, at_alpha(ink(painter), CHUNK_OUTLINE_ALPHA));
     let mut drawn = 0;
     for page_rect in boxes {
@@ -686,7 +675,7 @@ pub(super) fn at_alpha(base: Color32, alpha: u8) -> Color32 {
 }
 
 /// Paint the rubber-band, given its **canvas-space** rect.
-pub fn draw_marquee(painter: &Painter, mapping: &PageMapping, page_rect: Rect) {
+pub fn draw_marquee(painter: &Painter, mapping: &PageMapping, page_rect: PageRect) {
     let screen = mapping.rect_to_screen(page_rect);
     painter.rect_filled(screen, CornerRadius::ZERO, wash(fill(painter)));
     painter.rect_stroke(
@@ -698,7 +687,12 @@ pub fn draw_marquee(painter: &Painter, mapping: &PageMapping, page_rect: Rect) {
 }
 
 /// **Wash a fillable field**, so the operator can see what accepts typing.
-pub fn draw_field_shade(painter: &Painter, visuals: &Visuals, mapping: &PageMapping, rect: Rect) {
+pub fn draw_field_shade(
+    painter: &Painter,
+    visuals: &Visuals,
+    mapping: &PageMapping,
+    rect: PageRect,
+) {
     let screen = mapping.rect_to_screen(rect);
     painter.rect_filled(
         screen,
@@ -709,7 +703,12 @@ pub fn draw_field_shade(painter: &Painter, visuals: &Visuals, mapping: &PageMapp
 
 /// **Outline every widget the authoring surface can select** — O209, *"when I
 /// am in edit mode I can't see these boxes."*
-pub fn draw_field_target(painter: &Painter, visuals: &Visuals, mapping: &PageMapping, rect: Rect) {
+pub fn draw_field_target(
+    painter: &Painter,
+    visuals: &Visuals,
+    mapping: &PageMapping,
+    rect: PageRect,
+) {
     let screen = mapping.rect_to_screen(rect);
     painter.rect_filled(
         screen,
@@ -731,7 +730,7 @@ const FIELD_TARGET_ALPHA: u8 = 150;
 
 /// **Outline the field the Forms panel is pointing at** —
 /// `OPERATOR_REQUESTS.md` O98.
-pub fn draw_field_spotlight(painter: &Painter, mapping: &PageMapping, rect: Rect) {
+pub fn draw_field_spotlight(painter: &Painter, mapping: &PageMapping, rect: PageRect) {
     let screen = mapping.rect_to_screen(rect);
     painter.rect_stroke(
         screen,

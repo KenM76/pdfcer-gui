@@ -1,6 +1,6 @@
 //! # `annotselection` — An annotation the operator has selected on the canvas: which one, and where its outline sits.
 
-use egui::{Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_model::object::ObjId;
 
 use crate::annotaction::AnnotAction;
@@ -48,7 +48,7 @@ pub struct AnnotSelection {
     /// Its `/Rect`, in **canvas space** — the zoom-independent space the
     /// content selection's outlines are also cached in, so a zoom or a pan
     /// moves where this is drawn without changing what it is.
-    pub outline: Rect,
+    pub outline: PageRect,
     /// **Where the artwork ACTUALLY sits**, when that differs from
     /// [`Self::outline`] — the four corners of the appearance's placed
     /// `/BBox`, canvas space, in the artwork's own frame (see
@@ -67,7 +67,7 @@ pub struct AnnotSelection {
     /// hit-tested from a capability check, so they were visible and untouchable
     /// in the very mode that authors dimensions. One value, one decision, every
     /// consumer.
-    pub oriented: Option<[Pos2; 4]>,
+    pub oriented: Option<[PagePt; 4]>,
 }
 
 /// The delete a selection of annotations earns: [`AnnotAction::Delete`] for

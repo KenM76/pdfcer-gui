@@ -75,9 +75,6 @@ pub fn save(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
     }
 }
 
-#[cfg(feature = "3d")]
-pub use pdfcer_gui_3d::assembly::{Assembled, load_view, mesh_bytes};
-
 /// Decode `artwork` and write its triangles as STL or OBJ, chosen by the
 /// picked file's ending.
 #[cfg(feature = "3d")]
@@ -112,7 +109,7 @@ pub fn save_mesh(doc: &mut OpenDoc, artwork: &ThreeDArtwork, host: &Host) {
     let obj = target
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("obj"));
-    let meshed = match mesh_bytes(&data, obj) {
+    let meshed = match pdfcer_gui_modelfile::assembly::mesh_bytes(&data, obj) {
         Ok(meshed) => meshed,
         Err(said) => {
             crate::diag::trace(|| {
@@ -132,7 +129,7 @@ fn write_mesh(
     epoch: u64,
     target: &std::path::Path,
     obj: bool,
-    meshed: &pdfcer_gui_3d::assembly::Meshed,
+    meshed: &pdfcer_gui_modelfile::assembly::Meshed,
 ) {
     match std::fs::write(target, &meshed.bytes) {
         Ok(()) => {
@@ -476,14 +473,16 @@ mod tests {
         let Ok(square) = std::fs::read("D:/Dev/pdfcer/fixtures/synthetic/prc/square.prc") else {
             return; // The engine corpus is absent on this machine.
         };
-        let stl = super::mesh_bytes(&square, false).expect("the square decodes");
+        let stl =
+            pdfcer_gui_modelfile::assembly::mesh_bytes(&square, false).expect("the square decodes");
         assert!(stl.triangles > 0);
         let count = u32::from_le_bytes(stl.bytes[80..84].try_into().expect("four bytes"));
         assert_eq!(count as usize, stl.triangles);
         assert_eq!(stl.bytes.len(), 84 + 50 * stl.triangles);
-        let obj = super::mesh_bytes(&square, true).expect("the square decodes");
+        let obj =
+            pdfcer_gui_modelfile::assembly::mesh_bytes(&square, true).expect("the square decodes");
         assert!(String::from_utf8_lossy(&obj.bytes).contains("\nf "));
-        assert!(super::mesh_bytes(b"U3D\0 not a prc", false).is_err());
+        assert!(pdfcer_gui_modelfile::assembly::mesh_bytes(b"U3D\0 not a prc", false).is_err());
     }
 
     /// **An assembly's parts are placed**, so its two copies of one part do
@@ -495,7 +494,7 @@ mod tests {
             return; // The engine corpus is absent on this machine.
         };
         let Ok(assembled) =
-            pdfcer_gui_3d::assembly::assemble(&model, pdfcer_3d::MeshFit::default())
+            pdfcer_gui_modelfile::assembly::assemble(&model, pdfcer_3d::MeshFit::default())
         else {
             panic!("the assembly decodes");
         };
@@ -522,7 +521,8 @@ mod tests {
         else {
             return; // The engine corpus is absent on this machine.
         };
-        let stl = super::mesh_bytes(&model, false).expect("the compressed triangle rebuilds");
+        let stl = pdfcer_gui_modelfile::assembly::mesh_bytes(&model, false)
+            .expect("the compressed triangle rebuilds");
         assert_eq!(stl.triangles, 1);
         assert_eq!(stl.skipped, 0);
         assert_eq!(stl.bytes.len(), 84 + 50);

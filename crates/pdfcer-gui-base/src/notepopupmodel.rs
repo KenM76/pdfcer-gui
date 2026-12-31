@@ -6,9 +6,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/notepopupmodel.md`.
 
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use std::collections::BTreeSet;
 
-use egui::{Pos2, Rect};
 use pdfcer_annot::annot::{Annotation, ReplyType, page_annotations};
 use pdfcer_model::graph::ObjectGraph;
 use pdfcer_model::object::ObjId;
@@ -43,7 +43,7 @@ pub struct NoteView {
     /// zoom-independent space `pdfcer_gui_canvas::selection::annot` caches
     /// outlines in, so a zoom or a pan moves where the pop-up is drawn without
     /// changing which note it belongs to.
-    pub anchor: Rect,
+    pub anchor: PageRect,
     /// The `/Popup` companion, when the file gives one.
     pub popup: Option<PopupBox>,
     /// Whether the file says this note starts **open** — §12.5.6.4 Table 172
@@ -83,13 +83,13 @@ pub struct PopupBox {
     /// places the window beside the note instead. Not defaulted to the note's
     /// own rectangle: a pop-up drawn exactly over the icon it belongs to hides
     /// the thing the operator just clicked.
-    pub rect: Option<Rect>,
+    pub rect: Option<PageRect>,
 }
 
 /// **Every annotation on `page_index` that can carry a note**, in paint order.
 #[must_use]
 pub fn notes_on<G: ObjectGraph + ?Sized>(graph: &G, page: &Page) -> Vec<NoteView> {
-    let mut popups: Vec<(ObjId, Option<Rect>, Option<bool>)> = Vec::new();
+    let mut popups: Vec<(ObjId, Option<PageRect>, Option<bool>)> = Vec::new();
     let mut parents: Vec<Annotation> = Vec::new();
 
     // One walk, two collections. The pop-ups have to be gathered in the same
@@ -185,7 +185,7 @@ fn read_open(annotation: Option<bool>, popup: Option<bool>) -> bool {
 }
 
 /// An annotation `/Rect` in canvas space, or `None` when it is unusable.
-fn canvas_rect(rect: pdfcer_model::page_tree::Rect, page: &Page) -> Option<Rect> {
+fn canvas_rect(rect: pdfcer_model::page_tree::Rect, page: &Page) -> Option<PageRect> {
     annot_canvas_rect([rect.llx, rect.lly, rect.urx, rect.ury], page)
 }
 
@@ -212,7 +212,7 @@ pub fn can_record_open_state(note: &NoteView) -> bool {
 
 /// **Which note is under `point`** — topmost wins.
 #[must_use]
-pub fn under(notes: &[NoteView], point: Pos2, tolerance: f32) -> Option<&NoteView> {
+pub fn under(notes: &[NoteView], point: PagePt, tolerance: f64) -> Option<&NoteView> {
     notes
         .iter()
         .rev()
@@ -306,6 +306,7 @@ const MAX_THREAD_DEPTH: usize = 8;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::page_vec;
 
     fn id(num: u32) -> ObjId {
         ObjId::new(num, 0)
@@ -350,7 +351,7 @@ mod tests {
         assert!(read_open(Some(true), Some(false)));
     }
 
-    fn note_at(num: u32, rect: Rect) -> NoteView {
+    fn note_at(num: u32, rect: PageRect) -> NoteView {
         NoteView {
             id: id(num),
             subtype: "Text".to_owned(),
@@ -365,8 +366,8 @@ mod tests {
         }
     }
 
-    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-        Rect::from_min_size(Pos2::new(x, y), egui::vec2(w, h))
+    fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+        PageRect::from_min_size(PagePt::new(x, y), page_vec(w, h))
     }
 
     /// **The topmost note wins, not the first one found.**
@@ -376,7 +377,7 @@ mod tests {
             note_at(1, rect(0.0, 0.0, 100.0, 100.0)),
             note_at(2, rect(10.0, 10.0, 20.0, 20.0)),
         ];
-        let hit = under(&notes, Pos2::new(15.0, 15.0), 0.0).expect("a hit");
+        let hit = under(&notes, PagePt::new(15.0, 15.0), 0.0).expect("a hit");
         assert_eq!(hit.id, id(2));
     }
 
@@ -386,7 +387,7 @@ mod tests {
     #[test]
     fn a_click_on_blank_paper_hits_nothing() {
         let notes = vec![note_at(1, rect(0.0, 0.0, 10.0, 10.0))];
-        assert!(under(&notes, Pos2::new(400.0, 400.0), 2.0).is_none());
+        assert!(under(&notes, PagePt::new(400.0, 400.0), 2.0).is_none());
     }
 
     /// The tolerance widens the target, which is what makes a 20 pt sticky
@@ -394,8 +395,8 @@ mod tests {
     #[test]
     fn the_tolerance_widens_the_target() {
         let notes = vec![note_at(1, rect(0.0, 0.0, 10.0, 10.0))];
-        assert!(under(&notes, Pos2::new(12.0, 5.0), 0.0).is_none());
-        assert!(under(&notes, Pos2::new(12.0, 5.0), 4.0).is_some());
+        assert!(under(&notes, PagePt::new(12.0, 5.0), 0.0).is_none());
+        assert!(under(&notes, PagePt::new(12.0, 5.0), 4.0).is_some());
     }
 
     // -----------------------------------------------------------------------
@@ -554,7 +555,7 @@ mod tests {
             contents: contents.map(str::to_owned),
             author: author.map(str::to_owned),
             modified: None,
-            anchor: Rect::from_min_size(Pos2::ZERO, egui::vec2(10.0, 10.0)),
+            anchor: PageRect::from_min_size(PagePt::ZERO, page_vec(10.0, 10.0)),
             popup: None,
             locked: false,
             in_reply_to: None,
@@ -602,7 +603,7 @@ mod tests {
             contents: Some("words".to_owned()),
             author: None,
             modified: None,
-            anchor: Rect::from_min_size(Pos2::ZERO, egui::vec2(10.0, 10.0)),
+            anchor: PageRect::from_min_size(PagePt::ZERO, page_vec(10.0, 10.0)),
             popup: popup.then(|| PopupBox {
                 id: ObjId::new(2, 0),
                 rect: None,

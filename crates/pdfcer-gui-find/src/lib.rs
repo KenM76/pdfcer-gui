@@ -30,12 +30,12 @@ pub mod query;
 /// Every string the Find bar shows.
 pub mod text;
 
+use pdfcer_gui_foundation::pagespace::PageRect;
 pub use reveal::take_reveal_offset;
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use egui::Rect;
 use pdfcer_text_edit::search::{TextSearchOptions, WordBoundary};
 
 use pdfcer_gui_base::findrequest::{FindRequest, Step};
@@ -47,7 +47,7 @@ pub struct FindHighlight {
     /// The hit's box in canvas space — Y-down, page top-left, `/Rotate`
     /// applied. The same space the selection outlines are cached in, so it
     /// projects through the same [`PageMapping`].
-    pub rect: Rect,
+    pub rect: PageRect,
     /// Whether this is the hit the position readout is counting.
     pub current: bool,
 }
@@ -134,7 +134,7 @@ pub struct Hit {
     /// A page whose transform will not invert yields `None` and is simply not
     /// drawn — the hit is still counted and still navigable, because "we
     /// cannot draw a box on this page" is not "this hit does not exist".
-    pub canvas: Option<Rect>,
+    pub canvas: Option<PageRect>,
     /// The hit's box in unrotated PDF user space, as the engine reported it;
     /// what Replace hands back to locate the text to rewrite.
     pub quad: pdfcer_forms::annot_author::Quad,
@@ -547,9 +547,9 @@ impl FindState {
             hits: (0..hits)
                 .map(|_| Hit {
                     page: 0,
-                    canvas: Some(Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        egui::Vec2::splat(10.0),
+                    canvas: Some(PageRect::from_min_size(
+                        pdfcer_gui_foundation::pagespace::PagePt::ZERO,
+                        pdfcer_gui_foundation::pagespace::PageVec::splat(10.0),
                     )),
                     quad: TEST_QUAD,
                     text: query.to_owned(),

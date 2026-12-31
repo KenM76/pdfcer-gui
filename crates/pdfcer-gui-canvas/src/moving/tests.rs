@@ -28,15 +28,15 @@
 
 use super::*;
 use crate::targetstub::StubTargets;
-use egui::{Rect, vec2};
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::selectionidentity::ClickHit;
 use pdfcer_gui_base::subactions::{CanvasDecline, VectorAction};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_vec};
 use pdfcer_model::object::ObjId;
-use pdfcer_model::page_tree::Rect as PageRect;
+use pdfcer_model::page_tree::Rect as TreeRect;
 
-fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-    Rect::from_min_size(Pos2::new(x, y), vec2(w, h))
+fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+    PageRect::from_min_size(PagePt::new(x, y), page_vec(w, h))
 }
 
 /// A minimal page fixture — the same one `viewer`'s geometry tests use,
@@ -45,8 +45,8 @@ fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
 fn test_page(w: f64, h: f64, rotate: u16) -> Page {
     Page::with_boxes(
         ObjId::new(1, 0),
-        PageRect::from_corners(0.0, 0.0, w, h),
-        PageRect::from_corners(0.0, 0.0, w, h),
+        TreeRect::from_corners(0.0, 0.0, w, h),
+        TreeRect::from_corners(0.0, 0.0, w, h),
         rotate,
     )
 }
@@ -83,7 +83,7 @@ fn stub() -> StubTargets {
 /// The same two objects, translated — what a decomposition taken *after* a
 /// committed move yields: the same objects at the same indices, in new
 /// places.
-fn stub_moved(by: Vec2) -> StubTargets {
+fn stub_moved(by: PageVec) -> StubTargets {
     StubTargets::new(
         0,
         [
@@ -133,7 +133,7 @@ fn a_move_never_alters_the_selection() {
     assert_eq!(entries_before.len(), 2);
 
     // The move lands: epoch bumped, geometry translated, indices intact.
-    let by = vec2(25.0, -40.0);
+    let by = page_vec(25.0, -40.0);
     sel.resolve(Some(&stub_moved(by)), 0, 1);
 
     assert_eq!(
@@ -188,7 +188,7 @@ fn a_move_never_alters_a_node_selection() {
     assert_eq!(sel.level(), SelectionLevel::Node);
     let before = sel.entries().to_vec();
 
-    sel.resolve(Some(&stub_moved(vec2(-3.0, 7.0))), 0, 1);
+    sel.resolve(Some(&stub_moved(page_vec(-3.0, 7.0))), 0, 1);
 
     assert_eq!(sel.entries(), before.as_slice());
     assert_eq!(sel.entries()[0].node, Some(4));
@@ -208,14 +208,14 @@ fn a_drag_between_two_page_points_moves_the_same_distance_at_every_zoom() {
     let page = test_page(200.0, 300.0, 0);
     let extent = page_extent_pts(&page);
     // Two positions ON THE PAGE, in canvas space: grab here, drop there.
-    let grabbed = Pos2::new(40.0, 60.0);
-    let dropped = Pos2::new(100.0, 84.0);
+    let grabbed = PagePt::new(40.0, 60.0);
+    let dropped = PagePt::new(100.0, 84.0);
 
     let mut seen: Vec<PageDelta> = Vec::new();
     for &zoom in &[0.25_f32, 1.0, 4.0, 12.0] {
-        let image_rect = Rect::from_min_size(
-            Pos2::new(37.0, 11.0),
-            vec2(extent.0 * zoom, extent.1 * zoom),
+        let image_rect = egui::Rect::from_min_size(
+            egui::Pos2::new(37.0, 11.0),
+            egui::vec2(extent.0 * zoom, extent.1 * zoom),
         );
         let map = PageMapping::new(image_rect, extent, zoom);
         // Round-trip through the screen, because that is the only thing
@@ -243,7 +243,7 @@ fn a_drag_between_two_page_points_moves_the_same_distance_at_every_zoom() {
 #[test]
 fn a_downward_drag_is_a_negative_page_dy() {
     let page = test_page(200.0, 300.0, 0);
-    let delta = page_delta(vec2(0.0, 10.0), &page).expect("invertible page");
+    let delta = page_delta(page_vec(0.0, 10.0), &page).expect("invertible page");
     assert!(delta.dy < 0.0, "{delta:?}");
     assert!((delta.dy + 10.0).abs() < 1e-3, "{delta:?}");
 }
@@ -255,13 +255,13 @@ fn a_downward_drag_is_a_negative_page_dy() {
 #[test]
 fn a_rotated_page_rotates_the_delta() {
     let page = test_page(200.0, 300.0, 90);
-    let delta = page_delta(vec2(10.0, 0.0), &page).expect("invertible page");
+    let delta = page_delta(page_vec(10.0, 0.0), &page).expect("invertible page");
     assert!(delta.dx.abs() < 1e-3, "{delta:?}");
     assert!((delta.dy.abs() - 10.0).abs() < 1e-3, "{delta:?}");
     // And the un-rotated page's answer is the other axis entirely, which is
     // what makes this a rotation test rather than a magnitude test.
     let upright =
-        page_delta(vec2(10.0, 0.0), &test_page(200.0, 300.0, 0)).expect("invertible page");
+        page_delta(page_vec(10.0, 0.0), &test_page(200.0, 300.0, 0)).expect("invertible page");
     assert!((upright.dx - 10.0).abs() < 1e-3, "{upright:?}");
     assert!(upright.dy.abs() < 1e-3, "{upright:?}");
 }
@@ -908,7 +908,7 @@ fn a_page_with_no_object_model_declines() {
     let sel = two_objects_selected();
     let mut actions = Vec::new();
     let ghost = drag(
-        vec2(10.0, 10.0),
+        page_vec(10.0, 10.0),
         Phase::InFlight,
         &sel,
         0,

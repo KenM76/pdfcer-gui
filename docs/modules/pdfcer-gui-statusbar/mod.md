@@ -31,7 +31,7 @@ That table's other entry that lands on this surface is the zoom anchor:
 The − and + buttons below raise the same `ZoomIn`/`ZoomOut` actions the
 ribbon and the keyboard raise, so they inherit that anchor exactly. It is
 **not** fixed here, and it must not be fixed here: the anchor is
-`pdfcer_gui_canvas`' scroll arithmetic (`zoom_anchor_offset`), and a status
+`pdfcer_gui_canvas`' scroll arithmetic, and a status
 bar that anchored zoom differently from the ribbon would be a second
 zoom model. Recorded so the next reader knows the omission is a decision.
 

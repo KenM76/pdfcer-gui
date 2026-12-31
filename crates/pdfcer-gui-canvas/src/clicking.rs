@@ -46,8 +46,8 @@
 //!   reachable only through this one function, so a press cannot mean different
 //!   things depending on which path ran first.
 
-use egui::Pos2;
 use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_foundation::pagespace::{PagePt, page_vec};
 
 use crate::input::probe;
 use pdfcer_gui_base::appaction::Action;
@@ -59,20 +59,20 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 #[derive(Clone, Copy, Debug, Default)]
 struct CycleCursor {
     /// Where the cycle was established, in canvas space.
-    at: egui::Pos2,
+    at: PagePt,
     /// How many candidates to skip. `0` is a plain click.
     depth: usize,
 }
 
 /// How far the pointer may drift and still be "the same point" for cycling, in
 /// canvas points. See [`CycleCursor`].
-const CYCLE_RESET_PTS: f32 = 4.0;
+const CYCLE_RESET_PTS: f64 = 4.0;
 
 /// The `egui::Memory` slot [`CycleCursor`] lives in.
 const CYCLE_MEMORY_KEY: &str = "pdfcer-canvas-cycle"; // ui-text-exempt: internal memory id, never displayed
 
 /// **What depth this click means**, advancing or resetting the cursor.
-fn cycle_depth(ctx: &egui::Context, point: egui::Pos2, alt: bool) -> usize {
+fn cycle_depth(ctx: &egui::Context, point: PagePt, alt: bool) -> usize {
     let id = egui::Id::new(CYCLE_MEMORY_KEY);
     let previous = ctx
         .data_mut(|d| d.get_temp::<CycleCursor>(id))
@@ -141,7 +141,7 @@ pub struct Frame<'a> {
     /// The markup pen's current settings, for a vertex markup's click.
     pub pen: pdfcer_gui_annots::markup::pen::Pen,
     /// Where the click landed, in canvas space.
-    pub point: Pos2,
+    pub point: PagePt,
     /// Whether Shift was held **at the press** — extend rather than replace.
     pub shift: bool,
     /// The second click of a double.
@@ -655,7 +655,7 @@ pub fn click(
             actions,
         );
     } else if active_tool == crate::tool::CanvasTool::InkPicker {
-        let zoom = map.page_vec_to_screen(egui::Vec2::X).x;
+        let zoom = map.page_vec_to_screen(page_vec(1.0, 0.0)).x;
         crate::inkpick::click(ctx, doc, page_index, point, zoom);
     } else if matches!(active_tool, crate::tool::CanvasTool::Place(_)) {
         // A CLICK places the corner and leaves the size to the window that
@@ -1025,7 +1025,7 @@ fn paragraph_pick(
 }
 
 /// **Is there a word under this point?**
-fn text_under(doc: &OpenDoc, page_index: usize, point: egui::Pos2) -> bool {
+fn text_under(doc: &OpenDoc, page_index: usize, point: PagePt) -> bool {
     let (Some(page_text), Some(page)) = (doc.page_text(), doc.pages.get(page_index)) else {
         return false;
     };

@@ -1,6 +1,7 @@
 //! The Delete route's precedence and its capability gates.
 
 use pdfcer_gui_base::fieldset::FieldSet;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 use pdfcer_model::object::ObjId;
 
 use super::{Ask, Route, route};
@@ -33,7 +34,7 @@ fn with_annot(locked: bool) -> SelectionState {
             subtype: "Square".to_owned(),
             locked,
         },
-        outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+        outline: PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(10.0, 10.0)),
         oriented: None,
     });
     selection

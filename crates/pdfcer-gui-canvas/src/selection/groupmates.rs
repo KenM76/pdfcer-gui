@@ -5,7 +5,7 @@
 //! `/IRT` names it with `/RT /Group`. The one clicked is selected last, so it
 //! is the primary of the *selection* and the one the handles are drawn from.
 
-use egui::Rect;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_annots::groupprimary::group_primary;
@@ -18,7 +18,11 @@ use pdfcer_gui_base::{annotselection::AnnotSelection, selectionstate::SelectionS
 pub fn of(doc: &OpenDoc, hit: &AnnotSelection) -> Vec<AnnotSelection> {
     let root = |id: ObjId| group_primary(doc, id).unwrap_or(id);
     let mine = root(hit.target.id);
-    super::annot::in_band(doc, hit.target.page, Rect::EVERYTHING, true)
+    let everywhere = PageRect::from_min_max(
+        page_pt(f64::NEG_INFINITY, f64::NEG_INFINITY),
+        page_pt(f64::INFINITY, f64::INFINITY),
+    );
+    super::annot::in_band(doc, hit.target.page, everywhere, true)
         .into_iter()
         .filter(|a| a.target.id != hit.target.id && root(a.target.id) == mine)
         .collect()

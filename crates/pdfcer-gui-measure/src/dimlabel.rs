@@ -11,6 +11,7 @@
 
 use egui::Pos2;
 use pdfcer_dimension::{DimensionId, DimensionKind};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -76,8 +77,7 @@ pub fn screen_quad(
     let page = doc.current_page()?;
     let mut out = [Pos2::ZERO; 4];
     for (slot, p) in out.iter_mut().zip(quad) {
-        #[allow(clippy::cast_possible_truncation)]
-        let at = Pos2::new(p.x as f32, p.y as f32);
+        let at = page_pt(p.x, p.y);
         *slot = map.to_screen(pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?);
     }
     Some(out)
@@ -91,7 +91,7 @@ pub fn canvas_quad_of(
     doc: &OpenDoc,
     page: &pdfcer_model::page_tree::Page,
     annot: pdfcer_model::object::ObjId,
-) -> Option<[Pos2; 4]> {
+) -> Option<[PagePt; 4]> {
     let model = doc.session.dimensions().dimension_model();
     let record = model.dimensions().iter().find(|r| r.annot == Some(annot))?;
     let quad = doc
@@ -101,10 +101,9 @@ pub fn canvas_quad_of(
         .ok()?
         .appearance
         .label_quad;
-    let mut out = [Pos2::ZERO; 4];
+    let mut out = [PagePt::ZERO; 4];
     for (slot, p) in out.iter_mut().zip(quad) {
-        #[allow(clippy::cast_possible_truncation)]
-        let at = Pos2::new(p.x as f32, p.y as f32);
+        let at = page_pt(p.x, p.y);
         *slot = pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?;
     }
     Some(out)

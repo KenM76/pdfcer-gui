@@ -8,7 +8,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/objectprovider/node_rung.md`.
 
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_vector::{Handle, Point, Segment, VectorObject};
 
 use super::ObjectModelProvider;
@@ -191,7 +191,7 @@ impl ObjectModelProvider {
         &self,
         object: usize,
         subpath: usize,
-        point: Pos2,
+        point: PagePt,
         tolerance: f64,
     ) -> Option<usize> {
         let pdf = self.canvas_to_pdf(point)?;

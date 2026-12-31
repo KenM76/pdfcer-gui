@@ -4,6 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/text.md`.
 
 use pdfcer_forms::annot_author::{MarkupSpec, Quad};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::textselection::TextSelection;
@@ -107,9 +108,9 @@ pub struct Swept<'a> {
     /// The page on screen.
     pub page_index: usize,
     /// The drag's two endpoints, in canvas space.
-    pub from: egui::Pos2,
+    pub from: PagePt,
     /// See [`Self::from`].
-    pub to: egui::Pos2,
+    pub to: PagePt,
     /// Where the gesture is.
     pub phase: crate::markup::Phase,
 }
@@ -118,7 +119,7 @@ pub fn swept(
     host: super::Host,
     frame: Swept<'_>,
     actions: &mut Vec<Action>,
-) -> Option<Vec<egui::Rect>> {
+) -> Option<Vec<PageRect>> {
     let Swept {
         kind,
         pen,
@@ -175,15 +176,15 @@ pub fn swept(
 
 /// How far past the drag's box, as a fraction of its size on each side, a
 /// swept line may lie and still be highlighted.
-pub const CLAMP_MARGIN: f32 = 0.25;
+pub const CLAMP_MARGIN: f64 = 0.25;
 
 /// Drop the swept lines that lie wholly outside the drag's box grown by
 /// [`CLAMP_MARGIN`] — the lines a reading-order sweep reaches in another
 /// column or across the page — answering how many it dropped. A sweep that
 /// would drop every line is left whole, so the band fallback stays the
 /// answer only for a drag that found no text at all.
-fn clamp(selection: &mut TextSelection, from: egui::Pos2, to: egui::Pos2) -> usize {
-    let drag = egui::Rect::from_two_pos(from, to);
+fn clamp(selection: &mut TextSelection, from: PagePt, to: PagePt) -> usize {
+    let drag = PageRect::from_two_pos(from, to);
     let reach = drag.expand2(drag.size() * CLAMP_MARGIN);
     if !selection.quads.iter().any(|q| q.intersects(reach)) {
         return 0;
@@ -198,12 +199,7 @@ fn clamp(selection: &mut TextSelection, from: egui::Pos2, to: egui::Pos2) -> usi
 pub fn selection_for_test(page: usize, epoch: u64, page_quads: Vec<Quad>) -> TextSelection {
     let quads = page_quads
         .iter()
-        .map(|q| {
-            egui::Rect::from_min_max(
-                egui::Pos2::new(q.ll.0 as f32, q.ll.1 as f32),
-                egui::Pos2::new(q.ur.0 as f32, q.ur.1 as f32),
-            )
-        })
+        .map(|q| PageRect::from_min_max(PagePt::new(q.ll.0, q.ll.1), PagePt::new(q.ur.0, q.ur.1)))
         .collect();
     // The text is empty: a copy is what `resolve` produces from real runs,
     // and these tests are about the geometry.
@@ -223,11 +219,12 @@ mod tests {
     use super::*;
     use pdfcer_forms::annot_author::Color;
     use pdfcer_forms::annot_author::TextMarkupKind;
-    use pdfcer_model::page_tree::Rect as PageRect;
+    use pdfcer_gui_foundation::pagespace::page_pt;
+    use pdfcer_model::page_tree::Rect as PdfRect;
 
     /// One line's worth of quad, at a plausible page position.
     fn quad(y: f64) -> Quad {
-        Quad::from_rect(PageRect::from_corners(72.0, y, 300.0, y + 10.0))
+        Quad::from_rect(PdfRect::from_corners(72.0, y, 300.0, y + 10.0))
     }
 
     /// A selection over `lines` lines of the given page, stamped with `epoch`.
@@ -454,11 +451,7 @@ mod tests {
     #[test]
     fn a_sweep_keeps_only_the_lines_near_the_drag() {
         let mut swept = selection(0, 1, 5);
-        let dropped = clamp(
-            &mut swept,
-            egui::pos2(100.0, 705.0),
-            egui::pos2(200.0, 693.0),
-        );
+        let dropped = clamp(&mut swept, page_pt(100.0, 705.0), page_pt(200.0, 693.0));
         assert_eq!(dropped, 3);
         assert_eq!(swept.quads.len(), 2);
         assert_eq!(swept.page_quads.len(), 2);
@@ -468,7 +461,7 @@ mod tests {
     #[test]
     fn a_sweep_with_no_line_under_the_drag_is_left_whole() {
         let mut swept = selection(0, 1, 3);
-        let dropped = clamp(&mut swept, egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0));
+        let dropped = clamp(&mut swept, page_pt(0.0, 0.0), page_pt(10.0, 10.0));
         assert_eq!(dropped, 0);
         assert_eq!(swept.quads.len(), 3);
     }

@@ -30,7 +30,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/paint.md`.
 
-use egui::{Pos2, Ui};
+use egui::Ui;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt};
 
 use crate::text::previewfallback::PreviewFallback;
 
@@ -89,7 +90,7 @@ pub fn preview(ui: &Ui, ctx: &egui::Context, p: &Preview<'_>, free_text: FreeTex
     let Some(rect) = caret_box(p.doc, &draft, page) else {
         return;
     };
-    let screen = egui::Rect::from_two_pos(p.map.to_screen(rect.min), p.map.to_screen(rect.max));
+    let screen = p.map.rect_to_screen(rect);
     super::ime::show(ui, ctx, screen);
     // An existing run is drawn in its own font, where it is, when the engine
     // can lay it out (`shaped`). Otherwise, and for new text, an opaque
@@ -136,12 +137,10 @@ pub fn preview(ui: &Ui, ctx: &egui::Context, p: &Preview<'_>, free_text: FreeTex
     // derivations this module deleted `caret_x` to be rid of.
     let box_width = match &draft.anchor {
         Anchor::Box { llx, urx, .. } | Anchor::Block { llx, urx, .. } => {
-            #[allow(clippy::cast_possible_truncation)]
-            let (lo, hi) = (*llx as f32, *urx as f32);
-            let a = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(lo, 0.0), page);
-            let b = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(hi, 0.0), page);
+            let a = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(*llx, 0.0), page);
+            let b = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(*urx, 0.0), page);
             match (a, b) {
-                (Some(a), Some(b)) => Some((p.map.to_screen(b).x - p.map.to_screen(a).x).abs()),
+                (Some(a), Some(b)) => Some(p.map.page_vec_to_screen(b - a).x.abs()),
                 _ => None,
             }
         }
@@ -236,7 +235,7 @@ pub fn preview(ui: &Ui, ctx: &egui::Context, p: &Preview<'_>, free_text: FreeTex
         ctx,
         crate::hit::Layout {
             body,
-            body_canvas: egui::Rect::from_two_pos(p.map.to_page(body.min), p.map.to_page(body.max)),
+            body_canvas: p.map.rect_to_page(body),
             caret: crate::hit::Caret::Galley {
                 origin: text_origin,
                 galley: laid.clone(),
@@ -353,9 +352,9 @@ fn run_size(doc: &OpenDoc, run: usize) -> Option<f32> {
 
 /// Screen points per PDF point at the current zoom, rotation-independent.
 fn screen_per_point(p: &Preview<'_>, page: &pdfcer_model::page_tree::Page) -> Option<f32> {
-    let a = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::ZERO, page)?;
-    let b = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(0.0, 100.0), page)?;
-    Some((p.map.to_screen(b) - p.map.to_screen(a)).length() / 100.0)
+    let a = pdfcer_gui_base::viewer::pdf_space_to_canvas(PagePt::ZERO, page)?;
+    let b = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(0.0, 100.0), page)?;
+    Some(p.map.page_vec_to_screen(b - a).length() / 100.0)
 }
 
 /// The draft's box in **canvas** space, or `None` when it cannot be derived.
@@ -400,33 +399,32 @@ fn caret_box(
     doc: &OpenDoc,
     draft: &Draft,
     page: &pdfcer_model::page_tree::Page,
-) -> Option<egui::Rect> {
+) -> Option<PageRect> {
     match &draft.anchor {
         Anchor::Run { run, .. } => {
             let text = doc.page_text()?;
             let r = text.runs.get(*run)?;
-            let mut acc: Option<egui::Rect> = None;
+            let mut acc: Option<PageRect> = None;
             for g in &r.glyphs {
+                let [x, y, advance, size] = [g.x, g.y, g.advance, g.size].map(f64::from);
                 let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-                    Pos2::new(g.x, g.y + g.size * -0.25),
+                    page_pt(x, y + size * -0.25),
                     page,
                 )?;
                 let hi = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-                    Pos2::new(g.x + g.advance, g.y + g.size * 0.9),
+                    page_pt(x + advance, y + size * 0.9),
                     page,
                 )?;
-                let b = egui::Rect::from_two_pos(lo, hi);
+                let b = PageRect::from_two_pos(lo, hi);
                 acc = Some(acc.map_or(b, |a| a.union(b)));
             }
             acc
         }
         Anchor::Origin { x, y } => {
-            #[allow(clippy::cast_possible_truncation)]
-            let (x, y) = (*x as f32, *y as f32);
-            let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x, y - 3.0), page)?;
+            let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(*x, y - 3.0), page)?;
             let hi =
-                pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x + 6.0, y + 11.0), page)?;
-            Some(egui::Rect::from_two_pos(lo, hi))
+                pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x + 6.0, y + 11.0), page)?;
+            Some(PageRect::from_two_pos(lo, hi))
         }
         // A box's caret box is a nominal ONE-LINE slot at the box's TOP-LEFT,
         // not the whole rectangle.
@@ -442,24 +440,19 @@ fn caret_box(
         // text will live in here"* and the caret says *"and the next keystroke
         // goes here."*
         Anchor::Box { llx, ury, .. } | Anchor::FreeText { llx, ury, .. } => {
-            #[allow(clippy::cast_possible_truncation)]
-            let (x, y) = (*llx as f32, *ury as f32);
-            let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x, y - 14.0), page)?;
-            let hi = pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x + 6.0, y), page)?;
-            Some(egui::Rect::from_two_pos(lo, hi))
+            let (x, y) = (*llx, *ury);
+            let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y - 14.0), page)?;
+            let hi = pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x + 6.0, y), page)?;
+            Some(PageRect::from_two_pos(lo, hi))
         }
         // The whole paragraph, so the editor box covers every line it replaces.
         Anchor::Block {
             llx, lly, urx, ury, ..
         } => {
-            #[allow(clippy::cast_possible_truncation)]
-            let (lo, hi) = (
-                Pos2::new(*llx as f32, *lly as f32),
-                Pos2::new(*urx as f32, *ury as f32),
-            );
+            let (lo, hi) = (page_pt(*llx, *lly), page_pt(*urx, *ury));
             let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(lo, page)?;
             let hi = pdfcer_gui_base::viewer::pdf_space_to_canvas(hi, page)?;
-            Some(egui::Rect::from_two_pos(lo, hi))
+            Some(PageRect::from_two_pos(lo, hi))
         }
     }
 }

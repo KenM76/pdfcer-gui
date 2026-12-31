@@ -29,6 +29,12 @@ use super::Host;
 mod adjust;
 pub use adjust::adjust;
 
+/// A canvas-space point in PDF page space, or `None` on a degenerate page.
+fn to_pdf(p: egui::Pos2, page: &pdfcer_model::page_tree::Page) -> Option<(f64, f64)> {
+    let at = pdfcer_gui_foundation::pagespace::page_pt(p.x.into(), p.y.into());
+    canvas_to_pdf_space(at, page).map(|q| (q.x, q.y))
+}
+
 /// The ink: a dark blue-black, the colour of a ballpoint signature, so it
 /// reads as handwriting beside black form text. A document colour, not a
 /// theme role: it is written into the page.
@@ -92,12 +98,7 @@ fn place_drawn(doc: &mut OpenDoc, host: &Host, at: &Target, mark: &Mark) {
     let strokes: Option<Vec<Vec<(f64, f64)>>> = fitted
         .strokes
         .iter()
-        .map(|stroke| {
-            stroke
-                .iter()
-                .map(|p| canvas_to_pdf_space(*p, sheet).map(|q| (f64::from(q.x), f64::from(q.y))))
-                .collect()
-        })
+        .map(|stroke| stroke.iter().map(|p| to_pdf(*p, sheet)).collect())
         .collect();
     let Some(strokes) = strokes else {
         refuse(page, "draw", "unmappable");
@@ -183,21 +184,17 @@ fn place_typed(doc: &mut OpenDoc, host: &Host, at: &Target, typed: &Typed) {
         refuse(page, "type", "turned-page");
         return;
     }
-    let Some(origin) = canvas_to_pdf_space(fit.origin, sheet) else {
+    let Some(origin) = to_pdf(fit.origin, sheet) else {
         refuse(page, "type", "unmappable");
         return;
     };
     let size = fit.size;
-    let req = AddTextRequest::new(
-        page,
-        (f64::from(origin.x), f64::from(origin.y)),
-        typed.name.clone(),
-    )
-    .with_embedded_face(plan)
-    .with_provenance(FontProvenance::Supplied)
-    .with_size(f64::from(size))
-    .with_color(NewTextColor::Rgb(INK.0, INK.1, INK.2))
-    .with_hand_signature(field);
+    let req = AddTextRequest::new(page, origin, typed.name.clone())
+        .with_embedded_face(plan)
+        .with_provenance(FontProvenance::Supplied)
+        .with_size(f64::from(size))
+        .with_color(NewTextColor::Rgb(INK.0, INK.1, INK.2))
+        .with_hand_signature(field);
     let Ok(layer) = (host.layer_for_add)(doc, "place-typed-signature") else {
         return;
     };
@@ -255,16 +252,16 @@ fn place_picture(doc: &mut OpenDoc, host: &Host, at: &Target, picture: &SigPictu
         refuse(page, "picture", "turned-page");
         return;
     }
-    let corners = canvas_to_pdf_space(ink.min, sheet).zip(canvas_to_pdf_space(ink.max, sheet));
+    let corners = to_pdf(ink.min, sheet).zip(to_pdf(ink.max, sheet));
     let Some((a, b)) = corners else {
         refuse(page, "picture", "unmappable");
         return;
     };
     let rect = pdfcer_model::page_tree::Rect {
-        llx: f64::from(a.x.min(b.x)),
-        lly: f64::from(a.y.min(b.y)),
-        urx: f64::from(a.x.max(b.x)),
-        ury: f64::from(a.y.max(b.y)),
+        llx: a.0.min(b.0),
+        lly: a.1.min(b.1),
+        urx: a.0.max(b.0),
+        ury: a.1.max(b.1),
     };
     let alpha = u8::from(image.soft_mask.is_some());
     let Ok(layer) = (host.layer_for_add)(doc, "place-picture-signature") else {

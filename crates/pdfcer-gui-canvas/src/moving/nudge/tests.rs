@@ -45,8 +45,9 @@ use pdfcer_gui_base::{
     annotselection::{AnnotSelection, AnnotTarget},
     selectionidentity::ClickHit,
 };
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt, page_vec};
 use pdfcer_model::object::ObjId;
-use pdfcer_model::page_tree::Rect as PageRect;
+use pdfcer_model::page_tree::Rect as TreeRect;
 
 /// The annotation every nudge case acts on.
 const MARK: ObjId = ObjId::new(7, 0);
@@ -57,8 +58,8 @@ const MARK: ObjId = ObjId::new(7, 0);
 fn test_page(w: f64, h: f64, rotate: u16) -> Page {
     Page::with_boxes(
         ObjId::new(1, 0),
-        PageRect::from_corners(0.0, 0.0, w, h),
-        PageRect::from_corners(0.0, 0.0, w, h),
+        TreeRect::from_corners(0.0, 0.0, w, h),
+        TreeRect::from_corners(0.0, 0.0, w, h),
         rotate,
     )
 }
@@ -75,7 +76,7 @@ fn annot_selection(kind: AnnotKind, locked: bool) -> SelectionState {
             subtype: "Square".to_owned(),
             locked,
         },
-        outline: egui::Rect::from_min_size(egui::pos2(10.0, 20.0), egui::vec2(40.0, 30.0)),
+        outline: PageRect::from_min_size(page_pt(10.0, 20.0), page_vec(40.0, 30.0)),
         oriented: None,
     });
     state
@@ -97,9 +98,9 @@ fn object_selection() -> SelectionState {
     state.resolve(
         Some(&StubTargets::new(
             0,
-            [egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(100.0, 100.0),
+            [PageRect::from_min_size(
+                PagePt::ZERO,
+                page_vec(100.0, 100.0),
             )],
         )),
         0,
@@ -188,7 +189,7 @@ fn the_up_arrow_moves_the_mark_up_the_page() {
         "an Up arrow moves along one axis only: dx={dx}"
     );
     assert!(
-        (dy - f64::from(STEP_PT)).abs() < 1e-6,
+        (dy - STEP_PT).abs() < 1e-6,
         "y is UP in PDF user space, so Up is a POSITIVE dy: dy={dy}"
     );
 }
@@ -200,7 +201,7 @@ fn every_arrow_moves_one_point_in_its_own_direction() {
     let ctx = egui::Context::default();
     let page = test_page(612.0, 792.0, 0);
     let selection = annot_selection(AnnotKind::Markup, false);
-    let step = f64::from(STEP_PT);
+    let step = STEP_PT;
     for (key, want) in [
         (Key::ArrowUp, (0.0, step)),
         (Key::ArrowDown, (0.0, -step)),
@@ -242,7 +243,7 @@ fn a_quarter_turned_page_nudges_along_the_axis_the_operator_sees() {
     );
     // …and it is still exactly one point of travel, whichever axis it landed on.
     assert!(
-        (dx.hypot(dy) - f64::from(STEP_PT)).abs() < 1e-6,
+        (dx.hypot(dy) - STEP_PT).abs() < 1e-6,
         "the step is a distance, not a coordinate: {dx},{dy}"
     );
 }
@@ -267,7 +268,7 @@ fn ctrl_gives_the_finer_step() {
     );
     let (_, dy) = one_move(&actions);
     assert!(
-        (dy - f64::from(FINE_STEP_PT)).abs() < 1e-6,
+        (dy - FINE_STEP_PT).abs() < 1e-6,
         "Ctrl is the FINE step, not a multiplier: dy={dy}"
     );
     // A `const` assertion, which is what clippy asks for and what this claim
@@ -326,7 +327,7 @@ fn a_held_arrow_raises_one_move_per_repeat() {
     for action in &actions {
         match action {
             Action::Annot(AnnotAction::Move { dy, .. }) => assert!(
-                (dy - f64::from(STEP_PT)).abs() < 1e-6,
+                (dy - STEP_PT).abs() < 1e-6,
                 "each repeat is one whole step, not a share of one"
             ),
             other => panic!("expected a markup move, got {other:?}"),
@@ -529,7 +530,7 @@ fn beside(state: &mut SelectionState, locked: bool) {
             subtype: "Circle".to_owned(),
             locked,
         },
-        outline: egui::Rect::from_min_size(egui::pos2(60.0, 20.0), egui::vec2(40.0, 30.0)),
+        outline: PageRect::from_min_size(page_pt(60.0, 20.0), page_vec(40.0, 30.0)),
         oriented: None,
     });
 }

@@ -4,13 +4,14 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/dialogs/open.md`.
 
 use super::{
-    DialogsState, about, compact, diagnostics, export_image, netprint, ocr, offpage, protect,
-    redact, scale, textannot,
+    DialogsState, about, compact, diagnostics, export_image, netprint, ocr, offpage, redact, scale,
+    textannot,
 };
 use crate::app::prefs::RedactionReach;
 use crate::app::state::Status;
 use pdfcer_gui_formdialogs::dialogs::{formfield, xfa_preview};
 use pdfcer_gui_pagedialogs::dialogs::drop_pdf::DropPdfDialog;
+use pdfcer_gui_protect::{dialog, job::Task};
 
 impl DialogsState {
     /// Open the print dialog for the document in `status`.
@@ -179,12 +180,12 @@ impl DialogsState {
     }
 
     /// Open the Encrypt / Permissions window — `file.encrypt` and
-    /// `file.permissions`, which differ only in the [`crate::protect::Task`].
-    pub fn open_protect(&mut self, status: &Status, task: crate::protect::Task) {
+    /// `file.permissions`, which differ only in the [`Task`].
+    pub fn open_protect(&mut self, status: &Status, task: Task) {
         if self.protect.is_some() {
             return;
         }
-        self.protect = protect::open_for(status, task, super::signhost::HOST);
+        self.protect = dialog::open_for(status, task, super::redacthost::pick_save_path);
     }
 
     /// **Open the Sign window** — `file.sign`.

@@ -1,8 +1,9 @@
 use super::*;
 use pdfcer_gui_base::{annotkind::AnnotKind, annotselection::AnnotSelection};
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
 use pdfcer_model::object::ObjId;
 
-fn member(num: u32, x: f32, locked: bool) -> AnnotSelection {
+fn member(num: u32, x: f64, locked: bool) -> AnnotSelection {
     AnnotSelection {
         target: AnnotTarget {
             page: 0,
@@ -12,7 +13,7 @@ fn member(num: u32, x: f32, locked: bool) -> AnnotSelection {
             subtype: "Square".to_owned(),
             locked,
         },
-        outline: Rect::from_min_size(egui::pos2(x, 20.0), egui::vec2(40.0, 30.0)),
+        outline: PageRect::from_min_size(page_pt(x, 20.0), page_vec(40.0, 30.0)),
         oriented: None,
     }
 }
@@ -44,11 +45,11 @@ fn every_unlocked_member_gets_a_ghost() {
     let mut actions = Vec::new();
     let ghosts = Group::annots(&s)
         .expect("a group")
-        .drag(egui::vec2(3.0, 4.0), Phase::InFlight, None, &mut actions)
+        .drag(page_vec(3.0, 4.0), Phase::InFlight, None, &mut actions)
         .expect("ghosts");
     assert_eq!(ghosts.len(), 2);
-    assert!(ghosts.iter().any(|r| r.min == egui::pos2(13.0, 24.0)));
-    assert!(ghosts.iter().any(|r| r.min == egui::pos2(203.0, 24.0)));
+    assert!(ghosts.iter().any(|r| r.min == page_pt(13.0, 24.0)));
+    assert!(ghosts.iter().any(|r| r.min == page_pt(203.0, 24.0)));
     assert!(actions.is_empty());
 }
 
@@ -63,7 +64,7 @@ fn a_release_with_no_page_declines() {
     let s = state(vec![member(5, 10.0, false), member(7, 100.0, false)]);
     let mut actions = Vec::new();
     let out = Group::annots(&s).expect("a group").drag(
-        egui::vec2(3.0, 4.0),
+        page_vec(3.0, 4.0),
         Phase::Complete,
         None,
         &mut actions,

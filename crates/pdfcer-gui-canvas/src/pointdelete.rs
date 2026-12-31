@@ -19,6 +19,7 @@ use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::{selectionidentity::ClickHit, selectionstate::SelectionState};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// `point-delete via=markup|anchor … outcome=raised|declined`.
 pub const TRACE: &str = "point-delete"; // ui-text-exempt: diagnostic trace name
@@ -29,7 +30,7 @@ pub fn markup(
     doc: &OpenDoc,
     map: &PageMapping,
     selection: &SelectionState,
-    point: egui::Pos2,
+    point: PagePt,
     actions: &mut Vec<Action>,
 ) -> bool {
     let Some(index) = annotnodes::node_at(doc, map, selection, map.to_screen(point)) else {

@@ -2,7 +2,7 @@
 //! through the same action as the Attachments panel's *View…*. In Edit a
 //! click selects it like any annotation, to move or delete it.
 
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_threed::{ThreeDArtwork, list_3d_with_notes};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -15,7 +15,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 pub fn under_pointer(
     doc: &OpenDoc,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
 ) -> Option<ThreeDArtwork> {
     let hit = crate::selection::annot::under_pointer(doc, page_index, point, map)?;

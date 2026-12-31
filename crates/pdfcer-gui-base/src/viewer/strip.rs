@@ -8,17 +8,17 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/viewer/strip.md`.
 
-use egui::{Pos2, Rect, Vec2, pos2, vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt, page_vec};
 use pdfcer_model::page_tree::Page;
 
 use super::{max_zoom_for_page, page_extent_pts};
 use pdfcer_gui_prefs::pagedisplay::PageDisplay;
 
 /// The gap between two rows of the strip, in points at zoom 1.0.
-pub const ROW_GAP: f32 = 12.0;
+pub const ROW_GAP: f64 = 12.0;
 
 /// The gap between the two pages of a facing spread, in points at zoom 1.0.
-pub const SPREAD_GAP: f32 = 6.0;
+pub const SPREAD_GAP: f64 = 6.0;
 
 /// What a fit mode fits, and the highest zoom it may fit to.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -57,7 +57,7 @@ pub fn row_metrics(
     for (slot, page) in range.take(2).enumerate() {
         let extent = page_extent_pts(&pages[page]);
         if slot > 0 {
-            width += SPREAD_GAP;
+            width += SPREAD_GAP as f32;
         }
         width += extent.0;
         height = height.max(extent.1);
@@ -153,12 +153,16 @@ pub fn fit_metrics(
 }
 
 /// One page's rectangle in **strip space**, at the strip's zoom.
+///
+/// Strip space is logical points from the strip's own top-left, held in the
+/// page types because it is unbounded: page 100 at a deep zoom is past what an
+/// `f32` can place to a pixel. Subtract the scroll position before narrowing.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Placement {
     /// The 0-based page index.
     pub page: usize,
     /// Where it sits, in strip space, already multiplied by the zoom.
-    pub rect: Rect,
+    pub rect: PageRect,
 }
 
 /// One row of the strip: one page, or one facing spread.
@@ -172,12 +176,12 @@ struct Row {
     /// the placement pass does not call `page_device_geometry` a second time.
     extents: [(f32, f32); 2],
     /// The row's top edge, in strip space at zoom 1.0.
-    top: f32,
+    top: f64,
     /// The row's height at zoom 1.0 — the taller of its pages.
-    height: f32,
+    height: f64,
     /// The row's width at zoom 1.0, including [`SPREAD_GAP`] when it holds two
     /// pages.
-    width: f32,
+    width: f64,
 }
 
 /// **Where every page the canvas is showing sits, in one space.**
@@ -191,9 +195,9 @@ pub struct Strip {
     /// current page's row alone otherwise.
     rows: Vec<Row>,
     /// The strip's width at zoom 1.0 — the widest row.
-    width: f32,
+    width: f64,
     /// The strip's height at zoom 1.0, gaps included.
-    height: f32,
+    height: f64,
     /// Index into [`Self::rows`] of the row holding the view's current page.
     current_row: usize,
 }
@@ -218,16 +222,16 @@ impl Strip {
         };
 
         let mut rows: Vec<Row> = Vec::with_capacity(rows_to_lay_out.len());
-        let mut top = 0.0_f32;
-        let mut width = 0.0_f32;
+        let mut top = 0.0_f64;
+        let mut width = 0.0_f64;
         for row_index in rows_to_lay_out.clone() {
             let range = display.pages_in_row(row_index, page_count);
             if range.is_empty() {
                 continue;
             }
             let mut extents = [(0.0_f32, 0.0_f32); 2];
-            let mut row_width = 0.0_f32;
-            let mut row_height = 0.0_f32;
+            let mut row_width = 0.0_f64;
+            let mut row_height = 0.0_f64;
             for (slot, page) in range.clone().enumerate() {
                 // `extents` is two wide because a row is at most a spread; a
                 // `pages_in_row` that ever returned three would silently drop
@@ -242,8 +246,8 @@ impl Strip {
                 if slot > 0 {
                     row_width += SPREAD_GAP;
                 }
-                row_width += extent.0;
-                row_height = row_height.max(extent.1);
+                row_width += f64::from(extent.0);
+                row_height = row_height.max(f64::from(extent.1));
             }
             let len = range.len().min(2);
             rows.push(Row {
@@ -291,8 +295,8 @@ impl Strip {
 
     /// The strip's drawn size — the scroll area's content size.
     #[must_use]
-    pub fn size(&self) -> Vec2 {
-        vec2(self.width * self.zoom, self.height * self.zoom)
+    pub fn size(&self) -> PageVec {
+        page_vec(self.width, self.height) * f64::from(self.zoom)
     }
 
     /// Whether the strip laid out no pages at all.
@@ -310,13 +314,13 @@ impl Strip {
     }
 
     /// Every page whose rectangle intersects `view`, in strip space.
-    pub fn visible(&self, view: Rect) -> impl Iterator<Item = Placement> + '_ {
+    pub fn visible(&self, view: PageRect) -> impl Iterator<Item = Placement> + '_ {
         self.placements().filter(move |p| p.rect.intersects(view))
     }
 
     /// Where page `page` sits, or `None` if this strip does not lay it out.
     #[must_use]
-    pub fn rect_of(&self, page: usize) -> Option<Rect> {
+    pub fn rect_of(&self, page: usize) -> Option<PageRect> {
         let row = self
             .rows
             .iter()
@@ -328,17 +332,17 @@ impl Strip {
     /// [`PageDisplay::Single`] and [`PageDisplay::Continuous`], the facing
     /// spread under either facing mode.
     #[must_use]
-    pub fn row_rect_of(&self, page: usize) -> Option<Rect> {
+    pub fn row_rect_of(&self, page: usize) -> Option<PageRect> {
         let row = self
             .rows
             .iter()
             .find(|r| page >= r.first && page < r.first + r.len)?;
-        self.place_row(row).map(|p| p.rect).reduce(Rect::union)
+        self.place_row(row).map(|p| p.rect).reduce(PageRect::union)
     }
 
     /// The page under a **strip-space** point, if the point is on one.
     #[must_use]
-    pub fn page_at(&self, point: Pos2) -> Option<usize> {
+    pub fn page_at(&self, point: PagePt) -> Option<usize> {
         self.placements()
             .find(|p| p.rect.contains(point))
             .map(|p| p.page)
@@ -347,9 +351,9 @@ impl Strip {
     /// **The page the operator is looking at, derived from where they have
     /// scrolled to.**
     #[must_use]
-    pub fn page_at_view(&self, view: Rect) -> Option<usize> {
+    pub fn page_at_view(&self, view: PageRect) -> Option<usize> {
         let view_area = view.width() * view.height();
-        let mut best: Option<(usize, f32)> = None;
+        let mut best: Option<(usize, f64)> = None;
         for placement in self.placements() {
             let overlap = placement.rect.intersect(view);
             let area = overlap.width().max(0.0) * overlap.height().max(0.0);
@@ -372,7 +376,7 @@ impl Strip {
     pub fn row_extent(&self) -> (f32, f32) {
         self.rows
             .get(self.current_row)
-            .map_or((612.0, 792.0), |r| (r.width, r.height))
+            .map_or((612.0, 792.0), |r| (r.width as f32, r.height as f32))
     }
 
     /// **The highest zoom every page of the current row can still
@@ -396,10 +400,11 @@ impl Strip {
     /// The pages of one row, placed.
     fn place_row(&self, row: &Row) -> impl Iterator<Item = Placement> + '_ {
         let row = *row;
-        let zoom = self.zoom;
+        let zoom = f64::from(self.zoom);
         let row_left = (self.width - row.width) / 2.0;
         (0..row.len).scan(row_left, move |x, slot| {
             let (w, h) = row.extents[slot];
+            let (w, h) = (f64::from(w), f64::from(h));
             if slot > 0 {
                 *x += SPREAD_GAP;
             }
@@ -408,7 +413,10 @@ impl Strip {
             let top = row.top + (row.height - h) / 2.0;
             Some(Placement {
                 page: row.first + slot,
-                rect: Rect::from_min_size(pos2(left * zoom, top * zoom), vec2(w * zoom, h * zoom)),
+                rect: PageRect::from_min_size(
+                    page_pt(left * zoom, top * zoom),
+                    page_vec(w * zoom, h * zoom),
+                ),
             })
         })
     }
@@ -424,15 +432,15 @@ mod tests {
 
     use super::*;
     use pdfcer_model::object::ObjId;
-    use pdfcer_model::page_tree::Rect as PageRect;
+    use pdfcer_model::page_tree::Rect as PdfRect;
 
     /// A `w`×`h` page with no rotation — enough for the geometry, which reads
     /// only `crop_box` and `rotate`.
     fn page(w: f64, h: f64) -> Page {
         Page::with_boxes(
             ObjId::new(1, 0),
-            PageRect::from_corners(0.0, 0.0, w, h),
-            PageRect::from_corners(0.0, 0.0, w, h),
+            PdfRect::from_corners(0.0, 0.0, w, h),
+            PdfRect::from_corners(0.0, 0.0, w, h),
             0,
         )
     }
@@ -452,11 +460,16 @@ mod tests {
                 let extent = page_extent_pts(&pages[current]);
                 // The exact expression the canvas used: `vec2(extent.0 * zoom,
                 // extent.1 * zoom)`.
-                assert_eq!(strip.size(), vec2(extent.0 * zoom, extent.1 * zoom));
+                let (w, h) = (f64::from(extent.0), f64::from(extent.1));
+                assert_eq!(strip.size(), page_vec(w, h) * f64::from(zoom));
                 let rect = strip
                     .rect_of(current)
                     .expect("the current page is laid out");
-                assert_eq!(rect.min, Pos2::ZERO, "the page starts at the strip origin");
+                assert_eq!(
+                    rect.min,
+                    PagePt::ZERO,
+                    "the page starts at the strip origin"
+                );
                 assert_eq!(rect.size(), strip.size());
                 // …and nothing else is laid out, so a highlight for another
                 // page is a no-op without a mode check at the call site.
@@ -483,14 +496,14 @@ mod tests {
         for p in 0..4 {
             #[allow(clippy::cast_precision_loss, reason = "four pages")]
             // ui-text-exempt: clippy lint justification, never displayed
-            let expected_top = p as f32 * (792.0 + ROW_GAP);
+            let expected_top = p as f64 * (792.0 + ROW_GAP);
             let rect = strip.rect_of(p).expect("every page is laid out");
             assert!(
                 (rect.min.y - expected_top).abs() < 1e-3,
                 "page {p}: {rect:?}"
             );
             assert_eq!(rect.min.x, 0.0);
-            assert_eq!(rect.size(), vec2(612.0, 792.0));
+            assert_eq!(rect.size(), page_vec(612.0, 792.0));
         }
     }
 
@@ -540,7 +553,7 @@ mod tests {
             (short.center().y - tall.center().y).abs() < 1e-3,
             "the short page must sit on the row's centre line"
         );
-        assert_eq!(strip.row_extent(), (300.0 + SPREAD_GAP + 300.0, 800.0));
+        assert_eq!(strip.row_extent(), (606.0, 800.0));
     }
 
     /// A facing spread puts its two pages side by side with one
@@ -549,11 +562,11 @@ mod tests {
     fn a_facing_spread_is_two_pages_side_by_side() {
         let pages = letter(5);
         let cover = Strip::new(&pages, PageDisplay::Facing, 0, 1.0);
-        assert_eq!(cover.size(), vec2(612.0, 792.0), "the cover is alone");
+        assert_eq!(cover.size(), page_vec(612.0, 792.0), "the cover is alone");
         assert_eq!(cover.rect_of(1), None);
 
         let spread = Strip::new(&pages, PageDisplay::Facing, 2, 1.0);
-        assert_eq!(spread.size(), vec2(612.0 + SPREAD_GAP + 612.0, 792.0));
+        assert_eq!(spread.size(), page_vec(612.0 + SPREAD_GAP + 612.0, 792.0));
         let left = spread.rect_of(1).expect("page 1 is the left half");
         let right = spread.rect_of(2).expect("page 2 is the right half");
         assert_eq!(left.min.x, 0.0);
@@ -566,8 +579,8 @@ mod tests {
     fn the_current_page_follows_the_scroll_by_greatest_visible_area() {
         let pages = letter(4);
         let strip = Strip::new(&pages, PageDisplay::Continuous, 0, 1.0);
-        let viewport = vec2(612.0, 600.0);
-        let view_at = |y: f32| Rect::from_min_size(pos2(0.0, y), viewport);
+        let viewport = page_vec(612.0, 600.0);
+        let view_at = |y: f64| PageRect::from_min_size(page_pt(0.0, y), viewport);
 
         assert_eq!(strip.page_at_view(view_at(0.0)), Some(0));
         // Scrolled so that most of page 1 is on screen.
@@ -583,7 +596,7 @@ mod tests {
         assert_eq!(strip.page_at_view(view_at(3000.0)), Some(3));
         // Nothing visible at all.
         assert_eq!(
-            strip.page_at_view(Rect::from_min_size(pos2(0.0, -5000.0), viewport)),
+            strip.page_at_view(PageRect::from_min_size(page_pt(0.0, -5000.0), viewport)),
             None
         );
     }
@@ -595,10 +608,10 @@ mod tests {
     fn a_small_page_seen_whole_is_the_current_page() {
         let pages = vec![page(200.0, 280.0), page(612.0, 792.0)];
         let strip = Strip::new(&pages, PageDisplay::Continuous, 0, 1.0);
-        let view = Rect::from_min_size(pos2(0.0, 0.0), vec2(612.0, 900.0));
+        let view = PageRect::from_min_size(page_pt(0.0, 0.0), page_vec(612.0, 900.0));
         assert_eq!(strip.page_at_view(view), Some(0));
         // Scrolled so page 1 fills the view: page 1.
-        let lower = Rect::from_min_size(pos2(0.0, 280.0 + ROW_GAP), vec2(612.0, 700.0));
+        let lower = PageRect::from_min_size(page_pt(0.0, 280.0 + ROW_GAP), page_vec(612.0, 700.0));
         assert_eq!(strip.page_at_view(lower), Some(1));
     }
 
@@ -609,12 +622,14 @@ mod tests {
         let pages = letter(4);
         let strip = Strip::new(&pages, PageDisplay::Continuous, 0, 1.0);
         // A viewport ending one point into page 1.
-        let view = Rect::from_min_size(pos2(0.0, 0.0), vec2(612.0, 792.0 + ROW_GAP + 1.0));
+        let view =
+            PageRect::from_min_size(page_pt(0.0, 0.0), page_vec(612.0, 792.0 + ROW_GAP + 1.0));
         let seen: Vec<usize> = strip.visible(view).map(|p| p.page).collect();
         assert_eq!(seen, vec![0, 1]);
 
         // A viewport wholly inside the gap sees the pages either side of it.
-        let gap = Rect::from_min_size(pos2(0.0, 792.0 + 1.0), vec2(612.0, ROW_GAP - 2.0));
+        let gap =
+            PageRect::from_min_size(page_pt(0.0, 792.0 + 1.0), page_vec(612.0, ROW_GAP - 2.0));
         assert_eq!(strip.visible(gap).count(), 0, "the gap is not a page");
     }
 
@@ -623,10 +638,17 @@ mod tests {
     fn a_point_in_the_gap_is_on_no_page() {
         let pages = letter(3);
         let strip = Strip::new(&pages, PageDisplay::Continuous, 0, 1.0);
-        assert_eq!(strip.page_at(pos2(300.0, 100.0)), Some(0));
-        assert_eq!(strip.page_at(pos2(300.0, 792.0 + ROW_GAP / 2.0)), None);
-        assert_eq!(strip.page_at(pos2(300.0, 792.0 + ROW_GAP + 10.0)), Some(1));
-        assert_eq!(strip.page_at(pos2(-10.0, 100.0)), None, "outside the page");
+        assert_eq!(strip.page_at(page_pt(300.0, 100.0)), Some(0));
+        assert_eq!(strip.page_at(page_pt(300.0, 792.0 + ROW_GAP / 2.0)), None);
+        assert_eq!(
+            strip.page_at(page_pt(300.0, 792.0 + ROW_GAP + 10.0)),
+            Some(1)
+        );
+        assert_eq!(
+            strip.page_at(page_pt(-10.0, 100.0)),
+            None,
+            "outside the page"
+        );
     }
 
     /// **The row ceiling is a minimum over pages, not the ceiling of the
@@ -678,11 +700,14 @@ mod tests {
     fn an_empty_document_lays_out_nothing() {
         let strip = Strip::new(&[], PageDisplay::Continuous, 0, 1.0);
         assert!(strip.is_empty());
-        assert_eq!(strip.size(), Vec2::ZERO);
+        assert_eq!(strip.size(), PageVec::ZERO);
         assert_eq!(strip.rect_of(0), None);
-        assert_eq!(strip.page_at(Pos2::ZERO), None);
+        assert_eq!(strip.page_at(PagePt::ZERO), None);
         assert_eq!(
-            strip.page_at_view(Rect::from_min_size(Pos2::ZERO, vec2(100.0, 100.0))),
+            strip.page_at_view(PageRect::from_min_size(
+                PagePt::ZERO,
+                page_vec(100.0, 100.0)
+            )),
             None
         );
         assert_eq!(strip.row_extent(), (612.0, 792.0), "something to divide by");
@@ -754,7 +779,7 @@ mod tests {
     fn a_stale_page_index_clamps_into_the_document() {
         let pages = letter(3);
         let strip = Strip::new(&pages, PageDisplay::Single, 99, 1.0);
-        assert_eq!(strip.rect_of(2).map(|r| r.min), Some(Pos2::ZERO));
+        assert_eq!(strip.rect_of(2).map(|r| r.min), Some(PagePt::ZERO));
         assert_eq!(strip.placements().count(), 1);
     }
 

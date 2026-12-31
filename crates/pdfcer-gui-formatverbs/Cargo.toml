@@ -16,6 +16,7 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 pdfcer-gui-decline = { path = "../pdfcer-gui-decline" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
 pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }

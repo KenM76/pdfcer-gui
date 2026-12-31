@@ -524,7 +524,7 @@ pub enum Declined {
     ///
     /// It should be unreachable, and that is exactly why it is worded. Every
     /// route an operator has to `delete_field` / `delete_widget` now consults
-    /// `crate::panels::properties::formfield::refuses_delete` before offering
+    /// `pdfcer_gui_fieldprops::formfield::refuses_delete` before offering
     /// anything: the Properties panel's two buttons, the `canvas.field` menu
     /// item (through `selection.delete_permitted`), the Delete key's rung 0,
     /// and the dispatcher's arm.

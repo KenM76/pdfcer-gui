@@ -7,9 +7,9 @@
 //! which is the generous answer. A revision cloud keeps its rectangle too: its
 //! scallops bulge past the vertices by an amount the spec does not state.
 
+use pdfcer_gui_foundation::pagespace::PagePt;
 use std::collections::BTreeMap;
 
-use egui::Pos2;
 use pdfcer_forms::annot_author::{MarkupSpec, spec_from_dict};
 use pdfcer_model::object::{ObjId, Object};
 use pdfcer_model::page_tree::Page;
@@ -22,7 +22,7 @@ const ELLIPSE_SEGMENTS: usize = 48;
 
 /// Every shaped markup on `page`, by id.
 #[must_use]
-pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(Pos2, Pos2)>> {
+pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(PagePt, PagePt)>> {
     let graph = doc.session.graph();
     let mut out = BTreeMap::new();
     for annot in pdfcer_annot::annot::page_annotations(&graph, page.id) {
@@ -34,7 +34,7 @@ pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(Pos2, P
             continue;
         };
         let page_points = page_segments(&spec);
-        let segments: Vec<(Pos2, Pos2)> = page_points
+        let segments: Vec<(PagePt, PagePt)> = page_points
             .into_iter()
             .filter_map(|(a, b)| Some((to_canvas(a, page)?, to_canvas(b, page)?)))
             .collect();
@@ -46,9 +46,9 @@ pub fn markup_shapes(doc: &OpenDoc, page: &Page) -> BTreeMap<ObjId, Vec<(Pos2, P
 }
 
 /// A page-space point onto the canvas.
-fn to_canvas((x, y): (f64, f64), page: &Page) -> Option<Pos2> {
+fn to_canvas((x, y): (f64, f64), page: &Page) -> Option<PagePt> {
     #[allow(clippy::cast_possible_truncation)]
-    pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
+    pdfcer_gui_base::viewer::pdf_space_to_canvas(PagePt::new(x, y), page)
 }
 
 /// The ink of `spec`, page space, or nothing when the rectangle must stand.

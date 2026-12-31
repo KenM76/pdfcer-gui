@@ -13,6 +13,7 @@
 
 use egui::{Pos2, Rect};
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 
 use crate::marquee::{self, Combine};
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
@@ -47,15 +48,11 @@ pub struct Taken {
 
 /// The region's rect in canvas space; `None` when its page is not there.
 #[must_use]
-pub fn canvas_rect(doc: &OpenDoc, region: SnapshotBox) -> Option<Rect> {
+pub fn canvas_rect(doc: &OpenDoc, region: SnapshotBox) -> Option<PageRect> {
     let page = doc.pages.get(region.page)?;
     let r = region.rect;
-    #[allow(clippy::cast_possible_truncation)]
-    // ui-text-exempt: a clippy lint name, never displayed
-    let corner = |x: f64, y: f64| {
-        pdfcer_gui_base::viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
-    };
-    Some(Rect::from_two_pos(
+    let corner = |x: f64, y: f64| pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(x, y), page);
+    Some(PageRect::from_two_pos(
         corner(r.llx, r.lly)?,
         corner(r.urx, r.ury)?,
     ))
@@ -146,6 +143,7 @@ pub fn paint_outside(
         return;
     };
     let page = map.image_rect();
+    let window = page.intersect(painter.clip_rect());
     let ink = egui_shell::theme::Theme::canvas_selection_ink(painter.ctx()).gamma_multiply(0.6);
     let stroke = egui::Stroke::new(1.0, ink);
     let strips = [
@@ -160,19 +158,23 @@ pub fn paint_outside(
             Pos2::new(page.max.x, keep.max.y),
         ),
     ];
-    let span = page.width() + page.height();
+    // Each line is `x + y = c`, spaced from the page's own corner.
+    let (left, top) = map.page_min();
+    let step = f64::from(HATCH_STEP);
+    let least = f64::from(window.min.x + window.min.y);
+    let first = (least + (left + top - least).rem_euclid(step)) as f32;
     for strip in strips.into_iter().filter(|s| s.is_positive()) {
         let clipped = painter.with_clip_rect(strip.intersect(painter.clip_rect()));
-        let mut x = page.min.x - page.height();
-        while x < page.max.x {
+        let mut c = first;
+        while c < window.max.x + window.max.y {
             clipped.line_segment(
                 [
-                    Pos2::new(x, page.max.y),
-                    Pos2::new(x + span, page.max.y - span),
+                    Pos2::new(c - window.max.y, window.max.y),
+                    Pos2::new(c - window.min.y, window.min.y),
                 ],
                 stroke,
             );
-            x += HATCH_STEP;
+            c += HATCH_STEP;
         }
     }
     pdfcer_gui_base::diag::ui_rect(HATCH_REGION, page);

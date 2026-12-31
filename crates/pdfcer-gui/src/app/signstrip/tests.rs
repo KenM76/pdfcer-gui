@@ -8,7 +8,7 @@ fn target(page: usize, field: &str, widget: usize) -> FieldTarget {
         page,
         field: field.to_owned(),
         widget,
-        rect: Rect::from_min_max(pos2(0.0, 0.0), pos2(10.0, 10.0)),
+        rect: Rect::from_min_max(pos2(0.0, 0.0), pos2(10.0, 10.0)).into(),
     }
 }
 

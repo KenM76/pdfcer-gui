@@ -31,6 +31,7 @@
 
 use egui::{Pos2, Ui};
 use pdfcer_dimension::DimensionKind;
+use pdfcer_gui_foundation::pagespace::page_pt;
 use pdfcer_vector::Point;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -122,11 +123,9 @@ pub fn preview(ui: &Ui, preview: Preview<'_>) {
     }
 
     for (a, b) in segments {
-        let (Some(sa), Some(sb)) = (page_to_screen(a, page, map), page_to_screen(b, page, map))
-        else {
-            continue;
-        };
-        painter.line_segment([sa, sb], stroke);
+        if let Some(line) = line_to_screen(a, b, page, map) {
+            painter.line_segment(line, stroke);
+        }
     }
 }
 
@@ -236,7 +235,7 @@ fn draw_hover_entity(ink: &Ink<'_>, hover: Option<Resolved>) {
             )
         });
         painter.extend(hover::shapes(entity, color, |p| {
-            page_to_screen(p, page, map)
+            viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page).map(|p| map.screen_at(p))
         }));
     }
 }
@@ -489,8 +488,8 @@ fn draw_dimension(
     map: &PageMapping,
 ) {
     for (a, b) in pick::dimension_preview_segments(kind) {
-        if let (Some(sa), Some(sb)) = (page_to_screen(a, page, map), page_to_screen(b, page, map)) {
-            painter.line_segment([sa, sb], stroke);
+        if let Some(line) = line_to_screen(a, b, page, map) {
+            painter.line_segment(line, stroke);
         }
     }
 }
@@ -597,8 +596,20 @@ pub fn page_to_screen(
     page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
 ) -> Option<Pos2> {
-    let canvas = viewer::pdf_space_to_canvas(Pos2::new(p.x as f32, p.y as f32), page)?;
+    let canvas = viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page)?;
     Some(map.to_screen(canvas))
+}
+
+/// [`page_to_screen`] for a line, exact where it crosses the window. `None`
+/// when it comes nowhere near.
+pub fn line_to_screen(
+    a: Point,
+    b: Point,
+    page: &pdfcer_model::page_tree::Page,
+    map: &PageMapping,
+) -> Option<[Pos2; 2]> {
+    let canvas = |p: Point| viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page);
+    map.segment(canvas(a)?, canvas(b)?)
 }
 
 #[cfg(test)]
@@ -617,7 +628,7 @@ mod tests {
             zoom,
         );
         // Canvas (50, 60) is 50 across and 60 down from the page's top-left.
-        let canvas = egui::Pos2::new(50.0, 60.0);
+        let canvas = page_pt(50.0, 60.0);
         let screen = map.to_screen(canvas);
         assert!(
             (screen.x - (origin.x + 100.0)).abs() < 1e-3
@@ -627,7 +638,7 @@ mod tests {
         // …and the canvas coordinate on its own is neither, which is what made
         // the defect invisible at zoom 1 with the page at the window's origin.
         assert!(
-            (canvas.x - screen.x).abs() > 1.0,
+            (canvas.x - f64::from(screen.x)).abs() > 1.0,
             "a canvas coordinate handed straight to the painter is the defect"
         );
     }

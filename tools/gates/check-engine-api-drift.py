@@ -244,7 +244,7 @@ run: `pdfcer_core::edit::EncryptError::RedactionPending` arrived, `EncryptError`
 appears in this shell and `RedactionPending` appears in this shell — as
 `WriteError::RedactionPending`, a *different enum's* variant of the same name —
 so an owner-and-leaf test found both names and called it consumed. It was not:
-`protect/mod.rs` has no arm for it. The rule is applied to variants only,
+`pdfcer-gui-protect/src/job.rs` has no arm for it. The rule is applied to variants only,
 because a method is called `x.method()` and a field read `x.field`; demanding
 `Type::member` for those would report every correctly-consumed one. **The rule
 follows the call syntax, not a taste.**
@@ -1022,7 +1022,7 @@ def make_accountant(rust: str, md: str):
         # gate is why.
         #
         # `pdfcer_core::edit::EncryptError::RedactionPending` arrived in the
-        # v0.39.0 window. `EncryptError` appears in this shell (`protect/mod.rs`
+        # v0.39.0 window. `EncryptError` appears in this shell (`pdfcer-gui-protect/src/job.rs`
         # flattens it arm by arm) and `RedactionPending` appears in this shell
         # (as `WriteError::RedactionPending`, a DIFFERENT enum's variant of the
         # same name) -- so an owner-and-leaf test found both names, called the

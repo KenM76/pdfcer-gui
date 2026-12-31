@@ -136,13 +136,14 @@ fn picture_at(
     size: (f64, f64),
     placed: Rect,
 ) -> Rect {
+    use pdfcer_gui_base::canvasmapping::PageMapping;
     use pdfcer_gui_base::rasterregion::{PageFrame, rasterised_region, region_on_screen};
     let u = page.user_unit;
+    let extent = ((size.0 / u) as f32, (size.1 / u) as f32);
     region_on_screen(
         rasterised_region(page, scale, region),
-        ((size.0 / u) as f32, (size.1 / u) as f32),
         PageFrame::of(page),
-        placed,
+        &PageMapping::new(placed, extent, placed.width() / extent.0),
     )
 }
 

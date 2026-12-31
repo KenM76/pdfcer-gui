@@ -3,10 +3,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/links.md`.
 
-use egui::{Pos2, Rect};
 use pdfcer_annot::outline::{Destination, RemoteTarget};
 use pdfcer_core::edit::LinkTarget;
 use pdfcer_gui_base::outwardaction::{OutwardAction, RemoteGoTo};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_model::object::ObjId;
 
 use pdfcer_gui_base::appaction::Action;
@@ -25,7 +25,7 @@ pub struct Hit {
     /// when an annotation has to be addressed back to it.
     pub annots_index: usize,
     /// The clickable box, in canvas coordinates.
-    pub rect: Rect,
+    pub rect: PageRect,
     /// The link annotation, when it is an indirect object; a `/URI` is read through it.
     pub id: Option<ObjId>,
 }
@@ -65,7 +65,7 @@ impl Hit {
 
 /// The link under `point` on `page_index`, if any.
 #[must_use]
-pub fn under_pointer(doc: &OpenDoc, page_index: usize, point: Pos2) -> Option<Hit> {
+pub fn under_pointer(doc: &OpenDoc, page_index: usize, point: PagePt) -> Option<Hit> {
     let page = doc.pages.get(page_index)?;
     let links = doc.page_links(page_index)?;
     let mut found = None;
@@ -313,13 +313,14 @@ pub(super) fn cursor(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::page_vec;
 
     fn hit_with(destination: Destination) -> Hit {
         Hit {
             destination,
             annots_index: 0,
             id: None,
-            rect: Rect::from_min_size(Pos2::ZERO, egui::vec2(10.0, 10.0)),
+            rect: PageRect::from_min_size(PagePt::ZERO, page_vec(10.0, 10.0)),
         }
     }
 

@@ -162,7 +162,7 @@ impl DialogsState {
         &mut self,
         owner: (std::path::PathBuf, u64),
         artwork: pdfcer_threed::ThreeDArtwork,
-        model: crate::app::actions::models::Assembled,
+        model: pdfcer_gui_modelfile::assembly::Assembled,
         eye_mm: Option<u32>,
         walk: bool,
         settings: &std::collections::BTreeMap<String, String>,

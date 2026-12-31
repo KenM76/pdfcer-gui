@@ -142,7 +142,7 @@ pub fn follow_click(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page: usize,
-    point: egui::Pos2,
+    point: pdfcer_gui_foundation::pagespace::PagePt,
     actions: &mut Vec<Action>,
 ) {
     let shown = ctx.data(|d| d.get_temp::<u64>(egui::Id::new(SHOWN)));
@@ -165,12 +165,7 @@ pub fn follow_click(
         Some(p) => tree.element_painted_bounds(i, p),
         None => tree.element_bbox(i),
     };
-    let hit = element_at(
-        tree.elements.len(),
-        bounds,
-        page,
-        (f64::from(at.x), f64::from(at.y)),
-    );
+    let hit = element_at(tree.elements.len(), bounds, page, at.tuple());
     match hit {
         Some(i) => pick(doc, tree, i, None, actions),
         // ui-text-exempt: diagnostic trace, never displayed in the UI

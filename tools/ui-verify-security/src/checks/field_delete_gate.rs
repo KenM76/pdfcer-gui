@@ -23,7 +23,7 @@ const CERTIFIED: &str = "../../fixtures/certified-comments.pdf";
 const ORDINARY: &str = "../../fixtures/threaded-comments.pdf";
 /// The line `canvas::forms` writes when a click selects a form field.
 const SELECT_EVENT: &str = "form-field-selected";
-/// The per-frame census `pdfcer_gui_properties::formfield` writes.
+/// The per-frame census `pdfcer_gui_fieldprops::formfield` writes.
 const GATES_EVENT: &str = "form-field-gates";
 /// The line `canvas::keys` writes when a Delete rung declines.
 const DECLINED_EVENT: &str = "canvas-delete-declined";

@@ -86,10 +86,8 @@ looked correct, because it was published before the region went; and
 **Unclamped, and that is the point.** Two callers need the raw solve for
 two different reasons and a clamp inside here would spoil both:
 
-* [`zoom_anchor_offset`] applies the scrollable-range clamp *itself*, after
-  composing this with [`anchor_screen_pos`], because the clamp belongs to
-  the offset that is actually handed to a `ScrollArea` and not to an
-  intermediate;
+* the canvas clamps the offset it hands to a `ScrollArea` itself, because the
+  clamp belongs there and not to an intermediate;
 * [`pdfcer_gui_canvas::zoom`] uses it to *fabricate a before-state* — "the
   offset at which the anchor would have been sitting where we want it to
   end up" — which is a hypothetical, not a scroll position, and clamping a
@@ -152,7 +150,7 @@ form of "the single-page path is untouched", asserted by
 [`tests::the_strip_bridge_is_the_identity_for_a_single_page`].
 
 Not clamped, deliberately: the result is fed to solves that do their own
-clamping ([`zoom_anchor_offset`]) or that are measuring a hypothetical
+clamping or that are measuring a hypothetical
 (`offset_holding_anchor_at`), and a clamp here would quietly change what
 they were asked.
 
@@ -160,8 +158,7 @@ they were asked.
 
 Clamped to the strip's scrollable range, because *this* is the value that
 is handed to a `ScrollArea` — the same division of labour
-[`offset_holding_anchor_at`] and [`zoom_anchor_offset`] already observe
-between them, where the raw solve is unclamped and the offset that actually
+[`offset_holding_anchor_at`] observes, where the raw solve is unclamped and the offset that actually
 reaches the widget is not.
 
 ### `fn pdf_rect_to_canvas`

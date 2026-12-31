@@ -7,11 +7,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/layer/sigadjust.md`.
 
-use egui::{Id, Pos2, Rect, Sense, Stroke, Ui, pos2};
+use egui::{Id, Pos2, Rect, Sense, Stroke, Ui};
 use egui_shell::theme::Theme;
 use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::handsign::{HandSigned, place};
-use pdfcer_model::page_tree::{Page, Rect as PageRect};
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec, page_pt};
+use pdfcer_model::page_tree::{Page, Rect as PdfRect};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
@@ -33,7 +34,7 @@ const GRIP_REACH: f32 = 8.0;
 struct Selection {
     field: String,
     page: usize,
-    drag: Option<(Grip, Rect, Rect)>,
+    drag: Option<(Grip, PageRect, PageRect)>,
 }
 
 /// A signature on a drawn page, with its box.
@@ -41,9 +42,9 @@ struct OnPage<'a> {
     field: &'a str,
     page: usize,
     /// The mark, in canvas space.
-    canvas: Rect,
+    canvas: PageRect,
     /// The box it signs, in canvas space.
-    target: Rect,
+    target: PageRect,
     view: &'a PageView,
     sheet: &'a Page,
 }
@@ -216,10 +217,7 @@ fn drag(
     let wanted = match (press, response.interact_pointer_pos()) {
         (Some(from), Some(to)) => {
             let delta = map.to_page(to) - map.to_page(from);
-            place::clamp(
-                place::reshape(grip, original, delta, shift, true),
-                mark.target,
-            )
+            reshaped(grip, original, delta, shift, mark.target)
         }
         _ => last,
     };
@@ -238,8 +236,24 @@ fn drag(
     }
 }
 
+/// `original` dragged by `delta` on `grip`, kept inside what `target` allows.
+/// Worked out from the box's own corner, where the placement rules' `f32`
+/// keeps the resolution a place far down the page would lose.
+fn reshaped(
+    grip: Grip,
+    original: PageRect,
+    delta: PageVec,
+    free: bool,
+    target: PageRect,
+) -> PageRect {
+    let origin = target.min.to_vec();
+    let local = |r: PageRect| r.translate(-origin).narrowed();
+    let moved = place::reshape(grip, local(original), delta.narrowed(), free, true);
+    PageRect::from(place::clamp(moved, local(target))).translate(origin)
+}
+
 /// Ask for the signature to move from `from` to `to` (canvas space).
-fn raise(mark: &OnPage<'_>, from: Rect, to: Rect, grip: Grip, actions: &mut Vec<Action>) {
+fn raise(mark: &OnPage<'_>, from: PageRect, to: PageRect, grip: Grip, actions: &mut Vec<Action>) {
     if (from.min - to.min).length() + (from.max - to.max).length() < 0.05 {
         return;
     }
@@ -267,24 +281,23 @@ fn raise(mark: &OnPage<'_>, from: Rect, to: Rect, grip: Grip, actions: &mut Vec<
 }
 
 /// A PDF user-space rectangle on `sheet`, in canvas space.
-fn to_canvas(r: PageRect, sheet: &Page) -> Option<Rect> {
-    #[allow(clippy::cast_possible_truncation)]
-    let corner = |x: f64, y: f64| viewer::pdf_space_to_canvas(pos2(x as f32, y as f32), sheet);
-    Some(Rect::from_two_pos(
+fn to_canvas(r: PdfRect, sheet: &Page) -> Option<PageRect> {
+    let corner = |x: f64, y: f64| viewer::pdf_space_to_canvas(page_pt(x, y), sheet);
+    Some(PageRect::from_two_pos(
         corner(r.llx, r.lly)?,
         corner(r.urx, r.ury)?,
     ))
 }
 
 /// A canvas-space rectangle on `sheet`, in PDF user space.
-fn to_page(r: Rect, sheet: &Page) -> Option<PageRect> {
-    let a: Pos2 = viewer::canvas_to_pdf_space(r.min, sheet)?;
-    let b: Pos2 = viewer::canvas_to_pdf_space(r.max, sheet)?;
-    Some(PageRect {
-        llx: f64::from(a.x.min(b.x)),
-        lly: f64::from(a.y.min(b.y)),
-        urx: f64::from(a.x.max(b.x)),
-        ury: f64::from(a.y.max(b.y)),
+fn to_page(r: PageRect, sheet: &Page) -> Option<PdfRect> {
+    let a = viewer::canvas_to_pdf_space(r.min, sheet)?;
+    let b = viewer::canvas_to_pdf_space(r.max, sheet)?;
+    Some(PdfRect {
+        llx: a.x.min(b.x),
+        lly: a.y.min(b.y),
+        urx: a.x.max(b.x),
+        ury: a.y.max(b.y),
     })
 }
 

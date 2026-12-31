@@ -2,8 +2,9 @@
 //! every item by the same distance, as one undo step through Align's
 //! [`shift`](crate::align::shift).
 
-use egui::{Pos2, Ui};
+use egui::Ui;
 use pdfcer_gui_align::pdfcer_align::Rect;
+use pdfcer_gui_foundation::pagespace::page_pt;
 use pdfcer_model::page_tree::Page;
 
 use super::{APPLY_REGION, Bounds, GeometryDraft, POINTS, REGION, Subject, X_REGION, field};
@@ -86,23 +87,21 @@ pub(super) fn section(
 /// A canvas box as page-space bounds: both corners through the page's
 /// transform, which may flip or turn them.
 fn page_bounds(b: Rect, sheet: &Page) -> Option<Bounds> {
-    #[allow(clippy::cast_possible_truncation)]
-    let corner = |x: f64, y: f64| canvas_to_pdf_space(Pos2::new(x as f32, y as f32), sheet);
+    let corner = |x: f64, y: f64| canvas_to_pdf_space(page_pt(x, y), sheet);
     let (a, c) = (corner(b.x0, b.y0)?, corner(b.x1, b.y1)?);
     Some(Bounds {
-        x0: f64::from(a.x.min(c.x)),
-        y0: f64::from(a.y.min(c.y)),
-        x1: f64::from(a.x.max(c.x)),
-        y1: f64::from(a.y.max(c.y)),
+        x0: a.x.min(c.x),
+        y0: a.y.min(c.y),
+        x1: a.x.max(c.x),
+        y1: a.y.max(c.y),
     })
 }
 
 /// A page-space displacement of the box's corner as a canvas delta.
 fn canvas_delta(sheet: &Page, b: Bounds, (dx, dy): (f64, f64)) -> Option<(f64, f64)> {
-    #[allow(clippy::cast_possible_truncation)]
-    let at = |x: f64, y: f64| pdf_space_to_canvas(Pos2::new(x as f32, y as f32), sheet);
+    let at = |x: f64, y: f64| pdf_space_to_canvas(page_pt(x, y), sheet);
     let (from, to) = (at(b.x0, b.y0)?, at(b.x0 + dx, b.y0 + dy)?);
-    Some((f64::from(to.x - from.x), f64::from(to.y - from.y)))
+    Some((to.x - from.x, to.y - from.y))
 }
 
 /// What the draft describes: the count and the union, so a different set

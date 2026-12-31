@@ -99,7 +99,12 @@ fn steps(
     report.note(format!("`{}`", moved.raw));
     // The destination is 40 right and 20 up of the grabbed point (160,200);
     // an axis-locked move drops the 20.
-    if moved.get("dy") != Some("20.00") || moved.get("dx") != Some("40.00") {
+    let by = |key: &str, want: f32| {
+        moved
+            .get_f32(key)
+            .is_some_and(|got| (got - want).abs() < 0.005)
+    };
+    if !by("dx", 40.0) || !by("dy", 20.0) {
         return Ok(Some(format!(
             "★★★ the stroke moved by `{}`; the drag asked dx=40.00 dy=20.00.",
             moved.raw

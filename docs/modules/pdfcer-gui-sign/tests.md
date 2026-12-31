@@ -108,7 +108,7 @@ operator's next ordinary Save would write a different one.
 
 ### `fn a_document_that_is_already_signed_can_be_signed_again`
 
-The one place this surface differs from [`crate::protect`], which refuses
+The one place this surface differs from `pdfcer_gui_protect::job`, which refuses
 a signed document outright because encrypting rewrites every byte a
 signature covers. Signing appends, so a second signature is legitimate and
 PDF is built for it. The window says so rather than staying silent, but it

@@ -3,19 +3,20 @@
 use crate::smartselect::*;
 use crate::targetstub::StubTargets;
 use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 
 /// A stub whose leaves all belong to page object 0.
 fn stub() -> StubTargets {
     StubTargets::new(
         0,
-        [egui::Rect::from_min_max(
-            egui::pos2(0.0, 0.0),
-            egui::pos2(100.0, 100.0),
+        [PageRect::from_min_max(
+            page_pt(0.0, 0.0),
+            page_pt(100.0, 100.0),
         )],
     )
-    .with_leaves([egui::Rect::from_min_max(
-        egui::pos2(10.0, 10.0),
-        egui::pos2(20.0, 20.0),
+    .with_leaves([PageRect::from_min_max(
+        page_pt(10.0, 10.0),
+        page_pt(20.0, 20.0),
     )])
     .with_containers([(0, 0)])
 }

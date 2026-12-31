@@ -16,9 +16,10 @@ pub mod circular;
 /// `measure::page_to_screen` spelled the way every call site spells them.
 mod draw;
 pub mod markupsnap;
-/// The hover affordance: which line or entity a measuring click will take.
 pub use crate::measurehover as hover;
-pub use draw::{Preview, SNAP_MARKER_PT, page_to_screen, preview};
+pub use draw::{Preview, SNAP_MARKER_PT, line_to_screen, page_to_screen, preview};
+/// The hover affordance: which line or entity a measuring click will take.
+use pdfcer_gui_foundation::pagespace::PagePt;
 /// One derivation of where a click would land and on what.
 pub mod resolve;
 
@@ -49,7 +50,6 @@ pub mod state;
 // ===========================================================================
 
 use crate::measure::place::Placing;
-use egui::Pos2;
 use pdfcer_vector::Point;
 use pdfcer_vector::snap::SnapCandidate;
 
@@ -363,7 +363,7 @@ pub struct Pick<'a> {
     /// Which measure tool is armed.
     pub kind: MeasureKind,
     /// The click, in canvas space.
-    pub canvas_point: Pos2,
+    pub canvas_point: PagePt,
     /// **This was the second click of a double-click.**
     ///
     /// Carried rather than re-read from `egui` for the same reason every other
@@ -394,10 +394,7 @@ pub fn click(pick: Pick<'_>, actions: &mut Vec<Action>) {
     let Some(pdf) = viewer::canvas_to_pdf_space(pick.canvas_point, page) else {
         return;
     };
-    let picked = Point {
-        x: f64::from(pdf.x),
-        y: f64::from(pdf.y),
-    };
+    let picked = Point { x: pdf.x, y: pdf.y };
 
     let (ctx, kind) = (pick.ctx, pick.kind);
     let mut st = load(ctx, pick.page_index, kind);

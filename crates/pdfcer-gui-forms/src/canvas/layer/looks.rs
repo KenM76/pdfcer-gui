@@ -9,10 +9,11 @@
 //! the render key is built, so a frame on which filling is not offered leaves
 //! no look behind.
 
+use pdfcer_gui_foundation::pagespace::PageRect;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use egui::{Id, Rect};
+use egui::Id;
 use pdfcer_annot::annot::AppearanceKind;
 use pdfcer_forms::forms::FieldType;
 use pdfcer_model::graph::ObjectGraph;
@@ -36,7 +37,7 @@ pub(crate) struct LookBox {
     /// `appearance_states` is keyed on.
     pub id: ObjId,
     /// Where it is, in canvas space.
-    pub rect: Rect,
+    pub rect: PageRect,
     /// `/AP` has `/R`.
     pub rollover: bool,
     /// `/AP` has `/D`.

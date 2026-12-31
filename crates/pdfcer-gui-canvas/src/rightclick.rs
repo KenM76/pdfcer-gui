@@ -118,7 +118,7 @@ pub fn attach(click: Click<'_>) -> Vec<HandlerToken> {
     // only inside its own `secondary_clicked` guard, and a `then()` here would
     // make the value's meaning depend on which of two booleans was false.
     let field_delete_permitted =
-        !pdfcer_gui_properties::formfield::document_refuses_delete(click.doc);
+        !pdfcer_gui_fieldprops::formfield::document_refuses_delete(click.doc);
     // **Whether this is a READER's right-click** — O71.
     //
     // Read from the same `Capabilities` every other gate in this frame reads,

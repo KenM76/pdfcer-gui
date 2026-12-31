@@ -2,10 +2,9 @@
 //! one reading shared by the Align panel's measure and the group drag, so
 //! what Align lines up and what a drag picks up are the same boxes.
 
-use egui::Rect;
-
 use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
 use pdfcer_gui_base::{annotselection::AnnotTarget, selectionstate::SelectionState};
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 /// `fields`' widget boxes, in the order given, from the placement census the
 /// canvas hit-tests (`canvas::forms::placed`); a field not placed this frame
@@ -14,7 +13,7 @@ pub fn fields(
     ctx: &egui::Context,
     doc: &OpenDoc,
     fields: impl IntoIterator<Item = SelectedField>,
-) -> Vec<(SelectedField, Rect)> {
+) -> Vec<(SelectedField, PageRect)> {
     let fields: Vec<_> = fields.into_iter().collect();
     if fields.is_empty() {
         return Vec::new();
@@ -36,7 +35,7 @@ pub fn fields(
 /// The selected annotations' outlines, in selection order; only those on
 /// `page` when one is given.
 #[must_use]
-pub fn annots(selection: &SelectionState, page: Option<usize>) -> Vec<(AnnotTarget, Rect)> {
+pub fn annots(selection: &SelectionState, page: Option<usize>) -> Vec<(AnnotTarget, PageRect)> {
     selection
         .annots()
         .into_iter()

@@ -292,6 +292,18 @@ fn mixed_note(ui: &mut Ui, mixed: bool) {
     }
 }
 
+/// The trace token for a dash reading.
+const fn dash_token(reading: DashReading) -> &'static str {
+    match reading {
+        DashReading::Solid | DashReading::Offered(LineStyle::Solid) => "solid", // ui-text-exempt: trace token
+        DashReading::Offered(LineStyle::Dashed) => "dashed", // ui-text-exempt: trace token
+        DashReading::Offered(LineStyle::LongDash) => "long-dash", // ui-text-exempt: trace token
+        DashReading::Offered(LineStyle::DashDot) => "dash-dot", // ui-text-exempt: trace token
+        DashReading::Foreign => "foreign",                   // ui-text-exempt: trace token
+        DashReading::Mixed => "mixed",                       // ui-text-exempt: trace token
+    }
+}
+
 /// One line per change of what the section shows, for a driven check.
 fn trace(subjects: &Subjects, leaves: bool) {
     let none = || "none".to_owned(); // ui-text-exempt: trace token
@@ -307,7 +319,7 @@ fn trace(subjects: &Subjects, leaves: bool) {
             if paths.is_empty() {
                 "none" // ui-text-exempt: trace token
             } else {
-                crate::widgetdash::token(dash_of(paths))
+                dash_token(dash_of(paths))
             },
             Alpha::of(paths.iter().map(|p| p.stroke_alpha)).map_or_else(none, Alpha::token),
             Alpha::of(paths.iter().map(|p| p.fill_alpha)).map_or_else(none, Alpha::token),

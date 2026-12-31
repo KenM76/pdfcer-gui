@@ -19,6 +19,11 @@ file dialog must run in the apply arm, never in a layout pass.
    a version warning when the document's declared PDF version is below the
    one the format needs.
 
+The page picture's status line (`poster_note`) counts the poster's
+`uncoloured_meshes` as
+`pdfcer_gui_modelfile::assembly` counts the viewer's; its trace is
+`model-insert-poster drawn= reason= uncoloured=`.
+
 `centred` is a 4:3 box, half the page width (capped by its height), centred
 on the crop box.
 
@@ -35,36 +40,14 @@ warning when the data disagrees with what the document declares.
 
 Re-lists and extracts as `save` does, then asks for a target
 (`files::pick_mesh_target`, `PDFCER_DIAG_MESH_SAVE_PATH`); an `.obj` ending
-writes OBJ, anything else binary STL, from `assemble`'s meshes. Traces
+writes OBJ, anything else binary STL, from the meshes of
+`pdfcer_gui_modelfile::assembly::assemble`. Traces
 `mesh-saved obj= bytes= meshes= triangles= skipped= placed=`,
 `mesh-save-refused`, `mesh-save-declined`, `mesh-save-cancelled`,
 `mesh-save-failed`. The receipt says whether parts were placed. Without the
 feature the button is not drawn.
 
 Driven by `ui-verify` check `a_3d_model_is_placed_listed_and_saved_back`.
-
-## `assemble(data)` — decode, place and colour a PRC model (feature `3d`)
-
-A thin mapping of `pdfcer_3d::assemble`, the routine the engine's own mesh
-export, renderer and default poster use, so the viewer cannot disagree with
-the page picture. `Assembled::colours` is parallel to `meshes` (empty when
-the tree could not be read; `placed` is then false and each mesh sits where
-its file stores it); `uncoloured()` counts the meshes drawn grey. `skipped`
-is wires + markups + compressed meshes left out. `Unassembled` maps
-`AssembleError`: `NotPrc`; `CompressedOnly { count }` and `NoTriangles` to
-`Empty`; anything else to `Unreadable` with the engine's sentence.
-
-The page picture's status line (`poster_note`) counts the poster's
-`uncoloured_meshes` the same way; its trace is
-`model-insert-poster drawn= reason= uncoloured=`.
-
-## `load_view(doc, artwork)` — the View… button (feature `3d`)
-
-Re-lists and extracts as `save` does, then `assemble`s; the error is the
-sentence `apply` records as a note (with `model-view-declined page=`). On
-success `apply` opens `pdfcer_gui_3d::model3d`.
-
-Driven by `ui-verify` check `a_3d_model_turns_under_the_pointer`.
 
 ## `set_poster(doc, artwork, picture)` — a new page picture
 

@@ -8,7 +8,7 @@
 #![cfg(test)]
 
 use crate::provider::*;
-use egui::{Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_render::tiny_skia::Transform;
 use pdfcer_vector::{FormMarquee, MarqueeMode, Matrix};
 
@@ -62,8 +62,8 @@ fn provider_over(fixture: &str) -> ObjectModelProvider {
 
 /// PDF user space to this fixture's canvas space: a 200 pt page, no
 /// rotation, so the Y axis simply flips.
-fn canvas(x: f32, y: f32) -> Pos2 {
-    Pos2::new(x, 200.0 - y)
+fn canvas(x: f64, y: f64) -> PagePt {
+    PagePt::new(x, 200.0 - y)
 }
 
 /// The fixture really does have the shape the assertions below assume.
@@ -124,7 +124,7 @@ fn a_click_on_blank_paper_inside_a_form_selects_nothing() {
 #[test]
 fn a_form_is_never_a_hit_candidate() {
     let p = provider_over(PAGE_SIZED_FORM);
-    for (x, y) in [(100.0_f32, 100.0_f32), (65.0, 65.0), (30.0, 30.0)] {
+    for (x, y) in [(100.0_f64, 100.0_f64), (65.0, 65.0), (30.0, 30.0)] {
         for target in p.hit_test_all(0, canvas(x, y), 1.0) {
             assert!(
                 target.is_leaf(),
@@ -179,14 +179,14 @@ fn a_marquee_encloses_objects_inside_a_form() {
     let p = provider_over(PAGE_SIZED_FORM);
     // A canvas rect covering PDF 70..130 in both axes: the middle square
     // only.
-    let rect = Rect::from_min_max(canvas(70.0, 130.0), canvas(130.0, 70.0));
+    let rect = PageRect::from_min_max(canvas(70.0, 130.0), canvas(130.0, 70.0));
     assert_eq!(
         p.hit_test_rect(0, rect, MarqueeMode::Enclosed, FormMarquee::Include),
         vec![TargetId::Leaf(1)]
     );
     // And a marquee that only grazes it takes nothing -- enclosure, not
     // touching, on both index spaces.
-    let grazing = Rect::from_min_max(canvas(100.0, 130.0), canvas(130.0, 100.0));
+    let grazing = PageRect::from_min_max(canvas(100.0, 130.0), canvas(130.0, 100.0));
     assert!(
         p.hit_test_rect(0, grazing, MarqueeMode::Enclosed, FormMarquee::Include)
             .is_empty()
@@ -254,12 +254,12 @@ fn a_nested_leaf_reports_its_full_containment_chain() {
 fn click_inside_a_filled_rectangle_returns_its_target() {
     // One filled rectangle 10..90 square; a click at its centre hits it.
     let p = provider(b"10 10 80 80 re f");
-    let hit = p.hit_test(0, Pos2::new(50.0, 50.0), 3.0);
+    let hit = p.hit_test(0, PagePt::new(50.0, 50.0), 3.0);
     assert_eq!(hit, Some(TargetId::Object(0)));
     // A click on empty canvas misses.
-    assert_eq!(p.hit_test(0, Pos2::new(200.0, 200.0), 3.0), None);
+    assert_eq!(p.hit_test(0, PagePt::new(200.0, 200.0), 3.0), None);
     // A query for a different page misses regardless.
-    assert_eq!(p.hit_test(1, Pos2::new(50.0, 50.0), 3.0), None);
+    assert_eq!(p.hit_test(1, PagePt::new(50.0, 50.0), 3.0), None);
 }
 
 /// The regression test for the zoom-inverted-tolerance bug: a click that
@@ -269,7 +269,7 @@ fn click_inside_a_filled_rectangle_returns_its_target() {
 fn selection_tolerance_is_honoured_per_query_not_baked_in() {
     // A zero-width horizontal line at y=20; click 4 units above it.
     let p = provider(b"10 20 m 100 20 l S");
-    let near_miss = Pos2::new(50.0, 24.0);
+    let near_miss = PagePt::new(50.0, 24.0);
 
     // Tight tolerance (the old zoomed-out effective radius): a miss.
     assert_eq!(p.hit_test(0, near_miss, 1.5), None);
@@ -280,15 +280,15 @@ fn selection_tolerance_is_honoured_per_query_not_baked_in() {
     // falls back to the fixed canvas-space value, so a click within
     // 3.0 units still lands.
     assert_eq!(
-        p.hit_test(0, Pos2::new(50.0, 22.0), 0.0),
+        p.hit_test(0, PagePt::new(50.0, 22.0), 0.0),
         Some(TargetId::Object(0))
     );
     assert_eq!(
-        p.hit_test(0, Pos2::new(50.0, 22.0), f64::NAN),
+        p.hit_test(0, PagePt::new(50.0, 22.0), f64::NAN),
         Some(TargetId::Object(0))
     );
     assert_eq!(
-        p.hit_test(0, Pos2::new(50.0, 22.0), -1.0),
+        p.hit_test(0, PagePt::new(50.0, 22.0), -1.0),
         Some(TargetId::Object(0)),
         "a negative tolerance is degenerate too, and must fall back"
     );
@@ -311,7 +311,7 @@ fn marquee_encloses_only_fully_contained_objects() {
     let p = provider(b"10 10 20 20 re f 200 200 20 20 re f");
     let hits = p.hit_test_rect(
         0,
-        Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0)),
+        PageRect::from_min_max(PagePt::new(0.0, 0.0), PagePt::new(100.0, 100.0)),
         MarqueeMode::Enclosed,
         FormMarquee::Include,
     );
@@ -319,7 +319,7 @@ fn marquee_encloses_only_fully_contained_objects() {
     // A marquee spanning both encloses both.
     let both = p.hit_test_rect(
         0,
-        Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(300.0, 300.0)),
+        PageRect::from_min_max(PagePt::new(0.0, 0.0), PagePt::new(300.0, 300.0)),
         MarqueeMode::Enclosed,
         FormMarquee::Include,
     );
@@ -328,7 +328,7 @@ fn marquee_encloses_only_fully_contained_objects() {
     assert!(
         p.hit_test_rect(
             1,
-            Rect::EVERYTHING,
+            egui::Rect::EVERYTHING.into(),
             MarqueeMode::Enclosed,
             FormMarquee::Include
         )
@@ -341,7 +341,7 @@ fn a_text_object_is_selectable_by_its_bbox() {
     // A text object is bbox-only but still a valid target.
     let p = provider(b"BT /F1 12 Tf 40 40 Td (Hi) Tj ET");
     // The show origin (40,40) is inside the inflated text bbox.
-    assert!(p.hit_test(0, Pos2::new(40.0, 40.0), 3.0).is_some());
+    assert!(p.hit_test(0, PagePt::new(40.0, 40.0), 3.0).is_some());
 }
 
 /// Overlapping objects are all reported, front-most first, in CANVAS
@@ -351,21 +351,21 @@ fn a_text_object_is_selectable_by_its_bbox() {
 fn overlapping_objects_are_all_reported_front_most_first() {
     // A small filled rectangle painted first, then a big one over it.
     let p = provider(b"40 40 20 20 re f 0 0 100 100 re f");
-    let hits = p.hit_test_all(0, Pos2::new(50.0, 50.0), 3.0);
+    let hits = p.hit_test_all(0, PagePt::new(50.0, 50.0), 3.0);
     assert_eq!(hits, vec![TargetId::Object(1), TargetId::Object(0)]);
     // The topmost query is exactly that list's head.
     assert_eq!(
-        p.hit_test(0, Pos2::new(50.0, 50.0), 3.0),
+        p.hit_test(0, PagePt::new(50.0, 50.0), 3.0),
         Some(TargetId::Object(1))
     );
     // Only the cover is under a point outside the covered object.
     assert_eq!(
-        p.hit_test_all(0, Pos2::new(5.0, 5.0), 3.0),
+        p.hit_test_all(0, PagePt::new(5.0, 5.0), 3.0),
         vec![TargetId::Object(1)]
     );
     // A miss is an empty list, and a wrong page is too.
-    assert!(p.hit_test_all(0, Pos2::new(500.0, 500.0), 3.0).is_empty());
-    assert!(p.hit_test_all(1, Pos2::new(50.0, 50.0), 3.0).is_empty());
+    assert!(p.hit_test_all(0, PagePt::new(500.0, 500.0), 3.0).is_empty());
+    assert!(p.hit_test_all(1, PagePt::new(50.0, 50.0), 3.0).is_empty());
 }
 
 /// The tolerance fallback applies to the all-hits query as well: a
@@ -374,7 +374,7 @@ fn overlapping_objects_are_all_reported_front_most_first() {
 #[test]
 fn a_degenerate_tolerance_falls_back_for_the_all_hits_query_too() {
     let p = provider(b"10 20 m 100 20 l S");
-    let near = Pos2::new(50.0, 22.0);
+    let near = PagePt::new(50.0, 22.0);
     assert_eq!(p.hit_test_all(0, near, 0.0), vec![TargetId::Object(0)]);
     assert_eq!(p.hit_test_all(0, near, f64::NAN), vec![TargetId::Object(0)]);
 }
@@ -425,10 +425,13 @@ fn part_kind_and_part_count_answer_for_every_object_kind() {
 fn part_hits_dispatches_to_the_kind_specific_query() {
     let p = provider(b"0 0 m 10 0 l 100 5 m 110 5 l S");
     // A press on the second part must name the second part.
-    assert_eq!(p.part_hits(0, Pos2::new(105.0, 5.0), 3.0).first(), Some(&1));
+    assert_eq!(
+        p.part_hits(0, PagePt::new(105.0, 5.0), 3.0).first(),
+        Some(&1)
+    );
     // An image has no parts, so a press anywhere over it names none.
     let i = provider(b"q 100 0 0 50 10 10 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI Q");
-    assert!(i.part_hits(0, Pos2::new(50.0, 30.0), 3.0).is_empty());
+    assert!(i.part_hits(0, PagePt::new(50.0, 30.0), 3.0).is_empty());
 }
 
 /// A part's outline is the PART's box, not the object's.

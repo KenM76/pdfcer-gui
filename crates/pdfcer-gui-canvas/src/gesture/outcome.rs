@@ -18,8 +18,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/gesture/outcome.md`.
 
 use super::{DragKind, Grip, MarqueeIntent};
-use egui::{Pos2, Rect, Vec2};
 use pdfcer_gui_annots::markup::MarkupKind;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
 
 use pdfcer_gui_annots::markup::Phase;
 
@@ -50,7 +50,7 @@ pub enum GestureOutcome {
     /// selection by hit test, and the only one that may clear it.
     Click {
         /// Canvas-space position of the click.
-        point: Pos2,
+        point: PagePt,
         /// Whether Shift was held (extend rather than replace).
         shift: bool,
         /// Whether this was the second click of a double-click (descend a
@@ -69,7 +69,7 @@ pub enum GestureOutcome {
     /// A rubber-band, in canvas space.
     Marquee {
         /// The band, normalised — dragged in any of four directions.
-        rect: Rect,
+        rect: PageRect,
         /// **Was it dragged RIGHT TO LEFT?** — `OPERATOR_REQUESTS.md` O88.
         ///
         /// AutoCAD's names for the two bands: a left-to-right drag is a
@@ -112,7 +112,7 @@ pub enum GestureOutcome {
     /// A move drag of the current selection, as a canvas-space delta.
     Move {
         /// How far the pointer has travelled since the press.
-        delta: Vec2,
+        delta: PageVec,
         /// Draw the ghost, or commit the move.
         phase: Phase,
     },
@@ -136,9 +136,9 @@ pub enum GestureOutcome {
     /// draws — `painting`'s own argument for re-reading `grip_box`.
     Rotate {
         /// Canvas-space position of the press — the first ray.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the second ray.
-        at: Pos2,
+        at: PagePt,
         /// Draw the ghost, or commit.
         phase: Phase,
     },
@@ -160,9 +160,9 @@ pub enum GestureOutcome {
     /// [`Self::Markup`], which authors on release.
     TextBox {
         /// Canvas-space position of the press — one corner.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the opposite corner.
-        to: Pos2,
+        to: PagePt,
         /// Draw the band, or open the draft.
         phase: Phase,
     },
@@ -176,7 +176,7 @@ pub enum GestureOutcome {
         /// Which grip is being dragged.
         grip: Grip,
         /// How far the pointer has travelled since the press.
-        delta: Vec2,
+        delta: PageVec,
         /// Draw, or commit.
         phase: Phase,
     },
@@ -195,9 +195,9 @@ pub enum GestureOutcome {
         /// Arriving or leaving.
         handle: pdfcer_vector::Handle,
         /// Where the press landed, in canvas space.
-        from: egui::Pos2,
+        from: PagePt,
         /// Where the pointer is now, in canvas space.
-        at: egui::Pos2,
+        at: PagePt,
         /// Draw, or commit.
         phase: Phase,
     },
@@ -218,9 +218,9 @@ pub enum GestureOutcome {
         /// vertex, which teleports the corner under the cursor on the first
         /// frame — the operator grabbed a handle a few pixels off centre and
         /// the shape jumps before they have moved.
-        from: egui::Pos2,
+        from: PagePt,
         /// Where the pointer is now, in canvas space.
-        at: egui::Pos2,
+        at: PagePt,
         /// Draw, or commit.
         phase: Phase,
     },
@@ -229,9 +229,9 @@ pub enum GestureOutcome {
         /// Which extension line, sampled at the press.
         end: pdfcer_dimension::DimensionEnd,
         /// Where the press landed, in canvas space.
-        from: egui::Pos2,
+        from: PagePt,
         /// Where the pointer is now, in canvas space.
-        at: egui::Pos2,
+        at: PagePt,
         /// Draw, or commit.
         phase: Phase,
     },
@@ -255,9 +255,9 @@ pub enum GestureOutcome {
         index: usize,
         /// Where the press landed, in canvas space — so the grab point can be
         /// preserved (`drag-moves` D8).
-        from: egui::Pos2,
+        from: PagePt,
         /// Where the pointer is now, in canvas space.
-        at: egui::Pos2,
+        at: PagePt,
         /// Draw, or commit.
         phase: Phase,
     },
@@ -278,9 +278,9 @@ pub enum GestureOutcome {
     /// frame worth tracing.
     TextSelect {
         /// Canvas-space position of the press — the selection's **anchor**.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the selection's **focus**.
-        to: Pos2,
+        to: PagePt,
         /// Grow the selection, or settle it.
         phase: Phase,
     },
@@ -305,9 +305,9 @@ pub enum GestureOutcome {
         /// Which shape is being authored, sampled at the press.
         kind: MarkupKind,
         /// Canvas-space position of the press — the arrow's **tail**.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the arrow's **head**.
-        to: Pos2,
+        to: PagePt,
         /// Draw the band, or commit the annotation.
         phase: Phase,
     },
@@ -321,9 +321,9 @@ pub enum GestureOutcome {
         /// Which text-bearing kind, sampled at the press.
         kind: pdfcer_gui_base::wordmarkup::TextAnnotKind,
         /// Canvas-space position of the press — one corner of the box.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the opposite corner.
-        to: Pos2,
+        to: PagePt,
         /// Draw the band, or ask for the words.
         phase: Phase,
     },
@@ -337,9 +337,9 @@ pub enum GestureOutcome {
         /// Which of the five kinds, sampled at the press.
         kind: pdfcer_gui_prefs::formfieldkind::FormFieldKind,
         /// Canvas-space position of the press — one corner of the control.
-        from: Pos2,
+        from: PagePt,
         /// Canvas-space position of the pointer now — the opposite corner.
-        to: Pos2,
+        to: PagePt,
         /// Draw the band, or ask for the details.
         phase: Phase,
     },
@@ -357,18 +357,18 @@ pub enum GestureOutcome {
         /// Which window is waiting, sampled at the press.
         kind: crate::placing::PlaceKind,
         /// Where the drag began, in canvas space.
-        from: Pos2,
+        from: PagePt,
         /// Where the pointer is now, in canvas space.
-        to: Pos2,
+        to: PagePt,
         /// In flight, or released.
         phase: Phase,
     },
     /// A snapshot box being dragged out; corners raw, in canvas space.
     Snapshot {
         /// Where the drag began.
-        from: Pos2,
+        from: PagePt,
         /// Where the pointer is now.
-        to: Pos2,
+        to: PagePt,
         /// In flight, or released.
         phase: Phase,
     },
@@ -378,14 +378,14 @@ pub enum GestureOutcome {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct Drag {
     /// Canvas-space position of the press.
-    pub(super) origin: Pos2,
+    pub(super) origin: PagePt,
     /// Canvas-space position of the most recent frame that had one.
     ///
     /// Held rather than re-read, so a frame in which the pointer left the
     /// window continues the gesture from where it was last seen instead of
     /// collapsing it to the origin — which would look like the object
     /// snapping back to where it started.
-    pub(super) latest: Pos2,
+    pub(super) latest: PagePt,
     /// What the press landed on.
     pub(super) kind: DragKind,
     /// Whether Shift was held **at the press**.
@@ -403,7 +403,7 @@ impl Drag {
         let delta = self.latest - self.origin;
         match self.kind {
             DragKind::Marquee(intent) => GestureOutcome::Marquee {
-                rect: Rect::from_two_pos(self.origin, self.latest),
+                rect: PageRect::from_two_pos(self.origin, self.latest),
                 // Strictly less-than, so a perfectly vertical drag is a
                 // WINDOW. It has to fall one way and the safe way is the
                 // existing behaviour: a vertical band that silently became a

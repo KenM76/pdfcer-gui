@@ -86,7 +86,7 @@ every doubling: one screen pixel of residual error is one page point at
 100 %, and 5 × 10⁻⁵ of one at twenty thousand percent.
 
 It is also, incidentally, a **second** reading of the conversion under
-test — if `screen_to_page` were lying, this loop would diverge rather than
+test — if `PageMapping::to_page` were lying, this loop would diverge rather than
 converge, and the caller would see the aim wander. That is why the corrected
 aim is reported at every rung.
 

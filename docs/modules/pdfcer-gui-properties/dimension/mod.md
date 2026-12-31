@@ -106,7 +106,7 @@ control that hid it.
 
 # Committed on focus loss, not per keystroke
 
-`super::widgetedit`'s rule: one control press is one undo entry. A caption
+`pdfcer_gui_fieldprops::widgetedit`'s rule: one control press is one undo entry. A caption
 typed a character at a time would author twelve commands and leave eleven
 intermediate states in the undo stack that the operator never saw.
 

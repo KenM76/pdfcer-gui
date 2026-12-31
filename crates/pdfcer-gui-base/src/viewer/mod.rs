@@ -38,11 +38,9 @@ pub use ceiling::{deep_position_needed, max_zoom_with_regions, zoom_ceiling};
 // size, not about the vocabulary callers use.
 pub use ladder::{ZOOM_LADDER, ladder_step_down, ladder_step_up};
 // Re-exported for the same reason the three above are. Every
-// `viewer::screen_to_page` and `viewer::canvas_to_pdf_space` in the crate — and
+// `viewer::canvas_to_pdf_space` in the crate — and
 // every `ui-verify` check that names one — is untouched by the split.
-pub use space::{
-    canvas_geometry, canvas_to_pdf_space, page_to_screen, pdf_space_to_canvas, screen_to_page,
-};
+pub use space::{canvas_geometry, canvas_to_pdf_space, pdf_space_to_canvas};
 
 use pdfcer_gui_prefs::fit::{FitMode, fit_scale};
 use pdfcer_gui_prefs::pagedisplay::PageDisplay;

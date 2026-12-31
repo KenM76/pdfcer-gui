@@ -9,6 +9,7 @@
 
 use crate::tool::CanvasTool;
 use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// Where the pending placement lives in [`egui::Memory`].
 const PLACING_MEMORY_KEY: &str = "pdfcer-canvas-placing"; // ui-text-exempt: internal memory id, never displayed
@@ -114,7 +115,7 @@ pub fn take_cancelled(ctx: &egui::Context) -> Option<PlaceKind> {
 
 /// **A click placed it**: the pointer is the lower-left corner and the size is
 /// left to the dialog.
-pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: egui::Pos2) {
+pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: PagePt) {
     let Some(pending) = pending(ctx) else {
         return;
     };
@@ -136,22 +137,22 @@ pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: e
 }
 
 /// **A drag placed it**: the two corners are the box.
-pub fn completed(ctx: &egui::Context, from: egui::Pos2, to: egui::Pos2) {
+pub fn completed(ctx: &egui::Context, from: PagePt, to: PagePt) {
     let Some(pending) = pending(ctx) else {
         return;
     };
     let rect = pdfcer_model::page_tree::Rect {
-        llx: f64::from(from.x.min(to.x)),
-        lly: f64::from(from.y.min(to.y)),
-        urx: f64::from(from.x.max(to.x)),
-        ury: f64::from(from.y.max(to.y)),
+        llx: from.x.min(to.x),
+        lly: from.y.min(to.y),
+        urx: from.x.max(to.x),
+        ury: from.y.max(to.y),
     };
     finish(ctx, pending.kind, rect);
 }
 
 /// **The rubber band a placement drags out**, for `canvas::interact` to paint.
 #[must_use]
-pub fn band(from: egui::Pos2, to: egui::Pos2) -> pdfcer_gui_annots::markup::band::Preview {
+pub fn band(from: PagePt, to: PagePt) -> pdfcer_gui_annots::markup::band::Preview {
     pdfcer_gui_annots::markup::band::Preview {
         kind: pdfcer_gui_annots::markup::MarkupKind::Rectangle,
         from,
@@ -164,8 +165,8 @@ pub fn band(from: egui::Pos2, to: egui::Pos2) -> pdfcer_gui_annots::markup::band
 pub fn band_released(
     ctx: &egui::Context,
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
-    from: egui::Pos2,
-    to: egui::Pos2,
+    from: PagePt,
+    to: PagePt,
     phase: pdfcer_gui_annots::markup::Phase,
 ) {
     if phase != pdfcer_gui_annots::markup::Phase::Complete {
@@ -177,13 +178,7 @@ pub fn band_released(
     let Some((start, end)) = pdfcer_gui_annots::markup::band::endpoints(from, to, page) else {
         return;
     };
-    completed(ctx, page_pos(start), page_pos(end));
-}
-
-/// One page-space `(f64, f64)` as the `Pos2` this module's arithmetic uses.
-#[allow(clippy::cast_possible_truncation)] // ui-text-exempt: a clippy lint name, never displayed
-fn page_pos(p: (f64, f64)) -> egui::Pos2 {
-    egui::pos2(p.0 as f32, p.1 as f32)
+    completed(ctx, start.into(), end.into());
 }
 
 /// Record the answer, put the tool down, and say so.
@@ -219,6 +214,7 @@ fn id(key: &str) -> egui::Id {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::page_pt;
 
     /// A cancellation and a result are different answers and must not share a
     /// slot.
@@ -266,7 +262,7 @@ mod tests {
         let page = test_page(600.0, 800.0);
 
         arm(&ctx, PlaceKind::Image, 0);
-        click(&ctx, &page, egui::pos2(100.0, 200.0));
+        click(&ctx, &page, page_pt(100.0, 200.0));
         let (kind, r) = take_result(&ctx).expect("a click places");
         assert_eq!(kind, PlaceKind::Image);
         assert!(
@@ -286,7 +282,7 @@ mod tests {
         // Backwards on both axes, because a band dragged up-and-left must
         // produce the same rect as one dragged down-and-right.
         arm(&ctx, PlaceKind::Image, 0);
-        completed(&ctx, egui::pos2(300.0, 400.0), egui::pos2(120.0, 250.0));
+        completed(&ctx, page_pt(300.0, 400.0), page_pt(120.0, 250.0));
         let (_, r) = take_result(&ctx).expect("a drag places");
         assert!(
             (r.llx - 120.0).abs() < 1e-9 && (r.lly - 250.0).abs() < 1e-9,
@@ -305,9 +301,9 @@ mod tests {
     #[test]
     fn a_click_with_nothing_pending_is_not_a_placement() {
         let ctx = egui::Context::default();
-        click(&ctx, &test_page(600.0, 800.0), egui::pos2(10.0, 10.0));
+        click(&ctx, &test_page(600.0, 800.0), page_pt(10.0, 10.0));
         assert!(take_result(&ctx).is_none());
-        completed(&ctx, egui::pos2(0.0, 0.0), egui::pos2(5.0, 5.0));
+        completed(&ctx, page_pt(0.0, 0.0), page_pt(5.0, 5.0));
         assert!(take_result(&ctx).is_none());
     }
 

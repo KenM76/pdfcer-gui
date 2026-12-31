@@ -35,7 +35,7 @@ pub fn resize(
     selection: &SelectionState,
     page: usize,
     anchor: (f64, f64),
-    (sx, sy): (f32, f32),
+    (sx, sy): (f64, f64),
     modifiers: pdfcer_gui_base::scaling::Modifiers,
 ) -> Option<Action> {
     let (ids, left_out) = split(selection, page)?;
@@ -49,9 +49,9 @@ pub fn resize(
         page,
         ids,
         anchor,
-        sx: f64::from(sx),
-        sy: f64::from(sy),
-        uniform: (sx - sy).abs() <= f32::EPSILON,
+        sx,
+        sy,
+        uniform: (sx - sy).abs() <= f64::EPSILON,
         modifiers,
         left_out,
     })))

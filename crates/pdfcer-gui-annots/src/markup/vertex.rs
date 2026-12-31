@@ -3,7 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/vertex.md`.
 
-use egui::{Pos2, Ui};
+use egui::Ui;
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
@@ -80,9 +81,9 @@ fn load(ctx: &egui::Context, page_index: usize, kind: MarkupKind) -> VertexRun {
 
 /// Convert one **canvas-space** click into a **PDF user-space** vertex.
 #[must_use]
-pub fn page_point(at: Pos2, page: &Page) -> Option<(f64, f64)> {
+pub fn page_point(at: PagePt, page: &Page) -> Option<(f64, f64)> {
     let p = viewer::canvas_to_pdf_space(at, page)?;
-    Some((f64::from(p.x), f64::from(p.y)))
+    Some(p.tuple())
 }
 
 /// **Where a click or the rubber segment lands**, canvas space: the pointer,
@@ -96,8 +97,8 @@ pub fn aim(
     page_index: usize,
     kind: MarkupKind,
     page: Option<&Page>,
-    at: Pos2,
-) -> Pos2 {
+    at: PagePt,
+) -> PagePt {
     let shift = ctx.input(|i| i.modifiers.shift);
     if !shift {
         return at;
@@ -105,10 +106,9 @@ pub fn aim(
     let last = read(ctx)
         .filter(|r| r.page_index == page_index && r.kind == kind)
         .and_then(|r| r.vertices.last().copied());
-    #[allow(clippy::cast_possible_truncation)]
-    let from = last.zip(page).and_then(|((x, y), page)| {
-        viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)
-    });
+    let from = last
+        .zip(page)
+        .and_then(|((x, y), page)| viewer::pdf_space_to_canvas(page_pt(x, y), page));
     match from {
         Some(from) => pdfcer_gui_base::constrain::direction(ctx, true, from, at),
         None => at,
@@ -161,7 +161,7 @@ pub fn click(
     ctx: &egui::Context,
     kind: MarkupKind,
     page_index: usize,
-    canvas_point: Pos2,
+    canvas_point: PagePt,
     double: bool,
     page: Option<&Page>,
     actions: &mut Vec<Action>,
@@ -356,7 +356,7 @@ pub fn preview(
     page_index: usize,
     kind: MarkupKind,
     map: &PageMapping,
-    pointer: Option<Pos2>,
+    pointer: Option<PagePt>,
     pen: super::pen::Pen,
 ) {
     if !kind.is_vertex() {
@@ -370,19 +370,14 @@ pub fn preview(
     }
     let painter = ui.painter();
     let stroke = egui::Stroke::new(super::pen_px(map, pen), super::pen_color(kind, pen));
-    let screen: Vec<Pos2> = run
+    let mut points: Vec<PagePt> = run
         .vertices
         .iter()
-        .filter_map(|&(x, y)| to_screen(x, y, page, map))
+        .filter_map(|&(x, y)| viewer::pdf_space_to_canvas(page_pt(x, y), page))
         .collect();
     // A vertex the transform could not project is dropped rather than faked, so
     // the count below may be short — which is why the closing segment is taken
-    // from `screen`'s own ends rather than from the run's.
-    for pair in screen.windows(2) {
-        if let [a, b] = pair {
-            painter.line_segment([*a, *b], stroke);
-        }
-    }
+    // from `points`' own ends rather than from the run's.
     // Polygon AND Cloud close; PolyLine does not. The closing segment is the
     // one thing the preview must say that the click run does not, because
     // `/Polygon` closes back to `/Vertices[0]` by specification rather than by
@@ -397,21 +392,29 @@ pub fn preview(
     // be a second rendering path for something the engine bakes an appearance
     // for, and two paths drift. The scallop arrives when the annotation does.
     if matches!(kind, MarkupKind::Polygon | MarkupKind::Cloud)
-        && let (Some(first), Some(last)) = (screen.first(), screen.last())
-        && screen.len() > 2
+        && let (Some(first), Some(last)) = (points.first(), points.last())
+        && points.len() > 2
     {
-        painter.line_segment([*last, *first], stroke);
+        stroke_run(painter, map, &[*last, *first], stroke);
     }
-    if let (Some(last), Some(at)) = (screen.last(), pointer) {
-        painter.line_segment([*last, map.to_screen(at)], stroke);
+    if !points.is_empty() {
+        points.extend(pointer);
     }
+    stroke_run(painter, map, &points, stroke);
 }
 
-/// PDF user space → screen, both hops.
-pub fn to_screen(x: f64, y: f64, page: &Page, map: &PageMapping) -> Option<Pos2> {
-    #[allow(clippy::cast_possible_truncation)]
-    let canvas = viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), page)?;
-    Some(map.to_screen(canvas))
+/// Stroke straight lines from each point to the next.
+pub fn stroke_run(
+    painter: &egui::Painter,
+    map: &PageMapping,
+    points: &[PagePt],
+    stroke: egui::Stroke,
+) {
+    for pair in points.windows(2) {
+        if let Some(line) = map.segment(pair[0], pair[1]) {
+            painter.line_segment(line, stroke);
+        }
+    }
 }
 
 /// Plant a run in memory, for tests in sibling modules.
@@ -445,20 +448,20 @@ mod tests {
     use super::*;
     use crate::markup::testhost::{HOST, arm};
     use pdfcer_model::object::ObjId;
-    use pdfcer_model::page_tree::Rect as PageRect;
+    use pdfcer_model::page_tree::Rect as PdfRect;
 
     /// A minimal upright page, one unit per point.
     fn test_page() -> Page {
         Page::with_boxes(
             ObjId::new(1, 0),
-            PageRect::from_corners(0.0, 0.0, 200.0, 300.0),
-            PageRect::from_corners(0.0, 0.0, 200.0, 300.0),
+            PdfRect::from_corners(0.0, 0.0, 200.0, 300.0),
+            PdfRect::from_corners(0.0, 0.0, 200.0, 300.0),
             0,
         )
     }
 
     /// Click `n` points in a line-ish run on `ctx`, returning the actions raised.
-    fn run_clicks(ctx: &egui::Context, kind: MarkupKind, points: &[(f32, f32)]) -> Vec<Action> {
+    fn run_clicks(ctx: &egui::Context, kind: MarkupKind, points: &[(f64, f64)]) -> Vec<Action> {
         let page = test_page();
         let mut actions = Vec::new();
         for &(x, y) in points {
@@ -467,7 +470,7 @@ mod tests {
                 ctx,
                 kind,
                 0,
-                Pos2::new(x, y),
+                PagePt::new(x, y),
                 false,
                 Some(&page),
                 &mut actions,
@@ -516,7 +519,7 @@ mod tests {
             &ctx,
             MarkupKind::PolyLine,
             0,
-            Pos2::new(60.0, 50.0),
+            PagePt::new(60.0, 50.0),
             true,
             Some(&page),
             &mut actions,
@@ -552,7 +555,7 @@ mod tests {
             &by_click,
             MarkupKind::Polygon,
             0,
-            Pos2::new(50.0, 80.0),
+            PagePt::new(50.0, 80.0),
             true,
             Some(&page),
             &mut click_actions,
@@ -592,7 +595,7 @@ mod tests {
             let ctx = egui::Context::default();
             arm(&ctx, Some(kind));
             assert!(!finishable(HOST, &ctx), "{kind:?}: nothing clicked yet");
-            let points = [(10.0_f32, 10.0_f32), (90.0, 20.0), (50.0, 80.0)];
+            let points = [(10.0_f64, 10.0_f64), (90.0, 20.0), (50.0, 80.0)];
             for (n, &p) in points.iter().enumerate() {
                 let _ = run_clicks(&ctx, kind, &[p]);
                 assert_eq!(
@@ -721,7 +724,7 @@ mod tests {
             &ctx,
             MarkupKind::Polygon,
             0,
-            Pos2::new(40.0, 20.0),
+            PagePt::new(40.0, 20.0),
             true,
             Some(&page),
             &mut actions,
@@ -745,7 +748,7 @@ mod tests {
             &ctx,
             MarkupKind::PolyLine,
             0,
-            Pos2::new(10.0, 10.0),
+            PagePt::new(10.0, 10.0),
             false,
             None,
             &mut actions,

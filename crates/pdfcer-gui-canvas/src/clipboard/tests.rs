@@ -46,7 +46,7 @@ fn a_cut_that_cannot_delete_does_not_copy_either() {
             subtype: "Square".to_owned(),
             locked: false,
         },
-        outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+        outline: PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(10.0, 10.0)),
         oriented: None,
     });
 
@@ -72,6 +72,7 @@ fn a_cut_that_cannot_delete_does_not_copy_either() {
 }
 
 use super::*;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 
 /// The offset is applied on a same-page paste and not on a cross-page one.
 #[test]
@@ -121,7 +122,7 @@ fn with_annot_selected(index: usize) -> pdfcer_gui_base::opendoc::OpenDoc {
             subtype: String::from_utf8_lossy(&annot.subtype).into_owned(),
             locked: false,
         },
-        outline: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(10.0, 10.0)),
+        outline: PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(10.0, 10.0)),
         oriented: None,
     });
     doc

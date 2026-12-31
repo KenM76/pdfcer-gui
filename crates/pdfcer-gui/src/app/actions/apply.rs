@@ -696,7 +696,7 @@ impl PdfcerApp {
             // else, so it routes the way `Vector`, `Dimension` and `Page` do.
             Action::Field(FieldAction::Sign { field, page, rect }) => {
                 self.dialogs
-                    .open_hand_sign(&self.status, &field, page, rect);
+                    .open_hand_sign(&self.status, &field, page, rect.narrowed());
             }
             Action::Field(FieldAction::SignWithId { field }) => {
                 #[cfg(feature = "signing")]
@@ -718,7 +718,7 @@ impl PdfcerApp {
                 doc,
                 &field,
                 page,
-                rect,
+                rect.narrowed(),
                 &signature,
                 placement,
                 &super::signing::HOST,
@@ -1295,7 +1295,7 @@ impl PdfcerApp {
                     self.dialogs.open_model_trust(artwork);
                     return;
                 }
-                match super::models::load_view(doc, &artwork) {
+                match pdfcer_gui_modelfile::assembly::load_view(doc, &artwork) {
                     Ok(model) => {
                         self.dialogs.open_model_view(
                             (doc.path.clone(), doc.serial),

@@ -395,7 +395,7 @@ fn widget_edit_lines(
         ));
     }
     if outcome.opacity_disclosure.is_some() {
-        lines.push(pdfcer_gui_properties::text::panels::widgetturn::opacity_disclosed().to_owned());
+        lines.push(pdfcer_gui_fieldprops::text::panels::widgetturn::opacity_disclosed().to_owned());
     }
     if outcome.foreign_appearance_replaced {
         lines.push(crate::text::forms::field_foreign_appearance_replaced().to_owned());
@@ -640,7 +640,7 @@ pub fn correctable(error: &pdfcer_edit_error::EditError) -> Option<Declined> {
         // | route | the control | reaches this arm |
         // |---|---|---|
         // | `adopt_widget` | `panels::forms::tab_order::register`'s per-widget name box — free text, but the row calls `adopt_preview` every frame and `add_enabled(false, ..)`s the button on any `Err` | no — the button greys while the period is typed |
-        // | `rename_field` | `panels::properties::formfield`'s name box — commit greyed on `validate_partial_name` | no |
+        // | `rename_field` | `pdfcer_gui_fieldprops::formfield`'s name box — commit greyed on `validate_partial_name` | no |
         // | `sign` | no name box at all; the window lists fields that exist, and an existing FQN takes the engine's reuse branch where a period is legitimate | no |
         //
         // Kept rather than deleted because every `no` above is a claim about a

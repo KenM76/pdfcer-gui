@@ -222,8 +222,7 @@ only from the **Node tool**'s click. The general click path still passes
 ### `fn screen_tolerance_to_page`
 
 This is the exact `1 / zoom` distance law
-[`crate::viewer::screen_to_page`] uses, proven zoom-invariant by that
-module's `screen_to_page_distance_scales_as_one_over_zoom` test. A
+`PageMapping::to_page` uses. A
 constant on-screen catch radius therefore maps to a *shrinking*
 page-space tolerance as the operator zooms in, which is what keeps the
 click target feeling identical at every zoom.

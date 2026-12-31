@@ -3,7 +3,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/security.md`.
 
 use crate::app::PdfcerApp;
-use crate::protect::Task;
+use pdfcer_gui_protect::job::Task;
 
 /// Whether `id` is one of the Security commands this module dispatches.
 #[must_use]

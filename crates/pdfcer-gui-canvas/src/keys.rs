@@ -101,7 +101,7 @@ pub(super) struct Keys<'a> {
     /// second place, and two wordings of one fact is how they come to disagree.
     pub annot_delete_refused: bool,
     /// **Whether the document refuses to delete the selected FORM FIELD**, from
-    /// `panels::properties::formfield::refuses_delete`.
+    /// `pdfcer_gui_fieldprops::formfield::refuses_delete`.
     ///
     /// [`Self::annot_delete_refused`]'s twin for rung 0, and it is a separate
     /// field rather than a widening of that one because the two are answers to
@@ -132,7 +132,7 @@ pub(super) struct Keys<'a> {
     /// `bool` rather than the refusal, for [`Self::annot_delete_refused`]'s
     /// reason verbatim: this rung decides only whether to proceed, and the
     /// wording is already on screen in
-    /// `panels::properties::formfield`'s delete row, drawn from the moment the
+    /// `pdfcer_gui_fieldprops::formfield`'s delete row, drawn from the moment the
     /// field was selected — which is the R83 half a keystroke cannot provide,
     /// and which survives the press.
     pub field_delete_refused: bool,

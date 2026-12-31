@@ -8,30 +8,29 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/dragroute.md`.
 
-use egui::Vec2;
-
 use crate::{annotdrag, moving};
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 
 /// The previews one move frame produced — at most one is `Some`.
 #[derive(Default)]
 pub struct Previews {
     /// A content move's canvas-space displacement.
-    pub ghost: Option<Vec2>,
+    pub ghost: Option<PageVec>,
     /// Where a dragged markup would land, in canvas space.
-    pub annot: Option<egui::Rect>,
+    pub annot: Option<PageRect>,
     /// Where every member of a several-item drag would land, in canvas space.
-    pub group: Vec<egui::Rect>,
+    pub group: Vec<PageRect>,
     /// Where a dragged form-field box would land, in canvas space.
     ///
     /// A fourth field rather than sharing [`Self::annot`], even though the
     /// two are the same shape and can never both be `Some`. The painter reads
     /// each independently, and one rectangle whose meaning depends on which
     /// selection is live is a value the paint loop has to interrogate.
-    pub widget: Option<egui::Rect>,
+    pub widget: Option<PageRect>,
     /// **The selection's own geometry at its new position**, in page space
     /// (`OPERATOR_REQUESTS.md` O63).
     ///
@@ -75,7 +74,12 @@ pub struct Frame<'a> {
 ///
 /// See the module header for the ordering and for what the absence of the
 /// third branch cost.
-pub fn moved(frame: &Frame<'_>, delta: Vec2, phase: Phase, actions: &mut Vec<Action>) -> Previews {
+pub fn moved(
+    frame: &Frame<'_>,
+    delta: PageVec,
+    phase: Phase,
+    actions: &mut Vec<Action>,
+) -> Previews {
     let &Frame {
         ctx,
         doc,

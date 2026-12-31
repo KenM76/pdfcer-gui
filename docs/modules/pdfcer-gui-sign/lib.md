@@ -6,7 +6,7 @@ The engine's `pdfcer_sign::sign` (PKCS#12 identity loading, the CAdES
 The window is `pdfcer_gui_signdialog::sign`; this module is everything that can
 be decided **without a `Ui`**: what the document says about itself, what
 may be offered, which identity is loaded, and the atomic write at the end.
-The split is `pdfcer_gui_base::protect`'s and `redact`'s: every rule on this
+The split is `pdfcer_gui_protect::job`'s and `redact`'s: every rule on this
 surface is a rule about the operator's file, and a rule that can only be
 exercised by driving a window gets asserted once, by hand, and then drifts.
 
@@ -151,7 +151,7 @@ a different subsystem from the one under test.
 # 3. Why the session is handed to the verb, and why the file is reopened
 afterwards
 
-The opposite of [`crate::protect`]'s answer, and the asymmetry is the
+The opposite of `pdfcer_gui_protect::job`'s answer, and the asymmetry is the
 engine's rather than a preference here.
 
 `EditSession::sign` takes **`&mut self`** and stages a real, undoable
@@ -221,7 +221,7 @@ alternative is a signed file with no ancestor.
 # 5. THE PASSPHRASE, AND A RULE STRICTER THAN THE ONE BESIDE IT
 
 This module handles a **private key**, and that changes the standard from
-the one [`crate::protect`] works to.
+the one `pdfcer_gui_protect::job` works to.
 
 * The passphrase becomes a [`Secret`] the instant it leaves the text field,
   for `crate::secret`'s reason: `Action` derives `Debug`, this crate traces
@@ -229,7 +229,7 @@ the one [`crate::protect`] works to.
   stderr to a file it keeps as evidence**. A single `{:?}` on the path would
   write it to disk in plain text.
 * ⚠ **No trace line here carries the passphrase's LENGTH either**, and that
-  is a deliberate departure from `protect::prepare`, which traces
+  is a deliberate departure from `pdfcer_gui_protect::job::prepare`, which traces
   `user_chars=` and `owner_chars=`. There, the length plus "is it ASCII" is
   what explains a SASLprep normalisation refusal completely, and a document
   password is the operator's own gate on their own file. Here the secret
@@ -279,7 +279,7 @@ finds.
 
 ### `struct Standing`
 
-[`crate::protect::Standing`]'s twin, and it exists for that type's stated
+`pdfcer_gui_protect::job::Standing`'s twin, and it exists for that type's stated
 reason applied to this surface: a form that opened offering to sign a
 document the engine will refuse has told the operator a falsehood before
 they touched anything.
@@ -460,7 +460,7 @@ never retried without it.
 
 ### `fn write_to`
 
-Temp file, then rename — `crate::protect::Prepared::write_to`'s
+Temp file, then rename — `pdfcer_gui_protect::job::Prepared::write_to`'s
 mechanism, taken deliberately. The destination may be the file the
 operator has open, and a torn write there leaves them with neither the
 signed document nor the one they started with.

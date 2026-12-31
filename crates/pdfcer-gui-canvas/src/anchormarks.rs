@@ -20,6 +20,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/anchormarks.md`.
 
 use egui::{CornerRadius, Painter, Rect, StrokeKind, Visuals, epaint::Stroke};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 
@@ -34,7 +35,7 @@ pub fn draw_anchors(
     painter: &Painter,
     visuals: &Visuals,
     mapping: &PageMapping,
-    points: &[(usize, egui::Pos2)],
+    points: &[(usize, PagePt)],
     selected: &std::collections::BTreeSet<usize>,
 ) {
     // Read by its ROLE NAME, never through `visuals.selection` — that is
@@ -70,7 +71,7 @@ pub fn draw_anchors(
     // one mark, so a dot straddling the edge is still drawn rather than
     // popping in as it crosses.
     let view = painter.clip_rect().expand(ANCHOR_PX);
-    let on_screen: Vec<(usize, egui::Pos2, egui::Pos2)> = points
+    let on_screen: Vec<(usize, PagePt, egui::Pos2)> = points
         .iter()
         .map(|(i, p)| (*i, *p, mapping.to_screen(*p)))
         .filter(|(_, _, at)| view.contains(*at))
@@ -209,8 +210,8 @@ pub const HANDLE_PX: f32 = 7.0;
 pub fn draw_handles(
     painter: &Painter,
     mapping: &PageMapping,
-    handles: &[(usize, pdfcer_vector::Handle, egui::Pos2)],
-    anchors: &[(usize, egui::Pos2)],
+    handles: &[(usize, pdfcer_vector::Handle, PagePt)],
+    anchors: &[(usize, PagePt)],
 ) {
     if handles.is_empty() {
         return;
@@ -224,8 +225,10 @@ pub fn draw_handles(
         let at = mapping.to_screen(*canvas);
         // The tether, drawn FIRST so the marks sit on top of it rather than
         // being crossed by it.
-        if let Some((_, anchor)) = anchors.iter().find(|(i, _)| i == node) {
-            painter.line_segment([mapping.to_screen(*anchor), at], stroke);
+        if let Some((_, anchor)) = anchors.iter().find(|(i, _)| i == node)
+            && let Some(tether) = mapping.segment(*anchor, *canvas)
+        {
+            painter.line_segment(tether, stroke);
         }
         // Hollow, always. A filled circle would read as "selected", and a
         // handle is never selected — it is grabbed and released. The one thing

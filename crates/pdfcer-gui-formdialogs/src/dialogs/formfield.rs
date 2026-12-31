@@ -15,6 +15,7 @@ use crate::text::formfield as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::formdraft::Draft;
 use pdfcer_gui_base::formdraft::NAME_MAX;
+use pdfcer_gui_fieldprops::text::formfield::{check_style_label, mark_label};
 use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
 /// The dialog body's rect, for `ui-verify`.
@@ -704,12 +705,12 @@ fn accept_requested_by_harness() -> bool {
 /// The Mark picker: the style one check box or radio button is drawn with.
 fn mark_row(ui: &mut Ui, style: &mut pdfcer_forms::annot_author::CheckStyle) {
     ui.horizontal(|ui| {
-        ui.label(t::mark_label()).on_hover_text(t::mark_hover());
+        ui.label(mark_label()).on_hover_text(t::mark_hover());
         let combo = egui::ComboBox::from_id_salt(REGION_MARK)
-            .selected_text(t::check_style_label(*style))
+            .selected_text(check_style_label(*style))
             .show_ui(ui, |ui| {
                 for (i, choice) in t::CHECK_STYLES.into_iter().enumerate() {
-                    let entry = ui.selectable_value(style, choice, t::check_style_label(choice));
+                    let entry = ui.selectable_value(style, choice, check_style_label(choice));
                     crate::diag::ui_rect_visible(
                         &format!("{REGION_MARK}.{i}"), // ui-text-exempt: trace region name
                         entry.rect,

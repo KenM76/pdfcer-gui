@@ -110,7 +110,7 @@ which wrote one line to the trace and **said nothing at all to the
 operator** — it words one un-categorised sentence since O116 (2026-09-04),
 which names no cause and so replaces none of these.
 That is the identical shape the forms panel's `deletion_refusal`
-audit found the day before (`pdfcer_gui_properties::formfield`), one
+audit found the day before (`pdfcer_gui_fieldprops::formfield`), one
 annotation kind along, and it was found the same way: by asking what the
 engine offers rather than by re-reading this shell.
 

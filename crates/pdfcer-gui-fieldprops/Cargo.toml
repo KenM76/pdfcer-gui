@@ -1,0 +1,26 @@
+# pdfcer-gui-fieldprops: the Properties panel's form-field sections: a field's
+# name, flags, text, options and scripts, and the box it is drawn in.
+#
+# Depends on base and prefs. Independent of `pdfcer-gui-properties`, which
+# holds the sections for everything else that can be selected.
+[package]
+name = "pdfcer-gui-fieldprops"
+description = "The pdfcer-gui Properties panel's form-field sections."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+egui.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-annot.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

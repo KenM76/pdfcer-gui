@@ -3,8 +3,9 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/fit.md`.
 
-use egui::{Rect, Vec2, vec2};
+use pdfcer_gui_foundation::pagespace::PageRect;
 
+use crate::scrollpos::StripFrame;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewgeometry as geometry;
 
@@ -17,11 +18,11 @@ const RESIZE_FLOOR_PT: f32 = 0.5;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) enum Placed {
     /// Relative to the acting **page**'s rect within the strip.
-    Page(Vec2),
+    Page((f64, f64)),
     /// Relative to the acting page's **row** — the page itself under
     /// `PageDisplay::Single` and `PageDisplay::Continuous`, the whole facing
     /// spread under either facing mode.
-    Row(Vec2),
+    Row((f64, f64)),
 }
 
 /// **Spend a pending fit request and return where the view should go**, as an
@@ -29,21 +30,15 @@ pub(super) enum Placed {
 /// majority of frames where nothing is pending.
 pub(super) fn placement(
     doc: &mut OpenDoc,
-    current_display: (f32, f32),
-    row_rect: Rect,
-    display_size: Vec2,
-    vp: Vec2,
-    // The PREVIOUS frame's geometry — `zoom::last_frame` — which is the
-    // whole "before" state the centre measurement needs: the page-local
-    // offset it settled on, the size the page was drawn at, and the viewport
-    // it was measured against. `None` on the first frame of a document, which
-    // this function declines rather than guesses at. O78.
+    current_rect: PageRect,
+    row_rect: PageRect,
+    strip: &StripFrame,
     before: Option<crate::zoom::CanvasFrame>,
-    // The page being acted on, so a `before` describing a different document
-    // can be declined. See the check below.
-    page_index: usize,
 ) -> Option<Placed> {
-    let row_display = (row_rect.width(), row_rect.height());
+    let row_display = row_rect.size().tuple();
+    let vp = strip.vp.tuple();
+    let view = (strip.vp / 2.0).tuple();
+    let measured = (vp.0 as f32, vp.1 as f32);
     //
     // > *"if the canvas window is resized the pdf should resize to match"*
     //
@@ -139,7 +134,7 @@ pub(super) fn placement(
     // by the **whole** of Δ. Widening a dock threw the operator's position
     // away, and that is the report.
     let changed = doc.view_viewport.is_none_or(|(x, y)| {
-        (x - vp.x).abs() > RESIZE_FLOOR_PT || (y - vp.y).abs() > RESIZE_FLOOR_PT
+        (x - measured.0).abs() > RESIZE_FLOOR_PT || (y - measured.1).abs() > RESIZE_FLOOR_PT
     });
     // Recorded on EVERY frame that clears the floor, whatever this function
     // goes on to decide.
@@ -154,7 +149,7 @@ pub(super) fn placement(
     // would let a 0.3 pt wobble walk the reference one step per frame, which
     // is exactly the creep the floor exists to stop.
     if changed {
-        doc.view_viewport = Some((vp.x, vp.y));
+        doc.view_viewport = Some(measured);
     }
 
     // ---- 1. a pressed fit outranks everything --------------------------
@@ -177,18 +172,19 @@ pub(super) fn placement(
         // before this frame's scroll area is built — and the correct one,
         // because nothing has moved the view since.
         let now = geometry::page_local_offset(
-            (
-                doc.frame.last_scroll_offset.x,
-                doc.frame.last_scroll_offset.y,
-            ),
-            (row_rect.min.x, row_rect.min.y),
-            (display_size.x, display_size.y),
+            doc.frame.last_scroll_offset.tuple(),
+            row_rect.min.tuple(),
+            strip.size.tuple(),
             row_display,
-            (vp.x, vp.y),
-            (doc.pasteboard_overhang.x, doc.pasteboard_overhang.y),
+            vp,
+            strip.overhang.tuple(),
         );
-        let (x, y) = geometry::fit_placement_offset(pinned, now, row_display, (vp.x, vp.y));
-        return Some(Placed::Row(vec2(x, y)));
+        return Some(Placed::Row(geometry::fit_placement_offset(
+            pinned,
+            now,
+            row_display,
+            vp,
+        )));
     }
 
     // ---- 2. a page-display switch snaps back to the middle -------------
@@ -207,13 +203,12 @@ pub(super) fn placement(
     // Because *"show two pages side by side ... should snap back to center"* is
     // a sentence about the spread. See [`Placed`].
     if recentre {
-        let (x, y) = geometry::offset_holding_anchor_at(
+        return Some(Placed::Row(geometry::offset_holding_anchor_at(
             (0.5, 0.5),
-            (vp.x / 2.0, vp.y / 2.0),
+            view,
             row_display,
-            (vp.x, vp.y),
-        );
-        return Some(Placed::Row(vec2(x, y)));
+            vp,
+        )));
     }
 
     // ---- 3. a resize keeps what was in the middle, in the middle -------
@@ -273,19 +268,18 @@ pub(super) fn placement(
     // would otherwise re-centre this document from that one's geometry.
     // Declining loses one frame of centre-preservation; correcting would mean
     // inventing a before-state, which is worse.
-    if before.page != page_index {
+    if before.page != strip.current {
         return None;
     }
     // Measure, then place. The two are exact inverses of each other and are
     // each other's tested pair; see `centred_frac`.
     let frac = geometry::centred_frac(before.offset, before.display, before.outer);
-    let (x, y) = geometry::offset_holding_anchor_at(
+    Some(Placed::Page(geometry::offset_holding_anchor_at(
         frac,
-        (vp.x / 2.0, vp.y / 2.0),
-        current_display,
-        (vp.x, vp.y),
-    );
-    Some(Placed::Page(vec2(x, y)))
+        view,
+        current_rect.size().tuple(),
+        vp,
+    )))
 }
 
 #[cfg(test)]
@@ -294,14 +288,15 @@ mod tests {
     use crate::zoom::CanvasFrame;
     use egui::{Pos2, Rect, vec2};
     use pdfcer_gui_base::canvasmapping::PageMapping;
+    use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_vec};
 
     const FIXTURE: &str = "annots-with-everything.pdf";
 
     /// The offset out of a [`Placed`], for the tests that only care about the
     /// number. Which arm produced it is asserted separately where it matters.
-    fn offset_of(placed: Placed) -> Vec2 {
+    fn offset_of(placed: Placed) -> PageVec {
         match placed {
-            Placed::Page(v) | Placed::Row(v) => v,
+            Placed::Page(v) | Placed::Row(v) => v.into(),
         }
     }
 
@@ -320,9 +315,9 @@ mod tests {
         CanvasFrame {
             map: PageMapping::new(image_rect, extent, zoom),
             extent,
-            display,
-            viewport,
-            outer: viewport,
+            display: (display.0.into(), display.1.into()),
+            viewport: (viewport.0.into(), viewport.1.into()),
+            outer: (viewport.0.into(), viewport.1.into()),
             viewport_rect: Rect::from_min_size(Pos2::new(0.0, 0.0), vec2(viewport.0, viewport.1)),
             offset: (0.0, 0.0),
             page: 0,
@@ -345,17 +340,18 @@ mod tests {
         vp: (f32, f32),
         before: Option<CanvasFrame>,
     ) -> Option<Placed> {
-        let display = vec2(612.0 * zoom, 792.0 * zoom);
-        let rect = Rect::from_min_size(Pos2::ZERO, display);
-        placement(
-            doc,
-            (display.x, display.y),
-            rect,
-            display,
-            vec2(vp.0, vp.1),
-            before,
-            0,
-        )
+        let zoom = f64::from(zoom);
+        let size = page_vec(612.0, 792.0) * zoom;
+        let rect = PageRect::from_min_size(PagePt::ZERO, size);
+        let strip = StripFrame {
+            current: 0,
+            current_min: PagePt::ZERO,
+            size,
+            vp: vec2(vp.0, vp.1).into(),
+            overhang: PageVec::ZERO,
+            zoom,
+        };
+        placement(doc, rect, rect, &strip, before)
     }
 
     /// **The jitter that fed R128.** A viewport that wobbles by less than

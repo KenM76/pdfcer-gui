@@ -3,11 +3,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-forms/canvas/boxes/mod.md`.
 
-use egui::{Pos2, Rect, Vec2};
+use egui::{Rect, Vec2};
 use pdfcer_fonts::vartext::Quadding;
 use pdfcer_forms::forms::{
     AcroForm, ButtonKind, Field, FieldFlags, FieldType, FieldValue, MkColor, Widget,
 };
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_model::object::ObjId;
 use pdfcer_model::page_tree::Page;
 
@@ -229,7 +230,7 @@ pub struct FieldTarget {
     /// clicked without pretending it is a different field.
     pub widget: usize,
     /// Where it is, in canvas space.
-    pub rect: Rect,
+    pub rect: PageRect,
 }
 
 /// Everything one walk of the form produces: the boxes the canvas hit-tests,
@@ -272,7 +273,7 @@ pub struct WidgetBox {
     /// What a click means.
     pub kind: BoxKind,
     /// Where it is, in canvas space.
-    pub rect: Rect,
+    pub rect: PageRect,
     /// The widget's own `/MK` `/BG` as sRGB components in `0.0..=1.0`, or
     /// `None` when the file states no background — see [`editor_fill`], which
     /// is the whole of the rule and carries the reasoning.
@@ -573,7 +574,7 @@ impl<'a> Walk<'a> {
 
 /// Which box a canvas-space point is inside, on `page`.
 #[must_use]
-pub fn hit(boxes: &[WidgetBox], page: usize, point: Pos2) -> Option<&WidgetBox> {
+pub fn hit(boxes: &[WidgetBox], page: usize, point: PagePt) -> Option<&WidgetBox> {
     boxes
         .iter()
         .rfind(|b| b.page == page && b.rect.contains(point))
@@ -581,7 +582,7 @@ pub fn hit(boxes: &[WidgetBox], page: usize, point: Pos2) -> Option<&WidgetBox> 
 
 /// Which **selectable** widget a canvas-space point is inside, on `page`.
 #[must_use]
-pub fn hit_target(targets: &[FieldTarget], page: usize, point: Pos2) -> Option<&FieldTarget> {
+pub fn hit_target(targets: &[FieldTarget], page: usize, point: PagePt) -> Option<&FieldTarget> {
     targets
         .iter()
         .rfind(|t| t.page == page && t.rect.contains(point))
@@ -589,7 +590,7 @@ pub fn hit_target(targets: &[FieldTarget], page: usize, point: Pos2) -> Option<&
 
 /// The editor's rect on screen: the widget's own, grown to [`MIN_EDITOR`].
 #[must_use]
-pub fn editor_rect(map: &PageMapping, canvas: Rect) -> Rect {
+pub fn editor_rect(map: &PageMapping, canvas: PageRect) -> Rect {
     let screen = map.rect_to_screen(canvas);
     let grow = Vec2::new(
         (MIN_EDITOR.x - screen.width()).max(0.0) / 2.0,

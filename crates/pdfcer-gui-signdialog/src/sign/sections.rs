@@ -40,7 +40,7 @@ use super::{
     REGION_PASSPHRASE, REGION_PLACE_BOX, SignDialog, field_region, file_name_of,
 };
 use crate::sign::Destination;
-use crate::text::protect as tp;
+use crate::text::protectdestcopy as tp;
 use crate::text::sign as t;
 
 impl SignDialog {

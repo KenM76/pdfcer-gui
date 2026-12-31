@@ -83,7 +83,7 @@ view**, and are impossible to defer for the same reason:
    the step is asked for: the zoom is an [`Action`], applied after the UI
    is built, and it *clamps*. Recording the inputs and solving next frame
    avoids predicting a clamp we do not control. [`zoom`] owns both ends —
-   which point ([`zoom::anchor_point`]) and when to spend it
+   which point ([`zoom::held_screen_point`]) and when to spend it
    ([`zoom::anchor_step`]).
 
 The third is **`selection`**, which arrived here when seam 1 above was
@@ -110,7 +110,7 @@ the page would visibly lag every window resize.
 page's top-left, not the centre or the cursor"*. The wheel path was fixed
 at S0; Phase 3.1 closes the rest, and the rule that governs all five zoom
 paths (wheel, in, out, actual size, and the two framing commands) lives in
-[`zoom`]'s header and in [`zoom::anchor_point`] — **the pointer when it is
+[`zoom`]'s header and in [`zoom::held_screen_point`] — **the pointer when it is
 over the canvas, the viewport's centre when it is not**. This file no
 longer decides an anchor; it arms one ([`zoom::arm_anchor`]) and consumes
 one ([`zoom::consume_anchor`]).

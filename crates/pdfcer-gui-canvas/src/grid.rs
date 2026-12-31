@@ -69,14 +69,14 @@ fn lines(
         Axis::X => (visible.x_range(), visible.y_range()),
         Axis::Y => (visible.y_range(), visible.x_range()),
     };
-    let from = f64::from(axis.of(map.to_page(axis.point(span.min))));
-    let to = f64::from(axis.of(map.to_page(axis.point(span.max))));
+    let from = axis.page_at(&map, span.min);
+    let to = axis.page_at(&map, span.max);
     if !from.is_finite() || !to.is_finite() || to <= from || ladder.minor <= 0.0 {
         return;
     }
 
     for value in ladder.steps(from, to) {
-        let at = axis.of(map.to_screen(axis.point(value as f32)));
+        let at = axis.of(map.to_screen(axis.point(value)));
         let stroke = if ladder.is_major(value) { major } else { minor };
         match axis {
             Axis::X => painter.vline(at, cross, stroke),

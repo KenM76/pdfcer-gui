@@ -53,9 +53,6 @@ mod bookmarking;
 use pdfcer_gui_annots::markupdest;
 /// The file pickers a placed comment opens on.
 mod commentpick;
-/// Saving an embedded 3D model out to a file, in `pdfcer-gui-attachments`.
-#[cfg(feature = "3d")]
-pub(crate) use pdfcer_gui_attachments::models;
 /// Route a new comment to `pdfcer_gui_annots` or the compare panel's verb.
 mod newcomment;
 /// Insert Image and Stamp, in `pdfcer-gui-objectverbs`.

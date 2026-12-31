@@ -6,11 +6,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/chunks.md`.
 
-use egui::Rect;
-
 use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 /// Whether the chunk boxes are switched on. Memory key.
 ///
@@ -66,7 +65,7 @@ pub fn under(
     doc: &OpenDoc,
     page_index: usize,
     object: TargetId,
-    point: egui::Pos2,
+    point: PagePt,
     tolerance: f64,
 ) -> Option<usize> {
     let provider = doc.page_objects()?;
@@ -81,7 +80,7 @@ pub fn under(
 /// **Which chunks of `object` a released rubber-band takes**, ascending and
 /// unique, in the canvas space [`outlines`] draws in.
 #[must_use]
-pub fn within(doc: &OpenDoc, object: TargetId, band: Rect, crossing: bool) -> Vec<usize> {
+pub fn within(doc: &OpenDoc, object: TargetId, band: PageRect, crossing: bool) -> Vec<usize> {
     let Some(provider) = doc.page_objects() else {
         return Vec::new();
     };
@@ -103,7 +102,7 @@ pub fn within(doc: &OpenDoc, object: TargetId, band: Rect, crossing: bool) -> Ve
 }
 
 /// Whether a band takes one chunk, under the direction rule.
-fn reaches(band: Rect, chunk: Rect, crossing: bool) -> bool {
+fn reaches(band: PageRect, chunk: PageRect, crossing: bool) -> bool {
     if crossing {
         band.intersects(chunk)
     } else {
@@ -134,7 +133,7 @@ pub fn outlines(
     doc: &OpenDoc,
     selection: &SelectionState,
     page_index: usize,
-) -> Result<Vec<Rect>, Declined> {
+) -> Result<Vec<PageRect>, Declined> {
     let entries = selection.entries();
     if entries.is_empty() {
         return Err("nothing-selected");
@@ -148,7 +147,7 @@ pub fn outlines(
     };
     let mut text_objects = 0usize;
     let mut chunks = 0usize;
-    let mut boxes: Vec<Rect> = Vec::new();
+    let mut boxes: Vec<PageRect> = Vec::new();
     for entry in here {
         let count = provider.text_line_count_of(entry.object);
         if count == 0 {
@@ -191,23 +190,24 @@ pub fn outlines(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::page_pt;
 
     /// **A band that clips a chunk takes it only when it is a crossing one.**
     #[test]
     fn only_a_crossing_band_takes_a_chunk_it_merely_clips() {
-        let chunk = Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(300.0, 112.0));
-        let clipping = Rect::from_min_max(egui::pos2(200.0, 90.0), egui::pos2(400.0, 130.0));
+        let chunk = PageRect::from_min_max(page_pt(100.0, 100.0), page_pt(300.0, 112.0));
+        let clipping = PageRect::from_min_max(page_pt(200.0, 90.0), page_pt(400.0, 130.0));
         assert!(reaches(clipping, chunk, true), "a crossing band takes it");
         assert!(
             !reaches(clipping, chunk, false),
             "an enclosing band does not, because it does not surround it"
         );
 
-        let around = Rect::from_min_max(egui::pos2(90.0, 90.0), egui::pos2(400.0, 130.0));
+        let around = PageRect::from_min_max(page_pt(90.0, 90.0), page_pt(400.0, 130.0));
         assert!(reaches(around, chunk, false), "surrounded is taken");
         assert!(reaches(around, chunk, true), "and touched, by both rules");
 
-        let elsewhere = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(50.0, 50.0));
+        let elsewhere = PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(50.0, 50.0));
         assert!(!reaches(elsewhere, chunk, true), "a miss is a miss");
         assert!(!reaches(elsewhere, chunk, false));
     }

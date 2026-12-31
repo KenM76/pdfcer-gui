@@ -34,7 +34,6 @@
 /// exclusive, in both directions.
 #[test]
 fn selecting_an_annotation_and_selecting_content_replace_each_other() {
-    use egui::{Pos2, Rect};
     use pdfcer_gui_base::{
         annotkind::AnnotKind,
         annotselection::{AnnotSelection, AnnotTarget},
@@ -48,7 +47,7 @@ fn selecting_an_annotation_and_selecting_content_replace_each_other() {
             subtype: "Stamp".to_owned(),
             locked: false,
         },
-        outline: Rect::from_min_size(Pos2::ZERO, egui::vec2(20.0, 10.0)),
+        outline: PageRect::from_min_size(PagePt::ZERO, page_vec(20.0, 10.0)),
         oriented: None,
     };
 
@@ -96,7 +95,6 @@ fn selecting_an_annotation_and_selecting_content_replace_each_other() {
 /// `is_empty` answers about **both**, and the Format tab depends on it.
 #[test]
 fn a_selected_annotation_is_not_an_empty_selection() {
-    use egui::{Pos2, Rect};
     use pdfcer_gui_base::{
         annotkind::AnnotKind,
         annotselection::{AnnotSelection, AnnotTarget},
@@ -112,7 +110,7 @@ fn a_selected_annotation_is_not_an_empty_selection() {
             subtype: "Line".to_owned(),
             locked: false,
         },
-        outline: Rect::from_min_size(Pos2::ZERO, egui::vec2(5.0, 5.0)),
+        outline: PageRect::from_min_size(PagePt::ZERO, page_vec(5.0, 5.0)),
         oriented: None,
     });
     assert!(!state.is_empty());
@@ -125,12 +123,12 @@ fn a_selected_annotation_is_not_an_empty_selection() {
 }
 use super::*;
 use crate::targetstub::StubTargets;
-use egui::{Pos2, Rect};
 use pdfcer_gui_base::selectionidentity::{ClickHit, EscapeOutcome, Selection, SelectionLevel};
 use pdfcer_gui_base::selectionstate::SelectionState;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_vec};
 
-fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-    Rect::from_min_size(Pos2::new(x, y), egui::vec2(w, h))
+fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+    PageRect::from_min_size(PagePt::new(x, y), page_vec(w, h))
 }
 
 /// A page with two objects, the first of which has two parts.
@@ -215,17 +213,20 @@ fn navigating_the_view_never_alters_the_selection() {
     let extent = (200.0_f32, 300.0_f32);
     let frame = zoom::CanvasFrame {
         map: PageMapping::new(
-            Rect::from_min_size(Pos2::new(12.0, 7.0), egui::vec2(extent.0, extent.1)),
+            egui::Rect::from_min_size(egui::Pos2::new(12.0, 7.0), egui::vec2(extent.0, extent.1)),
             extent,
             1.0,
         ),
         extent,
-        display: (extent.0, extent.1),
+        display: (extent.0.into(), extent.1.into()),
         viewport: (400.0, 400.0),
         // No scroll bar in a test world, so the outer and inner sizes agree.
         // See `CanvasFrame::outer` for when they do not.
         outer: (400.0, 400.0),
-        viewport_rect: Rect::from_min_size(Pos2::new(10.0, 5.0), egui::vec2(400.0, 400.0)),
+        viewport_rect: egui::Rect::from_min_size(
+            egui::Pos2::new(10.0, 5.0),
+            egui::vec2(400.0, 400.0),
+        ),
         offset: (0.0, 0.0),
         // The single-page world every test in here builds: one page,
         // at the strip origin. See `ZoomAnchor::page`.
@@ -246,21 +247,22 @@ fn navigating_the_view_never_alters_the_selection() {
 
     // An anchored discrete zoom: arm on a page point, step the ladder,
     // solve. This is Ctrl+Plus, end to end, minus the `egui::Context`.
-    let anchor = zoom::hold(
-        pdfcer_gui_base::viewgeometry::frac_of(Pos2::new(50.0, 50.0), extent),
-        &frame,
-    );
+    let held = PagePt::new(50.0, 50.0);
+    let anchor = zoom::hold(held, frame.map.to_screen(held), &frame);
     view.zoom_in(MAX_ZOOM, 1.0);
-    let _ = geometry::zoom_anchor_offset(
-        anchor.offset_before,
-        anchor.display_before,
-        (extent.0 * view.zoom, extent.1 * view.zoom),
-        anchor.viewport,
-        anchor.frac,
+    let _ = crate::geometry_tests::zoom_anchor_offset(
+        frame.offset,
+        frame.display,
+        (
+            f64::from(extent.0 * view.zoom),
+            f64::from(extent.1 * view.zoom),
+        ),
+        frame.viewport,
+        geometry::frac_of(anchor.at, extent),
     );
 
     // A marquee zoom to a region of the page.
-    let region = Rect::from_min_max(Pos2::new(10.0, 10.0), Pos2::new(90.0, 120.0));
+    let region = PageRect::from_min_max(PagePt::new(10.0, 10.0), PagePt::new(90.0, 120.0));
     if let ZoomOutcome::Zoomed { applied, .. } = zoom::plan_framing(
         &frame,
         region,
@@ -311,14 +313,14 @@ fn navigating_the_view_never_alters_the_selection() {
     use pdfcer_gui_base::viewer::strip::Strip;
     use pdfcer_gui_prefs::pagedisplay::PageDisplay;
     use pdfcer_model::object::ObjId;
-    use pdfcer_model::page_tree::{Page, Rect as PageRect};
+    use pdfcer_model::page_tree::{Page, Rect as TreeRect};
 
     let pages: Vec<Page> = (0..4)
         .map(|_| {
             Page::with_boxes(
                 ObjId::new(1, 0),
-                PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
-                PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
+                TreeRect::from_corners(0.0, 0.0, 612.0, 792.0),
+                TreeRect::from_corners(0.0, 0.0, 612.0, 792.0),
                 0,
             )
         })

@@ -1,8 +1,8 @@
 //! # `textselection` — A run of selected page text: its two ends in the text model, the edit epoch it was resolved at, and its highlight geometry.
 
-use egui::Rect;
 use pdfcer_core::text_edit::TextPosition;
 use pdfcer_forms::annot_author::Quad;
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 /// **A range of characters on one page, and everything derived from it.**
 #[derive(Debug, Clone, PartialEq)]
@@ -34,7 +34,7 @@ pub struct TextSelection {
     /// One box per line rather than one per glyph — a hundred adjacent
     /// rectangles paint as one band anyway, and merging them is what lets a
     /// selection over a paragraph cost four boxes instead of four hundred.
-    pub quads: Vec<Rect>,
+    pub quads: Vec<PageRect>,
     /// **The same boxes, in PDF user space** — ready to become a text
     /// markup's `/QuadPoints`.
     ///
@@ -69,7 +69,7 @@ impl TextSelection {
         anchor: TextPosition,
         focus: TextPosition,
         epoch: u64,
-        quads: Vec<Rect>,
+        quads: Vec<PageRect>,
         page_quads: Vec<Quad>,
         text: String,
     ) -> Self {
@@ -115,7 +115,7 @@ impl TextSelection {
 
     /// The quads to paint on `page`, or nothing at all.
     #[must_use]
-    pub fn highlights(&self, page: usize, epoch: u64) -> &[Rect] {
+    pub fn highlights(&self, page: usize, epoch: u64) -> &[PageRect] {
         if self.page == page && self.live(epoch) {
             &self.quads
         } else {
@@ -138,7 +138,7 @@ impl TextSelection {
     /// matching page-space quad with each. Answers how many were dropped, or
     /// `None` when the two lists are not parallel and nothing was touched.
     /// `text` is left whole: it is what a copy of the sweep would carry.
-    pub fn retain_lines(&mut self, keep: impl Fn(&Rect) -> bool) -> Option<usize> {
+    pub fn retain_lines(&mut self, keep: impl Fn(&PageRect) -> bool) -> Option<usize> {
         if self.quads.len() != self.page_quads.len() {
             return None;
         }

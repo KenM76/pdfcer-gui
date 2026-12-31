@@ -3,6 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/marquee.md`.
 
+use pdfcer_gui_foundation::pagespace::PageRect;
 use pdfcer_vector::{FormMarquee, MarqueeMode};
 
 use pdfcer_gui_base::canvastarget::TargetId;
@@ -108,7 +109,7 @@ pub const fn mode(shift: bool, ctrl: bool) -> Combine {
 pub struct Band {
     /// The rectangle swept, in **canvas** space — the space the chunk boxes
     /// and `CanvasTargetProvider::bounds` are already in.
-    pub rect: egui::Rect,
+    pub rect: PageRect,
     /// Right to left, so the band takes whatever it **touches**. Left to right
     /// encloses. See this function's own header for the operator's report.
     pub crossing: bool,
@@ -222,7 +223,7 @@ fn combined(held: &[usize], reached: &[usize], combine: Combine) -> Vec<usize> {
 pub fn select(
     targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     page_index: usize,
-    rect: egui::Rect,
+    rect: PageRect,
     crossing: bool,
     shift: bool,
     selection: &mut pdfcer_gui_base::selectionstate::SelectionState,
@@ -242,7 +243,7 @@ pub fn select(
 pub fn select_with(
     targets: Option<&dyn pdfcer_gui_base::canvastarget::CanvasTargetProvider>,
     page_index: usize,
-    rect: egui::Rect,
+    rect: PageRect,
     crossing: bool,
     combine: Combine,
     selection: &mut pdfcer_gui_base::selectionstate::SelectionState,

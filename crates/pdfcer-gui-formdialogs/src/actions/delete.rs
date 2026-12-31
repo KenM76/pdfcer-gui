@@ -188,7 +188,7 @@ fn commit_fields(
         said.push(crate::text::forms::form_fields_actions_orphaned(orphaned));
     }
     if !folded {
-        said.push(pdfcer_gui_properties::text::markup::deleted_not_one_undo().to_owned());
+        said.push(pdfcer_gui_base::text::markup::deleted_not_one_undo().to_owned());
     }
     Ok(said)
 }

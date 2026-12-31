@@ -19,7 +19,7 @@ pub fn set(doc: &mut FieldDoc<'_>, field: &str, edit: ScriptEdit) {
             ScriptEdit::Calculate(h) => session.forms_mut().set_field_calculation(field, h),
         }?;
         trace(&change);
-        Ok::<_, pdfcer_edit_error::EditError>(pdfcer_gui_properties::text::fieldscripts::changed(
+        Ok::<_, pdfcer_edit_error::EditError>(pdfcer_gui_fieldprops::text::fieldscripts::changed(
             &change,
         ))
     });

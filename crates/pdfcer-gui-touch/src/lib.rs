@@ -2,7 +2,7 @@
 //!
 //! Reading a mouse or finger pan off egui's input, a finger's touch slop, axis
 //! lock and fling, and the offset range that holds the pages in view and
-//! centres them on an axis they fit. Depends on egui alone; `pdfcer-gui` calls
+//! centres them on an axis they fit. Depends on egui and the page types alone; `pdfcer-gui` calls
 //! it from the canvas's offset decision and hands back its own geometry.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-touch/lib.md`.

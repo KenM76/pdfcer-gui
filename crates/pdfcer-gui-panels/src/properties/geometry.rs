@@ -304,7 +304,7 @@ pub fn plan(draft: &GeometryDraft, bounds: Bounds) -> Plan {
                 x: draft.x,
                 y: draft.y,
             },
-            (sx as f32, sy as f32),
+            (sx, sy),
         )),
     }
 }
@@ -315,7 +315,7 @@ pub struct Plan {
     /// `(dx, dy)` in PDF points, when the position changed.
     pub translate: Option<(f64, f64)>,
     /// `(pivot, (sx, sy))`, when the size changed.
-    pub scale: Option<(Point, (f32, f32))>,
+    pub scale: Option<(Point, (f64, f64))>,
 }
 
 impl Plan {
@@ -947,8 +947,8 @@ mod tests {
         let (pivot, (csx, csy)) = content.scale.expect("a scale");
         let (anchor, (asx, asy)) = annot.resize.expect("a resize");
         assert!((pivot.x - anchor.0).abs() < 1e-9 && (pivot.y - anchor.1).abs() < 1e-9);
-        assert!((f64::from(csx) - asx).abs() < 1e-6);
-        assert!((f64::from(csy) - asy).abs() < 1e-6);
+        assert!((csx - asx).abs() < 1e-6);
+        assert!((csy - asy).abs() < 1e-6);
     }
 
     /// A collapse is refused before it can reach `move_nodes`.

@@ -13,7 +13,7 @@ rather than changing the one on screen.
 
 `OPERATOR_REQUESTS.md` **O119**: *"yes add encryption and permissions"*.
 `file.encrypt` and `file.permissions` open one window
-([`crate::dialogs::protect`]) with two starting points.
+(`pdfcer_gui_protect::dialog`) with two starting points.
 
 # Why this is a module and not arms in [`super`]
 
@@ -108,7 +108,7 @@ outside exactly like a command nobody wired.
 
 The two commands differ in exactly one value — the [`Task`] — and
 everything else about them is one implementation, which is the whole
-argument `crate::protect::Task`'s own doc makes: two windows would put
+argument `pdfcer_gui_protect::job::Task`'s own doc makes: two windows would put
 the password fields, the destination choice, the disclosures and the
 atomic write in two files, and the second copy is where a disclosure
 goes missing.

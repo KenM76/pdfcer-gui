@@ -16,7 +16,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_model::document::EncryptedRefusal;
 use pdfcer_sign::sign::apply::MdpPermission;
 
-use crate::text::protect as tp;
+use crate::text::protectdestcopy as tp;
 use crate::text::sign as t;
 use pdfcer_gui_base::sign::{Authored, Identity, IdentityFailure, Placement, Refusal, Standing};
 
@@ -110,7 +110,7 @@ enum Phase {
         /// Where the operator put it.
         path: PathBuf,
         /// Whether that path was the document that is open. Carried rather
-        /// than re-derived, exactly as [`crate::protect`] carries it:
+        /// than re-derived, exactly as `pdfcer_gui_protect::job` carries it:
         /// the sentence must describe **what happened**.
         replaced: bool,
         /// The engine's own account of what it wrote.

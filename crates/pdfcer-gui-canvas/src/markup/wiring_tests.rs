@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::tool::CanvasTool;
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 #[test]
 fn highlighter_draws_its_shape_and_other_tools_are_untouched() {
@@ -64,7 +64,7 @@ fn a_click_with_a_markup_tool_armed_stays_a_click() {
     let out = gestures.update(
         PointerFrame {
             clicked: true,
-            pos: Some(Pos2::new(150.0, 150.0)),
+            pos: Some(PagePt::new(150.0, 150.0)),
             ..PointerFrame::default()
         },
         PressMeaning::dragging(DragKind::Markup(MarkupKind::Rectangle)),

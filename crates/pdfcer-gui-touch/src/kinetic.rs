@@ -276,7 +276,7 @@ fn spline(speed: f64) -> (f64, f64) {
 /// may move only back toward it, so a view left there by another gesture
 /// never jumps under the finger.
 #[must_use]
-pub fn confine(current: f32, proposed: f32, lo: f32, hi: f32) -> f32 {
+pub fn confine(current: f64, proposed: f64, lo: f64, hi: f64) -> f64 {
     if hi <= lo {
         return lo;
     }

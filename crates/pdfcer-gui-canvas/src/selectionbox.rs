@@ -1,7 +1,8 @@
 //! The selection box the canvas drew this pass, for a layer drawn after it
 //! (the Align panel's handles) to place itself against.
 
-use egui::{Context, Id, Painter, Pos2, Rect};
+use egui::{Context, Id, Painter, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
 
@@ -29,7 +30,10 @@ pub fn publish(painter: &Painter, mapping: &PageMapping, selection: Rect) {
     let drawn = DrawnBox {
         selection,
         clip: painter.clip_rect(),
-        unit: mapping.rect_to_screen(Rect::from_min_max(Pos2::ZERO, Pos2::new(SPAN, SPAN))),
+        unit: mapping.rect_to_screen(PageRect::from_min_max(
+            PagePt::ZERO,
+            page_pt(f64::from(SPAN), f64::from(SPAN)),
+        )),
         pass: ctx.cumulative_pass_nr(),
     };
     ctx.data_mut(|d| d.insert_temp(key(), drawn));

@@ -81,7 +81,7 @@ gets one answer rather than a function plus a condition beside it.
 
 Asking the **`Context`** — i.e. the whole window — *"did the primary button
 go down this frame?"* and then mapping `press_origin()` through the page's
-affine transform is what produces that. [`crate::viewer::screen_to_page`] is
+affine transform is what produces that. `PageMapping::to_page` is
 unbounded and unclamped, so **any** screen point converts to a valid page
 coordinate: a press on a `TextEdit` in the right dock resolves to real page
 content and replaces the selection the operator was editing the properties

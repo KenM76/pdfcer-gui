@@ -10,11 +10,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/place.md`.
 
-use egui::Pos2;
-
 use super::{Anchor, Draft, Refusal, TextEditKind, abandon, commit_into, read, store};
 use pdfcer_core::text_edit::{BlockRecognitionOptions, EditableTextModel};
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// Everything resolving a click needs, gathered by the caller so this module
 /// reads no globals.
@@ -26,7 +25,7 @@ pub struct Click<'a> {
     /// Which verb is armed.
     pub kind: TextEditKind,
     /// Where, in canvas space.
-    pub canvas_point: Pos2,
+    pub canvas_point: PagePt,
     /// Whether an image is under the click — with no text on the page, a
     /// click on one refuses as [`Refusal::PictureOfText`].
     pub on_image: bool,
@@ -131,10 +130,7 @@ fn anchor_of(click: &Click<'_>) -> Result<Anchor, Refusal> {
                 .ok_or(Refusal::NoText)?;
             let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(click.canvas_point, page)
                 .ok_or(Refusal::NoText)?;
-            Anchor::Origin {
-                x: f64::from(pdf.x),
-                y: f64::from(pdf.y),
-            }
+            Anchor::Origin { x: pdf.x, y: pdf.y }
         }
         //
         //
@@ -172,10 +168,7 @@ fn anchor_of(click: &Click<'_>) -> Result<Anchor, Refusal> {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     "text-edit-became-add reason=no-run-under-the-click".to_owned()
                 });
-                Anchor::Origin {
-                    x: f64::from(pdf.x),
-                    y: f64::from(pdf.y),
-                }
+                Anchor::Origin { x: pdf.x, y: pdf.y }
             }
             Err(other) => return Err(other),
         },
@@ -229,7 +222,7 @@ pub fn begin_box(
     ctx: &egui::Context,
     page_index: usize,
     kind: TextEditKind,
-    from: egui::Pos2,
+    from: PagePt,
     (a, b): ((f64, f64), (f64, f64)),
 ) {
     /// The smallest box, in PDF points, that is worth typing into.
@@ -285,7 +278,7 @@ pub fn begin_box(
 
 /// Whether a page run lies under `canvas_point` on `page_index`, by the
 /// engine's `hit_test` (one line-height of reach).
-pub fn run_under(doc: &OpenDoc, page_index: usize, canvas_point: Pos2) -> bool {
+pub fn run_under(doc: &OpenDoc, page_index: usize, canvas_point: PagePt) -> bool {
     let (Some(page), Some(text)) = (doc.pages.get(page_index), doc.page_text()) else {
         return false;
     };
@@ -293,7 +286,7 @@ pub fn run_under(doc: &OpenDoc, page_index: usize, canvas_point: Pos2) -> bool {
         return false;
     };
     EditableTextModel::recognize(&text, &BlockRecognitionOptions::default())
-        .hit_test(f64::from(pdf.x), f64::from(pdf.y))
+        .hit_test(pdf.x, pdf.y)
         .is_some()
 }
 
@@ -307,7 +300,7 @@ fn has_no_anchor(c: &Click<'_>, run: usize) -> Option<bool> {
 fn click_point(c: &Click<'_>) -> Option<(f64, f64)> {
     let page = c.doc.pages.get(c.page_index)?;
     let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(c.canvas_point, page)?;
-    Some((f64::from(pdf.x), f64::from(pdf.y)))
+    Some((pdf.x, pdf.y))
 }
 
 /// **Which character boundary a click landed on, inside `run`**: the
@@ -319,7 +312,7 @@ fn caret_index_at(c: &Click<'_>, run: usize) -> Option<usize> {
     let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(c.canvas_point, page)?;
     let text = c.doc.page_text()?;
     let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-    let pos = model.hit_test(f64::from(pdf.x), f64::from(pdf.y))?;
+    let pos = model.hit_test(pdf.x, pdf.y)?;
     let line = &text.runs.get(run)?.text;
     (pos.run == run && line.is_char_boundary(pos.byte_offset))
         .then(|| line[..pos.byte_offset].chars().count())
@@ -332,9 +325,7 @@ fn resolve_run(c: &Click<'_>) -> Result<Anchor, Refusal> {
         .ok_or(Refusal::NoText)?;
     let text = c.doc.page_text().ok_or(Refusal::NoText)?;
     let model = EditableTextModel::recognize(&text, &BlockRecognitionOptions::default());
-    let pos = model
-        .hit_test(f64::from(pdf.x), f64::from(pdf.y))
-        .ok_or(Refusal::NoRun)?;
+    let pos = model.hit_test(pdf.x, pdf.y).ok_or(Refusal::NoRun)?;
     //
     // The old code read: *if the caret's visual line begins and ends in
     // different runs, `return Err(Refusal::SpansRuns)`* — on the argument that

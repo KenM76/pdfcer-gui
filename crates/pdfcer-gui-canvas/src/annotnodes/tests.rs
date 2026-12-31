@@ -25,6 +25,7 @@ use super::*;
 use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec};
 use pdfcer_gui_base::annotselection::{AnnotSelection, AnnotTarget};
 use pdfcer_gui_base::text::markup::NodeEditRefusal as R;
+use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
 
 /// A real document with one markup annotation authored into it, and a selection
 /// naming it.
@@ -59,7 +60,7 @@ fn select(doc: &pdfcer_gui_base::opendoc::OpenDoc, id: ObjId, locked: bool) -> S
             subtype,
             locked,
         },
-        outline: egui::Rect::from_min_size(egui::pos2(10.0, 20.0), egui::vec2(40.0, 30.0)),
+        outline: PageRect::from_min_size(page_pt(10.0, 20.0), page_vec(40.0, 30.0)),
         oriented: None,
     });
     state

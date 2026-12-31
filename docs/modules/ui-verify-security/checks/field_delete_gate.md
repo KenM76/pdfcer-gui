@@ -84,7 +84,7 @@ Three of this check's assertions are that something is **not** there:
 `crate::checks`' rule 4 forbids treating an absence as evidence unless the
 thing that would have produced it has been shown to be working.
 
-All three are admissible for one reason: `pdfcer_gui_properties::formfield`
+All three are admissible for one reason: `pdfcer_gui_fieldprops::formfield`
 writes its `form-field-gates` census line on **every frame the section
 runs**, refused or not. The check reads that line first — which proves the
 section drew and both gates were asked — and only then reads the regions.

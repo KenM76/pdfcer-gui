@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 90 crate(s)
+- **MIT License** — used by 93 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7092,6 +7092,7 @@ Used by:
 - [pdfcer-gui-deskew 0.1.0](https://crates.io/crates/pdfcer-gui-deskew)
 - [pdfcer-gui-docprops 0.1.0](https://crates.io/crates/pdfcer-gui-docprops)
 - [pdfcer-gui-export 0.1.0](https://crates.io/crates/pdfcer-gui-export)
+- [pdfcer-gui-fieldprops 0.1.0](https://crates.io/crates/pdfcer-gui-fieldprops)
 - [pdfcer-gui-filedialog 0.1.0](https://crates.io/crates/pdfcer-gui-filedialog)
 - [pdfcer-gui-files 0.1.0](https://crates.io/crates/pdfcer-gui-files)
 - [pdfcer-gui-find 0.1.0](https://crates.io/crates/pdfcer-gui-find)
@@ -7104,6 +7105,7 @@ Used by:
 - [pdfcer-gui-icons 0.1.0](https://crates.io/crates/pdfcer-gui-icons)
 - [pdfcer-gui-layers 0.1.0](https://crates.io/crates/pdfcer-gui-layers)
 - [pdfcer-gui-measure 0.1.0](https://crates.io/crates/pdfcer-gui-measure)
+- [pdfcer-gui-modelfile 0.1.0](https://crates.io/crates/pdfcer-gui-modelfile)
 - [pdfcer-gui-moves 0.1.0](https://crates.io/crates/pdfcer-gui-moves)
 - [pdfcer-gui-objects 0.1.0](https://crates.io/crates/pdfcer-gui-objects)
 - [pdfcer-gui-objectverbs 0.1.0](https://crates.io/crates/pdfcer-gui-objectverbs)
@@ -7122,6 +7124,7 @@ Used by:
 - [pdfcer-gui-printlayout 0.1.0](https://crates.io/crates/pdfcer-gui-printlayout)
 - [pdfcer-gui-privacy 0.1.0](https://crates.io/crates/pdfcer-gui-privacy)
 - [pdfcer-gui-properties 0.1.0](https://crates.io/crates/pdfcer-gui-properties)
+- [pdfcer-gui-protect 0.1.0](https://crates.io/crates/pdfcer-gui-protect)
 - [pdfcer-gui-readmode 0.1.0](https://crates.io/crates/pdfcer-gui-readmode)
 - [pdfcer-gui-redact 0.1.0](https://crates.io/crates/pdfcer-gui-redact)
 - [pdfcer-gui-rulers 0.1.0](https://crates.io/crates/pdfcer-gui-rulers)

@@ -4,7 +4,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/destscroll.md`.
 
-use egui::Vec2;
+use pdfcer_gui_foundation::pagespace::{PageVec, page_pt, page_vec};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewgeometry as geometry;
@@ -16,10 +16,10 @@ pub const DEST_GRACE_FRAMES: u8 = 4;
 
 /// Paper left between the destination point and the corner of the view. The
 /// same constant a fit is framed with, so "against the edge" means one thing.
-pub const DEST_EDGE_MARGIN: f32 = crate::CANVAS_MARGIN;
+pub const DEST_EDGE_MARGIN: f64 = crate::CANVAS_MARGIN as f64;
 
 /// How clear of the viewport edge a point must be to count as already visible.
-const VISIBLE_CLEARANCE: f32 = DEST_EDGE_MARGIN;
+const VISIBLE_CLEARANCE: f64 = DEST_EDGE_MARGIN;
 
 use pdfcer_gui_base::scrolltarget::DestScroll;
 
@@ -30,16 +30,10 @@ pub fn fracs_for(
     left: Option<f64>,
     top: Option<f64>,
     page: &pdfcer_model::page_tree::Page,
-) -> Option<(Option<f32>, Option<f32>)> {
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "page coordinates are bounded by the media box; f32 is the canvas's own precision" // ui-text-exempt: clippy lint justification, never displayed
-    )]
-    let (l, t) = (left.unwrap_or(0.0) as f32, top.unwrap_or(0.0) as f32);
-    let at = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(l, t), page)?;
-    // Ten points: large enough not to decide on rounding noise, small enough to
-    // stay inside any real media box.
-    let along_x = pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(l + 10.0, t), page)?;
+) -> Option<(Option<f64>, Option<f64>)> {
+    let at = page_pt(left.unwrap_or(0.0), top.unwrap_or(0.0));
+    let along_x = pdfcer_gui_base::viewer::pdf_space_to_canvas(at + page_vec(10.0, 0.0), page)?;
+    let at = pdfcer_gui_base::viewer::pdf_space_to_canvas(at, page)?;
     let pdf_x_drives_canvas_x = (along_x.x - at.x).abs() >= (along_x.y - at.y).abs();
 
     // Against the page EXTENT rather than its drawn size, which is what makes
@@ -56,7 +50,7 @@ pub fn fracs_for(
 
 /// O200's second clause: does this axis already show the point?
 #[must_use]
-pub fn axis_stays_where_it_is(point: f32, current: f32, viewport: f32) -> bool {
+pub fn axis_stays_where_it_is(point: f64, current: f64, viewport: f64) -> bool {
     if !point.is_finite() || !current.is_finite() || !viewport.is_finite() {
         // Nothing can be asserted from a meaningless geometry, and not moving
         // is the answer that cannot be wrong.
@@ -69,7 +63,7 @@ pub fn axis_stays_where_it_is(point: f32, current: f32, viewport: f32) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Solved {
     /// The content-space offset the scroll area should be forced to.
-    pub offset: Vec2,
+    pub offset: PageVec,
     /// The horizontal axis was held rather than moved.
     pub keep_x: bool,
     /// The vertical axis was held rather than moved.
@@ -81,10 +75,10 @@ pub struct Solved {
 #[must_use]
 pub fn solve(
     pending: &DestScroll,
-    point: Vec2,
-    want: Vec2,
-    current: Vec2,
-    viewport: (f32, f32),
+    point: PageVec,
+    want: PageVec,
+    current: PageVec,
+    viewport: (f64, f64),
 ) -> Solved {
     let keep_x =
         pending.frac_x.is_none() || axis_stays_where_it_is(point.x, pending.origin_x, viewport.0);
@@ -96,7 +90,7 @@ pub fn solve(
         pending.origin_x
     };
     Solved {
-        offset: Vec2::new(
+        offset: PageVec::new(
             if keep_x { hold_x } else { want.x },
             if keep_y { current.y } else { want.y },
         ),
@@ -107,7 +101,7 @@ pub fn solve(
 
 /// One axis's fraction for the trace, spelling a null axis with §12.3.2.2's own
 /// word rather than a Rust `Option`'s Debug form.
-fn frac_field(frac: Option<f32>) -> String {
+fn frac_field(frac: Option<f64>) -> String {
     // ui-text-exempt: diagnostic trace field, never displayed in the UI
     frac.map_or_else(|| "null".to_owned(), |f| format!("{f:.4}"))
 }
@@ -116,11 +110,11 @@ fn frac_field(frac: Option<f32>) -> String {
 /// the view, or `None` to leave the scroll area alone.
 pub fn take_dest_scroll_offset(
     doc: &mut OpenDoc,
-    display: (f32, f32),
-    viewport: (f32, f32),
-    current: Vec2,
-    to_strip: &dyn Fn((f32, f32)) -> Vec2,
-) -> Option<Vec2> {
+    display: (f64, f64),
+    viewport: (f64, f64),
+    current: PageVec,
+    to_strip: &dyn Fn((f64, f64)) -> PageVec,
+) -> Option<PageVec> {
     let pending = doc.dest_scroll?;
     if pending.page != doc.view.page_index {
         if pending.waited >= DEST_GRACE_FRAMES {
@@ -227,7 +221,7 @@ mod tests {
 
     /// A destination at `frac`, with the operator's horizontal position at
     /// `origin_x`.
-    fn parked(frac_x: Option<f32>, frac_y: Option<f32>, origin_x: f32) -> DestScroll {
+    fn parked(frac_x: Option<f64>, frac_y: Option<f64>, origin_x: f64) -> DestScroll {
         DestScroll {
             page: 2,
             frac_x,
@@ -239,17 +233,17 @@ mod tests {
 
     /// The viewport, and four positions chosen so that every axis's two
     /// outcomes are distinguishable from each other and from the inputs.
-    const VP: (f32, f32) = (800.0, 600.0);
+    const VP: (f64, f64) = (800.0, 600.0);
     /// Where the view is sitting this frame — on a cross-page destination this
     /// is already the strip's horizontal centring of the new page, which is
     /// what makes it the WRONG number to hold the horizontal at.
-    const CURRENT: Vec2 = Vec2::new(300.0, 900.0);
+    const CURRENT: PageVec = PageVec::new(300.0, 900.0);
     /// Where the operator was looking when they clicked.
-    const ORIGIN_X: f32 = 120.0;
+    const ORIGIN_X: f64 = 120.0;
     /// The offset that would put the destination at the top-left corner.
-    const POINT: Vec2 = Vec2::new(400.0, 5_000.0);
+    const POINT: PageVec = PageVec::new(400.0, 5_000.0);
     /// The offset that puts it one margin in from that corner.
-    const WANT: Vec2 = Vec2::new(384.0, 4_984.0);
+    const WANT: PageVec = PageVec::new(384.0, 4_984.0);
 
     /// **D47 / O200's first clause, in the only place it can be asserted
     /// without a window.** A point destination produces an OFFSET and nothing
@@ -305,7 +299,7 @@ mod tests {
         // far off the right of it.
         let solved = solve(
             &parked(Some(0.5), Some(0.5), ORIGIN_X),
-            Vec2::new(2_000.0, POINT.y),
+            PageVec::new(2_000.0, POINT.y),
             WANT,
             CURRENT,
             VP,
@@ -343,7 +337,7 @@ mod tests {
         // 900..1,500 — and it still moves, because only the horizontal asks.
         let near = solve(
             &parked(Some(0.5), Some(0.5), ORIGIN_X),
-            Vec2::new(POINT.x, 1_000.0),
+            PageVec::new(POINT.x, 1_000.0),
             WANT,
             CURRENT,
             VP,
@@ -358,8 +352,8 @@ mod tests {
     /// A geometry that means nothing must not move the view.
     #[test]
     fn a_non_finite_geometry_holds_the_axis_still() {
-        assert!(axis_stays_where_it_is(f32::NAN, 100.0, 800.0));
-        assert!(axis_stays_where_it_is(500.0, f32::NAN, 800.0));
-        assert!(axis_stays_where_it_is(500.0, 100.0, f32::INFINITY));
+        assert!(axis_stays_where_it_is(f64::NAN, 100.0, 800.0));
+        assert!(axis_stays_where_it_is(500.0, f64::NAN, 800.0));
+        assert!(axis_stays_where_it_is(500.0, 100.0, f64::INFINITY));
     }
 }

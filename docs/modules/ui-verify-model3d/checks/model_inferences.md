@@ -30,7 +30,7 @@ at least 1, and the last `model-view-rendered` line to count at least three
 
 # Falsified
 
-Plumbing `overridden: 0` into `actions::models::assemble` in place of the
+Plumbing `overridden: 0` into `pdfcer_gui_modelfile::assembly::assemble` in place of the
 engine's count fails step 2. The best-fit check pointed at `overridden.prc`
 (`best-fit=0`) fails step 2. Rendering through `render_coloured`, which draws no
 texture, fails the texture check at `hues=0`.

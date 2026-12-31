@@ -105,7 +105,7 @@ fn delete(status: &Status, caps: Capabilities, id: &str, actions: &mut Vec<Actio
         author_markup: caps.author_markup,
         selected_field: doc.selected_field.as_ref(),
         field_set: &doc.field_set,
-        field_refused: pdfcer_gui_properties::formfield::refuses_delete(doc),
+        field_refused: pdfcer_gui_fieldprops::formfield::refuses_delete(doc),
         annot_refused: pdfcer_gui_properties::annotdelete::refuses(doc, &doc.selection),
         selection: &doc.selection,
     };

@@ -1,6 +1,5 @@
 //! # `panels::align::commit` — canvas moves as one engine edit
 
-use egui::Vec2;
 use pdfcer_gui_align::pdfcer_align::{Move, Placement};
 use pdfcer_model::page_tree::Page;
 use pdfcer_vector::{Matrix, Point as PagePoint};
@@ -25,8 +24,7 @@ pub(super) fn page_move(m: Move, sheet: &Page) -> Option<(f64, f64)> {
     if is_still(m) {
         return None;
     }
-    #[allow(clippy::cast_possible_truncation)] // canvas space is f32
-    let delta = Vec2::new(m.dx as f32, m.dy as f32);
+    let delta = pdfcer_gui_foundation::pagespace::page_vec(m.dx, m.dy);
     let d = pdfcer_gui_canvas::moving::page_delta(delta, sheet)?;
     Some((d.dx, d.dy))
 }

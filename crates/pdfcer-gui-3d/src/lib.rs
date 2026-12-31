@@ -5,13 +5,10 @@
 //! the actions it returns. See `DESIGNS.md`, Stage 4.
 
 pub mod animate;
-pub mod assembly;
 pub mod bindings;
 pub mod drone;
 pub mod figure;
 pub mod gimbal;
-/// glTF models converted to PRC for Insert 3D model.
-pub mod gltf;
 pub mod gpu_lens;
 pub mod gpu_uniforms;
 pub mod model3d;

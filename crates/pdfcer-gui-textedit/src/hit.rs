@@ -11,6 +11,7 @@
 use std::sync::Arc;
 
 use egui::{Galley, Pos2, Rect};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 
 /// Where the layout is parked between the frame that draws it and the frame
 /// that hit-tests it.
@@ -39,7 +40,7 @@ pub struct Layout {
     /// callers live in different coordinate spaces and neither has the other's
     /// map to hand at the moment it asks. Publishing both puts the one
     /// conversion in the one place that owns the map.
-    pub body_canvas: Rect,
+    pub body_canvas: PageRect,
     /// How a screen point inside the box becomes a character index.
     pub caret: Caret,
 }
@@ -134,7 +135,7 @@ pub fn owns_screen(ctx: &egui::Context, screen: Pos2) -> bool {
 
 /// [`owns_screen`] for a caller that only has a canvas-space point.
 #[must_use]
-pub fn owns_canvas(ctx: &egui::Context, canvas: Pos2) -> bool {
+pub fn owns_canvas(ctx: &egui::Context, canvas: PagePt) -> bool {
     super::read(ctx).is_some() && read(ctx).is_some_and(|l| l.body_canvas.contains(canvas))
 }
 
@@ -146,7 +147,7 @@ mod tests {
     fn layout(stops: &[Pos2], body: Rect) -> Layout {
         Layout {
             body,
-            body_canvas: body,
+            body_canvas: body.into(),
             caret: Caret::Stops(stops.to_vec()),
         }
     }

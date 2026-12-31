@@ -420,7 +420,8 @@ mod tests {
                     // session. The alternative is to ask the engine and get a
                     // second, differently-worded refusal for a question already
                     // answered — see the comment at the call.
-                    || name.contains("/protect/")
+                    || name.contains("pdfcer-gui-protect/src/job")
+                    || name.contains("pdfcer-gui-protect/src/dialog/")
                 {
                     continue;
                 }

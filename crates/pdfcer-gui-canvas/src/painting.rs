@@ -4,6 +4,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/painting.md`.
 
 use egui::{Rect, Ui};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt, page_vec};
 
 use super::{grid, guides, ocrlayer, overlay, pageboxes};
 use crate::tool::CanvasTool;
@@ -25,9 +26,9 @@ pub(super) struct Frame<'a> {
     /// The selection as it stands **after** the gesture was applied.
     pub selection: &'a SelectionState,
     /// The rubber-band, if one is in flight.
-    pub marquee: Option<Rect>,
+    pub marquee: Option<PageRect>,
     /// The move ghost's canvas-space displacement, if a move would commit.
-    pub ghost: Option<egui::Vec2>,
+    pub ghost: Option<PageVec>,
     /// **The selection's own geometry at its new position**, in page space
     /// (`OPERATOR_REQUESTS.md` O63).
     ///
@@ -48,7 +49,7 @@ pub(super) struct Frame<'a> {
     /// handle sitting still while the operator dragged it, which is the "the
     /// gesture does nothing" symptom this project keeps finding, in its most
     /// literal form.
-    pub handle_drag: Option<(usize, pdfcer_vector::Handle, egui::Pos2)>,
+    pub handle_drag: Option<(usize, pdfcer_vector::Handle, PagePt)>,
     /// Where a dragged markup annotation would land, in canvas space.
     ///
     /// Separate from [`Self::ghost`] even though both are one rectangle's
@@ -57,11 +58,11 @@ pub(super) struct Frame<'a> {
     /// that has no content outlines at all. They can never both be `Some`, and
     /// sharing the field would make the painter's question — *which kind of
     /// thing is this about?* — answerable only by re-inspecting the selection.
-    pub annot_ghost: Option<egui::Rect>,
+    pub annot_ghost: Option<PageRect>,
     /// One ghost per member of a group drag, in canvas space.
-    pub group: &'a [egui::Rect],
+    pub group: &'a [PageRect],
     /// The resize ghost's grip and factors, if a resize would commit.
-    pub resize_ghost: Option<(handles::Grip, (f32, f32))>,
+    pub resize_ghost: Option<(handles::Grip, (f64, f64))>,
     /// A ce dimension being dragged to a new placement, as the **page-space**
     /// segments it would be drawn as on release.
     ///
@@ -113,7 +114,7 @@ pub(super) struct Frame<'a> {
     /// commit — the same honesty contract the move and resize ghosts are held
     /// to. A preview of a gesture that will be refused is *"a lie with a low
     /// alpha"*.
-    pub rotate_ghost: Option<f32>,
+    pub rotate_ghost: Option<f64>,
     /// The markup band, if one would commit.
     pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
     /// The lines a text-following highlight would cover, in canvas space.
@@ -123,9 +124,9 @@ pub(super) struct Frame<'a> {
     /// which on every frame. Folding them into one value would mean the painter
     /// asking *"is this two points or a list?"* — a question the type can
     /// answer for free.
-    pub text_marks: Option<Vec<egui::Rect>>,
+    pub text_marks: Option<Vec<PageRect>>,
     /// The freehand trail, already simplified, in canvas space.
-    pub ink_trail: Option<Vec<egui::Pos2>>,
+    pub ink_trail: Option<Vec<PagePt>>,
     /// The armed tool — read by the previews that draw whenever a tool is
     /// armed rather than only during a gesture.
     pub active_tool: CanvasTool,
@@ -383,7 +384,7 @@ pub(super) fn draw(
     // directly. `widgetdrag::grab_box` is the function `pressing::grabbable`
     // asks for the drag's own bounds, so the preview and the commit measure one
     // rectangle — H7, on this surface as on the other three.
-    let widget_ghost = crate::widgetdrag::grab_box(&ctx, doc, map);
+    let widget_ghost = crate::widgetdrag::grab_box(&ctx, doc);
     if let Some((grip, factors)) = resize_ghost
         && let Some(bounds) = overlay::ghost_box(map, selection, widget_ghost)
     {
@@ -398,7 +399,7 @@ pub(super) fn draw(
             // here would preview a shape growing away from the operator's hand
             // and then commit one growing towards it, so the object would jump
             // by its own size on release.
-            grip.pivot(bounds),
+            crate::resizing::pivot(grip, bounds),
             factors,
         );
     }
@@ -417,13 +418,14 @@ pub(super) fn draw(
     // and the painter above ask. One box; the preview, the pivot and the commit
     // cannot disagree about where the centre is.
     if let Some(radians) = f.rotate_ghost
-        && let Some(bounds) = offer.bounds
+        && let Some(bounds) = crate::pressing::page_bounds(&ctx, doc, map, selection)
     {
-        let centre = bounds.pivot(pdfcer_gui_base::handles::Grip::Rotate);
+        let centre = bounds.center();
         match widget_ghost.and(pdfcer_gui_forms::canvas::widgetturn::target(&ctx, doc)) {
             Some(target) => overlay::draw_widget_turn_ghost(
                 &painter,
-                &pdfcer_gui_forms::canvas::widgetturn::ghost_box(&target, map, bounds.bounds()),
+                map,
+                pdfcer_gui_forms::canvas::widgetturn::ghost_box(&target, bounds),
                 centre,
                 radians,
             ),
@@ -574,7 +576,7 @@ pub(super) fn draw(
                 // exactly one place, and a stroke width is a coordinate —
                 // asking the mapping to convert a length is the same act as
                 // asking it to convert a point.
-                zoom: map.page_vec_to_screen(egui::vec2(1.0, 0.0)).x.abs(),
+                zoom: map.page_vec_to_screen(page_vec(1.0, 0.0)).x.abs(),
                 // Read from the SAME field the render request reads
                 // (`app::state::renderreq`, O137), so the preview and the page
                 // underneath it can never disagree about whether this document
@@ -621,13 +623,9 @@ pub(super) fn draw(
             egui_shell::theme::Theme::canvas_selection_ink(ui.ctx()),
         );
         for (a, b) in segments {
-            let (Some(sa), Some(sb)) = (
-                pdfcer_gui_measure::measure::page_to_screen(*a, page, map),
-                pdfcer_gui_measure::measure::page_to_screen(*b, page, map),
-            ) else {
-                continue;
-            };
-            painter.line_segment([sa, sb], stroke);
+            if let Some(line) = pdfcer_gui_measure::measure::line_to_screen(*a, *b, page, map) {
+                painter.line_segment(line, stroke);
+            }
         }
     }
     // …and the snap marker for that corner, over the preview it belongs to.
@@ -863,7 +861,7 @@ fn draw_anchors(
     map: &PageMapping,
     selection: &SelectionState,
     page_index: usize,
-    drag: Option<(usize, pdfcer_vector::Handle, egui::Pos2)>,
+    drag: Option<(usize, pdfcer_vector::Handle, PagePt)>,
     tool: crate::tool::CanvasTool,
 ) {
     use pdfcer_gui_base::selectionidentity::SelectionLevel;
@@ -1075,10 +1073,10 @@ fn draw_anchors(
         };
         pdfcer_gui_base::editdisclosure::record_note(doc.edit_epoch, note);
     }
-    let points: Vec<(usize, egui::Pos2)> = anchors
+    let points: Vec<(usize, PagePt)> = anchors
         .into_iter()
         .filter_map(|(index, p)| {
-            pdfcer_gui_base::viewer::pdf_space_to_canvas(egui::pos2(p.x as f32, p.y as f32), page)
+            pdfcer_gui_base::viewer::pdf_space_to_canvas(page_pt(p.x, p.y), page)
                 .map(|c| (index, c))
         })
         .collect();

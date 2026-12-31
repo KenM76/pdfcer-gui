@@ -10,6 +10,7 @@
 use pdfcer_forms::formclip::{
     FieldClip, FieldClipSet, FieldCopyNaming, FieldPastePolicy, FieldSetPastePolicy, PasteTooltip,
 };
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::page_tree::Rect;
 
 use pdfcer_gui_base::fieldaction::FieldAction;
@@ -155,7 +156,7 @@ pub fn paste(
     // never drawn. `OPERATOR_REQUESTS.md` O73; resolved once by
     // `pdfcer_gui_clipverbs::clipboard::paste` so all three paste kinds land in the
     // same place for the same reason.
-    target: Option<egui::Pos2>,
+    target: Option<PagePt>,
 ) -> Result<FieldAction, Refusal> {
     let Some(ClippedFields {
         fields: mut all,
@@ -387,7 +388,7 @@ fn placed_rect(
     source: Rect,
     from_page: usize,
     to_page: usize,
-    target: Option<egui::Pos2>,
+    target: Option<PagePt>,
     d: f64,
 ) -> Rect {
     // **The pointer wins where there is one** — `OPERATOR_REQUESTS.md`
@@ -400,8 +401,8 @@ fn placed_rect(
     // nothing about pointing at a spot asks for it to change.
     let (dx, dy) = match target {
         Some(t) => (
-            f64::from(t.x) - (source.llx + source.urx) / 2.0,
-            f64::from(t.y) - (source.lly + source.ury) / 2.0,
+            t.x - (source.llx + source.urx) / 2.0,
+            t.y - (source.lly + source.ury) / 2.0,
         ),
         // The two older rules, unchanged, as the fallback: a different page
         // lands in place so a field copied to sheet 12 is where it was on
@@ -524,7 +525,7 @@ mod tests {
             urx: 260.0,
             ury: 220.0,
         };
-        let target = egui::pos2(500.0, 700.0);
+        let target = pdfcer_gui_foundation::pagespace::page_pt(500.0, 700.0);
         for (from, to, label) in [(3usize, 3usize, "same page"), (3, 11, "cross page")] {
             let out = placed_rect(src, from, to, Some(target), 10.0);
             let (cx, cy) = ((out.llx + out.urx) / 2.0, (out.lly + out.ury) / 2.0);
@@ -587,7 +588,7 @@ mod tests {
             .expect("read")
             .bbox()
             .expect("a box");
-        let target = Some(egui::pos2(500.0, 500.0));
+        let target = Some(pdfcer_gui_foundation::pagespace::page_pt(500.0, 500.0));
         let action = paste_set(0, set, PasteAs::NewField, |b| {
             let at = placed_rect(b, 0, 0, target, 10.0);
             (at.llx, at.lly)

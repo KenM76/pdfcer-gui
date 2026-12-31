@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/ink.md`.
 
-use egui::Pos2;
+use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind};
@@ -25,7 +25,7 @@ pub const SIMPLIFY_TOLERANCE_PTS: f32 = (super::PEN_WIDTH_PTS as f32) / 4.0;
 struct Trail {
     /// Every distinct position the pointer has been at, in order, including the
     /// press origin as the first entry.
-    points: Vec<Pos2>,
+    points: Vec<PagePt>,
 }
 
 /// Read the trail without creating one.
@@ -62,9 +62,9 @@ pub struct Stroke<'a> {
     /// Where the button went down, in canvas space. Seeded as the trail's first
     /// point; see [`drag`]'s section on why it is appended rather than used as
     /// an anchor.
-    pub from: Pos2,
+    pub from: PagePt,
     /// Where the pointer is now, in canvas space.
-    pub to: Pos2,
+    pub to: PagePt,
     /// Draw the trail, or commit the stroke.
     pub phase: Phase,
     /// The page the stroke is authored onto.
@@ -79,7 +79,7 @@ pub fn drag(
     pen: super::pen::Pen,
     stroke: Stroke<'_>,
     actions: &mut Vec<Action>,
-) -> Option<Vec<Pos2>> {
+) -> Option<Vec<PagePt>> {
     let Stroke {
         ctx,
         kind,
@@ -112,7 +112,7 @@ pub fn drag(
     // Read here rather than inside `simplify`, so that function stays a pure
     // `(points, tolerance)` and its measurement tests can sweep the tolerance
     // without constructing a pen.
-    let kept = simplify(&trail.points, pen.simplify_tolerance_pts());
+    let kept = simplify(&trail.points, f64::from(pen.simplify_tolerance_pts()));
     store(ctx, trail);
 
     if phase == Phase::InFlight {
@@ -133,7 +133,7 @@ fn commit(
     kind: MarkupKind,
     page_index: usize,
     page: Option<&Page>,
-    kept: &[Pos2],
+    kept: &[PagePt],
     raw: usize,
     actions: &mut Vec<Action>,
 ) {
@@ -179,7 +179,7 @@ fn commit(
 pub fn draw_preview(
     painter: &egui::Painter,
     map: &PageMapping,
-    trail: &[Pos2],
+    trail: &[PagePt],
     pen: super::pen::Pen,
 ) {
     if trail.len() < 2 {
@@ -190,13 +190,13 @@ pub fn draw_preview(
         super::pen_px(map, pen),
         super::pen_color(MarkupKind::Ink, pen),
     );
-    let screen: Vec<Pos2> = trail.iter().map(|p| map.to_screen(*p)).collect();
+    let screen: Vec<egui::Pos2> = trail.iter().map(|p| map.to_screen(*p)).collect();
     painter.add(egui::Shape::line(screen, stroke));
 }
 
 /// **Ramer–Douglas–Peucker**, iteratively.
 #[must_use]
-fn simplify(points: &[Pos2], tolerance: f32) -> Vec<Pos2> {
+fn simplify(points: &[PagePt], tolerance: f64) -> Vec<PagePt> {
     // `is_nan()` beside `<= 0.0` rather than `!(tolerance > 0.0)`, which says the
     // same thing and which clippy refuses on a partially ordered type. A NaN
     // tolerance would make every comparison below false and silently keep every
@@ -212,7 +212,7 @@ fn simplify(points: &[Pos2], tolerance: f32) -> Vec<Pos2> {
         if last <= first + 1 {
             continue;
         }
-        let (mut worst, mut worst_at) = (0.0_f32, first);
+        let (mut worst, mut worst_at) = (0.0_f64, first);
         for (i, p) in points.iter().enumerate().take(last).skip(first + 1) {
             let d = distance_to_segment(*p, points[first], points[last]);
             if d > worst {
@@ -234,7 +234,7 @@ fn simplify(points: &[Pos2], tolerance: f32) -> Vec<Pos2> {
 }
 
 /// Perpendicular distance from `p` to the segment `a`–`b`.
-fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
+fn distance_to_segment(p: PagePt, a: PagePt, b: PagePt) -> f64 {
     let ab = b - a;
     let len2 = ab.length_sq();
     if len2 <= 0.0 || len2.is_nan() {
@@ -248,14 +248,16 @@ fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 mod tests {
     use super::*;
 
+    const TOLERANCE: f64 = SIMPLIFY_TOLERANCE_PTS as f64;
+
     /// A trail shaped like a hand-drawn stroke: a sweeping arc with two
     /// lateral disturbances on it, sampled at 60 Hz for four seconds.
-    fn hand_drawn_trail(n: usize) -> Vec<Pos2> {
+    fn hand_drawn_trail(n: usize) -> Vec<PagePt> {
         (0..n)
             .map(|i| {
                 #[allow(clippy::cast_precision_loss)]
-                let t = i as f32 / (n as f32 - 1.0);
-                let angle = t * std::f32::consts::PI * 0.75;
+                let t = i as f64 / (n as f64 - 1.0);
+                let angle = t * std::f64::consts::PI * 0.75;
                 let (x, y) = (200.0 + 160.0 * angle.cos(), 200.0 + 160.0 * angle.sin());
                 // The slow wander, across the direction of travel.
                 let wander = (t * 47.0).sin() * 1.2;
@@ -265,7 +267,7 @@ mod tests {
                 #[allow(clippy::cast_precision_loss)]
                 let hashed = ((i as u32).wrapping_mul(2_654_435_761) >> 8) % 601;
                 #[allow(clippy::cast_precision_loss)]
-                let jitter = (hashed as f32 / 1000.0) - 0.3;
+                let jitter = (hashed as f64 / 1000.0) - 0.3;
                 // Applied along the RADIAL direction, which for a circular arc
                 // is the normal — i.e. across the direction of travel. The first
                 // version of this fixture used `(sin, -cos)`, which is the
@@ -275,7 +277,7 @@ mod tests {
                 // measurement is only worth quoting because that was caught by
                 // computing the retention independently and finding it too good.
                 let off = wander + jitter;
-                Pos2::new(x + off * angle.cos(), y + off * angle.sin())
+                PagePt::new(x + off * angle.cos(), y + off * angle.sin())
             })
             .collect()
     }
@@ -288,7 +290,7 @@ mod tests {
         assert_eq!(trail.len(), 240, "the fixture is 4 s at 60 Hz");
 
         let mut previous = usize::MAX;
-        for tolerance in [0.125_f32, 0.25, 0.5, 1.0, 2.0] {
+        for tolerance in [0.125_f64, 0.25, 0.5, 1.0, 2.0] {
             let kept = simplify(&trail, tolerance);
             // Property 1: every dropped point lay within `tolerance` of the
             // polyline that replaced it. Measured against the SIMPLIFIED
@@ -298,9 +300,9 @@ mod tests {
                 .map(|p| {
                     kept.windows(2)
                         .map(|w| distance_to_segment(*p, w[0], w[1]))
-                        .fold(f32::INFINITY, f32::min)
+                        .fold(f64::INFINITY, f64::min)
                 })
-                .fold(0.0_f32, f32::max);
+                .fold(0.0_f64, f64::max);
             assert!(
                 worst <= tolerance + 1e-3,
                 "tolerance {tolerance}: a point lay {worst} from the simplified polyline, \
@@ -325,7 +327,7 @@ mod tests {
                 kept.len(),
                 trail.len()
             );
-            if (tolerance - SIMPLIFY_TOLERANCE_PTS).abs() < 1e-6 {
+            if (tolerance - TOLERANCE).abs() < 1e-6 {
                 // The shipped value. Asserted as a band rather than an exact
                 // count: the figure quoted in section 3.3 is what this fixture
                 // produces, and a fixture-sensitive equality would fail on a
@@ -355,7 +357,7 @@ mod tests {
         }
         // The ends always survive: a stroke that lost its first or last point
         // would start or stop somewhere the operator did not.
-        let kept = simplify(&trail, SIMPLIFY_TOLERANCE_PTS);
+        let kept = simplify(&trail, TOLERANCE);
         assert_eq!(kept.first(), trail.first());
         assert_eq!(kept.last(), trail.last());
     }
@@ -365,12 +367,14 @@ mod tests {
     /// all.
     #[test]
     fn a_straight_run_collapses_and_a_zero_tolerance_keeps_everything() {
-        let straight: Vec<Pos2> = (0..50).map(|i| Pos2::new(i as f32 * 3.0, 100.0)).collect();
-        assert_eq!(simplify(&straight, SIMPLIFY_TOLERANCE_PTS).len(), 2);
+        let straight: Vec<PagePt> = (0..50)
+            .map(|i| PagePt::new(i as f64 * 3.0, 100.0))
+            .collect();
+        assert_eq!(simplify(&straight, TOLERANCE).len(), 2);
         assert_eq!(simplify(&straight, 0.0).len(), 50);
         assert_eq!(simplify(&straight, -1.0).len(), 50);
         // Fewer than three points has nothing to remove.
-        let two = vec![Pos2::ZERO, Pos2::new(10.0, 10.0)];
+        let two = vec![PagePt::ZERO, PagePt::new(10.0, 10.0)];
         assert_eq!(simplify(&two, 100.0), two);
     }
 
@@ -379,20 +383,20 @@ mod tests {
     #[test]
     fn a_hairpin_keeps_its_apex_where_an_infinite_line_would_lose_it() {
         let hairpin = vec![
-            Pos2::new(0.0, 0.0),
-            Pos2::new(50.0, 0.0),
-            Pos2::new(100.0, 0.0),
-            Pos2::new(50.0, 0.0),
-            Pos2::new(0.0, 0.0),
+            PagePt::new(0.0, 0.0),
+            PagePt::new(50.0, 0.0),
+            PagePt::new(100.0, 0.0),
+            PagePt::new(50.0, 0.0),
+            PagePt::new(0.0, 0.0),
         ];
-        let kept = simplify(&hairpin, SIMPLIFY_TOLERANCE_PTS);
+        let kept = simplify(&hairpin, TOLERANCE);
         assert!(
-            kept.contains(&Pos2::new(100.0, 0.0)),
+            kept.contains(&PagePt::new(100.0, 0.0)),
             "the fold's apex was deleted: {kept:?}"
         );
         // …and the distance function is why.
-        let apex = Pos2::new(100.0, 0.0);
-        let (a, b) = (Pos2::ZERO, Pos2::ZERO);
+        let apex = PagePt::new(100.0, 0.0);
+        let (a, b) = (PagePt::ZERO, PagePt::ZERO);
         assert!(distance_to_segment(apex, a, b) > 99.0);
     }
 
@@ -401,7 +405,7 @@ mod tests {
     fn a_stationary_pointer_contributes_one_point() {
         let ctx = egui::Context::default();
         let mut actions = Vec::new();
-        let at = Pos2::new(40.0, 40.0);
+        let at = PagePt::new(40.0, 40.0);
         for _ in 0..50 {
             let _ = drag(
                 crate::markup::pen::Pen::default(),
@@ -438,8 +442,8 @@ mod tests {
                 Stroke {
                     ctx: &ctx,
                     kind: MarkupKind::Ink,
-                    from: Pos2::ZERO,
-                    to: Pos2::new(step as f32 * 10.0, 5.0),
+                    from: PagePt::ZERO,
+                    to: PagePt::new(step as f64 * 10.0, 5.0),
                     phase: Phase::InFlight,
                     page_index: 0,
                     page: None,
@@ -464,8 +468,8 @@ mod tests {
             Stroke {
                 ctx: &ctx,
                 kind: MarkupKind::Ink,
-                from: Pos2::ZERO,
-                to: Pos2::new(9.0, 9.0),
+                from: PagePt::ZERO,
+                to: PagePt::new(9.0, 9.0),
                 phase: Phase::InFlight,
                 page_index: 0,
                 page: None,
@@ -495,8 +499,8 @@ mod tests {
                     Stroke {
                         ctx: &ctx,
                         kind,
-                        from: Pos2::ZERO,
-                        to: Pos2::new(10.0, 10.0),
+                        from: PagePt::ZERO,
+                        to: PagePt::new(10.0, 10.0),
                         phase: Phase::InFlight,
                         page_index: 0,
                         page: None,
@@ -545,7 +549,7 @@ mod tests {
         );
         assert_eq!(
             previewed,
-            simplify(&raw, SIMPLIFY_TOLERANCE_PTS),
+            simplify(&raw, TOLERANCE),
             "the preview must be the exact polyline the release authors"
         );
     }
@@ -578,8 +582,8 @@ mod tests {
                 ..Pen::default()
             };
             #[allow(clippy::cast_possible_truncation)]
-            let half_width = (width as f32) / 2.0;
-            let tolerance = pen.simplify_tolerance_pts();
+            let half_width = width / 2.0;
+            let tolerance = f64::from(pen.simplify_tolerance_pts());
             assert!(
                 (tolerance - half_width / 2.0).abs() < 1e-6,
                 "at a {width} pt pen the tolerance is {tolerance} pt but the \
@@ -602,8 +606,8 @@ mod tests {
                     ..Pen::default()
                 };
                 #[allow(clippy::cast_possible_truncation)]
-                let half_width = (width as f32) / 2.0;
-                let tolerance = pen.simplify_tolerance_pts();
+                let half_width = width / 2.0;
+                let tolerance = f64::from(pen.simplify_tolerance_pts());
                 assert!(
                     (0.0..=half_width + 1e-6).contains(&tolerance),
                     "detail {detail} at {width} pt gives {tolerance} pt, outside 0..={half_width}"

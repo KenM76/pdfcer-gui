@@ -11,6 +11,7 @@ use egui::{Align, Layout, Pos2, Rect, Stroke, Ui, UiBuilder, pos2, vec2};
 use pdfcer_dimension::{
     DEFAULT_GROUP_ID, DimensionModel, NumberFormat, ScaleState, Unit, format_measurement_on,
 };
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::page_tree::Page;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -341,14 +342,23 @@ pub enum Axis {
 impl Axis {
     /// A point whose component on this axis is `value` and whose other
     /// component is zero.
-    pub fn point(self, value: f32) -> Pos2 {
+    pub fn point(self, value: f64) -> PagePt {
         match self {
-            Axis::X => pos2(value, 0.0),
-            Axis::Y => pos2(0.0, value),
+            Axis::X => page_pt(value, 0.0),
+            Axis::Y => page_pt(0.0, value),
         }
     }
 
-    /// The component of a screen point that this axis controls.
+    /// The page coordinate under the screen coordinate `at` along this axis.
+    pub fn page_at(self, map: &PageMapping, at: f32) -> f64 {
+        match self {
+            Axis::X => map.to_page(pos2(at, 0.0)).x,
+            Axis::Y => map.to_page(pos2(0.0, at)).y,
+        }
+    }
+
+    /// This axis's component of a screen point.
+    #[must_use]
     pub fn of(self, p: Pos2) -> f32 {
         match self {
             Axis::X => p.x,
@@ -479,8 +489,8 @@ fn ticks(
     // The gutter's two ends, in canvas units. Through the mapping, so the only
     // arithmetic here is on values the one screen ⟷ canvas conversion
     // produced.
-    let from = f64::from(axis.of(map.to_page(axis.point(span.min))));
-    let to = f64::from(axis.of(map.to_page(axis.point(span.max))));
+    let from = axis.page_at(&map, span.min);
+    let to = axis.page_at(&map, span.max);
     if !from.is_finite() || !to.is_finite() || to <= from || ladder.minor <= 0.0 {
         return;
     }
@@ -492,7 +502,7 @@ fn ticks(
 
     for step in ladder.steps(from, to) {
         let value = step;
-        let at = axis.of(map.to_screen(axis.point(value as f32)));
+        let at = axis.of(map.to_screen(axis.point(value)));
         let major = ladder.is_major(value);
         let (length, stroke) = if major {
             (MAJOR_TICK_PTS, major_stroke)

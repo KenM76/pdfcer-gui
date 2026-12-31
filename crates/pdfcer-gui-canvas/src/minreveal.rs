@@ -7,7 +7,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/minreveal.md`.
 
-use egui::Vec2;
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec, page_vec};
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewgeometry as geometry;
@@ -17,7 +17,7 @@ use pdfcer_gui_base::viewgeometry as geometry;
 pub const REVEAL_GRACE_FRAMES: u8 = crate::destscroll::DEST_GRACE_FRAMES;
 
 /// Paper left between the revealed rectangle and the edge of the view.
-pub const REVEAL_MARGIN: f32 = crate::CANVAS_MARGIN;
+pub const REVEAL_MARGIN: f64 = crate::CANVAS_MARGIN as f64;
 
 use pdfcer_gui_base::scrolltarget::MinReveal;
 
@@ -25,9 +25,9 @@ use pdfcer_gui_base::scrolltarget::MinReveal;
 /// [`MinReveal`] carries.
 #[must_use]
 pub fn fracs_for_canvas_rect(
-    rect: egui::Rect,
+    rect: PageRect,
     page: &pdfcer_model::page_tree::Page,
-) -> ((f32, f32), (f32, f32)) {
+) -> ((f64, f64), (f64, f64)) {
     let extent = pdfcer_gui_base::viewer::page_extent_pts(page);
     (
         pdfcer_gui_base::viewgeometry::frac_of(rect.min, extent),
@@ -43,7 +43,7 @@ pub fn park(doc: &mut OpenDoc, reveal: MinReveal) {
 /// What one axis should do about a rectangle that spans `[lo, hi]` along the
 /// scroll content while the view sits at `current` and is `viewport` long.
 #[must_use]
-pub fn solve_axis(lo: f32, hi: f32, current: f32, viewport: f32, margin: f32) -> Option<f32> {
+pub fn solve_axis(lo: f64, hi: f64, current: f64, viewport: f64, margin: f64) -> Option<f64> {
     if !lo.is_finite() || !hi.is_finite() || !current.is_finite() || !viewport.is_finite() {
         // Nothing can be asserted from a meaningless geometry, and not moving
         // is the answer that cannot be wrong.
@@ -66,11 +66,11 @@ pub fn solve_axis(lo: f32, hi: f32, current: f32, viewport: f32, margin: f32) ->
 /// Spend a parked reveal, if this frame is drawing the page it names.
 pub fn take_reveal_offset(
     doc: &mut OpenDoc,
-    display: (f32, f32),
-    viewport: (f32, f32),
-    current: Vec2,
-    to_strip: &dyn Fn((f32, f32)) -> Vec2,
-) -> Option<Vec2> {
+    display: (f64, f64),
+    viewport: (f64, f64),
+    current: PageVec,
+    to_strip: &dyn Fn((f64, f64)) -> PageVec,
+) -> Option<PageVec> {
     let pending = doc.min_reveal?;
     if pending.page != doc.view.page_index {
         if pending.waited >= REVEAL_GRACE_FRAMES {
@@ -92,7 +92,7 @@ pub fn take_reveal_offset(
     }
     doc.min_reveal = None;
 
-    let corner = |frac: (f32, f32)| {
+    let corner = |frac: (f64, f64)| {
         to_strip(geometry::offset_holding_anchor_at(
             frac,
             (0.0, 0.0),
@@ -129,7 +129,7 @@ pub fn take_reveal_offset(
     if x.is_none() && y.is_none() {
         return None;
     }
-    Some(egui::vec2(x.unwrap_or(current.x), y.unwrap_or(current.y)))
+    Some(page_vec(x.unwrap_or(current.x), y.unwrap_or(current.y)))
 }
 
 #[cfg(test)]
@@ -137,9 +137,9 @@ mod tests {
     use super::*;
 
     /// A viewport 800 long sitting at 100 therefore shows content 100..=900.
-    const VIEWPORT: f32 = 800.0;
-    const AT: f32 = 100.0;
-    const MARGIN: f32 = 20.0;
+    const VIEWPORT: f64 = 800.0;
+    const AT: f64 = 100.0;
+    const MARGIN: f64 = 20.0;
 
     /// O204's whole point: the common case is the next field on the same
     /// screen, and the answer there is *do not move*.
@@ -171,7 +171,7 @@ mod tests {
     #[test]
     fn a_rectangle_below_the_fold_moves_by_the_minimum() {
         let moved = solve_axis(1000.0, 1040.0, AT, VIEWPORT, MARGIN).expect("must move");
-        assert!((moved - (1040.0 + MARGIN - VIEWPORT)).abs() < f32::EPSILON);
+        assert!((moved - (1040.0 + MARGIN - VIEWPORT)).abs() < f64::EPSILON);
         // And having moved there, the same rectangle is now satisfied.
         assert_eq!(solve_axis(1000.0, 1040.0, moved, VIEWPORT, MARGIN), None);
     }
@@ -198,9 +198,9 @@ mod tests {
     /// Not moving is the answer that cannot be wrong.
     #[test]
     fn a_meaningless_geometry_moves_nothing() {
-        assert_eq!(solve_axis(f32::NAN, 60.0, AT, VIEWPORT, MARGIN), None);
-        assert_eq!(solve_axis(10.0, f32::INFINITY, AT, VIEWPORT, MARGIN), None);
-        assert_eq!(solve_axis(10.0, 60.0, f32::NAN, VIEWPORT, MARGIN), None);
-        assert_eq!(solve_axis(10.0, 60.0, AT, f32::NAN, MARGIN), None);
+        assert_eq!(solve_axis(f64::NAN, 60.0, AT, VIEWPORT, MARGIN), None);
+        assert_eq!(solve_axis(10.0, f64::INFINITY, AT, VIEWPORT, MARGIN), None);
+        assert_eq!(solve_axis(10.0, 60.0, f64::NAN, VIEWPORT, MARGIN), None);
+        assert_eq!(solve_axis(10.0, 60.0, AT, f64::NAN, MARGIN), None);
     }
 }

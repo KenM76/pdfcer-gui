@@ -3,9 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-measure/measure/perimeter.md`.
 
-use egui::Pos2;
-
 use pdfcer_dimension::DimensionKind;
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_vector::Point;
 
 use crate::measure::place::Placing;
@@ -201,7 +200,7 @@ pub(super) struct Click<'a> {
     pub picked: Point,
     /// The same click in canvas space, for the close-the-ring hit test, which
     /// has to happen at a fixed physical size rather than a fixed page size.
-    pub canvas_point: Pos2,
+    pub canvas_point: PagePt,
     /// Whether this was the second click of a double-click.
     pub double: bool,
     /// The page, for the page -> canvas bridge the ring test needs.
@@ -296,7 +295,7 @@ pub(super) fn click(st: &mut MeasureState, c: Click<'_>) {
 /// **Did this click land on the first vertex?**
 fn closes_the_ring(
     st: &MeasureState,
-    canvas_point: Pos2,
+    canvas_point: PagePt,
     picked: Point,
     page: &pdfcer_model::page_tree::Page,
     map: &PageMapping,
@@ -307,8 +306,7 @@ fn closes_the_ring(
     let Some(first) = st.perimeter.points().first() else {
         return false;
     };
-    #[allow(clippy::cast_possible_truncation)]
-    let as_pos = Pos2::new(first.x as f32, first.y as f32);
+    let as_pos = page_pt(first.x, first.y);
     let Some(first_canvas) = pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page) else {
         return false;
     };
@@ -334,11 +332,9 @@ fn closes_the_ring(
     // pointer did. On real geometry that is the common case, and it is the one
     // that should feel effortless.
     #[allow(clippy::cast_possible_truncation)]
-    let tolerance = map.snap_tolerance() as f32;
-    #[allow(clippy::cast_possible_truncation)]
-    let resolved = Pos2::new(picked.x as f32, picked.y as f32);
-    #[allow(clippy::cast_possible_truncation)]
-    let first_page = Pos2::new(first.x as f32, first.y as f32);
+    let tolerance = map.snap_tolerance();
+    let resolved = page_pt(picked.x, picked.y);
+    let first_page = page_pt(first.x, first.y);
     let distance = first_canvas
         .distance(canvas_point)
         .min(first_page.distance(resolved));

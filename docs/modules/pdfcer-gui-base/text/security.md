@@ -137,12 +137,12 @@ too has ZERO call sites.** *"Encryption first, signing later"* was the
 right prediction and it came true on 2026-09-04: `file.encrypt` and
 `file.permissions` are registered, dispatched through
 `crate::app::dispatch::security`, drawn on **Security ▸ Security**, and
-`crate::protect` calls `set_encryption`, `set_permissions` and
+`pdfcer_gui_protect::job` calls `set_encryption`, `set_permissions` and
 `remove_encryption`. So pdfcer can add a password, remove one, and change
 these permissions. Only *sign a document* is still true.
 
 The tab this was written for was superseded by that window and by
-[`crate::text::protect`], which is where the live wording lives — so this
+`pdfcer_gui_protect::text::protect`, which is where the live wording lives — so this
 sentence sat false and unreferenced for a day. It is scoped to the one
 clause that survives, and it now names where the rest went.
 

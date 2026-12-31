@@ -9,12 +9,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-find/reveal.md`.
 
-use egui::{Rect, Vec2};
-
 use crate::FindState;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::scrolltarget::Reveal;
 use pdfcer_gui_base::viewgeometry as geometry;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt};
 use pdfcer_gui_prefs::fit::FitMode;
 
 /// How many frames a pending [`Reveal`] waits for its page to arrive before
@@ -78,7 +77,7 @@ pub fn reveal_current(state: &FindState, doc: &mut OpenDoc) {
 
 /// Record the centring scroll for `page`, spent by `canvas::offset` on a
 /// later frame.
-fn arm_reveal(doc: &mut OpenDoc, page: usize, centre: Option<egui::Pos2>) {
+fn arm_reveal(doc: &mut OpenDoc, page: usize, centre: Option<PagePt>) {
     // A hit whose page would not project has no centre to scroll to. The page
     // change still happened, which is the half of the answer that is
     // available, and scrolling to a guess would be worse than leaving the
@@ -149,9 +148,9 @@ fn hold_the_zoom_if_asked(state: &FindState, doc: &mut OpenDoc, target: usize) -
 /// viewport**, or `None` to leave the scroll area alone.
 pub fn take_reveal_offset(
     doc: &mut OpenDoc,
-    display: (f32, f32),
-    viewport: (f32, f32),
-) -> Option<Vec2> {
+    display: (f64, f64),
+    viewport: (f64, f64),
+) -> Option<(f64, f64)> {
     let reveal = doc.find_reveal?;
     if reveal.page != doc.view.page_index {
         if reveal.waited >= REVEAL_GRACE_FRAMES {
@@ -186,7 +185,7 @@ pub fn take_reveal_offset(
             reveal.page
         )
     });
-    Some(Vec2::new(x, y))
+    Some((x, y))
 }
 
 /// Project a core [`pdfcer_forms::annot_author::Quad`] — **unrotated PDF user
@@ -194,19 +193,15 @@ pub fn take_reveal_offset(
 pub fn quad_to_canvas(
     quad: &pdfcer_forms::annot_author::Quad,
     page: &pdfcer_model::page_tree::Page,
-) -> Option<Rect> {
+) -> Option<PageRect> {
     let corners = [quad.ul, quad.ur, quad.ll, quad.lr];
-    let mut bounds: Option<Rect> = None;
+    let mut bounds: Option<PageRect> = None;
     for (x, y) in corners {
-        #[allow(
-            clippy::cast_possible_truncation,
-            reason = "page coordinates are bounded by the media box; f32 is the canvas's own precision" // ui-text-exempt: clippy lint justification, never displayed
-        )]
-        let point = egui::pos2(x as f32, y as f32);
+        let point = page_pt(x, y);
         let canvas = pdfcer_gui_base::viewer::pdf_space_to_canvas(point, page)?;
         bounds = Some(match bounds {
-            None => Rect::from_min_max(canvas, canvas),
-            Some(r) => r.union(Rect::from_min_max(canvas, canvas)),
+            None => PageRect::from_min_max(canvas, canvas),
+            Some(r) => r.union(PageRect::from_min_max(canvas, canvas)),
         });
     }
     bounds
@@ -239,7 +234,7 @@ mod tests {
         };
         let rect = quad_to_canvas(&high, page).expect("a real page projects");
         assert!(
-            rect.min.y < height / 2.0,
+            rect.min.y < f64::from(height) / 2.0,
             "a high PDF Y must become a low canvas Y: {rect:?} on a {height} pt page"
         );
         assert!(rect.width() > 0.0 && rect.height() > 0.0);
@@ -275,7 +270,7 @@ mod tests {
         // The page arrives.
         doc.view.go_to_page(2, doc.pages.len());
         let offset = take_reveal_offset(&mut doc, display, viewport).expect("the page is showing");
-        assert!(offset.x.is_finite() && offset.y.is_finite());
+        assert!(offset.0.is_finite() && offset.1.is_finite());
         assert!(
             doc.find_reveal.is_none(),
             "a reveal is spent once, or it fires again on the next layout change"
@@ -437,7 +432,7 @@ mod tests {
     #[test]
     fn the_solve_puts_the_hit_in_the_middle_of_the_viewport() {
         let mut doc = open_fixture(FOUR_PAGES);
-        let frac = (0.5_f32, 0.5_f32);
+        let frac = (0.5_f64, 0.5_f64);
         doc.find_reveal = Some(Reveal {
             page: 0,
             frac,
@@ -448,7 +443,7 @@ mod tests {
         let offset =
             take_reveal_offset(&mut doc, display, viewport).expect("page 0 is already showing");
 
-        let landed = geometry::anchor_screen_pos(frac, (offset.x, offset.y), display, viewport);
+        let landed = geometry::anchor_screen_pos((0.5, 0.5), offset, display, viewport);
         assert!(
             (landed.0 - viewport.0 / 2.0).abs() < 0.01
                 && (landed.1 - viewport.1 / 2.0).abs() < 0.01,

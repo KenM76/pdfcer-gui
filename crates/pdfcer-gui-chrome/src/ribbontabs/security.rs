@@ -21,7 +21,7 @@ pub fn tab() -> Tab {
             // ---------------------------------------------------------------
             group(
                 "security",
-                pdfcer_gui_base::text::protect::group_file_security(),
+                pdfcer_gui_commandtext::text::group_file_security(),
                 [
                     large("file.purge_password_values"),
                     large("file.encrypt"),
@@ -79,7 +79,7 @@ pub fn tab() -> Tab {
             // ---------------------------------------------------------------
             group(
                 "trust",
-                pdfcer_gui_base::text::protect::group_trust(),
+                pdfcer_gui_commandtext::text::group_trust(),
                 [
                     large("file.trust_web_sites"),
                     command("file.trust_ask_files"),

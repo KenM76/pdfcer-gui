@@ -217,6 +217,14 @@ pub fn settle(
 }
 
 /// The cursor over a guide, or over the ruler that yields one.
+fn across(axis: GuideAxis, p: Pos2) -> f32 {
+    match axis {
+        GuideAxis::Horizontal => p.y,
+        GuideAxis::Vertical => p.x,
+    }
+}
+
+/// The pointer shape over a guide.
 fn cursor(axis: GuideAxis) -> egui::CursorIcon {
     match axis {
         GuideAxis::Horizontal => egui::CursorIcon::ResizeVertical,
@@ -251,10 +259,10 @@ pub fn canvas_drag(
             } else if response.drag_started() {
                 // The press, not the pointer: a drag is recognised only after
                 // the pointer has already travelled.
-                let line = guide.axis.of(guide.segment(map)[0]);
+                let line = across(guide.axis, guide.segment(map)[0]);
                 let grab = ui
                     .input(|i| i.pointer.press_origin())
-                    .map_or(0.0, |press| line - guide.axis.of(press));
+                    .map_or(0.0, |press| line - across(guide.axis, press));
                 store(
                     ui.ctx(),
                     Some(Drag {
@@ -390,7 +398,7 @@ mod tests {
     #[test]
     fn a_non_finite_guide_is_refused() {
         let mut g = Guides::default();
-        for at in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        for at in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             assert!(!g.add(Guide {
                 page: 0,
                 axis: GuideAxis::Horizontal,
@@ -410,7 +418,7 @@ mod tests {
             assert!(g.add(Guide {
                 page: 0,
                 axis: GuideAxis::Vertical,
-                at: i as f32,
+                at: i as f64,
             }));
         }
         assert!(!g.add(Guide {

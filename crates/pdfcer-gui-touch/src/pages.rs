@@ -7,7 +7,8 @@
 //! narrower than the view inside that. Only a gesture that began with a touch
 //! is held here, so a mouse pan keeps the pasteboard.
 
-use egui::{Context, Id, Vec2, vec2};
+use egui::{Context, Id, Vec2};
+use pdfcer_gui_foundation::pagespace::{PageVec, page_vec};
 
 use crate::glide::Glide;
 use crate::kinetic::{Kinetic, confine};
@@ -16,8 +17,8 @@ use crate::kinetic::{Kinetic, confine};
 pub struct Pages {
     ctx: Context,
     key: Id,
-    lo: Vec2,
-    hi: Vec2,
+    lo: PageVec,
+    hi: PageVec,
 }
 
 impl Pages {
@@ -33,17 +34,18 @@ impl Pages {
         ctx: &Context,
         glide: Glide,
         serial: u64,
-        display: Vec2,
-        vp: Vec2,
-        overhang: (f32, f32),
-        pasteboard: impl Fn(f32, f32) -> f32,
+        display: PageVec,
+        vp: PageVec,
+        overhang: PageVec,
+        pasteboard: impl Fn(f64, f64) -> f64,
     ) -> Self {
-        let lo = vec2(pasteboard(vp.x, overhang.0), pasteboard(vp.y, overhang.1));
+        let lo = page_vec(pasteboard(vp.x, overhang.x), pasteboard(vp.y, overhang.y));
+        let room = display - vp;
         let pages = Self {
             ctx: ctx.clone(),
             key: Id::new(("pdfcer.canvas.fling", serial)), // ui-text-exempt: memory key, never displayed
             lo,
-            hi: lo + (display - vp).max(Vec2::ZERO),
+            hi: lo + page_vec(room.x.max(0.0), room.y.max(0.0)),
         };
         let (t, touching, pinch, other) = ctx.input(|i| {
             let mouse = i.pointer.any_pressed() && !i.any_touches();
@@ -73,8 +75,8 @@ impl Pages {
             .data_mut(|d| f(d.get_temp_mut_or_default::<Kinetic>(self.key)))
     }
 
-    fn confined(&self, last: Vec2, want: Vec2) -> Vec2 {
-        vec2(
+    fn confined(&self, last: PageVec, want: PageVec) -> PageVec {
+        page_vec(
             confine(last.x, want.x, self.lo.x, self.hi.x),
             confine(last.y, want.y, self.lo.y, self.hi.y),
         )
@@ -83,10 +85,10 @@ impl Pages {
     /// Where a pan of `delta` moves the view from `last`: held to the pages
     /// and axis-locked for one finger, `otherwise` for a mouse or a pinch.
     #[must_use]
-    pub fn pan(&self, last: Vec2, delta: Vec2, otherwise: Vec2) -> Vec2 {
+    pub fn pan(&self, last: PageVec, delta: Vec2, otherwise: PageVec) -> PageVec {
         let t = self.ctx.input(|i| i.time);
         match self.edit(|k| k.dragging().then(|| k.drag(t, delta))) {
-            Some(moved) => self.confined(last, last - moved),
+            Some(moved) => self.confined(last, last - PageVec::from(moved)),
             None => otherwise,
         }
     }
@@ -94,10 +96,10 @@ impl Pages {
     /// Where the fling moves the view from `last` this frame, or `None` at
     /// rest. An axis that reaches the pages' edge stops there for good.
     #[must_use]
-    pub fn fling(&self, last: Vec2) -> Option<Vec2> {
+    pub fn fling(&self, last: PageVec) -> Option<PageVec> {
         let t = self.ctx.input(|i| i.time);
         let to = self.edit(|k| {
-            let want = last - k.step(t)?;
+            let want = last - PageVec::from(k.step(t)?);
             let got = self.confined(last, want);
             k.halt_axis(got.x != want.x, got.y != want.y);
             Some(got)
@@ -110,7 +112,7 @@ impl Pages {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui::{Event, Pos2, RawInput, TouchPhase, pos2};
+    use egui::{Event, Pos2, RawInput, TouchPhase, pos2, vec2};
 
     /// The pages: 400 wide in a 300 view, a strip 3000 tall in a 600 view,
     /// with 50 of pasteboard on each axis.
@@ -119,16 +121,16 @@ mod tests {
             ctx,
             Glide::default(),
             7,
-            vec2(400.0, 3000.0),
-            vec2(300.0, 600.0),
-            (0.0, 0.0),
+            page_vec(400.0, 3000.0),
+            page_vec(300.0, 600.0),
+            page_vec(0.0, 0.0),
             |_, _| 50.0,
         )
     }
 
     /// Run one frame at `t` with `events`, scrolling `offset` as the canvas
     /// would: a finger pan by `pan`, else the fling.
-    fn frame(ctx: &Context, t: f64, events: Vec<Event>, pan: Option<Vec2>, offset: &mut Vec2) {
+    fn frame(ctx: &Context, t: f64, events: Vec<Event>, pan: Option<Vec2>, offset: &mut PageVec) {
         let input = RawInput {
             time: Some(t),
             events,
@@ -137,7 +139,7 @@ mod tests {
         let _ = ctx.run_ui(input, |ui| {
             let pages = begin(ui.ctx());
             *offset = match pan {
-                Some(d) => pages.pan(*offset, d, *offset - d),
+                Some(d) => pages.pan(*offset, d, *offset - PageVec::from(d)),
                 None => pages.fling(*offset).unwrap_or(*offset),
             };
         });
@@ -154,7 +156,7 @@ mod tests {
     }
 
     /// A one-finger swipe up the screen, then frames with no input.
-    fn swipe_then_coast(offset: &mut Vec2, coast: usize) -> Vec<Vec2> {
+    fn swipe_then_coast(offset: &mut PageVec, coast: usize) -> Vec<PageVec> {
         let ctx = Context::default();
         let mut t = 0.0;
         frame(
@@ -194,7 +196,7 @@ mod tests {
 
     #[test]
     fn a_swipe_coasts_on_after_the_finger_lifts_and_slows_to_rest() {
-        let mut offset = vec2(100.0, 100.0);
+        let mut offset = page_vec(100.0, 100.0);
         let coast = swipe_then_coast(&mut offset, 120);
         let lifted = coast[0].y;
         assert!(
@@ -210,7 +212,7 @@ mod tests {
 
     #[test]
     fn a_vertical_swipe_never_moves_the_view_sideways() {
-        let mut offset = vec2(100.0, 100.0);
+        let mut offset = page_vec(100.0, 100.0);
         let coast = swipe_then_coast(&mut offset, 60);
         assert!(coast.iter().all(|o| o.x == 100.0), "{coast:?}");
     }
@@ -224,12 +226,14 @@ mod tests {
                 ui.ctx(),
                 Glide::default(),
                 1,
-                vec2(200.0, 3000.0),
-                vec2(300.0, 600.0),
-                (0.0, 0.0),
+                page_vec(200.0, 3000.0),
+                page_vec(300.0, 600.0),
+                page_vec(0.0, 0.0),
                 |_, _| 50.0,
             );
-            x = fits.confined(vec2(80.0, 100.0), vec2(20.0, 100.0)).x;
+            x = fits
+                .confined(page_vec(80.0, 100.0), page_vec(20.0, 100.0))
+                .x;
         });
         assert_eq!(x, 50.0);
     }
@@ -240,12 +244,12 @@ mod tests {
         let _ = ctx.run_ui(RawInput::default(), |ui| {
             let pages = begin(ui.ctx());
             assert_eq!(
-                pages.confined(vec2(100.0, 100.0), vec2(120.0, 130.0)),
-                vec2(120.0, 130.0)
+                pages.confined(page_vec(100.0, 100.0), page_vec(120.0, 130.0)),
+                page_vec(120.0, 130.0)
             );
             assert_eq!(
-                pages.confined(vec2(100.0, 100.0), vec2(500.0, -40.0)),
-                vec2(150.0, 50.0)
+                pages.confined(page_vec(100.0, 100.0), page_vec(500.0, -40.0)),
+                page_vec(150.0, 50.0)
             );
         });
     }
@@ -255,8 +259,11 @@ mod tests {
         let ctx = Context::default();
         let _ = ctx.run_ui(RawInput::default(), |ui| {
             let pages = begin(ui.ctx());
-            let mouse = vec2(-30.0, -30.0);
-            assert_eq!(pages.pan(vec2(0.0, 0.0), vec2(30.0, 30.0), mouse), mouse);
+            let mouse = page_vec(-30.0, -30.0);
+            assert_eq!(
+                pages.pan(page_vec(0.0, 0.0), vec2(30.0, 30.0), mouse),
+                mouse
+            );
         });
     }
 }

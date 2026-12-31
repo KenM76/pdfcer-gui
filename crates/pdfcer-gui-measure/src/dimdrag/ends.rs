@@ -6,6 +6,7 @@
 //! outrank them in `pressing` and make the gap unreachable.
 
 use pdfcer_dimension::{DimensionId, DimensionKind};
+use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_vector::Point;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -44,7 +45,7 @@ pub(super) fn reshapeable(
 /// **Every draggable point of the selected ce dimension, in CANVAS space** —
 /// a perimeter's corners or a centre line's ends — in index order.
 #[must_use]
-pub fn vertices(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
+pub fn vertices(doc: &OpenDoc, selection: &SelectionState) -> Vec<PagePt> {
     let Some((_, _, points, _)) = reshapeable(doc, selection) else {
         return Vec::new();
     };
@@ -54,8 +55,7 @@ pub fn vertices(doc: &OpenDoc, selection: &SelectionState) -> Vec<egui::Pos2> {
     points
         .iter()
         .filter_map(|p| {
-            #[allow(clippy::cast_possible_truncation)]
-            let as_pos = egui::Pos2::new(p.x as f32, p.y as f32);
+            let as_pos = page_pt(p.x, p.y);
             pdfcer_gui_base::viewer::pdf_space_to_canvas(as_pos, page)
         })
         .collect()

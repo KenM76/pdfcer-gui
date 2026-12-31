@@ -38,7 +38,7 @@
 //! - D9 disclosure: [`caption`] on the status row, off-canvas, while the
 //!   constraint is live.
 
-use egui::{Pos2, Vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageVec};
 
 /// Which of the two page axes a constrained translation is locked to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,11 +76,11 @@ pub enum Lock {
 ///
 /// Fifteen divides both the right angle and the diagonal, so all eight of the
 /// directions an operator usually wants are reachable.
-pub const STEP_DEGREES: f32 = 15.0;
+pub const STEP_DEGREES: f64 = 15.0;
 
 /// Round a radian angle to the nearest [`STEP_DEGREES`].
 #[must_use]
-pub fn snap_angle(radians: f32) -> f32 {
+pub fn snap_angle(radians: f64) -> f64 {
     let step = STEP_DEGREES.to_radians();
     (radians / step).round() * step
 }
@@ -96,18 +96,18 @@ pub fn snap_angle(radians: f32) -> f32 {
 /// space): a uniform scale or a quarter-turn page rotation maps a multiple of
 /// 15° onto a multiple of 15°.
 #[must_use]
-pub fn along_step(from: Pos2, at: Pos2) -> Pos2 {
+pub fn along_step(from: PagePt, at: PagePt) -> PagePt {
     let v = at - from;
-    if v.length() < f32::EPSILON {
+    if v.length() < f64::EPSILON {
         return at;
     }
-    let dir = Vec2::angled(snap_angle(v.y.atan2(v.x)));
+    let dir = PageVec::angled(snap_angle(v.angle()));
     from + dir * v.dot(dir)
 }
 
 /// The axis a delta has travelled furthest along.
 #[must_use]
-pub fn dominant(delta: Vec2) -> Axis {
+pub fn dominant(delta: PageVec) -> Axis {
     if delta.x.abs() >= delta.y.abs() {
         Axis::Horizontal
     } else {
@@ -117,10 +117,10 @@ pub fn dominant(delta: Vec2) -> Axis {
 
 /// **Lock a displacement to one axis.**
 #[must_use]
-pub fn axis(delta: Vec2) -> Vec2 {
+pub fn axis(delta: PageVec) -> PageVec {
     match dominant(delta) {
-        Axis::Horizontal => Vec2::new(delta.x, 0.0),
-        Axis::Vertical => Vec2::new(0.0, delta.y),
+        Axis::Horizontal => PageVec::new(delta.x, 0.0),
+        Axis::Vertical => PageVec::new(0.0, delta.y),
     }
 }
 
@@ -145,13 +145,13 @@ pub fn axis(delta: Vec2) -> Vec2 {
 ///
 /// [`drag-moves` D8]: https://example.invalid/ "ui-conventions/drag-moves.md D8"
 #[must_use]
-pub fn toward(from: Pos2, at: Pos2) -> Pos2 {
+pub fn toward(from: PagePt, at: PagePt) -> PagePt {
     from + axis(at - from)
 }
 
 /// **Lock a pair of scale factors to a common ratio.**
 #[must_use]
-pub fn aspect(sx: f32, sy: f32) -> (f32, f32) {
+pub fn aspect(sx: f64, sy: f64) -> (f64, f64) {
     if !sx.is_finite() || !sy.is_finite() {
         return (sx, sy);
     }
@@ -188,7 +188,7 @@ pub fn aspect(sx: f32, sy: f32) -> (f32, f32) {
 /// For the drags whose outcome is a displacement — the object move and the
 /// ce-dimension label placement, which share one gesture.
 #[must_use]
-pub fn translate(ctx: &egui::Context, active: bool, delta: Vec2) -> Vec2 {
+pub fn translate(ctx: &egui::Context, active: bool, delta: PageVec) -> PageVec {
     if !active {
         return delta;
     }
@@ -198,7 +198,7 @@ pub fn translate(ctx: &egui::Context, active: bool, delta: Vec2) -> Vec2 {
 
 /// **A constrained absolute move**: where the thing goes, announced.
 #[must_use]
-pub fn reposition(ctx: &egui::Context, active: bool, from: Pos2, at: Pos2) -> Pos2 {
+pub fn reposition(ctx: &egui::Context, active: bool, from: PagePt, at: PagePt) -> PagePt {
     if !active {
         return at;
     }
@@ -210,7 +210,7 @@ pub fn reposition(ctx: &egui::Context, active: bool, from: Pos2, at: Pos2) -> Po
 /// announced. `from` is the previous point — the arrow's tail, the run's last
 /// vertex, the measure tool's previous pick.
 #[must_use]
-pub fn direction(ctx: &egui::Context, active: bool, from: Pos2, at: Pos2) -> Pos2 {
+pub fn direction(ctx: &egui::Context, active: bool, from: PagePt, at: PagePt) -> PagePt {
     if !active {
         return at;
     }

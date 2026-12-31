@@ -383,7 +383,7 @@ impl Keys<'_> {
     /// text, measured on the editor box as last drawn.
     fn tab(&mut self) {
         let n = super::hit::read(self.ctx).map_or(1, |l| {
-            let pt_per_px = l.body_canvas.width() / l.body.width().max(f32::EPSILON);
+            let pt_per_px = l.body_canvas.narrowed().width() / l.body.width().max(f32::EPSILON);
             let x = l.x_at(self.draft.caret) - l.x_at(0);
             let space = space_px(&l, &self.draft.text);
             tab_spaces(x * pt_per_px, space * pt_per_px, TAB_STOP_PT)

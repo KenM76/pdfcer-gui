@@ -21,6 +21,7 @@ mod ring;
 /// Tab's own half: advancing the ring, and the focus a button holds while
 /// it waits for a Space. Split out under R2; see its header.
 mod tabbing;
+use pdfcer_gui_foundation::pagespace::PagePt;
 pub use tabbing::{Reveal, advance, set_reveal};
 
 /// The text editor's glyphs, caret and selection from the field's own layout.
@@ -536,7 +537,7 @@ pub fn editor(
 pub fn click_at(
     ctx: &egui::Context,
     doc: &OpenDoc,
-    (page, point): (usize, egui::Pos2),
+    (page, point): (usize, PagePt),
     list: &[WidgetBox],
     actions: &mut Vec<Action>,
 ) {

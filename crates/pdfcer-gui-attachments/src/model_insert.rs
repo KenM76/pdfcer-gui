@@ -81,7 +81,7 @@ fn converted(
     if !placement.gltf_bake_occlusion {
         options.occlusion = pdfcer_3d::GltfOcclusion::Drop;
     }
-    match pdfcer_gui_3d::gltf::to_embed(&placement.source, data, options) {
+    match pdfcer_gui_modelfile::gltf::to_embed(&placement.source, data, options) {
         Ok(done) => Some(done),
         Err(why) => {
             crate::diag::trace(|| {

@@ -19,10 +19,12 @@ license.workspace = true
 test-hooks = []
 
 [dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 pdfcer-gui-rulers = { path = "../pdfcer-gui-rulers" }

@@ -61,7 +61,7 @@ would write the operator's passphrase to disk, in a directory whose whole
 purpose is to be kept and read.
 
 The **path** is asserted absent too, which goes further than
-`pdfcer_gui::dialogs::protect`'s equivalent. A path is not key material; it is a
+`pdfcer_gui_protect::dialog`'s equivalent. A path is not key material; it is a
 durable pointer at where somebody keeps their digital ID.
 
 ### `fn choosing_a_new_certificate_clears_what_the_old_one_said`

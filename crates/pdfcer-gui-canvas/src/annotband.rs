@@ -15,6 +15,7 @@ use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::selectionstate::SelectionState;
+use pdfcer_gui_foundation::pagespace::PageRect;
 
 /// Combine a completed select band's annotations into `selection`.
 ///
@@ -24,7 +25,7 @@ pub fn band_select(
     caps: &Capabilities,
     pick: &PickFilter,
     page: usize,
-    band: (egui::Rect, bool),
+    band: (PageRect, bool),
     combine: Combine,
     selection: &mut SelectionState,
 ) {

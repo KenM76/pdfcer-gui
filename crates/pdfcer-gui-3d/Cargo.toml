@@ -16,6 +16,8 @@ license.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 # pdfcer-gui-icons: the icon set and its painter.
 pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
+# pdfcer-gui-modelfile: the assembled model the viewer draws.
+pdfcer-gui-modelfile = { path = "../pdfcer-gui-modelfile" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 native-mesh = { path = "../native-mesh" }
 native-window = { path = "../native-window" }
@@ -26,6 +28,4 @@ egui-shell.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-3d-nav = { git = "file:///D:/Dev/pdfcer", branch = "main" }
-pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["3d"] }
-pdfcer-annot.workspace = true
 pdfcer-threed.workspace = true

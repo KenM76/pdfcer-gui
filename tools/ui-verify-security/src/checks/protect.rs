@@ -275,7 +275,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         // THE VERDICT of phase A, and it is an absence paired with the three
         // presences above. A blank form has no owner password in it, so
         // `ready_to_confirm` is false and the confirm control publishes no
-        // rect — see `dialogs::protect::confirm_row`, which declares it only
+        // rect — see `pdfcer_gui_protect::dialog::form::confirm_row`, which declares it only
         // while it is live so that its absence is evidence the gates are shut
         // rather than evidence a click missed.
         if drawn(&trace, ui_rect, REGION_CONFIRM) {

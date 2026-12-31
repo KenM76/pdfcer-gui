@@ -15,6 +15,7 @@
 //! handle sits on whichever screen edge `urx` maps to on a rotated page.
 
 use egui::{Id, Pos2, Rect, Sense, Stroke, Ui, Vec2};
+use pdfcer_gui_foundation::pagespace::page_pt;
 
 use crate::strip::PageView;
 use pdfcer_gui_base::appaction::Action;
@@ -68,8 +69,7 @@ pub(crate) fn offer(ui: &Ui, doc: &OpenDoc, pages: &[PageView], actions: &mut Ve
         return false;
     };
     let screen = |x: f64, y: f64| -> Option<Pos2> {
-        #[allow(clippy::cast_possible_truncation)]
-        let canvas = viewer::pdf_space_to_canvas(Pos2::new(x as f32, y as f32), sheet)?;
+        let canvas = viewer::pdf_space_to_canvas(page_pt(x, y), sheet)?;
         Some(view.map.to_screen(canvas))
     };
     let (Some(top), Some(bottom)) = (screen(urx, ury), screen(urx, lly)) else {
@@ -81,9 +81,7 @@ pub(crate) fn offer(ui: &Ui, doc: &OpenDoc, pages: &[PageView], actions: &mut Ve
     let painter = ui.painter();
 
     let ctx = ui.ctx();
-    let along = |p: Pos2| {
-        viewer::canvas_to_pdf_space(view.map.to_page(p), sheet).map(|pdf| f64::from(pdf.x))
-    };
+    let along = |p: Pos2| viewer::canvas_to_pdf_space(view.map.to_page(p), sheet).map(|pdf| pdf.x);
     // The press is up to `REACH` off the edge; the edge keeps that offset so
     // it does not jump to the pointer.
     if response.drag_started()

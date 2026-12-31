@@ -246,9 +246,8 @@ fn paint(painter: &Painter, doc: &OpenDoc, view: &PageView) {
     }
     let at = region_on_screen(
         rasterised_region(page, shown.scale, shown.region),
-        pdfcer_gui_base::viewer::page_extent_pts(page),
         PageFrame::of(page),
-        view.map.image_rect(),
+        &view.map,
     );
     pdfcer_gui_base::diag::ui_rect("coverage-overlay", at); // ui-text-exempt: trace region name
     let full = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));

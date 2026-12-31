@@ -32,7 +32,7 @@ pub struct LastView {
     /// The zero-based page the viewport's centre was on.
     pub page: usize,
     /// The viewport's centre as a fraction of that page's drawn size.
-    pub frac: (f32, f32),
+    pub frac: (f64, f64),
     /// The view's zoom factor.
     pub zoom: f32,
     /// The fit the view was in.
@@ -134,8 +134,8 @@ fn fit_from_key(key: &str) -> Option<FitMode> {
 fn parse_line(line: &str) -> Option<(LastView, PathBuf)> {
     let mut fields = line.trim_end_matches(['\r', '\n']).splitn(6, '\t');
     let page = fields.next()?.parse().ok()?;
-    let fx: f32 = fields.next()?.parse().ok()?;
-    let fy: f32 = fields.next()?.parse().ok()?;
+    let fx: f64 = fields.next()?.parse().ok()?;
+    let fy: f64 = fields.next()?.parse().ok()?;
     let zoom: f32 = fields.next()?.parse().ok()?;
     let fit = fit_from_key(fields.next()?)?;
     let path = fields.next().filter(|p| !p.is_empty())?;

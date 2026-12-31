@@ -119,7 +119,7 @@ pub(super) fn moved(m: Move<'_>) -> NodeDrag {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI.
             format!(
-                "{TRACE_MOVE_STROKE} id={} stroke={stroke} dx={dx:.2} dy={dy:.2} snap={}",
+                "{TRACE_MOVE_STROKE} id={} stroke={stroke} dx={dx:.9e} dy={dy:.9e} snap={}",
                 id.num,
                 m.snap
                     .map_or_else(|| "none".to_owned(), |c| format!("{:?}", c.kind))

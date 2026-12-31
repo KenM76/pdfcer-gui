@@ -3,6 +3,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/tier.md`.
 
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
+
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewer;
 
@@ -16,7 +18,7 @@ pub(super) fn decide(
     current: usize,
     raster_scale: f32,
     deep: bool,
-    visible_rect: egui::Rect,
+    visible_rect: PageRect,
     avail: egui::Vec2,
 ) {
     // O24's REGION TIER, decided here because only the canvas knows
@@ -86,7 +88,10 @@ pub(super) fn decide(
                     .frame
                     .deep_anchor
                     .unwrap_or_else(viewer::deep::DeepAnchor::origin);
-                Some(anchor.visible_rect((avail.x, avail.y), f64::from(doc.view.zoom)))
+                Some(anchor.visible_rect(
+                    (f64::from(avail.x), f64::from(avail.y)),
+                    f64::from(doc.view.zoom),
+                ))
             } else {
                 // `halo::reach(place, ..)` and NOT `place`. Above the
                 // pixmap ceiling the request is the visible rectangle, and
@@ -98,20 +103,9 @@ pub(super) fn decide(
                 let seen =
                     visible_rect.intersect(crate::rasterhalo::reach(place, extent, frame, content));
                 if seen.width() > 0.0 && seen.height() > 0.0 {
-                    let sx = extent.0 / place.width();
-                    let sy = extent.1 / place.height();
-                    // Widened to `f64`, losslessly. Below the deep
-                    // threshold the `f32` arithmetic was never the
-                    // problem — the rect is a fair fraction of the page
-                    // there — but `page_region` takes one type, and a
-                    // second entry point that narrowed would be the seam
-                    // the defect crawled back through.
-                    Some((
-                        f64::from((seen.min.x - place.min.x) * sx),
-                        f64::from((seen.min.y - place.min.y) * sy),
-                        f64::from((seen.max.x - place.min.x) * sx),
-                        f64::from((seen.max.y - place.min.y) * sy),
-                    ))
+                    let z = f64::from(doc.view.zoom);
+                    let (a, b) = ((seen.min - place.min) / z, (seen.max - place.min) / z);
+                    Some((a.x, a.y, b.x, b.y))
                 } else {
                     None
                 }
@@ -161,7 +155,7 @@ pub(super) fn decide(
 /// **How far the pasteboard must grow to hold what this page puts off its
 /// sheet**, in SCREEN points — or [`egui::Vec2::ZERO`] when the operator has
 /// switched off-page display off.
-pub(super) fn overhang(doc: &OpenDoc, current: usize) -> egui::Vec2 {
+pub(super) fn overhang(doc: &OpenDoc, current: usize) -> PageVec {
     // THE GATE'S SECOND HALF. Returning early rather than zeroing the
     // product keeps the peek itself out of the off path — but that is a
     // bonus, not the reason. The reason is the operator's sentence: with the
@@ -170,19 +164,19 @@ pub(super) fn overhang(doc: &OpenDoc, current: usize) -> egui::Vec2 {
     // number at all. A zero computed from a measured box would be one
     // rounding away from a one-pixel band nobody can explain.
     if !doc.view.off_page {
-        return egui::Vec2::ZERO;
+        return PageVec::ZERO;
     }
-    doc.pages.get(current).map_or(egui::Vec2::ZERO, |page| {
+    doc.pages.get(current).map_or(PageVec::ZERO, |page| {
         let (ox, oy) = crate::rasterhalo::overhang(
             viewer::page_extent_pts(page),
             pdfcer_gui_base::rasterregion::PageFrame::of(page),
             doc.content_bounds_if_known(),
         );
-        let z = doc.view.zoom;
+        let z = f64::from(doc.view.zoom);
         if z.is_finite() && z > 0.0 {
-            egui::vec2(ox * z, oy * z)
+            PageVec::new(ox * z, oy * z)
         } else {
-            egui::Vec2::ZERO
+            PageVec::ZERO
         }
     })
 }

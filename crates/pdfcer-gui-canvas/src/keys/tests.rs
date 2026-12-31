@@ -20,6 +20,7 @@ use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::selectionidentity::{ClickHit, SelectionLevel};
 use pdfcer_gui_base::subactions::VectorAction;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_pt, page_vec};
 
 /// The Escape ladder's enumeration, which is the longer of the two and the
 /// one with claimants outside this module (a drag, an armed region zoom, a
@@ -130,7 +131,7 @@ fn an_arrow_key_reaches_the_nudge_through_canvas_keys() {
             subtype: "Square".to_owned(),
             locked: false,
         },
-        outline: egui::Rect::from_min_size(egui::pos2(10.0, 20.0), egui::vec2(40.0, 30.0)),
+        outline: PageRect::from_min_size(page_pt(10.0, 20.0), page_vec(40.0, 30.0)),
         oriented: None,
     });
 
@@ -457,7 +458,7 @@ fn delete_does_not_act_on_an_annotation_whose_deletion_would_be_refused() {
             subtype: "Square".to_owned(),
             locked: false,
         },
-        outline: egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(10.0, 10.0)),
+        outline: PageRect::from_min_size(PagePt::ZERO, page_vec(10.0, 10.0)),
         oriented: None,
     });
 
@@ -517,7 +518,7 @@ fn delete_acts_on_an_annotation_when_the_gate_is_open() {
             subtype: "Square".to_owned(),
             locked: false,
         },
-        outline: egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(10.0, 10.0)),
+        outline: PageRect::from_min_size(PagePt::ZERO, page_vec(10.0, 10.0)),
         oriented: None,
     });
 

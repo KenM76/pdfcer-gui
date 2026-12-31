@@ -2,7 +2,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-formdialogs/text/formfield.md`.
 
-pub use pdfcer_gui_properties::text::formfield::*;
+pub use pdfcer_gui_base::text::formfield::*;
 
 /// The label above the tooltip box.
 #[must_use]

@@ -69,7 +69,7 @@ jxl-write = ["jxl", "pdfcer-render/jxl-write", "pdfcer-gui-base/jxl-write", "pdf
 # one is placed. Without it the button is not drawn and a placed model gets
 # the engine's placeholder poster; listing, placing and saving a model as
 # stored need no decoding.
-3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "pdfcer-core/3d", "pdfcer-gui-attachments/3d", "pdfcer-gui-canvas/3d", "pdfcer-gui-panels/3d", "pdfcer-gui-files/3d", "pdfcer-gui-settings/3d"]
+3d = ["dep:pdfcer-3d", "dep:pdfcer-3d-nav", "dep:pdfcer-gui-3d", "dep:pdfcer-gui-modelfile", "pdfcer-core/3d", "pdfcer-gui-attachments/3d", "pdfcer-gui-canvas/3d", "pdfcer-gui-panels/3d", "pdfcer-gui-files/3d", "pdfcer-gui-settings/3d"]
 
 # ---------------------------------------------------------------------------
 # `signing` — the PRIVATE-KEY side, and only the private-key side.
@@ -274,6 +274,8 @@ pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # The 3D viewer's self-contained parts; see that crate's manifest.
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
+# pdfcer-gui-modelfile: a 3D model assembled for the viewer (feature `3d`).
+pdfcer-gui-modelfile = { path = "../pdfcer-gui-modelfile", optional = true }
 # pdfcer-gui-print: the startup spooler probe, and the `ipps` feature.
 pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 # pdfcer-gui-touch: the canvas's pan reading, finger slop, axis lock and fling.
@@ -295,12 +297,14 @@ pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 # pdfcer-gui-properties: the Properties panel's selection sections.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+# pdfcer-gui-fieldprops: the Properties panel's form-field sections.
+pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 # pdfcer-gui-textedit: the on-canvas text editor, re-exported at `canvas::textedit`.
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
 # pdfcer-gui-funnel: the edit funnel's pointers, filled once by `app::actions::funnel`.
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # pdfcer-gui-attachments: the Attachments panel's verbs, re-exported at
-# `app::actions::{attachments, models}`; `3d` forwards.
+# `app::actions::attachments`; `3d` forwards.
 pdfcer-gui-attachments = { path = "../pdfcer-gui-attachments" }
 # pdfcer-gui-measure: the measure tools and ce dimensions, re-exported at their old paths.
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
@@ -372,6 +376,8 @@ pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-printlayout = { path = "../pdfcer-gui-printlayout" }
 # pdfcer-gui-fontembed: the Embed fonts and Unembed fonts windows.
 pdfcer-gui-fontembed = { path = "../pdfcer-gui-fontembed" }
+# pdfcer-gui-protect: Encrypt and Permissions, the job and its window.
+pdfcer-gui-protect = { path = "../pdfcer-gui-protect" }
 # pdfcer-gui-privacy: Remove metadata, Purge passwords and the weak-encryption notices.
 pdfcer-gui-privacy = { path = "../pdfcer-gui-privacy" }
 # pdfcer-gui-textprops: the Properties panel's text rows.

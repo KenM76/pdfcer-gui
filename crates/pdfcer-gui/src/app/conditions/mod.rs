@@ -192,7 +192,7 @@ impl PdfcerApp {
             //
             // One derivation per rung, four consumers each.
             // `panels::properties::annotdelete::gate` and
-            // `panels::properties::formfield::refuses_delete` are each called
+            // `pdfcer_gui_fieldprops::formfield::refuses_delete` are each called
             // from here, from the panel that draws the sentence, from the
             // Delete key's ladder and from the dispatcher's arm — so a control
             // can never be withheld for one reason while the panel explains
@@ -216,7 +216,7 @@ impl PdfcerApp {
             // ⇒ The two arms are the dispatcher's ladder, in its order. The
             // field arm asks the **forms** query
             // (`EditSession::deletion_refusal`, through
-            // `panels::properties::formfield::refuses_delete`) and the
+            // `pdfcer_gui_fieldprops::formfield::refuses_delete`) and the
             // annotation arm asks the **annotation** one. They are not
             // interchangeable — see `refuses_delete`'s own doc, which argues it
             // at length — and the reason the ladder is stated here rather than
@@ -226,7 +226,7 @@ impl PdfcerApp {
             // so the drawn control and the arm behind it can never be answering
             // about different objects.
             let delete_refused = if doc.selected_field.is_some() {
-                pdfcer_gui_properties::formfield::refuses_delete(doc)
+                pdfcer_gui_fieldprops::formfield::refuses_delete(doc)
             } else {
                 pdfcer_gui_properties::annotdelete::refuses_selected(doc)
             };

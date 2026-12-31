@@ -10,12 +10,13 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/zoom.md`.
 
-use egui::{Context, Pos2, Rect, Vec2};
+use egui::{Context, Pos2, Rect};
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
-use pdfcer_gui_base::opendoc::{OpenDoc, ZoomAnchor};
-use pdfcer_gui_base::viewgeometry as geometry;
+use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::viewframe::{HeldPoint, ZoomAnchor};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
 use pdfcer_gui_prefs::fit::{FitMode, fit_scale};
 
 /// `egui::Memory` key for the last drawn frame's canvas geometry.
@@ -28,7 +29,7 @@ const REGION_MEMORY_KEY: &str = "pdfcer-canvas-zoom-region"; // ui-text-exempt: 
 const WAITED_MEMORY_KEY: &str = "pdfcer-canvas-anchor-waited"; // ui-text-exempt: internal memory id, never displayed
 
 /// The smallest region, in canvas units, that a zoom-to-rect will fit.
-pub const MIN_REGION_EXTENT: f32 = 8.0;
+pub const MIN_REGION_EXTENT: f64 = 8.0;
 
 // ---------------------------------------------------------------------------
 // The frame record
@@ -45,14 +46,13 @@ pub struct CanvasFrame {
     /// The page's extent in canvas units, `/Rotate` applied.
     pub extent: (f32, f32),
     /// The page's drawn size in logical points — `extent × zoom`.
-    pub display: (f32, f32),
+    pub display: (f64, f64),
     /// The scroll viewport's **size**, exactly as the wheel path measures it
     /// (`ui.available_size()` inside the scroll area). This is the number the
-    /// centring-margin term in
-    /// [`pdfcer_gui_base::viewgeometry::zoom_anchor_offset`] is derived against, so
+    /// centring margin in [`pdfcer_gui_base::viewgeometry`] is derived against, so
     /// it must be the same measurement or the margin will disagree with the
     /// one the frame actually drew.
-    pub viewport: (f32, f32),
+    pub viewport: (f64, f64),
     /// The scroll viewport's **rect in screen coordinates** — a different
     /// question from `viewport`, and both are needed: this one answers *"is
     /// the pointer over the canvas, and where is the middle of what is on
@@ -60,7 +60,7 @@ pub struct CanvasFrame {
     /// room is there?"*, which is a size.
     pub viewport_rect: Rect,
     /// The scroll offset the frame settled on.
-    pub offset: (f32, f32),
+    pub offset: (f64, f64),
     /// **The page every other field here describes** — `canvas::show`'s
     /// acting page for the frame this record was written on.
     ///
@@ -107,7 +107,7 @@ pub struct CanvasFrame {
     /// `geometry` is derived against the room the content actually got.
     /// The field is kept, with its history, so the next reader who finds two
     /// names for one number knows it was once two numbers and why it is not.
-    pub outer: (f32, f32),
+    pub outer: (f64, f64),
 }
 
 /// Record this frame's canvas geometry. Called once, at the end of
@@ -127,81 +127,58 @@ pub fn last_frame(ctx: &Context) -> Option<CanvasFrame> {
 // The rule
 // ---------------------------------------------------------------------------
 
-/// **The anchor rule.** The canvas-space point a zoom step must hold still.
+/// How far, in screen points, a held page point may sit from the pointer and
+/// still be the point the pointer is on.
+const HELD_SLACK: f32 = 1.0;
+
+/// The screen point a zoom holds: the pointer while it is over the canvas,
+/// otherwise the middle of the viewport — never the page's corner, which is
+/// what holding nothing amounts to.
 #[must_use]
-pub fn anchor_point(pointer: Option<Pos2>, frame: &CanvasFrame) -> Pos2 {
-    let screen = pointer
+pub fn held_screen_point(pointer: Option<Pos2>, frame: &CanvasFrame) -> Pos2 {
+    pointer
         .filter(|p| frame.viewport_rect.contains(*p))
-        .unwrap_or_else(|| frame.viewport_rect.center());
-    frame.map.to_page(screen)
+        .unwrap_or_else(|| frame.viewport_rect.center())
 }
 
-use pdfcer_gui_base::viewgeometry::frac_of;
-
-/// An anchor that **holds** the point at `frac` exactly where it is now — the
-/// wheel's and the discrete commands' shape.
+/// Keep page point `at` where the screen point `screen` is.
 #[must_use]
-pub fn hold(frac: (f32, f32), frame: &CanvasFrame) -> ZoomAnchor {
+pub fn hold(at: PagePt, screen: Pos2, frame: &CanvasFrame) -> ZoomAnchor {
     ZoomAnchor {
-        frac,
-        offset_before: frame.offset,
-        display_before: frame.display,
-        viewport: frame.viewport,
+        at,
+        screen: PageVec::from(screen - frame.viewport_rect.min).tuple(),
+        zoom_before: frame.map.zoom(),
         page: frame.page,
     }
 }
 
-/// An anchor that **places** the point at `frac` at the centre of the viewport
-/// — the framing shape, used by zoom-to-selection and zoom-to-region.
+/// Put page point `at` in the middle of the viewport.
 #[must_use]
-pub fn place_centred(frac: (f32, f32), frame: &CanvasFrame) -> ZoomAnchor {
-    let centre = (frame.viewport.0 / 2.0, frame.viewport.1 / 2.0);
-    ZoomAnchor {
-        frac,
-        offset_before: geometry::offset_holding_anchor_at(
-            frac,
-            centre,
-            frame.display,
-            frame.viewport,
-        ),
-        display_before: frame.display,
-        viewport: frame.viewport,
-        page: frame.page,
-    }
+pub fn place_centred(at: PagePt, frame: &CanvasFrame) -> ZoomAnchor {
+    hold(at, frame.viewport_rect.center(), frame)
 }
 
-// ---------------------------------------------------------------------------
-// The two-frame handshake
-// ---------------------------------------------------------------------------
-
-/// What [`crate::show`] should do with a pending anchor this frame.
+/// What to do with a pending anchor this frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnchorStep {
-    /// The zoom has not landed yet. Leave the anchor alone; it is for a later
-    /// frame.
+    /// The zoom has not landed yet: keep the anchor for the next frame.
     Hold,
-    /// The page's drawn size has changed, so the zoom has landed: solve the
-    /// offset and consume the anchor.
+    /// The zoom landed: place the view.
     Solve,
-    /// The zoom never came — a command that was already at the ceiling or the
-    /// floor. Consume the anchor without moving the view.
+    /// The zoom never landed — it was already at a limit. Drop the anchor, or
+    /// the next unrelated zoom would spend it.
     Drop,
 }
 
-/// The consume gate. See the module docs for the whole argument.
+/// Decide [`AnchorStep`] from the zoom now, and whether the anchor has already
+/// waited a frame.
 #[must_use]
-pub fn anchor_step(anchor: &ZoomAnchor, display_now: (f32, f32), waited: bool) -> AnchorStep {
-    // Exact inequality rather than a tolerance: `display_before` was written
-    // from the same expression (`extent × zoom`) that produces `display_now`,
-    // so an unchanged zoom on an unchanged page reproduces the bits exactly.
-    // A tolerance here would swallow the smallest real ladder step on a small
-    // page and turn it into a `Drop`.
+pub fn anchor_step(anchor: &ZoomAnchor, zoom_now: f32, waited: bool) -> AnchorStep {
     #[allow(
         clippy::float_cmp,
-        reason = "both sides are `extent × zoom` from the same f32 inputs; equality means the zoom did not move" // ui-text-exempt: clippy lint justification, never displayed
+        reason = "the same stored value unless the zoom moved" // ui-text-exempt: clippy lint justification, never displayed
     )]
-    let moved =
-        display_now.0 != anchor.display_before.0 || display_now.1 != anchor.display_before.1;
+    let moved = zoom_now != anchor.zoom_before;
     if moved {
         AnchorStep::Solve
     } else if waited {
@@ -211,35 +188,18 @@ pub fn anchor_step(anchor: &ZoomAnchor, display_now: (f32, f32), waited: bool) -
     }
 }
 
-/// Resolve this frame's pending anchor, returning the scroll offset the canvas
-/// must force — or `None` to leave the scroll area alone.
-pub fn consume_anchor(ctx: &Context, doc: &mut OpenDoc, display_now: (f32, f32)) -> Option<Vec2> {
+/// Take the pending anchor if its zoom has landed.
+pub fn consume_anchor(ctx: &Context, doc: &mut OpenDoc) -> Option<ZoomAnchor> {
     let anchor = doc.frame.zoom_anchor?;
     let waited_id = egui::Id::new(WAITED_MEMORY_KEY);
     let waited = ctx.data(|d| d.get_temp::<bool>(waited_id).unwrap_or(false));
-    match anchor_step(&anchor, display_now, waited) {
-        AnchorStep::Hold => {
-            ctx.data_mut(|d| d.insert_temp(waited_id, true));
-            None
-        }
-        AnchorStep::Drop => {
-            doc.frame.zoom_anchor = None;
-            ctx.data_mut(|d| d.insert_temp(waited_id, false));
-            None
-        }
-        AnchorStep::Solve => {
-            doc.frame.zoom_anchor = None;
-            ctx.data_mut(|d| d.insert_temp(waited_id, false));
-            let (x, y) = geometry::zoom_anchor_offset(
-                anchor.offset_before,
-                anchor.display_before,
-                display_now,
-                anchor.viewport,
-                anchor.frac,
-            );
-            Some(Vec2::new(x, y))
-        }
+    let step = anchor_step(&anchor, doc.view.zoom, waited);
+    let hold = step == AnchorStep::Hold;
+    ctx.data_mut(|d| d.insert_temp(waited_id, hold));
+    if !hold {
+        doc.frame.zoom_anchor = None;
     }
+    (step == AnchorStep::Solve).then_some(anchor)
 }
 
 // ---------------------------------------------------------------------------
@@ -274,13 +234,36 @@ impl ZoomStep {
     }
 }
 
+/// The page point a zoom about `pointer` keeps still: the one the last zoom
+/// held while the pointer has not moved off it, otherwise the one under it now.
+/// Read it from the screen every step and the steps' rounding would add up.
+pub(crate) fn held_page_point(
+    held: Option<HeldPoint>,
+    pointer: Pos2,
+    page: usize,
+    map: &PageMapping,
+) -> PagePt {
+    held.filter(|h| {
+        h.page == page
+            && h.pointer == pointer
+            && map.to_screen(h.at).distance(pointer) <= HELD_SLACK
+    })
+    .map_or_else(|| map.to_page(pointer), |h| h.at)
+}
+
 /// Arm the anchor for a discrete zoom that is about to be raised.
 pub fn arm_anchor(ctx: &Context, doc: &mut OpenDoc) {
     let Some(frame) = last_frame(ctx) else {
         return;
     };
-    let point = anchor_point(ctx.pointer_latest_pos(), &frame);
-    doc.frame.zoom_anchor = Some(hold(frac_of(point, frame.extent), &frame));
+    let pointer = held_screen_point(ctx.pointer_latest_pos(), &frame);
+    let at = held_page_point(doc.frame.zoom_held, pointer, frame.page, &frame.map);
+    doc.frame.zoom_held = Some(HeldPoint {
+        pointer,
+        at,
+        page: frame.page,
+    });
+    doc.frame.zoom_anchor = Some(hold(at, pointer, &frame));
 }
 
 /// Whether an action is a **discrete** zoom — one that arrives in one piece
@@ -365,26 +348,13 @@ impl ZoomOutcome {
 
 /// Grow a region to [`MIN_REGION_EXTENT`] on each axis, about its own centre.
 #[must_use]
-pub fn framed_region(rect: Rect) -> Rect {
-    let rect = Rect::from_two_pos(rect.min, rect.max);
-    if !rect.min.x.is_finite()
-        || !rect.min.y.is_finite()
-        || !rect.max.x.is_finite()
-        || !rect.max.y.is_finite()
-    {
+pub fn framed_region(rect: PageRect) -> PageRect {
+    if !rect.is_finite() {
         return rect;
     }
-    let pad = |extent: f32| ((MIN_REGION_EXTENT - extent) / 2.0).max(0.0);
-    Rect::from_min_max(
-        Pos2::new(
-            rect.min.x - pad(rect.width()),
-            rect.min.y - pad(rect.height()),
-        ),
-        Pos2::new(
-            rect.max.x + pad(rect.width()),
-            rect.max.y + pad(rect.height()),
-        ),
-    )
+    let rect = PageRect::from_two_pos(rect.min, rect.max);
+    let pad = |extent: f64| ((MIN_REGION_EXTENT - extent) / 2.0).max(0.0);
+    rect.expand2(PageVec::new(pad(rect.width()), pad(rect.height())))
 }
 
 /// A framing zoom, decided in full — **without a document, so it is testable
@@ -402,7 +372,7 @@ pub struct FramingPlan {
 #[must_use]
 pub fn plan_framing(
     frame: &CanvasFrame,
-    region: Rect,
+    region: PageRect,
     margin: f32,
     pixels_per_point: f32,
     // O218: the operator's View ▸ Render ▸ Quality. It belongs beside
@@ -429,11 +399,14 @@ pub fn plan_framing(
     learned_raster_scale: Option<f32>,
 ) -> FramingPlan {
     let region = framed_region(region);
-    let viewport = (
-        (frame.viewport.0 - margin).max(1.0),
-        (frame.viewport.1 - margin).max(1.0),
-    );
-    let requested = fit_scale((region.width(), region.height()), viewport, FitMode::Page);
+    let room = frame.viewport_rect.size();
+    let viewport = ((room.x - margin).max(1.0), (room.y - margin).max(1.0));
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a size on the page, for a zoom that is f32" // ui-text-exempt: clippy lint justification, never displayed
+    )]
+    let size = (region.width() as f32, region.height() as f32);
+    let requested = fit_scale(size, viewport, FitMode::Page);
     // The ceiling is recomputed here rather than read from anywhere: it is a
     // function of this page and this display density, both of which are known,
     // and caching it would be a second copy of a number `app::actions` also
@@ -450,7 +423,7 @@ pub fn plan_framing(
     );
     FramingPlan {
         outcome: ZoomOutcome::Zoomed { requested, applied },
-        anchor: place_centred(frac_of(region.center(), frame.extent), frame),
+        anchor: place_centred(region.center(), frame),
     }
 }
 
@@ -459,7 +432,7 @@ pub fn plan_framing(
 pub fn zoom_to_rect(
     ctx: &Context,
     doc: &mut OpenDoc,
-    region: Rect,
+    region: PageRect,
     margin: f32,
     // O24: the operator's configured maximum, threaded to `plan_framing`.
     max_zoom_percent: f32,
@@ -478,7 +451,7 @@ pub fn zoom_to_rect(
 fn frame_rect(
     ctx: &Context,
     doc: &mut OpenDoc,
-    region: Rect,
+    region: PageRect,
     margin: f32,
     // O24: the operator's configured maximum, threaded to `plan_framing`.
     max_zoom_percent: f32,
@@ -596,13 +569,17 @@ mod tests {
     use super::*;
     use egui::vec2;
     use pdfcer_gui_base::viewer;
+    use pdfcer_gui_base::viewgeometry as geometry;
+    use pdfcer_gui_foundation::pagespace::page_pt;
 
     /// A 200×300 page drawn at `zoom`, with its top-left at a non-zero screen
     /// position inside a 400×400 viewport — an origin a bug could show up in.
     fn frame(zoom: f32) -> CanvasFrame {
         let extent = (200.0_f32, 300.0_f32);
-        let display = (extent.0 * zoom, extent.1 * zoom);
-        let image_rect = Rect::from_min_size(Pos2::new(37.0, 11.0), vec2(display.0, display.1));
+        let z = f64::from(zoom);
+        let display = (200.0 * z, 300.0 * z);
+        let image_rect =
+            Rect::from_min_size(Pos2::new(37.0, 11.0), vec2(extent.0, extent.1) * zoom);
         CanvasFrame {
             map: PageMapping::new(image_rect, extent, zoom),
             extent,
@@ -626,7 +603,9 @@ mod tests {
     fn a_pointer_over_the_canvas_is_the_anchor() {
         let f = frame(2.0);
         // 137,111 on screen is (137-37)/2, (111-11)/2 = 50,50 in canvas space.
-        let p = anchor_point(Some(Pos2::new(137.0, 111.0)), &f);
+        let p = f
+            .map
+            .to_page(held_screen_point(Some(Pos2::new(137.0, 111.0)), &f));
         assert!(
             (p.x - 50.0).abs() < 1e-3 && (p.y - 50.0).abs() < 1e-3,
             "{p:?}"
@@ -647,42 +626,16 @@ mod tests {
             // Over a dock, to the right of it.
             Some(Pos2::new(5_000.0, 100.0)),
         ] {
-            let p = anchor_point(pointer, &f);
+            let p = f.map.to_page(held_screen_point(pointer, &f));
             assert!(
                 (p.x - centre.x).abs() < 1e-3 && (p.y - centre.y).abs() < 1e-3,
                 "{pointer:?} anchored at {p:?}, expected the viewport centre {centre:?}"
             );
             assert!(
-                p != Pos2::ZERO,
+                p != PagePt::ZERO,
                 "the page's top-left is the behaviour being replaced, not a fallback"
             );
         }
-    }
-
-    /// `frac` is the same number at every zoom — the property that lets an
-    /// anchor be described before the new zoom is known.
-    #[test]
-    fn the_anchor_fraction_does_not_depend_on_the_zoom() {
-        let point = Pos2::new(50.0, 150.0);
-        for zoom in [0.1_f32, 1.0, 8.0] {
-            let f = frame(zoom);
-            let frac = frac_of(point, f.extent);
-            assert!(
-                (frac.0 - 0.25).abs() < 1e-6 && (frac.1 - 0.5).abs() < 1e-6,
-                "{frac:?}"
-            );
-        }
-    }
-
-    /// A degenerate page yields the middle of the page rather than a NaN that
-    /// would reach a scroll offset.
-    #[test]
-    fn a_degenerate_extent_anchors_at_the_middle_rather_than_at_nan() {
-        assert_eq!(frac_of(Pos2::new(10.0, 10.0), (0.0, 100.0)), (0.5, 0.1));
-        assert_eq!(
-            frac_of(Pos2::new(f32::NAN, 10.0), (100.0, 100.0)),
-            (0.5, 0.1)
-        );
     }
 
     // ---- the handshake -------------------------------------------------
@@ -693,15 +646,12 @@ mod tests {
     #[test]
     fn an_anchor_waits_for_the_zoom_to_land_and_is_then_solved() {
         let f = frame(1.0);
-        let anchor = hold((0.5, 0.5), &f);
+        let anchor = hold(page_pt(100.0, 150.0), Pos2::new(120.0, 100.0), &f);
         // Frame it was armed on: the action has not been applied, so the page
         // is still the same size.
-        assert_eq!(anchor_step(&anchor, f.display, false), AnchorStep::Hold);
+        assert_eq!(anchor_step(&anchor, 1.0, false), AnchorStep::Hold);
         // The next frame: the zoom landed.
-        assert_eq!(
-            anchor_step(&anchor, (f.display.0 * 2.0, f.display.1 * 2.0), true),
-            AnchorStep::Solve
-        );
+        assert_eq!(anchor_step(&anchor, 2.0, true), AnchorStep::Solve);
     }
 
     /// **A zoom that never landed drops its anchor** rather than leaving it
@@ -709,9 +659,9 @@ mod tests {
     #[test]
     fn an_anchor_whose_zoom_never_landed_is_dropped_after_one_frame() {
         let f = frame(1.0);
-        let anchor = hold((0.5, 0.5), &f);
-        assert_eq!(anchor_step(&anchor, f.display, false), AnchorStep::Hold);
-        assert_eq!(anchor_step(&anchor, f.display, true), AnchorStep::Drop);
+        let anchor = hold(page_pt(100.0, 150.0), Pos2::new(120.0, 100.0), &f);
+        assert_eq!(anchor_step(&anchor, 1.0, false), AnchorStep::Hold);
+        assert_eq!(anchor_step(&anchor, 1.0, true), AnchorStep::Drop);
     }
 
     /// The wheel's anchor is solved on the very next frame with no grace
@@ -720,113 +670,71 @@ mod tests {
     #[test]
     fn the_wheel_path_still_solves_on_the_next_frame() {
         let f = frame(1.0);
-        let anchor = hold((0.75, 0.75), &f);
-        assert_eq!(
-            anchor_step(&anchor, (f.display.0 * 1.5, f.display.1 * 1.5), false),
-            AnchorStep::Solve
-        );
+        let anchor = hold(page_pt(150.0, 225.0), Pos2::new(120.0, 100.0), &f);
+        assert_eq!(anchor_step(&anchor, 1.5, false), AnchorStep::Solve);
     }
 
     // ---- framing --------------------------------------------------------
 
-    /// **A framing anchor really does land its point at the centre of the
-    /// viewport**, at the scale that was granted.
+    /// Where the scroll area puts `anchor`'s page point once the page is drawn
+    /// at `zoom`, with the offset it takes, for a one-page strip.
+    fn landed(anchor: &ZoomAnchor, f: &CanvasFrame, zoom: f64) -> ((f64, f64), PageVec) {
+        let size = PageVec::new(200.0, 300.0) * zoom;
+        let strip = crate::scrollpos::StripFrame {
+            current: 0,
+            current_min: PagePt::ZERO,
+            size,
+            vp: f.viewport.into(),
+            overhang: PageVec::ZERO,
+            zoom,
+        };
+        let page = PageRect::from_min_size(PagePt::ZERO, size);
+        let offset = crate::scrollpos::holding(&strip, page, anchor.at, anchor.screen);
+        let at = |at: f64, size: f64, vp: f64, offset: f64| {
+            at * zoom - geometry::scroll_to_strip(offset, size, vp, 0.0)
+        };
+        (
+            (
+                at(anchor.at.x, size.x, f.viewport.0, offset.x),
+                at(anchor.at.y, size.y, f.viewport.1, offset.y),
+            ),
+            offset,
+        )
+    }
+
+    /// A framing anchor lands its point at the centre of the viewport, at the
+    /// scale that was granted — for a region near the middle of the page and
+    /// for one hard against its corner, which the pasteboard makes room for.
     #[test]
     fn framing_puts_the_regions_centre_in_the_middle_of_the_viewport() {
         let f = frame(1.0);
-        // Deliberately near the middle of the page: a region close to an edge
-        // cannot be centred without scrolling blank space into view, and the
-        // scrollable-range clamp correctly refuses to — see
-        // `a_region_near_the_page_edge_saturates_rather_than_centring`.
-        let region = Rect::from_min_max(Pos2::new(80.0, 120.0), Pos2::new(120.0, 180.0));
-        let frac = frac_of(region.center(), f.extent);
-        let anchor = place_centred(frac, &f);
-
-        // The zoom lands: the page is now drawn four times bigger.
-        let display_after = (f.display.0 * 4.0, f.display.1 * 4.0);
-        let (ox, oy) = geometry::zoom_anchor_offset(
-            anchor.offset_before,
-            anchor.display_before,
-            display_after,
-            anchor.viewport,
-            anchor.frac,
-        );
-        let landed = geometry::anchor_screen_pos(frac, (ox, oy), display_after, f.viewport);
-        assert!(
-            (landed.0 - f.viewport.0 / 2.0).abs() < 0.01
-                && (landed.1 - f.viewport.1 / 2.0).abs() < 0.01,
-            "the region's centre landed at {landed:?}, not the viewport centre"
-        );
-    }
-
-    /// **A region at the page's very corner CAN now be centred** — and
-    /// this test is the record of that changing.
-    #[test]
-    fn a_region_at_the_page_corner_can_be_centred_because_the_pasteboard_is_there() {
-        let f = frame(1.0);
-        // Hard against the page's top-left corner.
-        let region = Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(40.0, 60.0));
-        let frac = frac_of(region.center(), f.extent);
-        let anchor = place_centred(frac, &f);
-        let display_after = (f.display.0 * 4.0, f.display.1 * 4.0);
-        let (ox, oy) = geometry::zoom_anchor_offset(
-            anchor.offset_before,
-            anchor.display_before,
-            display_after,
-            anchor.viewport,
-            anchor.frac,
-        );
-        assert!(
-            ox < 0.0 && oy < 0.0,
-            "framing the top-left corner must ask to scroll ABOVE and LEFT of the page; got \
-             ({ox}, {oy})"
-        );
-
-        // …and the ask is honoured: the region lands in the middle of the
-        // viewport, which is what centring means and what the operator asked
-        // for. This is the assertion the old test could not make.
-        let landed = geometry::anchor_screen_pos(frac, (ox, oy), display_after, f.viewport);
-        assert!(
-            (landed.0 - f.viewport.0 / 2.0).abs() < 0.01
-                && (landed.1 - f.viewport.1 / 2.0).abs() < 0.01,
-            "the corner region landed at {landed:?}, not the viewport centre"
-        );
-
-        // And the offset that actually reaches the scroll area is inside the
-        // content, because `strip_offset` clamps against `content_extent` —
-        // the pasteboard included. The saturation the old test protected is
-        // still there; it is just further out.
-        let reached = geometry::strip_offset(
-            (ox, oy),
-            (0.0, 0.0),
-            display_after,
-            display_after,
-            f.viewport,
-            (0.0, 0.0),
-        );
-        let range = (
-            geometry::content_extent(display_after.0, f.viewport.0, 0.0) - f.viewport.0,
-            geometry::content_extent(display_after.1, f.viewport.1, 0.0) - f.viewport.1,
-        );
-        assert!(
-            reached.0 >= 0.0 && reached.0 <= range.0,
-            "x offset {} outside [0, {}]",
-            reached.0,
-            range.0
-        );
-        assert!(
-            reached.1 >= 0.0 && reached.1 <= range.1,
-            "y offset {} outside [0, {}]",
-            reached.1,
-            range.1
-        );
+        for region in [
+            PageRect::from_min_max(page_pt(80.0, 120.0), page_pt(120.0, 180.0)),
+            PageRect::from_min_max(PagePt::ZERO, page_pt(40.0, 60.0)),
+        ] {
+            let anchor = place_centred(region.center(), &f);
+            let (landed, offset) = landed(&anchor, &f, 4.0);
+            assert!(
+                (landed.0 - f.viewport.0 / 2.0).abs() < 0.01
+                    && (landed.1 - f.viewport.1 / 2.0).abs() < 0.01,
+                "the centre of {region:?} landed at {landed:?}"
+            );
+            let end = (
+                geometry::content_extent(800.0, f.viewport.0, 0.0) - f.viewport.0,
+                geometry::content_extent(1200.0, f.viewport.1, 0.0) - f.viewport.1,
+            );
+            assert!(
+                (0.0..=end.0).contains(&offset.x) && (0.0..=end.1).contains(&offset.y),
+                "{offset:?} is outside the content"
+            );
+        }
     }
 
     /// A one-pixel marquee and a zero-height selection are both grown to
     /// something fittable, about their own centre.
     #[test]
     fn a_degenerate_region_is_grown_about_its_own_centre() {
-        let hairline = Rect::from_min_max(Pos2::new(100.0, 200.0), Pos2::new(300.0, 200.0));
+        let hairline = PageRect::from_min_max(page_pt(100.0, 200.0), page_pt(300.0, 200.0));
         let grown = framed_region(hairline);
         assert!((grown.height() - MIN_REGION_EXTENT).abs() < 1e-4);
         assert!(
@@ -838,7 +746,7 @@ mod tests {
             "and it stays centred"
         );
 
-        let speck = Rect::from_min_max(Pos2::new(10.0, 10.0), Pos2::new(10.0, 10.0));
+        let speck = PageRect::from_min_max(page_pt(10.0, 10.0), page_pt(10.0, 10.0));
         let grown = framed_region(speck);
         assert!((grown.width() - MIN_REGION_EXTENT).abs() < 1e-4);
         assert!((grown.height() - MIN_REGION_EXTENT).abs() < 1e-4);
@@ -850,8 +758,8 @@ mod tests {
     /// exactly two of its four directions.
     #[test]
     fn a_backwards_marquee_frames_the_same_region() {
-        let forwards = Rect::from_min_max(Pos2::new(10.0, 20.0), Pos2::new(110.0, 220.0));
-        let backwards = Rect::from_two_pos(Pos2::new(110.0, 220.0), Pos2::new(10.0, 20.0));
+        let forwards = PageRect::from_min_max(page_pt(10.0, 20.0), page_pt(110.0, 220.0));
+        let backwards = PageRect::from_two_pos(page_pt(110.0, 220.0), page_pt(10.0, 20.0));
         assert_eq!(framed_region(forwards), framed_region(backwards));
     }
 
@@ -938,7 +846,7 @@ mod tests {
         let f = frame(1.0);
         let plan = plan_framing(
             &f,
-            Rect::from_min_max(Pos2::new(50.0, 50.0), Pos2::new(51.0, 51.0)),
+            PageRect::from_min_max(page_pt(50.0, 50.0), page_pt(51.0, 51.0)),
             16.0,
             1.0,
             pdfcer_gui_prefs::prefs::RenderQuality::Normal,
@@ -964,7 +872,7 @@ mod tests {
         // Half the page wide: (400-16)/100 = 3.84, well inside MAX_ZOOM.
         let plan = plan_framing(
             &f,
-            Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(100.0, 150.0)),
+            PageRect::from_min_max(page_pt(0.0, 0.0), page_pt(100.0, 150.0)),
             16.0,
             1.0,
             pdfcer_gui_prefs::prefs::RenderQuality::Normal,

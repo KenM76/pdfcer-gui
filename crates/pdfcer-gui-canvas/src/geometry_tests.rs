@@ -6,7 +6,7 @@
 //! the arithmetic?"* and this answers *"is it still right?"*. Nothing moved
 //! but its address — every test below is byte-identical to the one that was in
 //! the parent, and the `#[allow(clippy::float_cmp)]` moved with them because
-//! the reason it exists is theirs: exact `f32` arithmetic on exact literals.
+//! the reason it exists is theirs: exact `f64` arithmetic on exact literals.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/geometry/tests.md`.
 
@@ -19,9 +19,60 @@
 // exactly what it did on the first attempt, and is why the same line sits at
 // the top of `canvas/selection/tests.rs`, the split this one follows.
 #![cfg(test)]
-#![allow(clippy::float_cmp, reason = "exact f32 arithmetic on exact literals")] // ui-text-exempt: clippy lint justification, never displayed
+#![allow(clippy::float_cmp, reason = "exact f64 arithmetic on exact literals")] // ui-text-exempt: clippy lint justification, never displayed
 
 use pdfcer_gui_base::viewgeometry::*;
+
+/// The offset that keeps the page point under the pointer where it is across a
+/// zoom step, composed from the two halves the canvas places views with.
+pub(crate) fn zoom_anchor_offset(
+    offset_before: (f64, f64),
+    display_before: (f64, f64),
+    display_after: (f64, f64),
+    viewport: (f64, f64),
+    anchor_frac: (f64, f64),
+) -> (f64, f64) {
+    let finite = [
+        offset_before.0,
+        offset_before.1,
+        display_before.0,
+        display_before.1,
+        display_after.0,
+        display_after.1,
+        viewport.0,
+        viewport.1,
+        anchor_frac.0,
+        anchor_frac.1,
+    ]
+    .iter()
+    .all(|f| f.is_finite());
+    if !finite {
+        return offset_before;
+    }
+
+    let held = anchor_screen_pos(anchor_frac, offset_before, display_before, viewport);
+    // RETURNED UNCLAMPED — `OPERATOR_REQUESTS.md` O24e.
+    //
+    //
+    //
+    // > *"if I am zoomed out to about page size, pan the cells to the center
+    // > of the screen, then start to zoom, the page snaps back to near the
+    // > center position."*
+    //
+    // Not "near" by accident: it is the centre, and it is the centre because
+    // zero page-local offset means the page sits centred in the pasteboard.
+    //
+    // The clamp is not gone, it has moved to the one place that can do it
+    // correctly. [`strip_offset`] already clamps to
+    // `content_extent(strip, v) - v` — the true range, pasteboard included —
+    // and it is the value actually handed to the `ScrollArea`. That is the
+    // division of labour this module's header states: *the raw solve is
+    // unclamped and the offset that reaches the widget is not*. Clamping
+    // here as well was a second clamp in the wrong space against the wrong
+    // extent, and the two were not equivalent the moment the pasteboard
+    // existed.
+    offset_holding_anchor_at(anchor_frac, held, display_after, viewport)
+}
 
 // ---- middle-drag pan ----------------------------------------------
 
@@ -93,7 +144,7 @@ fn panning_stops_a_whole_viewport_past_the_page_edge() {
 fn any_page_corner_can_be_brought_to_the_centre_and_to_the_opposite_corner() {
     // A page smaller than the window — the hard case, because there is no
     // scrolling to be had from the page's own size.
-    let (d, v) = (200.0_f32, 800.0_f32);
+    let (d, v) = (200.0_f64, 800.0_f64);
     let range = (content_extent(d, v, 0.0) - v).max(0.0);
 
     // Where the strip's own origin sits inside the content.
@@ -125,13 +176,13 @@ fn any_page_corner_can_be_brought_to_the_centre_and_to_the_opposite_corner() {
 }
 
 /// **The pasteboard rule, restated rather than called.**
-fn pasteboard_rule(viewport: f32) -> f32 {
+fn pasteboard_rule(viewport: f64) -> f64 {
     viewport * PASTEBOARD_FRACTION - MIN_SHEET_ON_SCREEN.min(viewport / 2.0)
 }
 
 /// **The overhang at which the overhang branch overtakes the fixed slack**, by
 /// the same restatement rule as [`pasteboard_rule`].
-fn viewport_half_less_sliver(viewport: f32) -> f32 {
+fn viewport_half_less_sliver(viewport: f64) -> f64 {
     viewport / 2.0 - MIN_SHEET_ON_SCREEN.min(viewport / 2.0)
 }
 
@@ -140,7 +191,7 @@ fn viewport_half_less_sliver(viewport: f32) -> f32 {
 /// The whole point, stated as the invariant rather than as an offset:
 /// re-derive where the anchored page point lands on screen after the step
 /// and assert it has not moved.
-fn anchored_screen_x(off: f32, d: f32, v: f32, u: f32) -> f32 {
+fn anchored_screen_x(off: f64, d: f64, v: f64, u: f64) -> f64 {
     (d.max(v) - d) / 2.0 + u * d - off
 }
 
@@ -149,9 +200,9 @@ fn the_point_under_the_cursor_stays_under_the_cursor() {
     // A page larger than the viewport, pointer three quarters across —
     // i.e. far from centre, where the old centre-anchored behaviour was
     // most visibly wrong.
-    let (v, u) = (800.0_f32, 0.75_f32);
-    let (d0, d1) = (1200.0_f32, 1800.0_f32); // a 1.5x zoom in
-    let off0 = 300.0_f32;
+    let (v, u) = (800.0_f64, 0.75_f64);
+    let (d0, d1) = (1200.0_f64, 1800.0_f64); // a 1.5x zoom in
+    let off0 = 300.0_f64;
     let before = anchored_screen_x(off0, d0, v, u);
 
     let off1 = zoom_anchor_offset((off0, 0.0), (d0, d0), (d1, d1), (v, v), (u, u)).0;
@@ -169,8 +220,8 @@ fn zooming_in_from_fit_page_moves_the_view_even_though_the_offset_starts_pinned(
     // The case the margin term exists for: at "fit page" the page is
     // SMALLER than the viewport, so offset is 0 and cannot go lower.
     // Zooming past the viewport must start scrolling toward the anchor.
-    let (v, u) = (800.0_f32, 0.9_f32); // pointer near the right edge
-    let (d0, d1) = (600.0_f32, 2000.0_f32);
+    let (v, u) = (800.0_f64, 0.9_f64); // pointer near the right edge
+    let (d0, d1) = (600.0_f64, 2000.0_f64);
     let off1 = zoom_anchor_offset((0.0, 0.0), (d0, d0), (d1, d1), (v, v), (u, u)).0;
     assert!(
         off1 > 0.0,
@@ -204,7 +255,7 @@ fn the_offset_never_leaves_the_scrollable_range() {
     // the content. Both ends checked, because a negative offset is the
     // failure the original test was written for and it must still be
     // impossible.
-    let (v, d) = (800.0_f32, 400.0_f32);
+    let (v, d) = (800.0_f64, 400.0_f64);
     let range = content_extent(d, v, 0.0) - v;
     for probe in [out.0, -5000.0, 0.0, 5000.0] {
         let reached = strip_offset(
@@ -225,7 +276,7 @@ fn the_offset_never_leaves_the_scrollable_range() {
     // And never past the far edge, however extreme the anchor fraction.
     // Against the CONTENT's range, not the page's — that substitution is
     // the whole of O24e.
-    let (v2, d2) = (800.0_f32, 1000.0_f32);
+    let (v2, d2) = (800.0_f64, 1000.0_f64);
     let solved = zoom_anchor_offset((900.0, 0.0), (500.0, 500.0), (d2, d2), (v2, v2), (5.0, 0.0)).0;
     let reached = strip_offset(
         (solved, 0.0),
@@ -247,8 +298,8 @@ fn the_offset_never_leaves_the_scrollable_range() {
 /// and the two are different values in different spaces.
 #[test]
 fn the_scroll_offset_saturates_at_the_pasteboard_edge_not_at_the_page_edge() {
-    let (v, u) = (800.0_f32, 0.9_f32);
-    let (d0, d1) = (600.0_f32, 1000.0_f32);
+    let (v, u) = (800.0_f64, 0.9_f64);
+    let (d0, d1) = (600.0_f64, 1000.0_f64);
 
     // 1. The raw solve is handed back whole, over-range and all.
     let solved = zoom_anchor_offset((0.0, 0.0), (d0, d0), (d1, d1), (v, v), (u, u)).0;
@@ -310,21 +361,21 @@ fn the_scroll_offset_saturates_at_the_pasteboard_edge_not_at_the_page_edge() {
 ///
 #[test]
 fn the_split_solve_is_the_closed_form_it_replaced() {
-    fn closed_form(off0: f32, d0: f32, d1: f32, v: f32, u: f32) -> f32 {
-        let margin = |d: f32| (d.max(v) - d) / 2.0;
+    fn closed_form(off0: f64, d0: f64, d1: f64, v: f64, u: f64) -> f64 {
+        let margin = |d: f64| (d.max(v) - d) / 2.0;
         // No clamp: O24e moved it to `strip_offset`, which is the only
         // caller that knows the pasteboard-extended range. See
         // `zoom_anchor_offset`.
         off0 + u * (d1 - d0) + (margin(d1) - margin(d0))
     }
     for &(off0, d0, d1, v) in &[
-        (300.0_f32, 1200.0_f32, 1800.0_f32, 800.0_f32),
+        (300.0_f64, 1200.0_f64, 1800.0_f64, 800.0_f64),
         (0.0, 600.0, 2000.0, 800.0),   // starts smaller than the viewport
         (900.0, 2000.0, 400.0, 800.0), // ends smaller: clamps to 0
         (0.0, 600.0, 1000.0, 800.0),   // anchors past the edge: saturates
         (120.0, 1000.0, 1000.0, 1000.0), // no zoom change at all
     ] {
-        for &u in &[0.0_f32, 0.1, 0.5, 0.9, 1.0, 5.0, -2.0] {
+        for &u in &[0.0_f64, 0.1, 0.5, 0.9, 1.0, 5.0, -2.0] {
             let via_split = zoom_anchor_offset((off0, off0), (d0, d0), (d1, d1), (v, v), (u, u)).0;
             let via_closed = closed_form(off0, d0, d1, v, u);
             assert!(
@@ -339,10 +390,10 @@ fn the_split_solve_is_the_closed_form_it_replaced() {
 /// `anchor_screen_pos`** — the property zoom-to-region's framing rests on.
 #[test]
 fn placing_an_anchor_and_measuring_it_are_exact_inverses() {
-    let v = (800.0_f32, 600.0_f32);
-    for &d in &[(400.0_f32, 300.0_f32), (1600.0, 2400.0), (800.0, 600.0)] {
-        for &u in &[(0.0_f32, 0.0_f32), (0.5, 0.5), (0.25, 0.9), (1.0, 0.0)] {
-            for &target in &[(400.0_f32, 300.0_f32), (0.0, 0.0), (-120.0, 55.0)] {
+    let v = (800.0_f64, 600.0_f64);
+    for &d in &[(400.0_f64, 300.0_f64), (1600.0, 2400.0), (800.0, 600.0)] {
+        for &u in &[(0.0_f64, 0.0_f64), (0.5, 0.5), (0.25, 0.9), (1.0, 0.0)] {
+            for &target in &[(400.0_f64, 300.0_f64), (0.0, 0.0), (-120.0, 55.0)] {
                 let off = offset_holding_anchor_at(u, target, d, v);
                 let back = anchor_screen_pos(u, off, d, v);
                 assert!(
@@ -363,7 +414,7 @@ fn placing_an_anchor_and_measuring_it_are_exact_inverses() {
 #[test]
 fn a_non_finite_placement_falls_back_to_the_origin() {
     assert_eq!(
-        offset_holding_anchor_at((f32::NAN, 0.5), (10.0, 10.0), (100.0, 100.0), (80.0, 80.0)),
+        offset_holding_anchor_at((f64::NAN, 0.5), (10.0, 10.0), (100.0, 100.0), (80.0, 80.0)),
         // y: margin(100,80) = 0, so 0 + 0.5*100 - 10 = 40.
         //
         // UNCHANGED by O23's pasteboard, and that is itself the assertion:
@@ -379,14 +430,14 @@ fn a_non_finite_placement_falls_back_to_the_origin() {
 /// **Under single page the bridge is the identity.**
 #[test]
 fn the_strip_bridge_is_a_pure_pasteboard_shift_for_a_single_page() {
-    let v = (800.0_f32, 600.0_f32);
-    for &page in &[(400.0_f32, 300.0_f32), (1600.0, 2400.0), (800.0, 600.0)] {
+    let v = (800.0_f64, 600.0_f64);
+    for &page in &[(400.0_f64, 300.0_f64), (1600.0, 2400.0), (800.0, 600.0)] {
         let pad = (pasteboard(v.0, 0.0), pasteboard(v.1, 0.0));
         let range = (
             (content_extent(page.0, v.0, 0.0) - v.0).max(0.0),
             (content_extent(page.1, v.1, 0.0) - v.1).max(0.0),
         );
-        for &off in &[(0.0_f32, 0.0_f32), (120.0, 55.0), (900.0, 1800.0)] {
+        for &off in &[(0.0_f64, 0.0_f64), (120.0, 55.0), (900.0, 1800.0)] {
             // Going OUT: the page-local offset gains exactly one
             // pasteboard and nothing else. With one page the strip IS the
             // page, so the two centring margins are equal and cancel — the
@@ -428,12 +479,12 @@ fn the_strip_bridge_is_a_pure_pasteboard_shift_for_a_single_page() {
 /// **The bridge preserves where a page point lands on screen.**
 #[test]
 fn the_strip_bridge_preserves_where_a_page_point_lands_on_screen() {
-    let v = (800.0_f32, 600.0_f32);
-    for &strip in &[(612.0_f32, 4000.0_f32), (1200.0, 500.0), (300.0, 200.0)] {
-        for &page in &[(612.0_f32, 792.0_f32), (300.0, 200.0)] {
-            for &origin in &[(0.0_f32, 0.0_f32), (0.0, 1200.0), (294.0, 2400.0)] {
-                for &off in &[(0.0_f32, 0.0_f32), (100.0, 900.0)] {
-                    for &frac in &[(0.0_f32, 0.0_f32), (0.5, 0.5), (1.0, 0.25)] {
+    let v = (800.0_f64, 600.0_f64);
+    for &strip in &[(612.0_f64, 4000.0_f64), (1200.0, 500.0), (300.0, 200.0)] {
+        for &page in &[(612.0_f64, 792.0_f64), (300.0, 200.0)] {
+            for &origin in &[(0.0_f64, 0.0_f64), (0.0, 1200.0), (294.0, 2400.0)] {
+                for &off in &[(0.0_f64, 0.0_f64), (100.0, 900.0)] {
+                    for &frac in &[(0.0_f64, 0.0_f64), (0.5, 0.5), (1.0, 0.25)] {
                         // Where it really is: the strip's own margin, plus
                         // the page's origin in the strip, plus the point
                         // inside the page, less the scroll offset.
@@ -474,14 +525,14 @@ fn the_strip_bridge_preserves_where_a_page_point_lands_on_screen() {
 /// tier — the same number, from the pixels instead of from the offset.**
 #[test]
 fn measuring_the_offset_from_the_drawn_rect_matches_the_solved_one() {
-    let v = (800.0_f32, 600.0_f32);
+    let v = (800.0_f64, 600.0_f64);
     // Somewhere non-zero, so an implementation that forgot the viewport
     // origin cannot pass by it being (0, 0).
-    let viewport_min = (137.0_f32, 91.0_f32);
-    for &strip in &[(612.0_f32, 4000.0_f32), (1200.0, 500.0), (300.0, 200.0)] {
-        for &page in &[(612.0_f32, 792.0_f32), (300.0, 200.0)] {
-            for &origin in &[(0.0_f32, 0.0_f32), (0.0, 1200.0), (294.0, 2400.0)] {
-                for &off in &[(0.0_f32, 0.0_f32), (100.0, 900.0)] {
+    let viewport_min = (137.0_f64, 91.0_f64);
+    for &strip in &[(612.0_f64, 4000.0_f64), (1200.0, 500.0), (300.0, 200.0)] {
+        for &page in &[(612.0_f64, 792.0_f64), (300.0, 200.0)] {
+            for &origin in &[(0.0_f64, 0.0_f64), (0.0, 1200.0), (294.0, 2400.0)] {
+                for &off in &[(0.0_f64, 0.0_f64), (100.0, 900.0)] {
                     // The content's origin on screen: the viewport's, less
                     // however far the area has been scrolled.
                     let content_min = (viewport_min.0 - off.0, viewport_min.1 - off.1);
@@ -516,7 +567,7 @@ fn measuring_the_offset_from_the_drawn_rect_matches_the_solved_one() {
 #[test]
 fn a_non_finite_drawn_rect_measures_as_centred_rather_than_as_nan() {
     let out = offset_from_drawn(
-        (f32::NAN, f32::INFINITY),
+        (f64::NAN, f64::INFINITY),
         (0.0, 0.0),
         (612.0, 792.0),
         (800.0, 600.0),
@@ -533,9 +584,9 @@ fn a_non_finite_drawn_rect_measures_as_centred_rather_than_as_nan() {
 /// makes replacing one with the other safe.
 #[test]
 fn the_strip_origin_is_the_plain_expression_wherever_that_expression_is_exact() {
-    for &vp in &[600.0_f32, 619.0, 1000.0] {
-        for &display in &[100.0_f32, 599.0, 600.0, 1200.0, 40_000.0] {
-            for &avail in &[400.0_f32, 600.0, 5_000.0] {
+    for &vp in &[600.0_f64, 619.0, 1000.0] {
+        for &display in &[100.0_f64, 599.0, 600.0, 1200.0, 40_000.0] {
+            for &avail in &[400.0_f64, 600.0, 5_000.0] {
                 let outer = content_extent(display, vp, 0.0).max(avail);
                 let plain = (outer - display) / 2.0;
                 let symbolic = strip_origin_offset(display, vp, avail, 0.0);
@@ -556,9 +607,9 @@ fn the_strip_origin_is_the_plain_expression_wherever_that_expression_is_exact() 
 /// pinned answer can be the single constant `0.0`.
 #[test]
 fn a_pinned_axis_centres_a_page_that_fits_and_sits_flush_with_one_that_does_not() {
-    let viewport = (800.0_f32, 600.0_f32);
+    let viewport = (800.0_f64, 600.0_f64);
     // Smaller than the viewport on both axes: fit-page's own case.
-    let small = (500.0_f32, 400.0_f32);
+    let small = (500.0_f64, 400.0_f64);
     let placed = fit_placement_offset((true, true), (123.0, 456.0), small, viewport);
     let corner = anchor_screen_pos((0.0, 0.0), placed, small, viewport);
     assert!(
@@ -568,7 +619,7 @@ fn a_pinned_axis_centres_a_page_that_fits_and_sits_flush_with_one_that_does_not(
     );
 
     // Exactly the viewport's width, which is what fit-width produces.
-    let wide = (800.0_f32, 2000.0_f32);
+    let wide = (800.0_f64, 2000.0_f64);
     let placed = fit_placement_offset((true, false), (600.0, 300.0), wide, viewport);
     let corner = anchor_screen_pos((0.0, 0.0), placed, wide, viewport);
     assert!(
@@ -581,8 +632,8 @@ fn a_pinned_axis_centres_a_page_that_fits_and_sits_flush_with_one_that_does_not(
 /// the pasteboard.
 #[test]
 fn an_unpinned_axis_is_kept_but_clamped_to_the_page() {
-    let viewport = (800.0_f32, 600.0_f32);
-    let tall = (800.0_f32, 2000.0_f32);
+    let viewport = (800.0_f64, 600.0_f64);
+    let tall = (800.0_f64, 2000.0_f64);
     assert_eq!(
         fit_placement_offset((true, false), (0.0, 900.0), tall, viewport).1,
         900.0,
@@ -604,8 +655,8 @@ fn an_unpinned_axis_is_kept_but_clamped_to_the_page() {
 /// "kept" rule and the "centred" rule agree rather than fighting.
 #[test]
 fn an_unpinned_axis_on_a_page_smaller_than_the_viewport_still_centres() {
-    let viewport = (800.0_f32, 600.0_f32);
-    let short = (800.0_f32, 300.0_f32);
+    let viewport = (800.0_f64, 600.0_f64);
+    let short = (800.0_f64, 300.0_f64);
     let placed = fit_placement_offset((true, false), (0.0, 250.0), short, viewport);
     let corner = anchor_screen_pos((0.0, 0.0), placed, short, viewport);
     assert!(
@@ -619,7 +670,7 @@ fn an_unpinned_axis_on_a_page_smaller_than_the_viewport_still_centres() {
 fn a_non_finite_position_falls_back_to_the_pinned_answer() {
     let out = fit_placement_offset(
         (false, false),
-        (f32::NAN, f32::INFINITY),
+        (f64::NAN, f64::INFINITY),
         (800.0, 2000.0),
         (800.0, 600.0),
     );
@@ -631,11 +682,11 @@ fn a_non_finite_position_falls_back_to_the_pinned_answer() {
 /// scrollable range, which the return leg clamps to.
 #[test]
 fn the_strip_bridge_round_trips_within_the_scroll_range() {
-    let v = (800.0_f32, 600.0_f32);
-    let strip = (612.0_f32, 4000.0_f32);
-    let page = (612.0_f32, 792.0_f32);
-    let origin = (0.0_f32, 1200.0_f32);
-    for &off in &[(0.0_f32, 0.0_f32), (0.0, 1500.0), (0.0, 3400.0)] {
+    let v = (800.0_f64, 600.0_f64);
+    let strip = (612.0_f64, 4000.0_f64);
+    let page = (612.0_f64, 792.0_f64);
+    let origin = (0.0_f64, 1200.0_f64);
+    for &off in &[(0.0_f64, 0.0_f64), (0.0, 1500.0), (0.0, 3400.0)] {
         let local = page_local_offset(off, origin, strip, page, v, (0.0, 0.0));
         let back = strip_offset(local, origin, strip, page, v, (0.0, 0.0));
         assert!(
@@ -650,9 +701,9 @@ fn the_strip_bridge_round_trips_within_the_scroll_range() {
 /// blank the canvas.
 #[test]
 fn the_return_leg_clamps_and_survives_a_nan() {
-    let v = (800.0_f32, 600.0_f32);
-    let strip = (612.0_f32, 4000.0_f32);
-    let page = (612.0_f32, 792.0_f32);
+    let v = (800.0_f64, 600.0_f64);
+    let strip = (612.0_f64, 4000.0_f64);
+    let page = (612.0_f64, 792.0_f64);
     let out = strip_offset((99_000.0, 99_000.0), (0.0, 0.0), strip, page, v, (0.0, 0.0));
     assert_eq!(
         out,
@@ -665,11 +716,11 @@ fn the_return_leg_clamps_and_survives_a_nan() {
     let out = strip_offset((-9_000.0, -9_000.0), (0.0, 0.0), strip, page, v, (0.0, 0.0));
     assert_eq!(out, (0.0, 0.0));
     assert_eq!(
-        strip_offset((f32::NAN, 100.0), (0.0, 0.0), strip, page, v, (0.0, 0.0)).0,
+        strip_offset((f64::NAN, 100.0), (0.0, 0.0), strip, page, v, (0.0, 0.0)).0,
         0.0
     );
     assert_eq!(
-        page_local_offset((f32::NAN, 100.0), (0.0, 0.0), strip, page, v, (0.0, 0.0)).0,
+        page_local_offset((f64::NAN, 100.0), (0.0, 0.0), strip, page, v, (0.0, 0.0)).0,
         0.0
     );
 }
@@ -685,7 +736,7 @@ fn a_non_finite_input_refuses_to_move_rather_than_blanking_the_canvas() {
             (0.0, 0.0),
             (100.0, 100.0),
             (800.0, 800.0),
-            (f32::NAN, 0.5)
+            (f64::NAN, 0.5)
         ),
         off0
     );
@@ -699,7 +750,7 @@ fn centring_agrees_with_the_pinned_fit_answer() {
     // A pinned axis is by construction one where the page fits, so every pair
     // here has display <= viewport.
     for &(d, v) in &[
-        (100.0_f32, 100.0_f32),
+        (100.0_f64, 100.0_f64),
         (100.0, 400.0),
         (399.9, 400.0),
         (1.0, 1000.0),
@@ -782,7 +833,7 @@ fn a_degenerate_extent_centres_rather_than_producing_a_nan() {
 #[test]
 fn the_opening_seed_centres_a_large_page_and_is_a_no_op_for_a_small_one() {
     let v = (900.0, 700.0);
-    let centre = |d: (f32, f32)| offset_holding_anchor_at((0.5, 0.5), (v.0 / 2.0, v.1 / 2.0), d, v);
+    let centre = |d: (f64, f64)| offset_holding_anchor_at((0.5, 0.5), (v.0 / 2.0, v.1 / 2.0), d, v);
 
     // Larger than the viewport: half the overflow, so the middle of the sheet
     // is in the middle of the window rather than its top-left corner.
@@ -808,10 +859,10 @@ fn the_opening_seed_centres_a_large_page_and_is_a_no_op_for_a_small_one() {
 /// The arithmetic of the old defect, stated so it cannot come back silently.
 #[test]
 fn a_fixed_pasteboard_stops_reaching_off_page_content_at_a_calculable_zoom() {
-    const V: f32 = 470.0;
-    const OFF_PTS: f32 = 100.0;
+    const V: f64 = 470.0;
+    const OFF_PTS: f64 = 100.0;
     let ceiling = (pasteboard_rule(V) - V / 2.0) / OFF_PTS; // 2.03
-    for (zoom, reachable) in [(1.5_f32, true), (2.0, true), (2.1, false), (10.0, false)] {
+    for (zoom, reachable) in [(1.5_f64, true), (2.0, true), (2.1, false), (10.0, false)] {
         let over_px = OFF_PTS * zoom;
         // The OLD rule: no overhang term at all.
         let got = pasteboard(V, 0.0) >= over_px + V / 2.0;
@@ -825,10 +876,10 @@ fn a_fixed_pasteboard_stops_reaching_off_page_content_at_a_calculable_zoom() {
 /// **The fix: the off-page object is centreable at every zoom.**
 #[test]
 fn an_object_off_the_page_can_be_centred_at_every_zoom() {
-    const V: f32 = 470.0;
-    const PAGE_PTS: f32 = 200.0;
-    const OFF_PTS: f32 = 100.0;
-    for zoom in [0.5_f32, 1.0, 2.35, 5.0, 20.0, 100.0, 800.0] {
+    const V: f64 = 470.0;
+    const PAGE_PTS: f64 = 200.0;
+    const OFF_PTS: f64 = 100.0;
+    for zoom in [0.5_f64, 1.0, 2.35, 5.0, 20.0, 100.0, 800.0] {
         let d = PAGE_PTS * zoom;
         let over = (OFF_PTS * zoom, 0.0);
         // The point is OFF the page, so its page-local x is negative; the
@@ -853,7 +904,7 @@ fn an_object_off_the_page_can_be_centred_at_every_zoom() {
 /// 99 % case.
 #[test]
 fn a_page_with_nothing_off_it_takes_the_fixed_pasteboard_branch() {
-    for v in [1.0_f32, 470.0, 578.3, 2000.0] {
+    for v in [1.0_f64, 470.0, 578.3, 2000.0] {
         assert_eq!(pasteboard(v, 0.0), pasteboard_rule(v));
         // Where the overhang term takes over, **stated rather than
         // assumed**: it offers `overhang + viewport / 2`, so it wins once
@@ -894,22 +945,22 @@ fn a_page_with_nothing_off_it_takes_the_fixed_pasteboard_branch() {
 /// layout must not be able to produce a NaN scroll content.
 #[test]
 fn nonsense_overhang_falls_back_to_the_fixed_pasteboard() {
-    for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -1.0, -1e30] {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, -1e30] {
         assert_eq!(pasteboard(470.0, bad), pasteboard_rule(470.0));
         assert!(content_extent(1000.0, 470.0, bad).is_finite());
     }
 }
 
 /// The bound. The overhang term is multiplied by the zoom, so left alone it
-/// would push the scroll content past the point where an `f32` offset stops
+/// would push the scroll content past the point where an `f64` offset stops
 /// addressing every screen pixel — while the strip, which is what the `f64`
 /// deep tier keys its hand-over on, was still below it. The cap is a quarter
 /// of that constant, so the content extent stays inside one and a half times
 /// the strip's own ceiling however far the content reaches.
 #[test]
 fn the_pasteboard_is_bounded_by_the_tier_the_deep_model_hands_over_at() {
-    let cap = pdfcer_gui_base::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT / 4.0;
-    for over in [1e6_f32, 1e9, 1e30] {
+    let cap = f64::from(pdfcer_gui_base::viewer::ceiling::SUB_PIXEL_CONTENT_EXTENT) / 4.0;
+    for over in [1e6_f64, 1e9, 1e30] {
         assert!(
             pasteboard(470.0, over) <= cap,
             "an overhang of {over} produced a pasteboard of {}",
@@ -928,7 +979,7 @@ fn the_pasteboard_is_bounded_by_the_tier_the_deep_model_hands_over_at() {
 #[test]
 fn the_ends_of_the_range_are_the_two_scroll_offsets_the_area_can_reach() {
     for (strip, viewport, over) in [
-        (1600.0_f32, 800.0_f32, 0.0_f32),
+        (1600.0_f64, 800.0_f64, 0.0_f64),
         (3200.0, 800.0, 0.0),
         (12800.0, 800.0, 0.0),
         (1600.0, 800.0, 2000.0),
@@ -974,7 +1025,7 @@ fn the_ends_of_the_range_are_the_two_scroll_offsets_the_area_can_reach() {
 #[test]
 fn without_an_overhang_the_top_of_the_range_is_the_strip_itself() {
     for (strip, viewport) in [
-        (1600.0_f32, 800.0_f32),
+        (1600.0_f64, 800.0_f64),
         (12800.0, 800.0),
         (909_000.0, 700.0),
         (4.6e8, 1380.0),
@@ -1004,9 +1055,9 @@ fn without_an_overhang_the_top_of_the_range_is_the_strip_itself() {
 /// a caller who used `f64::clamp` not panic.
 #[test]
 fn the_range_is_never_inverted_however_short_the_strip() {
-    for strip in [0.0_f32, 1.0, 400.0, 800.0, 1600.0, 1.0e6, 1.0e9] {
-        for viewport in [0.0_f32, 1.0, 470.0, 800.0, 1.0e4] {
-            for over in [0.0_f32, 1.0, 1.0e4, 1.0e9] {
+    for strip in [0.0_f64, 1.0, 400.0, 800.0, 1600.0, 1.0e6, 1.0e9] {
+        for viewport in [0.0_f64, 1.0, 470.0, 800.0, 1.0e4] {
+            for over in [0.0_f64, 1.0, 1.0e4, 1.0e9] {
                 let (lo, hi) = visible_origin_range(strip, viewport, over);
                 assert!(
                     lo.is_finite() && hi.is_finite(),
@@ -1029,7 +1080,7 @@ fn the_range_is_never_inverted_however_short_the_strip() {
 #[test]
 fn a_short_strips_range_is_centred_on_the_centring_margin() {
     for (strip, viewport) in [
-        (600.0_f32, 800.0_f32),
+        (600.0_f64, 800.0_f64),
         (100.0, 470.0),
         (0.0, 800.0),
         (792.0, 1380.0),
@@ -1048,15 +1099,15 @@ fn a_short_strips_range_is_centred_on_the_centring_margin() {
 /// [`crate::deep::confine`] clamps it, in **both** directions.
 #[test]
 fn the_o186_anchor_is_pulled_back_to_the_end_of_the_sheet_from_either_side() {
-    let zoom = 539.7_f32;
-    let sheet = 1684.27_f32; // the A1 sheet's height, in page points
+    let zoom = 539.7_f64;
+    let sheet = 1684.27_f64; // the A1 sheet's height, in page points
     let strip = sheet * zoom;
-    let viewport = 700.0_f32;
+    let viewport = 700.0_f64;
 
     let (lo, hi) = visible_origin_range(strip, viewport, 0.0);
 
     // Where the anchor had walked to: a hair past the end of the sheet.
-    let want = 1684.32_f32 * zoom;
+    let want = 1684.32_f64 * zoom;
     assert!(
         want > hi,
         "the measured anchor {want} is not outside the range ({lo}, {hi}), so \
@@ -1098,7 +1149,7 @@ fn the_o186_anchor_is_pulled_back_to_the_end_of_the_sheet_from_either_side() {
 /// gives for a non-finite input.
 #[test]
 fn a_nonsense_frame_collapses_the_range_to_the_strips_origin() {
-    for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert_eq!(visible_origin_range(bad, 800.0, 0.0), (0.0, 0.0));
         assert_eq!(visible_origin_range(1600.0, bad, 0.0), (0.0, 0.0));
     }
@@ -1106,7 +1157,7 @@ fn a_nonsense_frame_collapses_the_range_to_the_strips_origin() {
     // nonsense one rather than propagating it — see
     // [`nonsense_overhang_falls_back_to_the_fixed_pasteboard`]. So the range
     // stays usable, which is the behaviour the rest of the module promises.
-    for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -1.0, -1.0e30] {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, -1.0e30] {
         let (lo, hi) = visible_origin_range(1600.0, 800.0, bad);
         assert!(lo.is_finite() && hi.is_finite() && hi >= lo);
         assert_eq!((lo, hi), visible_origin_range(1600.0, 800.0, 0.0));
@@ -1130,7 +1181,7 @@ fn the_draft_longhand_range_was_wrong_in_the_two_ways_measuring_it_found() {
     // degenerate canvas). Raise `MIN_SHEET_ON_SCREEN` past half a viewport
     // without that `min` and the draft's dead case comes back to life.
     //
-    for viewport in [1.0_f32, 470.0, 800.0, 1.0e4] {
+    for viewport in [1.0_f64, 470.0, 800.0, 1.0e4] {
         let pb = pasteboard(viewport, 0.0);
         assert_eq!(pb, pasteboard_rule(viewport));
         assert!(
@@ -1144,7 +1195,7 @@ fn the_draft_longhand_range_was_wrong_in_the_two_ways_measuring_it_found() {
     // 2. The fault that was real: for a strip shorter than its viewport the
     //    draft's top is exactly `margin` below the reachable one, so a short
     //    strip could not be pushed as far down its window as egui allows.
-    for (strip, viewport) in [(600.0_f32, 800.0_f32), (0.0, 800.0), (100.0, 470.0)] {
+    for (strip, viewport) in [(600.0_f64, 800.0_f64), (0.0, 800.0), (100.0, 470.0)] {
         let pb = pasteboard(viewport, 0.0);
         let draft_hi = (strip + pb - viewport).max(-pb);
         let (_, hi) = visible_origin_range(strip, viewport, 0.0);
@@ -1159,7 +1210,7 @@ fn the_draft_longhand_range_was_wrong_in_the_two_ways_measuring_it_found() {
     // And where the strip exceeds its viewport — every case the deep tier can
     // actually be in — the two agree exactly, which is why the draft survived
     // reading and only failed measuring.
-    for (strip, viewport) in [(1600.0_f32, 800.0_f32), (909_000.0, 700.0)] {
+    for (strip, viewport) in [(1600.0_f64, 800.0_f64), (909_000.0, 700.0)] {
         let pb = pasteboard(viewport, 0.0);
         let draft_hi = (strip + pb - viewport).max(-pb);
         let (_, hi) = visible_origin_range(strip, viewport, 0.0);

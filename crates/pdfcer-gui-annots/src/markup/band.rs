@@ -7,6 +7,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/markup/band.md`.
 
 use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect};
 use pdfcer_model::page_tree::Page;
 
 use super::{Geometry, MarkupKind, Refusal};
@@ -21,20 +22,17 @@ pub struct Preview {
     /// Which shape is being authored.
     pub kind: MarkupKind,
     /// Where the press landed. For [`MarkupKind::Arrow`] this is the **tail**.
-    pub from: Pos2,
+    pub from: PagePt,
     /// Where the pointer is now. For [`MarkupKind::Arrow`] this is the **head**.
-    pub to: Pos2,
+    pub to: PagePt,
 }
 
 /// Convert a **canvas-space** drag into a pair of **PDF user-space** endpoints.
 #[must_use]
-pub fn endpoints(from: Pos2, to: Pos2, page: &Page) -> Option<((f64, f64), (f64, f64))> {
+pub fn endpoints(from: PagePt, to: PagePt, page: &Page) -> Option<((f64, f64), (f64, f64))> {
     let start = viewer::canvas_to_pdf_space(from, page)?;
     let end = viewer::canvas_to_pdf_space(to, page)?;
-    Some((
-        (f64::from(start.x), f64::from(start.y)),
-        (f64::from(end.x), f64::from(end.y)),
-    ))
+    Some((start.tuple(), end.tuple()))
 }
 
 /// Apply one frame of a markup drag: return the preview, or commit the markup.
@@ -45,8 +43,8 @@ pub fn endpoints(from: Pos2, to: Pos2, page: &Page) -> Option<((f64, f64), (f64,
 pub fn drag(
     pen: super::pen::Pen,
     kind: MarkupKind,
-    from: Pos2,
-    to: Pos2,
+    from: PagePt,
+    to: PagePt,
     phase: Phase,
     page_index: usize,
     page: Option<&Page>,
@@ -126,14 +124,16 @@ pub fn draw_preview(
             );
         }
         MarkupKind::Ellipse => {
-            let rect = egui::Rect::from_two_pos(a, b);
-            let (cx, cy) = (rect.center().x, rect.center().y);
-            let (rx, ry) = (rect.width() / 2.0, rect.height() / 2.0);
+            let (a, b) = (mapping.screen_at(from), mapping.screen_at(to));
+            let (cx, cy) = (f64::midpoint(a.0, b.0), f64::midpoint(a.1, b.1));
+            let (rx, ry) = ((b.0 - a.0).abs() / 2.0, (b.1 - a.1).abs() / 2.0);
             let mut points: Vec<Pos2> = (0..=ELLIPSE_SEGMENTS)
                 .map(|i| {
                     #[allow(clippy::cast_precision_loss)]
-                    let t = (i as f32) / (ELLIPSE_SEGMENTS as f32) * std::f32::consts::TAU;
-                    Pos2::new(cx + rx * t.cos(), cy + ry * t.sin())
+                    let t = (i as f64) / (ELLIPSE_SEGMENTS as f64) * std::f64::consts::TAU;
+                    #[allow(clippy::cast_possible_truncation)]
+                    let at = |centre: f64, radius: f64| (centre + radius) as f32;
+                    Pos2::new(at(cx, rx * t.cos()), at(cy, ry * t.sin()))
                 })
                 .collect();
             // Close it exactly rather than relying on the last sample landing
@@ -145,7 +145,9 @@ pub fn draw_preview(
             painter.add(egui::Shape::line(points, stroke));
         }
         MarkupKind::Arrow => {
-            painter.line_segment([a, b], stroke);
+            if let Some(shaft) = mapping.segment(from, to) {
+                painter.line_segment(shaft, stroke);
+            }
             for barb in arrowhead(a, b) {
                 painter.line_segment([b, barb], stroke);
             }
@@ -204,7 +206,7 @@ fn highlight_wash(kind: MarkupKind, pen: super::pen::Pen) -> egui::Color32 {
 pub fn draw_text_marks(
     painter: &egui::Painter,
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
-    marks: &[egui::Rect],
+    marks: &[PageRect],
     pen: super::pen::Pen,
 ) {
     let wash = highlight_wash(MarkupKind::Highlight, pen);
@@ -217,8 +219,9 @@ pub fn draw_text_marks(
 mod tests {
     use super::*;
     use pdfcer_forms::annot_author::MarkupSpec;
+    use pdfcer_gui_foundation::pagespace::page_vec;
     use pdfcer_model::object::ObjId;
-    use pdfcer_model::page_tree::Rect as PageRect;
+    use pdfcer_model::page_tree::Rect as PdfRect;
 
     /// A minimal page fixture — the same one `viewer`'s and `moving`'s geometry
     /// tests use, because these functions read exactly what those do:
@@ -226,8 +229,8 @@ mod tests {
     fn test_page(w: f64, h: f64, rotate: u16) -> Page {
         Page::with_boxes(
             ObjId::new(1, 0),
-            PageRect::from_corners(0.0, 0.0, w, h),
-            PageRect::from_corners(0.0, 0.0, w, h),
+            PdfRect::from_corners(0.0, 0.0, w, h),
+            PdfRect::from_corners(0.0, 0.0, w, h),
             rotate,
         )
     }
@@ -243,8 +246,8 @@ mod tests {
         let page = test_page(612.0, 792.0, 0);
         // A drag in the lower-left quadrant of the canvas, i.e. the UPPER-left
         // of the page in PDF space.
-        let (start, end) =
-            endpoints(Pos2::new(72.0, 90.0), Pos2::new(200.0, 150.0), &page).expect("invertible");
+        let (start, end) = endpoints(PagePt::new(72.0, 90.0), PagePt::new(200.0, 150.0), &page)
+            .expect("invertible");
 
         assert!((start.0 - 72.0).abs() < 1e-3, "{start:?}");
         assert!((end.0 - 200.0).abs() < 1e-3, "{end:?}");
@@ -274,7 +277,7 @@ mod tests {
 
         let page = test_page(612.0, 792.0, 0);
         let extent = page_extent_pts(&page);
-        let (grabbed, dropped) = (Pos2::new(100.0, 120.0), Pos2::new(260.0, 300.0));
+        let (grabbed, dropped) = (PagePt::new(100.0, 120.0), PagePt::new(260.0, 300.0));
 
         let mut seen: Vec<((f64, f64), (f64, f64))> = Vec::new();
         for &zoom in &[0.25_f32, 1.0, 4.0, 12.0] {
@@ -309,9 +312,9 @@ mod tests {
     fn a_rotated_page_places_the_markup_through_the_page_transform() {
         let upright = test_page(612.0, 792.0, 0);
         let turned = test_page(612.0, 792.0, 90);
-        let at = Pos2::new(100.0, 120.0);
-        let a = endpoints(at, at + egui::vec2(10.0, 10.0), &upright).expect("invertible");
-        let b = endpoints(at, at + egui::vec2(10.0, 10.0), &turned).expect("invertible");
+        let at = PagePt::new(100.0, 120.0);
+        let a = endpoints(at, at + page_vec(10.0, 10.0), &upright).expect("invertible");
+        let b = endpoints(at, at + page_vec(10.0, 10.0), &turned).expect("invertible");
         assert_ne!(
             a, b,
             "a 90° page must not author the same coordinates as an upright one"
@@ -329,7 +332,7 @@ mod tests {
     fn the_degenerate_drag_a_click_resembles_is_refused() {
         let page = test_page(612.0, 792.0, 0);
         let mut actions = Vec::new();
-        let at = Pos2::new(150.0, 150.0);
+        let at = PagePt::new(150.0, 150.0);
         let preview = drag(
             crate::markup::pen::Pen::default(),
             MarkupKind::Rectangle,
@@ -352,7 +355,7 @@ mod tests {
     #[test]
     fn a_markup_draws_in_flight_and_commits_once() {
         let page = test_page(612.0, 792.0, 0);
-        let (from, to) = (Pos2::new(50.0, 60.0), Pos2::new(150.0, 200.0));
+        let (from, to) = (PagePt::new(50.0, 60.0), PagePt::new(150.0, 200.0));
 
         let mut actions = Vec::new();
         let preview = drag(
@@ -408,8 +411,8 @@ mod tests {
                     drag(
                         crate::markup::pen::Pen::default(),
                         kind,
-                        Pos2::new(10.0, 10.0),
-                        Pos2::new(200.0, 160.0),
+                        PagePt::new(10.0, 10.0),
+                        PagePt::new(200.0, 160.0),
                         phase,
                         0,
                         Some(&page),
@@ -434,8 +437,8 @@ mod tests {
                 drag(
                     crate::markup::pen::Pen::default(),
                     MarkupKind::Arrow,
-                    Pos2::ZERO,
-                    Pos2::new(10.0, 10.0),
+                    PagePt::ZERO,
+                    PagePt::new(10.0, 10.0),
                     phase,
                     0,
                     None,

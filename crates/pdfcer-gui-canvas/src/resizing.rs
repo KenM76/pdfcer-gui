@@ -33,8 +33,8 @@
 //!   decision in that module's header, not an omission.
 //! - D6 snapping: **GAP** — a resize does not snap to guides, the grid or other
 //!   geometry.
-//! - D7 no-op-is-not-an-edit: **GAP** — a release with factors of exactly 1.0
-//!   is not checked for here.
+//! - D7 no-op-is-not-an-edit: a release with factors of exactly 1.0
+//!   raises nothing.
 //! - D8 grab-point: the pivot is the OPPOSITE corner, so the grabbed corner
 //!   tracks the pointer and the far one stays still. Using the anchor instead
 //!   would preview a shape growing away from the hand and commit one growing
@@ -42,11 +42,10 @@
 //! - D9 disclosure: WAIVED — a scale changes no measured value that pdfcer
 //!   authored, and the new size is visible.
 
-use egui::{Pos2, Rect, Vec2};
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt};
 use pdfcer_vector::Point;
 
 use pdfcer_gui_annots::markup::Phase;
-use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::handles::Grip;
 use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::selectionstate::SelectionState;
@@ -91,9 +90,9 @@ use pdfcer_gui_base::refusals::resize::Refusal;
 
 /// The scale factors a grip's drag implies, about the anchor opposite it.
 #[must_use]
-pub fn factors(grip: Grip, bounds: egui::Rect, delta: Vec2) -> Option<(f32, f32)> {
+pub fn factors(grip: Grip, bounds: PageRect, delta: PageVec) -> Option<(f64, f64)> {
     let (w, h) = (bounds.width(), bounds.height());
-    if w <= f32::EPSILON || h <= f32::EPSILON {
+    if w <= f64::EPSILON || h <= f64::EPSILON {
         return None;
     }
     // How the grip's own motion changes the box's extent on each axis. A grip
@@ -120,8 +119,8 @@ pub fn factors(grip: Grip, bounds: egui::Rect, delta: Vec2) -> Option<(f32, f32)
 
 /// Whether a pair of factors describes a shape anybody meant.
 #[must_use]
-pub fn is_usable(sx: f32, sy: f32) -> bool {
-    const FLOOR: f32 = 0.001;
+pub fn is_usable(sx: f64, sy: f64) -> bool {
+    const FLOOR: f64 = 0.001;
     sx.is_finite() && sy.is_finite() && sx > FLOOR && sy > FLOOR
 }
 
@@ -131,7 +130,7 @@ pub fn action(
     page: usize,
     provider: Option<&ObjectModelProvider>,
     anchor: Point,
-    (sx, sy): (f32, f32),
+    (sx, sy): (f64, f64),
     keep_line_weight: bool,
 ) -> Result<Action, Refusal> {
     if !is_usable(sx, sy) {
@@ -188,7 +187,7 @@ pub fn action(
     // Page space, not the object's. See the module header: the engine
     // conjugates by each object's own CTM, and a caller that "helpfully"
     // pre-multiplied would be right only where that CTM is the identity.
-    let matrix = pdfcer_vector::Matrix::scale(f64::from(sx), f64::from(sy)).about(anchor);
+    let matrix = pdfcer_vector::Matrix::scale(sx, sy).about(anchor);
     if objects.is_empty() {
         return Ok(VectorAction::TransformLeavesInForm {
             page,
@@ -212,33 +211,14 @@ pub fn action(
 pub struct Frame<'a> {
     /// Which grip the press landed on, sampled at the press.
     pub grip: Grip,
-    /// How far the pointer has travelled since then, **in PAGE space**.
-    ///
-    /// # ⚠ The unit is load-bearing, and [`Self::bounds`] is in the other one
-    ///
-    /// The gesture machine works in page space by design — `canvas::interact`
-    /// builds its `PointerFrame` with `pos: screen_pos.map(|p| map.to_page(p))`
-    /// — so every caller passes a page-space displacement. [`Self::bounds`] is
-    /// **screen** space, and [`factors`] divides one by the other.
-    ///
-    /// ⇒ Divide them unreconciled and every factor's distance from unity comes
-    /// out inflated by `1/zoom`: at a fitted 29.55 % a corner dragged 60 px
-    /// commits a **5.94×** stretch where the geometry says 2.46×, and the shape
-    /// runs **143 px past the cursor** on both axes — this module's own D8
-    /// convention (*"the grabbed corner tracks the pointer"*) broken by the
-    /// module that states it. `DEFECTS.md` **D18**.
-    ///
-    /// So the conversion is in [`drag`], where the two meet, rather than at
-    /// the call site — one consumer and three would-be converters, and the
-    /// honest contract is the one every caller already satisfies. Two `Vec2`s
-    /// in two spaces are indistinguishable to the compiler; the only defence is
-    /// that exactly one function reconciles them.
-    pub delta: Vec2,
+    /// How far the pointer has travelled since then, in page space, as
+    /// [`Self::bounds`] is.
+    pub delta: PageVec,
     /// Draw the ghost, or commit.
     pub phase: Phase,
-    /// The selection's grip box in screen space, or `None` if there is no
+    /// The selection's grip box on the page (`pressing::page_bounds`), or `None` if there is no
     /// outline to have grabbed.
-    pub bounds: Option<egui::Rect>,
+    pub bounds: Option<PageRect>,
     /// The page the drag is on.
     pub page_index: usize,
     /// **Whether this frame keeps the proportions** — the grip and Shift,
@@ -246,8 +226,6 @@ pub struct Frame<'a> {
     pub constrain: bool,
     /// **The operator's Tool-row scale switches**, sampled at the commit.
     pub modifiers: pdfcer_gui_base::scaling::Modifiers,
-    /// The frame's screen ⟷ canvas mapping.
-    pub map: Option<&'a PageMapping>,
     /// The page itself, for the canvas → PDF hop.
     pub page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The selected form field, when one is selected.
@@ -262,15 +240,22 @@ pub struct Frame<'a> {
     pub selected_field: Option<&'a pdfcer_gui_base::opendoc::SelectedField>,
 }
 
-/// **Apply one frame of a resize drag: preview it, or commit it.**
-fn to_pdf(
-    at: egui::Pos2,
-    map: &PageMapping,
-    page: &pdfcer_model::page_tree::Page,
-) -> Option<(f64, f64)> {
-    let canvas = map.to_page(at);
-    let pdf = pdfcer_gui_base::viewer::canvas_to_pdf_space(canvas, page)?;
-    Some((f64::from(pdf.x), f64::from(pdf.y)))
+/// `at` in PDF user space.
+fn to_pdf(at: PagePt, page: &pdfcer_model::page_tree::Page) -> Option<(f64, f64)> {
+    pdfcer_gui_base::viewer::canvas_to_pdf_space(at, page).map(PagePt::tuple)
+}
+
+/// The point a drag on `grip` leaves where it is: [`Grip::pivot`] on a page box.
+#[must_use]
+pub fn pivot(grip: Grip, bounds: PageRect) -> PagePt {
+    let unit = grip.pivot(egui::Rect::from_min_max(
+        egui::Pos2::ZERO,
+        egui::pos2(1.0, 1.0),
+    ));
+    page_pt(
+        bounds.min.x + bounds.width() * f64::from(unit.x),
+        bounds.min.y + bounds.height() * f64::from(unit.y),
+    )
 }
 
 pub fn drag(
@@ -278,7 +263,7 @@ pub fn drag(
     selection: &SelectionState,
     provider: Option<&ObjectModelProvider>,
     actions: &mut Vec<Action>,
-) -> Option<(f32, f32)> {
+) -> Option<(f64, f64)> {
     let Frame {
         grip,
         delta,
@@ -286,7 +271,6 @@ pub fn drag(
         bounds,
         page_index,
         constrain,
-        map,
         page,
         selected_field,
         modifiers,
@@ -298,23 +282,6 @@ pub fn drag(
         // the harness rather than the document.
         return None;
     };
-    // THE ONE PLACE THE TWO SPACES ARE RECONCILED. See [`Frame::delta`].
-    //
-    // `bounds` is screen space (`pressing::grabbable` → `overlay::grip_box`,
-    // the same rectangle the outline is drawn from) and `delta` is page space,
-    // so `factors` — which divides one by the other — needs them in one space.
-    //
-    // Screen rather than page, because `factors` also receives `bounds` and
-    // converting the rectangle would mean converting the grip, the pivot and
-    // the anchor with it. One vector is the smaller crossing.
-    //
-    // When there is no mapping the delta passes through unchanged, which is
-    // the zoom-1.0 identity — and is exactly what every unit test in this
-    // module supplies. ⚠ **A green suite is therefore no evidence that the two
-    // spaces agree**: at zoom 1.0 a mismatch is arithmetically invisible,
-    // because the harness compares the same quantity against itself and a
-    // common factor cancels. Only a driven run at a fitted zoom can see it.
-    let delta = map.map_or(delta, |m| m.page_vec_to_screen(delta));
     let Some((sx, sy)) = factors(grip, bounds, delta) else {
         if phase == Phase::Complete {
             decline(Refusal::Degenerate);
@@ -323,7 +290,7 @@ pub fn drag(
     };
     // The aspect lock is applied HERE — above the `InFlight` return, below
     // the one place the factors are derived — so the ghost and the commit are
-    // the same pair of `f32`s and cannot disagree.
+    // the same pair and cannot disagree.
     //
     // Applying it in the caller would have been the smaller diff and is the
     // trap: the caller sees `drag`'s return value (the ghost) but not the
@@ -353,32 +320,24 @@ pub fn drag(
     }
 
     // ---- commit ------------------------------------------------------
-    let (Some(map), Some(page)) = (map, page) else {
+    if (sx, sy) == (1.0, 1.0) {
+        return None;
+    }
+    let Some(page) = page else {
         decline(Refusal::NoObjectModel);
         return None;
     };
-    // The anchor is converted ONCE, here, through the same mapping the
-    // outline was drawn with — the same TWO hops `canvas::textedit::resolve_run`
-    // takes, in the same order, through the same two functions: screen → canvas
-    // → PDF user space. The canvas is Y-down from the page's top-left with
-    // `/Rotate` applied and every coordinate the engine speaks is Y-up from the
-    // un-rotated CropBox, and `canvas::mapping`'s header calls a second
-    // conversion *the classic silent defect*: the ghost and the commit would
-    // disagree about which corner stayed still, and the object would jump by
-    // whatever the two conversions differed by on release.
     // `pivot`, NOT `anchor`. `anchor` is where the grip IS; the point that
     // must stay still is the OPPOSITE corner. Using `anchor` here would scale
     // the object about the very corner the operator is dragging, so the shape
     // would grow away from their hand instead of towards it — a resize that
     // works and is wrong, which is the failure mode this whole module's driven
     // check exists to catch.
-    let anchor_screen = grip.pivot(bounds);
-    let anchor_canvas = map.to_page(anchor_screen);
-    let Some(pdf) = pdfcer_gui_base::viewer::canvas_to_pdf_space(anchor_canvas, page) else {
+    let Some(at) = to_pdf(pivot(grip, bounds), page) else {
         decline(Refusal::Degenerate);
         return None;
     };
-    let anchor = Point::new(f64::from(pdf.x), f64::from(pdf.y));
+    let anchor = Point::new(at.0, at.1);
     // An ANNOTATION takes a different verb, and the branch is here — after
     // the factors and the anchor, before the content action.
     //
@@ -427,8 +386,8 @@ pub fn drag(
             pdfcer_gui_base::annotaction::AnnotAction::Resize {
                 id: annot.target.id,
                 anchor: (anchor.x, anchor.y),
-                sx: f64::from(sx),
-                sy: f64::from(sy),
+                sx,
+                sy,
                 // Whether the drag was PROPORTIONAL, sent because the engine
                 // asked for it by name: *"if your grips can report whether a drag
                 // was proportional, that distinction is worth having."*
@@ -438,7 +397,7 @@ pub fn drag(
                 // nor SVG has a per-axis stroke width -- and the engine refuses
                 // that case rather than silently producing an oval border, which is
                 // what the parity reference does. A uniform scale is always safe.
-                uniform: (sx - sy).abs() <= f32::EPSILON,
+                uniform: (sx - sy).abs() <= f64::EPSILON,
                 // **What the operator asked to ride along** — O51's switches.
                 //
                 // `uniform` above and this are different facts and both travel:
@@ -469,9 +428,8 @@ pub fn drag(
         // The ghost the operator was watching, in page space. `pivot` is the
         // corner that stays still — the one opposite the grip — so this is the
         // same box the preview drew, converted rather than recomputed.
-        let scaled = scaled_about(bounds, grip.pivot(bounds), sx, sy);
-        let (Some(a), Some(b)) = (to_pdf(scaled.min, map, page), to_pdf(scaled.max, map, page))
-        else {
+        let scaled = scaled_about(bounds, pivot(grip, bounds), sx, sy);
+        let (Some(a), Some(b)) = (to_pdf(scaled.min, page), to_pdf(scaled.max, page)) else {
             decline(Refusal::Degenerate);
             return None;
         };
@@ -572,19 +530,20 @@ pub fn decline(reason: Refusal) {
 
 /// The rectangle `bounds` becomes when both its corners are scaled about
 /// `pivot` by `(sx, sy)`.
-fn scaled_about(bounds: Rect, pivot: Pos2, sx: f32, sy: f32) -> Rect {
-    let map = |p: Pos2| {
-        egui::pos2(
+pub fn scaled_about(bounds: PageRect, pivot: PagePt, sx: f64, sy: f64) -> PageRect {
+    let map = |p: PagePt| {
+        page_pt(
             pivot.x + (p.x - pivot.x) * sx,
             pivot.y + (p.y - pivot.y) * sy,
         )
     };
-    Rect::from_min_max(map(bounds.min), map(bounds.max))
+    PageRect::from_min_max(map(bounds.min), map(bounds.max))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdfcer_gui_foundation::pagespace::page_vec;
 
     /// **Every refusal still standing describes a state the shell can
     /// actually reach.**
@@ -607,8 +566,8 @@ mod tests {
     }
 
     /// A 100×50 screen box at the origin.
-    fn box_100x50() -> egui::Rect {
-        egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(100.0, 50.0))
+    fn box_100x50() -> PageRect {
+        PageRect::from_min_size(page_pt(0.0, 0.0), page_vec(100.0, 50.0))
     }
 
     /// **An edge grip's scaled box keeps its cross-axis extent.**
@@ -621,7 +580,7 @@ mod tests {
             (Grip::North, 1.0, 2.0, 100.0, 100.0),
             (Grip::South, 1.0, 2.0, 100.0, 100.0),
         ] {
-            let got = scaled_about(bounds, grip.pivot(bounds), sx, sy);
+            let got = scaled_about(bounds, pivot(grip, bounds), sx, sy);
             assert!(
                 (got.width() - want_w).abs() < 0.001 && (got.height() - want_h).abs() < 0.001,
                 "{grip:?}: wanted {want_w}x{want_h}, got {}x{}",
@@ -635,7 +594,7 @@ mod tests {
     #[test]
     fn a_corner_grip_pins_the_opposite_corner() {
         let bounds = box_100x50();
-        let got = scaled_about(bounds, Grip::NorthWest.pivot(bounds), 2.0, 2.0);
+        let got = scaled_about(bounds, pivot(Grip::NorthWest, bounds), 2.0, 2.0);
         assert_eq!(got.max, bounds.max, "the far corner stays put");
         assert!(
             (got.width() - 200.0).abs() < 0.001 && (got.height() - 100.0).abs() < 0.001,
@@ -648,7 +607,8 @@ mod tests {
     /// **Dragging the south-east grip right and down grows both axes.**
     #[test]
     fn the_south_east_grip_grows_both_axes() {
-        let (sx, sy) = factors(Grip::SouthEast, box_100x50(), Vec2::new(50.0, 25.0)).expect("box");
+        let (sx, sy) =
+            factors(Grip::SouthEast, box_100x50(), PageVec::new(50.0, 25.0)).expect("box");
         assert!((sx - 1.5).abs() < 1e-6, "sx={sx}");
         assert!((sy - 1.5).abs() < 1e-6, "sy={sy}");
     }
@@ -657,7 +617,7 @@ mod tests {
     #[test]
     fn the_north_west_grip_grows_on_negative_travel() {
         let (sx, sy) =
-            factors(Grip::NorthWest, box_100x50(), Vec2::new(-50.0, -25.0)).expect("box");
+            factors(Grip::NorthWest, box_100x50(), PageVec::new(-50.0, -25.0)).expect("box");
         assert!((sx - 1.5).abs() < 1e-6, "sx={sx}");
         assert!((sy - 1.5).abs() < 1e-6, "sy={sy}");
     }
@@ -666,14 +626,14 @@ mod tests {
     /// four of them are offered separately from the corners.
     #[test]
     fn a_mid_edge_grip_leaves_the_other_axis_alone() {
-        let (sx, sy) = factors(Grip::East, box_100x50(), Vec2::new(50.0, 40.0)).expect("box");
+        let (sx, sy) = factors(Grip::East, box_100x50(), PageVec::new(50.0, 40.0)).expect("box");
         assert!((sx - 1.5).abs() < 1e-6, "sx={sx}");
         assert!(
             (sy - 1.0).abs() < 1e-6,
             "the east grip moved y by {sy}; a mid-edge grip must not touch the other axis even \
              when the pointer wanders across it"
         );
-        let (sx, sy) = factors(Grip::South, box_100x50(), Vec2::new(70.0, 25.0)).expect("box");
+        let (sx, sy) = factors(Grip::South, box_100x50(), PageVec::new(70.0, 25.0)).expect("box");
         assert!((sx - 1.0).abs() < 1e-6, "sx={sx}");
         assert!((sy - 1.5).abs() < 1e-6, "sy={sy}");
     }
@@ -681,8 +641,8 @@ mod tests {
     /// A degenerate box has no factors, rather than infinite ones.
     #[test]
     fn a_zero_width_box_has_no_factors() {
-        let flat = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(0.0, 50.0));
-        assert_eq!(factors(Grip::East, flat, Vec2::new(10.0, 0.0)), None);
+        let flat = PageRect::from_min_size(page_pt(0.0, 0.0), page_vec(0.0, 50.0));
+        assert_eq!(factors(Grip::East, flat, PageVec::new(10.0, 0.0)), None);
     }
 
     /// **A collapse or a mirror is refused, not clamped.**
@@ -690,8 +650,8 @@ mod tests {
     fn collapsing_and_mirroring_are_refused() {
         assert!(!is_usable(0.0, 1.0));
         assert!(!is_usable(1.0, -1.0));
-        assert!(!is_usable(f32::NAN, 1.0));
-        assert!(!is_usable(1.0, f32::INFINITY));
+        assert!(!is_usable(f64::NAN, 1.0));
+        assert!(!is_usable(1.0, f64::INFINITY));
         assert!(is_usable(0.5, 2.0));
     }
 

@@ -10,13 +10,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/input.md`.
 
-use egui::Pos2;
-
 use crate::gesture::GestureState;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::canvastarget::{CanvasTargetProvider, TargetId};
 use pdfcer_gui_base::pick::{PickClass, PickFilter};
 use pdfcer_gui_base::{selectionidentity::ClickHit, selectionstate::SelectionState};
+use pdfcer_gui_foundation::pagespace::PagePt;
 
 /// `egui::Memory` key for the in-flight pointer gesture.
 const GESTURE_MEMORY_KEY: &str = "pdfcer-canvas-gesture"; // ui-text-exempt: internal memory id, never displayed
@@ -30,7 +29,7 @@ pub(super) fn probe(
     targets: &dyn CanvasTargetProvider,
     selection: &SelectionState,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     map: &PageMapping,
     filter: PickFilter,
     depth: usize,
@@ -116,7 +115,7 @@ pub(super) fn probe(
 fn allowed_candidates(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     tolerance: f64,
     filter: PickFilter,
     scope: crate::smartselect::Scope,
@@ -175,7 +174,7 @@ const DIRECT_SLOT: &str = "canvas-pick-direct";
 fn direct_hits_first(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     scope: crate::smartselect::Scope,
     candidates: Vec<TargetId>,
 ) -> Vec<TargetId> {
@@ -244,7 +243,7 @@ fn name(target: Option<TargetId>) -> String {
 fn nth_allowed(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     tolerance: f64,
     filter: PickFilter,
     depth: usize,
@@ -262,7 +261,7 @@ fn nth_allowed(
 pub(super) fn topmost(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     map: &PageMapping,
     filter: PickFilter,
     scope: crate::smartselect::Scope,
@@ -282,7 +281,7 @@ pub(super) fn topmost(
 pub(super) fn candidate_count(
     targets: &dyn CanvasTargetProvider,
     page_index: usize,
-    point: Pos2,
+    point: PagePt,
     tolerance: f64,
     filter: PickFilter,
     scope: crate::smartselect::Scope,
@@ -315,11 +314,11 @@ pub fn abandon_gesture(ctx: &egui::Context) -> bool {
 /// **The direct-hits-first rule, in the three states it can be in.**
 #[cfg(test)]
 mod tests {
-    use egui::{Pos2, Rect, Vec2};
 
     use super::allowed_candidates;
     use crate::smartselect::Scope;
     use pdfcer_gui_base::pick::PickFilter;
+    use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
     // `CanvasTargetProvider` is in scope for the PREMISE assertions only: each
     // test asks the stub the raw question first, so a failure below cannot be
     // read as the fixture failing to reproduce the ambiguity it was built to
@@ -329,8 +328,8 @@ mod tests {
     use pdfcer_gui_base::objectprovider::TargetId;
 
     /// A rect from its top-left corner and size, in canvas units.
-    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
-        Rect::from_min_size(Pos2::new(x, y), Vec2::new(w, h))
+    fn rect(x: f64, y: f64, w: f64, h: f64) -> PageRect {
+        PageRect::from_min_size(PagePt::new(x, y), PageVec::new(w, h))
     }
 
     /// **His title block, reduced to two rectangles.**
@@ -355,7 +354,7 @@ mod tests {
     #[test]
     fn a_direct_hit_outranks_a_near_miss() {
         let targets = label_beside_a_rule();
-        let point = Pos2::new(29.0, 14.0);
+        let point = PagePt::new(29.0, 14.0);
 
         // The premise first, so a failure below cannot be read as the fixture
         // simply not reproducing the ambiguity: at this tolerance BOTH are
@@ -379,7 +378,7 @@ mod tests {
     #[test]
     fn nothing_dead_on_leaves_paint_order_alone() {
         let targets = label_beside_a_rule();
-        let point = Pos2::new(33.0, 14.0);
+        let point = PagePt::new(33.0, 14.0);
 
         assert!(
             targets.hit_test_all(0, point, 0.0).is_empty(),
@@ -399,7 +398,7 @@ mod tests {
     fn a_genuine_overlap_is_still_decided_by_paint_order() {
         let targets =
             StubTargets::new(0, [rect(10.0, 10.0, 40.0, 8.0), rect(36.0, 0.0, 4.0, 40.0)]);
-        let point = Pos2::new(37.0, 14.0);
+        let point = PagePt::new(37.0, 14.0);
 
         assert_eq!(
             targets.hit_test_all(0, point, 0.0).len(),
@@ -420,11 +419,11 @@ mod tests {
     fn the_rerank_is_a_permutation_at_every_point_on_a_grid() {
         let targets = label_beside_a_rule();
         let mut ambiguous = 0;
-        let mut x = 0.0_f32;
+        let mut x = 0.0_f64;
         while x < 48.0 {
-            let mut y = 0.0_f32;
+            let mut y = 0.0_f64;
             while y < 44.0 {
-                let point = Pos2::new(x, y);
+                let point = PagePt::new(x, y);
                 let mut before = targets.hit_test_all(0, point, 4.0);
                 let mut after =
                     allowed_candidates(&targets, 0, point, 4.0, PickFilter::all(), Scope::off());

@@ -22,10 +22,10 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/strip.md`.
 
-use egui::{PointerButton, Pos2, Rect, Vec2, vec2};
+use egui::{PointerButton, Rect};
+use pdfcer_gui_foundation::pagespace::{PageRect, PageVec, page_vec};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
-use pdfcer_gui_base::viewgeometry as geometry;
 
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewer;
@@ -36,6 +36,9 @@ pub(crate) struct DrawnPage {
     pub(crate) page: usize,
     /// Its rect on screen, in window logical points.
     pub(crate) rect: Rect,
+    /// Between the page and the window. [`Self::rect`] is where it puts the
+    /// sheet.
+    pub(super) map: PageMapping,
     /// Its own sensing widget.
     pub(crate) response: egui::Response,
     /// The raster painted into it, if one was rather than a state sentence.
@@ -121,8 +124,8 @@ pub(super) fn nearest_first(pages: &[(usize, f32)], centre_y: f32) -> Vec<usize>
 pub(super) fn page_scroll_offset(
     doc: &mut OpenDoc,
     strip: &viewer::strip::Strip,
-    viewport: (f32, f32),
-) -> Option<Vec2> {
+    viewport: PageVec,
+) -> Option<PageVec> {
     if !doc.view.display.is_continuous() || doc.view.page_index == doc.tracked_page {
         return None;
     }
@@ -131,18 +134,18 @@ pub(super) fn page_scroll_offset(
     let size = strip.size();
     // The rect is STRIP space and the answer is a SCROLL offset; since O23
     // they differ by the pasteboard. `strip_to_scroll` is the one conversion.
-    let overhang = (doc.pasteboard_overhang.x, doc.pasteboard_overhang.y);
+    let overhang = doc.pasteboard_overhang;
     let x = pdfcer_gui_base::viewgeometry::strip_to_scroll(
-        rect.center().x - viewport.0 / 2.0,
+        rect.center().x - viewport.x / 2.0,
         size.x,
-        viewport.0,
-        overhang.0,
+        viewport.x,
+        overhang.x,
     );
     let y = pdfcer_gui_base::viewgeometry::strip_to_scroll(
         rect.min.y - viewer::strip::ROW_GAP,
         size.y,
-        viewport.1,
-        overhang.1,
+        viewport.y,
+        overhang.y,
     );
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -151,7 +154,7 @@ pub(super) fn page_scroll_offset(
             doc.view.page_index
         )
     });
-    Some(vec2(x, y))
+    Some(page_vec(x, y))
 }
 
 /// **Which page this frame's input is about**, written into `view.page_index`
@@ -160,95 +163,16 @@ pub(super) fn track_current_page(
     doc: &mut OpenDoc,
     layout: &viewer::strip::Strip,
     drawn: &[DrawnPage],
-    scroll_offset: (f32, f32),
-    display_size: egui::Vec2,
-    viewport_size: egui::Vec2,
+    seen: PageRect,
     deep: bool,
 ) {
-    // **Which page this frame's input is about**, and the two ways it is
-    // decided. Both write `view.page_index`, which is the fourth item of
-    // per-frame view bookkeeping the canvas is permitted to write (see the
-    // module header): a scroll position cannot be deferred into an `Action`,
-    // because the action would be applied after the frame that has already
-    // drawn from it.
-    //
-    // 1. **the scroll**, under a continuous mode: the page with the greatest
-    //    visible area, per `Strip::page_at_view`. This is `GUI_ROADMAP.md`
-    //    Phase 4.3's scroll-driven current-page tracking, and it is what makes
-    //    the status bar's page box, the Objects panel and the `objects n=`
-    //    trace describe the sheet the operator is actually reading.
-    // 2. **a press**, in any mode: pressing on a page makes it current, so a
-    //    click on the page below acts on the page below rather than missing.
-    //    A press outranks the scroll because it is deliberate, and it is read
-    //    from the pages' own responses so it costs nothing on a frame with no
-    //    input.
-    //
-    // CONVERTED OUT OF CONTENT SPACE FIRST — `OPERATOR_REQUESTS.md` O26,
-    // and the SECOND site of the omission O23 was four attempts long.
-    //
-    // `page_at_view` takes a **strip-space** rect; `scroll_offset` is measured
-    // from the **content's** origin, which since O23's pasteboard sits a whole
-    // viewport above and to the left of the strip's. Feeding the raw offset in
-    // asks *"which page is a viewport-sized box one pasteboard past where I am
-    // looking?"*, and the answer is a page several pitches too far down — or,
-    // far more often, **no page at all**, because the horizontal error is a
-    // whole viewport and the strip is only as wide as its widest page.
-    //
-    // Both failure modes are damaging and the silent one is worse.
-    //
-    // * *No page* means `page_at_view` returns `None` on nearly every frame,
-    //   the branch does not run, and scroll-driven current-page tracking —
-    //   Phase 4.3, the whole reason this block exists — has been **inert since
-    //   the pasteboard landed**. Nothing said so: the page number simply
-    //   stopped following the scroll, which reads as a feature nobody
-    //   finished.
-    // * *The wrong page* happens whenever the strip grows wide enough for the
-    //   displaced box to clip its right-hand edge — which is a function of the
-    //   zoom, so it arrives at one particular magnification and not the ones
-    //   either side of it. That is the operator's *"seems to happen at other
-    //   junctions too"*.
-    //
-    // And the wrong page is not a cosmetic mis-report, because
-    // `current_origin` — the frame of reference every single-page solve in
-    // `canvas::zoom` and `find::reveal` is handed — is *this page's* origin in
-    // the strip. Set it to page 7 and the next anchored zoom converts its
-    // answer back through page 7's origin, so the view moves by seven page
-    // pitches in one wheel notch. Measured on `SW41177.pdf`: one Ctrl+wheel
-    // notch at 30 % took the view from page 1 to page 8, and the status bar
-    // said so.
-    //
-    // Skipped entirely at the deep tier, for the reason `visible_rect` is:
-    // above the threshold the scroll offset is **forced to zero** and says
-    // nothing about where the view is — the `f64` anchor holds that. Asking
-    // this question there would answer about the strip's origin rather than
-    // about the operator, and snap the current page to the first one in the
-    // document from wherever they had zoomed into. At that magnification one
-    // page fills the screen many times over and it is the acting page by
-    // construction, so leaving `page_index` alone is both correct and cheap.
-    let view_rect = Rect::from_min_size(
-        Pos2::new(
-            geometry::scroll_to_strip(
-                scroll_offset.0,
-                display_size.x,
-                viewport_size.x,
-                doc.pasteboard_overhang.x,
-            ),
-            geometry::scroll_to_strip(
-                scroll_offset.1,
-                display_size.y,
-                viewport_size.y,
-                doc.pasteboard_overhang.y,
-            ),
-        ),
-        viewport_size,
-    );
     // A navigation the page-change scroll has not yet spent (a page named at
     // open waits for the seed frame) is not overwritten by where the view
     // happens to be before it moves.
     if !deep
         && doc.view.display.is_continuous()
         && doc.view.page_index == doc.tracked_page
-        && let Some(page) = layout.page_at_view(view_rect)
+        && let Some(page) = layout.page_at_view(seen)
     {
         doc.view.page_index = page;
         doc.tracked_page = page;
@@ -309,7 +233,7 @@ mod tests {
     fn a_page_command_scrolls_the_strip_and_a_scroll_does_not() {
         let mut doc = open_fixture(FOUR_PAGES);
         doc.view.display = PageDisplay::Continuous;
-        let viewport = (612.0_f32, 400.0_f32);
+        let viewport = PageVec::new(612.0, 400.0);
         let strip = Strip::new(&doc.pages, doc.view.display, 0, 1.0);
 
         // Nothing has navigated: page_index == tracked_page.
@@ -329,7 +253,7 @@ mod tests {
         let want = pdfcer_gui_base::viewgeometry::strip_to_scroll(
             rect.min.y - pdfcer_gui_base::viewer::strip::ROW_GAP,
             strip.size().y,
-            viewport.1,
+            viewport.y,
             0.0,
         );
         assert!(
@@ -347,7 +271,7 @@ mod tests {
     #[test]
     fn a_paged_mode_never_scrolls_to_a_page() {
         let mut doc = open_fixture(FOUR_PAGES);
-        let viewport = (612.0_f32, 400.0_f32);
+        let viewport = PageVec::new(612.0, 400.0);
         for &display in &[PageDisplay::Single, PageDisplay::Facing] {
             doc.view.display = display;
             doc.view.page_index = 3;
@@ -364,14 +288,14 @@ mod tests {
         let mut doc = open_fixture(FOUR_PAGES);
         doc.view.display = PageDisplay::Continuous;
         let strip = Strip::new(&doc.pages, doc.view.display, 0, 1.0);
-        let viewport = (10_000.0_f32, 10_000.0_f32);
+        let viewport = PageVec::new(10_000.0, 10_000.0);
         doc.view.page_index = 3;
         let offset = page_scroll_offset(&mut doc, &strip, viewport)
             .expect("a navigation must move the strip");
         let size = strip.size();
         for (got, extent, v) in [
-            (offset.x, size.x, viewport.0),
-            (offset.y, size.y, viewport.1),
+            (offset.x, size.x, viewport.x),
+            (offset.y, size.y, viewport.y),
         ] {
             let range =
                 (pdfcer_gui_base::viewgeometry::content_extent(extent, v, 0.0) - v).max(0.0);

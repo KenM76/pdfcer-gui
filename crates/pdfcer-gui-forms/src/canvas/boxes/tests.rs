@@ -55,7 +55,8 @@
 
 use super::*;
 use pdfcer_fonts::vartext::Quadding;
-use pdfcer_model::page_tree::Rect as PageRect;
+use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, page_vec};
+use pdfcer_model::page_tree::Rect as TreeRect;
 
 /// A terminal text field with one drawn widget, built by hand.
 fn text_field() -> Field {
@@ -158,8 +159,8 @@ fn form_of(field: Field) -> AcroForm {
 fn page(rotate: u16) -> Page {
     Page::with_boxes(
         ObjId::new(9, 0),
-        PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
-        PageRect::from_corners(0.0, 0.0, 612.0, 792.0),
+        TreeRect::from_corners(0.0, 0.0, 612.0, 792.0),
+        TreeRect::from_corners(0.0, 0.0, 612.0, 792.0),
         rotate,
     )
 }
@@ -347,7 +348,7 @@ fn two_adjacent_fields_never_claim_each_others_clicks() {
                 max_len: None,
                 align: Quadding::Left,
             },
-            rect: Rect::from_min_max(Pos2::new(10.0, 10.0), Pos2::new(60.0, 30.0)),
+            rect: PageRect::from_min_max(PagePt::new(10.0, 10.0), PagePt::new(60.0, 30.0)),
             fill: None,
         },
         WidgetBox {
@@ -361,19 +362,19 @@ fn two_adjacent_fields_never_claim_each_others_clicks() {
                 max_len: None,
                 align: Quadding::Left,
             },
-            rect: Rect::from_min_max(Pos2::new(61.0, 10.0), Pos2::new(110.0, 30.0)),
+            rect: PageRect::from_min_max(PagePt::new(61.0, 10.0), PagePt::new(110.0, 30.0)),
             fill: None,
         },
     ];
 
-    assert_eq!(hit(&boxes, 0, Pos2::new(59.5, 20.0)).unwrap().field, "A");
-    assert_eq!(hit(&boxes, 0, Pos2::new(61.5, 20.0)).unwrap().field, "B");
+    assert_eq!(hit(&boxes, 0, PagePt::new(59.5, 20.0)).unwrap().field, "A");
+    assert_eq!(hit(&boxes, 0, PagePt::new(61.5, 20.0)).unwrap().field, "B");
     assert!(
-        hit(&boxes, 0, Pos2::new(60.5, 20.0)).is_none(),
+        hit(&boxes, 0, PagePt::new(60.5, 20.0)).is_none(),
         "the gutter between two fields belongs to neither"
     );
     // A different page never answers, however well the point fits.
-    assert!(hit(&boxes, 1, Pos2::new(30.0, 20.0)).is_none());
+    assert!(hit(&boxes, 1, PagePt::new(30.0, 20.0)).is_none());
 }
 
 /// A widget drawn over another wins, because it is the one the operator
@@ -389,18 +390,21 @@ fn a_widget_drawn_over_another_claims_the_click() {
             on_state: "Yes".to_owned(),
             on: false,
         },
-        rect: Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(100.0, 100.0)),
+        rect: PageRect::from_min_max(PagePt::new(0.0, 0.0), PagePt::new(100.0, 100.0)),
         fill: None,
     };
     let over = WidgetBox {
         field: "Over".to_owned(),
-        rect: Rect::from_min_max(Pos2::new(40.0, 40.0), Pos2::new(60.0, 60.0)),
+        rect: PageRect::from_min_max(PagePt::new(40.0, 40.0), PagePt::new(60.0, 60.0)),
         ..under.clone()
     };
     let boxes = vec![under, over];
-    assert_eq!(hit(&boxes, 0, Pos2::new(50.0, 50.0)).unwrap().field, "Over");
     assert_eq!(
-        hit(&boxes, 0, Pos2::new(10.0, 10.0)).unwrap().field,
+        hit(&boxes, 0, PagePt::new(50.0, 50.0)).unwrap().field,
+        "Over"
+    );
+    assert_eq!(
+        hit(&boxes, 0, PagePt::new(10.0, 10.0)).unwrap().field,
         "Under"
     );
 }
@@ -411,11 +415,11 @@ fn a_widget_drawn_over_another_claims_the_click() {
 fn a_field_too_small_to_read_is_grown_about_its_own_centre() {
     let extent = (612.0_f32, 792.0);
     let map = PageMapping::new(
-        Rect::from_min_size(Pos2::new(20.0, 20.0), egui::vec2(153.0, 198.0)),
+        egui::Rect::from_min_size(egui::Pos2::new(20.0, 20.0), egui::vec2(153.0, 198.0)),
         extent,
         0.25,
     );
-    let canvas = Rect::from_min_max(Pos2::new(100.0, 100.0), Pos2::new(140.0, 112.0));
+    let canvas = PageRect::from_min_max(PagePt::new(100.0, 100.0), PagePt::new(140.0, 112.0));
     let natural = map.rect_to_screen(canvas);
     assert!(
         natural.height() < MIN_EDITOR.y,
@@ -430,7 +434,7 @@ fn a_field_too_small_to_read_is_grown_about_its_own_centre() {
     );
 
     // …and a field that is already big enough is not touched at all.
-    let big = Rect::from_min_max(Pos2::new(0.0, 0.0), Pos2::new(600.0, 300.0));
+    let big = PageRect::from_min_max(PagePt::new(0.0, 0.0), PagePt::new(600.0, 300.0));
     assert_eq!(editor_rect(&map, big), map.rect_to_screen(big));
 }
 
@@ -522,7 +526,7 @@ fn a_real_form_produces_boxes_inside_its_own_pages() {
         );
         assert!(b.page < pages.len(), "{} is on page {}", b.field, b.page);
         let (w, h) = crate::viewer::page_extent_pts(&pages[b.page]);
-        let page_rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(w, h));
+        let page_rect = PageRect::from_min_size(PagePt::ZERO, page_vec(w.into(), h.into()));
         assert!(
             page_rect.expand(1.0).contains_rect(b.rect),
             "{}'s box {:?} is outside its own {w}x{h} page",
@@ -750,7 +754,7 @@ fn the_selection_hit_test_prefers_the_widget_drawn_last() {
         page: 0,
         field: "Under".to_owned(),
         widget: 0,
-        rect: Rect::from_min_size(Pos2::new(0.0, 0.0), egui::vec2(100.0, 100.0)),
+        rect: PageRect::from_min_size(PagePt::new(0.0, 0.0), page_vec(100.0, 100.0)),
     };
     let over = FieldTarget {
         field: "Over".to_owned(),
@@ -758,15 +762,15 @@ fn the_selection_hit_test_prefers_the_widget_drawn_last() {
     };
     let targets = vec![under, over];
     assert_eq!(
-        hit_target(&targets, 0, Pos2::new(50.0, 50.0)).map(|t| t.field.as_str()),
+        hit_target(&targets, 0, PagePt::new(50.0, 50.0)).map(|t| t.field.as_str()),
         Some("Over")
     );
     assert!(
-        hit_target(&targets, 1, Pos2::new(50.0, 50.0)).is_none(),
+        hit_target(&targets, 1, PagePt::new(50.0, 50.0)).is_none(),
         "wrong page"
     );
     assert!(
-        hit_target(&targets, 0, Pos2::new(150.0, 50.0)).is_none(),
+        hit_target(&targets, 0, PagePt::new(150.0, 50.0)).is_none(),
         "outside"
     );
 }
